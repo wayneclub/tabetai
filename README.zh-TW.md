@@ -12,6 +12,8 @@
 Tabetai 是為 Muse 打造的日本餐廳推薦與訂位 AI 助理。它用你的語言
 推薦、比較並預訂 Tabelog 餐廳。
 
+先玩[互動 demo](https://muse.ai/s/tabetai-hu-dong-ti-yan-xjw7oixtxtx08axd/ZlMc-CJoY1q_89qehYUW0UzFnZV8Ng-p58tFrVe9AVo)，看看它怎麼運作。
+
 > 「推薦銀座好吃的壽司。」
 
 找餐廳不用先給日期、人數或預算，說想吃什麼、在哪裡就好。
