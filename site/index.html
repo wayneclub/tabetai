@@ -68,7 +68,8 @@ body{font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHe
 button{font:inherit;cursor:pointer;min-height:38px}
 a{color:var(--accent)}
 /* Single page scroll: intro on the left, chat simulated at phone width on
-   the right (420px column, no phone frame/bezel). Nothing scrolls on its
+   the right (a Liquid Glass phone window; see the override block below).
+   Nothing scrolls on its
    own except the page; the chat head and input bar stick within the column. */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:start;
   max-width:1060px;margin:0 auto;padding:0 36px;min-height:100dvh}
@@ -119,7 +120,7 @@ a{color:var(--accent)}
 .mascot-name{font-weight:800;font-size:15px;color:var(--sub);margin:-8px 0 0 6px}
 #introMascot .mascot{width:176px}
 #mascotBtn .mascot{width:50px}
-/* chat: phone-width column, delineated only by a tint and hairlines */
+/* chat: base column; the Liquid Glass phone window overrides below */
 .chatwrap{display:flex;flex-direction:column;min-width:0;width:420px;max-width:100%;
   min-height:100dvh;border-left:1px solid var(--line);border-right:1px solid var(--line);
   background:color-mix(in srgb,var(--accent-bg) 52%,transparent)}
@@ -237,6 +238,112 @@ a{color:var(--accent)}
 #introSkip{position:absolute;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   border:1px solid var(--glass-line);background:var(--glass-strong);color:var(--sub);
   border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:700;box-shadow:var(--glass-shadow)}
+/* ===== Liquid Glass phone window: the chat as a floating glass phone,
+   laid out like the real Muse app (floating top pills with a centered
+   avatar + name pill, tail-less bubbles, dashed suggestion chips, a big
+   bottom input capsule with a circular send) and customized for Tabi.
+   The page stays the only scroller; head and input stick as floating
+   glass inside the window. On phones it goes full-width, frameless. */
+:root{
+  --phone-bg:linear-gradient(165deg,rgba(255,255,255,.78),rgba(255,255,255,.42) 36%,rgba(246,239,231,.62) 78%,rgba(255,255,255,.55));
+  --phone-line:rgba(255,255,255,.92);
+  --phone-shadow:0 34px 74px rgba(74,60,45,.20),0 6px 20px rgba(74,60,45,.10),
+    inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.55),
+    inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(255,255,255,.38);
+  --user:linear-gradient(145deg,rgba(255,194,146,.95),rgba(255,154,84,.92)); --user-ink:#4d2607;
+}
+@media (prefers-color-scheme: dark){:root{
+  --phone-bg:linear-gradient(165deg,rgba(92,86,82,.66),rgba(66,62,60,.48) 38%,rgba(52,49,47,.62) 80%,rgba(80,75,72,.52));
+  --phone-line:rgba(255,255,255,.26);
+  --phone-shadow:0 34px 74px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 1px 0 0 rgba(255,255,255,.16),inset -1px 0 0 rgba(255,255,255,.08);
+  --user:linear-gradient(145deg,rgba(255,170,105,.94),rgba(232,116,44,.92)); --user-ink:#3a1c05;
+}}
+.layout{grid-template-columns:minmax(0,1fr) 430px;gap:48px;max-width:1104px;padding:0 32px}
+.chatwrap{width:430px;margin:26px 0 36px;min-height:calc(100dvh - 62px);
+  border-radius:54px;overflow:clip;position:relative;
+  background:var(--phone-bg);
+  -webkit-backdrop-filter:blur(30px) saturate(1.65);backdrop-filter:blur(30px) saturate(1.65);
+  border:1px solid var(--phone-line);box-shadow:var(--phone-shadow)}
+/* specular sheen sweeping in from the top-left corner of the glass */
+.chatwrap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;
+  background:radial-gradient(130% 360px at 16% -70px,rgba(255,255,255,.75),transparent 62%),
+    linear-gradient(118deg,rgba(255,255,255,.30),transparent 34%)}
+@media (prefers-color-scheme: dark){.chatwrap::before{
+  background:radial-gradient(130% 360px at 16% -70px,rgba(255,255,255,.20),transparent 62%),
+    linear-gradient(118deg,rgba(255,255,255,.10),transparent 34%)}}
+/* floating top bar: side pills + centered Tabi avatar and name pill */
+.chathead{position:sticky;top:14px;margin:14px 14px 0;padding:0;gap:8px;
+  align-items:flex-start;background:none;border:none;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.headside{display:flex;gap:8px;align-items:center;flex:0 0 auto;padding-top:8px}
+.headbtn{min-height:44px;padding:0 14px;
+  -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+.chathead .who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+#mascotBtn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+#mascotBtn .mascot{width:52px}
+#mascotBtn .mascot-say{left:50%;top:calc(100% + 38px);transform:translate(-50%,4px) scale(.92)}
+#mascotBtn .mascot-say.show{transform:translate(-50%,0)}
+.namepill{margin-top:-13px;position:relative;z-index:2;text-align:center;
+  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55);
+  border-radius:999px;padding:5px 17px 6px}
+.chathead .who b{font-size:15px;line-height:1.25}
+.namepill>span{display:block;font-size:11px;color:var(--sub);line-height:1.35;white-space:nowrap}
+/* Muse-style messages: no per-message avatar, soft tail-less bubbles */
+.chat{padding:18px 16px 22px;gap:12px}
+.avatar{display:none}
+.bubble{border-radius:24px;padding:13px 16px;max-width:84%}
+.row.me .bubble{border-radius:24px;background:var(--user);color:var(--user-ink);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 10px 24px rgba(224,94,11,.20),inset 0 1px 0 rgba(255,255,255,.75)}
+.chips{padding-left:0}
+.chip{border-radius:999px;padding:10px 17px;background:var(--glass);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.scard{border-radius:24px}
+/* floating bottom input capsule with circular send + home indicator */
+.chatfoot{position:sticky;bottom:14px;margin:0 14px 14px;background:none;border:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.foot{width:fit-content;max-width:100%;margin:0 auto;padding:4px 13px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45)}
+.inputbar{margin-top:8px;align-items:center;gap:6px;padding:8px 8px 8px 18px;
+  background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:32px;
+  -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  box-shadow:0 18px 40px rgba(74,60,45,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4)}
+@media (prefers-color-scheme: dark){.inputbar{
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06)}}
+.inputbar:focus-within{box-shadow:0 18px 40px rgba(74,60,45,.16),0 0 0 2px rgba(255,122,26,.55),inset 0 1px 0 rgba(255,255,255,.95)}
+.inputbar input{background:transparent;border:none;outline:none;min-width:0;
+  padding:10px 4px;font-size:15.5px;color:var(--ink)}
+.send{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;font-size:20px;line-height:1;
+  background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 8px 20px rgba(224,94,11,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+@media (prefers-color-scheme: dark){.send{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.4)}}
+.homebar{width:134px;height:5px;border-radius:999px;margin:10px auto 0;
+  background:color-mix(in srgb,var(--ink) 28%,transparent)}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:0;padding:0}
+  .chatwrap{width:100%;margin:0;min-height:100dvh;border-radius:0;border:none;box-shadow:none}
+  .chatwrap::before{display:none}
+}
+@media (max-width:560px){
+  .chathead{top:10px;margin:10px 10px 0;gap:6px}
+  .headside{gap:6px;padding-top:6px}
+  .headbtn{min-height:40px;padding:0 9px;font-size:12px}
+  .langsel{padding-right:20px}
+  #mascotBtn{width:54px;height:54px}
+  #mascotBtn .mascot{width:44px}
+  .namepill{padding:4px 12px 5px}
+  .chathead .who b{font-size:13.5px}
+  .namepill>span{display:none}
+  .chat{padding:14px 12px 18px}
+  .bubble{max-width:88%}
+  .chatfoot{bottom:10px;margin:0 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
 @media (prefers-reduced-motion: reduce){
   .mascot .mbody,.mascot .eyes-open,.mascot .eyes-closed,.mascot .zz1,.mascot .zz2,.typing i{animation:none}
   .mascot .eyes-open{opacity:0}.mascot .eyes-closed{opacity:1}
@@ -338,18 +445,25 @@ a{color:var(--accent)}
   </aside>
   <main class="chatwrap">
     <div class="chathead">
-      <button class="mascot-btn" id="mascotBtn" type="button" aria-label="Tabi，tabetai 吉祥物"><span class="mascot-say"></span></button>
-      <div class="who"><b>tabet<span class="ai">ai</span> タベタイ</b><span id="headSub">日本餐廳推薦與訂位助理</span></div>
-      <button class="headbtn" id="infoBtn" type="button">說明</button><select class="headbtn langsel" id="langSel" aria-label="Language"><option value="zh-TW">繁中</option><option value="zh-CN">简中</option><option value="en">EN</option><option value="ja">日本語</option><option value="ko">한국어</option></select>
-      <button class="headbtn" id="resetBtn" type="button">重新開始</button>
+      <div class="headside">
+        <button class="headbtn" id="infoBtn" type="button">說明</button><select class="headbtn langsel" id="langSel" aria-label="Language"><option value="zh-TW">繁中</option><option value="zh-CN">简中</option><option value="en">EN</option><option value="ja">日本語</option><option value="ko">한국어</option></select>
+      </div>
+      <div class="who">
+        <button class="mascot-btn" id="mascotBtn" type="button" aria-label="Tabi，tabetai 吉祥物"><span class="mascot-say"></span></button>
+        <div class="namepill"><b>tabet<span class="ai">ai</span> タベタイ</b><span id="headSub">日本餐廳推薦與訂位助理</span></div>
+      </div>
+      <div class="headside">
+        <button class="headbtn" id="resetBtn" type="button">重新開始</button>
+      </div>
     </div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <div class="foot" id="footNote"></div>
       <form class="inputbar" id="inputForm">
         <input type="text" id="input" autocomplete="off" placeholder="試試：新宿燒肉，2個人">
-        <button class="send" id="sendBtn" type="submit">送出</button>
+        <button class="send" id="sendBtn" type="submit" aria-label="送出" title="送出">↑</button>
       </form>
+      <div class="homebar" aria-hidden="true"></div>
     </div>
   </main>
 </div>
@@ -691,7 +805,7 @@ function scrollDown(el,align){if(!interacted||holdScroll)return;
   el=el||chat.lastElementChild;if(!el)return;
   setTimeout(function(){
     var head=document.querySelector('.chathead'),foot=document.querySelector('.chatfoot');
-    var hh=head?head.offsetHeight:0,fh=foot?foot.offsetHeight:0;
+    var hh=head?head.offsetHeight+24:0,fh=foot?foot.offsetHeight+24:0;
     var r=el.getBoundingClientRect(),y=null;
     if(align==='start'){if(r.top<hh+6||r.top>window.innerHeight*0.55)y=window.scrollY+r.top-hh-10}
     else if(r.bottom>window.innerHeight-fh-10)y=window.scrollY+r.bottom-window.innerHeight+fh+14;
@@ -971,7 +1085,7 @@ function handleText(text){me(text);var s=text.toLowerCase();
 function applyLang(){document.documentElement.lang=lang;
   document.getElementById('headSub').textContent=t().headSub;
   document.getElementById('resetBtn').textContent=t().reset;
-  document.getElementById('sendBtn').textContent=t().send;
+  var sb=document.getElementById('sendBtn');sb.setAttribute('aria-label',t().send);sb.title=t().send;
   document.getElementById('input').placeholder=t().placeholder;
   document.getElementById('footNote').textContent=t().foot;
   document.getElementById('langSel').value=lang;
