@@ -5,111 +5,77 @@
   </picture>
 </p>
 
-# Tabetai: Tabelog restaurant discovery and booking assistance in Japan
+<p align="center"><strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a></p>
 
-Tabetai is an open-source Agent Skill for finding Japanese restaurants on
-Tabelog (食べログ) with Meta Muse. Compare restaurants, courses,
-and prices, and check published availability. Muse can assist with booking
-after you confirm. Claude Duet support is planned for a future release
-(coming soon) and is not available yet.
+# Tabetai
 
-Install by plain file copying from this repository (no release bundle
-needed) and follow the setup guide for your host. No date or budget is required for
-recommendations.
+Tabetai is an AI restaurant finder and booking assistant for Japan, built
+for Muse. It recommends, compares, and books Tabelog restaurants in your
+language.
 
 > “Recommend good sushi in Ginza.”
 
-## Supported hosts
+No date, party size, or budget is required to get recommendations. Just
+say what you want to eat and where.
 
-| Host | What to use it for | Get started |
-| --- | --- | --- |
-| **Meta Muse** | Ranked restaurant cards, comparison, and guided reservation workflow | [Install](INSTALL.md) |
-| **Claude Duet** | Coming soon — planned for a future release, not available yet | [Claude Duet (coming soon)](docs/integrations/claude-duet.md) |
+## Get started
+
+Paste this repository link to your Muse and say **“install Tabetai”**:
+
+    https://github.com/wayneclub/tabetai
+
+Your Muse copies the skill files into its own custom skills. Nothing is
+installed by running code from this repository, and your favorites,
+waitlist, and booking data stay in your own Muse. Then start a new
+conversation and ask for restaurants in your language.
+
+Agents and developers: see [INSTALL.md](INSTALL.md) for the exact file
+paths.
+
+## What it does
+
+- Ranked restaurant cards with photos, courses, prices, reviews, and
+  published availability, plus a side by side comparison card.
+- Honest ranking: rating, review count, value, distance, and your stated
+  preferences, allergies, and dislikes.
+- Guided booking on Tabelog's Japanese site after you confirm, with
+  seat only as the default, non smoking seats, and cancellation and
+  change terms stated before you agree.
+- Change, cancel, waitlist, and favorites, handled in chat.
+- User facing languages: Traditional Chinese, Simplified Chinese,
+  English, Japanese, and Korean.
 
 Tabelog is the only live provider. TableCheck is
-[planned](docs/integrations/tablecheck.md). ChatGPT Dot is paused and is not
-listed as a supported host.
+[planned](docs/integrations/tablecheck.md). Claude Duet support is
+coming soon and is not available yet.
 
-## Install the skill
+## Limits and privacy
 
-**Requirements:** Python 3.12+, standard library only, with permitted access
-to public Tabelog pages. These skill bundles do not require a separate MCP server.
+Public availability is preliminary, not a confirmed booking. Confirm
+seats, final prices, fees, and cancellation terms on the official
+booking page. Do not send passwords, one time codes, or payment details
+in chat. Login and card entry happen only on Tabelog's official pages.
 
-Installation is **plain file copying only** — no installer or build script
-from this repository is run to install it.
+**Booking records are private even without a name on them** (number,
+restaurant, date and time, party size, amounts, itinerary) and are
+never uploaded to GitHub or anywhere public. Examples and tests use
+entirely fictional data, and every push is scanned file by file before
+it goes out.
 
-**Meta Muse (copy-only install)**
+Third parties: card hero photos are enhanced via the wsrv.nl image
+proxy (the Tabelog image URL is sent there; no booking data). Google
+Maps and Google Calendar links send the restaurant or event details to
+Google only when you tap them. The Apple calendar button uses an .ics
+file uploaded to Muse's built in file storage as a public link that
+expires in about 48 hours, and anyone with the link can download it, so
+your Muse asks for approval before uploading; the same .ics is always
+attached in chat as a non expiring backup.
 
-Paste this repo link to your Muse and say "install Tabetai", or copy the
-files yourself:
-
-    rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
-    mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
-             ~/workspace/custom-skills/tabelog-booking/lib
-    cp /tmp/tabetai-src/integrations/muse/SKILL.md \
-       /tmp/tabetai-src/integrations/muse/DESIGN.md \
-       ~/workspace/custom-skills/tabelog-booking/
-    rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
-    cp -R /tmp/tabetai-src/src/tabetai \
-       ~/workspace/custom-skills/tabelog-booking/lib/
-    cp /tmp/tabetai-src/LICENSE ~/workspace/custom-skills/tabelog-booking/
-    cp /tmp/tabetai-src/src/tabetai/calendar/feed.py \
-       ~/workspace/custom-skills/tabelog-booking/bin/calendar_feed.py
-    cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
-       ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
-
-Every file already exists in this repo — install is copy-only, no code
-is written or run. See [INSTALL.md](INSTALL.md). Nothing is executed during install; the code
-first runs when you ask for recommendations. Copying only these paths
-preserves your existing favorites, waitlist, and booking data, and updating
-is the same copy again.
-
-**Claude Duet (coming soon)**
-
-Claude Duet support is planned for a future release and is **not available
-yet**. Do not download or upload any Duet bundle for now — an older bundle,
-if present on the releases page, is not the current version. Use the Meta
-Muse install above.
-
-**Run from a source checkout (developers)**
-
-    python3 tools/tabetai_cli.py --help
-    python3 -m unittest discover -s tests -v
+Tabetai is unofficial and not affiliated with Tabelog or Kakaku.com.
+Public page changes can affect parsing. [MIT License](LICENSE).
 
 ## For agents and contributors
 
 Start with [AGENTS.md](AGENTS.md) or [CONTRIBUTING.md](CONTRIBUTING.md).
-[Architecture](docs/architecture/README.md) describes how to add a provider
-or host without moving the shared core. The [documentation index](docs/README.md)
-covers conventions, [discoverability](docs/development/discoverability.md),
-performance, and integrations.
-
-Developer docs and code are in English. User-facing UI supports
-`zh-TW`, `zh-CN`, `en`, `ja`, and `ko`; restaurant names stay original; course/menu names are shown translated.
-
-## Limits and privacy
-
-Public availability is preliminary, not a confirmed booking. Missing or
-failed results do not mean sold out. Confirm seats, final prices, fees, and
-cancellation terms on the official booking page. Do not send passwords,
-one-time codes, or payment details in chat. User booking and favorite data
-are not part of the repository. **Booking records are private even without a name on them** (number, restaurant, date/time, party size, amounts, itinerary) and are never uploaded to GitHub or anywhere public; examples and tests use entirely fictional data, and every push is scanned file by file before it goes out.
-
-Good to know before your first booking: bookings default to **seat-only**
-(the recommended course on a card is a reference, not booked unless you ask
-to pre-book it); login is only needed when you actually book; change and
-cancellation fees are stated before you confirm; after booking you get an
-Apple/Google add-to-calendar choice plus an .ics attachment.
-
-Third parties: card hero photos are enhanced via the wsrv.nl image proxy
-(the Tabelog image URL is sent there; no booking data). Google Maps and
-Google Calendar links send the restaurant/event details to Google only when
-you tap them. The Apple calendar button uses an .ics file uploaded to
-Muse's built-in file storage as a public link that expires in about
-48 hours — anyone with the link can download it, so your Muse asks for
-approval before uploading; the same .ics is always attached in chat as a
-non-expiring backup. Passwords, sessions, and card numbers never pass
-through this project.
-
-Tabetai is unofficial and not affiliated with Tabelog or Kakaku.com.
-Public-page changes can affect parsing. [MIT License](LICENSE).
+[Architecture](docs/architecture/README.md) describes how to add a
+provider or host. Developer docs and code are in English.
