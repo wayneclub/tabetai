@@ -1,0 +1,17 @@
+{
+  "name": "Example Sushi Ginza",
+  "name_gloss": "範例壽司 銀座店",
+  "rating": 3.85,
+  "datetime": "2027-01-05（二）12:00 日本時間",
+  "party_seat": "2 位 ・ 吧台／禁菸",
+  "course": "午餐套餐 ¥5,000",
+  "total": "¥11,000（含稅・服務費）",
+  "booking_number": "EXAMPLE123",
+  "cancellation": "前一天起取消費 50%",
+  "service_charge": "10%",
+  "house_rules": ["請勿噴香水", "不可帶寵物"],
+  "dining_duration": "2 小時",
+  "address": "東京都中央区銀座1-1-1",
+  "phone": "03-0000-0000",
+  "notes": ["建議提早 10 分鐘抵達，遲到可能取消座位", "!!前一天起取消費 50%!!", "用餐時間 2 小時"]
+}

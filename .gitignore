@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+# user data / run outputs: never commit
+recommend-*/
+benchmark-*/
+scenario-*
+verify-new/
+calendar-test/
+booking-*.json
+booking-*.ics
+booking-success-card.html
+tabetai-*.json
+tabetai-calendar/
+dot-handoff.md
+hero-*.jpg
+tabemasu-*.json
+tabemasu-calendar/

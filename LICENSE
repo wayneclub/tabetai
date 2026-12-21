@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Wayne Wei
+Copyright (c) 2026 Wayne
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Attribution / 出處說明
+
+The interaction design of this skill (search and availability first, then a
+two-step booking confirmation through the user's own signed-in browser) was
+inspired by the open-source project tabelog-mcp by ingrid-wu
+(https://github.com/ingrid-wu/tabelog-mcp), also MIT licensed. No source
+code from that project is included; the HTTP client in bin/tabelog.py is an
+original implementation against Tabelog's public inbound-locale pages.
+
+本 skill 的互動流程設計（先搜尋查空位、再以使用者自己的登入瀏覽器兩步
+確認訂位）參考開源專案 tabelog-mcp（作者 ingrid-wu，
+https://github.com/ingrid-wu/tabelog-mcp，MIT 授權）。本專案未包含該
+專案的原始碼；bin/tabelog.py 為針對 Tabelog 公開 inbound locale 頁面的
+原創實作。
+
+This project is unofficial and not affiliated with Tabelog or Kakaku.com.
+本專案為非官方產品，與 Tabelog / Kakaku.com 無關。

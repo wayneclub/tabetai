@@ -1,0 +1,93 @@
+"""Tabetai presentation common."""
+
+import html as htmlmod
+import re
+
+from tabetai.localization.i18n import _lang, _normalize_place, _t
+from tabetai.localization.translate import parse_access, render_access, render_station
+from tabetai.domain.ranking import _dist
+
+
+def _esc(x): return htmlmod.escape(str(x or ""), quote=True)
+
+
+def _tel_html(phone):
+    """Phone as a tappable tel: link (opens the phone dialer). Japanese
+    numbers are normalized to +81 so dialing works from abroad; display
+    text stays as listed. Underlined so it reads as a link."""
+    if not phone: return None
+    digits = re.sub(r"[^0-9+]", "", str(phone))
+    if len(re.sub(r"[^0-9]", "", digits)) < 7: return None  # not a number (e.g. "unknown, awaiting info"): omit the row
+    if digits.startswith("0"): digits = "+81" + digits[1:]
+    return (f'<a href="tel:{_esc(digits)}" style="color:inherit;'
+            f'text-decoration:underline;text-underline-offset:3px">{_esc(phone)}</a>')
+
+
+def _markup_summary(text):
+    """Review-summary markup: **strength** = bold + pale-yellow highlighter (lower
+    half), !!weakness!! = soft red bold (no underline). Escape first, then span."""
+    t = _esc(text)
+    t = re.sub(r"!!(.+?)!!", r'<span class="hl-warn">\1</span>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r'<span class="hl-good">\1</span>', t)
+    return t
+
+
+def _walk_text(args, meters):
+    return _t(args, "walk", n=max(1, round(meters / 80)))  # 80m is about 1 minute, so 143m is about a 2-minute walk
+
+
+def _station_walk(args, r):
+    base = render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args))
+    d = _dist(r)
+    base = re.sub(r"\s*\d+\s*m\b", "", base).strip()
+    return f"{base} {_walk_text(args, d)}" if d else base
+
+
+_WALK_SVG = ('<svg width="14" height="14" style="width:14px;height:14px;flex:0 0 auto;display:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.2-2.1.6-3A7.3 7.3 0 0 0 19 13v-2a5.3 5.3 0 0 1-4.3-2.4l-1-1.6a2 2 0 0 0-1.7-1 2 2 0 0 0-1.2.4L6 9.6V15h2V11l1.8-2.1z"/></svg>')
+
+
+_FIRE_SVG = ('<svg width="14" height="14" style="width:14px;height:14px;flex:0 0 auto;display:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>')
+
+
+def _reviews_plus(n):
+    """Compact review count: round down to hundreds with + (800->800+, 547->500+,
+    284->200+); under 100 shows the exact number."""
+    return f"{n//100*100}+" if n and n >= 100 else str(n or "")
+
+
+def _station_walk_html(args, r):
+    base = render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args))
+    d = _dist(r)
+    if not d: return _esc(base)
+    mins = max(1, round(d/80))
+    far = " far" if mins > 20 else ""  # walks over 20 minutes are shown in red
+    return (f'{_esc(base)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap" title="{_esc(_walk_text(args, d))}">{_WALK_SVG}'
+            f'{_esc(_t(args, "walk_short", n=mins))}</span>')
+
+
+def _access_walk(args, access):
+    if not access: return access
+    if parse_access(access):  # structured: route/station/exit/minutes via template
+        return render_access(access, _lang(args))
+    access = _normalize_place(access, _lang(args))
+    access = re.sub(r"\s*(?:距离|距離)[^。]*?\d+\s*(?:米|m|メートル)", "", access)
+    access = re.sub(r"(\d+)\s*(?:米|メートル|m\b)", lambda m: _walk_text(args, int(m.group(1))), access)
+    return access.strip()
+
+
+def _service_charge_text(args, svc):
+    """Card info-row text: percent/amount note; explicit none shows "none";
+    unobtainable shows confirm-at-booking."""
+    if svc["has_service_charge"] is None: return _t(args, "avail_tbc")
+    if not svc["has_service_charge"]: return _t(args, "svc_none")
+    parts = []
+    for it in svc["items"]:
+        label = _t(args, it["label_key"])
+        if it["percent"] is not None:
+            v = f"{it['percent']:g}%"
+        elif it["amount_jpy"]:
+            v = f"¥{it['amount_jpy']:,}" + (_t(args, "per_person") if it["per_person"] else "")
+        else:
+            v = _t(args, "avail_tbc")
+        parts.append(f"{label} {v}" if it["type"] != "service" or len(svc["items"]) > 1 else v)
+    return "；".join(parts)

@@ -1,0 +1,89 @@
+"""Enforce inward dependencies and portability of the source/host split."""
+import ast
+import re
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+ROOT = Path(__file__).resolve().parents[1]
+PKG = ROOT / "src" / "tabetai"
+
+
+def dependencies(path):
+    root = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in ast.walk(root):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            if node.module == "tabetai":
+                yield from (f"tabetai.{name.name}" for name in node.names)
+            else:
+                yield node.module
+        elif isinstance(node, ast.Import):
+            yield from (name.name for name in node.names)
+
+
+class ArchitectureTest(TestCase):
+    def test_dependency_directions(self):
+        rules = {
+            "domain": {"domain"},
+            "ports": {"ports"},
+            "application": {"application","domain","ports","localization","storage"},
+            "providers": {"providers","ports","domain"},
+            "presentation": {"presentation","localization","domain","storage"},
+            "localization": {"localization"},
+            "calendar": {"calendar"},
+            "storage": {"storage"},
+        }
+        for layer, allowed in rules.items():
+            for file in (PKG/layer).rglob("*.py"):
+                for dep in dependencies(file):
+                    with self.subTest(file=file.relative_to(ROOT), dependency=dep):
+                        if dep.startswith("tabetai."):
+                            self.assertIn(dep.split(".")[1],allowed)
+
+    def test_bundle_runs_outside_the_repository(self):
+        with TemporaryDirectory() as tmp:
+            install = Path(tmp) / "installed"
+            result = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],
+                                    cwd=tmp, capture_output=True, text=True, check=True)
+            self.assertEqual(result.stderr, "")
+            paths = ["bin/tabelog.py", "bin/calendar_feed.py", "SKILL.md", "DESIGN.md",
+                     "lib/tabetai/presentation/muse/card.css",
+                     "lib/tabetai/presentation/muse/templates/recommendation.html",
+                     "lib/tabetai/localization/locale/strings.json"]
+            for name in paths:
+                self.assertTrue((install/name).is_file(), name)
+            self.assertFalse((install/"bin"/"tabetai").exists())
+            for script in ["tabelog.py","calendar_feed.py"]:
+                subprocess.run([sys.executable,str(install/"bin"/script),"--help"], cwd=tmp,
+                               capture_output=True, text=True, check=True)
+            second = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],
+                                    cwd=tmp, capture_output=True, text=True)
+            self.assertNotEqual(second.returncode, 0)
+            self.assertIn("new directory", second.stderr)
+
+
+class DocumentationTest(TestCase):
+    def test_paths_are_classified_indexed_and_have_live_relative_links(self):
+        docs = ROOT / "docs"
+        index = (docs / "README.md").read_text(encoding="utf-8")
+        names = {"architecture","development","integrations","operations","decisions"}
+        for path in docs.rglob("*.md"):
+            rel = path.relative_to(docs)
+            body = path.read_text(encoding="utf-8")
+            if rel != Path("README.md"):
+                self.assertIn(rel.parts[0], names)
+                self.assertEqual(len(rel.parts), 2)
+                if path.name != "README.md":
+                    pattern = r"[a-z0-9]+(?:-[a-z0-9]+)*\.md"
+                    if rel.parts[0]=="decisions":
+                        pattern = r"\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md"
+                    self.assertRegex(path.name, "^"+pattern+"$")
+                self.assertIn(f"]({rel.as_posix()})",index)
+            self.assertTrue(body.startswith("# "), rel)
+        for path in [*docs.rglob("*.md"),ROOT/"README.md",ROOT/"CONTRIBUTING.md"]:
+            body=path.read_text(encoding="utf-8")
+            for link in re.findall(r"\]\(([^\s)]+)\)", body):
+                if "://" not in link and not link.startswith("#"):
+                    self.assertTrue((path.parent/link.split("#",1)[0]).exists(), (path,link))

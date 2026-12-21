@@ -1,0 +1,55 @@
+# Development workflow
+
+## Before a change
+
+Identify the owning directory in [Architecture](../architecture/README.md).
+Keep provider evidence, domain policy, renderer behavior, and host wiring
+separate. Use a sanitized fixture to reproduce a bug; do not test by booking
+a restaurant. A CLI or output-schema change must specify its compatibility
+impact and migration, including how any old consumer still works.
+
+## Naming rules
+
+| Item | Rule | Example |
+| --- | --- | --- |
+| Python modules and functions | `snake_case`; name by purpose, not platform popularity | `classify_slot` |
+| Python types and protocols | `PascalCase`; name the capability and keep contracts provider-neutral | `VenueCatalog` |
+| Provider modules | Provider name within `providers/`; never add a provider as the project root | `providers/tabelog.py` |
+| Host adapters | Host name under `integrations/` and its matching renderer namespace | `integrations/muse/` |
+| Unit tests | `test_<subject>.py`; describe observable behavior in test names | `test_dependency_boundaries.py` |
+| Documentation filenames | Lowercase kebab-case; `README.md` is an index only | `muse-acceptance.md` |
+| Architecture decisions | `NNNN-decision-title.md`, one durable choice per document | `0001-provider-neutral-source-layout.md` |
+
+Name new files for their owner and behavior. Avoid `misc`, `common`, or
+`utils` as a dumping ground and avoid abbreviations that are not already part
+of a public contract. Existing compatibility names may remain unchanged.
+User-facing translations belong in locale resources. Developer prose,
+source comments, and new documentation are written in English; localized
+examples and cuisine names can remain in their original language.
+
+## Document classification
+
+- `docs/architecture/`: structural boundaries and extension contracts.
+- `docs/development/`: reproducible developer setup, conventions, and testing.
+- `docs/integrations/`: a provider or host's capabilities, setup, and acceptance.
+- `docs/operations/`: troubleshooting, performance budgets, and measured evidence.
+- `docs/decisions/`: context, decision, alternatives, and consequences for durable choices.
+
+Every new document starts with one H1, belongs to one category, and is linked
+from [the documentation index](../README.md). Keep one source of truth:
+link to the owning document rather than duplicating it. Mark proposals,
+known limitations, and what was actually measured. Update existing docs in
+the same change as a behavior or package-path change.
+
+## Verification
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/tabetai_cli.py --help
+python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
+(cd / && python3 /tmp/tabetai-muse-dev-check/bin/tabelog.py --help)
+```
+
+The bundle command refuses existing paths; use a fresh directory. Regression
+tests use fixtures and temporary folders. Host UI and live providers require
+separate, explicit verification. Use `git diff --check` before committing.

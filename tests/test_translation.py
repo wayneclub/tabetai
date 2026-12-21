@@ -1,0 +1,126 @@
+"""Three-layer localization tests: structured access templates, agent batch
+translation seed+overlay cache, generic linter, single-source glossary."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from tabetai.localization import translate as tr
+from tabetai.localization.i18n import GLOSSARY, _translate_dish
+
+
+class AccessTemplateTest(unittest.TestCase):
+    def test_hibiya_not_corrupted(self):
+        out = tr.render_access("東京Metro地鐵日比谷線東銀座站步行3分鐘", "zh-TW")
+        self.assertIn("日比谷線", out)
+        self.assertNotIn("日比穀", out)
+        self.assertTrue(out.endswith("東銀座站步行3分鐘"))
+
+    def test_mt_corruption_flagged_and_safety_netted(self):
+        src = "東京Metro地鐵日比穀線東銀座站步行3分鐘 距离東銀座 199 米"
+        self.assertIn("日比谷線", tr.render_access(src, "zh-TW"))
+        kinds = {i["type"] for i in tr.lint_text(src, "zh-TW", "access")}
+        self.assertIn("mt_line_name", kinds)
+        self.assertIn("simplified_chars", kinds)
+
+    def test_parse_structure(self):
+        p = tr.parse_access(
+            "・從東京地鐵丸之內線/銀座線/日比谷線「銀座」站（A5出口）步行6分鐘"
+            " ・JR「新橋」站（汐留口）步行12分鐘 距离東銀座 253 米")
+        self.assertEqual(p["distance_m"], 253)
+        self.assertEqual(p["segments"][0]["stations"], ["銀座"])
+        self.assertEqual(p["segments"][0]["exit"], "A5出口")
+        self.assertEqual(p["segments"][0]["walk_minutes"], 6)
+        self.assertIn("日比谷線", p["segments"][0]["route"])
+        self.assertEqual(p["segments"][1]["route"], "JR")
+        self.assertEqual(p["segments"][1]["stations"], ["新橋"])
+
+    def test_multi_station_and_en_template(self):
+        src = "[東京地鐵]東銀座車站、新富町車站步行3分鐘"
+        self.assertEqual(tr.render_access(src, "zh-TW"),
+                         "東京地鐵東銀座、新富町站步行3分鐘")
+        self.assertIn("3 min walk", tr.render_access(src, "en"))
+        self.assertNotIn("()", tr.render_access("銀座站步行3分鐘", "en"))
+
+    def test_station_template(self):
+        self.assertEqual(tr.render_station("東銀座車站 199m", "zh-TW"), "東銀座站")
+        self.assertEqual(tr.render_station("銀座車站", "en"), "銀座 Station")
+
+
+class BatchCacheTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["TABETAI_TRANSLATION_CACHE"] = str(
+            Path(self.tmp.name) / "overlay.json")
+        tr._local_cache = None
+
+    def tearDown(self):
+        os.environ.pop("TABETAI_TRANSLATION_CACHE", None)
+        tr._local_cache = None
+        self.tmp.cleanup()
+
+    def test_seed_hit_first_install(self):
+        # common vocabulary ships in the glossary seed: no agent tokens
+        self.assertEqual(tr.lookup("煮干", "zh-TW"), "小魚乾")
+        self.assertEqual(tr.lookup("和え玉", "zh-TW"), "拌麵加麵")
+        pending, stats = tr.collect_pending(
+            [("煮干SOBA", "course"), ("中華そば", "course")], "zh-TW")
+        self.assertEqual(pending, [])
+        self.assertEqual(stats["cache_hits"], 2)
+
+    def test_pending_dedup_and_overlay_roundtrip(self):
+        items = [("特製濃厚つけ麺大盛り", "course"),
+                 ("特製濃厚つけ麺大盛り", "menu_item")]
+        pending, stats = tr.collect_pending(items, "zh-TW")
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(stats["unique_strings"], 1)
+        tr.save_translations({"特製濃厚つけ麺大盛り": "特製濃郁沾麵大份"}, "zh-TW")
+        pending2, stats2 = tr.collect_pending(items, "zh-TW")
+        self.assertEqual(pending2, [])
+        self.assertEqual(stats2["cache_hits"], 1)
+        # export contains only local additions, seed untouched
+        extra = tr.export_local_additions()
+        self.assertEqual(extra["zh-TW"]["特製濃厚つけ麺大盛り"], "特製濃郁沾麵大份")
+        self.assertNotIn("煮干", extra.get("zh-TW", {}))
+
+    def test_local_overlay_wins_over_seed(self):
+        tr.save_translations({"煮干": "煮干魚乾"}, "zh-TW")
+        self.assertEqual(tr.lookup("煮干", "zh-TW"), "煮干魚乾")
+
+
+class LinterTest(unittest.TestCase):
+    def test_kana_simplified_mt_terms(self):
+        kinds = {i["type"] for i in tr.lint_text(
+            "禦徒町 煮干湯頭 和え玉 心斋桥", "zh-TW")}
+        self.assertTrue({"kana_residue", "simplified_chars",
+                         "mt_place_prefix", "untranslated_term"} <= kinds)
+
+    def test_clean_text_passes(self):
+        self.assertEqual(tr.lint_text("小魚乾湯頭配自製細麵", "zh-TW"), [])
+        self.assertEqual(tr.lint_text("中華拉麵", "zh-TW"), [])
+
+
+class GlossaryTest(unittest.TestCase):
+    def test_single_source_integrates_prior_fixes(self):
+        by_source = {e["source"]: e for e in GLOSSARY}
+        for src, zh in [("日比穀", "日比谷"), ("禦徒町", "御徒町"),
+                        ("禦堂筋", "御堂筋"), ("薰留口", "汐留口"),
+                        ("煮干", "小魚乾"), ("自家製", "自製"),
+                        ("和え玉", "拌麵加麵"), ("豚骨", "豬骨"),
+                        ("出汁", "高湯"), ("比內雞蕎麥中", "比內地雞蕎麥麵（中份）")]:
+            self.assertEqual(by_source[src]["zh-TW"], zh, src)
+        cats = {e["category"] for e in GLOSSARY}
+        self.assertTrue({"dish", "place", "place_mt_correction",
+                         "booking", "food_label", "pill_label"} <= cats)
+        self.assertGreaterEqual(len(GLOSSARY), 250)
+
+    def test_dictionary_built_from_glossary(self):
+        self.assertEqual(_translate_dish("煮干SOBA", "zh-TW"), "小魚乾蕎麥麵")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,338 @@
+"""Tabetai ranking."""
+
+import re
+
+from tabetai.domain.values import budget_low
+from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _avoid_course_hit
+
+
+# ---------- recommend (fixed pipeline: search -> rank -> cards, saves agent tokens) ----------
+# SCORE_WEIGHTS are fixed in code; the agent must not improvise them per run (formula in SKILL.md)
+GENRE_WORDS = {"sushi":["壽司","寿司","鮨"],"ramen":["拉麵","ラーメン"],
+  "yakiniku":["燒肉","焼肉"],"izakaya":["居酒屋"],"cafe":["咖啡","カフェ"],
+  "yakitori":["燒鳥","焼鳥","串燒"],"steak":["牛排","ステーキ"],
+  "italian":["義大利","イタリアン"],"washoku":["日本料理","和食"],
+  "teppanyaki":["鐵板燒","鉄板焼","鐵板"]}
+
+
+# Strict cuisine classification. Tabelog genre buckets are broad: the
+# yakiniku bucket also returns yakitori, Korean BBQ, churrasco, gyutan
+# specialists and buffets. They are different cuisines, not yakiniku:
+# yakiniku (焼肉) != yakitori (焼鳥) != Korean (韓国料理/サムギョプサル)
+# != gyutan specialist (牛タン専門, e.g. lemon-gyutan shops) != churrasco
+# (シュラスコ). Classification uses Tabelog's genre tokens (area_genre
+# after the slash, first token = primary genre). A place whose primary
+# genre is the asked cuisine stays even with sibling secondary tokens
+# (yakiniku + Korean secondary is still yakiniku); a sibling-primary
+# place is excluded from the top 10, not merely down-ranked, unless the
+# strict pool cannot fill the list (then relaxed with a note).
+GENRE_CATEGORIES = {
+  "yakiniku": ("燒肉", "焼肉", "焼き肉", "yakiniku"),
+  "yakitori": ("燒鳥", "焼鳥", "烤雞肉串", "串燒", "串焼", "yakitori"),
+  "korean": ("韓國料理", "韓国料理", "韓式烤肉", "韓國", "韓国", "サムギョプサル", "korean"),
+  "gyutan": ("牛舌", "牛タン", "gyutan"),
+  "churrasco": ("巴西烤肉", "巴西燒肉", "シュラスコ", "churrasco"),
+  "jingisukan": ("蒙古烤肉", "ジンギスカン", "成吉思汗"),
+  "buffet": ("西式自助餐", "自助餐", "ビュッフェ", "buffet"),
+  "steak": ("牛排", "ステーキ", "steak"),
+  "sushi": ("壽司", "寿司", "鮨", "sushi"),
+  "ramen": ("拉麵", "ラーメン", "ramen"),
+  "teppanyaki": ("鐵板燒", "鉄板焼", "teppanyaki"),
+  "italian": ("義大利", "イタリアン", "italian"),
+  "cafe": ("咖啡", "カフェ", "cafe"),
+  "seafood": ("海鮮", "魚介", "seafood"),
+  "shabu": ("涮涮鍋", "しゃぶしゃぶ", "shabu"),
+  "sukiyaki": ("壽喜燒", "すき焼き", "sukiyaki"),
+  "nabe": ("鍋物", "火鍋", "鍋", "nabe"),
+  "crab": ("螃蟹", "かに", "蟹", "crab"),
+  "dessert": ("甜點", "スイーツ", "dessert"),
+  "izakaya": ("居酒屋", "izakaya"),
+}
+_GENERIC_GENRES = ("居酒屋", "日本料理", "和食", "餐吧", "酒館", "料理", "washoku", "izakaya")
+
+
+def _genre_tokens(r, info=None):
+    tokens = []
+    ag = (r or {}).get("area_genre") or ""
+    if "/" in ag:
+        tokens += [t.strip() for t in re.split(r"[,、]", ag.split("/", 1)[1]) if t.strip()]
+    cuisine = (info or {}).get("cuisine") or ""
+    if cuisine:
+        tokens += [t.strip() for t in re.split(r"[,、/]", cuisine) if t.strip()]
+    return tokens
+
+
+def _token_category(token):
+    low = (token or "").lower()
+    for cat, words in GENRE_CATEGORIES.items():
+        if any(w.lower() in low for w in words):
+            return cat
+    return None
+
+
+def _genre_class(r, genre, info=None):
+    """{primary, tokens, category, sibling, strict_ok} for the asked genre.
+    strict_ok=False means a sibling cuisine (yakitori/Korean/churrasco/
+    gyutan/buffet when yakiniku was asked, etc.) that must not enter the
+    top 10 unless the strict pool runs short."""
+    tokens = _genre_tokens(r, info)
+    primary = tokens[0] if tokens else None
+    cats = [_token_category(t) for t in tokens]
+    primary_cat = cats[0] if cats else None
+    if not genre or genre not in GENRE_CATEGORIES or not tokens:
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": None, "strict_ok": True}
+    # name explicitly says a sibling cuisine without the asked cuisine
+    # (e.g. 韓國酒場 filed under yakiniku) -> sibling, whatever tokens say
+    _name = ((r or {}).get("name") or "").lower()
+    if not any(w.lower() in _name for w in GENRE_CATEGORIES[genre]):
+        for cat, words in GENRE_CATEGORIES.items():
+            if cat != genre and cat in ("yakitori", "korean", "gyutan", "churrasco") \
+                    and any(w.lower() in _name for w in words):
+                return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                        "sibling": cat, "strict_ok": False}
+    if primary_cat == genre:
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": None, "strict_ok": True}
+    if primary_cat and primary_cat != genre and primary_cat not in ("izakaya", "washoku") and not any(primary.startswith(g) for g in _GENERIC_GENRES):
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": primary_cat, "strict_ok": False}
+    # primary is generic (izakaya/washoku/...): keep only when the asked
+    # cuisine is present and no sibling cuisine is; a yakitori place filed
+    # under izakaya with yakiniku as a minor token is still yakitori.
+    sibling = next((c for c in cats if c and c != genre and c not in ("izakaya", "washoku")), None)
+    if genre in cats and not sibling:
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": None, "strict_ok": True}
+    if sibling:
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": sibling, "strict_ok": False}
+    # asked cuisine absent from genre tokens: check the name before excluding
+    name = ((r or {}).get("name") or "").lower()
+    if any(w.lower() in name for w in GENRE_CATEGORIES[genre]):
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": None, "strict_ok": True}
+    return {"primary": primary, "tokens": tokens, "category": primary_cat,
+            "sibling": "other", "strict_ok": False}
+
+
+def _dist(r):
+    m = re.search(r"(\d+)\s*m\b", r.get("area_genre") or "")
+    return int(m.group(1)) if m else None
+
+
+def _meal_service(r, info=None):
+    """Infer which meals are served from lunch/dinner budgets, the lunch menu, and
+    course meal tags. only_* only when a single meal is served; weak signal = unknown."""
+    info = info or {}
+    courses = info.get("courses") or []
+    lunch = bool(r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+                 or info.get("lunch_menu") or any(c.get("meal") == "lunch" for c in courses))
+    dinner = bool(budget_low(r.get("budget_dinner"))
+                  or any(c.get("meal") == "dinner" for c in courses))
+    if lunch and not dinner: return "only_lunch"
+    if dinner and not lunch: return "only_dinner"
+    if lunch and dinner: return "both"
+    return "unknown"
+
+
+def _query_meal(args):
+    return getattr(args, "meal", None) or ("lunch" if (args.time or "12:00") < "15:00" else "dinner")
+
+
+def _bayes_rating(r, mean=3.4, m=100):
+    """Bayesian weighted rating: few reviews shrink toward the pool mean C,
+    so a high rating on a handful of reviews cannot inflate the score.
+    (v/(v+m))*R + (m/(v+m))*C，m=100。"""
+    v = r.get("reviews") or 0
+    rating = r.get("rating") or mean
+    return (v / (v + m)) * rating + (m / (v + m)) * mean
+
+
+def _meal_budget_low(r, meal):
+    """Budget low end for the queried meal (dinner queries must not be
+    priced against lunch budgets: a ¥6,000 dinner course looked terrible
+    value next to a ¥2,000 lunch median, and a place with no course price
+    won on neutral value)."""
+    if meal == "dinner":
+        return budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low")
+    return r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+
+
+def _score_ctx(pool, meal="lunch"):
+    ratings = [r["rating"] for r in pool if r.get("rating")]
+    prices = sorted(p for p in (_meal_budget_low(r, meal) for r in pool) if p)
+    median = prices[len(prices)//2] if prices else None
+    return {"mean_rating": sum(ratings)/len(ratings) if ratings else 3.4,
+            "price_median": median, "prices": prices}
+
+
+# Value-first: Bayesian rating 35% + value 20% (price advantage 70% + rating
+# quality 30%; not simply cheapest-wins). Bookable slot is only 5%, and unknown
+# availability gets a neutral 0.5 instead of a penalty (unknown is not "full";
+# confirm on the Japanese site after picking). The view bonus is outside the
+# weights: +2 only when the user explicitly asks for a view/night view
+# (--prefer-view), never by default.
+VIEW_BONUS = 2
+
+
+SCORE_WEIGHTS = {"bayes_rating": .35, "reviews_log": .10, "recent_reviews": .10,
+                 "price_value": .20, "distance": .05, "availability": .05,
+                 "meal_match": .05, "genre_match": .05, "awards": .05}
+
+
+def _clamp01(x): return max(0.0, min(1.0, x))
+
+
+def _score_parts(r, args, price=None, ctx=None, info=None):
+    """Each component normalized to 0-1 (missing data = neutral 0.5, never
+    invented), fixed weights summed x100: Bayesian rating .35 / log reviews .10 /
+    recent reviews .10 / value .20 (price advantage .7 + rating quality .3) /
+    distance decay .05 / bookable slot .05 (unknown availability neutral 0.5) /
+    meal match .05 / cuisine match .05 / badges .05."""
+    import math
+    ctx = ctx or {}; info = info or {}
+    bayes = _bayes_rating(r, ctx.get("mean_rating") or 3.4)
+    parts = {"bayes_rating": _clamp01((bayes - 3.0) / 0.8)}
+    parts["reviews_log"] = _clamp01(math.log10(1 + (r.get("reviews") or 0)) / math.log10(1001))
+    recent = [x["rating"] for x in (info.get("reviews_recent") or []) if x.get("rating")]
+    parts["recent_reviews"] = _clamp01((sum(recent)/len(recent) - 2.5) / 2) if recent else 0.5
+    p = price if price is not None else _meal_budget_low(r, _query_meal(args))
+    prices = ctx.get("prices") or []
+    if p and prices:
+        pct = sum(1 for x in prices if x < p) / len(prices)  # price percentile (higher = pricier)
+        value = 1 - pct
+    elif p and ctx.get("price_median"):
+        value = _clamp01(1.25 - 0.5 * (p / ctx["price_median"]))
+    else:
+        value = 0.5
+    if args.budget:
+        fit = (1.0 if p and p <= args.budget else
+               max(0.0, 1 - 2 * (p - args.budget) / args.budget) if p else 0.2)
+        value = 0.8 * fit + 0.2 * value
+    # value is not cheapest-wins: price advantage 70% + Bayesian rating quality 30%
+    parts["price_value"] = _clamp01(0.7 * value + 0.3 * parts["bayes_rating"])
+    d = _dist(r)
+    parts["distance"] = math.exp(-max(1, round(d/80)) / 10) if d is not None else 0.5
+    times = r.get("available_times") or []
+        # unknown availability (pool filler / no online booking yet) gets a
+        # neutral 0.5, not treated as full; known other slots without the
+        # target slot get 0.4
+    parts["availability"] = (1.0 if args.time and args.time in times else
+                             0.4 if times else 0.5)
+    svc = _meal_service(r, info)
+    parts["meal_match"] = (0.0 if svc in ("only_lunch", "only_dinner")
+                           and svc != "only_" + _query_meal(args) else
+                           0.7 if svc == "unknown" else 1.0)
+    # strict cuisine match from Tabelog genre tokens (primary genre):
+    # sibling cuisines (yakitori/Korean/churrasco/gyutan for yakiniku)
+    # score 0 and are excluded from the top 10 by the pipeline filter.
+    if args.genre:
+        gc = _genre_class(r, args.genre, info)
+        parts["genre_match"] = 1.0 if gc["category"] == args.genre else (0.8 if gc["strict_ok"] else 0.0)
+    else:
+        parts["genre_match"] = 0.5
+    awards = info.get("awards") or []
+    parts["awards"] = 1.0 if awards else 0.3
+    return parts
+
+
+def _score(r, args, price=None, ctx=None, info=None):
+    parts = _score_parts(r, args, price, ctx, info)
+    return round(100 * sum(SCORE_WEIGHTS[k] * parts[k] for k in SCORE_WEIGHTS), 1)
+
+
+_DRINK_ONLY_WORDS = ("飲み放題", "無限暢飲", "飲料暢飲", "ドリンクバー", "drink bar")
+_FOOD_COURSE_WORDS = ("套餐", "コース", "セット", "燒肉", "焼肉", "料理", "宴會", "宴会",
+                      "品", "道菜", "食べ放題", "吃到飽", "おまかせ", "壽司", "寿司")
+_SEAT_ONLY_WORDS = ("僅訂位", "僅限座位", "席のみ", "座席のみ", "seat only")
+
+
+def _is_drink_or_seat_only(name):
+    """Drink-only (all-you-can-drink with no food) and seat-only entries are
+    not a recommended course: picking the cheapest one (e.g. ¥1,470 drink
+    plan) misstates the price and inflates the value score."""
+    n = name or ""
+    if any(w in n for w in _SEAT_ONLY_WORDS):
+        return True
+    return (any(w in n for w in _DRINK_ONLY_WORDS)
+            and not any(w in n for w in _FOOD_COURSE_WORDS))
+
+
+def _pick_course(courses, meal, budget, no_raw=False, avoid=()):
+    pool = [c for c in courses if (c.get("price_jpy") or 0) >= 1000]  # under 1000 is usually a deposit/placeholder course
+    food_pool = [c for c in pool if not _is_drink_or_seat_only(c.get("name"))]
+    if food_pool:
+        pool = food_pool
+    # Prefer set/course-like entries over a single dish listed as a course
+    # (e.g. a ¥2,500 beef rice bowl beating the ¥5,000 yakiniku set on price
+    # alone misstates what booking there costs).
+    set_pool = [c for c in pool if any(w in (c.get("name") or "")
+                                       for w in _FOOD_COURSE_WORDS)]
+    if set_pool:
+        pool = set_pool
+    meal_pool = [c for c in pool if c.get("meal") in (meal, None)] or pool
+    if not meal_pool: return None
+    within = [c for c in meal_pool if budget and c["price_jpy"] <= budget]
+    cand = within or meal_pool
+    if no_raw or avoid:  # cooked / avoided-ingredient-free courses first: raw or avoided courses rank last
+        def _raw_key(c):
+            t = (c.get("name") or "") + (c.get("summary") or "")
+            raw = any(w in t for w in _RAW_WORDS + _RAW_PRIMARY_WORDS)
+            cooked = any(w in t for w in _COOKED_WORDS)
+            av = _avoid_course_hit(t, avoid)
+            return (1 if av else 0, 1 if no_raw and raw and not cooked else 0, c["price_jpy"])
+        return min(cand, key=_raw_key)
+    return min(cand, key=lambda c: c["price_jpy"])
+
+
+def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, avoid=()):
+    """Menu fallback when there are no online courses: pick the set-like item
+    closest to the budget/meal, tag source=menu_fallback, and label the card
+    "menu set, confirm at booking". Never show a "check the original page"
+    message that dumps the work on the user."""
+    junk = ("備註", "可按", "增量", "【牛排】", "注意事項")
+    cands, seen = [], set()
+    for src, items in (("lunch", info.get("lunch_menu") or []), ("menu", info.get("menu") or [])):
+        for m in items:
+            n = (m.get("name") or "").strip()
+            if not n or n in seen or any(j in n for j in junk): continue
+            seen.add(n); cands.append((src, m))
+    if not cands: return None
+    priced = [(src, m) for src, m in cands if (m.get("price_jpy") or 0) >= 1000]
+    # No set-like item at a course-like price (e.g. a yakitori menu of ¥300
+    # skewers): return None so the Recommended box is omitted (empty-section
+    # rule) instead of presenting a single skewer as the plan and inflating
+    # the value score with its price.
+    if not priced: return None
+    pool = priced
+    set_words = ("套餐", "コース", "セット", "course", "set", "ランチ", "午餐", "ディナー", "晚餐", "おまかせ", "廚師推薦")
+    meal_words = {"lunch": ("午餐", "ランチ", "lunch"), "dinner": ("晚餐", "ディナー", "dinner")}
+    other = "dinner" if meal == "lunch" else "lunch"
+    target = budget or ref_price
+    def key(item):
+        src, m = item; n = m["name"].lower(); price = m.get("price_jpy") or 0
+        score = 0
+        if any(w in n for w in set_words): score -= 40
+        if any(w in n for w in ("牛排", "沙朗", "里脊", "菲力", "ステーキ", "steak")): score -= 15
+        if any(w in n for w in ("車蝦", "扇貝", "前菜", "甜點", "飲料", "沙拉", "湯")) and not any(w in n for w in set_words): score += 20
+        if any(w in n for w in meal_words.get(meal, ())): score -= 30
+        if any(w in n for w in meal_words.get(other, ())): score += 30
+        if no_raw:  # cooked first: raw items heavily penalized, cooked items bonused
+            if any(w in n for w in _RAW_WORDS + _RAW_PRIMARY_WORDS): score += 60
+            if any(w in n for w in _COOKED_WORDS): score -= 20
+        if avoid and _avoid_course_hit(m["name"] + " " + (m.get("desc") or ""), avoid):
+            score += 80  # avoided-ingredient items heavily penalized; pick a set without it
+        if src == "lunch" and meal == "lunch": score -= 10
+        if target and price:
+            score += abs(price - target) / target * 50
+            if budget and price > budget: score += 20
+        elif price:
+            score += min(price, 20000) / 2000  # no budget/reference price: prefer cheaper, all else equal
+        else:
+            score += 25
+        return score
+    src, m = min(pool, key=key)
+    return {"name": m["name"], "price_jpy": m.get("price_jpy"), "meal": meal,
+            "summary": m.get("desc"), "photo_url": m.get("photo_url"),
+            "source": "menu_fallback"}

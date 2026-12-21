@@ -1,0 +1,184 @@
+"""Tabetai cli."""
+
+import argparse
+import json
+import sys
+
+from tabetai.application.availability import vacancy
+from tabetai.localization.i18n import DEFAULT_LANG
+from tabetai.presentation.muse.compare import _write_compare, compare
+from tabetai.presentation.muse.favorites import render_favorites
+from tabetai.presentation.muse.receipt import success_card
+from tabetai.presentation.muse.recommendation import _render_card, render_summaries, render_translations
+from tabetai.localization.translate import export_local_additions
+from tabetai.providers import tabelog
+from tabetai.application.recommendation import recommend
+from tabetai.application.snapshot import run_search
+from tabetai.application.workspace import favorite, waitlist
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("search", help="search by area/keyword/genre, filter by rating, optional vacancy filter")
+    s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
+    s.add_argument("--keyword", help="keyword, e.g. a restaurant name or cuisine word")
+    s.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
+    s.add_argument("--min-rating", type=float, default=3.6)
+    s.add_argument("--vacancy-date", help="YYYY-MM-DD, enables the vacancy filter")
+    s.add_argument("--vacancy-time", help="HH:MM")
+    s.add_argument("--people", type=int)
+    s.add_argument("--pages", type=int, default=1)
+    s.add_argument("--limit", type=int, default=10)
+    s.add_argument("--max-lunch-budget", type=int, help="max lunch-budget low end (JPY)")
+    s.add_argument("--locale", default="tw", choices=["tw", "en"])
+    snapshot = s.add_mutually_exclusive_group()
+    snapshot.add_argument("--snapshot", metavar="FILE", help="read a recent local directory snapshot only")
+    snapshot.add_argument("--save-snapshot", metavar="FILE", help="save a live directory search for later local use")
+
+    d = sub.add_parser("detail", help="one restaurant in detail")
+    d.add_argument("--url", required=True, help="restaurant URL (the url from search results)")
+    d.add_argument("--locale", default="tw", choices=["tw", "en"])
+
+    c = sub.add_parser("card", help="info-card material: courses/photos/reviews/menu")
+    c.add_argument("--url", required=True)
+    c.add_argument("--reviews", type=int, default=3)
+    c.add_argument("--locale", default="tw", choices=["tw", "en"])
+
+    g = sub.add_parser("gallery", help="fetch photos only for a selected restaurant")
+    g.add_argument("--url", required=True)
+    g.add_argument("--locale", default="tw", choices=["tw", "en"])
+
+    rc = sub.add_parser("recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary")
+    rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
+    rc.add_argument("--keyword", help="keyword")
+    rc.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
+    rc.add_argument("--date", help="YYYY-MM-DD")
+    rc.add_argument("--time", help="HH:MM")
+    rc.add_argument("--people", type=int, default=None)
+    rc.add_argument("--min-rating", type=float, default=3.6, help="default rating threshold (auto-relaxed stepwise with a note when short)")
+    rc.add_argument("--min-reviews", type=int, default=200, help="default review-count threshold (auto-relaxed stepwise with a note when short)")
+    rc.add_argument("--budget", type=int, default=None, help="per-person budget cap (JPY, optional; omitted = value judged against the same-area/same-cuisine price median)")
+    rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
+    rc.add_argument("--limit", type=int, default=5)
+    rc.add_argument("--preview-only", action="store_true", help="fast first paint: search-list preview cards only (<3s target), no enrichment; run again without it in the background for full cards")
+    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=7,
+                    help="days of slot preview for primary cards; use 1 for a faster first pass")
+    rc.add_argument("--out-dir", default="recommend-out", help="output directory for card HTML and summary")
+    rc.add_argument("--prefer-view", action="store_true", help="only when the user explicitly asks for a view/night view: view signals add points; off by default")
+    rc.add_argument("--prefer-vegetarian", action="store_true", help="only when the user asks for vegetarian: vegetarian signals add points and a pill; off by default")
+    rc.add_argument("--ayce", choices=["only", "exclude", "any"], default="any", help="all-you-can-eat (food, 食べ放題) hard filter: only = ranking contains ONLY food-AYCE places (drink-only 飲み放題 does not count), exclude = no food-AYCE places, any = mixed and labeled. Ask the user first for AYCE-common cuisines (yakiniku etc.); see SKILL.md")
+    rc.add_argument("--prefer", help="user preference conditions, comma-separated, order = importance (earlier weighs more): view/vegetarian/ayce/quiet/private_room/non_smoking/counter/date/celebration/child_friendly (aliases in several languages also accepted). Matched adds points, unmatched never subtracts, no hard filter; no-raw is a penalty condition")
+    rc.add_argument("--no-raw", action="store_true", help="only when the user does not eat raw food: raw-focused places (sushi/sashimi) are heavily penalized, cooked courses preferred, card flagged; also via --prefer no-raw. Not mentioned = off")
+    rc.add_argument("--avoid", help="ingredients the user does not eat (dislike, not allergy), comma-separated (e.g. beef,lamb,pork,fish; aliases in several languages accepted): places built around them are penalized and flagged, courses avoiding them preferred, Japanese booking note attached; not mentioned = off")
+    rc.add_argument("--allergy", help="user allergens, comma-separated (e.g. shrimp,peanut; aliases in several languages accepted): detects the ingredient in menu/courses or category risk such as seafood restaurants, card warning plus Japanese booking note; not mentioned = not detected")
+    rc.add_argument("--review-summaries", help="review-summaries JSON file (optional; injected while generating cards)")
+    rc.add_argument("--locale", default="tw", choices=["tw", "en"])
+    rc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language (restaurant/course names stay original)")
+
+    rs = sub.add_parser("render-summaries", help="inject review-summary JSON into generated cards")
+    rs.add_argument("--summary", required=True, help="path to recommend-summary.json")
+    rs.add_argument("--summaries", required=True, help="summaries JSON: {rank or restaurant name: 1-2 sentence summary}, in the user's language")
+    rs.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="compare-card UI language; defaults to the language recorded in the summary")
+    rs.add_argument("--translations", help="agent batch-translations JSON (optional; injected together with summaries)")
+
+    rt = sub.add_parser("render-translations", help="inject the agent's one batch translation of strings-to-translate.json into cards + local overlay cache (mandatory before presenting full cards)")
+    rt.add_argument("--summary", required=True, help="path to recommend-summary.json")
+    rt.add_argument("--translations", required=True, help="translations JSON: {source or id: translation}")
+    rt.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko"])
+
+    et = sub.add_parser("export-translations", help="export local overlay additions in seed format, to contribute back to the repo seed cache")
+    et.add_argument("--out", help="output JSON path (default: stdout only)")
+
+    cp = sub.add_parser("compare", help="compare for the user: build one polished compare card from a recommend summary (five rows + best markers + pick-for-me), returns pick = highest-ranked online-bookable place")
+    cp.add_argument("--summary", required=True, help="path to recommend-summary.json")
+    cp.add_argument("--summaries", help="review-summaries JSON (optional, for reasons; defaults to review-summaries.json beside the summary)")
+    cp.add_argument("--out-dir", help="compare-card output directory (default: beside the summary)")
+    cp.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
+
+    fv = sub.add_parser("favorite", help="favorite restaurants: add/list/remove/compare (user workspace only)")
+    fv.add_argument("--file", help="favorites file path (default ~/workspace/tabetai-favorites.json)")
+    fsub = fv.add_subparsers(dest="fav_cmd", required=True)
+    fa = fsub.add_parser("add"); fa.add_argument("--summary", required=True); fa.add_argument("--rank", type=int, required=True)
+    fsub.add_parser("list")
+    fr = fsub.add_parser("remove"); fr.add_argument("--index", type=int); fr.add_argument("--name")
+    fc = fsub.add_parser("compare"); fc.add_argument("--out-dir", default="recommend-out"); fc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
+
+    v = sub.add_parser("vacancy", help="check seats for a restaurant on a date/time/party size")
+    v.add_argument("--name", help="restaurant name")
+    v.add_argument("--url", help="restaurant URL (used to match the id)")
+    v.add_argument("--id", help="restaurant id")
+    v.add_argument("--area", help="area, to narrow same-named places")
+    v.add_argument("--date", required=True, help="YYYY-MM-DD")
+    v.add_argument("--time", help="HH:MM")
+    v.add_argument("--people", type=int, default=2)
+    v.add_argument("--days", type=int, choices=range(1, 8), default=1,
+                   help="check up to seven days for the selected restaurant")
+    v.add_argument("--locale", default="tw", choices=["tw", "en"])
+
+
+    sc = sub.add_parser("success-card", help="booking-success card from booking JSON (fixed template, see integrations/muse/DESIGN.md)")
+    sc.add_argument("--booking-json", required=True, help="booking JSON file (fields documented in render_success_card)")
+    sc.add_argument("--out", default="booking-success-card.html", help="output HTML path")
+    sc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
+
+    wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP; book only after user confirmation)")
+    wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
+    wl.add_argument("--locale", default="tw", choices=["tw", "en"])
+    wsub = wl.add_subparsers(dest="wait_cmd", required=True)
+    wa = wsub.add_parser("add"); wa.add_argument("--name", required=True); wa.add_argument("--url"); wa.add_argument("--area"); wa.add_argument("--date", required=True); wa.add_argument("--time"); wa.add_argument("--people", type=int, default=2); wa.add_argument("--plan"); wa.add_argument("--note")
+    wsub.add_parser("list")
+    wc = wsub.add_parser("check"); wc.add_argument("--index", type=int)
+    wr = wsub.add_parser("remove"); wr.add_argument("--index", type=int); wr.add_argument("--name")
+
+    args = ap.parse_args()
+    # input validation: fail with a clear message, never silently misrun
+    import re as _re
+    def _bad(msg): ap.error(msg)
+    for _f in ("people", "limit", "pages", "budget", "min_reviews", "max_lunch_budget", "reviews"):
+        _v = getattr(args, _f, None)
+        if _v is not None and _v < (0 if _f in ("budget", "min_reviews") else 1):
+            _bad(f"--{_f.replace('_','-')} must be positive")
+    for _f in ("date", "vacancy_date"):
+        _v = getattr(args, _f, None)
+        if _v and not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v): _bad(f"--{_f.replace('_','-')} must be YYYY-MM-DD")
+    for _f in ("time", "vacancy_time"):
+        _v = getattr(args, _f, None)
+        if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v): _bad(f"--{_f.replace('_','-')} must be HH:MM")
+    if args.cmd == "recommend":
+        args.people_assumed = args.people is None
+        if args.people is None: args.people = 2
+        args.time_assumed = not args.time
+    def check_availability(options):
+        return vacancy(options, catalog=tabelog.create_catalog())
+
+    def _render_summaries(options):
+        out = {}
+        if getattr(options, "translations", None):
+            out["translations"] = render_translations(options)
+        out.update(render_summaries(options))
+        return out
+    def _export_translations(options):
+        data = export_local_additions()
+        if options.out:
+            with open(options.out, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        return {"exported_entries": sum(len(v) for v in data.values()),
+                "out": options.out, "translations": data}
+    fn = {
+        "search": lambda options: run_search(options, tabelog.search),
+        "detail": tabelog.detail, "card": tabelog.card, "gallery": tabelog.gallery,
+        "vacancy": check_availability,
+        "recommend": lambda options: recommend(
+            options, catalog=tabelog.create_catalog(), render_card=_render_card, write_compare=_write_compare),
+        "render-summaries": _render_summaries, "render-translations": render_translations,
+        "export-translations": _export_translations, "compare": compare,
+        "favorite": lambda options: favorite(options, render_favorites=render_favorites),
+        "waitlist": lambda options: waitlist(options, check_availability=check_availability),
+        "success-card": success_card,
+    }[args.cmd]
+    try:
+        print(json.dumps(fn(args), ensure_ascii=False, indent=2))
+    except Exception as e:
+        print(json.dumps({"error": str(e)}, ensure_ascii=False)); sys.exit(1)

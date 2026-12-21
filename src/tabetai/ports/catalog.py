@@ -1,0 +1,34 @@
+"""Provider interfaces and normalized search inputs."""
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class SearchQuery:
+    area: str | None = None
+    keyword: str | None = None
+    genre: str | None = None
+    vacancy_date: str | None = None
+    vacancy_time: str | None = None
+    people: int | None = None
+    pages: int = 1
+    limit: int = 20
+    locale: str = "tw"
+    min_rating: float | None = None
+    max_lunch_budget: int | None = None
+
+
+class Catalog(Protocol):
+    """One provider's lookup contract; no ranking, rendering or booking writes."""
+
+    def search(self, query: SearchQuery) -> list[dict]: ...
+    def detail(self, url: str, locale: str) -> dict: ...
+    def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True) -> dict: ...
+    def gallery(self, venue: dict, locale: str) -> dict: ...
+
+
+class VenueCatalog(Catalog, Protocol):
+    """Optional availability capability for a provider-specific venue URL."""
+
+    def restaurant_id(self, url: str) -> str | None: ...
+    def booking_link(self, url: str, locale: str) -> str | None: ...

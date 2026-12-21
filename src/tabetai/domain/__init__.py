@@ -1,0 +1,1 @@
+"""domain components for Tabetai."""

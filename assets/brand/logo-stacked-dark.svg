@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1320" viewBox="0 0 1200 1320"><rect width="1200" height="1320" fill="#3E3B3A"/><g transform="translate(160,90) scale(1.1)"><g id="mascot">
+  <defs><clipPath id="salmon-clip-darks"><path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z"/></clipPath></defs>
+  <text x="118" y="118" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" font-size="64" font-weight="700" fill="#8A8178" transform="rotate(-14 118 118)">z</text>
+  <text x="168" y="82" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" font-size="44" font-weight="700" fill="#8A8178" transform="rotate(-14 168 82)">z</text>
+  <path d="M150 288 Q400 214 650 288 Q662 432 522 482 Q400 518 278 482 Q138 432 150 288 Z" fill="#FFFFFF" stroke="#D8D0C8" stroke-width="6"/>
+  <path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z" fill="#FF7A1A"/>
+  <g clip-path="url(#salmon-clip-darks)" fill="none" stroke="#E05E0B" stroke-width="15" opacity="0.5" stroke-linecap="round">
+    <path d="M250 130 Q205 220 215 325"/><path d="M390 108 Q345 210 355 300"/><path d="M525 112 Q485 205 500 292"/>
+  </g>
+  <g fill="none" stroke="#35302C" stroke-width="7" stroke-linecap="round">
+    <path d="M335 368 Q355 384 375 368"/><path d="M425 368 Q445 384 465 368"/><path d="M392 388 Q400 394 408 388"/>
+  </g>
+  <ellipse cx="318" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+  <ellipse cx="482" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+</g></g><g transform="translate(600,1020)"><g id="wordmark" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" text-anchor="middle"><text x="-300" y="0" font-size="190" font-weight="900" fill="#F5EFE8">タ</text><text x="-100" y="0" font-size="190" font-weight="900" fill="#F5EFE8">ベ</text><text x="100" y="0" font-size="190" font-weight="900" fill="#F5EFE8">タ</text><text x="300" y="0" font-size="190" font-weight="900" fill="#FF7A1A">イ</text>
+  <text x="18" y="100" font-size="62" font-weight="700" letter-spacing="14" text-anchor="end" fill="#F5EFE8">tabet</text>
+  <text x="32" y="100" font-size="62" font-weight="700" letter-spacing="14" text-anchor="start" fill="#FF7A1A">ai</text>
+</g></g></svg>

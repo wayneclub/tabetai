@@ -1,0 +1,1 @@
+"""localization components for Tabetai."""
