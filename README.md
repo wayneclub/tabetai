@@ -29,9 +29,6 @@ installed by running code from this repository, and your favorites,
 waitlist, and booking data stay in your own Muse. Then start a new
 conversation and ask for restaurants in your language.
 
-Agents and developers: see [INSTALL.md](INSTALL.md) for the exact file
-paths.
-
 ## What it does
 
 - Ranked restaurant cards with photos, courses, prices, reviews, and
@@ -45,9 +42,8 @@ paths.
 - User facing languages: Traditional Chinese, Simplified Chinese,
   English, Japanese, and Korean.
 
-Tabelog is the only live provider. TableCheck is
-[planned](docs/integrations/tablecheck.md). Claude Duet support is
-coming soon and is not available yet.
+Tabelog is the only live provider. TableCheck is planned. Claude Duet
+support is coming soon and is not available yet.
 
 ## Limits and privacy
 
@@ -56,26 +52,17 @@ seats, final prices, fees, and cancellation terms on the official
 booking page. Do not send passwords, one time codes, or payment details
 in chat. Login and card entry happen only on Tabelog's official pages.
 
-**Booking records are private even without a name on them** (number,
-restaurant, date and time, party size, amounts, itinerary) and are
-never uploaded to GitHub or anywhere public. Examples and tests use
-entirely fictional data, and every push is scanned file by file before
-it goes out.
+**Your booking records stay private** and are never uploaded to GitHub
+or anywhere public.
 
-Third parties: card hero photos are enhanced via the wsrv.nl image
-proxy (the Tabelog image URL is sent there; no booking data). Google
-Maps and Google Calendar links send the restaurant or event details to
-Google only when you tap them. The Apple calendar button uses an .ics
-file uploaded to Muse's built in file storage as a public link that
-expires in about 48 hours, and anyone with the link can download it, so
-your Muse asks for approval before uploading; the same .ics is always
-attached in chat as a non expiring backup.
+Some buttons use outside services: photos may load through an image
+proxy, and Maps or calendar links share the restaurant or event details
+only when you tap them. Details are in
+[Privacy and third parties](docs/privacy-and-third-parties.md).
 
 Tabetai is unofficial and not affiliated with Tabelog or Kakaku.com.
 Public page changes can affect parsing. [MIT License](LICENSE).
 
-## For agents and contributors
+## Documentation
 
-Start with [AGENTS.md](AGENTS.md) or [CONTRIBUTING.md](CONTRIBUTING.md).
-[Architecture](docs/architecture/README.md) describes how to add a
-provider or host. Developer docs and code are in English.
+Developer and agent documentation lives in [docs/](docs/README.md).
