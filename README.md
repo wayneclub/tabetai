@@ -47,21 +47,28 @@ support is coming soon and is not available yet.
 
 ## Limits and privacy
 
-Public availability is preliminary, not a confirmed booking. Confirm
-seats, final prices, fees, and cancellation terms on the official
-booking page. Do not send passwords, one time codes, or payment details
-in chat. Login and card entry happen only on Tabelog's official pages.
+A few things to know before you book:
 
-**Your booking records stay private** and are never uploaded to GitHub
-or anywhere public.
+- Tabelog does not offer a public way for other apps to connect, so
+  Tabetai reads its public pages. If Tabelog changes those pages, some
+  information may stop showing until Tabetai catches up.
+- The times and prices on the cards are a first look, not a promise.
+  Your booking is only real once it is confirmed on Tabelog's official
+  page, and the final price and cancellation rules there are the ones
+  that count.
+- You book with your own Tabelog account. When it is time to log in,
+  you do that yourself on Tabelog's official page.
+- If a restaurant asks for a card, you enter it yourself on Tabelog's
+  official payment page. Never send your password, verification codes,
+  or card details in chat.
+- Your booking records are private. They are never uploaded to GitHub
+  or anywhere public, and your favorites and waitlist stay in your own
+  Muse.
 
-Some buttons use outside services: photos may load through an image
-proxy, and Maps or calendar links share the restaurant or event details
-only when you tap them. Details are in
+Tabetai is an unofficial project and is not affiliated with Tabelog or
+Kakaku.com. The technical details are in
 [Privacy and third parties](docs/privacy-and-third-parties.md).
-
-Tabetai is unofficial and not affiliated with Tabelog or Kakaku.com.
-Public page changes can affect parsing. [MIT License](LICENSE).
+[MIT License](LICENSE).
 
 ## Documentation
 
