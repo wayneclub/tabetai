@@ -44,6 +44,17 @@ def candidate_pool(catalog: Catalog, query: SearchQuery, minimum: int) -> list[d
     return rows
 
 
+def meal_window(times, clock):
+    """Keep slots in the queried meal half-day (lunch <15:00 <= dinner):
+    the vacancy API returns the whole day, and lunch chips on a dinner
+    card are noise. No clock = no filtering."""
+    if not clock:
+        return list(times)
+    if clock < "15:00":
+        return [t for t in times if t < "15:00"]
+    return [t for t in times if t >= "15:00"]
+
+
 def classify_slot(matches: list[dict], clock: str | None) -> tuple[str, str | None]:
     """A filtered search is evidence of a match, never proof of no seats."""
     times = {time for row in matches for time in row.get("available_times") or []}
@@ -68,6 +79,18 @@ def preview(catalog: Catalog, venue: dict, query: SearchQuery, days: int, *,
             status = "available"
         elif not probe or not venue.get("id"):
             status, reason = "unknown", "not_checked" if not probe else "venue_id_missing"
+        elif getattr(catalog, "availability_slots", None):
+            # official vacancy JSON API: one tiny response per day instead
+            # of a full search page. Empty means no seat-only slots listed;
+            # that is not proof the restaurant is full (course-only plans
+            # may still book), so it stays unknown, never "sold out".
+            try:
+                times = meal_window(catalog.availability_slots(
+                    venue, day, query.people, query.locale), query.vacancy_time)
+                status, reason = (("available", None) if times
+                                  else ("unknown", "no_slots_listed"))
+            except (OSError, ValueError):
+                status, reason = "unknown", "provider_error"
         else:
             try:
                 rows = catalog.search(replace(query, keyword=venue["name"], genre=None,

@@ -107,11 +107,11 @@ class ProviderBoundaryTest(unittest.TestCase):
             def detail(self, url, locale):
                 return {"name": "Sample 2"}
 
-            def gallery(self, venue, locale):
+            def gallery(self, venue, locale, *, categories=(1, 3, 4)):
                 self.gallery_calls.append(venue["id"])
                 return {"food_photo_urls": ["https://tblg.k-img.com/gallery-sample.jpg"]}
 
-            def enrich(self, venue, locale, *, include_gallery=True):
+            def enrich(self, venue, locale, *, include_gallery=True, meal=None):
                 self.enrichment_calls.append((venue["id"], include_gallery))
                 return {"courses": [{"name": "Lunch", "meal": "lunch", "price_jpy": 4500}]}
 
@@ -171,9 +171,11 @@ class ProviderBoundaryTest(unittest.TestCase):
                              out_dir=tmp, locale="en", lang="en")
             result = recommendation.recommend(args, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
             emitted = result["restaurants"] + result["more_restaurants"]
-            self.assertEqual(len(catalog.enrichment_calls), 12)
+            self.assertEqual(len(catalog.enrichment_calls), 10)
             self.assertFalse(any(include_gallery for _, include_gallery in catalog.enrichment_calls))
-            self.assertEqual(len(catalog.gallery_calls), 10)
+            # food page overlaps enrichment for all 10 emitted cards, then
+            # interior/exterior for the 5 primary cards: 15 calls, 20 pages
+            self.assertEqual(len(catalog.gallery_calls), 15)
             for row in emitted:
                 self.assertEqual(row["gallery_status"], "loaded")
                 self.assertIn("gallery-sample.jpg", Path(row["card_html"]).read_text())

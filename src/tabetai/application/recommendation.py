@@ -4,7 +4,7 @@ import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from tabetai.application.discovery import candidate_pool, preview
+from tabetai.application.discovery import candidate_pool, meal_window, preview
 from tabetai.ports.catalog import Catalog, SearchQuery
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (collect_pending, glossary,
@@ -72,6 +72,46 @@ def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     return preview(catalog, r, query, days=days, probe=probe)
 
 
+def _pool_sufficient(pool_all, args):
+    """Page 1 of both searches (vacancy + unfiltered) usually holds enough
+    strict, above-threshold candidates to fill top-5 + backups; fetching
+    pages 2-3 anyway was 4 of the 6 preview requests. Widen only when the
+    merged pool cannot fill the ranks at the default thresholds."""
+    base_rating = getattr(args, "min_rating", None) or 3.6
+    base_reviews = getattr(args, "min_reviews", None)
+    base_reviews = 200 if base_reviews is None else base_reviews
+    good = [r for r in pool_all
+            if (not args.genre or _genre_class(r, args.genre)["strict_ok"])
+            and (r.get("rating") or 0) >= base_rating
+            and (r.get("reviews") or 0) >= base_reviews]
+    if len(good) < args.limit + 5:
+        return False
+    if args.budget:
+        near = [r for r in good
+                if (r.get("budget_lunch_low") or 10**9) <= args.budget * 2]
+        if len(near) < args.limit:
+            return False
+    if (getattr(args, "ayce", None) or "any") == "only":
+        ayce = [r for r in good if "食べ放題" in (r.get("name") or "")]
+        if len(ayce) < args.limit + 5:
+            return False
+    return True
+
+
+def _adaptive_pool(catalog, query, args):
+    """candidate_pool with 1 search page first, widening to 3 (page 1 is
+    cache-hot) only when the pool cannot fill the ranks."""
+    from dataclasses import replace as _replace
+    pool = candidate_pool(catalog, _replace(query, pages=1), args.limit)
+    # Preview ranking is explicitly provisional: page 1 of both searches is
+    # enough for first paint, and the full run widens if the pool is short.
+    # (Dense-but-low-rated areas like Shinjuku yakiniku never meet the
+    # default threshold, so sufficiency alone would always widen.)
+    if getattr(args, "preview_only", False) or _pool_sufficient(pool, args):
+        return pool
+    return candidate_pool(catalog, _replace(query, pages=3), args.limit)
+
+
 def recommend(args, *, catalog: Catalog, render_card, write_compare):
     """Fixed pipeline: search -> default 3.6 stars + 200 reviews filter (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
@@ -80,10 +120,10 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     import os
     _t0 = time.monotonic()
     meal = args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner")
-    pool_all = candidate_pool(catalog, SearchQuery(
+    pool_all = _adaptive_pool(catalog, SearchQuery(
         area=args.area, keyword=args.keyword, genre=args.genre,
         vacancy_date=args.date, vacancy_time=args.time, people=args.people,
-        pages=3, limit=60, locale=args.locale), args.limit)
+        pages=1, limit=60, locale=args.locale), args)
     # Landmark sub-areas can be sparse (Osaka Castle sukiyaki: 1 result);
     # widen to the parent area so the ranking can fill, and disclose it.
     _landmark = (getattr(catalog, "landmark", lambda a: None)(args.area)
@@ -91,11 +131,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     if _landmark and len(pool_all) < args.limit + 5:
         parent = "/".join(_landmark["area_path"].split("/")[:2])
         try:
-            extra = candidate_pool(catalog, SearchQuery(
+            extra = _adaptive_pool(catalog, SearchQuery(
                 area=parent, keyword=args.keyword, genre=args.genre,
                 vacancy_date=args.date, vacancy_time=args.time,
-                people=args.people, pages=3, limit=60, locale=args.locale),
-                args.limit)
+                people=args.people, pages=1, limit=60, locale=args.locale),
+                args)
         except (OSError, ValueError):
             extra = []
         seen = {r.get("id") or r["url"] for r in pool_all}
@@ -205,26 +245,51 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
         json.dump(_preview_summary, _f, ensure_ascii=False, indent=2)
     if getattr(args, "preview_only", False):
         return _preview_summary
+    _t_search = time.monotonic()
     # fetch cards for the top candidates first, re-rank with real course prices, keep the top limit
     enriched = []
     prefs = _pref_list(args)
-    _cand = args.limit + 7  # top-5 cards + ranks 6-10 backups (view 6-10)
+    _cand = args.limit + 5  # exactly the emitted top-5 + ranks 6-10 backups
     # AYCE hard filter (only/exclude) needs course data, so enrich in
     # batches until enough matching places are found (food AYCE only;
     # drink-only never counts as food). any = single batch as before.
     def _enrich(r):
         try:
-            return catalog.enrich(r, args.locale, include_gallery=False)
+            return catalog.enrich(r, args.locale, include_gallery=False, meal=meal)
         except Exception:
             return {"_enrich_failed": True}
     _want = args.limit + 5
+    # Overlap: in any mode the enriched candidates are exactly the emitted
+    # cards, so their food-gallery page and target-day slots (neither
+    # affects ranking) fetch concurrently with enrichment instead of
+    # waiting for the stage barrier. Interior/exterior (primary only) and
+    # the remaining 6 days still wait for the final ranking.
+    _food_gallery, _day0_slots = {}, {}
+    _overlap = None
+    if ayce_mode == "any" and pool:
+        def _food(r):
+            try:
+                return catalog.gallery(r, args.locale, categories=(1,))
+            except Exception:
+                return None
+        def _day0(r):
+            if not args.date or not r.get("id") or not getattr(catalog, "availability_slots", None):
+                return None
+            try:
+                return meal_window(catalog.availability_slots(r, args.date, args.people, args.locale), args.time)
+            except Exception:
+                return None
+        _overlap = ThreadPoolExecutor(max_workers=12)
+        _cands = pool[:_cand]
+        _food_futs = {r.get("id") or r["url"]: _overlap.submit(_food, r) for r in _cands}
+        _day0_futs = {r.get("id") or r["url"]: _overlap.submit(_day0, r) for r in _cands}
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
     for _bs in _batch_starts:
         candidates = pool[_bs:_bs + (_cand if ayce_mode == "any" else 12)]
         if not candidates:
             break
-        with ThreadPoolExecutor(max_workers=8) as ex:
+        with ThreadPoolExecutor(max_workers=12) as ex:
             infos = list(ex.map(_enrich, candidates))
         for r, info in zip(candidates, infos):
             _offer = _ayce_offer(info, None, r.get("name"))
@@ -262,6 +327,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
     enriched.sort(key=lambda x: (0 if not args.genre or _genre_class(x[0], args.genre)["strict_ok"] else 1, -x[4]))
+    if _overlap is not None:
+        _food_gallery = {k: f.result() for k, f in _food_futs.items()}
+        _day0_slots = {k: f.result() for k, f in _day0_futs.items()}
+        _overlap.shutdown()
+    _t_enrich = time.monotonic()
     summaries = _load_summaries(getattr(args, "review_summaries", None))
     os.makedirs(args.out_dir, exist_ok=True)
     summary = {"stage": "full", "preview_elapsed_s": _preview_summary["elapsed_s"], "query": {"lang": _lang(args), "area": args.area, "genre": args.genre, "date": args.date,
@@ -308,21 +378,39 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     def _prefetch(item):
         idx, (r, info, *_rest) = item
         gallery_status = "loaded"
+        _key = r.get("id") or r["url"]
+        _pre = _food_gallery.get(_key)
         try:
-            photos = catalog.gallery(r, args.locale)
+            if idx <= args.limit:
+                photos = catalog.gallery(
+                    r, args.locale,
+                    categories=(3, 4) if _pre else (1, 3, 4))
+                if _pre:
+                    photos = {**_pre, **{k: v for k, v in photos.items()
+                                         if k != "food_photo_urls"}}
+            elif _pre:
+                photos = _pre
+            else:
+                photos = catalog.gallery(r, args.locale, categories=(1,))
             info = {**info, **{key: photos[key] for key in (
                 "food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls")
                 if key in photos}}
         except (OSError, ValueError):
             gallery_status = "unavailable"
+            if _pre:
+                info = {**info, **{key: _pre[key] for key in (
+                    "food_photo_urls",) if key in _pre}}
+        if _day0_slots.get(_key):
+            r["available_times"] = _day0_slots[_key]
         online = _online_booking(info, r)
         avail7 = _availability_7d(r, args, catalog, probe=idx <= args.limit and online is not False)
         if online is False:
             avail7 = [{**a, "times": [], "status": "unsupported", "reason": "no_online_booking"}
                       for a in avail7]
         return info, gallery_status, avail7
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         prefetched = list(ex.map(_prefetch, enumerate(emitted, 1)))
+    _t_prefetch = time.monotonic()
     for i, ((r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos, nb_pen),
             (info, gallery_status, avail7)) in enumerate(zip(emitted, prefetched), 1):
         reasons = []
@@ -364,6 +452,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                 "with render-translations before full cards are presented; cache "
                 "(seed+local) only saves tokens, correctness comes from that step"}
     summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
+    summary["stage_elapsed_s"] = {
+        "search_and_preview": round(_t_search - _t0, 3),
+        "enrich": round(_t_enrich - _t_search, 3),
+        "gallery_availability": round(_t_prefetch - _t_enrich, 3),
+        "render": round(time.monotonic() - _t_prefetch, 3)}
     spath = os.path.join(args.out_dir, "recommend-summary.json")
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)

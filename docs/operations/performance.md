@@ -1,11 +1,36 @@
 # Search and booking latency
 
-Baseline: the application performs serial network I/O. The renderers and score
-functions are not the expected bottleneck. `recommend` can enrich up to 12
-candidates at the default limit, including up to three gallery requests per
-candidate, then check up to seven days for each of five primary results.
-Tabelog's client currently uses a 0.2-second start gate (max 6 concurrent) within one
-process. The external-menu fallback is a separate network path.
+Measured 2026-12-22 (cold cache, Shinjuku yakiniku, dinner, 2 people):
+preview 2.80s and full `recommend` 29.4s over 121 cached pages before the
+speed pass below; preview 1.35s and full 10.5s after it (106 requests,
+including 5 extra target-day JSON probes overlapped with enrichment).
+Ginza sushi measured preview 1.38s / full 14.7s at the intermediate step.
+Stage timings now ship in the summary as `stage_elapsed_s`.
+
+What changed, in impact order:
+
+1. **Preview fetches page 1 only** of the vacancy + unfiltered searches
+   (2 requests, not 6). Preview ranking was already provisional; the full
+   run widens to 3 pages only when page 1 cannot fill top-5 + backups at
+   the default thresholds.
+2. **7-day availability uses the official vacancy JSON API**
+   (`find_vacancy`, a few hundred bytes, 0.03s gate) instead of a full
+   vacancy-filtered search page per day. Slots are filtered to the
+   queried meal half-day; empty stays `unknown`, never "sold out". It is
+   also more accurate: it found a 21:30 slot the search page missed.
+3. **Enrichment is exactly the emitted 10 candidates** (was 12) and
+   fetches only the queried meal's menu page (4 pages per candidate,
+   was 5), falling back to the other menu page only when empty.
+4. **Food-gallery pages and target-day slots overlap enrichment** for
+   all 10 candidates; interior/exterior pages are primary-only and
+   backup cards fetch food only (20 gallery pages, was 30).
+5. **gzip** on every request (search page 268KB -> 32KB on the wire),
+   start gate 0.2s -> 0.08s, in-flight cap 6 -> 12, all through the one
+   shared client; a 401/403/429 remains a hard stop for the process.
+
+Remaining floor: Tabelog HTML pages take ~0.5-1.5s each server-side, so
+~100 requests at 12 in flight cannot go far below ~8-10s cold. Warm
+cache (detail/menu/reviews/photos 12h) is near-instant for repeats.
 
 ## Smaller first-pass preview
 
@@ -96,7 +121,7 @@ output, not chat, tool routing, network transfer to the user, or live inventory.
 ## Reused connections and complete cards
 
 The public Tabelog transport now reuses a verified HTTPS connection within
-one CLI process. It still sends one request at a time, with a shared 0.2 s start gate, max 6 concurrent,
+one CLI process. It still sends one request at a time, with a shared start gate (see above),
 spacing between request starts; it uses the configured proxy route and
 never retries access denial or throttling. Only a stale connection that closed
 before a response permits one paced retry. Redirects are checked against the
@@ -109,9 +134,8 @@ reuse does not speed the first cold connection or make a full query sub-second.
 
 **The first card shown to the user stays complete.** Gallery collection moves
 after ranking but before rendering. With the default limit and a full pool,
-12 candidates still get score-relevant details, while only the ten rendered
-cards (five primary and up to five backups) need galleries. This saves up to
-six gallery requests (three endpoints for each of two unshown candidates).
+10 candidates get score-relevant details, and only those ten rendered
+cards (five primary and up to five backups) need galleries.
 Tests check that each emitted HTML card includes the gallery when available
 and that the ranking pass did not fetch any galleries. If the provider does not
 return photos, leave the missing media out and report incomplete data rather

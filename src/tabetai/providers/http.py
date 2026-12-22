@@ -19,6 +19,7 @@ move the disk cache, ``TABETAI_HTTP_CONCURRENCY`` / ``TABETAI_HTTP_INTERVAL``
 to tune pacing.
 """
 import atexit
+import gzip
 import hashlib
 import os
 import queue
@@ -65,20 +66,20 @@ class PublicHTTP:
                  proxy_for=None, clock=time.monotonic, sleep=time.sleep,
                  concurrency=None, cache_dir=None, use_cache=None):
         try:
-            self._interval = float(os.environ.get("TABETAI_HTTP_INTERVAL", 0.2)
+            self._interval = float(os.environ.get("TABETAI_HTTP_INTERVAL", 0.08)
                                    if interval is None else interval)
         except (TypeError, ValueError):
-            self._interval = 0.2
+            self._interval = 0.08
         self._timeout = timeout
         self._clock = clock
         self._sleep = sleep
         self._factory = factory
         self._proxy_for = proxy_for or self._env_proxy
         try:
-            concurrency = int(os.environ.get("TABETAI_HTTP_CONCURRENCY", 6)
+            concurrency = int(os.environ.get("TABETAI_HTTP_CONCURRENCY", 12)
                               if concurrency is None else concurrency)
         except (TypeError, ValueError):
-            concurrency = 6
+            concurrency = 12
         self._sem = threading.BoundedSemaphore(max(1, concurrency))
         self._pace_lock = threading.Lock()
         self._next_start = 0.0
@@ -109,11 +110,14 @@ class PublicHTTP:
             self.stats[name] += 1
 
     # ---- pacing: reserve a start slot, then sleep outside the lock ----
-    def _pace(self):
+    def _pace(self, url=""):
+        # The official vacancy JSON API returns a few hundred bytes; a
+        # shorter gate for it keeps 7-day probes from dominating the run.
+        interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
         with self._pace_lock:
             now = self._clock()
             start = max(now, self._next_start)
-            self._next_start = start + self._interval
+            self._next_start = start + interval
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)
@@ -166,7 +170,7 @@ class PublicHTTP:
         if via and (via.scheme != "http" or not via.hostname or via.username is not None):
             if self._opener is None:
                 self._opener = build_opener(_NoRedirect())
-            self._pace()
+            self._pace(url)
             try:
                 with self._opener.open(Request(url, headers=headers), timeout=self._timeout) as res:
                     return res.status, res.headers, res.read(MAX_BYTES + 1)
@@ -181,7 +185,7 @@ class PublicHTTP:
         for attempt in range(2):
             conn = self._checkout(key, host, via)
             was_open = conn.sock is not None
-            self._pace()
+            self._pace(url)
             try:
                 conn.request("GET", path, headers=headers)
                 response = conn.getresponse()
@@ -225,6 +229,8 @@ class PublicHTTP:
             if status == 200:
                 if len(body) > MAX_BYTES:
                     raise OSError("Tabelog response exceeded the read limit")
+                if "gzip" in (response_headers.get("Content-Encoding") or ""):
+                    body = gzip.decompress(body)
                 return body.decode("utf-8", "ignore")
             if status in (401, 403, 429):
                 with self._blocked_lock:
@@ -277,6 +283,7 @@ class PublicHTTP:
 
     def fetch(self, url, headers):
         _validate(url)
+        headers = {"Accept-Encoding": "gzip", **(headers or {})}
         if not self._use_cache:
             return self._fetch_network(url, headers)
         key = self._cache_key(url, headers)

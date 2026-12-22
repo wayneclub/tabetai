@@ -97,11 +97,12 @@ Each summary entry carries `score_breakdown` (0-1 per component) + `score_weight
 
 ## Interaction flow (in this order)
 
-**Progressive first paint (first card <3s).** Nobody waits 30s to find a
+**Progressive first paint (first card <2s).** Nobody waits 30s to find a
 restaurant. Run `recommend ... --preview-only` first: search-list data alone
-(name/rating/reviews/photo/budget/target-day slots) renders real preview
-cards (`preview-card-*.html` + `preview-summary.json`, stage=preview) in
-~2s cold. Present those immediately, noting details/photos/menu/reviews are
+(name/rating/reviews/photo/budget/target-day slots, page 1 of both searches)
+renders real preview cards (`preview-card-*.html` + `preview-summary.json`,
+stage=preview) in ~1.4s cold (measured 2026-12-22, Shinjuku yakiniku and
+Ginza sushi). Present those immediately, noting details/photos/menu/reviews are
 still loading and ranking is provisional. Then run the same `recommend`
 without `--preview-only` in the background (shared cache makes the search
 near-instant); it writes preview files first, then enriches details, photos,
@@ -208,7 +209,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py vacancy \
 - `detail` returns: name, rating, review count, cuisine, address, hours, closed days, budget, access, seats, reservation policy, phone, coordinates, `booking_url` (official booking entry), online-bookable or not.
 - `vacancy` returns `availability_status`, `availability_reason`, `available`, the matches, and `booking_url`. Supply the restaurant URL or name plus ID to verify the venue and requested time; `available: false` alone does not mean sold out. `--days 7` checks a wider window on demand for a selected venue. Treat provider errors, no match, and nearby-only slots as unconfirmed.
 - How it works: Tabelog inbound locales (/tw, /en) are server-rendered HTML, fetched and parsed with plain urllib, no login, no Cloudflare challenge. The Japanese site blocks automation; do not scrape it.
-- One shared HTTP client for the whole process (never create a client per request/restaurant): pooled keep-alive connections, bounded concurrency (6 in flight, 0.2s start-rate gate), singleflight de-duplication, and a TTL cache (availability 90s, search lists 5min, detail/courses/menu/reviews/photos 12h; `TABETAI_NO_CACHE=1` bypasses). Independent pages (candidates, card sub-pages, galleries, availability days) are fetched concurrently; max 3 search pages per run; never bulk-scrape or page continuously around limits. A 401/403/429 is a hard stop for the process.
+- One shared HTTP client for the whole process (never create a client per request/restaurant): pooled keep-alive connections, bounded concurrency (12 in flight, 0.08s start-rate gate; 0.03s for the tiny official vacancy JSON API), gzip, singleflight de-duplication, and a TTL cache (availability 90s, search lists 5min, detail/courses/menu/reviews/photos 12h; `TABETAI_NO_CACHE=1` bypasses). Independent pages (candidates, card sub-pages, galleries, availability days) are fetched concurrently; max 3 search pages per run; never bulk-scrape or page continuously around limits. A 401/403/429 is a hard stop for the process.
 - The `online_booking` flag is reference only (list-page calendar icon) and may disagree with real availability; `vacancy` results and the booking page decide.
 
 ## Plain-HTTP booking: pre-check yes, submit no (researched 2026-12-22)
@@ -300,7 +301,7 @@ Card layout, design tokens, and per-card rules are specified once in `DESIGN.md`
 
 ## End-to-end checklist (every run, no step skipped)
 
-1. Preview first (<3s): `recommend --preview-only`, present 5 preview cards, note provisional ranking/details loading.
+1. Preview first (<2s): `recommend --preview-only`, present 5 preview cards, note provisional ranking/details loading.
 2. Full cards in same chat: background full `recommend`, present 5 full cards → compare card → pick options (**all 5 restaurants individually as name+rating options — never omitted** — plus Pick for me, See 6-10 if present, None/search again). No-online-booking flagged here, from the start.
 3. Pick (button or typing, incl. Pick for me): honor card-selected slot; Pick for me auto-continues to booking same turn, never stops at announcement. No-online-booking pick: say so immediately with phone, offer bookable alternative, collect nothing.
 4. Background availability/seat-only-total/seat-only-cancellation check (course only if user explicitly wants one pre-booked). Unknown ≠ full; confirmed full → nearest slots → other restaurants → waitlist monitoring (consent, notify, second confirmation before auto-book).
