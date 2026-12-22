@@ -1069,6 +1069,90 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .receiptwrap [style*="rgba(238,242,239"]{background:#212c3a!important;color:#b8c4d4!important;
     border-color:#46586e!important}
 }
+/* ===== v38: phones (<=760px) one screen, no page scroll =====
+   The intro column becomes a compact header + one-line install strip and
+   the demo takes every remaining pixel; only the chat inside it scrolls.
+   Same nodes, re-laid-out: the GitHub icon, language button and privacy
+   link move up into the header row as small round glass buttons, the
+   install card collapses to its command bar, and the copyright tucks
+   under the slogan. Desktop and tablet layouts are untouched. */
+@media (max-width:760px){
+  html,body{height:100dvh;overflow:hidden}
+  body{overscroll-behavior:none}
+  .layout{position:relative;display:flex;flex-direction:column;gap:0;align-items:stretch;
+    height:100dvh;min-height:0;max-width:none;padding:0}
+  /* header: small stacked logo + slogan on the left, icon buttons right */
+  .intro{flex:0 0 auto;min-height:0;justify-content:flex-start;text-align:left;
+    display:grid;grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:36px auto;grid-template-areas:"logo slogan" "install install";
+    column-gap:9px;row-gap:8px;align-items:center;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}
+  .intro .wordmark-logo{grid-area:logo;width:clamp(54px,15.5vw,72px);max-width:none;margin:0}
+  .intro h1{grid-area:slogan;align-self:start;margin:0;padding:1px 118px 0 0;
+    font-size:clamp(10.6px,3.05vw,14px);line-height:1.2;letter-spacing:0;text-align:left;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* copyright merged into the header, small under the slogan */
+  .intro .sitefoot{position:absolute;left:0;right:0;margin:0;padding:0;display:block;
+    top:calc(29px + env(safe-area-inset-top,0px));
+    font-size:9.5px;line-height:1.3;color:var(--sub);pointer-events:none}
+  .intro .sitefoot>span{margin-left:calc(21px + clamp(54px,15.5vw,72px))}
+  /* header icon buttons: GitHub / language / privacy, 34px glass discs
+     with a slightly larger invisible hit area */
+  .intro .ghicon{position:absolute;z-index:45;width:34px;height:34px;
+    top:calc(11px + env(safe-area-inset-top,0px));right:92px}
+  .intro .ghicon svg{width:19px;height:19px}
+  /* the demo's backdrop-filter makes it the containing block, so the
+     language button is offset up by the fixed 106px header+strip height */
+  .langwrap{position:absolute;z-index:45;top:-95px;right:52px}
+  #langBtn{width:34px;height:34px;min-height:34px}
+  #langBtn svg{width:19px;height:19px}
+  .langmenu{left:auto;right:0;top:calc(100% + 8px);transform-origin:top right}
+  .intro .sitefoot a[data-privacy]{position:absolute;z-index:45;right:12px;top:-18px;
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-size:0;color:var(--ink);pointer-events:auto;text-decoration:none;
+    background:var(--glass-strong);border:1px solid var(--glass-line);
+    box-shadow:0 6px 16px rgba(71,85,105,.13),inset 0 1px 0 rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+  .intro .sitefoot a[data-privacy]::before{content:"";width:18px;height:18px;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23232b36' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2 5 5.6v5.2c0 4.6 3 7.7 7 9.4 4-1.7 7-4.8 7-9.4V5.6Z'/%3E%3Cpath d='m9.2 11.8 2 2 3.6-3.9'/%3E%3C/svg%3E")}
+  .intro .sitefoot a[data-privacy]:hover{text-decoration:none}
+  .intro .sitefoot a[data-privacy]:focus-visible{outline:2px solid rgba(255,122,26,.65);outline-offset:2px}
+  .intro .ghicon::after,#langBtn::after,.intro .sitefoot a[data-privacy]::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%}
+  /* install strip: just the command bar, one line, ~44px tall */
+  .intro #introExtra{grid-area:install;width:100%;max-width:none;margin:0;text-align:left}
+  .intro .installbox{padding:0;background:none;border:none;box-shadow:none;border-radius:0;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .intro .installhead{display:block;height:0}
+  .intro .installhead b,.intro .installhint{display:none}
+  .intro .cmdbar{height:44px;padding:4px 4px 4px 11px;gap:5px;border-radius:999px;
+    background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
+  .intro .copybtn{width:36px;height:36px;min-height:36px}
+  /* demo fills the rest of the screen; only the chat scrolls */
+  .chatwrap{flex:1 1 auto;min-height:0;width:100%;margin:0;position:static;overflow:visible;
+    border:none;border-radius:0;box-shadow:none}
+  .chathead{flex:0 0 auto;position:static;margin:4px 12px 0;gap:6px}
+  .headside{padding-top:12px;gap:6px}
+  #infoBtn{display:none}
+  .iconbtn{width:38px;height:38px;min-height:38px}
+  #mascotBtn{width:64px;height:64px}
+  #mascotBtn .mascot{width:52px;height:41px}
+  .namepill{margin-top:-12px;padding:4px 12px 5px}
+  .chat{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:8px 12px 14px;scrollbar-width:none}
+  .chat::-webkit-scrollbar{display:none}
+  .chatfoot{flex:0 0 auto;position:static;
+    margin:0 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .inputbar{padding:5px 5px 5px 16px}
+  .inputbar input{font-size:16px;padding:7px 2px}
+  .homebar{margin-top:7px}
+}
+@media (max-width:760px) and (prefers-color-scheme:dark){
+  .intro .sitefoot a[data-privacy]{box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.26)}
+  .intro .sitefoot a[data-privacy]::before{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23edf2f8' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2 5 5.6v5.2c0 4.6 3 7.7 7 9.4 4-1.7 7-4.8 7-9.4V5.6Z'/%3E%3Cpath d='m9.2 11.8 2 2 3.6-3.9'/%3E%3C/svg%3E")}
+}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
 <body>
