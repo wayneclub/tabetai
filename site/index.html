@@ -848,7 +848,7 @@ body::before{background:
   box-shadow:0 8px 20px rgba(95,138,107,.32),inset 0 1px 0 rgba(255,255,255,.85)}
 .copybtn.done .copy-ic{display:none}
 .copybtn.done .copy-check{display:block}
-.sitefoot{display:flex;align-items:center;justify-content:space-between;gap:14px;
+.sitefoot{display:flex;align-items:center;justify-content:center;gap:18px;
   margin-top:16px;padding:0 4px;font-size:12.5px;color:var(--sub)}
 .sitefoot a{color:var(--sub);text-decoration:none;font-weight:700;white-space:nowrap}
 .sitefoot a:hover{color:var(--salmon-600);text-decoration:underline;text-underline-offset:3px}
@@ -1085,10 +1085,10 @@ html.privacy-open,body.privacy-open{overflow:hidden}
      Install strip and copyright/privacy live at the bottom of the window. */
   .intro{flex:0 0 auto;min-height:0;justify-content:flex-start;text-align:left;
     display:grid;grid-template-columns:auto minmax(0,1fr);
-    grid-template-rows:40px;grid-template-areas:"logo slogan";
+    grid-template-rows:36px;grid-template-areas:"logo slogan";
     column-gap:12px;row-gap:0;align-items:center;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px}
-  .intro .wordmark-logo{grid-area:logo;width:clamp(54px,15.5vw,72px);max-width:none;margin:0}
+    padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px}
+  .intro .wordmark-logo{grid-area:logo;width:clamp(50px,14vw,60px);max-width:none;margin:0}
   .intro h1{grid-area:slogan;align-self:center;margin:0;padding:0 88px 0 0;
     font-size:clamp(11.5px,3.3vw,15px);line-height:1.25;letter-spacing:0;text-align:left;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1096,7 +1096,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .intro .sitefoot{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;
     height:calc(28px + env(safe-area-inset-bottom,0px));
     padding:0 16px env(safe-area-inset-bottom,0px);
-    display:flex;align-items:center;justify-content:center;gap:16px;
+    display:flex;align-items:center;justify-content:center;gap:18px;
     font-size:11.5px;line-height:1.3;color:var(--sub)}
   .intro .sitefoot>span{margin:0}
   .layout .intro .sitefoot a[data-privacy]{position:static;width:auto;height:auto;
@@ -1108,11 +1108,11 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .intro .sitefoot a[data-privacy]:focus-visible{outline:2px solid rgba(255,122,26,.65);outline-offset:2px}
   /* header icon buttons: GitHub / language, 34px glass discs, 10px apart */
   .intro .ghicon{position:fixed;z-index:45;width:34px;height:34px;
-    top:calc(15px + env(safe-area-inset-top,0px));right:60px}
+    top:calc(11px + env(safe-area-inset-top,0px));right:60px}
   .intro .ghicon svg{width:19px;height:19px}
   /* the demo's backdrop-filter makes it the containing block, so the
-     language button is offset up by the fixed 62px header height */
-  .langwrap{position:absolute;z-index:45;top:-47px;right:16px}
+     language button is offset up by the fixed 54px header height */
+  .langwrap{position:absolute;z-index:45;top:-43px;right:16px}
   #langBtn{width:34px;height:34px;min-height:34px}
   #langBtn svg{width:19px;height:19px}
   .langmenu{left:auto;right:0;top:calc(100% + 8px);transform-origin:top right}
@@ -1135,7 +1135,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .chatwrap{flex:1 1 auto;min-height:0;width:100%;margin:0;position:static;overflow:visible;
     border:none;border-radius:0;box-shadow:none;box-sizing:border-box;
     padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
-  .chathead{flex:0 0 auto;position:static;margin:10px 16px 0;gap:6px}
+  .chathead{flex:0 0 auto;position:static;margin:2px 16px 0;gap:6px}
   .headside{padding-top:12px;gap:6px}
   #infoBtn{display:none}
   .iconbtn{width:38px;height:38px;min-height:38px}
