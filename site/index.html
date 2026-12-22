@@ -1420,6 +1420,35 @@ body.installed .jolly-who{display:none}
 @media (prefers-reduced-motion:reduce){
   .jolly-stage svg,.jolly-arm{animation:none}
   .jolly-arm{transform:rotate(38deg)}}
+
+/* ===== v47: install progress ring around Jolly (matches Space) =====
+   Sending the command keeps Jolly in place; an orange ring runs
+   around the avatar disc for ~1s while the pill reads
+   "Installing Tabetai… %". At 100% the ring turns green, a check
+   badge pops, then Jolly and the command bubble fade out, the
+   command becomes the pinned bar and Tabi pops into the same spot. */
+.jolly-stage{position:relative;width:92px;height:80px;overflow:visible}
+.jolly-stage .jolly-body{width:86px;height:86px;margin:0 auto}
+.jolly-ring{position:absolute;inset:-4px 0 auto;width:92px;height:92px;
+  transform:rotate(-90deg);opacity:0;transition:opacity .25s ease;pointer-events:none}
+body.installing .jolly-ring,body.install-done .jolly-ring{opacity:1}
+.jolly-ring circle{fill:none;stroke-width:4.5;stroke-linecap:round}
+.jolly-ring .ring-track{stroke:rgba(255,122,26,.18)}
+.jolly-ring .ring-bar{stroke:#ff7a1a;stroke-dasharray:289;stroke-dashoffset:289}
+body.install-done .jolly-ring .ring-bar{stroke:#2e9e63}
+.jolly-check{position:absolute;right:2px;top:2px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:#2e9e63;color:#fff;
+  box-shadow:0 6px 16px rgba(46,158,99,.4);transform:scale(0);
+  transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.jolly-check svg{width:15px;height:15px}
+body.install-done .jolly-check{transform:scale(1)}
+body.installing .jolly-arm,body.install-done .jolly-arm{animation:none;transform:rotate(38deg)}
+.jolly-who{transition:opacity .3s ease,transform .3s ease}
+body.install-leaving .jolly-who{opacity:0;transform:translateY(-8px) scale(.96)}
+/* bubble no longer carries progress */
+.row.install-msg .install-progress{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .jolly-ring,.jolly-check,.jolly-who{transition:none}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -1524,7 +1553,7 @@ body.installed .jolly-who{display:none}
         </div>
       </div>
       <div class="who">
-        <div class="jolly-who" aria-hidden="true"><div class="jolly-stage"><svg viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
+        <div class="jolly-who" aria-hidden="true"><div class="jolly-stage"><svg class="jolly-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="46"/><circle class="ring-bar" id="installRingBar" cx="50" cy="50" r="46"/></svg><span class="jolly-check" id="jollyCheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span><svg class="jolly-body" viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
 <path d="M28 104c0-24 14-38 32-38s32 14 32 38Z" fill="#2f8f83"/>
 <path d="M48 70h24l-4 12H52Z" fill="#25776c"/>
 <path d="M30 78c-8 4-13 12-14 22l14 4c1-8 4-14 8-18Z" fill="#2f8f83"/>
@@ -1536,7 +1565,7 @@ body.installed .jolly-who{display:none}
 <circle cx="50" cy="42" r="3.2" fill="#35302c"/><circle cx="70" cy="42" r="3.2" fill="#35302c"/>
 <path d="M53 52q7 6 14 0" fill="none" stroke="#35302c" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="42" cy="50" rx="6" ry="3.6" fill="#ffb59d"/><ellipse cx="78" cy="50" rx="6" ry="3.6" fill="#ffb59d"/>
-</svg></div><div class="namepill jolly-namepill"><span class="mode-dot" aria-hidden="true"></span><b>Jolly</b></div></div>
+</svg></div><div class="namepill jolly-namepill"><span class="mode-dot" aria-hidden="true"></span><b id="jollyPillLabel">Jolly</b></div></div>
         <button class="mascot-btn" id="mascotBtn" type="button" data-mode="idle" aria-label="Tabi"><span class="mascot-say"></span></button>
         <div class="namepill tabi-namepill"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><b>Tabi</b><span class="sr-only" id="modeLabel" aria-live="polite"></span></div>
       </div>
@@ -2400,11 +2429,11 @@ function fitCmd(){
     while(el.scrollWidth>el.clientWidth&&size>7){size-=0.5;el.style.fontSize=size+'px'}})}
 window.addEventListener('resize',function(){fitCmd();fitSlogan()});
 function restart(){interacted=false;
-  var prog=document.getElementById('installProgress');
-  if(prog&&prog.parentNode&&prog.parentNode!==chat.parentNode){
-    prog.hidden=true;prog.classList.remove('run','leaving');
-    chat.parentNode.insertBefore(prog,chat)}
-  if(!installRevealed){installGen++;installBusy=false}
+  if(!installRevealed){installGen++;installBusy=false;
+    document.body.classList.remove('installing','install-done','install-leaving');
+    var pill=document.getElementById('jollyPillLabel');if(pill)pill.textContent='Jolly';
+    var ring=document.getElementById('installRingBar');
+    if(ring)ring.style.strokeDashoffset='289'}
   chat.innerHTML='';state={};setMode('idle');
   /* desktop + phones, before installing: chat window is there but Tabi
      is not — input prefilled with the install command, send pulsing */
@@ -2417,8 +2446,6 @@ document.getElementById('inputForm').addEventListener('submit',function(e){e.pre
   var inp=document.getElementById('input');var v=inp.value.trim();
   if(!installRevealed){if(installBusy)return;installBusy=true;interacted=true;
     var irow=me(v||installCmdText());irow.classList.add('install-msg');
-    var prog=document.getElementById('installProgress');
-    if(prog)irow.querySelector('.bubble').appendChild(prog);
     inp.value='';setChatEnabled(false);runInstallProgress();return}
   if(!v)return;inp.value='';interacted=true;handleText(v)});
 document.getElementById('resetBtn').onclick=restart;
@@ -2620,36 +2647,35 @@ function primeInstallInput(){
   var inp=document.getElementById('input');if(inp)inp.value=installCmdText()}
 function runInstallProgress(){
   var gen=++installGen;
-  var bar=document.getElementById('installProgress'),
-      lab=document.getElementById('installProgressLabel'),
-      pct=document.getElementById('installProgressPct');
-  if(lab)lab.textContent=INSTALLING[lang]||INSTALLING.en;
-  if(pct)pct.textContent='0%';
-  if(bar){bar.hidden=false;bar.classList.remove('run','leaving');
-    void bar.offsetWidth;bar.classList.add('run');
-    bar.setAttribute('aria-valuenow','0')}
+  var ring=document.getElementById('installRingBar'),
+      pill=document.getElementById('jollyPillLabel');
+  document.body.classList.add('installing');
+  document.body.classList.remove('install-done','install-leaving');
   var t0=Date.now();
   var tick=setInterval(function(){
     if(gen!==installGen){clearInterval(tick);return}
     var n=Math.min(100,Math.round((Date.now()-t0)/10));
-    if(pct)pct.textContent=n+'%';
-    if(bar)bar.setAttribute('aria-valuenow',String(n));
+    if(ring)ring.style.strokeDashoffset=String(289*(1-n/100));
+    if(pill)pill.textContent=(INSTALLING[lang]||INSTALLING.en)+' '+n+'%';
     if(n>=100)clearInterval(tick)},50);
-  /* ~1s of progress inside the command bubble; at 100% the whole
-     bubble fades up and disappears, the command remains only as the
-     pinned bar at the top, then Tabi appears and speaks */
+  /* ~1s ring around Jolly; at 100% ring turns green, check pops,
+     then Jolly + command bubble fade out, command becomes the pin */
   setTimeout(function(){
     if(gen!==installGen)return;
-    if(lab)lab.textContent=INSTALLED[lang]||INSTALLED.en;
-    if(pct)pct.textContent='100%';
+    document.body.classList.remove('installing');
+    document.body.classList.add('install-done');
+    if(ring)ring.style.strokeDashoffset='0';
+    if(pill)pill.textContent=INSTALLED[lang]||INSTALLED.en;
     setTimeout(function(){
       if(gen!==installGen)return;
+      document.body.classList.add('install-leaving');
       var row=document.querySelector('.row.install-msg');
       if(row)row.classList.add('leaving');
       setTimeout(function(){
         if(gen!==installGen)return;
         if(row)row.remove();
-        revealTabi()},300)},280)},1050)}
+        document.body.classList.remove('install-done','install-leaving');
+        revealTabi()},300)},420)},1050)}
 function revealTabi(){
   if(installRevealed)return;installRevealed=true;installBusy=false;
   document.body.classList.remove('install-first');
