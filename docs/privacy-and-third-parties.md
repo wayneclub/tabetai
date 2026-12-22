@@ -1,5 +1,9 @@
 # Privacy and third parties
 
+All execution, credentials, preferences, and booking state run and stay
+locally in each user's own host environment (such as Muse AI or Gemini);
+Tabetai operates no central server and collects no user information.
+
 Booking records are private even without a name on them (number,
 restaurant, date and time, party size, amounts, itinerary) and are
 never uploaded to GitHub or anywhere public. Examples and tests use
@@ -8,8 +12,10 @@ it goes out.
 
 Third parties:
 
-- Card hero photos are enhanced via the wsrv.nl image proxy. The
-  Tabelog image URL is sent there; no booking data is sent.
+- Card photos are downloaded from Tabelog image hosts. The final media
+  step embeds raster bytes in the host's HTML, so image display does not
+  require a second source request. No additional image proxy is used.
+  Clicking a photo's source link still opens Tabelog's image host.
 - Google Maps and Google Calendar links send the restaurant or event
   details to Google only when the user taps them.
 - The Apple calendar button uses an .ics file uploaded to Muse's

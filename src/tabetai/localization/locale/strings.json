@@ -1,6 +1,12 @@
 {
   "I18N": {
     "zh-TW": {
+      "source_label": "來源名稱",
+      "nearby_food": "附近其他選擇 · {dish}",
+      "regional_hoto": "在地替代 · 餺飥麵",
+      "regional_udon": "在地替代 · 烏龍麵",
+      "regional_soba": "在地替代 · 蕎麥麵",
+      "regional_tofu": "在地替代 · 豆腐料理",
       "rank": "綜合第{n}",
       "reviews": "{n} 評論",
       "plan": "推薦",
@@ -126,6 +132,12 @@
       "ayce_both": "吃喝到飽"
     },
     "en": {
+      "source_label": "Listed as",
+      "nearby_food": "Nearby alternative · {dish}",
+      "regional_hoto": "Local alternative · Hoto noodles",
+      "regional_udon": "Local alternative · Udon",
+      "regional_soba": "Local alternative · Soba",
+      "regional_tofu": "Local alternative · Tofu dishes",
       "rank": "#{n} overall",
       "reviews": "{n} reviews",
       "plan": "Recommended",
@@ -251,6 +263,12 @@
       "ayce_both": "All-you-can-eat & drink"
     },
     "ja": {
+      "source_label": "掲載名",
+      "nearby_food": "周辺の別候補 · {dish}",
+      "regional_hoto": "地元の別候補 · ほうとう",
+      "regional_udon": "地元の別候補 · うどん",
+      "regional_soba": "地元の別候補 · そば",
+      "regional_tofu": "地元の別候補 · 豆腐料理",
       "rank": "総合{n}位",
       "reviews": "{n}件の口コミ",
       "plan": "おすすめ",
@@ -376,6 +394,12 @@
       "ayce_both": "食べ飲み放題"
     },
     "ko": {
+      "source_label": "출처 표기",
+      "nearby_food": "주변 다른 선택지 · {dish}",
+      "regional_hoto": "현지 대안 · 호토",
+      "regional_udon": "현지 대안 · 우동",
+      "regional_soba": "현지 대안 · 소바",
+      "regional_tofu": "현지 대안 · 두부 요리",
       "rank": "종합 {n}위",
       "reviews": "{n} 리뷰",
       "plan": "추천",
@@ -501,6 +525,12 @@
       "ayce_both": "무한리필·무제한 음료"
     },
     "zh-CN": {
+      "source_label": "来源名称",
+      "nearby_food": "附近其他选择 · {dish}",
+      "regional_hoto": "当地备选 · 馎饦面",
+      "regional_udon": "当地备选 · 乌冬面",
+      "regional_soba": "当地备选 · 荞麦面",
+      "regional_tofu": "当地备选 · 豆腐料理",
       "rank": "综合第{n}",
       "reviews": "{n} 评论",
       "plan": "推荐",

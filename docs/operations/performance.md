@@ -4,7 +4,7 @@ Baseline: the application performs serial network I/O. The renderers and score
 functions are not the expected bottleneck. `recommend` can enrich up to 12
 candidates at the default limit, including up to three gallery requests per
 candidate, then check up to seven days for each of five primary results.
-Tabelog's client currently uses a 0.2-second start gate (max 6 concurrent) within one
+The baseline Tabelog client used a 0.2-second start gate (max 6 concurrent) within one
 process. The external-menu fallback is a separate network path.
 
 ## Smaller first-pass preview
@@ -22,8 +22,12 @@ wall-clock saving, and it excludes enrichment.
 ## Next steps, in order
 
 1. **Measure the critical path.** Record durations and counts for initial
-   discovery, enrichment, availability, rendering, and the official-page
-   handoff. Separate browser time from user login, review and confirmation time.
+   discovery, enrichment, availability, rendering, and the booking step
+   (either direct authorized API booking or official-page handoff, depending
+   on provider capability and host—Muse AI or Gemini). All execution and user
+   booking state remain local to each user's host environment with no central
+   collection of user data. Separate transport/API
+   time from user login, review and confirmation time.
    Report p50/p95 and requests per task on repeatable fixtures, then do limited
    read-only live checks. Do not record credentials, booking IDs, raw URLs with
    private query parameters, or dietary notes in traces.
@@ -42,14 +46,15 @@ wall-clock saving, and it excludes enrichment.
    Use a deadline, stop on access denial or throttling, and never fall back
    to parallel bursts. This can overlap long waits but cannot eliminate the
    request-start spacing. Do not parallelize session-bound booking steps.
-4. **Shorten booking handoff instead of accelerating submission.** Reuse the
-   selected result and its official booking URL. Check only the selected time
-   and party size; do not re-run the recommendation. Collect known details
-   once and reconcile exact live time, price, fees, payment and cancellation
-   terms on the official page. Keep confirmation and any authentication in
-   the same session. If submission gets an ambiguous result, verify booking
-   history before considering any retry. No repeated submit, hidden hold or
-   reservation during performance tests.
+4. **Optimize booking execution and handoff safely.** Reuse the selected result
+   and its verified booking target. Check only the selected time and party
+   size; do not re-run the recommendation. Collect known details once and
+   reconcile exact live time, price, fees, payment and cancellation terms before
+   final confirmation. For hosts using authorized direct-booking APIs (Muse AI
+   and future Gemini integrations) as well as browser-handoff flows, keep
+   confirmation and any authentication in the same session. If submission gets
+   an ambiguous result, verify booking history before considering any retry.
+   No repeated submit, hidden hold or real reservation during performance tests.
 
 Acceptance: compare old and new rank/course outputs, distinguish unknown
 availability from unavailable, confirm no increase in provider request rate,
@@ -85,8 +90,8 @@ separate live check. The default search and recommendation are unchanged.
 Acceptance gates: measure CLI startup and local query time separately from
 host/model render time, report warm/cold results separately, and count what
 fraction of actual user queries hit the cache. Verify the one-second target
-in Muse and Dot before declaring it for either host. Never use stale slots to
-satisfy the target; final confirmation remains on the official booking page.
+in Muse AI and Gemini before declaring it for each host. Never use stale slots to
+satisfy the target; final confirmation must match live availability.
 
 Reference cloud-computer run, Python 3.12: one live snapshot fill took 3.34 s;
 30 independent CLI processes each measured cache-hit p95 92 ms (max 94 ms)
@@ -124,3 +129,349 @@ The `gallery` command can fetch fresh photos for one venue without repeating
 the full recommendation, and `vacancy --days 7` can show dates selectively.
 If a card is already in chat, deliver any new findings in a subsequent
 message, not by silently replacing the already delivered markup.
+
+## Muse shortlist request budget
+
+Muse now explicitly passes `--backup-limit 0 --availability-days 1` for a
+five-result request. CLI defaults remain compatible (five backups and seven
+days). The ranking pool and course/review inputs stay unchanged, so this
+reduces presentation and seat-probe work without changing the ranked five.
+With a full candidate pool, it skips five galleries (15 HTTP pages) and up
+to 30 day probes compared with the former host flow. This is a request-count
+reduction, not a measured live latency improvement. Ranking enrichment still
+loads up to 12 candidates and is a remaining source of latency.
+
+The host uses a single recommendation invocation instead of a mandatory
+preview-only run followed by another full run. Full cards use direct Tabelog
+hero images rather than a wsrv proxy and JavaScript fallback. Offline tests
+verify source markup and ranking/request counts; Muse image loading and
+end-to-end latency still require host acceptance. These host instructions
+supersede the older seven-day and complete-backup presentation guidance above.
+
+## Phased candidates and image materialization
+
+The former candidate path loads five fixed pages per venue: detail, courses,
+recent reviews, lunch menu, and regular menu. Optional galleries add three
+pages, and a missing menu may trigger a separate official-site fallback.
+The six-worker executor is not a six-page request count.
+
+The phased path keeps detail/courses/recent reviews for all candidates.
+Menus can wait only when they cannot affect the selected course, meal-service
+score, or preference/dietary/AYCE filtering. Otherwise the complete path is
+retained before ranking. All displayed restaurants finish deferred menus
+before translation collection. For 12 candidates and five displayed results,
+the common eligible case changes 60 fixed page reads to 46 (36 + 10), saving
+14 menu pages without shrinking the candidate pool. Fixture tests compare
+rank, score, selected course, menu fallback and dietary/AYCE cases. This is a
+request budget, not an end-to-end speed claim.
+
+Photos already present on detail pages are reused and hash-deduplicated,
+choosing the largest actually published variant. Lazy attributes and JSON
+slash escapes are accepted; size URLs are never manufactured. With at least
+five unique photos, no gallery page is requested. Otherwise a single mixed
+photo-list page fills the shortlist; explicit `gallery` still offers the
+three categorized collections. Generic photos are not mislabeled as food or
+interior. Summary `photo_urls` includes detail-page photos as well as galleries.
+
+`recommend --search-pages 1` explicitly narrows discovery to one page per
+search pass (date-filtered and unfiltered passes may both run). The compatible
+default remains three. Summary `discovery` records requested filters, actual
+upstream area/query parameters, pool size and enriched candidate count;
+`timings_s` separates discovery/preview, ranking enrichment, final menus and
+photos/availability. These are local workflow durations, excluding Muse
+reasoning, tool routing and publication.
+
+After final HTML generation, `embed-images --summary <path>` downloads public
+images through a pooled three-request, 0.2-second-paced image client. It
+accepts only HTTPS on the Tabelog image host, verifies raster signatures,
+limits each image to 1 MiB, each card to five pictures/2 MiB encoded media,
+and the selected set to 50 sources/10 MiB accepted raw bytes. Output-local
+image files are reused for 12 hours. Invalid, oversized, failed or over-budget
+images are omitted rather than falling back to display-time remote requests.
+Base64 is stored only in HTML; the compact response reports counts and paths.
+Re-run after regenerating compare HTML; downloaded files will be reused.
+
+Read-only check on 2026-12-22: a one-page Ginza/sushi query sent
+`genre_name=sushi` and `tokyo/A1301/A130101`, parsed 20 rows, and kept five at
+the search command's default rating threshold. One resulting restaurant's
+detail page yielded eight distinct published 640px photos without gallery
+requests. Five downloaded photos totaled 620,165 bytes; all five embedded
+successfully (827,007 encoded bytes), with the shared hero reused in compare.
+This verifies source access and generated HTML, not Muse CSP, host payload
+limits, mobile layout or real host latency. Inline images require separate
+Muse acceptance before claiming the broken-image issue is resolved there.
+
+## Five-second check: 2026-12-22
+
+Measured the current working tree using separate CLI processes, monotonic
+wall-clock timing, a new isolated HTTP cache, and one output directory reused
+for the warm runs. Query: Ginza + sushi, English, five results, no backups,
+three discovery pages, no date or seat inventory request. Page transport used
+six concurrent requests and the existing 0.2-second gate; the image client
+used three concurrent requests and its existing 0.2-second gate. No pacing
+limits were raised for the benchmark.
+
+| Run | Recommendation CLI | Image embedding CLI | Total | Under 5 seconds |
+| --- | ---: | ---: | ---: | --- |
+| Cold cache | 11.2765 s | 5.2823 s | 16.5611 s | No |
+| Warm 1 | 0.2373 s | 0.1928 s | 0.4318 s | Yes |
+| Warm 2 | 0.2347 s | 0.1911 s | 0.4275 s | Yes |
+| Warm 3 | 0.2390 s | 0.1971 s | 0.4377 s | Yes |
+
+The cold run parsed a pool of 55 restaurants, enriched 12, and emitted all
+five complete restaurant cards plus compare. All five restaurants had loaded
+menus, no enrichment failures and no pending English translations. Each
+restaurant card contained five embedded photos; compare reused the same
+heroes. All 25 unique photos downloaded successfully (2,446,979 raw bytes),
+and the six generated HTML files totaled 3,992,464 bytes. The cold run made
+49 page requests and 25 image requests; each warm run made zero network
+requests and reused all 49 cached pages and the output-local image files.
+
+Cold first-preview generation took 1.363 s; this is provisional search-list
+HTML, not the complete-card target. Cold pipeline timings were 9.001 s for
+ranking enrichment, 0.653 s for final menus, and 0.001 s for photo/availability
+assembly (detail-page photos sufficed, with no gallery calls). These internal
+timings exclude CLI startup and the separate image download/embedding step.
+
+Conclusion: this sample fails the five-second complete-result target on a
+cold cache and passes for the identical fully cached query. One cold sample
+and three warm samples do not establish p95 or an SLA across areas/cuisines.
+The measurement excludes Muse tool routing, model work, uploading roughly
+4 MB of HTML, host rendering/CSP, and any date-specific availability. It must
+not be reported as a verified five-second Muse experience.
+
+## Cold CLI measurements after adaptive discovery and inline delivery
+
+Historical profile comparison before removing profile selection and preview cards.
+Each sample starts a fresh process with independent page and image directories.
+Ginza sushi, English, no date, five cards, no backups, five photos each and
+five reused comparison thumbnails. No host render, model review generation,
+translation work or live seat probes are timed.
+
+| Configuration | Page requests | Cold seconds |
+| --- | ---: | --- |
+| Earlier standard baseline, separate embed step | 49 | 16.561 |
+| Shortlist, review lists, gzip, 0.05 s image interval | 12 | 4.122, 3.531, 3.495 |
+| Overview, 0.025 s image interval | 7 | 2.592, 2.620, 2.624 |
+| Overview trial with 0.1 s page interval | 7 | 2.743, 2.829, 2.697 |
+| Overview after batch update refactor | 7 | 2.766, 4.418, 2.662 |
+| Overview after query plan extraction | 7 | 3.243, 2.614, 3.130 |
+
+Keep the 0.2 s page interval. The faster gate did not improve this sample.
+The final three runs downloaded 25 unique photos each. None reached two
+seconds. During the 4.418 s run discovery plus preview alone took 2.736 s.
+These samples do not establish a three-second guarantee. A separate earlier
+Traditional Chinese shortlist run took 3.781 s with five pending translations.
+
+Shortlist re-ranks list-selected finalists. Overview additionally uses three
+rated samples from each restaurant page when available. Rankings can differ
+from standard. Read the recorded per-venue sources before comparing
+timings. Local batch injection of prepared test summaries took 0.192 s once,
+and a separate comparison rebuild took 0.151 s using the same image files.
+
+## Single delivery and dated availability
+
+Run `python3 tools/benchmark_recommendation.py --out <new-directory>`.
+Undated Ginza sushi took 3.498, 3.824 and 3.494 seconds with review lists.
+A separate cold run with `--date 2027-01-15 --time 19:00 --people 2 --runs 1`
+took 3.919 seconds. Two concurrent lists returned 34 unique rows. Of these,
+19 met the default cuisine, 3.6 rating and 200 review thresholds. Eleven
+showed the requested time and two also passed the thresholds. Five cards
+contained 25 inline photos, with two requested times listed and three unknown.
+A separate watch list of suggestions retains popular venues without a listed
+slot. No reservation, scheduling, host delivery or agent text generation
+was performed. This single dated run does not establish a latency guarantee.
+
+## Local supply and tolerance
+
+The recommendation reference is 3.5/100. Before requesting another page,
+count same-cuisine rows with at least 3.4/80. Explicit minimums override
+automatic relaxation for their respective fields. Local alternatives from
+the fetched rows remain marked separately. A synthetic first page with
+five matches at 3.4/80 and a next link stopped in one request. With explicit
+3.5/100 floors the same catalog exhausted three pages and returned no matches.
+
+One cold Hakone yakiniku run before tolerance took 4.225 s with one missing
+photo set. After the change another cold run took 3.691 s with 25 photos
+and five reused thumbnails. Both read the same single list page (14 rows,
+13 cuisine matches), so the timing difference cannot establish a speedup.
+One restaurant matched the tolerance and four were local alternatives.
+The test excluded agent translation, host delivery and booking verification.
+
+## Regional discovery cold matrix
+
+Each run used a fresh Python process, fresh output and HTTP cache directories,
+Traditional Chinese UI and Tabelog locale, no date, no budget, no dietary
+requirements, and the regional option. To replicate a row, change area and
+genre and supply a new directory for every run.
+
+```sh
+python3 tools/benchmark_recommendation.py --area 河口湖站 --genre yakiniku \
+  --locale tw --lang zh-TW --regional-alternatives --runs 1 --out /tmp/tabetai-new-run
+```
+
+The first regional trial included optional restaurant website extraction.
+Kawaguchiko Station took 5.580 s and Hakone took 9.303 s. General
+recommendations now link to external sites and read menus from Tabelog
+only. Explicit single-venue and menu-sensitive flows retain external lookup.
+The following rows cover the subsequent matrix and a five-case repeat.
+The repeat also checks explicit meal compatibility after enrichment.
+No meal was specified for this matrix.
+
+| Area | Requested | Original rows | 3.5/100 | 3.4/80 inclusive | Delivered | Seconds | Repeat |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Ginza | Sushi | 20 | 19 | 19 | 5 original | 3.619 | — |
+| Shinjuku | Ramen | 20 | 19 | 19 | 5 original | 4.414 | 4.292 |
+| Namba | Yakiniku | 20 | 15 | 15 | 5 original | 4.792 | 4.414 |
+| Miyajima | Cafe | 20 | 2 | 5 | 5 original | 3.437 | — |
+| Kawaguchiko district | Yakiniku | 14 | 0 | 0 | 2 original + 3 hoto | 4.235 | — |
+| Kawaguchiko Station | Yakiniku | 4 | 0 | 0 | 2 original + 3 hoto | 3.957 | 4.187 |
+| Mt Fuji Station | Yakiniku | 5 | 0 | 0 | 2 original + 3 udon | 3.725 | — |
+| Fujiyoshida district | Yakiniku | 19 | 0 | 0 | 2 original + 3 udon | 4.429 | — |
+| Hakone area | Yakiniku | 14 | 0 | 1 | 2 original + 3 soba | 3.874 | 4.305 |
+| Arashiyama | Sukiyaki | 0 | 0 | 0 | 5 tofu alternatives | 4.563 | 4.461 |
+
+Original rows are first-page observations before local genre checks. They do
+not estimate the total restaurant population. Each run returned five cards,
+three review excerpts per card, and a comparison. All 15 runs had zero page
+and image cache hits, 25 distinct photo payloads and five reused comparison
+thumbnails. Offline Pillow decoding succeeded for every embedded image.
+Median CLI time was 4.292 s. No claim of a population percentile or a host
+SLA follows from a small matrix. Each run still had 2–45 pending translation
+strings. Agent text, publication, Muse rendering, and date checks are excluded.
+
+The tolerance filled the Miyajima set but could not supply five qualified
+originals in any of the six sparse cases. Use it as a paging signal. The
+3.2/20 secondary cutoff and the two-original preference are pilot choices,
+not estimates of customer satisfaction. See the
+[regional discovery design](../architecture/README.md#regional-food-discovery).
+
+## Food index and flexible discovery cold runs
+
+Two consecutive passes used fresh processes and empty cache directories,
+Tabelog tw, zh-TW, two people, no date, five cards, zero backups and embedded images.
+Each run used tools/benchmark_recommendation.py with --regional-alternatives.
+All 30 runs produced five cards with 25 distinct photos per run and five
+comparison thumbnails. Pillow decoded each payload separately after timing.
+Median wall time was 3.825 s, range 3.066 to 4.405 s. Earlier trials included
+three incomplete cases in one 15-query pass, including two partial provider
+responses. No guarantee applies to future upstream responses.
+
+| Area | Genre | Pass 1 s | Pass 2 s | Original count (pass 2) | Alternatives (pass 2) |
+| --- | --- | ---: | ---: | ---: | --- |
+| Tenjin | ramen | 3.929 | 3.840 | 5 | None |
+| Himeji Castle | sukiyaki | 4.023 | 4.044 | 2 | yakiniku, yakiniku, yakiniku |
+| Kamakura Daibutsu | steak | 4.092 | 4.100 | 5 | None |
+| Tokyo Skytree | shabu | 4.343 | 4.405 | 4 | sukiyaki |
+| Nagoya Castle | yakitori | 3.437 | 3.406 | 2 | yakiniku, yakiniku, yakiniku |
+| Osaka Castle | sushi | 3.443 | 3.451 | 4 | unagi |
+| Senso-ji | italian | 3.647 | 3.886 | 5 | None |
+| 富士山站 | yakiniku | 3.235 | 3.346 | 2 | udon, udon, udon |
+| 河口湖站 | yakiniku | 3.336 | 3.435 | 2 | hoto, hoto, steak |
+| Arashiyama | sukiyaki | 3.817 | 3.861 | 0 | tofu, tofu, tofu, tofu, tofu |
+| Hakone | yakiniku | 3.066 | 3.723 | 2 | soba, soba, soba |
+| Odori Park | sukiyaki | 4.154 | 4.040 | 4 | yakiniku |
+| Ueno | shabu | 3.833 | 3.788 | 5 | None |
+| Roppongi | udon | 3.947 | 3.606 | 4 | ramen |
+| Hibiya | yakitori | 3.598 | 3.921 | 2 | yakiniku, yakiniku, yakiniku |
+
+A staged Muse CLI test used a scripted host on Tenjin ramen. A valid reply
+changed one of five picks from 20 candidates in 3.942 s total. No reply
+used defaults in 4.633 s total including 0.507 s of waiting. This excludes
+model inference, pending translations, host summaries and display. Overview
+review samples are used when three rated excerpts exist. Recency is unverified.
+
+## Assisted selection and HTTP pacing
+
+A fresh process and empty page, image and translation directories were
+used for each read-only trial. Each cell below is one observation in seconds,
+including process launch and exit, five cards with 25 distinct decoded
+photos and a five-image comparison. The scripted host returns placeholder
+text and fixed choices. There is no model inference or publication in
+these times. The default gate is 100 ms for assisted runs and 200 ms for
+other commands. An explicit TABETAI_HTTP_INTERVAL overrides the default.
+The image gate remains 25 ms. Both clients allow six concurrent reads.
+
+| Query | Split 200 ms | Split 100 ms | Split 75 ms | 100 ms with 1 s choice, no prefetch | Same, four prefetched | One response, seven candidates at 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kawaguchiko Station yakiniku | 3.571 | 2.643 | 2.456 | 3.781 | 2.991 | 3.038 |
+| Tenjin ramen | 4.424 | 3.669 | 3.284 | 4.093 | 3.371 | 3.707 |
+| Ueno shabu | 4.113 | 3.110 | 2.758 | 4.229 | 3.662 | 3.303 |
+| Roppongi udon | 4.172 | 3.277 | 2.840 | 3.697 | 3.551 | 3.219 |
+
+All four speculative reads matched in each delayed prefetch trial.
+This favorable scripted case does not predict the hit rate for live decisions.
+At 100 ms, expanding to 24 venues in Kawaguchiko took 6.804 s with 43
+page requests. Expanding to 53 venues in Tenjin took 11.379 s with 89
+page requests. Both fetched 25 images. Seven-venue trials fetched 35
+images to overlap downloads with text collection. Neither client reported
+401, 403 or 429 during these trials. This sample cannot establish a safe
+sustained request rate. A blocked client stops queued reads at dispatch.
+
+Reproduce one case with
+`python3 tools/benchmark_muse_assist.py --out /tmp/new-run --area Tenjin --genre ramen --interval 0.1 --delay 1 --prefetch 4`.
+Use a fresh output directory each time. For the station split trial use
+`--area 河口湖站 --genre yakiniku --ids 0 4 6 1 8`. Use `--mode once`
+or `--mode all` without IDs for the single-response experiments.
+The benchmark verifies payload hashes. Separate Pillow checks decoded
+the images after timing. Automated CLI inference was blocked by Meta
+HTTP 402. Manual desktop trials returned five choices and summaries with
+26 and 57 translations. Replaying those replies on matching fresh inputs
+took 3.020 and 3.333 s, excluding inference and manual transfers.
+
+### Single-response localization check
+
+Run `tools/benchmark_muse_assist.py --mode once` with fresh output directories.
+The driver echoes selected strings and does not measure inference. On the first
+eight-area run, the seven-candidate batches for Kawaguchiko, Ueno, Nara Park
+and Shibuya respectively had 23, 49, 20 and 9 unresolved menu/course labels,
+plus 14, 10, 13 and 13 review titles. Do not compare totals against versions
+that silently omitted foreign reviews.
+
+A separate Muse desktop trial used the Nara Park attachment. The response
+was still pending at 4.24 seconds and complete by 8.69 seconds after send.
+Replaying it with identical input took 2.721 seconds including fresh retrieval
+and five inline cards. Replay excludes model time. The host completed a
+clipped headline with an unsupported closing day. The renderer now retains
+the clipped source if the replacement loses the trailing ellipsis.
+
+## Two-command host flow
+
+The host previously started a background command, polled, read a file, wrote
+and renamed a reply, then read another file. It now runs two blocking
+commands: `recommend --detach` prints the decision, `finish` takes the reply
+on stdin and prints the finished cards. An invalid reply is rejected while
+the run keeps waiting. A run without a reply ends after 15 minutes.
+
+- `SKILL.md` went from 95,976 bytes to under 8 KB. Booking and special-case
+  rules moved verbatim to `references/`. It forbids web search during a
+  recommendation. The old text did not. Whether Muse searched is unknown.
+- Text for the host fell from 37–55 strings to 2–12 in Kawaguchiko, Kyoto
+  Station and Ueno. A `/tw` label with distinctly Chinese forms is kept.
+  Plain Han, kana, known machine artifacts and other scripts still go to the host.
+- When the page is already in the UI language and no meal is requested, menus
+  load while the host decides. Their unclear labels show provider text and
+  are counted in `translation.source_labels`. Some stay awkward (塔拉巴蟹, 鴨う哪).
+- Detail reads for well-reviewed originals start when the requested cuisine
+  list arrives, without waiting for the other lists.
+- A stalled socket gets one paced retry (5 s pages, 3 s images). An image
+  previously held a run for 8 s. If every venue page fails, the error now
+  names the cause instead of "No eligible candidates".
+
+Interleaved cold comparison on 2026-12-22, same machine under heavy unrelated
+load (load average about 23), scripted 2 s reply, 100 ms page gate. "Before"
+disables only early details and late menus, so it excludes the prompt changes.
+
+| Time to decision, s | Run 1 | Run 2 | Run 3 |
+| --- | ---: | ---: | ---: |
+| Kyoto Station ramen, before | 4.997 | 4.032 | 3.655 |
+| Kyoto Station ramen, after | 2.882 | 3.271 | 3.642 |
+| Ueno shabu, before | 3.886 | 5.575 | 5.532 |
+| Ueno shabu, after | 2.909 | 3.451 | 2.921 |
+
+Medians: 4.51 s before, 3.10 s after, with equal request counts and no 401,
+403 or 429. Program time excluding the scripted wait stayed above 3.5 s in
+every run under this load. The two-second target is not met. Provider response
+alone was about 0.7 s for a list and 0.35 s for a detail page. No Muse inference
+was timed: the CLI still returns HTTP 402. Reproduce with
+`python3 tools/benchmark_muse_assist.py --area Ueno --genre shabu --delay 2 --out <new-directory>`.

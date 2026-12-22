@@ -18,30 +18,85 @@ def candidate_pool(catalog: Catalog, query: SearchQuery, minimum: int) -> list[d
     top places still appear with an honest slot note instead of
     vanishing. Both searches run concurrently through the shared client.
     """
-    if not query.vacancy_date:
-        return list(catalog.search(query))
-    errors = []
-    def _safe(q):
-        try:
-            return list(catalog.search(q))
-        except (OSError, ValueError) as e:
-            errors.append(e)
-            return []
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        f_vac = ex.submit(_safe, query)
-        f_all = ex.submit(_safe, replace(query, vacancy_date=None, vacancy_time=None))
-        rows, extra = f_vac.result(), f_all.result()
-    if errors and not rows and not extra:
-        raise errors[0]  # provider failure is not an empty result (403 = hard stop)
-    if not rows:
-        rows, extra = extra, []
-    seen = {r.get("id") or r["url"] for r in rows}
-    for row in extra:
-        key = row.get("id") or row["url"]
-        if key not in seen:
-            rows.append({**row, "available_times": []})
-            seen.add(key)
+    rows, _ = _read_lists(catalog, query, ("slots", "all") if query.vacancy_date else ("all",))
     return rows
+
+
+def _read_lists(catalog, query, active):
+    """Track pagination independently for dated and unrestricted lists."""
+    def read(source):
+        q = query if source == "slots" else replace(query, vacancy_date=None, vacancy_time=None)
+        try:
+            search_page = getattr(catalog, "search_page", None)
+            if callable(search_page):
+                rows, more = search_page(q)
+            else:
+                rows, more = catalog.search(q), None
+            return list(rows), more, None
+        except (OSError, ValueError) as error:
+            return [], False, error
+
+    if len(active) == 1:
+        results = [read(active[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            results = list(ex.map(read, active))
+    if not query.vacancy_date:
+        rows, more, error = results[0]
+        if error:
+            raise error
+        return rows, active if more is not False else []
+    merged, following = {}, []
+    for source, (rows, more, error) in zip(active, results):
+        if more is not False:
+            following.append(source)
+        for row in rows:
+            if source == "all" and query.vacancy_date:
+                row = {**row, "available_times": []}
+            merged.setdefault(row.get("id") or row["url"], row)
+    if not merged:
+        for _, _, error in results:
+            if error:
+                raise error
+    return list(merged.values()), following
+
+
+def discover_pages(catalog, query, plan, filter_rows, *, require_menu_filter=False, buffer_rows=None):
+    """Fetch each page once. Only unique, strictly matching rows count toward stopping."""
+    venues, history = {}, []
+    active = ["slots", "all"] if query.vacancy_date else ["all"]
+    for page in range(1, plan.page_limit + 1):
+        batch, active = _read_lists(catalog, replace(query, start_page=page), active)
+        for row in batch:
+            key = row.get("id") or row["url"]
+            previous = venues.get(key)
+            if previous is None:
+                venues[key] = row
+            elif row.get("available_times"):
+                times = (previous.get("available_times") or []) + row["available_times"]
+                venues[key] = {**previous, "available_times": sorted(set(times))}
+        eligible = filter_rows(venues.values())
+        exact = sum(classify_slot([row], query.vacancy_time)[0] == "available"
+                    for row in eligible) if query.vacancy_date else None
+        near = sum(plan.near_budget(row) for row in eligible)
+        history.append({"page": page, "received": len(batch), "unique": len(venues),
+                        "eligible": len(eligible), "near_budget": near, "matching_slots": exact})
+        buffered = buffer_rows(venues.values()) if buffer_rows else eligible
+        history[-1]["within_tolerance"] = len(buffered)
+        reason = None
+        if not require_menu_filter and len(eligible) >= plan.candidate_count and near >= plan.output_count:
+            reason = "enough_matches"
+        elif not active:
+            reason = "last_page"
+        elif (not require_menu_filter and len(buffered) >= plan.candidate_count
+              and sum(plan.near_budget(row) for row in buffered) >= plan.output_count):
+            reason = "within_tolerance"
+        elif page == plan.page_limit:
+            reason = "page_limit"
+        if reason:
+            history[-1]["stop_reason"] = reason
+            break
+    return list(venues.values()), history
 
 
 def classify_slot(matches: list[dict], clock: str | None) -> tuple[str, str | None]:

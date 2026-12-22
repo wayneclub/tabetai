@@ -1,13 +1,11 @@
 """Tabetai presentation recommendation."""
 
-import argparse
 import json
-import os
 import re
 import urllib.parse
 
 from tabetai.localization.i18n import (
-    DEFAULT_LANG,
+    food_alternative_label,
     _food_label,
     _lang,
     _pill_text,
@@ -27,8 +25,7 @@ from tabetai.presentation.muse.common import (
     _station_walk_html,
     _tel_html,
 )
-from tabetai.presentation.muse.compare import _write_compare
-from tabetai.domain.values import _dedup_photos
+from tabetai.domain.values import _dedup_photos, restaurant_photos
 from tabetai.domain.ranking import _meal_service
 from tabetai.domain.signals import (
     WARN_PILLS,
@@ -51,9 +48,7 @@ from tabetai.domain.signals import (
     _veg_info,
     _view_info,
 )
-from tabetai.storage.summaries import _load_summaries
-from tabetai.localization.translate import (collect_pending, lint_text,
-    save_translations, translate_dish_cached, translate_title_cached)
+from tabetai.localization.translate import translate_dish_cached, translate_title_cached
 
 
 
@@ -90,8 +85,6 @@ def _house_rules_html(args, rules):
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None):
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
-    wsrv = ("https://wsrv.nl/?url=" + hero.replace("https://", "") +
-            "&amp;w=1280&amp;sharp=2&amp;output=jpg&amp;q=90") if hero else ""
     times = r.get("available_times") or []
     price = course["price_jpy"] if course else r.get("budget_lunch_low")
     note_parts = []
@@ -160,7 +153,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if revs or pills_html or review_summary:
         # No placeholder text on a card: without an agent summary the block
         # shows pills/excerpts only; with nothing at all it is omitted.
-        body = _markup_summary(_translate_text(_strip_no_online(review_summary) if _online_booking_val is False else review_summary, _lang(args))) if review_summary else ""
+        body = _strip_no_online(review_summary) if _online_booking_val is False else review_summary
+        if body and not getattr(args, "muse_assist", None):
+            body = _translate_text(body, _lang(args))
+        body = _markup_summary(body) if body else ""
         _items = "".join(
             '<div class="revitem"><div class="revitem-h">'
             + (f'<span class="revitem-r">★ {_esc(x.get("rating"))}</span>' if x.get("rating") else "")
@@ -195,7 +191,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                       + 'try{var st=window.hatchWidget.getState({favorites:[],selections:{}});st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time};window.hatchWidget.setState(st);}catch(e){}};});})();</script>'
                       + "</div></details>")
     # photo strip: prefer 640px images (swipe, tap for original), fill with small ones
-    thumbs = _dedup_photos((info.get("hero_photo_urls") or [])[1:] + (info.get("food_photo_urls") or []) + (info.get("interior_photo_urls") or []) + (info.get("exterior_photo_urls") or []), exclude=[hero])
+    thumbs = _dedup_photos(restaurant_photos(info), exclude=[hero])
     _rec_name = course["name"] if course else None
     menu_items = [(c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), None) for c in (info.get("courses") or [])[:10]]
     menu_items += [(m["name"], m.get("price_jpy"), m.get("photo_url"), m.get("desc"), m.get("source")) for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]]
@@ -205,7 +201,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     menu_items.sort(key=lambda x: x[0] != _rec_name)
     def _mi(n, p, img, summ=None, src=None):
         rec = n == _rec_name
+        source = n
         n = translate_dish_cached(n, _lang(args))
+        reference = ""
+        if getattr(args, "muse_assist", None) and n != source:
+            reference = (f'<small data-source-label style="display:block;overflow-wrap:anywhere">'
+                         f'{_esc(_t(args, "source_label"))} · {_esc(source)}</small>')
         flags = (f'<span class="mflag" style="flex:0 0 auto;white-space:nowrap">{_t(args, "recommended")}</span>' if rec else "")
         flags += (f'<span class="mflag within" style="flex:0 0 auto;white-space:nowrap">{_t(args, "within")}</span>'
                   if p and p >= 1000 and args.budget and p <= args.budget else "")
@@ -223,7 +224,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         return (f'<div class="mi{" rec" if rec else ""}" style="{_mi_style}">'
                 + (f'<img src="{_esc(img)}" alt="" onerror="this.style.display=\'none\'" style="flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:8px;display:block">' if img else "")
                 + f'<div class="mb" style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
-                + f'<div class="mn" title="{_esc(n)}" style="overflow-wrap:anywhere;line-height:1.45;font-weight:600">{_esc(n)}</div>'
+                + f'<div class="mn" title="{_esc(n)}" style="overflow-wrap:anywhere;line-height:1.45;font-weight:600">{_esc(n)}</div>' + reference
                  + ((f'<div class="mrow" style="display:flex;align-items:flex-end;column-gap:12px;row-gap:6px;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px">'
                     + (f'<div class="mp" style="flex:0 0 auto;white-space:nowrap;font-weight:800;color:var(--c-accent,#235c43);text-align:left">¥{p:,}</div>' if p else "")
                     + f'<div class="mflags" style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right">{flags}</div></div>')
@@ -246,8 +247,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              # an otherwise empty Recommended box.
                              _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None] if b]
+    if r.get("regional_dish"):
+        meta_bits.insert(0, _esc(food_alternative_label(args, r)))
+    alias = info.get("venue_alias")
+    if alias and alias != r["name"]:
+        meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>')
     _addr = info.get("address")
-    _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((r.get("name") or "") + " " + _addr)}" '
+    _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
     info_rows = [(k, v) for k, v in [(_t(args, "address"), _addr_html),
         (_t(args, "phone"), _tel_html(info.get("telephone"))),
@@ -307,7 +313,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                   if (menu_items or _has_official_link) else "")
     hero_block = ""
     if hero:
-        hero_block = (f'<div class="hero"><a href="{_esc(hero)}"><img onerror="this.onerror=null;this.src=\'{_esc(hero)}\'" src="{wsrv}" alt=""></a>'
+        hero_block = (f'<div class="hero"><a href="{_esc(hero)}"><img referrerpolicy="no-referrer" src="{_esc(hero)}" alt=""></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
                       + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">★ {r.get('rating') or "-"}</span></span>'
@@ -328,96 +334,3 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         source_url=_esc(r['url']),
         source_label=_t(args, 'orig_page'),
     )
-
-
-def render_summaries(args):
-    """Inject the agent-written 1-2 sentence review summaries into generated cards
-    (replacing the pending placeholder; original excerpts stay in details)."""
-    with open(args.summary, encoding="utf-8") as f: summary = json.load(f)
-    summaries = _load_summaries(args.summaries)
-    done, missing = [], []
-    for r in (summary.get("restaurants") or []) + (summary.get("more_restaurants") or []):
-        text = summaries.get(str(r["rank"])) or summaries.get(r["name"])
-        if text and r.get("online_booking") is False: text = _strip_no_online(text)
-        if text: text = _translate_text(text, getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG)
-        if not text:
-            missing.append(r["rank"]); continue
-        with open(r["card_html"], encoding="utf-8") as f: card_html = f.read()
-        _rep = f'<!--rs-start--><div class="rev">{_markup_summary(text)}</div><!--rs-end-->'
-        new = re.sub(r"<!--rs-start-->.*?<!--rs-end-->", lambda m: _rep,
-                     card_html, flags=re.S)
-        if new == card_html:
-            missing.append(r["rank"]); continue
-        with open(r["card_html"], "w", encoding="utf-8") as f: f.write(new)
-        r["review_summary"] = text
-        done.append(r["rank"])
-    with open(args.summary, "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False, indent=2)
-    out = {"injected_ranks": done, "missing_ranks": missing}
-    try:
-        out["compare_html"], out["pick"] = _write_compare(
-            summary, os.path.dirname(os.path.abspath(args.summary)),
-            argparse.Namespace(lang=getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG))
-    except Exception:
-        pass
-    return out
-
-
-
-def render_translations(args):
-    """Inject the agent's ONE batch translation into generated cards and
-    the local overlay cache. This step is mandatory before full cards are
-    presented: correctness comes from the agent translating, not from
-    Tabelog's machine translation and not from the cache (cache = tokens).
-    Translations file: {source: translation} or {id: translation} using
-    ids from strings-to-translate.json beside the summary."""
-    with open(args.summary, encoding="utf-8") as f:
-        summary = json.load(f)
-    lang = getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG
-    with open(args.translations, encoding="utf-8") as f:
-        raw = json.load(f)
-    if isinstance(raw, dict) and "translations" in raw:
-        raw = raw["translations"]
-    pending_path = os.path.join(os.path.dirname(os.path.abspath(args.summary)),
-                                "strings-to-translate.json")
-    by_id, fallbacks = {}, {}
-    try:
-        with open(pending_path, encoding="utf-8") as f:
-            for entry in json.load(f).get("strings") or []:
-                by_id[entry["id"]] = entry["source"]
-                fallbacks[entry["source"]] = entry.get("fallback")
-    except Exception:
-        pass
-    mapping = {}
-    for k, v in (raw or {}).items():
-        mapping[by_id.get(k, k)] = v
-    written = save_translations(mapping, lang)
-    replaced, lint = 0, []
-    for r in (summary.get("restaurants") or []) + (summary.get("more_restaurants") or []):
-        if r.get("plan") in mapping:
-            r["plan_display"] = mapping[r["plan"]]
-        path = r.get("card_html")
-        if not path or not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            html = f.read()
-        new = html
-        for source, translation in mapping.items():
-            fallback = fallbacks.get(source) or source
-            if fallback and translation != fallback:
-                new = new.replace(_esc(fallback), _esc(translation))
-        if new != html:
-            replaced += 1
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(new)
-    for source, translation in mapping.items():
-        lint += lint_text(translation, lang, "translation")
-    remaining = [s for s in fallbacks if s not in mapping] if fallbacks else None
-    summary.setdefault("translation", {}).update({
-        "pending": len(remaining), "translated": len(mapping),
-        "lint_warnings": lint})
-    with open(args.summary, "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False, indent=2)
-    return {"lang": lang, "translated": len(mapping),
-            "cache_written_local_overlay": written, "cards_updated": replaced,
-            "remaining_pending": remaining, "lint_warnings": lint}

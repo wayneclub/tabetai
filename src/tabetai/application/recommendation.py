@@ -4,12 +4,16 @@ import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from tabetai.application.discovery import candidate_pool, preview
+from tabetai.application.card_assist import apply_text, text_request, combined_choice, visible_items
+from tabetai.application.discovery import candidate_pool, classify_slot, preview
+from tabetai.application.regional import select_with_prefetch, discover_with_region, likely_rows, strong
+from tabetai.domain.regional import compose, local_candidates, meal_compatible
+from tabetai.application.recommendation_plan import plan_recommendation
 from tabetai.ports.catalog import Catalog, SearchQuery
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (collect_pending, glossary,
-    lint_text, parse_access, render_access, render_station)
-from tabetai.domain.values import _dedup_photos
+    lint_text, preserve_labels, parse_access, render_access, render_station)
+from tabetai.domain.values import restaurant_photos
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
     VIEW_BONUS,
@@ -23,6 +27,8 @@ from tabetai.domain.ranking import (
     _score_ctx,
     _score_parts,
     _genre_class,
+    _genre_tokens,
+    _token_category,
 )
 from tabetai.domain.signals import (
     PREF_BONUS_CAP,
@@ -68,33 +74,90 @@ from tabetai.storage.summaries import _load_summaries
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     query = SearchQuery(area=args.area, vacancy_date=args.date,
                         vacancy_time=args.time or "12:00", people=args.people, locale=args.locale)
-    days = getattr(args, "availability_days", 7) if probe else 1
+    days = getattr(args, "availability_days", 1) if probe else 1
+    if args.date and days == 1:
+        status, reason = classify_slot([r], args.time)
+        return [{"date": args.date, "times": r.get("available_times") or [],
+                 "status": status, "reason": reason if probe else "not_checked"}]
     return preview(catalog, r, query, days=days, probe=probe)
 
 
-def recommend(args, *, catalog: Catalog, render_card, write_compare):
-    """Fixed pipeline: search -> default 3.6 stars + 200 reviews filter (auto-relax
+def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_photos=None, selector=None, assist=None):
+    """Fixed pipeline: search -> rating and review filters (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
     fixed-template card HTML + compact summary. The agent only reads the
     summary and presents it; it does not process restaurants one by one."""
     import os
     _t0 = time.monotonic()
-    meal = args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner")
-    pool_all = candidate_pool(catalog, SearchQuery(
+    if (args.area or "").strip().casefold() in {"富士山", "富士山口", "mt fuji", "mt. fuji", "mount fuji"}:
+        raise ValueError("Specify a Fuji area or station: 河口湖, 河口湖站, 富士吉田, 富士山站 or another exact area")
+    plan = plan_recommendation(args, catalog)
+    shortlist, meal = plan.shortlist, plan.meal
+    page_limit, target_count = plan.page_limit, plan.target_count
+    rating_floor = getattr(args, "min_rating", None)
+    reviews_floor = getattr(args, "min_reviews", None)
+    base_rating = 3.5 if rating_floor is None else rating_floor
+    base_reviews = 100 if reviews_floor is None else reviews_floor
+    buffered_rating = 3.4 if rating_floor is None else rating_floor
+    buffered_reviews = 80 if reviews_floor is None else reviews_floor
+    ayce_mode = getattr(args, "ayce", None) or "any"
+    discovery_query = SearchQuery(
         area=args.area, keyword=args.keyword, genre=args.genre,
         vacancy_date=args.date, vacancy_time=args.time, people=args.people,
-        pages=3, limit=60, locale=args.locale), args.limit)
+        pages=1, limit=20, locale=args.locale, sort="rating" if shortlist else None)
+
+    def cuisine_match(row):
+        if args.genre in ("shabu", "sukiyaki", "steak", "seafood"):
+            return args.genre in {_token_category(token) for token in _genre_tokens(row)}
+        return not args.genre or _genre_class(row, args.genre)["strict_ok"]
+
+    def qualified(rows, rating=base_rating, reviews=base_reviews):
+        return [row for row in rows if (row.get("rating") or 0) >= rating
+                and (row.get("reviews") or 0) >= reviews]
+
+    def strict_rows(rows):
+        return qualified(row for row in rows if cuisine_match(row))
+
+    def buffer_rows(rows):
+        return qualified((row for row in rows if cuisine_match(row)), buffered_rating, buffered_reviews)
+
+    def quality_band(row):
+        if qualified([row]):
+            return "standard"
+        if qualified([row], buffered_rating, buffered_reviews):
+            return "near_threshold"
+        return "local_alternative"
+
+    combined = getattr(args, "muse_once", False)
+    requested_meal = meal if args.meal or args.time else None
+    speculative = {}
+    background = ThreadPoolExecutor(max_workers=8)
+    lookup = getattr(catalog, "prefetch_detail", None)
+
+    def start_details(intent, rows):
+        """Well-reviewed originals lead the shortlist whatever the other lists return."""
+        certain = [r for r in rows if strong(r) and intent.matches(r) and plan.near_budget(r)
+                   and qualified([r], rating_floor or 0, reviews_floor or 0) and meal_compatible(r, requested_meal)]
+        for r in likely_rows(certain, [])[:args.limit + 2]:
+            speculative[r["url"]] = background.submit(lookup, r, args.locale)
+
+    pool_all, page_history, direction, regional_rows, regional = discover_with_region(
+        catalog, discovery_query, plan, strict_rows, buffer_rows, args, ayce_mode,
+        on_primary=start_details if combined and lookup else None)
+    if selector and not direction:
+        raise ValueError("Host selection requires flexible discovery in a known area without menu constraints or backups")
+    search_pages = len(page_history)
     # Landmark sub-areas can be sparse (Osaka Castle sukiyaki: 1 result);
     # widen to the parent area so the ranking can fill, and disclose it.
     _landmark = (getattr(catalog, "landmark", lambda a: None)(args.area)
                  if args.area else None)
-    if _landmark and len(pool_all) < args.limit + 5:
+    if _landmark and not direction and sum(cuisine_match(row) for row in pool_all) < plan.output_count:
         parent = "/".join(_landmark["area_path"].split("/")[:2])
         try:
             extra = candidate_pool(catalog, SearchQuery(
                 area=parent, keyword=args.keyword, genre=args.genre,
                 vacancy_date=args.date, vacancy_time=args.time,
-                people=args.people, pages=3, limit=60, locale=args.locale),
+                people=args.people, pages=search_pages, limit=20 * search_pages, locale=args.locale),
                 args.limit)
         except (OSError, ValueError):
             extra = []
@@ -105,14 +168,13 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                 pool_all.append(row); seen.add(key)
         if extra:
             _landmark = {**_landmark, "widened_to": parent}
-    ayce_mode = getattr(args, "ayce", None) or "any"
     if ayce_mode == "only":
         # food-AYCE places are a minority: widen with a 食べ放題 keyword
         # search in the same area/genre so the hard filter can fill ranks
         try:
             extra = catalog.search(SearchQuery(
                 area=args.area, keyword="食べ放題", genre=args.genre,
-                pages=3, limit=60, locale=args.locale))
+                pages=search_pages, limit=20 * search_pages, locale=args.locale))
         except (OSError, ValueError):
             extra = []
         seen = {r.get("id") or r["url"] for r in pool_all}
@@ -127,33 +189,30 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     if args.genre:
         strict = []
         for r in pool_all:
-            gc = _genre_class(r, args.genre)
-            (strict if gc["strict_ok"] else genre_excluded).append(r)
-        genre_relaxed = len(strict) < args.limit + 5
+            (strict if cuisine_match(r) else genre_excluded).append(r)
+        genre_relaxed = not direction and len(strict) < target_count
         pool_all = strict + (sorted(genre_excluded, key=lambda r: -(r.get("rating") or 0))
                              if genre_relaxed else [])
     else:
         genre_relaxed = False
-    # default thresholds, rating first: 3.6+ stars and 200+ reviews; relax stepwise with a note when short
-    base_rating = getattr(args, "min_rating", None) or 3.6
-    base_reviews = getattr(args, "min_reviews", None)
-    base_reviews = 200 if base_reviews is None else base_reviews
-    ladder = [(base_rating, base_reviews), (base_rating, 100), (3.5, 100),
-              (3.5, 0), (3.4, 0), (3.3, 0), (3.2, 0), (3.0, 0), (0.0, 0)]
-    ladder = [x for i, x in enumerate(ladder)
-              if x[0] <= base_rating and x[1] <= base_reviews and x not in ladder[:i]]
+    # Use the same tolerance for paging and ranking. Explicit floors never relax.
+    ladder = [(base_rating, base_reviews), (buffered_rating, buffered_reviews)]
+    for rating, reviews in ((3.3, 50), (3.0, 20), (0.0, 0)):
+        ladder.append((rating if rating_floor is None else rating_floor,
+                       reviews if reviews_floor is None else reviews_floor))
+    ladder = list(dict.fromkeys(ladder))
     threshold, reviews_threshold, pool = base_rating, base_reviews, []
     for th, rv in ladder:
-        pool = [r for r in pool_all if (r.get("rating") or 0) >= th
-                and (r.get("reviews") or 0) >= rv]
-        near = [r for r in pool if not args.budget or
-                (r.get("budget_lunch_low") or 10**9) <= args.budget * 2]
+        pool = qualified(pool_all, th, rv)
+        near = [r for r in pool if plan.near_budget(r)]
         threshold, reviews_threshold = th, rv
         # AYCE-only: food-AYCE places rate lower; keep relaxing until the
         # pool holds enough AYCE candidates, else the hard filter starves
         _ayce_pot = sum(1 for r in pool if r.get("_ayce_candidate")
                         or "吃到飽" in (r.get("name") or "") or "食べ放題" in (r.get("name") or ""))
-        if len(pool) >= args.limit + 5 and len(near) >= args.limit and (ayce_mode != "only" or _ayce_pot >= args.limit + 5): break
+        if len(pool) >= min(target_count, len(pool_all)) and len(near) >= min(args.limit, len(pool_all)) and (ayce_mode != "only" or _ayce_pot >= target_count): break
+    if not pool:
+        threshold, reviews_threshold = base_rating, base_reviews
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
     ctx = _score_ctx(pool_all, meal)
     # no-raw: penalize raw-focused places in the first sort (even high-rated sushi
@@ -163,108 +222,181 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
         # enrich AYCE candidates first (final ranking still by score)
         pool.sort(key=lambda r: 0 if (r.get("_ayce_candidate") or "吃到飽" in (r.get("name") or "")
                                       or "食べ放題" in (r.get("name") or "")) else 1)
-    # ---- progressive first paint (<3s target) ----
-    # Search-list data alone (name/rating/reviews/photo/budget/target-day
-    # slots) is enough for a real, tappable preview card. Write preview
-    # cards + preview-summary.json immediately, then enrich in the
-    # background (details/photos/menu/reviews/7-day availability) and
-    # overwrite with full cards. Preview rank is provisional: enrichment
-    # may re-rank. --preview-only returns here so the agent can present
-    # the first card while the full run continues in the background.
-    import os as _os
-    _os.makedirs(args.out_dir, exist_ok=True)
-    _preview = []
-    for _i, _r in enumerate(pool[:args.limit], 1):
-        _path = _os.path.join(args.out_dir, f"preview-card-{_i}.html")
-        _avail = [{"date": args.date, "times": _r.get("available_times") or [],
-                   "status": "available" if _r.get("available_times") else "unknown",
-                   "reason": None if _r.get("available_times") else "not_checked"}] if args.date else []
-        try:
-            with open(_path, "w", encoding="utf-8") as _f:
-                _f.write(render_card(_i, _r, {}, None, args, _t(args, "closest"), None, _avail))
-        except Exception:
-            _path = None
-        _preview.append({"rank": _i, "name": _r["name"], "rating": _r.get("rating"),
-            "reviews": _r.get("reviews"), "price_jpy": _r.get("budget_lunch_low"),
-            "available_times": _r.get("available_times") or [], "url": _r["url"],
-            "card_html": _path, "hero_photo_url": _r.get("photo_url"),
-            "online_booking": True if _r.get("online_booking") else None,
-            "score": round(_score(_r, args, ctx=ctx), 1), "stage": "preview"})
-    _preview_summary = {"stage": "preview", "provisional_ranking": True,
-        "elapsed_s": round(time.monotonic() - _t0, 3),
-        "pending": ["details", "photos", "menu", "reviews", "availability_7d", "compare"],
-        "rating_threshold_used": threshold, "reviews_threshold_used": reviews_threshold,
-        "threshold_relaxed": threshold_relaxed,
-        "query": {"lang": _lang(args), "area": args.area, "genre": args.genre,
-                  "keyword": args.keyword, "date": args.date, "time": args.time,
-                  "people": args.people, "budget": args.budget, "ayce": ayce_mode, "area_fallback": bool(args.area and not getattr(catalog, 'area_known', lambda a: True)(args.area)), "landmark": _landmark, "assumed": [k for k, v in (("people", getattr(args, "people_assumed", False)), ("time", getattr(args, "time_assumed", False))) if v]},
-        "genre_filter": {"strict": not genre_relaxed, "relaxed": genre_relaxed,
-            "excluded": [{"name": r["name"], "sibling": _genre_class(r, args.genre)["sibling"]} for r in genre_excluded]},
-        "restaurants": _preview}
-    with open(_os.path.join(args.out_dir, "preview-summary.json"), "w", encoding="utf-8") as _f:
-        json.dump(_preview_summary, _f, ensure_ascii=False, indent=2)
-    if getattr(args, "preview_only", False):
-        return _preview_summary
+    # Keep a separate path to high-rated venues, even outside the five cards.
+    # Search results alone cannot establish that a restaurant accepts bookings.
+    def matches_slot(row):
+        return classify_slot([row], args.time)[0] == "available"
+
+    watch_pool = []
+    if args.date:
+        watch_pool = sorted((row for row in pool_all if cuisine_match(row)
+                             and not matches_slot(row) and _quality_tags(row)),
+                            key=lambda row: (row.get("rating") or 0, row.get("reviews") or 0),
+                            reverse=True)
+        # Preserve one standout that would otherwise disappear behind slot matches.
+        standout = next((row for row in watch_pool if "excellent" in _quality_tags(row)
+                         and row in pool and plan.near_budget(row)), None)
+        pool.sort(key=lambda row: not matches_slot(row))
+        if (standout and args.limit > 1 and not plan.menu_required
+                and standout not in pool[:args.limit]
+                and standout["rating"] > max((r.get("rating") or 0 for r in pool[:args.limit]), default=0)):
+            pool.remove(standout)
+            pool.insert(args.limit - 1, standout)
+    # A local fallback should never displace a qualifying restaurant.
+    if threshold_relaxed:
+        pool.sort(key=lambda row: quality_band(row) == "local_alternative")
+    selection_time = 0.0
+    combined_reply = None
+    if direction:
+        def accepted(row):
+            return quality_band(row) != "local_alternative" and plan.near_budget(row)
+
+        if selector:
+            def accepted(row):
+                return bool(row.get("rating") and row.get("reviews") and plan.near_budget(row)
+                            and qualified([row], rating_floor or 0, reviews_floor or 0))
+        options = local_candidates(direction, regional_rows, pool_all, accepted, requested_meal,
+                                   host=bool(selector))
+        if selector:
+            primary = [r for r in pool_all if direction.matches(r) and accepted(r)
+                       and meal_compatible(r, requested_meal)]
+            if combined:
+                pool = likely_rows(primary, options)
+                if not getattr(args, "all_candidates", False):
+                    pool = pool[:args.limit + 2]
+                regional["eligible_total"] = len(primary) + len(options)
+            else:
+                start = time.monotonic()
+                pool, regional["selection"], speculative, started = select_with_prefetch(
+                    primary, options, args.limit, direction, selector,
+                    lambda row: lookup(row, args.locale), getattr(args, "prefetch_limit", 4) if lookup else 0)
+                regional["prefetch"] = {"started": started, "matched": len(speculative)}
+                selection_time = time.monotonic() - start
+        else:
+            primary = [r for r in pool if plan.near_budget(r) and meal_compatible(r, requested_meal)]
+            pool = compose(primary, options, args.limit, accepted)
+        regional.update(eligible=len(options), primary_candidates=len(primary))
+        if any(r.get("regional_dish") for r in pool):
+            ctx = _score_ctx(pool_all + options, meal)
+    discovery_elapsed = round(time.monotonic() - _t0 - selection_time, 3)
     # fetch cards for the top candidates first, re-rank with real course prices, keep the top limit
     enriched = []
+    enrichment_started = time.monotonic()
+    candidate_count = 0
     prefs = _pref_list(args)
-    _cand = args.limit + 7  # top-5 cards + ranks 6-10 backups (view 6-10)
     # AYCE hard filter (only/exclude) needs course data, so enrich in
     # batches until enough matching places are found (food AYCE only;
     # drink-only never counts as food). any = single batch as before.
+    # Keep the image queue available for the final five on large text batches.
+    early_photos = None if combined and len(pool) > args.limit + 2 else prepare_photos
+
+    # Menus on a page already in the user's language need no host translation,
+    # so they load while the host decides. A meal filter needs them up front.
+    menus_can_wait = combined and not requested_meal and _lang(args) in {
+        "tw": ("zh-TW", "zh-CN"), "en": ("en",)}.get(args.locale, ())
+
     def _enrich(r):
         try:
+            if shortlist:
+                future = speculative.get(r["url"])
+                detail = future.result() if future else None
+                reuse = {"detail": detail} if detail is not None else {}
+                info = catalog.enrich_shortlist(r, args.locale, on_photos=early_photos, **reuse)
+                if plan.can_defer_menu(r, info):
+                    # All online courses are already present. Do not request
+                    # a separate a-la-carte menu just to decorate these cards.
+                    info = {**info, "_menus_deferred": False, "menu_status": "loaded",
+                            "menu_scope": "online_courses"}
+                elif not menus_can_wait:
+                    info = {**info, **catalog.menus(r, args.locale, info),
+                            "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu"}
+                if early_photos:
+                    early_photos(restaurant_photos(info, r.get("photo_url"))[:5])
+                return info
+            phased = getattr(catalog, "enrich_for_ranking", None)
+            if callable(phased) and callable(getattr(catalog, "menus", None)):
+                info = phased(r, args.locale)
+                if info.get("_menus_deferred") and not plan.can_defer_menu(r, info):
+                    info = {**info, **catalog.menus(r, args.locale, info)}
+                return info
             return catalog.enrich(r, args.locale, include_gallery=False)
-        except Exception:
-            return {"_enrich_failed": True}
-    _want = args.limit + 5
+        except Exception as error:
+            return {"_enrich_failed": True, "_error": f"{type(error).__name__}: {error}"[:200]}
+
+    def _assess(r, info):
+        _courses = info.get("courses") or []
+        if ayce_mode == "only":
+            _ac = [c for c in _courses if _ayce_info(c.get("name"), c.get("summary"))["food"]]
+            _courses = _ac or _courses
+        elif ayce_mode == "exclude":
+            _nc = [c for c in _courses if not _ayce_info(c.get("name"), c.get("summary"))["food"]]
+            _courses = _nc or _courses
+        course = _pick_course(_courses, meal, args.budget, no_raw=_no_raw(args), avoid=_avoid_list(args))
+        if not course:  # no online course: menu-set fallback, handled for the user
+            course = _pick_menu_fallback(info, meal, args.budget, _meal_budget_low(r, meal), no_raw=_no_raw(args), avoid=_avoid_list(args))
+        price = (course.get("price_jpy") if course else None) or _meal_budget_low(r, meal)
+        # a menu-fallback price is an a-la-carte price (e.g. sirloin at 14,300 yen)
+        # and does not represent lunch spend, so ranking uses the lunch-budget low
+        # end instead of letting the fallback item drag a top-rated place down;
+        # the card still shows the fallback item's real price
+        _score_price = (_meal_budget_low(r, meal) or price) if (course and course.get("source") == "menu_fallback") else price
+        _sc = _score(r, args, _score_price, ctx, info)
+        _matches = _pref_matches(info, course, prefs)
+        _bonus = _pref_bonus(_matches)  # matched adds, unmatched never subtracts; no hard filter
+        _raw_pen, _raw_ri = _raw_penalty(r, info, course, args)
+        _avoid_infos = _avoid_info(r, info, course, _avoid_list(args))
+        _avoid_pen = sum(x["penalty"] for x in _avoid_infos)
+        _nb_pen = _no_booking_penalty(info, r)
+        _sc = round(_sc + _bonus - _raw_pen - _avoid_pen - _nb_pen, 1)  # raw/avoided/no-online-booking penalties
+        return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen)
+    _want = plan.target_count
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
     for _bs in _batch_starts:
-        candidates = pool[_bs:_bs + (_cand if ayce_mode == "any" else 12)]
+        candidates = pool if combined else pool[_bs:_bs + (plan.candidate_count if ayce_mode == "any" else 12)]
         if not candidates:
             break
         with ThreadPoolExecutor(max_workers=8) as ex:
             infos = list(ex.map(_enrich, candidates))
+        candidate_count += len(candidates)
         for r, info in zip(candidates, infos):
+            if direction and not meal_compatible(r, requested_meal, info):
+                continue
             _offer = _ayce_offer(info, None, r.get("name"))
             if ayce_mode == "only" and not _offer["food"]:
                 continue  # hard filter: ranking contains ONLY food-AYCE places
             if ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
                 continue  # hard filter; unknown (enrich failed) is not compliant
-            _courses = info.get("courses") or []
-            if ayce_mode == "only":
-                _ac = [c for c in _courses if _ayce_info(c.get("name"), c.get("summary"))["food"]]
-                _courses = _ac or _courses
-            elif ayce_mode == "exclude":
-                _nc = [c for c in _courses if not _ayce_info(c.get("name"), c.get("summary"))["food"]]
-                _courses = _nc or _courses
-            course = _pick_course(_courses, meal, args.budget, no_raw=_no_raw(args), avoid=_avoid_list(args))
-            if not course:  # no online course: menu-set fallback, handled for the user
-                course = _pick_menu_fallback(info, meal, args.budget, _meal_budget_low(r, meal), no_raw=_no_raw(args), avoid=_avoid_list(args))
-            price = (course.get("price_jpy") if course else None) or r.get("budget_lunch_low")
-            # a menu-fallback price is an a-la-carte price (e.g. sirloin at 14,300 yen)
-            # and does not represent lunch spend, so ranking uses the lunch-budget low
-            # end instead of letting the fallback item drag a top-rated place down;
-            # the card still shows the fallback item's real price
-            _score_price = (_meal_budget_low(r, meal) or price) if (course and course.get("source") == "menu_fallback") else price
-            _sc = _score(r, args, _score_price, ctx, info)
-            _matches = _pref_matches(info, course, prefs)
-            _bonus = _pref_bonus(_matches)  # matched adds, unmatched never subtracts; no hard filter
-            _raw_pen, _raw_ri = _raw_penalty(r, info, course, args)
-            _avoid_infos = _avoid_info(r, info, course, _avoid_list(args))
-            _avoid_pen = sum(x["penalty"] for x in _avoid_infos)
-            _nb_pen = _no_booking_penalty(info, r)
-            _sc = round(_sc + _bonus - _raw_pen - _avoid_pen - _nb_pen, 1)  # raw/avoided/no-online-booking penalties
-            enriched.append((r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen))
+            enriched.append(_assess(r, info))
         if ayce_mode != "any" and len(enriched) >= _want:
             break
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
-    enriched.sort(key=lambda x: (0 if not args.genre or _genre_class(x[0], args.genre)["strict_ok"] else 1, -x[4]))
+    if not selector:
+        enriched.sort(key=lambda x: (bool(x[0].get("regional_dish")),
+                                     0 if cuisine_match(x[0]) else 1,
+                                     quality_band(x[0]) == "local_alternative",
+                                     bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
+                                     -x[4]))
+    enrichment_elapsed = time.monotonic() - enrichment_started
+    menu_reads = {}
+    if combined:
+        start = time.monotonic()
+        failures = [info["_error"] for _, info, *_ in enriched if info.get("_enrich_failed")]
+        if failures and len(failures) == len(enriched):
+            raise OSError("Restaurant pages unavailable. " + failures[0])
+        for row, info, *_ in enriched:
+            if menus_can_wait and info.get("_menus_deferred"):
+                menu_reads[row["url"]] = background.submit(catalog.menus, row, args.locale, info)
+        if early_photos is None and prepare_photos:
+            for row, info, *_ in enriched[:args.limit]:
+                prepare_photos(restaurant_photos(info, row.get("photo_url"))[:5])
+        enriched, combined_reply = combined_choice(enriched, args.limit, direction, assist, args, _lang(args))
+        regional["selection"] = "host_once"
+        selection_time = time.monotonic() - start
     summaries = _load_summaries(getattr(args, "review_summaries", None))
     os.makedirs(args.out_dir, exist_ok=True)
-    summary = {"stage": "full", "preview_elapsed_s": _preview_summary["elapsed_s"], "query": {"lang": _lang(args), "area": args.area, "genre": args.genre, "date": args.date,
+    summary = {"stage": "full", "query": {"lang": _lang(args), "area": args.area, "genre": args.genre, "date": args.date,
                "time": args.time, "people": args.people, "budget": args.budget, "prefer_view": bool(getattr(args, "prefer_view", False)), "preferences": prefs, "allergies": _allergy_list(args), "no_raw": _no_raw(args), "avoid_foods": _avoid_list(args), "ayce": ayce_mode, "area_fallback": bool(args.area and not getattr(catalog, 'area_known', lambda a: True)(args.area)), "landmark": _landmark, "assumed": [k for k, v in (("people", getattr(args, "people_assumed", False)), ("time", getattr(args, "time_assumed", False))) if v]},
                "genre_filter": {"strict": not genre_relaxed, "relaxed": genre_relaxed,
                    "excluded": [{"name": r["name"], "primary_genre": _genre_class(r, args.genre)["primary"],
@@ -275,20 +407,58 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                    "note": {"only": "hard filter: only food all-you-can-eat (食べ放題) places; drink-only does not count",
                             "exclude": "hard filter: food all-you-can-eat places excluded; drink-only may remain and is labeled",
                             "any": "mixed display; AYCE places labeled in summary pills (eat/drink/both)"}[ayce_mode]},
-               "more_restaurants": [], "rating_threshold_used": threshold, "reviews_threshold_used": reviews_threshold, "threshold_default": {"min_rating": base_rating, "min_reviews": base_reviews}, "threshold_relaxed": threshold_relaxed,  "threshold_note": (f"default {base_rating} stars/{base_reviews} reviews not met; relaxed to {threshold} stars/{reviews_threshold} reviews" if threshold_relaxed else f"meets default {base_rating} stars/{base_reviews} reviews"), "score_ctx": {"mean_rating": round(ctx["mean_rating"],3), "price_median": ctx["price_median"], "bayes_m": 100, "view_bonus": VIEW_BONUS if getattr(args, "prefer_view", False) else 0, "preference_bonus_cap": PREF_BONUS_CAP}, "restaurants": []}
-    emitted = enriched[:args.limit + 5]
+               "more_restaurants": [], "rating_threshold_used": threshold, "reviews_threshold_used": reviews_threshold, "threshold_default": {"min_rating": base_rating, "min_reviews": base_reviews}, "threshold_relaxed": threshold_relaxed,  "threshold_note": (f"default {base_rating} stars/{base_reviews} reviews not met; relaxed to {threshold} stars/{reviews_threshold} reviews" if threshold_relaxed else f"applied {base_rating} stars/{base_reviews} reviews"), "score_ctx": {"mean_rating": round(ctx["mean_rating"],3), "price_median": ctx["price_median"], "bayes_m": 100, "view_bonus": VIEW_BONUS if getattr(args, "prefer_view", False) else 0, "preference_bonus_cap": PREF_BONUS_CAP}, "restaurants": []}
+    if regional:
+        regional["selected"] = sum(bool(item[0].get("regional_dish")) for item in enriched[:plan.output_count])
+        summary["regional"] = regional
+    emitted = enriched[:plan.output_count]
+    known = {row["url"]: _online_booking(info, row) for row, info, *_ in enriched}
+    summary["watch_candidates"] = [
+        {"name": row["name"], "url": row["url"], "id": row.get("id"),
+         "rating": row.get("rating"), "online_booking": known.get(row["url"]),
+         "available_times": row.get("available_times") or [],
+         "requested_slot": "unknown", "requires_verification": True}
+        for row in watch_pool if known.get(row["url"]) is not False][:5]
+    summary["discovery"] = {"area": args.area, "genre": args.genre, "keyword": args.keyword,
+                            "search_pages_per_pass": search_pages, "pool_size": len(pool_all),
+                            "search_page_limit": page_limit, "page_history": page_history,
+                            "selection": "host" if selector else "list_rank_then_full_finalists" if shortlist else "enriched_candidate_rank",
+                            "enriched_candidates": candidate_count, "ranked_candidates": len(enriched),
+                            "deferred_menus": sum(bool(item[1].get("_menus_deferred")) for item in enriched)}
+    if callable(getattr(catalog, "discovery_filters", None)):
+        summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
+    if prepare_photos:
+        for r, info, *_ in emitted:
+            prepare_photos(restaurant_photos(info, r.get("photo_url"))[:5])
+    # Finish only the winners' deferred menus before translation collection.
+    # The gate above proves they cannot change the score or selected course.
+    def _finish_menus(item):
+        r, info, course, *_ = item
+        if not info.get("_menus_deferred"):
+            return item
+        waiting = menu_reads.get(r["url"])
+        try:
+            info = {**info, **(waiting.result() if waiting else catalog.menus(r, args.locale, info))}
+        except (OSError, ValueError):
+            info = {**info, "_menu_failed": True}
+        if waiting:
+            # The course may come from this menu, so assess it again.
+            info["menu_scope"] = "provider_menu"
+            return _assess(r, info)
+        result = list(item)
+        result[1] = info
+        result[8] = _raw_penalty(r, info, course, args)[1]
+        return tuple(result)
+    menus_started = time.monotonic()
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        emitted = list(ex.map(_finish_menus, emitted))
+    background.shutdown(wait=False, cancel_futures=True)
+    menus_elapsed = time.monotonic() - menus_started
     # Layer 2: free text is translated by the agent in ONE batch, never by
     # trusting Tabelog's machine translation. Collect every visible string
     # not already in the seed/local cache into strings-to-translate.json;
     # SKILL.md requires translating it before full cards are presented.
-    _items = []
-    for _r, _info, _course, *_rest in emitted:
-        if _course: _items.append((_course.get("name"), "course"))
-        for _c in (_info.get("courses") or [])[:10]: _items.append((_c.get("name"), "course"))
-        for _m in ((_info.get("lunch_menu") or [])[:10] + (_info.get("menu") or [])[:10]):
-            _items.append((_m.get("name"), "menu_item"))
-        for _x in (_info.get("reviews_recent") or [])[:3]:
-            _items.append((_x.get("title"), "review_title"))
+    _items = visible_items(emitted)
     _pending, _tstats = collect_pending(_items, _lang(args))
     _lint = []
     for _r, _info, _course, *_rest in emitted:
@@ -307,22 +477,54 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     # every emitted card is complete when presented.
     def _prefetch(item):
         idx, (r, info, *_rest) = item
-        gallery_status = "loaded"
-        try:
-            photos = catalog.gallery(r, args.locale)
-            info = {**info, **{key: photos[key] for key in (
-                "food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls")
-                if key in photos}}
-        except (OSError, ValueError):
-            gallery_status = "unavailable"
+        gallery_status = "reused"
+        if len(restaurant_photos(info, r.get("photo_url"))) < 5:
+            try:
+                photo_lookup = getattr(catalog, "recommendation_photos", None)
+                photos = (photo_lookup(r, args.locale) if callable(photo_lookup)
+                          else catalog.gallery(r, args.locale))
+                info = {**info, **{key: photos[key] for key in (
+                    "food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls",
+                    "additional_photo_urls") if key in photos}}
+                gallery_status = "loaded" if restaurant_photos(info) else "empty"
+            except (OSError, ValueError):
+                gallery_status = "unavailable"
         online = _online_booking(info, r)
         avail7 = _availability_7d(r, args, catalog, probe=idx <= args.limit and online is not False)
         if online is False:
             avail7 = [{**a, "times": [], "status": "unsupported", "reason": "no_online_booking"}
                       for a in avail7]
         return info, gallery_status, avail7
+    if assist:
+        # Labels from late menus were never offered to the host. Show provider text.
+        offered = [p for p in _pending if not combined or p["source"] in combined_reply.sources]
+        request = text_request(emitted, offered, _lang(args))
+        if not combined:
+            text_started = time.monotonic()
+            assist.publish("text", request)
+    photos_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         prefetched = list(ex.map(_prefetch, enumerate(emitted, 1)))
+    summary["timings_s"] = {"discovery": discovery_elapsed,
+                            "ranking_enrichment": round(enrichment_elapsed, 3),
+                            "final_menus": round(menus_elapsed, 3),
+                            "photos_availability": round(time.monotonic() - photos_started, 3)}
+    if assist:
+        if combined:
+            reply = combined_reply(request)
+        else:
+            waiting = time.monotonic()
+            reply = (assist.receive("reply", 262144) if request["translations"] or request["summaries"]
+                     else {"translations": {}, "summaries": {}})
+            summary["timings_s"]["text_round_trip"] = round(time.monotonic() - text_started, 3)
+            summary["timings_s"]["text_wait_after_gallery"] = round(time.monotonic() - waiting, 3)
+        summaries, warnings = apply_text(request, reply)
+        _lint.extend(warnings)
+        preserved = {(_lang(args), value.strip()) for key, value in reply["translations"].items()
+                     if request["translations"][key][1] == value.strip()}
+        _tstats.update(pending=0, source_labels=len(_pending) - len(offered), translated=len(offered) - len(preserved), host_kept=len(preserved))
+    if selector:
+        summary["timings_s"]["host_selection"] = round(selection_time, 3)
     for i, ((r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos, nb_pen),
             (info, gallery_status, avail7)) in enumerate(zip(emitted, prefetched), 1):
         reasons = []
@@ -332,22 +534,29 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
         reason = "、".join(reasons) or _t(args, "closest")
         path = os.path.join(args.out_dir, f"recommend-card-{i}.html")
         online_booking = _online_booking(info, r)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(render_card(i, r, info, course, args, reason, summaries.get(str(i)) or summaries.get(r['name']), avail7))
+        review = summaries.get(str(i)) or summaries.get(r["name"])
+        with preserve_labels(preserved if assist else ()), open(path, "w", encoding="utf-8") as f:
+            f.write(render_card(i, r, info, course, args, reason, review, avail7))
         (summary["restaurants"] if i <= args.limit else summary["more_restaurants"]).append({
-            "rank": i, "name": r["name"], "rating": r.get("rating"), "reviews": r.get("reviews"),
+            "rank": i, "name": r["name"], "venue_alias": info.get("venue_alias"), "rating": r.get("rating"), "reviews": r.get("reviews"),
             "price_jpy": price, "plan": course["name"] if course else None, "recommended_plan": course["name"] if course else None, "booking_plan_default": "seat_only", "plan_source": (course.get("source") if course else None) or ("online_course" if course else None),
+            "quality_band": quality_band(r),
+            "food_evidence": r.get("food_evidence"),
+            "regional_dish": r.get("regional_dish"), "category_evidence": r.get("category_evidence"),
+            "requested_slot": ("unsupported" if online_booking is False else classify_slot([r], args.time)[0]) if args.date else "not_checked",
             "available_times": [] if _online_booking(info, r) is False else (r.get("available_times") or []), "availability_7d": avail7,
             "score": max(0.0, min(100.0, score)), "enrich_failed": bool(info.get("_enrich_failed")), "online_booking": _online_booking(info, r), "online_booking_penalty": nb_pen, "quality_tags": _quality_tags(r), "weighted_rating": round(_bayes_rating(r, ctx["mean_rating"]),3),  "score_breakdown": {k: round(v,3) for k,v in _score_parts(r, args, (_meal_budget_low(r, meal) or price) if (course and course.get("source")=="menu_fallback") else price, ctx, info).items()}, "score_weights": SCORE_WEIGHTS, "awards": info.get("awards") or [], "reason": reason, "url": r["url"], "booking_url": info.get("booking_url"),
             "card_html": path, "gallery_status": gallery_status, "menu_url": info.get("menu_url"), "official_url": info.get("official_url"), "official_menu_url": info.get("official_menu_url"), "phone": info.get("telephone"), "access": render_access(info.get("access"), _lang(args)), "access_info": parse_access(info.get("access")),
-            "photo_urls": _dedup_photos(([info.get("hero_photo_url")] if info.get("hero_photo_url") else []) + (info.get("food_photo_urls") or []))[:5],
+            "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
+            "menu_status": "unavailable" if info.get("_menu_failed") else info.get("menu_status", "loaded"),
+            "menu_scope": info.get("menu_scope", "courses_and_menu"), "data_sources": info.get("data_sources", {}),
             "all_you_can_eat": _ayce_offer(info, course, r.get("name"))["food"],
             "ayce": _ayce_offer(info, course, r.get("name")),
             "ayce_food": _ayce_offer(info, course, r.get("name"))["food"],
             "ayce_drink": _ayce_offer(info, course, r.get("name"))["drink"],
             "genre_primary": _genre_class(r, args.genre, info)["primary"],
             "genre_tokens": _genre_class(r, args.genre, info)["tokens"],
-            "genre_sibling": _genre_class(r, args.genre, info)["sibling"],
+            "genre_sibling": None if r.get("regional_dish") or cuisine_match(r) else _genre_class(r, args.genre, info)["sibling"],
             "child_warning": _child_warning(info, course), "courses": [{"name": c.get("name"), "price_jpy": c.get("price_jpy"), "all_you_can_eat": _is_ayce(c.get("name"), c.get("summary")), "ayce": _ayce_info(c.get("name"), c.get("summary"))} for c in (info.get("courses") or [])[:10]],
             "lunch_menu": [{"name": m.get("name"), "price_jpy": m.get("price_jpy")} for m in (info.get("lunch_menu") or [])[:10]],
             "review_excerpts": [{"title": x.get("title"), "rating": x.get("rating"),
@@ -356,20 +565,21 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
             "address": info.get("address"), "station": render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args)),
             "distance_m": _dist(r), "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
             "pills": _review_pills(info, course, prefs, r.get("name")), "view": _view_info(info, course), "vegetarian": _veg_info(info, course), "preferences_matched": pref_matches, "preference_bonus": pref_bonus, "allergy_warnings": _allergy_warnings(info, course, _allergy_list(args)), "allergy_booking_note_ja": _allergy_booking_note_ja(_allergy_list(args)), "raw_food": {**raw_ri, "penalty": raw_pen}, "no_raw_booking_note_ja": _no_raw_booking_note_ja(args), "avoid_foods": avoid_infos, "avoid_booking_note_ja": _avoid_booking_note_ja(args), "service_charge": _service_charge(info, course), "house_rules": _house_rules(info, course), "payment": _payment_info(info, args.genre, r.get("name")),
-            "review_summary": _translate_text(summaries.get(str(i)) or summaries.get(r['name']), _lang(args)),
+            "review_summary": review if assist else _translate_text(review, _lang(args)),
+            **({"localized_summary": True} if assist else {}),
             "meal_service": _meal_service(r, info), "meal_match": _meal_service(r, info) not in ("only_lunch","only_dinner") or _meal_service(r, info) == "only_" + meal, "card_binding": "confirm_at_booking", "needs_jp_confirm": ([] if _online_booking(info, r) is False else ["card_binding_or_prepay", "cancellation_policy", "final_course_and_total", "meal_service"]) + (["allergy_confirmation"] if _allergy_list(args) else []) + (["raw_food_confirmation"] if _no_raw(args) else []) + (["avoided_ingredient_confirmation"] if _avoid_list(args) else []) + (["service_charge_confirmation"] if _service_charge(info, course)["has_service_charge"] is None else []) + (["house_rules_confirmation"] if _house_rules(info, course) else []) + (["payment_confirmation"] if _payment_info(info, args.genre, r.get("name"))["cash_warning"] else [])})
     summary["translation"] = {**_tstats, "pending_file": _pending_path,
         "lint_warnings": _lint,
         "note": "pending strings must be batch-translated by the agent and injected "
                 "with render-translations before full cards are presented; cache "
                 "(seed+local) only saves tokens, correctness comes from that step"}
+    if assist:
+        summary["translation"]["note"] = "Host text applied before rendering."
     summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
     spath = os.path.join(args.out_dir, "recommend-summary.json")
+    summary["summary_json"] = spath
+    if summary["restaurants"]:
+        summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
-    summary["summary_json"] = spath
-    try:  # compare card: one card for people who will not read five; adds pick-for-me
-        summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
-    except Exception:
-        pass
     return summary

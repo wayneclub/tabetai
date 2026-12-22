@@ -124,3 +124,25 @@ class GlossaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LabelFilterTest(unittest.TestCase):
+    def test_target_specific_whole_labels(self):
+        from tabetai.localization.menu_language import displayable
+        for lang, label in [('zh-TW', '雞肉套餐'), ('zh-CN', '鸡肉套餐'),
+                            ('ja', '焼肉定食'), ('ko', '점심 세트'), ('en', 'Grilled chicken')]:
+            self.assertEqual(displayable(label, lang), 'target', label)
+        for label in ['A5', '100g', '¥3,000']:
+            self.assertEqual(displayable(label, 'en'), 'neutral')
+        for label in ['食事処', '海帶うどん', '焼肉定食', '鸡肉套餐', '上野駅限定套餐', 'Lunch']:
+            self.assertFalse(displayable(label, 'zh-TW'), label)
+        self.assertEqual(tr.translate_dish_cached('醬汁', 'zh-TW'), '醬汁')
+
+    def test_foreign_reviews_and_render_scope(self):
+        source = 'Une excellente soirée'
+        pending, _ = tr.collect_pending([(source, 'review_title'), ('這家拉麵非常美味', 'review_title')], 'zh-TW')
+        self.assertEqual([item['source'] for item in pending], [source])
+        with tr.preserve_labels({('ja', source)}):
+            self.assertEqual(tr.lookup(source, 'ja'), source)
+            self.assertIsNone(tr.lookup(source, 'en'))
+        self.assertIsNone(tr.lookup(source, 'ja'))

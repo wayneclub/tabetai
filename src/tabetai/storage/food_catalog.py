@@ -1,0 +1,41 @@
+"""Local retrieval for recommendation. Draft vocabulary never supplies food facts."""
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from tabetai.storage.food_index import FoodIndex, normalize
+
+ROOT = Path(__file__).resolve().parents[1] / "knowledge"
+
+
+@lru_cache(maxsize=1)
+def food_catalog():
+    def read(name):
+        return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+    names = read("food_names.json")
+    if names["status"] != "names_only":
+        raise ValueError("Expected lexical food data")
+    records = [{"id": key, "kind": key.split(":")[0], "review_status": "draft",
+                "labels": item["labels"], "aliases": item["aliases"]}
+               for key, item in names["entities"].items()]
+    index = FoodIndex({"release": "lexical-v1", "status": "draft"}, {"entity": records})
+    features, aliases, entity_categories = {}, {}, {}
+    for key, (labels, tags) in read("categories.json").items():
+        features[key] = frozenset(tags)
+        for label in labels:
+            token = normalize(label)
+            if token in aliases and aliases[token] != key:
+                raise ValueError("Ambiguous category label")
+            aliases[token] = key
+            for hit in index.resolve(label):
+                if hit["kind"] in {"dish_family", "dish_variant", "venue_format"}:
+                    entity_categories.setdefault(hit["id"], set()).add(key)
+    # Bridge extra locale names only when the same entity maps unambiguously.
+    for name in index.names:
+        hits = index.resolve(name)
+        if len(hits) == 1:
+            found = entity_categories.get(hits[0]["id"], set())
+            if len(found) == 1:
+                aliases.setdefault(name, next(iter(found)))
+    return features, aliases, read("place_evidence.json")

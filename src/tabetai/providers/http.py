@@ -19,7 +19,9 @@ move the disk cache, ``TABETAI_HTTP_CONCURRENCY`` / ``TABETAI_HTTP_INTERVAL``
 to tune pacing.
 """
 import atexit
+import gzip
 import hashlib
+import io
 import os
 import queue
 import ssl
@@ -36,12 +38,12 @@ REDIRECTS = {301, 302, 303, 307, 308}
 MAX_BYTES = 8 * 1024 * 1024
 
 
-def _validate(url):
+def _validate(url, hosts=None):
     parts = urlsplit(url)
-    if (parts.scheme != "https" or parts.hostname not in HOSTS
+    if (parts.scheme != "https" or parts.hostname not in (HOSTS if hosts is None else hosts)
             or parts.port not in (None, 443) or parts.username is not None
             or parts.password is not None):
-        raise ValueError("Only official HTTPS Tabelog URLs are supported.")
+        raise ValueError("Only configured HTTPS provider hosts are supported.")
     return parts
 
 
@@ -63,13 +65,19 @@ class PublicHTTP:
 
     def __init__(self, *, interval=None, timeout=25, factory=HTTPSConnection,
                  proxy_for=None, clock=time.monotonic, sleep=time.sleep,
-                 concurrency=None, cache_dir=None, use_cache=None):
+                 concurrency=None, cache_dir=None, use_cache=None,
+                 allowed_hosts=None, binary=False, max_bytes=MAX_BYTES,
+                 retry_timeouts=False):
+        self._hosts = HOSTS if allowed_hosts is None else frozenset(allowed_hosts)
+        self._binary = binary
+        self._max_bytes = max_bytes
         try:
             self._interval = float(os.environ.get("TABETAI_HTTP_INTERVAL", 0.2)
                                    if interval is None else interval)
         except (TypeError, ValueError):
             self._interval = 0.2
         self._timeout = timeout
+        self._retry_timeouts = retry_timeouts
         self._clock = clock
         self._sleep = sleep
         self._factory = factory
@@ -92,21 +100,44 @@ class PublicHTTP:
         # cache: key -> (expires_at_wall, text); in-flight: key -> Event+box
         self._use_cache = (os.environ.get("TABETAI_NO_CACHE") != "1"
                            if use_cache is None else use_cache)
+        if binary:
+            self._use_cache = False  # text cache format is intentionally not used for media
         self._cache_dir = (cache_dir or os.environ.get("TABETAI_CACHE_DIR")
                            or os.path.expanduser("~/.cache/tabetai/http"))
         self._mem = {}
         self._inflight = {}
         self._cache_lock = threading.Lock()
-        self.stats = {"network": 0, "mem_hits": 0, "disk_hits": 0, "deduped": 0}
+        self.stats = {"network": 0, "mem_hits": 0, "disk_hits": 0, "deduped": 0,
+                      "wire_bytes": 0, "decoded_bytes": 0, "gzip_responses": 0}
         self._stats_lock = threading.Lock()
 
     @staticmethod
     def _env_proxy(host):
         return None if proxy_bypass(host) else getproxies().get("https")
 
-    def _bump(self, name):
+    def _bump(self, name, amount=1):
         with self._stats_lock:
-            self.stats[name] += 1
+            self.stats[name] += amount
+
+    def assisted_pacing(self):
+        """Use a shorter interval only for the dedicated assisted CLI process.
+
+        A stalled socket gets one paced retry instead of holding every card.
+        """
+        self._timeout, self._retry_timeouts = min(self._timeout, 5), True
+        if "TABETAI_HTTP_INTERVAL" not in os.environ:
+            with self._pace_lock:
+                self._interval = 0.1
+
+    @property
+    def blocked_status(self):
+        with self._blocked_lock:
+            return self._blocked
+
+    def _check_allowed(self, url):
+        status = self.blocked_status
+        if status is not None:
+            raise HTTPError(url, status, "Provider denied further lookups", None, None)
 
     # ---- pacing: reserve a start slot, then sleep outside the lock ----
     def _pace(self):
@@ -159,6 +190,9 @@ class PublicHTTP:
                 except Exception:
                     break
 
+    def _can_retry(self, exc, attempt):
+        return self._retry_timeouts and attempt == 0 and isinstance(exc, TimeoutError)
+
     def _get(self, url, parts, headers):
         host = parts.hostname
         proxy = self._proxy_for(host)
@@ -167,9 +201,10 @@ class PublicHTTP:
             if self._opener is None:
                 self._opener = build_opener(_NoRedirect())
             self._pace()
+            self._check_allowed(url)
             try:
                 with self._opener.open(Request(url, headers=headers), timeout=self._timeout) as res:
-                    return res.status, res.headers, res.read(MAX_BYTES + 1)
+                    return res.status, res.headers, res.read(self._max_bytes + 1)
             except HTTPError as exc:
                 try:
                     return exc.code, exc.headers, b""
@@ -183,6 +218,7 @@ class PublicHTTP:
             was_open = conn.sock is not None
             self._pace()
             try:
+                self._check_allowed(url)
                 conn.request("GET", path, headers=headers)
                 response = conn.getresponse()
             except RemoteDisconnected:
@@ -190,27 +226,28 @@ class PublicHTTP:
                 if was_open and attempt == 0:
                     continue
                 raise
-            except (OSError, HTTPException):
+            except (OSError, HTTPException) as exc:
                 self._checkin(key, conn, False)
+                if self._can_retry(exc, attempt):
+                    continue
                 raise
             try:
-                body = response.read(MAX_BYTES + 1) if response.status == 200 else b""
+                body = response.read(self._max_bytes + 1) if response.status == 200 else b""
                 reusable = not response.will_close and response.status == 200 \
-                    and len(body) <= MAX_BYTES
+                    and len(body) <= self._max_bytes
                 return response.status, response.headers, body, key, conn, reusable
-            except (OSError, HTTPException):
+            except (OSError, HTTPException) as exc:
                 self._checkin(key, conn, False)
+                if self._can_retry(exc, attempt):
+                    continue
                 raise
             finally:
                 response.close()
 
     def _fetch_network(self, url, headers):
         for _ in range(4):
-            parts = _validate(url)
-            with self._blocked_lock:
-                blocked = self._blocked
-            if blocked is not None:
-                raise HTTPError(url, blocked, "Provider denied further lookups", None, None)
+            parts = _validate(url, self._hosts)
+            self._check_allowed(url)
             with self._sem:
                 self._bump("network")
                 try:
@@ -223,9 +260,20 @@ class PublicHTTP:
                 status, response_headers, body, key, conn, reusable = result
                 self._checkin(key, conn, reusable)
             if status == 200:
-                if len(body) > MAX_BYTES:
+                self._bump("wire_bytes", len(body))
+                if len(body) > self._max_bytes:
                     raise OSError("Tabelog response exceeded the read limit")
-                return body.decode("utf-8", "ignore")
+                if not self._binary and response_headers.get("Content-Encoding", "").lower() == "gzip":
+                    try:
+                        with gzip.GzipFile(fileobj=io.BytesIO(body)) as stream:
+                            body = stream.read(self._max_bytes + 1)
+                    except (OSError, EOFError) as exc:
+                        raise OSError("Invalid compressed Tabelog response") from exc
+                    if len(body) > self._max_bytes:
+                        raise OSError("Decoded Tabelog response exceeded the read limit")
+                    self._bump("gzip_responses")
+                self._bump("decoded_bytes", len(body))
+                return body if self._binary else body.decode("utf-8", "ignore")
             if status in (401, 403, 429):
                 with self._blocked_lock:
                     self._blocked = status
@@ -276,7 +324,10 @@ class PublicHTTP:
             pass
 
     def fetch(self, url, headers):
-        _validate(url)
+        _validate(url, self._hosts)
+        headers = dict(headers or {})
+        if not self._binary:
+            headers.setdefault("Accept-Encoding", "gzip")
         if not self._use_cache:
             return self._fetch_network(url, headers)
         key = self._cache_key(url, headers)

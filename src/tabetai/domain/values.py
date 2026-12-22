@@ -21,3 +21,13 @@ def _dedup_photos(urls, exclude=()):
         if u and _photo_key(u) not in seen:
             seen.add(_photo_key(u)); out.append(u)
     return out
+
+
+def restaurant_photos(info, fallback=None):
+    """Ordered, unique photos already present in one restaurant record."""
+    return _dedup_photos([info.get("hero_photo_url") or fallback]
+                         + (info.get("hero_photo_urls") or [])
+                         + (info.get("additional_photo_urls") or [])
+                         + (info.get("food_photo_urls") or [])
+                         + (info.get("interior_photo_urls") or [])
+                         + (info.get("exterior_photo_urls") or []))

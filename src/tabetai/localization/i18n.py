@@ -205,3 +205,11 @@ def _weekday(args, iso_date):
 
 def _pill_text(args, pill):
     return PILL_I18N.get(pill, {}).get(_lang(args), pill)
+
+
+def food_alternative_label(args, row):
+    """Distinguish documented regional associations from nearby similar food."""
+    key = "regional_" + row["regional_dish"]
+    if (row.get("food_evidence") or {}).get("source") and key in I18N[_lang(args)]:
+        return _t(args, key)
+    return _t(args, "nearby_food", dish=row["category_evidence"])

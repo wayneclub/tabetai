@@ -30,11 +30,14 @@ Correcting that with an ever-growing enumeration dictionary does not scale.
 """
 
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 import re
 from pathlib import Path
 
+from tabetai.localization.menu_language import displayable, localized_prose, localized_source
 from tabetai.localization.i18n import (
     GLOSSARY,
     I18N,
@@ -308,10 +311,26 @@ def _key(source, lang):
     return hashlib.sha1(f"{lang}\0{source}".encode("utf-8")).hexdigest()[:16]
 
 
+_preserved = ContextVar("preserved_labels", default=frozenset())
+
+
+@contextmanager
+def preserve_labels(labels):
+    """Keep host confirmations scoped to this render, even on failure."""
+    token = _preserved.set(labels)
+    try:
+        yield
+    finally:
+        _preserved.reset(token)
+
+
 def lookup(source, lang):
     """Local overlay wins over the read-only repo seed."""
-    if not source or lang == "ja":
+    if not source:
         return None
+    source = source.strip()
+    if (lang, source) in _preserved.get():
+        return source
     local = _load_local().get(lang, {})
     if source in local:
         return local[source]
@@ -324,13 +343,14 @@ def translate_dish_cached(name, lang):
     batch translation before full cards are presented."""
     if not name:
         return name
-    return lookup(name, lang) or _translate_dish(name, lang)
+    return lookup(name, lang) or (name if displayable(name, lang) else _translate_dish(name, lang))
 
 
 def translate_title_cached(title, lang):
-    if not title or lang == "ja":
+    if not title:
         return title
-    return lookup(title, lang) or _translate_text(title, lang)
+    return lookup(title, lang) or (title if displayable(title, lang) or localized_prose(title, lang)
+                                   else _translate_text(title, lang))
 
 
 def glossary(lang, limit=40):
@@ -352,25 +372,31 @@ def collect_pending(items, lang):
     needing no translation. Pending entries carry the dictionary fallback
     as a hint plus linter issues on that fallback."""
     seen, pending, cached = {}, [], 0
+    kept = {"neutral": 0, "target": 0}
     for source, context in items:
         source = (source or "").strip()
         if not source or source in seen:
             continue
         seen[source] = context
-        if lang == "ja" or not re.search(r"[぀-ヿ一-鿿]", source):
-            continue
         if lookup(source, lang):
             cached += 1
             continue
+        reason = displayable(source, lang)
+        if not reason and context == "review_title" and localized_prose(source, lang):
+            reason = "target"
+        if reason and not lint_text(source, lang, context):
+            kept[reason] += 1
+            continue
         fallback = (_translate_text(source, lang) if context == "review_title"
                     else _translate_dish(source, lang))
-        if context == "review_title" and not lint_text(fallback, lang, context):
-            continue  # clean MT title; unique per restaurant, not worth tokens
+        if localized_source(source, lang) and not lint_text(fallback, lang, context):
+            kept["target"] += 1
+            continue
         pending.append({"id": _key(source, lang), "source": source,
                         "context": context, "fallback": fallback,
                         "lint": lint_text(fallback, lang, context)})
     return pending, {"unique_strings": len(seen), "cache_hits": cached,
-                     "pending": len(pending)}
+                     "pending": len(pending), "preserved": kept}
 
 
 def save_translations(mapping, lang):

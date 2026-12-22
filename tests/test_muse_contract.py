@@ -62,11 +62,12 @@ class MuseContractTest(unittest.TestCase):
         info = {"courses": [{"name": "Sample lunch", "meal": "lunch", "price_jpy": 4500}]}
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(tabelog, "search", return_value={"results": rows}), \
-                patch.object(tabelog, "card", return_value=info), \
+                patch.object(tabelog.TabelogCatalog, "enrich_shortlist", return_value=info), \
+                patch.object(tabelog.TabelogCatalog, "recommendation_photos", return_value={}), \
                 patch.object(tabelog, "gallery", return_value={}), \
                 patch.object(recommendation, "_availability_7d", return_value=[]), \
                 patch.object(sys, "argv", [str(CLI), "recommend", "--area", "Ginza",
-                                          "--budget", "5000", "--out-dir", tmp]), \
+                                          "--budget", "5000", "--backup-limit", "5", "--out-dir", tmp]), \
                 patch("builtins.print"):
             cli.main()
             summary = json.loads((Path(tmp) / "recommend-summary.json").read_text())
@@ -75,6 +76,25 @@ class MuseContractTest(unittest.TestCase):
             self.assertEqual([x["rank"] for x in summary["more_restaurants"]], [6])
             self.assertEqual(summary["restaurants"][0]["plan_source"], "online_course")
             self.assertTrue((Path(tmp) / "recommend-card-6.html").exists())
+
+    def test_watch_only_matches_selected_branch_and_exact_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = str(Path(tmp) / "watch.json")
+            url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"
+            run_cli("waitlist", "--file", state, "add", "--name", "Sample", "--url", url,
+                    "--date", "2027-01-15", "--time", "19:00", "--people", "2")
+            rows = [{"name": "Sample", "id": "12345679", "available_times": ["19:00"]},
+                    {"name": "Sample", "id": "12345678", "available_times": ["19:30"]}]
+            for expected in (False, True):
+                with patch.object(tabelog, "search", return_value={"results": rows}), \
+                        patch.object(sys, "argv", [str(CLI), "waitlist", "--file", state, "check"]), \
+                        patch("builtins.print") as printed:
+                    cli.main()
+                result = json.loads(printed.call_args.args[0])["results"][0]
+                self.assertEqual(result["available"], expected)
+                self.assertEqual(result["action"], "notify_user_and_confirm_before_booking"
+                                 if expected else "keep_watching")
+                rows[1]["available_times"] = ["19:00"]
 
     def test_vacancy_matches_restaurant_by_id(self):
         from argparse import Namespace
@@ -87,6 +107,42 @@ class MuseContractTest(unittest.TestCase):
 
 
 class ProviderBoundaryTest(unittest.TestCase):
+    def test_five_card_mode_skips_backup_galleries_without_changing_ranking(self):
+        from argparse import Namespace
+        ranks = {}
+        rows = [{"id": str(i), "url": f"https://example.invalid/{i}", "name": f"Sample {i}",
+                 "rating": 3.9, "reviews": 550, "budget_lunch_low": 4000} for i in range(20)]
+        for backups in (5, 0):
+            catalog = self.fake()
+            with tempfile.TemporaryDirectory() as tmp, patch.object(catalog, "search", return_value=rows):
+                args = Namespace(area=None, keyword=None, genre=None, date=None,
+                                 time=None, people=2, budget=5000, meal=None, limit=5,
+                                 out_dir=tmp, locale="en", lang="en", backup_limit=backups)
+                result = recommendation.recommend(args, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
+                ranks[backups] = [(r["name"], r["score"], r["plan"]) for r in result["restaurants"]]
+                self.assertEqual(len(result["more_restaurants"]), backups)
+                self.assertEqual(len(catalog.gallery_calls), 5 + backups)
+                self.assertEqual(len(catalog.enrichment_calls), 12)
+                self.assertEqual(len(list(Path(tmp).glob("recommend-card-*.html"))), 5 + backups)
+        self.assertEqual(ranks[5], ranks[0])
+
+    def test_hero_does_not_require_proxy_or_javascript(self):
+        from argparse import Namespace
+        from html.parser import HTMLParser
+        images = []
+        class Images(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                if tag == "img":
+                    images.append(dict(attrs))
+        hero = "https://tblg.k-img.com/sample.jpg"
+        args = Namespace(lang="en", date=None, time=None, people=2, budget=None, genre=None)
+        html = _render_card(1, {"name": "Sample", "url": "https://example.invalid/"},
+                            {"hero_photo_url": hero}, None, args, "")
+        Images().feed(html)
+        self.assertEqual(images[0]["src"], hero)
+        self.assertEqual(images[0].get("referrerpolicy"), "no-referrer")
+        self.assertNotIn("onerror", images[0])
+
     @staticmethod
     def fake():
         class ExampleCatalog:
@@ -130,7 +186,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         catalog = self.fake()
         with tempfile.TemporaryDirectory() as tmp:
             args = Namespace(area=None, keyword=None, genre=None, date="2027-01-05",
-                             time="12:00", people=2, budget=5000, meal=None, limit=1,
+                             time="12:00", people=2, budget=5000, meal=None, limit=1, backup_limit=5, availability_days=7,
                              out_dir=tmp, locale="en", lang="en")
             with patch.object(tabelog, "search", side_effect=AssertionError("legacy search called")), \
                  patch.object(tabelog, "card", side_effect=AssertionError("legacy card called")):
@@ -141,7 +197,7 @@ class ProviderBoundaryTest(unittest.TestCase):
                 self.assertEqual(row["availability_7d"][0]["reason"], "not_checked")
             self.assertEqual(len([q for q in catalog.queries if q.keyword]), 7)
 
-    def test_one_day_preview_skips_thirty_slot_probes_without_changing_rank(self):
+    def test_one_day_reuses_list_without_any_individual_probes(self):
         from argparse import Namespace
         counts = {}
         displayed = {}
@@ -157,7 +213,7 @@ class ProviderBoundaryTest(unittest.TestCase):
                 self.assertTrue(all(len(r["availability_7d"]) == days
                                     for r in result["restaurants"]))
                 counts[days] = sum(q.keyword is not None for q in catalog.queries)
-        self.assertEqual(counts, {7: 35, 1: 5})
+        self.assertEqual(counts, {7: 35, 1: 0})
         self.assertEqual(displayed[7], displayed[1])
 
     def test_gallery_runs_only_for_rendered_cards_and_is_present_in_first_html(self):
@@ -167,7 +223,7 @@ class ProviderBoundaryTest(unittest.TestCase):
                  "rating": 3.9, "reviews": 550, "budget_lunch_low": 4000} for i in range(20)]
         with tempfile.TemporaryDirectory() as tmp, patch.object(catalog, "search", return_value=rows):
             args = Namespace(area=None, keyword=None, genre=None, date=None,
-                             time=None, people=2, budget=5000, meal=None, limit=5,
+                             time=None, people=2, budget=5000, meal=None, limit=5, backup_limit=5,
                              out_dir=tmp, locale="en", lang="en")
             result = recommendation.recommend(args, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
             emitted = result["restaurants"] + result["more_restaurants"]

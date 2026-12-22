@@ -51,11 +51,15 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
   right edges/pills. Width locked to 100%, `box-sizing:border-box`,
   long names `min-width:0;overflow-wrap:anywhere`. Check ~390px and
   ~358px widths: no horizontal overflow, buttons inside the card.
-- Broken images hide themselves (`onerror` → `display:none`, hero falls
-  back to the original Tabelog image); never leave broken-image boxes.
+- Generators use original Tabelog image URLs. The final `embed-images` pass
+  replaces image sources with verified raster bytes (`data:image/...;base64`)
+  before host publication, at most five pictures and 2 MiB encoded per card.
+  Failed or over-budget pictures are omitted; source click-through links remain.
+  Do not depend on a third-party proxy or JavaScript fallback. Inline-image
+  support and payload limits still require Muse acceptance testing.
 - No redundant text, no repeated rank/rating, no explanatory small print
   under buttons. Fixed UI text comes from the i18n dictionaries
-  (zh-TW/zh-CN/en/ja/ko); restaurant names stay original; course names translated.
+  (zh-TW/zh-CN/en/ja/ko); restaurant names stay original; changed menu labels retain provider text on assisted cards.
 - **Empty-section rule**: any block with no real information is omitted
   entirely — no lone title, empty box, or placeholder text on a card.
   This covers the Summary block (no summary/pills/excerpts → omitted;
@@ -75,9 +79,8 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Recommendation card layout (in order)
 
-1. Hero image (640px Tabelog image, wsrv.nl upscale formula
-   `https://wsrv.nl/?url=<host+path>&w=1280&sharp=2&output=jpg&q=90`,
-   `onerror` fallback to the original; tap opens original).
+1. Hero image (original published Tabelog image, largest available variant;
+   final media pass embeds its bytes, tap opens original).
    Rank badge `#N` top-left (flame badge right after it for 500+ reviews),
    rating badge `★ 3.43` top-right — same style/height, rating shown once.
    "Excellent" (3.8+) text tag bottom-left.
@@ -95,7 +98,7 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
    walk minutes parsed, then rendered from i18n templates), never copied
    machine-translated prose; proper nouns keep original Japanese kanji
    (日比谷, never 日比穀), addresses stay in original Japanese. Free text
-   (course/dish/menu names, flagged review titles) is batch-translated by
+   (course/dish/menu names, unresolved review titles) is batch-translated by
    the agent before full cards are presented (`strings-to-translate.json`
    → `render-translations`); the single-source glossary
    (`locale/glossary.json`, common-confusables seed integrating all prior

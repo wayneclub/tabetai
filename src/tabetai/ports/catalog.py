@@ -16,6 +16,8 @@ class SearchQuery:
     locale: str = "tw"
     min_rating: float | None = None
     max_lunch_budget: int | None = None
+    sort: str | None = None
+    start_page: int = 1
 
 
 class Catalog(Protocol):
@@ -32,3 +34,11 @@ class VenueCatalog(Catalog, Protocol):
 
     def restaurant_id(self, url: str) -> str | None: ...
     def booking_link(self, url: str, locale: str) -> str | None: ...
+
+
+class PhasedCatalog(Catalog, Protocol):
+    """Optional enrichment split; callers decide whether menus affect ranking."""
+
+    def enrich_for_ranking(self, venue: dict, locale: str) -> dict: ...
+    def menus(self, venue: dict, locale: str, info: dict) -> dict: ...
+    def recommendation_photos(self, venue: dict, locale: str) -> dict: ...

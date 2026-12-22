@@ -15,7 +15,8 @@ CSS = (ROOT / "src/tabetai/presentation/muse/card.css").read_text(encoding="utf-
 COMPARE = (ROOT / "src/tabetai/presentation/muse/compare.py").read_text(encoding="utf-8")
 FAVORITES = (ROOT / "src/tabetai/presentation/muse/templates/favorites.html").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
-SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+SKILL = "\n".join((ROOT / "integrations/muse" / name).read_text(encoding="utf-8")
+                  for name in ("SKILL.md", "references/recommendation.md", "references/booking.md"))
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 

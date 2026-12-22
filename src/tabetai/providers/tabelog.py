@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.http import client
 from tabetai.domain.signals import _online_booking
-from tabetai.domain.values import _dedup_photos, budget_low
+from tabetai.domain.values import _dedup_photos, budget_low, restaurant_photos
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -41,6 +41,10 @@ def booking_url(url, locale="tw"):
 # Ginza keyword also matches "Ginza" restaurants in Sapporo/Kumamoto).
 # Keys are accepted input aliases in several languages.
 AREA_PATHS = {
+    "kawaguchiko": "yamanashi/A1903/A190303",
+    "富士吉田": "yamanashi/A1903/A190301", "fujiyoshida": "yamanashi/A1903/A190301",
+    **dict.fromkeys(("河口湖駅", "河口湖站", "河口湖車站", "kawaguchiko station"), "yamanashi/A1903/A190303/R2844"),
+    **dict.fromkeys(("富士山駅", "富士山站", "富士山車站", "mt fuji station", "fujisan station"), "yamanashi/A1903/A190301/R8813"),
     "銀座": "tokyo/A1301/A130101", "有樂町": "tokyo/A1301/A130102",
     "有楽町": "tokyo/A1301/A130102", "日比谷": "tokyo/A1301/A130102",
     "新橋": "tokyo/A1301/A130103", "汐留": "tokyo/A1301/A130103",
@@ -71,6 +75,19 @@ AREA_PATHS = {
     "시부야": "tokyo/A1303/A130301", "우에노": "tokyo/A1311/A131101",
     "롯폰기": "tokyo/A1307/A130701", "난바": "osaka/A2701/A270202",
     "우메다": "osaka/A2701/A270101", "이케부쿠로": "tokyo/A1305/A130501",
+    # Codes verified through the landmark table below.
+    "鎌倉": "kanagawa/A1404/A140402",
+    "镰仓": "kanagawa/A1404/A140402",
+    "kamakura": "kanagawa/A1404/A140402",
+    "淺草": "tokyo/A1311/A131102",
+    "浅草": "tokyo/A1311/A131102",
+    "asakusa": "tokyo/A1311/A131102",
+    "祇園": "kyoto/A2601/A260301",
+    "祇园": "kyoto/A2601/A260301",
+    "gion": "kyoto/A2601/A260301",
+    "奈良": "nara/A2901/A290101",
+    "nara": "nara/A2901/A290101",
+    "天神": "fukuoka/A4001/A400103",
 }
 
 
@@ -214,11 +231,13 @@ def parse_list(page):
         })
     return out
 
-GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "seafood": "海鮮", "nabe": "鍋", "shabu": "しゃぶしゃぶ", "sukiyaki": "すき焼き", "crab": "かに", "dessert": "スイーツ"}
+GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "nabe": "鍋", "crab": "かに", "dessert": "スイーツ"}
 
 
-def search(args):
+def _search_filters(args):
     params = {}
+    if getattr(args, "sort", None) == "rating":
+        params["SrtT"] = "rt"
     apath = area_path(getattr(args, "area", None))
     words = []
     if getattr(args, "keyword", None):
@@ -233,7 +252,7 @@ def search(args):
         if kw:
             words.append(kw); params["sw"] = " ".join(words)
         else:
-            params["genre_name"] = args.genre
+            params["genre_name"] = {"hoto": "RC012404", "tofu": "RC019910", "shabu": "RC0121", "sukiyaki": "RC010701"}.get(args.genre, args.genre)
     if getattr(args, "vacancy_date", None):
         params["svd"] = args.vacancy_date.replace("-", "")
         params["vac_net"] = "1"
@@ -241,8 +260,16 @@ def search(args):
             params["svt"] = args.vacancy_time.replace(":", "")
         if getattr(args, "people", None):
             params["svps"] = str(args.people)
+    return apath, params
+
+
+def search(args):
+    apath, params = _search_filters(args)
     urls = []
-    for page_no in range(1, min(args.pages, 3) + 1):
+    first = getattr(args, "start_page", 1)
+    if not 1 <= first <= 3:
+        raise ValueError("Invalid search page")
+    for page_no in range(first, min(first + args.pages, 4)):
         p = dict(params)
         if page_no > 1:
             p["PG"] = str(page_no)
@@ -265,10 +292,31 @@ def search(args):
     for r in results:
         r["budget_lunch_low"] = budget_low(r.get("budget_lunch"))
     results.sort(key=lambda r: -(r["rating"] or 0))
-    return {"query": params, "area_path": apath, "parsed": total, "kept": len(results),
+    has_next = bool(re.search(r"""<a\b[^>]*(?:rel=["']next["']|c-pagination__arrow--next)""",
+                              pages[-1], re.I))
+    return {"query": params, "area_path": apath, "has_next": has_next, "parsed": total, "kept": len(results),
             "results": results[:args.limit]}
 
 # ---------- detail ----------
+
+def parse_menu_counts(page):
+    """Read explicit navigation counts; absent labels remain unknown, not zero."""
+    nav = re.search(r'<ol[^>]+class=[\"\'][^\"\']*party-menu[^\"\']*[\"\'][^>]*>(.*?)</ol>', page, re.S)
+    if not nav:
+        return {}
+    labels = {"set menu": "courses", "コース": "courses", "套餐": "courses", "코스": "courses",
+              "food": "food", "料理": "food", "菜餚": "food", "料理菜單": "food",
+              "lunch": "lunch", "ランチ": "lunch", "午餐": "lunch", "점심": "lunch",
+              "photos": "photos", "写真": "photos", "照片": "photos", "사진": "photos"}
+    counts = {}
+    for item in re.findall(r'<li\b[^>]*>(.*?)</li>', nav[1], re.S):
+        label = re.search(r'rstdtl-navi__sublist-item-genre[\"\'][^>]*>(.*?)(?=<span)', item, re.S)
+        count = re.search(r'rstdtl-navi__sublist-item-count[\"\'][^>]*>.*?<em>([\d,]+)</em>', item, re.S)
+        key = labels.get(clean(label[1]).casefold()) if label else None
+        if key and count:
+            counts[key] = int(count[1].replace(",", ""))
+    return counts
+
 
 def detail(args):
     url = args.url
@@ -282,6 +330,15 @@ def detail(args):
 
     info = {"url": url, "id": rst_id(url),
             "booking_url": booking_url(url, args.locale)}
+
+    # Localized listings often retain the searchable branch name in the header.
+    alias = re.search(r'class="display-name"[^>]*>.*?</h[12]>\s*<span class="alias">(.*?)</span>', page, re.S)
+    if alias:
+        label = clean(alias[1]).strip()
+        if (label[:1], label[-1:]) in {("(", ")"), ("（", "）")}:
+            label = label[1:-1].strip()
+        if label:
+            info["venue_alias"] = label
 
     # JSON-LD Restaurant
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
@@ -339,11 +396,7 @@ def detail(args):
     # High-res hero images: 640x640_rect URLs embedded in the detail page JSON
     # (measured width 480-640). Never rewrite a 150x150_square size string by
     # hand; some rewritten sizes 404 or come back blank.
-    heroes, _seen = [], set()
-    for u in re.findall(r"https://tblg\.k-img\.com/restaurant/images/Rvw/\d+/640x640_rect_[0-9a-f]+\.jpg", page):
-        _k = u.rsplit("_", 1)[-1]
-        if _k not in _seen:
-            _seen.add(_k); heroes.append(u)
+    heroes = parse_photos(page, 8)
     info["hero_photo_urls"] = heroes[:8]
     info["hero_photo_url"] = heroes[0] if heroes else None
     info["awards"] = [a for a in ("百名店", "食べログアワード", "Tabelog Award", "BRONZE", "SILVER", "GOLD")
@@ -361,6 +414,15 @@ def detail(args):
     info["online_booking"] = _online_booking(
         {**info, "online_booking": bool(
             "js-show-yoyaku-modal" in page or "potentialAction" in page)})
+    info["courses"] = parse_courses(page)
+    info["menu_counts"] = parse_menu_counts(page)
+    info["overview_reviews"] = parse_overview_reviews(page)
+    info["course_count"] = info["menu_counts"].get("courses")
+    for course_link in re.finditer(r'href=[\"\'][^\"\']+/party/[\"\'][^>]*>(.*?)</a>', page, re.S):
+        total = re.search(r'[（(]\s*(\d+)\s*[）)]', clean(course_link[1]))
+        if total:
+            info["course_count"] = int(total[1])
+            break
     return info
 
 
@@ -374,20 +436,25 @@ def _rst_base(url, locale):
 
 def parse_courses(page):
     out = []
-    for b in re.split(r'class="rstdtl-course-list__img"', page)[1:]:
+    # Text-only courses have no image block. Split on the course container,
+    # keeping the old image-only markup as a compatibility fallback.
+    blocks = re.split(r'<(?:div|li)[^>]+class=[\"\']rstdtl-course-list(?:\s[^\"\']*)?[\"\'][^>]*>', page)[1:]
+    if not blocks:
+        blocks = re.split(r'class="rstdtl-course-list__img"', page)[1:]
+    for b in blocks:
         link = re.search(r'href="([^"]+/party/\d+/)"', b)
         img = re.search(r'<img[^>]+src="(https://tblg[^"]+)"', b)
         title = re.search(r'rstdtl-course-list__course-title-text">(.*?)</', b, re.S)
         price = re.search(r'data-real-price="([\d,]+)"', b) or re.search(r'price-num">JPY<em>([\d,]+)</em>', b)
         summary = re.search(r'rstdtl-course-list__desc">(.*?)</p>', b, re.S)
-        rule = re.search(r'rstdtl-course-list__course-rule">(.*?)</div>', b, re.S)
+        rule = re.search(r'rstdtl-course-list__course-rule">(.*?)</(?:div|dl)>', b, re.S)
         if not title:
             continue
         t = clean(title.group(1))
         out.append({
             "name": t,
-            "meal": "lunch" if ("午餐" in t or "ランチ" in t) else
-                    ("dinner" if ("晚餐" in t or "ディナー" in t) else None),
+            "meal": "lunch" if ("午餐" in t or "ランチ" in t or re.search(r"\blunch\b", t, re.I)) else
+                    ("dinner" if ("晚餐" in t or "ディナー" in t or re.search(r"\bdinner\b", t, re.I)) else None),
             "price_jpy": int(price.group(1).replace(",", "")) if price else None,
             "url": link.group(1) if link else None,
             "photo_url": img.group(1) if img else None,
@@ -397,8 +464,18 @@ def parse_courses(page):
     return out
 
 def parse_photos(page, limit=4):
-    imgs = re.findall(r'src="(https://tblg\.k-img\.com/restaurant/images/Rvw/[^"]+\.jpg)"', page)
-    return _dedup_photos(imgs)[:limit]
+    """Extract actual HTML/lazy/JSON image URLs, preferring published large variants.
+
+    Never manufacture size URLs: a rewritten path may not exist upstream.
+    """
+    page = htmlmod.unescape(page).replace(r"\/", "/")
+    page = re.sub(r"\\u002[fF]", "/", page)
+    imgs = re.findall(r"https://tblg\.k-img\.com/restaurant/images/Rvw/[^\s\"'<>\\]+?\.jpg(?:\?[^\s\"'<>\\]*)?", page)
+    def size(url):
+        match = re.search(r"/(\d+)x(\d+)_", url)
+        return int(match[1]) * int(match[2]) if match else 0
+    return _dedup_photos(sorted(imgs, key=size, reverse=True))[:limit]
+
 
 def parse_reviews(page, limit=3):
     """Pick rated, informative reviews: scan the page, sort by a fixed score,
@@ -426,6 +503,28 @@ def parse_reviews(page, limit=3):
         }))
     cands.sort(key=lambda x: (x[0], x[1]), reverse=True)
     return [c[2] for c in cands[:limit]]
+
+
+def parse_overview_reviews(page, limit=3):
+    """Original review samples actually rendered on the restaurant overview."""
+    reviews = []
+    for block in re.split(r'class=[\"\']rstdtl-top-rvwlst__list-item[\"\']', page)[1:]:
+        comment = re.search(r'rstdtl-rvw__comment[\"\'][^>]*>(.*?)</p>', block, re.S)
+        rating = re.search(r'c-rating-v3--val(\d+)', block)
+        title = re.search(r'rstdtl-rvw__title-target[\"\'][^>]*>(.*?)</a>', block, re.S)
+        date = re.search(r'rstdtl-rvw__dtl-date[\"\'][^>]*>(.*?)</p>', block, re.S)
+        if not comment:
+            continue
+        excerpt = clean(re.sub(r'<a\b[^>]*>.*?</a>', '', comment[1], flags=re.S))
+        if not excerpt:
+            continue
+        reviews.append({"title": clean(title[1]) if title else None,
+                        "rating": int(rating[1]) / 10 if rating else None,
+                        "visit": clean(date[1]) if date else None, "excerpt": excerpt})
+        if len(reviews) >= limit:
+            break
+    return reviews
+
 
 def parse_menu(page, limit=12):
     out = []
@@ -538,41 +637,52 @@ def gallery(args):
     return {"url": base, **_gallery(base, args.locale)}
 
 
+def _menu_material(info, lunch_page, menu_page, *, allow_external=True):
+    material = {"lunch_menu": parse_menu(lunch_page) if lunch_page else [],
+                "menu": parse_menu(menu_page) if menu_page else [],
+                "official_menu": [], "official_menu_url": None,
+                "_menus_deferred": False,
+                "menu_status": ("loaded" if lunch_page is not None and menu_page is not None else
+                                "partial" if lunch_page is not None or menu_page is not None else "unavailable")}
+    if allow_external and not info.get("courses") and not material["lunch_menu"] and not material["menu"] and info.get("official_url"):
+        material["official_menu"], material["official_menu_url"] = parse_official_menu(info["official_url"])
+        if material["official_menu"]:
+            material["menu"] = material["official_menu"]
+    return material
+
+
+def _optional_menu_page(url, locale):
+    try:
+        return fetch(url, locale)
+    except (OSError, ValueError):
+        return None
+
+
 def card(args):
-    """Fetch all info-card material in one go (>=1.5s between pages): detail,
-    courses, photos, reviews, lunch menu. Photo categories: 1=food, 3=interior,
+    """Fetch public detail, courses, reviews and optional menus/photos.
+    Requests share the process-wide paced client. Photo categories: 1=food, 3=interior,
     4=exterior. Missing fields come back None/empty; never invent them."""
     base = _rst_base(args.url, args.locale)
     # detail/courses/reviews/menus/gallery are independent pages of the same
     # restaurant: fetch them concurrently through the one shared client.
-    def _safe(fn):
-        try:
-            return fn()
-        except Exception:
-            return None
+    include_menus = getattr(args, "include_menus", True)
     with ThreadPoolExecutor(max_workers=6) as ex:
         f_info = ex.submit(detail, argparse.Namespace(url=base, locale=args.locale))
         f_courses = ex.submit(fetch, base + "party/", args.locale)
         f_gallery = ex.submit(_gallery, base, args.locale) if getattr(args, "include_gallery", True) else None
         f_reviews = ex.submit(fetch, base + "dtlrvwlst/", args.locale)
-        f_lunch = ex.submit(_safe, lambda: fetch(base + "dtlmenu/lunch/", args.locale))
-        f_menu = ex.submit(_safe, lambda: fetch(base + "dtlmenu/", args.locale))
+        f_lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", args.locale) if include_menus else None
+        f_menu = ex.submit(_optional_menu_page, base + "dtlmenu/", args.locale) if include_menus else None
         info = f_info.result()
         info["courses"] = parse_courses(f_courses.result())
         if f_gallery is not None:
             info.update(f_gallery.result())
         info["reviews_recent"] = parse_reviews(f_reviews.result(),
                                                getattr(args, "reviews", 3))
-        lunch_page = f_lunch.result()
-        info["lunch_menu"] = parse_menu(lunch_page) if lunch_page else []
-        menu_page = f_menu.result()
-        info["menu"] = parse_menu(menu_page) if menu_page else []
-    info["official_menu"] = []
-    info["official_menu_url"] = None
-    if not info["courses"] and not info["lunch_menu"] and not info["menu"] and info.get("official_url"):
-        info["official_menu"], info["official_menu_url"] = parse_official_menu(info["official_url"])
-        if info["official_menu"]:
-            info["menu"] = info["official_menu"]
+        if include_menus:
+            info.update(_menu_material(info, f_lunch.result(), f_menu.result()))
+        else:
+            info["_menus_deferred"] = True
     info["note"] = ("Plain-HTTP pre-check (/tw or /en); courses and prices are "
                     "confirmed on the Japanese booking page, and localized pages "
                     "may list fewer or different courses. Review excerpts are for "
@@ -592,6 +702,19 @@ class TabelogCatalog:
 
     def search(self, query: SearchQuery) -> list[dict]:
         return self._search(query)["results"]
+
+    def search_page(self, query: SearchQuery):
+        result = self._search(query)
+        return result["results"], result.get("has_next")
+
+    @staticmethod
+    def discovery_filters(query: SearchQuery) -> dict:
+        path, params = _search_filters(query)
+        return {"area_path": path, "parameters": params}
+
+    @staticmethod
+    def area_scope(area):
+        return area_path(area)
 
     @staticmethod
     def area_known(area) -> bool:
@@ -615,6 +738,48 @@ class TabelogCatalog:
     def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True) -> dict:
         return self._card(argparse.Namespace(url=venue["url"], reviews=3, locale=locale,
                                              include_gallery=include_gallery))
+
+    def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
+        return self._card(argparse.Namespace(url=venue["url"], reviews=3, locale=locale,
+                                             include_gallery=False, include_menus=False))
+
+    def prefetch_detail(self, venue: dict, locale: str) -> dict:
+        return self.detail(_rst_base(venue["url"], locale), locale)
+
+    def enrich_shortlist(self, venue: dict, locale: str, *, on_photos=None, detail=None) -> dict:
+        """Reuse three complete rated excerpts. Fetch missing evidence concurrently."""
+        base = _rst_base(venue["url"], locale)
+        info = self.detail(base, locale) if detail is None else dict(detail)
+        if on_photos:
+            on_photos(restaurant_photos(info)[:5])
+        samples = (info.get("overview_reviews") or [])[:3]
+        sampled = len(samples) == 3 and all(
+            r.get("rating") is not None and (r.get("excerpt") or "").strip() for r in samples)
+        courses = info.get("courses") or []
+        total = info.get("course_count")
+        incomplete = total != 0 and (not courses or total is None or len(courses) < total)
+        course_source = "course_list" if incomplete else "detail"
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            reviews = None if sampled else ex.submit(fetch, base + "dtlrvwlst/", locale)
+            info["courses"] = parse_courses(fetch(base + "party/", locale)) if incomplete else courses
+            info["reviews_recent"] = samples if sampled else parse_reviews(reviews.result(), 3)
+        info["_menus_deferred"] = True
+        info["_directory_only"] = True
+        info["data_sources"] = {"courses": course_source, "reviews": "overview_sample" if sampled else "review_list"}
+        return info
+
+    def menus(self, venue: dict, locale: str, info: dict) -> dict:
+        base = _rst_base(venue["url"], locale)
+        counts = info.get("menu_counts") or {}
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", locale) if counts.get("lunch") != 0 else None
+            menu = ex.submit(_optional_menu_page, base + "dtlmenu/", locale) if counts.get("food") != 0 else None
+            return _menu_material(info, lunch.result() if lunch else "", menu.result() if menu else "",
+                                  allow_external=not info.get("_directory_only"))
+
+    def recommendation_photos(self, venue: dict, locale: str) -> dict:
+        base = _rst_base(venue["url"], locale)
+        return {"additional_photo_urls": parse_photos(fetch(base + "dtlphotolst/", locale), 8)}
 
 
     def gallery(self, venue: dict, locale: str) -> dict:

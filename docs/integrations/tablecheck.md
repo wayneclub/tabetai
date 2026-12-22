@@ -8,11 +8,15 @@ and official booking URL; show live dates, party size, course, fees, deposit and
 cancellation terms on TableCheck's site before confirmation. A link is not an
 availability observation. Without authorized API access the app should say
 `unsupported` for direct lookup, and offer the official page, not claim it
-searched TableCheck inventory. Do not reverse engineer internal booking calls.
+searched TableCheck inventory. Use official, authorized APIs rather than
+unapproved internal endpoints.
 
-This version fits the existing distribution model: the host opens an official
-page, no credentials in the skill ZIP, no custom server, no automated booking
-writes. On its own it does **not** offer cross-restaurant discovery.
+This baseline fits the current distribution model for host integrations
+(Muse AI now, with Gemini planned next): everything runs locally on each
+user's device/host environment, no user information is collected centrally,
+and no shared credentials are placed in the skill ZIP or Git. When a host
+(Muse AI or Gemini) has authorized API access, direct API booking writes can
+be added locally behind the provider contract after explicit user confirmation.
 
 ## Add live discovery only with approval
 
@@ -25,8 +29,8 @@ writes. On its own it does **not** offer cross-restaurant discovery.
   supports it. It uses a near-real-time cache. Retain time of lookup, treat
   results as preliminary, and reconfirm on the official page.
 - [Web Booking v1](https://tablecheck.atlassian.net/wiki/spaces/API/pages/48595292)
-  is a read-only integration that hands the diner off to the booking website.
-  Prefer it rather than a reservation-writing API for Tabetai.
+  can be used as the initial handoff to the booking website before full
+  reservation-writing API approval is granted for Muse AI and Gemini.
 - [Requesting API access](https://tablecheck.atlassian.net/wiki/spaces/API/pages/44729064)
   explains approval, use-case review, and test credentials. Confirm terms,
   limits, costs, and whether a locally run installation can use individually

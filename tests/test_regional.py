@@ -1,0 +1,271 @@
+"""Regional knowledge influences discovery only when explicitly enabled."""
+from argparse import Namespace
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai.application.recommendation import recommend
+from tabetai.application.regional import choose_batch
+from tabetai.domain.regional import FoodIntent, local_candidates, compose
+from tabetai.storage.food_catalog import food_catalog
+from tabetai.presentation.muse.compare import _write_compare
+from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.providers import tabelog
+
+
+def venue(i, genre, rating=3.6, reviews=180):
+    return dict(id=str(i), name=f"Example {i}", url=f"https://example.invalid/{i}",
+                area_genre="Station / " + genre, rating=rating, reviews=reviews)
+
+
+class RegionalTest(TestCase):
+    def pipeline(self, selector=None, assist=None, **overrides):
+        self.queries = []
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        args = Namespace(**dict(dict(area="河口湖站", genre="yakiniku", keyword=None,
+                                     limit=5, lang="zh-TW", locale="tw", date=None, time=None,
+                                     people=2, meal=None, budget=None, out_dir=tmp.name,
+                                     regional_alternatives=True, muse_assist=bool(assist)), **overrides))
+
+        def search(q):
+            self.queries.append(q)
+            if q.genre is None:
+                rows = [venue(i, "餺飥") for i in range(5, 10)] + [venue(11, "咖啡店", 4.5)]
+            else:
+                rows = [venue(1, "燒肉", 3.44, 56), venue(2, "燒肉", 3.33, 28),
+                        venue(3, "燒肉", 3.02, 2)]
+            return {"results": rows, "has_next": False}
+
+        catalog = tabelog.TabelogCatalog(search_fn=search)
+        info = {"courses": [{"name": "午餐", "meal": "lunch", "price_jpy": 1000}],
+                "hero_photo_urls": [f"https://tblg.k-img.com/{i}.jpg" for i in range(6)]}
+        if assist:
+            info["reviews_recent"] = [{"rating": 4, "excerpt": "Sample review"}]
+        with patch.object(catalog, "enrich_shortlist", return_value=info), \
+                patch.object(catalog, "enrich_for_ranking", return_value=info), \
+                patch.object(catalog, "menus", return_value={}), \
+                patch.object(catalog, "recommendation_photos", return_value={}):
+            return recommend(args, selector=selector, assist=assist, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
+
+    def test_two_original_three_category_verified_same_station(self):
+        result = self.pipeline()
+        self.assertCountEqual([q.genre for q in self.queries], ["yakiniku", None, "hoto"])
+        self.assertEqual({q.area for q in self.queries}, {"河口湖站"})
+        self.assertEqual(result["regional"]["selected"], 3)
+        self.assertEqual([r["regional_dish"] for r in result["restaurants"]],
+                         [None, None, "hoto", "hoto", "hoto"])
+        for row in result["restaurants"][2:]:
+            self.assertEqual(row["category_evidence"], "餺飥")
+            self.assertIn("在地替代 · 餺飥麵", Path(row["card_html"]).read_text())
+        self.assertEqual(Path(result["compare_html"]).read_text().count("在地替代 · 餺飥麵"), 3)
+        self.assertEqual(json.loads(Path(result["summary_json"]).read_text())["regional"], result["regional"])
+
+    def test_restrictions_and_strict_requests_do_not_switch(self):
+        for options in ({"regional_alternatives": False}, {"prefer": "vegetarian"},
+                        {"allergy": "egg"}, {"keyword": "specific"}, {"ayce": "exclude"}):
+            with self.subTest(options=options):
+                result = self.pipeline(**options)
+                self.assertNotIn("regional", result)
+                self.assertNotIn(None, [q.genre for q in self.queries])
+
+    def test_ambiguous_fuji_requires_geography_before_search(self):
+        with self.assertRaisesRegex(ValueError, "Fuji"):
+            self.pipeline(area="富士山口")
+        self.assertEqual(self.queries, [])
+
+    def test_station_and_verified_category_codes(self):
+        self.assertTrue(tabelog.area_path("富士山站").endswith("/R8813"))
+        self.assertTrue(tabelog.area_path("河口湖站").endswith("/R2844"))
+        self.assertEqual(tabelog._search_filters(Namespace(genre="hoto"))[1]["genre_name"], "RC012404")
+
+    def test_no_duplicates_name_only_matches_or_lunch_only_dinner(self):
+        rows = [venue(1, "餺飥"), dict(venue(2, "Cafe"), name="餺飥"),
+                dict(venue(3, "餺飥"), budget_lunch_low=800), venue(4, "Houtou noodle soup")]
+        features, aliases, _ = food_catalog()
+        options = local_candidates(FoodIntent("yakiniku", features, aliases, {"hoto": "example"}), rows, [rows[0]], lambda _: True, "dinner")
+        self.assertEqual([r["id"] for r in options], ["4"])
+
+    def test_unmapped_area_uses_affinity_and_venue_evidence(self):
+        result = self.pipeline(area="Tenjin", genre="steak")
+        self.assertEqual(result["regional"]["queries"], ["area", "yakiniku"])
+        self.assertEqual(len(result["restaurants"]), 0)  # all fake alternatives below 3.4/80
+        features, aliases, _ = food_catalog()
+        intent = FoodIntent("steak", features, aliases, {})
+        rows = [venue(1, "Yakiniku"), venue(2, "Sushi"), venue(1, "Yakiniku")]
+        found = local_candidates(intent, rows, [], lambda _: True, None)
+        self.assertEqual([r["id"] for r in found], ["1"])
+        self.assertIn("grill", found[0]["food_evidence"]["shared_traits"])
+        self.assertIsNone(found[0]["food_evidence"]["source"])
+
+    def test_lexical_hints_cannot_supply_unrelated_dishes(self):
+        features, aliases, _ = food_catalog()
+        intent = FoodIntent("shabu", features, aliases, {})
+        self.assertEqual(intent.category("Beef cutlet"), "gyukatsu")
+        self.assertEqual(local_candidates(intent, [venue(3, "烤雞肉串")], [], lambda _: True, None), [])
+        self.assertNotEqual(intent.probe(), FoodIntent("sushi", features, aliases, {}).probe())
+
+    def test_small_original_and_no_unnecessary_substitution(self):
+        rows = [venue(i, "Sushi") for i in range(5)]
+        small = venue(7, "Sushi", 3.7, 57)
+        extra = venue(8, "Seafood")
+        self.assertEqual(compose(rows, [extra], 5, lambda _: True), rows)
+        self.assertEqual(compose(rows[:3] + [small], [extra], 5,
+                                 lambda r: r["reviews"] >= 80), rows[:3] + [small, extra])
+
+    def test_dated_request_keeps_three_query_budget(self):
+        self.pipeline(date="2027-01-08", time="12:00")
+        self.assertCountEqual([(q.genre, q.vacancy_date) for q in self.queries],
+                              [("yakiniku", "2027-01-08"), ("yakiniku", None), (None, "2027-01-08")])
+
+    def test_directory_menu_keeps_external_site_off_the_critical_path(self):
+        info = dict(_directory_only=True, official_url="https://example.invalid",
+                    menu_counts={"lunch": 0, "food": 0})
+        with patch.object(tabelog, "parse_official_menu", return_value=([], None)) as external:
+            catalog = tabelog.create_catalog()
+            row = {"url": "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"}
+            catalog.menus(row, "en", info)
+            external.assert_not_called()
+            catalog.menus(row, "en", dict(info, _directory_only=False))
+            external.assert_called_once()
+
+    def test_host_selection_is_bounded_by_evidence(self):
+        rows = [venue(i, "Sushi") for i in range(3)]
+        alt = dict(venue(4, "Seafood"), regional_dish="seafood")
+        intent = FoodIntent("sushi", *food_catalog()[:2], {})
+        def select(ids):
+            return choose_batch(rows, [alt], 2, intent, lambda _: ids)
+        self.assertEqual(select([3, 1]), ([alt, rows[1]], "host"))
+        self.assertEqual(select([2, 0]), ([rows[2], rows[0]], "host"))
+        for bad in (None, [], [0, 0], [False, 1], [0, -1], [0, 77]):
+            with self.assertRaises(ValueError):
+                select(bad)
+
+    def test_host_controls_order_and_ratio_before_enrichment(self):
+        def pick(batch):
+            self.assertIn("hoto", batch["regional_sources"])
+            self.assertIn("grill", batch["traits"]["yakiniku"])
+            return [r["id"] for r in reversed(batch["candidates"]) if r["category"] == "hoto"]
+        result = self.pipeline(selector=pick)
+        self.assertEqual(result["regional"]["selected"], 5)
+        self.assertEqual([r["name"] for r in result["restaurants"]],
+                         [f"Example {i}" for i in range(9, 4, -1)])
+        self.assertEqual(len(self.queries), 3)
+        with self.assertRaises(ValueError):
+            self.pipeline(selector=pick, allergy="egg")
+
+    def test_assist_preserves_finished_prose_on_both_views(self):
+        class Host:
+            def publish(self, name, request):
+                self.request = request
+
+            def receive(self, name, limit):
+                return {"summaries": {k: "醬汁好。<unsafe>" for k in self.request["summaries"]},
+                        "translations": {}}
+
+        host = Host()
+        result = self.pipeline(assist=host, selector=lambda batch: [0, 1, 2, 3, 4])
+        self.assertEqual(len(host.request["summaries"]), 5)
+        self.assertNotIn("url", json.dumps(host.request))
+        for r in result["restaurants"]:
+            html = Path(r["card_html"]).read_text()
+            self.assertIn("醬汁好。&lt;unsafe&gt;", html)
+            self.assertNotIn("醬湯汁", html)
+        self.assertIn("醬汁好", Path(result["compare_html"]).read_text())
+
+    def test_clipped_review_does_not_become_a_schedule_claim(self):
+        from tabetai.application.card_assist import apply_text
+        request = {"lang": "zh-TW", "translations": {"1": ["review_title", "週三週..."]}, "summaries": {}}
+        reply = {"translations": {"1": "週三週四休息"}, "summaries": {}}
+        with patch("tabetai.application.card_assist.save_translations") as save:
+            apply_text(request, reply)
+            self.assertEqual(reply["translations"]["1"], "週三週...")
+            save.assert_not_called()
+
+    def test_manual_edits_leave_search_names_unchanged(self):
+        from tabetai.presentation.muse.updates import _translate_visible
+        source = '<h2>玄</h2><small data-source-label>玄</small><span data-source-label>玄</span>'
+        self.assertEqual(_translate_visible(source + '<p>玄</p>', {'玄': 'Gen'}), source + '<p>Gen</p>')
+
+    def test_assist_rejects_incomplete_or_unknown_text_before_cache_write(self):
+        from tabetai.application.card_assist import apply_text
+        request = {"lang": "zh-TW", "translations": {"1": ["course", "例"]}, "summaries": {"1": {}}}
+        with patch("tabetai.application.card_assist.save_translations") as save:
+            for values in ({}, {"1": " "}, {"2": "bad"}, {"1": 1}):
+                with self.assertRaises(ValueError):
+                    apply_text(request, {"summaries": {"1": "ok"}, "translations": values})
+            save.assert_not_called()
+            apply_text(request, {"summaries": {"1": "ok"}, "translations": {"1": "範例"}})
+            save.assert_called_once_with({"例": "範例"}, "zh-TW")
+
+    def test_speculation_overlaps_selection_without_changing_order(self):
+        from threading import Event
+        from tabetai.application.regional import select_with_prefetch
+        intent = FoodIntent("sushi", *food_catalog()[:2], {})
+        rows = [venue(i, "Sushi") for i in range(8)]
+        reading, release = Event(), Event()
+
+        def lookup(row):
+            reading.set()
+            release.wait(2)
+            return row["id"]
+
+        def pick(batch):
+            self.assertTrue(reading.wait(1))
+            release.set()
+            return [7, 0]
+
+        chosen, _, futures, count = select_with_prefetch(rows, [], 2, intent, pick, lookup, 1)
+        self.assertEqual(chosen, [rows[7], rows[0]])
+        self.assertEqual(count, 1)
+        self.assertEqual(futures[rows[0]["url"]].result(), "0")
+        for limit in (0, 4):
+            _, _, futures, count = select_with_prefetch(
+                rows, [], 2, intent, lambda _: [7, 0], lookup, limit)
+            self.assertEqual((futures, count), ({}, 0))
+
+    def test_one_reply_maps_venue_ids_to_ranks_and_keeps_low_volume_choices(self):
+        class Host:
+            def publish(self, name, request):
+                self.name, self.request = name, request
+
+            def receive(self, name, limit):
+                ids = [4, 1, 0, 3, 2]
+                return {"selection": ids, "summaries": {str(i): f"Choice {i}" for i in ids},
+                        "translations": {}}
+
+        for expand, count in ((False, 7), (True, 8)):
+            host = Host()
+            result = self.pipeline(assist=host, selector=lambda _: self.fail("extra call"),
+                                   muse_once=True, all_candidates=expand)
+            self.assertEqual(host.name, "decision")
+            candidates = host.request["candidates"]
+            self.assertEqual(len(candidates), count)
+            self.assertEqual(result["regional"]["eligible_total"], 8)
+            self.assertEqual(result["restaurants"][0]["name"], candidates[4]["name"])
+            self.assertEqual(result["restaurants"][0]["review_summary"], "Choice 4")
+            self.assertNotIn("text_round_trip", result["timings_s"])
+
+    def test_one_reply_only_translates_selected_sources(self):
+        from tabetai.application.card_assist import combined_choice, text_request
+        from tabetai.localization.translate import collect_pending
+        intent = FoodIntent("sushi", *food_catalog()[:2], {})
+        args = Namespace(area="Ueno", genre="sushi", budget=None, meal=None, date=None, time=None, people=2)
+        items = [(venue(i, "Sushi"), {}, {"name": name}) for i, name in enumerate(
+            ["試作献立甲", "試作献立乙", "試作献立丙"])]
+        class Host:
+            def publish(self, name, request):
+                self.batch = request
+
+            def receive(self, name, limit):
+                return {"selection": [2, 0], "summaries": {},
+                        "translations": {"1": "first"}, "keep": [3]}
+        chosen, remap = combined_choice(items, 2, intent, Host(), args, "zh-TW")
+        pending, _ = collect_pending([(item[2]["name"], "course") for item in chosen], "zh-TW")
+        result = remap(text_request(chosen, pending, "zh-TW"))
+        self.assertEqual(result["translations"], {"1": "試作献立丙", "2": "first"})

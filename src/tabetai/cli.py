@@ -2,16 +2,22 @@
 
 import argparse
 import json
+from pathlib import Path
 import sys
 
+from tabetai.application.card_assist import Exchange, check_reply
 from tabetai.application.availability import vacancy
+from tabetai.application.media import ImageStore, embed_images
 from tabetai.localization.i18n import DEFAULT_LANG
-from tabetai.presentation.muse.compare import _write_compare, compare
+from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.favorites import render_favorites
 from tabetai.presentation.muse.receipt import success_card
-from tabetai.presentation.muse.recommendation import _render_card, render_summaries, render_translations
+from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.presentation.muse.updates import edit_card
+from tabetai.application.updates import compare, update_cards
 from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
+from tabetai.providers.images import fetch_image, image_client
 from tabetai.application.recommendation import recommend
 from tabetai.application.snapshot import run_search
 from tabetai.application.workspace import favorite, waitlist
@@ -57,14 +63,35 @@ def main():
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")
     rc.add_argument("--people", type=int, default=None)
-    rc.add_argument("--min-rating", type=float, default=3.6, help="default rating threshold (auto-relaxed stepwise with a note when short)")
-    rc.add_argument("--min-reviews", type=int, default=200, help="default review-count threshold (auto-relaxed stepwise with a note when short)")
+    rc.add_argument("--min-rating", type=float, help="explicit rating floor, disables automatic relaxation for ratings")
+    rc.add_argument("--min-reviews", type=int, help="explicit review count floor, disables automatic relaxation for reviews")
     rc.add_argument("--budget", type=int, default=None, help="per-person budget cap (JPY, optional; omitted = value judged against the same-area/same-cuisine price median)")
     rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
     rc.add_argument("--limit", type=int, default=5)
-    rc.add_argument("--preview-only", action="store_true", help="fast first paint: search-list preview cards only (<3s target), no enrichment; run again without it in the background for full cards")
-    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=7,
-                    help="days of slot preview for primary cards; use 1 for a faster first pass")
+    rc.add_argument("--regional-alternatives", action="store_true",
+                    help="allow a source-backed local alternative when the requested cuisine is sparse")
+    rc.add_argument("--embed-images", action="store_true", help="download photos during enrichment and inline image bytes before returning")
+    rc.add_argument("--backup-limit", type=int, choices=range(0, 6), default=None,
+                    help="additional full cards beyond the requested count (default 0)")
+    rc.add_argument("--search-pages", type=int, choices=range(1, 4), default=3,
+                    help="maximum discovery pages; add pages after filtering unique candidates")
+    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=1,
+                    help="default 1 reuses list slots; larger values request additional date checks")
+    rc.add_argument("--prefetch-limit", type=int, choices=range(5), default=4,
+                    help="maximum speculative venue details while waiting for host selection")
+    selection = rc.add_mutually_exclusive_group()
+    rc.add_argument("--all-candidates", action="store_true",
+                    help="with --muse-once, enrich every eligible venue in the bounded discovery batch")
+    rc.add_argument("--muse-once", action="store_true",
+                    help="combine choice and text on up to seven enriched candidates")
+    rc.add_argument("--detach", action="store_true",
+                    help="with --muse-assist: print the --muse-once decision and keep the run waiting for `finish`")
+    selection.add_argument("--muse-assist", type=Path, metavar="NEW_DIR",
+                           help="one text batch and automatic inline cards, host selection with --regional-alternatives")
+    selection.add_argument("--muse-exchange", type=Path, metavar="NEW_DIR",
+                           help="publish candidates.json and wait for selection.json in a fresh directory")
+    selection.add_argument("--select-stdin", action="store_true",
+                    help="flexible discovery only: emit one JSON batch, wait for one ordered JSON ID array")
     rc.add_argument("--out-dir", default="recommend-out", help="output directory for card HTML and summary")
     rc.add_argument("--prefer-view", action="store_true", help="only when the user explicitly asks for a view/night view: view signals add points; off by default")
     rc.add_argument("--prefer-vegetarian", action="store_true", help="only when the user asks for vegetarian: vegetarian signals add points and a pill; off by default")
@@ -132,6 +159,12 @@ def main():
     wc = wsub.add_parser("check"); wc.add_argument("--index", type=int)
     wr = wsub.add_parser("remove"); wr.add_argument("--index", type=int); wr.add_argument("--name")
 
+    fi = sub.add_parser("finish", help="send one JSON reply on stdin to a --detach run and print the finished cards")
+    fi.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
+
+    ei = sub.add_parser("embed-images", help="download and inline up to five raster images per card; run after final card generation")
+    ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
@@ -153,12 +186,12 @@ def main():
     def check_availability(options):
         return vacancy(options, catalog=tabelog.create_catalog())
 
-    def _render_summaries(options):
-        out = {}
-        if getattr(options, "translations", None):
-            out["translations"] = render_translations(options)
-        out.update(render_summaries(options))
-        return out
+    def _update_cards(options):
+        return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
+
+    def _compare(options):
+        return compare(options, write_compare=_write_compare, fetch_image=fetch_image)
+
     def _export_translations(options):
         data = export_local_additions()
         if options.out:
@@ -166,19 +199,132 @@ def main():
                 json.dump(data, f, ensure_ascii=False, indent=2)
         return {"exported_entries": sum(len(v) for v in data.values()),
                 "out": options.out, "translations": data}
+    def _await(directory, names, *, process=None, timeout=60):
+        import time
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            ended = process is not None and process.poll() is not None
+            for name in (*names, "error"):
+                path = directory / (name + ".json")
+                if path.exists():
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    if name == "error":
+                        raise ValueError(data["error"])
+                    return data
+            if ended:
+                raise ValueError("The recommendation run ended without a result")
+            time.sleep(0.02)
+        raise ValueError("Timed out waiting for the recommendation run")
+
+    def _detach(options):
+        """Hand the decision back at once so the host needs no polling or file calls."""
+        import subprocess
+        if options.muse_assist is None:
+            raise ValueError("--detach requires --muse-assist")
+        if options.muse_assist.exists():
+            raise ValueError("--muse-assist needs a new directory")
+        command = [a for a in sys.orig_argv if a != "--detach"]
+        if "--muse-once" not in command:
+            command.append("--muse-once")
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL, start_new_session=True)
+        return _await(options.muse_assist, ["decision"], process=process)
+
+    def _finish(options):
+        decision = json.loads((options.dir / "decision.json").read_text(encoding="utf-8"))
+        reply = json.loads(sys.stdin.read(262144))
+        check_reply(decision, reply)
+        temporary = options.dir / "reply.tmp"
+        temporary.write_text(json.dumps(reply, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(options.dir / "reply.json")
+        return _await(options.dir, ["delivery"])
+
+    def _recommend(options):
+        if options.detach:
+            return _detach(options)
+        try:
+            return _run_recommend(options)
+        except Exception as error:
+            # A detached host only sees this directory.
+            if options.muse_assist and options.muse_assist.is_dir() and not (options.muse_assist / "delivery.json").exists():
+                (options.muse_assist / "error.tmp").write_text(json.dumps({"error": str(error)}), encoding="utf-8")
+                (options.muse_assist / "error.tmp").replace(options.muse_assist / "error.json")
+            raise
+
+    def _run_recommend(options):
+        import time
+        started = time.monotonic()
+        catalog = tabelog.create_catalog()
+        directory = options.muse_assist or options.muse_exchange
+        if options.all_candidates and not options.muse_once:
+            raise ValueError("--all-candidates requires --muse-once")
+        if options.muse_once and not (options.muse_assist and options.regional_alternatives
+                                      and 1 <= options.limit <= 5 and not options.backup_limit):
+            raise ValueError("--muse-once requires --muse-assist, --regional-alternatives, 1-5 cards and no backups")
+        if options.muse_assist and options.review_summaries:
+            raise ValueError("Use either Muse text or existing review summaries")
+        exchange = Exchange(directory) if directory else None
+        assist = exchange if options.muse_assist else None
+
+        def select_batch(batch):
+            payload = {"stage": "candidates", "area": options.area, "genre": options.genre,
+                       "budget": options.budget, "meal": options.meal, "date": options.date,
+                       "time": options.time, "people": options.people, **batch}
+            if exchange:
+                exchange.publish("candidates", payload)
+                return exchange.receive("selection")
+            print(json.dumps(payload, ensure_ascii=False), flush=True)
+            return json.loads(sys.stdin.readline(4096))
+
+        host_selects = options.select_stdin or options.muse_exchange or (assist and options.regional_alternatives)
+        selector = select_batch if host_selects else None
+        if assist:
+            tabelog.client.assisted_pacing()
+            options.embed_images = True
+        if not options.embed_images:
+            return recommend(options, selector=selector, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
+        with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
+            result = recommend(options, selector=selector, assist=assist, catalog=catalog, render_card=_render_card,
+                               write_compare=_write_compare, prepare_photos=store.prefetch)
+            result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
+            if assist:
+                rows = result["restaurants"] + result["more_restaurants"]
+                photos = [item["embedded"] for item in result["media"]["cards"]]
+                complete = (len(result["restaurants"]) == options.limit and len(photos) == len(rows) + 1
+                            and photos == [5] * len(rows) + [min(options.limit, 5)]
+                            and all(r.get("review_summary") and not r["enrich_failed"] for r in rows))
+                delivery = {"stage": "ready" if complete else "incomplete",
+                            "cards": [r["card_html"] for r in rows], "images": photos,
+                            "comparison": result.get("compare_html"), "summary": result["summary_json"],
+                            "warnings": result["translation"]["lint_warnings"],
+                            "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3))}
+                delivery["restaurants"] = [
+                    {k: r.get(k) for k in ("rank", "name", "rating", "reviews", "price_jpy", "online_booking",
+                                           "quality_band", "regional_dish", "requested_slot")} for r in rows]
+                delivery["pick"] = result.get("pick")
+                delivery["enriched"] = result["discovery"]["enriched_candidates"]
+                delivery["prefetch"] = result.get("regional", {}).get("prefetch")
+                delivery["transport"] = {
+                    label: dict(client.stats, blocked_status=client.blocked_status)
+                    for label, client in (("pages", tabelog.client), ("images", image_client))}
+                assist.publish("delivery", delivery)
+                return delivery
+            return result
     fn = {
         "search": lambda options: run_search(options, tabelog.search),
         "detail": tabelog.detail, "card": tabelog.card, "gallery": tabelog.gallery,
         "vacancy": check_availability,
-        "recommend": lambda options: recommend(
-            options, catalog=tabelog.create_catalog(), render_card=_render_card, write_compare=_write_compare),
-        "render-summaries": _render_summaries, "render-translations": render_translations,
-        "export-translations": _export_translations, "compare": compare,
+        "recommend": _recommend, "finish": _finish,
+        "render-summaries": _update_cards, "render-translations": _update_cards,
+        "embed-images": lambda options: embed_images(options.summary, fetch_image=fetch_image),
+        "export-translations": _export_translations, "compare": _compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
         "success-card": success_card,
     }[args.cmd]
     try:
-        print(json.dumps(fn(args), ensure_ascii=False, indent=2))
+        compact = args.cmd == "finish" or getattr(args, "detach", False)
+        print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
+                         indent=None if compact else 2))
     except Exception as e:
         print(json.dumps({"error": str(e)}, ensure_ascii=False)); sys.exit(1)

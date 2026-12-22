@@ -25,6 +25,8 @@ def build(out: Path, *, host: str) -> None:
     copy2(ROOT / "LICENSE", out / "LICENSE")
     for filename in (("SKILL.md", "DESIGN.md") if host == "muse" else ("SKILL.md",)):
         copy2(ROOT / "integrations" / host / filename, out / filename)
+    if host == "muse":
+        copytree(ROOT / "integrations" / host / "references", out / "references")
     copytree(ROOT / "src" / "tabetai", out / "lib" / "tabetai",
              ignore=ignore_patterns("__pycache__", "*.pyc"))
     bin_dir = out / "bin"

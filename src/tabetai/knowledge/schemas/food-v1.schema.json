@@ -1,0 +1,2668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabetai.local/schemas/food-v1",
+  "title": "Tabetai food authoring contract v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*:[a-z0-9][a-z0-9_.:-]*$",
+      "maxLength": 180
+    },
+    "labels": {
+      "type": "object",
+      "properties": {
+        "ja": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zh-TW": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zh-CN": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ko": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ja",
+        "en",
+        "zh-TW",
+        "zh-CN",
+        "ko"
+      ],
+      "additionalProperties": false
+    },
+    "aliases": {
+      "type": "object",
+      "properties": {
+        "ja": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "en": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "zh-TW": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "zh-CN": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "ko": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "ja",
+        "en",
+        "zh-TW",
+        "zh-CN",
+        "ko"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "reference_only",
+        "quarantined",
+        "retired"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "region_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "intent_path": {
+                "type": "string",
+                "pattern": "^/[a-zA-Z0-9_/-]+$"
+              },
+              "operator": {
+                "enum": [
+                  "eq",
+                  "in",
+                  "gte",
+                  "lte"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    },
+                    "maxItems": 1000
+                  }
+                ]
+              }
+            },
+            "required": [
+              "intent_path",
+              "operator",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "region_ids",
+        "months",
+        "year",
+        "conditions"
+      ],
+      "additionalProperties": false
+    },
+    "freshness": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "enum": [
+            "static",
+            "slow_changing",
+            "real_time"
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_review_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "expires_at",
+        "next_review_at"
+      ],
+      "additionalProperties": false
+    },
+    "legacy": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "input_hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "locators": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "maxItems": 1000
+            },
+            "original_type": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "original_relation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "weights": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "maxItems": 1000
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "maxItems": 1000
+            },
+            "attributes_json": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 16000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "input_hash",
+            "locators",
+            "original_type",
+            "original_relation",
+            "weights",
+            "notes",
+            "attributes_json"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "dish_family",
+            "dish_variant",
+            "ingredient",
+            "ingredient_variant",
+            "cut",
+            "technique",
+            "preparation",
+            "seasoning",
+            "stock",
+            "sauce",
+            "sensory_descriptor",
+            "place",
+            "tradition",
+            "occasion",
+            "venue_format",
+            "service_style",
+            "beverage",
+            "pairing",
+            "context_concept"
+          ]
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        },
+        "aliases": {
+          "$ref": "#/$defs/aliases"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "review_status": {
+          "$ref": "#/$defs/review"
+        },
+        "classification_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "legacy": {
+          "$ref": "#/$defs/legacy"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "kind",
+        "labels",
+        "aliases",
+        "source_ids",
+        "review_status",
+        "classification_candidates",
+        "legacy"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "official",
+            "venue",
+            "publication",
+            "inference",
+            "legacy"
+          ]
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "enum": [
+            "ja",
+            "en",
+            "zh-TW",
+            "zh-CN",
+            "ko",
+            "und"
+          ]
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_hash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rights": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "unknown",
+                "reference_only",
+                "redistribution_approved"
+              ]
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "attribution": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "terms_url",
+            "checked_at",
+            "attribution"
+          ],
+          "additionalProperties": false
+        },
+        "evidence_group": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "kind",
+        "publisher",
+        "title",
+        "url",
+        "language",
+        "retrieved_at",
+        "published_at",
+        "content_hash",
+        "rights",
+        "evidence_group"
+      ],
+      "additionalProperties": false
+    },
+    "sensory": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "sensory"
+        },
+        "dimensions": {
+          "type": "object",
+          "properties": {
+            "sweetness": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "saltiness": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourness": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bitterness": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "umami": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chili_heat": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "numbing": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fat_coating": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "body": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "portion": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "satiety": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "aroma_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "texture_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "temperature": {
+          "enum": [
+            "hot",
+            "warm",
+            "ambient",
+            "chilled",
+            "frozen",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "dimensions",
+        "aroma_ids",
+        "texture_ids",
+        "temperature"
+      ],
+      "additionalProperties": false
+    },
+    "entity_ref": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "entity_ref"
+        },
+        "entity_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "entity_id"
+      ],
+      "additionalProperties": false
+    },
+    "season": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "season"
+        },
+        "season_type": {
+          "enum": [
+            "harvest",
+            "fishing",
+            "commercial",
+            "cultural"
+          ]
+        },
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "regional_offset_days": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supply": {
+          "enum": [
+            "local_fresh",
+            "imported",
+            "frozen",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "season_type",
+        "months",
+        "regional_offset_days",
+        "supply"
+      ],
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "service"
+        },
+        "booking_window_days": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seating_duration_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "queue_type": {
+          "enum": [
+            "walk_in_only",
+            "ticket",
+            "reservation",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "last_order_offset_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "midday_break": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closed_weekdays": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "children_policy": {
+          "enum": [
+            "allowed",
+            "restricted",
+            "not_allowed",
+            "unknown"
+          ]
+        },
+        "minimum_party": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maximum_party": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accessibility": {
+          "enum": [
+            "documented_accessible",
+            "documented_restrictions",
+            "unknown"
+          ]
+        },
+        "opening_intervals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "weekday": {
+                "enum": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ]
+              },
+              "opens_local": {
+                "type": "string",
+                "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+              },
+              "closes_local": {
+                "type": "string",
+                "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+              },
+              "closes_next_day": {
+                "type": "boolean"
+              },
+              "timezone": {
+                "const": "Asia/Tokyo"
+              }
+            },
+            "required": [
+              "weekday",
+              "opens_local",
+              "closes_local",
+              "closes_next_day",
+              "timezone"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "kind",
+        "booking_window_days",
+        "seating_duration_minutes",
+        "queue_type",
+        "last_order_offset_minutes",
+        "midday_break",
+        "closed_weekdays",
+        "children_policy",
+        "minimum_party",
+        "maximum_party",
+        "accessibility"
+      ],
+      "additionalProperties": false
+    },
+    "price": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "price"
+        },
+        "currency": {
+          "const": "JPY"
+        },
+        "meal_period": {
+          "enum": [
+            "breakfast",
+            "lunch",
+            "afternoon",
+            "dinner",
+            "late_night",
+            "after_midnight",
+            "unknown"
+          ]
+        },
+        "amount_low": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount_high": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "per_person": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tax_included": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service_charge_jpy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service_charge_percent": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seat_fee_jpy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "otoshi_jpy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum_spend_jpy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000
+        },
+        "seasonal_premium": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "currency",
+        "meal_period",
+        "amount_low",
+        "amount_high",
+        "per_person",
+        "tax_included",
+        "service_charge_jpy",
+        "service_charge_percent",
+        "seat_fee_jpy",
+        "otoshi_jpy",
+        "minimum_spend_jpy",
+        "inclusions",
+        "seasonal_premium"
+      ],
+      "additionalProperties": false
+    },
+    "dietary": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "dietary"
+        },
+        "restriction": {
+          "enum": [
+            "allergen",
+            "no_raw",
+            "no_pork",
+            "halal",
+            "vegetarian",
+            "vegan",
+            "no_alliums",
+            "no_alcohol",
+            "child_policy",
+            "pregnancy_guidance"
+          ]
+        },
+        "ingredient_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "contains",
+            "may_contain",
+            "documented_exclusion",
+            "certified",
+            "unknown"
+          ]
+        },
+        "certifier": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cross_contact": {
+          "enum": [
+            "documented_controls",
+            "possible",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "restriction",
+        "ingredient_id",
+        "status",
+        "certifier",
+        "cross_contact"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "predicate": {
+          "enum": [
+            "variant_of",
+            "uses_ingredient",
+            "may_use_ingredient",
+            "uses_technique",
+            "has_sensory_profile",
+            "associated_with_place",
+            "seasonal_window",
+            "contrasts_with",
+            "substitutable_for",
+            "explained_by",
+            "has_service_parameters",
+            "has_price_structure",
+            "has_dietary_status",
+            "contextual_affinity",
+            "legacy_relation"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "$ref": "#/$defs/sensory"
+            },
+            {
+              "$ref": "#/$defs/season"
+            },
+            {
+              "$ref": "#/$defs/service"
+            },
+            {
+              "$ref": "#/$defs/price"
+            },
+            {
+              "$ref": "#/$defs/dietary"
+            }
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "verified_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "confidence": {
+          "enum": [
+            "unknown",
+            "tentative",
+            "supported",
+            "strong"
+          ]
+        },
+        "assertion": {
+          "enum": [
+            "documented",
+            "typical",
+            "possible",
+            "disputed"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "source_statement",
+            "expert_description",
+            "recipe_inference",
+            "legacy_import"
+          ]
+        },
+        "evidence_group": {
+          "$ref": "#/$defs/id"
+        },
+        "review_status": {
+          "$ref": "#/$defs/review"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "legacy": {
+          "$ref": "#/$defs/legacy"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "$ref": "#/$defs/id"
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "source_id",
+              "locator"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "subject",
+        "predicate",
+        "value",
+        "source_ids",
+        "verified_at",
+        "scope",
+        "exceptions",
+        "freshness",
+        "confidence",
+        "assertion",
+        "basis",
+        "evidence_group",
+        "review_status",
+        "reviewed_at",
+        "reviewer",
+        "supersedes",
+        "legacy",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "fragment": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "review_status": {
+          "const": "quarantined"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "source_id",
+        "locator",
+        "text",
+        "review_status"
+      ],
+      "additionalProperties": false
+    },
+    "preference": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "member_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "direction": {
+          "enum": [
+            "prefer",
+            "avoid",
+            "require"
+          ]
+        },
+        "strength": {
+          "enum": [
+            "weak",
+            "moderate",
+            "strong"
+          ]
+        },
+        "hard": {
+          "type": "boolean"
+        },
+        "scope": {
+          "enum": [
+            "meal",
+            "trip",
+            "persistent"
+          ]
+        },
+        "source": {
+          "enum": [
+            "explicit",
+            "inferred"
+          ]
+        },
+        "evidence_turn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "member_id",
+        "target",
+        "direction",
+        "strength",
+        "hard",
+        "scope",
+        "source",
+        "evidence_turn",
+        "created_at",
+        "expires_at",
+        "superseded_by"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "intent": {
+          "enum": [
+            "explain",
+            "compare",
+            "explore",
+            "recommend",
+            "revise"
+          ]
+        },
+        "language": {
+          "enum": [
+            "ja",
+            "en",
+            "zh-TW",
+            "zh-CN",
+            "ko"
+          ]
+        },
+        "destination_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meal_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timezone": {
+          "const": "Asia/Tokyo"
+        },
+        "meal_period": {
+          "enum": [
+            "breakfast",
+            "lunch",
+            "afternoon",
+            "dinner",
+            "late_night",
+            "after_midnight",
+            "unknown"
+          ]
+        },
+        "party_size": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "amount_jpy": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "per_person": {
+                  "type": "boolean"
+                },
+                "hard": {
+                  "type": "boolean"
+                },
+                "includes_fees": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "amount_jpy",
+                "per_person",
+                "hard",
+                "includes_fees"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_travel_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_wait_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/preference"
+          },
+          "maxItems": 1000
+        },
+        "restriction_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "rejected_entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "recent_meal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "craving_entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000
+        },
+        "occasion_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000
+        },
+        "member_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000
+        },
+        "departure_deadline": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weather": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "observation",
+                    "forecast",
+                    "climate_average"
+                  ]
+                },
+                "target_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "temperature_c": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": -100,
+                      "maximum": 70
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "humidity_percent": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_id": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "basis",
+                "target_at",
+                "observed_at",
+                "temperature_c",
+                "humidity_percent",
+                "source_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "intent",
+        "language",
+        "destination_id",
+        "meal_at",
+        "timezone",
+        "meal_period",
+        "party_size",
+        "budget",
+        "max_travel_minutes",
+        "max_wait_minutes",
+        "preferences",
+        "restriction_ids",
+        "rejected_entity_ids",
+        "recent_meal_ids"
+      ],
+      "additionalProperties": false
+    },
+    "direction": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "intent_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/[a-zA-Z0-9_/-]+$"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000
+        },
+        "search_terms_ja": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "entity_ids",
+        "claim_ids",
+        "intent_paths",
+        "unknowns",
+        "search_terms_ja"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "utterance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "relevant_claim_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "acceptable_entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "forbidden_deductions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000
+        },
+        "correction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "split": {
+          "enum": [
+            "authoring",
+            "held_out"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "synthetic",
+        "utterance",
+        "context",
+        "relevant_claim_ids",
+        "acceptable_entity_ids",
+        "forbidden_deductions",
+        "correction",
+        "split"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "status": {
+          "enum": [
+            "quarantine",
+            "draft",
+            "published"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*\\.jsonl$"
+              },
+              "kind": {
+                "enum": [
+                  "entity",
+                  "claim",
+                  "source",
+                  "fragment",
+                  "case",
+                  "explanation"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "kind",
+              "sha256",
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "changelog": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 1000,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "release",
+        "status",
+        "files",
+        "changelog"
+      ],
+      "additionalProperties": false
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "language": {
+          "enum": [
+            "ja",
+            "en",
+            "zh-TW",
+            "zh-CN",
+            "ko"
+          ]
+        },
+        "sections": {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "structure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "mechanisms": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "variants": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "contrasts": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "misunderstandings": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "exceptions": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "definition",
+            "structure",
+            "mechanisms",
+            "variants",
+            "contrasts",
+            "misunderstandings",
+            "exceptions"
+          ],
+          "additionalProperties": false
+        },
+        "review_status": {
+          "$ref": "#/$defs/review"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "entity_ids",
+        "claim_ids",
+        "language",
+        "sections",
+        "review_status"
+      ],
+      "additionalProperties": false
+    },
+    "dietary_entry": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "allergy",
+            "dislike",
+            "religious_ethical",
+            "no_raw"
+          ]
+        },
+        "ingredient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "label_ja": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "enum": [
+            "meal",
+            "trip",
+            "long_term"
+          ]
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "enum": [
+                "mild",
+                "severe",
+                "unknown"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "confirmed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "removed"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "type",
+        "ingredient",
+        "label_ja",
+        "scope",
+        "person",
+        "severity",
+        "stated_at",
+        "confirmed_at",
+        "expires_at",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "source": {
+          "const": "post_visit_feedback"
+        },
+        "outcome": {
+          "enum": [
+            "answered",
+            "declined",
+            "ignored",
+            "did_not_go"
+          ]
+        },
+        "overall": {
+          "anyOf": [
+            {
+              "enum": [
+                "liked",
+                "mixed",
+                "disliked"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "would_return": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cuisines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "sensory": {
+          "type": "object",
+          "properties": {
+            "sweetness": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "saltiness": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "sourness": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "bitterness": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "umami": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "chili_heat": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "numbing": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "fat_coating": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "body": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "portion": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            },
+            "satiety": {
+              "enum": [
+                "too_low",
+                "just_right",
+                "too_high"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "aspects": {
+          "type": "object",
+          "properties": {
+            "dish": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "soup_base": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "texture": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "portion": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "price_value": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "atmosphere": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "service": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "queue": {
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "price_band": {
+          "anyOf": [
+            {
+              "enum": [
+                "under_1000",
+                "1000_2999",
+                "3000_5999",
+                "6000_9999",
+                "10000_plus"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "confidence": {
+          "enum": [
+            "tentative",
+            "supported"
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "visit_key",
+        "source",
+        "outcome",
+        "overall",
+        "would_return",
+        "cuisines",
+        "sensory",
+        "aspects",
+        "price_band",
+        "area",
+        "date",
+        "confidence",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/entity"
+    },
+    {
+      "$ref": "#/$defs/claim"
+    },
+    {
+      "$ref": "#/$defs/source"
+    },
+    {
+      "$ref": "#/$defs/fragment"
+    },
+    {
+      "$ref": "#/$defs/preference"
+    },
+    {
+      "$ref": "#/$defs/context"
+    },
+    {
+      "$ref": "#/$defs/direction"
+    },
+    {
+      "$ref": "#/$defs/case"
+    },
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/explanation"
+    },
+    {
+      "$ref": "#/$defs/dietary_entry"
+    },
+    {
+      "$ref": "#/$defs/feedback"
+    }
+  ]
+}

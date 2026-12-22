@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+SKILL = "\n".join((ROOT / "integrations/muse" / name).read_text(encoding="utf-8")
+                  for name in ("SKILL.md", "references/recommendation.md", "references/booking.md"))
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
 REC = (ROOT / "src/tabetai/application/recommendation.py").read_text(encoding="utf-8")
 

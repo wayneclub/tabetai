@@ -1,21 +1,21 @@
 """Tabetai presentation compare."""
 
-import json
 import os
 import re
 
 from tabetai.domain.signals import WARN_PILLS
-from tabetai.localization.i18n import _lang, _pill_text, _t, _translate_text
+from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _reviews_plus
-from tabetai.storage.summaries import _load_summaries
 
 
 # ---------- compare (one polished card for all five) ----------
 def _cmp_reason(args, r):
     """One-line recommendation reason: first sentence of the review summary if
     present, else composed from badges/awards/preference matches; never invented."""
-    txt = _translate_text(re.sub(r"\*\*|!!", "", r.get("review_summary") or "").strip(), _lang(args))
+    txt = re.sub(r"\*\*|!!", "", r.get("review_summary") or "").strip()
+    if not r.get("localized_summary"):
+        txt = _translate_text(txt, _lang(args))
     if txt:
         first = re.split(r"[。；;]", txt)[0].strip()
         if r.get("online_booking") is False:
@@ -170,6 +170,8 @@ def _write_compare(summary, out_dir, args):
         pros = marks + ("" if cp_is_caution else cp_pill) + "".join(pill(t) for t, w in cmp_tags if not w)
         cons = (cp_pill if cp_is_caution else "") + "".join(pill(t, warn=True) for t, w in cmp_tags if w) + warn
         tags = pros + cons
+        if r.get("regional_dish"):
+            tags = pill(food_alternative_label(args, r)) + tags
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
         # not a pill floating inset on the narrow 64px image)
@@ -211,27 +213,3 @@ def _write_compare(summary, out_dir, args):
     return cpath, {"rank": pick["rank"], "name": pick.get("name"), "rating": pick.get("rating"),
                    "price_jpy": pick.get("price_jpy"), "online_booking": pick.get("online_booking"),
                    "reason": _cmp_reason(args, pick)}
-
-
-def compare(args):
-    """Compare for the user: read recommend-summary.json and build one polished
-    compare card (five rows + best markers; no top pick banner — it only
-    repeated the pick row's rank/name/rating, so the pick is marked solely
-    by its row's green outline + pale background). Returns
-    pick = highest-ranked online-bookable place (never a no-online-booking
-    place while a bookable alternative exists; when the user taps pick-for-me,
-    recommend it with a reason and move into booking)."""
-    with open(args.summary, encoding="utf-8") as f: summary = json.load(f)
-    summaries = _load_summaries(getattr(args, "summaries", None))
-    if not summaries:  # auto-find review-summaries.json beside it for reasons
-        auto = os.path.join(os.path.dirname(os.path.abspath(args.summary)), "review-summaries.json")
-        if os.path.exists(auto): summaries = _load_summaries(auto)
-    for r in summary.get("restaurants") or []:
-        text = summaries.get(str(r.get("rank"))) or summaries.get(r.get("name"))
-        if text and not r.get("review_summary"): r["review_summary"] = text
-    out_dir = args.out_dir or os.path.dirname(os.path.abspath(args.summary))
-    cpath, pick = _write_compare(summary, out_dir, args)
-    return {"compare_html": cpath, "pick": pick,
-            "restaurants": [{"rank": r["rank"], "name": r.get("name"), "rating": r.get("rating"),
-                             "reviews": r.get("reviews"), "price_jpy": r.get("price_jpy"),
-                             "score": r.get("score")} for r in summary.get("restaurants") or []]}

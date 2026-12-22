@@ -1,5 +1,6 @@
 """Exercise connection reuse and pacing without real network requests."""
 from collections import deque
+import gzip
 from http.client import RemoteDisconnected
 from pathlib import Path
 import sys
@@ -14,20 +15,21 @@ URL = "https://tabelog.com/en/tokyo/A1301/rstLst/"
 
 
 class Response:
-    def __init__(self, status=200, headers=None):
+    def __init__(self, status=200, headers=None, body=b"<html>test</html>"):
         self.status = status
         self.headers = headers or {}
         self.will_close = False
+        self.body = body
 
     def read(self, limit):
-        return b"<html>test</html>"
+        return self.body[:limit]
 
     def close(self):
         pass
 
 
 class TransportTest(unittest.TestCase):
-    def transport(self, replies, *, proxy=None):
+    def transport(self, replies, *, proxy=None, **options):
         replies = deque(replies)
         times, connections = [], []
         current = [0.0]
@@ -47,6 +49,7 @@ class TransportTest(unittest.TestCase):
 
             def request(self, method, path, headers):
                 self.sock = object()
+                self.headers = headers
                 times.append(current[0])
 
             def getresponse(self):
@@ -59,7 +62,8 @@ class TransportTest(unittest.TestCase):
                 self.sock = None
 
         return (PublicHTTP(factory=Connection, proxy_for=lambda _: proxy,
-                           clock=lambda: current[0], sleep=sleep),
+                           clock=lambda: current[0], sleep=sleep,
+                           interval=1.5, use_cache=False, **options),
                 times, connections)
 
     def test_reuses_tunnel_and_keeps_start_interval(self):
@@ -89,8 +93,52 @@ class TransportTest(unittest.TestCase):
             self.assertEqual(error.exception.code, 429)
         self.assertEqual(starts, [0])
 
+    def test_queued_request_stops_if_blocked_during_pacing(self):
+        client, starts, _ = self.transport([Response()])
+        def throttle():
+            client._blocked = 429
+        client._pace = throttle
+        with self.assertRaises(HTTPError) as error:
+            client.fetch(URL, {})
+        self.assertEqual(error.exception.code, 429)
+        self.assertEqual(starts, [])
+
     def test_redirect_cannot_leave_official_https(self):
         client, starts, _ = self.transport([Response(302, {"Location": "https://example.invalid/"})])
         with self.assertRaises(ValueError):
             client.fetch(URL, {})
         self.assertEqual(starts, [0])
+
+    def test_binary_transport_preserves_bytes_and_reuses_connection(self):
+        body = b"\xff\xd8\xfftest\xff\xd9"
+        client, starts, conns = self.transport([Response(body=body), Response(body=body)],
+                                               allowed_hosts={"tblg.k-img.com"}, binary=True)
+        for _ in range(2):
+            self.assertEqual(client.fetch("https://tblg.k-img.com/a.jpg", {}), body)
+        self.assertEqual(len(conns), 1)
+        self.assertEqual(starts, [0, 1.5])
+        client.close()
+
+    def test_binary_size_and_redirect_limits(self):
+        client, _, _ = self.transport([Response(body=b"too long")], binary=True, max_bytes=3)
+        with self.assertRaises(OSError):
+            client.fetch(URL, {})
+        client.close()
+
+        client, starts, _ = self.transport([Response(302, {"Location": "https://tabelog.com/"})],
+                                           binary=True, allowed_hosts={"tblg.k-img.com"})
+        with self.assertRaises(ValueError):
+            client.fetch("https://tblg.k-img.com/a.jpg", {})
+        self.assertEqual(starts, [0])
+        client.close()
+
+    def test_gzip_text_is_negotiated_decoded_and_size_limited(self):
+        text = "<html>寿司</html>"
+        client, _, conns = self.transport([Response(headers={"Content-Encoding": "gzip"}, body=gzip.compress(text.encode()))])
+        self.assertEqual(client.fetch(URL, {}), text)
+        self.assertEqual(conns[0].headers["Accept-Encoding"], "gzip")
+        client.close()
+        client, _, _ = self.transport([Response(headers={"Content-Encoding": "gzip"}, body=gzip.compress(b"x" * 100))], max_bytes=40)
+        with self.assertRaises(OSError):
+            client.fetch(URL, {})
+        client.close()

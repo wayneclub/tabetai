@@ -1,0 +1,210 @@
+"""Keep host work small and overlap provider reads with host thinking time."""
+from argparse import Namespace
+from pathlib import Path
+import json
+import os
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+from unittest import TestCase
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from tabetai.application.card_assist import Exchange, check_reply
+from tabetai.application.recommendation import recommend
+from tabetai.localization.translate import collect_pending
+from tabetai.presentation.muse.compare import _write_compare
+from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.providers import tabelog
+from tabetai.providers.http import PublicHTTP
+
+
+def pending(labels, lang="zh-TW", context="menu_item"):
+    return [p["source"] for p in collect_pending([(s, context) for s in labels], lang)[0]]
+
+
+class LocalizedSourceTest(TestCase):
+    def test_readable_chinese_page_text_is_not_sent_to_the_host(self):
+        self.assertEqual(pending(["筍干拉麵", "無肉拉麵（大）", "學生優惠拉麵<至高中生為止>",
+                                  "雞醬油拉麵", "【推薦】親子丼與手打蕎麥麵套餐"]), [])
+        self.assertEqual(pending(["貝類溫和鮮美的滋味"], context="review_title"), [])
+
+    def test_ambiguous_han_kana_and_machine_artifacts_still_go_to_the_host(self):
+        labels = ["大根煮込", "岩魚", "鰻", "焼肉定食", "きじ亭的全力之作鍋", "雅套餐 料理僅",
+                  "牛舌筋大根燉煮", "특선 拉麵"]
+        self.assertEqual(pending(labels), labels)
+
+    def test_chinese_evidence_does_not_exempt_other_languages(self):
+        for lang in ("ja", "ko", "en"):
+            self.assertEqual(pending(["無肉拉麵（大）"], lang), ["無肉拉麵（大）"], lang)
+
+
+def row(i):
+    return {"id": str(i), "url": f"https://tabelog.com/tw/tokyo/A1311/A131101/{i:08d}/",
+            "name": f"Shop {i}", "rating": 3.9 - i / 100, "reviews": 300, "area_genre": "上野站 100m / 拉麵",
+            "budget_dinner": "JPY 1,000 - JPY 1,999", "available_times": []}
+
+
+class Host:
+    def __init__(self, on_publish=lambda: None):
+        self.on_publish = on_publish
+
+    def publish(self, name, data):
+        self.decision = data
+        self.on_publish()
+
+    def receive(self, name, limit):
+        ids = list(range(self.decision["count"]))
+        return {"selection": ids, "summaries": {str(i): "好吃" for i in ids}}
+
+
+class OverlapTest(TestCase):
+    def run_once(self, host, *, search=None, detail=None, menus=None, **options):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        args = Namespace(**dict(dict(area="Ueno", genre="ramen", keyword=None, limit=5, lang="zh-TW",
+                         locale="tw", date=None, time=None, people=2, meal=None, budget=None,
+                         out_dir=tmp.name, regional_alternatives=True, muse_once=True), **options))
+        catalog = tabelog.TabelogCatalog(
+            search_fn=search or (lambda q: {"results": [row(i) for i in range(1, 9)], "has_next": False}),
+            detail_fn=detail or self.detail)
+        with patch.object(catalog, "menus", side_effect=menus or self.menus), \
+                patch.object(catalog, "recommendation_photos", return_value={}):
+            return recommend(args, selector=lambda _: self.fail("extra call"), assist=host, catalog=catalog,
+                             render_card=_render_card, write_compare=_write_compare)
+
+    @staticmethod
+    def detail(args):
+        return {"courses": [], "course_count": 0, "menu_counts": {},
+                "hero_photo_urls": [f"https://tblg.k-img.com/{i}.jpg" for i in range(6)],
+                "overview_reviews": [{"rating": 4, "excerpt": "好吃"}] * 3}
+
+    @staticmethod
+    def menus(venue, locale, info):
+        return {"menu": [{"name": "招牌拉麵", "price_jpy": 1100}], "lunch_menu": [], "_menus_deferred": False}
+
+    def test_menus_load_while_the_host_decides(self):
+        published = Event()
+
+        def menus(*args):
+            self.assertTrue(published.wait(2), "menu delayed the decision")
+            return self.menus(*args)
+
+        result = self.run_once(Host(published.set), menus=menus)
+        self.assertEqual(result["restaurants"][0]["plan"], "招牌拉麵")
+        self.assertEqual(result["restaurants"][0]["price_jpy"], 1100)
+
+    def test_foreign_ui_still_sends_menus_for_translation(self):
+        host = Host()
+        self.run_once(host, lang="ko")
+        self.assertIn("招牌拉麵", [s for _, s in host.decision["translations"].values()])
+
+    def test_strong_originals_start_before_slower_lists_finish(self):
+        started = Event()
+
+        def search(q):
+            if q.genre != "ramen":
+                self.assertTrue(started.wait(2), "details waited for the other lists")
+            return {"results": [row(i) for i in range(1, 9)], "has_next": False}
+
+        def detail(args):
+            started.set()
+            return self.detail(args)
+
+        self.assertEqual(len(self.run_once(Host(), search=search, detail=detail)["restaurants"]), 5)
+
+    def test_provider_failure_is_not_reported_as_no_candidates(self):
+        def detail(args):
+            raise OSError("HTTP Error 429: Tabelog request failed")
+        with self.assertRaisesRegex(OSError, "429"):
+            self.run_once(Host(), detail=detail)
+
+    def test_decision_carries_its_own_short_contract(self):
+        host = Host()
+        self.run_once(host)
+        self.assertEqual(next(iter(host.decision)), "task")
+        self.assertIn("No web search", host.decision["task"])
+        self.assertNotIn(None, host.decision.values())
+
+
+class ReplyTest(TestCase):
+    decision = {"count": 2, "translations": {"1": ["course", "x"]},
+                "candidates": [{"id": i, "reviews_sample": [[4, "x"]] if i else []} for i in range(3)]}
+
+    def test_correctable_replies_are_rejected_before_the_run_sees_them(self):
+        check_reply(self.decision, {"selection": [1, 0], "summaries": {"1": "ok"}})
+        for bad in ({"selection": [1, 1], "summaries": {"1": "ok"}},
+                    {"selection": [1, 9], "summaries": {"1": "ok"}},
+                    {"selection": [1, 0], "summaries": {}},
+                    {"selection": [1, 0], "summaries": {"1": "ok"}, "translations": {"7": "x"}}, []):
+            with self.assertRaises(ValueError):
+                check_reply(self.decision, bad)
+
+    def test_wait_is_bounded(self):
+        with TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "Timed out"):
+                Exchange(Path(tmp) / "x", timeout=0).receive("reply")
+
+
+class TimeoutTest(TestCase):
+    def test_one_stalled_read_is_retried_on_a_fresh_connection(self):
+        opened = []
+
+        class Response:
+            status, headers, will_close = 200, {}, False
+            def read(self, limit): return b"ok"
+            def close(self): pass
+
+        class Connection:
+            sock = None
+            def __init__(self, *args, **kwargs): opened.append(self)
+            def request(self, *args, **kwargs): pass
+            def close(self): pass
+            def getresponse(self):
+                if len(opened) == 1:
+                    raise TimeoutError("stalled")
+                return Response()
+
+        def fetch(**options):
+            opened.clear()
+            return PublicHTTP(interval=0, factory=Connection, proxy_for=lambda _: None, use_cache=False,
+                              **options).fetch("https://tabelog.com/tw/", {})
+        self.assertEqual(fetch(retry_timeouts=True), "ok")
+        self.assertEqual(len(opened), 2)
+        with self.assertRaises(TimeoutError):
+            fetch()
+
+
+class DetachedCommandTest(TestCase):
+    def test_start_failure_returns_immediately(self):
+        with TemporaryDirectory() as tmp:
+            done = subprocess.run(
+                [sys.executable, str(ROOT / "tools/tabetai_cli.py"), "recommend", "--area", "富士山", "--genre",
+                 "yakiniku", "--regional-alternatives", "--detach", "--muse-assist", tmp + "/x", "--out-dir", tmp + "/o"],
+                capture_output=True, text=True, timeout=20, env=dict(os.environ, TABETAI_CACHE_DIR=tmp + "/c"))
+            self.assertEqual(done.returncode, 1)
+            self.assertIn("Specify a Fuji area", json.loads(done.stdout)["error"])
+
+
+class SkillSizeTest(TestCase):
+    def test_recommendation_prompt_stays_small_and_directed(self):
+        skill = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(len(skill.encode()), 10_000)
+        self.assertIn("Never search the web", skill)
+        for command in ("--detach", "finish --dir"):
+            self.assertIn(command, skill)
+        for name in ("references/booking.md", "references/recommendation.md", "DESIGN.md"):
+            self.assertIn(name, skill)
+            self.assertTrue((ROOT / "integrations/muse" / name).is_file())
+
+
+class AreaAliasTest(TestCase):
+    def test_common_han_names_share_verified_codes(self):
+        for han, landmark in (("鎌倉", "鎌倉大佛"), ("淺草", "淺草寺"), ("祇園", "清水寺"), ("奈良", "奈良公園"),
+                              ("天神", "Tenjin")):
+            self.assertEqual(tabelog.area_path(han), tabelog.area_path(landmark), han)
+            self.assertIsNotNone(tabelog.area_path(han))

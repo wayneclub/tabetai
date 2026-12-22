@@ -1,0 +1,105 @@
+"""Infer affinity from shared category traits and real, same-scope supply."""
+from collections import Counter
+from dataclasses import dataclass
+import unicodedata
+
+from tabetai.domain.ranking import _genre_tokens, _meal_service
+
+# These are provider-searchable category IDs, never origin/destination pairs.
+SEARCHABLE = {"sushi", "steak", "ramen", "udon", "soba", "hoto", "tofu",
+              "shabu", "sukiyaki", "seafood", "yakiniku", "yakitori", "tempura", "italian", "cafe", "tonkatsu"}
+
+
+@dataclass(frozen=True)
+class FoodIntent:
+    requested: str
+    features: dict
+    aliases: dict
+    sources: dict
+
+    def category(self, token):
+        return self.aliases.get(" ".join(unicodedata.normalize("NFKC", token).casefold().split()))
+
+    def affinity(self, key):
+        left = self.features.get(self.requested, frozenset())
+        right = self.features.get(key, frozenset())
+        shared = left & right
+        # A shared specific ingredient is more informative than "meat" or "snack".
+        def weight(tags):
+            return sum(3 if tag in {"beef", "chicken", "pork"} else 1 for tag in tags)
+        return weight(shared) / max(1, weight(left | right)), sorted(shared)
+
+    def matches(self, row):
+        return any(self.category(token) == self.requested for token in _genre_tokens(row))
+
+    def probe(self, prefer_local=False):
+        choices = []
+        for key in sorted(SEARCHABLE.intersection(self.features) - {self.requested}):
+            similarity, shared = self.affinity(key)
+            cooking = bool(set(shared) & {"grill", "hotpot"})
+            local = prefer_local and key in self.sources
+            choices.append((similarity + 0.2 * cooking + 1.25 * local, key))
+        score, key = max(choices, default=(0, None))
+        return key if score >= 0.45 else None
+
+
+def meal_compatible(row, meal, info=None):
+    return not meal or _meal_service(row, info) != ("only_dinner" if meal == "lunch" else "only_lunch")
+
+
+def local_candidates(intent, rows, primary, eligible, meal, *, host=False):
+    """Disallow name-only matches, uncorroborated popularity and duplicate venues."""
+    seen = {row.get("id") or row["url"] for row in primary}
+    candidates, counts = [], Counter()
+    for row in rows:
+        key = row.get("id") or row["url"]
+        if key in seen or not eligible(row) or not meal_compatible(row, meal):
+            continue
+        tokens = [(intent.category(t), t) for t in _genre_tokens(row)]
+        if any(k == intent.requested for k, _ in tokens):
+            continue
+        recognized = [(k, label) for k, label in tokens if k]
+        if recognized:
+            seen.add(key)
+            counts.update({k for k, _ in recognized})
+            candidates.append((row, recognized))
+    result = []
+    for row, recognized in candidates:
+        options = []
+        for dish, label in recognized:
+            similarity, shared = intent.affinity(dish)
+            source = intent.sources.get(dish)
+            requested_tags = intent.features.get(intent.requested, frozenset())
+            if not requested_tags or ("snack" in requested_tags) != ("snack" in intent.features[dish]):
+                continue
+            if not host and not source and (similarity < 0.25 or not set(shared) - {"meat", "snack", "rice"}):
+                continue
+            # Observed support only breaks close ties. It cannot create a food link.
+            score = similarity + (0.65 if source else 0) + 0.02 * min(counts[dish], 5)
+            options.append((score, dish, label, shared, source))
+        if not options:
+            continue
+        score, dish, label, shared, source = max(options)
+        result.append({**row, "regional_dish": dish, "category_evidence": label,
+                       "food_evidence": {"shared_traits": shared, "source": source,
+                                         "observed_venues": counts[dish], "fit": round(score, 3)}})
+    return sorted(result, key=lambda r: (r["food_evidence"]["fit"], r.get("rating") or 0,
+                                         r.get("reviews") or 0), reverse=True)
+
+
+def compose(primary, alternatives, limit, accepted):
+    """Keep qualified originals and up to two credible local examples before switching."""
+    strong = [r for r in primary if accepted(r)]
+    if len(strong) >= limit:
+        return primary
+    other = sorted((r for r in primary if not accepted(r) and (r.get("rating") or 0) >= 3.2
+                    and (r.get("reviews") or 0) >= 20),
+                   key=lambda r: (r["rating"], r["reviews"]), reverse=True)
+    # Let one well-rated small venue survive the review-count prior.
+    standout = next((row for row in other if row["rating"] >= 3.7 and row["reviews"] >= 50), None)
+    if standout:
+        strong.append(standout)
+        other.remove(standout)
+    needed = max(0, min(2, limit) - len(strong), limit - len(strong) - len(alternatives))
+    keep = strong + other[:needed]
+    return keep + alternatives[:max(0, limit - len(keep))]

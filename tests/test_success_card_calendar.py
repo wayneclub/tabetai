@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.presentation.muse.receipt import render_success_card
 
-SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+SKILL = "\n".join((ROOT / "integrations/muse" / name).read_text(encoding="utf-8")
+                  for name in ("SKILL.md", "references/recommendation.md", "references/booking.md"))
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
 
 BASE = {
