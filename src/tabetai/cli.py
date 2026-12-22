@@ -155,6 +155,7 @@ def main():
     pt_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
     pt_src.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
     pt_src.add_argument("--html-stdin", action="store_true", help="parse points-page HTML piped on stdin (browser data-sync; nothing written to disk)")
+    pt_src.add_argument("--text-stdin", action="store_true", help="parse points-page innerText piped on stdin (fastest no-platform browser sync; nothing written to disk)")
 
     hs = sub.add_parser("history", help="Tabelog visit-history taste profile over plain HTTP, consent-first (aggregate only, raw history never stored; --revoke deletes the profile)")
     hs.add_argument("--consent", action="store_true", help="explicit user consent to analyze past visits; without it nothing is fetched")
@@ -163,6 +164,8 @@ def main():
     hs_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
     hs_src.add_argument("--html-file", help="parse a saved history-page HTML file instead of fetching (parser validation)")
     hs_src.add_argument("--html-stdin", action="store_true", help="parse history-page HTML piped on stdin (browser data-sync; raw history never written to disk)")
+    hs_src.add_argument("--text-stdin", action="store_true", help="parse history-page innerText piped on stdin (fastest no-platform browser sync; raw history never written to disk)")
+    hs.add_argument("--visited-list", action="store_true", help="input is the visited-restaurants list itself: rows count as visited (cancelled/future still excluded)")
     hs.add_argument("--save-profile", action="store_true", help="save aggregate taste profile locally (default ~/workspace/tabetai-taste-profile.json, never uploaded)")
     hs.add_argument("--profile-file", help="taste profile path override")
     hs.add_argument("--revoke", action="store_true", help="stop history use and delete the derived profile")

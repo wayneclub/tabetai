@@ -476,3 +476,18 @@ for in chat. Auto-sync must not silently write such a file.
 - Logged-in browser + consented `history` returns visited-only
   aggregate without showing a browser or asking for cookies;
   logged-out returns `login_required` and the normal login options.
+
+
+### No-platform route (shipped, personal/free distribution)
+
+Wayne's constraint: no applying to any platform; personal development,
+free mutual-aid for everyone. Evaluated:
+
+| Route | Verdict |
+|---|---|
+| Browser innerText sync (`--text-stdin`, deep link, already-logged-in device/cloud browser) | **Shipped as default.** Zero install, zero application, cookie never leaves the browser, text is far smaller/faster than HTML or screenshots, works on phone where the login actually lives. `--visited-list` handles the visited-restaurants page semantics. |
+| User-exported cookie file (`--cookie-file`) | Kept as desktop fallback only. Export needs an extension (scary permissions, desktop-only, credential handling); never ask users to install one. |
+| Local tool reading/decrypting browser cookie DB | Rejected: fragile, desktop-only, credential extraction. |
+| Bookmarklet / in-page JS | Rejected as primary: cannot read HttpOnly cookies, painful iOS install, manual every time. Same-origin fetch aggregation is possible but worse than innerText sync. |
+| Saved HTML (`--html-file`/`--html-stdin`) | Kept as fallback. |
+| Host cookie handoff (`--cookie-stdin`) | Interface ready if a host ever offers it; not required, not applied for. |

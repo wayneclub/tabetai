@@ -71,7 +71,9 @@ def _html_input(args, stdin=None):
     authenticated page over in memory, so raw account HTML never has
     to be written to a temp file on disk.
     """
-    if getattr(args, "html_stdin", False):
+    if getattr(args, "html_stdin", False) or getattr(args, "text_stdin", False):
+        # --text-stdin: browser returns innerText only (much smaller/faster
+        # than HTML, no screenshots); parsers work on plain text as-is.
         return (stdin if stdin is not None else sys.stdin).read()
     if getattr(args, "html_file", None):
         with open(args.html_file, encoding="utf-8") as f:

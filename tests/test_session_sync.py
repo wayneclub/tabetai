@@ -86,3 +86,27 @@ class HtmlStdinTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TextStdinSync(unittest.TestCase):
+    def test_history_text_stdin_visited_list(self):
+        import io
+        from types import SimpleNamespace
+        from tabetai.providers.history import history
+        text = ("2026/01/10\n銀座 寿司 ¥12,000\n"
+                 "2026/02/01\n新宿 ラーメン ¥1,200 キャンセル\n"
+                 "2099/01/01\n渋谷 焼肉 ¥8,000\n")
+        args = SimpleNamespace(consent=True, text_stdin=True, visited_list=True,
+                               save_profile=False, revoke=False)
+        r = history(args, stdin=io.StringIO(text))
+        self.assertEqual(r["taste_profile"]["visits_analyzed"], 1)
+        self.assertEqual(r["taste_profile"]["excluded_not_visited"], 2)
+        self.assertNotIn("銀座 寿司", str(r["taste_profile"].get("genre_distribution")))
+
+    def test_points_text_stdin(self):
+        import io
+        from types import SimpleNamespace
+        from tabetai.providers.points import points
+        args = SimpleNamespace(text_stdin=True)
+        r = points(args, stdin=io.StringIO("保有Vポイント 1,250 pt\n有効期限 2027/01/28\n"))
+        self.assertEqual(r["balance"], 1250)

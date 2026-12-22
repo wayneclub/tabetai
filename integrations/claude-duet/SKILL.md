@@ -62,3 +62,5 @@ Carry forward existing constraints and ask only for details the current task nee
   profile is a bounded ranking bonus, never a hard filter, explicit intent
   and allergy/dislike memory outrank it; explain by pattern, not by
   reciting past restaurants/dates.
+
+- **Session sync (no platform application, free)**: sync data, not cookies. Use the already-logged-in browser, deep-link to the Tabelog account page (booking list / visited list / points), return innerText only, pipe to `history --consent --text-stdin [--visited-list]` / `points --text-stdin`. Cookie never leaves the browser; never ask for cookie-export extensions, bookmarklets, or MITM. `--cookie-file` is a desktop fallback only when the user already provides their own.

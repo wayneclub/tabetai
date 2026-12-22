@@ -104,7 +104,7 @@ def _next_url(page, base):
     return None
 
 
-def parse_visits(page):
+def parse_visits(page, assume_visited=False):
     """Generic visit rows: date + nearby genre/area/price signals.
 
     Restaurant names are used only in-memory for the repeat ratio and are
@@ -117,10 +117,13 @@ def parse_visits(page):
         if not dm:
             continue
         window = " ".join(lines[max(0, i - 3):i + 5])
-        status_window = " ".join(lines[i:i + 4])
+        status_window = " ".join(lines[i:i + 2])  # status sits on/just after the date line; wider windows bleed into the next row
         if any(w in status_window for w in ("キャンセル", "取消")):
             status = "cancelled"
-        elif any(w in status_window for w in ("来店済", "来店完了")):
+        elif any(w in status_window for w in ("来店済", "来店完了")) or assume_visited:
+            # assume_visited: source is the visited-restaurants list itself,
+            # where rows are visited by definition (cancelled still excluded
+            # above, future dates excluded in taste_profile).
             status = "visited"
         else:
             status = "unknown"
@@ -204,7 +207,7 @@ def history(args, today=None, fetcher=None, stdin=None):
     visits, pages = [], 0
     page_html = _html_input(args, stdin)
     if page_html is not None:
-        visits = parse_visits(page_html)
+        visits = parse_visits(page_html, assume_visited=getattr(args, 'visited_list', False))
         pages = 1
     else:
         cookie = _cookie_header(getattr(args, "cookie_file", None),
