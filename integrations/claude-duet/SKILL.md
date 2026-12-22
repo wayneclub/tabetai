@@ -14,7 +14,9 @@ Carry forward existing constraints and ask only for details the current task nee
   cuisine keyword or genre. Read `recommend-summary.json` from a clean private
   output directory, preserve its ranking, and cite public restaurant links.
   Do not present a distant restaurant as adjacent to a landmark or assume the
-  host can display Muse-specific widgets.
+  host can display Muse-specific widgets. No preview stage: run the full
+  `recommend` once and present all results together in one message — never
+  `--preview-only`, never provisional/partial cards first.
 - Use `detail` for selected venues and `vacancy --url ... --date YYYY-MM-DD
   --time HH:MM --people N` for a specific slot in Japan time. A missing,
   nearby-only, or failed result is not proof of no seats.
