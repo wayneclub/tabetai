@@ -286,14 +286,17 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
     """Parse course blocks from https://www.hotpepper.jp/strJ.../course/ HTML."""
     courses: list[dict] = []
     parts = re.split(r'<div[^>]+class=["\'][^"\']*courseCassetteContent[^"\']*["\']', page)
-    for block in parts[1:]:
-        href_m = re.search(r'href=["\'](/strJ[0-9A-Za-z]{6,}/course_[^"\']+)["\']', block)
-        title = None
-        for tm in re.finditer(r"<li[^>]*>(.*?)</li>", block, re.S):
-            cand = _clean(tm.group(1))
-            if cand and not cand.startswith("コース品数") and not cand.startswith("予約締切") and "円" not in cand[:20]:
-                title = cand
-                break
+    for idx, block in enumerate(parts[1:], start=1):
+        prev = parts[idx - 1][-600:]
+        title_p = re.search(r'<p[^>]+class=["\'][^"\']*courseCassetteTitle[^"\']*["\'][^>]*>(.*?)</p>', prev, re.S)
+        href_m = re.search(r'href=["\'](/strJ[0-9A-Za-z]{6,}/course_[^"\']+)["\']', prev + block)
+        title = _clean(title_p.group(1)) if title_p else None
+        if not title:
+            for tm in re.finditer(r"<li[^>]*>(.*?)</li>", block, re.S):
+                cand = _clean(tm.group(1))
+                if cand and not cand.startswith("コース品数") and not cand.startswith("利用人数") and not cand.startswith("予約締切") and "円" not in cand[:20]:
+                    title = cand
+                    break
         price_num_m = re.search(r'class=["\']priceNumber["\'][^>]*>(.*?)</span>', block, re.S)
         price_str = None
         price_num = None

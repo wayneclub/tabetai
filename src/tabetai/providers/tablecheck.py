@@ -771,7 +771,7 @@ class TableCheckCatalog:
             "party_size": int(query.people or 2),
             "cuisine": query.genre or "any",
             "sort": "distance",
-            "hits": 100 if kw else max(20, min(int(query.limit or 10) * 4, 100)),
+            "hits": 50 if kw else max(20, min(int(query.limit or 10) * 4, 50)),
             "offset": max(0, int(query.start_page or 1) - 1) * int(query.limit or 10),
         }
         url = f"{PUBLIC_SEARCH_BASE}?{urllib.parse.urlencode(params)}"

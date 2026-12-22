@@ -17,3 +17,5 @@ dot-handoff.md
 hero-*.jpg
 tabemasu-*.json
 tabemasu-calendar/
+scratch/
+*-output.json
