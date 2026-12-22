@@ -1206,9 +1206,82 @@ html.privacy-open,body.privacy-open{overflow:hidden}
 @media (max-width:760px) and (prefers-color-scheme:dark){
   #pinBar .pinic{color:var(--salmon-300)}
 }
+
+/* ===== v40: narrower centered pin bar, clean liquid-glass send/copy,
+   mobile install-first flow (Tabi appears after the install copy) ===== */
+/* send + copy: same clean glass disc as the topnav buttons — translucent
+   glass, blur, thin border, soft shadow, clear ink icon. No orange fill. */
+.send,.copybtn{color:var(--ink);background:var(--glass-strong);
+  border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55);
+  box-shadow:0 6px 16px rgba(71,85,105,.13),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:background .18s ease,transform .18s ease,color .18s ease}
+.send:hover,.copybtn:hover{color:var(--ink);transform:none;
+  background:linear-gradient(155deg,rgba(255,253,248,.98),rgba(250,246,239,.85))}
+.send:active,.copybtn:active{transform:scale(.94)}
+.send svg{width:19px;height:19px;stroke-width:2.6}
+.copybtn.done{color:#14532d;
+  background:linear-gradient(145deg,rgba(190,242,208,.94),rgba(134,239,172,.85));
+  border-color:rgba(255,255,255,.8)}
+html[data-theme="dark"] .send,html[data-theme="dark"] .copybtn{color:var(--ink);
+  background:var(--glass-strong);border-color:var(--glass-line);
+  box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.26)}
+html[data-theme="dark"] .send:hover,html[data-theme="dark"] .copybtn:hover{color:var(--ink);
+  background:linear-gradient(155deg,rgba(122,114,108,.85),rgba(84,78,74,.70))}
+html[data-theme="dark"] .copybtn.done{color:#0d2b1d;
+  background:linear-gradient(145deg,#9fe3c0,#7fd1a8)}
+/* install-first step: phones only; desktop keeps the left install card */
+.installstep{display:none}
+@media (max-width:760px){
+  /* pinned install bar: narrower and centered, one line, five languages */
+  #pinBar{width:min(88%,336px);margin:8px auto 2px;padding:4px 4px 4px 11px;gap:6px}
+  #pinBar .copybtn{width:32px;height:32px;min-height:32px}
+  #pinBar .copybtn svg{width:15px;height:15px}
+  /* step 1: install first — Tabi, greeting, chips and input stay hidden
+     until the install command is copied (step button or pin bar) */
+  body.install-first .chathead .who{display:none}
+  body.install-first .chat,body.install-first .chatfoot{display:none}
+  body.install-first .installstep{flex:1 1 auto;min-height:0;display:grid;
+    place-items:center;padding:14px 0 calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .installcard{width:min(88%,336px);margin:0 auto;text-align:center;
+    padding:24px 20px 20px;border-radius:28px;
+    background:var(--glass);border:1px solid var(--glass-line);
+    box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
+  .step-pill{display:inline-block;padding:4px 12px;border-radius:999px;
+    font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--sub);
+    background:var(--glass-strong);border:1px solid var(--glass-line)}
+  .step-title{margin:14px 0 8px;font-size:22px;line-height:1.3;letter-spacing:.01em;color:var(--ink)}
+  .step-desc{margin:0 0 16px;font-size:14.5px;line-height:1.65;color:var(--sub)}
+  .step-cmd{display:flex;align-items:center;padding:10px 13px;border-radius:16px;
+    background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.75);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+  html[data-theme="dark"] .step-cmd{background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .step-cmd .cmdtext{text-align:left}
+  .installbtn{width:100%;height:48px;min-height:48px;margin-top:14px;
+    border-radius:999px;justify-content:center;gap:8px;
+    font-size:15px;font-weight:800}
+  .installbtn svg{width:17px;height:17px}
+  /* Tabi appears once installed */
+  body.installed .chathead .who{animation:tabiAppear .55s cubic-bezier(.2,1.4,.4,1) both}
+  body.installed .chat{animation:tabiFadeUp .5s ease both}
+  @keyframes tabiAppear{from{opacity:0;transform:translateY(14px) scale(.88)}
+    to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes tabiFadeUp{from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}}
+}
+@media (max-width:380px){
+  #pinBar{width:min(90%,336px)}
+  .installcard{width:min(90%,336px)}
+}
+@media (prefers-reduced-motion:reduce){
+  body.installed .chathead .who,body.installed .chat{animation:none}
+  .send,.copybtn{transition:none}
+}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
-<body>
+<body class="install-first">
 <div class="ambient-canvas" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
 <div id="introAnim" role="dialog" aria-label="tabetai">
   <svg class="tabi-intro-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" width="1120" height="700" role="img" aria-labelledby="intro-title intro-desc">
@@ -1318,6 +1391,15 @@ html.privacy-open,body.privacy-open{overflow:hidden}
       </div>
     </div>
     <div id="pinBar" role="note"></div>
+    <div class="installstep" id="installStep">
+      <div class="installcard">
+        <span class="step-pill">第一步</span>
+        <h2 class="step-title">先安裝 Tabetai</h2>
+        <p class="step-desc">複製安裝指令，貼給你的 Muse。安裝好，Tabi 就會出現跟你打招呼。</p>
+        <div class="step-cmd"><code class="cmdtext">安裝 Tabetai：https://github.com/wayneclub/tabetai</code></div>
+        <button class="copybtn installbtn" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai" data-label="複製" data-copied="已複製" aria-label="複製安裝指令"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span><span class="install-label">複製安裝指令</span></button>
+      </div>
+    </div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
@@ -2145,7 +2227,7 @@ function applyLang(){document.documentElement.lang=lang;
   syncLangMenu();
   document.getElementById('introTitle').innerHTML=t().introTitle;
   document.getElementById('introExtra').innerHTML=t().sections;
-  renderPinBar();syncThemeLabel();
+  renderPinBar();syncInstallStep();syncThemeLabel();
   document.getElementById('sheetContent').innerHTML='<img class="logo logo-light wordmark-logo sheet-logo" src="__TABETAI_IMG_1__" alt="tabetai タベタイ"><img class="logo logo-dark wordmark-logo sheet-logo" src="__TABETAI_IMG_2__" alt="tabetai タベタイ">'+t().sections;
   fitCmd();
   var ib=document.getElementById('infoBtn');ib.setAttribute('aria-label',t().info);ib.title=t().info;
@@ -2339,6 +2421,45 @@ document.getElementById('privacyPage').addEventListener('click',function(e){
   if(e.target===this)closePrivacy()});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!document.getElementById('privacyPage').hidden)closePrivacy()});
+
+/* ===== v40 install-first flow (phones): step 1 is installing Tabetai;
+   copying the install command (step button or pinned bar) reveals Tabi,
+   who then greets and starts the conversation. Pin bar stays on top. */
+var INSTALL_STEP={
+'zh-TW':{pill:'第一步',title:'先安裝 Tabetai',desc:'複製安裝指令，貼給你的 Muse。安裝好，Tabi 就會出現跟你打招呼。',btn:'複製安裝指令'},
+'zh-CN':{pill:'第一步',title:'先安装 Tabetai',desc:'复制安装指令，贴给你的 Muse。安装好，Tabi 就会出现跟你打招呼。',btn:'复制安装指令'},
+en:{pill:'STEP 1',title:'Install Tabetai first',desc:'Copy the install command and paste it to your Muse. Once installed, Tabi will appear and say hello.',btn:'Copy install command'},
+ja:{pill:'ステップ1',title:'まず Tabetai をインストール',desc:'インストールコマンドをコピーして、あなたの Muse に貼ってください。インストールできたら、Tabi が現れて挨拶します。',btn:'コマンドをコピー'},
+ko:{pill:'1단계',title:'먼저 Tabetai를 설치하세요',desc:'설치 명령을 복사해 Muse에 붙여넣으세요. 설치가 끝나면 Tabi가 나타나 인사해요.',btn:'설치 명령 복사'}};
+function syncInstallStep(){
+  var el=document.getElementById('installStep');if(!el)return;
+  var S=INSTALL_STEP[lang]||INSTALL_STEP.en;
+  el.querySelector('.step-pill').textContent=S.pill;
+  el.querySelector('.step-title').textContent=S.title;
+  el.querySelector('.step-desc').textContent=S.desc;
+  var btn=el.querySelector('.installbtn'),lab=el.querySelector('.install-label');
+  if(lab&&!btn.classList.contains('done'))lab.textContent=S.btn;
+  btn.setAttribute('aria-label',S.btn);btn.title=S.btn;
+  var src=document.querySelector('#introExtra .cmdtext'),
+      srcBtn=document.querySelector('#introExtra .copybtn');
+  if(src&&srcBtn){
+    el.querySelector('.cmdtext').textContent=src.textContent;
+    ['data-copy','data-label','data-copied'].forEach(function(a){
+      btn.setAttribute(a,srcBtn.getAttribute(a))})}}
+var installRevealed=false;
+function revealTabi(){
+  if(installRevealed)return;installRevealed=true;
+  setTimeout(function(){
+    document.body.classList.remove('install-first');
+    document.body.classList.add('installed');
+    fitCmd()},650)}
+document.addEventListener('click',function(e){
+  var btn=e.target.closest?e.target.closest('.copybtn'):null;if(!btn)return;
+  if(btn.classList.contains('installbtn')){
+    var lab=btn.querySelector('.install-label');
+    if(lab)lab.textContent=btn.getAttribute('data-copied')}
+  if(window.innerWidth<=760)revealTabi()});
+
 initLangMenu();applyLang();initMascots();initModePills();restart();playIntro();
 </script>
 </body>
