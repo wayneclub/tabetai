@@ -10,13 +10,13 @@
 <meta name="apple-mobile-web-app-title" content="tabetai">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0e12">
+<script>document.documentElement.dataset.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';</script>
 <link rel="icon" href="data:image/x-icon;base64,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" sizes="any">
 <link rel="icon" type="image/svg+xml" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/logo-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/logo-icon.svg">
-<link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tabetai">
 <meta property="og:title" content="tabetai">
@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="tabetai">
 <meta name="twitter:description" content="餓了嗎？說一聲就好。日本餐廳搜尋與訂位助理">
-<meta name="twitter:image" content="__TABETAI_IMG_0__">
+<meta name="twitter:image" content="https://wayneclub.github.io/tabetai/assets/brand/social-preview-1280x640.svg">
 <style>
 :root{
   --bg:#f7f5f2; --panel:#fbfaf8; --card:#ffffff; --ink:#24211e; --sub:#76706a;
@@ -40,15 +40,13 @@
   --glass-line:rgba(255,255,255,.85);
   --glass-shadow:0 12px 34px rgba(70,60,50,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4);
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#33302e; --panel:#373433; --card:#403d3b; --ink:#f4efe9; --sub:#c4bab0;
+html[data-theme="dark"]{--bg:#33302e; --panel:#373433; --card:#403d3b; --ink:#f4efe9; --sub:#c4bab0;
     --line:#55504c; --accent:#f4efe9; --accent-bg:#4c4845; --bubble:#403d3b;
     --user:#f4efe9; --user-ink:#24211e; --red:#ff9a8a;
     --shadow:0 8px 28px rgba(0,0,0,.35);
     --glass:rgba(72,68,65,.58); --glass-strong:rgba(84,79,76,.78);
     --glass-line:rgba(255,255,255,.22);
-    --glass-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06); }
-}
+    --glass-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06);}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif;
@@ -59,12 +57,12 @@ body{font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHe
     radial-gradient(760px 560px at 52% 112%,rgba(224,216,206,.42),transparent 65%),
     linear-gradient(165deg,#ffffff 0%,#f6f3ef 52%,#efe9e3 100%);
   background-attachment:fixed}
-@media (prefers-color-scheme: dark){body{background:
+html[data-theme="dark"] body{background:
     radial-gradient(620px 440px at 6% -8%,rgba(255,255,255,.09),transparent 65%),
     radial-gradient(700px 520px at 98% 10%,rgba(255,255,255,.05),transparent 65%),
     radial-gradient(760px 560px at 52% 112%,rgba(0,0,0,.28),transparent 65%),
     linear-gradient(165deg,#3b3836 0%,#33302e 55%,#2c2a28 100%);
-  background-attachment:fixed}}
+  background-attachment:fixed}
 button{font:inherit;cursor:pointer;min-height:38px}
 a{color:var(--accent)}
 /* Single page scroll: intro on the left, chat simulated at phone width on
@@ -77,8 +75,8 @@ a{color:var(--accent)}
 .intro{padding:52px 0 64px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .intro .logo{width:230px;max-width:100%}
 .logo-dark{display:none}
-@media (prefers-color-scheme: dark){.logo-light{display:none}.logo-dark{display:block}}
-@media (prefers-color-scheme: light){.logo-light{mix-blend-mode:multiply}}
+html[data-theme="dark"] .logo-light{display:none}html[data-theme="dark"] .logo-dark{display:block}
+html[data-theme="light"] .logo-light{mix-blend-mode:multiply}
 .intro h1{font-size:30px;line-height:1.35;margin:2px 0 0;letter-spacing:.01em}
 .intro h1 .ai{color:var(--orange)}
 .intro p.lede{color:var(--sub);line-height:1.75;margin:0;font-size:15.5px}
@@ -157,7 +155,7 @@ a{color:var(--accent)}
   color:var(--ink);border-radius:16px;padding:9px 15px;font-size:14.5px;font-weight:600;text-align:left;
   line-height:1.5;max-width:100%}
 .chip:hover{border-color:var(--orange);color:var(--orange-d)}
-@media (prefers-color-scheme: dark){.chip:hover{color:#ffa25e}}
+html[data-theme="dark"] .chip:hover{color:#ffa25e}
 .chip:active{background:var(--ink);color:var(--bg);border-color:var(--ink);border-style:solid}
 .chip.ghost{color:var(--sub)}
 .chips.col .chip{max-width:100%}
@@ -168,10 +166,10 @@ a{color:var(--accent)}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;
   max-width:100%;width:100%;box-shadow:var(--shadow);overflow:hidden}
 .scard .shead{background:#24211e;color:#fff;padding:13px 16px;font-weight:800;font-size:15.5px}
-@media (prefers-color-scheme: dark){.scard .shead{background:#1d1b19}}
+html[data-theme="dark"] .scard .shead{background:#1d1b19}
 .kv{padding:6px 16px 14px}
 .kv .line{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;line-height:1.55}
-@media (prefers-color-scheme: dark){.kv .line{border-bottom-color:#4c4845}}
+html[data-theme="dark"] .kv .line{border-bottom-color:#4c4845}
 .kv .line:last-child{border-bottom:none}
 .kv .k{color:var(--sub);flex:0 0 84px;overflow-wrap:anywhere}
 .kv .v{flex:1 1 auto;min-width:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
@@ -184,8 +182,7 @@ a{color:var(--accent)}
   background:#24211e;color:#fff;flex:1;min-width:140px;text-align:center;text-decoration:none}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.sub{background:transparent;color:var(--ink);border-color:var(--line);flex:0 1 auto;min-width:0}
-@media (prefers-color-scheme: dark){.btn{background:#f4efe9;color:#24211e;border-color:#f4efe9}
-  .btn.sub{background:transparent;color:var(--ink);border-color:var(--line)}}
+html[data-theme="dark"] .btn{background:#f4efe9;color:#24211e;border-color:#f4efe9}html[data-theme="dark"] .btn.sub{background:transparent;color:var(--ink);border-color:var(--line)}
 /* input bar (liquid glass), sticks to the bottom of the phone column */
 .chatfoot{position:sticky;bottom:0;z-index:5;
   background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
@@ -193,7 +190,7 @@ a{color:var(--accent)}
 .inputbar{display:flex;gap:9px;padding:8px 14px calc(11px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .inputbar input{flex:1;border-radius:999px;padding:11px 17px;background:var(--glass-strong);border:1px solid var(--glass-line)}
 .send{flex:0 0 auto;border:1px solid #24211e;border-radius:999px;background:#24211e;color:#fff;font-weight:800;padding:0 20px;font-size:15px}
-@media (prefers-color-scheme: dark){.send{background:#f4efe9;color:#24211e;border-color:#f4efe9}}
+html[data-theme="dark"] .send{background:#f4efe9;color:#24211e;border-color:#f4efe9}
 .send:disabled{opacity:.45}
 .foot{font-size:12px;color:var(--sub);text-align:center;padding:8px 18px 0;line-height:1.6}
 @media (max-width:860px){
@@ -213,7 +210,7 @@ a{color:var(--accent)}
 .sec code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;color:var(--ink);word-break:break-all}
 .ghbtn{display:inline-flex;align-items:center;gap:8px;background:#24211e;color:#fff!important;text-decoration:none;
   font-weight:800;font-size:15px;border-radius:12px;padding:12px 20px;min-height:44px}
-@media (prefers-color-scheme: dark){.ghbtn{background:#f4efe9;color:#24211e!important}}
+html[data-theme="dark"] .ghbtn{background:#f4efe9;color:#24211e!important}
 .installbox{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);border-radius:18px;padding:15px 17px}
 .installbox p{margin:0 0 10px;color:var(--ink)}
@@ -232,7 +229,7 @@ a{color:var(--accent)}
    offers Skip, and fades into the chat when the animation ends (~5s). */
 #introAnim{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;
   background:#ffffff;transition:opacity .5s ease,visibility .5s}
-@media (prefers-color-scheme: dark){#introAnim{background:#3e3b3a}}
+html[data-theme="dark"] #introAnim{background:#3e3b3a}
 #introAnim.done{opacity:0;visibility:hidden;pointer-events:none}
 #introAnim .tabi-intro-art{display:block;width:min(100%,70rem);height:auto;max-height:100dvh}
 #introSkip{position:absolute;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -252,14 +249,12 @@ a{color:var(--accent)}
     inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(255,255,255,.38);
   --user:linear-gradient(145deg,rgba(255,194,146,.95),rgba(255,154,84,.92)); --user-ink:#4d2607;
 }
-@media (prefers-color-scheme: dark){:root{
-  --phone-bg:linear-gradient(165deg,rgba(92,86,82,.66),rgba(66,62,60,.48) 38%,rgba(52,49,47,.62) 80%,rgba(80,75,72,.52));
+html[data-theme="dark"]{--phone-bg:linear-gradient(165deg,rgba(92,86,82,.66),rgba(66,62,60,.48) 38%,rgba(52,49,47,.62) 80%,rgba(80,75,72,.52));
   --phone-line:rgba(255,255,255,.26);
   --phone-shadow:0 34px 74px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.35),
     inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08),
     inset 1px 0 0 rgba(255,255,255,.16),inset -1px 0 0 rgba(255,255,255,.08);
-  --user:linear-gradient(145deg,rgba(255,170,105,.94),rgba(232,116,44,.92)); --user-ink:#3a1c05;
-}}
+  --user:linear-gradient(145deg,rgba(255,170,105,.94),rgba(232,116,44,.92)); --user-ink:#3a1c05;}
 .layout{grid-template-columns:minmax(0,1fr) 430px;gap:48px;max-width:1104px;padding:0 32px}
 .chatwrap{width:430px;margin:26px 0 36px;min-height:calc(100dvh - 62px);
   border-radius:54px;overflow:clip;position:relative;
@@ -270,9 +265,8 @@ a{color:var(--accent)}
 .chatwrap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;
   background:radial-gradient(130% 360px at 16% -70px,rgba(255,255,255,.75),transparent 62%),
     linear-gradient(118deg,rgba(255,255,255,.30),transparent 34%)}
-@media (prefers-color-scheme: dark){.chatwrap::before{
-  background:radial-gradient(130% 360px at 16% -70px,rgba(255,255,255,.20),transparent 62%),
-    linear-gradient(118deg,rgba(255,255,255,.10),transparent 34%)}}
+html[data-theme="dark"] .chatwrap::before{background:radial-gradient(130% 360px at 16% -70px,rgba(255,255,255,.20),transparent 62%),
+    linear-gradient(118deg,rgba(255,255,255,.10),transparent 34%)}
 /* floating top bar: side pills + centered Tabi avatar and name pill */
 .chathead{position:sticky;top:14px;margin:14px 14px 0;padding:0;gap:8px;
   align-items:flex-start;background:none;border:none;box-shadow:none;
@@ -314,15 +308,14 @@ a{color:var(--accent)}
   background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:32px;
   -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
   box-shadow:0 18px 40px rgba(74,60,45,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4)}
-@media (prefers-color-scheme: dark){.inputbar{
-  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06)}}
+html[data-theme="dark"] .inputbar{box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06)}
 .inputbar:focus-within{box-shadow:0 18px 40px rgba(74,60,45,.16),0 0 0 2px rgba(255,122,26,.55),inset 0 1px 0 rgba(255,255,255,.95)}
 .inputbar input{background:transparent;border:none;outline:none;min-width:0;
   padding:10px 4px;font-size:15.5px;color:var(--ink)}
 .send{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;font-size:20px;line-height:1;
   background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border:1px solid rgba(255,255,255,.7);
   box-shadow:0 8px 20px rgba(224,94,11,.35),inset 0 1px 0 rgba(255,255,255,.8)}
-@media (prefers-color-scheme: dark){.send{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.4)}}
+html[data-theme="dark"] .send{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.4)}
 .homebar{width:134px;height:5px;border-radius:999px;margin:10px auto 0;
   background:color-mix(in srgb,var(--ink) 28%,transparent)}
 @media (max-width:860px){
@@ -359,12 +352,10 @@ a{color:var(--accent)}
   --glass-shadow:0 14px 36px rgba(74,60,45,.13),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.5);
   --glass-blur:blur(22px) saturate(1.6);
 }
-@media (prefers-color-scheme: dark){:root{
-  --glass:linear-gradient(155deg,rgba(96,90,86,.62),rgba(64,60,58,.44) 55%,rgba(84,79,76,.55));
+html[data-theme="dark"]{--glass:linear-gradient(155deg,rgba(96,90,86,.62),rgba(64,60,58,.44) 55%,rgba(84,79,76,.55));
   --glass-strong:linear-gradient(155deg,rgba(112,105,100,.72),rgba(76,72,69,.55) 55%,rgba(96,90,86,.64));
   --glass-line:rgba(255,255,255,.30);
-  --glass-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.14);
-}}
+  --glass-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.14);}
 /* ambient colour behind the glass so the blur has something to refract */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
@@ -372,11 +363,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     radial-gradient(560px 440px at 88% 16%,rgba(255,205,160,.36),transparent 68%),
     radial-gradient(620px 480px at 78% 96%,rgba(196,214,196,.30),transparent 68%),
     radial-gradient(520px 420px at 6% 92%,rgba(255,190,150,.26),transparent 68%)}
-@media (prefers-color-scheme: dark){body::before{background:
+html[data-theme="dark"] body::before{background:
     radial-gradient(480px 380px at 12% 8%,rgba(255,122,26,.20),transparent 68%),
     radial-gradient(560px 440px at 88% 16%,rgba(255,170,105,.13),transparent 68%),
     radial-gradient(620px 480px at 78% 96%,rgba(120,150,125,.14),transparent 68%),
-    radial-gradient(520px 420px at 6% 92%,rgba(255,140,70,.12),transparent 68%)}}
+    radial-gradient(520px 420px at 6% 92%,rgba(255,140,70,.12),transparent 68%)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* left: text logo */
 .wordmark{font-size:36px;font-weight:900;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
@@ -400,7 +391,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .modepill{min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);
   background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.7);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:color .2s,background .2s}
-@media (prefers-color-scheme: dark){.modepill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}}
+html[data-theme="dark"] .modepill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .modepill:hover{color:var(--ink)}
 .modepill.on{color:#fff;background:linear-gradient(145deg,#ffa25e,#ff7a1a);border-color:rgba(255,255,255,.75);
   box-shadow:0 6px 16px rgba(224,94,11,.32),inset 0 1px 0 rgba(255,255,255,.85)}
@@ -411,12 +402,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
   border:1px solid rgba(255,255,255,.55);
   box-shadow:0 12px 26px rgba(36,33,30,.28),inset 0 1px 0 rgba(255,255,255,.5)}
-@media (prefers-color-scheme: dark){.ghbtn{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(238,232,224,.88));color:#24211e!important}}
+html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(238,232,224,.88));color:#24211e!important}
 .sec>p{margin:10px 0 0;padding:12px 16px;border-radius:18px;color:var(--sub);
   background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-line);box-shadow:var(--glass-shadow)}
 .sec code{background:rgba(255,255,255,.5);border-color:var(--glass-line)}
-@media (prefers-color-scheme: dark){.sec code{background:rgba(255,255,255,.1)}}
+html[data-theme="dark"] .sec code{background:rgba(255,255,255,.1)}
 /* chat head: just Tabi */
 #mascotBtn .mascot{width:60px}
 @media (max-width:560px){#mascotBtn .mascot{width:50px}}
@@ -436,7 +427,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .chip{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55);
   border:1.5px dashed color-mix(in srgb,var(--sub) 62%,transparent);
   box-shadow:0 8px 20px rgba(74,60,45,.09),inset 0 1px 0 rgba(255,255,255,.9)}
-@media (prefers-color-scheme: dark){.chip{box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}}
+html[data-theme="dark"] .chip{box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
 .chip:active{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.7)}
 .scard{background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-line);border-radius:26px;box-shadow:var(--glass-shadow)}
@@ -446,15 +437,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .kv .line{border-bottom-color:color-mix(in srgb,var(--line) 55%,transparent)}
 .demo{background:rgba(255,255,255,.5);border:1px solid var(--glass-line);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-@media (prefers-color-scheme: dark){.demo{background:rgba(255,255,255,.12)}}
+html[data-theme="dark"] .demo{background:rgba(255,255,255,.12)}
 .btn{border-radius:999px;background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;
   border:1px solid rgba(255,255,255,.7);
   box-shadow:0 10px 22px rgba(224,94,11,.30),inset 0 1px 0 rgba(255,255,255,.85)}
 .btn.sub{background:var(--glass-strong);color:var(--ink);border:1px solid var(--glass-line);
   -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
   box-shadow:var(--glass-shadow)}
-@media (prefers-color-scheme: dark){.btn{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.45)}
-  .btn.sub{background:var(--glass-strong);color:var(--ink);border-color:var(--glass-line)}}
+html[data-theme="dark"] .btn{background:linear-gradient(145deg,#ffa25e,#ff7a1a);color:#fff;border-color:rgba(255,255,255,.45)}html[data-theme="dark"] .btn.sub{background:var(--glass-strong);color:var(--ink);border-color:var(--glass-line)}
 .headbtn{background:var(--glass-strong)}
 .langsel option{color:#24211e}
 .sheet{background:rgba(40,36,33,.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -523,10 +513,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background-color:rgba(118,106,94,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
   .chat::-webkit-scrollbar-thumb:hover{background-color:rgba(224,94,11,.55)}
 }
-@media (prefers-color-scheme: dark) and (min-width:861px){
-  .chat{scrollbar-color:rgba(255,255,255,.32) transparent}
-  .chat::-webkit-scrollbar-thumb{background-color:rgba(255,255,255,.30)}
-}
+@media (min-width:861px){html[data-theme="dark"] .chat{scrollbar-color:rgba(255,255,255,.32) transparent}html[data-theme="dark"] .chat::-webkit-scrollbar-thumb{background-color:rgba(255,255,255,.30)}}
 @media (max-width:560px){.wordmark{font-size:30px}.namepill b{font-size:13.5px}}
 @media (prefers-reduced-motion: reduce){
   #mascotBtn .mbody,#mascotBtn .pupils,#mascotBtn .acc,#mascotBtn .wd,
@@ -547,18 +534,14 @@ body::before{background:
     radial-gradient(580px 460px at 88% 14%,rgba(150,138,124,.30),transparent 68%),
     radial-gradient(640px 500px at 80% 96%,rgba(122,110,98,.28),transparent 68%),
     radial-gradient(540px 440px at 4% 94%,rgba(196,184,168,.34),transparent 68%)}
-@media (prefers-color-scheme: dark){
-  :root{--bg:#3e3b3a;--panel:#454140;--ink:#f5efe8;--sub:#c9beb2;--line:#5a544f;--accent-bg:#4c4845}
-  body{background:linear-gradient(165deg,#484341 0%,#3e3b3a 55%,#353231 100%);background-attachment:fixed}
-  body::before{background:
+html[data-theme="dark"]{--bg:#3e3b3a;--panel:#454140;--ink:#f5efe8;--sub:#c9beb2;--line:#5a544f;--accent-bg:#4c4845}html[data-theme="dark"] body{background:linear-gradient(165deg,#484341 0%,#3e3b3a 55%,#353231 100%);background-attachment:fixed}html[data-theme="dark"] body::before{background:
     radial-gradient(500px 400px at 12% 10%,rgba(255,255,255,.08),transparent 68%),
     radial-gradient(580px 460px at 88% 14%,rgba(190,178,164,.12),transparent 68%),
     radial-gradient(640px 500px at 80% 96%,rgba(0,0,0,.30),transparent 68%),
     radial-gradient(540px 440px at 4% 94%,rgba(160,148,134,.10),transparent 68%)}
-}
 #introAnim{background:#faf6ef}
 #introAnim .bg{fill:#faf6ef}
-@media (prefers-color-scheme: dark){#introAnim{background:#3e3b3a}#introAnim .bg{fill:#3e3b3a}}
+html[data-theme="dark"] #introAnim{background:#3e3b3a}html[data-theme="dark"] #introAnim .bg{fill:#3e3b3a}
 /* left: stacked logo (mascot / タベタイ / tabetai), one line, install */
 .intro{gap:20px;align-items:flex-start}
 .stacked-logo{mix-blend-mode:normal}
@@ -566,7 +549,7 @@ body::before{background:
 .intro h1{font-size:30px;margin:0}
 .intro #introExtra{width:100%;max-width:430px}
 .sheet-logo{width:168px;height:auto;aspect-ratio:1200/1320;object-fit:contain;display:block;margin:0 auto 14px}
-@media (prefers-color-scheme: dark){.logo-light{display:none}.logo-dark{display:block}}
+html[data-theme="dark"] .logo-light{display:none}html[data-theme="dark"] .logo-dark{display:block}
 /* Tabi in the circle: fixed square box, meet-fit, complete, never stretched */
 #mascotBtn{width:68px;height:68px;overflow:visible}
 #mascotBtn .mascot{width:56px;height:56px;display:block}
@@ -593,25 +576,23 @@ body::before{background:
   --glass-line:rgba(255,255,255,.92);
   --glass-shadow:0 14px 36px rgba(111,101,91,.15),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.5);
 }
-@media (prefers-color-scheme: dark){:root{
-  --cream-50:#4a4542;--cream-100:#3e3b3a;--cream-200:#4c4845;
+html[data-theme="dark"]{--cream-50:#4a4542;--cream-100:#3e3b3a;--cream-200:#4c4845;
   --truffle-900:#f5efe8;--truffle-600:#c9beb2;--truffle-300:#7d7469;
   --bg:#3e3b3a;--panel:#454140;--ink:#f5efe8;--sub:#c9beb2;--line:#5a544f;--accent-bg:#4c4845;
   --user:linear-gradient(145deg,rgba(255,178,122,.94),rgba(255,122,26,.90));--user-ink:#3a1c05;
   --glass:linear-gradient(155deg,rgba(96,90,86,.62),rgba(64,60,58,.44) 55%,rgba(84,79,76,.55));
   --glass-strong:linear-gradient(155deg,rgba(112,105,100,.74),rgba(76,72,69,.56) 55%,rgba(96,90,86,.66));
   --glass-line:rgba(255,255,255,.30);
-  --glass-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.14);
-}}
+  --glass-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.14);}
 /* palette applied everywhere */
 .send,.btn,.modepill.on,.chip:active{background:linear-gradient(145deg,var(--salmon-300),var(--salmon-500));
   box-shadow:0 8px 20px rgba(224,94,11,.32),inset 0 1px 0 rgba(255,255,255,.85)}
 .chip:hover{border-color:var(--salmon-500);color:var(--salmon-600)}
-@media (prefers-color-scheme: dark){.chip:hover{color:var(--salmon-300)}}
+html[data-theme="dark"] .chip:hover{color:var(--salmon-300)}
 .inputbar:focus-within{box-shadow:0 16px 36px rgba(111,101,91,.16),0 0 0 2px rgba(255,122,26,.50),inset 0 1px 0 rgba(255,255,255,.95)}
 .row.me .bubble{box-shadow:0 10px 24px rgba(224,94,11,.16),inset 0 1px 0 rgba(255,255,255,.75)}
 .demo{background:color-mix(in srgb,var(--peach-200) 55%,transparent);color:var(--truffle-900)}
-@media (prefers-color-scheme: dark){.demo{color:var(--ink)}}
+html[data-theme="dark"] .demo{color:var(--ink)}
 #mascotBtn[data-mode="search"]~.namepill .mode-dot{background:var(--salmon-500)}
 #mascotBtn[data-mode="wait"]~.namepill .mode-dot{background:var(--salmon-300)}
 #mascotBtn[data-mode="happy"]~.namepill .mode-dot{background:var(--salmon-500)}
@@ -749,16 +730,11 @@ body::before{background:
 #langBtn:hover svg{transform:rotate(14deg)}
 #langBtn svg{transition:transform .4s ease}
 #resetBtn svg{width:20px;height:20px}
-@media (prefers-color-scheme: dark){
-  .iconbtn{color:#f5efe8;border-color:rgba(255,255,255,.34);
+html[data-theme="dark"] .iconbtn{color:#f5efe8;border-color:rgba(255,255,255,.34);
     background:linear-gradient(150deg,rgba(122,114,108,.82),rgba(74,69,66,.62) 52%,rgba(98,91,86,.76));
     box-shadow:0 10px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.38),
-      inset 0 -9px 15px rgba(0,0,0,.22),inset 1px 0 0 rgba(255,255,255,.16)}
-  .iconbtn::before{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0))}
-  .iconbtn:hover{color:#fff;
-    background:linear-gradient(150deg,rgba(136,127,120,.88),rgba(84,78,74,.68) 52%,rgba(110,102,96,.82))}
-  .iconbtn .acc-stroke{stroke:var(--salmon-300)}
-}
+      inset 0 -9px 15px rgba(0,0,0,.22),inset 1px 0 0 rgba(255,255,255,.16)}html[data-theme="dark"] .iconbtn::before{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0))}html[data-theme="dark"] .iconbtn:hover{color:#fff;
+    background:linear-gradient(150deg,rgba(136,127,120,.88),rgba(84,78,74,.68) 52%,rgba(110,102,96,.82))}html[data-theme="dark"] .iconbtn .acc-stroke{stroke:var(--salmon-300)}
 /* language menu: full names only */
 .langmenu{min-width:152px}
 .langopt{gap:8px;padding:8px 13px}
@@ -802,13 +778,10 @@ body::before{background:
   box-shadow:0 6px 16px rgba(111,101,91,.12),inset 0 1px 0 rgba(255,255,255,.9)}
 #langBtn:hover svg,#resetBtn:hover svg{transform:none}
 .iconbtn:active{transform:scale(.95)}
-@media (prefers-color-scheme: dark){
-  .iconbtn{color:var(--ink);background:var(--glass-strong);border-color:var(--glass-line);
-    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
-  .iconbtn:hover{color:var(--ink);
+html[data-theme="dark"] .iconbtn{color:var(--ink);background:var(--glass-strong);border-color:var(--glass-line);
+    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}html[data-theme="dark"] .iconbtn:hover{color:var(--ink);
     background:linear-gradient(155deg,rgba(122,114,108,.80),rgba(84,78,74,.66));
     box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
-}
 @media (max-width:560px){
   .iconbtn{width:40px;height:40px;min-height:40px}
   #mascotBtn .mascot{width:56px;height:44px;transform:translateY(4px) scaleX(.96)}
@@ -825,12 +798,11 @@ body::before{background:
 .ghicon:hover{color:var(--salmon-600);transform:translateY(-1px)}
 .ghicon:active{transform:scale(.94)}
 .ghicon:focus-visible{outline:2px solid rgba(255,122,26,.65);outline-offset:2px}
-@media (prefers-color-scheme: dark){.ghicon{box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
-  .ghicon:hover{color:var(--salmon-300)}}
+html[data-theme="dark"] .ghicon{box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}html[data-theme="dark"] .ghicon:hover{color:var(--salmon-300)}
 .installbox p.installhint{margin:4px 0 12px;color:var(--sub);font-size:13.5px;line-height:1.6}
 .cmdbar{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 15px;border-radius:18px;
   background:rgba(53,48,44,.055);border:1px solid var(--line)}
-@media (prefers-color-scheme: dark){.cmdbar{background:rgba(255,255,255,.07)}}
+html[data-theme="dark"] .cmdbar{background:rgba(255,255,255,.07)}
 .sec code.cmdtext{background:none;border:none;padding:0;border-radius:0}
 .cmdtext{flex:1 1 auto;min-width:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   font-size:13.5px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;user-select:text}
@@ -852,7 +824,7 @@ body::before{background:
   margin-top:16px;padding:0 4px;font-size:12.5px;color:var(--sub)}
 .sitefoot a{color:var(--sub);text-decoration:none;font-weight:700;white-space:nowrap}
 .sitefoot a:hover{color:var(--salmon-600);text-decoration:underline;text-underline-offset:3px}
-@media (prefers-color-scheme: dark){.sitefoot a:hover{color:var(--salmon-300)}}
+html[data-theme="dark"] .sitefoot a:hover{color:var(--salmon-300)}
 /* phones: install first, demo below (was hidden behind the info sheet) */
 @media (max-width:860px){
   .intro{display:flex;align-items:center;text-align:center;padding:28px 22px 2px;gap:13px}
@@ -885,8 +857,7 @@ body::before{background:
     inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.55),
     inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(255,255,255,.38);
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0c0e12;--panel:#151a21;--ink:#edf2f8;--sub:#a3b0c1;--line:#26303d;
+html[data-theme="dark"]{--bg:#0c0e12;--panel:#151a21;--ink:#edf2f8;--sub:#a3b0c1;--line:#26303d;
   --accent-bg:#1a222d;--truffle-900:#edf2f8;--truffle-600:#a3b0c1;--truffle-300:#54657a;
   --glass:linear-gradient(155deg,rgba(38,47,61,.58),rgba(20,26,35,.42) 55%,rgba(32,41,54,.52));
   --glass-strong:linear-gradient(155deg,rgba(48,59,75,.72),rgba(24,31,42,.56) 55%,rgba(40,49,63,.66));
@@ -896,11 +867,10 @@ body::before{background:
   --phone-line:rgba(255,255,255,.22);
   --phone-shadow:0 34px 74px rgba(0,0,0,.55),0 6px 20px rgba(0,0,0,.38),
     inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.06),
-    inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.06);
-}}
+    inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.06);}
 body{background:#f4f6f9}
 body::before{content:none}
-@media (prefers-color-scheme: dark){body{background:#0c0e12}}
+html[data-theme="dark"] body{background:#0c0e12}
 .ambient-canvas{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .ambient-canvas .orb{position:absolute;border-radius:50%;filter:blur(95px);will-change:transform}
 .ambient-canvas .orb-1{width:580px;height:580px;left:-150px;top:-170px;
@@ -916,24 +886,20 @@ body::before{content:none}
   from{transform:translate3d(0,0,0) scale(1)}
   50%{transform:translate3d(64px,44px,0) scale(1.12)}
   to{transform:translate3d(-44px,84px,0) scale(.94)}}
-@media (prefers-color-scheme: dark){
-  .ambient-canvas .orb-1{background:radial-gradient(circle at 35% 35%,rgba(59,98,150,.55),rgba(59,98,150,0) 70%)}
-  .ambient-canvas .orb-2{background:radial-gradient(circle at 40% 40%,rgba(71,85,105,.50),rgba(71,85,105,0) 70%)}
-  .ambient-canvas .orb-3{background:radial-gradient(circle at 40% 40%,rgba(76,81,150,.48),rgba(76,81,150,0) 70%)}
-}
+html[data-theme="dark"] .ambient-canvas .orb-1{background:radial-gradient(circle at 35% 35%,rgba(59,98,150,.55),rgba(59,98,150,0) 70%)}html[data-theme="dark"] .ambient-canvas .orb-2{background:radial-gradient(circle at 40% 40%,rgba(71,85,105,.50),rgba(71,85,105,0) 70%)}html[data-theme="dark"] .ambient-canvas .orb-3{background:radial-gradient(circle at 40% 40%,rgba(76,81,150,.48),rgba(76,81,150,0) 70%)}
 @media (prefers-reduced-motion: reduce){.ambient-canvas .orb{animation:none}}
 #introAnim{background:#f4f6f9}
 #introAnim .bg{fill:#f4f6f9}
-@media (prefers-color-scheme: dark){#introAnim{background:#0c0e12}#introAnim .bg{fill:#0c0e12}}
+html[data-theme="dark"] #introAnim{background:#0c0e12}html[data-theme="dark"] #introAnim .bg{fill:#0c0e12}
 /* glass surfaces: 32px blur over the ambient light */
 .chatwrap{-webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
 .sheetbody,.langmenu,.inputbar{-webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
 .iconbtn,.ghicon{box-shadow:0 6px 16px rgba(71,85,105,.13),inset 0 1px 0 rgba(255,255,255,.9)}
-@media (prefers-color-scheme: dark){.iconbtn,.ghicon{box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.26)}}
+html[data-theme="dark"] .iconbtn,html[data-theme="dark"] .ghicon{box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.26)}
 .cmdbar{background:rgba(255,255,255,.48);border-color:rgba(255,255,255,.75);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(71,85,105,.06)}
-@media (prefers-color-scheme: dark){.cmdbar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}}
+html[data-theme="dark"] .cmdbar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 /* intro: logo + slogan centered, install card centered under them */
 .intro{align-items:center;text-align:center;gap:22px}
 .intro .wordmark-logo{width:302px;max-width:84%;margin:0 auto}
@@ -956,7 +922,7 @@ body::before{content:none}
 .privacy{position:fixed;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;
   background:rgba(244,246,249,.42);
   -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
-@media (prefers-color-scheme: dark){.privacy{background:rgba(12,14,18,.52)}}
+html[data-theme="dark"] .privacy{background:rgba(12,14,18,.52)}
 .privacy[hidden]{display:none}
 html.privacy-open,body.privacy-open{overflow:hidden}
 .privacy-card{max-width:784px;margin:36px auto;padding:32px 42px 42px;border-radius:30px;
@@ -979,7 +945,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
 .privacy-card ul{margin:0 0 10px;padding-left:22px}
 .privacy-card li{margin:4px 0}
 .privacy-card a{color:var(--salmon-600);font-weight:700;overflow-wrap:anywhere}
-@media (prefers-color-scheme: dark){.privacy-card a{color:var(--salmon-300)}}
+html[data-theme="dark"] .privacy-card a{color:var(--salmon-300)}
 .privacy-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;color:var(--sub)}
 @media (max-width:640px){
@@ -1032,109 +998,85 @@ html.privacy-open,body.privacy-open{overflow:hidden}
    accent #7fd1a8, bad #ff9d94, warn #ffb86b on #3d2a12, highlight #7a5b12,
    buttons light background / dark text, sections separated by borders,
    placeholder #b8b8bf. Every text pair below is >= 4.5:1 on its ground. */
-@media (prefers-color-scheme: dark){
-  :root{--red:#ff9d94}
-  .inputbar{border-color:rgba(255,255,255,.30)}
-  .inputbar input::placeholder{color:#b8b8bf;opacity:1}
-  /* primary buttons: light salmon ground, dark text (white on salmon was 2.6:1) */
-  .send,.btn,.copybtn,.modepill.on,.chip:active,.step .n{
-    background:linear-gradient(145deg,#ffb27a,#ff9d5c);color:#3a1c05;
-    border-color:rgba(255,255,255,.55)}
-  .copybtn.done{background:linear-gradient(145deg,#9fe3c0,#7fd1a8);color:#0d2b1d}
-  .btn.sub{background:var(--glass-strong);color:var(--ink);border:1px solid #46586e}
-  .langopt:hover,.langopt:focus-visible{background:rgba(255,178,122,.18)}
-  .langopt .tick{color:var(--salmon-300)}
-  .privacy-close:hover{color:var(--salmon-300)}
-  /* confirm / waitlist cards: cold surfaces, bordered sections */
-  .scard{border-color:#46586e}
-  .scard .shead{background:linear-gradient(150deg,#263242,#1a232f);color:#edf2f8;
-    border-bottom:1px solid #46586e}
-  .kv .line{border-bottom-color:#3d4b5e}
-  .demo{background:#3d2a12;color:#ffb86b;border-color:#7a5a2e}
-  /* success receipt (inline-styled template): dark grounds, light buttons */
-  .receiptwrap>div{background:linear-gradient(160deg,#1c2634,#141b25)!important;
+html[data-theme="dark"]{--red:#ff9d94}html[data-theme="dark"] .inputbar{border-color:rgba(255,255,255,.30)}html[data-theme="dark"] .inputbar input::placeholder{color:#b8b8bf;opacity:1}html[data-theme="dark"] .send,html[data-theme="dark"] .btn,html[data-theme="dark"] .copybtn,html[data-theme="dark"] .modepill.on,html[data-theme="dark"] .chip:active,html[data-theme="dark"] .step .n{background:linear-gradient(145deg,#ffb27a,#ff9d5c);color:#3a1c05;
+    border-color:rgba(255,255,255,.55)}html[data-theme="dark"] .copybtn.done{background:linear-gradient(145deg,#9fe3c0,#7fd1a8);color:#0d2b1d}html[data-theme="dark"] .btn.sub{background:var(--glass-strong);color:var(--ink);border:1px solid #46586e}html[data-theme="dark"] .langopt:hover,html[data-theme="dark"] .langopt:focus-visible{background:rgba(255,178,122,.18)}html[data-theme="dark"] .langopt .tick{color:var(--salmon-300)}html[data-theme="dark"] .privacy-close:hover{color:var(--salmon-300)}html[data-theme="dark"] .scard{border-color:#46586e}html[data-theme="dark"] .scard .shead{background:linear-gradient(150deg,#263242,#1a232f);color:#edf2f8;
+    border-bottom:1px solid #46586e}html[data-theme="dark"] .kv .line{border-bottom-color:#3d4b5e}html[data-theme="dark"] .demo{background:#3d2a12;color:#ffb86b;border-color:#7a5a2e}html[data-theme="dark"] .receiptwrap>div{background:linear-gradient(160deg,#1c2634,#141b25)!important;
     color:#edf2f8!important;border-color:#46586e!important;
-    box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)!important}
-  .receiptwrap>div>div:first-child{background:linear-gradient(135deg,#1d4d38,#143626)!important;
-    color:#fff!important;border-bottom:1px solid #2e5c46}
-  .receiptwrap [style*="rgba(255,255,255,.16)"]{background:rgba(0,0,0,.28)!important;
-    border-color:rgba(255,255,255,.5)!important;color:#fff}
-  .receiptwrap [style*="border-bottom:1px solid #f0f0f0"]{border-bottom-color:#3d4b5e!important}
-  .receiptwrap [style*="color:#888"]{color:#b8c4d4!important}
-  .receiptwrap [style*="color:#2e7d4f"]{color:#7fd1a8!important}
-  .receiptwrap [style*="color:#c0392b"]{color:#ff9d94!important}
-  .receiptwrap a[style*="color:#1a1a1a"]{color:#7fd1a8!important}
-  .receiptwrap a[style*="text-align:center"]{background:#edf2f8!important;color:#141b25!important;
-    border-color:#edf2f8!important;box-shadow:none!important}
-  .receiptwrap [style*="rgba(238,242,239"]{background:#212c3a!important;color:#b8c4d4!important;
+    box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)!important}html[data-theme="dark"] .receiptwrap>div>div:first-child{background:linear-gradient(135deg,#1d4d38,#143626)!important;
+    color:#fff!important;border-bottom:1px solid #2e5c46}html[data-theme="dark"] .receiptwrap [style*="rgba(255,255,255,.16)"]{background:rgba(0,0,0,.28)!important;
+    border-color:rgba(255,255,255,.5)!important;color:#fff}html[data-theme="dark"] .receiptwrap [style*="border-bottom:1px solid #f0f0f0"]{border-bottom-color:#3d4b5e!important}html[data-theme="dark"] .receiptwrap [style*="color:#888"]{color:#b8c4d4!important}html[data-theme="dark"] .receiptwrap [style*="color:#2e7d4f"]{color:#7fd1a8!important}html[data-theme="dark"] .receiptwrap [style*="color:#c0392b"]{color:#ff9d94!important}html[data-theme="dark"] .receiptwrap a[style*="color:#1a1a1a"]{color:#7fd1a8!important}html[data-theme="dark"] .receiptwrap a[style*="text-align:center"]{background:#edf2f8!important;color:#141b25!important;
+    border-color:#edf2f8!important;box-shadow:none!important}html[data-theme="dark"] .receiptwrap [style*="rgba(238,242,239"]{background:#212c3a!important;color:#b8c4d4!important;
     border-color:#46586e!important}
-}
 /* ===== v38: phones (<=760px) one screen, no page scroll =====
-   The intro column becomes a compact header + one-line install strip and
+   The intro column becomes a roomy header + one-line install strip and
    the demo takes every remaining pixel; only the chat inside it scrolls.
-   Same nodes, re-laid-out: the GitHub icon, language button and privacy
-   link move up into the header row as small round glass buttons, the
-   install card collapses to its command bar, and the copyright tucks
-   under the slogan. Desktop and tablet layouts are untouched. */
+   Same nodes, re-laid-out: the GitHub icon and language button move up
+   into the header row as small round glass buttons, the install card
+   collapses to its command bar under the demo's input row, and the
+   copyright + privacy link sit in a small footer row below that.
+   Desktop/tablet untouched. */
 @media (max-width:760px){
   html,body{height:100dvh;overflow:hidden}
   body{overscroll-behavior:none}
   .layout{position:relative;display:flex;flex-direction:column;gap:0;align-items:stretch;
     height:100dvh;min-height:0;max-width:none;padding:0}
-  /* header: logo + slogan left, GitHub/language icons right, room to breathe.
-     Install strip and copyright/privacy live at the bottom of the window. */
+  /* header: small stacked logo + slogan on the left, icon buttons right */
   .intro{flex:0 0 auto;min-height:0;justify-content:flex-start;text-align:left;
     display:grid;grid-template-columns:auto minmax(0,1fr);
     grid-template-rows:36px;grid-template-areas:"logo slogan";
     column-gap:12px;row-gap:0;align-items:center;
     padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px}
-  .intro .wordmark-logo{grid-area:logo;width:clamp(50px,14vw,60px);max-width:none;margin:0}
+  .intro .wordmark-logo{grid-area:logo;width:clamp(48px,13vw,60px);max-width:none;margin:0}
+  /* right reserve = two 34px icons + 10px gap + 10px breathing room */
   .intro h1{grid-area:slogan;align-self:center;margin:0;padding:0 88px 0 0;
-    font-size:clamp(11.5px,3.3vw,15px);line-height:1.25;letter-spacing:0;text-align:left;
+    font-size:clamp(11.5px,3.3vw,15px);line-height:1.2;letter-spacing:0;text-align:left;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* copyright + privacy: bottom row of the window, not the top nav */
-  .intro .sitefoot{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;
-    height:calc(28px + env(safe-area-inset-bottom,0px));
-    padding:0 16px env(safe-area-inset-bottom,0px);
-    display:flex;align-items:center;justify-content:center;gap:18px;
+  /* copyright + privacy: small footer row at the very bottom, centered
+     as a pair; the chat foot reserves the whole bottom stack */
+  .intro .sitefoot{position:absolute;z-index:45;left:0;right:0;margin:0;
+    bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    height:28px;padding:0 16px;display:flex;align-items:center;
+    justify-content:center;gap:18px;
     font-size:11.5px;line-height:1.3;color:var(--sub)}
-  .intro .sitefoot>span{margin:0}
-  .layout .intro .sitefoot a[data-privacy]{position:static;width:auto;height:auto;
-    border:none;border-radius:0;display:inline;font-size:11.5px;font-weight:700;
-    color:var(--sub);pointer-events:auto;text-decoration:none;background:none;
-    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .layout .intro .sitefoot a[data-privacy]::before{content:none;display:none;background:none}
-  .intro .sitefoot a[data-privacy]:hover{text-decoration:underline}
+  .intro .sitefoot>span{margin-left:0}
+  .intro .sitefoot a[data-privacy]{position:static;width:auto;height:auto;
+    border-radius:0;display:inline;font-size:11.5px;color:var(--sub);
+    background:none;border:none;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .intro .sitefoot a[data-privacy]::before{content:none}
   .intro .sitefoot a[data-privacy]:focus-visible{outline:2px solid rgba(255,122,26,.65);outline-offset:2px}
-  /* header icon buttons: GitHub / language, 34px glass discs, 10px apart */
-  .intro .ghicon{position:fixed;z-index:45;width:34px;height:34px;
+  /* header icon buttons: GitHub / language, 34px glass discs, 10px apart,
+     16px from the right edge, centered on the 36px first row
+     (10px top padding + 18px half-row - 17px half-icon = 11px) */
+  .intro .ghicon{position:absolute;z-index:45;width:34px;height:34px;
     top:calc(11px + env(safe-area-inset-top,0px));right:60px}
   .intro .ghicon svg{width:19px;height:19px}
   /* the demo's backdrop-filter makes it the containing block, so the
-     language button is offset up by the fixed 54px header height */
+     language button is offset up from the demo's top edge: the header is
+     10+36+8 = 54px tall and the button sits 11px from the top,
+     hence top:-43px (safe-area cancels out on both sides) */
   .langwrap{position:absolute;z-index:45;top:-43px;right:16px}
   #langBtn{width:34px;height:34px;min-height:34px}
   #langBtn svg{width:19px;height:19px}
   .langmenu{left:auto;right:0;top:calc(100% + 8px);transform-origin:top right}
   .intro .ghicon::after,#langBtn::after{
     content:"";position:absolute;inset:-3px;border-radius:50%}
-  /* install strip: bottom of the window, above the copyright row */
-  .intro #introExtra{position:fixed;left:16px;right:16px;z-index:45;
-    bottom:calc(34px + env(safe-area-inset-bottom,0px));
-    width:auto;max-width:none;margin:0;text-align:left}
-  .intro .installbox{padding:0;background:none;border:none;box-shadow:none;border-radius:0;
-    -webkit-backdrop-filter:none;backdrop-filter:none}
-  .intro .installhead{display:block;height:0}
+  /* install strip under the demo's input row, above the © / privacy
+     footer: just the command bar, one line, 52px tall. The wrappers
+     dissolve (display:contents) so the GitHub icon stays anchored to
+     the header, the command bar to the bottom stack, and the footer
+     row to the very bottom — all against the layout box. */
+  .intro #introExtra,.intro .sec,.intro .installbox,.intro .installhead{display:contents}
   .intro .installhead b,.intro .installhint{display:none}
-  .intro .cmdbar{height:52px;padding:6px 6px 6px 14px;gap:8px;border-radius:999px;
+  .intro .cmdbar{position:absolute;z-index:45;left:16px;right:16px;
+    bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    height:52px;padding:6px 6px 6px 14px;gap:5px;border-radius:999px;
     background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
     -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
   .intro .copybtn{width:40px;height:40px;min-height:40px}
-  /* demo fills the rest; bottom padding reserves install strip + footer
-     (12 gap + 52 install + 6 gap + 28 footer = 98px); only chat scrolls */
+  /* demo fills the rest of the screen; only the chat scrolls */
   .chatwrap{flex:1 1 auto;min-height:0;width:100%;margin:0;position:static;overflow:visible;
-    border:none;border-radius:0;box-shadow:none;box-sizing:border-box;
-    padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+    border:none;border-radius:0;box-shadow:none}
   .chathead{flex:0 0 auto;position:static;margin:2px 16px 0;gap:6px}
   .headside{padding-top:12px;gap:6px}
   #infoBtn{display:none}
@@ -1143,70 +1085,106 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   #mascotBtn .mascot{width:52px;height:41px}
   .namepill{margin-top:-12px;padding:4px 12px 5px}
   .chat{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-    padding:10px 16px 14px;scrollbar-width:none}
+    padding:8px 16px 14px;scrollbar-width:none}
   .chat::-webkit-scrollbar{display:none}
-  .chatfoot{flex:0 0 auto;position:static;margin:0 16px}
+  /* bottom stack reserved under the input row: 12px gap + 52px install
+     strip + 6px gap + 28px © / privacy footer = 98px */
+  .chatfoot{flex:0 0 auto;position:static;
+    margin:0 16px calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .inputbar{padding:5px 5px 5px 16px}
   .inputbar input{font-size:16px;padding:7px 2px}
-  .homebar{margin-top:7px}
+  .homebar{display:none}
 }
-@media (max-width:760px) and (prefers-color-scheme:dark){
-  .intro .sitefoot a[data-privacy]{box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.26)}
-  .intro .sitefoot a[data-privacy]::before{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23edf2f8' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2 5 5.6v5.2c0 4.6 3 7.7 7 9.4 4-1.7 7-4.8 7-9.4V5.6Z'/%3E%3Cpath d='m9.2 11.8 2 2 3.6-3.9'/%3E%3C/svg%3E")}
-}
-
-/* ===== v39: mobile topnav (kana | slogan + reset/lang/GitHub/theme discs)
-   + install command pinned inside the chat, above Tabi's greeting.
-   The bottom install strip is gone on phones; desktop is untouched. */
-#pinBar{display:none}
+/* ===== v39: mobile topnav (wordmark | slogan + 4 glass icons) + pinned
+   install bar in the chat + manual light/dark toggle =====
+   Theme: html[data-theme] is set from the system on load (inline head
+   script) and flipped by the topnav sun/moon button; every former
+   prefers-color-scheme rule now keys off that attribute, so the whole
+   page — background, glass, chat, demo cards, logos — switches together.
+   Desktop keeps the left install card; pin bar + theme button are
+   mobile-only. */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+/* intro art follows the chosen theme too (its own style keys off the OS) */
+html[data-theme="dark"] #introAnim .bg{fill:#0c0e12}
+html[data-theme="dark"] #introAnim .heading,html[data-theme="dark"] #introAnim .ink-fill{fill:#f5efe8}
+html[data-theme="dark"] #introAnim .caption{fill:#e3d8cc}
+html[data-theme="dark"] #introAnim .sleep{fill:#d9c2af}
+html[data-theme="dark"] #introAnim .shadow{fill:#292624}
+html[data-theme="light"] #introAnim .bg{fill:#f4f6f9}
+html[data-theme="light"] #introAnim .heading,html[data-theme="light"] #introAnim .ink-fill{fill:#35302c}
+html[data-theme="light"] #introAnim .caption{fill:#6a6058}
+html[data-theme="light"] #introAnim .sleep{fill:#8a7261}
+html[data-theme="light"] #introAnim .shadow{fill:#e8dbcc}
+.m-wordmark{display:none}
 #themeBtn{display:none}
+.pinbar{display:none}
 @media (max-width:760px){
-  .intro{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;column-gap:8px}
-  .intro .wordmark-logo{width:60px;height:20px;object-fit:cover;object-position:50% 10%}
-  .intro h1{border-left:1px solid var(--line);padding:2px 132px 2px 10px;
-    font-size:clamp(10.5px,3.3vw,13.5px);line-height:1.25;
-    white-space:normal;overflow:visible;text-overflow:clip}
-  /* four 29px glass discs, 5px apart: reset / language / GitHub / theme */
-  #resetBtn{position:absolute;z-index:45;top:-41.5px;right:112px;
-    width:29px;height:29px;min-height:29px}
-  #resetBtn svg{width:16px;height:16px}
-  .langwrap{top:-41.5px;right:78px}
-  #langBtn{width:29px;height:29px;min-height:29px}
-  #langBtn svg{width:16px;height:16px}
-  .intro .ghicon{width:29px;height:29px;
-    top:calc(12.5px + env(safe-area-inset-top,0px));right:44px}
-  .intro .ghicon svg{width:16px;height:16px}
-  #themeBtn{display:grid;position:fixed;z-index:45;width:29px;height:29px;min-height:29px;
-    top:calc(12.5px + env(safe-area-inset-top,0px));right:10px}
-  #themeBtn svg{width:16px;height:16px}
+  /* topnav: タベタイ | slogan on the left, four round glass icons right
+     (restart, language, GitHub, theme). Buttons are repositioned nodes:
+     GitHub anchors to the layout, the other three to the chat window
+     (its backdrop-filter is their containing block), offset up into the
+     48px header. */
+  .intro{grid-template-areas:"word slogan";grid-template-rows:34px;column-gap:9px;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px}
+  .intro img.wordmark-logo{display:none!important}
+  .m-wordmark{grid-area:word;display:block;align-self:center;white-space:nowrap;
+    font-size:19px;font-weight:900;letter-spacing:.03em;line-height:1;color:var(--ink)}
+  .m-wordmark .ai{color:var(--orange)}
+  .intro h1{border-left:1px solid color-mix(in srgb,var(--sub) 42%,transparent);
+    padding:2px 164px 2px 10px;font-size:15px;font-weight:700;color:var(--ink);
+    text-overflow:clip}
+  .intro .ghicon,.langwrap,#resetBtn,#themeBtn{position:absolute;z-index:45}
+  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:34px;height:34px;min-height:34px}
+  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:18px;height:18px}
+  .intro .ghicon{top:calc(8px + env(safe-area-inset-top,0px));right:52px}
+  .langwrap{top:-40px;right:92px}
+  #resetBtn{top:-40px;right:132px}
+  #themeBtn{display:grid;top:-40px;right:12px}
   #themeBtn .ic-sun{display:none}
-  html[data-theme="dark"] #themeBtn .ic-sun{display:block}
+  html[data-theme="dark"] #themeBtn .ic-sun{display:block;color:#e8a13a}
   html[data-theme="dark"] #themeBtn .ic-moon{display:none}
-  #resetBtn::after,#themeBtn::after{
+  .intro .ghicon::after,#langBtn::after,#resetBtn::after,#themeBtn::after{
     content:"";position:absolute;inset:-3px;border-radius:50%}
-  /* install command: pinned bar inside the chat, above the greeting.
-     It sits outside the scrolling .chat, so it stays put (pinned). */
-  #pinBar{display:flex;align-items:center;gap:8px;flex:0 0 auto;
-    margin:8px 16px 2px;padding:5px 5px 5px 12px;border-radius:999px;
-    background:var(--glass-strong);border:1px solid var(--glass-line);
-    box-shadow:var(--glass-shadow);color:var(--ink);
-    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
-  #pinBar .pinic{flex:0 0 auto;display:grid;place-items:center;color:var(--salmon-600)}
-  #pinBar .pinic svg{width:15px;height:15px;display:block}
-  #pinBar .cmdtext{flex:1 1 auto;min-width:0}
-  #pinBar .copybtn{width:34px;height:34px;min-height:34px}
-  /* bottom install strip removed: only the GitHub disc (fixed above) and
-     the centered copyright/privacy footer remain from the intro column */
-  .intro #introExtra{position:static;width:auto;max-width:none;margin:0}
+  /* install command leaves the bottom strip; it lives in the pin bar */
   .intro .cmdbar{display:none}
-  .chatwrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-  .chat{padding-top:8px}
+  .chatfoot{margin:0 16px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* pinned install bar: fixed at the top of the chat, above the greeting,
+     messages scroll underneath it */
+  .pinbar{flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    margin:8px 14px 2px;padding:5px 5px 5px 12px;border-radius:999px;
+    background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
+  .pin-ic{flex:0 0 auto;display:grid;place-items:center;color:var(--orange-d)}
+  html[data-theme="dark"] .pin-ic{color:var(--salmon-300)}
+  .pin-ic svg{width:16px;height:16px;display:block}
+  .pinbar .cmdtext{font-size:13px}
+  .pinbar .copybtn{width:33px;height:33px;min-height:33px}
+  .pinbar .copybtn svg{width:15px;height:15px}
 }
-@media (max-width:760px) and (prefers-color-scheme:dark){
-  #pinBar .pinic{color:var(--salmon-300)}
+@media (max-width:430px){
+  .m-wordmark{font-size:17.5px}
+  .intro h1{padding-right:154px;font-size:14px}
+  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:32px;height:32px;min-height:32px}
+  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:17px;height:17px}
+  .intro .ghicon{top:calc(9px + env(safe-area-inset-top,0px));right:50px}
+  .langwrap{top:-39px;right:88px}
+  #resetBtn{top:-39px;right:126px}
+  #themeBtn{top:-39px;right:12px}
 }
-
+@media (max-width:380px){
+  .intro{padding-left:10px;padding-right:10px;column-gap:7px}
+  .m-wordmark{font-size:16px}
+  .intro h1{padding-left:8px;padding-right:141px}
+  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:30px;height:30px;min-height:30px}
+  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:16px;height:16px}
+  .intro .ghicon{top:calc(10px + env(safe-area-inset-top,0px));right:45px}
+  .langwrap{top:-38px;right:80px}
+  #resetBtn{top:-38px;right:115px}
+  #themeBtn{top:-38px;right:10px}
+  .pinbar{margin-left:12px;margin-right:12px;padding-left:10px;gap:6px}
+  .pinbar .copybtn{width:31px;height:31px;min-height:31px}
+}
 /* ===== v40: narrower centered pin bar, clean liquid-glass send/copy,
    mobile install-first flow (Tabi appears after the install copy) ===== */
 /* send + copy: same clean glass disc as the topnav buttons — translucent
@@ -1234,9 +1212,9 @@ html[data-theme="dark"] .copybtn.done{color:#0d2b1d;
 .installstep{display:none}
 @media (max-width:760px){
   /* pinned install bar: narrower and centered, one line, five languages */
-  #pinBar{width:min(88%,336px);margin:8px auto 2px;padding:4px 4px 4px 11px;gap:6px}
-  #pinBar .copybtn{width:32px;height:32px;min-height:32px}
-  #pinBar .copybtn svg{width:15px;height:15px}
+  .pinbar{width:min(88%,336px);margin:8px auto 2px;padding:4px 4px 4px 11px;gap:6px}
+  .pinbar .copybtn{width:32px;height:32px;min-height:32px}
+  .pinbar .copybtn svg{width:15px;height:15px}
   /* step 1: install first — Tabi, greeting, chips and input stay hidden
      until the install command is copied (step button or pin bar) */
   body.install-first .chathead .who{display:none}
@@ -1272,13 +1250,74 @@ html[data-theme="dark"] .copybtn.done{color:#0d2b1d;
     to{opacity:1;transform:translateY(0)}}
 }
 @media (max-width:380px){
-  #pinBar{width:min(90%,336px)}
+  .pinbar{width:min(90%,336px)}
   .installcard{width:min(90%,336px)}
 }
 @media (prefers-reduced-motion:reduce){
   body.installed .chathead .who,body.installed .chat{animation:none}
   .send,.copybtn{transition:none}
 }
+
+/* ===== v41: install really is step 1 on phones =====
+   No Tabi intro overlay and no pinned bar before installing: the first
+   screen is the install step; copying the command reveals Tabi, the
+   greeting, and the pinned install bar above it. The pin bar and the
+   install card share one narrower, centered width. Send / copy are
+   clean glass discs matching the topnav icons; the install action
+   itself is a solid salmon pill so step 1 reads as the primary tap. */
+@media (max-width:760px){
+  #introAnim{display:none}
+  body.install-first .pinbar{display:none}
+  .pinbar{width:min(84%,324px);margin:8px auto 2px;padding:4px 4px 4px 11px}
+  .pinbar .copybtn{width:34px;height:34px;min-height:34px}
+  .installcard{width:min(84%,324px)}
+  body.installed .pinbar{animation:tabiFadeUp .5s ease both}
+  .send{width:40px;height:40px;min-height:40px;flex:0 0 auto}
+  .installbtn{color:#fff;background:linear-gradient(145deg,var(--salmon-300),var(--salmon-500));
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 10px 22px rgba(224,94,11,.30),inset 0 1px 0 rgba(255,255,255,.85)}
+  .installbtn:hover{color:#fff;background:linear-gradient(145deg,var(--salmon-300),var(--salmon-500))}
+  .installbtn.done{color:#14532d;
+    background:linear-gradient(145deg,rgba(190,242,208,.94),rgba(134,239,172,.85))}
+  html[data-theme="dark"] .installbtn{color:#3a1c05;
+    background:linear-gradient(145deg,#ffb27a,#ff9d5c)}
+  html[data-theme="dark"] .installbtn:hover{color:#3a1c05;
+    background:linear-gradient(145deg,#ffb27a,#ff9d5c)}
+  html[data-theme="dark"] .installbtn.done{color:#0d2b1d;
+    background:linear-gradient(145deg,#9fe3c0,#7fd1a8)}
+}
+@media (max-width:380px){
+  .pinbar,.installcard{width:min(86%,324px)}
+}
+@media (prefers-reduced-motion:reduce){
+  body.installed .pinbar{animation:none}
+}
+
+/* ===== v42: the chat window itself is the first screen (phones) =====
+   Entering shows the chat page as usual — topnav, pinned install
+   command at the top of the chat, empty conversation, input bar —
+   except Tabi is not there yet: no avatar, no name pill, no greeting.
+   Pressing the install command's copy button brings Tabi in (pop-in
+   at the head), and only then does Tabi speak: typing dots, then the
+   greeting and suggestion chips. The pin bar stays above the greeting.
+   No separate install card / step screen. */
+@media (max-width:760px){
+  .installstep{display:none!important}
+  /* chat window visible from the start; only Tabi is absent */
+  body.install-first .chat{display:flex}
+  body.install-first .chatfoot{display:block}
+  body.install-first .pinbar{display:flex}
+  /* input waits for Tabi: present as part of the chat window, muted */
+  body.install-first .inputbar{opacity:.55}
+  /* Tabi pops in at the head once installed; greeting fades up after */
+  body.installed .chathead .who{animation:tabiAppear .55s cubic-bezier(.2,1.4,.4,1) both}
+  body.installed .chat .row,body.installed .chat .chips{animation:tabiFadeUp .45s ease both}
+}
+@media (prefers-reduced-motion:reduce){
+  body.installed .chathead .who,body.installed .chat .row,
+  body.installed .chat .chips{animation:none}
+}
+
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
 <body class="install-first">
@@ -1369,9 +1408,9 @@ html[data-theme="dark"] .copybtn.done{color:#0d2b1d;
   <aside class="intro">
     <img class="logo logo-light wordmark-logo" src="__TABETAI_IMG_1__" alt="tabetai タベタイ">
     <img class="logo logo-dark wordmark-logo" src="__TABETAI_IMG_2__" alt="tabetai タベタイ">
+    <span class="m-wordmark" aria-hidden="true">タベタ<span class="ai">イ</span></span>
     <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div id="introExtra"></div>
-    <button class="iconbtn" id="themeBtn" type="button" aria-label="深淺色切換" title="深淺色切換"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg></button>
   </aside>
   <main class="chatwrap">
     <div class="chathead">
@@ -1388,18 +1427,10 @@ html[data-theme="dark"] .copybtn.done{color:#0d2b1d;
       </div>
       <div class="headside right">
         <button class="iconbtn" id="resetBtn" type="button" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A8 8 0 1 1 4 13"/><path d="M4 3.8v4.2h4.2"/></svg></button>
+        <button class="iconbtn" id="themeBtn" type="button" aria-label="切換深色" title="切換深色"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.6A8.4 8.4 0 1 1 10.4 4a6.8 6.8 0 0 0 9.6 9.6Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg></button>
       </div>
     </div>
-    <div id="pinBar" role="note"></div>
-    <div class="installstep" id="installStep">
-      <div class="installcard">
-        <span class="step-pill">第一步</span>
-        <h2 class="step-title">先安裝 Tabetai</h2>
-        <p class="step-desc">複製安裝指令，貼給你的 Muse。安裝好，Tabi 就會出現跟你打招呼。</p>
-        <div class="step-cmd"><code class="cmdtext">安裝 Tabetai：https://github.com/wayneclub/tabetai</code></div>
-        <button class="copybtn installbtn" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai" data-label="複製" data-copied="已複製" aria-label="複製安裝指令"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span><span class="install-label">複製安裝指令</span></button>
-      </div>
-    </div>
+    <div class="pinbar" id="pinBar"><span class="pin-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.8 6.2 2.8 2.8H6.9l2.9-2.8Z"/><path d="M12 12.5v8"/></svg></span><code class="cmdtext" id="pinCmd">安裝 Tabetai：https://github.com/wayneclub/tabetai</code><button class="copybtn" id="pinCopy" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai" data-label="複製" data-copied="已複製" aria-label="複製"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
@@ -1779,7 +1810,10 @@ function initMascots(){
   hb.insertAdjacentHTML('afterbegin',mascotSVG(false));
   hb.onclick=function(){mascotReact(hb)}}
 function playIntro(){
-  var ov=document.getElementById('introAnim'),cap=document.getElementById('introCaptionText'),
+  var ov=document.getElementById('introAnim');
+  /* phones: step 1 is installing — no Tabi intro before that */
+  if(window.innerWidth<=760){if(ov)ov.remove();return}
+  var cap=document.getElementById('introCaptionText'),
       skip=document.getElementById('introSkip'),timers=[];
   skip.textContent=x().skip;
   if(cap)cap.textContent=x().caption;
@@ -1935,20 +1969,16 @@ function localizeCard(html){
     ['alt','title','aria-label'].forEach(function(a){
       var v=el.getAttribute(a);if(v)el.setAttribute(a,locText(v.trim()))})});
   return tpl.innerHTML}
-function genCard(cardHTML,label,shop){cardHTML=expandDemoImgs(localizeCard(cardHTML));var w=document.createElement('div');w.className='row';
-  /* One shadow stylesheet for both schemes (media query, so cards follow a
-     live OS theme switch too). Light glass is unchanged; the dark block
-     applies the v37 palette: accent #7fd1a8, bad #ff9d94, warn #ffb86b on
-     #3d2a12, highlight #7a5b12, light buttons with dark text, bordered
-     sections. All text pairs >= 4.5:1. */
-  var glass='<style>'
+var cardStyleEls=[];
+function cardGlass(){var dark=document.documentElement.dataset.theme==='dark';
+  return '<style>'
     +'.card{background:linear-gradient(160deg,rgba(255,255,255,.84),rgba(255,255,255,.58))!important;-webkit-backdrop-filter:blur(22px) saturate(1.55);backdrop-filter:blur(22px) saturate(1.55);border:1px solid rgba(255,255,255,.92)!important;border-radius:26px!important;box-shadow:0 18px 40px rgba(74,60,45,.15),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5)!important}'
     +'.badge,.badge-fire{background:rgba(36,33,30,.52)!important;-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.5)}'
     +'.favbtn,.tag,.pill,.avchip{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px) saturate(1.45);backdrop-filter:blur(12px) saturate(1.45);border:1px solid rgba(255,255,255,.88)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(74,60,45,.07)}'
     +'.avchip.sel{background:linear-gradient(145deg,#ffa25e,#ff7a1a)!important;color:#fff!important;border-color:rgba(255,255,255,.75)!important}'
     +'.planbox,.revsum,.availbox{background:rgba(255,255,255,.46)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45);backdrop-filter:blur(14px) saturate(1.45);border:1px solid rgba(255,255,255,.75);border-radius:18px!important}'
     +'.orig{background:linear-gradient(150deg,rgba(64,58,54,.9),rgba(36,33,30,.86))!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:999px!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 22px rgba(36,33,30,.24),inset 0 1px 0 rgba(255,255,255,.5)}'
-    +'@media (prefers-color-scheme:dark){'
+    +(dark?'':'@media (prefers-color-scheme:dark) and (max-width:0px){')
     +':host{--hatch-widget-text:#edf2f8;--hatch-widget-muted:#b8c4d4;--hatch-widget-border:#46586e;--hatch-widget-surface:#18202b;--hatch-widget-surface-muted:#212c3a}'
     +'.card{--c-ink:#edf2f8;--c-muted:#b8c4d4;--c-line:#46586e;--c-surface:#18202b;--c-soft:#212c3a;--c-accent:#7fd1a8;--c-accent-bg:#173528;--c-warn:#ffb86b;--c-warn-bg:#3d2a12;--c-hl:#7a5b12;--c-hl-warn:#5c2b26;--c-bad:#ff9d94;color:#edf2f8;background:linear-gradient(160deg,#1c2634,#141b25)!important;border:1px solid #46586e!important;border-radius:26px!important;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)!important}'
     +'.badge,.badge-fire{background:rgba(10,14,20,.78)!important;border:1px solid rgba(255,255,255,.45);color:#fff}'
@@ -1985,13 +2015,23 @@ function genCard(cardHTML,label,shop){cardHTML=expandDemoImgs(localizeCard(cardH
     +'[style*="color:#9fd8bb"]{color:#7fd1a8!important}'
     +'.fallbackcard{background:#18202b!important;color:#edf2f8!important;border-color:#46586e!important}'
     +'.fallbackcard>div>div:last-child{color:#b8c4d4!important}'
-    +'}</style>';
+    +(dark?'':'}')+'</style>'}
+function genCard(cardHTML,label,shop){cardHTML=expandDemoImgs(localizeCard(cardHTML));var w=document.createElement('div');w.className='row';
+  /* One shadow stylesheet for both schemes, keyed off html[data-theme]
+     (system by default, topnav toggle on mobile); live cards are
+     refreshed in setTheme(). Light glass is unchanged; the dark block
+     applies the v37 palette: accent #7fd1a8, bad #ff9d94, warn #ffb86b on
+     #3d2a12, highlight #7a5b12, light buttons with dark text, bordered
+     sections. All text pairs >= 4.5:1. */
+
+  var glass=cardGlass();
   w.innerHTML=avatarHTML()+'<div class="genwrap" role="group" aria-label="'+esc(label)+'"></div>';
   chat.appendChild(w);
   var host=w.querySelector('.genwrap');
   var root=host.attachShadow?host.attachShadow({mode:'open'}):host;
   root.innerHTML=cardHTML+glass;
-  if(window.applyThemeStyles)applyThemeStyles(root);
+  var stEls=root.querySelectorAll?root.querySelectorAll('style'):[];
+  if(stEls.length)cardStyleEls.push(stEls[stEls.length-1]);
   if(shop){state.cardSel=state.cardSel||{};state.favs=state.favs||{};
     root.querySelectorAll('.avchip').forEach(function(c){c.addEventListener('click',function(){
       root.querySelectorAll('.avchip.sel').forEach(function(o){o.classList.remove('sel')});
@@ -2227,9 +2267,8 @@ function applyLang(){document.documentElement.lang=lang;
   syncLangMenu();
   document.getElementById('introTitle').innerHTML=t().introTitle;
   document.getElementById('introExtra').innerHTML=t().sections;
-  renderPinBar();syncInstallStep();syncThemeLabel();
   document.getElementById('sheetContent').innerHTML='<img class="logo logo-light wordmark-logo sheet-logo" src="__TABETAI_IMG_1__" alt="tabetai タベタイ"><img class="logo logo-dark wordmark-logo sheet-logo" src="__TABETAI_IMG_2__" alt="tabetai タベタイ">'+t().sections;
-  fitCmd();
+  syncPin();syncInstallStep();fitCmd();fitSlogan();syncThemeBtn();
   var ib=document.getElementById('infoBtn');ib.setAttribute('aria-label',t().info);ib.title=t().info;
   var sc=document.getElementById('sheetClose');if(sc)sc.textContent=t().close;
   var ic=document.getElementById('introCaptionText');if(ic)ic.textContent=x().caption;
@@ -2237,74 +2276,23 @@ function applyLang(){document.documentElement.lang=lang;
   if(document.getElementById('modePills'))initModePills();
   var pp=document.getElementById('privacyPage');if(pp&&!pp.hidden)renderPrivacy()}
 
-
-/* pinned install bar (phones): pin icon + one-line command + copy button,
-   rebuilt from the current language's install section on every switch */
-function renderPinBar(){
-  var bar=document.getElementById('pinBar');if(!bar)return;
-  var tmp=document.createElement('div');tmp.innerHTML=t().sections;
-  var code=tmp.querySelector('.cmdtext'),btn=tmp.querySelector('.copybtn');
-  if(!code||!btn){bar.innerHTML='';return}
-  bar.innerHTML='<span class="pinic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 7 3.5 3.5H6.5L10 11Z"/><path d="M12 14.5V21"/></svg></span>'
-    +'<code class="cmdtext">'+code.textContent+'</code>'
-    +'<button class="copybtn" type="button" data-copy="'+btn.getAttribute('data-copy')
-    +'" data-label="'+btn.getAttribute('data-label')+'" data-copied="'+btn.getAttribute('data-copied')
-    +'" aria-label="'+btn.getAttribute('data-label')+'">'+btn.innerHTML+'</button>'}
-/* theme: default follows the OS; the topnav disc flips the whole page.
-   Every prefers-color-scheme rule (main styles, intro SVG, demo-card
-   shadow styles) is rewritten to an always/never width query, so the
-   manual choice wins over the OS in both directions. */
-var THEME_LABELS={'zh-TW':'深淺色切換','zh-CN':'深浅色切换','en':'Toggle dark / light',
-  'ja':'ダーク／ライト切替','ko':'다크/라이트 전환'};
-var themeManual=false,themeNow=null;
-function themeCSS(css,theme){
-  return css.replace(/\(prefers-color-scheme:\s*dark\)/g,
-      theme==='dark'?'(min-width:0px)':'(max-width:-1px)')
-    .replace(/\(prefers-color-scheme:\s*light\)/g,
-      theme==='light'?'(min-width:0px)':'(max-width:-1px)')}
-function applyThemeStyles(root){
-  if(!themeNow||!root||!root.querySelectorAll)return;
-  root.querySelectorAll('style').forEach(function(el){
-    if(el._origCSS==null)el._origCSS=el.textContent;
-    el.textContent=themeCSS(el._origCSS,themeNow)})}
-function syncThemeLabel(){
-  var b=document.getElementById('themeBtn');if(!b)return;
-  var label=THEME_LABELS[lang]||THEME_LABELS.en;
-  b.setAttribute('aria-label',label);b.title=label}
-function applyTheme(theme){
-  themeNow=theme;
-  document.documentElement.dataset.theme=theme;
-  document.documentElement.style.colorScheme=theme;
-  applyThemeStyles(document);
-  document.querySelectorAll('.genwrap').forEach(function(h){
-    if(h.shadowRoot)applyThemeStyles(h.shadowRoot)});
-  syncThemeLabel()}
-(function(){
-  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-  applyTheme(mq&&mq.matches?'dark':'light');
-  if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){
-    if(!themeManual)applyTheme(e.matches?'dark':'light')});
-  var b=document.getElementById('themeBtn');
-  if(b)b.onclick=function(){themeManual=true;
-    applyTheme(themeNow==='dark'?'light':'dark')}})();
-
 /* install command: one line at any width — shrink font just enough to fit */
-function fitSlogan(){
-  var el=document.getElementById('introTitle');if(!el)return;
-  if(window.innerWidth>760){el.style.fontSize='';return}
-  var size=Math.min(13.5,Math.max(10.5,window.innerWidth*0.033));
-  el.style.fontSize=size+'px';
-  while(el.scrollHeight>size*1.7&&size>10.5){size=Math.max(10.5,size-0.5);el.style.fontSize=size+'px'}}
 function fitCmd(){
-  fitSlogan();
   document.querySelectorAll('.copybtn').forEach(function(b){
     if(!b.title)b.title=b.getAttribute('data-label')});
   document.querySelectorAll('.cmdtext').forEach(function(el){
     if(!el.clientWidth)return;
     var size=13.5;el.style.fontSize=size+'px';
     while(el.scrollWidth>el.clientWidth&&size>7){size-=0.5;el.style.fontSize=size+'px'}})}
-window.addEventListener('resize',fitCmd);
-function restart(){interacted=false;chat.innerHTML='';state={};setMode('idle');bot(t().welcome);scenarioChips()}
+window.addEventListener('resize',function(){fitCmd();fitSlogan()});
+function restart(){interacted=false;chat.innerHTML='';state={};setMode('idle');
+  /* phones, before installing: the chat window is there but Tabi is
+     not — no greeting until the install command is pressed */
+  if(window.innerWidth<=760&&!installRevealed){setChatEnabled(false);return}
+  setChatEnabled(true);bot(t().welcome);scenarioChips()}
+function setChatEnabled(on){
+  var inp=document.getElementById('input'),sb=document.getElementById('sendBtn');
+  if(inp)inp.disabled=!on;if(sb)sb.disabled=!on}
 document.getElementById('inputForm').addEventListener('submit',function(e){e.preventDefault();
   var inp=document.getElementById('input');var v=inp.value.trim();if(!v)return;inp.value='';interacted=true;handleText(v)});
 document.getElementById('resetBtn').onclick=restart;
@@ -2422,6 +2410,51 @@ document.getElementById('privacyPage').addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!document.getElementById('privacyPage').hidden)closePrivacy()});
 
+/* pinned install bar (mobile): mirrors the install card's command and
+   copy labels, so it stays in sync across all five languages */
+function syncPin(){
+  var src=document.querySelector('#introExtra .cmdtext'),
+      srcBtn=document.querySelector('#introExtra .copybtn'),
+      pin=document.getElementById('pinCmd'),pinBtn=document.getElementById('pinCopy');
+  if(!src||!srcBtn||!pin||!pinBtn)return;
+  pin.textContent=src.textContent;
+  ['data-copy','data-label','data-copied'].forEach(function(a){
+    pinBtn.setAttribute(a,srcBtn.getAttribute(a))});
+  pinBtn.classList.remove('done');
+  pinBtn.setAttribute('aria-label',srcBtn.getAttribute('data-label'));
+  pinBtn.title=srcBtn.getAttribute('data-label')}
+/* mobile slogan: one line, never truncated — shrink just enough to fit
+   beside the wordmark and the four topnav icons, in every language */
+function fitSlogan(){
+  var h=document.getElementById('introTitle');if(!h)return;
+  if(window.innerWidth>760){h.style.fontSize='';return}
+  var size=window.innerWidth>430?15:14;h.style.fontSize=size+'px';
+  while(h.scrollWidth>h.clientWidth&&size>8.5){size-=0.5;h.style.fontSize=size+'px'}}
+/* light/dark: follows the system until the topnav toggle is tapped */
+var themeManual=false;
+var THEME_LABEL={'zh-TW':['切換深色','切換淺色'],'zh-CN':['切换深色','切换浅色'],
+  en:['Switch to dark mode','Switch to light mode'],
+  ja:['ダークモードに切替','ライトモードに切替'],
+  ko:['다크 모드로 전환','라이트 모드로 전환']};
+function syncThemeBtn(){var b=document.getElementById('themeBtn');if(!b)return;
+  var dark=document.documentElement.dataset.theme==='dark';
+  var lab=(THEME_LABEL[lang]||THEME_LABEL.en)[dark?1:0];
+  b.setAttribute('aria-label',lab);b.title=lab;
+  b.setAttribute('aria-pressed',dark?'true':'false')}
+function setTheme(th){document.documentElement.dataset.theme=th;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+    m.content=th==='dark'?'#0c0e12':'#f4f6f9'});
+  cardStyleEls=cardStyleEls.filter(function(el){return el.isConnected});
+  var css=cardGlass().replace(/^<style>/,'').replace(/<\/style>$/,'');
+  cardStyleEls.forEach(function(el){el.textContent=css});
+  syncThemeBtn()}
+document.getElementById('themeBtn').onclick=function(){themeManual=true;
+  setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
+if(window.matchMedia){var themeMq=matchMedia('(prefers-color-scheme: dark)');
+  var onSystemTheme=function(e){if(!themeManual)setTheme(e.matches?'dark':'light')};
+  if(themeMq.addEventListener)themeMq.addEventListener('change',onSystemTheme);
+  else if(themeMq.addListener)themeMq.addListener(onSystemTheme)}
+
 /* ===== v40 install-first flow (phones): step 1 is installing Tabetai;
    copying the install command (step button or pinned bar) reveals Tabi,
    who then greets and starts the conversation. Pin bar stays on top. */
@@ -2449,15 +2482,18 @@ function syncInstallStep(){
 var installRevealed=false;
 function revealTabi(){
   if(installRevealed)return;installRevealed=true;
+  /* 1) the copy check shows on the pinned install command,
+     2) Tabi appears at the head of the chat window,
+     3) then Tabi speaks: typing dots, greeting, suggestion chips */
   setTimeout(function(){
     document.body.classList.remove('install-first');
     document.body.classList.add('installed');
-    fitCmd()},650)}
+    setChatEnabled(true);fitCmd();setMode('happy',1500);
+    setTimeout(function(){
+      typing(750,'wait').then(function(){
+        setMode('happy',1800);bot(t().welcome);scenarioChips()})},600)},450)}
 document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('.copybtn'):null;if(!btn)return;
-  if(btn.classList.contains('installbtn')){
-    var lab=btn.querySelector('.install-label');
-    if(lab)lab.textContent=btn.getAttribute('data-copied')}
   if(window.innerWidth<=760)revealTabi()});
 
 initLangMenu();applyLang();initMascots();initModePills();restart();playIntro();
