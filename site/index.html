@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/logo-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/logo-icon.svg">
-<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmZmZmYiLCAiZGVzY3JpcHRpb24iOiAi5oOz5ZCD77yM5bCx6KiC5b6X5Yiw44CC5pel5pys6aSQ5buz5pCc5bCL6IiH6KiC5L2N5Yqp55CGIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJpY29ucyI6IFt7InB1cnBvc2UiOiAiYW55IiwgInNpemVzIjogIjE5MngxOTIiLCAic3JjIjogImFuZHJvaWQtY2hyb21lLTE5MngxOTIucG5nIiwgInR5cGUiOiAiaW1hZ2UvcG5nIn0sIHsicHVycG9zZSI6ICJhbnkiLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJzcmMiOiAiYW5kcm9pZC1jaHJvbWUtNTEyeDUxMi5wbmciLCAidHlwZSI6ICJpbWFnZS9wbmcifSwgeyJwdXJwb3NlIjogImFueSIsICJzaXplcyI6ICIxMDI0eDEwMjQiLCAic3JjIjogImljb24tMTAyNC5wbmciLCAidHlwZSI6ICJpbWFnZS9wbmcifV0sICJsYW5nIjogInpoLUhhbnQiLCAibmFtZSI6ICJ0YWJldGFpIiwgInNob3J0X25hbWUiOiAidGFiZXRhaSIsICJzdGFydF91cmwiOiAiLi4vIiwgInRoZW1lX2NvbG9yIjogIiNmZmZmZmYifQ==">
+<link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tabetai">
 <meta property="og:title" content="tabetai">
@@ -965,7 +965,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   border:1px solid var(--glass-line);box-shadow:var(--glass-shadow)}
 .privacy-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .privacy-top .privacy-logo{width:148px;height:auto;aspect-ratio:960/360;object-fit:contain}
-.privacy-close{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;
+.privacy-close{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
   color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
   -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
 .privacy-close:hover{color:var(--salmon-600)}
@@ -1028,7 +1028,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .copybtn svg{width:16px;height:16px}
 }
 </style>
-<link rel="manifest" href="site.webmanifest"><script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){var els=(root.querySelectorAll?root.querySelectorAll('[src],[href]'):[]);els.forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
+<script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
 <body>
 <div class="ambient-canvas" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
 <div id="introAnim" role="dialog" aria-label="tabetai">
@@ -1153,7 +1153,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
     <div class="privacy-top">
       <img class="logo logo-light privacy-logo" src="__TABETAI_IMG_6__" alt="tabetai タベタイ">
       <img class="logo logo-dark privacy-logo" src="__TABETAI_IMG_7__" alt="tabetai タベタイ">
-      <button class="privacy-close" id="privacyClose" type="button">關閉</button>
+      <button class="privacy-close" id="privacyClose" type="button" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <div id="privacyContent"></div>
   </div>
@@ -1973,7 +1973,7 @@ document.addEventListener('click',function(e){
 /* ===== privacy page: written for this site, all five languages ===== */
 var PRIVACY={
 'zh-TW':{title:'隱私政策',updated:'最後更新：2026 年 12 月 22 日',close:'關閉',sections:[
-['1. 適用範圍','<p>本政策適用於 tabetai 官方網站與互動示範頁，以及你安裝在自己 Muse 裡的 tabetai 技能。tabetai 由 WayneClub 提供，協助你搜尋日本餐廳，並透過 Tabelog 完成訂位。tabetai 與 Tabelog 之間沒有合作或隸屬關係。</p>'],
+['1. 適用範圍','<p>本政策適用於 tabetai 官方網站與互動示範頁，以及你安裝在自己 Muse（你的個人 AI 助理工作環境）裡的 tabetai 技能。tabetai 由 WayneClub 提供，協助你搜尋日本餐廳，並透過 Tabelog 完成訂位。tabetai 與 Tabelog 之間沒有合作或隸屬關係。</p>'],
 ['2. 沒有 tabetai 伺服器與帳號','<p>WayneClub 不營運接收你訂位資料的後端伺服器。tabetai 在你自己的 Muse 工作區裡運作，沒有 tabetai 帳號，你的訂位紀錄也不會上傳給 WayneClub。店名、日期、人數、金額與訂位編號都屬於你的隱私，只留在你的 Muse 裡。</p>'],
 ['3. 你在對話中提供的資料','<p>為了找餐廳與訂位，你可能會在對話中提供：</p><ul><li>地點、料理、日期、時間、人數與預算</li><li>座位偏好、用餐目的、備註與過敏或忌口資訊</li><li>訂位需要的姓名與電話（僅在 Tabelog 帳號尚未綁定、確實需要時才會詢問）</li></ul>'],
 ['4. 儲存在你工作區的資料','<p>收藏餐廳、候補監測、座位偏好、訂位資訊與餐廳資料快取，會儲存在你自己的 Muse 工作區，讓你之後查詢、變更或取消訂位。這些資料不會傳送給 WayneClub。你可以隨時請你的 Muse 顯示或刪除它們；解除安裝 tabetai 時，資料檔案可能仍會保留，如需一併移除，請一併請 Muse 刪除。</p>'],
@@ -1982,10 +1982,10 @@ var PRIVACY={
 ['7. 第三方服務','<p>使用 tabetai 時可能涉及以下第三方，各自依其隱私政策處理資料：</p><ul><li><b>Tabelog</b>：餐廳搜尋、空位、訂位、取消、變更與 V 點數</li><li><b>GitHub</b>：安裝檔案下載與本網站託管；GitHub 可能記錄 IP 位址與瀏覽器資訊</li><li><b>Google 地圖與行事曆</b>：僅在你點按相關連結時，地址或訂位資訊才會包含在連結中傳送</li><li><b>Muse 平台</b>：你的對話由 Muse 依其政策處理</li></ul>'],
 ['8. 本網站與互動示範','<p>示範頁中的餐廳、地址、電話與照片皆為虛構，不會真的訂位。你在示範頁輸入的內容只留在頁面中，不會傳送給 WayneClub。本頁不設定廣告或分析用 Cookie；語言依你的瀏覽器設定判斷，你在頁面上切換的語言只保存在頁面記憶體中，重新整理後即回復。</p>'],
 ['9. 資料分享','<p>WayneClub 不出售或出租你的個人資料。你的資料只會在完成搜尋與訂位所需的範圍內傳送給上述第三方，或在法律要求時依法提供。</p>'],
-['10. 你的選擇與權利','<p>你可以隨時請你的 Muse 查看、更正或刪除儲存在工作區的資料，也可以透過 tabetai 變更或取消訂位。Tabelog 帳號內的資料，請透過 Tabelog 本身管理。如對本政策有疑問，歡迎透過 <a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub 專案頁</a> 與我們聯繫。</p>'],
+['10. 你的選擇與權利','<p>你可以隨時請你的 Muse 查看、更正或刪除儲存在工作區的資料，也可以透過 tabetai 變更或取消訂位。Tabelog 帳號內的資料，請透過 Tabelog 本身管理。如對本政策有疑問，歡迎透過 <a href="https://github.com/wayneclub/tabetai/issues" target="_blank" rel="noopener">GitHub Issues</a> 與我們聯繫、回報問題。</p>'],
 ['11. 安全與政策變更','<p>請妥善保管你的 Muse 與 Tabelog 帳號，不要在對話中傳送密碼或完整卡號。本政策如有變更，會更新本頁內容與上方日期；重大變更會在本頁明顯標示。</p>']]},
 'zh-CN':{title:'隐私政策',updated:'最后更新：2026 年 12 月 22 日',close:'关闭',sections:[
-['1. 适用范围','<p>本政策适用于 tabetai 官方网站与互动演示页，以及你安装在自己 Muse 里的 tabetai 技能。tabetai 由 WayneClub 提供，帮助你搜索日本餐厅，并通过 Tabelog 完成订位。tabetai 与 Tabelog 之间没有合作或隶属关系。</p>'],
+['1. 适用范围','<p>本政策适用于 tabetai 官方网站与互动演示页，以及你安装在自己 Muse（你的个人 AI 助理工作环境）里的 tabetai 技能。tabetai 由 WayneClub 提供，帮助你搜索日本餐厅，并通过 Tabelog 完成订位。tabetai 与 Tabelog 之间没有合作或隶属关系。</p>'],
 ['2. 没有 tabetai 服务器与账号','<p>WayneClub 不运营接收你订位资料的后端服务器。tabetai 在你自己的 Muse 工作区里运作，没有 tabetai 账号，你的订位记录也不会上传给 WayneClub。店名、日期、人数、金额与订位编号都属于你的隐私，只留在你的 Muse 里。</p>'],
 ['3. 你在对话中提供的资料','<p>为了找餐厅与订位，你可能会在对话中提供：</p><ul><li>地点、料理、日期、时间、人数与预算</li><li>座位偏好、用餐目的、备注与过敏或忌口信息</li><li>订位需要的姓名与电话（仅在 Tabelog 账号尚未绑定、确实需要时才会询问）</li></ul>'],
 ['4. 存储在你工作区的资料','<p>收藏餐厅、候补监测、座位偏好、订位信息与餐厅资料缓存，会存储在你自己的 Muse 工作区，让你之后查询、变更或取消订位。这些资料不会传送给 WayneClub。你可以随时请你的 Muse 显示或删除它们；卸载 tabetai 时，资料文件可能仍会保留，如需一并移除，请一并请 Muse 删除。</p>'],
@@ -1994,10 +1994,10 @@ var PRIVACY={
 ['7. 第三方服务','<p>使用 tabetai 时可能涉及以下第三方，各自依其隐私政策处理资料：</p><ul><li><b>Tabelog</b>：餐厅搜索、空位、订位、取消、变更与 V 点数</li><li><b>GitHub</b>：安装文件下载与本网站托管；GitHub 可能记录 IP 地址与浏览器信息</li><li><b>Google 地图与日历</b>：仅在你点击相关链接时，地址或订位信息才会包含在链接中传送</li><li><b>Muse 平台</b>：你的对话由 Muse 依其政策处理</li></ul>'],
 ['8. 本网站与互动演示','<p>演示页中的餐厅、地址、电话与照片皆为虚构，不会真的订位。你在演示页输入的内容只留在页面中，不会传送给 WayneClub。本页不设置广告或分析用 Cookie；语言依你的浏览器设置判断，你在页面上切换的语言只保存在页面内存中，刷新后即恢复。</p>'],
 ['9. 资料分享','<p>WayneClub 不出售或出租你的个人资料。你的资料只会在完成搜索与订位所需的范围内传送给上述第三方，或在法律要求时依法提供。</p>'],
-['10. 你的选择与权利','<p>你可以随时请你的 Muse 查看、更正或删除存储在工作区的资料，也可以通过 tabetai 变更或取消订位。Tabelog 账号内的资料，请通过 Tabelog 本身管理。如对本政策有疑问，欢迎通过 <a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub 项目页</a> 与我们联系。</p>'],
+['10. 你的选择与权利','<p>你可以随时请你的 Muse 查看、更正或删除存储在工作区的资料，也可以通过 tabetai 变更或取消订位。Tabelog 账号内的资料，请通过 Tabelog 本身管理。如对本政策有疑问，欢迎通过 <a href="https://github.com/wayneclub/tabetai/issues" target="_blank" rel="noopener">GitHub Issues</a> 与我们联系、回报问题。</p>'],
 ['11. 安全与政策变更','<p>请妥善保管你的 Muse 与 Tabelog 账号，不要在对话中传送密码或完整卡号。本政策如有变更，会更新本页内容与上方日期；重大变更会在本页明显标示。</p>']]},
 'en':{title:'Privacy Policy',updated:'Last updated: December 22, 2026',close:'Close',sections:[
-['1. Scope','<p>This policy covers the tabetai website and interactive demo, and the tabetai skill you install in your own Muse. tabetai is provided by WayneClub and helps you find restaurants in Japan and book through Tabelog. tabetai is not affiliated with Tabelog.</p>'],
+['1. Scope','<p>This policy covers the tabetai website and interactive demo, and the tabetai skill you install in your own Muse (your personal AI assistant workspace). tabetai is provided by WayneClub and helps you find restaurants in Japan and book through Tabelog. tabetai is not affiliated with Tabelog.</p>'],
 ['2. No tabetai server or account','<p>WayneClub does not operate a backend server that receives your booking data. tabetai runs inside your own Muse workspace. There is no tabetai account, and your booking records are never uploaded to WayneClub. Restaurant names, dates, party sizes, amounts, and booking numbers are your private information and stay in your Muse.</p>'],
 ['3. What you share in chat','<p>To search and book, you may share in conversation:</p><ul><li>Area, cuisine, date, time, party size, and budget</li><li>Seating preferences, occasion, notes, allergies, and foods you avoid</li><li>The name and phone number for the booking, only when they are not already saved in your Tabelog account and are actually needed</li></ul>'],
 ['4. What is stored in your workspace','<p>Favorite restaurants, waitlist monitoring, seating preferences, booking details, and cached restaurant data are stored in your own Muse workspace so you can look up, change, or cancel bookings later. This data is not sent to WayneClub. You can ask your Muse to show or delete it at any time. Uninstalling tabetai may leave the data files behind; ask your Muse to delete those too if you want them gone.</p>'],
@@ -2006,10 +2006,10 @@ var PRIVACY={
 ['7. Third-party services','<p>Using tabetai may involve these third parties, each handling data under its own privacy policy:</p><ul><li><b>Tabelog</b>: restaurant search, availability, booking, cancellation, changes, and V points</li><li><b>GitHub</b>: install downloads and hosting of this website; GitHub may log IP addresses and browser information</li><li><b>Google Maps and Calendar</b>: address or booking details are included in the link only when you tap it</li><li><b>The Muse platform</b>: your conversations are handled by Muse under its policies</li></ul>'],
 ['8. This website and demo','<p>The restaurants, addresses, phone numbers, and photos in the demo are fictional, and no real booking is made. What you type in the demo stays in the page and is not sent to WayneClub. This page sets no advertising or analytics cookies. Language follows your browser settings, and a language you pick on the page is kept only in page memory and resets on reload.</p>'],
 ['9. Sharing','<p>WayneClub does not sell or rent your personal data. Your data is shared only as described above, as needed to search and book, or where required by law.</p>'],
-['10. Your choices and rights','<p>You can ask your Muse at any time to view, correct, or delete data stored in your workspace, and you can change or cancel a booking through tabetai. Data inside your Tabelog account is managed through Tabelog itself. Questions about this policy are welcome on the <a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub project page</a>.</p>'],
+['10. Your choices and rights','<p>You can ask your Muse at any time to view, correct, or delete data stored in your workspace, and you can change or cancel a booking through tabetai. Data inside your Tabelog account is managed through Tabelog itself. Questions about this policy are welcome via <a href="https://github.com/wayneclub/tabetai/issues" target="_blank" rel="noopener">GitHub Issues</a>, where you can also report a problem.</p>'],
 ['11. Security and changes','<p>Keep your Muse and Tabelog accounts secure, and never send passwords or full card numbers in chat. If this policy changes, this page and the date above will be updated, and significant changes will be clearly noted here.</p>']]},
 'ja':{title:'プライバシーポリシー',updated:'最終更新：2026年12月22日',close:'閉じる',sections:[
-['1. 適用範囲','<p>本ポリシーは、tabetai 公式サイトとインタラクティブデモ、およびあなた自身の Muse にインストールする tabetai スキルに適用されます。tabetai は WayneClub が提供し、日本のレストラン検索と Tabelog 経由の予約をお手伝いします。tabetai と Tabelog の間に提携・資本関係はありません。</p>'],
+['1. 適用範囲','<p>本ポリシーは、tabetai 公式サイトとインタラクティブデモ、およびあなた自身の Muse（あなたのパーソナル AI アシスタントのワークスペース）にインストールする tabetai スキルに適用されます。tabetai は WayneClub が提供し、日本のレストラン検索と Tabelog 経由の予約をお手伝いします。tabetai と Tabelog の間に提携・資本関係はありません。</p>'],
 ['2. tabetai のサーバーもアカウントもありません','<p>WayneClub は、あなたの予約データを受け取るバックエンドサーバーを運用していません。tabetai はあなた自身の Muse ワークスペース内で動作します。tabetai アカウントはなく、予約記録が WayneClub にアップロードされることもありません。店名、日付、人数、金額、予約番号はあなたのプライベートな情報であり、あなたの Muse の中だけに残ります。</p>'],
 ['3. チャットで共有する情報','<p>検索と予約のために、会話の中で次の情報を共有することがあります。</p><ul><li>エリア、料理ジャンル、日付、時間、人数、予算</li><li>席の希望、利用目的、備考、アレルギーや苦手な食材</li><li>予約に必要な氏名と電話番号（Tabelog アカウントに未登録で、実際に必要な場合のみお聞きします）</li></ul>'],
 ['4. ワークスペースに保存される情報','<p>お気に入りのお店、キャンセル待ちの監視、席の希望、予約情報、レストラン情報のキャッシュは、後で予約の確認・変更・キャンセルができるよう、あなた自身の Muse ワークスペースに保存されます。これらの情報が WayneClub に送られることはありません。いつでも Muse に表示や削除を依頼できます。tabetai をアンインストールしてもデータファイルが残る場合があります。完全に消したい場合は、Muse にその削除も依頼してください。</p>'],
@@ -2018,10 +2018,10 @@ var PRIVACY={
 ['7. 第三者サービス','<p>tabetai の利用には、次の第三者が関わる場合があります。各社はそれぞれのプライバシーポリシーに基づいて情報を取り扱います。</p><ul><li><b>Tabelog</b>：レストラン検索、空席確認、予約、キャンセル、変更、Vポイント</li><li><b>GitHub</b>：インストールファイルのダウンロードと本サイトのホスティング。GitHub は IP アドレスやブラウザ情報を記録する場合があります</li><li><b>Google マップとカレンダー</b>：リンクをタップした場合にのみ、住所や予約情報がリンクに含まれて送られます</li><li><b>Muse プラットフォーム</b>：あなたの会話は Muse のポリシーに基づいて取り扱われます</li></ul>'],
 ['8. 本サイトとデモについて','<p>デモ内のレストラン、住所、電話番号、写真はすべて架空のもので、実際の予約は行われません。デモに入力した内容はページ内だけに留まり、WayneClub に送られることはありません。本ページは広告・分析用 Cookie を設定しません。言語はブラウザ設定に従い、ページ上で切り替えた言語はページメモリ内だけに保持され、再読み込みでリセットされます。</p>'],
 ['9. 情報の共有','<p>WayneClub があなたの個人情報を販売・貸与することはありません。あなたの情報は、上記のとおり検索と予約に必要な範囲でのみ共有されるか、法律で求められる場合に提供されます。</p>'],
-['10. あなたの選択と権利','<p>ワークスペースに保存された情報は、いつでも Muse に確認・修正・削除を依頼でき、予約の変更やキャンセルも tabetai から行えます。Tabelog アカウント内の情報は Tabelog 自体で管理してください。本ポリシーに関する質問は <a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub プロジェクトページ</a> へお寄せください。</p>'],
+['10. あなたの選択と権利','<p>ワークスペースに保存された情報は、いつでも Muse に確認・修正・削除を依頼でき、予約の変更やキャンセルも tabetai から行えます。Tabelog アカウント内の情報は Tabelog 自体で管理してください。本ポリシーに関する質問や問題の報告は <a href="https://github.com/wayneclub/tabetai/issues" target="_blank" rel="noopener">GitHub Issues</a> へお寄せください。</p>'],
 ['11. セキュリティとポリシーの変更','<p>Muse と Tabelog のアカウントを安全に管理し、パスワードやカード番号全体をチャットで送らないでください。本ポリシーを変更する場合は、本ページと上記の日付を更新し、重要な変更は本ページで明確にお知らせします。</p>']]},
 'ko':{title:'개인정보 처리방침',updated:'최종 업데이트: 2026년 12월 22일',close:'닫기',sections:[
-['1. 적용 범위','<p>이 방침은 tabetai 공식 웹사이트와 인터랙티브 데모, 그리고 본인의 Muse에 설치하는 tabetai 스킬에 적용됩니다. tabetai는 WayneClub이 제공하며, 일본 레스토랑 검색과 Tabelog를 통한 예약을 돕습니다. tabetai와 Tabelog 사이에는 제휴나 소속 관계가 없습니다.</p>'],
+['1. 적용 범위','<p>이 방침은 tabetai 공식 웹사이트와 인터랙티브 데모, 그리고 본인의 Muse(본인의 개인 AI 비서 워크스페이스)에 설치하는 tabetai 스킬에 적용됩니다. tabetai는 WayneClub이 제공하며, 일본 레스토랑 검색과 Tabelog를 통한 예약을 돕습니다. tabetai와 Tabelog 사이에는 제휴나 소속 관계가 없습니다.</p>'],
 ['2. tabetai 서버와 계정이 없습니다','<p>WayneClub은 예약 데이터를 받는 백엔드 서버를 운영하지 않습니다. tabetai는 본인의 Muse 워크스페이스 안에서 동작합니다. tabetai 계정은 없으며, 예약 기록이 WayneClub에 업로드되지도 않습니다. 가게 이름, 날짜, 인원, 금액, 예약 번호는 본인의 개인정보이며 본인의 Muse 안에만 남습니다.</p>'],
 ['3. 채팅에서 공유하는 정보','<p>검색과 예약을 위해 대화 중 다음 정보를 공유할 수 있습니다.</p><ul><li>지역, 요리 종류, 날짜, 시간, 인원, 예산</li><li>좌석 선호, 방문 목적, 메모, 알레르기나 피하는 음식</li><li>예약에 필요한 이름과 전화번호(Tabelog 계정에 저장되어 있지 않고 실제로 필요한 경우에만 묻습니다)</li></ul>'],
 ['4. 워크스페이스에 저장되는 정보','<p>즐겨찾기 가게, 빈자리 대기 모니터링, 좌석 선호, 예약 정보, 레스토랑 정보 캐시는 나중에 예약을 조회·변경·취소할 수 있도록 본인의 Muse 워크스페이스에 저장됩니다. 이 정보는 WayneClub에 전송되지 않습니다. 언제든 Muse에게 표시나 삭제를 요청할 수 있습니다. tabetai를 제거해도 데이터 파일이 남을 수 있으니, 완전히 지우려면 Muse에게 그 파일 삭제도 요청하세요.</p>'],
@@ -2030,7 +2030,7 @@ var PRIVACY={
 ['7. 제3자 서비스','<p>tabetai 사용에는 다음 제3자가 관련될 수 있으며, 각 회사는 자체 개인정보 처리방침에 따라 정보를 처리합니다.</p><ul><li><b>Tabelog</b>: 레스토랑 검색, 빈자리 확인, 예약, 취소, 변경, V 포인트</li><li><b>GitHub</b>: 설치 파일 다운로드와 이 웹사이트 호스팅. GitHub은 IP 주소와 브라우저 정보를 기록할 수 있습니다</li><li><b>Google 지도와 캘린더</b>: 링크를 눌렀을 때만 주소나 예약 정보가 링크에 포함되어 전송됩니다</li><li><b>Muse 플랫폼</b>: 대화 내용은 Muse의 정책에 따라 처리됩니다</li></ul>'],
 ['8. 이 웹사이트와 데모','<p>데모 속 레스토랑, 주소, 전화번호, 사진은 모두 가상의 것이며 실제 예약은 이루어지지 않습니다. 데모에 입력한 내용은 페이지 안에만 머물고 WayneClub에 전송되지 않습니다. 이 페이지는 광고·분석용 쿠키를 설정하지 않습니다. 언어는 브라우저 설정을 따르며, 페이지에서 바꾼 언어는 페이지 메모리 안에만 유지되고 새로고침하면 초기화됩니다.</p>'],
 ['9. 정보 공유','<p>WayneClub은 개인정보를 판매하거나 대여하지 않습니다. 정보는 위에 설명한 대로 검색과 예약에 필요한 범위에서만 공유되거나, 법률이 요구할 때 제공됩니다.</p>'],
-['10. 선택과 권리','<p>워크스페이스에 저장된 정보는 언제든 Muse에게 조회·수정·삭제를 요청할 수 있고, 예약 변경과 취소도 tabetai로 할 수 있습니다. Tabelog 계정 안의 정보는 Tabelog 자체에서 관리하세요. 이 방침에 대한 문의는 <a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub 프로젝트 페이지</a>로 보내 주세요.</p>'],
+['10. 선택과 권리','<p>워크스페이스에 저장된 정보는 언제든 Muse에게 조회·수정·삭제를 요청할 수 있고, 예약 변경과 취소도 tabetai로 할 수 있습니다. Tabelog 계정 안의 정보는 Tabelog 자체에서 관리하세요. 이 방침에 대한 문의나 문제 신고는 <a href="https://github.com/wayneclub/tabetai/issues" target="_blank" rel="noopener">GitHub Issues</a>로 보내 주세요.</p>'],
 ['11. 보안과 방침 변경','<p>Muse와 Tabelog 계정을 안전하게 관리하고, 비밀번호나 전체 카드 번호를 채팅으로 보내지 마세요. 이 방침이 바뀌면 이 페이지와 위 날짜를 업데이트하고, 중요한 변경은 이 페이지에 명확히 표시합니다.</p>']]}
 };
 function renderPrivacy(){var P=PRIVACY[lang]||PRIVACY.en;
@@ -2040,7 +2040,7 @@ function renderPrivacy(){var P=PRIVACY[lang]||PRIVACY.en;
     +P.sections.map(function(s){return '<h3>'+s[0]+'</h3>'+s[1]}).join('')
     +'<div class="privacy-foot"><span>© 2026 WayneClub · tabetai</span>'
     +'<a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></div>';
-  document.getElementById('privacyClose').textContent=P.close}
+  var pc=document.getElementById('privacyClose');pc.setAttribute('aria-label',P.close);pc.title=P.close}
 var privacyReturnFocus=null;
 function openPrivacy(){renderPrivacy();var pg=document.getElementById('privacyPage');
   privacyReturnFocus=document.activeElement;pg.hidden=false;pg.scrollTop=0;
