@@ -598,21 +598,27 @@ class HotPepperCatalog:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid or not self._use_web:
             return []
-        try:
-            html = self._web_fetch(f"{WEB_BASE}/str{sid}/course/", locale)
-            return parse_courses(html, sid)
-        except Exception:
-            return []
+        html = self._web_fetch(f"{WEB_BASE}/str{sid}/course/", locale)
+        return parse_courses(html, sid)
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid or not self._use_web:
             return {"menus": []}
-        try:
-            html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
-            return {"menus": parse_menus(html)}
-        except Exception:
-            return {"menus": []}
+        html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
+        return {"menus": parse_menus(html)}
+
+    def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
+        """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""
+        sid = venue.get("id") or hotpepper_id(venue.get("url"))
+        if not sid or not self._use_web:
+            return None
+        cdt = day.replace("-", "")[:6]
+        rdt = day.replace("-", "")[:8]
+        params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": "", "SP": sid})
+        cal_url = f"{WEB_BASE}/CSP/psi060/ajaxCalendar?{params}"
+        html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
+        return parse_calendar(html).get(rdt)
 
     def availability_slots(
         self,
@@ -623,21 +629,8 @@ class HotPepperCatalog:
         *,
         target_time: str | None = None,
     ) -> list[str]:
-        sid = venue.get("id") or hotpepper_id(venue.get("url"))
-        if not sid or not self._use_web:
-            return []
-        cdt = day.replace("-", "")[:6]
-        rdt = day.replace("-", "")[:8]
-        params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": "", "SP": sid})
-        cal_url = f"{WEB_BASE}/CSP/psi060/ajaxCalendar?{params}"
-        try:
-            html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
-            marks = parse_calendar(html)
-            mark = marks.get(rdt, "")
-            if mark in ("◎", "○", "△"):
-                return [target_time] if target_time else ["17:00", "18:00", "19:00", "20:00"]
-        except Exception:
-            pass
+        """Hot Pepper ajaxCalendar only reports date-level marks, never per-hour slots."""
+        self.calendar_mark(venue, day, people)
         return []
 
     def enrich(
@@ -753,7 +746,7 @@ def detail(args, *, catalog: HotPepperCatalog | None = None) -> dict:
 
 
 def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
-    """Pre-check Hot Pepper calendar availability and course deadlines (never submits)."""
+    """Pre-check Hot Pepper date-level calendar availability and course deadlines (never submits)."""
     cat = catalog or HotPepperCatalog()
     url = getattr(args, "url", None)
     sid = getattr(args, "id", None) or hotpepper_id(url)
@@ -763,24 +756,32 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     people = getattr(args, "people", 2) or 2
     wanted = getattr(args, "time", None)
     rdt = args.date.replace("-", "")[:8]
-    times = cat.availability_slots({"id": sid}, args.date, people, locale, target_time=wanted)
+    mark = cat.calendar_mark({"id": sid}, args.date, people)
+    date_available = mark in ("◎", "○", "△")
     course_list = cat.courses({"id": sid}, locale)
-    slots = [{"time": t, "form_url": f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"} for t in times]
-    matched = next((s for s in slots if s["time"] == wanted), None) if wanted else (slots[0] if slots else None)
+    form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
+    note = (
+        f"當天有位（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
+        if date_available
+        else "當天無線上空位或未開放，請於官方頁面確認。Pre-check only: nothing was booked."
+    )
     return {
         "provider": "hotpepper",
         "id": sid,
         "date": args.date,
         "time": wanted,
         "people": people,
-        "slots": slots,
-        "slot_available": bool(matched) if wanted else bool(slots),
-        "form_url": (matched or {}).get("form_url") or f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}",
+        "calendar_mark": mark,
+        "date_available": date_available,
+        "slots": [],
+        "slot_available": None if date_available else False,
+        "availability_status": "date_only" if date_available else "unavailable",
+        "form_url": form_url,
         "form": {
             "plans": course_list,
             "reserve_limits": [c["reserve_limit"] for c in course_list if c.get("reserve_limit")],
             "login_required": True,
             "guest_booking_supported": False,
         },
-        "note": "Pre-check only: nothing was booked. Log in with Recruit ID inside Muse browser at form_url to submit.",
+        "note": note,
     }

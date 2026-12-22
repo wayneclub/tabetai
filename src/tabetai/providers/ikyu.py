@@ -704,15 +704,12 @@ class IkyuCatalog:
     def _fetch_plans(self, vid: str) -> dict:
         if not self._graphql:
             return {"courses": [], "seat_only_plans": []}
-        try:
-            payload = self._graphql(
-                _GQL_SEARCH_PLANS,
-                {"restaurantId": vid, "searchInput": {}},
-                restaurant_id=vid,
-            )
-            return parse_plans(payload, vid)
-        except Exception:
-            return {"courses": [], "seat_only_plans": []}
+        payload = self._graphql(
+            _GQL_SEARCH_PLANS,
+            {"restaurantId": vid, "searchInput": {}},
+            restaurant_id=vid,
+        )
+        return parse_plans(payload, vid)
 
     def search(self, query: SearchQuery) -> list[dict]:
         terms = [t for t in (query.area, query.keyword, query.genre) if t]

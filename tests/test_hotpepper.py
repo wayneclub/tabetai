@@ -135,9 +135,10 @@ class HotPepperWebAndApiTest(unittest.TestCase):
             ),
             catalog=cat,
         )
-        self.assertTrue(vac["available"])
-        self.assertEqual(vac["availability_status"], "available")
-        self.assertEqual(vac["matches"][0]["available_times"], ["19:00"])
+        self.assertFalse(vac["available"])
+        self.assertEqual(vac["availability_status"], "unknown")
+        self.assertEqual(vac["availability_reason"], "slots_not_listed")
+        self.assertEqual(cat.calendar_mark({"id": "J000000001"}, tomorrow.isoformat(), 2), "◎")
 
     def test_authorized_api_mode_with_fixture(self):
         payload = _load_fixture("gourmet_search.json")
@@ -206,8 +207,9 @@ class HotPepperCliTest(unittest.TestCase):
                 ["tabetai", "vacancy", "--url", "https://www.hotpepper.jp/strJ000000001/", "--date", tomorrow.isoformat(), "--time", "19:00"],
             ), patch("sys.stdout", buf):
                 cli.main()
-            vacancy_out = json.loads(buf.getvalue())
-            self.assertTrue(vacancy_out["available"])
+            vac_out = json.loads(buf.getvalue())
+            self.assertFalse(vac_out["available"])
+            self.assertEqual(vac_out["availability_reason"], "slots_not_listed")
 
             buf = io.StringIO()
             with patch.object(
@@ -218,5 +220,9 @@ class HotPepperCliTest(unittest.TestCase):
                 cli.main()
             bc_out = json.loads(buf.getvalue())
             self.assertEqual(bc_out["provider"], "hotpepper")
-            self.assertTrue(bc_out["slot_available"])
+            self.assertTrue(bc_out["date_available"])
+            self.assertEqual(bc_out["calendar_mark"], "○")
+            self.assertIsNone(bc_out["slot_available"])
+            self.assertEqual(bc_out["availability_status"], "date_only")
+            self.assertEqual(bc_out["slots"], [])
             self.assertEqual(len(bc_out["form"]["plans"]), 1)
