@@ -47,7 +47,7 @@ conversation and ask for restaurants in your language.
 - User facing languages: Traditional Chinese, Simplified Chinese,
   English, Japanese, and Korean.
 
-Tabelog is the only live provider. TableCheck is planned.
+Tabelog is the default provider. TableCheck, Ikyu and Hot Pepper are chosen with `--provider` or by URL.
 
 ## Limits and privacy
 

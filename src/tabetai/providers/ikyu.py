@@ -7,6 +7,7 @@ import urllib.parse
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import browser_http
+from tabetai.providers.cooldown import optional
 
 BASE = "https://restaurant.ikyu.com"
 ALLOWED_HOSTS = {"restaurant.ikyu.com"}
@@ -727,7 +728,8 @@ class IkyuCatalog:
         if query.vacancy_date and self._graphql:
             people = int(query.people or 2)
             for row in rows[:5]:
-                row["available_times"] = self.availability_slots(row, query.vacancy_date, people, query.locale)
+                row["available_times"], _ = optional(
+                    lambda: self.availability_slots(row, query.vacancy_date, people, query.locale), [])
         return rows
 
     def detail(self, url: str, locale: str = "tw") -> dict:
@@ -737,7 +739,9 @@ class IkyuCatalog:
         canon = canonical_url(vid)
         page = self._fetch(canon, locale)
         info = parse_detail(page, canon, locale)
-        plans = self._fetch_plans(vid)
+        plans, read = optional(lambda: self._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
+        if not read:
+            info["read_failed"] = ["courses"]
         info["courses"] = plans["courses"]
         info["seat_only_plans"] = plans["seat_only_plans"]
         info["course_count"] = len(plans["courses"])
@@ -857,7 +861,7 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     plan_id = getattr(args, "plan_id", None)
     times = cat.availability_slots({"id": vid}, args.date, people, locale)
-    plans = cat._fetch_plans(vid)
+    plans, plans_read = optional(lambda: cat._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
     slots = [
         {
             "time": t,
@@ -882,6 +886,7 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "slots": slots,
         "slot_available": bool(matched) if wanted else None,
         "form_url": form_url,
+        **({} if plans_read else {"read_failed": ["courses"]}),
         "form": {
             "plans": plans["courses"] + plans["seat_only_plans"],
             "seat_only_offered": bool(plans["seat_only_plans"]),

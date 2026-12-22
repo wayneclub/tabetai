@@ -91,15 +91,17 @@ class SuccessCardCalendarTest(unittest.TestCase):
         self.assertNotIn("訂位人", _render(BASE))
 
     def test_docs_device_only(self):
-        self.assertIn("paired-device only", SKILL)
-        self.assertIn("calendar.events.create", SKILL)
-        self.assertIn("never persisted", SKILL)
-        self.assertIn("session-only", SKILL)
-        self.assertIn("no .ics/Google fallback", SKILL)
-        self.assertIn("paired-device only", FLOW)
-        self.assertIn("Settings", FLOW)
+        # FLOW owns the policy, the booking reference the call parameters.
+        for marker in ("only calendar path", "calendar.events.create",
+                       "calendar.search", "never persisted"):
+            self.assertIn(marker, SKILL, marker)
+        flow = " ".join(FLOW.split())
+        for marker in ("paired-device only", "session-only", "hitl_denied",
+                       "never a second event", "never attach an .ics",
+                       "Muse Settings > Devices", "never delete a guessed one"):
+            self.assertIn(marker, flow, marker)
         self.assertIn("Calendar status line only", DESIGN)
-        self.assertIn("no paired device or calendar", DESIGN)
+        self.assertIn("Muse Settings > Devices", " ".join(DESIGN.split()))
         self.assertNotIn("calendar_feed.py", SKILL)
         self.assertFalse((ROOT / "src/tabetai/calendar/feed.py").exists())
         self.assertFalse((ROOT / "integrations/muse/bin/calendar_feed.py").exists())

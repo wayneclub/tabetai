@@ -109,7 +109,7 @@ def _wait_load(path):
     return _load_json(path, {"waitlist": []})
 
 
-def waitlist(args, *, check_availability):
+def waitlist(args, *, check_availability, describe_failure=lambda error: {"error": str(error)}):
     """Seat watchlist: add/list/check/remove. check reports availability over
     plain HTTP and never books by itself; waitlist consent is upfront
     auto-book authorization, so when seats open the agent books immediately
@@ -150,9 +150,13 @@ def waitlist(args, *, check_availability):
                                 "availability_reason": "date has passed in Japan time",
                                 "booking_url": None, "action": "expired_remove_watch"})
                 continue
-            r = check_availability(argparse.Namespace(name=x.get("name"), url=x.get("url"), id=None,
-                        area=x.get("area"), date=x["date"], time=x.get("time"),
-                        people=x.get("people") or 2, locale=args.locale))
+            try:
+                r = check_availability(argparse.Namespace(name=x.get("name"), url=x.get("url"), id=None,
+                            area=x.get("area"), date=x["date"], time=x.get("time"),
+                            people=x.get("people") or 2, locale=args.locale))
+            except OSError as error:  # one provider's failure must not stop the other watches
+                r = {"available": False, "availability_status": "unknown",
+                     "availability_reason": "provider_error", "limited": describe_failure(error)}
             x["last_checked_available"] = r["available"]
             x["last_checked_status"] = r["availability_status"]
             results.append({"index": i, "name": x.get("name"), "date": x["date"],
@@ -160,6 +164,8 @@ def waitlist(args, *, check_availability):
                             "available": r["available"], "availability_status": r["availability_status"],
                             "availability_reason": r["availability_reason"], "booking_url": r.get("booking_url"),
                             "action": "book_immediately_then_notify" if r["available"] else "keep_watching"})
+            if r.get("limited"):
+                results[-1]["limited"] = r["limited"]
         _fav_save(path, data)
         return {"checked": len(results), "results": results,
                 "note": "Availability only — this check never books. Under the "

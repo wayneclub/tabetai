@@ -1,0 +1,386 @@
+"""One choice covers ranks 1-10. Five cards are delivered first, then the rest."""
+from argparse import Namespace
+from pathlib import Path
+import json
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from unittest import TestCase
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import test_host_latency as base
+from tabetai.application.host_exchange import RunFailed, check_reply, finish, next_cards
+from tabetai.application.recommendation import recommend
+from tabetai.presentation.muse.compare import _write_compare
+from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.providers import tabelog
+
+
+class Host:
+    """Answers with `pick(decision)` and records everything it was asked."""
+
+    def __init__(self, pick):
+        self.pick, self.asked = pick, {}
+
+    def publish(self, name, data):
+        self.asked[name] = data
+
+    def receive(self, name, limit):
+        if name == "reply" and "decision" in self.asked:
+            decision = self.asked["decision"]
+            ids = self.pick(decision)
+            read = {c["id"] for c in decision["candidates"] if c.get("reviews_sample")}
+            return {"selection": ids, "translations": {},
+                    "summaries": {str(i): f"Shop {i + 1} 好吃" for i in ids[:decision["show"]] if i in read}}
+        asked = self.asked["text"]
+        out = [k for k, v in asked["summaries"].items() if (v.get("diet") or {}).get("allergy")]
+        keep = [k for k in asked["summaries"] if k not in out][:asked.get("show")]
+        return {"summaries": {k: f"補寫 {asked['summaries'][k]['name']}" for k in keep}, "translations": {},
+                **({"leave_out": out} if "show" in asked else {})}
+
+
+class PassCase(TestCase):
+    def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None, **options):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        read = []
+
+        def details(args):
+            read.append(int(args.url.rstrip("/").rsplit("/", 1)[1]))
+            return (detail or base.OverlapTest.detail)(args)
+
+        args = Namespace(**dict(dict(
+            area="Ueno", genre="ramen", keyword=None, limit=5, lang="zh-TW", locale="tw", date=None, time=None,
+            people=2, meal=None, budget=None, out_dir=out or tmp.name, regional_alternatives=True,
+            muse_once=chosen is None, next_batch=chosen is None, muse_assist=True), **options))
+        catalog = tabelog.TabelogCatalog(
+            search_fn=lambda q: {"results": rows or [base.row(i) for i in range(1, shops + 1)], "has_next": False},
+            detail_fn=details)
+        with patch.object(catalog, "menus", side_effect=base.OverlapTest.menus), \
+                patch.object(catalog, "recommendation_photos", return_value={}):
+            result = recommend(args, selector=(lambda _: self.fail("extra call")) if chosen is None else None,
+                               assist=host, catalog=catalog, render_card=_render_card,
+                               write_compare=_write_compare, chosen=chosen, first_rank=first_rank)
+        return result, read
+
+
+class NextFiveTest(PassCase):
+    def test_every_eligible_restaurant_is_offered_but_only_seven_are_read_first(self):
+        host = Host(lambda d: list(range(d["count"])))
+        result, read = self.run_pass(host)
+        decision = host.asked["decision"]
+        self.assertEqual((len(decision["candidates"]), decision["count"], decision["show"]), (20, 10, 5))
+        self.assertEqual(sorted(read), list(range(1, 8)))
+        self.assertNotIn("text", host.asked)
+        self.assertEqual([r["rank"] for r in result["restaurants"]], [1, 2, 3, 4, 5])
+        self.assertEqual([r["name"] for r in result["next_rows"]], [f"Shop {i}" for i in range(6, 11)])
+
+    def test_host_may_leave_out_unsuitable_restaurants(self):
+        result, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4, 6]))
+        self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 7"])
+        result, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4]))
+        self.assertEqual(result["next_rows"], [])
+
+    def test_unread_choice_in_the_first_five_is_read_and_summarized(self):
+        host = Host(lambda d: [15, 0, 1, 2, 3, 4])
+        result, read = self.run_pass(host)
+        self.assertIn(16, read)
+        self.assertEqual(list(host.asked["text"]["summaries"]), ["1"])
+        self.assertEqual([(r["name"], r["review_summary"]) for r in result["restaurants"][:2]],
+                         [("Shop 16", "補寫 Shop 16"), ("Shop 1", "Shop 1 好吃")])
+
+    def test_unreadable_choice_is_replaced_by_the_next_one(self):
+        def detail(args):
+            if "/00000016/" in args.url:
+                raise OSError("page unavailable")
+            return base.OverlapTest.detail(args)
+
+        host = Host(lambda d: [15, 0, 1, 2, 3, 4, 5])
+        result, _ = self.run_pass(host, detail=detail)
+        self.assertEqual([r["name"] for r in result["restaurants"]], [f"Shop {i}" for i in range(1, 6)])
+        self.assertEqual(result["restaurants"][4]["review_summary"], "補寫 Shop 5")
+        self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 6"])
+
+    def test_restaurants_below_three_stars_are_left_out_when_enough_remain(self):
+        rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), rating=2.9)]
+        host = Host(lambda d: list(range(d["show"])))
+        self.run_pass(host, rows=rows)
+        self.assertEqual(len(host.asked["decision"]["candidates"]), 8)
+        self.run_pass(host, rows=rows[-3:])
+        self.assertEqual(len(host.asked["decision"]["candidates"]), 3)
+
+    def test_second_pass_keeps_the_choice_and_only_asks_for_text(self):
+        first, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4, 9, 7, 8, 5, 6]))
+        host = Host(None)
+        result, read = self.run_pass(host, chosen=first["next_rows"], first_rank=6)
+        self.assertEqual(sorted(read), [6, 7, 8, 9, 10])
+        self.assertEqual(list(host.asked), ["text"])
+        self.assertEqual(list(host.asked["text"]["summaries"]), ["6", "7", "8", "9", "10"])
+        self.assertEqual([(r["rank"], r["name"]) for r in result["restaurants"]],
+                         [(6, "Shop 10"), (7, "Shop 8"), (8, "Shop 9"), (9, "Shop 6"), (10, "Shop 7")])
+        self.assertEqual(result["restaurants"][0]["review_summary"], "補寫 Shop 10")
+        self.assertTrue(result["restaurants"][0]["card_html"].endswith("recommend-card-6.html"))
+        self.assertIn("#6", Path(result["restaurants"][0]["card_html"]).read_text(encoding="utf-8"))
+
+
+class HostJudgesTest(PassCase):
+    """The program gathers evidence. The host decides what fits the user."""
+
+    def mixed(self):
+        rows = [base.row(i) for i in range(1, 9)]
+        rows.append(dict(base.row(9), name="四川擔擔麵", area_genre="湯島站 40m / 担担麵", rating=3.99))
+        rows.append(dict(base.row(10), name="Dorayaki", area_genre="湯島站 50m / 日式點心", rating=3.98))
+        rows.append(dict(base.row(11), name="Low", area_genre="湯島站 50m / 担担麵", rating=2.9))
+        return rows
+
+    def test_unmatched_labels_reach_the_host_last_instead_of_being_removed(self):
+        host = Host(lambda d: [next(c["id"] for c in d["candidates"] if c["name"] == "四川擔擔麵"), 0, 1, 2, 3])
+        result, read = self.run_pass(host, rows=self.mixed())
+        offered = host.asked["decision"]["candidates"]
+        self.assertEqual([(c["name"], c["category"]) for c in offered[8:]],
+                         [("四川擔擔麵", "unclear"), ("Dorayaki", "unclear")])
+        self.assertIn("担担麵", offered[8]["area_genre"])
+        self.assertIn("whatever its rating", host.asked["decision"]["task"])
+        self.assertNotIn(10, read)
+        self.assertEqual(result["restaurants"][0]["name"], "四川擔擔麵")
+        self.assertIsNone(result["restaurants"][0]["regional_dish"])
+
+    def test_needs_come_with_evidence_and_menus(self):
+        def menus(venue, locale, info):
+            name = "蝦仁拉麵" if venue["id"] == "1" else "蔬菜拉麵"
+            return {"menu": [{"name": name, "price_jpy": 1000}], "lunch_menu": [], "_menus_deferred": False}
+
+        host = Host(lambda d: [1, 2])
+        with patch.object(base.OverlapTest, "menus", staticmethod(menus)):
+            result, _ = self.run_pass(host, allergy="shrimp", prefer="vegetarian")
+        decision = host.asked["decision"]
+        self.assertEqual(decision["needs"], {"allergy": ["shrimp"], "preferences": ["vegetarian"]})
+        self.assertEqual(decision["least"], 1)
+        first, second = decision["candidates"][:2]
+        self.assertEqual(first["diet"]["allergy"][0]["level"], "direct")
+        self.assertEqual(first["dishes"]["conflict"], {"蝦仁拉麵": ["shrimp"]})
+        self.assertNotIn("allergy", second["diet"])
+        self.assertNotIn("diet", decision["candidates"][7])
+        self.assertIn("not proof of safety", decision["task"])
+        self.assertEqual([r["name"] for r in result["restaurants"]], ["Shop 2", "Shop 3"])
+        self.assertEqual(result["expected"], 2)
+
+    def test_requests_without_needs_stay_small(self):
+        host = Host(lambda d: list(range(5)))
+        self.run_pass(host)
+        decision = host.asked["decision"]
+        self.assertEqual((decision["least"], "needs" in decision), (5, False))
+        self.assertFalse(any("diet" in c or "menu" in c for c in decision["candidates"]))
+
+
+class DishesTest(TestCase):
+    def dishes(self, **info):
+        from tabetai.application.dietary import dishes
+        return dishes(info, Namespace(allergy="shrimp", avoid="lamb", no_raw=False, prefer=None))
+
+    def test_one_conflicting_dish_does_not_condemn_the_place(self):
+        found = self.dishes(menu=[{"name": n} for n in ("蝦仁拉麵", "雞白湯拉麵", "羊肉串", "煎餃")])
+        self.assertEqual(found["conflict"], {"蝦仁拉麵": ["shrimp"], "羊肉串": ["lamb"]})
+        self.assertEqual((found["no_conflict_found"], found["totals"]), (["雞白湯拉麵", "煎餃"], [2, 2]))
+
+    def test_reviews_name_dishes_when_the_menu_is_missing(self):
+        found = self.dishes(reviews_recent=[{"title": "人生第一名的口水雞", "excerpt": "排隊買食券，也點了豚骨拉麵和天婦羅"}])
+        self.assertEqual(found["review_titles"], ["人生第一名的口水雞"])
+        self.assertTrue(any("拉麵" in d for d in found["no_conflict_found"]))
+        self.assertIn("天婦羅", found["no_conflict_found"])
+        self.assertFalse({"排隊", "食券"} & set(found["no_conflict_found"]))
+
+    def test_only_places_built_around_refused_food_are_removed(self):
+        from tabetai.application.dietary import built_around
+        args = Namespace(allergy=None, avoid="lamb,beef", no_raw=False, prefer=None)
+        def check(labels, name="Shop"):
+            return built_around({"name": name, "area_genre": "上野站 1m / " + labels}, args)
+        self.assertTrue(check("成吉思汗"))
+        self.assertFalse(check("成吉思汗, 居酒屋"))
+        self.assertFalse(check("燒肉"))
+        self.assertFalse(check("拉麵", name="羊肉太郎"))
+
+
+class SparesTest(PassCase):
+    """Places that fail the menu check are replaced in the same reply that writes the text."""
+
+    def shrimp_at(self, *ids):
+        def menus(venue, locale, info):
+            name = "蝦仁拉麵" if int(venue["id"]) in ids else "蔬菜拉麵"
+            return {"menu": [{"name": name, "price_jpy": 1000}], "lunch_menu": [], "_menus_deferred": False}
+        return patch.object(base.OverlapTest, "menus", staticmethod(menus))
+
+    def test_next_five_stay_five_when_a_menu_conflicts(self):
+        with self.shrimp_at(8, 10):
+            first, _ = self.run_pass(Host(lambda d: list(range(d["count"]))), allergy="shrimp")
+            self.assertEqual(len(first["next_rows"]), 8)
+            host = Host(None)
+            result, read = self.run_pass(host, allergy="shrimp", chosen=first["next_rows"], first_rank=6,
+                                         continues=True)
+        self.assertEqual(sorted(read), list(range(6, 14)))
+        self.assertEqual((host.asked["text"]["show"], host.asked["text"]["needs"]), (5, {"allergy": ["shrimp"]}))
+        self.assertEqual([(r["rank"], r["name"]) for r in result["restaurants"]],
+                         [(6, "Shop 6"), (7, "Shop 7"), (8, "Shop 9"), (9, "Shop 11"), (10, "Shop 12")])
+        self.assertEqual(result["restaurants"][2]["review_summary"], "補寫 Shop 9")
+        self.assertFalse(any(r["diet"].get("allergy") for r in result["restaurants"]))
+
+    def test_first_five_stay_five_when_an_unread_choice_conflicts(self):
+        host = Host(lambda d: [0, 1, 2, 9, 10, 11, 12, 3])
+        with self.shrimp_at(10):
+            result, read = self.run_pass(host, allergy="shrimp")
+        self.assertEqual([r["name"] for r in result["restaurants"]],
+                         ["Shop 1", "Shop 2", "Shop 3", "Shop 11", "Shop 12"])
+        self.assertEqual([r["review_summary"][:2] for r in result["restaurants"]], ["Sh"] * 3 + ["補寫"] * 2)
+        self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 13", "Shop 4"])
+
+    def test_unchecked_places_never_fill_a_gap(self):
+        host = Host(lambda d: [0, 1, 2, 8, 9, 10, 11, 12])
+        with self.shrimp_at(9, 10, 11, 12):
+            result, read = self.run_pass(host, allergy="shrimp")
+        self.assertEqual([r["name"] for r in result["restaurants"]], ["Shop 1", "Shop 2", "Shop 3"])
+        self.assertNotIn(13, read)
+        self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 13"])
+
+    def test_unclear_cuisine_is_settled_by_dishes(self):
+        rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), name="阿吽", area_genre="湯島站 1m / 担担麵")]
+        host = Host(lambda d: [8, 0, 1, 2, 3, 4, 5])
+        result, _ = self.run_pass(host, rows=rows)
+        self.assertEqual(host.asked["text"]["summaries"]["1"]["dishes"]["no_conflict_found"], ["招牌拉麵"])
+        self.assertEqual([r["name"] for r in result["restaurants"]], ["阿吽", "Shop 1", "Shop 2", "Shop 3", "Shop 4"])
+
+    def test_nothing_left_is_an_error_not_an_unsafe_card(self):
+        first, _ = self.run_pass(Host(lambda d: list(range(7))), allergy="shrimp")
+        with self.shrimp_at(6, 7), self.assertRaisesRegex(ValueError, "None of the remaining"):
+            self.run_pass(Host(None), allergy="shrimp", chosen=first["next_rows"], first_rank=6, continues=True)
+
+    def test_searches_without_needs_read_no_spares(self):
+        host = Host(lambda d: list(range(d["count"])))
+        first, _ = self.run_pass(host)
+        self.assertEqual((host.asked["decision"]["count"], len(first["next_rows"])), (10, 5))
+
+
+class DietaryMemoryTest(TestCase):
+    def load(self, data, **options):
+        from tabetai.application.dietary import apply_memory
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "memory.json"
+            if data is not None:
+                path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+            args = Namespace(**dict(dict(allergy=None, avoid=None, no_raw=False, prefer=None,
+                                         prefer_vegetarian=False, prefer_view=False), **options))
+            apply_memory(args, path)
+            return args
+
+    def test_active_entries_become_needs(self):
+        entries = [
+            {"type": "allergy", "ingredient": "shrimp", "scope": "long_term", "status": "active"},
+            {"type": "dislike", "ingredient": "lamb", "status": "active"},
+            {"type": "religious_ethical", "ingredient": "vegetarian", "person": "user"},
+            {"type": "no_raw", "status": "active"},
+            {"type": "dislike", "ingredient": "beef", "status": "removed"}]
+        for shape in (entries, {"entries": entries}):
+            args = self.load(shape, allergy="peanut")
+            self.assertEqual((args.allergy, args.avoid, args.no_raw, args.prefer_vegetarian),
+                             ("peanut,shrimp", "lamb", True, True))
+            self.assertEqual(args.saved_needs, [])
+
+    def test_uncertain_entries_are_left_for_the_host(self):
+        entries = [{"type": "allergy", "ingredient": "egg", "person": "companion", "status": "active"},
+                   {"type": "dislike", "ingredient": "ramen", "scope": "meal", "stated_at": "2099-01-01"},
+                   {"type": "other", "ingredient": "alcohol"}]
+        args = self.load(entries)
+        self.assertIsNone(args.allergy or args.avoid)
+        self.assertEqual([e["ingredient"] for e in args.saved_needs], ["egg", "ramen", "alcohol"])
+
+    def test_missing_memory_is_normal_but_damaged_memory_is_reported(self):
+        self.assertEqual(self.load(None).saved_needs, [])
+        self.assertEqual(self.load("{oops").saved_needs, [{"error": "Dietary memory could not be read"}])
+
+
+class HandoffTest(TestCase):
+    decision = {"count": 3, "show": 2, "translations": {"1": ["course", "x"]},
+                "candidates": [{"id": 0, "reviews_sample": [[4, "x"]], "translate": ["1"]}, {"id": 1}, {"id": 2}]}
+    text = {"stage": "text", "summaries": {"6": {"name": "x", "reviews": []}}, "translations": {"1": ["course", "x"]}}
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        (self.dir / "next").mkdir()
+
+    def put(self, name, data):
+        temporary = self.dir / (name + ".tmp")
+        temporary.write_text(json.dumps(data), encoding="utf-8")
+        temporary.replace(self.dir / (name + ".json"))
+
+    def answer(self, reply, then, data):
+        """Send a reply while the run publishes what comes after it."""
+        waiting = "next/reply" if then.startswith("next/") else "text-reply" if then == "delivery" and (
+            self.dir / "text.json").exists() else "reply"
+
+        def run():
+            while not (self.dir / (waiting + ".json")).exists():
+                pass
+            self.put(then, data)
+
+        thread = Thread(target=run)
+        thread.start()
+        try:
+            return finish(self.dir, reply)
+        finally:
+            thread.join(5)
+
+    def test_reply_may_name_five_to_ten(self):
+        for ids in ([0, 1], [1, 0, 2]):
+            check_reply(self.decision, {"selection": ids, "summaries": {"0": "ok"}})
+        for bad in ({"selection": [0], "summaries": {"0": "ok"}},
+                    {"selection": [0, 1], "summaries": {"0": "ok", "1": "unread"}},
+                    {"selection": [1, 2, 0], "summaries": {"0": "ranked later"}},
+                    {"selection": [1, 2], "summaries": {}, "translations": {"1": "x"}}):
+            with self.assertRaises(ValueError, msg=bad):
+                check_reply(self.decision, bad)
+
+    def test_leave_out_moves_the_text_to_the_next_place(self):
+        from tabetai.application.host_exchange import check_text
+        asked = {"show": 1, "translations": {}, "summaries": {
+            "6": {"reviews": [[4, "x"]]}, "7": {"reviews": [[4, "x"]]}, "8": {"reviews": []}}}
+        check_text(asked, {"summaries": {"6": "ok"}})
+        check_text(asked, {"summaries": {"7": "ok"}, "leave_out": ["6"]})
+        check_text(asked, {"summaries": {}, "leave_out": ["6", "7"]})
+        for bad in ({"summaries": {"6": "ok"}, "leave_out": ["6"]}, {"summaries": {"6": "ok"}, "leave_out": ["9"]}):
+            with self.assertRaises(ValueError):
+                check_text(asked, bad)
+        with self.assertRaises(ValueError):
+            check_text(self.text, {"summaries": {"6": "ok"}, "leave_out": []})
+
+    def test_strict_needs_may_leave_fewer_than_five(self):
+        check_reply(dict(self.decision, least=1), {"selection": [0], "summaries": {"0": "ok"}})
+
+    def test_finish_answers_whatever_is_waiting(self):
+        self.put("decision", self.decision)
+        asked = self.answer({"selection": [1, 0], "summaries": {"0": "ok"}}, "text", self.text)
+        self.assertEqual(asked["stage"], "text")
+        with self.assertRaisesRegex(ValueError, "exactly these keys: 6"):
+            finish(self.dir, {"summaries": {}})
+        done = self.answer({"summaries": {"6": "ok"}}, "delivery", {"stage": "ready", "more": 1})
+        self.assertEqual(done["stage"], "ready")
+        with self.assertRaisesRegex(ValueError, "Nothing is waiting"):
+            finish(self.dir, {"summaries": {}})
+
+        self.put("next/text", self.text)
+        self.assertEqual(next_cards(self.dir)["stage"], "text")
+        self.answer({"summaries": {"6": "ok"}}, "next/delivery", {"stage": "ready", "cards": ["6"]})
+        self.assertEqual(next_cards(self.dir)["cards"], ["6"])
+
+    def test_next_explains_why_there_is_nothing(self):
+        with self.assertRaisesRegex(ValueError, "first five"):
+            next_cards(self.dir)
+        self.put("delivery", {"stage": "ready", "more": 0})
+        with self.assertRaisesRegex(ValueError, "No more"):
+            next_cards(self.dir)
+        self.put("delivery", {"stage": "ready", "more": 5})
+        self.put("next/error", {"error": "Timed out waiting for reply"})
+        with self.assertRaises(RunFailed):
+            next_cards(self.dir)

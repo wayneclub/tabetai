@@ -1,0 +1,163 @@
+"""A refused provider stops at once, pauses across commands, and says so. Offline."""
+import argparse
+import io
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tabetai import cli
+from tabetai.providers import browser_http, hotpepper, ikyu, tablecheck
+from tabetai.providers.cooldown import Cooldown
+
+HOTPEPPER = "https://www.hotpepper.jp/strJ000000001/"
+IKYU = "https://restaurant.ikyu.com/100001/"
+WHEN = ["--date", "2099-01-14", "--time", "19:00"]
+SHOP = "<html><h1>Fixture Shop</h1></html>"
+
+
+class Offline(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.requests = []
+        for item in (patch.dict("os.environ", {"TABETAI_CACHE_DIR": tmp.name}),
+                     patch.object(browser_http, "_MIN_INTERVAL_S", 0)):
+            item.start()
+            self.addCleanup(item.stop)
+
+    def command(self, *argv):
+        """Run one command as a new process would: no memory of the last one."""
+        browser_http._HOST_BLOCKED.clear()
+        browser_http._MEM_CACHE.clear()
+        self.requests.clear()
+        out = io.StringIO()
+        with patch.object(sys, "argv", ["tabetai", *argv]), patch("sys.stdout", out):
+            try:
+                cli.main()
+            except SystemExit:
+                pass
+        return json.loads(out.getvalue())
+
+
+class CurlRefusalTest(Offline):
+    def answer(self, reply):
+        test = self
+
+        class Session:
+            def get(self, url, **_):
+                test.requests.append(url)
+                status, text = reply(url)
+                return argparse.Namespace(status_code=status, text=text, headers={"Retry-After": "90"})
+
+            def request(self, method, url, **_):
+                return self.get(url)
+
+        item = patch.object(browser_http, "_get_curl_session", return_value=Session())
+        item.start()
+        self.addCleanup(item.stop)
+
+    def test_a_limit_pauses_the_next_command_too(self):
+        self.answer(lambda url: (429, ""))
+        for name, url in (("hotpepper", HOTPEPPER), ("ikyu", IKYU)):
+            first = self.command("detail", "--url", url)
+            self.assertEqual((first["provider"], first["status"], first["retry_after_s"]), (name, 429, 90))
+            self.assertIn("Tell the user now", first["next_step"])
+            self.assertEqual(len(self.requests), 1)
+            self.assertEqual(self.command("detail", "--url", url)["status"], 429)
+            self.assertEqual(self.requests, [])
+
+    def test_a_refusal_during_a_seat_check_stops_and_is_reported(self):
+        self.answer(lambda url: (200, SHOP) if url == IKYU else (429, ""))
+        with patch.object(browser_http, "_MIN_INTERVAL_S", 0.02):
+            result = self.command("vacancy", "--url", IKYU, "--name", "Shop", "--days", "7", *WHEN)
+        refused = [url for url in self.requests if url != IKYU]
+        self.assertEqual((result["availability_status"], len(refused)), ("unknown", 1), result)
+        self.assertIn("Ikyu", result["limited"]["next_step"])
+        self.assertGreater(Cooldown("ikyu").remaining(), 0)
+        self.assertFalse(Cooldown("ikyu").repeated)
+
+    def test_a_refused_access_leaves_it_to_the_user(self):
+        self.answer(lambda url: (403, ""))
+        result = self.command("detail", "--url", IKYU)
+        self.assertEqual((result["status"], result["retry"], len(self.requests)), (403, "user", 1))
+
+    def test_a_broken_course_page_keeps_the_rest_and_is_named(self):
+        self.answer(lambda url: (500, "") if "/course/" in url else (200, SHOP))
+        result = self.command("detail", "--url", HOTPEPPER)
+        self.assertEqual((result["provider"], result["courses"], result["read_failed"]), ("hotpepper", [], ["courses"]))
+        self.answer(lambda url: (429, "") if "/course/" in url else (200, SHOP))
+        self.assertEqual(self.command("detail", "--url", HOTPEPPER)["status"], 429)
+
+    def test_a_day_without_a_mark_is_unknown_not_full(self):
+        self.answer(lambda url: (200, SHOP))
+        for mark, slot, status in ((None, None, "unknown"), ("？", None, "unknown"), ("×", False, "unavailable"),
+                                   ("◎", None, "date_only")):
+            with patch.object(hotpepper, "parse_calendar", return_value={"20990114": mark} if mark else {}):
+                result = self.command("booking-check", "--url", HOTPEPPER, *WHEN)
+            self.assertEqual((result["slot_available"], result["availability_status"]), (slot, status), mark)
+
+    def test_a_waitlist_goes_on_when_one_provider_is_paused(self):
+        Cooldown("ikyu").start()
+        self.answer(lambda url: (200, SHOP))
+        with TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "wait.json")
+            for url in (IKYU, HOTPEPPER):
+                self.command("waitlist", "--file", path, "add", "--name", "Shop", "--url", url, "--area", "Ginza",
+                             "--people", "2", *WHEN)
+            result = self.command("waitlist", "--file", path, "check")
+        self.assertEqual([r["availability_status"] for r in result["results"]], ["unknown", "unknown"])
+        self.assertIn("Ikyu", result["results"][0]["limited"]["next_step"])
+        self.assertNotIn("limited", result["results"][1])
+
+
+class ChromeRefusalTest(Offline):
+    """Without curl_cffi the same rules hold for the browser route."""
+
+    def chrome(self, status):
+        test = self
+
+        class Chrome(browser_http.BrowserSession):
+            def _ensure_started(self): pass
+            def _wait_ready(self, wait_ms=0): pass
+
+            def _call(self, method, params=None):
+                script = (params or {}).get("expression", "")
+                if method == "Page.navigate":
+                    test.requests.append(params["url"])
+                    return {}
+                if "responseStatus" in script:
+                    return {"result": {"value": status}}
+                if "fetch(" in script:
+                    test.requests.append("fetch")
+                    return {"result": {"value": json.dumps({"status": status, "text": "{}"})}}
+                return {"result": {"value": SHOP}}
+
+        for item in (patch.object(browser_http, "_get_curl_session", return_value=None),
+                     patch.object(browser_http, "get_session", return_value=Chrome())):
+            item.start()
+            self.addCleanup(item.stop)
+
+    def test_the_browser_route_stops_on_a_refusal(self):
+        for status in (403, 429):
+            self.chrome(status)
+            result = self.command("detail", "--url", HOTPEPPER)
+            self.assertEqual((result["status"], len(self.requests)), (status, 1))
+
+    def test_a_readable_page_still_works(self):
+        self.chrome(200)
+        self.assertEqual(self.command("detail", "--url", HOTPEPPER)["provider"], "hotpepper")
+
+
+class TableCheckReadTest(Offline):
+    def test_failed_reads_are_not_empty_answers(self):
+        def broken(url, **_):
+            raise OSError("no answer")
+        catalog = tablecheck.TableCheckCatalog(api_key="", web_fetch_fn=broken)
+        with self.assertRaises(OSError):
+            catalog.menus({"id": "demo"})

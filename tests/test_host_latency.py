@@ -119,6 +119,81 @@ class OverlapTest(TestCase):
 
         self.assertEqual(len(self.run_once(Host(), search=search, detail=detail)["restaurants"]), 5)
 
+    def candidates(self, prices, **options):
+        def search(q):
+            rows = []
+            for i, price in enumerate(prices, 1):
+                low = f"JPY {price:,} - JPY {price + 999:,}" if price else None
+                rows.append(dict(row(i), budget_dinner=low, budget_lunch=low, budget_lunch_low=price))
+            return {"results": rows, "has_next": False}
+
+        host = Host()
+        self.run_once(host, search=search, **options)
+        return host.decision["candidates"]
+
+    def test_over_budget_restaurants_rank_lower_but_are_not_removed(self):
+        # In price order: far over, slightly over, unknown, then within.
+        offered = self.candidates([9000, 3000, None, 1000, 1500], budget=2000)
+        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (4, 5, 2, 3, 1)])
+        self.assertEqual([c.get("over_budget") for c in offered], [None, None, True, None, True])
+
+    def test_far_over_budget_restaurants_order_by_excess(self):
+        offered = self.candidates([60000, 20000, 9000, 1000, 1500], budget=2000)
+        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (4, 5, 3, 2, 1)])
+
+    def test_only_expensive_restaurants_still_give_results(self):
+        self.assertEqual(len(self.candidates([9000] * 5, budget=2000)), 5)
+
+    def test_price_never_changes_order_without_a_budget(self):
+        offered = self.candidates([9000, 3000, None, 1000, 1500])
+        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in range(1, 6)])
+        self.assertFalse(any("over_budget" in c for c in offered))
+
+    def test_primary_list_is_requested_first(self):
+        order = []
+
+        def search(q):
+            order.append(q.genre)
+            return {"results": [row(i) for i in range(1, 9)], "has_next": False}
+
+        self.run_once(Host(), search=search)
+        self.assertEqual(order[0], "ramen")
+
+    def stalled(self, venue):
+        release = Event()
+        self.addCleanup(release.set)
+
+        def detail(args):
+            if f"/{venue:08d}/" in args.url:
+                release.wait(1)
+            return self.detail(args)
+
+        host = Host()
+        self.run_once(host, detail=detail)
+        return [c["name"] for c in host.decision["candidates"]]
+
+    def test_stalled_backup_misses_the_decision(self):
+        names = self.stalled(7)
+        self.assertNotIn(row(7)["name"], names)
+        self.assertEqual(len(names), 6)
+
+    def test_stalled_leading_restaurant_is_always_offered(self):
+        self.assertIn(row(1)["name"], self.stalled(1))
+
+    def test_incomplete_courses_load_while_the_host_decides(self):
+        published = Event()
+
+        def detail(args):
+            return dict(self.detail(args), courses=[], course_count=3)
+
+        def courses(catalog, venue, locale):
+            self.assertTrue(published.wait(2), "course page delayed the decision")
+            return [{"name": "主廚套餐", "price_jpy": 5000}]
+
+        with patch.object(tabelog.TabelogCatalog, "courses", courses):
+            result = self.run_once(Host(published.set), detail=detail)
+        self.assertEqual(result["restaurants"][0]["courses"][0]["name"], "主廚套餐")
+
     def test_provider_failure_is_not_reported_as_no_candidates(self):
         def detail(args):
             raise OSError("HTTP Error 429: Tabelog request failed")
@@ -207,6 +282,9 @@ class TimeoutTest(TestCase):
         class Connection:
             sock = None
             def __init__(self, *args, **kwargs): opened.append(self)
+            def connect(self):
+                pass
+
             def request(self, *args, **kwargs): pass
             def close(self): pass
             def getresponse(self):
@@ -233,6 +311,16 @@ class DetachedCommandTest(TestCase):
                 capture_output=True, text=True, timeout=20, env=dict(os.environ, TABETAI_CACHE_DIR=tmp + "/c"))
             self.assertEqual(done.returncode, 1)
             self.assertIn("Specify a Fuji area", json.loads(done.stdout)["error"])
+
+
+class HostEntryTest(TestCase):
+    def test_handoff_commands_do_not_load_the_application(self):
+        code = ("import sys; sys.path.insert(0, 'src'); sys.argv = ['x', 'finish', '--dir', '/nonexistent']\n"
+                "from tabetai import entry\n"
+                "try: entry.main()\nexcept SystemExit: pass\n"
+                "print([m for m in sys.modules if m in ('tabetai.cli', 'tabetai.providers.http', 'argparse')])")
+        done = subprocess.run([sys.executable, "-c", code], input="{}", capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(done.stdout.strip().split("\n")[-1], "[]", done.stderr)
 
 
 class SkillSizeTest(TestCase):

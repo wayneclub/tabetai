@@ -61,7 +61,7 @@ First pass (still in effect): preview fetches page 1 only of both
 searches; availability uses the official vacancy JSON API (meal-filtered
 slots, empty stays `unknown`); enrichment is exactly the emitted 10
 candidates; gzip, 0.08s start gate (0.03s JSON), 12 in flight, one shared
-client; 401/403/429 is a hard stop.
+client; 401/403/429 stops the run. After a 429 the host may repeat it once, after the pause.
 
 Remaining floor: ~40 requests at ~1s page latency and 12 in flight.
 Warm cache (detail/courses/reviews/photos 12h, search 5min) makes
@@ -82,6 +82,80 @@ inference, tool routing and publication are excluded.
 
 No run met two seconds and none was throttled. The vacancy API returned HTTP
 400 for two of five dated venues. Those slots stay `unknown`.
+
+### Request limit and shared pause: 2026-12-22
+
+One 429 followed about six searches within a few minutes of testing, at the usual
+pace. Its cause and the real limit are unknown. The next search, a few seconds
+later in a new process, was answered. A 429 now starts a pause on disk that every
+command respects: 60 s, then 300 s when it happens again within 30 minutes, or the
+server's longer `Retry-After`. These lengths are choices, not measured limits.
+
+### One choice for ranks 1-10: 2026-12-22
+
+One cold run each with a scripted host that waits 1.5 s, then asks for the next
+five at once. The host sees every eligible venue; seven are read before the decision.
+
+| Query | Offered | Decision text | Decision | Finish | Ranks 6-10 ready to write | Page requests, first five + next |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ueno ramen | 44 | 14,177 chars | 2.15 s | 0.10 s | 1.13 s after | 15 + 6 |
+| Kawaguchiko Station yakiniku | 24 | 9,724 chars | 2.36 s | 0.88 s | 1.08 s after | 16 + 5 |
+
+The second run chose an unread venue first. It was read in `finish`, which then
+asked for its summary, and the cards followed in 0.14 s. The next five also add 25
+photos, whether or not the user opens them. No run was throttled. Muse
+inference on the longer list was not measured.
+
+### Shorter path to the decision: 2026-12-22
+
+Old (`341e589`) and new bundles, both precompiled, run in alternating order
+with isolated caches. One run per version and query, scripted host waiting
+1.5 s, 0.1 s gate, load 7-13. Finish excludes that wait.
+
+| Query | Decision old | Decision new | Finish old | Finish new | Page requests, both |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ueno ramen | 2.48 s | 2.15 s | 0.24 s | 0.11 s | 15 |
+| Kawaguchiko Station yakiniku | 3.27 s | 2.07 s | 0.24 s | 0.12 s | 15 |
+| Asakusa sushi | 2.85 s | 2.08 s | 0.21 s | 0.10 s | 14 |
+| Kyoto Station ramen | 2.25 s | 2.05 s | 0.24 s | 0.13 s | 18 |
+| Ginza sushi | 2.31 s | 2.26 s | 0.24 s | 0.09 s | 10 |
+
+No run reached a decision within two seconds. None was throttled, and all
+cards had five verified photos. A host that replies instantly waits longer in
+the second call, because photos and menus have no thinking time to overlap.
+
+What changed, without more requests or a shorter gate:
+
+- `tabetai.entry` answers the two host commands without loading the application.
+- Connections open while modules load and while the gate holds a request.
+- The requested cuisine list always takes the first gate slot.
+- A partial course list is completed while the host decides, when the page
+  language needs no translation.
+- Without a date, one slow backup may miss the decision. The five leading
+  restaurants never do.
+
+What remains is mostly the provider: one list read, then restaurant reads that
+depend on it, with the last of seven held 0.6 s by the gate. Starting pages
+in a burst reached 1.97 s in one trace. It was removed because it raises the
+short-term request rate, which this document rules out.
+
+`PYTHONDONTWRITEBYTECODE=1` recompiles modules on every run. Unset it when timing.
+
+### Time spent in the program itself: 2026-12-22
+
+Ten offline runs each after one warm-up, no network, Python 3.14, load about 6.
+Venues were fictional, so page parsing was timed separately on 60 saved pages.
+
+| Step | Median |
+| --- | ---: |
+| Start Python | 0.028 s |
+| Start Python and load the application | 0.149 s |
+| Full `recommend --detach` to the decision, no network | 0.375 s |
+| Parse one saved list page | 0.9 ms |
+| Parse one saved venue page | 0.9 ms |
+
+The live decision took 2.05-2.26 s, so a faster language can remove at most
+about 0.4 s. Part of that already overlaps with opening connections.
 
 ## Smaller first-pass preview
 

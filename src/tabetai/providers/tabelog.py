@@ -799,7 +799,8 @@ class TabelogCatalog:
     def prefetch_detail(self, venue: dict, locale: str) -> dict:
         return self.detail(_rst_base(venue["url"], locale), locale)
 
-    def enrich_shortlist(self, venue: dict, locale: str, *, on_photos=None, detail=None) -> dict:
+    def enrich_shortlist(self, venue: dict, locale: str, *, on_photos=None, detail=None,
+                         defer_courses=False) -> dict:
         """Reuse three complete rated excerpts. Fetch missing evidence concurrently."""
         base = _rst_base(venue["url"], locale)
         info = self.detail(base, locale) if detail is None else dict(detail)
@@ -811,6 +812,8 @@ class TabelogCatalog:
         courses = info.get("courses") or []
         total = info.get("course_count")
         incomplete = total != 0 and (not courses or total is None or len(courses) < total)
+        if incomplete and defer_courses:
+            info["_courses_deferred"], incomplete = True, False
         course_source = "course_list" if incomplete else "detail"
         with ThreadPoolExecutor(max_workers=2) as ex:
             reviews = None if sampled else ex.submit(fetch, base + "dtlrvwlst/", locale)
@@ -820,6 +823,10 @@ class TabelogCatalog:
         info["_directory_only"] = True
         info["data_sources"] = {"courses": course_source, "reviews": "overview_sample" if sampled else "review_list"}
         return info
+
+    def courses(self, venue: dict, locale: str) -> list[dict]:
+        """The full course list, when the restaurant page shows only a part."""
+        return parse_courses(fetch(_rst_base(venue["url"], locale) + "party/", locale))
 
     def menus(self, venue: dict, locale: str, info: dict) -> dict:
         base = _rst_base(venue["url"], locale)

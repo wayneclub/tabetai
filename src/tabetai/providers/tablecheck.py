@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.cooldown import optional
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"
@@ -812,10 +813,8 @@ class TableCheckCatalog:
         if query.vacancy_date:
             people = int(query.people or 2)
             for row in rows[:5]:
-                try:
-                    row["available_times"] = self.availability_slots(row, query.vacancy_date, people, query.locale)
-                except Exception:
-                    row["available_times"] = []
+                row["available_times"], _ = optional(
+                    lambda: self.availability_slots(row, query.vacancy_date, people, query.locale), [])
         return rows
 
     def search(self, query: SearchQuery) -> list[dict]:
@@ -911,11 +910,8 @@ class TableCheckCatalog:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         if not slug or not self._use_public_web:
             return []
-        try:
-            page = self._web_fetch(booking_url(slug, locale), timeout=self._timeout)
-            return parse_reserve_menus(page, slug=slug, locale=locale)
-        except Exception:
-            return []
+        page = self._web_fetch(booking_url(slug, locale), timeout=self._timeout)
+        return parse_reserve_menus(page, slug=slug, locale=locale)
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         items = self.courses(venue, locale)

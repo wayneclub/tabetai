@@ -6,24 +6,24 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = "\n".join((ROOT / "integrations/muse" / name).read_text(encoding="utf-8")
-                  for name in ("SKILL.md", "references/recommendation.md", "references/booking.md"))
+BOOKING = " ".join((ROOT / "integrations/muse/references/booking.md").read_text(encoding="utf-8").split())
+SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
 REC = (ROOT / "src/tabetai/application/recommendation.py").read_text(encoding="utf-8")
 
 
 class SeatOnlyDefaultTest(unittest.TestCase):
-    def test_skill_rule(self):
-        self.assertIn("Seat-only by default", SKILL)
-        self.assertIn("席のみ予約", SKILL)
-        self.assertIn("explicitly says they want to pre-book a course", SKILL)
-        self.assertIn("reference only", SKILL)
-        self.assertIn("no seat-only option", SKILL)
+    def test_booking_rule(self):
+        self.assertIn("Seat-only by default", BOOKING)
+        self.assertIn("席のみ予約", BOOKING)
+        self.assertIn("explicitly says they want to pre-book a course", BOOKING)
+        self.assertIn("reference only", BOOKING)
+        self.assertIn("no seat-only option", BOOKING)
         # seat-only cancellation terms checked specifically
-        self.assertIn("seat-only （席のみ） policy", SKILL)
+        self.assertIn("seat-only （席のみ） policy", BOOKING)
         # applies to pick-for-me, waitlist, change
-        self.assertIn("pick-for-me auto-booking, waitlist auto-booking", SKILL)
-        self.assertIn("course → seat-only", SKILL)
+        self.assertIn("pick-for-me auto-booking, waitlist auto-booking", BOOKING)
+        self.assertIn("course → seat-only", BOOKING)
         # final confirmation states seat-only vs course
         self.assertIn("seat-only by default", SKILL)
 

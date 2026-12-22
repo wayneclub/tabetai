@@ -2,10 +2,11 @@
 
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
-from urllib.error import HTTPError
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-from tabetai.application.card_assist import apply_text, text_request, combined_choice, visible_items
+from tabetai.application.dietary import built_around, evidence, needs
+from tabetai.application.card_assist import (
+    TEXT_SHAPE, TEXT_TASK, apply_text, combined_choice, fill_translations, known_text, needs_check, screen, text_request, visible_items)
 from tabetai.application.discovery import candidate_pool, classify_slot, preview
 from tabetai.application.regional import select_with_prefetch, discover_with_region, likely_rows, strong
 from tabetai.domain.regional import compose, local_candidates, meal_compatible
@@ -81,8 +82,9 @@ class RecommendFailed(Exception):
 
 
 def _is_retryable(exc):
-    if isinstance(exc, HTTPError):
-        return exc.code in _RETRYABLE_HTTP
+    code = getattr(exc, "code", None)  # HTTPError, or a provider's own API error
+    if code is not None:
+        return code in _RETRYABLE_HTTP
     return isinstance(exc, OSError)  # network error / timeout / reset
 
 
@@ -139,11 +141,15 @@ def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     return preview(catalog, r, query, days=days, probe=probe)
 
 
-def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_photos=None, selector=None, assist=None):
+def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_photos=None, selector=None, assist=None,
+              chosen=None, first_rank=1):
     """Fixed pipeline: search -> rating and review filters (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
     fixed-template card HTML + compact summary. The agent only reads the
-    summary and presents it; it does not process restaurants one by one."""
+    summary and presents it; it does not process restaurants one by one.
+
+    `chosen` continues an earlier run: those rows, in that order, become the
+    cards from `first_rank` on. The searches then come from the cache."""
     import os
     _t0 = time.monotonic()
     if (args.area or "").strip().casefold() in {"富士山", "富士山口", "mt fuji", "mt. fuji", "mount fuji"}:
@@ -186,6 +192,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         return "local_alternative"
 
     combined = getattr(args, "muse_once", False)
+    ranks_ten = combined and getattr(args, "next_batch", False)
+    unread = []
     requested_meal = meal if args.meal or args.time else None
     speculative = {}
     background = ThreadPoolExecutor(max_workers=8)
@@ -193,7 +201,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
 
     def start_details(intent, rows):
         """Well-reviewed originals lead the shortlist whatever the other lists return."""
-        certain = [r for r in rows if strong(r) and intent.matches(r) and plan.near_budget(r)
+        certain = [r for r in rows if strong(r) and intent.matches(r) and plan.budget_rank(r) == 0
                    and qualified([r], rating_floor or 0, reviews_floor or 0) and meal_compatible(r, requested_meal)]
         for r in likely_rows(certain, [])[:args.limit + 2]:
             speculative[r["url"]] = background.submit(lookup, r, args.locale)
@@ -309,11 +317,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     combined_reply = None
     if direction:
         def accepted(row):
-            return quality_band(row) != "local_alternative" and plan.near_budget(row)
+            return quality_band(row) != "local_alternative"
 
         if selector:
             def accepted(row):
-                return bool(row.get("rating") and row.get("reviews") and plan.near_budget(row)
+                return bool(row.get("rating") and row.get("reviews")
                             and qualified([row], rating_floor or 0, reviews_floor or 0))
         options = local_candidates(direction, regional_rows, pool_all, accepted, requested_meal,
                                    host=bool(selector))
@@ -321,9 +329,28 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
             primary = [r for r in pool_all if direction.matches(r) and accepted(r)
                        and meal_compatible(r, requested_meal)]
             if combined:
-                pool = likely_rows(primary, options)
+                if ranks_ten:
+                    # Only a place built around refused food goes without asking the host.
+                    regional["removed"] = [r["name"] for r in primary + options if built_around(r, args)]
+                    primary, options = ([r for r in rows if not built_around(r, args)] for rows in (primary, options))
+                pool = sorted(likely_rows(primary, options), key=plan.budget_rank)
+                for row in pool:
+                    if plan.over_budget(row):
+                        row["over_budget"] = True
+                if ranks_ten and rating_floor is None:
+                    rated = [r for r in pool if r["rating"] >= 3.0]
+                    pool = rated if len(rated) >= args.limit else pool
+                if ranks_ten:
+                    # Labels alone cannot settle what a place serves. The host decides.
+                    listed = {r["url"] for r in primary + options}
+                    unclear = {r["url"]: r for r in pool_all + genre_excluded + regional_rows
+                               if r["url"] not in listed and not built_around(r, args) and accepted(r) and meal_compatible(r, requested_meal)
+                               and (rating_floor is not None or r["rating"] >= 3.0)}
+                    pool += [{**r, "category_unclear": True} for r in sorted(
+                        unclear.values(), key=lambda r: (plan.budget_rank(r), -r["rating"], -r["reviews"]))]
+                    regional["unclear"] = len(unclear)
                 if not getattr(args, "all_candidates", False):
-                    pool = pool[:args.limit + 2]
+                    unread, pool = pool[args.limit + 2:] if ranks_ten else [], pool[:args.limit + 2]
                 regional["eligible_total"] = len(primary) + len(options)
             else:
                 start = time.monotonic()
@@ -333,8 +360,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                 regional["prefetch"] = {"started": started, "matched": len(speculative)}
                 selection_time = time.monotonic() - start
         else:
-            primary = [r for r in pool if plan.near_budget(r) and meal_compatible(r, requested_meal)]
-            pool = compose(primary, options, args.limit, accepted)
+            primary = sorted((r for r in pool if meal_compatible(r, requested_meal)), key=plan.budget_rank)
+            pool = list(chosen) if chosen else compose(primary, options, args.limit, accepted)
         regional.update(eligible=len(options), primary_candidates=len(primary))
         if any(r.get("regional_dish") for r in pool):
             ctx = _score_ctx(pool_all + options, meal)
@@ -365,7 +392,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         checked, pool = [], []
         for threshold, reviews_threshold in ladder:
             level = sorted((r for r in qualified(pool_all, threshold, reviews_threshold)
-                            if r not in checked and plan.near_budget(r)), key=list_rank)[:30 - len(checked)]
+                            if r not in checked),
+                           key=lambda r: (plan.budget_rank(r), list_rank(r)))[:30 - len(checked)]
             read_slots(level)
             for row in level:
                 confirmed_days(row)
@@ -380,7 +408,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         read_slots(pool[:plan.candidate_count])
     discovery_elapsed = round(time.monotonic() - _t0 - selection_time, 3)
     # fetch cards for the top candidates first, re-rank with real course prices, keep the top limit
-    enriched = []
+    enriched, checked = [], None
     enrichment_started = time.monotonic()
     candidate_count = 0
     prefs = _pref_list(args)
@@ -388,11 +416,12 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     # batches until enough matching places are found (food AYCE only;
     # drink-only never counts as food). any = single batch as before.
     # Keep the image queue available for the final five on large text batches.
-    early_photos = None if combined and len(pool) > args.limit + 2 else prepare_photos
+    early_photos = None if (combined or chosen) and len(pool) > args.limit + (2 if combined else 0) else prepare_photos
 
     # Menus on a page already in the user's language need no host translation,
     # so they load while the host decides. A meal filter needs them up front.
-    menus_can_wait = combined and not requested_meal and _lang(args) in {
+    # Diet evidence also comes from the menu.
+    menus_can_wait = combined and not requested_meal and not plan.menu_required and _lang(args) in {
         "tw": ("zh-TW", "zh-CN"), "en": ("en",)}.get(args.locale, ())
 
     causes = {}
@@ -403,13 +432,15 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                 future = speculative.get(r["url"])
                 detail = future.result() if future else None
                 reuse = {"detail": detail} if detail is not None else {}
+                if menus_can_wait and not r.get("category_unclear"):
+                    reuse["defer_courses"] = True
                 info = catalog.enrich_shortlist(r, args.locale, on_photos=early_photos, **reuse)
-                if plan.can_defer_menu(r, info):
+                if not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
                     # All online courses are already present. Do not request
                     # a separate a-la-carte menu just to decorate these cards.
                     info = {**info, "_menus_deferred": False, "menu_status": "loaded",
                             "menu_scope": "online_courses"}
-                elif not menus_can_wait:
+                elif not menus_can_wait or r.get("category_unclear"):
                     info = {**info, **catalog.menus(r, args.locale, info),
                             "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu"}
                 if early_photos:
@@ -425,6 +456,33 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         except Exception as error:
             causes[r["url"]] = error
             return {"_enrich_failed": True}
+
+    def _remaining(r, info):
+        """Course and menu pages that load while the host decides."""
+        found = {"menu_scope": "provider_menu"}
+        if info.get("_courses_deferred"):
+            found.update(courses=catalog.courses(r, args.locale), _courses_deferred=False,
+                         data_sources={**info.get("data_sources", {}), "courses": "course_list"})
+            if plan.can_defer_menu(r, {**info, **found}):
+                return {**found, "_menus_deferred": False, "menu_status": "loaded", "menu_scope": "online_courses"}
+        return {**found, **catalog.menus(r, args.locale, {**info, **found})}
+
+    def _read_candidates(rows):
+        """Load the candidates. A stalled backup may miss the decision, the leading rows never do."""
+        executor = ThreadPoolExecutor(max_workers=8)
+        try:
+            reads = [executor.submit(_enrich, row) for row in rows]
+            if combined and not args.date and args.limit + 1 < len(rows) <= args.limit + 2:
+                wait(reads[:args.limit])
+                backups = reads[args.limit:]
+                wait(backups, return_when=FIRST_COMPLETED)
+                wait(backups, timeout=0.15)
+                kept = [(row, read.result()) for row, read in zip(rows, reads) if read.done()]
+                if sum(not info.get("_enrich_failed") for _, info in kept) >= args.limit:
+                    return kept
+            return [(row, read.result()) for row, read in zip(rows, reads)]
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
 
     def _assess(r, info):
         _courses = info.get("courses") or []
@@ -456,13 +514,12 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
     for _bs in _batch_starts:
-        candidates = pool if combined else pool[_bs:_bs + (plan.candidate_count if ayce_mode == "any" else 12)]
+        candidates = pool if combined or chosen else pool[_bs:_bs + (plan.candidate_count if ayce_mode == "any" else 12)]
         if not candidates:
             break
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            infos = list(ex.map(_enrich, candidates))
-        candidate_count += len(candidates)
-        for r, info in zip(candidates, infos):
+        read = _read_candidates(candidates)
+        candidate_count += len(read)
+        for r, info in read:
             if direction and not meal_compatible(r, requested_meal, info):
                 continue
             _offer = _ayce_offer(info, None, r.get("name"))
@@ -475,7 +532,15 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
             break
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
-    if not selector:
+    if chosen:
+        enriched = [item for item in enriched if not item[1].get("_enrich_failed")]
+        if not enriched:
+            raise next(iter(causes.values()), OSError("Restaurant pages unavailable"))
+        if assist and needs_check(chosen, args):
+            enriched, _, checked = screen(enriched, args.limit, assist, args, _lang(args), "text", "reply", first_rank)
+            if not enriched:
+                raise ValueError("None of the remaining places fit what the user can eat")
+    elif not selector:
         enriched.sort(key=lambda x: (bool(x[0].get("regional_dish")),
                                      0 if cuisine_match(x[0]) else 1,
                                      quality_band(x[0]) == "local_alternative",
@@ -488,17 +553,34 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         failures = [causes[row["url"]] for row, info, *_ in enriched if info.get("_enrich_failed")]
         if failures and len(failures) == len(enriched):
             for error in failures:
-                if isinstance(error, HTTPError) and error.code in (401, 403, 429):
+                if getattr(error, "code", None) in (401, 403, 429):
                     raise error  # a block is a hard stop, never retried
             raise OSError(f"Restaurant pages unavailable. {type(failures[0]).__name__}: {failures[0]}"[:200])
-        read_slots(row for row, info, *_ in enriched if _online_booking(info, row) is not False)
-        for row, info, *_ in enriched:
-            if menus_can_wait and info.get("_menus_deferred"):
-                menu_reads[row["url"]] = background.submit(catalog.menus, row, args.locale, info)
+
+        def start_rest(items):
+            """Slots and menus overlap whatever the host does next."""
+            items = list(items)
+            read_slots(row for row, info, *_ in items if _online_booking(info, row) is not False)
+            for row, info, *_ in items:
+                if menus_can_wait and info.get("_menus_deferred"):
+                    menu_reads[row["url"]] = background.submit(_remaining, row, info)
+
+        def load_choices(rows):
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                items = [_assess(row, info) for row, info in zip(rows, executor.map(_enrich, rows))]
+            start_rest(item for item in items if not item[1].get("_enrich_failed"))
+            return items
+
+        start_rest(enriched)
         if early_photos is None and prepare_photos:
             for row, info, *_ in enriched[:args.limit]:
                 prepare_photos(restaurant_photos(info, row.get("photo_url"))[:5])
-        enriched, combined_reply = combined_choice(enriched, args.limit, direction, assist, args, _lang(args))
+        # A backup that missed the decision is still a choice.
+        read_urls = {row["url"] for row, _ in read}
+        unread = [row for row in pool if row["url"] not in read_urls] + unread
+        enriched, combined_reply = combined_choice(
+            enriched, args.limit, direction, assist, args, _lang(args),
+            **({"listed": unread, "load": load_choices} if ranks_ten else {}))
         regional["selection"] = "host_once"
         selection_time = time.monotonic() - start
     summaries = _load_summaries(getattr(args, "review_summaries", None))
@@ -516,6 +598,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                             "any": "mixed display; AYCE places labeled in summary pills (eat/drink/both)"}[ayce_mode]},
                "more_restaurants": [], "rating_threshold_used": threshold, "reviews_threshold_used": reviews_threshold, "threshold_default": {"min_rating": base_rating, "min_reviews": base_reviews}, "threshold_relaxed": threshold_relaxed,  "threshold_note": (f"default {base_rating} stars/{base_reviews} reviews not met; relaxed to {threshold} stars/{reviews_threshold} reviews" if threshold_relaxed else f"applied {base_rating} stars/{base_reviews} reviews"), "score_ctx": {"mean_rating": round(ctx["mean_rating"],3), "price_median": ctx["price_median"], "bayes_m": 100, "view_bonus": VIEW_BONUS if getattr(args, "prefer_view", False) else 0, "preference_bonus_cap": PREF_BONUS_CAP}, "restaurants": []}
     summary["available_only"] = available_only
+    summary["expected"] = min(args.limit, len(enriched)) if needs(args) else args.limit
     summary["filtered_no_vacancy"] = filtered_no_vacancy
     if regional:
         regional["selected"] = sum(bool(item[0].get("regional_dish")) for item in enriched[:plan.output_count])
@@ -552,7 +635,6 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
             info = {**info, "_menu_failed": True}
         if waiting:
             # The course may come from this menu, so assess it again.
-            info["menu_scope"] = "provider_menu"
             return _assess(r, info)
         result = list(item)
         result[1] = info
@@ -611,10 +693,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     if assist:
         # Labels from late menus were never offered to the host. Show provider text.
         offered = [p for p in _pending if not combined or p["source"] in combined_reply.sources]
-        request = text_request(emitted, offered, _lang(args))
-        if not combined:
+        request = text_request(emitted, offered, _lang(args), first_rank)
+        if not combined and not checked:
             text_started = time.monotonic()
-            assist.publish("text", request)
+            if not chosen or request["translations"] or request["summaries"]:
+                assist.publish("text", {"stage": "text", "task": TEXT_TASK, "reply_shape": TEXT_SHAPE, **request})
     photos_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         prefetched = list(ex.map(_prefetch, enumerate(emitted, 1)))
@@ -628,10 +711,12 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     if assist:
         if combined:
             reply = combined_reply(request)
+        elif checked:
+            reply = known_text(checked, request, emitted, first_rank)
         else:
             waiting = time.monotonic()
-            reply = (assist.receive("reply", 262144) if request["translations"] or request["summaries"]
-                     else {"translations": {}, "summaries": {}})
+            reply = fill_translations(request, assist.receive("reply", 262144)
+                                      if request["translations"] or request["summaries"] else {})
             summary["timings_s"]["text_round_trip"] = round(time.monotonic() - text_started, 3)
             summary["timings_s"]["text_wait_after_gallery"] = round(time.monotonic() - waiting, 3)
         summaries, warnings = apply_text(request, reply)
@@ -642,7 +727,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     if selector:
         summary["timings_s"]["host_selection"] = round(selection_time, 3)
     for i, ((r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos, nb_pen),
-            (info, gallery_status, avail7)) in enumerate(zip(emitted, prefetched), 1):
+            (info, gallery_status, avail7)) in enumerate(zip(emitted, prefetched), first_rank):
         reasons = []
         if args.budget and price and price <= args.budget: reasons.append(_t(args, "within"))
         if args.time and args.time in (r.get("available_times") or []): reasons.append(_t(args, "bookable", t=args.time))
@@ -653,7 +738,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         review = summaries.get(str(i)) or summaries.get(r["name"])
         with preserve_labels(preserved if assist else ()), open(path, "w", encoding="utf-8") as f:
             f.write(render_card(i, r, info, course, args, reason, review, avail7))
-        (summary["restaurants"] if i <= args.limit else summary["more_restaurants"]).append({
+        (summary["restaurants"] if i < first_rank + args.limit else summary["more_restaurants"]).append({
             "rank": i, "name": r["name"], "venue_alias": info.get("venue_alias"), "rating": r.get("rating"), "reviews": r.get("reviews"),
             "price_jpy": price, "plan": course["name"] if course else None, "recommended_plan": course["name"] if course else None, "booking_plan_default": "seat_only", "plan_source": (course.get("source") if course else None) or ("online_course" if course else None),
             "quality_band": quality_band(r),
@@ -678,6 +763,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
             "review_excerpts": [{"title": x.get("title"), "rating": x.get("rating"),
                 "visit": x.get("visit"), "excerpt": x.get("excerpt") or ""}
                 for x in (info.get("reviews_recent") or [])[:3]],
+            **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
             "address": info.get("address"), "station": render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args)),
             "distance_m": _dist(r), "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
             "pills": _review_pills(info, course, prefs, r.get("name")), "view": _view_info(info, course), "vegetarian": _veg_info(info, course), "preferences_matched": pref_matches, "preference_bonus": pref_bonus, "allergy_warnings": _allergy_warnings(info, course, _allergy_list(args)), "allergy_booking_note_ja": _allergy_booking_note_ja(_allergy_list(args)), "raw_food": {**raw_ri, "penalty": raw_pen}, "no_raw_booking_note_ja": _no_raw_booking_note_ja(args), "avoid_foods": avoid_infos, "avoid_booking_note_ja": _avoid_booking_note_ja(args), "service_charge": _service_charge(info, course), "house_rules": _house_rules(info, course), "payment": _payment_info(info, args.genre, r.get("name")),
@@ -708,4 +794,6 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         summary["http_stats"] = catalog.http_stats()
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
+    if ranks_ten:
+        summary["next_rows"] = combined_reply.later
     return summary

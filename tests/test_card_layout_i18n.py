@@ -15,8 +15,7 @@ CSS = (ROOT / "src/tabetai/presentation/muse/card.css").read_text(encoding="utf-
 COMPARE = (ROOT / "src/tabetai/presentation/muse/compare.py").read_text(encoding="utf-8")
 FAVORITES = (ROOT / "src/tabetai/presentation/muse/templates/favorites.html").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
-SKILL = "\n".join((ROOT / "integrations/muse" / name).read_text(encoding="utf-8")
-                  for name in ("SKILL.md", "references/recommendation.md", "references/booking.md"))
+FLOW = (ROOT / "integrations/muse/FLOW.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -50,14 +49,10 @@ class CardLayoutI18nTest(unittest.TestCase):
         self.assertIn("358px", DESIGN)
 
     def test_booking_records_private_even_without_name(self):
-        for doc in (DESIGN, SKILL, README):
-            flat = " ".join(doc.split())
-            self.assertTrue("Booking records are private" in flat
-                            or "Your booking records are private" in flat)
-        for doc in (DESIGN, SKILL):
-            flat = " ".join(doc.split())
-            self.assertTrue("even without a name" in flat
-                            or "even with no name" in flat, flat[:200])
+        for doc in (DESIGN, README):
+            self.assertIn("ooking records are private", " ".join(doc.split()))
+        for doc in (DESIGN, FLOW):
+            self.assertIn("even with no name", " ".join(doc.split()))
 
 
 if __name__ == "__main__":

@@ -61,7 +61,8 @@ class FlowContractTest(unittest.TestCase):
     def test_nearby_location_contract(self):
         # Wayne (2026-12-22): nearby requests use paired-device location.
         rec = read(MUSE / "references" / "recommendation.md")
-        for text in (self.flow, self.muse_skill, rec):
+        self.assertIn("`FLOW.md` State 1, nearby mode", rec)
+        for text in (self.flow, self.muse_skill):
             normalized = " ".join(text.lower().split())
             for phrase in ("location.get", "when_chatting",
                            "background tracking", "outside japan",
@@ -93,94 +94,51 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(filename, builder)
 
     def test_card_presentation_contract(self):
-        # Wayne (2026-12-22): cards were attached as HTML files because
-        # "publish the HTML" never said how. Pin the widget mechanism.
-        muse_docs = {
-            "SKILL.md": self.muse_skill,
-            "FLOW.md": self.flow,
-            "DESIGN.md": read(MUSE / "DESIGN.md"),
-            "references/recommendation.md": read(
-                MUSE / "references" / "recommendation.md"),
-            "references/booking.md": read(
-                MUSE / "references" / "booking.md"),
-        }
-        for name, doc in muse_docs.items():
-            self.assertIn("widget.create_html_file_widget", doc, name)
-            self.assertIn("[[hatch_widget:", doc, name)
-            self.assertIn("fallback_text", doc, name)
-            self.assertIn("sandbox://", doc, name)  # named as forbidden
-            self.assertNotIn("Publish the HTML unchanged", doc, name)
-        for name in ("SKILL.md", "FLOW.md", "DESIGN.md",
-                     "references/recommendation.md"):
-            self.assertIn("muse.create_options", muse_docs[name], name)
-            self.assertIn("tool_search.load_tool_namespace",
-                          muse_docs[name], name)
+        # Cards were once attached as HTML files because no text said how to
+        # show them. FLOW owns the mechanism; SKILL carries it for the
+        # recommendation path, which never opens FLOW.
+        for name, doc in (("FLOW.md", self.flow), ("SKILL.md", self.muse_skill)):
+            for marker in ("widget.create_html_file_widget", "[[hatch_widget:",
+                           "fallback_text", "sandbox://", "muse.create_options",
+                           "tool_search.load_tool_namespace"):
+                self.assertIn(marker, doc, f"{name}: {marker}")
+        for name in ("DESIGN.md", "references/recommendation.md",
+                     "references/booking.md"):
+            self.assertIn("`FLOW.md` State 5", read(MUSE / name), name)
 
     def test_picker_contract(self):
-        # Wayne (2026-12-22): collect missing date/time/party with the
-        # picker widget, not plain text; typed answers stay acceptable.
-        booking = read(MUSE / "references" / "booking.md")
-        design = read(MUSE / "DESIGN.md")
-        for name, doc in (("SKILL.md", self.muse_skill),
-                          ("FLOW.md", self.flow),
-                          ("references/booking.md", booking)):
-            self.assertIn("tabelog.py picker", doc, name)
-            self.assertIn("widget.state", doc, name)
-        self.assertIn("never a\n   plain-text question", self.flow)
-        self.assertIn("equally", self.flow)
-        self.assertIn("max-width 388px", design)
-        self.assertIn("circular day cells", design)
-        self.assertIn("glass popover", design)
-        self.assertIn("stepper", design)
-        self.assertIn("liquid-glass tokens", design)
-        self.assertIn("blur(40px)", design)
-        self.assertIn("summary line", design)
-
-    def test_picker_options_trigger_contract(self):
-        # Wayne (2026-12-22): no in-picker CTA — bridge is
-        # getState/setState only, widget fetch() is blocked, no
-        # agent->widget push (all verified live). The chat options
-        # button under the picker is the trigger; no watcher.
-        booking = read(MUSE / "references" / "booking.md")
-        design = read(MUSE / "DESIGN.md")
-        for name, doc in (("SKILL.md", self.muse_skill),
-                          ("FLOW.md", self.flow),
-                          ("references/booking.md", booking)):
-            self.assertIn("tabelog.py picker", doc, name)
-            self.assertIn("widget.state", doc, name)
-        for marker in ("no\n   in-picker CTA, confirm view, or spinner",
-                       "only `getState`/`setState`",
-                       "external HTTPS is blocked",
-                       "chat options button is the\n   reliable trigger",
+        # Missing date/time/party uses the picker; typed answers stay fine.
+        # A widget button cannot reach the agent, so a chat option triggers.
+        flow = " ".join(self.flow.split())
+        for marker in ("tabelog.py picker", "widget.state",
+                       "never a plain-text question", "equally accepted",
+                       "cannot start or observe the agent",
+                       "chat option is the trigger",
                        "No background watcher/polling",
-                       "that message is the loading signal",
-                       "never silent"):
-            self.assertIn(marker, self.flow, marker)
+                       "message is the loading signal"):
+            self.assertIn(marker, flow, marker)
+        booking = read(MUSE / "references" / "booking.md")
+        self.assertIn("tabelog.py picker", booking)
         self.assertIn("chat button is the trigger", booking)
-        self.assertIn("no in-picker cta", design.lower())
-        self.assertIn("picker has no CTA", self.muse_skill)
-        self.assertIn("ack at once", self.muse_skill)
+        design = read(MUSE / "DESIGN.md")
+        for marker in ("max-width 388px", "circular day cells", "glass popover",
+                       "stepper", "liquid-glass tokens", "blur(40px)",
+                       "no in-picker cta"):
+            self.assertIn(marker, design.lower(), marker)
 
     def test_booking_details_contract(self):
-        # Wayne (2026-12-22): katakana auto-generated, never required
-        # from the user; optional fields default when not given; ask
-        # required only, with the one-line privacy note.
-        booking = read(MUSE / "references" / "booking.md")
-        for marker in ("Katakana\n   reading is never required",
+        flow = " ".join(self.flow.split())
+        for marker in ("Katakana reading is never required",
                        "auto-generate a plausible katakana",
-                       "Optional fields — occasion,",
-                       "never asked: not given means",
+                       "are never asked: not given means",
                        "booking_privacy_note",
-                       "does not collect/store personal information"):
-            self.assertIn(marker, self.flow, marker)
-        self.assertIn("Katakana reading is never required", booking)
-        self.assertIn("Optional fields are not asked", booking)
-        self.assertIn("booking_privacy_note", booking)
-        self.assertIn("Katakana\n  auto-generated, never required",
-                      self.muse_skill)
-        # Waitlist path follows the same rules.
-        self.assertIn("katakana auto-generated, optional fields default",
-                      self.flow)
+                       "does not collect/store personal information",
+                       "katakana auto-generated, optional fields default"):
+            self.assertIn(marker, flow, marker)
+        booking = read(MUSE / "references" / "booking.md")
+        for marker in ("Katakana reading is never required",
+                       "Optional fields are not asked", "booking_privacy_note"):
+            self.assertIn(marker, booking, marker)
 
 
 if __name__ == "__main__":

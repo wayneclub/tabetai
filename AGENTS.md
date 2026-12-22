@@ -1,14 +1,19 @@
 # Tabetai repository guide for coding agents
 
 Tabetai is a Python project for Japanese restaurant discovery and reservation
-research. Tabelog is the current provider and Meta Muse is the host
-integration. TableCheck is planned and ChatGPT Dot is paused.
+research. Tabelog is the default provider. TableCheck, Ikyu and Hot Pepper are
+chosen with `--provider` or by URL (`providers/registry.py`). Meta Muse is the
+host integration and ChatGPT Dot is paused.
 
 - [README.md](README.md): product scope and installation.
 - [Architecture](docs/architecture/README.md): module ownership and extension points.
 - [Development](docs/development/README.md): naming, doc taxonomy, and tests.
 - [Documentation index](docs/README.md): all guides.
 - Runtime skill: [Muse](integrations/muse/SKILL.md).
+
+Before editing any skill instruction file under `integrations/`, read
+[Writing skill instructions](docs/development/skill-authoring.md): each rule
+has one owning file, and other files point to it.
 
 Edit shared code under `src/tabetai/`. Add provider logic under
 `providers/`, keep ranking in `domain/`, and wire providers and renderers at

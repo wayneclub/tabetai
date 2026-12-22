@@ -33,6 +33,8 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import (HTTPRedirectHandler, Request, build_opener,
                             getproxies, proxy_bypass)
 
+from tabetai.providers.cooldown import Cooldown
+
 HOSTS = {"tabelog.com", "s.tabelog.com"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_BYTES = 8 * 1024 * 1024
@@ -67,7 +69,7 @@ class PublicHTTP:
                  proxy_for=None, clock=time.monotonic, sleep=time.sleep,
                  concurrency=None, cache_dir=None, use_cache=None,
                  allowed_hosts=None, binary=False, max_bytes=MAX_BYTES,
-                 retry_timeouts=False):
+                 retry_timeouts=False, cooldown=None):
         self._hosts = HOSTS if allowed_hosts is None else frozenset(allowed_hosts)
         self._binary = binary
         self._max_bytes = max_bytes
@@ -93,6 +95,7 @@ class PublicHTTP:
         self._pools = {}                       # key -> queue.Queue of conns
         self._pools_lock = threading.Lock()
         self._blocked = None
+        self._cooldown = cooldown
         self._blocked_lock = threading.Lock()
         self._opener = None
         self._context = None
@@ -138,6 +141,8 @@ class PublicHTTP:
         status = self.blocked_status
         if status is not None:
             raise HTTPError(url, status, "Provider denied further lookups", None, None)
+        if self._cooldown and self._cooldown.remaining():
+            raise HTTPError(url, 429, "Waiting after a recent request limit", None, None)
 
     # ---- pacing: reserve a start slot, then sleep outside the lock ----
     def _pace(self, url=""):
@@ -193,6 +198,22 @@ class PublicHTTP:
                 except Exception:
                     break
 
+    def warm(self, host, count):
+        """Open pooled connections in the background. This sends no request."""
+        def connect():
+            try:
+                proxy = self._proxy_for(host)
+                if proxy or host not in self._hosts:
+                    return
+                conn = self._checkout((host, proxy), host, None)
+                if conn.sock is None:
+                    conn.connect()
+                self._checkin((host, proxy), conn, True)
+            except (OSError, HTTPException):
+                pass  # the real read opens its own connection and reports errors
+        for _ in range(count):
+            threading.Thread(target=connect, daemon=True).start()
+
     def _can_retry(self, exc, attempt):
         return self._retry_timeouts and attempt == 0 and isinstance(exc, TimeoutError)
 
@@ -219,8 +240,11 @@ class PublicHTTP:
         for attempt in range(2):
             conn = self._checkout(key, host, via)
             was_open = conn.sock is not None
-            self._pace(url)
             try:
+                if not was_open and self._blocked is None:
+                    # Handshake while the gate holds this request, not after it.
+                    conn.connect()
+                self._pace(url)
                 self._check_allowed(url)
                 conn.request("GET", path, headers=headers)
                 response = conn.getresponse()
@@ -279,7 +303,9 @@ class PublicHTTP:
                 return body if self._binary else body.decode("utf-8", "ignore")
             if status in (401, 403, 429):
                 with self._blocked_lock:
-                    self._blocked = status
+                    first, self._blocked = self._blocked is None, status
+                if first and status == 429 and self._cooldown:
+                    self._cooldown.start(response_headers.get("Retry-After"))
             if status in REDIRECTS and response_headers.get("Location"):
                 url = urljoin(url, response_headers["Location"])
                 continue
@@ -368,5 +394,5 @@ class PublicHTTP:
 
 # The one shared client for the whole process. Import and reuse this;
 # never instantiate PublicHTTP per request or per restaurant.
-client = PublicHTTP()
+client = PublicHTTP(cooldown=Cooldown())
 atexit.register(client.close)

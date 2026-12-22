@@ -7,7 +7,7 @@ from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS
 
 
 # ---------- recommend (fixed pipeline: search -> rank -> cards, saves agent tokens) ----------
-# SCORE_WEIGHTS are fixed in code; the agent must not improvise them per run (formula in SKILL.md)
+# SCORE_WEIGHTS are fixed in code; the agent must not improvise them per run (explained in docs/architecture/ranking.md)
 GENRE_WORDS = {"sushi":["壽司","寿司","鮨"],"ramen":["拉麵","ラーメン"],
   "yakiniku":["燒肉","焼肉"],"izakaya":["居酒屋"],"cafe":["咖啡","カフェ"],
   "yakitori":["燒鳥","焼鳥","串燒"],"steak":["牛排","ステーキ"],

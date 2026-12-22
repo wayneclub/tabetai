@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from threading import Event, Lock
+from time import sleep
 
 from tabetai.application.discovery import discover_pages
 from tabetai.domain.regional import FoodIntent
@@ -34,7 +35,12 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
         # The requested cuisine goes first: its rows can start detail reads early.
         primary = executor.submit(discover_pages, catalog, query, replace(plan, page_limit=1),
                                   strict_rows, buffer_rows=buffer_rows)
-        futures = [(genre, executor.submit(catalog.search, replace(query, genre=genre)))
+        def later(genre):
+            # The gate holds these anyway. Yield so the primary list takes its first slot.
+            sleep(0.03)
+            return catalog.search(replace(query, genre=genre))
+
+        futures = [(genre, executor.submit(later, genre))
                    for genre in searches]
         rows, history = primary.result()
         if on_primary:
@@ -57,28 +63,32 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
     return rows, history, intent, local, report
 
 
-def choose_batch(primary, alternatives, limit, intent, selector):
-    """Give the host all eligible choices. Only original rows can reach enrichment."""
+def choose_batch(primary, alternatives, limit, intent, selector, show=None, least=None):
+    """Give the host all eligible choices. Only original rows can reach enrichment.
+
+    With `show`, the host ranks up to `limit`, at least `least`, and the first
+    `show` appear at once."""
     rows, seen, batch = [], set(), []
     fields = ("name", "area_genre", "rating", "reviews", "budget_lunch", "budget_dinner",
-              "available_times", "category_evidence")
+              "available_times", "category_evidence", "over_budget")
     for row in primary + alternatives:
         key = row.get("id") or row["url"]
         if key in seen:
             continue
         seen.add(key)
-        dish = row.get("regional_dish") or intent.requested
+        dish = "unclear" if row.get("category_unclear") else row.get("regional_dish") or intent.requested
         batch.append(dict({k: row[k] for k in fields if row.get(k) is not None},
                           id=len(rows), category=dish))
         rows.append(row)
     if not rows:
         raise ValueError("No eligible candidates")
     count = min(limit, len(rows))
-    categories = {r["category"] for r in batch} | {intent.requested}
-    ids = selector({"count": count, "candidates": batch,
+    split = {} if show is None else {"show": min(show, count), "least": min(least or show, count)}
+    categories = {r["category"] for r in batch} - {"unclear"} | {intent.requested}
+    ids = selector({"count": count, **split, "candidates": batch,
                     "traits": {k: sorted(intent.features.get(k, ())) for k in sorted(categories)},
                     "regional_sources": intent.sources})
-    if not (isinstance(ids, list) and len(ids) == count
+    if not (isinstance(ids, list) and split.get("least", count) <= len(ids) <= count
             and all(type(i) is int and 0 <= i < len(rows) for i in ids)
             and len(set(ids)) == len(ids)):
         raise ValueError("Expected distinct candidate IDs from this batch")

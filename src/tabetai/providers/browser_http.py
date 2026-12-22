@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+from urllib.error import HTTPError
 
 try:
     from curl_cffi import requests as _curl_requests
@@ -44,13 +45,17 @@ def _pace_and_check_host(url: str) -> str:
         if blocked:
             status, until = blocked
             if until == 0.0 or now < until:
-                raise OSError(f"HTTP Error {status}: {host} blocked/rate-limited; cooldown active")
+                raise HTTPError(url, status, f"{host} refused earlier requests", None, None)
             _HOST_BLOCKED.pop(host, None)
         next_t = _HOST_NEXT_START.get(host, 0.0)
         wait = next_t - now
         _HOST_NEXT_START[host] = max(now, next_t) + _MIN_INTERVAL_S
     if wait > 0:
         time.sleep(wait)
+        with _HOST_STATE_LOCK:  # another request may have been refused meanwhile
+            blocked = _HOST_BLOCKED.get(host)
+        if blocked:
+            raise HTTPError(url, blocked[0], f"{host} refused earlier requests", None, None)
     return host
 
 
@@ -66,6 +71,17 @@ def _record_host_error(host: str, status: int, retry_after: str | None = None) -
         until = time.monotonic() + sec
     with _HOST_STATE_LOCK:
         _HOST_BLOCKED[host] = (status, until)
+
+
+def _raise_for_status(host: str, url: str, status: int, retry_after: str | None = None) -> None:
+    """Stop on any failed answer. A refusal also holds later requests to the host."""
+    if status < 400:
+        return
+    _record_host_error(host, status, retry_after)
+    error = HTTPError(url, status, "Provider request failed", None, None)
+    if retry_after:
+        error.payload = {"error": str(error), "retry_after_s": retry_after}
+    raise error
 
 
 def _get_curl_session():
@@ -290,24 +306,33 @@ class BrowserSession:
         if curl_sess is not None:
             host = _pace_and_check_host(url)
             resp = curl_sess.get(url, timeout=self._timeout)
-            if resp.status_code in (401, 403, 429):
-                _record_host_error(host, int(resp.status_code), resp.headers.get("Retry-After"))
-                raise OSError(f"HTTP Error {resp.status_code}: {url}")
-            if resp.status_code >= 400:
-                raise OSError(f"HTTP Error {resp.status_code}: {url}")
+            _raise_for_status(host, url, int(resp.status_code), resp.headers.get("Retry-After"))
             with _HOST_STATE_LOCK:
                 _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), resp.text)
             return resp.text
         with self._lock:
-            self._ensure_started()
-            self._call("Page.navigate", {"url": url})
-            self._wait_ready(wait_ms)
-            self._origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
+            self._open(url, wait_ms)
             res = self._call(
                 "Runtime.evaluate",
                 {"expression": "document.documentElement.outerHTML", "returnByValue": True},
             )
-            return (res.get("result") or {}).get("value") or ""
+            text = (res.get("result") or {}).get("value") or ""
+            with _HOST_STATE_LOCK:
+                _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
+            return text
+
+    def _open(self, url: str, wait_ms: int) -> None:
+        """Load one page in Chrome under the same pacing and stop rules as plain HTTP."""
+        host = _pace_and_check_host(url)
+        self._ensure_started()
+        self._origin = None
+        self._call("Page.navigate", {"url": url})
+        self._wait_ready(wait_ms)
+        res = self._call("Runtime.evaluate", {
+            "expression": "(performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0",
+            "returnByValue": True})
+        _raise_for_status(host, url, int((res.get("result") or {}).get("value") or 0))
+        self._origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
 
     def fetch_text(
         self,
@@ -337,19 +362,13 @@ class BrowserSession:
                 data=body,
                 timeout=self._timeout,
             )
-            if resp.status_code in (401, 403, 429):
-                _record_host_error(host, int(resp.status_code), resp.headers.get("Retry-After"))
-                raise OSError(f"HTTP Error {resp.status_code}: {target_url}")
-            if resp.status_code >= 400:
-                raise OSError(f"HTTP Error {resp.status_code}: {target_url}")
+            _raise_for_status(host, target_url, int(resp.status_code), resp.headers.get("Retry-After"))
             return int(resp.status_code), resp.text
         with self._lock:
             self._ensure_started()
-            target_origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url))
-            if self._origin != target_origin:
-                self._call("Page.navigate", {"url": origin_url})
-                self._wait_ready(wait_ms)
-                self._origin = target_origin
+            if self._origin != "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url)):
+                self._open(origin_url, wait_ms)
+            host = _pace_and_check_host(target_url)
 
             opts: dict = {"method": method, "credentials": "same-origin"}
             if headers:
@@ -361,7 +380,7 @@ class BrowserSession:
                 "(async () => {"
                 f"const r = await fetch({json.dumps(target_url)}, {json.dumps(opts)});"
                 "const t = await r.text();"
-                "return JSON.stringify({status: r.status, text: t});"
+                "return JSON.stringify({status: r.status, retry: r.headers.get('retry-after'), text: t});"
                 "})()"
             )
             res = self._call(
@@ -372,6 +391,7 @@ class BrowserSession:
             if not val:
                 raise RuntimeError(f"Browser fetch returned empty result for {target_url}")
             parsed = json.loads(val)
+            _raise_for_status(host, target_url, int(parsed.get("status", 0)), parsed.get("retry"))
             return int(parsed.get("status", 0)), str(parsed.get("text", ""))
 
     def close(self) -> None:

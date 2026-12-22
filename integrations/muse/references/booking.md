@@ -1,246 +1,337 @@
 # Booking reference
 
-Read when the user picks a restaurant, asks about seats, or wants to book,
-change, cancel, wait for a table, manage favorites, or read points and history.
-Run `FLOW.md` States 6-12. This file supplies the parameters for each state.
+Parameters and edge cases for `FLOW.md` States 6-12. Run the state in
+`FLOW.md`, and read the section here with the same number. `FLOW.md` owns the
+order, the gates and what is forbidden. `DESIGN.md` owns how cards look.
+`tabelog.py <command> --help` lists every option.
 
-## Interaction flow (in this order)
+Talk to the user in their language. Everything typed into a Tabelog form or note
+is Japanese. Every date and time is Japan time.
 
-**Start with the recommendation tool**: when the user gives only area/cuisine/date/time/party size/preferences without naming a restaurant, step one is always the `recommend` fixed pipeline producing 5 cards to pick from; never skip recommendations to ask booking details or open the browser. **Only when the user names a restaurant and clearly wants that one booked directly** skip recommendations, check it with `detail`/`vacancy`, and enter the booking flow.
+| Task | Section |
+|---|---|
+| Check a picked place, or its seats | State 6 |
+| Collect details, log in, use points, confirm | State 7 |
+| Submit, success card, calendar, reminders | State 8 |
+| Wait for seats | State 9 |
+| Change or cancel | State 10 |
+| Points, visit history | State 11 |
+| Ask about a finished visit | State 12 |
+| Favorites | Favorites |
+| Children, 9+ people, late arrival, payment, accessibility | Special cases |
 
-1. **Find restaurants (FLOW States 1–5, plain-HTTP background)**: the user gives an area (e.g. Ginza, Shinjuku, Namba) or keyword (a chain name, a cuisine word), optionally a genre. Run the fixed `recommend --embed-images` pipeline exactly once (it internally narrows by area-code path — never keyword alone mixing same-named places — applies **3.5+ stars, 100+ reviews** by default with noted stepwise relaxation, ranks, and generates the cards). Never assemble the top 5 manually with `search` + `card`; those commands are for named-restaurant/detail follow-ups only. Then batch-translate, verify, and present all 5 full cards + options in one message per FLOW States 3–5.
-   - When threshold filtering leaves too few or none (e.g. a chain topping out at 3.45), say so and lower the threshold; never return an empty list.
-   - Keyword search is Japan-wide; with an area given, add `--area` so the tool narrows by area-code path (e.g. Ginza = tokyo/A1301/A130101) and same-named places elsewhere do not mix in. When an unknown area falls back to keyword, note that same-named places may be mixed in.
-   - **Landmarks map to their local area (agent's job)**: when the user names a sight/landmark (Osaka Castle, Tokyo Tower, Senso-ji, Kiyomizu-dera…), **you** map it from geographic knowledge to its local area / nearest station and pass that as `--area` (a known area alias, a landmark alias, or an explicit Tabelog code path like `osaka/A2701/A270104`). Common sights are built in (大阪城/Osaka Castle/오사카성, 東京鐵塔, 淺草寺, 清水寺, 伏見稻荷, 嵐山, 晴空塔, 明治神宮, 築地市場, 道頓堀, 通天閣, 金閣寺, 奈良公園, 鎌倉大佛, 河口湖, 大通公園, 天神, 名古屋城, 姬路城, 嚴島神社…); the summary `query.landmark` records the mapping (landmark, area path/name, nearest station). For a sight not built in, judge the nearest station/area yourself and pass it — never pass the raw landmark name hoping keyword search sorts it out, and never invent an area code: use a known alias or a code path you verified. When presenting, say which area was searched for the landmark (e.g. "searched around 天満橋・谷町四丁目, nearest to Osaka Castle"); card walking minutes are from each restaurant's nearest station, **not** distance to the landmark — never claim ranking by landmark distance.
-   - When conditions are too strict for 5 (e.g. 3.5+/100+ plus a low budget), fill with the closest and note per restaurant where it differs (over budget / rating slightly low / different slot). Respect explicit minimums even if fewer than five qualify.
-2. **Details** (when the user wants more): use `detail` for address, hours, closed days, budget, access, reservation policy, and present it.
-   - Watch `reservation_policy`: some places explicitly refuse agent reservations or require a mobile number — tell the user first.
-3. **Honor the slot selected on the card; one confirmation only**: if the user tapped a different date/time in the card's bookable-slots block, that selection (widget state `selections[<restaurant name>]={date,time}`) **overrides the original query date/time**. Picking a restaurant (button or typing) with a known date/time/party size is already intent to book that slot — do **not** ask "book <date> <time>?" and then ask again after checking availability. Flow: pick → background availability/seat-only-total/seat-only-cancellation check → **exactly one** final confirmation (step 7) showing restaurant, selected date/time, party, plan (explicitly seat-only by default, or the course only if the user explicitly chose to pre-book one), total, cancellation, with Confirm / Not now. Only ask before the check for genuinely missing details (date/time/party/seating/notes) in one pass. If availability is unconfirmed/full, report that with alternatives instead of a redundant confirmation.
-   - **Date/time/party picker (never plain-text asking; chat button is the trigger)**: when date, time, or party size is missing after a pick (or at intake), run `tabelog.py picker --lang <user language> --name <restaurant> --rating <rating> --out <dir>/picker.html` (add `--date/--time/--people` for anything already known), present it via `widget.create_html_file_widget` with a short `fallback_text`, and put one trigger option under it via `muse.create_options` in the user's language (e.g. zh-TW 「選好了，查位子」). The picker only selects — calendar, time-slot popover, people stepper, summary line — saving `{date, time, people}` to widget state on every change. No in-picker CTA, confirm view, or spinner: the bridge is `getState`/`setState` only with agent-side read-only access, widget `fetch()` to external HTTPS is blocked, and no agent→widget push exists (verified live 2026-12-22), so the chat options button is the reliable trigger and no background watcher/polling runs. On tap, read the state via `widget.state` (no date yet → ask for one, picker stays), acknowledge immediately naming the request (e.g. 「收到，韻松亭 1月14日 12:00 1位，我查一下」 — that message is the loading signal, never silent querying), then State 6 vacancy/`booking-check`, the nearest-slot/waitlist ladder, collect the rest, one final confirmation. Typed date/time/party is equally acceptable: if the user just types it, use it and do not re-show or nag with the picker. The picker is the fixed liquid-glass generator (Wayne's design: max-width 388px, circular days, time-slot popover with lunch/dinner half-hours, people stepper 1–12; all strings in the user's language); never hand-write a calendar. People 9+ triggers the phone-booking suggestion rule.
-   - **Collect only required details in chat (interactive)**: after the user picks, ask in one pass only what submission actually requires — guest: booking name, reachable phone, email; member: whatever the account lacks (course is **not** asked by default — seat-only unless the user explicitly wants a course pre-booked). Start with the one-line privacy note (`booking_privacy_note` in the user's language: this information is used only for this booking and tabetai does not collect or store personal information). **Katakana reading is never required from the user**: most non-Japanese users do not know it, so if the name is not Japanese or no reading is given, auto-generate a plausible katakana transliteration from the name's pronunciation, use it, and show it in the final confirmation so the user can correct it; only use a user-supplied reading when volunteered. **Optional fields are not asked**: occasion, allergies/dislikes, seating preference, and notes not given means none/default (non-smoking, no preference, no occasion, no notes) — never block on them (remembered dietary entries still apply; volunteered allergies/occasion/notes are used and translated). **Whether to redeem Tabelog V points** stays asked on member bookings (never assume; remember only a stated standing preference). Remember recurring required details (name, phone) and bring them in next time for confirmation instead of re-asking. Do not make the user fill forms slowly in the browser.
-   - **Language**: the user may communicate in any language; reply and confirm in theirs. Everything typed into Tabelog forms and note fields is translated into **Japanese** (the restaurant must understand it); the name reading is katakana, auto-generated by the agent when the user does not supply one (never required from the user). The final-confirmation summary includes the Japanese note verbatim for checking.
-4. **Check availability; no-seat ladder (never dead-end, never redundant confirm)**: use `vacancy` (or `search` with vacancy parameters) to confirm seats at the selected slot. **No online booking is stated from the start** — at presentation and again immediately on pick, before collecting details: phone/walk-in only (give phone), offer a bookable alternative; never collect details first, never pretend waitlist applies. If the selected date/time has no seats (confirmed full, not merely unknown): ① find the **nearest available slots** (same day earlier/later first, then adjacent days; check a wider window, e.g. `vacancy --days 7`) and ask the user with option buttons (nearest slots + "other restaurants" + "watch/waitlist"); do not ask a confirmation for a slot already known full/unconfirmed. ② If the user rejects those slots, offer **other restaurants** from the same batch (ranks 6-10 / bookable alternatives) or re-run `recommend` with adjusted conditions; do not repeat the same batch. ③ If still none / user wants this place+slot, offer **waitlist monitoring with auto-booking on opening** (see below): with consent create tracking, check in background, on opening book immediately under the user's upfront auto-book authorization (no second confirmation), then notify; never guarantee a seat. If availability is merely unknown/unverified, say so (not sold out), check the Japanese site in background, and only then present the one final confirmation or the no-seat ladder above.
-5. **Plain-HTTP booking pre-check first, browser only for auth/card/submit**: after the restaurant is picked and details collected, run `booking-check --url <url> --date <date> --time <time> --people <n>` (official vacancy JSON API + form pre-check, ~1-2s, no login): it returns the exact bookable slots, the prefilled booking-form URL for the chosen slot, seat-only/course plan ids, the free-cancellation deadline, and whether auth is still needed. Use its deadline/plans in the second confirmation instead of scraping pages. Then open that `form_url` directly in the Muse browser (slot/party already selected — never click through the restaurant-page modal) and fill everything collected in chat in one pass up to the final confirmation page. Booking on the Japanese site when the account/V-points flow needs it (see below); the inbound form URL is the fast path when it offers the same seat-only/course terms. On the Japanese site first confirm seat-only availability for that meal (lunch/dinner) and hours (courses only if the user explicitly chose one, or the restaurant is course-only — then say so at final confirmation): a lunch-only place cannot take dinner and vice versa; on mismatch stop and tell the user to change time or restaurant. Keep browser time as short as possible.
-   - **Booking always on the Japanese site**: many restaurants cannot be booked and fewer courses are listed on English/Chinese sites. Search/availability may use /tw plain HTTP, but entering booking switches to the Japanese restaurant page (drop the /tw, /en prefix) before tapping online reservation; "cannot book" on a localized page does not mean the Japanese page cannot — check there before reporting.
-6. **No account? Guest booking exists on the Japanese site only — offer it, with trade-offs**: verified 2026-12-22 against Tabelog's official pages. The **Japanese (domestic) site allows booking without logging in / without an account** (name, phone, email on the form; Tabelog's V-points guide states points are simply not credited when you book logged out, and its help pages document viewing/changing/cancelling a logged-out booking via booking number + email link + phone number). The **inbound/multilingual sites (/en, /tw, …) do not**: official FAQ requires sign-up/login (email verification code) **and** a registered payment method for every booking, charging the ¥440/person system fee on confirmation. So when the user has no account (or does not want to log in), offer two options with option buttons: **(a) guest booking on the Japanese site** — no account, no ¥440 system fee, card only if that restaurant/course requires one for cancellation-fee security; trade-offs stated up front: **no V points earned or redeemable** (earning requires booking while logged in; redemption needs the account), the booking does not appear in any account history (keep the confirmation email; change/cancel via booking number + email + phone), and if the form forces login/card for that restaurant, stop and fall back to (b) instead of forcing it; **(b) member login via Tabelog's official login page**: Tabelog has **no account+password login** — only linked-account SSO (LINE / Google / Apple / Yahoo! JAPAN / X / docomo / au / SoftBank / 価格.com ID) and email verification code. So when the user wants member features and is not logged in, **never pop the secure credential / Secure Vault （安全儲存） card** (there is no Tabelog password to store; it only confuses the user) — open Tabelog's official login page in the Muse browser and let the user complete SSO there (or enter the email verification code on that page; with the user's consent the agent may read the freshly sent code from their connected email and fill it, never asking for it in chat). After login, automatically sync the session (see Cookie reuse / session sync) and continue without re-asking. Never route a no-account user through the inbound form (it will demand sign-up + card + ¥440) when the Japanese guest path offers the same seat-only/course terms. Either login way, the session stays in the user's own Muse browser; never send the user to log in in Safari/Chrome (that session never reaches Muse). Later bookings need no login; expiry just shows the official login page again. Check existing login state in the background before asking — if already logged in, do not offer guest booking (it would forfeit V points for nothing).
-7. **Second confirmation before submitting**: with the form filled, give the complete summary first — restaurant, date/time, party size, plan stated explicitly (**seat-only by default**; a named course only when the user explicitly chose to pre-book it, or the restaurant accepts course bookings only, stated as such), **seating (non-smoking by default; state non-smoking/smoking/fully non-smoking)**, notes and occasion (with the Japanese note verbatim), total (tax/service included; seat-only normally has no course total — state any seat/cover charge), payment note (e.g. ramen cash-only / may-be-cash-only — bring cash, from summary `payment.cash_warning`), cancellation policy and deadline **for the seat-only plan** (席のみ terms may differ from course terms — verify which applies), **change policy and any change fee** (what can be changed online — date/time/party size vs. course/seating — change deadline, and whether changing costs anything; if a change fee exists it is stated here, before booking, never discovered afterwards; if the change terms cannot be obtained, say explicitly they are confirmed at booking/change time instead of omitting them), restaurant-specific rules (e.g. no agent reservations, own mobile required), **V points to redeem (amount asked beforehand; 1pt=¥1, deducted immediately, refunded on cancel; expected bill after points)** — and submit only on the user's explicit approval. No approval, no submission. This is the user booking under their own account, name, and phone; the agent only operates the flow for them.
-8. **Submit and report**: after submitting, report the booking number, date/time, and cancellation deadline. If the result is uncertain (timeout, page error), check the booking record first; never submit twice.
-   - **Save the local booking record + schedule the day-before reminder (default on, no need to ask)**: on success run `tabelog.py bookings add --booking-json <booking.json>` (same JSON as the success card; explicit `--date/--time/--people/--booking-number` override). Records live only in `~/workspace/tabetai-bookings.json` in the user's own Muse — **never uploaded to GitHub or anywhere public, never in fixtures/examples** (gitignored; same privacy rule as booking records above). Then set up a proactive reminder for **the day before the visit (Japan date)**: create the tracking/scheduled reminder at booking time (morning in the user's timezone when the host supports it; the message always states the Japan date/time), or if the visit is tomorrow/today, remind in this conversation / same day instead of scheduling into the past. Reminder content: restaurant, Japan date/time + weekday, party size, cancellation deadline (Japan time), arrive 10 minutes early, watch email/phone for restaurant-side changes, call the restaurant if running late. `tabelog.py bookings reminders [--within-days N] [--mark]` is the check a schedule runs: it returns due day-before reminders (Japan time); after reminding, `--mark` so it is not repeated. Only an explicit user opt-out (`reminder_day_before:false` in the booking JSON) turns it off. `bookings list --upcoming` answers "what have I booked", feeds the duplicate/overlap check before submitting, and identifies the booking for change/cancel; `bookings update` on change (a new date/time resets the reminder — reschedule it), `bookings update --status cancelled` on cancel (stops the reminder), `bookings remove` only when the user asks to forget a record.
-   - **Calendar (paired-device only, no fallback)**: deliberate trade-off (Wayne 2026-12-22): no Apple hosted .ics, no Google button, no .ics attachment, no subscription feed — less to maintain, one consistent path; cost: no paired device or calendar permission off = no calendar event. After a successful booking, check `device.describe` for `calendar.events.create` with calendar permission usable (invoke prompts for approval if not yet granted) and create the event yourself, exactly one: title = restaurant name, Asia/Tokyo timezone, address as location, notes itemized (booking number / party / course / total / cancellation deadline), reminder one day before (`reminder_minutes: 1440`); duration = known dining limit when stated, otherwise **2 hours** default. Device call shape (verified on a real device 2026-12-22): `calendar.events.create` takes `events_json` (a JSON-array string); `start_date`/`end_date` must be ISO 8601 **with `Z` or a UTC offset** (e.g. `2026-12-24T19:00:00+09:00`) — a bare local time (`2026-12-24T19:00:00`) is rejected `invalid_argument`; pass `timezone: Asia/Tokyo` alongside. Success returns `calendar_name` and `events[].item_id`. Same-session delete: `calendar.events.delete` with `targets_json` (not `events_json`), each entry `{"event_id": <item_id>}`; cross-session still re-find via `calendar.search` (name + date), `event_id` never persisted. If the create returns `hitl_denied` because the Muse app is not open on the phone, that is **not** a permission refusal and not an unpaired device: ask the user to open the Muse app and keep it on screen, then retry; do not send them to Settings for this case. Card `calendar_added=true` + `calendar_name`, chat explicitly says which calendar it was added to. **Dedupe first**: local record `calendar_added` already true → event exists, do not create another. Record `calendar_added`/`calendar_source: device`/`calendar_name`/`calendar_id` in the local record only (never uploaded, never on the card/demo); **never store the device `event_id`** — session-only, change/cancel re-find by search (below). No paired device / permission denied / creation failed (other than the app-not-open `hitl_denied` above) → booking still succeeds, card + chat explicitly prompt: pair the device and enable calendar permission in Muse Settings > Devices, then tell the agent and it adds the event; never claim it was added, never attach an .ics. Skip only if the user declines calendar entirely.
-9. **Ask directly when user input is needed**: when the restaurant requires a Japanese mobile number, phone binding, name reading, allergy/seating needs, or the flow is blocked needing user data, stop and ask the user; never invent, never use someone else's number, never bypass.
-10. **No card binding when avoidable**: prefer restaurants/courses bookable without a card (instant reservation, pay at restaurant); search results mark whether a card is required so the user chooses. Never force card binding; only when the restaurant/course requires binding or prepay, explain it in the final-confirmation summary first and enter the payment page only with consent.
-11. **Cards and secrets only on official pages**: when binding is needed, the browser stops at Tabelog's official payment page and the user takes over to enter the card number (the ¥440/person system fee applies to **inbound/multilingual bookings only** — Japanese-site bookings, guest or logged-in, have no system fee and need a card only when that restaurant/course requires one as cancellation-fee security; cancellation fees are charged to this card). Once bound, the card lives in the user's Tabelog account and is reused directly; the agent sees only the last four digits for confirmation. 3D Secure and bank passwords are likewise done by the user on official pages. Never request card numbers in chat, never fill them in, never store payment data.
-   - **V points redemption (ask before booking)**: Tabelog bookings redeem **V points** (formerly T points; 1 point = ¥1 off the tax-included bill at the restaurant). Before the final confirmation, **ask the user whether to redeem points and how many** (option buttons: use all available / enter an amount / don't use). Rules verified on Tabelog's official guide (tabelog.com/tpoint/guide/): only at restaurants marked 「Vpoint 貯まる・使える」 (earn-and-redeem); enter the amount on the Japanese booking form when reserving (seat-only bookings qualify too), in **10-point units**, capped at the bill total (per-booking cap 100,000 points per secondary sources — the form's own limit governs); points are **deducted immediately** on booking and **refunded immediately if the booking is cancelled**; at the restaurant the user shows the booking-confirmation page and tells staff points were used, and the amount is deducted from the bill. Tabelog-limited V points expire on the 28th six months after the visit that earned them; regular V points expire one year after last activity. Points earned elsewhere are usable only after the user completes the V-point card-number registration (Vポイント利用手続き) in their own account — never ask for that card number in chat. If the restaurant is not redeem-eligible or the balance is unknown/zero, say so instead of silently skipping; never redeem without the user's explicit amount. State redeemed points (and resulting expected bill) in the final confirmation and on the success card; on change/cancel, state that points are refunded/re-applied per Tabelog's handling and re-ask before re-applying on a rebooking.
-   - **V points balance lookup (when the user asks)**: run `tabelog.py points` -- plain HTTP to the official points page (tabelog.com/setting/tpoint/history/, linked from the guide; unauthenticated it redirects to login). It reads the user's own session cookie once from `TABETAI_TABELOG_COOKIE` or `--cookie-file <local file>`, sends it only to tabelog.com, and never caches, logs, or stores it or the balance. Report balance, Tabelog-limited balance, expiry dates, and recent history exactly as returned; `login_required:true` means no/expired session -- check the existing Muse-browser login state first, offer the normal first-login options, and never invent a balance or ask for passwords/cookies in chat. Also use this before asking about redemption when a session is available, so "use all" has a real number. The result carries `expiry_alerts` (remind within 30 days of expiry, urgent within 7; zero balance never reminds): when `expiry_alerts.remind` is true, **proactively tell the user now** — amount, expiry date, days left, spend-before-expiry suggestion — do not wait to be asked. When an expiry is known but not yet soon, schedule the proactive reminder for `remind_from` (30 days before expiry) instead of relying on memory.
-   - **V points earned (tell the user on booking success)**: at restaurants marked 「Vpoint 貯まる」 or 「Vpoint 貯まる・使える」, an honoured online booking earns **50 points per person for dinner, 10 per person for lunch** (arrival 06:00-15:59), credited about **9 days after the visit** (Tabelog official guide). Half is Tabelog-limited points when the user's V-point card is registered, all of it when not; limited points expire on the 28th six months after the visit. On booking success, **tell the user how many points they will earn** and put it on the success card: pass `v_points_earned` from the confirmation page when shown, otherwise `v_points_earn_eligible:true` with `party_size` and `visit_time` so the generator computes it. If the restaurant is not earn-eligible or eligibility is unknown, do not invent points -- omit the row and say points are confirmed by Tabelog. No-show/cancel earns nothing; a change recomputes from the new party size/time. **Guest (logged-out) bookings earn nothing and cannot redeem** (official guide: points are not credited when booking without logging in) — for a guest booking omit the earned-points row, skip the redemption question, and say so once at final confirmation instead of promising points. Also schedule the proactive expiry reminder for the limited points that will be earned: they expire on the 28th six months after the visit, so remind 30 days before that date (and again within 7 days if still unspent, checked via `points` when a session is available). The CLI holds no Tabelog session and must never store one, so expiry reminders are scheduled from known expiry dates (booking success / last `points` lookup), never by polling the account with a stored cookie.
+## State 6: check the place and the slot
 
-## Time-mismatch ladder (present top 5 first, then ask)
+- For a named restaurant, find its exact branch with `detail` or `search`
+  before checking seats. Same-named places exist across Japan.
+- Read `reservation_policy`. Some places refuse agent reservations or require
+  the diner's own mobile number. Tell the user before collecting anything.
+- `booking-check --url <url> --date <date> --time <time> --people <n>` takes 1-2
+  seconds and needs no login. It returns the exact slots, the prefilled
+  `form_url`, plan ids, the free-cancellation deadline and whether login is needed.
+- `vacancy --days 7` finds the nearest open slots for one chosen restaurant.
+  `available: false` alone does not mean sold out. Provider errors, no match and
+  nearby-only slots are unconfirmed.
+- `online_booking: false` means phone or walk-in only. `null` means unknown, so
+  confirm on the Japanese page. A localized page that says "cannot book" does
+  not settle it either.
+- Check that the restaurant serves that meal. A lunch-only place cannot take a
+  dinner booking. Offer another time or place.
+- "Not open yet" is not "full". Some places open bookings a fixed number of days
+  ahead. Offer to wait for the opening (State 9).
+- Weekly closing days, irregular holidays, New Year and Golden Week can close a
+  day that looks open. The vacancy result and the form decide.
 
-Always present the full top 5 cards in one message first (no preview, never only one). If the requested time is unavailable at the places shown / the picked place: ① ask whether they can change time, offering the nearest available slots as options. ② If they cannot change time, ask whether they want waitlist monitoring: background checks, and if a seat opens it is **booked immediately without re-confirming** (upfront authorization, all details collected first), then they are notified — with the explicit caveat that a seat is **not guaranteed**. ③ If they definitely cannot wait, filter out every no-vacancy place and return a **fresh top 5** that actually has the requested slot: re-run `recommend --available-only` (same conditions) and present its 5 cards in one message; if fewer than 5 have the slot, say so honestly instead of padding with full places.
+**Dietary check of the menu.** Compare what they will eat, including the menu for
+a seat-only booking, with every active dietary entry: direct ingredients, hidden
+sources (pork or fish stock, shrimp paste, egg, milk or wheat in batter and
+sauces) and shared-kitchen contact. On a hit, offer another dish or restaurant
+and submit only after the user accepts it.
 
-## No seats: watch, then book (waitlist tracking)
+### Seat-only by default
 
-When the picked restaurant/slot has no seats and nearest slots / other restaurants do not satisfy the user, or the user wants to wait for seats to open, do not end there; offer monitoring and notify when seats open (only for online-bookable places; no-online-booking places are phone/walk-in only and are flagged from the start, never waitlisted):
+- Book seats only （僅訂座位 / 席のみ予約） unless the user explicitly says they want to pre-book a course.
+  The course on the recommendation card is reference only.
+- If the restaurant takes course bookings only, say in the final confirmation
+  that there is no seat-only option.
+- Check the seat-only （席のみ） policy for cancellation. It can differ from the
+  course terms.
+- When the user switches to a course, check its total, card requirement and
+  cancellation terms again before the final confirmation.
+- The same default covers pick-for-me auto-booking, waitlist auto-booking and changes.
 
-1. **Create a tracking target**: with the user's consent, save it locally with `tabelog.py waitlist add --name <name> --url <url> --area <area> --date YYYY-MM-DD --time HH:MM --people N` (local file `~/workspace/tabetai-waitlist.json`, only in the user's own Muse, never uploaded to GitHub), and set up tracking/scheduled checks (frequency by how near the date is, polite intervals, never high-frequency hammering).
-2. **Scheduled plain-HTTP availability checks**: the schedule runs `tabelog.py waitlist check` (plain-HTTP background, no browser); no seats means keep watching quietly, do not notify every time.
-3. **Book immediately on opening, then notify (no second confirmation)**: waitlist consent is upfront auto-book authorization — before starting monitoring, collect the required booking details (name/phone/email, katakana auto-generated, optional fields default when not given, one-line privacy note, seat-only default, guest vs member, V points) and present the terms once (cancellation/card) so nothing is missing later. When check reports `available:true`, **book right away without asking again**, then notify the user with the result (success: booking number/date/time/party/cancellation deadline; failure: why). Say clearly at signup that monitoring **cannot guarantee** a seat — someone else may take it first. Only stop and ask if a step only the user can do blocks completion (SSO login, card binding, 3D Secure); then notify immediately that the seat could not be secured and is not held.
-4. **Close tracking**: after booking, user cancellation of tracking, or date expiry, run `waitlist remove --index/--name` and close the tracking target and schedule, reported together in the completion message.
-5. `waitlist list` shows watched items; check only reports availability — it never books, logs in, or touches secrets.
+## State 7: details, login, points, confirmation
 
-## Change booking (implemented flow)
+### Missing date, time or party size
 
-Triggered by tapping the "Change booking" chat reply button directly under the booking-success card, or the user asking to change/reschedule a booking in chat. The card itself carries no Cancel/Change buttons (in-card buttons did not reliably trigger); chat buttons are the only triggers. The agent runs the whole flow in chat + background; the user never opens Tabelog. This is a real implemented flow, not a placeholder button: every step below must actually be executed, in order.
+- `tabelog.py picker --lang <lang> --name <restaurant> --rating <r> --out <dir>/picker.html`
+  shows the picker. Add `--date`, `--time` and `--people` for what is known.
+- The chat button is the trigger. After the tap, read `{date, time, people}` with `widget.state`.
+- A slot tapped on a recommendation card is in
+  `selections[<restaurant name>] = {date, time}` and replaces the searched time.
 
-1. **Identify the booking**: use the booking from context (the success card just presented / the tracked booking: restaurant, date/time, party size, seating, course, booking number). If several bookings could match or none is in context, ask which one (option buttons: restaurant + date/time) before anything else; never guess, never change the wrong booking.
-2. **Ask what to change (interactive, one pass)**: option buttons + free input for each changeable field — **date, time, party size, seating preference, notes/occasion** — showing the current value for each. Plan defaults to **seat-only** on the changed booking too, unless the user explicitly keeps or selects a course; if the original booking had a course, the old → new confirmation must flag the course → seat-only change explicitly instead of silently dropping or keeping it. Fields the user does not mention stay unchanged; do not re-ask unchanged fields. Non-smoking stays the default unless the user explicitly changes it. Notes/occasion changes are re-translated into Japanese (name readings in katakana), same as booking.
-3. **Check the new slot before touching the old booking**: plain-HTTP background availability pre-check for the new date/time/party size (`vacancy`), plus seat-only (or explicitly chosen course) / seating availability and meal-service match (lunch-only/dinner-only) for the new slot. If availability at the new slot is not confirmed, keep the original booking untouched, report, and offer nearby slots or waitlist tracking for the new slot; never cancel the original hoping seats appear.
-4. **Price, cancellation-fee and change-fee check**: compute the new total (tax/service included, with conversion) and the difference vs. the original. Check the **change policy/fee for this change** (does Tabelog/the restaurant charge for changing, what fields can change online, change deadline) and whether changing now falls inside the cancellation-fee window (the original booking's cancellation policy/deadline): if any change or cancellation fee may apply — especially on the cancel-and-rebook path — state the amount/deadline explicitly in the old → new confirmation before submitting; never spring a fee on the user afterwards. If the change fee cannot be obtained, say so explicitly before confirmation instead of assuming free.
-5. **Second confirmation (old vs. new)**: present a side-by-side old → new summary (restaurant, date/time, party size, seating incl. non-smoking/smoking/fully-non-smoking, plan explicitly (seat-only by default / named course only if explicitly chosen), notes with the Japanese note verbatim, old total → new total and difference, any cancellation/change fee, new cancellation deadline) with confirm/cancel buttons. Submit nothing without explicit approval; no approval means the original booking stays exactly as it is.
-6. **Execute in the background browser (Japanese site)**: first check the existing Tabelog login state in the user's Muse browser — if already logged in, proceed directly and never ask the user to log in again; only when actually logged out and the user wants member features, open Tabelog's official login page in the in-app browser for SSO (Google/Apple/LINE etc.) or email verification code — Tabelog has no account+password login, so never pop the secure credential / Secure Vault card; after login, sync the session automatically — **except a guest booking, which needs no login at all**: open it via Tabelog's logged-out reservation check (booking number → email link → phone number) and change/cancel there; never make a guest booker create an account just to manage it. Open the user's Tabelog booking record for that booking number and look for a change/edit entry (予約変更):
-   - **Tabelog offers a change entry**: change the fields there in one pass, re-check course/total/cancellation policy on the Japanese site against the confirmed summary, submit once, and capture the (possibly new) booking number and new cancellation deadline.
-   - **No change entry (cancel-and-rebook)**: **secure the new booking first, only then cancel the old one — never cancel the old booking before the new one is confirmed.** Book the new slot/course/seating under the same account/name/phone (card binding only if required, explained and consented as in booking; card/3D/passkey steps are done by the user on official pages), verify the new booking number in the booking record, then cancel the old booking and verify its cancelled status. If the new booking fails, stop: the original booking remains valid; report why and offer nearby slots/waitlist. If cancelling the old one fails after the new one succeeded, report immediately with both booking numbers and the fee risk — do not silently leave two live bookings, and do not retry blindly.
-   - Uncertain result at any step (timeout, page error): check the booking record first to see what actually exists; never submit/cancel twice, never end with zero or duplicate bookings unreported.
-7. **Sync calendar, tracking, and reminders in the same flow, without asking**: update the local booking record first (`bookings update --booking-number <old-or-new number> --booking-json <new booking.json>`; a new date/time resets the day-before reminder, so reschedule it for the new day before and cancel the old reminder), then sync the device calendar — do it automatically, no back-and-forth: re-find the event with `calendar.search` (restaurant name + old visit date; booking number in the event notes is the disambiguator — device `event_id` is session-only and was never stored) and `calendar.events.update` that exact event (new date/time/details, `calendar_id` = its current calendar from the search result). Multiple same-name same-day matches → ask the user which one, never update/delete a guessed event; event not found / no device access → say so explicitly, do not pretend it synced, and prompt pairing/permission (Settings > Devices) so it can be fixed. Update tracking/reminders and any waitlist entry to the new slot; close tracking for the old slot. The change report states the calendar result either way (updated in the named device calendar, or not synced with the pairing/permission prompt).
-8. **Report with a fresh booking-success card**: present the polished success card for the changed booking (new date/time/party/seating/course/total/booking number/cancellation deadline, tel: phone link, aligned info rows, no in-card Cancel/Change buttons, chat buttons underneath), state what changed (old → new), any fee charged, and the calendar result (event updated in the named device calendar, or not synced with the pairing/permission prompt). Fresh card carries `calendar_added=true` + calendar name when synced, otherwise the not-added prompt line; no calendar buttons, no .ics. Plain-text-only reporting is not acceptable, same as a new booking.
+### Details to collect
 
-Change-specific guardrails: execution still requires the second confirmation above. Restaurant rules (no agent reservations, own mobile required, age limits) are re-checked for the new slot/party and told to the user before confirmation. If the restaurant has no online booking at all, say the agent cannot change it online and give the phone number instead of forcing the browser.
+- Guest: booking name, reachable phone, email. Member: only what the account lacks.
+- Send `booking_privacy_note` in the user's language with the question.
+- Katakana reading is never required. Generate it from the name's pronunciation
+  and show it in the final confirmation.
+- Optional fields are not asked. Defaults are non-smoking, no occasion and no
+  notes. Use what the user volunteers, plus saved dietary entries.
+- The name is the one the diner gives at the door. The phone must be reachable
+  in Japan. When the restaurant needs a Japanese mobile number, ask the user for theirs.
+- Bring back saved name and phone for a quick confirmation instead of asking again.
+- Translate volunteered allergies, occasion and notes into Japanese. Allergy:
+  「アレルギーのため、えびを含む料理は提供しないでください」. Dislike:
+  「羊肉は食べられません。ほかの食材の料理でお願いいたします。」 No raw food:
+  「生ものは食べられません。加熱した料理でお願いいたします。」
+- A note is a request, not a guarantee. For a severe allergy say that shared
+  kitchens carry a risk, and suggest medication and a Japanese allergy card.
 
-## Plain-HTTP booking: pre-check yes, submit no (researched 2026-12-22)
+### Guest or member
 
-Verified live (read-only; full evidence in `docs/operations/plain-http-booking.md`):
+| | Guest, Japanese site | Member |
+|---|---|---|
+| Account | None | Tabelog account |
+| V points | None earned or used | Earned and usable |
+| Record | Confirmation email only | Account history |
+| Change or cancel | Booking number, email link and phone number | Account booking record |
+| ¥440 per person fee | No | No on the Japanese site |
 
-- **Plain HTTP, no login**: availability via Tabelog's official JSON API (`/{locale}/booking/calendar/find_vacancy` etc., `rst_id`/`svd`/`svps`/`plan_id`/`seat_only=true`) returning each bookable time with its exact form URL; the form page (`form_course/new`) server-renders seat-only/course plan ids and the free-cancellation deadline unauthenticated. `booking-check` wraps both (~1-2s).
-- **Auth is browser-only**: email verification-code forms (Rails `authenticity_token` CSRF) or SSO `POST account.tabelog.com/auth/<provider>/begin` (LINE/Google/Apple/Yahoo!/X/…); provider consent, passkey/2FA and mail codes are the user's acts on official pages.
-- **Card/3D Secure is browser-only**: inbound bookings require a payment card (¥440/person system fee); entry and issuer checks are user-only.
-- **Final submit / change / cancel POST is not shipped**: it needs the logged-in session (`_tabelog_session_id`), which lives in the user's Muse browser and is not exportable to the CLI; Cloudflare bot management (`__cf_bm`) is present and the Japanese site already drops plain-HTTP clients (connection closed) while inbound locales answer. Post-auth form structure cannot be verified without submitting a real reservation, so a blind POST risks duplicates and account bans. Change/cancel execution likewise stays in the background browser after second confirmation; only their availability/fees pre-checks are plain HTTP.
-- **Cookie reuse / session sync (envelope v2, shipped 2026-12-22)**: never ask for cookies/passwords in chat, never extract/decrypt the browser cookie store, never bypass HttpOnly. The Muse host exposes **no cookie handoff today** (`--cookie-stdin` is tabetai's own receiving end, ready if a host ever offers it — do not claim it works now), and the browser planner has no in-page JS evaluation, so there is no same-origin fetch oracle. **Default shipped route: sync structured data, not the cookie.** Run the planner first — `tabelog.py session-sync --purpose history|points|points+history|visited-list --consent --browser-state unknown|logged_in|logged_out [--browser auto|device|cloud]` — and follow its deterministic `browser_plan`: **one** background browser task (device/phone browser if the login lives there, cloud otherwise) deep-links to the account page, checks login state from final URL + visible text before asking the user anything, and if already logged in keeps collecting in that same task (never end it just to re-plan). It returns **one JSON envelope** `{"version":1,"pages":[...]}`; per page: `final_url`, `title`, `visible_text`, `links[{text,href}]`, optional `rows` (table/list cell arrays), `purpose` tag. Follow only the plan's links: 予約一覧/予約履歴， 行った → visited-restaurants list (discover the reviewer link on the page, never guess the id; tag those pages `purpose=visited-list`), 次へ pagination up to 5 history pages (points ≤2). Stop on 403/429/bot check, on a login-page final URL, or at the page cap. Pipe that same envelope (stdin, in memory only) to `tabelog.py history --consent --envelope-stdin [--visited-list]` and/or `tabelog.py points --envelope-stdin` — combined points+history consent shares the one task and one envelope. The CLI validates before parsing: Tabelog hosts only (`tabelog.com`/`s.tabelog.com`/`yoyaku.tabelog.com`, HTTPS), size/page caps, login-redirect detection, de-duplication; rows parse before free text; output carries only counts/booleans (`sync.*`, `more_pages_available`), never hrefs/raw text. Cookie never leaves the browser, raw envelope never stored/logged/shown, read-only only — never submit/change/cancel with a synced session. Deep links: booking list `https://s.tabelog.com/smartphone/booking/mypage/index?noreturn=1`, points `https://tabelog.com/setting/tpoint/history/`. **Fallbacks**: `--text-stdin` innerText only when the browser cannot return an envelope (say pagination/visited-list discovery may be incomplete — innerText loses hrefs); `--html-stdin`/`--html-file` saved page; `--cookie-file` only when the user explicitly provides their own (desktop fallback, never ask them to install an exporter). Do not build/ask for a cookie-export extension, bookmarklet cookie grab, MITM proxy, or userscript/iOS-Shortcut companion as the default (evaluated in the spec: install friction, no channel into Muse, credential risk). **Automatic sync flow (Wayne 2026-12-22)**: (1) consent per purpose first — no consent, no browser; (2) one background task checks login, do not ask the user yet; (3) only if logged out and member features are wanted, open Tabelog's official login page in that same browser for linked-account SSO (LINE/Google/Apple/Yahoo! JAPAN/X/docomo/au/SoftBank/価格.com ID) or the email verification code entered on that page — Tabelog has no account+password login, so **never pop the secure credential / Secure Vault （安全儲存） card**, never ask for a password/code in chat (with consent, a freshly sent code may be read from the connected mailbox and filled on the page); guest bookings have no V points/history, say so instead of pushing login; (4) after login, automatically continue the same `browser_plan` and sync without re-asking consent; already logged in = sync immediately, no login prompt. Email-code login does **not** create a CLI session: on the Japanese site email is post-SSO registration verification, and the inbound mail-auth flow is tied to reservation/app sign-in with no public contract or evidence it can read V points/history (spec § Email verification code) — never blind-POST a login or store a session cookie.
+- The /en and /tw sites require an account, a saved card and the ¥440 fee.
+  Always book on the Japanese page: drop the `/tw` or `/en` prefix.
+- If a guest form insists on login or a card, stop and offer the member path.
+- A guest must keep the confirmation email and check spam. Without it, changing
+  or cancelling may be impossible.
 
-Net effect: the slow clicking is gone — one `booking-check`, then the browser opens directly at the prefilled form for auth/card/submit only. Tabelog still has no public API or third-party OAuth, so a Settings-style connector remains impossible.
+**Login card.** Show a tappable list card in the user's language, never a bare link.
+Title: "Log in to Tabelog". Subtitle: use LINE, Google, Apple or another linked
+account, or an email code, on Tabelog's official page. It opens in the Muse
+browser, because a login in Safari or Chrome never reaches Muse. With consent, you
+may read a fresh code from the user's connected email and fill it in.
 
-## Pitfalls and edge cases (check before they bite the user)
+### Card and payment
 
-- **Japan time, always**: every date/time is Asia/Tokyo. "Today/tomorrow/tonight" from a user in another timezone may already be a different day in Japan — resolve relative dates in Japan time, state the resolved date + weekday at confirmation, and never book a slot already past in Japan (the CLI rejects past dates/times). Cancellation/change deadlines are Japan time too; say so. Late-night slots after midnight belong to the next calendar date unless Tabelog lists them under the previous day — confirm which date the form shows. Calendar events carry the Japan timezone so they display correctly wherever the user is.
-- **No duplicate or overlapping bookings**: before submitting, check the local booking list (`bookings list --upcoming`, never uploaded) and the user's known bookings for the same restaurant/date and for another booking at an overlapping meal; if one exists, ask instead of silently double-booking. Never hold several restaurants for the same meal "to decide later" — that is a no-show factory; pick one, cancel the rest promptly. A change that rebooks must end with exactly one live booking (see Change flow).
-- **Party composition, not just headcount**: ask how many adults and children, children's ages, and whether an infant/stroller/high chair is needed. Children usually count toward party size and may need a child course or minimum spend; some places refuse children under an age, counter-only places may not seat small children, and age-restricted (e.g. smoking-area/izakaya late-night) rules can apply. Never assume a child is free or not counted — confirm on the Japanese site and state it at final confirmation.
-- **Large parties (9+ people): recommend phoning first**: Tabelog has **no fixed 9-person platform cap** (verified 2026-12-22: the cap is per restaurant / course / seat type, and course party ranges on the site run to 20/25/30) — but for 9+ people the recommended route is still **phoning the restaurant** (banquet/private-room terms, table layout, course minimums, and cancellation terms are negotiated better by phone than forced through an online form). As soon as a 9+ party size is known, tell the user this up front and, once a restaurant is picked, give its phone number and suggest calling; do not silently run the normal online flow as if it were a small party, and never tell the user "Tabelog only allows 8". Searching/recommending restaurants for a 9+ party is still fine. If the user prefers online booking anyway, check with the real party size (recommend/vacancy/`booking-check`): if slots exist, book online as usual; if none do (`large_party.action` says so), tell the user directly that this restaurant does not take that party size online, suggest phoning or a banquet/private-room plan, and offer bookable alternatives. Never silently split a large party into multiple bookings (duplicate/no-show risk); splitting needs explicit user approval with the risks stated. Large parties also face earlier booking cutoffs, course/private-room minimums, and stricter cancellation terms — state them at final confirmation.
-- **Course minimums and fixed starts**: courses often require 2+ people (solo diners may be seat-only or pay a solo supplement), private rooms often have a minimum spend/headcount, and omakase/counter courses may start everyone at the same time — arriving late can mean missing courses with no refund. State minimums, fixed start, dining time limit, and last-order time when known; unknown means say so, never invent.
-- **Late arrival and no-show**: success card already says arrive 10 minutes early. If the user will be late, tell them to call the restaurant (give the number) as early as possible — many places cancel after a short grace period and charge the cancellation fee; a no-show can cost the full fee, forfeit V points, and harm the account. Never promise a grace period the restaurant has not stated.
-- **Closed days and irregular holidays**: weekly closing days, irregular holidays (不定休), year-end/New Year and Golden Week closures, and private-event closures can make a "bookable-looking" day unbookable; availability from the vacancy API/form governs, and a closed/full result is reported as such, not retried as an error. Booking windows also open a fixed number of days ahead at some places — "not yet open" is not "full"; offer waitlist monitoring for the opening instead of declaring sold out.
-- **Payment reality**: card binding for cancellation security is not the same as card acceptance at the till; some places are cash-only (ramen warning exists), some refuse foreign-issued cards or require 3D Secure the user's bank may block abroad, prepay refunds can take days–weeks to reappear, and split bills / separate receipts (領収書 with a company name) must be asked for at the restaurant, ideally noted in advance. State tax/service inclusion; never promise a payment method the page did not state.
-- **Name, phone, email that actually work in Japan**: book under the name the diner will give at the door (romaji + katakana reading, auto-generated by the agent if the user does not supply one — never require it from the user); a phone that cannot receive calls/SMS in Japan can fail restaurant confirmation — ask for a reachable number, never invent or reuse someone else's. Guest bookings live or die by the confirmation email: tell the user to check spam and keep it; without the booking number + email + phone, change/cancel may be impossible.
-- **Allergy severity and other dietary limits**: a booking note is a request, not a guarantee — cross-contact in a shared kitchen is possible; for severe allergy say so plainly, suggest carrying medication and a Japanese allergy card, and re-confirm at the restaurant. Halal/kosher/vegetarian "options" are not certification unless stated; pregnancy, alcohol (legal age 20 in Japan), and raw-food limits go in the Japanese note the same way.
-- **Accessibility and seating reality**: wheelchair access, stairs-only entrances, counter-only seating, tatami floor seating, and narrow seating can make a top-rated place unusable; ask when relevant, check detail/house rules, and never assume step-free access.
-- **Celebration extras cost money**: outside cake, corkage, message plates, and flowers may be refused or charged; ask the restaurant via the note and state any fee before booking, never promise them free.
-- **Points traps**: expiring-soon points should be spent first (ask with the real balance/expiry); changing party size/time recomputes earned points and may change redemption; redeeming more than the final bill is not refunded as cash; guest bookings earn/redeem nothing (already stated up front). On cancel, confirm points were refunded.
-- **Restaurant-side changes**: restaurants can cancel or change a booking (closure, private event, ingredient shortage) by email/phone — tell the user to watch email/phone the day before, and re-check the booking record if they report a strange message instead of assuming it still stands. Weather/transport disruption does not automatically waive cancellation fees; ask the restaurant.
-- **Stale favorites and prices**: favorites store a snapshot — rating, price, hours, and even existence go stale, and a favorite may have closed or stopped online booking. Re-check detail/vacancy before booking from favorites and say the snapshot may differ. Menu/course prices and photos are seasonal/illustrative; the booking page total governs.
-- **Install/update and privacy**: updating by re-copying must preserve local favorites/waitlist/translations/bookings data — never overwrite user data files during install/update, and if a data file is corrupt, stop and report instead of overwriting it (the CLI does this). Booking details in screenshots, shared chats, and calendar invites leak the itinerary; warn before sharing. Favorites/waitlist removal by name refuses ambiguous matches — remove by index.
-- **Language at the restaurant**: staff may not speak the user's language; the Japanese note carries allergies/occasion/seating, and the success card's Japanese restaurant name/address/phone are what to show a taxi driver or staff. Do not promise English service unless stated.
-- **Waitlist honesty**: seats are never held while monitoring; with upfront auto-book authorization the agent books immediately on opening without re-confirming and notifies after; a seat is never guaranteed and may be taken first. Expired watches are marked expired and not queried (CLI); close them with the user.
+- Prefer places and courses that need no card. When one is needed, say why in
+  the final confirmation and open the payment page only with consent.
+- The user types card numbers, 3D Secure codes and bank passwords on the official
+  page. You see only the last four digits.
+- A card held for cancellation fees does not mean the restaurant accepts cards.
+  Some places are cash only or refuse foreign cards. Prepaid refunds can take weeks.
+- For ramen, `payment.cash_warning` says cash only or possibly cash only. Repeat
+  it in the final confirmation.
 
-## Login card presentation
+### V points
 
-When the user must log in, present a tappable card in chat (list widget), connector-style, in the user's language — never a bare link:
+- Ask member users whether to use points and how many: all, an amount, or none.
+  Run `points` first when a session is available, so "all" is a real number.
+- Only places marked 「Vpoint 貯まる・使える」 accept points. One point is ¥1, in units of 10, up to the bill.
+  The form's own limit wins.
+- Points leave the balance at booking and return on cancellation. At the
+  restaurant the user shows the confirmation page. Unused value is not paid out.
+- Points from elsewhere need the V-card registration in the user's account.
+  The user enters that number, never in chat.
+- If the place does not accept points or the balance is unknown, say so.
 
-- Title: "Log in to Tabelog" (user's language)
-- Subtitle: log in on Tabelog's official page in the Muse browser with LINE / Google / Apple (or another linked account) SSO, or email verification code; Tabelog has no account+password login, so never present a secure credential / Secure Vault （安全儲存） card for Tabelog (user's language)
-- **Important**: login must complete inside the Muse browser session so the session stays in Muse. Never drop an external link for the user to log in in Safari/Chrome — that login state never reaches the Muse browser and booking still cannot proceed.
-- Correct flow: not logged in → guest booking stays available (Japanese site, no V points — say so up front); user wants member features → open Tabelog's official login page in the Muse browser, user completes SSO there → login state stored in the Muse browser → automatically sync the session/cookies data (see Cookie reuse / session sync) → continue booking without re-asking.
+### The final confirmation
 
-Same when logged-out is discovered mid-booking: card first, continue after login; never make the user find the login page.
+- One fact per line with proper punctuation, then the confirm buttons.
+  `FLOW.md` State 7 lists the facts.
+- Show amounts with an approximate conversion to the user's currency.
+- State any change fee is disclosed before booking, never after. If the terms
+  cannot be read, say they are confirmed at booking.
+- Before submitting, run `bookings list --upcoming` and look for the same
+  restaurant, day or meal. Ask if one exists.
 
-## Background execution; phone browser pops up only when needed
+## State 8: submit, then report
 
-**Cancel, change, and lookup/query operations always run in the background.** Booking-record lookup, cancellation, booking change/reschedule, availability re-checks, and status verification are executed by the agent in the background (plain HTTP where possible; otherwise the background/cloud browser session) and reported in chat with cards/buttons. **Never open a browser in the conversation / on the user's phone for cancel, change, or lookup unless strictly necessary** — i.e. only when a step genuinely requires the user: first-login SSO authorization, card binding / 3D Secure / bank password, or passkey/security-key verification. Before any browser step, first check the existing login state in the background; if already logged in, proceed without asking the user to log in or showing any browser. The user confirms in chat (second confirmation) and receives the result in chat; they never watch or operate Tabelog pages for these operations.
+- Open `form_url` in the background browser. Date, time and party are already
+  filled in. Enter everything else in one pass.
+- Report the booking number, date and time, and cancellation deadline.
+- Search, checks, forms, submission, changes and cancellation run in the background.
+  The user's browser opens only for first login, card entry, 3D Secure or a passkey.
 
-By default Muse does everything: search, availability, detail collection, form filling, submission after second confirmation, cancellation, change, and lookup — all in the background. The user's phone browser pops up only for:
+### Success card
 
-- First login authorization (inside the Muse browser window; session stays in Muse, no repeat logins)
-- Card binding, 3D Secure, bank passwords (official payment page, entered by the user, never handled by Muse)
-- Passkey / security-key verification (when the Muse browser cannot do it)
+- `success-card --booking-json <booking.json> --out booking-success-card.html --lang <lang>`.
+  Show it as `FLOW.md` State 5 describes. Plain text alone is not a report.
+- Fill in values only. Take `booker_name` from the confirmation page. Leave out
+  a value you could not read, so no row is invented.
+- Translate every value: course by meaning (たべごろコース is "at its best"), policy,
+  notes and dining time. The generator rejects leftover kana and Japanese
+  counters. Restaurant name and address stay original.
+- `total` is the full amount with tax, service and a conversion. `deposit` is its own line.
+- `cancellation` and `change_policy` are short phrases. The full terms belong in
+  the final confirmation.
+- `notes`: arrive 10 minutes early, late arrival, dining duration, and
+  `!!cancellation fee!!`. The card has no field for used points, so write them here.
+- Points earned: pass `v_points_earned` from the confirmation page, or
+  `v_points_earn_eligible: true` with `party_size` and `visit_time`. Dinner earns
+  50 per person and lunch 10, about 9 days after the visit. Leave it out for
+  guests and places that are not eligible.
+- Under the card put chat buttons "Cancel booking" and "Change booking". They are the only triggers.
 
-Otherwise never disturb the user with a browser.
+### Calendar
 
-## Reply language and name presentation
+The paired device is the only calendar path. `FLOW.md` State 8 owns when to add an event.
 
-- Reply in whatever language the user chats in, and pass the matching `--lang` to card-generating commands.
-- Restaurant names stay original; never force-translate them.
-- Dish and course names stay original with a user-language gloss; directly translatable dish names get translated to help the user understand quickly.
-- Amounts are always shown, with an approximate conversion into the user's usual currency.
-- **Confirmation text formatting**: every confirmation / second-confirmation message (booking, cancellation, change) is itemized with punctuation and line breaks — one fact per line (restaurant / date-time / party-seating / course / total / fee / deadline), each line ending with proper punctuation in the user's language. Never squeeze facts into one run-on sentence with missing punctuation where clauses stick together (e.g. name, date, number, fee, and irreversibility in a single breath). Short lines, clear breaks, then the confirm buttons.
+- `calendar.events.create` takes `events_json`, a JSON array as a string. `start_date` and `end_date`
+  need an offset, such as `2027-02-01T19:00:00+09:00`. Add `timezone: Asia/Tokyo`.
+- Title is the restaurant name, location the address, `reminder_minutes: 1440`. The length is the known
+  dining limit, otherwise 2 hours.
+- Notes have one fact per line: number, party, course, total, cancellation deadline.
+- Success returns `calendar_name` and `events[].item_id`. Pass `calendar_added: true` and `calendar_name` to the card.
+- Save `calendar_added`, `calendar_source: device`, `calendar_name` and `calendar_id` in the local
+  record. The event id is never persisted.
+- To delete, `calendar.events.delete` takes `targets_json` with `{"event_id": <item_id>}`.
 
-## Calendar: paired-device only (no fallback, deliberate)
+### Record and reminders
 
-One calendar path only (Wayne 2026-12-22): **paired-device calendar** via `calendar.events.create/update/delete`. No Apple hosted .ics, no Google add button, no .ics attachment, no subscription feed — removed to reduce maintenance and keep one consistent experience; the cost is explicit: **no paired device or calendar permission off = no calendar event** (booking itself still succeeds). Create on booking success: title = restaurant name, Asia/Tokyo, address, notes with booking number/party/cancellation deadline, day-before reminder, duration = known dining limit else 2 hours. Card `calendar_added=true` + calendar name, chat names the calendar. Dedupe before creating: local record `calendar_added` already true → event exists, do not create a second. Store `calendar_source: device`/`calendar_name`/`calendar_id` in the local booking record only; **device `event_id` is session-only and is never persisted** — change/cancel re-find the event via `calendar.search` (name + date, booking number in notes; ambiguous same-name same-day matches are confirmed with the user, never guessed; not found is reported honestly). No device/permission/creation failure → card + chat prompt the user to pair the device and enable calendar permission in Muse Settings > Devices, then the agent adds it on request; never claim it was added.
+- `bookings add --booking-json <booking.json>` saves the booking in the user's Muse only.
+- Schedule a reminder for the day before the visit in Japan, in the user's
+  morning. If the visit is today or tomorrow, remind in this conversation.
+- The reminder has restaurant, date, weekday, party, cancellation deadline, arrive
+  10 minutes early, watch for messages from the restaurant, and call if late.
+- `bookings reminders --within-days 1` lists what is due. Add `--mark` after reminding.
+- `reminder_day_before: false` in the booking JSON turns it off, only when the user asks.
+- Limited points expire on the 28th, six months after the visit. Schedule a reminder
+  30 days before that date.
 
-## Booking-success card
+## State 9: wait for seats
 
-After a successful booking, generate the card with `tabelog.py success-card --booking-json <booking.json> --out booking-success-card.html --lang <user language>` (fixed template per `DESIGN.md`; fill values only, never hand-write the HTML), and **always present the polished booking-success card widget — call `widget.create_html_file_widget` with the generated file path and a short `fallback_text` (restaurant name + date/time), loading the `widget` namespace first if needed, and embed the returned `[[hatch_widget:...]]` token unchanged on its own line; never attach/link the card HTML as a file (no `sandbox://...html`), paste raw HTML, show its path, or tell the user to open/download it; on widget failure retry once, then report it, never send the file. Never report success in plain text only, and never skip the card** (the user expects the designed card every time). Present a polished booking info card: original restaurant name, date/time, party size, **booker name (`booker_name`: the name the booking was made under, taken from the Tabelog confirmation page / account prefilled data after booking — so the user can verify at the restaurant; never invented, row omitted when unobtainable)**, original course name with user-language gloss, total (with conversion), booking number (header top-right badge), free-cancellation deadline — all labels in the user's language. Generate with `calendar_added=true` + `calendar_name` when the device-calendar event was created (card shows the added line, no buttons; chat names the calendar), otherwise `calendar_added` absent/false and the card shows the not-added pairing/permission prompt line.
+1. Collect the State 7 details and show the cancellation, card and points terms once.
+   The user's yes authorizes booking on opening.
+2. `waitlist add --name <name> --url <url> --area <area> --date <date> --time <time> --people <n>`.
+3. Schedule `waitlist check`. Check more often as the date gets closer, at polite
+   intervals. It only reads availability and never books.
+4. On `available: true`, book at once, then report the result.
+5. Run `waitlist remove --index <n>` and stop the schedule when it ends. Expired
+   watches are marked and no longer checked. Close them with the user.
 
-Calendar on the card is a status line only — added (with calendar name) or not-added prompt (pair device / enable calendar permission in Muse Settings > Devices, then the agent adds it). No Apple/Google buttons, no .ics attachment, no hosted .ics link, no subscription feed: removed 2026-12-22 by Wayne's decision (less maintenance, one path; no paired device = no event). Do not resurrect scheme links (`webcal://`, `ms-outlook://`, blocked by the Muse app), in-card JS downloads, or hosted-link uploads for calendar.
+An existing watch is separate from recommendations. Keep its restaurant and slot
+unless the user picks another.
 
-Info rows are uniformly aligned: label left (flex:0 0 auto), value right-aligned (flex:1, text-align:right) — including address and phone rows, never left-aligned values mixed with right-aligned ones.
+## State 10: change or cancel
 
-Card design: gradient header (color by restaurant genre) + rating, body with text labels (date/party/course/total/number/cancellation) in the user's language, no emoji piles. Width locked to 100%, buttons equal-width without overflow.
+### Change
 
-The amount field shows the grand total (tax and service included, with conversion); deposits/prepay get their own line with amount and payment method. The party-size field translates the seating type into the user's language (e.g. counter/non-smoking).
+1. Offer date, time, party size, seating and notes with their current values.
+   Fields the user does not mention stay the same.
+2. Check the new slot with `vacancy` or `booking-check`. If it is not confirmed,
+   leave the booking alone and offer near slots or a wait.
+3. Compare the total, and check the change fee, the change deadline and whether the
+   old booking is already in its cancellation-fee period. If a fee cannot be read, say so.
+4. Show old → new, one fact per line, with the Japanese note. If the old booking
+   had a course, flag course → seat-only.
+5. On the Japanese site open the booking record and look for 予約変更. A guest booking
+   opens with booking number, email link and phone number, without an account.
+6. With a change entry, edit in one pass and submit once. Without one, book the new slot,
+   verify its number, cancel the old booking and verify that too.
+7. If the new booking fails, the old one stands. If only the cancellation fails,
+   report both booking numbers and the fee risk at once.
 
-The card ends with address and a Google Maps link (maps search api=1 query=name+address); the calendar event carries the address too.
+### Cancel
 
-Google Maps links use the short form (maps.app.goo.gl or goo.gl/maps short link), never a long query link; without a short link, use the short https://maps.google.com/?q=<name> form.
+- Confirm restaurant, date, time and fee first. Then submit once.
+- Report restaurant, date, number, fee, that the restaurant was told, and refunded points.
 
-Calendar details are itemized, one per line (number/party/course/amount/total/deposit/cancellation/address/maps short link), never squeezed into one paragraph.
+### Update everything else
 
-The card bottom adds notes (punctuality, cancellation fees, dining duration and other restaurant rules, translated into the user's language). **The cancellation-policy value and the cancellation-fee note are always red bold** (never plain black/grey). When known, a **change-policy row (red bold, beside cancellation)** states what can be changed and any change fee/deadline as a **short phrase only** (e.g. 「可改日期／時間／人數，費用未顯示」) — the full explanation belongs in the chat final confirmation before booking, never as a paragraph on the card; cancellation likewise stays short (per-deadline percent/amount). Unknown change terms get no fabricated row. **All success-card info rows align identically: label left, value right-aligned, long values wrapping inside the right column — never left-stacked under the label.** **Every success-card value is fully translated into the user's language** (course names included, e.g. たべごろコース → a natural translated course name, never kana left on the card; originals stay in the summary/booking record for verification; restaurant name/address are proper nouns and stay original): the generator rejects kana residue in course/policy/notes fields, so translate before generating instead of shipping a half-translated card. When known, the success card also carries a red-bold service-charge row (percent/amount; explicit none = "None") and a red-bold house-rules row (no perfume / no pets / children-age restriction / dress code / no outside food / no photography) so the user sees them before going; unknown rules are not invented and no row is fabricated. **The success card carries no in-card "Cancel booking"/"Change booking" buttons** (in-card buttons did not reliably trigger when tapped, and style-only blocks are worse); directly under the card, attach chat reply buttons "Cancel booking" and "Change booking" in the user's language as the only triggers. Neither is ever an external Tabelog link (the user would have to pick a language, log in, and find the record — terrible experience). Tapping cancel tells the agent in chat to cancel; the agent second-confirms fee and deadline, completes cancellation in the background, and reports. Tapping change asks what to change (date/time/party size/course/seating), second-confirms, completes the change in the background (or cancels and rebooks when Tabelog has no direct change), and reports — the user never opens Tabelog.
+- Change: `bookings update --booking-number <n> --booking-json <new.json>` and reschedule
+  the reminder. Points are recalculated, so ask again before using them.
+- Cancel: `bookings update --booking-number <n> --status cancelled` and delete the reminder.
+- Calendar: find the event with `calendar.search`, using the old visit date after a change. Then use
+  `calendar.events.update` or `calendar.events.delete` on that event.
+- After a change, the new success card carries the calendar result.
+- A place with no online booking cannot be changed online. Give its phone number.
 
-Notes say "dining duration", not "stay duration", and always add a suggestion to arrive 10 minutes early.
+## State 11: points and visit history
 
-The card includes the restaurant phone number near the address as a tappable `tel:` hyperlink (underlined so it reads as a link; Japanese numbers normalized to +81 in the href, display text as listed) — tapping it opens the phone dialer. Recommendation info cards likewise show the phone info-row value as a `tel:` link, never plain text.
+### Session sync
 
-On cancellation or change, sync the device calendar in the same flow, never asked about afterwards, and **state the calendar result in the success/change/cancellation report**: re-find the event via `calendar.search` (restaurant name + visit date, booking number in notes; device `event_id` session-only, never stored), update it on change / delete it on cancellation, ambiguous matches confirmed with the user, missing event or no device access reported honestly with the pairing/permission prompt; after a cancellation delete, update the local record (`calendar_added:false`). No .ics is ever attached as a substitute. At booking time it may be mentioned once that pairing a device / granting calendar permission makes add/update/remove fully automatic; do not nag.
+- `session-sync --purpose <purpose> --consent --browser-state unknown|logged_in|logged_out`
+  prints the plan. Start with `unknown`. Purposes: `history`, `visited-list`, `points`, `points+history`.
+- The browser task returns `{"version":1,"pages":[...]}`. Each page has `final_url`, `title`,
+  `visible_text`, `links[{text,href}]`, and optional `rows` (cell arrays) and `purpose`.
+- Follow only the links the plan names: 予約一覧, 行った (tag it `visited-list`) and 次へ. The limit is five
+  history pages and two points pages. Stop on 403, 429, a bot check or a login page.
+- Pipe the same envelope on stdin to each command you have consent for:
 
-Card layout, design tokens, and per-card rules are specified once in `DESIGN.md` — follow it exactly; do not restyle or re-derive from older descriptions. Favorites: heart toggle on the card (widget state `{favorites:[names], selections:{...}}`, preserve both keys when writing state); after presenting, sync favorite names with `favorite add --summary <recommend-summary.json> --rank N` (ranks 6-10 included). "Show favorites" = `favorite list`; "compare favorites" = `favorite compare --out-dir <dir> --lang <user language>`, presented as an in-chat widget via `widget.create_html_file_widget` + embedded `[[hatch_widget:...]]` token exactly like recommendation/compare/success cards (never as an HTML file attachment/link); removal via `favorite remove --index/--name`. Favorites live in `~/workspace/tabetai-favorites.json`, only in the user's own Muse, never uploaded. Before sending cards, render-check at phone width (~390px and ~358px): no horizontal overflow, buttons inside the card, expanders not breaking layout. The only card JS is the favorite heart and bookable-slot selection (widget state bridge); everything else is HTML+CSS with native details/summary expanders.
+| Data | Command |
+|---|---|
+| Bookings | `history --consent --envelope-stdin` |
+| Visited places | `history --consent --envelope-stdin --visited-list` |
+| Points | `points --envelope-stdin` |
 
-## Learning from visits (feedback + optional history, consent-first)
+- If no envelope is possible, pass `innerText` with `--text-stdin` and say pages may be missing.
+- `--cookie-stdin` is for a host that hands over cookies. Muse does not.
+- Take the reviewer id from the profile link, never a guess.
+- If the user already has a cookie file or a saved page, use `--cookie-file` or
+  `--html-file` once. Do not ask for one or suggest an exporter.
 
-Tabi gets better the way Netflix does — from what the user actually ate
-and liked — but only with permission, and never by nagging.
+### Points
 
-- **Ask once after a real visit, casually**: only for bookings made
-  through Tabi that were not cancelled and whose visit date has passed
-  (Japan time). Roughly the next day, folded into natural conversation
-  when the user next talks — one warm line (「昨天那間關東煮如何？
-  湯頭合你嗎？」), not a survey. At most one visit per conversation,
-  not every visit: ask when the signal is new (new cuisine/area/price
-  band, a strong Tabi pick). Ignored or declined = never re-ask that
-  visit. Never ask about cancelled/future/uncertain bookings; if
-  attendance is unknown, the question confirms it and "didn't go"
-  closes it without penalty. Capture typed signal only (liked/disliked,
-  standout dish/texture/portion/value/atmosphere, would-return,
-  preference corrections) into local preference state; one bad night
-  adjusts weights, never becomes a permanent ban. Acknowledge briefly
-  how it will be used （記下來了，下次找湯頭清一點的） and actually use it.
-- **Visit history only with explicit consent**: if the user is logged
-  in, Tabi may offer once, plainly: 「要我看你以前去過的餐廳，之後推薦
-  更準嗎？只在你自己的 Muse 裡分析，不上傳。」Yes / no / later.
-  No or no-answer = do not fetch, do not re-ask unless they raise it;
-  recommend from current information only and say so once, no guilt.
-  Consent is revocable anytime ("不要再用我的歷史"): stop fetching,
-  delete the derived taste profile immediately, confirm in one line.
-- **How history is used (when consented)**: fetched in the background
-  over plain HTTP with the user's own session (same session-once,
-  never-stored pattern as `points`; run `tabelog.py history --consent --save-profile` only after consent, `tabelog.py history --revoke` on withdrawal; `consent_required`/`login_required`/`history_link_not_found` mean stop and say so, never invent history; guest bookings have no history —
-  say so). Analysis stays local; only a derived taste profile is kept
-  (`~/workspace/tabetai-taste-profile.json`, gitignored, never
-  uploaded, never in cards/demos), raw history is not persisted.
-  The profile is a bounded ranking bonus, never a hard filter — keep
-  exploring new genres; explicit current intent outranks history, and
-  allergy/dislike memory outranks both. Explain by pattern, not by
-  reciting past restaurants/dates: 「你常吃清湯系，這間應該合你」.
-  The user can ask what was learned, correct it, or delete it.
-- **Privacy**: feedback, profile, and history are the user's data in
-  their own Muse only. Booking numbers, dates, amounts, and restaurant
-  history never go to GitHub, fixtures, demos, or shared artifacts.
+- Report balance, limited balance, expiry and history exactly as returned.
+- When `expiry_alerts.remind` is true, tell the user now: amount, date, days left.
+  Otherwise schedule a reminder for `remind_from`.
+- `login_required: true` means no session. Follow State 7 login.
 
-## End-to-end checklist (FLOW.md gates, every run, no state skipped)
+### Visit history
 
-Walk `FLOW.md` States 0–12 in order; each gate must pass before the next
-state. Condensed gate check:
+- Offer once: 「要我看你以前去過的餐廳，之後推薦更準嗎？只在你自己的 Muse 裡分析，不上傳。」
+  Without a yes, recommend from this conversation and do not ask again.
+- `history --consent --save-profile` keeps only a taste profile. `history --revoke`
+  deletes it, and you confirm in one line.
+- On `consent_required`, `login_required` or `history_link_not_found`, stop and say
+  why. Guest bookings have no history.
+- The profile adds a small ranking bonus. What the user asks for now comes first,
+  then allergies and dislikes, then the profile. Keep suggesting new cuisines.
+- Explain by pattern: 「你常吃清湯系，這間應該合你」. The user can ask what was learned,
+  correct it or delete it.
 
-0. Route chosen (Tabi name / Japan signal / non-Japan hand-off); user language set.
-1. Conditions complete or assumption recorded; AYCE asked when applicable;
-   dietary memory loaded and merged; history consent state known.
-2. Waiting line sent **before** work; one full `recommend`, no preview;
-   failure = 3 attempts max, then stop and report reason + next step.
-3. All pending strings batch-translated, summaries injected, lint clean or disclosed.
-4. Pre-presentation verification passed (5 cards or honest fewer, ranking
-   unchanged, background-image photos, flags/warnings, phone-width layout).
-5. All 5 cards + full options in one message; compare/6–10 on demand only;
-   time-mismatch ladder (change time → waitlist → `--available-only` fresh top 5).
-6. Pick verified: card slot honored, Pick-for-me continues same turn,
-   no-online-booking stated with phone, slot + dietary menu re-check passed.
-7. Details collected once; duplicate check done; guest/member-SSO routing
-   decided (never Secure Vault); exactly one final confirmation approved
-   (any change fee is disclosed before booking, in this confirmation).
-8. Submitted once in background; success card + device calendar
-   (only path, deduped, no session event_id stored; no device =
-   pairing/permission prompt, no .ics)
-   + local record
-   + day-before/V-point reminders done, or failure reported with next step.
-9. Waitlist only with upfront authorization + all details; auto-book on
-   opening without re-confirming, notify after, never guarantee.
-10. Change/cancel: new secured before old cancelled; record/reminder/
-    calendar synced; result reported explicitly with calendar outcome.
-11. Points/history/session sync consent-gated, one-task envelope data-sync,
-    visited-only history, nothing stored, stop reasons stated.
-12. Post-visit: at most one casual feedback ask, never for cancelled/future.
+## State 12: after the visit
 
+- One warm line in normal conversation: 「昨天那間關東煮如何？湯頭合你嗎？」 Ask when
+  it teaches something new, such as a new cuisine, area or price range.
+- If attendance is unknown, the question settles it. "Didn't go" closes it.
+- Save liked or disliked, standout dish, portion, value, mood and whether they would return.
+  Say how it helps: 「記下來了，下次找湯頭清一點的」.
 
-Ramen cash warning: ramen shops often take cash only — warn "cash only / may be cash only — bring cash" (summary `payment.cash_warning`) when explicitly cash-only or payment unknown for ramen. Show it on the recommendation card's red Payment info row only (never the Recommended-box note) and repeat it in the final booking confirmation; never on the compare card. The compare card has no banner and no selection-reason line.
+## Favorites
 
-## Error reporting to the user
+- The heart on a card saves to widget state
+  `{favorites: [names], selections: {...}}`. Keep both keys when writing.
+- After showing cards, save new hearts with `favorite add --summary <recommend-summary.json> --rank <n>`.
+- "Show favorites" is `favorite list`. "Compare favorites" is
+  `favorite compare --out-dir <dir> --lang <lang>`, shown like other cards.
+- Remove with `favorite remove --index <n>`. A name that matches several is refused.
+- Favorites are snapshots. Check `detail` and `vacancy` again before booking one.
 
-**Recommendation failures: bounded retry, then report the reason.** A `recommend` lookup may be retried on a transient failure (network error, timeout, HTTP 408/425/5xx), but **at most 3 attempts in total — never retry endlessly**. The CLI enforces this itself (first try + up to 2 retries with backoff); when it still fails it returns `{"error": ..., "failure_reason": ..., "attempts": 3, "max_attempts": 3, "retry_exhausted": true, "errors": [...]}`. On `retry_exhausted` (or any final `recommend` failure) **stop — do not re-run the same command again** — and tell the user, in their language, that the lookup failed after 3 attempts and why (`failure_reason`, translated, never pasted raw), with a next step (try again later, loosen/change conditions, or open Tabelog directly). A fresh attempt is only for a new user request or changed conditions, and it gets its own 3-attempt cap. 401/403/429 and validation errors are never retried at all.
+## Special cases
 
-CLI errors come back as `{"error": "..."}` in English; never paste them raw. Translate into the user's language with a next step: 403/429 or blocked = Tabelog is rate-limiting, stop and retry later (hard stop, no workaround); empty results = say conditions were too strict and offer loosening (never claim sold out); parse failure = page layout may have changed, offer the Tabelog link; login required = offer guest booking, or open Tabelog's official SSO login page in the browser if the user wants member features (never a Secure Vault card — Tabelog has no password login); Python < 3.12 = tell the user the skill needs Python 3.12+. If summary `query.assumed` lists people/time, state the assumption when presenting (e.g. "assuming 2 people, lunch"); if `query.area_fallback` is true, say the area is not in the area table so keyword search was used and same-named places elsewhere may mix in.
+- **Children**: ask only if the user mentions them: how many, ages, stroller or high chair. They usually
+  count as guests and may need a child course. Some places have an age limit. Confirm it on the Japanese page.
+- **9 or more people**: give the phone number after the pick and suggest calling.
+  If they prefer online, check the real number. When `large_party.action` says no
+  seats, suggest a private-room plan or another place. Deadlines, minimums and
+  cancellation terms are stricter. Splitting needs the user's approval.
+- **Courses**: many need two or more people, start everyone together or have a
+  minimum spend. State the start time, time limit and last order when known.
+- **Running late**: call the restaurant as early as possible. Many cancel after a
+  short wait and charge the fee. Promise no grace period the restaurant did not state.
+- **No-show**: it can cost the full fee and the points.
+- **After midnight**: a late slot belongs to the next calendar day unless the form
+  shows otherwise. Confirm which date it shows.
+- **Diet and age**: "vegetarian option" or "halal option" is not certification.
+  Pregnancy and food limits go in the Japanese note. Alcohol is from age 20.
+- **Access**: ask when relevant. Stairs, counter seats and tatami can rule out a place.
+- **Celebrations**: outside cake, corkage, plates and flowers may be refused or charged. Ask through the note.
+- **Receipts**: split bills and 領収書 are requested at the restaurant.
+- **Restaurant changes**: a restaurant can change or cancel by email or phone. Check
+  the booking record when the user mentions an odd message. Bad weather does not waive fees by itself.
+- **At the restaurant**: staff may not speak the user's language. The success card
+  shows the Japanese name, address and phone.
+- **Sharing**: screenshots and calendar invites reveal the plan. Say so before sharing.
+- **User data files**: updating the skill keeps them. If one is damaged, stop and report it.
+
+For error wording, see "Errors" in `references/recommendation.md`.

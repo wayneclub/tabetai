@@ -10,7 +10,7 @@ import sys
 sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 )
-from tabetai.cli import main
+from tabetai.entry import main
 
 if __name__ == "__main__":
     main()

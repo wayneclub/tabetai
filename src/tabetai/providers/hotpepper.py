@@ -10,6 +10,7 @@ import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import browser_http
+from tabetai.providers.cooldown import optional
 
 WEB_BASE = "https://www.hotpepper.jp"
 DEFAULT_API_BASE = "https://webservice.recruit.co.jp/hotpepper/gourmet/v1/"
@@ -103,7 +104,7 @@ def describe_calendar_mark(mark: str | None) -> tuple[str, str]:
     key = (mark or "").strip()
     if key in _CALENDAR_MARKS:
         return _CALENDAR_MARKS[key]
-    return ("unavailable", "未開放線上預約或無資料")
+    return ("unknown", "日曆沒有這天的資料，是否有位未確認")
 
 
 def _utc_now_iso() -> str:
@@ -579,8 +580,8 @@ class HotPepperCatalog:
         if query.vacancy_date and self._use_web:
             people = int(query.people or 2)
             for row in rows[:5]:
-                slots = self.availability_slots(row, query.vacancy_date, people, query.locale, target_time=query.vacancy_time)
-                row["available_times"] = slots
+                row["available_times"], _ = optional(lambda: self.availability_slots(
+                    row, query.vacancy_date, people, query.locale, target_time=query.vacancy_time), [])
         return rows
 
     def detail(self, url: str, locale: str = "tw") -> dict:
@@ -606,8 +607,12 @@ class HotPepperCatalog:
             )
 
         if self._use_web:
-            info["courses"] = self.courses({"id": sid, "url": info["url"]}, locale)
-            info["menus"] = self.menus({"id": sid, "url": info["url"]}, locale, info)["menus"]
+            venue = {"id": sid, "url": info["url"]}
+            info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
+            info["menus"], menus_read = optional(lambda: self.menus(venue, locale, info)["menus"], [])
+            failed = [part for part, read in (("courses", courses_read), ("menus", menus_read)) if not read]
+            if failed:
+                info["read_failed"] = failed
             info["course_count"] = len(info["courses"])
         return info
 
@@ -775,8 +780,8 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     rdt = args.date.replace("-", "")[:8]
     mark = cat.calendar_mark({"id": sid}, args.date, people)
     mark_code, mark_meaning = describe_calendar_mark(mark)
-    date_available = mark in ("◎", "○", "△")
-    course_list = cat.courses({"id": sid}, locale)
+    date_available = None if mark_code == "unknown" else mark in ("◎", "○", "△")
+    course_list, courses_read = optional(lambda: cat.courses({"id": sid}, locale), [])
     form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
     note = (
         f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
@@ -794,8 +799,9 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "calendar_mark_meaning": mark_meaning,
         "date_available": date_available,
         "slots": [],
-        "slot_available": None if date_available else False,
-        "availability_status": "date_only" if date_available else "unavailable",
+        "slot_available": False if date_available is False else None,
+        "availability_status": {True: "date_only", False: "unavailable", None: "unknown"}[date_available],
+        **({} if courses_read else {"read_failed": ["courses"]}),
         "form_url": form_url,
         "form": {
             "plans": course_list,

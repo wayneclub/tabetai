@@ -4,6 +4,7 @@ import gzip
 from http.client import RemoteDisconnected
 from pathlib import Path
 import sys
+import time
 import unittest
 from urllib.error import HTTPError
 
@@ -31,7 +32,8 @@ class Response:
 class TransportTest(unittest.TestCase):
     def transport(self, replies, *, proxy=None, **options):
         replies = deque(replies)
-        times, connections = [], []
+        times, connections, connected = [], [], []
+        self.connected = connected
         current = [0.0]
 
         def sleep(delay):
@@ -47,8 +49,11 @@ class TransportTest(unittest.TestCase):
             def set_tunnel(self, host, port):
                 self.tunnel = (host, port)
 
-            def request(self, method, path, headers):
+            def connect(self):
                 self.sock = object()
+                connected.append(current[0])
+
+            def request(self, method, path, headers):
                 self.headers = headers
                 times.append(current[0])
 
@@ -84,6 +89,25 @@ class TransportTest(unittest.TestCase):
         self.assertIn("test", client.fetch(URL, {}))
         self.assertEqual(starts, [0, 1.5, 3])
         self.assertEqual(len(conns), 2)
+
+    def test_handshake_overlaps_the_gate_without_an_earlier_request(self):
+        client, starts, conns = self.transport([Response(), Response()])
+        client.fetch(URL, {})
+        client.close()
+        client.fetch(URL, {})
+        self.assertEqual(starts, [0, 1.5])
+        self.assertEqual(self.connected, [0, 0])
+        self.assertEqual(len(conns), 2)
+
+    def test_warm_connection_sends_nothing_and_is_reused(self):
+        client, starts, conns = self.transport([Response()])
+        client.warm("tabelog.com", 1)
+        deadline = time.monotonic() + 2
+        while not any(pool.qsize() for pool in list(client._pools.values())) and time.monotonic() < deadline:
+            time.sleep(0.005)
+        self.assertEqual((starts, client.stats["network"]), ([], 0))
+        client.fetch(URL, {})
+        self.assertEqual((starts, len(conns)), ([0], 1))
 
     def test_throttle_stops_following_reads(self):
         client, starts, _ = self.transport([Response(429)])

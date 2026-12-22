@@ -4,9 +4,12 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from urllib.error import HTTPError
 
-from tabetai.application.card_assist import Exchange, check_reply
+from tabetai.application.card_assist import Exchange
+from tabetai.application.host_exchange import detach, detached_command, finish, next_cards
 from tabetai.application.availability import vacancy
+from tabetai.application.dietary import apply_memory
 from tabetai.application.media import ImageStore, embed_images
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.presentation.muse.compare import _write_compare
@@ -17,13 +20,10 @@ from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.presentation.muse.updates import edit_card
 from tabetai.application.updates import compare, update_cards
 from tabetai.localization.translate import export_local_additions
-from tabetai.providers import hotpepper, ikyu, tabelog, tablecheck
+from tabetai.providers import registry, tabelog
+from tabetai.providers.cooldown import Cooldown, failure, wait
 from tabetai.providers.images import fetch_image, image_client
-from tabetai.providers.points import points
-from tabetai.providers.history import history
-from tabetai.providers.booking import booking_check
-from tabetai.providers.session_sync import session_sync
-from tabetai.application.recommendation import (RecommendFailed, recommend,
+from tabetai.application.recommendation import (recommend,
                                                 recommend_with_retry)
 from tabetai.application.snapshot import run_search
 from tabetai.application.workspace import bookings, favorite, waitlist
@@ -44,7 +44,7 @@ def main():
     s.add_argument("--pages", type=int, default=1)
     s.add_argument("--limit", type=int, default=10)
     s.add_argument("--max-lunch-budget", type=int, help="max lunch-budget low end (JPY)")
-    s.add_argument("--provider", default="tabelog", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (default: tabelog)")
+    s.add_argument("--provider", default="tabelog", choices=registry.names(), help="catalog provider (default: tabelog)")
     s.add_argument("--locale", default="tw", choices=["tw", "en"])
     snapshot = s.add_mutually_exclusive_group()
     snapshot.add_argument("--snapshot", metavar="FILE", help="read a recent local directory snapshot only")
@@ -52,22 +52,22 @@ def main():
 
     d = sub.add_parser("detail", help="one restaurant in detail")
     d.add_argument("--url", required=True, help="restaurant URL (the url from search results)")
-    d.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
+    d.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     d.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     c = sub.add_parser("card", help="info-card material: courses/photos/reviews/menu")
     c.add_argument("--url", required=True)
-    c.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
+    c.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     c.add_argument("--reviews", type=int, default=3)
     c.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     g = sub.add_parser("gallery", help="fetch photos only for a selected restaurant")
     g.add_argument("--url", required=True)
-    g.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
+    g.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     g.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     rc = sub.add_parser("recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary")
-    rc.add_argument("--provider", default="tabelog", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (default: tabelog)")
+    rc.add_argument("--provider", default="tabelog", choices=registry.names(), help="catalog provider (default: tabelog)")
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
     rc.add_argument("--keyword", help="keyword")
     rc.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
@@ -100,8 +100,13 @@ def main():
                     help="with --muse-once, enrich every eligible venue in the bounded discovery batch")
     rc.add_argument("--muse-once", action="store_true",
                     help="combine choice and text on up to seven enriched candidates")
+    rc.add_argument("--dietary-memory", type=Path, metavar="FILE",
+                    help="with --next-batch: saved dietary memory to apply. A missing file is fine")
+    rc.add_argument("--next-batch", action="store_true",
+                    help="with --muse-once: offer every eligible venue, rank up to ten, then prepare ranks 6-10 "
+                         "in the same run (`next`)")
     rc.add_argument("--detach", action="store_true",
-                    help="with --muse-assist: print the --muse-once decision and keep the run waiting for `finish`")
+                    help="with --muse-assist: print the --muse-once --next-batch decision and keep the run waiting for `finish`")
     selection.add_argument("--muse-assist", type=Path, metavar="NEW_DIR",
                            help="one text batch and automatic inline cards, host selection with --regional-alternatives")
     selection.add_argument("--muse-exchange", type=Path, metavar="NEW_DIR",
@@ -159,7 +164,7 @@ def main():
     v.add_argument("--days", type=int, choices=range(1, 8), default=1,
                    help="check up to seven days for the selected restaurant")
     v.add_argument("--locale", default="tw", choices=["tw", "en"])
-    v.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
+    v.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
 
 
     sc = sub.add_parser("success-card", help="booking-success card from booking JSON (fixed template, see integrations/muse/DESIGN.md)")
@@ -187,6 +192,12 @@ def main():
 
     fi = sub.add_parser("finish", help="send one JSON reply on stdin to a --detach run and print the finished cards")
     fi.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
+
+    nx = sub.add_parser("next", help="ranks 6-10 of a --detach run: the finished cards, or the text to send with `finish`")
+    nx.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
+
+    wt = sub.add_parser("wait", help="after a request limit: sleep up to 60 s until requests are allowed again")
+    wt.add_argument("--provider", default="tabelog", choices=registry.names(), help="provider that sent the limit (default: tabelog)")
 
     ei = sub.add_parser("embed-images", help="download and inline up to five raster images per card; run after final card generation")
     ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
@@ -231,13 +242,13 @@ def main():
     bc.add_argument("--people", type=int, default=2)
     bc.add_argument("--plan-id", help="course plan id (default: seat-only)")
     bc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
-    bc.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
+    bc.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     bc_src = bc.add_mutually_exclusive_group()
     bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
     bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
 
     ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)")
-    ss.add_argument("--provider", choices=["tabelog", "ikyu", "hotpepper", "tablecheck"], default="tabelog")
+    ss.add_argument("--provider", choices=registry.names(), default="tabelog")
     ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state", "booking", "points+history", "history+points", "points+visited-list", "visited-list+points"], default="history", help="combined purposes share one browser task and one envelope; consent must cover each")
     ss.add_argument("--consent", action="store_true", help="user consented to this read; without it the flow stops at ask_consent and no browser is opened")
     ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page final URL + visible text")
@@ -282,90 +293,33 @@ def main():
         args.people_assumed = args.people is None
         if args.people is None: args.people = 2
         args.time_assumed = not args.time
-    def _resolve_provider(options):
-        provider = getattr(options, "provider", None)
-        if provider:
-            return provider
-        url = getattr(options, "url", None)
-        if tablecheck.is_tablecheck_url(url):
-            return "tablecheck"
-        if ikyu.is_ikyu_url(url):
-            return "ikyu"
-        if hotpepper.is_hotpepper_url(url):
-            return "hotpepper"
-        return "tabelog"
+    def _provider(options):
+        return registry.resolve(getattr(options, "provider", None), getattr(options, "url", None))
+
+    def _lookup(command):
+        """Send a shared command to its provider, under that provider's limits."""
+        def run(options):
+            provider = _provider(options)
+            with provider.limits():
+                return getattr(provider, command)(options)
+        return run
 
     def check_availability(options):
-        provider = _resolve_provider(options)
-        if provider == "tablecheck":
-            catalog = tablecheck.create_catalog()
-        elif provider == "ikyu":
-            catalog = ikyu.create_catalog()
-        elif provider == "hotpepper":
-            catalog = hotpepper.create_catalog()
-        else:
-            provider = getattr(options, "provider", "tabelog") or "tabelog"
-        if provider == "ikyu":
-            catalog = ikyu.create_catalog()
-        elif provider == "hotpepper":
-            catalog = hotpepper.create_catalog()
-        elif provider == "tablecheck":
-            catalog = tablecheck.create_catalog()
-        else:
-            catalog = tabelog.create_catalog()
-        return vacancy(options, catalog=catalog)
+        provider = _provider(options)
+        with provider.limits():
+            catalog = provider.catalog()
+            result = vacancy(options, catalog=catalog)
+        if getattr(catalog, "refused", None):
+            result["limited"] = failure(catalog.refused)
+        return result
 
     def _search(options):
-        provider = getattr(options, "provider", "tabelog")
-        if provider in ("tablecheck", "ikyu", "hotpepper"):
-            if options.snapshot or options.save_snapshot:
-                raise ValueError("Directory snapshots are only supported for Tabelog.")
-            if provider == "tablecheck":
-                return tablecheck.search(options)
-            if provider == "ikyu":
-                return ikyu.search(options)
-            return hotpepper.search(options)
-        return run_search(options, tabelog.search)
-
-    def _detail(options):
-        provider = _resolve_provider(options)
-        if provider == "tablecheck":
-            return tablecheck.detail(options)
-        if provider == "ikyu":
-            return ikyu.detail(options)
-        if provider == "hotpepper":
-            return hotpepper.detail(options)
-        return tabelog.detail(options)
-
-    def _card(options):
-        provider = _resolve_provider(options)
-        if provider == "tablecheck":
-            return tablecheck.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
-        if provider == "ikyu":
-            return ikyu.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
-        if provider == "hotpepper":
-            return hotpepper.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
-        return tabelog.card(options)
-
-    def _gallery(options):
-        provider = _resolve_provider(options)
-        if provider == "tablecheck":
-            return tablecheck.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
-        if provider == "ikyu":
-            return ikyu.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
-        if provider == "hotpepper":
-            return hotpepper.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
-        return tabelog.gallery(options)
-
-    def _booking_check(options):
-        provider = _resolve_provider(options)
-        if provider == "ikyu":
-            return ikyu.booking_check(options)
-        if provider == "hotpepper":
-            return hotpepper.booking_check(options)
-        if provider == "tablecheck":
-            return tablecheck.booking_check(options)
-        return booking_check(options)
+        provider = _provider(options)
+        if provider.snapshots:
+            return run_search(options, provider.search)
+        if options.snapshot or options.save_snapshot:
+            raise ValueError("Directory snapshots are only supported for Tabelog.")
+        return _lookup("search")(options)
 
     def _update_cards(options):
         return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
@@ -380,77 +334,38 @@ def main():
                 json.dump(data, f, ensure_ascii=False, indent=2)
         return {"exported_entries": sum(len(v) for v in data.values()),
                 "out": options.out, "translations": data}
-    def _await(directory, names, *, process=None, timeout=60):
-        import time
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            ended = process is not None and process.poll() is not None
-            for name in (*names, "error"):
-                path = directory / (name + ".json")
-                if path.exists():
-                    data = json.loads(path.read_text(encoding="utf-8"))
-                    if name == "error":
-                        raise RecommendFailed(data)
-                    return data
-            if ended:
-                raise ValueError("The recommendation run ended without a result")
-            time.sleep(0.02)
-        raise ValueError("Timed out waiting for the recommendation run")
-
-    def _detach(options):
-        """Hand the decision back at once so the host needs no polling or file calls."""
-        import subprocess
-        if options.muse_assist is None:
-            raise ValueError("--detach requires --muse-assist")
-        if options.muse_assist.exists():
-            raise ValueError("--muse-assist needs a new directory")
-        command = [a for a in sys.orig_argv if a != "--detach"]
-        if "--muse-once" not in command:
-            command.append("--muse-once")
-        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL, start_new_session=True)
-        return _await(options.muse_assist, ["decision"], process=process)
-
-    def _finish(options):
-        decision = json.loads((options.dir / "decision.json").read_text(encoding="utf-8"))
-        reply = json.loads(sys.stdin.read(262144))
-        check_reply(decision, reply)
-        temporary = options.dir / "reply.tmp"
-        temporary.write_text(json.dumps(reply, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(options.dir / "reply.json")
-        return _await(options.dir, ["delivery"])
-
     def _recommend(options):
         if options.detach:
-            return _detach(options)
+            if options.muse_assist is None:
+                raise ValueError("--detach requires --muse-assist")
+            return detach(options.muse_assist, detached_command())
         try:
-            return _run_recommend(options)
+            with _provider(options).limits():
+                return _run_recommend(options)
         except Exception as error:
             # A detached host only sees this directory.
             if options.muse_assist and options.muse_assist.is_dir() and not (options.muse_assist / "delivery.json").exists():
                 (options.muse_assist / "error.tmp").write_text(
-                    json.dumps(getattr(error, "payload", None) or {"error": str(error)}, ensure_ascii=False), encoding="utf-8")
+                    json.dumps(failure(error), ensure_ascii=False), encoding="utf-8")
                 (options.muse_assist / "error.tmp").replace(options.muse_assist / "error.json")
             raise
 
     def _run_recommend(options):
         import time
         started = time.monotonic()
-        provider = getattr(options, "provider", "tabelog") or "tabelog"
-        if provider == "ikyu":
-            catalog = ikyu.create_catalog()
-        elif provider == "hotpepper":
-            catalog = hotpepper.create_catalog()
-        elif provider == "tablecheck":
-            catalog = tablecheck.create_catalog()
-        else:
-            catalog = tabelog.create_catalog()
+        catalog = _provider(options).catalog()
         directory = options.muse_assist or options.muse_exchange
         if options.all_candidates and not options.muse_once:
             raise ValueError("--all-candidates requires --muse-once")
         if options.muse_once and not (options.muse_assist and options.regional_alternatives
                                       and 1 <= options.limit <= 5 and not options.backup_limit):
             raise ValueError("--muse-once requires --muse-assist, --regional-alternatives, 1-5 cards and no backups")
+        if options.next_batch and not options.muse_once:
+            raise ValueError("--next-batch requires --muse-once")
+        if options.dietary_memory:
+            if not options.next_batch:
+                raise ValueError("--dietary-memory requires --next-batch")
+            apply_memory(options, options.dietary_memory)
         if options.muse_assist and options.review_summaries:
             raise ValueError("Use either Muse text or existing review summaries")
         exchange = Exchange(directory) if directory else None
@@ -490,51 +405,83 @@ def main():
         if not options.embed_images:
             return attempt(lambda: recommend(options, selector=selector, catalog=catalog,
                                              render_card=_render_card, write_compare=_write_compare))
-        with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
-            result = attempt(lambda: recommend(
-                options, selector=selector, assist=assist, catalog=catalog, render_card=_render_card,
-                write_compare=_write_compare, prepare_photos=store.prefetch))
-            result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
-            if assist:
-                rows = result["restaurants"] + result["more_restaurants"]
-                photos = [item["embedded"] for item in result["media"]["cards"]]
-                complete = (len(result["restaurants"]) == options.limit and photos[:len(rows)] == [5] * len(rows)
-                            and all(r.get("review_summary") and not r["enrich_failed"] for r in rows))
-                delivery = {"stage": "ready" if complete else "incomplete",
-                            "cards": [r["card_html"] for r in rows], "images": photos,
-                            "comparison": result.get("compare_html"), "summary": result["summary_json"],
-                            "warnings": result["translation"]["lint_warnings"],
-                            "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3))}
-                delivery["restaurants"] = [
-                    {k: r.get(k) for k in ("rank", "name", "rating", "reviews", "price_jpy", "online_booking",
-                                           "quality_band", "regional_dish", "requested_slot")} for r in rows]
-                delivery["pick"] = result.get("pick")
-                delivery["enriched"] = result["discovery"]["enriched_candidates"]
-                delivery["prefetch"] = result.get("regional", {}).get("prefetch")
-                delivery["transport"] = {
-                    label: dict(client.stats, blocked_status=client.blocked_status)
-                    for label, client in (("pages", tabelog.client), ("images", image_client))}
-                assist.publish("delivery", delivery)
-                return delivery
-            return result
+
+        def cards(options, exchange, **chosen):
+            """Render one batch with embedded photos and deliver it."""
+            with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
+                result = attempt(lambda: recommend(
+                    options, assist=exchange, catalog=catalog, render_card=_render_card,
+                    write_compare=_write_compare, prepare_photos=store.prefetch,
+                    selector=None if chosen else selector, **chosen))
+                result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
+            if not exchange:
+                return result, result
+            rows = result["restaurants"] + result["more_restaurants"]
+            photos = [item["embedded"] for item in result["media"]["cards"]]
+            complete = (len(result["restaurants"]) == result["expected"] and photos[:len(rows)] == [5] * len(rows)
+                        and all(r.get("review_summary") and not r["enrich_failed"] for r in rows))
+            delivery = {"stage": "ready" if complete else "incomplete",
+                        "cards": [r["card_html"] for r in rows], "images": photos,
+                        "comparison": result.get("compare_html"), "summary": result["summary_json"],
+                        "warnings": result["translation"]["lint_warnings"],
+                        "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3))}
+            delivery["restaurants"] = [
+                {k: r.get(k) for k in ("rank", "name", "rating", "reviews", "price_jpy", "online_booking",
+                                       "quality_band", "regional_dish", "requested_slot", "diet") if k != "diet" or k in r}
+                for r in rows]
+            delivery["pick"] = result.get("pick")
+            delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
+            delivery["enriched"] = result["discovery"]["enriched_candidates"]
+            delivery["prefetch"] = result.get("regional", {}).get("prefetch")
+            delivery["transport"] = {
+                label: dict(client.stats, blocked_status=client.blocked_status)
+                for label, client in (("pages", tabelog.client), ("images", image_client))}
+            if tabelog.client.blocked_status:
+                limited = failure(HTTPError("", tabelog.client.blocked_status, "Tabelog limited this search", None, None))
+                delivery["limited"] = {k: limited[k] for k in ("status", "retry_after_s") if k in limited}
+            exchange.publish("delivery", delivery)
+            return delivery, result
+
+        delivery, result = cards(options, assist)
+        if assist and result.get("next_rows"):
+            _next_cards(options, result["next_rows"], cards, len(result["restaurants"]) + 1)
+        return delivery
+
+    def _next_cards(options, rows, cards, first_rank):
+        """Ranks 6-10 of the same choice. A failure never affects the first five."""
+        later = argparse.Namespace(**{
+            **vars(options), "limit": min(options.limit, len(rows)), "out_dir": str(Path(options.out_dir) / "next"),
+            "muse_once": False, "next_batch": False, "continues": True, "with_compare": False})
+        exchange = Exchange(options.muse_assist / "next", timeout=1800)
+        try:
+            cards(later, exchange, chosen=rows, first_rank=first_rank)
+        except Exception as error:
+            exchange.publish("error", failure(error))
+
+    def _load(module, name):
+        """Account and booking tools load only for their own command."""
+        from importlib import import_module
+        return lambda options: getattr(import_module("tabetai.providers." + module), name)(options)
+
     fn = {
         "search": _search,
-        "detail": _detail, "card": _card, "gallery": _gallery,
+        "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),
         "vacancy": check_availability,
-        "recommend": _recommend, "finish": _finish,
+        "recommend": _recommend, "finish": lambda options: finish(options.dir, json.loads(sys.stdin.read(262144))),
+        "wait": lambda options: wait(Cooldown(options.provider)),
+        "next": lambda options: next_cards(options.dir),
         "render-summaries": _update_cards, "render-translations": _update_cards,
         "embed-images": lambda options: embed_images(options.summary, fetch_image=fetch_image),
         "export-translations": _export_translations, "compare": _compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
-        "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card, "picker": write_picker, "points": points, "history": history, "booking-check": _booking_check,
-        "bookings": bookings, "session-sync": session_sync,
+        "waitlist": lambda options: waitlist(options, check_availability=check_availability, describe_failure=failure),
+        "success-card": success_card, "picker": write_picker, "points": _load("points", "points"), "history": _load("history", "history"),
+        "booking-check": _lookup("booking_check"),
+        "bookings": bookings, "session-sync": _load("session_sync", "session_sync"),
     }[args.cmd]
     try:
-        compact = args.cmd == "finish" or getattr(args, "detach", False)
+        compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)
         print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))
-    except RecommendFailed as e:
-        print(json.dumps(e.payload, ensure_ascii=False)); sys.exit(1)
     except Exception as e:
-        print(json.dumps({"error": str(e)}, ensure_ascii=False)); sys.exit(1)
+        print(json.dumps(failure(e), ensure_ascii=False)); sys.exit(1)

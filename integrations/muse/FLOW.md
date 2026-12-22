@@ -1,11 +1,9 @@
 # Tabetai canonical flow — execute this, do not improvise
 
 This file is the single authoritative end-to-end process for Tabetai.
-`SKILL.md` supplies the detailed rules and parameters for each state;
-`DESIGN.md` supplies card visuals only. **If any older section, example, or
-memory conflicts with this file, this file wins.** A flow change edits this
-file, both `SKILL.md` copies, and `tests/test_flow_contract.py` together,
-then pushes — never change behavior in chat only.
+On Muse, `references/recommendation.md` supplies parameters for States 1-5,
+`references/booking.md` for States 6-12, and `DESIGN.md` card visuals.
+**If any other text, example, or memory conflicts with this file, this file wins.**
 
 ## How to execute
 
@@ -17,7 +15,7 @@ then pushes — never change behavior in chat only.
   final confirmation. Everything else is fixed.
 - Before any non-instant background work, send the waiting line first
   (State 2). Silence while working is a flow violation, not a style choice.
-- Verify before presenting, every time (State 5 gate). The user is never
+- Verify before presenting, every time (State 4 gate). The user is never
   the first QA pass: card count, options, images, translation, and slot
   honesty are checked by the agent before the message is sent.
 - Unknown is a first-class result. Never invent ratings, slots, prices,
@@ -79,46 +77,31 @@ Collect only what is missing, in one pass, with options where bounded:
 - Party 9+: say up front that phoning is recommended; searching still
   runs. Never claim a Tabelog 8-person cap; never silently split.
 - Load personal dietary memory (`~/workspace/tabetai-preferences.json`)
-  and merge active entries into every later state (`--allergy`,
-  `--avoid`, `--no-raw`). A dietary fact stated now is saved immediately
+  and merge active entries into every later state (`--dietary-memory`, or
+  `--allergy`, `--avoid`, `--no-raw`). A dietary fact stated now is saved immediately
   with type/scope/person and acknowledged in one line; a one-meal
   rejection is never promoted to a permanent ban.
 - History/taste profile: only with explicit consent, offered once.
   No answer = no fetch, no re-ask. Revocation stops fetching and deletes
   the profile immediately.
 
-**Nearby mode (device location, only when the user asks for nearby):**
+**Nearby mode (device location, only when the user asks for nearby, or is
+in Japan and names no area; a named area always wins):**
 
-1. Trigger: nearby wording above, or Japan-trip context with no area given.
-   A named area always wins — never override it with location.
-2. Take **one** fix from the paired device (`location.get`; it returns
-   latitude/longitude, accuracy, and a reverse-geocoded address when
-   available). First use may pop a permission approval — that is normal.
-   If location is not shared yet, `location.set_sharing_mode`
-   (`when_chatting`) requests foreground access; never request `always`
-   or background tracking for a restaurant search.
-3. Resolve the fix to the **nearest station / area name only** (from the
-   reverse-geocoded address, or a places/reverse-geocode lookup), then feed
-   that name into the existing area mapping (`--area <station/area>`).
-   No coordinate dataset, no lat/lng CLI: names reuse the mapping that
-   already exists. Unmapped spot → nearest mapped parent area, disclosed
-   as widened; still unknown → ask the user.
-4. State the inferred area in the waiting line so the user can correct it
-   (「你在新宿站附近，我找這附近的…」). Corrected → re-run with their area.
-5. **Outside Japan** (fix resolves outside Japan, no Japanese destination
-   given): Tabi only covers Japan — say so, ask which Japanese city/area
-   they are planning for, and never search Tabelog with a foreign fix.
-   (Plain "restaurants near me" with no Japan context at all is general
-   search, State 0 rule 3.)
-6. **Failure path**: permission denied, no paired device, or fix failed →
-   ask for the area directly, once. Never block, never re-ask for
-   permission in the same request, never guess where they are.
-7. **Privacy**: precise coordinates are used in the moment and discarded —
-   never saved to local records, preferences, cards, repo, or logs; only
-   the inferred area name may be kept in conversation. One fix per nearby
-   request; no background tracking, ever.
-8. Ranking is unchanged (distance is already a component; walk minutes
-   keep their red-over-20 rule). Nearby mode only supplies the area.
+1. Take one fix from the paired device with `location.get`. A permission
+   prompt is normal. Not shared → `location.set_sharing_mode` with
+   `when_chatting`; never `always` or background tracking.
+2. Turn the fix into the nearest station or area **name** and pass it to
+   `--area`. There is no coordinate dataset and no lat/lng option.
+   Unmapped → nearest mapped parent area, disclosed as widened.
+3. Name the area in the waiting line so the user can correct it
+   (「你在新宿站附近，我找這附近的…」). Corrected → run again with theirs.
+4. Fix outside Japan and no Japanese destination → say Tabi covers Japan
+   only and ask which area they plan for. Never search with that fix.
+5. Denied, no device, fix failed or area unknown → ask for the area once.
+   Never guess, never ask for permission again in the same request.
+6. Coordinates are used once and discarded, never saved anywhere. Only the
+   area name stays in the conversation. One fix per nearby request.
 
 Gate: search conditions complete or explicitly assumed; dietary memory
 loaded; consent state known. Missing a required condition → ask, stop here.
@@ -136,18 +119,20 @@ loaded; consent state known. Missing a required condition → ask, stop here.
    **No preview stage**: never `--preview-only`, never provisional cards,
    never one card at a time. Fixed pipeline only — the agent never
    searches, ranks, or assembles cards restaurant by restaurant.
-   **Muse two-call form** (default when no dietary, AYCE, preference or
-   ranks 6–10 rule applies): `recommend --muse-assist ... --detach` returns
-   one decision, and `finish` returns the finished cards. It is one run.
-   The agent picks the five and their order there, and the program
-   measures, downloads and renders. Other requests use the ordinary
-   command.
+   **Muse two-call form** (default unless all-you-can-eat is
+   required or excluded): `recommend --muse-assist ... --detach` returns every
+   eligible place, and `finish` returns the first five finished cards. It
+   is one run. The agent ranks up to ten there, once, judging by dishes
+   and leaving out what does not fit, and the program measures, downloads
+   and renders. Other requests use the ordinary command.
 3. Failure ladder: transient failure retries inside the CLI, **3 attempts
    total, hard cap**. On `retry_exhausted` or any final failure: stop, do
    not re-run the same command, report promptly in the user's language
    that it failed after 3 attempts + the reason + a next step.
-   401/403/429 and validation errors are never retried; 403/429 is a hard
-   stop (rate limiting), no workaround.
+   Validation errors and 401/403 are never retried. On 429 follow the
+   error's `next_step`: tell the user first, wait, and repeat once. A
+   second 429 is a hard stop, no workaround. The user always hears what
+   happened and what comes next.
 
 Gate: `recommend-summary.json` + card files exist (two-call form: the
 decision was printed and `finish` returned the delivery), or a failure was
@@ -221,8 +206,10 @@ produced it (search / translation / generator), not to the user.
    (only when they exist), "None of these, search again" — in the user's
    language. Dropping the per-restaurant options is a bug.
 3. "Compare these" → run `compare` on demand, present it, then the same
-   options again. "See ranks 6–10" → present the already-generated
-   6–10 cards with their own options; never re-search. "None" → re-run
+   options again. "See ranks 6–10" → present the 6–10 cards with their
+   own options; never re-search or choose again. In the two-call form
+   prepare them with `next` right after the first five are sent, without
+   telling the user; if that was not possible, on the tap. "None" → re-run
    State 2 with adjusted conditions; never repeat the same batch.
 4. **Time mismatch ladder** (requested slot unavailable at shown/picked
    places): ① ask to change time, nearest available slots as options;
@@ -259,58 +246,36 @@ default stated, dietary re-check passed or explicitly accepted.
 
 ## State 7 — Collect details once, then exactly one final confirmation
 
-1. Collect only genuinely missing details in one interactive pass.
-   Missing date/time/party is collected with the picker, never a
-   plain-text question, when the host can show it: on Muse run
-   `tabelog.py picker --lang <lang> --name <restaurant> --rating <r>
-   --out <dir>/picker.html` (fixed generator; liquid-glass calendar,
-   time-slot popover, people stepper, summary line, past dates
-   disabled in Japan time), present it via
-   `widget.create_html_file_widget`, and put one trigger option
-   under it via `muse.create_options` (e.g. 「選好了，查位子」).
-   The picker only selects: every change saves
-   `{date, time, people}` to widget state, and the summary line
-   shows the current selection. There is deliberately no
-   in-picker CTA, confirm view, or spinner: the widget bridge
-   exposes only `getState`/`setState` with agent-side read-only
-   access (`widget.state`/`muse.db`), widget `fetch()` to
-   external HTTPS is blocked, and no agent→widget push exists
-   (all verified live 2026-12-22), so an in-widget button cannot
-   trigger or observe the agent — the chat options button is the
-   reliable trigger. On its tap, read `{date, time, people}` via
-   `widget.state` (if no date is selected yet, ask for one with
-   the picker still shown), send a short acknowledgement naming
-   the request first (e.g. 「收到，韻松亭 1月14日 12:00 1位，
-   我查一下」) — that message is the loading signal, never silent
-   querying — then proceed at once: State 6
-   vacancy/`booking-check` for the picked restaurant and slot,
-   then the normal ladder (nearest slots → other restaurants →
-   waitlist offer), then the rest of this state and the one final
-   confirmation. No background watcher/polling in the standard
-   flow. Typed date/time/party in chat is equally accepted; never
-   block or nag a user who just types it. Party 9+ from the
-   picker triggers the phone-booking rule.
-   Then collect only what submission actually requires (guest:
-   name, reachable phone, email; member: whatever the account
-   lacks), in one pass, with the one-line privacy note
-   (`booking_privacy_note`: used only for this booking; tabetai
-   does not collect/store personal information). **Katakana
-   reading is never required from the user**: most non-Japanese
-   users do not know it, so when the name is not Japanese or no
-   reading is given, auto-generate a plausible katakana
-   transliteration from the name's pronunciation and show it in
-   the final confirmation for correction; use a user-supplied
-   reading only when volunteered. Optional fields — occasion,
-   allergies/dislikes, seating preference, notes, party makeup
-   beyond party size — are never asked: not given means
-   none/default (non-smoking, no preference, no occasion, no
-   notes; remembered dietary entries still apply). V-points
-   redemption amount (member bookings only; ask, never assume)
-   is the one standing exception. Remembered required details
-   are brought in for confirmation, not re-asked.
-2. Duplicate/overlap check against the local booking list before any
+1. **Missing date, time or party size**: use the picker, never a
+   plain-text question, when the host can show it. On Muse run
+   `tabelog.py picker`, present it like a card (State 5), and put one
+   trigger option under it via `muse.create_options` (e.g.
+   「選好了，查位子」).
+   - The picker only selects and saves `{date, time, people}` to widget
+     state. A button inside it cannot start or observe the agent, so the
+     chat option is the trigger. No background watcher/polling.
+   - On the tap, read `widget.state`. No date yet → ask for one and keep
+     the picker. Otherwise acknowledge first, naming the request (e.g.
+     「收到，韻松亭 1月14日 12:00 1位，我查一下」). That message is the
+     loading signal. Then run State 6 for that slot and its ladder.
+   - A typed date/time/party is equally accepted; do not show the picker
+     again. Party 9+ follows the phone-booking rule.
+2. **Details**: collect only what submission requires, in one pass (guest:
+   name, reachable phone, email; member: whatever the account lacks), with
+   the one-line privacy note (`booking_privacy_note`: used only for this
+   booking; tabetai does not collect/store personal information).
+   - **Katakana reading is never required from the user**: auto-generate a
+     plausible katakana reading and show it in the final confirmation. Use
+     the user's own when volunteered.
+   - Optional fields (occasion, allergies/dislikes, seating preference,
+     notes, party makeup) are never asked: not given means none/default,
+     non-smoking. Saved dietary entries still apply.
+   - V-points redemption is the one exception: ask members the amount,
+     never assume.
+   - Saved details are brought in for confirmation, not asked again.
+3. Duplicate/overlap check against the local booking list before any
    submission. Never hold several restaurants for one meal.
-3. Login routing, decided here and nowhere else:
+4. Login routing, decided here and nowhere else:
    - Already logged in (checked in background first) → member flow;
      never offer guest (it forfeits V points for nothing).
    - Not logged in → two options only: **(a) guest booking** on the
@@ -326,7 +291,7 @@ default stated, dietary re-check passed or explicitly accepted.
    - Never route a no-account user through the inbound (/en, /tw) form:
      it forces sign-up + card + ¥440/person. Booking itself is on the
      Japanese site; localized pages are for plain-HTTP pre-checks only.
-4. **Exactly one final confirmation**, one fact per line: restaurant,
+5. **Exactly one final confirmation**, one fact per line: restaurant,
    Japan date/time + weekday, party/seating (non-smoking stated), plan
    explicitly seat-only or named course, Japanese note verbatim, total
    (tax/service; cash warning when applicable), seat-only cancellation
@@ -352,32 +317,18 @@ submission — and no second confirmation asking the same thing.
    points row), save the local booking record (`bookings add`, never
    uploaded), schedule the day-before reminder and any V-point expiry
    reminder, and put Cancel/Change chat buttons under the card
-   (never in-card). Calendar is **paired-device only** (deliberate
-   trade-off, Wayne 2026-12-22: no .ics/Google/subscription fallback
-   to maintain, one consistent path; cost: no paired device or
-   calendar permission off = no calendar event). Exactly one event:
-   `device.describe` shows `calendar.events.create` with calendar
-   permission usable → create directly (title = restaurant name,
-   Asia/Tokyo, address, notes with booking number/party/cancellation
-   deadline, reminder one day before; duration = known dining limit,
-   else 2 hours); card `calendar_added=true` + calendar name, chat
-   states which calendar. Dedupe first: local record
-   `calendar_added` already true → do not create a second event.
-   Store only `calendar_source: device`/`calendar_name`/`calendar_id`
-   locally — device `event_id` is session-only, never persist it
-   (create: `events_json`, ISO 8601 start/end with offset e.g.
-   `+09:00` + `timezone: Asia/Tokyo`, bare local time is rejected;
-   same-session delete: `targets_json` with `{"event_id": item_id}`;
-   details in references/booking.md).
-   `hitl_denied` (Muse app not open on the phone, approval card
-   cannot show) is not a permission refusal: ask the user to open
-   the app and keep it on screen, then retry — do not send them
-   to Settings or treat the device as unpaired.
-   No paired device / permission off or denied / creation failed →
-   booking still succeeds; card + chat explicitly prompt the user to
-   pair the device and enable calendar permission in Muse Settings
-   > Devices, after which the agent adds the event on request;
-   never claim it was added, never attach an .ics.
+   (never in-card). The calendar is **paired-device only**:
+   - Create exactly one event with `calendar.events.create` when
+     `device.describe` shows it usable. `calendar_added` already true in
+     the local record → never a second event.
+   - Added → `calendar_added=true` and the calendar name on the card, and
+     name that calendar in chat. The device `event_id` is session-only.
+   - `hitl_denied` means the Muse app is not open on the phone. Ask the
+     user to open it and keep it on screen, then retry.
+   - No paired device, permission off or creation failed → the booking
+     stands. Card and chat ask the user to pair the device and enable
+     calendar permission in Muse Settings > Devices; add the event when
+     asked. Never claim it was added, never attach an .ics.
 4. On failure: report promptly with reason + next step (nearest slots /
    other restaurant / waitlist). Never claim booked without evidence.
 
@@ -416,15 +367,11 @@ Gate: booked + notified, expired + reported, or user stops it.
 3. Cancel: second-confirm restaurant/date/fee first; submit only on
    approval; uncertain result → check the record, never cancel twice.
 4. Same flow, without asking: local record updated, day-before reminder
-   rescheduled/stopped, device-calendar event updated on change /
-   deleted on cancel (only path; no .ics). Device `event_id` was
-   never persisted (session-only), so re-find the event first with
-   `calendar.search` (restaurant name + visit date; booking number
-   in the event notes disambiguates) and update/delete that exact
-   event — multiple same-name same-day matches → confirm with the
-   user, never delete a guessed one; not found / no device access →
-   say so explicitly, do not pretend it synced. V-point refund
-   confirmed.
+   rescheduled/stopped, V-point refund confirmed, and the device-calendar
+   event updated (change) or deleted (cancel). Find it again with
+   `calendar.search` by name and visit date, booking number in its notes.
+   Several matches → ask the user, never delete a guessed one. Not found
+   or no device → say so, never pretend it synced.
 5. Report explicitly in chat (changed: fresh success card + what changed
    + fee + calendar result; cancelled: restaurant/date/number/fee/
    restaurant notified + calendar result). Never end on "cancelling…".
@@ -433,37 +380,21 @@ Gate: exactly one live booking state, reported with calendar result.
 
 ## State 11 — Points, history, session sync (consent-gated reads)
 
-1. Consent for this read first (per purpose; points+history together
-   needs both); no consent, no browser, no fetch. Planner:
-   `tabelog.py session-sync --purpose history|points|points+history
-   --consent --browser-state unknown|logged_in|logged_out` — follow
-   its deterministic `browser_plan`, do not improvise URLs.
-2. ONE background browser task (device/phone browser if the login
-   lives there, cloud otherwise) deep-links to the account page and
-   checks login state (final URL + visible text) before asking the
-   user anything. Already logged in → keep collecting in that same
-   task; never end it just to re-plan or re-check.
+1. Consent for this read first, per purpose; no consent, no browser, no
+   fetch. `tabelog.py session-sync` plans it: follow its `browser_plan`
+   and never improvise URLs.
+2. ONE background browser task (device browser if the login lives there,
+   cloud otherwise) opens the account page and checks login state before
+   asking the user anything. Logged in → keep collecting in that task.
 3. Logged out + member features wanted → official SSO page in that same
-   browser (State 7 routing; never Secure Vault — Tabelog has no
-   account+password login). After login, continue the same plan and
-   sync automatically, no consent re-ask. Logged in → sync
-   immediately, no login prompt.
-4. Sync data, not cookies — structured envelope (default): the task
-   returns ONE JSON envelope `{"version":1,"pages":[...]}`; per page
-   `final_url`, `title`, `visible_text`, `links[{text,href}]`,
-   optional `rows` (cell arrays), `purpose` tag. Follow only the
-   plan's links （予約一覧/行った→visited list/次へ pagination, history
-   ≤5 pages). Pipe the same envelope to `history --consent
-   --envelope-stdin [--visited-list]` and/or `points
-   --envelope-stdin`; the CLI validates Tabelog hosts/caps/login
-   redirect and parses rows before text. Cookie never leaves the
-   browser, raw envelope never stored/logged/shown, read-only only;
-   never cookie-export extensions, bookmarklets, MITM, or chat
-   requests for cookies. `--text-stdin` innerText is fallback only
-   (say pagination/visited discovery may be incomplete);
-   `--cookie-stdin` only if the host ever offers handoff (it does
-   not today). `envelope_error`/`more_pages_available` are reported
-   honestly, never padded or invented around.
+   browser (State 7 routing; never Secure Vault). After login, continue
+   the same plan without asking for consent again.
+4. Sync data, not cookies: the task returns one JSON envelope, piped to
+   `history` or `points` with `--envelope-stdin`. The cookie never leaves
+   the browser and the envelope is never stored, logged or shown. Read
+   only. Never cookie-export extensions, bookmarklets, MITM, or chat
+   requests for cookies. Report `envelope_error` and
+   `more_pages_available` honestly.
 5. History counts **actually visited only** (cancelled/future/unknown
    excluded); only a derived taste profile is kept locally, raw history
    is not persisted. Points: report balance/expiry exactly as returned;
@@ -509,9 +440,8 @@ a permanent ban; acknowledge how it will be used and actually use it.
 
 ## Change control
 
-Any behavior change Wayne confirms is written here first (state + gate +
-forbidden list as applicable), mirrored into both `SKILL.md` copies and
-the flow-contract tests, verified with the full test suite, privacy-scanned,
-and pushed in the same batch. If a real run deviates from this file, the
-run is wrong — fix the run, or change this file deliberately; never let
-chat-only habits become the process.
+A confirmed behavior change is written here first (state, gate and forbidden
+list as applicable) and pinned in `tests/test_flow_contract.py`. Change another
+skill file only where it already states that behavior. Then run the full test
+suite and the privacy scan. If a real run deviates from this file, the run is
+wrong: fix the run, or change this file deliberately.

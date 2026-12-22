@@ -16,6 +16,7 @@ separate layouts.
 | `src/tabetai/localization/` | Language selection and translated strings | Fetching or persisted user state |
 | `src/tabetai/presentation/muse/` | Existing Muse renderer, templates, style and widget-specific behavior | Provider calls and ranking decisions |
 | `src/tabetai/storage/`, `src/tabetai/calendar/` | File-backed helpers and calendar export | Host publication and booking submission |
+| `src/tabetai/entry.py` | Command entry: answer host handoff commands without loading the application | Importing providers for a handoff |
 | `src/tabetai/cli.py` | Composition: inject provider and renderer into workflows | Parsing provider HTML |
 | `integrations/muse/` | Host skill instructions and design reference | A duplicate Python core |
 | `tools/` | Checkout command and portable bundle builder | Running services or deployments |
@@ -35,12 +36,31 @@ HTML contracts.
    if the provider can safely parse an identifier and resolve an official
    booking handoff. Treat availability as unknown unless exact time, date and
    party size are supported and matched.
-3. Wire the new provider at an entry point, not in a ranking function. Keep
-   provider identifiers scoped before combining multiple providers. TableCheck
-   remains design-only; do not pretend that discovery, menus and booking
+3. Add one row to `providers/registry.py`: name, official hosts and whether
+   its HTTP client already handles limits. Every command then accepts it; the
+   CLI has no per-provider branch. Keep provider identifiers scoped before
+   combining providers, and do not pretend that discovery, menus and booking
    capabilities are equivalent across sources.
 4. Test the provider against the common workflow using fixtures before any
    live traffic. Define its supported operations and rate limits separately.
+
+## Provider registry
+
+`registry.resolve(name, url)` returns the named provider, else the one that
+owns the URL, else Tabelog. A provider module supplies `create_catalog`,
+`search`, `detail` and `booking_check`. It loads on first use.
+
+`Provider.limits()` wraps each command. A 429 pauses that provider only, on
+disk, so the next command does not send requests. `wait --provider <name>`
+sleeps until it is ready. A 401 or 403 stops the command and is left to the
+user. Tabelog does the same inside its own HTTP client. A catalog method that
+catches its own errors hides a limit from this wrapper. Read a part that may
+fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
+the caller lists the missing part in `read_failed`.
+
+One command uses one provider. Filling a venue from several providers needs a
+shared venue format with a source per field and a verified match by phone,
+address and position. That is not built.
 
 ## Add a feature or a host
 
