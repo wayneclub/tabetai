@@ -13,6 +13,7 @@ from tabetai.presentation.muse.recommendation import _render_card, render_summar
 from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
 from tabetai.providers.points import points
+from tabetai.providers.history import history
 from tabetai.providers.booking import booking_check
 from tabetai.application.recommendation import (RecommendFailed, recommend,
                                                 recommend_with_retry)
@@ -152,6 +153,14 @@ def main():
     pt.add_argument("--cookie-file", help="local cookie file (Netscape format or raw Cookie header) from the user's own logged-in Tabelog session")
     pt.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
 
+    hs = sub.add_parser("history", help="Tabelog visit-history taste profile over plain HTTP, consent-first (aggregate only, raw history never stored; --revoke deletes the profile)")
+    hs.add_argument("--consent", action="store_true", help="explicit user consent to analyze past visits; without it nothing is fetched")
+    hs.add_argument("--cookie-file", help="local cookie file from the user's own session; read once, never stored")
+    hs.add_argument("--html-file", help="parse a saved history-page HTML file instead of fetching (parser validation)")
+    hs.add_argument("--save-profile", action="store_true", help="save aggregate taste profile locally (default ~/workspace/tabetai-taste-profile.json, never uploaded)")
+    hs.add_argument("--profile-file", help="taste profile path override")
+    hs.add_argument("--revoke", action="store_true", help="stop history use and delete the derived profile")
+
     bc = sub.add_parser("booking-check", help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; auth/card/final submit stay in the user's browser)")
     bc.add_argument("--url", help="restaurant URL (id is extracted)")
     bc.add_argument("--id", help="restaurant id")
@@ -228,7 +237,7 @@ def main():
         "export-translations": _export_translations, "compare": compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card, "points": points, "booking-check": booking_check,
+        "success-card": success_card, "points": points, "history": history, "booking-check": booking_check,
         "bookings": bookings,
     }[args.cmd]
     try:

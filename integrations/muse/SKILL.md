@@ -184,7 +184,7 @@ and liked — but only with permission, and never by nagging.
   delete the derived taste profile immediately, confirm in one line.
 - **How history is used (when consented)**: fetched in the background
   over plain HTTP with the user's own session (same session-once,
-  never-stored pattern as `points`; guest bookings have no history —
+  never-stored pattern as `points`; run `tabelog.py history --consent --save-profile` only after consent, `tabelog.py history --revoke` on withdrawal; `consent_required`/`login_required`/`history_link_not_found` mean stop and say so, never invent history; guest bookings have no history —
   say so). Analysis stays local; only a derived taste profile is kept
   (`~/workspace/tabetai-taste-profile.json`, gitignored, never
   uploaded, never in cards/demos), raw history is not persisted.

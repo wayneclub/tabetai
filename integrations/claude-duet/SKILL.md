@@ -50,7 +50,9 @@ Carry forward existing constraints and ask only for details the current task nee
   (Netflix-style taste profile) only with explicit consent, offered once in
   plain language; declined = recommend from current information only, never
   re-ask; revocable with immediate profile deletion. When consented, fetch
-  in background over plain HTTP with the user's own session (never stored),
+  in background over plain HTTP with the user's own session (never stored;
+  `tabelog.py history --consent --save-profile`, `--revoke` on withdrawal;
+  only actually-visited rows count, cancelled/future/unknown excluded),
   analyze locally, keep only a derived profile (gitignored, never uploaded);
   profile is a bounded ranking bonus, never a hard filter, explicit intent
   and allergy/dislike memory outrank it; explain by pattern, not by
