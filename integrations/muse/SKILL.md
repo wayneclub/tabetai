@@ -95,36 +95,13 @@ Each summary entry carries `score_breakdown` (0-1 per component) + `score_weight
 - Card binding/prepay and cancellation policy are unobtainable over plain HTTP (course pages show payment methods only): the template shows the unknown wording above ("whether a card is required and the cancellation policy are confirmed at booking", plain muted, never red, never phrased as a settled requirement/deposit) and the summary marks `needs_jp_confirm`; never show raw unknown, never invent. Known states stay explicit: no-online-booking is red bold once on the card; a known cancellation policy/fee is red bold on the success card.
 - **Flexibility lives in exactly four places**: asking conditions (area/cuisine/date/time/party size, only what is missing; **budget optional** — never press or assume when not given), the user picking, collecting booking details, and final confirmation. Everything else follows the fixed flow; do not improvise a redo.
 
-## Tabi in the conversation (mascot moments, sparingly)
+## Tabi in the conversation
 
-Tabi is tabetai's mascot (the bitten salmon nigiri). The user's Muse avatar
-stays theirs — never change or ask to change it. Instead, Tabi appears **in
-the chat as an image** at exactly three key moments of a booking flow, sent
-from the installed skill assets
-(`~/workspace/custom-skills/tabelog-booking/assets/tabi/`):
-
-1. **Starting to search** — when a restaurant search/recommendation begins,
-   send `tabi-searching.svg` once with the short "searching" line.
-2. **Restaurants found** — when the recommendation cards are first presented,
-   send `tabi-found.svg` once, with/just before the cards.
-3. **Booking success** — when a booking (or a change) succeeds, send
-   `tabi-success.svg` once, with/just before the booking-success card.
-
-`tabi-bounce.json` in the same folder is a Lottie animation of Tabi
-(bounce/breathing, transparent background, white rice face). Muse chat
-does not play Lottie JSON inline — sending the `.json` file shows a file,
-not an animation — so never send it expecting motion in chat. Use the
-SVG images above in chat; the Lottie file is for surfaces with a Lottie
-player (the demo website, an app, or an HTML widget embedding a player).
-
-Rules: at most these three images per booking flow, one per moment, never
-repeated within the same moment, and never on routine steps (collecting
-details, confirmations, availability checks, errors, cancellations,
-reminders, favorites, points lookup). Do not send Tabi if the user asks not
-to, and skip silently if the asset file is missing (older install) — never
-let a mascot image delay or block cards, confirmations, or the booking
-itself. Keep any caption to one short line in the user's language; the image
-is the greeting, not an extra explanation.
+Do **not** send Tabi mascot images or animations in chat. On mobile
+(light mode especially) the app wraps images/widgets in a gray bubble
+background, so Tabi looks broken for most users. Tabi stays on the demo
+website and in brand assets only. The user's Muse avatar stays theirs —
+never change or ask to change it.
 
 ## Interaction flow (in this order)
 
