@@ -77,6 +77,50 @@ PURPOSES = {
         "max_pages": 1,
         "follow_links": [],
     },
+    "booking": {
+        "check_url": "https://tabelog.com/",
+        "sync_command": "tabetai booking-check --url <booking_url>",
+        "fallback_command": "tabetai vacancy --url <booking_url>",
+        "sync_command_cookie": "tabetai booking-check --url <booking_url> --cookie-stdin",
+        "consent_scope": "authenticated booking flow in user's own browser (or host cookie handoff)",
+        "max_pages": 1,
+        "follow_links": [],
+    },
+}
+
+PROVIDER_SITES = {
+    "tabelog": {
+        "name": "Tabelog",
+        "domain": "tabelog.com",
+        "check_url": "https://tabelog.com/",
+        "login_url": "https://tabelog.com/",
+        "logged_in_markers": ("マイページ", "ログアウト", "予約一覧", "行った", "保有Vポイント", "Vポイント履歴"),
+        "logged_out_markers": ("無料会員登録・ログイン", "無料会員登録", "ログインしてください"),
+    },
+    "ikyu": {
+        "name": "Ikyu",
+        "domain": "restaurant.ikyu.com",
+        "check_url": "https://restaurant.ikyu.com/mypage/",
+        "login_url": "https://restaurant.ikyu.com/login/",
+        "logged_in_markers": ("マイページ", "ログアウト", "予約確認", "一休ポイント"),
+        "logged_out_markers": ("ログイン", "新規会員登録", "Yahoo! JAPAN IDでログイン"),
+    },
+    "hotpepper": {
+        "name": "Hot Pepper Gourmet",
+        "domain": "www.hotpepper.jp",
+        "check_url": "https://www.hotpepper.jp/CSP/myPage/",
+        "login_url": "https://www.hotpepper.jp/CSP/login/",
+        "logged_in_markers": ("マイページ", "ログアウト", "予約履歴", "Pontaポイント"),
+        "logged_out_markers": ("ログイン", "リクルートID", "新規会員登録"),
+    },
+    "tablecheck": {
+        "name": "TableCheck",
+        "domain": "www.tablecheck.com",
+        "check_url": "https://www.tablecheck.com/en/account",
+        "login_url": "https://www.tablecheck.com/en/users/sign_in",
+        "logged_in_markers": ("Sign Out", "ログアウト", "My Reservations", "予約一覧"),
+        "logged_out_markers": ("Sign In", "ログイン", "Create Account"),
+    },
 }
 
 LOGIN_URL = "https://tabelog.com/"
@@ -106,13 +150,14 @@ STOP_CONDITIONS = [
 ]
 
 
-def detect_login_state(text):
+def detect_login_state(text, provider="tabelog"):
     """Classify browser innerText as logged_in / logged_out / unknown."""
     if not text:
         return "unknown"
-    if any(m in text for m in LOGGED_IN_MARKERS):
+    site = PROVIDER_SITES.get(provider, PROVIDER_SITES["tabelog"])
+    if any(m in text for m in site["logged_in_markers"]):
         return "logged_in"
-    if any(m in text for m in LOGGED_OUT_MARKERS):
+    if any(m in text for m in site["logged_out_markers"]):
         return "logged_out"
     return "unknown"
 
@@ -166,7 +211,7 @@ def _browser_plan(purposes, host_cookie_handoff=False):
 
 
 def plan_sync(purpose="history", consent=False, browser_state="unknown",
-              browser="auto", host_cookie_handoff=False):
+              browser="auto", host_cookie_handoff=False, provider="tabelog"):
     """Return the next step of the auto-sync flow as a JSON-ready dict.
 
     States: consent_required -> check_login_in_browser ->
@@ -176,15 +221,28 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
     Combined purposes ('points+history') share one browser task and
     one envelope; consent must cover every listed purpose.
     """
+    if provider not in PROVIDER_SITES:
+        raise ValueError(f"unknown provider: {provider}")
     purposes = parse_purposes(purpose)
+    if provider != "tabelog" and any(p not in ("login-state", "booking") for p in purposes):
+        raise ValueError(f"purpose {purpose!r} is only supported for tabelog")
     if browser_state not in ("unknown", "logged_in", "logged_out"):
         raise ValueError(f"unknown browser_state: {browser_state}")
-    first = PURPOSES[purposes[0]]
+    site = PROVIDER_SITES[provider]
+    first = dict(PURPOSES[purposes[0]])
+    if provider != "tabelog":
+        first["check_url"] = site["check_url"]
     plan = _browser_plan(purposes, host_cookie_handoff)
+    if plan and provider != "tabelog":
+        for page in plan["pages"]:
+            page["start_url"] = site["check_url"]
     commands = [PURPOSES[p]["sync_command_cookie"]
                 if host_cookie_handoff else PURPOSES[p]["sync_command"]
                 for p in purposes if PURPOSES[p]["sync_command"]]
+    if provider != "tabelog" and "booking" in purposes:
+        commands = ["tabetai vacancy --url <booking_url>"]
     base = {
+        "provider": provider,
         "purpose": "+".join(purposes),
         "purposes": purposes,
         "consent_scope": "; ".join(PURPOSES[p]["consent_scope"]
@@ -194,7 +252,7 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
                             if host_cookie_handoff else
                             "cookie never leaves the browser; only a structured "
                             "page envelope is synced, nothing stored"),
-        "read_only": True,
+        "read_only": "booking" not in purposes,
         "browser_plan": plan,
     }
     if not consent:
@@ -277,9 +335,11 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
 
 
 def session_sync(args):
-    """CLI entry: `session-sync --purpose history|points|points+history
+    """CLI entry: `session-sync [--provider tabelog|ikyu|hotpepper|tablecheck]
+    --purpose history|points|points+history|login-state|booking
     [--consent] [--browser-state unknown|logged_in|logged_out]
     [--browser auto|device|cloud] [--host-cookie-handoff]`."""
     return plan_sync(purpose=args.purpose, consent=args.consent,
                      browser_state=args.browser_state, browser=args.browser,
-                     host_cookie_handoff=args.host_cookie_handoff)
+                     host_cookie_handoff=args.host_cookie_handoff,
+                     provider=getattr(args, "provider", "tabelog"))

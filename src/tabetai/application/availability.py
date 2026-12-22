@@ -14,6 +14,21 @@ def vacancy(args, *, catalog: VenueCatalog):
     target_id = args.id or catalog.restaurant_id(args.url or "")
     if not name and not args.url:
         raise ValueError("vacancy needs --name or --url; an id alone cannot resolve a name")
+    if not getattr(catalog, "supports_direct_lookup", True):
+        return {
+            "name": name,
+            "id": target_id,
+            "date": args.date,
+            "time": args.time,
+            "people": args.people,
+            "available": False,
+            "matches": [],
+            "availability_status": "unsupported",
+            "availability_reason": getattr(catalog, "unsupported_reason", "credentials_missing"),
+            "booking_url": catalog.booking_link(args.url, args.locale) if args.url else None,
+            "note": "Direct lookup is unsupported without authorized API credentials. "
+                    "Actual slots and courses are confirmed on the official booking page.",
+        }
     matches = []
     try:
         if not name:
@@ -26,12 +41,47 @@ def vacancy(args, *, catalog: VenueCatalog):
         rows = catalog.search(query)
         if target_id:
             matches = [r for r in rows if r.get("id") == target_id]
+            if not matches and callable(getattr(catalog, "availability_slots", None)):
+                direct_slots = catalog.availability_slots(
+                    {"id": target_id, "url": args.url},
+                    args.date,
+                    args.people,
+                    args.locale,
+                )
+                if direct_slots:
+                    matches = [{
+                        "id": target_id,
+                        "name": name,
+                        "url": args.url,
+                        "available_times": direct_slots,
+                    }]
             status, reason = classify_slot(matches, args.time)
         else:
             matches = rows
             status, reason = "unknown", "venue_id_missing"
     except (OSError, ValueError):
-        status, reason = "unknown", "provider_error"
+        if target_id and callable(getattr(catalog, "availability_slots", None)):
+            try:
+                direct_slots = catalog.availability_slots(
+                    {"id": target_id, "url": args.url},
+                    args.date,
+                    args.people,
+                    args.locale,
+                )
+                if direct_slots:
+                    matches = [{
+                        "id": target_id,
+                        "name": name,
+                        "url": args.url,
+                        "available_times": direct_slots,
+                    }]
+                    status, reason = classify_slot(matches, args.time)
+                else:
+                    status, reason = "unknown", "provider_error"
+            except (OSError, ValueError):
+                status, reason = "unknown", "provider_error"
+        else:
+            status, reason = "unknown", "provider_error"
     result = {"name": name, "id": target_id, "date": args.date, "time": args.time,
               "people": args.people, "available": status == "available", "matches": matches,
               "availability_status": status, "availability_reason": reason,

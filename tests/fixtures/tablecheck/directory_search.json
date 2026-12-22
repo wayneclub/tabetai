@@ -1,0 +1,22 @@
+{
+  "shops": [
+    {
+      "slug": "fixture-ginza-sushi",
+      "name": "Fixture Ginza Sushi",
+      "url": "https://www.tablecheck.com/en/shops/fixture-ginza-sushi",
+      "area": "Ginza",
+      "cuisines": ["Sushi"],
+      "lunch_budget": {"min": 8000, "max": 12000},
+      "dinner_budget": {"min": 20000, "max": 30000},
+      "photos": ["https://cdn.example.invalid/tablecheck/sushi-1.jpg"]
+    },
+    {
+      "slug": "fixture-shinjuku-wagyu",
+      "name": "Fixture Shinjuku Wagyu",
+      "area": "Shinjuku",
+      "cuisines": ["Yakiniku", "Wagyu"],
+      "lunch_budget": {"min": 4500, "max": 7000},
+      "dinner_budget": {"min": 12000, "max": 18000}
+    }
+  ]
+}

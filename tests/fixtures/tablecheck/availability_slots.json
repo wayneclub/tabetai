@@ -1,0 +1,22 @@
+{
+  "shops": [
+    {
+      "slug": "fixture-ginza-sushi",
+      "name": "Fixture Ginza Sushi",
+      "area": "Ginza",
+      "cuisines": ["Sushi"],
+      "slots": [
+        {"start_time": "17:30", "available": true},
+        {"start_time": "19:00", "available": true},
+        {"start_time": "20:30", "available": false}
+      ]
+    },
+    {
+      "slug": "fixture-nearby-only",
+      "name": "Fixture Nearby Bistro",
+      "area": "Ginza",
+      "cuisines": ["French"],
+      "slots": ["18:15", "20:00"]
+    }
+  ]
+}

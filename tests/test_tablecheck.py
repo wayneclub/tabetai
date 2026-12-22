@@ -1,0 +1,345 @@
+import argparse
+from datetime import date, timedelta
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+import urllib.error
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai import cli
+from tabetai.application import availability
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import tablecheck
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tablecheck"
+
+
+def _load_fixture(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+class TableCheckUrlTest(unittest.TestCase):
+    def test_extracts_slug_and_builds_web_booking_handoff(self):
+        url = "https://www.tablecheck.com/en/shops/fixture-ginza-sushi/reserve?num_people=4"
+        self.assertTrue(tablecheck.is_tablecheck_url(url))
+        self.assertEqual(tablecheck.shop_slug(url), "fixture-ginza-sushi")
+        self.assertEqual(
+            tablecheck.booking_url(url, "tw", date="2026-12-25", time="19:00", people=2),
+            "https://www.tablecheck.com/zh-TW/shops/fixture-ginza-sushi/reserve"
+            "?start_date=2026-12-25&start_time=19%3A00&num_people=2",
+        )
+
+    def test_rejects_non_tablecheck_or_insecure_urls(self):
+        self.assertFalse(tablecheck.is_tablecheck_url("http://www.tablecheck.com/en/shops/demo"))
+        self.assertFalse(tablecheck.is_tablecheck_url("https://evil.example/en/shops/demo"))
+        self.assertFalse(tablecheck.is_tablecheck_url("https://user:pass@www.tablecheck.com/en/shops/demo"))
+        self.assertIsNone(tablecheck.shop_slug("https://tabelog.com/en/tokyo/A1301/A130101/13000001/"))
+
+
+class TableCheckUnsupportedWithoutCredentialsTest(unittest.TestCase):
+    def test_search_and_detail_report_unsupported_without_api_key(self):
+        with patch.dict(os.environ, {}, clear=True):
+            cat = tablecheck.TableCheckCatalog(api_key="", use_public_web=False)
+            self.assertFalse(cat.supports_direct_lookup)
+            with self.assertRaises(tablecheck.UnsupportedLookupError):
+                cat.search(SearchQuery(area="Ginza", keyword="sushi"))
+
+            search_res = tablecheck.search(
+                argparse.Namespace(area="Ginza", keyword="sushi", locale="tw", limit=5),
+                catalog=cat,
+            )
+            self.assertEqual(search_res["status"], "unsupported")
+            self.assertEqual(search_res["availability_status"], "unsupported")
+            self.assertEqual(search_res["results"], [])
+
+            detail_res = tablecheck.detail(
+                argparse.Namespace(url="https://www.tablecheck.com/en/shops/fixture-ginza-sushi/reserve", locale="tw"),
+                catalog=cat,
+            )
+            self.assertEqual(detail_res["status"], "unsupported")
+            self.assertEqual(detail_res["id"], "fixture-ginza-sushi")
+            self.assertEqual(detail_res["provider_id"], "tablecheck:fixture-ginza-sushi")
+            self.assertEqual(
+                detail_res["booking_url"],
+                "https://www.tablecheck.com/zh-TW/shops/fixture-ginza-sushi/reserve",
+            )
+
+    def test_vacancy_reports_unsupported_and_preserves_official_booking_url(self):
+        cat = tablecheck.TableCheckCatalog(api_key="", use_public_web=False)
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        args = argparse.Namespace(
+            name=None,
+            url="https://www.tablecheck.com/en/shops/fixture-ginza-sushi/reserve",
+            id=None,
+            area=None,
+            date=tomorrow,
+            time="19:00",
+            people=2,
+            days=3,
+            locale="tw",
+        )
+        res = availability.vacancy(args, catalog=cat)
+        self.assertFalse(res["available"])
+        self.assertEqual(res["availability_status"], "unsupported")
+        self.assertEqual(res["availability_reason"], "credentials_missing")
+        self.assertEqual(
+            res["booking_url"],
+            "https://www.tablecheck.com/zh-TW/shops/fixture-ginza-sushi/reserve",
+        )
+        self.assertNotIn("availability_7d", res)
+
+
+class TableCheckAuthorizedApiTest(unittest.TestCase):
+    def test_directory_search_and_detail_with_fixtures(self):
+        directory_payload = _load_fixture("directory_search.json")
+        detail_payload = _load_fixture("shop_detail.json")
+        calls = []
+
+        def fake_request(url, headers, timeout):
+            calls.append((url, headers))
+            if "/shops/fixture-ginza-sushi" in url:
+                return detail_payload
+            return directory_payload
+
+        cat = tablecheck.TableCheckCatalog(api_key="tc_test_key", request_fn=fake_request)
+        rows = cat.search(SearchQuery(area="Ginza", max_lunch_budget=9000, locale="en"))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["provider"], "tablecheck")
+        self.assertEqual(rows[0]["provider_id"], "tablecheck:fixture-ginza-sushi")
+        self.assertIsNone(rows[0]["rating"])
+        self.assertIsNone(rows[0]["reviews"])
+        self.assertTrue(rows[0]["preliminary"])
+        self.assertTrue(rows[0]["checked_at"].endswith("Z"))
+        self.assertEqual(calls[0][1]["Authorization"], "Bearer tc_test_key")
+
+        detail = cat.detail("https://www.tablecheck.com/en/shops/fixture-ginza-sushi", "en")
+        self.assertEqual(detail["name"], "Fixture Ginza Sushi")
+        self.assertEqual(detail["address"], "1-2-3 Ginza, Chuo-ku, Tokyo")
+        self.assertEqual(detail["geo"], {"lat": 35.6719, "lng": 139.7654})
+        self.assertEqual(len(detail["courses"]), 1)
+
+    def test_availability_exact_nearby_and_no_match(self):
+        avail_payload = _load_fixture("availability_slots.json")
+        cat = tablecheck.TableCheckCatalog(api_key="tc_test_key", request_fn=lambda *_: avail_payload)
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+
+        exact_args = argparse.Namespace(
+            name="Fixture Ginza Sushi",
+            url="https://www.tablecheck.com/en/shops/fixture-ginza-sushi/reserve",
+            id=None,
+            area="Ginza",
+            date=tomorrow,
+            time="19:00",
+            people=2,
+            days=1,
+            locale="en",
+        )
+        exact = availability.vacancy(exact_args, catalog=cat)
+        self.assertTrue(exact["available"])
+        self.assertEqual(exact["availability_status"], "available")
+        self.assertEqual(exact["matches"][0]["available_times"], ["17:30", "19:00"])
+
+        nearby_args = argparse.Namespace(**{
+            **vars(exact_args),
+            "name": "Fixture Nearby Bistro",
+            "url": "https://www.tablecheck.com/en/shops/fixture-nearby-only",
+            "time": "19:00",
+        })
+        nearby = availability.vacancy(nearby_args, catalog=cat)
+        self.assertFalse(nearby["available"])
+        self.assertEqual(nearby["availability_status"], "unknown")
+        self.assertEqual(nearby["availability_reason"], "nearby_slots_only")
+
+        missing_args = argparse.Namespace(**{
+            **vars(exact_args),
+            "name": "Missing Shop",
+            "url": "https://www.tablecheck.com/en/shops/not-in-results",
+        })
+        missing = availability.vacancy(missing_args, catalog=cat)
+        self.assertFalse(missing["available"])
+        self.assertEqual(missing["availability_status"], "unknown")
+        self.assertEqual(missing["availability_reason"], "no_matching_result")
+
+    def test_throttling_and_unauthorized_errors(self):
+        def raise_429(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"Retry-After": "45"}, io.BytesIO(b""))
+
+        def fake_request_429(url, headers, timeout):
+            return tablecheck._default_request(url, headers, timeout)
+
+        with patch("urllib.request.urlopen", side_effect=raise_429):
+            cat = tablecheck.TableCheckCatalog(api_key="tc_test_key", request_fn=fake_request_429)
+            with self.assertRaises(tablecheck.TableCheckAPIError) as ctx:
+                cat.search(SearchQuery(area="Ginza"))
+            self.assertEqual(ctx.exception.code, 429)
+            self.assertEqual(ctx.exception.payload["reason"], "rate_limited")
+            self.assertEqual(ctx.exception.payload["retry_after_s"], 45)
+
+
+class _StubSession:
+    """Minimal stand-in exposing the shop() method TableCheckCatalog uses."""
+
+    def __init__(self, payload):
+        self._payload = payload
+        self.calls = []
+
+    def shop(self, slug, *, locale=None):
+        self.calls.append((slug, locale))
+        return self._payload
+
+
+class TableCheckSessionCatalogTest(unittest.TestCase):
+    # Real GET /v2/shops/{slug} response shape (captured from the production web app).
+    SHOP = {
+        "shops": [{
+            "slug": "bohiramatsu",
+            "name_translations": [
+                {"translation": "フィリップ・ミル 東京", "locale": "ja"},
+                {"translation": "Philippe Mille Tokyo", "locale": "en"},
+            ],
+            "cuisines": ["french"],
+            "budget_lunch_avg": "15000.0",
+            "budget_dinner_avg": "30000.0",
+            "currency": "JPY",
+            "geocode": {"lat": 35.6668045, "lon": 139.7306596},
+            "alt_address": {"region": "Tokyo", "city": "Minato-ku", "street": "9-7-4 Akasaka",
+                            "street2": "Garden terrace 4F", "postal_code": "107-0052", "country": "JP"},
+            "phone": "+81354133282",
+            "images": [{"original": "https://cdn0.tablecheck.com/a.jpg", "large": "https://cdn0.tablecheck.com/a-lg.jpg"}],
+            "tags": ["formal", "quiet"],
+        }]
+    }
+
+    def test_detail_via_session_uses_v2_and_normalizes(self):
+        session = _StubSession(self.SHOP)
+        cat = tablecheck.TableCheckCatalog(session=session)
+        self.assertTrue(cat.supports_direct_lookup)
+        self.assertFalse(cat.supports_search)
+
+        detail = cat.detail("https://www.tablecheck.com/en/shops/bohiramatsu", "en")
+        self.assertEqual(session.calls, [("bohiramatsu", "en")])
+        self.assertEqual(detail["name"], "Philippe Mille Tokyo")
+        self.assertEqual(detail["cuisine"], "french")
+        self.assertEqual(detail["geo"], {"lat": 35.6668045, "lng": 139.7306596})
+        self.assertIn("Minato-ku", detail["address"])
+        self.assertEqual(detail["telephone"], "+81354133282")
+        self.assertEqual(detail["budget_lunch"], "JPY 15,000")
+        self.assertEqual(detail["budget_dinner"], "JPY 30,000")
+        self.assertEqual(detail["hero_photo_url"], "https://cdn0.tablecheck.com/a.jpg")
+        # TableCheck exposes no rating here; it must never be synthesized.
+        self.assertIsNone(detail["rating"])
+        self.assertIsNone(detail["reviews"])
+
+    def test_search_unsupported_in_session_only_mode(self):
+        cat = tablecheck.TableCheckCatalog(session=_StubSession(self.SHOP))
+        with self.assertRaises(tablecheck.UnsupportedLookupError):
+            cat.search(SearchQuery(area="Ginza"))
+        res = tablecheck.search(argparse.Namespace(area="Ginza", locale="en", limit=5), catalog=cat)
+        self.assertEqual(res["status"], "unsupported")
+        self.assertIn("detail", res["note"])
+
+
+class TableCheckPublicWebTest(unittest.TestCase):
+    RESERVE_HTML = """
+    <html><head><title>Fixture Steak Tokyo - TableCheck</title></head><body>
+    <select name="reservation[start_at_epoch]">
+      <option value="">-- Select Time --</option>
+      <option value="1798165800">11:30 AM</option>
+      <option value="1798192800">7:00 PM</option>
+    </select>
+    <div class="menu-item-data" data-id="m1" data-name="Prefix Lunch" data-menu-type="main"></div>
+    <div class="menu-item-price">¥ 4,300 (Tax incl.)</div>
+    <div class="menu-item-description">Appetizer and main dish</div>
+    </body></html>
+    """
+
+    SEARCH_V4 = {
+        "root": {
+            "children": [
+                {
+                    "fields": {
+                        "slug": "fixture-steak-tokyo",
+                        "name": "Fixture Steak Tokyo",
+                        "names": {"en": "Fixture Steak Tokyo", "zh-TW": "東京牛排"},
+                        "cuisines": ["steak"],
+                        "budget_lunch_avg": 4300,
+                        "budget_dinner_avg": 12000,
+                        "location": {"lat": 35.67, "lng": 139.76},
+                    }
+                }
+            ]
+        }
+    }
+
+    def test_public_search_detail_menus_and_vacancy(self):
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        cat = tablecheck.TableCheckCatalog(
+            api_key="",
+            use_public_web=True,
+            request_fn=lambda url, headers, timeout: self.SEARCH_V4,
+            web_fetch_fn=lambda url, timeout=25.0: self.RESERVE_HTML,
+        )
+        self.assertTrue(cat.supports_search)
+        self.assertTrue(cat.supports_direct_lookup)
+
+        rows = cat.search(SearchQuery(area="Ginza", keyword="Steak", locale="tw"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "fixture-steak-tokyo")
+        self.assertEqual(rows[0]["name"], "東京牛排")
+
+        detail = cat.detail("https://www.tablecheck.com/en/shops/fixture-steak-tokyo", "en")
+        self.assertEqual(detail["name"], "Fixture Steak Tokyo")
+        self.assertEqual(len(detail["courses"]), 1)
+        self.assertEqual(detail["courses"][0]["price_num"], 4300)
+        self.assertEqual(detail["available_times"], ["11:30", "19:00"])
+
+        vac = availability.vacancy(
+            argparse.Namespace(
+                name="東京牛排",
+                url="https://www.tablecheck.com/en/shops/fixture-steak-tokyo/reserve",
+                id=None,
+                area="Ginza",
+                date=tomorrow,
+                time="19:00",
+                people=2,
+                days=1,
+                locale="tw",
+            ),
+            catalog=cat,
+        )
+        self.assertTrue(vac["available"])
+        self.assertEqual(vac["availability_status"], "available")
+        self.assertEqual(vac["matches"][0]["available_times"], ["11:30", "19:00"])
+
+
+class TableCheckCliTest(unittest.TestCase):
+    def test_cli_routes_search_detail_and_vacancy_for_tablecheck(self):
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+            tablecheck, "_default_request", return_value=TableCheckPublicWebTest.SEARCH_V4
+        ), patch.object(
+            tablecheck, "_default_web_fetch", return_value=TableCheckPublicWebTest.RESERVE_HTML
+        ):
+            buf = io.StringIO()
+            with patch.object(sys, "argv", ["tabetai", "search", "--provider", "tablecheck", "--area", "Ginza"]), patch("sys.stdout", buf):
+                cli.main()
+            s_out = json.loads(buf.getvalue())
+            self.assertEqual(s_out["status"], "ok")
+            self.assertEqual(s_out["results"][0]["id"], "fixture-steak-tokyo")
+
+            buf = io.StringIO()
+            with patch.object(sys, "argv", ["tabetai", "detail", "--url", "https://www.tablecheck.com/en/shops/fixture-steak-tokyo/reserve"]), patch("sys.stdout", buf):
+                cli.main()
+            d_out = json.loads(buf.getvalue())
+            self.assertEqual(d_out["name"], "Fixture Steak Tokyo")
+            self.assertEqual(len(d_out["courses"]), 1)
+
+            buf = io.StringIO()
+            with patch.object(sys, "argv", ["tabetai", "vacancy", "--url", "https://www.tablecheck.com/en/shops/fixture-steak-tokyo/reserve", "--date", tomorrow, "--time", "19:00"]), patch("sys.stdout", buf):
+                cli.main()
+            v_out = json.loads(buf.getvalue())
+            self.assertTrue(v_out["available"])

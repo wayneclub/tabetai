@@ -1,0 +1,196 @@
+import argparse
+from datetime import date, timedelta
+import io
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai import cli
+from tabetai.application import availability
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import ikyu
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "ikyu"
+
+SEARCH_HTML = """
+<div>
+  <a href="/116808">Fixture Kaiseki Ginza</a>
+  <a href="/116808/reviews">4.35 （ 128 件）</a>
+</div>
+"""
+
+PLANS_GQL = {
+    "data": {
+        "restaurant": {
+            "restaurantId": "116808",
+            "name": "Fixture Kaiseki Ginza",
+            "searchPlans": {
+                "seatOnlyPlans": [
+                    {
+                        "plan": {
+                            "planId": "11461212",
+                            "description": "席のみ予約",
+                            "mealPeriod": "DINNER",
+                            "price": 0,
+                        }
+                    }
+                ],
+                "courses": [
+                    {
+                        "course": {
+                            "courseId": "20403074",
+                            "name": "季節の懐石コース",
+                            "menuText": "前菜・お造り・焼物・食事・甘味",
+                        },
+                        "plans": [
+                            {
+                                "plan": {
+                                    "planId": "12314057",
+                                    "description": "乾杯ドリンク付",
+                                    "mealPeriod": "DINNER",
+                                    "price": 15000,
+                                }
+                            }
+                        ],
+                    }
+                ],
+            },
+        }
+    }
+}
+
+TIMES_GQL = {"data": {"restaurant": {"reservableTimes": ["18:00", "19:00", "20:00"]}}}
+
+
+class IkyuUrlTest(unittest.TestCase):
+    def test_extracts_id_and_builds_official_handoff_url(self):
+        url = "https://restaurant.ikyu.com/116808/?num_guests=2&visit_date=2026-12-25"
+        self.assertTrue(ikyu.is_ikyu_url(url))
+        self.assertEqual(ikyu.ikyu_id(url), "116808")
+        self.assertEqual(ikyu.canonical_url(url), "https://restaurant.ikyu.com/116808/")
+        self.assertEqual(
+            ikyu.booking_url(url, "tw", date="2026-12-25", time="19:00", people=2),
+            "https://restaurant.ikyu.com/116808/?visit_date=2026-12-25&visit_time=19%3A00&num_guests=2",
+        )
+
+    def test_rejects_non_ikyu_or_insecure_urls(self):
+        self.assertFalse(ikyu.is_ikyu_url("http://restaurant.ikyu.com/116808/"))
+        self.assertFalse(ikyu.is_ikyu_url("https://evil.example/116808/"))
+        self.assertFalse(ikyu.is_ikyu_url("https://user:pass@restaurant.ikyu.com/116808/"))
+        self.assertIsNone(ikyu.ikyu_id("https://www.tablecheck.com/en/shops/demo"))
+
+
+class IkyuFullCatalogTest(unittest.TestCase):
+    def test_detail_parses_json_ld_and_courses_and_plans(self):
+        html = (FIXTURES / "restaurant_detail.html").read_text(encoding="utf-8")
+
+        def fake_gql(query, variables, restaurant_id=None):
+            if "ReservableItemsSearchPlans" in query:
+                return PLANS_GQL
+            if "GetTimes" in query:
+                return TIMES_GQL
+            return {}
+
+        cat = ikyu.IkyuCatalog(fetch_fn=lambda url, locale: html, graphql_fn=fake_gql)
+        info = cat.detail("https://restaurant.ikyu.com/116808/?num_guests=2", "tw")
+        self.assertEqual(info["provider"], "ikyu")
+        self.assertEqual(info["id"], "116808")
+        self.assertEqual(info["provider_id"], "ikyu:116808")
+        self.assertEqual(info["name"], "Fixture Kaiseki Ginza")
+        self.assertEqual(info["cuisine"], "Kaiseki / Japanese")
+        self.assertEqual(info["address"], "東京都中央区銀座1-2-3")
+        self.assertEqual(info["geo"], {"lat": 35.6731, "lng": 139.7671})
+        self.assertIsNone(info["rating"])
+        self.assertIsNone(info["reviews"])
+        self.assertEqual(len(info["hero_photo_urls"]), 3)
+        self.assertEqual(info["booking_url"], "https://restaurant.ikyu.com/116808/")
+        self.assertEqual(len(info["courses"]), 1)
+        self.assertEqual(info["courses"][0]["name"], "季節の懐石コース")
+        self.assertEqual(info["courses"][0]["price_num"], 15000)
+        self.assertEqual(len(info["seat_only_plans"]), 1)
+
+    def test_search_and_vacancy_with_graphql_slots(self):
+        detail_html = (FIXTURES / "restaurant_detail.html").read_text(encoding="utf-8")
+
+        def fake_fetch(url, locale):
+            return SEARCH_HTML if "/search" in url else detail_html
+
+        def fake_gql(query, variables, restaurant_id=None):
+            if "GetTimes" in query:
+                return TIMES_GQL
+            return PLANS_GQL
+
+        cat = ikyu.IkyuCatalog(fetch_fn=fake_fetch, graphql_fn=fake_gql)
+        self.assertTrue(cat.supports_direct_lookup)
+        rows = cat.search(SearchQuery(area="Ginza", keyword="kaiseki"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Fixture Kaiseki Ginza")
+        self.assertEqual(rows[0]["rating"], 4.35)
+        self.assertEqual(rows[0]["reviews"], 128)
+
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        res = availability.vacancy(
+            argparse.Namespace(
+                name=None,
+                url="https://restaurant.ikyu.com/116808/",
+                id=None,
+                area=None,
+                date=tomorrow,
+                time="19:00",
+                people=2,
+                days=1,
+                locale="tw",
+            ),
+            catalog=cat,
+        )
+        self.assertTrue(res["available"])
+        self.assertEqual(res["availability_status"], "available")
+        self.assertEqual(res["matches"][0]["available_times"], ["18:00", "19:00", "20:00"])
+
+
+class IkyuCliTest(unittest.TestCase):
+    def test_cli_routes_search_detail_and_vacancy_for_ikyu(self):
+        detail_html = (FIXTURES / "restaurant_detail.html").read_text(encoding="utf-8")
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+
+        def fake_fetch(url, locale="tw"):
+            return SEARCH_HTML if "/search" in url else detail_html
+
+        def fake_gql(query, variables, restaurant_id=None):
+            return TIMES_GQL if "GetTimes" in query else PLANS_GQL
+
+        with patch.object(ikyu, "fetch", side_effect=fake_fetch), patch.object(
+            ikyu, "fetch_graphql", side_effect=fake_gql
+        ):
+            buf = io.StringIO()
+            with patch.object(sys, "argv", ["tabetai", "search", "--provider", "ikyu", "--area", "Ginza"]), patch(
+                "sys.stdout", buf
+            ):
+                cli.main()
+            search_out = json.loads(buf.getvalue())
+            self.assertEqual(search_out["status"], "ok")
+            self.assertEqual(search_out["results"][0]["name"], "Fixture Kaiseki Ginza")
+
+            buf = io.StringIO()
+            with patch.object(
+                sys, "argv", ["tabetai", "detail", "--url", "https://restaurant.ikyu.com/116808/"]
+            ), patch("sys.stdout", buf):
+                cli.main()
+            detail_out = json.loads(buf.getvalue())
+            self.assertEqual(detail_out["provider"], "ikyu")
+            self.assertEqual(detail_out["name"], "Fixture Kaiseki Ginza")
+            self.assertEqual(len(detail_out["courses"]), 1)
+
+            buf = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                ["tabetai", "vacancy", "--url", "https://restaurant.ikyu.com/116808/", "--date", tomorrow, "--time", "19:00"],
+            ), patch("sys.stdout", buf):
+                cli.main()
+            vacancy_out = json.loads(buf.getvalue())
+            self.assertTrue(vacancy_out["available"])
+            self.assertEqual(vacancy_out["availability_status"], "available")

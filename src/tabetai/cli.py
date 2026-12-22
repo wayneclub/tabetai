@@ -17,7 +17,7 @@ from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.presentation.muse.updates import edit_card
 from tabetai.application.updates import compare, update_cards
 from tabetai.localization.translate import export_local_additions
-from tabetai.providers import tabelog
+from tabetai.providers import hotpepper, ikyu, tabelog, tablecheck
 from tabetai.providers.images import fetch_image, image_client
 from tabetai.providers.points import points
 from tabetai.providers.history import history
@@ -44,6 +44,7 @@ def main():
     s.add_argument("--pages", type=int, default=1)
     s.add_argument("--limit", type=int, default=10)
     s.add_argument("--max-lunch-budget", type=int, help="max lunch-budget low end (JPY)")
+    s.add_argument("--provider", default="tabelog", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (default: tabelog)")
     s.add_argument("--locale", default="tw", choices=["tw", "en"])
     snapshot = s.add_mutually_exclusive_group()
     snapshot.add_argument("--snapshot", metavar="FILE", help="read a recent local directory snapshot only")
@@ -51,15 +52,18 @@ def main():
 
     d = sub.add_parser("detail", help="one restaurant in detail")
     d.add_argument("--url", required=True, help="restaurant URL (the url from search results)")
+    d.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
     d.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     c = sub.add_parser("card", help="info-card material: courses/photos/reviews/menu")
     c.add_argument("--url", required=True)
+    c.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
     c.add_argument("--reviews", type=int, default=3)
     c.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     g = sub.add_parser("gallery", help="fetch photos only for a selected restaurant")
     g.add_argument("--url", required=True)
+    g.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
     g.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     rc = sub.add_parser("recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary")
@@ -154,6 +158,7 @@ def main():
     v.add_argument("--days", type=int, choices=range(1, 8), default=1,
                    help="check up to seven days for the selected restaurant")
     v.add_argument("--locale", default="tw", choices=["tw", "en"])
+    v.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
 
 
     sc = sub.add_parser("success-card", help="booking-success card from booking JSON (fixed template, see integrations/muse/DESIGN.md)")
@@ -229,8 +234,9 @@ def main():
     bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
     bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
 
-    ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check Tabelog login in the browser, ask the user to log in only if logged out, then sync account data to the plain-HTTP tool (cookie never leaves the browser; --host-cookie-handoff switches to --cookie-stdin when the host supports it)")
-    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state", "points+history", "history+points", "points+visited-list", "visited-list+points"], default="history", help="combined purposes share one browser task and one envelope; consent must cover each")
+    ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)")
+    ss.add_argument("--provider", choices=["tabelog", "ikyu", "hotpepper", "tablecheck"], default="tabelog")
+    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state", "booking", "points+history", "history+points", "points+visited-list", "visited-list+points"], default="history", help="combined purposes share one browser task and one envelope; consent must cover each")
     ss.add_argument("--consent", action="store_true", help="user consented to this read; without it the flow stops at ask_consent and no browser is opened")
     ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page final URL + visible text")
     ss.add_argument("--browser", choices=["auto", "device", "cloud"], default="auto", help="device = phone browser where the login lives, cloud otherwise")
@@ -274,8 +280,72 @@ def main():
         args.people_assumed = args.people is None
         if args.people is None: args.people = 2
         args.time_assumed = not args.time
+    def _resolve_provider(options):
+        provider = getattr(options, "provider", None)
+        if provider:
+            return provider
+        url = getattr(options, "url", None)
+        if tablecheck.is_tablecheck_url(url):
+            return "tablecheck"
+        if ikyu.is_ikyu_url(url):
+            return "ikyu"
+        if hotpepper.is_hotpepper_url(url):
+            return "hotpepper"
+        return "tabelog"
+
     def check_availability(options):
-        return vacancy(options, catalog=tabelog.create_catalog())
+        provider = _resolve_provider(options)
+        if provider == "tablecheck":
+            catalog = tablecheck.create_catalog()
+        elif provider == "ikyu":
+            catalog = ikyu.create_catalog()
+        elif provider == "hotpepper":
+            catalog = hotpepper.create_catalog()
+        else:
+            catalog = tabelog.create_catalog()
+        return vacancy(options, catalog=catalog)
+
+    def _search(options):
+        provider = getattr(options, "provider", "tabelog")
+        if provider in ("tablecheck", "ikyu", "hotpepper"):
+            if options.snapshot or options.save_snapshot:
+                raise ValueError("Directory snapshots are only supported for Tabelog.")
+            if provider == "tablecheck":
+                return tablecheck.search(options)
+            if provider == "ikyu":
+                return ikyu.search(options)
+            return hotpepper.search(options)
+        return run_search(options, tabelog.search)
+
+    def _detail(options):
+        provider = _resolve_provider(options)
+        if provider == "tablecheck":
+            return tablecheck.detail(options)
+        if provider == "ikyu":
+            return ikyu.detail(options)
+        if provider == "hotpepper":
+            return hotpepper.detail(options)
+        return tabelog.detail(options)
+
+    def _card(options):
+        provider = _resolve_provider(options)
+        if provider == "tablecheck":
+            return tablecheck.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
+        if provider == "ikyu":
+            return ikyu.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
+        if provider == "hotpepper":
+            return hotpepper.create_catalog().enrich({"url": options.url}, getattr(options, "locale", "tw"))
+        return tabelog.card(options)
+
+    def _gallery(options):
+        provider = _resolve_provider(options)
+        if provider == "tablecheck":
+            return tablecheck.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
+        if provider == "ikyu":
+            return ikyu.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
+        if provider == "hotpepper":
+            return hotpepper.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
+        return tabelog.gallery(options)
 
     def _update_cards(options):
         return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
@@ -420,8 +490,8 @@ def main():
                 return delivery
             return result
     fn = {
-        "search": lambda options: run_search(options, tabelog.search),
-        "detail": tabelog.detail, "card": tabelog.card, "gallery": tabelog.gallery,
+        "search": _search,
+        "detail": _detail, "card": _card, "gallery": _gallery,
         "vacancy": check_availability,
         "recommend": _recommend, "finish": _finish,
         "render-summaries": _update_cards, "render-translations": _update_cards,

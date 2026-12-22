@@ -1,0 +1,25 @@
+{
+  "shop": {
+    "slug": "fixture-ginza-sushi",
+    "name": "Fixture Ginza Sushi",
+    "url": "https://www.tablecheck.com/en/shops/fixture-ginza-sushi",
+    "area": "Ginza",
+    "cuisines": ["Sushi"],
+    "address": "1-2-3 Ginza, Chuo-ku, Tokyo",
+    "telephone": "+81-3-0000-0000",
+    "hours": "11:30-14:30, 17:30-22:30",
+    "closed": "Sunday",
+    "seats": "14 counter seats",
+    "latitude": 35.6719,
+    "longitude": 139.7654,
+    "lunch_budget": {"min": 8000, "max": 12000},
+    "dinner_budget": {"min": 20000, "max": 30000},
+    "courses": [
+      {"name": "Omakase Course", "price_jpy": 25000}
+    ],
+    "photos": [
+      "https://cdn.example.invalid/tablecheck/sushi-1.jpg",
+      "https://cdn.example.invalid/tablecheck/sushi-2.jpg"
+    ]
+  }
+}

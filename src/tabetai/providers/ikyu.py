@@ -1,0 +1,792 @@
+"""Read-only Ikyu (restaurant.ikyu.com) provider: search, detail, courses/plans, and availability."""
+from datetime import datetime, timezone
+import html as htmlmod
+import json
+import re
+import urllib.parse
+
+from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers import browser_http
+
+BASE = "https://restaurant.ikyu.com"
+ALLOWED_HOSTS = {"restaurant.ikyu.com"}
+GRAPHQL_URL = f"{BASE}/api/v2/graphql"
+_ID_RE = re.compile(r"^/(\d{4,})(?:/|$)")
+
+_GQL_SEARCH_PLANS = (
+    "\n    query ReservableItemsSearchPlans($restaurantId: RestaurantId!, $searchInput: SearchInput!) {\n"
+    "  restaurant(restaurantId: $restaurantId) {\n"
+    "    restaurantId\n"
+    "    name\n"
+    "    ...RestaurantWebdenAnnotation\n"
+    "    ...PlanRestaurantAllowDiscountOnReservation\n"
+    "    searchPlans(input: $searchInput) {\n"
+    "      seatOnlyPlans {\n"
+    "        ...RestaurantSearchSeatOnlyPlan\n"
+    "      }\n"
+    "      courses {\n"
+    "        ...RestaurantSearchCourse\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}\n"
+    "    fragment CancelPolicyPolicies on CancelPolicyStructured {\n"
+    "  policies {\n"
+    "    __typename\n"
+    "    appliesToVisitorDecrement\n"
+    "    charge {\n"
+    "      __typename\n"
+    "      ... on CancelPolicyChargeRate {\n"
+    "        rate\n"
+    "      }\n"
+    "      ... on CancelPolicyChargeFee {\n"
+    "        fee\n"
+    "      }\n"
+    "    }\n"
+    "    ... on CancelPolicyItemDaysBefore {\n"
+    "      days\n"
+    "      time\n"
+    "    }\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanCancelPolicy on Plan {\n"
+    "  cancelPolicy: cancelPolicy3 {\n"
+    "    __typename\n"
+    "    ... on CancelPolicyStructured {\n"
+    "      cancelPolicyId\n"
+    "      version\n"
+    "      note\n"
+    "      ...CancelPolicyPolicies\n"
+    "    }\n"
+    "    ... on CancelPolicyText {\n"
+    "      text\n"
+    "    }\n"
+    "  }\n"
+    "}\n"
+    "fragment ReservableSeat on Seat {\n"
+    "  seatId\n"
+    "  seatTypeLabel\n"
+    "  seatTypeDescription\n"
+    "  description\n"
+    "  smokingAllowed\n"
+    "  attributes\n"
+    "  charge {\n"
+    "    __typename\n"
+    "    ... on SeatChargePerTable {\n"
+    "      price\n"
+    "    }\n"
+    "    ... on SeatChargePerPerson {\n"
+    "      price\n"
+    "    }\n"
+    "  }\n"
+    "  childUse\n"
+    "  mealPeriod\n"
+    "  image {\n"
+    "    url\n"
+    "    name\n"
+    "  }\n"
+    "  displayOrder\n"
+    "  capacityRange {\n"
+    "    lower\n"
+    "    upper\n"
+    "  }\n"
+    "  connecting\n"
+    "  ...SeatForSort\n"
+    "}\n"
+    "fragment SharePlanFragment on Plan {\n"
+    "  planId\n"
+    "  additionalContents\n"
+    "  restrictions\n"
+    "  course {\n"
+    "    name\n"
+    "  }\n"
+    "  restaurant {\n"
+    "    restaurantId\n"
+    "    name\n"
+    "  }\n"
+    "}\n"
+    "fragment RestaurantWebdenAnnotation on Restaurant {\n"
+    "  webdenStartTime\n"
+    "}\n"
+    "fragment CourseSelectionInfo on Course {\n"
+    "  courseId\n"
+    "  name\n"
+    "  type {\n"
+    "    __typename\n"
+    "  }\n"
+    "  menuText\n"
+    "  restaurant {\n"
+    "    name\n"
+    "  }\n"
+    "  images {\n"
+    "    url\n"
+    "    name\n"
+    "  }\n"
+    "}\n"
+    "fragment RestaurantSearchCourse on SearchedCourse {\n"
+    "  course {\n"
+    "    ...CourseSelectionInfo\n"
+    "  }\n"
+    "  plans {\n"
+    "    seats {\n"
+    "      ...ReservableSeat\n"
+    "    }\n"
+    "    plan {\n"
+    "      ...PlanSelectionInfo\n"
+    "      ...PlanAttributes\n"
+    "    }\n"
+    "    quote {\n"
+    "      ...PlanQuote\n"
+    "    }\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanQuote on PriceQuote {\n"
+    "  amount\n"
+    "  baseAmount\n"
+    "  varied\n"
+    "  discountRatePercent\n"
+    "  lastMinutePromotionLabel\n"
+    "  pointRatePercent\n"
+    "  fixedPoints\n"
+    "  hasPointUp\n"
+    "}\n"
+    "fragment RestaurantSearchSeatOnlyPlan on SearchedPlan {\n"
+    "  plan {\n"
+    "    ...PlanSelectionInfo\n"
+    "    ...PlanAttributes\n"
+    "  }\n"
+    "  quote {\n"
+    "    fixedPoints\n"
+    "    hasPointUp\n"
+    "  }\n"
+    "  seats {\n"
+    "    ...ReservableSeat\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanAttributes on Plan {\n"
+    "  attributes\n"
+    "  mealPeriod\n"
+    "  freeFlow3hours: isInSpecial(specialId: \"100426\")\n"
+    "  christmas: isInSpecial(specialId: \"101793\")\n"
+    "  tags(tagIds: [\"3533\"]) {\n"
+    "    tagId\n"
+    "    name\n"
+    "    type\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanRestaurantAllowDiscountOnReservation on Restaurant {\n"
+    "  pointAvailable\n"
+    "}\n"
+    "fragment PlanSelectionInfo on Plan {\n"
+    "  planId\n"
+    "  additionalContents\n"
+    "  restrictions\n"
+    "  description\n"
+    "  mealPeriod\n"
+    "  timesale {\n"
+    "    reservablePeriod {\n"
+    "      from\n"
+    "      to\n"
+    "    }\n"
+    "    visibleLabel\n"
+    "  }\n"
+    "  price\n"
+    "  childMenus {\n"
+    "    ...PlanDetailChildMenuItem\n"
+    "  }\n"
+    "  optionMenus {\n"
+    "    ...PlanDetailOptionItem\n"
+    "  }\n"
+    "  course {\n"
+    "    name\n"
+    "  }\n"
+    "  listPrice\n"
+    "  ...PlanListPriceItem\n"
+    "  isRequestReservation\n"
+    "  reservationType {\n"
+    "    __typename\n"
+    "    ... on PlanReservationTypeRequest {\n"
+    "      expiresAfterMinutes\n"
+    "    }\n"
+    "  }\n"
+    "  isCancelGuard\n"
+    "  memberLimitType\n"
+    "  ...PlanCancelPolicy\n"
+    "  notes\n"
+    "  attributes\n"
+    "  ...SharePlanFragment\n"
+    "  isSeatOnly\n"
+    "  capacityRange {\n"
+    "    upper\n"
+    "    lower\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanListPriceItem on Plan {\n"
+    "  listPrice\n"
+    "  listPriceIsReference\n"
+    "  listPriceComponents {\n"
+    "    food\n"
+    "    drink\n"
+    "    cake\n"
+    "    bouquet\n"
+    "    present\n"
+    "    charge\n"
+    "    others\n"
+    "  }\n"
+    "}\n"
+    "fragment PlanDetailChildMenuItem on ChildMenu {\n"
+    "  childMenuId\n"
+    "  name\n"
+    "  price\n"
+    "  closeDays\n"
+    "  visitingPeriodFrom\n"
+    "  visitingPeriodTo\n"
+    "  image {\n"
+    "    url\n"
+    "    name\n"
+    "    category\n"
+    "  }\n"
+    "  description\n"
+    "  __typename\n"
+    "}\n"
+    "fragment PlanDetailOptionItem on OptionMenu {\n"
+    "  optionMenuId\n"
+    "  name\n"
+    "  price\n"
+    "  closeDays\n"
+    "  visitingPeriodFrom\n"
+    "  visitingPeriodTo\n"
+    "  description\n"
+    "  image {\n"
+    "    url\n"
+    "    name\n"
+    "  }\n"
+    "  __typename\n"
+    "}\n"
+    "fragment SeatForSort on Seat {\n"
+    "  seatTypeLabel\n"
+    "  charge {\n"
+    "    __typename\n"
+    "  }\n"
+    "  image {\n"
+    "    url\n"
+    "  }\n"
+    "  attributes\n"
+    "  seatTypeDescription\n"
+    "  description\n"
+    "  displayOrder\n"
+    "}"
+)
+
+_GQL_GET_TIMES = (
+    "\n    query GetTimes($restaurantId: RestaurantId!, $input: ReservableTimesInput!) {\n"
+    "  restaurant(restaurantId: $restaurantId) {\n"
+    "    reservableTimes(input: $input)\n"
+    "  }\n"
+    "}\n    "
+)
+
+_GQL_GET_CALENDAR = """
+query GetCalendar($restaurantId: RestaurantId!, $input: ReservableCalendarInput!) {
+  restaurant(restaurantId: $restaurantId) {
+    reservableCalendar(input: $input) {
+      mealPeriod
+      dates {
+        calendarDate {
+          date
+          holiday
+          dayOfWeek
+        }
+        reservable
+        hasClosedInventory
+        reservableVisitorsCount
+      }
+    }
+  }
+}
+""".strip()
+
+
+class UnsupportedLookupError(ValueError):
+    """Retained for backward compatibility when direct lookup is explicitly disabled."""
+
+    def __init__(self, message: str, *, booking_url: str | None = None, venue_id: str | None = None):
+        super().__init__(message)
+        self.payload = {
+            "provider": "ikyu",
+            "status": "unsupported",
+            "availability_status": "unsupported",
+            "reason": "no_public_api",
+            "id": venue_id,
+            "provider_id": f"ikyu:{venue_id}" if venue_id else None,
+            "booking_url": booking_url,
+            "error": message,
+        }
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _clean(s: str | None) -> str:
+    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def fetch(url: str, locale: str = "tw") -> str:
+    """Fetch a public Ikyu page via offscreen Chrome CDP (Akamai-protected origin)."""
+    sess = browser_http.get_session(headless=False)
+    return sess.navigate_html(url, wait_ms=3500)
+
+
+def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = None) -> dict:
+    """Execute a read-only GraphQL query against restaurant.ikyu.com/api/v2/graphql."""
+    origin_url = canonical_url(restaurant_id) if restaurant_id else f"{BASE}/"
+    sess = browser_http.get_session(headless=False)
+    status, text = sess.fetch_text(
+        origin_url,
+        GRAPHQL_URL,
+        method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        body=json.dumps({"query": query, "variables": variables}),
+    )
+    if status >= 400:
+        raise OSError(f"Ikyu GraphQL HTTP {status}")
+    return json.loads(text) if text.strip() else {}
+
+
+def is_ikyu_url(url: str | None) -> bool:
+    """Return True if the URL points to restaurant.ikyu.com over HTTPS."""
+    if not url:
+        return False
+    parts = urllib.parse.urlsplit(url.strip())
+    return (
+        parts.scheme == "https"
+        and (parts.hostname or "").lower() in ALLOWED_HOSTS
+        and parts.port in (None, 443)
+        and parts.username is None
+        and parts.password is None
+    )
+
+
+def ikyu_id(url: str | None) -> str | None:
+    """Extract the numeric restaurant ID from an official restaurant.ikyu.com URL."""
+    if not is_ikyu_url(url):
+        return None
+    parts = urllib.parse.urlsplit(url.strip())
+    m = _ID_RE.match(parts.path)
+    return m.group(1) if m else None
+
+
+def canonical_url(url_or_id: str | None) -> str | None:
+    """Return the canonical official restaurant.ikyu.com URL."""
+    if not url_or_id:
+        return None
+    raw = url_or_id.strip()
+    vid = ikyu_id(raw) if "://" in raw else (raw if re.fullmatch(r"\d{4,}", raw) else None)
+    if not vid:
+        return None
+    return f"{BASE}/{vid}/"
+
+
+def booking_url(
+    url_or_id: str | None,
+    locale: str = "tw",
+    *,
+    date: str | None = None,
+    time: str | None = None,
+    people: int | None = None,
+) -> str | None:
+    """Build the official Ikyu restaurant/plan handoff URL."""
+    base = canonical_url(url_or_id)
+    if not base:
+        return None
+    params = {}
+    if date:
+        params["visit_date"] = date
+    if time:
+        params["visit_time"] = time
+    if people is not None:
+        params["num_guests"] = str(people)
+    if not params:
+        return base
+    return f"{base}?{urllib.parse.urlencode(params)}"
+
+
+def _format_address(addr) -> str | None:
+    if isinstance(addr, str):
+        return _clean(addr) or None
+    if isinstance(addr, dict):
+        parts = [
+            addr.get("addressRegion"),
+            addr.get("addressLocality"),
+            addr.get("streetAddress"),
+        ]
+        joined = "".join(str(p).strip() for p in parts if p)
+        return joined or None
+    return None
+
+
+def _extract_photos(data: dict, page: str) -> list[str]:
+    photos: list[str] = []
+    img = data.get("image")
+    if isinstance(img, str) and img.startswith("https://"):
+        photos.append(img)
+    elif isinstance(img, list):
+        for item in img:
+            url = item.get("url") if isinstance(item, dict) else item
+            if isinstance(url, str) and url.startswith("https://") and url not in photos:
+                photos.append(url)
+    elif isinstance(img, dict) and isinstance(img.get("url"), str) and img["url"].startswith("https://"):
+        photos.append(img["url"])
+
+    for m in re.findall(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page, re.I):
+        if m.startswith("https://") and m not in photos:
+            photos.append(m)
+    return photos[:8]
+
+
+def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
+    """Parse public restaurant.ikyu.com HTML + JSON-LD Restaurant metadata."""
+    vid = ikyu_id(url)
+    canon = canonical_url(vid or url) or url
+    info: dict = {
+        "provider": "ikyu",
+        "id": vid,
+        "provider_id": f"ikyu:{vid}" if vid else None,
+        "url": canon,
+        "booking_url": booking_url(vid or canon, locale),
+        "name": None,
+        "cuisine": None,
+        "price_range": None,
+        "budget": None,
+        "telephone": None,
+        "address": None,
+        "geo": None,
+        "rating": None,
+        "reviews": None,
+        "hero_photo_url": None,
+        "hero_photo_urls": [],
+        "courses": [],
+        "seat_only_plans": [],
+        "online_booking": True,
+        "checked_at": _utc_now_iso(),
+        "_directory_only": True,
+    }
+
+    for m in re.finditer(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', page, re.S | re.I):
+        try:
+            data = json.loads(m.group(1))
+        except Exception:
+            continue
+        if isinstance(data, list):
+            data = next(
+                (d for d in data if isinstance(d, dict) and d.get("@type") in ("Restaurant", "LocalBusiness")),
+                None,
+            )
+        if not isinstance(data, dict) or data.get("@type") not in ("Restaurant", "LocalBusiness"):
+            continue
+        info["name"] = _clean(data.get("name")) or None
+        cuisine = data.get("servesCuisine")
+        if isinstance(cuisine, list):
+            cuisine = " / ".join(str(c).strip() for c in cuisine if c)
+        info["cuisine"] = _clean(cuisine) if isinstance(cuisine, str) else None
+        info["price_range"] = _clean(data.get("priceRange")) or None
+        info["budget"] = info["price_range"]
+        info["telephone"] = _clean(data.get("telephone")) or None
+        info["address"] = _format_address(data.get("address"))
+        agg = data.get("aggregateRating") or {}
+        if isinstance(agg, dict):
+            if agg.get("ratingValue") is not None:
+                try:
+                    info["rating"] = float(agg["ratingValue"])
+                except (TypeError, ValueError):
+                    pass
+            if agg.get("ratingCount") is not None:
+                try:
+                    info["reviews"] = int(str(agg["ratingCount"]).replace(",", ""))
+                except (TypeError, ValueError):
+                    pass
+        geo = data.get("geo") or {}
+        if isinstance(geo, dict) and geo.get("latitude") is not None and geo.get("longitude") is not None:
+            info["geo"] = {"lat": geo["latitude"], "lng": geo["longitude"]}
+        photos = _extract_photos(data, page)
+        info["hero_photo_urls"] = photos
+        info["hero_photo_url"] = photos[0] if photos else None
+        break
+
+    if not info["name"]:
+        title_m = re.search(r"<title>(.*?)</title>", page, re.S | re.I)
+        if title_m:
+            title = _clean(title_m.group(1))
+            title = re.sub(r"\s*[-|｜]\s*一休\.comレストラン.*$", "", title).strip()
+            info["name"] = title or None
+
+    return info
+
+
+def parse_plans(payload: dict, restaurant_id: str) -> dict:
+    """Normalize GraphQL ReservableItemsSearchPlans response into courses and seat_only_plans."""
+    rest = ((payload or {}).get("data") or {}).get("restaurant") or {}
+    sp = rest.get("searchPlans") or {}
+    courses: list[dict] = []
+    for item in sp.get("courses") or []:
+        if not isinstance(item, dict):
+            continue
+        course = item.get("course") or {}
+        plans = item.get("plans") or []
+        first_plan = (plans[0].get("plan") or {}) if plans and isinstance(plans[0], dict) else (item.get("plan") or {})
+        cid = str(course.get("courseId") or first_plan.get("planId") or "").strip() or None
+        pid = str(first_plan.get("planId") or "").strip() or None
+        amount = first_plan.get("price")
+        if amount is None and isinstance(item.get("price"), dict):
+            amount = item["price"].get("amount")
+        price_str = f"{amount:,}円" if isinstance(amount, (int, float)) else None
+        courses.append({
+            "course_id": cid,
+            "plan_id": pid,
+            "name": _clean(course.get("name") or first_plan.get("name")) or None,
+            "description": _clean(course.get("menuText") or first_plan.get("description")) or None,
+            "meal_period": first_plan.get("mealPeriod"),
+            "price": price_str,
+            "price_num": amount,
+            "url": f"{BASE}/{restaurant_id}/plans/{pid}/" if pid and restaurant_id else canonical_url(restaurant_id),
+        })
+    seat_only: list[dict] = []
+    for item in sp.get("seatOnlyPlans") or []:
+        if not isinstance(item, dict):
+            continue
+        plan = item.get("plan") or {}
+        pid = str(plan.get("planId") or "").strip() or None
+        seat_only.append({
+            "plan_id": pid,
+            "name": _clean(plan.get("name")) or "席のみ予約",
+            "description": _clean(plan.get("description")) or None,
+            "meal_period": plan.get("mealPeriod"),
+            "url": f"{BASE}/{restaurant_id}/plans/{pid}/" if pid and restaurant_id else canonical_url(restaurant_id),
+        })
+    return {"courses": courses, "seat_only_plans": seat_only}
+
+
+def parse_search(page: str, *, limit: int = 10, locale: str = "tw") -> list[dict]:
+    """Parse restaurant cards from rendered restaurant.ikyu.com/search HTML."""
+    checked_at = _utc_now_iso()
+    rows: list[dict] = []
+    seen: set[str] = set()
+
+    # Anchor on /<id>/reviews links which reliably carry rating + review count inside each card
+    for m in re.finditer(
+        r'href=["\']/(\d{4,})/reviews["\'][^>]*>(.*?)</a>',
+        page,
+        re.S | re.I,
+    ):
+        vid = m.group(1)
+        if vid in seen:
+            continue
+        seen.add(vid)
+        ctx_start = max(0, m.start() - 12000)
+        ctx_end = min(len(page), m.end() + 1500)
+        block = page[ctx_start:ctx_end]
+
+        rating = None
+        reviews = None
+        rev_text = _clean(m.group(2))
+        rm = re.search(r"(\d\.\d+)", rev_text)
+        if rm:
+            rating = float(rm.group(1))
+        cm = re.search(r"[（(]\s*(\d[\d,]*)\s*件\s*[）)]", rev_text)
+        if cm:
+            reviews = int(cm.group(1).replace(",", ""))
+
+        name = None
+        nm_meta = re.search(r'<meta[^>]+itemprop=["\']name["\'][^>]+content=["\']([^"\']+)["\']', block, re.I)
+        if nm_meta:
+            name = _clean(nm_meta.group(1))
+        if not name:
+            for nm in re.finditer(
+                rf'<a[^>]+href=["\']/{vid}/?(?:\?[^"\']*)?["\'][^>]*>(.*?)</a>',
+                page,
+                re.S | re.I,
+            ):
+                cand = _clean(nm.group(1))
+                if cand and "口コミ" not in cand and "アクセス" not in cand and not cand.isdigit() and len(cand) >= 2:
+                    name = cand
+                    break
+
+        pr_meta = re.search(r'<meta[^>]+itemprop=["\']priceRange["\'][^>]+content=["\']([^"\']+)["\']', block, re.I)
+        price_range = _clean(pr_meta.group(1)) if pr_meta else None
+
+        photos: list[str] = []
+        for pm in re.findall(r'src=["\'](https://[^"\']+\.(?:jpg|jpeg|webp|png)[^"\']*)["\']', block, re.I):
+            if "ikyu" in pm or "cdn" in pm:
+                if pm not in photos:
+                    photos.append(pm)
+
+        canon = canonical_url(vid)
+        rows.append({
+            "provider": "ikyu",
+            "id": vid,
+            "provider_id": f"ikyu:{vid}",
+            "name": name or f"Ikyu #{vid}",
+            "url": canon,
+            "booking_url": booking_url(vid, locale),
+            "area_genre": None,
+            "rating": rating,
+            "reviews": reviews,
+            "budget_lunch": None,
+            "budget_dinner": price_range,
+            "budget_lunch_low": None,
+            "available_times": [],
+            "online_booking": True,
+            "checked_at": checked_at,
+            "hero_photo_url": photos[0] if photos else None,
+            "hero_photo_urls": photos[:5],
+        })
+        if len(rows) >= limit:
+            break
+    return rows
+
+
+class IkyuCatalog:
+    """Read-only Ikyu adapter implementing VenueCatalog."""
+
+    supports_direct_lookup = True
+
+    def __init__(self, fetch_fn=None, graphql_fn=None):
+        self._custom_fetch = fetch_fn is not None
+        self._fetch = fetch_fn or fetch
+        self._graphql = graphql_fn or (None if self._custom_fetch else fetch_graphql)
+
+    @staticmethod
+    def restaurant_id(url: str) -> str | None:
+        return ikyu_id(url)
+
+    @staticmethod
+    def booking_link(
+        url: str,
+        locale: str = "tw",
+        *,
+        date: str | None = None,
+        time: str | None = None,
+        people: int | None = None,
+    ) -> str | None:
+        return booking_url(url, locale, date=date, time=time, people=people)
+
+    def _fetch_plans(self, vid: str) -> dict:
+        if not self._graphql:
+            return {"courses": [], "seat_only_plans": []}
+        try:
+            payload = self._graphql(
+                _GQL_SEARCH_PLANS,
+                {"restaurantId": vid, "searchInput": {}},
+                restaurant_id=vid,
+            )
+            return parse_plans(payload, vid)
+        except Exception:
+            return {"courses": [], "seat_only_plans": []}
+
+    def search(self, query: SearchQuery) -> list[dict]:
+        terms = [t for t in (query.area, query.keyword, query.genre) if t]
+        params: dict[str, str] = {}
+        if terms:
+            params["kw"] = " ".join(terms)
+        if query.people:
+            params["pu"] = str(query.people)
+        if query.vacancy_date:
+            params["dt"] = query.vacancy_date
+        qs = urllib.parse.urlencode(params)
+        url = f"{BASE}/search?{qs}" if qs else f"{BASE}/search"
+        page = self._fetch(url, query.locale)
+        rows = parse_search(page, limit=max(1, int(query.limit or 10)), locale=query.locale)
+        if query.vacancy_date and self._graphql:
+            people = int(query.people or 2)
+            for row in rows[:5]:
+                row["available_times"] = self.availability_slots(row, query.vacancy_date, people, query.locale)
+        return rows
+
+    def detail(self, url: str, locale: str = "tw") -> dict:
+        vid = ikyu_id(url)
+        if not vid:
+            raise ValueError("detail needs an official restaurant.ikyu.com restaurant URL")
+        canon = canonical_url(vid)
+        page = self._fetch(canon, locale)
+        info = parse_detail(page, canon, locale)
+        plans = self._fetch_plans(vid)
+        info["courses"] = plans["courses"]
+        info["seat_only_plans"] = plans["seat_only_plans"]
+        info["course_count"] = len(plans["courses"])
+        return info
+
+    def courses(self, venue: dict, locale: str = "tw") -> list[dict]:
+        vid = venue.get("id") or ikyu_id(venue.get("url"))
+        if not vid:
+            return []
+        return self._fetch_plans(vid)["courses"]
+
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        vid = venue.get("id") or ikyu_id(venue.get("url"))
+        if not vid:
+            return {"courses": [], "seat_only_plans": []}
+        return self._fetch_plans(vid)
+
+    def availability_slots(self, venue: dict, day: str, people, locale: str = "tw") -> list[str]:
+        vid = venue.get("id") or ikyu_id(venue.get("url"))
+        if not vid or not self._graphql:
+            return []
+        payload = self._graphql(
+            _GQL_GET_TIMES,
+            {"restaurantId": str(vid), "input": {"visitorsCount": int(people or 2), "visitDate": day}},
+            restaurant_id=str(vid),
+        )
+        times = (((payload or {}).get("data") or {}).get("restaurant") or {}).get("reservableTimes") or []
+        return [str(t) for t in times if isinstance(t, str)]
+
+    def enrich(
+        self,
+        venue: dict,
+        locale: str,
+        *,
+        include_gallery: bool = True,
+        meal: str | None = None,
+        menu_mode: str = "always",
+    ) -> dict:
+        info = self.detail(venue["url"], locale)
+        if not include_gallery:
+            info["hero_photo_urls"] = info.get("hero_photo_urls", [])[:1]
+        return info
+
+    def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
+        info = self.detail(venue["url"], locale)
+        return {"url": info["url"], "photos": info.get("hero_photo_urls") or []}
+
+
+def create_catalog(**kwargs) -> VenueCatalog:
+    return IkyuCatalog(**kwargs)
+
+
+def search(args, *, catalog: IkyuCatalog | None = None) -> dict:
+    """CLI-compatible search entrypoint using live Ikyu search."""
+    cat = catalog or IkyuCatalog()
+    query = SearchQuery(
+        area=getattr(args, "area", None),
+        keyword=getattr(args, "keyword", None),
+        genre=getattr(args, "genre", None),
+        vacancy_date=getattr(args, "vacancy_date", None),
+        vacancy_time=getattr(args, "vacancy_time", None),
+        people=getattr(args, "people", None),
+        pages=getattr(args, "pages", 1),
+        limit=getattr(args, "limit", 10),
+        locale=getattr(args, "locale", "tw"),
+    )
+    rows = cat.search(query)
+    return {
+        "provider": "ikyu",
+        "status": "ok",
+        "results": rows,
+        "count": len(rows),
+    }
+
+
+def detail(args, *, catalog: IkyuCatalog | None = None) -> dict:
+    """CLI-compatible detail entrypoint fetching public restaurant.ikyu.com metadata and plans."""
+    cat = catalog or IkyuCatalog()
+    return cat.detail(args.url, getattr(args, "locale", "tw"))

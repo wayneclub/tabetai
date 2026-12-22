@@ -100,3 +100,17 @@ class EnvelopePlannerTest(unittest.TestCase):
         self.assertIn("LINE", got["sso_providers"])
         self.assertIn("価格.com ID", got["sso_providers"])
         self.assertIn("never pop a Secure Vault", " ".join(got["steps"]))
+
+    def test_multi_provider_session_sync_booking_and_login_state(self):
+        for prov, logged_in_txt, logged_out_txt in (
+            ("ikyu", "マイページ 一休ポイント", "Yahoo! JAPAN IDでログイン"),
+            ("hotpepper", "マイページ Pontaポイント", "リクルートID"),
+            ("tablecheck", "Sign Out My Reservations", "Sign In"),
+        ):
+            self.assertEqual(detect_login_state(logged_in_txt, provider=prov), "logged_in")
+            self.assertEqual(detect_login_state(logged_out_txt, provider=prov), "logged_out")
+            out = plan_sync("booking", consent=True, browser_state="logged_out", provider=prov)
+            self.assertEqual(out["provider"], prov)
+            self.assertEqual(out["status"], "login_required")
+            ready = plan_sync("booking", consent=True, browser_state="logged_in", provider=prov)
+            self.assertEqual(ready["status"], "ready_to_sync")
