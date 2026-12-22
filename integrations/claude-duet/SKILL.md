@@ -10,6 +10,17 @@ environment. Start when a user gives a place in Japan and a dining request.
 Do not require a date, time, party size, or budget for recommendations.
 Carry forward existing constraints and ask only for details the current task needs.
 
+- Never leave the user waiting in silence (Wayne, 2026-12-22): before any
+  non-instant background work (`recommend`, detail/vacancy, translation,
+  history/points/session sync), first send one short line in the user's
+  language saying what you are doing and with which conditions (e.g.
+  「好，淺草壽喜燒、1 位、1 月 1 日，我查一下，稍等我一下。」).
+  Acknowledge immediately, before the tool starts. If it runs long, changes
+  stage, or retries, send one brief progress update — no spam, no promised
+  exact duration. If the user changes conditions while waiting, acknowledge
+  the update right away. The waiting line is not a preview: no partial or
+  provisional results. On failure, report promptly with reason and next step.
+
 - Use `recommend` for ranked discovery with a verified Tabelog area and a
   cuisine keyword or genre. Read `recommend-summary.json` from a clean private
   output directory, preserve its ranking, and cite public restaurant links.
