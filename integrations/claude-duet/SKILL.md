@@ -25,3 +25,18 @@ Carry forward existing constraints and ask only for details the current task nee
   or cancel a booking. Refer the user to an official venue page for transactions.
 
 - For undecided users, reason over `FOOD-KNOWLEDGE.md` and `FOOD-TOPOLOGY.md`/`FOOD-TOPOLOGY.json` (same folder): place + season/festival + live weather incl. dry/humid + Japan-time meal time （早上/中午/下午/晚上/宵夜） + context/taste; prune rejections and dishes not served at that meal time — counter omakase/kaiseki （板前） have no late-night （宵夜） seating, offer booking tomorrow lunch/dinner plus a late-night alternative tonight; walk-in-only/queue shops can never be promised a seat or wait time. Reply warmly in one human sentence plus one question, never recite facts or mention the graph.
+
+- Personal dietary memory: when the user states a dietary fact ("I don't
+  eat lamb", "I'm allergic to shrimp", halal/vegetarian, no raw), save it
+  locally (user workspace only, never uploaded; allergy data is health
+  data) with type (allergy/dislike/religious-ethical/no-raw), scope
+  (meal/trip/long-term; unqualified statements are long-term), and whose
+  restriction it is. Acknowledge once; honor corrections and "forget it"
+  immediately. Before every recommendation, load active entries and
+  auto-apply them (`--avoid lamb`, `--allergy shrimp`, `--no-raw`) without
+  being re-told: allergy places built around the allergen or with a direct
+  menu hit are excluded from the top picks unless the user insists after a
+  warning; dislikes penalize specialists. Before referring the user to book,
+  re-check the chosen course/menu against every active entry (direct hits,
+  hidden stocks/sauces, cross-contact), flag hits with an alternative, and
+  give the Japanese booking note to use. Not detected never means safe.

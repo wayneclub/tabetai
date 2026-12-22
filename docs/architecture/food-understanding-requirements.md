@@ -85,6 +85,28 @@ CLI, JSON in / JSON out, deterministic, offline for knowledge queries:
   scores with component breakdown, and which evidence supports each claim.
 - `food preference` — record / read / correct preference state at three
   layers (meal, trip, long-term), local file only, never uploaded.
+  Dietary facts stated in conversation ("I don't eat lamb", "I'm allergic
+  to shrimp", halal/vegetarian, no raw) are saved immediately as typed
+  entries (`allergy` hard-safety / `dislike` / `religious_ethical` /
+  `no_raw`, with scope, person — user vs. companion — severity, stated/
+  confirmed dates, active/removed status) in
+  `~/workspace/tabetai-preferences.json`. Unqualified statements are
+  long-term; a single dish rejection stays meal-level with its reason and
+  is never promoted to a permanent ban. The host acknowledges once,
+  honors "what do you remember / correct / forget it" immediately, and
+  auto-applies active entries to every later recommendation and booking
+  (`--avoid` / `--allergy` / `--no-raw`) without being re-told. A current
+  explicit request overrides a dislike for that meal only; it never
+  silently overrides an allergy. Allergy = hard prune (allergen-centered
+  places and direct menu/course hits excluded from top picks unless the
+  user insists after a warning); dislike = ranking penalty. Before the
+  final booking confirmation the chosen course/menu (seat-only included)
+  is re-checked against every active entry — direct hits, hidden sources
+  (stocks, dashi, pastes, batter/sauces), cross-contact — hits are
+  surfaced with an alternative before submitting, and the Japanese
+  booking note is shown verbatim. Allergy data is health data: local
+  only, never in the repo/cards/demos; only the ingredient in the booking
+  note leaves the device.
 
 Output rules the host depends on:
 
@@ -229,7 +251,7 @@ Anti-staleness mechanics the engine must implement:
   rejection with oil allowed, January Tokyo solo Ginza -> oden path,
   23:30 omakase -> next-day plan, walk-in-only honesty, 9+ party phone
   first, Disney/USJ day nearby food, crab season/origin, festival crowd
-  book-early, allergen hard prune, guest-points disclosure.
+  book-early, allergen hard prune, guest-points disclosure, dietary-memory persistence (lamb dislike stated once is auto-avoided next session; shrimp allergy triggers menu re-check and Japanese note at booking; meal-only override keeps the standing entry; companion allergy not applied to the user; forget/correct takes effect immediately).
 - Evidence check: every recommendation conclusion traces to evidence or is
   labeled unverified.
 - Counterfactual tests: flipping one intent field (greasy allowed, date
