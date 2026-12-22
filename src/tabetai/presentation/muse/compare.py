@@ -175,7 +175,7 @@ def _write_compare(summary, out_dir, args):
         thumb_box = ('flex:0 0 auto;align-self:stretch;width:64px;min-height:72px;'
                      'position:relative;border-radius:8px;overflow:hidden')
         thumb = (f'<div style="{thumb_box}">'
-                 f'<img src="{_esc(r["hero_photo_url"])}" alt="" onerror="this.style.display=\'none\'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">'
+                 f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(r["hero_photo_url"])}\');background-size:cover;background-position:center"></div>'
                  f'{rank_tag}</div>'
                  if r.get("hero_photo_url") else
                  f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')

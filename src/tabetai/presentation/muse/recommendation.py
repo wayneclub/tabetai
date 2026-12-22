@@ -90,8 +90,10 @@ def _house_rules_html(args, rules):
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None):
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
-    # Direct Tabelog image as src: the chat widget pre-fetches images and a
-    # failed wsrv.nl proxy left a blank hero (onerror never fires there).
+    # Hero/thumbs/menu as CSS background-image, not <img>: the chat widget
+    # pre-fetches <img> and tblg/wsrv downloads fail there leaving blanks
+    # (onerror never fires); background images load directly in the client.
+    # Never hide a broken hero -- background keeps the photo visible.
     times = r.get("available_times") or []
     price = course["price_jpy"] if course else r.get("budget_lunch_low")
     note_parts = []
@@ -221,7 +223,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                      + ("border:1.5px solid var(--c-ink,#111);background:var(--c-accent-bg,#eef2ef)" if rec
                         else "border:1px solid var(--c-line,#e3e3e3);background:var(--c-surface,#fff)"))
         return (f'<div class="mi{" rec" if rec else ""}" style="{_mi_style}">'
-                + (f'<img src="{_esc(img)}" alt="" onerror="this.style.display=\'none\'" style="flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:8px;display:block">' if img else "")
+                + (f'<div role="img" style="flex:0 0 auto;width:56px;height:56px;border-radius:8px;background-image:url(\'{_esc(img)}\');background-size:cover;background-position:center"></div>' if img else "")
                 + f'<div class="mb" style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
                 + f'<div class="mn" title="{_esc(n)}" style="overflow-wrap:anywhere;line-height:1.45;font-weight:600">{_esc(n)}</div>'
                  + ((f'<div class="mrow" style="display:flex;align-items:flex-end;column-gap:12px;row-gap:6px;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px">'
@@ -307,7 +309,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                   if (menu_items or _has_official_link) else "")
     hero_block = ""
     if hero:
-        hero_block = (f'<div class="hero"><a href="{_esc(hero)}"><img onerror="this.style.display=\'none\'" src="{_esc(hero)}" alt=""></a>'
+        hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
                       + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">★ {r.get('rating') or "-"}</span></span>'
@@ -321,7 +323,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         meta_block=f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '',
         review_summary=revsum_html,
         plan_block=plan_block,
-        photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><img src="{_esc(u)}" alt=""></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
+        photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(u)}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
         menu_block=menu_block,
         availability=avail_html,
         information=info_html,

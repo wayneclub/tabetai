@@ -300,7 +300,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     # fetch cards for the top candidates first, re-rank with real course prices, keep the top limit
     enriched = []
     prefs = _pref_list(args)
-    _cand = args.limit + 5  # exactly the emitted top-5 + ranks 6-10 backups
+    _avail_only = bool(getattr(args, 'available_only', False) and args.date and args.time)
+    _cand = 30 if _avail_only else args.limit + 5  # available-only widens so filtering still fills top5+backups
     # AYCE hard filter (only/exclude) needs course data, so enrich in
     # batches until enough matching places are found (food AYCE only;
     # drink-only never counts as food). any = single batch as before.
@@ -369,10 +370,10 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
         _food_futs = ({r.get("id") or r["url"]: _overlap.submit(_food, r) for r in _cands}
                       if _with_gallery else {})
         _day0_futs = {r.get("id") or r["url"]: _overlap.submit(_day0, r) for r in _cands}
-    _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
+    _batch_starts = list(range(0, min(len(pool), 48), 12)) if (ayce_mode != "any" or _avail_only) else [0]
     _kept = 0
     for _bs in _batch_starts:
-        candidates = pool[_bs:_bs + (_cand if ayce_mode == "any" else 12)]
+        candidates = pool[_bs:_bs + (_cand if (ayce_mode == "any" and not _avail_only) else 12)]
         if not candidates:
             break
         with ThreadPoolExecutor(max_workers=12) as ex:
@@ -408,7 +409,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
             _nb_pen = _no_booking_penalty(info, r)
             _sc = round(_sc + _bonus - _raw_pen - _avoid_pen - _nb_pen, 1)  # raw/avoided/no-online-booking penalties
             enriched.append((r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen))
-        if ayce_mode != "any" and len(enriched) >= _want:
+        if ayce_mode != "any" and not _avail_only and len(enriched) >= _want:
             break
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
@@ -433,6 +434,16 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                             "exclude": "hard filter: food all-you-can-eat places excluded; drink-only may remain and is labeled",
                             "any": "mixed display; AYCE places labeled in summary pills (eat/drink/both)"}[ayce_mode]},
                "more_restaurants": [], "rating_threshold_used": threshold, "reviews_threshold_used": reviews_threshold, "threshold_default": {"min_rating": base_rating, "min_reviews": base_reviews}, "threshold_relaxed": threshold_relaxed,  "threshold_note": (f"default {base_rating} stars/{base_reviews} reviews not met; relaxed to {threshold} stars/{reviews_threshold} reviews" if threshold_relaxed else f"meets default {base_rating} stars/{base_reviews} reviews"), "score_ctx": {"mean_rating": round(ctx["mean_rating"],3), "price_median": ctx["price_median"], "bayes_m": 100, "view_bonus": VIEW_BONUS if getattr(args, "prefer_view", False) else 0, "preference_bonus_cap": PREF_BONUS_CAP}, "restaurants": []}
+    _filtered_no_vacancy = 0
+    if _avail_only:
+        def _has_slot(item):
+            r = item[0]; key = r.get("id") or r["url"]
+            times = r.get("available_times") or _day0_slots.get(key) or []
+            return args.time in times
+        _before = len(enriched); enriched = [x for x in enriched if _has_slot(x)]
+        _filtered_no_vacancy = _before - len(enriched)
+    summary["available_only"] = _avail_only
+    summary["filtered_no_vacancy"] = _filtered_no_vacancy
     emitted = enriched[:args.limit + 5]
     # Layer 2: free text is translated by the agent in ONE batch, never by
     # trusting Tabelog's machine translation. Collect every visible string

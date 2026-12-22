@@ -67,6 +67,7 @@ def main():
     rc.add_argument("--budget", type=int, default=None, help="per-person budget cap (JPY, optional; omitted = value judged against the same-area/same-cuisine price median)")
     rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
     rc.add_argument("--limit", type=int, default=5)
+    rc.add_argument("--available-only", action="store_true", help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5")
     rc.add_argument("--preview-only", action="store_true", help="fast first paint: search-list preview cards only (<3s target), no enrichment; run again without it in the background for full cards")
     rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=2,
                     help="days of slot preview for primary cards (default 2: target day + next day; use vacancy --days 7 for a selected restaurant)")
