@@ -33,6 +33,29 @@ def _fav_load(path):
     return _load_json(path, {"favorites": []})
 
 
+def _remove_unique(items, index, name, kind):
+    """Remove by index, or by name only when it matches exactly one entry.
+
+    Substring removal used to delete every entry containing the text, so
+    removing one favorite could silently wipe several same-named branches.
+    """
+    if index:
+        if not 1 <= index <= len(items):
+            raise ValueError(f"no {kind} at index {index} (have {len(items)})")
+        return [items.pop(index - 1)]
+    if name:
+        exact = [x for x in items if (x.get("name") or "") == name]
+        hits = exact or [x for x in items if name in (x.get("name") or "")]
+        if not hits:
+            raise ValueError(f"no {kind} matching {name!r}; nothing removed")
+        if len(hits) > 1:
+            names = ", ".join(repr(x.get("name")) for x in hits)
+            raise ValueError(f"{name!r} matches {len(hits)} {kind}s ({names}); "
+                             "remove by --index instead; nothing removed")
+        items.remove(hits[0]); return hits
+    raise ValueError(f"remove needs --index or --name")
+
+
 def _fav_save(path, data):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".tmp"
@@ -50,6 +73,8 @@ def favorite(args, *, render_favorites):
         with open(args.summary, encoding="utf-8") as f: summary = json.load(f)
         r = next((x for x in (summary.get("restaurants") or []) + (summary.get("more_restaurants") or []) if x.get("rank") == args.rank), None)
         if not r: raise ValueError(f"no rank {args.rank} in summary")
+        if not r.get("url") or not r.get("name"):
+            raise ValueError("summary entry has no name/url; cannot favorite it")
         entry = dict(r)  # shared restaurant-record schema, stored whole, never rewritten
         entry["query"] = summary.get("query")
         favs[:] = [x for x in favs if x.get("url") != entry["url"]] + [entry]
@@ -60,11 +85,10 @@ def favorite(args, *, render_favorites):
             {"index": i + 1, "name": x.get("name"), "rating": x.get("rating"),
              "price_jpy": x.get("price_jpy"), "url": x.get("url")} for i, x in enumerate(favs)]}
     if args.fav_cmd == "remove":
-        before = len(favs)
-        if args.index: favs[:] = [x for i, x in enumerate(favs, 1) if i != args.index]
-        elif args.name: favs[:] = [x for x in favs if args.name not in (x.get("name") or "")]
+        removed = _remove_unique(favs, args.index, args.name, "favorite")
         _fav_save(path, data)
-        return {"removed": before - len(favs), "count": len(favs)}
+        return {"removed": len(removed),
+                "removed_names": [x.get("name") for x in removed], "count": len(favs)}
     if args.fav_cmd == "compare":
         if not favs: raise ValueError("no favorites yet")
         os.makedirs(args.out_dir, exist_ok=True)
@@ -99,17 +123,32 @@ def waitlist(args, *, check_availability):
         _fav_save(path, data)
         return {"added": entry, "count": len(items), "file": path}
     if args.wait_cmd == "list":
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+        for x in items:
+            if (x.get("date") or "") < today: x["status"] = "expired"
         return {"count": len(items), "waitlist": items}
     if args.wait_cmd == "remove":
-        before = len(items)
-        if args.index: items[:] = [x for i,x in enumerate(items,1) if i != args.index]
-        elif args.name: items[:] = [x for x in items if args.name not in (x.get("name") or "")]
+        removed = _remove_unique(items, args.index, args.name, "waitlist entry")
         _fav_save(path, data)
-        return {"removed": before-len(items), "count": len(items)}
+        return {"removed": len(removed),
+                "removed_names": [x.get("name") for x in removed], "count": len(items)}
     if args.wait_cmd == "check":
         results = []
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
         for i, x in enumerate(items, 1):
             if args.index and i != args.index: continue
+            if (x.get("date") or "") < today:
+                x["status"] = "expired"
+                results.append({"index": i, "name": x.get("name"), "date": x["date"],
+                                "time": x.get("time"), "people": x.get("people"),
+                                "available": False, "availability_status": "expired",
+                                "availability_reason": "date has passed in Japan time",
+                                "booking_url": None, "action": "expired_remove_watch"})
+                continue
             r = check_availability(argparse.Namespace(name=x.get("name"), url=x.get("url"), id=None,
                         area=x.get("area"), date=x["date"], time=x.get("time"),
                         people=x.get("people") or 2, locale=args.locale))

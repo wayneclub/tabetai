@@ -159,14 +159,34 @@ def main():
     def _bad(msg): ap.error(msg)
     for _f in ("people", "limit", "pages", "budget", "min_reviews", "max_lunch_budget", "reviews"):
         _v = getattr(args, _f, None)
-        if _v is not None and _v < (0 if _f in ("budget", "min_reviews") else 1):
+        if _v is not None and _v < (0 if _f == "min_reviews" else 1):
             _bad(f"--{_f.replace('_','-')} must be positive")
+    if getattr(args, "people", None) is not None and args.people > 100:
+        _bad("--people over 100 is not an online-booking party size; "
+             "confirm the number (large groups usually need a banquet/phone booking)")
+    # Dates/times are Japan time (Asia/Tokyo), never the user's local zone:
+    # a "tomorrow" computed in a US/EU timezone can already be today in Japan.
+    from datetime import date as _date, datetime as _dt
+    from zoneinfo import ZoneInfo as _ZI
+    _now_jp = _dt.now(_ZI("Asia/Tokyo"))
+    _parsed = {}
     for _f in ("date", "vacancy_date"):
         _v = getattr(args, _f, None)
-        if _v and not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v): _bad(f"--{_f.replace('_','-')} must be YYYY-MM-DD")
-    for _f in ("time", "vacancy_time"):
-        _v = getattr(args, _f, None)
-        if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v): _bad(f"--{_f.replace('_','-')} must be HH:MM")
+        if _v:
+            if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v): _bad(f"--{_f.replace('_','-')} must be YYYY-MM-DD")
+            try: _parsed[_f] = _date.fromisoformat(_v)
+            except ValueError: _bad(f"--{_f.replace('_','-')} {_v} is not a real calendar date")
+            if _parsed[_f] < _now_jp.date():
+                _bad(f"--{_f.replace('_','-')} {_v} is in the past in Japan time "
+                     f"(today in Japan is {_now_jp.date().isoformat()}); confirm the date")
+    for _f, _tf in (("date", "time"), ("vacancy_date", "vacancy_time")):
+        _v = getattr(args, _tf, None)
+        if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v): _bad(f"--{_tf.replace('_','-')} must be HH:MM")
+        if _v and _parsed.get(_f) == _now_jp.date():
+            _hh, _mm = map(int, _v.split(":"))
+            if (_hh, _mm) <= (_now_jp.hour, _now_jp.minute):
+                _bad(f"--{_tf.replace('_','-')} {_v} today has already passed in Japan time "
+                     f"(now {_now_jp:%H:%M} JST); confirm the date/time")
     if args.cmd == "recommend":
         args.people_assumed = args.people is None
         if args.people is None: args.people = 2
