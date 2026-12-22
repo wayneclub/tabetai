@@ -67,6 +67,7 @@ def main():
     g.add_argument("--locale", default="tw", choices=["tw", "en"])
 
     rc = sub.add_parser("recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary")
+    rc.add_argument("--provider", default="tabelog", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (default: tabelog)")
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
     rc.add_argument("--keyword", help="keyword")
     rc.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
@@ -230,6 +231,7 @@ def main():
     bc.add_argument("--people", type=int, default=2)
     bc.add_argument("--plan-id", help="course plan id (default: seat-only)")
     bc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    bc.add_argument("--provider", default=None, choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], help="catalog provider (auto-detected from URL)")
     bc_src = bc.add_mutually_exclusive_group()
     bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
     bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
@@ -302,6 +304,14 @@ def main():
         elif provider == "hotpepper":
             catalog = hotpepper.create_catalog()
         else:
+            provider = getattr(options, "provider", "tabelog") or "tabelog"
+        if provider == "ikyu":
+            catalog = ikyu.create_catalog()
+        elif provider == "hotpepper":
+            catalog = hotpepper.create_catalog()
+        elif provider == "tablecheck":
+            catalog = tablecheck.create_catalog()
+        else:
             catalog = tabelog.create_catalog()
         return vacancy(options, catalog=catalog)
 
@@ -346,6 +356,16 @@ def main():
         if provider == "hotpepper":
             return hotpepper.create_catalog().gallery({"url": options.url}, getattr(options, "locale", "tw"))
         return tabelog.gallery(options)
+
+    def _booking_check(options):
+        provider = _resolve_provider(options)
+        if provider == "ikyu":
+            return ikyu.booking_check(options)
+        if provider == "hotpepper":
+            return hotpepper.booking_check(options)
+        if provider == "tablecheck":
+            return tablecheck.booking_check(options)
+        return booking_check(options)
 
     def _update_cards(options):
         return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
@@ -416,7 +436,15 @@ def main():
     def _run_recommend(options):
         import time
         started = time.monotonic()
-        catalog = tabelog.create_catalog()
+        provider = getattr(options, "provider", "tabelog") or "tabelog"
+        if provider == "ikyu":
+            catalog = ikyu.create_catalog()
+        elif provider == "hotpepper":
+            catalog = hotpepper.create_catalog()
+        elif provider == "tablecheck":
+            catalog = tablecheck.create_catalog()
+        else:
+            catalog = tabelog.create_catalog()
         directory = options.muse_assist or options.muse_exchange
         if options.all_candidates and not options.muse_once:
             raise ValueError("--all-candidates requires --muse-once")
@@ -499,7 +527,7 @@ def main():
         "export-translations": _export_translations, "compare": _compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card, "picker": write_picker, "points": points, "history": history, "booking-check": booking_check,
+        "success-card": success_card, "picker": write_picker, "points": points, "history": history, "booking-check": _booking_check,
         "bookings": bookings, "session-sync": session_sync,
     }[args.cmd]
     try:

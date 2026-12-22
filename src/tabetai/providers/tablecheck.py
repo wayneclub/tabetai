@@ -153,6 +153,7 @@ def booking_url(
     date: str | None = None,
     time: str | None = None,
     people: int | None = None,
+    menu_item_id: str | None = None,
 ) -> str | None:
     """Build the official TableCheck Web Booking v1 handoff URL."""
     base = canonical_shop_url(url_or_slug, locale)
@@ -166,6 +167,8 @@ def booking_url(
         params["start_time"] = time
     if people is not None:
         params["num_people"] = str(people)
+    if menu_item_id:
+        params["menu_item_id"] = menu_item_id
     if not params:
         return reserve_url
     return f"{reserve_url}?{urllib.parse.urlencode(params)}"
@@ -279,6 +282,7 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
         id_m = re.search(r'data-id=["\']([^"\']+)["\']', block)
         name_m = re.search(r'data-name=["\']([^"\']+)["\']', block)
         type_m = re.search(r'data-menu-type=["\']([^"\']+)["\']', block)
+        pay_m = re.search(r'data-payment-type=["\']([^"\']+)["\']', block)
         if not name_m:
             continue
         name = _clean(name_m.group(1))
@@ -296,15 +300,19 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
                     price_num = int(nm.group(1).replace(",", ""))
                 except ValueError:
                     pass
+        mid = id_m.group(1) if id_m else None
+        pay_type = pay_m.group(1) if pay_m else None
         items.append({
-            "id": id_m.group(1) if id_m else None,
+            "id": mid,
             "name": name,
             "type": type_m.group(1) if type_m else None,
+            "payment_type": pay_type,
+            "requires_card": bool(pay_type and "required" in pay_type.lower()),
             "price": price_str or None,
             "price_num": price_num,
             "description": _clean(desc_m.group(1)) if desc_m else None,
             "photo": img_m.group(1) if img_m else None,
-            "url": booking_url(slug, locale) if slug else None,
+            "url": booking_url(slug, locale, menu_item_id=mid) if slug else None,
         })
     return items
 
@@ -909,8 +917,34 @@ class TableCheckCatalog:
         except Exception:
             return []
 
-    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> list[dict]:
-        return self.courses(venue, locale)
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        items = self.courses(venue, locale)
+        return {"courses": items, "menus": items}
+
+    @staticmethod
+    def discovery_filters(query: SearchQuery) -> dict:
+        return {"area": query.area, "keyword": query.keyword, "genre": query.genre}
+
+    @staticmethod
+    def http_stats() -> dict:
+        return {}
+
+    def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
+        return self.detail(venue["url"], locale)
+
+    def enrich_shortlist(
+        self,
+        venue: dict,
+        locale: str,
+        *,
+        on_photos=None,
+        detail: dict | None = None,
+        defer_courses: bool = False,
+    ) -> dict:
+        info = self.detail(venue["url"], locale) if detail is None else dict(detail)
+        if on_photos:
+            on_photos(info.get("hero_photo_urls") or [])
+        return info
 
     def availability_slots(self, venue: dict, day: str, people: int | None, locale: str = "tw") -> list[str]:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
@@ -1032,3 +1066,48 @@ def detail(args, *, catalog: TableCheckCatalog | None = None) -> dict:
                     "use booking_url for the official reservation page.",
         }
     return cat.detail(url, locale)
+
+
+def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
+    """Pre-check TableCheck guest booking slots, menu items, and card requirements (never submits)."""
+    cat = catalog or TableCheckCatalog()
+    url = getattr(args, "url", None)
+    slug = getattr(args, "id", None) or shop_slug(url)
+    if not slug:
+        raise ValueError("booking-check needs --url or --id for TableCheck")
+    locale = getattr(args, "locale", "tw")
+    people = getattr(args, "people", 2) or 2
+    wanted = getattr(args, "time", None)
+    plan_id = getattr(args, "plan_id", None)
+    reserve_url = booking_url(slug, locale, date=args.date, people=people, menu_item_id=plan_id)
+    page = cat._web_fetch(reserve_url, timeout=cat._timeout)
+    times = parse_reserve_slots(page)
+    menus = parse_reserve_menus(page, slug=slug, locale=locale)
+    slots = [
+        {
+            "time": t,
+            "form_url": booking_url(slug, locale, date=args.date, time=t, people=people, menu_item_id=plan_id),
+        }
+        for t in times
+    ]
+    matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
+    requires_card = any(m.get("requires_card") for m in menus)
+    return {
+        "provider": "tablecheck",
+        "id": slug,
+        "date": args.date,
+        "time": wanted,
+        "people": people,
+        "plan_id": plan_id,
+        "slots": slots,
+        "slot_available": bool(matched) if wanted else None,
+        "form_url": (matched or {}).get("form_url") or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
+        "form": {
+            "plans": menus,
+            "requires_card": requires_card,
+            "login_required": False,
+            "guest_booking_supported": True,
+            "guest_fields": ["first_name", "last_name", "email", "phone"],
+        },
+        "note": "Pre-check only: nothing was booked. TableCheck supports guest booking at form_url (card may be required for certain courses).",
+    }

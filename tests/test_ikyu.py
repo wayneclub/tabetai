@@ -194,3 +194,15 @@ class IkyuCliTest(unittest.TestCase):
             vacancy_out = json.loads(buf.getvalue())
             self.assertTrue(vacancy_out["available"])
             self.assertEqual(vacancy_out["availability_status"], "available")
+
+            buf = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                ["tabetai", "booking-check", "--url", "https://restaurant.ikyu.com/116808/", "--date", tomorrow, "--time", "19:00"],
+            ), patch("sys.stdout", buf):
+                cli.main()
+            bc_out = json.loads(buf.getvalue())
+            self.assertEqual(bc_out["provider"], "ikyu")
+            self.assertTrue(bc_out["slot_available"])
+            self.assertEqual(len(bc_out["form"]["plans"]), 2)

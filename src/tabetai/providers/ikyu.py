@@ -524,6 +524,32 @@ def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
     return info
 
 
+def _format_cancel_policy(cp) -> str | None:
+    if not isinstance(cp, dict):
+        return None
+    if cp.get("text"):
+        return _clean(cp["text"]) or None
+    if cp.get("note"):
+        return _clean(cp["note"]) or None
+    policies = cp.get("policies") or []
+    parts: list[str] = []
+    for p in policies:
+        if not isinstance(p, dict):
+            continue
+        days = p.get("days")
+        tm = p.get("time")
+        ch = p.get("charge") or {}
+        if ch.get("rate") is not None:
+            charge_s = f"{ch['rate']}%"
+        elif ch.get("fee") is not None:
+            charge_s = f"{ch['fee']}円"
+        else:
+            continue
+        when = f"{days}日前{tm or ''}".strip() if days is not None else "当日"
+        parts.append(f"{when}: {charge_s}")
+    return " / ".join(parts) if parts else None
+
+
 def parse_plans(payload: dict, restaurant_id: str) -> dict:
     """Normalize GraphQL ReservableItemsSearchPlans response into courses and seat_only_plans."""
     rest = ((payload or {}).get("data") or {}).get("restaurant") or {}
@@ -549,6 +575,8 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
             "meal_period": first_plan.get("mealPeriod"),
             "price": price_str,
             "price_num": amount,
+            "cancel_policy": _format_cancel_policy(first_plan.get("cancelPolicy")),
+            "request_reservation": bool(first_plan.get("isRequestReservation")),
             "url": f"{BASE}/{restaurant_id}/plans/{pid}/" if pid and restaurant_id else canonical_url(restaurant_id),
         })
     seat_only: list[dict] = []
@@ -562,6 +590,8 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
             "name": _clean(plan.get("name")) or "席のみ予約",
             "description": _clean(plan.get("description")) or None,
             "meal_period": plan.get("mealPeriod"),
+            "cancel_policy": _format_cancel_policy(plan.get("cancelPolicy")),
+            "request_reservation": bool(plan.get("isRequestReservation")),
             "url": f"{BASE}/{restaurant_id}/plans/{pid}/" if pid and restaurant_id else canonical_url(restaurant_id),
         })
     return {"courses": courses, "seat_only_plans": seat_only}
@@ -725,8 +755,34 @@ class IkyuCatalog:
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         vid = venue.get("id") or ikyu_id(venue.get("url"))
         if not vid:
-            return {"courses": [], "seat_only_plans": []}
-        return self._fetch_plans(vid)
+            return {"courses": [], "seat_only_plans": [], "menus": []}
+        plans = self._fetch_plans(vid)
+        return {**plans, "menus": plans["courses"]}
+
+    @staticmethod
+    def discovery_filters(query: SearchQuery) -> dict:
+        return {"area": query.area, "keyword": query.keyword, "genre": query.genre}
+
+    @staticmethod
+    def http_stats() -> dict:
+        return {}
+
+    def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
+        return self.detail(venue["url"], locale)
+
+    def enrich_shortlist(
+        self,
+        venue: dict,
+        locale: str,
+        *,
+        on_photos=None,
+        detail: dict | None = None,
+        defer_courses: bool = False,
+    ) -> dict:
+        info = self.detail(venue["url"], locale) if detail is None else dict(detail)
+        if on_photos:
+            on_photos(info.get("hero_photo_urls") or [])
+        return info
 
     def availability_slots(self, venue: dict, day: str, people, locale: str = "tw") -> list[str]:
         vid = venue.get("id") or ikyu_id(venue.get("url"))
@@ -790,3 +846,51 @@ def detail(args, *, catalog: IkyuCatalog | None = None) -> dict:
     """CLI-compatible detail entrypoint fetching public restaurant.ikyu.com metadata and plans."""
     cat = catalog or IkyuCatalog()
     return cat.detail(args.url, getattr(args, "locale", "tw"))
+
+
+def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
+    """Pre-check Ikyu slots, courses/seat-only plans, and cancel policies (never submits)."""
+    cat = catalog or IkyuCatalog()
+    url = getattr(args, "url", None)
+    vid = getattr(args, "id", None) or ikyu_id(url)
+    if not vid:
+        raise ValueError("booking-check needs --url or --id for Ikyu")
+    locale = getattr(args, "locale", "tw")
+    people = getattr(args, "people", 2) or 2
+    wanted = getattr(args, "time", None)
+    plan_id = getattr(args, "plan_id", None)
+    times = cat.availability_slots({"id": vid}, args.date, people, locale)
+    plans = cat._fetch_plans(vid)
+    slots = [
+        {
+            "time": t,
+            "form_url": booking_url(vid, locale, date=args.date, time=t, people=people),
+        }
+        for t in times
+    ]
+    matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
+    form_url = (
+        f"{BASE}/{vid}/plans/{plan_id}/?visit_date={args.date}&visit_time={urllib.parse.quote(wanted or '')}&num_guests={people}"
+        if plan_id
+        else (matched["form_url"] if matched else booking_url(vid, locale, date=args.date, time=wanted, people=people))
+    )
+    cancel_policies = [p["cancel_policy"] for p in (*plans["courses"], *plans["seat_only_plans"]) if p.get("cancel_policy")]
+    return {
+        "provider": "ikyu",
+        "id": vid,
+        "date": args.date,
+        "time": wanted,
+        "people": people,
+        "plan_id": plan_id,
+        "slots": slots,
+        "slot_available": bool(matched) if wanted else None,
+        "form_url": form_url,
+        "form": {
+            "plans": plans["courses"] + plans["seat_only_plans"],
+            "seat_only_offered": bool(plans["seat_only_plans"]),
+            "cancel_policy": cancel_policies[0] if cancel_policies else None,
+            "login_required": True,
+            "guest_booking_supported": False,
+        },
+        "note": "Pre-check only: nothing was booked. Log in inside Muse browser at form_url to submit.",
+    }

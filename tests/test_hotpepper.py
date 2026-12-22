@@ -208,3 +208,15 @@ class HotPepperCliTest(unittest.TestCase):
                 cli.main()
             vacancy_out = json.loads(buf.getvalue())
             self.assertTrue(vacancy_out["available"])
+
+            buf = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                ["tabetai", "booking-check", "--url", "https://www.hotpepper.jp/strJ000000001/", "--date", tomorrow.isoformat(), "--time", "19:00"],
+            ), patch("sys.stdout", buf):
+                cli.main()
+            bc_out = json.loads(buf.getvalue())
+            self.assertEqual(bc_out["provider"], "hotpepper")
+            self.assertTrue(bc_out["slot_available"])
+            self.assertEqual(len(bc_out["form"]["plans"]), 1)

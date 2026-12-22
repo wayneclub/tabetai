@@ -343,3 +343,15 @@ class TableCheckCliTest(unittest.TestCase):
                 cli.main()
             v_out = json.loads(buf.getvalue())
             self.assertTrue(v_out["available"])
+
+            buf = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                ["tabetai", "booking-check", "--url", "https://www.tablecheck.com/en/shops/fixture-steak-tokyo/reserve", "--date", tomorrow, "--time", "19:00"],
+            ), patch("sys.stdout", buf):
+                cli.main()
+            bc_out = json.loads(buf.getvalue())
+            self.assertEqual(bc_out["provider"], "tablecheck")
+            self.assertTrue(bc_out["slot_available"])
+            self.assertTrue(bc_out["form"]["guest_booking_supported"])

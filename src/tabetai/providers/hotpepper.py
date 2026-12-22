@@ -305,6 +305,7 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
             except ValueError:
                 pass
         items_m = re.search(r"(コース品数：[^<]+)", block)
+        limit_m = re.search(r"予約締切：([^<\n]+)", block)
         photo_m = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', block)
         if title or href_m:
             courses.append({
@@ -312,6 +313,7 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
                 "price": price_str,
                 "price_num": price_num,
                 "description": _clean(items_m.group(1)) if items_m else None,
+                "reserve_limit": _clean(limit_m.group(1)) if limit_m else None,
                 "url": f"{WEB_BASE}{href_m.group(1)}" if href_m else canonical_url(shop_id),
                 "photo": photo_m.group(1) if photo_m else None,
             })
@@ -585,7 +587,7 @@ class HotPepperCatalog:
 
         if self._use_web:
             info["courses"] = self.courses({"id": sid, "url": info["url"]}, locale)
-            info["menus"] = self.menus({"id": sid, "url": info["url"]}, locale, info)
+            info["menus"] = self.menus({"id": sid, "url": info["url"]}, locale, info)["menus"]
             info["course_count"] = len(info["courses"])
         return info
 
@@ -599,15 +601,15 @@ class HotPepperCatalog:
         except Exception:
             return []
 
-    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> list[dict]:
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid or not self._use_web:
-            return []
+            return {"menus": []}
         try:
             html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
-            return parse_menus(html)
+            return {"menus": parse_menus(html)}
         except Exception:
-            return []
+            return {"menus": []}
 
     def availability_slots(
         self,
@@ -647,6 +649,31 @@ class HotPepperCatalog:
         info = self.detail(venue["url"], locale)
         if not include_gallery:
             info["hero_photo_urls"] = info.get("hero_photo_urls", [])[:1]
+        return info
+
+    @staticmethod
+    def discovery_filters(query: SearchQuery) -> dict:
+        return {"area": query.area, "keyword": query.keyword, "genre": query.genre}
+
+    @staticmethod
+    def http_stats() -> dict:
+        return {}
+
+    def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
+        return self.detail(venue["url"], locale)
+
+    def enrich_shortlist(
+        self,
+        venue: dict,
+        locale: str,
+        *,
+        on_photos=None,
+        detail: dict | None = None,
+        defer_courses: bool = False,
+    ) -> dict:
+        info = self.detail(venue["url"], locale) if detail is None else dict(detail)
+        if on_photos:
+            on_photos(info.get("hero_photo_urls") or [])
         return info
 
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
@@ -720,3 +747,37 @@ def detail(args, *, catalog: HotPepperCatalog | None = None) -> dict:
                     "use booking_url for the official restaurant page.",
         }
     return cat.detail(url, locale)
+
+
+def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
+    """Pre-check Hot Pepper calendar availability and course deadlines (never submits)."""
+    cat = catalog or HotPepperCatalog()
+    url = getattr(args, "url", None)
+    sid = getattr(args, "id", None) or hotpepper_id(url)
+    if not sid:
+        raise ValueError("booking-check needs --url or --id for Hot Pepper")
+    locale = getattr(args, "locale", "tw")
+    people = getattr(args, "people", 2) or 2
+    wanted = getattr(args, "time", None)
+    rdt = args.date.replace("-", "")[:8]
+    times = cat.availability_slots({"id": sid}, args.date, people, locale, target_time=wanted)
+    course_list = cat.courses({"id": sid}, locale)
+    slots = [{"time": t, "form_url": f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"} for t in times]
+    matched = next((s for s in slots if s["time"] == wanted), None) if wanted else (slots[0] if slots else None)
+    return {
+        "provider": "hotpepper",
+        "id": sid,
+        "date": args.date,
+        "time": wanted,
+        "people": people,
+        "slots": slots,
+        "slot_available": bool(matched) if wanted else bool(slots),
+        "form_url": (matched or {}).get("form_url") or f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}",
+        "form": {
+            "plans": course_list,
+            "reserve_limits": [c["reserve_limit"] for c in course_list if c.get("reserve_limit")],
+            "login_required": True,
+            "guest_booking_supported": False,
+        },
+        "note": "Pre-check only: nothing was booked. Log in with Recruit ID inside Muse browser at form_url to submit.",
+    }
