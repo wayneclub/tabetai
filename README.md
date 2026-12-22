@@ -13,7 +13,7 @@ Tabetai is an AI restaurant finder and booking assistant for Japan, built
 for Muse. It recommends, compares, and books Tabelog restaurants in your
 language.
 
-Try the [interactive demo](https://muse.ai/s/tabetai-hu-dong-ti-yan-xjw7oixtxtx08axd/ZlMc-CJoY1q_89qehYUW0UzFnZV8Ng-p58tFrVe9AVo) to see how it works.
+Try the [interactive demo](https://wayneclub.github.io/tabetai/) to see how it works.
 
 > “Recommend good sushi in Ginza.”
 
@@ -47,8 +47,7 @@ conversation and ask for restaurants in your language.
 - User facing languages: Traditional Chinese, Simplified Chinese,
   English, Japanese, and Korean.
 
-Tabelog is the only live provider. TableCheck is planned. Claude Duet
-support is coming soon and is not available yet.
+Tabelog is the only live provider. TableCheck is planned.
 
 ## Limits and privacy
 

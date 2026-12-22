@@ -12,7 +12,7 @@
 Tabetai 是為 Muse 打造的日本餐廳推薦與訂位 AI 助理。它用你的語言
 推薦、比較並預訂 Tabelog 餐廳。
 
-先玩[互動 demo](https://muse.ai/s/tabetai-hu-dong-ti-yan-xjw7oixtxtx08axd/ZlMc-CJoY1q_89qehYUW0UzFnZV8Ng-p58tFrVe9AVo)，看看它怎麼運作。
+先玩[互動 demo](https://wayneclub.github.io/tabetai/)，看看它怎麼運作。
 
 > 「推薦銀座好吃的壽司。」
 
@@ -39,8 +39,7 @@ repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的
   主動提醒、Tabelog V 點數快到期前主動提醒。
 - 使用者語言：繁體中文、簡體中文、英文、日文、韓文。
 
-目前唯一上線的服務是 Tabelog。TableCheck 規劃中。Claude Duet
-即將推出，目前尚不可用。
+目前唯一上線的服務是 Tabelog。TableCheck 規劃中。
 
 ## 限制與隱私
 

@@ -47,7 +47,6 @@ permission to book it or to contact another person.
 | `src/tabetai/application/snapshot.py` | Opt-in directory snapshots with no inventory, 24-hour maximum age | Never repurpose these as current availability or as a culinary knowledge store |
 | `src/tabetai/localization/locale/glossary.json` | Translation seed with confusable terms | Reuse translations; cuisine entity identity is a separate concern |
 | `integrations/muse/SKILL.md` | Fixed five-card flow, ranking preservation, constrained host improvisation, booking-oriented pick | Requires an explicit understanding-mode branch; adding a knowledge file alone cannot change this behavior |
-| `integrations/claude-duet/SKILL.md` | Read-only recommendations and ranking preservation; no Muse widgets | Same reasoning contract, different presentation and transaction capabilities |
 | `tools/build_skill_bundle.py` | Copies shared core and selected host skill into a new directory | Put redistributable runtime knowledge under shared package assets, never duplicate host cores |
 | `tests/test_dependency_boundaries.py` | Enforces inward imports, portable bundles and indexed documentation | Keep layer direction; add fixtures through public workflows |
 
@@ -570,8 +569,6 @@ cards; this requires updating skill/contract tests deliberately. Never
 inherit the legacy pick-for-me booking continuation from an explain/compare
 or food-direction request. Transaction authorization remains explicit.
 
-Claude Duet: use the same packet/plan/result contracts, plain text and source
-links; remain read-only. No claim that Muse widgets or booking actions work.
 Host skills must describe the model's structured work and Python authority;
 they must not tell the model both to preserve legacy ranking and rerank it.
 
@@ -652,7 +649,7 @@ and expert review capacity is a separate dependency.
 | F2 Deep pilot content | Author and review pilot entities, mechanisms, contrasts and exceptions; replace inherited absolutes | Coverage matrix and domain review; unresolved claims remain draft/disputed | 5–10 editorial days plus review |
 | F3 Retrieval and host loop | Local alias/lexical index, predicate-aware expansion, packets, retrieve/plan CLI, structured directions | Held-out retrieval target; multilingual/unsupported/injection tests; bounded tokens | 3–5 days |
 | F4 Live offers and policy | Reuse Catalog; global query budget, offer normalization, eligibility, common-pool ranking and trace | Hard-constraint, partial-data, budget, dedup and counterfactual tests; fixture comparison with legacy | 4–6 days |
-| F5 Host integration | New branches in both skills, legacy renderer adapter, glossary reuse, profile inspect/delete, private persistence opt-in | Portable bundles for both hosts; legacy snapshots; synthetic-host interaction transcript | 3–5 days |
+| F5 Host integration | New branch in the Muse skill, legacy renderer adapter, glossary reuse, profile inspect/delete, private persistence opt-in | Portable Muse bundle; legacy snapshots; synthetic-host interaction transcript | 3–5 days |
 | F6 Acceptance and release | Blinded review, latency/token measurement, correction exercise and rollback rehearsal | Gates above, host-specific evidence and limitation report; explicit decision on default mode | 2–4 days plus reviewers |
 | F7 Breadth and optional learning | Fill coverage gaps; evaluate embedding retrieval and later preference learning only against measured errors | Per-family/language gains with unchanged grounding/privacy gates | Subsequent scoped releases |
 
@@ -665,8 +662,8 @@ Existing favorites, waitlists, translation caches and booking records need no
 migration. Profile schema migration is explicit, backed up privately and
 reversible; no automatic conversion from booking history into preferences.
 
-Portability acceptance uses `build_skill_bundle.py` for Muse and Claude Duet
-in fresh directories, then invokes CLI from outside the checkout with
+Portability acceptance uses `build_skill_bundle.py` for Muse
+in a fresh directory, then invokes CLI from outside the checkout with
 network disabled for knowledge retrieval. Require corpus hashes, attribution,
 index compatibility and a rebuild/fallback when SQLite features differ. Do
 not ship machine-specific absolute paths or third-party embedding weights
@@ -708,7 +705,7 @@ baseline without weakening deterministic hard constraints.
 - Open dependencies: domain reviewer availability, rights review for selected
   pages/publications, actual host model capabilities and measured budgets.
 - Validation: changed-document relative links, `git diff --check`, checkout
-  CLI help and fresh Muse/Claude Duet bundle smoke checks passed. No runtime
+  CLI help and a fresh Muse bundle smoke check passed. No runtime
   food commands or host food behavior have been tested because none exists.
 - Full existing suite: 81 tests, five failures under default configuration;
   disabling cache leaves four failures. They concern the README's exact

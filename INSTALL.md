@@ -9,7 +9,7 @@ repo; install never creates or edits code. The code first runs when you actually
 ask for restaurant recommendations.
 
 Repository layout: shared code in `src/tabetai/`, host packaging in
-`integrations/` (Muse; Claude Duet planned), docs in `docs/`, tests in `tests/`,
+`integrations/` (Muse), docs in `docs/`, tests in `tests/`,
 developer tools in `tools/`.
 
 ## Meta Muse (copy-only install)
@@ -67,13 +67,6 @@ That is the whole install:
 Then start a **new conversation** (so the skill loads) and say e.g.
 "Recommend good sushi in Ginza" in your language — no date, party size,
 or budget required; if people/time are assumed, the summary says so.
-
-## Claude Duet (coming soon)
-
-Claude Duet support is planned for a future release and is **not available
-yet**. Do not download or upload any Duet bundle for now — an older bundle,
-if present on the releases page, is not the current version. Use the Meta
-Muse install above.
 
 ## Source checkout (developers)
 

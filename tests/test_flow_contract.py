@@ -10,7 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MUSE = ROOT / "integrations/muse"
-DUET = ROOT / "integrations/claude-duet"
 
 
 def read(path):
@@ -22,23 +21,17 @@ class FlowContractTest(unittest.TestCase):
     def setUpClass(cls):
         cls.flow = read(MUSE / "FLOW.md")
         cls.muse_skill = read(MUSE / "SKILL.md")
-        cls.duet_skill = read(DUET / "SKILL.md")
 
-    def test_flow_copies_identical(self):
-        self.assertEqual(self.flow, read(DUET / "FLOW.md"))
-
-    def test_both_skills_point_at_flow_first(self):
-        for skill in (self.muse_skill, self.duet_skill):
-            self.assertIn("Canonical flow (read first", skill)
-            self.assertIn("FLOW.md", skill)
-            self.assertLess(skill.index("Canonical flow"),
-                            skill.index("Never leave the user waiting"))
+    def test_skill_points_at_flow_first(self):
+        self.assertIn("Canonical flow (read first", self.muse_skill)
+        self.assertIn("FLOW.md", self.muse_skill)
+        self.assertLess(self.muse_skill.index("Canonical flow"),
+                        self.muse_skill.index("Never leave the user waiting"))
 
     def test_flow_states_and_gates_present(self):
         for state in range(13):
             self.assertIn(f"## State {state} ", self.flow)
-        for gate in ("Gate:", "Forbidden at every state", "Change control",
-                     "Host gate"):
+        for gate in ("Gate:", "Forbidden at every state", "Change control"):
             self.assertIn(gate, self.flow)
 
     def test_core_rules_pinned(self):
@@ -109,12 +102,6 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn("muse.create_options", muse_docs[name], name)
             self.assertIn("tool_search.load_tool_namespace",
                           muse_docs[name], name)
-        # FLOW copies stay identical and host-aware; Duet must not copy
-        # Muse widget syntax, but keeps the no-file rule.
-        self.assertEqual(self.flow, read(DUET / "FLOW.md"))
-        self.assertIn("never Muse widget syntax", self.flow)
-        self.assertIn("never copy Muse widget syntax", self.duet_skill)
-        self.assertIn("never attach", self.duet_skill.lower())
 
     def test_picker_contract(self):
         # Wayne (2026-12-22): collect missing date/time/party with the
@@ -132,7 +119,6 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("circular day cells", design)
         self.assertIn("glass popover", design)
         self.assertIn("stepper", design)
-        self.assertIn("Muse-only widget UI", self.duet_skill)
         self.assertIn("liquid-glass tokens", design)
         self.assertIn("blur(40px)", design)
         self.assertIn("summary line", design)
@@ -182,10 +168,6 @@ class FlowContractTest(unittest.TestCase):
         # Waitlist path follows the same rules.
         self.assertIn("katakana auto-generated, optional fields default",
                       self.flow)
-
-    def test_duet_read_only_gate(self):
-        self.assertIn("stops before FLOW State 7", self.duet_skill)
-        self.assertIn("stops before State 7", self.flow)
 
 
 if __name__ == "__main__":

@@ -104,8 +104,8 @@ loaded; consent state known. Missing a required condition → ask, stop here.
    ranks 6–10 rule applies): `recommend --muse-assist ... --detach` returns
    one decision, and `finish` returns the finished cards. It is one run.
    The agent picks the five and their order there, and the program
-   measures, downloads and renders. Other requests, and Duet, use the
-   ordinary command.
+   measures, downloads and renders. Other requests use the ordinary
+   command.
 3. Failure ladder: transient failure retries inside the CLI, **3 attempts
    total, hard cap**. On `retry_exhausted` or any final failure: stop, do
    not re-run the same command, report promptly in the user's language
@@ -174,8 +174,7 @@ produced it (search / translation / generator), not to the user.
    `fallback_text` (name + ★rating), then embed each returned
    `[[hatch_widget:...]]` token unchanged, on its own line, in rank order,
    followed by the pick options via `muse.create_options` in the same
-   message. On Claude Duet, use its native rendering/text presentation —
-   never Muse widget syntax. On every host, card HTML is never attached
+   message. Card HTML is never attached
    or linked as a file (no `sandbox://...html`), pasted raw, shown as a
    file path, or offered for open/download; if card rendering fails,
    retry once, then report the failure instead of sending the file.
@@ -254,8 +253,7 @@ default stated, dietary re-check passed or explicitly accepted.
    confirmation. No background watcher/polling in the standard
    flow. Typed date/time/party in chat is equally accepted; never
    block or nag a user who just types it. Party 9+ from the
-   picker triggers the phone-booking rule. On Claude Duet (no
-   Muse widgets) ask in text or its native UI.
+   picker triggers the phone-booking rule.
    Then collect only what submission actually requires (guest:
    name, reachable phone, email; member: whatever the account
    lacks), in one pass, with the one-line privacy note
@@ -396,14 +394,6 @@ at most one visit per conversation, not every visit. Ignored/declined =
 never re-ask that visit. Never ask about cancelled/future bookings.
 Store typed signal locally; one bad night adjusts weights, never becomes
 a permanent ban; acknowledge how it will be used and actually use it.
-
-## Host gate — Claude Duet (read-only)
-
-Duet runs States 0–6 as research only (recommend / detail / vacancy /
-points / history reads) and **stops before State 7**: it never collects
-credentials or booking details for submission, never submits, changes,
-or cancels, and refers the user to the official page / Muse flow for
-transactions. Every other rule above applies unchanged.
 
 ## Forbidden at every state (improvisation list)
 
