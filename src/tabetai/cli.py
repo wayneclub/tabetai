@@ -14,7 +14,8 @@ from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
 from tabetai.providers.points import points
 from tabetai.providers.booking import booking_check
-from tabetai.application.recommendation import recommend
+from tabetai.application.recommendation import (RecommendFailed, recommend,
+                                                recommend_with_retry)
 from tabetai.application.snapshot import run_search
 from tabetai.application.workspace import favorite, waitlist
 
@@ -190,8 +191,10 @@ def main():
         "search": lambda options: run_search(options, tabelog.search),
         "detail": tabelog.detail, "card": tabelog.card, "gallery": tabelog.gallery,
         "vacancy": check_availability,
-        "recommend": lambda options: recommend(
-            options, catalog=tabelog.create_catalog(), render_card=_render_card, write_compare=_write_compare),
+        # Bounded retry: at most 3 attempts total on transient failures,
+        # then the failure reason is reported (never retry endlessly).
+        "recommend": lambda options: recommend_with_retry(lambda: recommend(
+            options, catalog=tabelog.create_catalog(), render_card=_render_card, write_compare=_write_compare)),
         "render-summaries": _render_summaries, "render-translations": render_translations,
         "export-translations": _export_translations, "compare": compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
@@ -200,5 +203,7 @@ def main():
     }[args.cmd]
     try:
         print(json.dumps(fn(args), ensure_ascii=False, indent=2))
+    except RecommendFailed as e:
+        print(json.dumps(e.payload, ensure_ascii=False)); sys.exit(1)
     except Exception as e:
         print(json.dumps({"error": str(e)}, ensure_ascii=False)); sys.exit(1)
