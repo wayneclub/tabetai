@@ -159,8 +159,29 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(marker, self.flow, marker)
         self.assertIn("chat button is the trigger", booking)
         self.assertIn("no in-picker cta", design.lower())
-        self.assertIn("the picker has no CTA", self.muse_skill)
+        self.assertIn("picker has no CTA", self.muse_skill)
         self.assertIn("ack at once", self.muse_skill)
+
+    def test_booking_details_contract(self):
+        # Wayne (2026-12-22): katakana auto-generated, never required
+        # from the user; optional fields default when not given; ask
+        # required only, with the one-line privacy note.
+        booking = read(MUSE / "references" / "booking.md")
+        for marker in ("Katakana\n   reading is never required",
+                       "auto-generate a plausible katakana",
+                       "Optional fields — occasion,",
+                       "never asked: not given means",
+                       "booking_privacy_note",
+                       "does not collect/store personal information"):
+            self.assertIn(marker, self.flow, marker)
+        self.assertIn("Katakana reading is never required", booking)
+        self.assertIn("Optional fields are not asked", booking)
+        self.assertIn("booking_privacy_note", booking)
+        self.assertIn("Katakana\n  auto-generated, never required",
+                      self.muse_skill)
+        # Waitlist path follows the same rules.
+        self.assertIn("katakana auto-generated, optional fields default",
+                      self.flow)
 
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)

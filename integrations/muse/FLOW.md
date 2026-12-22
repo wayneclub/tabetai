@@ -256,12 +256,24 @@ default stated, dietary re-check passed or explicitly accepted.
    block or nag a user who just types it. Party 9+ from the
    picker triggers the phone-booking rule. On Claude Duet (no
    Muse widgets) ask in text or its native UI.
-   Then collect the
-   rest: party makeup (adults/children/ages/stroller), name + katakana
-   reading, reachable phone, email (guest), seating (non-smoking by
-   default), notes, occasion (asked every time), allergies/dislikes,
-   V-points redemption amount (member bookings only; ask, never assume).
-   Remembered details are brought in for confirmation, not re-asked.
+   Then collect only what submission actually requires (guest:
+   name, reachable phone, email; member: whatever the account
+   lacks), in one pass, with the one-line privacy note
+   (`booking_privacy_note`: used only for this booking; tabetai
+   does not collect/store personal information). **Katakana
+   reading is never required from the user**: most non-Japanese
+   users do not know it, so when the name is not Japanese or no
+   reading is given, auto-generate a plausible katakana
+   transliteration from the name's pronunciation and show it in
+   the final confirmation for correction; use a user-supplied
+   reading only when volunteered. Optional fields — occasion,
+   allergies/dislikes, seating preference, notes, party makeup
+   beyond party size — are never asked: not given means
+   none/default (non-smoking, no preference, no occasion, no
+   notes; remembered dietary entries still apply). V-points
+   redemption amount (member bookings only; ask, never assume)
+   is the one standing exception. Remembered required details
+   are brought in for confirmation, not re-asked.
 2. Duplicate/overlap check against the local booking list before any
    submission. Never hold several restaurants for one meal.
 3. Login routing, decided here and nowhere else:
@@ -316,7 +328,9 @@ reported with a next step.
 ## State 9 — Waitlist: upfront authorization, auto-book, notify
 
 1. Offer only for online-bookable places. Before monitoring starts,
-   collect **all** booking details and present the terms once
+   collect the **required** booking details (same rules as State 7:
+   katakana auto-generated, optional fields default when not
+   given, one-line privacy note) and present the terms once
    (cancellation/card/V points/guest-vs-member) — this consent is
    upfront auto-book authorization.
 2. State plainly: monitoring **cannot guarantee** a seat; nothing is held.
