@@ -1715,6 +1715,20 @@ body.install-done #installProgress .install-progress-bar{background:linear-gradi
 @media (prefers-reduced-motion:reduce){
   .jolly-frame{transition:none}
   .jolly-who[data-pose="wave"] .jf-wave{animation:none}}
+
+/* ===== v57: Jolly one notch smaller, no body sway =====
+   Wayne: head touched the top of the ring; shrink slightly and
+   stop the whole-body sway while waving -- lower body stays
+   snug inside the circle, only the arm frames change.
+   Frames 74px -> 70px, top -4px -> 0 so the bottom edge stays
+   at the same place (lower body still fills the ring) while
+   the head gains ~3px of breathing room below the ring top.
+   Circle clip re-centered on the ring (35px,32px). Wave pose
+   keeps its static alignment offset, sway animation removed. */
+.jolly-frames{left:13px;top:0;width:70px;height:70px}
+.jolly-frame i.jf-in{clip-path:circle(31.5px at 35px 32px)}
+.jf-wave{transform:translateX(2.5px)}
+.jolly-who[data-pose="wave"] .jf-wave{animation:none}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
