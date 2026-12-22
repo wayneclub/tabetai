@@ -230,14 +230,47 @@ default stated, dietary re-check passed or explicitly accepted.
    `tabelog.py picker --lang <lang> --name <restaurant> --rating <r>
    --out <dir>/picker.html` (fixed generator; liquid-glass calendar,
    time-slot popover, people stepper, past dates disabled in Japan
-   time), present it via
-   `widget.create_html_file_widget` with one confirm option via
-   `muse.create_options` (e.g. 「選好了，查位子」), and on tap read
-   `{date, time, people, confirmed}` back with `widget.state` — the user never
-   has to type the date. Typed date/time/party in chat is equally
-   accepted; never block or nag a user who just types it. Party 9+
-   from the picker triggers the phone-booking rule. On Claude Duet
-   (no Muse widgets) ask in text or its native UI. Then collect the
+   time), present it via `widget.create_html_file_widget` with one
+   confirm option via `muse.create_options` (e.g. 「選好了，查位子」)
+   as a fallback only, and immediately start the picker watcher
+   below so the CTA press alone moves the flow — the user never has
+   to type the date or tap anything else. Typed date/time/party in
+   chat is equally accepted; never block or nag a user who just
+   types it. Party 9+ from the picker triggers the phone-booking
+   rule. On Claude Duet (no Muse widgets) ask in text or its
+   native UI.
+
+   **Picker watcher (CTA press → agent acts).** The widget bridge
+   exposes only `getState`/`setState` — no send-message/trigger API
+   (verified live 2026-12-22); the CTA only saves
+   `{date, time, people, confirmed:true, confirmed_at}` to widget
+   state and never messages the agent by itself. So right after
+   presenting the picker, spawn one background watcher subagent
+   (never stack duplicates for one picker; skip it when
+   date/time/party are already known) that polls that widget's
+   state every ~10 seconds for up to 15 minutes: `widget.state`
+   by widget id where that tool exists, else `muse.db` on
+   `runtime.widgets` (`state_bundle_json`, `state_version`,
+   `state_updated_at_ms`; schema:
+   `/opt/muse/skills/muse_db/references/tables/runtime.widgets.md`).
+   On `confirmed:true` the watcher reports `{date, time, people,
+   confirmed_at}` and the main agent proceeds at once, in the same
+   flow, with no extra tap: State 6 vacancy/`booking-check` for
+   the picked restaurant and slot, then the normal ladder
+   (nearest slots → other restaurants → waitlist offer), then the
+   rest of this state and the one final confirmation. Act once
+   per confirmation, keyed on widget id + `confirmed_at` (fallback:
+   `state_version`); an edit plus re-confirmation carries a new
+   `confirmed_at` and is a new action — re-arm a watcher if the
+   picker is still in play. Typed date/time/party wins over the
+   watcher: cancel or ignore its result, and if both arrive, the
+   first acted-on values win and stale confirmations are ignored.
+   On timeout the watcher ends silently — no nagging message; the
+   confirm option and typed input remain as fallbacks. Cost: at
+   most ~90 tiny state reads per picker (10s × 15 min), ending
+   early on confirmation; that bounded poll is the price of the
+   press-to-act experience, so never widen the window or interval
+   silently. Then collect the
    rest: party makeup (adults/children/ages/stroller), name + katakana
    reading, reachable phone, email (guest), seating (non-smoking by
    default), notes, occasion (asked every time), allergies/dislikes,

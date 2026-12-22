@@ -44,15 +44,19 @@ an orange pill, closes on selection or outside tap) and a people
 stepper (− / +, 1–12; 9+ shows the phone-booking hint). The full-width
 CTA is idle glass ("select a date first") until a date is chosen, then
 orange with the localized summary; tapping it saves
-`{date, time, people, confirmed:true}` via the widget state bridge
-(other keys preserved; any later change clears `confirmed`) and shows
+`{date, time, people, confirmed:true, confirmed_at}` via the widget
+state bridge (other keys preserved; any later change clears
+`confirmed` and `confirmed_at`) and shows
 the confirmation state (check icon, locked-in summary, edit button
 returning to the calendar). Every button gives tap feedback (day
 hover/active scale, slot/stepper/nav active states, CTA hover lift +
 active scale); the popover is positioned against the full controls
-row, never squeezed into the half-width time column. The agent
-still reads the choice with `widget.state` after the user's
-confirm-option tap. Typed date/time/party remains equally accepted.
+row, never squeezed into the half-width time column. The bridge
+has no send-message API, so the agent watches the widget state in
+the background (~10s polls, 15-minute bound; FLOW State 7) and
+acts on `confirmed:true` without an extra tap; the confirm option
+is only a fallback. Typed date/time/party remains equally
+accepted and wins over the watcher.
 All picker strings are localized in the five languages via
 `strings.json` (`picker_*` keys, parity-tested); month title and CTA
 date use `Intl.DateTimeFormat` per language. No external CDN, fonts,

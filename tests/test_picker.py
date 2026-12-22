@@ -46,13 +46,15 @@ class PickerTest(unittest.TestCase):
                        "state.confirmed=true", 'id="pk-confirm"',
                        'id="pk-edit"', "showConfirm",
                        "transform:scale(.94)", "transform:scale(.985)",
-                       "v.confirmed=state.confirmed"):
+                       "v.confirmed=state.confirmed",
+                       "state.confirmed_at=Date.now()",
+                       "v.confirmed_at=state.confirmed_at"):
             self.assertIn(marker, html, marker)
         # No dropdowns anymore: popover slots + stepper replace them.
         self.assertNotIn("<select", html)
         # No date preselected by default: CTA starts idle.
         self.assertIn('defaults={date:""||null,time:"19:00",people:2,'
-                      'confirmed:false}', html)
+                      'confirmed:false,confirmed_at:null}', html)
         self.assertIn('class="pk-cta idle"', html)
         # No external assets ship in the widget.
         for banned in ("cdn.tailwindcss", "fonts.googleapis",

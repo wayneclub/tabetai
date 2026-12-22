@@ -137,6 +137,36 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("blur(40px)", design)
         self.assertIn("confirmed:true", design)
 
+    def test_picker_watcher_contract(self):
+        # Wayne (2026-12-22): pressing the picker CTA must make the
+        # agent act directly. The bridge has no send-message API
+        # (verified live), so a bounded background watcher polls the
+        # widget state; typed input wins; timeout stays silent.
+        booking = read(MUSE / "references" / "booking.md")
+        design = read(MUSE / "DESIGN.md")
+        for name, doc in (("SKILL.md", self.muse_skill),
+                          ("FLOW.md", self.flow),
+                          ("references/booking.md", booking)):
+            self.assertIn("watcher", doc, name)
+            self.assertIn("15 min", doc, name)
+        for marker in ("Picker watcher (CTA press",
+                       "only `getState`/`setState`",
+                       "no send-message/trigger API",
+                       "every ~10 seconds for up to 15 minutes",
+                       "runtime.widgets",
+                       "state_bundle_json",
+                       "confirmed_at",
+                       "Act once",
+                       "Typed date/time/party wins",
+                       "timeout the watcher ends silently",
+                       "~90 tiny state reads"):
+            self.assertIn(marker, self.flow, marker)
+        self.assertIn("confirmed_at", booking)
+        self.assertIn("confirmed_at", design)
+        self.assertIn("no extra tap", self.muse_skill)
+        # Never claim the widget button itself messages the agent.
+        self.assertIn("never messages the agent", self.flow)
+
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)
         self.assertIn("stops before State 7", self.flow)

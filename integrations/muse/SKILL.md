@@ -109,9 +109,10 @@ Restaurant names stay original. Ratings and prices come only from the output.
 - Missing date/time/party after a pick: don't ask in plain text. Run
   `tabelog.py picker --lang <lang> --name <restaurant> --rating <r>
   --out <dir>/picker.html`, show it via `widget.create_html_file_widget`
-  + one `muse.create_options` confirm (e.g. 「選好了，查位子」); on tap
-  read `{date,time,people,confirmed}` via
-  `widget.state`. Typed date/time/party is equally accepted — never nag.
+  + one options confirm as fallback, and at once spawn a background
+  watcher polling `widget.state` every ~10s for 15 min. On
+  `confirmed:true` act immediately (State 6/7 check) — no extra tap.
+  Typed values win; watcher timeout stays silent. Detail: FLOW State 7.
 
 ## When to use (natural trigger, no name needed)
 
