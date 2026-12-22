@@ -328,7 +328,15 @@ submission — and no second confirmation asking the same thing.
    states which calendar. Dedupe first: local record
    `calendar_added` already true → do not create a second event.
    Store only `calendar_source: device`/`calendar_name`/`calendar_id`
-   locally — device `event_id` is session-only, never persist it.
+   locally — device `event_id` is session-only, never persist it
+   (create: `events_json`, ISO 8601 start/end with offset e.g.
+   `+09:00` + `timezone: Asia/Tokyo`, bare local time is rejected;
+   same-session delete: `targets_json` with `{"event_id": item_id}`;
+   details in references/booking.md).
+   `hitl_denied` (Muse app not open on the phone, approval card
+   cannot show) is not a permission refusal: ask the user to open
+   the app and keep it on screen, then retry — do not send them
+   to Settings or treat the device as unpaired.
    No paired device / permission off or denied / creation failed →
    booking still succeeds; card + chat explicitly prompt the user to
    pair the device and enable calendar permission in Muse Settings
