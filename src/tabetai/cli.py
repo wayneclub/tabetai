@@ -170,7 +170,7 @@ def main():
     pk.add_argument("--people", type=int, default=2, help="preselected party size 1-12 (9+ triggers the phone rule)")
     pk.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="picker UI language; set from the user's chat language")
 
-    wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP; book only after user confirmation)")
+    wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP availability only; on opening, book immediately under the user's upfront authorization, then notify)")
     wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
     wl.add_argument("--locale", default="tw", choices=["tw", "en"])
     wsub = wl.add_subparsers(dest="wait_cmd", required=True)

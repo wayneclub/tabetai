@@ -90,10 +90,16 @@ class MuseContractTest(unittest.TestCase):
                         patch.object(sys, "argv", [str(CLI), "waitlist", "--file", state, "check"]), \
                         patch("builtins.print") as printed:
                     cli.main()
-                result = json.loads(printed.call_args.args[0])["results"][0]
+                payload = json.loads(printed.call_args.args[0])
+                result = payload["results"][0]
                 self.assertEqual(result["available"], expected)
-                self.assertEqual(result["action"], "notify_user_and_confirm_before_booking"
+                self.assertEqual(result["action"], "book_immediately_then_notify"
                                  if expected else "keep_watching")
+                # State 9: waitlist consent is upfront auto-book authorization;
+                # the note must never tell the agent to re-confirm first.
+                self.assertIn("upfront waitlist authorization", payload["note"])
+                self.assertIn("without re-confirming", payload["note"])
+                self.assertNotIn("never booked automatically", payload["note"])
                 rows[1]["available_times"] = ["19:00"]
 
     def test_vacancy_matches_restaurant_by_id(self):

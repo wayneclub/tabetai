@@ -111,8 +111,9 @@ def _wait_load(path):
 
 def waitlist(args, *, check_availability):
     """Seat watchlist: add/list/check/remove. check reports availability over
-    plain HTTP and never books automatically; when seats open, the agent
-    notifies the user and books only after final confirmation."""
+    plain HTTP and never books by itself; waitlist consent is upfront
+    auto-book authorization, so when seats open the agent books immediately
+    without re-confirming, then notifies the user (FLOW State 9)."""
     path = args.file or WAIT_DEFAULT
     data = _wait_load(path); items = data["waitlist"]
     if args.wait_cmd == "add":
@@ -158,12 +159,14 @@ def waitlist(args, *, check_availability):
                             "time": x.get("time"), "people": x.get("people"),
                             "available": r["available"], "availability_status": r["availability_status"],
                             "availability_reason": r["availability_reason"], "booking_url": r.get("booking_url"),
-                            "action": "notify_user_and_confirm_before_booking" if r["available"] else "keep_watching"})
+                            "action": "book_immediately_then_notify" if r["available"] else "keep_watching"})
         _fav_save(path, data)
         return {"checked": len(results), "results": results,
-                "note": "Open seats are never booked automatically: notify the user "
-                        "and book only after final confirmation; after booking or "
-                        "expiry, close the watch with waitlist remove."}
+                "note": "Availability only — this check never books. Under the "
+                        "user's upfront waitlist authorization, book immediately "
+                        "when available:true without re-confirming, then notify; "
+                        "close the watch with waitlist remove after "
+                        "booking/expiry."}
     raise ValueError("waitlist needs add/list/check/remove")
 
 
