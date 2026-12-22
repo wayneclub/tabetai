@@ -1565,6 +1565,24 @@ body.install-done #installProgress .install-progress-bar{background:linear-gradi
 .jolly-circle{overflow:hidden}
 .jolly-circle img.jolly-body{z-index:1}
 .jolly-arm{z-index:3}
+
+/* ===== v52: Jolly shoulder truly joined, Karina-style circle =====
+   Wayne screenshot check: body was inside the circle but the arm
+   did not connect -- rest moods rotated the arm 12deg away from
+   the shoulder. Rest is now rotate(0), the exact official
+   artwork seam (body + arm layers at identical position/size),
+   so the shoulder is perfectly joined inside the circular frame
+   like a normal avatar portrait; only the raised hand sticks
+   out. Waving is a short -5..6deg rotation around the true
+   shoulder pivot (61px 36px in arm-layer coords), then back to
+   rest -- not waving constantly, body never moves. */
+.jolly-arm{transform-origin:61px 36px;transform:rotate(0deg)}
+.jolly-who[data-mood="idle"] .jolly-arm,.jolly-who[data-mood="look"] .jolly-arm,
+.jolly-who[data-mood="surprised"] .jolly-arm,.jolly-who[data-mood="sleepy"] .jolly-arm{transform:rotate(0deg)}
+.jolly-who[data-mood="wave"] .jolly-arm{animation:jollyWave3 .45s ease-in-out 5 alternate}
+@keyframes jollyWave3{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){
+  .jolly-who[data-mood="wave"] .jolly-arm{animation:none;transform:rotate(0deg)}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
