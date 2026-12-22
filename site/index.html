@@ -1155,6 +1155,57 @@ html.privacy-open,body.privacy-open{overflow:hidden}
   .intro .sitefoot a[data-privacy]::before{
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23edf2f8' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2 5 5.6v5.2c0 4.6 3 7.7 7 9.4 4-1.7 7-4.8 7-9.4V5.6Z'/%3E%3Cpath d='m9.2 11.8 2 2 3.6-3.9'/%3E%3C/svg%3E")}
 }
+
+/* ===== v39: mobile topnav (kana | slogan + reset/lang/GitHub/theme discs)
+   + install command pinned inside the chat, above Tabi's greeting.
+   The bottom install strip is gone on phones; desktop is untouched. */
+#pinBar{display:none}
+#themeBtn{display:none}
+@media (max-width:760px){
+  .intro{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;column-gap:8px}
+  .intro .wordmark-logo{width:60px;height:20px;object-fit:cover;object-position:50% 10%}
+  .intro h1{border-left:1px solid var(--line);padding:2px 132px 2px 10px;
+    font-size:clamp(10.5px,3.3vw,13.5px);line-height:1.25;
+    white-space:normal;overflow:visible;text-overflow:clip}
+  /* four 29px glass discs, 5px apart: reset / language / GitHub / theme */
+  #resetBtn{position:absolute;z-index:45;top:-41.5px;right:112px;
+    width:29px;height:29px;min-height:29px}
+  #resetBtn svg{width:16px;height:16px}
+  .langwrap{top:-41.5px;right:78px}
+  #langBtn{width:29px;height:29px;min-height:29px}
+  #langBtn svg{width:16px;height:16px}
+  .intro .ghicon{width:29px;height:29px;
+    top:calc(12.5px + env(safe-area-inset-top,0px));right:44px}
+  .intro .ghicon svg{width:16px;height:16px}
+  #themeBtn{display:grid;position:fixed;z-index:45;width:29px;height:29px;min-height:29px;
+    top:calc(12.5px + env(safe-area-inset-top,0px));right:10px}
+  #themeBtn svg{width:16px;height:16px}
+  #themeBtn .ic-sun{display:none}
+  html[data-theme="dark"] #themeBtn .ic-sun{display:block}
+  html[data-theme="dark"] #themeBtn .ic-moon{display:none}
+  #resetBtn::after,#themeBtn::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%}
+  /* install command: pinned bar inside the chat, above the greeting.
+     It sits outside the scrolling .chat, so it stays put (pinned). */
+  #pinBar{display:flex;align-items:center;gap:8px;flex:0 0 auto;
+    margin:8px 16px 2px;padding:5px 5px 5px 12px;border-radius:999px;
+    background:var(--glass-strong);border:1px solid var(--glass-line);
+    box-shadow:var(--glass-shadow);color:var(--ink);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65)}
+  #pinBar .pinic{flex:0 0 auto;display:grid;place-items:center;color:var(--salmon-600)}
+  #pinBar .pinic svg{width:15px;height:15px;display:block}
+  #pinBar .cmdtext{flex:1 1 auto;min-width:0}
+  #pinBar .copybtn{width:34px;height:34px;min-height:34px}
+  /* bottom install strip removed: only the GitHub disc (fixed above) and
+     the centered copyright/privacy footer remain from the intro column */
+  .intro #introExtra{position:static;width:auto;max-width:none;margin:0}
+  .intro .cmdbar{display:none}
+  .chatwrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  .chat{padding-top:8px}
+}
+@media (max-width:760px) and (prefers-color-scheme:dark){
+  #pinBar .pinic{color:var(--salmon-300)}
+}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script></head>
 <body>
@@ -1247,6 +1298,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
     <img class="logo logo-dark wordmark-logo" src="__TABETAI_IMG_2__" alt="tabetai タベタイ">
     <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div id="introExtra"></div>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="深淺色切換" title="深淺色切換"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg></button>
   </aside>
   <main class="chatwrap">
     <div class="chathead">
@@ -1265,6 +1317,7 @@ html.privacy-open,body.privacy-open{overflow:hidden}
         <button class="iconbtn" id="resetBtn" type="button" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A8 8 0 1 1 4 13"/><path d="M4 3.8v4.2h4.2"/></svg></button>
       </div>
     </div>
+    <div id="pinBar" role="note"></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
@@ -1856,6 +1909,7 @@ function genCard(cardHTML,label,shop){cardHTML=expandDemoImgs(localizeCard(cardH
   var host=w.querySelector('.genwrap');
   var root=host.attachShadow?host.attachShadow({mode:'open'}):host;
   root.innerHTML=cardHTML+glass;
+  if(window.applyThemeStyles)applyThemeStyles(root);
   if(shop){state.cardSel=state.cardSel||{};state.favs=state.favs||{};
     root.querySelectorAll('.avchip').forEach(function(c){c.addEventListener('click',function(){
       root.querySelectorAll('.avchip.sel').forEach(function(o){o.classList.remove('sel')});
@@ -2091,6 +2145,7 @@ function applyLang(){document.documentElement.lang=lang;
   syncLangMenu();
   document.getElementById('introTitle').innerHTML=t().introTitle;
   document.getElementById('introExtra').innerHTML=t().sections;
+  renderPinBar();syncThemeLabel();
   document.getElementById('sheetContent').innerHTML='<img class="logo logo-light wordmark-logo sheet-logo" src="__TABETAI_IMG_1__" alt="tabetai タベタイ"><img class="logo logo-dark wordmark-logo sheet-logo" src="__TABETAI_IMG_2__" alt="tabetai タベタイ">'+t().sections;
   fitCmd();
   var ib=document.getElementById('infoBtn');ib.setAttribute('aria-label',t().info);ib.title=t().info;
@@ -2100,8 +2155,66 @@ function applyLang(){document.documentElement.lang=lang;
   if(document.getElementById('modePills'))initModePills();
   var pp=document.getElementById('privacyPage');if(pp&&!pp.hidden)renderPrivacy()}
 
+
+/* pinned install bar (phones): pin icon + one-line command + copy button,
+   rebuilt from the current language's install section on every switch */
+function renderPinBar(){
+  var bar=document.getElementById('pinBar');if(!bar)return;
+  var tmp=document.createElement('div');tmp.innerHTML=t().sections;
+  var code=tmp.querySelector('.cmdtext'),btn=tmp.querySelector('.copybtn');
+  if(!code||!btn){bar.innerHTML='';return}
+  bar.innerHTML='<span class="pinic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 7 3.5 3.5H6.5L10 11Z"/><path d="M12 14.5V21"/></svg></span>'
+    +'<code class="cmdtext">'+code.textContent+'</code>'
+    +'<button class="copybtn" type="button" data-copy="'+btn.getAttribute('data-copy')
+    +'" data-label="'+btn.getAttribute('data-label')+'" data-copied="'+btn.getAttribute('data-copied')
+    +'" aria-label="'+btn.getAttribute('data-label')+'">'+btn.innerHTML+'</button>'}
+/* theme: default follows the OS; the topnav disc flips the whole page.
+   Every prefers-color-scheme rule (main styles, intro SVG, demo-card
+   shadow styles) is rewritten to an always/never width query, so the
+   manual choice wins over the OS in both directions. */
+var THEME_LABELS={'zh-TW':'深淺色切換','zh-CN':'深浅色切换','en':'Toggle dark / light',
+  'ja':'ダーク／ライト切替','ko':'다크/라이트 전환'};
+var themeManual=false,themeNow=null;
+function themeCSS(css,theme){
+  return css.replace(/\(prefers-color-scheme:\s*dark\)/g,
+      theme==='dark'?'(min-width:0px)':'(max-width:-1px)')
+    .replace(/\(prefers-color-scheme:\s*light\)/g,
+      theme==='light'?'(min-width:0px)':'(max-width:-1px)')}
+function applyThemeStyles(root){
+  if(!themeNow||!root||!root.querySelectorAll)return;
+  root.querySelectorAll('style').forEach(function(el){
+    if(el._origCSS==null)el._origCSS=el.textContent;
+    el.textContent=themeCSS(el._origCSS,themeNow)})}
+function syncThemeLabel(){
+  var b=document.getElementById('themeBtn');if(!b)return;
+  var label=THEME_LABELS[lang]||THEME_LABELS.en;
+  b.setAttribute('aria-label',label);b.title=label}
+function applyTheme(theme){
+  themeNow=theme;
+  document.documentElement.dataset.theme=theme;
+  document.documentElement.style.colorScheme=theme;
+  applyThemeStyles(document);
+  document.querySelectorAll('.genwrap').forEach(function(h){
+    if(h.shadowRoot)applyThemeStyles(h.shadowRoot)});
+  syncThemeLabel()}
+(function(){
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  applyTheme(mq&&mq.matches?'dark':'light');
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){
+    if(!themeManual)applyTheme(e.matches?'dark':'light')});
+  var b=document.getElementById('themeBtn');
+  if(b)b.onclick=function(){themeManual=true;
+    applyTheme(themeNow==='dark'?'light':'dark')}})();
+
 /* install command: one line at any width — shrink font just enough to fit */
+function fitSlogan(){
+  var el=document.getElementById('introTitle');if(!el)return;
+  if(window.innerWidth>760){el.style.fontSize='';return}
+  var size=Math.min(13.5,Math.max(10.5,window.innerWidth*0.033));
+  el.style.fontSize=size+'px';
+  while(el.scrollHeight>size*1.7&&size>10.5){size=Math.max(10.5,size-0.5);el.style.fontSize=size+'px'}}
 function fitCmd(){
+  fitSlogan();
   document.querySelectorAll('.copybtn').forEach(function(b){
     if(!b.title)b.title=b.getAttribute('data-label')});
   document.querySelectorAll('.cmdtext').forEach(function(el){
