@@ -375,3 +375,90 @@ honestly, never a degraded punishment.
 - History bonus bounded and non-filtering: a user with all-ramen history
   asking for sushi still gets sushi first; explicit intent and allergy
   rules outrank profile in counterfactual tests.
+
+## Tabelog session sync (browser → plain-HTTP tool), consent-gated
+
+Problem observed 2026-12-22: the user is logged in to Tabelog in the
+Muse browser, yet `history`/`points` return `login_required:true` —
+the browser session cookie is not visible to the plain-HTTP CLI, which
+only reads `TABETAI_TABELOG_COOKIE` / `--cookie-file`. "Auto-sync
+cookies" is the requested fix. Design below; **not yet implemented** —
+it depends on a host capability that may not exist.
+
+### Hard constraints (non-negotiable)
+
+- A session cookie is a credential. It is never stored (no disk, no
+  env persistence, no cache, no log, no chat, no repo, no card/demo),
+  never shown to the user or echoed back, and never sent anywhere
+  except `tabelog.com` over HTTPS.
+- Consent first, per purpose: sync happens only for a read the user
+  agreed to (visit-history analysis, V-point balance, login-state
+  check). Standing consent for history does not authorize other reads;
+  revocation stops sync immediately. No consent = no sync = current
+  `login_required` behavior.
+- Read-only scope: a synced session may only GET account read pages
+  (history, points, login state). It must never submit/change/cancel
+  a booking, redeem points, or POST anything — those stay in the
+  browser after second confirmation (existing rule; also Cloudflare
+  `__cf_bm` and JP-site plain-HTTP drops make blind POST unsafe).
+- No extraction hacks: never read/decrypt the Chromium profile cookie
+  store, never bypass HttpOnly, never ask the user to paste cookies
+  in chat. If the host offers no sanctioned handoff, the cookie does
+  not move — see fallback.
+
+### Preferred path A — host-mediated ephemeral handoff (if available)
+
+If/when the host (Muse browser) exposes a sanctioned way to hand a
+site's cookies to a local tool:
+
+1. Host checks login state in the background first; already logged in
+   = no browser shown, no re-login ask.
+2. On a consented read, host obtains only `tabelog.com` cookies
+   (domain-scoped, no other sites) and passes them to the CLI
+   in-memory only — stdin or a one-shot env var for that single
+   process invocation, never argv (visible in process lists), never
+   a file. Proposed CLI surface: `--cookie-stdin` alongside existing
+   `--cookie-file`; value read once, held in one variable, dropped
+   at process exit.
+3. CLI sends it only to `tabelog.com`, does not follow redirects to
+   other hosts with the header, strips it on any cross-host redirect,
+   and never logs headers (existing points/history pattern).
+4. TTL is the single invocation (seconds). No daemon, no refresh
+   loop, no polling the account. Next read re-syncs from the browser
+   the same way — that is the "auto" in auto-sync: the user never
+   copies anything, and nothing persists between runs.
+5. Failure modes stay honest: expired/absent session →
+   `login_required:true` + offer official login in the Muse browser;
+   429/403 → stop, no retry storm; never invent history/balance.
+
+### Fallback path B — sync the data, not the cookie (works today)
+
+Until path A exists, the browser task (already logged in) fetches the
+authenticated page itself and returns structured JSON / saved HTML to
+the CLI parser (`--html-file` already supported by points/history).
+The cookie never leaves the browser; the CLI still does parsing,
+visited-only filtering (cancelled/future excluded), and local
+aggregation. Same consent gate, same read-only scope, same
+no-raw-history persistence. This is the interim implementation and
+the permanent fallback if the host never exposes cookie handoff.
+
+### Existing path C — user-provided cookie file (unchanged)
+
+`TABETAI_TABELOG_COOKIE` / `--cookie-file` remain for users who
+explicitly provide their own; read once, never stored, never asked
+for in chat. Auto-sync must not silently write such a file.
+
+### Acceptance
+
+- No consent → no sync, no fetch (tested); revoke → sync stops and
+  derived profile deleted.
+- Cookie value absent from disk, logs, process argv, chat, repo, and
+  test fixtures (privacy scan + a test asserting `--cookie-stdin`
+  input never appears in output/errors).
+- Domain scoping: only `tabelog.com` cookies requested/sent;
+  cross-host redirect drops the header (tested).
+- Read-only: synced session cannot reach any POST path (code review +
+  no such CLI surface).
+- Logged-in browser + consented `history` returns visited-only
+  aggregate without showing a browser or asking for cookies;
+  logged-out returns `login_required` and the normal login options.
