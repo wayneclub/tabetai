@@ -1514,6 +1514,46 @@ body.install-done .send{animation:none;opacity:1;
   .jolly-arm,.jolly-face .jf,.jf-pupils{transition:none}
   .jolly-who[data-mood="idle"] .jf-open .jf-pupils,
   .jolly-who[data-mood="sleepy"] .jolly-zz{animation:none}}
+
+/* ===== v50: fix broken Jolly + centered install loading =====
+   Wayne screenshot check: the face overlay sat low (second mouth)
+   and the arm layer detached into a blob beside the frame. Fix:
+   no face overlay at all (official artwork face only), circle
+   frame stays but body is not clipped by it so the shoulder
+   connects to the arm, arm rests at rotate(0) and waves only
+   -6..8deg around the shoulder, no drop shadow. Install
+   progress leaves the composer: a centered loading card in the
+   big empty middle of the chat. */
+.jolly-face{display:none!important}
+.jolly-circle{overflow:visible;border-color:rgba(130,118,100,.38)}
+.jolly-circle img.jolly-body{z-index:1}
+.jolly-arm{transform:rotate(0deg);transform-origin:65px 40px;filter:none;z-index:3}
+.jolly-who[data-mood="idle"] .jolly-arm,.jolly-who[data-mood="look"] .jolly-arm,
+.jolly-who[data-mood="surprised"] .jolly-arm,.jolly-who[data-mood="sleepy"] .jolly-arm{transform:rotate(12deg)}
+.jolly-who[data-mood="wave"] .jolly-arm{animation:jollyWave2 .45s ease-in-out 5 alternate}
+@keyframes jollyWave2{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+.composer-progress{display:none!important}
+body.installing .inputbar input,body.install-done .inputbar input{visibility:visible}
+#installProgress{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  z-index:6;width:min(78%,320px);margin:0;padding:20px 22px 16px;text-align:center;
+  background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:24px;
+  box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(24px) saturate(1.55);
+  backdrop-filter:blur(24px) saturate(1.55)}
+#installProgress[hidden]{display:none}
+#installProgress .install-progress-label{display:block;margin:0 0 4px;font-size:15px;
+  font-weight:800;color:var(--ink)}
+#installProgress .install-progress-pct{display:block;margin:0 0 12px;font-size:13px;
+  font-weight:800;color:#e05e0b;font-variant-numeric:tabular-nums}
+#installProgress .install-progress-track{height:8px;border-radius:999px;overflow:hidden;
+  background:rgba(255,122,26,.18)}
+#installProgress .install-progress-bar{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#ffb27a,#ff7a1a);transition:width .06s linear}
+body.install-done #installProgress .install-progress-pct{color:#1f7a4d}
+body.install-done #installProgress .install-progress-track{background:rgba(46,158,99,.20)}
+body.install-done #installProgress .install-progress-bar{background:linear-gradient(90deg,#2e9e63,#1f7a4d)}
+#installProgress.leaving{opacity:0;transform:translate(-50%,-56%)}
+@media (prefers-reduced-motion:reduce){
+  .jolly-who[data-mood="wave"] .jolly-arm{animation:none;transform:rotate(0deg)}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -1628,7 +1668,7 @@ body.install-done .send{animation:none;opacity:1;
       </div>
     </div>
     <div class="pinbar" id="pinBar"><span class="pin-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.8 6.2 2.8 2.8H6.9l2.9-2.8Z"/><path d="M12 12.5v8"/></svg></span><code class="cmdtext" id="pinCmd">安裝 Tabetai：https://github.com/wayneclub/tabetai</code><button class="copybtn" id="pinCopy" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai" data-label="複製" data-copied="已複製" aria-label="複製"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div>
-    <div class="install-progress" id="installProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Installing Tabetai"><div class="install-progress-track"><div class="install-progress-bar"></div></div><span class="install-progress-label" id="installProgressLabel"></span><span class="install-progress-pct" id="installProgressPct">0%</span></div>
+    <div class="install-progress" id="installProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Installing Tabetai"><span class="install-progress-label" id="installProgressLabel"></span><span class="install-progress-pct" id="installProgressPct">0%</span><div class="install-progress-track"><div class="install-progress-bar" id="installProgressBar"></div></div></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
@@ -2699,10 +2739,12 @@ function primeInstallInput(){
   var inp=document.getElementById('input');if(inp)inp.value=installCmdText()}
 function runInstallProgress(){
   var gen=++installGen;
-  var bar=document.getElementById('composerBar'),
-      lab=document.getElementById('composerProgressLabel'),
-      pct=document.getElementById('composerProgressPct'),
-      prog=document.getElementById('composerProgress');
+  var bar=document.getElementById('installProgressBar'),
+      lab=document.getElementById('installProgressLabel'),
+      pct=document.getElementById('installProgressPct'),
+      prog=document.getElementById('installProgress');
+  if(prog){prog.hidden=false;prog.classList.remove('leaving')}
+  if(bar)bar.style.width='0%';if(pct)pct.textContent='0%';
   document.body.classList.add('installing');
   document.body.classList.remove('install-done','install-leaving');
   if(lab)lab.textContent=INSTALLING[lang]||INSTALLING.en;
@@ -2727,11 +2769,13 @@ function runInstallProgress(){
     setTimeout(function(){
       if(gen!==installGen)return;
       document.body.classList.add('install-leaving');
+      if(prog)prog.classList.add('leaving');
       var row=document.querySelector('.row.install-msg');
       if(row)row.classList.add('leaving');
       setTimeout(function(){
         if(gen!==installGen)return;
         if(row)row.remove();
+        if(prog){prog.hidden=true;prog.classList.remove('leaving')}
         document.body.classList.remove('install-done','install-leaving');
         revealTabi()},300)},420)},1050)}
 function revealTabi(){
