@@ -75,9 +75,10 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Recommendation card layout (in order)
 
-1. Hero image (640px Tabelog image, wsrv.nl upscale formula
-   `https://wsrv.nl/?url=<host+path>&w=1280&sharp=2&output=jpg&q=90`,
-   `onerror` fallback to the original; tap opens original).
+1. Hero image (640px Tabelog image used directly as `src` — no wsrv.nl
+   or other image proxy: chat widgets pre-fetch images and a failed proxy
+   leaves a blank hero where `onerror` never fires; `onerror` hides the
+   image; tap opens original).
    Rank badge `#N` top-left (flame badge right after it for 500+ reviews),
    rating badge `★ 3.43` top-right — same style/height, rating shown once.
    "Excellent" (3.8+) text tag bottom-left.
@@ -288,7 +289,7 @@ Generated only by `success-card` from booking JSON (fields documented in
 Layout is verified in every supported language (zh-TW/zh-CN/en/ja/ko),
 not just Chinese: English labels/values run longest, Korean/Japanese
 wrap differently. Before presenting or shipping a card change, render
-recommendation, preview, compare, favorites-compare, and
+recommendation, compare, favorites-compare, and
 booking-success cards at ~390px and ~358px in each language and check
 for horizontal overflow, squeezed columns, and truncated text
 (DOM overflow measurement + screenshots). Rules that keep every

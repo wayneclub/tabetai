@@ -52,6 +52,14 @@ class EmptySectionTest(unittest.TestCase):
         self.assertNotIn("評論摘要", html)
         self.assertNotIn("推薦套餐", html)
 
+    def test_hero_uses_direct_image_no_proxy(self):
+        # Chat widgets pre-fetch images; a failed wsrv proxy left a blank
+        # hero and onerror never fired. Hero src must be the direct URL.
+        html = _card()
+        self.assertNotIn("wsrv.nl", html)
+        self.assertIn('<img onerror="this.style.display=\'none\'" '
+                      'src="https://example.com/a.jpg"', html)
+
     def test_with_course_shows_recommended_box(self):
         html = _card(course={"name": "中華拉麵", "price_jpy": 1200})
         self.assertIn('class="planbox"', html)

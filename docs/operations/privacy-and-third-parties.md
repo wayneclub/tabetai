@@ -8,8 +8,8 @@ it goes out.
 
 Third parties:
 
-- Card hero photos are enhanced via the wsrv.nl image proxy. The
-  Tabelog image URL is sent there; no booking data is sent.
+- Card hero photos load directly from Tabelog's image host; no image
+  proxy is used and no booking data is sent with them.
 - Google Maps and Google Calendar links send the restaurant or event
   details to Google only when the user taps them.
 - The Apple calendar button uses an .ics file uploaded to Muse's

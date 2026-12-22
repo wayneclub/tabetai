@@ -90,8 +90,8 @@ def _house_rules_html(args, rules):
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None):
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
-    wsrv = ("https://wsrv.nl/?url=" + hero.replace("https://", "") +
-            "&amp;w=1280&amp;sharp=2&amp;output=jpg&amp;q=90") if hero else ""
+    # Direct Tabelog image as src: the chat widget pre-fetches images and a
+    # failed wsrv.nl proxy left a blank hero (onerror never fires there).
     times = r.get("available_times") or []
     price = course["price_jpy"] if course else r.get("budget_lunch_low")
     note_parts = []
@@ -307,7 +307,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                   if (menu_items or _has_official_link) else "")
     hero_block = ""
     if hero:
-        hero_block = (f'<div class="hero"><a href="{_esc(hero)}"><img onerror="this.onerror=null;this.src=\'{_esc(hero)}\'" src="{wsrv}" alt=""></a>'
+        hero_block = (f'<div class="hero"><a href="{_esc(hero)}"><img onerror="this.style.display=\'none\'" src="{_esc(hero)}" alt=""></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
                       + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">★ {r.get('rating') or "-"}</span></span>'
