@@ -63,11 +63,48 @@ Season note: mention seasonality in one short phrase when relevant ("now is sanm
 **Business / with clients:** kaiseki, sushi counter, private-room izakaya/yakiniku; quiet, bookable, non-smoking.
 **Family / kids:** conveyor sushi, family restaurant, udon, okonomiyaki, yakiniku (interactive); check child seating.
 **Solo:** ramen counter, sushi counter, soba, gyudon, cafe; no minimum party issues.
-**Late night:** izakaya, ramen, yakiniku, oden stalls (yatai in Fukuoka).
+**Late night:** izakaya, ramen (see ramen schools — late-night shops are usually tonkotsu/iekei/gyokai near stations), yakiniku, oden stalls (yatai in Fukuoka), gyudon chains, soba stands. Always check last-order time first (see hours below) — a shop "open till 23:00" may stop taking orders at 22:30, and famous ramen shops often sell out / close early when soup runs out.
 **Hangover / tired / light stomach:** ochazuke, udon, miso soup, shijimi clam soup, okayu.
 **After onsen:** kaiseki at ryokan, soba, milk/coffee milk, local specialty.
 **Budget tight:** lunch sets (teishoku), ramen, udon/soba, conveyor sushi, gyudon, curry; lunch is much cheaper than dinner for sushi/kaiseki.
 **Vegetarian:** shojin ryori (Buddhist), yudofu, soba (check dashi), vegetable tempura, tofu specialty; dashi often contains fish — flag it.
+
+## Ramen schools (拉麵派系)
+
+Ramen is not one dish — ask or infer the school before searching; a tonkotsu fan sent to a shio shop (or a light eater sent to Jiro) is a miss. One short line per school, in the user's language; search Tabelog with the Japanese genre term (ラーメン plus school keyword, e.g. 家系, 二郎系, つけ麺, 担々麺, 鶏白湯).
+
+**By soup base:**
+- **Tonkotsu (豚骨, Hakata/Fukuoka):** milky pork-bone broth, thin straight noodles, kaedama (extra noodle refill), pickled ginger/sesame. Rich/oily. Hakata is the home; also Kumamoto (garlic oil), Kagoshima, Kurume (origin).
+- **Shoyu (醬油, Tokyo/Kitakata):** clear soy-sauce chicken/pork broth, curly noodles, chashu/naruto/nori — the classic. Lighter. Tokyo shoyu, Kitakata (Fukushima, thick flat noodles, morning ramen), Asahikawa (Hokkaido, lard film keeps it hot), Onomichi, Wakayama (tonkotsu-shoyu).
+- **Miso (味噌, Sapporo/Hokkaido):** miso broth, thick curly noodles, corn/butter/chashu, stir-fried veg. Rich, warming — winter pick. Sapporo origin; also Sendai (spicy miso), Niigata.
+- **Shio (鹽味, Hakodate):** clearest, lightest salt broth, seafood/chicken notes. Hakodate origin; good for light eaters and hangovers.
+- **Gyokai (魚介):** dried-fish/sardine/bonito dashi-forward broth, often blended with tonkotsu (gyokai-tonkotsu) for tsukemen. Savory, sometimes bitter niboshi (煮干) intensity — ask if user likes strong fish flavor.
+- **Tori paitan (雞白湯):** creamy emulsified chicken broth, white and rich but cleaner than tonkotsu; popular in Tokyo/Osaka. Medium-rich; good "rich but not pork" option.
+- **Tantanmen (坦坦麵):** Sichuan-inspired sesame/chili/minced-pork, spicy and numbing; soupless (汁なし担々麺, Hiroshima) and soup versions. Ask spice tolerance.
+- **Curry ramen / tantan / miso variants:** Muroran curry ramen (Hokkaido), Katsuura tantanmen (Chiba, chili-oil onion), Aomori miso-curry-milk ramen — local curiosities, mention when in area.
+
+**By style / school:**
+- **Iekei (家系, Yokohama):** tonkotsu-shoyu, thick short noodles, spinach, nori, chashu; customize noodle firmness / soup richness / oil amount when ordering (麺かため・味濃いめ・油多め). Rich, salty, rice on the side is standard. Yoshimuraya lineage.
+- **Jiro-kei (二郎系, Tokyo):** mountain of bean sprouts/cabbage, thick noodles, heavy garlic, fatty pork, huge portions, strict ordering call (ニンニク入れますか？). Very rich/heavy — only suggest if user wants a challenge / big appetite; warn about queue and portion, never for light eaters or a quiet date.
+- **Tsukemen (沾麵):** thick cold noodles dipped in concentrated hot broth (gyokai-tonkotsu classic, Rokurinsha style); finish with soup-wari (broth to dilute). Rich and filling; good in summer (noodles cold) too.
+- **Abura soba / mazesoba (油そば・まぜそば):** soupless, sauce + oil, mix well, vinegar/chili to taste; Nagoya Taiwan mazesoba is spicy. Rich.
+- **Chuka soba (中華そば):** old-school light shoyu, nostalgic; often in regional cities.
+- **Local /ご当地 ramen:** Sapporo miso, Asahikawa shoyu, Hakodate shio (Hokkaido trio), Kitakata, Sano (Tochigi, hand-pressed noodles), Shirakawa, Takayama (Gifu, thin curly, dark shoyu), Tokushima (sweet-savory pork, raw egg), Wakayama, Onomichi, Hakata tonkotsu, Kumamoto, Kagoshima, Okinawa soba (not ramen — pork broth, wheat noodles). When user is in a ramen city, suggest the local school first.
+- **New-wave / refined (淡麗系):** clear refined shoyu/shio, low-temp chashu, truffle/duck — Tokyo/Osaka Michelin-style; lighter, date-friendly, often lunch queues, may sell out.
+
+**Matching logic:** light → shio, refined shoyu, tori paitan (light end); rich → tonkotsu, iekei, Jiro, tsukemen, abura soba; cold day → miso, tonkotsu, iekei; hot day → tsukemen, hiyashi chuka, soupless tantan; spicy → tantanmen, Taiwan mazesoba; solo/quick → any counter ramen; late night → tonkotsu/iekei/gyokai near stations (check last order); no pork → tori paitan, shio (confirm broth — many shio/shoyu still use pork), tantan (usually pork mince). Noodle firmness (バリカタ/かため/ふつう/やわらかめ) and kaedama are Hakata customs — mention only when relevant.
+
+## Business hours & last order (營業時間與最晚出餐)
+
+Always factor hours into a recommendation — a great shop that is closed, sold out, or past last order is not a recommendation.
+
+- **Check before suggesting:** opening hours, regular closed days (定休日 — many ramen/soba shops close one weekday; small shops may close irregularly, 不定休), lunch/dinner split (中休み — e.g. 11:00–15:00 and 17:00–22:00, closed in between), and holiday hours. Use `detail` hours/closed days; if unknown, say to confirm rather than inventing.
+- **Last order (ラストオーダー, L.O.) is earlier than closing:** typically 30–60 min before close for restaurants/izakaya (food L.O. and drink L.O. can differ); ramen/soba/udon shops often take orders until near closing but may stop when soup/noodles sell out (売り切れ次第終了) — famous shops can sell out before the posted close, especially lunch-only ramen. State both when known: "營業到 23:00，最晚點餐 22:30".
+- **Arrival buffer:** user must arrive and order before L.O., not just enter before closing; add travel time from where they are. If the meal time is within ~1 hour of L.O., warn and offer an earlier slot or a later-closing alternative. For booked restaurants, the reservation slot itself must be before L.O. — booking-check vacancy already reflects bookable slots; for walk-in ramen/no-reservation shops, hours + queue decide.
+- **Queues:** popular ramen/sushi lunch shops queue 30–60+ min; factor queue into "can we make it before L.O./closing" and warn for tight schedules (train/flight). Ticket-machine (食券) shops: buy ticket first, then queue.
+- **Late-night reality:** most ramen/izakaya close 23:00–24:00; true late-night (after 24:00) is mainly station-area tonkotsu/iekei ramen, gyudon chains, izakaya chains, and Fukuoka yatai — verify hours for that specific shop/date instead of assuming. After last train (~24:00–00:30 in Tokyo), also flag getting back (taxi/walk).
+- **Early / morning:** Kitakata morning ramen, market sushi (Toyosu etc. from ~5:00–6:00, often closed Sundays/holidays), hotel/ryokan breakfast times. Lunch-only and dinner-only shops: never suggest for the wrong meal (see SKILL meal-service rule).
+- **Say it plainly:** one short line with hours + L.O. + closed day when it affects the plan ("這間週三公休，今晚最晚 21:30 點餐"); if hours are unverified, label them unconfirmed.
 
 ## Recommendation logic
 
