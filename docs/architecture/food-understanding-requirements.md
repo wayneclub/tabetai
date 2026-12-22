@@ -268,3 +268,110 @@ Anti-staleness mechanics the engine must implement:
    add sources or downgrade, author P0 sensory/decomposition content.
 4. GPT: F2-F5 retrieval, plan, evaluate, preference state, pipeline wiring.
 5. Karina: 120 cases, blind review, live checks; F6 go/no-go on default-on.
+
+## Feedback loop and visit-history taste profile (Netflix-style, consent-first)
+
+Wayne's requirement (2026-12-22): Tabi should learn like Netflix —
+"you watched X, you may like Y" — from (a) casual post-visit feedback and
+(b) optionally, with explicit consent, the user's past Tabelog visit
+history analyzed in the background. Without consent, recommendations use
+only current-conversation information; that is a smaller signal, stated
+honestly, never a degraded punishment.
+
+### A. Post-visit feedback (ask once, casually, never nag)
+
+- **Eligibility**: only bookings that actually happened — booked through
+  Tabi, not cancelled, visit date passed (Japan time), and not marked
+  no-show/changed away. Never ask about a cancelled, future, or
+  uncertain booking; if attendance is unknown, the question itself
+  confirms it ("昨天那間關東煮有吃到嗎？") and a "didn't go" answer
+  closes the loop without penalty.
+- **Timing and channel**: roughly the next day, folded into natural
+  conversation when the user next talks to Tabi — one casual line, not a
+  survey, not a push notification storm. If the host supports scheduled
+  proactive messages, at most one gentle next-day check-in per visit,
+  merged with any already-scheduled reminder; never a separate nag.
+  Skip if the user is mid-task, upset, or has opted out.
+- **Frequency caps**: ask about at most one visit per conversation and
+  not every visit — sample when the signal is new (first time at that
+  cuisine/area/price band, a pick Tabi strongly recommended, or a
+  surprising choice). Repeated identical visits need no repeated asking.
+  A declined/ignored ask is not retried for that visit.
+- **What to capture** (host extracts, engine stores typed): overall
+  liked/disliked, what stood out (dish, soup base, texture, portion,
+  price-value, atmosphere, service, queue), would-return, and any
+  correction to standing preferences. Free text stays local; the stored
+  signal is typed (cuisine, sensory attributes, price band, area,
+  context) with source `post_visit_feedback`, date, and confidence.
+  One bad night is one data point — it adjusts weights, it never becomes
+  a permanent ban (same rule as meal-level rejection).
+- **Close the loop visibly, briefly**: 「記下來了，下次幫你找湯頭清一點的」
+  — then actually use it. Feedback the user never sees applied teaches
+  them not to answer.
+
+### B. Visit-history analysis (opt-in only, privacy gate first)
+
+- **Consent before any fetch**: when the user is logged in, Tabi may
+  offer once, in plain language: 「要我看你以前去過的餐廳，之後推薦更準嗎？
+  只在你自己的 Muse 裡分析，不上傳。」Options: yes / no / ask later.
+  No answer = no. Declined = never re-ask unless the user brings it up;
+  recommendations continue on current information only, and Tabi says
+  so once, without guilt-tripping. Consent is revocable ("不要再用我的
+  歷史" / "忘記分析結果") with immediate effect: stop fetching, delete
+  the derived profile, keep only what the user separately told Tabi.
+- **Fetch (plain HTTP, user's own session)**: same pattern as `points` —
+  the user's own Tabelog session cookie read once from
+  `TABETAI_TABELOG_COOKIE` / `--cookie-file`, sent only to tabelog.com,
+  never cached, logged, or stored; `login_required:true` when absent,
+  never invent history. Target: the account's past-booking / visited
+  list as JSON or parseable HTML (exact endpoint to be verified against
+  the live logged-in page before implementation — do not guess an API).
+  Background, rate-limited like other providers (pacing, 429 = stop),
+  bounded pages, and only after consent. Guest bookings have no account
+  history — say so, don't fabricate.
+- **Analyze locally, store the profile, not the raw history**: derive a
+  taste profile — cuisine/genre distribution, sensory tendencies (rich
+  vs. light, spicy, sweet), price bands, areas, party/context patterns,
+  repeat-visit vs. explore ratio, recency weighting — stored locally
+  (`~/workspace/tabetai-taste-profile.json`, gitignored, never uploaded,
+  never in cards/demos/fixtures). Raw visit list is processed in memory
+  and not persisted beyond what the local booking records already hold;
+  booking numbers/dates/amounts never enter the repo or shared output
+  (existing privacy rule). The user can ask "你從我的歷史學到什麼"
+  and get a plain summary, correct it, or delete it.
+- **Use it like Netflix, explainably**: candidate scoring gains a
+  taste-profile component (bounded bonus like `--prefer`, never a hard
+  filter — history must not trap the user in one cuisine; keep an
+  exploration share so new genres still surface). Reasons cite the
+  pattern, not the raw record: 「你常吃清湯系，這間湯頭應該合你」
+  rather than listing past restaurants/dates in chat unless the user
+  asks. Explicit current intent always outranks history; dietary
+  memory (allergy/dislike) always outranks both.
+- **Freshness**: re-analyze only on new consent-scoped fetches (e.g.
+  when the user asks, or after several new Tabi bookings), not by
+  polling the account with a stored session — the CLI holds no session.
+  Profile entries carry `derived_at` and decay with age.
+
+### Division of labor
+
+| Part | Karina (host) | GPT (engine) |
+|---|---|---|
+| When/how to ask post-visit; casual phrasing, caps, opt-out | ✅ conversation rules in SKILL.md, five languages | — |
+| Consent ask, decline/revoke handling, profile summary wording | ✅ | — |
+| Feedback signal extraction from chat into typed fields | ✅ host interpretation | schema + storage (`food feedback`) |
+| History fetch (plain HTTP, session-once, parser, pagination) | verify live logged-in page shape, privacy review | ✅ `history` command, rate limits, tests |
+| Taste-profile derivation (distributions, recency decay, explore share) | define expected behavior + cases | ✅ algorithm + storage |
+| Scoring integration (bounded bonus, explainable reasons) | blind-review acceptance | ✅ `food evaluate` component |
+| Evaluation cases (feedback applied, consent declined = current-info only, revoke deletes profile, history never hard-filters) | ✅ author + run | scoring harness |
+
+### Acceptance additions
+
+- Feedback asked at most once per eligible visit, never for cancelled/
+  future bookings, never repeated after ignore/decline; applied signal
+  visible in a later recommendation reason.
+- No history fetch without recorded consent; declined/revoked paths
+  tested; raw history and profile absent from repo, cards, and logs
+  (privacy scan); session cookie never persisted.
+- History bonus bounded and non-filtering: a user with all-ramen history
+  asking for sushi still gets sushi first; explicit intent and allergy
+  rules outrank profile in counterfactual tests.

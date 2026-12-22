@@ -40,3 +40,18 @@ Carry forward existing constraints and ask only for details the current task nee
   re-check the chosen course/menu against every active entry (direct hits,
   hidden stocks/sauces, cross-contact), flag hits with an alternative, and
   give the Japanese booking note to use. Not detected never means safe.
+
+- Learning from visits (consent-first): after a Tabi booking that was not
+  cancelled and whose date has passed, ask once, casually, roughly the next
+  day in natural conversation (one line, not a survey; at most one visit per
+  conversation, not every visit; ignored/declined is never re-asked; never
+  ask about cancelled/future bookings). Store typed feedback locally; one
+  bad night adjusts weights, never a permanent ban. Visit-history analysis
+  (Netflix-style taste profile) only with explicit consent, offered once in
+  plain language; declined = recommend from current information only, never
+  re-ask; revocable with immediate profile deletion. When consented, fetch
+  in background over plain HTTP with the user's own session (never stored),
+  analyze locally, keep only a derived profile (gitignored, never uploaded);
+  profile is a bounded ranking bonus, never a hard filter, explicit intent
+  and allergy/dislike memory outrank it; explain by pattern, not by
+  reciting past restaurants/dates.
