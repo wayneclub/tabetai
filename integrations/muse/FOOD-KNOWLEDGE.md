@@ -48,7 +48,36 @@ Okinawa soba (pork broth, not buckwheat), rafute (braised pork belly), goya cham
 - **Autumn (9–11):** sanma (pacific saury), matsutake mushrooms, chestnuts (kuri), sweet potato, persimmon, new rice (shinmai), salmon & ikura, saba, grapes/pear peak.
 - **Winter (12–2):** crab (snow/king), fugu, oysters, buri (yellowtail), nodoguro, nabe hot pots, anko (monkfish), shirako, strawberries start, mikan.
 
-Season note: mention seasonality in one short phrase when relevant ("now is sanma season"); never promise availability — the restaurant decides.
+Season note: mention seasonality in one short phrase when relevant ("now is sanma season"); never promise availability — the restaurant decides. Recommend by the meal date's season in Japan (not the user's home season), and prefer the destination region's local seasonal ingredient over a generic one (e.g. winter in Kanazawa → snow crab/nodoguro; summer in Hokkaido → uni/melon; autumn in Kyoto → matsutake/hamo ending, sanma).
+
+### Crab varieties (螃蟹種類 — autumn/winter)
+
+Crab is not one thing either — species, region, and season differ; name the right one for where/when the user is:
+- **Matsuba-gani / Zuwai-gani (松葉蟹, snow crab):** Sea of Japan coast (Tottori, Hyogo/Tajima, Fukui/Echizen, Ishikawa/Kanazawa, Kyoto/Tango). Season roughly Nov–Mar (male; female seiko/koubako Nov–Dec only, prized roe). Sweet, delicate legs; sashimi, shabu, grilled, kani-suki hot pot, zosui finish. Brand crabs: Echizen-gani (Fukui), Taiza-gani (Kyoto), Tsuiyama/Tajima (Hyogo), Itsuki-boshi (Tottori). Winter splurge — book ahead, budget high.
+- **Ke-gani (毛蟹, hairy crab):** Hokkaido (also Sanriku). Season varies by coast — winter to spring (e.g. around Feb–Apr / drift-ice season in Okhotsk, summer in some areas). Rich miso (tomalley), sweet meat; boiled whole is classic. Smaller, eaten for the miso.
+- **Taraba-gani (鱈場蟹, king crab):** Hokkaido / northern waters (actually a hermit crab relative). Available much of the year (imported/frozen common); thick meaty legs, grilled/boiled/shabu. Impressive, less delicate than snow crab; check fresh vs frozen.
+- **Hanasaki-gani (花咲蟹):** Nemuro, eastern Hokkaido. Summer–autumn (roughly Jul–Sep). Spiky red shell, rich miso, firm meat; local specialty, hard to find elsewhere.
+- **Others:** watarigani (blue swimmer, Seto Inland Sea/Ariake, summer–autumn), mogani/ke-gani variants in Tohoku, shako is mantis shrimp not crab. Kani-miso, kani-shabu, kani-suki, crab course (かにフルコース) in crab regions; allergy flag (shellfish).
+
+### Seasonal local dishes by month (依季節推薦當地時令)
+
+- **Jan–Feb (deep winter):** snow crab & seiko (Sea of Japan), fugu (Shimonoseki/Osaka), oysters (Hiroshima/Miyagi), buri yellowtail (Toyama/Himi), anko monkfish nabe (Ibaraki), shirako, nodoguro (Kanazawa), strawberries starting, mikan, hot sake, nabe everything. Cold-weather picks.
+- **Mar–Apr (spring):** sakura sweets/viewing, takenoko bamboo shoots (Kyoto), hotaru ika (Toyama), shirasu (Shizuoka/Kamakura), tai sea bream (Akashi/Ehime), asari, sansai mountain veg (Tohoku/Shinshu), strawberries peak, shin-tamanegi.
+- **May–Jun (early summer):** shincha new tea (Shizuoka/Uji), ayu sweetfish begins (rivers), uni begins (Hokkaido), cherries (Yamagata Jun), biwa loquat, early peaches, hamo begins (Kyoto, Gion festival), cold noodles start.
+- **Jul–Aug (summer):** unagi (Doyo no Ushi), hamo peak (Kyoto), ayu peak, uni peak (Hokkaido/Shakotan), Yubari melon (Hokkaido), peaches (Yamanashi/Fukushima), corn (Hokkaido), edamame, kakigori, cold soba/somen, hiyashi chuka, iwaki oysters, hanasaki crab (Nemuro), grapes begin.
+- **Sep–Oct (autumn):** sanma (Hokkaido/Sanriku), matsutake (Nagano/Kyoto), chestnuts, sweet potato, persimmon, grapes peak (Yamanashi/Nagano), pears, new rice, salmon/ikura (Hokkaido/Tohoku), saba, kinoko mushrooms, imoni (Yamagata).
+- **Nov–Dec (late autumn–winter):** snow crab season opens (Nov), seiko female crab (Nov–Dec only), fugu, oysters, buri, mikan peak, strawberries begin (Dec), apples (Aomori/Nagano), yuzu (Kochi, winter solstice), nabe/oden, hot sake, Christmas/New Year osechi & toshikoshi soba (Dec 31).
+
+### Seasonal fruit (水果時令)
+
+Fruit is a real recommendation in Japan — department-store fruit, fruit parlor (フルーツパーラー), hotel/ryokan dessert, and souvenirs. Name variety + region + season; premium fruit is expensive, say so.
+- **Strawberry (草莓, いちご):** winter–spring, roughly Dec–May (peak Jan–Mar). Varieties: Amaou (あまおう, Fukuoka — big, sweet, the famous one), Tochiotome/Tochiaika (栃木), Benihoppe (Shizuoka), Yumenoka (Nagasaki), Saga Honoka, Skyberry (Tochigi, large), white strawberries (淡雪/パールホワイト, rare, pricey). Strawberry picking (いちご狩り) Jan–May near cities; strawberry sweets/fair in hotels Jan–Mar.
+- **Melon (蜜瓜, メロン):** summer, roughly Jun–Aug. Yubari King (夕張メロン, Hokkaido, orange flesh, luxury gift), Raiden melon (Hokkaido), Andes/Quincy (Ibaraki — top producer), Crown melon (Shizuoka, premium), musk melon. Eat ripe; half-melon dessert, melon soda float.
+- **Grapes (葡萄, ぶどう):** late summer–autumn, roughly Aug–Oct. Shine Muscat (シャインマスカット, Nagano/Yamanashi — seedless, crisp, sweet, the star), Kyoho (巨峰, large, rich), Pione, Delaware (small, Yamagata), Koshu (Yamanashi wine grape). Grape picking in Yamanashi/Nagano Sep.
+- **Peach (水蜜桃, 桃):** summer, roughly Jul–Aug (early Jun–Sep). Yamanashi (top producer, firm-sweet eaten crisp), Fukushima (Akatsuki), Okayama white peach (白桃, soft, fragrant, premium). Peach parfaits in season.
+- **Persimmon (柿子, 柿):** autumn, roughly Oct–Nov. Fuyu (富有, Gifu — sweet, crisp), Jiro (次郎, Shizuoka), Hiratanenashi (Nara/Wakayama, astringent removed), dried hoshigaki (winter, tea sweet).
+- **Mikan (蜜柑, みかん):** winter, roughly Nov–Jan. Ehime (top, Unshu mikan), Wakayama (Arida mikan), Shizuoka, Saga; premium brands (紅まどんな Beni Madonna, Ehime, Dec — jelly-like, luxury), Setoka, Dekopon/Shiranui (不知火, Kumamoto, Jan–Mar, bumpy top, sweet), Iyokan, Hassaku, pomelo/buntan (Kochi, winter).
+- **Others by season:** cherries (さくらんぼ, Yamagata Sato Nishiki, Jun — short season), loquat (びわ, Nagasaki/Chiba, May–Jun), plums (すもも, Yamanashi, summer), watermelon (スイカ, summer, salt sprinkle), Asian pear (梨, Chiba/Tottori 20th Century, Aug–Sep), fig (いちじく, late summer), chestnut sweets (秋), apples (りんご, Aomori/Nagano, autumn–winter, Fuji/Sun Fuji/Shinano), kiwi (Ehime, winter), mango (宮崎マンゴー, Miyazaki, spring–summer, luxury; Okinawa summer), pineapple (Okinawa, summer), dragon fruit/passion fruit (Okinawa summer), yuzu (Kochi, winter).
 
 ## Weather / season / occasion recommendations
 
