@@ -12,6 +12,7 @@ from tabetai.presentation.muse.receipt import success_card
 from tabetai.presentation.muse.recommendation import _render_card, render_summaries, render_translations
 from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
+from tabetai.providers.points import points
 from tabetai.application.recommendation import recommend
 from tabetai.application.snapshot import run_search
 from tabetai.application.workspace import favorite, waitlist
@@ -132,6 +133,10 @@ def main():
     wc = wsub.add_parser("check"); wc.add_argument("--index", type=int)
     wr = wsub.add_parser("remove"); wr.add_argument("--index", type=int); wr.add_argument("--name")
 
+    pt = sub.add_parser("points", help="Tabelog V-point balance/expiry/history over plain HTTP (needs the user's own session cookie via TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored)")
+    pt.add_argument("--cookie-file", help="local cookie file (Netscape format or raw Cookie header) from the user's own logged-in Tabelog session")
+    pt.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
@@ -176,7 +181,7 @@ def main():
         "export-translations": _export_translations, "compare": compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card,
+        "success-card": success_card, "points": points,
     }[args.cmd]
     try:
         print(json.dumps(fn(args), ensure_ascii=False, indent=2))

@@ -1,0 +1,156 @@
+"""Tabelog V-point balance lookup over plain HTTP (authenticated, read-only).
+
+The balance/history page is https://tabelog.com/setting/tpoint/history/
+(linked from the official guide https://tabelog.com/tpoint/guide).
+Unauthenticated it 302-redirects to /account/login, so the lookup needs
+the user's own logged-in session cookie. The cookie is read once from
+the TABETAI_TABELOG_COOKIE environment variable or a local cookie file
+(Netscape format or a raw "name=value; ..." header), sent only to
+tabelog.com, and never cached, logged, or stored. Responses are never
+cached either: a balance is personal and volatile.
+
+When no session is available or the page redirects to login, the result
+says login_required instead of inventing a balance.
+"""
+import html
+import os
+import re
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+POINTS_URL = "https://tabelog.com/setting/tpoint/history/"
+GUIDE_URL = "https://tabelog.com/tpoint/guide"
+MAX_BYTES = 4 * 1024 * 1024
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _cookie_header(cookie_file=None, environ=None):
+    environ = os.environ if environ is None else environ
+    raw = environ.get("TABETAI_TABELOG_COOKIE", "").strip()
+    if not raw and cookie_file:
+        with open(cookie_file, encoding="utf-8") as f:
+            lines = [ln.rstrip("\n") for ln in f]
+        pairs = []
+        for ln in lines:
+            if ln.startswith("#HttpOnly_"):
+                ln = ln[len("#HttpOnly_"):]
+            elif not ln.strip() or ln.startswith("#"):
+                continue
+            parts = ln.split("\t")
+            if len(parts) >= 7 and "tabelog.com" in parts[0]:
+                pairs.append(f"{parts[5]}={parts[6]}")
+            elif "=" in ln and "\t" not in ln:
+                pairs.append(ln.strip())
+        raw = "; ".join(pairs)
+    return raw
+
+
+def fetch_points_html(cookie, opener=None):
+    """GET the points page with the session cookie; None = login needed."""
+    opener = opener or build_opener(_NoRedirect())
+    req = Request(POINTS_URL, headers={
+        "User-Agent": "Mozilla/5.0 (tabetai points lookup)",
+        "Accept-Language": "ja",
+        "Cookie": cookie,
+    })
+    try:
+        with opener.open(req, timeout=25) as res:
+            if res.status != 200:
+                return None
+            return res.read(MAX_BYTES).decode("utf-8", "ignore")
+    except HTTPError as exc:
+        # 302 to /account/login (no redirect following) = session expired.
+        if exc.code in (301, 302, 303, 307, 308, 401, 403):
+            return None
+        raise
+
+
+def _text(page):
+    page = re.sub(r"(?is)<(script|style).*?</\1>", " ", page)
+    page = re.sub(r"(?s)<[^>]+>", "\n", page)
+    lines = [html.unescape(ln).strip() for ln in page.splitlines()]
+    return [ln for ln in lines if ln]
+
+
+def _num(s):
+    return int(s.replace(",", ""))
+
+
+def parse_points(page):
+    """Parse balance / limited points / expiry / history from the page.
+
+    Unknown fields stay None -- never invented.
+    """
+    lines = _text(page)
+    joined = "\n".join(lines)
+    out = {"balance": None, "limited_balance": None, "expiry": None,
+           "limited_expiry": None, "history": []}
+
+    m = re.search(r"保有Vポイント\D{0,20}?([\d,]+)\s*(?:pt|ポイント)", joined)
+    if m:
+        out["balance"] = _num(m.group(1))
+    m = re.search(r"食べログ限定Vポイント\D{0,20}?([\d,]+)\s*(?:pt|ポイント)", joined)
+    if m:
+        out["limited_balance"] = _num(m.group(1))
+    if out["balance"] is None:  # generic fallback: largest "N pt" near 有効期限
+        m = re.search(r"([\d,]+)\s*pt", joined)
+        if m:
+            out["balance"] = _num(m.group(1))
+
+    for m in re.finditer(r"(食べログ限定Vポイント)?\s*有効期限\D{0,10}?"
+                         r"(\d{4})[/年.-](\d{1,2})[/月.-](\d{1,2})", joined):
+        date = f"{m.group(2)}-{int(m.group(3)):02d}-{int(m.group(4)):02d}"
+        if m.group(1):
+            out["limited_expiry"] = out["limited_expiry"] or date
+        else:
+            out["expiry"] = out["expiry"] or date
+
+    # History rows: date + signed points on nearby lines.
+    for i, ln in enumerate(lines):
+        dm = re.fullmatch(r"(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})", ln)
+        if not dm:
+            continue
+        window = lines[i:i + 4]
+        pm = next((re.search(r"([+-]?[\d,]+)\s*(?:pt|ポイント)", w)
+                   for w in window[1:] if re.search(r"[+-]?[\d,]+\s*(?:pt|ポイント)", w)), None)
+        if pm:
+            out["history"].append({
+                "date": f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}",
+                "points": _num(pm.group(1)),
+                "label": next((w for w in window[1:]
+                               if not re.search(r"[+-]?[\d,]+\s*(?:pt|ポイント)", w)), ""),
+            })
+    out["history"] = out["history"][:20]
+    return out
+
+
+def points(args):
+    """CLI entry: `points [--cookie-file F | --html-file F]`."""
+    page = None
+    if getattr(args, "html_file", None):
+        with open(args.html_file, encoding="utf-8") as f:
+            page = f.read()
+    else:
+        cookie = _cookie_header(getattr(args, "cookie_file", None))
+        if not cookie:
+            return {"login_required": True, "balance": None,
+                    "reason": "no Tabelog session cookie available",
+                    "points_url": POINTS_URL, "guide_url": GUIDE_URL}
+        page = fetch_points_html(cookie)
+    if page is None or "/account/login" in page[:2000] and "保有Vポイント" not in page:
+        return {"login_required": True, "balance": None,
+                "reason": "Tabelog session missing or expired",
+                "points_url": POINTS_URL, "guide_url": GUIDE_URL}
+    result = parse_points(page)
+    result.update({"login_required": False, "points_url": POINTS_URL,
+                   "guide_url": GUIDE_URL,
+                   "note": "1 pt = ¥1 on Tabelog bookings; limited points "
+                           "expire on the 28th six months after the visit"})
+    if result["balance"] is None:
+        result["parse_warning"] = ("balance not found on the page; layout may "
+                                   "have changed -- do not invent a balance")
+    return result
