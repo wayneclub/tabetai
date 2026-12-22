@@ -141,7 +141,18 @@
       "picker_nine_note": "9 位以上建議先打電話訂位",
       "picker_prev_month": "上個月",
       "picker_next_month": "下個月",
-      "picker_selected": "已選：{date} {time}・{people} 位"
+      "picker_selected": "已選：{date} {time}・{people} 位",
+      "picker_meta": "日本時間 · 只訂座位",
+      "picker_time_title": "選擇用餐時段（日本時間）",
+      "picker_cta_idle": "請先選擇日期",
+      "picker_cta": "預約 {date} · {time} · {people}",
+      "picker_people_format": "{n} 位",
+      "picker_people_one": "1 位",
+      "picker_people_minus": "減少人數",
+      "picker_people_plus": "增加人數",
+      "picker_confirm_title": "已鎖定訂位條件",
+      "picker_confirm_summary": "{date} {time} · {people}（只訂座位）",
+      "picker_edit": "修改日期與人數"
     },
     "en": {
       "source_label": "Listed as",
@@ -284,7 +295,18 @@
       "picker_nine_note": "9+ people: phoning the restaurant is recommended",
       "picker_prev_month": "Previous month",
       "picker_next_month": "Next month",
-      "picker_selected": "Selected: {date} {time} · {people} people"
+      "picker_selected": "Selected: {date} {time} · {people} people",
+      "picker_meta": "Japan time · Seat only",
+      "picker_time_title": "Choose a time (Japan time)",
+      "picker_cta_idle": "Select a date first",
+      "picker_cta": "Book {date} · {time} · {people}",
+      "picker_people_format": "{n} guests",
+      "picker_people_one": "1 guest",
+      "picker_people_minus": "Fewer people",
+      "picker_people_plus": "More people",
+      "picker_confirm_title": "Booking details locked in",
+      "picker_confirm_summary": "{date} {time} · {people} (seat only)",
+      "picker_edit": "Edit date & party"
     },
     "ja": {
       "source_label": "掲載名",
@@ -427,7 +449,18 @@
       "picker_nine_note": "9名以上は電話予約がおすすめです",
       "picker_prev_month": "前の月",
       "picker_next_month": "次の月",
-      "picker_selected": "選択中：{date} {time}・{people}名"
+      "picker_selected": "選択中：{date} {time}・{people}名",
+      "picker_meta": "日本時間 · 席のみ予約",
+      "picker_time_title": "時間を選ぶ（日本時間）",
+      "picker_cta_idle": "日付を選んでください",
+      "picker_cta": "{date} · {time} · {people}で予約",
+      "picker_people_format": "{n}名",
+      "picker_people_one": "1名",
+      "picker_people_minus": "人数を減らす",
+      "picker_people_plus": "人数を増やす",
+      "picker_confirm_title": "予約条件を確定しました",
+      "picker_confirm_summary": "{date} {time} · {people}（席のみ予約）",
+      "picker_edit": "日付と人数を変更"
     },
     "ko": {
       "source_label": "출처 표기",
@@ -570,7 +603,18 @@
       "picker_nine_note": "9명 이상은 전화 예약을 권장합니다",
       "picker_prev_month": "이전 달",
       "picker_next_month": "다음 달",
-      "picker_selected": "선택: {date} {time} · {people}명"
+      "picker_selected": "선택: {date} {time} · {people}명",
+      "picker_meta": "일본 시간 · 좌석만 예약",
+      "picker_time_title": "시간 선택 (일본 시간)",
+      "picker_cta_idle": "날짜를 먼저 선택하세요",
+      "picker_cta": "{date} · {time} · {people} 예약",
+      "picker_people_format": "{n}명",
+      "picker_people_one": "1명",
+      "picker_people_minus": "인원 줄이기",
+      "picker_people_plus": "인원 늘리기",
+      "picker_confirm_title": "예약 조건이 확정되었습니다",
+      "picker_confirm_summary": "{date} {time} · {people} (좌석만 예약)",
+      "picker_edit": "날짜·인원 수정"
     },
     "zh-CN": {
       "source_label": "来源名称",
@@ -713,7 +757,18 @@
       "picker_nine_note": "9 位以上建议先打电话预订",
       "picker_prev_month": "上个月",
       "picker_next_month": "下个月",
-      "picker_selected": "已选：{date} {time}・{people} 位"
+      "picker_selected": "已选：{date} {time}・{people} 位",
+      "picker_meta": "日本时间 · 只订座位",
+      "picker_time_title": "选择用餐时段（日本时间）",
+      "picker_cta_idle": "请先选择日期",
+      "picker_cta": "预约 {date} · {time} · {people}",
+      "picker_people_format": "{n} 位",
+      "picker_people_one": "1 位",
+      "picker_people_minus": "减少人数",
+      "picker_people_plus": "增加人数",
+      "picker_confirm_title": "已锁定预订条件",
+      "picker_confirm_summary": "{date} {time} · {people}（只订座位）",
+      "picker_edit": "修改日期与人数"
     }
   },
   "WEEKDAYS": {

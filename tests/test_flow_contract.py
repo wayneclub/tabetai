@@ -128,12 +128,14 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn("widget.state", doc, name)
         self.assertIn("never a\n   plain-text question", self.flow)
         self.assertIn("equally", self.flow)
-        self.assertIn("max-width", design)
-        self.assertIn("300px", design)
-        self.assertIn("28px day cells", design)
+        self.assertIn("max-width 388px", design)
+        self.assertIn("circular day cells", design)
+        self.assertIn("glass popover", design)
+        self.assertIn("stepper", design)
         self.assertIn("Muse-only widget UI", self.duet_skill)
         self.assertIn("liquid-glass tokens", design)
-        self.assertIn("blur(20px) saturate(1.55)", design)
+        self.assertIn("blur(40px)", design)
+        self.assertIn("confirmed:true", design)
 
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)

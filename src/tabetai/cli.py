@@ -161,11 +161,13 @@ def main():
     sc.add_argument("--out", default="booking-success-card.html", help="output HTML path")
     sc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
 
-    pk = sub.add_parser("picker", help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people} from widget state)")
+    pk = sub.add_parser("picker", help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people,confirmed} from widget state)")
     pk.add_argument("--out", default="picker.html", help="output HTML path")
-    pk.add_argument("--date", help="preselected date YYYY-MM-DD (Japan time; default tomorrow)")
+    pk.add_argument("--date", help="preselected date YYYY-MM-DD (Japan time; default none, CTA idle)")
+    pk.add_argument("--name", help="restaurant name for the picker header (original name)")
+    pk.add_argument("--rating", type=float, help="restaurant rating for the header pill")
     pk.add_argument("--time", help="preselected time HH:MM (default 19:00)")
-    pk.add_argument("--people", type=int, default=2, help="preselected party size 1-8 (9 = 9+, phone rule)")
+    pk.add_argument("--people", type=int, default=2, help="preselected party size 1-12 (9+ triggers the phone rule)")
     pk.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="picker UI language; set from the user's chat language")
 
     wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP; book only after user confirmation)")

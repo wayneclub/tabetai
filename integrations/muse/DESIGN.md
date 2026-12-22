@@ -14,7 +14,7 @@ are the source of truth. If they disagree, fix one of them in the same commit.
 | Compare / pick-for-me card | `recommend` / `compare` → `_write_compare` + `CARD_CSS` | `compare-card.html` |
 | Favorites compare table | `favorite compare` + `CARD_CSS` | `favorites-compare.html` |
 | Booking-success card | `success-card --booking-json <file> --lang <lang>` → `render_success_card` | `booking-success-card.html` |
-| Date/time/party picker | `picker --lang <lang> --out <file>` → `render_picker` | `picker.html` |
+| Date/time/party picker | `picker --lang <lang> --name <name> --rating <r> --out <file>` → `render_picker` | `picker.html` |
 
 ## Presentation (how cards reach the user)
 
@@ -31,29 +31,47 @@ creation fails, retry once, then report the failure; do not fall back to
 sending the HTML file. This applies to recommendation, compare, ranks
 6–10, favorites-compare, and booking-success cards alike.
 
-The picker follows the same rule and is deliberately small: max-width
-300px centered in the bubble (never full-bleed), 28px day cells (never
-square/aspect-ratio cells), tight gaps, small type, time and people
-dropdowns in one row. Month navigation is bounded (current month to
-+12), past dates in Japan time are disabled and muted, today is ringed,
-the selected day is a filled accent pill, weekends are tinted. Choice
-state is `{date, time, people}` via the widget state bridge, preserving
-other state keys; the agent reads it with `widget.state` after the
-confirm tap. Typed date/time/party remains equally accepted.
+The picker follows the same rule. Its design is Wayne's chosen orange
+liquid-glass design (2026-12-22, superseding the earlier compact
+green-accent picker): max-width 388px, radius 32px, generous spacing,
+circular day cells, header with restaurant name + amber rating pill and
+localized meta line, circular glass month-nav buttons, Sunday rose /
+Saturday sky weekday labels, past days faded and disabled (Japan time),
+today marked with a small orange dot, selected day an orange gradient
+circle. Controls are two glass cards: a time trigger opening a floating
+glass popover (3-column lunch/dinner half-hour slot grid, selected slot
+an orange pill, closes on selection or outside tap) and a people
+stepper (− / +, 1–12; 9+ shows the phone-booking hint). The full-width
+CTA is idle glass ("select a date first") until a date is chosen, then
+orange with the localized summary; tapping it saves
+`{date, time, people, confirmed:true}` via the widget state bridge
+(other keys preserved; any later change clears `confirmed`) and shows
+the confirmation state (check icon, locked-in summary, edit button
+returning to the calendar). Every button gives tap feedback (day
+hover/active scale, slot/stepper/nav active states, CTA hover lift +
+active scale); the popover is positioned against the full controls
+row, never squeezed into the half-width time column. The agent
+still reads the choice with `widget.state` after the user's
+confirm-option tap. Typed date/time/party remains equally accepted.
+All picker strings are localized in the five languages via
+`strings.json` (`picker_*` keys, parity-tested); month title and CTA
+date use `Intl.DateTimeFormat` per language. No external CDN, fonts,
+or scripts ship in the widget.
 
-Picker liquid-glass tokens (same family as the demo site): panel
-`rgba(255,255,255,.64)` light / `rgba(72,68,65,.58)` dark, strong
-`rgba(255,255,255,.84)` / `rgba(84,79,76,.78)`, edge line
-`rgba(255,255,255,.85)` / `rgba(255,255,255,.22)`, shadow
-`0 12px 34px rgba(70,60,50,.13)` light / `rgba(0,0,0,.4)` dark plus
-inset top highlight `rgba(255,255,255,.95)` / `.28`; panel
-`backdrop-filter: blur(20px) saturate(1.55)`, inner controls
-`blur(14px) saturate(1.4)`, radius 20px, subtle accent/orange radial
-glow behind the glass, glossy selected-day pill
-`linear-gradient(180deg,#2f7a56,#235c43)` with inset highlight. Dark
-tokens apply under both `html[data-theme="dark"]` and
-`prefers-color-scheme: dark`; text always uses the theme ink/muted
-variables so glass never washes it out.
+Picker liquid-glass tokens: panel `rgba(255,255,255,.68)` light /
+`rgba(28,30,36,.64)` dark, control `rgba(255,255,255,.62)` /
+`rgba(255,255,255,.06)`, popover `rgba(255,255,255,.88)` /
+`rgba(34,37,46,.9)`, edge line `rgba(255,255,255,.82)` /
+`rgba(255,255,255,.14)`; panel `backdrop-filter: blur(40px)
+saturate(1.9)`, popover `blur(36px) saturate(2)`, controls
+`blur(18px)`; layered soft shadow + inset top highlight, specular
+edge sheen (`::before` masked gradient), subtle warm/cool ambient
+glow behind the glass; selected day
+`linear-gradient(135deg,#ff8a3d,#ff6314)`, CTA
+`linear-gradient(135deg,#ff853d,#ff6314 55%,#eb5008)`. Dark tokens
+apply under both `html[data-theme="dark"]` and
+`prefers-color-scheme: dark` (explicit `data-theme="light"` wins);
+text always uses the theme ink/muted variables.
 
 **Booking records are private, full stop: never upload a booking record to GitHub or anywhere public — even with no name on it, it is still private** (booking number, restaurant, date/time, party size, amounts, and itinerary all count). Test/example data must be entirely fictional (invented restaurant, number, dates, amounts, address, phone, booker), never a real booking with fields blanked out. Before every push, scan each file being pushed for booking records, personal data, sessions/cookies/tokens, and real .ics links.
 
