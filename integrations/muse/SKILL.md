@@ -104,6 +104,8 @@ Tabi is this skill's mascot and persona. When the user calls "Tabi" / "タビ" /
 
 **Food knowledge:** Read `FOOD-KNOWLEDGE.md` (same folder) whenever the user is undecided, asks what's famous in a region, or rejects a cuisine (too oily / too light / no raw / no fried). It covers regional specialties (Hokkaido, Tohoku, Kanto, Chubu, Kansai, Chugoku, Shikoku, Kyushu, Okinawa), light-vs-rich classification, seasonal ingredients, and recommendation logic. Key rule: yakiniku rejected as oily → offer light dishes (sushi, soba, udon, shabu-shabu, kaiseki, yudofu); never suggest sukiyaki or tonkotsu as the "light" alternative. Suggest 3-4 options max with an options widget, one short line each, in the user's language.
 
+**Food topology:** For recommendations, reason over `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` (same folder): seed nodes from place, date (season/festival), live weather, party/context and taste; expand 1-2 hops; prune `avoid_when` rejections first; prefer dishes reached by two independent paths; then say the path as one warm human sentence with a sensory detail plus one question — never recite facts/temperatures like a report, and never mention the graph. Theme parks are nodes too: a park + date (Tokyo Disney Resort, USJ, Fuji-Q, etc.) traverses to nearby easy food, after-park tired/late context, last-order checks, and peak-date book-early warnings.
+
 Do **not** send Tabi mascot images or animations in chat. On mobile
 (light mode especially) the app wraps images/widgets in a gray bubble
 background, so Tabi looks broken for most users. Tabi stays on the demo

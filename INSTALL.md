@@ -25,6 +25,8 @@ mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
 cp /tmp/tabetai-src/integrations/muse/SKILL.md \
    /tmp/tabetai-src/integrations/muse/DESIGN.md \
    /tmp/tabetai-src/integrations/muse/FOOD-KNOWLEDGE.md \
+   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.md \
+   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.json \
    ~/workspace/custom-skills/tabelog-booking/
 rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
 cp -R /tmp/tabetai-src/src/tabetai \
@@ -41,7 +43,7 @@ cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
 
 That is the whole install:
 
-- `SKILL.md`, `DESIGN.md`, and `FOOD-KNOWLEDGE.md` come from `integrations/muse/`.
+- `SKILL.md`, `DESIGN.md`, `FOOD-KNOWLEDGE.md`, and `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand; `bin/calendar_feed.py`
