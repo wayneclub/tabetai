@@ -24,14 +24,17 @@ class FlowTest(unittest.TestCase):
         got = plan_sync("history", consent=True, browser_state="logged_out")
         self.assertTrue(got["login_required"])
         self.assertEqual(got["login_options"],
-                         ["sso_in_browser", "secure_credential_card"])
+                         ["sso_in_browser",
+                          "email_verification_code_in_browser"])
         self.assertEqual(got["after_login"]["next_action"],
-                         "recheck_then_sync_automatically")
+                         "continue_browser_plan_automatically")
 
     def test_logged_in_syncs_to_plain_http_no_reask(self):
         got = plan_sync("points", consent=True, browser_state="logged_in")
         self.assertEqual(got["status"], "ready_to_sync")
-        self.assertEqual(got["sync_command"], "tabelog.py points --text-stdin")
+        self.assertEqual(got["sync_command"],
+                         "tabelog.py points --envelope-stdin")
+        self.assertEqual(got["browser_plan"]["browser_tasks"], 1)
         self.assertIn("never leaves the browser", got["cookie_handling"])
 
     def test_host_handoff_switches_to_cookie_stdin(self):
@@ -54,3 +57,46 @@ class FlowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnvelopePlannerTest(unittest.TestCase):
+    def test_secure_credential_card_never_offered(self):
+        # Regression: Tabelog has no account+password login; the
+        # planner must never route to a Secure Vault card, any state.
+        for purpose in ("history", "points", "points+history",
+                        "visited-list", "login-state"):
+            for state in ("unknown", "logged_in", "logged_out"):
+                for consent in (True, False):
+                    blob = json.dumps(plan_sync(
+                        purpose, consent=consent, browser_state=state),
+                        ensure_ascii=False)
+                    self.assertNotIn("secure_credential_card", blob)
+                    self.assertNotIn('"secure credential card"', blob)
+
+    def test_combined_purposes_one_browser_task(self):
+        got = plan_sync("points+history", consent=True,
+                        browser_state="logged_in")
+        self.assertEqual(got["browser_plan"]["browser_tasks"], 1)
+        self.assertEqual(got["sync_commands"],
+                         ["tabelog.py points --envelope-stdin",
+                          "tabelog.py history --consent --envelope-stdin"])
+        purposes = [p["purpose"] for p in got["browser_plan"]["pages"]]
+        self.assertEqual(purposes, ["points", "history"])
+        history_plan = got["browser_plan"]["pages"][1]
+        self.assertEqual(history_plan["max_pages"], 5)
+        follow = json.dumps(history_plan["follow_links"],
+                            ensure_ascii=False)
+        self.assertIn("次へ", follow)
+        self.assertIn("visited_restaurants", follow)
+
+    def test_unknown_state_collects_in_same_task(self):
+        got = plan_sync("history", consent=True, browser_state="unknown")
+        steps = " ".join(got["steps"])
+        self.assertIn("SAME task", steps)
+        self.assertIsNotNone(got["browser_plan"])
+
+    def test_logged_out_sso_providers_listed(self):
+        got = plan_sync("points", consent=True, browser_state="logged_out")
+        self.assertIn("LINE", got["sso_providers"])
+        self.assertIn("価格.com ID", got["sso_providers"])
+        self.assertIn("never pop a Secure Vault", " ".join(got["steps"]))

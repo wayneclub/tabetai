@@ -366,18 +366,37 @@ Gate: exactly one live booking state, reported with calendar result.
 
 ## State 11 — Points, history, session sync (consent-gated reads)
 
-1. Consent for this read first; no consent, no browser, no fetch.
-2. Background browser (device/phone browser if the login lives there,
-   cloud otherwise) deep-links to the account page; read `innerText`
-   only; check login state before asking the user anything.
+1. Consent for this read first (per purpose; points+history together
+   needs both); no consent, no browser, no fetch. Planner:
+   `tabelog.py session-sync --purpose history|points|points+history
+   --consent --browser-state unknown|logged_in|logged_out` — follow
+   its deterministic `browser_plan`, do not improvise URLs.
+2. ONE background browser task (device/phone browser if the login
+   lives there, cloud otherwise) deep-links to the account page and
+   checks login state (final URL + visible text) before asking the
+   user anything. Already logged in → keep collecting in that same
+   task; never end it just to re-plan or re-check.
 3. Logged out + member features wanted → official SSO page in that same
-   browser (State 7 routing; never Secure Vault). Logged in → sync
+   browser (State 7 routing; never Secure Vault — Tabelog has no
+   account+password login). After login, continue the same plan and
+   sync automatically, no consent re-ask. Logged in → sync
    immediately, no login prompt.
-4. Sync data, not cookies: pipe innerText to `history --consent
-   --text-stdin [--visited-list]` / `points --text-stdin`. Cookie never
-   leaves the browser, nothing stored/logged/shown, read-only GET only;
-   never cookie-export extensions, bookmarklets, MITM, or chat requests
-   for cookies. `--cookie-stdin` only if the host ever offers handoff.
+4. Sync data, not cookies — structured envelope (default): the task
+   returns ONE JSON envelope `{"version":1,"pages":[...]}`; per page
+   `final_url`, `title`, `visible_text`, `links[{text,href}]`,
+   optional `rows` (cell arrays), `purpose` tag. Follow only the
+   plan's links （予約一覧/行った→visited list/次へ pagination, history
+   ≤5 pages). Pipe the same envelope to `history --consent
+   --envelope-stdin [--visited-list]` and/or `points
+   --envelope-stdin`; the CLI validates Tabelog hosts/caps/login
+   redirect and parses rows before text. Cookie never leaves the
+   browser, raw envelope never stored/logged/shown, read-only only;
+   never cookie-export extensions, bookmarklets, MITM, or chat
+   requests for cookies. `--text-stdin` innerText is fallback only
+   (say pagination/visited discovery may be incomplete);
+   `--cookie-stdin` only if the host ever offers handoff (it does
+   not today). `envelope_error`/`more_pages_available` are reported
+   honestly, never padded or invented around.
 5. History counts **actually visited only** (cancelled/future/unknown
    excluded); only a derived taste profile is kept locally, raw history
    is not persisted. Points: report balance/expiry exactly as returned;

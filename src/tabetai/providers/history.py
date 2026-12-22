@@ -27,6 +27,8 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from tabetai.providers.envelope import (EnvelopeError, envelope_input,
+                                        parse_envelope, public_meta)
 from tabetai.providers.points import (POINTS_URL, _cookie_header,
                                       _html_input, _text)
 
@@ -140,6 +142,47 @@ def parse_visits(page, assume_visited=False):
     return visits
 
 
+def parse_visit_rows(rows, assume_visited=False):
+    """Envelope rows -> visits. One row = one visit; no window bleed
+    into neighbouring rows (the innerText parser's known weakness)."""
+    visits = []
+    for cells in rows:
+        joined = " ".join(cells)
+        dm = re.search(r"(20\d{2})[/年.-](\d{1,2})[/月.-](\d{1,2})", joined)
+        if not dm:
+            continue
+        if any(w in joined for w in ("キャンセル", "取消")):
+            status = "cancelled"
+        elif any(w in joined for w in ("来店済", "来店完了")) \
+                or assume_visited:
+            status = "visited"
+        else:
+            status = "unknown"
+        pm = re.search(r"[¥￥]\s*([\d,]+)", joined)
+        visits.append({
+            "date": f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}",
+            "status": status,
+            "genres": [g for g, words in GENRES.items()
+                       if any(w in joined for w in words)],
+            "areas": [a for a in AREAS if a in joined],
+            "price": int(pm.group(1).replace(",", "")) if pm else None,
+            "_name_hint": cells[0] if cells else "",
+        })
+    return visits
+
+
+def _dedupe_visits(visits):
+    seen, out = set(), []
+    for v in visits:
+        key = (v["date"], v["status"], v.get("_name_hint", ""),
+               v.get("price"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(v)
+    return out
+
+
 def taste_profile(visits, today=None):
     """Aggregate-only profile; no names/dates/amounts leave this function."""
     today = today or date.today()
@@ -205,8 +248,39 @@ def history(args, today=None, fetcher=None, stdin=None):
                           "consent first; nothing was fetched"}
     fetch = fetcher or _fetch
     visits, pages = [], 0
-    page_html = _html_input(args, stdin)
-    if page_html is not None:
+    sync_meta = None
+    raw_envelope = envelope_input(args, stdin)
+    if raw_envelope is not None:
+        purpose = "visited-list" if getattr(args, "visited_list", False) \
+            else "history"
+        try:
+            env = parse_envelope(raw_envelope, purpose)
+        except EnvelopeError as exc:
+            return {"envelope_error": exc.code, "fetched": False,
+                    "reason": "browser envelope failed validation; "
+                              "nothing was parsed or stored"}
+        sync_meta = public_meta(env["meta"])
+        if env["meta"]["login_required"]:
+            return {"login_required": True, "fetched": False,
+                    "sync": sync_meta,
+                    "reason": "envelope shows a Tabelog login page; "
+                              "session missing or expired"}
+        for page in env["pages"]:
+            assume = bool(getattr(args, "visited_list", False)) \
+                or "visited_restaurants" in page["final_url"] \
+                or page["purpose"] == "visited-list"
+            row_visits = parse_visit_rows(page["rows"], assume)
+            # Rows first (structured, no bleed); text only as fallback.
+            visits.extend(row_visits or parse_visits(
+                page["visible_text"], assume_visited=assume))
+        visits = _dedupe_visits(visits)
+        pages = len(env["pages"])
+        page_html = None
+    else:
+        page_html = _html_input(args, stdin)
+    if raw_envelope is not None:
+        pass  # visits/pages already from the envelope
+    elif page_html is not None:
         visits = parse_visits(page_html, assume_visited=getattr(args, 'visited_list', False))
         pages = 1
     else:
@@ -240,6 +314,10 @@ def history(args, today=None, fetcher=None, stdin=None):
     profile = taste_profile(visits, today)
     result = {"consent": True, "pages_fetched": pages,
               "taste_profile": profile, "raw_history_stored": False}
+    if sync_meta is not None:
+        result["sync"] = sync_meta
+        if sync_meta.get("has_next_page") and pages < MAX_PAGES:
+            result["more_pages_available"] = True
     if not visits:
         result["parse_warning"] = ("no visit rows parsed; layout may have "
                                    "changed -- do not invent history")

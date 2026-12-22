@@ -219,8 +219,37 @@ def expiry_alerts(result, today=None):
 
 def points(args, today=None, stdin=None):
     """CLI entry: `points [--cookie-file F | --cookie-stdin |
-    --html-file F | --html-stdin]`."""
-    page = _html_input(args, stdin)
+    --html-file F | --html-stdin | --text-stdin | --envelope-stdin]`."""
+    from tabetai.providers.envelope import (EnvelopeError,
+                                            envelope_input,
+                                            parse_envelope, public_meta)
+    sync_meta = None
+    raw_envelope = envelope_input(args, stdin)
+    if raw_envelope is not None:
+        try:
+            env = parse_envelope(raw_envelope, "points")
+        except EnvelopeError as exc:
+            return {"envelope_error": exc.code, "balance": None,
+                    "login_required": False,
+                    "reason": "browser envelope failed validation; "
+                              "nothing was parsed or stored",
+                    "points_url": POINTS_URL, "guide_url": GUIDE_URL}
+        sync_meta = public_meta(env["meta"])
+        if env["meta"]["login_required"]:
+            return {"login_required": True, "balance": None,
+                    "sync": sync_meta,
+                    "reason": "envelope shows a Tabelog login page; "
+                              "session missing or expired",
+                    "points_url": POINTS_URL, "guide_url": GUIDE_URL}
+        # Rows first (structured cells), visible text as fallback,
+        # joined so the existing parser sees one page.
+        chunks = []
+        for env_page in env["pages"]:
+            chunks.extend(" ".join(cells) for cells in env_page["rows"])
+            chunks.append(env_page["visible_text"])
+        page = "\n".join(chunks)
+    else:
+        page = _html_input(args, stdin)
     if page is None:
         cookie = _cookie_header(getattr(args, "cookie_file", None),
                                 cookie_stdin=getattr(args, "cookie_stdin",
@@ -241,6 +270,8 @@ def points(args, today=None, stdin=None):
                    "note": "1 pt = ¥1 on Tabelog bookings; limited points "
                            "expire on the 28th six months after the visit"})
     result["expiry_alerts"] = expiry_alerts(result, today)
+    if sync_meta is not None:
+        result["sync"] = sync_meta
     if result["balance"] is None:
         result["parse_warning"] = ("balance not found on the page; layout may "
                                    "have changed -- do not invent a balance")

@@ -506,9 +506,107 @@ free mutual-aid for everyone. Evaluated:
 
 | Route | Verdict |
 |---|---|
-| Browser innerText sync (`--text-stdin`, deep link, already-logged-in device/cloud browser) | **Shipped as default.** Zero install, zero application, cookie never leaves the browser, text is far smaller/faster than HTML or screenshots, works on phone where the login actually lives. `--visited-list` handles the visited-restaurants page semantics. |
+| Browser envelope sync (`--envelope-stdin`, see below) | **Shipped as default (v2, 2026-12-22).** Supersedes innerText as default; innerText (`--text-stdin`) remains fallback. |
 | User-exported cookie file (`--cookie-file`) | Kept as desktop fallback only. Export needs an extension (scary permissions, desktop-only, credential handling); never ask users to install one. |
 | Local tool reading/decrypting browser cookie DB | Rejected: fragile, desktop-only, credential extraction. |
 | Bookmarklet / in-page JS | Rejected as primary: cannot read HttpOnly cookies, painful iOS install, manual every time. Same-origin fetch aggregation is possible but worse than innerText sync. |
 | Saved HTML (`--html-file`/`--html-stdin`) | Kept as fallback. |
 | Host cookie handoff (`--cookie-stdin`) | Interface ready if a host ever offers it; not required, not applied for. |
+
+
+### Envelope sync v2 (shipped 2026-12-22, supersedes innerText default)
+
+Re-examined at Wayne's challenge ("your limit is not only this").
+Verified again: the Muse host exposes no cookie handoff in its
+browser/privacy docs, and the browser planner has no in-page JS
+evaluation (measured 2026-12-22 on a public Tabelog page: navigation
+returns structured page content/text/screenshots only, no raw
+HTML/status, no same-origin `fetch(credentials:'include')`). No
+`javascript:` URL or other bypass is used. So the cookie still cannot
+move — but innerText was losing real information, and that part is
+fixable today:
+
+- **One browser task, not two/three.** The planner
+  (`session_sync.py`) now emits a deterministic `browser_plan`:
+  login check and collection happen in the same task (already logged
+  in = keep collecting, never end the task to re-plan), and combined
+  purposes (`--purpose points+history`, consent for each) share that
+  one task and one envelope. Previously: check task -> re-plan ->
+  sync task, per purpose.
+- **Structured envelope instead of bare text.** Per page:
+  `final_url`, `title`, `visible_text`, `links[{text,href}]`,
+  optional `rows` (cell arrays), `purpose` tag. This restores what
+  innerText dropped: hrefs for 次へ pagination (history ≤5 pages in
+  one task) and 行った visited-list discovery (reviewer id discovered
+  from the page link, never guessed, never printed), row structure
+  (rows parse before free text; no neighbouring-row status bleed),
+  and the final URL (login redirects detected, not misparsed as an
+  empty history).
+- **CLI validation before parsing** (`providers/envelope.py`,
+  `--envelope-stdin` on `points`/`history`): Tabelog hosts only
+  (`tabelog.com`/`s.tabelog.com`/`yoyaku.tabelog.com`), HTTPS only,
+  2 MiB envelope cap, per-purpose page caps (history 5, points 2),
+  purpose tagging (combined envelope serves both commands, other
+  purpose's pages skipped), de-duplication of pages/rows/visits,
+  unknown fields dropped (cookie/token-shaped fields never echoed).
+  Output adds only counts/booleans (`sync.*`,
+  `more_pages_available`); hrefs and raw text never print. Raw
+  envelope is never stored or logged; visited-only filtering and
+  aggregate-only profile are unchanged.
+- **Login routing fixed:** the planner previously offered
+  `secure_credential_card` when logged out, contradicting the
+  no-password-login rule. It now offers only `sso_in_browser` /
+  `email_verification_code_in_browser` with the full SSO provider
+  list, and a regression test asserts the card never appears in any
+  planner state/purpose.
+- Fallbacks unchanged: `--text-stdin` (innerText), `--html-*`,
+  user-provided `--cookie-file`, and `--cookie-stdin` if a host ever
+  offers handoff. This is still data-sync, **not** plain-HTTP account
+  fetching; do not claim otherwise. Remaining limits: a browser task
+  is still required per consented read (slower than HTTP, visible on
+  device), envelope quality depends on the browser returning links/
+  rows faithfully, and logged-in page layout remains unverified
+  against a real account (parse warnings stay honest).
+
+### Email verification code: can the CLI mint its own session?
+
+Researched 2026-12-22 from official public docs only; no code was
+sent, no login attempted, no blind POST. Conclusion: **not
+implemented, and not a sound path to V points/history today.**
+
+- Japanese site: login is linked-account SSO selection. Email enters
+  only *after* SSO, as registration verification （仮登録メール URL on
+  PC/smartphone web, 認証コード in the app); if the email is already
+  tied to an existing account, Tabelog mails a notice telling the
+  user to log in with their previous auth method
+  (help.tabelog.com 新規登録できない）. There is no standalone
+  email-code login that mints a Japanese-site account session.
+- Inbound/multilingual: email + verification code is the
+  login/sign-up flow *inside reservation* and in the multilingual
+  app (support.tabelog.com "How do I log in or sign up?", Tabelog EN
+  FAQ), tied to guest details, mandatory payment method and the
+  ¥440/person system fee. Official docs give no public form/API
+  contract for a CLI, and no evidence that an inbound mail-auth
+  session can read Japanese-site V points
+  (`/setting/tpoint/history/`) or visit history — that scope is
+  **unverified**, and assuming it would be guessing.
+- Even if a form POST worked mechanically, the CLI would have to
+  receive the code and hold the resulting session cookie — a stored
+  credential, contradicting the never-store rule — plus CSRF/bot
+  defences make blind POSTs fragile and indistinguishable from
+  credential automation. The code also belongs on Tabelog's own
+  page in the user's browser (existing rule).
+- Verdict: email code stays a browser login option on Tabelog's
+  official page, followed by envelope sync. Revisit only if Tabelog
+  publishes a sanctioned auth API/OAuth, or a real-account test (with
+  the user's explicit consent, in their browser) proves an inbound
+  session reaches points/history — and even then via envelope, not a
+  CLI-held cookie.
+
+### Optional advanced routes (evaluated, not default)
+
+| Route | Verdict |
+|---|---|
+| iOS Shortcut / userscript returning aggregate only | Technically possible (same-origin fetch rides the session; aggregate-only export avoids cookie export), but manual every time, painful iOS install, CSP/layout fragility, and no channel into the user's Muse VM except copy/paste. Worse than one envelope browser task. Not built; revisit only if Muse gains a sanctioned device->VM channel. |
+| Local companion app (desktop) | Could fetch with the desktop browser's session and return aggregates, but desktop-only (login often lives on the phone), install/signing burden for friends, and credential-adjacent permissions. Raises the install bar Wayne rejected. Not built. |
+| Envelope sync (above) | Default. Zero install, zero application, works where the login lives. |

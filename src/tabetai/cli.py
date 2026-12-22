@@ -200,7 +200,8 @@ def main():
     pt_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
     pt_src.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
     pt_src.add_argument("--html-stdin", action="store_true", help="parse points-page HTML piped on stdin (browser data-sync; nothing written to disk)")
-    pt_src.add_argument("--text-stdin", action="store_true", help="parse points-page innerText piped on stdin (fastest no-platform browser sync; nothing written to disk)")
+    pt_src.add_argument("--text-stdin", action="store_true", help="parse points-page innerText piped on stdin (fallback browser sync; nothing written to disk)")
+    pt_src.add_argument("--envelope-stdin", action="store_true", help="parse a structured browser envelope (JSON pages: final_url/title/visible_text/links/rows) piped on stdin; validated, nothing written to disk")
 
     hs = sub.add_parser("history", help="Tabelog visit-history taste profile over plain HTTP, consent-first (aggregate only, raw history never stored; --revoke deletes the profile)")
     hs.add_argument("--consent", action="store_true", help="explicit user consent to analyze past visits; without it nothing is fetched")
@@ -209,7 +210,8 @@ def main():
     hs_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
     hs_src.add_argument("--html-file", help="parse a saved history-page HTML file instead of fetching (parser validation)")
     hs_src.add_argument("--html-stdin", action="store_true", help="parse history-page HTML piped on stdin (browser data-sync; raw history never written to disk)")
-    hs_src.add_argument("--text-stdin", action="store_true", help="parse history-page innerText piped on stdin (fastest no-platform browser sync; raw history never written to disk)")
+    hs_src.add_argument("--text-stdin", action="store_true", help="parse history-page innerText piped on stdin (fallback browser sync; raw history never written to disk)")
+    hs_src.add_argument("--envelope-stdin", action="store_true", help="parse a structured browser envelope (JSON pages: final_url/title/visible_text/links/rows, multi-page) piped on stdin; validated, raw history never written to disk")
     hs.add_argument("--visited-list", action="store_true", help="input is the visited-restaurants list itself: rows count as visited (cancelled/future still excluded)")
     hs.add_argument("--save-profile", action="store_true", help="save aggregate taste profile locally (default ~/workspace/tabetai-taste-profile.json, never uploaded)")
     hs.add_argument("--profile-file", help="taste profile path override")
@@ -228,11 +230,11 @@ def main():
     bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
 
     ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check Tabelog login in the browser, ask the user to log in only if logged out, then sync account data to the plain-HTTP tool (cookie never leaves the browser; --host-cookie-handoff switches to --cookie-stdin when the host supports it)")
-    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state"], default="history")
+    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state", "points+history", "history+points", "points+visited-list", "visited-list+points"], default="history", help="combined purposes share one browser task and one envelope; consent must cover each")
     ss.add_argument("--consent", action="store_true", help="user consented to this read; without it the flow stops at ask_consent and no browser is opened")
-    ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page innerText")
+    ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page final URL + visible text")
     ss.add_argument("--browser", choices=["auto", "device", "cloud"], default="auto", help="device = phone browser where the login lives, cloud otherwise")
-    ss.add_argument("--host-cookie-handoff", action="store_true", help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of innerText")
+    ss.add_argument("--host-cookie-handoff", action="store_true", help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of the browser envelope (no host offers this today)")
 
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
