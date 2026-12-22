@@ -478,6 +478,23 @@ for in chat. Auto-sync must not silently write such a file.
   logged-out returns `login_required` and the normal login options.
 
 
+### Automatic sync flow (shipped 2026-12-22)
+
+Wayne's flow: open the browser, check login, ask the user to log in
+only if logged out, then sync automatically. Implemented as a
+deterministic planner (`src/tabetai/providers/session_sync.py`, CLI
+`session-sync --purpose history|visited-list|points|login-state
+--consent --browser-state unknown|logged_in|logged_out [--browser
+auto|device|cloud] [--host-cookie-handoff]`, tests
+`test_session_sync_flow.py`): consent gate first (no consent = no
+browser), background deep-link login check from innerText markers,
+login ask only on logged_out (official SSO / secure credential card,
+never chat passwords), post-login automatic re-check + sync to the
+plain-HTTP tool without re-asking consent, already-logged-in syncs
+immediately. Sync transport stays innerText (`--text-stdin`, cookie
+never leaves the browser) until a host cookie handoff exists, when
+`--host-cookie-handoff` switches the same flow to `--cookie-stdin`.
+
 ### No-platform route (shipped, personal/free distribution)
 
 Wayne's constraint: no applying to any platform; personal development,

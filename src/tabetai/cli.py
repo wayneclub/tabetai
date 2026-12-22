@@ -15,6 +15,7 @@ from tabetai.providers import tabelog
 from tabetai.providers.points import points
 from tabetai.providers.history import history
 from tabetai.providers.booking import booking_check
+from tabetai.providers.session_sync import session_sync
 from tabetai.application.recommendation import (RecommendFailed, recommend,
                                                 recommend_with_retry)
 from tabetai.application.snapshot import run_search
@@ -182,6 +183,13 @@ def main():
     bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
     bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
 
+    ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check Tabelog login in the browser, ask the user to log in only if logged out, then sync account data to the plain-HTTP tool (cookie never leaves the browser; --host-cookie-handoff switches to --cookie-stdin when the host supports it)")
+    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state"], default="history")
+    ss.add_argument("--consent", action="store_true", help="user consented to this read; without it the flow stops at ask_consent and no browser is opened")
+    ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page innerText")
+    ss.add_argument("--browser", choices=["auto", "device", "cloud"], default="auto", help="device = phone browser where the login lives, cloud otherwise")
+    ss.add_argument("--host-cookie-handoff", action="store_true", help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of innerText")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
@@ -249,7 +257,7 @@ def main():
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
         "success-card": success_card, "points": points, "history": history, "booking-check": booking_check,
-        "bookings": bookings,
+        "bookings": bookings, "session-sync": session_sync,
     }[args.cmd]
     try:
         print(json.dumps(fn(args), ensure_ascii=False, indent=2))
