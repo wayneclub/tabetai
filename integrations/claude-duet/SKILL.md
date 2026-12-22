@@ -44,7 +44,14 @@ Carry forward existing constraints and ask only for details the current task nee
   cuisine keyword or genre. Read `recommend-summary.json` from a clean private
   output directory, preserve its ranking, and cite public restaurant links.
   Do not present a distant restaurant as adjacent to a landmark or assume the
-  host can display Muse-specific widgets. No preview stage: run the full
+  host can display Muse-specific widgets: Duet has no
+  `widget.create_html_file_widget` / `[[hatch_widget:...]]` mechanism, so
+  never copy Muse widget syntax here. Present results with Duet's native
+  rendering when available, otherwise as a readable text summary with
+  public restaurant links. The no-file rule still applies: never attach
+  card HTML as a file, paste raw card HTML, show card file paths, or tell
+  the user to open/download a card file; if rendering fails, report it
+  and summarize in text instead. No preview stage: run the full
   `recommend` once and present all results together in one message — never
   `--preview-only`, never provisional/partial cards first.
 - Use `detail` for selected venues and `vacancy --url ... --date YYYY-MM-DD

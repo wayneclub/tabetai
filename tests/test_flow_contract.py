@@ -86,6 +86,36 @@ class FlowContractTest(unittest.TestCase):
                          "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json"):
             self.assertIn(filename, builder)
 
+    def test_card_presentation_contract(self):
+        # Wayne (2026-12-22): cards were attached as HTML files because
+        # "publish the HTML" never said how. Pin the widget mechanism.
+        muse_docs = {
+            "SKILL.md": self.muse_skill,
+            "FLOW.md": self.flow,
+            "DESIGN.md": read(MUSE / "DESIGN.md"),
+            "references/recommendation.md": read(
+                MUSE / "references" / "recommendation.md"),
+            "references/booking.md": read(
+                MUSE / "references" / "booking.md"),
+        }
+        for name, doc in muse_docs.items():
+            self.assertIn("widget.create_html_file_widget", doc, name)
+            self.assertIn("[[hatch_widget:", doc, name)
+            self.assertIn("fallback_text", doc, name)
+            self.assertIn("sandbox://", doc, name)  # named as forbidden
+            self.assertNotIn("Publish the HTML unchanged", doc, name)
+        for name in ("SKILL.md", "FLOW.md", "DESIGN.md",
+                     "references/recommendation.md"):
+            self.assertIn("muse.create_options", muse_docs[name], name)
+            self.assertIn("tool_search.load_tool_namespace",
+                          muse_docs[name], name)
+        # FLOW copies stay identical and host-aware; Duet must not copy
+        # Muse widget syntax, but keeps the no-file rule.
+        self.assertEqual(self.flow, read(DUET / "FLOW.md"))
+        self.assertIn("never Muse widget syntax", self.flow)
+        self.assertIn("never copy Muse widget syntax", self.duet_skill)
+        self.assertIn("never attach", self.duet_skill.lower())
+
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)
         self.assertIn("stops before State 7", self.flow)

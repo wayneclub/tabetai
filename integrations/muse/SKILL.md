@@ -67,12 +67,21 @@ error names and send call 2 again. The run waits.
 
 **Then answer once**, in the user's language:
 
-1. The files in `cards`, in order, in one message. Publish the HTML unchanged.
+1. Show cards as in-chat widgets, never files: per path in `cards`, call
+   `widget.create_html_file_widget` (`path` + short `fallback_text`: name +
+   ★rating; load `widget` via `tool_search.load_tool_namespace` if needed),
+   embed each `[[hatch_widget:...]]` token unchanged, own line, rank order,
+   one message. Never attach/link card HTML (`sandbox://...html`), paste raw
+   HTML, show paths, or say open/download. Widget fails: retry once, report;
+   never send the file. Same for compare, 6–10, favorites, success cards.
 2. One or two sentences: how many match the request, which are alternatives, and any
    `local_alternative` with its real rating and review count.
-3. Options: each restaurant by name and rating, "Compare these", "Pick for me", and
-   "None of these, search again". "Pick for me" uses `pick`. For "Compare these" run
-   `tabelog.py compare --summary <summary>` with the printed `summary` path, then repeat the options.
+3. Options via `muse.create_options`, after the cards: each restaurant by name
+   and rating, "Compare these", "Pick for me", and "None of these, search
+   again"; embed its token unchanged at the end of the same message.
+   "Pick for me" uses `pick`. For "Compare these" run
+   `tabelog.py compare --summary <summary>` with the printed `summary` path,
+   present that card as a widget the same way, then repeat the options.
 
 Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
 Restaurant names stay original. Ratings and prices come only from the output.

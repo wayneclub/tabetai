@@ -168,6 +168,19 @@ produced it (search / translation / generator), not to the user.
 
 1. Present **all 5 full cards together in one message**, in rank order,
    followed by the pick options last. No compare card by default.
+   Presentation mechanism is host-defined and mandatory: on Muse, for
+   each card HTML file call `widget.create_html_file_widget` (load the
+   `widget` namespace first via `tool_search.load_tool_namespace` if needed) with the file path and a short
+   `fallback_text` (name + ★rating), then embed each returned
+   `[[hatch_widget:...]]` token unchanged, on its own line, in rank order,
+   followed by the pick options via `muse.create_options` in the same
+   message. On Claude Duet, use its native rendering/text presentation —
+   never Muse widget syntax. On every host, card HTML is never attached
+   or linked as a file (no `sandbox://...html`), pasted raw, shown as a
+   file path, or offered for open/download; if card rendering fails,
+   retry once, then report the failure instead of sending the file.
+   This covers recommendation, compare, ranks 6–10, favorites-compare,
+   and booking-success cards (States 8 and 10 included).
 2. Options always include: each of the 5 restaurants individually
    (name + rating), "Compare these", "Pick for me", "See ranks 6–10"
    (only when they exist), "None of these, search again" — in the user's
@@ -350,6 +363,9 @@ transactions. Every other rule above applies unchanged.
 
 - Preview/provisional/partial cards; presenting fewer cards than exist;
   presenting cards before translation + verification gates pass.
+- Attaching/linking card HTML as a file, pasting raw card HTML, showing
+  card file paths, or telling the user to open/download a card file
+  instead of rendering it in chat (State 5 mechanism).
 - Silent waiting; promising an exact duration not measured.
 - Re-ranking, re-weighting, hand-writing/restyling card HTML, or
   assembling results restaurant by restaurant outside the fixed pipeline.

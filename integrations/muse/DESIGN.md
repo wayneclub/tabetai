@@ -15,6 +15,21 @@ are the source of truth. If they disagree, fix one of them in the same commit.
 | Favorites compare table | `favorite compare` + `CARD_CSS` | `favorites-compare.html` |
 | Booking-success card | `success-card --booking-json <file> --lang <lang>` → `render_success_card` | `booking-success-card.html` |
 
+## Presentation (how cards reach the user)
+
+Generated card HTML files are an internal hand-off, never a user-facing
+file. For each card file, the agent calls `widget.create_html_file_widget`
+with the file path and a short `fallback_text` (e.g. restaurant name +
+★rating), loading the `widget` namespace first
+(`tool_search.load_tool_namespace`) if needed, then embeds each returned
+`[[hatch_widget:...]]` token unchanged, on its own line, in rank order,
+all in one message, followed by pick options via `muse.create_options`.
+Never attach or link card HTML (no `sandbox://...html`), paste raw HTML,
+show file paths, or tell the user to open/download a file. If widget
+creation fails, retry once, then report the failure; do not fall back to
+sending the HTML file. This applies to recommendation, compare, ranks
+6–10, favorites-compare, and booking-success cards alike.
+
 **Booking records are private, full stop: never upload a booking record to GitHub or anywhere public — even with no name on it, it is still private** (booking number, restaurant, date/time, party size, amounts, and itinerary all count). Test/example data must be entirely fictional (invented restaurant, number, dates, amounts, address, phone, booker), never a real booking with fields blanked out. Before every push, scan each file being pushed for booking records, personal data, sessions/cookies/tokens, and real .ics links.
 
 Fake-data example: `examples/booking-example.json` →
