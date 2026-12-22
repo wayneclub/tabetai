@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>tabetai</title>
-<meta name="description" content="想吃嗎？就訂吧。日本餐廳搜尋與訂位助理">
+<meta name="description" content="餓了嗎？說一聲就好。日本餐廳搜尋與訂位助理">
 <meta name="application-name" content="tabetai">
 <meta name="apple-mobile-web-app-title" content="tabetai">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf6ef">
@@ -13,10 +13,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tabetai">
 <meta property="og:title" content="tabetai">
-<meta property="og:description" content="想吃嗎？就訂吧。日本餐廳搜尋與訂位助理">
+<meta property="og:description" content="餓了嗎？說一聲就好。日本餐廳搜尋與訂位助理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="tabetai">
-<meta name="twitter:description" content="想吃嗎？就訂吧。日本餐廳搜尋與訂位助理">
+<meta name="twitter:description" content="餓了嗎？說一聲就好。日本餐廳搜尋與訂位助理">
 <link rel="icon" href="assets/brand/logo-icon.svg" sizes="any">
 <link rel="icon" type="image/svg+xml" href="assets/brand/logo-icon.svg">
 <link rel="apple-touch-icon" href="assets/brand/logo-icon.svg">
@@ -782,6 +782,33 @@ body::before{background:
   .mode-dot,#mascotBtn[data-mode]~.namepill .mode-dot{animation:none!important}
   .iconbtn,#langBtn svg,#resetBtn svg{transition:none}
 }
+/* ===== v32: Tabi a little smaller + slimmer, icon buttons kept simple ===== */
+/* Tabi no longer fills the avatar circle edge to edge: ~15% smaller,
+   a touch narrower, still sitting slightly low in the circle */
+#mascotBtn .mascot{width:63px;height:50px;transform:translateY(5px) scaleX(.96)}
+/* icon buttons: plain glass disc, one-colour line glyph, nothing else */
+.iconbtn{width:42px;height:42px;min-height:42px;color:var(--ink);
+  background:var(--glass-strong);border:1px solid var(--glass-line);
+  box-shadow:0 6px 16px rgba(111,101,91,.12),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:background .18s ease,transform .18s ease}
+.iconbtn::before{content:none}
+.iconbtn svg,#resetBtn svg{width:20px;height:20px}
+.iconbtn:hover{color:var(--ink);transform:none;
+  background:linear-gradient(155deg,rgba(255,253,248,.98),rgba(250,246,239,.82));
+  box-shadow:0 6px 16px rgba(111,101,91,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+#langBtn:hover svg,#resetBtn:hover svg{transform:none}
+.iconbtn:active{transform:scale(.95)}
+@media (prefers-color-scheme: dark){
+  .iconbtn{color:var(--ink);background:var(--glass-strong);border-color:var(--glass-line);
+    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+  .iconbtn:hover{color:var(--ink);
+    background:linear-gradient(155deg,rgba(122,114,108,.80),rgba(84,78,74,.66));
+    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+}
+@media (max-width:560px){
+  .iconbtn{width:40px;height:40px;min-height:40px}
+  #mascotBtn .mascot{width:56px;height:44px;transform:translateY(4px) scaleX(.96)}
+}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){var els=(root.querySelectorAll?root.querySelectorAll('[src],[href]'):[]);els.forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});});})();</script>
 </head>
@@ -864,7 +891,7 @@ body::before{background:
 <g transform="translate(778 337)" font-family="Nunito,system-ui,sans-serif" font-weight="900">
 <g class="sleep-first" transform="translate(0 -27)" opacity="0"><text class="sleep" x="-16" y="16" font-size="29" transform="rotate(12 -16 16)">z</text></g>
 <g class="sleep-second" transform="translate(0 -30)" opacity="0"><text class="sleep" x="60" y="-74" font-size="40" transform="rotate(12 60 -74)">z</text></g></g>
-<g class="caption-move" transform="translate(0 0)" opacity="1"><text class="caption" id="introCaptionText" x="560" y="578" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="24" font-weight="650" letter-spacing=".15">Hungry? Say the word.</text></g>
+<g class="caption-move" transform="translate(0 0)" opacity="1"><text class="caption" id="introCaptionText" x="560" y="578" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="24" font-weight="650" letter-spacing=".15">Hungry? Just say the word.</text></g>
 </svg>
   <button id="introSkip" type="button">跳過</button>
 </div>
@@ -872,15 +899,15 @@ body::before{background:
   <aside class="intro">
     <img class="logo logo-light wordmark-logo" src="__TABETAI_IMG_7__" alt="tabetai タベタイ">
     <img class="logo logo-dark wordmark-logo" src="__TABETAI_IMG_8__" alt="tabetai タベタイ">
-    <h1 id="introTitle">想吃嗎？就訂吧。</h1>
+    <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div id="introExtra"></div>
   </aside>
   <main class="chatwrap">
     <div class="chathead">
       <div class="headside left">
-        <button class="iconbtn" id="infoBtn" type="button" aria-label="說明" title="說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+        <button class="iconbtn" id="infoBtn" type="button" aria-label="說明" title="說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg></button>
         <div class="langwrap">
-          <button class="iconbtn" id="langBtn" type="button" aria-label="語言 Language" title="語言 Language" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path class="acc-stroke" d="M12 3.4c2.4 2.5 3.6 5.4 3.6 8.6s-1.2 6.1-3.6 8.6c-2.4-2.5-3.6-5.4-3.6-8.6S9.6 5.9 12 3.4Z"/></svg></button>
+          <button class="iconbtn" id="langBtn" type="button" aria-label="語言 Language" title="語言 Language" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.3 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.3-3.5-8.5S9.7 5.9 12 3.5Z"/></svg></button>
           <div class="langmenu" id="langMenu" role="listbox" aria-label="語言 Language"></div>
         </div>
       </div>
@@ -889,7 +916,7 @@ body::before{background:
         <div class="namepill"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><b>Tabi</b><span class="sr-only" id="modeLabel" aria-live="polite"></span></div>
       </div>
       <div class="headside right">
-        <button class="iconbtn" id="resetBtn" type="button" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 6.2A8.4 8.4 0 1 1 3.8 13"/><path class="acc-stroke" d="M3.6 3.4v4.4h4.4"/></svg></button>
+        <button class="iconbtn" id="resetBtn" type="button" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A8 8 0 1 1 4 13"/><path d="M4 3.8v4.2h4.2"/></svg></button>
       </div>
     </div>
     <div class="chat" id="chat" aria-live="polite"></div>
@@ -925,7 +952,7 @@ var lang = (function(){var ls=(navigator.languages&&navigator.languages.length)?
 var T = {
  'zh-TW':{headSub:'日本餐廳推薦與訂位助理',reset:'重新開始',send:'送出',placeholder:'試試：新宿燒肉，2個人，明天晚上',
   foot:'示範頁：店家、地址、電話與照片皆為虛構示範，不會真的訂位。',
-  introTitle:'想吃嗎？就訂吧。',
+  introTitle:'餓了嗎？說一聲就好。',
   introLede:'用情境對話說需求，Tabi 依需求排名推薦店家，你確認沒問題就預訂。',
   steps:[['說一句情境','地點、料理、人數、時間，一句話就好。'],['看排名推薦','Tabi 直接找好，依需求排名給你。'],['確認預訂','你確認沒問題，才送出訂位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什麼？一句話告訴我就行，像這樣：',
@@ -971,7 +998,7 @@ var T = {
   arrive:'請提早 10 分鐘到店；用餐時間依店家規定。'},
  en:{headSub:'Japan restaurant booking',reset:'Restart',send:'Send',placeholder:'Try: Shinjuku yakiniku, 2 people, tomorrow evening',
   foot:'Demo: restaurants, addresses, phones and photos are fictional; no real bookings.',
-  introTitle:'Craving it? Book it.',
+  introTitle:"Hungry? Just say the word.",
   introLede:'Chat your craving, Tabi ranks restaurants for you, and books once you confirm.',
   steps:[['Say it in one line','Place, cuisine, party, time — one sentence.'],['See ranked picks','Tabi searches right away and ranks for you.'],['Confirm & book','Booked only after you confirm.']],
   welcome:'Hi, I\'m <b>Tabi</b>. What are you craving in Japan? Just say it in one line, like this:',
@@ -1019,7 +1046,7 @@ var T = {
 
 T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',send:'发送',placeholder:'试试：新宿烤肉，2个人，明天晚上',
   foot:'示范页：店家、地址、电话与照片皆为虚构示范，不会真的订位。',
-  introTitle:'想吃吗？就订吧。',
+  introTitle:'饿了吗？说一声就好。',
   introLede:'用情境对话说需求，Tabi 依需求排名推荐店家，你确认没问题就预订。',
   steps:[['说一句情境','地点、料理、人数、时间，一句话就好。'],['看排名推荐','Tabi 直接找好，依需求排名给你。'],['确认预订','你确认没问题，才送出订位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什么？一句话告诉我就行，像这样：',
@@ -1065,7 +1092,7 @@ T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',sen
   arrive:'请提早 10 分钟到店；用餐时间依店家规定。'};
 T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信',placeholder:'例：新宿で焼肉、2人、明日の夜',
   foot:'デモページ：店舗・住所・電話・写真はすべて架空で、実際の予約は行われません。',
-  introTitle:'食べたい？予約しよう。',
+  introTitle:'お腹すいた？一言どうぞ。',
   introLede:'シーンを一言で伝えるだけ。Tabi が条件に合わせてランキングし、確認後に予約します。',
   steps:[['一言で伝える','場所・料理・人数・時間を一文で。'],['ランキングを見る','Tabi がすぐに探して順位付けします。'],['確認して予約','確認できたときだけ予約を送信します。']],
   welcome:'こんにちは、<b>Tabi</b> です。日本で何が食べたいですか？一言でどうぞ：',
@@ -1111,7 +1138,7 @@ T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信
   arrive:'10分前にお越しください。用餐時間は店舗規定によります。'};
 T.ko={headSub:'일본 레스토랑 예약 도우미',reset:'처음부터',send:'보내기',placeholder:'예: 신주쿠 야키니쿠, 2명, 내일 저녁',
   foot:'데모 페이지: 매장·주소·전화·사진은 모두 가상이며 실제 예약은 되지 않습니다.',
-  introTitle:'먹고 싶어? 예약하자.',
+  introTitle:'배고프세요? 한마디면 돼요.',
   introLede:'상황을 한 문장으로 말하면 Tabi가 조건에 맞춰 순위를 매겨 추천하고, 확인 후 예약합니다.',
   steps:[['한 문장으로 말하기','장소·요리·인원·시간을 한 문장으로.'],['순위 추천 보기','Tabi가 바로 찾아 순위를 매겨 드립니다.'],['확인 후 예약','확인한 뒤에만 예약을 전송합니다.']],
   welcome:'안녕하세요, <b>Tabi</b>예요. 일본에서 뭐가 먹고 싶으세요? 한 문장으로 말해 주세요:',
@@ -1163,7 +1190,7 @@ var EXTRA={'zh-TW':{booked:'訂位完成（體驗示範）',mapOpen:'在 Google 
   caption:'餓了嗎？說一聲就好。',skip:'跳過'},
  en:{booked:'Booking confirmed (demo)',mapOpen:'Open in Google Maps',notes:'Notes',
   phrases:["I'm Tabi!",'Hungry?','Tabetai!','I\'m awake!','Yakiniku today?','zz… oh, awake!'],
-  caption:"Hungry? Say the word.",skip:'Skip'}};
+  caption:"Hungry? Just say the word.",skip:'Skip'}};
 
 EXTRA['zh-CN']={booked:'订位完成（体验示范）',mapOpen:'在 Google Maps 打开',notes:'注意事项',
   phrases:['我是 Tabi！','想吃什么？','タベタイ！','醒来啦！','今天吃烤肉？','zz…啊，醒了！'],
