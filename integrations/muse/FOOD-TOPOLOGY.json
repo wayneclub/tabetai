@@ -1,23 +1,26 @@
 {
  "meta": {
   "name": "Tabi food topology",
-  "version": 1,
-  "purpose": "Graph of Japanese food knowledge so Tabi recommends by traversing place/date/weather/mood/context, not by reciting lists. Companion to FOOD-KNOWLEDGE.md (prose detail).",
+  "version": 2,
+  "purpose": "Graph of Japanese food knowledge so Tabi recommends by traversing place/date/weather(hot/cold/dry/humid)/season/meal-time(早上/中午/下午/晚上/宵夜)/mood/context/service-reality, not by reciting lists. Companion to FOOD-KNOWLEDGE.md (prose detail).",
   "node_types": {
    "region": 9,
    "city": 26,
    "season": 4,
-   "weather": 5,
+   "weather": 7,
    "taste": 3,
    "context": 14,
    "festival": 14,
    "theme_park": 10,
-   "dish": 64,
-   "ingredient": 30
+   "dish": 74,
+   "ingredient": 30,
+   "meal_time": 6,
+   "service": 5
   },
   "edge_types": [
    "avoid_when",
    "book_early",
+   "booking_rule",
    "festival_food",
    "from_region",
    "has_taste",
@@ -28,18 +31,26 @@
    "made_with",
    "near_city",
    "nearby_food",
+   "not_available_at",
    "occurs_in",
+   "reserve_next_day",
    "similar_to",
    "specialty_of",
    "suits",
    "suits_context",
+   "suits_meal_time",
    "suits_weather"
   ],
   "rules": [
    "Never invent temperature, festival dates, hours, or availability; verify live.",
    "Prune by rejection/allergy first (avoid_when), then score.",
    "Explain with the path in one human sentence; never mention the graph/topology to the user.",
-   "Check business hours + last order before recommending (see FOOD-KNOWLEDGE.md)."
+   "Check business hours + last order before recommending (see FOOD-KNOWLEDGE.md).",
+   "Seed humidity too: dry winter air -> steamy soupy food; humid/muggy (tsuyu/summer) -> cold, sour, spicy, refreshing; heavy oily feels worse when muggy, lead light.",
+   "Seed meal time in Japan time: breakfast light/warm, lunch best value sets, afternoon many shops in midday break (cafe/sweets), dinner main counter seating, 宵夜 late-night izakaya/ramen/yakitori/oden/yatai/gyudon.",
+   "Counter omakase / kaiseki have NO late-night (宵夜) seating: never recommend them for 宵夜/after-midnight; instead offer to book tomorrow lunch (cheaper) or dinner, and suggest a real late-night option for tonight.",
+   "Walk-in-only / queue shops: NEVER promise a seat, entry, or wait time. Say it is queue-only, sell-out/early-close risk, suggest early/off-peak arrival and a bookable backup. Only a confirmed online booking can be promised.",
+   "Verify per-shop hours, last order, closed days and booking policy; graph patterns are typical, not a guarantee for a specific shop."
   ]
  },
  "nodes": [
@@ -2267,6 +2278,258 @@
      12
     ],
     "note": null
+   }
+  },
+  {
+   "id": "weather:dry",
+   "type": "weather",
+   "label": {
+    "en": "Dry air",
+    "zh-TW": "乾燥",
+    "ja": "乾燥"
+   },
+   "attrs": {
+    "note": "Winter Pacific side / heated indoor air; throat dry, soupy and steamy food appeals"
+   }
+  },
+  {
+   "id": "weather:humid",
+   "type": "weather",
+   "label": {
+    "en": "Humid / muggy",
+    "zh-TW": "潮濕悶熱",
+    "ja": "蒸し暑い"
+   },
+   "attrs": {
+    "note": "Tsuyu rainy season and summer; appetite drops, cold/sour/spicy refreshing food appeals"
+   }
+  },
+  {
+   "id": "meal_time:breakfast",
+   "type": "meal_time",
+   "label": {
+    "en": "Breakfast (morning)",
+    "zh-TW": "早上",
+    "ja": "朝"
+   },
+   "attrs": {
+    "hours_jst": "05:00-10:30",
+    "note": "Light, warm, quick; market/hotel/ryokan breakfast, onigiri, teishoku"
+   }
+  },
+  {
+   "id": "meal_time:lunch",
+   "type": "meal_time",
+   "label": {
+    "en": "Lunch (midday)",
+    "zh-TW": "中午",
+    "ja": "昼"
+   },
+   "attrs": {
+    "hours_jst": "11:00-14:00",
+    "note": "Best value: lunch sets, sushi/kaiseki lunch courses far cheaper than dinner"
+   }
+  },
+  {
+   "id": "meal_time:afternoon",
+   "type": "meal_time",
+   "label": {
+    "en": "Afternoon snack/cafe",
+    "zh-TW": "下午茶",
+    "ja": "午後"
+   },
+   "attrs": {
+    "hours_jst": "14:00-17:00",
+    "note": "Many restaurants in midday break (中休み); cafe, sweets, kakigori, street snacks"
+   }
+  },
+  {
+   "id": "meal_time:dinner",
+   "type": "meal_time",
+   "label": {
+    "en": "Dinner (evening)",
+    "zh-TW": "晚上",
+    "ja": "夜"
+   },
+   "attrs": {
+    "hours_jst": "17:00-21:00",
+    "note": "Main seating for counter omakase/kaiseki/teppanyaki; book ahead"
+   }
+  },
+  {
+   "id": "meal_time:late_night",
+   "type": "meal_time",
+   "label": {
+    "en": "Late-night meal (宵夜)",
+    "zh-TW": "宵夜",
+    "ja": "夜食"
+   },
+   "attrs": {
+    "hours_jst": "21:00-24:00",
+    "note": "Izakaya, ramen, yakitori, oden, yatai, gyudon; counter omakase/kaiseki generally have NO late seating"
+   }
+  },
+  {
+   "id": "meal_time:after_midnight",
+   "type": "meal_time",
+   "label": {
+    "en": "After midnight",
+    "zh-TW": "深夜",
+    "ja": "深夜"
+   },
+   "attrs": {
+    "hours_jst": "00:00-05:00",
+    "note": "Station ramen, gyudon chains, izakaya chains, convenience onigiri; check last train"
+   }
+  },
+  {
+   "id": "service:counter_omakase",
+   "type": "service",
+   "label": {
+    "en": "Counter omakase seating",
+    "zh-TW": "板前料理",
+    "ja": "カウンターおまかせ"
+   },
+   "attrs": {
+    "note": "Fixed seatings, usually lunch and/or dinner only; no late-night (宵夜) seating - offer next-day lunch/dinner booking instead"
+   }
+  },
+  {
+   "id": "service:reservation_only",
+   "type": "service",
+   "label": {
+    "en": "Reservation required / course only",
+    "zh-TW": "需預約",
+    "ja": "予約必須"
+   },
+   "attrs": {
+    "note": "Do not send user as walk-in; book or offer bookable alternative"
+   }
+  },
+  {
+   "id": "service:walk_in_only",
+   "type": "service",
+   "label": {
+    "en": "Walk-in only, no reservations",
+    "zh-TW": "只能現場排",
+    "ja": "予約不可・並ぶのみ"
+   },
+   "attrs": {
+    "note": "NEVER promise a seat, wait time, or that they will get in; explain queue/sell-out risk, suggest arriving early/off-peak, give bookable backup"
+   }
+  },
+  {
+   "id": "service:queue_ticket",
+   "type": "service",
+   "label": {
+    "en": "Number ticket / queue system",
+    "zh-TW": "整理券排隊",
+    "ja": "整理券"
+   },
+   "attrs": {
+    "note": "Ticket or app queue; wait estimate is not a guarantee"
+   }
+  },
+  {
+   "id": "service:online_bookable",
+   "type": "service",
+   "label": {
+    "en": "Online bookable",
+    "zh-TW": "可網路訂位",
+    "ja": "ネット予約可"
+   },
+   "attrs": {
+    "note": "Only these can be promised after confirmed booking"
+   }
+  },
+  {
+   "id": "dish:teishoku",
+   "type": "dish",
+   "label": {
+    "en": "Teishoku set meal",
+    "zh-TW": "定食",
+    "ja": "定食"
+   }
+  },
+  {
+   "id": "dish:onigiri",
+   "type": "dish",
+   "label": {
+    "en": "Onigiri",
+    "zh-TW": "飯糰",
+    "ja": "おにぎり"
+   }
+  },
+  {
+   "id": "dish:grilled_fish",
+   "type": "dish",
+   "label": {
+    "en": "Grilled fish (shioyaki)",
+    "zh-TW": "烤魚",
+    "ja": "焼き魚"
+   }
+  },
+  {
+   "id": "dish:hiyayakko",
+   "type": "dish",
+   "label": {
+    "en": "Hiyayakko cold tofu",
+    "zh-TW": "涼拌豆腐",
+    "ja": "冷奴"
+   }
+  },
+  {
+   "id": "dish:cafe_sweets",
+   "type": "dish",
+   "label": {
+    "en": "Cafe sweets / parfait",
+    "zh-TW": "咖啡甜點",
+    "ja": "カフェスイーツ"
+   }
+  },
+  {
+   "id": "dish:bento",
+   "type": "dish",
+   "label": {
+    "en": "Bento / depachika takeout",
+    "zh-TW": "便當",
+    "ja": "弁当"
+   }
+  },
+  {
+   "id": "dish:cold_beer",
+   "type": "dish",
+   "label": {
+    "en": "Cold beer",
+    "zh-TW": "冰啤酒",
+    "ja": "冷たいビール"
+   }
+  },
+  {
+   "id": "dish:hot_sake",
+   "type": "dish",
+   "label": {
+    "en": "Hot sake",
+    "zh-TW": "熱清酒",
+    "ja": "熱燗"
+   }
+  },
+  {
+   "id": "dish:edamame",
+   "type": "dish",
+   "label": {
+    "en": "Edamame",
+    "zh-TW": "毛豆",
+    "ja": "枝豆"
+   }
+  },
+  {
+   "id": "dish:shime_ochazuke",
+   "type": "dish",
+   "label": {
+    "en": "Shime ochazuke (finishing tea rice)",
+    "zh-TW": "收尾茶泡飯",
+    "ja": "〆のお茶漬け"
    }
   }
  ],
@@ -6049,13 +6312,894 @@
    "to": "dish:ramen_shoyu",
    "rel": "similar_to",
    "weight": 0.6
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:cafe_sweets",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:bento",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:edamame",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:shime_ochazuke",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.95,
+   "note": "cold noodles cut muggy appetite loss"
+  },
+  {
+   "from": "dish:somen",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:hiyashi_chuka",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sushi",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.8,
+   "note": "vinegared rice feels refreshing in humidity"
+  },
+  {
+   "from": "dish:tantanmen",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.75,
+   "note": "spicy/sour wakes appetite, sweat it out"
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.7,
+   "note": "spice in tsuyu/summer"
+  },
+  {
+   "from": "dish:unagi",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.8,
+   "note": "summer stamina (Doyo no Ushi)"
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:edamame",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.85,
+   "note": "classic summer beer pairing"
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "cold bukkake udon"
+  },
+  {
+   "from": "dish:shabu",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "cold shabu salad"
+  },
+  {
+   "from": "dish:oden",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.95,
+   "note": "steamy broth for dry cold air"
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:shabu",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9,
+   "note": "hot dashi soothes dry throat"
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chanko",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9,
+   "note": "winter dry cold"
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.75
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "miso soup set"
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:edamame",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "grilled fish + miso soup + rice"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.75,
+   "note": "market morning"
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.55,
+   "note": "Kitakata morning ramen"
+  },
+  {
+   "from": "dish:bento",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "station ekiben"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.5,
+   "note": "market shops from ~5-6am"
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "lunch set value"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "lunch course much cheaper"
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8,
+   "note": "tendon lunch"
+  },
+  {
+   "from": "dish:unagi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.75
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "lunch kaiseki cheaper, book"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "some counters do lunch seating, book"
+  },
+  {
+   "from": "dish:hitsumabushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyutan",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8,
+   "note": "Sendai lunch set"
+  },
+  {
+   "from": "dish:cafe_sweets",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "many restaurants closed midday break"
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "summer"
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.65,
+   "note": "street snack"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.55
+  },
+  {
+   "from": "dish:bento",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "depachika picnic"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.45,
+   "note": "all-day shops only"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "main counter seating"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:shabu",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:oden",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "counter tempura dinner"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "winter"
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "summer first drink とりあえず生"
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "shime ramen after drinking"
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:gyokai_ramen",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:oden",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yatai",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "Fukuoka stalls"
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "chains late"
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:shime_ochazuke",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "light finish"
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "some late shops, verify"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.5,
+   "note": "late branches only, verify"
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "24h chains"
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "station-area late shops"
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "chains only, verify"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "convenience store"
+  },
+  {
+   "from": "dish:yatai",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "Fukuoka, verify hours"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "counter omakase has no 宵夜 seating; fixed lunch/dinner seatings only - offer next-day booking"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "no after-midnight counter seating"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:breakfast",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "no breakfast seating (market sushi is different)"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:afternoon",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "midday break / prep time"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "kaiseki courses end by ~21:00 last seating; no 宵夜 course"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:afternoon",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "lunch/dinner courses only"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "high-end tempura counter lunch/dinner only"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "counter sushi closed; conveyor/chain exception must be verified per shop"
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "steakhouse dinner seating, verify per shop"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "service:counter_omakase",
+   "rel": "booking_rule",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:omakase",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.95,
+   "note": "famous counters book weeks ahead"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "course, usually reservation"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.7,
+   "note": "often reservation, verify"
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "queue, ticket machine; never promise"
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "service:queue_ticket",
+   "rel": "booking_rule",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:yatai",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.95,
+   "note": "stall seats first-come"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "service:queue_ticket",
+   "rel": "booking_rule",
+   "weight": 0.8,
+   "note": "number ticket / app queue at peak"
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.6,
+   "note": "many soba shops walk-in lunch queue, verify per shop"
+  },
+  {
+   "from": "dish:udon",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.55,
+   "note": "Sanuki udon often self-service queue, verify"
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "street stall queue"
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.65,
+   "note": "market shops queue/sell out, verify"
   }
  ],
  "inference": {
   "steps": [
-   "1 Seed: extract nodes from user words - city/region/park, date->season+festival, live weather->weather node, party/context, taste words, rejections.",
+   "1 Seed: extract nodes from user words - city/region/park, date->season+festival, live weather->weather node incl. dry/humid, Japan-time meal_time （早上/中午/下午/晚上/宵夜/深夜）, party/context, taste words, rejections.",
    "2 Expand: follow edges 1-2 hops from seeds (specialty_of, in_season, suits_weather, suits_context, nearby_food, festival_food, made_with).",
-   "3 Prune: drop avoid_when matches (too oily -> rich), allergy/no-raw/vegetarian conflicts, closed/past last-order, wrong meal service.",
+   "3 Prune: drop avoid_when matches (too oily -> rich), allergy/no-raw/vegetarian conflicts, closed/past last-order, wrong meal service, not_available_at for that meal_time (omakase/kaiseki at 宵夜), and never promise walk-in-only/queue shops.",
+   "3b Service reality: if the wanted dish is not_available_at this meal_time (counter omakase/kaiseki at 宵夜), traverse reserve_next_day and offer booking tomorrow lunch/dinner + a real late-night alternative tonight. If booking_rule is walk_in_only/queue_ticket, state queue/sell-out risk plainly, no promise, offer early arrival + bookable backup.",
    "4 Score: sum edge weights x seed relevance; bonus when a dish is reached by 2+ independent paths (e.g. cold + January + solo all point to oden).",
    "5 Diversify: pick 3-4 from different branches (one light, one local specialty, one seasonal) unless user narrowed it; options widget.",
    "6 Humanize: turn the winning path into one warm sentence with a sensory detail + one question; do not list facts or temperatures like a report."
@@ -6105,6 +7249,46 @@
     ],
     "path": "kyoto+foliage -> yudofu/matsutake/kaiseki + book_early",
     "reply_style": "十一月京都楓葉正紅，晚上有點涼，湯豆腐熱熱的剛好。不過那段時間人很多，想吃名店要提早訂，我先幫你看看？"
+   },
+   {
+    "input": "晚上11點想吃板前壽司宵夜",
+    "seeds": [
+     "meal_time:late_night",
+     "dish:omakase",
+     "service:counter_omakase"
+    ],
+    "path": "omakase not_available_at late_night -> reserve_next_day lunch/dinner + tonight suits_meal_time late_night ramen/izakaya/oden",
+    "reply_style": "板前這個時間已經收了，他們只有午餐和晚餐場次，沒有宵夜場。我先幫你訂明天的午餐場（還比較便宜），今晚先吃一碗熱拉麵收尾，好嗎？"
+   },
+   {
+    "input": "這間拉麵幫我訂位，保證吃得到嗎",
+    "seeds": [
+     "dish:ramen_jiro",
+     "service:walk_in_only"
+    ],
+    "path": "booking_rule walk_in_only -> cannot promise seat/wait; queue + sell-out risk; early/off-peak + bookable backup",
+    "reply_style": "這間不能訂位，只能現場排，我沒辦法保證一定吃得到喔。熱門時段可能排很久、賣完就關。想去的話建議開店前到，我同時幫你留一間可訂位的備案，排不到就換那間。"
+   },
+   {
+    "input": "六月大阪梅雨，中午好悶想吃點什麼",
+    "seeds": [
+     "city:osaka",
+     "season:summer",
+     "weather:humid",
+     "meal_time:lunch"
+    ],
+    "path": "humid+lunch -> cold soba/udon, sushi, hiyayakko; heavy oily deprioritized; lunch set value",
+    "reply_style": "梅雨天悶到沒胃口很正常。這種中午吃冰涼的蕎麥麵或壽司最舒服，不會油膩膩的，你想吃麵還是壽司？"
+   },
+   {
+    "input": "冬天早上在市場附近",
+    "seeds": [
+     "season:winter",
+     "weather:dry",
+     "meal_time:breakfast"
+    ],
+    "path": "dry cold + breakfast -> teishoku grilled fish/miso soup, kaisendon market, onigiri",
+    "reply_style": "冬天早上乾冷，喝碗熱味噌湯配烤魚定食，整個人都醒了。市場旁邊還有海鮮丼，你想吃熱的定食還是海鮮？"
    }
   ]
  }

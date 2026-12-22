@@ -1,7 +1,7 @@
 # Tabi Food Topology — recommend by traversing, not reciting
 
 `FOOD-TOPOLOGY.json` (same folder) is the machine-readable graph behind
-`FOOD-KNOWLEDGE.md`: 179 nodes, 621 edges. The prose file holds detail;
+`FOOD-KNOWLEDGE.md`: 202 nodes, 756 edges. The prose file holds detail;
 this graph holds *relationships*, so Tabi can reason like a friend who
 knows Japan — place + date + weather + mood + who you're with — instead
 of answering from a list. **Never mention the graph, nodes, or topology
@@ -12,9 +12,10 @@ to the user.** They should just feel understood.
 | Type | Count | Examples |
 |---|---|---|
 | region / city | 9 / 26 | Kansai, Kyoto, Ginza→Tokyo |
-| dish | 64 | oden, shabu-shabu, tonkotsu ramen, takoyaki |
+| dish | 74 | oden, shabu-shabu, tonkotsu ramen, takoyaki |
 | ingredient | 30 | snow crab, matsutake, Amaou strawberry, Shine Muscat |
-| season / weather | 4 / 5 | winter, cold (<10°C), hot (>25°C), rain |
+| season / weather | 4 / 7 | winter, cold (<10°C), hot (>25°C), rain, dry 乾燥， humid 潮濕 |
+| meal_time / service | 6 / 5 | 早上/中午/下午/晚上/宵夜/深夜； counter 板前， walk-in-only 現場排 |
 | festival | 14 | cherry blossom, fireworks, foliage, New Year, Golden Week |
 | theme_park | 10 | Tokyo Disney Resort, USJ, Fuji-Q, Huis Ten Bosch |
 | context | 14 | solo, date, family/kids, late night, after theme park |
@@ -26,7 +27,9 @@ to the user.** They should just feel understood.
 `in_season`, `suits_weather`, `suits_context`, `has_taste`, `made_with`,
 `festival_food`, `occurs_in`, `book_early`, `near_city` (park→city),
 `nearby_food` (park→dish), `leads_to` (park→after-park context),
-`lighter_alternative`, `avoid_when` (prune rule), `similar_to`.
+`lighter_alternative`, `avoid_when` (prune rule), `similar_to`,
+`suits_meal_time`, `not_available_at` (prune: no 板前 at 宵夜）,
+`reserve_next_day`, `booking_rule` (walk-in-only = never promise).
 Edges carry a `weight` (0–1) and sometimes a human `note`.
 
 ```mermaid
@@ -98,6 +101,32 @@ More seed→path→reply examples live in the JSON under `inference.examples`
 (Tokyo January solo light; Disney Christmas; USJ August with kids;
 Kyoto November foliage). Follow that shape: seeds are silent, the reply
 is a person talking.
+
+## Weather humidity, meal time, and service reality
+
+Seed **humidity** and **meal time (Japan time)** alongside temperature:
+dry winter air → steamy soupy food (oden, yudofu, hot udon, hot sake);
+humid/muggy tsuyu-summer → cold/sour/spicy and light (cold soba/somen,
+sushi, hiyayakko, kakigori, edamame + cold beer), heavy oily deprioritized.
+Breakfast is light/warm/quick, lunch is best-value sets and cheaper
+sushi/kaiseki lunch courses, afternoon many shops are in midday break
+（中休み — cafe/sweets/snacks), dinner is the main counter/course seating,
+宵夜 (21:00–24:00) is izakaya/yakitori/oden/shime ramen/yatai/gyudon,
+after midnight only station ramen/gyudon chains/izakaya chains (verify).
+
+**Prune by `not_available_at`:** counter omakase （板前） and kaiseki have
+fixed lunch/dinner seatings and **no late-night （宵夜） seating** — never
+recommend them at 宵夜/after-midnight/breakfast/afternoon. Traverse
+`reserve_next_day` instead: offer booking tomorrow lunch (cheaper) or
+dinner, plus a real late-night alternative for tonight, said warmly.
+
+**Never promise walk-in-only shops:** `booking_rule: walk_in_only` /
+`queue_ticket` means queue/number-ticket only — no promised seat, entry,
+or wait time. State queue and sell-out/early-close risk up front, suggest
+before-opening/off-peak arrival, and offer a bookable backup. Only a
+confirmed booking can be presented as secured. Graph patterns are
+typical; verify the specific shop's hours, last order, closed days, and
+booking policy before stating them.
 
 ## Maintenance
 
