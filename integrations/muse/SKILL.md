@@ -5,6 +5,35 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 # Tabelog Search & Booking
 
+## Canonical flow (read first — execute, do not improvise)
+
+**`FLOW.md` (same folder) is the single authoritative end-to-end process.**
+Read it before acting and run its states in order:
+0 trigger/routing → 1 intake/memory/consent → 2 waiting line + one full
+`recommend` (no preview) → 3 batch translation + summaries → 4
+pre-presentation verification → 5 top 5 cards + options in one message
+(time-mismatch ladder) → 6 pick + slot/dietary verification → 7 collect
+once + exactly one final confirmation (guest vs member-SSO routing) →
+8 background submit + success card/record/reminders → 9 waitlist
+(upfront authorization, auto-book on opening, notify, no guarantee) →
+10 change/cancel → 11 points/history/session sync → 12 post-visit feedback.
+
+Rules that override habit and older sections below:
+
+- Do not enter a state until the previous state's gate passes; do not
+  skip states because the answer looks obvious. If this file's detail
+  sections conflict with `FLOW.md`, `FLOW.md` wins.
+- Never leave the user waiting in silence: the waiting line goes out
+  **before** background work starts (FLOW State 2).
+- Never present preview/provisional/partial cards, never fewer cards
+  than exist, and never cards before translation + verification pass —
+  the user is not the first QA pass (FLOW States 3–5).
+- A behavior change is written into `FLOW.md` + both `SKILL.md` copies +
+  flow-contract tests and pushed in the same batch; chat-only habits
+  never become the process (FLOW change control).
+
+The sections below are the detailed parameters for each FLOW state.
+
 ## Language policy (read first)
 
 - This skill, the code, and the repo docs are written in English. The user is served in the language they chat in: reply, confirm, and present cards in the user's language, with translation where it helps.
@@ -220,7 +249,7 @@ never change or ask to change it.
 
 **Start with the recommendation tool**: when the user gives only area/cuisine/date/time/party size/preferences without naming a restaurant, step one is always the `recommend` fixed pipeline producing 5 cards to pick from; never skip recommendations to ask booking details or open the browser. **Only when the user names a restaurant and clearly wants that one booked directly** skip recommendations, check it with `detail`/`vacancy`, and enter the booking flow.
 
-1. **Find restaurants (plain-HTTP background)**: the user gives an area (e.g. Ginza, Shinjuku, Namba) or keyword (a chain name, a cuisine word), optionally a genre. Use `search` (narrow by area-code path, never keyword alone mixing same-named places) for **3.6+ stars, 200+ reviews** (default; auto-relax with a note when short), pick the best 5, fetch courses/photos/reviews/menu with `card`, and present interactive info cards (original name, rating, reviews, station distance, course and price with conversion, whether the target slot is bookable, card binding, 2-3 recommended dishes, 2-3 recent-review summaries in your own words, restaurant and food photos, a pick-this-one chat button) so the user can decide quickly.
+1. **Find restaurants (FLOW States 1–5, plain-HTTP background)**: the user gives an area (e.g. Ginza, Shinjuku, Namba) or keyword (a chain name, a cuisine word), optionally a genre. Run the fixed `recommend` pipeline exactly once (it internally narrows by area-code path — never keyword alone mixing same-named places — applies **3.6+ stars, 200+ reviews** by default with noted stepwise relaxation, ranks, and generates the cards). Never assemble the top 5 manually with `search` + `card`; those commands are for named-restaurant/detail follow-ups only. Then batch-translate, verify, and present all 5 full cards + options in one message per FLOW States 3–5.
    - When threshold filtering leaves too few or none (e.g. a chain topping out at 3.45), say so and lower the threshold; never return an empty list.
    - Keyword search is Japan-wide; with an area given, add `--area` so the tool narrows by area-code path (e.g. Ginza = tokyo/A1301/A130101) and same-named places elsewhere do not mix in. When an unknown area falls back to keyword, note that same-named places may be mixed in.
    - **Landmarks map to their local area (agent's job)**: when the user names a sight/landmark (Osaka Castle, Tokyo Tower, Senso-ji, Kiyomizu-dera, Mt. Fuji…), **you** map it from geographic knowledge to its local area / nearest station and pass that as `--area` (a known area alias, a landmark alias, or an explicit Tabelog code path like `osaka/A2701/A270104`). Common sights are built in (大阪城/Osaka Castle/오사카성, 東京鐵塔, 淺草寺, 清水寺, 伏見稻荷, 嵐山, 晴空塔, 明治神宮, 築地市場, 道頓堀, 通天閣, 金閣寺, 奈良公園, 鎌倉大佛, 河口湖, 大通公園, 天神, 名古屋城, 姬路城, 嚴島神社…); the summary `query.landmark` records the mapping (landmark, area path/name, nearest station). For a sight not built in, judge the nearest station/area yourself and pass it — never pass the raw landmark name hoping keyword search sorts it out, and never invent an area code: use a known alias or a code path you verified. When presenting, say which area was searched for the landmark (e.g. "searched around 天満橋・谷町四丁目, nearest to Osaka Castle"); card walking minutes are from each restaurant's nearest station, **not** distance to the landmark — never claim ranking by landmark distance.
@@ -440,14 +469,35 @@ On cancellation or change, handle the calendar in the same flow by permission, n
 Subscription calendar (**optional advanced only, never the default**): only when the user explicitly asks for auto-syncing subscription do you set it up — booking data lives in each user's own Muse (`bin/calendar_feed.py` maintains bookings.json and renders one subscribable .ics), published to the user's own long-term stable space (same file updated in place on Google Drive/Dropbox, or a secret gist), filename carrying a random token; never an expiring temporary link, never real bookings in a public repo. Render with `--lang` set to the user's chat language. The user subscribes once via the https feed link; bookings/changes/cancellations then update and republish the same file. Warn about sync delay (Apple about hourly, Google up to about a day). The feed updates only on booking add/cancel/change; no scheduled republishing. The subscription entry is a link-button card with an https link (scheme links such as webcal:// are blocked by the Muse app's link handling), never a bare scheme link, with a copyable https URL as backup. **Do not ask every user where to host a feed** — the default flow is the .ics attachment plus the permission-based update/delete-or-remind rule above.
 Card layout, design tokens, and per-card rules are specified once in `DESIGN.md` — follow it exactly; do not restyle or re-derive from older descriptions. Favorites: heart toggle on the card (widget state `{favorites:[names], selections:{...}}`, preserve both keys when writing state); after presenting, sync favorite names with `favorite add --summary <recommend-summary.json> --rank N` (ranks 6-10 included). "Show favorites" = `favorite list`; "compare favorites" = `favorite compare --out-dir <dir> --lang <user language>`; removal via `favorite remove --index/--name`. Favorites live in `~/workspace/tabetai-favorites.json`, only in the user's own Muse, never uploaded. Before sending cards, render-check at phone width (~390px and ~358px): no horizontal overflow, buttons inside the card, expanders not breaking layout. The only card JS is the favorite heart and bookable-slot selection (widget state bridge); everything else is HTML+CSS with native details/summary expanders.
 
-## End-to-end checklist (every run, no step skipped)
+## End-to-end checklist (FLOW.md gates, every run, no state skipped)
 
-1. Load personal dietary memory (`~/workspace/tabetai-preferences.json`) and auto-apply remembered allergies/dislikes (`--allergy`/`--avoid`/`--no-raw`).
-2. Tell the user first (one short line: what + conditions), never silent waiting; update once if it runs long/retries. No preview: one background full `recommend` run, batch-translate, then present all 5 full cards together in one message → pick options (**all 5 restaurants individually as name+rating options — never omitted** — plus Compare these, Pick for me, See 6-10 if present, None/search again). Compare card only when tapped (`compare` command). No-online-booking flagged here, from the start.
-3. Pick (button or typing, incl. Pick for me): honor card-selected slot; Pick for me auto-continues to booking same turn, never stops at announcement. No-online-booking pick: say so immediately with phone, offer bookable alternative, collect nothing.
-4. Background availability/seat-only-total/seat-only-cancellation check (course only if user explicitly wants one pre-booked). Unknown ≠ full; confirmed full → nearest slots → other restaurants → waitlist monitoring (upfront auto-book consent, book on opening without re-confirming, notify after, no guarantee).
-5. Exactly one final confirmation (restaurant/date/time/party/seating/plan — seat-only by default, course only if user explicitly pre-books one/total/seat-only cancellation **and change policy/change fee**, Confirm/Not now), only after availability confirmed **and the course/menu has been re-checked against remembered allergies/dislikes** (hits resolved or explicitly accepted, Japanese note shown verbatim). No pre-check confirmation, no repeat. **Any change fee is disclosed before booking, in this confirmation — never after submission.**
-6. Submit only on explicit approval; report success card / failure / unknown proactively; calendar/tracking synced without asking; save the local booking record (`bookings add`, never uploaded) and schedule the day-before proactive reminder plus any V-point expiry reminder (30 days before expiry) without asking.
+Walk `FLOW.md` States 0–12 in order; each gate must pass before the next
+state. Condensed gate check:
+
+0. Route chosen (Tabi name / Japan signal / non-Japan hand-off); user language set.
+1. Conditions complete or assumption recorded; AYCE asked when applicable;
+   dietary memory loaded and merged; history consent state known.
+2. Waiting line sent **before** work; one full `recommend`, no preview;
+   failure = 3 attempts max, then stop and report reason + next step.
+3. All pending strings batch-translated, summaries injected, lint clean or disclosed.
+4. Pre-presentation verification passed (5 cards or honest fewer, ranking
+   unchanged, background-image photos, flags/warnings, phone-width layout).
+5. All 5 cards + full options in one message; compare/6–10 on demand only;
+   time-mismatch ladder (change time → waitlist → `--available-only` fresh top 5).
+6. Pick verified: card slot honored, Pick-for-me continues same turn,
+   no-online-booking stated with phone, slot + dietary menu re-check passed.
+7. Details collected once; duplicate check done; guest/member-SSO routing
+   decided (never Secure Vault); exactly one final confirmation approved
+   (any change fee is disclosed before booking, in this confirmation).
+8. Submitted once in background; success card + .ics/calendar + local record
+   + day-before/V-point reminders done, or failure reported with next step.
+9. Waitlist only with upfront authorization + all details; auto-book on
+   opening without re-confirming, notify after, never guarantee.
+10. Change/cancel: new secured before old cancelled; record/reminder/
+    calendar synced; result reported explicitly with calendar outcome.
+11. Points/history/session sync consent-gated, innerText data-sync,
+    visited-only history, nothing stored, stop reasons stated.
+12. Post-visit: at most one casual feedback ask, never for cancelled/future.
 
 
 Ramen cash warning: ramen shops often take cash only — warn "cash only / may be cash only — bring cash" (summary `payment.cash_warning`) when explicitly cash-only or payment unknown for ramen. Show it on the recommendation card's red Payment info row only (never the Recommended-box note) and repeat it in the final booking confirmation; never on the compare card. The compare card has no banner and no selection-reason line.

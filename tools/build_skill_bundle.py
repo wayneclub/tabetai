@@ -23,7 +23,13 @@ def build(out: Path, *, host: str) -> None:
     # Refuse to touch existing skill installs or owned data.
     out.mkdir(parents=True, exist_ok=False)
     copy2(ROOT / "LICENSE", out / "LICENSE")
-    for filename in (("SKILL.md", "DESIGN.md") if host == "muse" else ("SKILL.md",)):
+    # FLOW.md is the canonical process both hosts execute; FOOD files are
+    # referenced by both SKILL.md copies, so every bundle must carry them.
+    filenames = ("SKILL.md", "FLOW.md", "FOOD-KNOWLEDGE.md",
+                 "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json")
+    if host == "muse":
+        filenames += ("DESIGN.md",)
+    for filename in filenames:
         copy2(ROOT / "integrations" / host / filename, out / filename)
     copytree(ROOT / "src" / "tabetai", out / "lib" / "tabetai",
              ignore=ignore_patterns("__pycache__", "*.pyc"))

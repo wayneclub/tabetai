@@ -51,8 +51,11 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
   right edges/pills. Width locked to 100%, `box-sizing:border-box`,
   long names `min-width:0;overflow-wrap:anywhere`. Check ~390px and
   ~358px widths: no horizontal overflow, buttons inside the card.
-- Broken images hide themselves (`onerror` → `display:none`, hero falls
-  back to the original Tabelog image); never leave broken-image boxes.
+- Card images (hero, photo strip, menu thumbnails, compare thumbnails)
+  are CSS `background-image` from the fixed generator, never `<img>`:
+  chat widgets pre-fetch `<img>` and Tabelog/proxy downloads fail there,
+  leaving blank boxes where `onerror` never fires. Hiding a broken image
+  is not a fix. No image proxy; a missing photo omits the block.
 - No redundant text, no repeated rank/rating, no explanatory small print
   under buttons. Fixed UI text comes from the i18n dictionaries
   (zh-TW/zh-CN/en/ja/ko); restaurant names stay original; course names translated.
@@ -75,10 +78,10 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Recommendation card layout (in order)
 
-1. Hero image (640px Tabelog image used directly as `src` — no wsrv.nl
-   or other image proxy: chat widgets pre-fetch images and a failed proxy
-   leaves a blank hero where `onerror` never fires; `onerror` hides the
-   image; tap opens original).
+1. Hero image (640px Tabelog image as CSS `background-image`, fixed
+   168px height, cover/center — never `<img>`, never wsrv.nl or another
+   proxy: chat widgets pre-fetch `<img>` and the download fails there,
+   leaving a blank hero; tap opens original).
    Rank badge `#N` top-left (flame badge right after it for 500+ reviews),
    rating badge `★ 3.43` top-right — same style/height, rating shown once.
    "Excellent" (3.8+) text tag bottom-left.
@@ -130,8 +133,9 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
    within-budget = gray outline, all-you-can-eat/drink/both = outline with the correct term). Menu link
    buttons (Tabelog menu / Official menu) side by side in one row,
    outlined + underlined + ↗.
-8. "Availability" black button (`<details>`): 3 days + "more dates" for
-   the rest of 7; one row per day, date+weekday left, slot pills
+8. "Availability" black button (`<details>`): target day + next day by
+   default (7-day check on demand for a selected restaurant); one row
+   per day, date+weekday left, slot pills
    horizontally swipeable and tappable (selected = green); target day
    highlighted. **Only online-bookable places show this block**;
    non-bookable places omit it entirely (no slot chips, no label).

@@ -1,0 +1,95 @@
+"""Flow-contract tests: FLOW.md is canonical, shipped, and not contradicted.
+
+Wayne (2026-12-22): organize the complete flow, confirm it, then execute
+by the flow instead of by feel. These tests pin that contract so a later
+edit cannot silently reintroduce preview cards, silent waiting, partial
+presentation, Secure Vault login, or waitlist re-confirmation.
+"""
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MUSE = ROOT / "integrations/muse"
+DUET = ROOT / "integrations/claude-duet"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+class FlowContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.flow = read(MUSE / "FLOW.md")
+        cls.muse_skill = read(MUSE / "SKILL.md")
+        cls.duet_skill = read(DUET / "SKILL.md")
+
+    def test_flow_copies_identical(self):
+        self.assertEqual(self.flow, read(DUET / "FLOW.md"))
+
+    def test_both_skills_point_at_flow_first(self):
+        for skill in (self.muse_skill, self.duet_skill):
+            self.assertIn("Canonical flow (read first", skill)
+            self.assertIn("FLOW.md", skill)
+            self.assertLess(skill.index("Canonical flow"),
+                            skill.index("Never leave the user waiting"))
+
+    def test_flow_states_and_gates_present(self):
+        for state in range(13):
+            self.assertIn(f"## State {state} ", self.flow)
+        for gate in ("Gate:", "Forbidden at every state", "Change control",
+                     "Host gate"):
+            self.assertIn(gate, self.flow)
+
+    def test_core_rules_pinned(self):
+        required = (
+            "waiting line first, before any tool starts",
+            "No preview stage",
+            "all 5 full cards together in one message",
+            "Pre-presentation verification",
+            "background-image",
+            "Hiding a broken image is not a fix",
+            "exactly one final confirmation",
+            "seat-only by default",
+            "never pop a Secure Vault",
+            "no V points earned or",
+            "book immediately without re-confirming",
+            "cannot guarantee",
+            "recommend --available-only",
+            "3 attempts",
+            "actually visited only",
+            "secure the new",
+            "Do not send Tabi images",
+        )
+        normalized = " ".join(self.flow.lower().split())
+        for phrase in required:
+            self.assertIn(" ".join(phrase.lower().split()), normalized, phrase)
+
+    def test_no_contradictory_instructions(self):
+        design = read(MUSE / "DESIGN.md")
+        install = read(ROOT / "INSTALL.md")
+        # Broken-image hiding and <img> hero were the failed fixes.
+        self.assertNotIn("Broken images hide themselves", design)
+        self.assertNotIn("used directly as `src`", design)
+        self.assertIn("background-image", design)
+        # Tabi images are not sent in chat.
+        self.assertNotIn("sends in chat at", install)
+        # Manual search+card assembly must not return as step 1.
+        self.assertNotIn("pick the best 5, fetch courses/photos/reviews/menu with `card`",
+                         self.muse_skill)
+
+    def test_flow_ships_with_install_and_bundle(self):
+        install = read(ROOT / "INSTALL.md")
+        self.assertIn("integrations/muse/FLOW.md", install)
+        builder = read(ROOT / "tools/build_skill_bundle.py")
+        for filename in ("FLOW.md", "FOOD-KNOWLEDGE.md",
+                         "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json"):
+            self.assertIn(filename, builder)
+
+    def test_duet_read_only_gate(self):
+        self.assertIn("stops before FLOW State 7", self.duet_skill)
+        self.assertIn("stops before State 7", self.flow)
+
+
+if __name__ == "__main__":
+    unittest.main()

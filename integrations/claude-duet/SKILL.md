@@ -5,6 +5,25 @@ description: Find and compare restaurants in Japan from Tabelog, interpret nearb
 
 # Tabetai for Claude Duet
 
+## Canonical flow (read first — execute, do not improvise)
+
+**`FLOW.md` (same folder, identical to the Muse copy) is the single
+authoritative end-to-end process.** Read it before acting and run its
+states in order: 0 trigger/routing → 1 intake/memory/consent → 2 waiting
+line + one full `recommend` (no preview) → 3 batch translation +
+summaries → 4 pre-presentation verification → 5 top 5 + options in one
+message (time-mismatch ladder) → 6 pick + slot/dietary verification.
+**Host gate: Duet is read-only and stops before FLOW State 7** — never
+collect credentials or booking details for submission, never submit,
+change, or cancel; refer transactions to the official page / Muse flow.
+States 11–12 reads (points/history with consent) follow FLOW as written.
+If detail sections below conflict with `FLOW.md`, `FLOW.md` wins. A
+behavior change edits `FLOW.md` + both `SKILL.md` copies + flow-contract
+tests and pushes in the same batch; chat-only habits never become the
+process. Never leave the user waiting in silence, never present
+preview/partial/fewer-than-exist cards, and verify before presenting —
+the user is not the first QA pass.
+
 Run the bundled `bin/tabelog.py` with Python 3.12+ in an authorized execution
 environment. Start when a user gives a place in Japan and a dining request.
 Do not require a date, time, party size, or budget for recommendations.

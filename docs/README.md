@@ -1,5 +1,8 @@
 # Tabetai documentation
 
+- [Canonical flow](../integrations/muse/FLOW.md): the authoritative
+  end-to-end process (States 0–12, gates, forbidden improvisations) every
+  host agent executes; identical copy in `integrations/claude-duet/`.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
 - [Development](development/README.md): naming, tests, and documentation rules.
