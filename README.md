@@ -41,6 +41,9 @@ conversation and ask for restaurants in your language.
   seat only as the default, non smoking seats, and cancellation and
   change terms stated before you agree.
 - Change, cancel, waitlist, and favorites, handled in chat.
+- A local list of your bookings (only in your own Muse, never
+  uploaded), a reminder the day before each visit, and a heads-up
+  before your Tabelog V points expire.
 - User facing languages: Traditional Chinese, Simplified Chinese,
   English, Japanese, and Korean.
 
@@ -64,8 +67,8 @@ A few things to know before you book:
   official payment page. Never send your password, verification codes,
   or card details in chat.
 - Your booking records are private. They are never uploaded to GitHub
-  or anywhere public, and your favorites and waitlist stay in your own
-  Muse.
+  or anywhere public, and your favorites, waitlist, and local booking list stay
+  in your own Muse.
 
 Tabetai is an unofficial project and is not affiliated with Tabelog or
 Kakaku.com. The technical details are in

@@ -38,6 +38,10 @@ def vacancy(args, *, catalog: VenueCatalog):
               "booking_url": catalog.booking_link(args.url, args.locale) if args.url else None,
               "note": "A missing match, nearby slot, or failed check is not proof of no seats. "
                       "Actual slots and courses are confirmed on the official booking page."}
+    if args.people and args.people >= 9:
+        from tabetai.domain.values import large_party_feedback
+        _slots = [t for row in matches for t in row.get("available_times") or []]
+        result["large_party"] = large_party_feedback(args.people, _slots)
     days = getattr(args, "days", 1)
     if days > 1:
         first_times = sorted({t for row in matches for t in row.get("available_times") or []}) if target_id else []

@@ -128,7 +128,64 @@ def parse_points(page):
     return out
 
 
-def points(args):
+EXPIRY_SOON_DAYS = 30
+EXPIRY_URGENT_DAYS = 7
+
+
+def _expiry_alert(kind, balance, expiry, today):
+    """One expiry bucket -> proactive-reminder decision (never invented)."""
+    if not expiry:
+        return {"kind": kind, "balance": balance, "expiry": None,
+                "days_until_expiry": None, "level": "unknown",
+                "remind": False}
+    from datetime import date as _date
+    days = (_date.fromisoformat(expiry) - today).days
+    if not balance:
+        level, remind = "none", False
+    elif days < 0:
+        level, remind = "expired", True
+    elif days <= EXPIRY_URGENT_DAYS:
+        level, remind = "urgent", True
+    elif days <= EXPIRY_SOON_DAYS:
+        level, remind = "soon", True
+    else:
+        level, remind = "ok", False
+    return {"kind": kind, "balance": balance, "expiry": expiry,
+            "days_until_expiry": days, "level": level, "remind": remind,
+            "remind_from": None}
+
+
+def expiry_alerts(result, today=None):
+    """V-point expiry alerts: remind within 30 days, urgent within 7.
+
+    Wayne approved proactive expiry reminders (2026-12-22). The CLI
+    cannot poll Tabelog on its own -- it holds no session -- so the
+    agent schedules the reminder from a known expiry (this lookup, or
+    the limited-points expiry computed at booking success: the 28th
+    six months after the visit) and tells the user immediately when
+    `remind` is true. `remind_from` is 30 days before expiry.
+    """
+    from datetime import date as _date, timedelta
+    if today is None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    alerts = [
+        _expiry_alert("balance", result.get("balance"),
+                      result.get("expiry"), today),
+        _expiry_alert("limited_balance", result.get("limited_balance"),
+                      result.get("limited_expiry"), today),
+    ]
+    for a in alerts:
+        if a["expiry"]:
+            a["remind_from"] = (_date.fromisoformat(a["expiry"])
+                                - timedelta(days=EXPIRY_SOON_DAYS)).isoformat()
+    return {"today_jst": today.isoformat(), "soon_days": EXPIRY_SOON_DAYS,
+            "urgent_days": EXPIRY_URGENT_DAYS,
+            "remind": any(a["remind"] for a in alerts), "alerts": alerts}
+
+
+def points(args, today=None):
     """CLI entry: `points [--cookie-file F | --html-file F]`."""
     page = None
     if getattr(args, "html_file", None):
@@ -150,6 +207,7 @@ def points(args):
                    "guide_url": GUIDE_URL,
                    "note": "1 pt = ¥1 on Tabelog bookings; limited points "
                            "expire on the 28th six months after the visit"})
+    result["expiry_alerts"] = expiry_alerts(result, today)
     if result["balance"] is None:
         result["parse_warning"] = ("balance not found on the page; layout may "
                                    "have changed -- do not invent a balance")

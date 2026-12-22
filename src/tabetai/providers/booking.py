@@ -36,6 +36,7 @@ import urllib.parse
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from tabetai.domain.values import large_party_feedback  # re-exported
 from tabetai.providers.points import _cookie_header
 
 BASE = "https://tabelog.com"
@@ -161,6 +162,7 @@ def form_precheck(form_url, cookie=None):
     return result
 
 
+
 def booking_check(args):
     """CLI entry: `booking-check --url/--id --date [--time] --people`."""
     from tabetai.providers.tabelog import rst_id as _rst_id
@@ -185,6 +187,9 @@ def booking_check(args):
                  "(SSO/email code), card/3D Secure and the final submit "
                  "happen in the user's browser at form_url."),
     }
+    feedback = large_party_feedback(people, slots)
+    if feedback:
+        result["large_party"] = feedback
     if slot and slot.get("form_url"):
         cookie = _cookie_header(getattr(args, "cookie_file", None))
         result["form"] = form_precheck(slot["form_url"], cookie or None)

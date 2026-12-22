@@ -17,7 +17,7 @@ from tabetai.providers.booking import booking_check
 from tabetai.application.recommendation import (RecommendFailed, recommend,
                                                 recommend_with_retry)
 from tabetai.application.snapshot import run_search
-from tabetai.application.workspace import favorite, waitlist
+from tabetai.application.workspace import bookings, favorite, waitlist
 
 
 def main():
@@ -139,6 +139,15 @@ def main():
     wc = wsub.add_parser("check"); wc.add_argument("--index", type=int)
     wr = wsub.add_parser("remove"); wr.add_argument("--index", type=int); wr.add_argument("--name")
 
+    bk = sub.add_parser("bookings", help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove; day-before reminder on by default")
+    bk.add_argument("--file", help="bookings file path (default ~/workspace/tabetai-bookings.json)")
+    bsub = bk.add_subparsers(dest="bookings_cmd", required=True)
+    ba = bsub.add_parser("add"); ba.add_argument("--booking-json", help="success-card booking JSON file"); ba.add_argument("--name"); ba.add_argument("--url"); ba.add_argument("--date"); ba.add_argument("--time"); ba.add_argument("--people", type=int); ba.add_argument("--booking-number"); ba.add_argument("--status", choices=["confirmed", "cancelled", "completed", "no_show"])
+    bl = bsub.add_parser("list"); bl.add_argument("--upcoming", action="store_true")
+    br = bsub.add_parser("reminders"); br.add_argument("--within-days", type=int, default=0, help="also return day-before reminders due within N days (for scheduling ahead)"); br.add_argument("--mark", action="store_true", help="record due reminders as sent so they are not repeated"); br.add_argument("--include-sent", action="store_true")
+    bu = bsub.add_parser("update"); bu.add_argument("--index", type=int); bu.add_argument("--booking-number"); bu.add_argument("--booking-json"); bu.add_argument("--date"); bu.add_argument("--time"); bu.add_argument("--people", type=int); bu.add_argument("--status", choices=["confirmed", "cancelled", "completed", "no_show"])
+    brm = bsub.add_parser("remove"); brm.add_argument("--index", type=int); brm.add_argument("--booking-number"); brm.add_argument("--name")
+
     pt = sub.add_parser("points", help="Tabelog V-point balance/expiry/history over plain HTTP (needs the user's own session cookie via TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored)")
     pt.add_argument("--cookie-file", help="local cookie file (Netscape format or raw Cookie header) from the user's own logged-in Tabelog session")
     pt.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
@@ -220,6 +229,7 @@ def main():
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
         "success-card": success_card, "points": points, "booking-check": booking_check,
+        "bookings": bookings,
     }[args.cmd]
     try:
         print(json.dumps(fn(args), ensure_ascii=False, indent=2))
