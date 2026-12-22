@@ -7,7 +7,7 @@ import re
 import urllib.parse
 
 from tabetai.localization.i18n import _t
-from tabetai.presentation.muse.assets import render_template
+from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _tel_html
 
 
@@ -248,11 +248,11 @@ def render_success_card(args, b):
     Missing calendar data fails loudly."""
     _check_translated(args, b)
     row = ('display:flex;justify-content:space-between;align-items:flex-start;'
-           'gap:16px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;'
+           'gap:16px;padding:9px 0;border-bottom:1px solid var(--c-line);font-size:14px;'
            'line-height:1.55;box-sizing:border-box;width:100%')
     def info_row(label, value_html, last=False):
         if not value_html: return ""
-        st = row.replace("border-bottom:1px solid #f0f0f0;", "") if last else row
+        st = row.replace("border-bottom:1px solid var(--c-line);", "") if last else row
         # Every row aligns the same way: label left, value right-aligned,
         # including long values (cancellation/change policy, address,
         # course). Long values wrap inside the right column; they never
@@ -262,11 +262,11 @@ def render_success_card(args, b):
         # explicit newlines break lines (e.g. cancellation split per
         # deadline, each line right-aligned).
         value_html = value_html.replace("\n", "<br>")
-        return (f'<div style="{st}"><span style="color:#888;flex:0 0 84px;'
+        return (f'<div style="{st}"><span style="color:var(--c-muted);flex:0 0 84px;'
                 f'overflow-wrap:anywhere">{_esc(label)}</span>'
                 f'<b style="flex:1 1 auto;min-width:0;text-align:right;'
                 f'overflow-wrap:anywhere;word-break:break-word">{value_html}</b></div>')
-    red = lambda x: f'<span style="color:#c0392b;font-weight:700">{_esc(x)}</span>'
+    red = lambda x: f'<span style="color:var(--c-bad);font-weight:700">{_esc(x)}</span>'
     maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" +
         urllib.parse.quote_plus(b.get("name") or ""))
     rows = "".join([
@@ -289,15 +289,15 @@ def render_success_card(args, b):
                  "；".join(red(x) for x in ([b["house_rules"]] if isinstance(b.get("house_rules"), str) else (b.get("house_rules") or [])))),
         info_row(_t(args, "dining_time"), _esc(b.get("dining_duration"))),
         info_row(_t(args, "address"),
-                 f'<a href="{_esc(maps_url)}" target="_blank" style="color:#1a1a1a;text-decoration:underline;text-underline-offset:3px">{_esc(b.get("address"))}</a>'
+                 f'<a href="{_esc(maps_url)}" target="_blank" style="color:var(--c-ink);text-decoration:underline;text-underline-offset:3px">{_esc(b.get("address"))}</a>'
                  if b.get("address") else ""),
         info_row(_t(args, "phone"), _tel_html(b.get("phone")) or "", last=True),
     ])
     cal = _calendar_links(b)
     cal_html = ""
     if cal:
-        btn = ('flex:1;text-align:center;border:1px solid #ccc;border-radius:12px;'
-               'padding:11px 0;font-size:14px;color:#1a1a1a;text-decoration:none;'
+        btn = ('flex:1;text-align:center;border:1px solid var(--c-line);border-radius:12px;'
+               'padding:11px 0;font-size:14px;color:var(--c-ink);text-decoration:none;'
                'background:transparent;font-family:inherit;cursor:pointer;'
                'box-sizing:border-box')
         # Both buttons, equal width, all plain https links
@@ -323,18 +323,18 @@ def render_success_card(args, b):
         # buttons (no Microsoft 365 twin link, no subscription /
         # attachment / sign-in hints on the card; real-device
         # feedback). Those explanations belong in the chat message.
-        cal_html = (f'<div style="font-size:12px;color:#888;margin:16px 0 8px">{_t(args, "add_calendar")}</div>'
+        cal_html = (f'<div style="font-size:12px;color:var(--c-muted);margin:16px 0 8px">{_t(args, "add_calendar")}</div>'
                     f'<div style="display:flex;gap:8px">{links}</div>'
                     )
     notes_html = ""
     if b.get("notes"):
         items = "<br>".join("・" + re.sub(r"!!(.+?)!!",
-            r'<span style="color:#c0392b;font-weight:700">\1</span>',
+            r'<span style="color:var(--c-bad);font-weight:700">\1</span>',
             re.sub(r"\*\*(.+?)\*\*",
-            r'<span style="font-weight:800;background:linear-gradient(transparent 58%,#f7e08a 58%)">\1</span>',
+            r'<span style="font-weight:800;background:linear-gradient(transparent 58%,var(--c-hl) 58%)">\1</span>',
             _esc(n))) for n in ([b["notes"]] if isinstance(b["notes"], str) else b["notes"]))
-        notes_html = (f'<div style="background:#eef2ef;border-radius:12px;padding:12px;'
-                      f'margin-top:16px;font-size:12px;color:#555;line-height:1.7">'
+        notes_html = (f'<div style="background:var(--c-accent-bg);border:1px solid var(--c-line);border-radius:12px;padding:12px;'
+                      f'margin-top:16px;font-size:12px;color:var(--c-ink);line-height:1.7">'
                       f'{_t(args, "notes")}<br>{items}</div>')
     gloss = " ・ ".join(x for x in [b.get("name_gloss"),
                      (f'★ {b["rating"]}' if b.get("rating") else None)] if x)
@@ -350,6 +350,7 @@ def render_success_card(args, b):
                  f'white-space:nowrap">'
                  f'<b style="letter-spacing:.5px">{_esc(b["booking_number"])}</b></div>')
     return render_template("receipt.html",
+        card_css=CARD_CSS,
         booking_badge=badge,
         status_label=_t(args, 'booked'),
         venue_name=_esc(b.get('name')),

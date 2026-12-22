@@ -82,7 +82,7 @@ def _house_rules_html(args, rules):
     for ru in rules:
         label = _esc(_t(args, ru["label_key"]))
         if ru["level"] == "restriction":
-            parts.append(f'<span style="color:#c0392b;font-weight:700">{label}</span>')
+            parts.append(f'<span style="color:var(--c-bad);font-weight:700">{label}</span>')
         else:
             parts.append(label)
     return "；".join(parts)
@@ -256,9 +256,9 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # a card is required, confirmed at booking" -- never as a settled
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
-        (_t(args, "booking"), f'<span style="color:#c0392b;font-weight:700">{_esc(_t(args, "no_online_booking"))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
-        (_t(args, "service_charge"), (f'<span style="color:#c0392b;font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
-        (_t(args, "payment"), (f'<span style="color:#c0392b;font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
+        (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "no_online_booking"))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
+        (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
+        (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
         (_t(args, "rules"), _house_rules_html(args, _rules)),
         (_t(args, "warning"), _esc("；".join(x for x in [] +
             [_t(args, "allergy_seafood" if _aw["level"] == "category" else "allergy_warn", food=_food_label(args, _aw["allergen"], _aw["label"]))
