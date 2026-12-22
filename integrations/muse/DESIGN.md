@@ -41,39 +41,23 @@ today marked with a small orange dot, selected day an orange gradient
 circle. Controls are two glass cards: a time trigger opening a floating
 glass popover (3-column lunch/dinner half-hour slot grid, selected slot
 an orange pill, closes on selection or outside tap) and a people
-stepper (− / +, 1–12; 9+ shows the phone-booking hint). The full-width
-CTA is idle glass ("select a date first") until a date is chosen, then
-orange with the localized summary; tapping it saves
-`{date, time, people, confirmed:true, confirmed_at}` via the widget
-state bridge (other keys preserved; any later change clears
-`confirmed` and `confirmed_at`) and shows
-the confirmation state: first a loading state (orange liquid-glass
-spinner, localized `picker_loading` "checking availability…",
-summary, edit button) so the widget never looks frozen while the
-agent checks, settling ~10s after the press — or immediately on
-re-render with an older confirmation — to the check icon +
-locked-in summary. The agent cannot write widget state, so the
-timing contract is: ~5s watcher poll + immediate chat
-acknowledgement inside the ~10s spinner window; the chat reply,
-not the spinner, is the real completion signal, and the spinner
-must not outlive it by more than a few seconds. No observer
-channel exists to stop it exactly on completion (bridge is
-get/set-state only; `widget.state`/`muse.db` read-only; no
-agent→widget push in host docs; no private update-in-place
-status endpoint, and booking details must never be published to
-one; a Space backend could be polled but the picker is an
-in-chat widget, not a Space). Edit works
-during and after loading, returning to the calendar with
-selections intact; changing a value clears `confirmed`, and
-re-pressing the CTA is a new confirmation the watcher reports. Every button gives tap feedback (day
-hover/active scale, slot/stepper/nav active states, CTA hover lift +
-active scale); the popover is positioned against the full controls
-row, never squeezed into the half-width time column. The bridge
-has no send-message API, so the agent watches the widget state in
-the background (~5s polls, 15-minute bound; FLOW State 7) and
-acts on `confirmed:true` without an extra tap; the confirm option
-is only a fallback. Typed date/time/party remains equally
-accepted and wins over the watcher.
+stepper (− / +, 1–12; 9+ shows the phone-booking hint), and a
+glass summary line showing the current selection ("select a date
+first" until a date is chosen). There is no in-picker CTA,
+confirm view, or spinner: the bridge is `getState`/`setState`
+only with agent-side read-only access, widget `fetch()` to
+external HTTPS is blocked, and no agent→widget push/observer
+exists (verified live 2026-12-22; a Space backend could be
+polled but the picker is an in-chat widget, not a Space), so an
+in-widget button can neither trigger nor observe the agent.
+Every change saves `{date, time, people}` via the widget state
+bridge (other keys preserved); the trigger is the chat options
+button under the picker, and the agent's acknowledgement
+message is the loading signal. Every control gives tap feedback
+(day hover/active scale, slot/stepper/nav active states); the
+popover is positioned against the full controls row, never
+squeezed into the half-width time column. Typed date/time/party
+remains equally
 All picker strings are localized in the five languages via
 `strings.json` (`picker_*` keys, parity-tested); month title and CTA
 date use `Intl.DateTimeFormat` per language. No external CDN, fonts,

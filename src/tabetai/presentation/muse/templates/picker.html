@@ -106,33 +106,12 @@ font-size:14px;font-weight:600;cursor:pointer;padding:0;display:flex;align-items
 .pk-step-btn:disabled{opacity:.3;cursor:default}
 .pk-nine{margin:-4px 0 10px;font-size:12px;font-weight:700;color:var(--c-warn);text-align:center}
 .pk-nine[hidden]{display:none}
-.pk-cta{width:100%;border:0;border-radius:16px;padding:14px 16px;font:inherit;font-size:14.5px;font-weight:600;
-display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .26s,box-shadow .26s}
-.pk-cta.idle{background:var(--pk-control);box-shadow:var(--pk-control-shadow);color:var(--c-muted);cursor:not-allowed}
-.pk-cta.active{background:linear-gradient(135deg,#ff853d,#ff6314 55%,#eb5008);color:#fff;cursor:pointer;
-box-shadow:0 12px 28px -6px rgba(255,102,20,.52),inset 0 1.5px 1px rgba(255,255,255,.52),inset 0 -2px 4px rgba(160,42,0,.24)}
-.pk-cta.active:hover{transform:translateY(-1px);
-box-shadow:0 16px 34px -6px rgba(255,102,20,.65),inset 0 1.5px 2px rgba(255,255,255,.68)}
-.pk-cta.active:active{transform:scale(.985)}
-@media (min-width:400px){.pk{padding:24px}}
-.pk-confirm{padding:16px 0 8px;text-align:center}
-.pk-confirm[hidden]{display:none}
-.pk-check{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;
-background:rgba(16,185,129,.15);color:#10b981;display:flex;align-items:center;justify-content:center}
-.pk-confirm h3{margin:0 0 4px;font-size:16px;font-weight:700}
-.pk-confirm-summary{margin:0 0 16px;font-size:14px;color:var(--c-muted);font-variant-numeric:tabular-nums}
-.pk-edit{width:100%;border:0;border-radius:16px;padding:12px 16px;font:inherit;font-size:14px;font-weight:600;
-background:var(--pk-control);box-shadow:var(--pk-control-shadow);color:var(--c-ink);cursor:pointer;
--webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:background .22s,transform .15s}
-.pk-edit:hover{background:var(--pk-control-hover)}
-.pk-edit:active{transform:scale(.985)}
-.pk-spinner{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;
+.pk-summary{margin-top:2px;padding:10px 14px;border-radius:14px;text-align:center;
 background:var(--pk-control);box-shadow:var(--pk-control-shadow);
 -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-border:3px solid rgba(255,107,26,.22);border-top-color:#ff6314;
-animation:pk-spin .8s linear infinite}
-.pk-spinner[hidden],.pk-check[hidden]{display:none}
-@keyframes pk-spin{to{transform:rotate(360deg)}}
+font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pk-summary.idle{color:var(--c-muted);font-weight:500}
+@media (min-width:400px){.pk{padding:24px}}
 </style><div class="pk-wrap"><div class="card pk-card"><div class="pk" data-tabetai-picker="1">
 <div class="pk-head"><div class="pk-title"><h2>${header_name}</h2>${rating_pill}</div><div class="pk-meta">${meta_label}</div></div>
 <div class="pk-divider"></div>
@@ -147,27 +126,19 @@ animation:pk-spin .8s linear infinite}
 <div class="pk-popover" id="pk-popover" hidden><div class="pk-pop-title">${time_title}</div><div class="pk-pop-scroll" id="pk-slots"></div></div>
 </div>
 <div class="pk-nine" id="pk-nine" hidden>${nine_note}</div>
-<button type="button" class="pk-cta idle" id="pk-cta" disabled></button>
-</div>
-<div class="pk-confirm" id="pk-confirm" hidden aria-live="polite">
-<div class="pk-spinner" id="pk-spinner" hidden></div>
-<div class="pk-check" id="pk-check"><svg width="24" height="24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-<h3 id="pk-confirm-title">${confirm_title}</h3>
-<p class="pk-confirm-summary" id="pk-confirm-summary"></p>
-<button type="button" class="pk-edit" id="pk-edit">${edit_label}</button>
+<div class="pk-summary idle" id="pk-summary" aria-live="polite"></div>
 </div>
 </div></div></div>
 <script>(function(){
 var TODAY="${today}",LANG="${lang}";
-var defaults={date:"${default_date}"||null,time:"${default_time}",people:${default_people},confirmed:false,confirmed_at:null};
+var defaults={date:"${default_date}"||null,time:"${default_time}",people:${default_people}};
 var weekdays=${weekdays_json},strings=${strings_json};
 var lunch=${lunch_json},dinner=${dinner_json};
-var state={date:defaults.date,time:defaults.time,people:defaults.people,confirmed:false,confirmed_at:null};
+var state={date:defaults.date,time:defaults.time,people:defaults.people};
 try{var saved=window.hatchWidget.getState(defaults)||{};
   if(saved.date&&saved.date>=TODAY)state.date=saved.date;
   if(saved.time&&(lunch.indexOf(saved.time)>=0||dinner.indexOf(saved.time)>=0))state.time=saved.time;
   if(saved.people)state.people=Math.min(12,Math.max(1,parseInt(saved.people,10)||defaults.people));
-  if(saved.confirmed&&state.date){state.confirmed=true;state.confirmed_at=saved.confirmed_at||null;}
 }catch(e){}
 var view=(state.date||TODAY).slice(0,7);
 var minMonth=TODAY.slice(0,7);
@@ -175,8 +146,7 @@ var maxDate=new Date(parseInt(TODAY.slice(0,4),10),parseInt(TODAY.slice(5,7),10)
 var maxMonth=maxDate.getFullYear()+"-"+("0"+(maxDate.getMonth()+1)).slice(-2);
 function pad(n){return ("0"+n).slice(-2);}
 function save(){try{var v=window.hatchWidget.getState(defaults)||{};
-  v.date=state.date;v.time=state.time;v.people=state.people;v.confirmed=state.confirmed;v.confirmed_at=state.confirmed_at;
-  window.hatchWidget.setState(v);}catch(e){}}
+  v.date=state.date;v.time=state.time;v.people=state.people;  window.hatchWidget.setState(v);}catch(e){}}
 function peopleText(){return state.people===1?strings.picker_people_one
   :strings.picker_people_format.replace("{n}",String(state.people));}
 function fmtDate(iso){var p=iso.split("-");
@@ -212,16 +182,16 @@ function renderControls(){
   document.getElementById("pk-minus").disabled=state.people<=1;
   document.getElementById("pk-plus").disabled=state.people>=12;
   document.getElementById("pk-nine").hidden=state.people<9;
-  var cta=document.getElementById("pk-cta");
-  if(!state.date){cta.disabled=true;cta.className="pk-cta idle";
-    cta.textContent=strings.picker_cta_idle;}
-  else{cta.disabled=false;cta.className="pk-cta active";
-    cta.textContent=(state.confirmed?"\u2713 ":"")+strings.picker_cta
+  var sum=document.getElementById("pk-summary");
+  if(!state.date){sum.className="pk-summary idle";
+    sum.textContent=strings.picker_cta_idle;}
+  else{sum.className="pk-summary";
+    sum.textContent=strings.picker_selected
       .replace("{date}",fmtDate(state.date)).replace("{time}",state.time)
-      .replace("{people}",peopleText());}
+      .replace("{people}",String(state.people));}
 }
 function render(){renderCalendar();renderSlots();renderControls();}
-function changed(){state.confirmed=false;state.confirmed_at=null;save();render();}
+function changed(){save();render();}
 function shiftMonth(delta){var y=parseInt(view.slice(0,4),10),m=parseInt(view.slice(5,7),10)-1+delta;
   var d=new Date(y,m,1);view=d.getFullYear()+"-"+pad(d.getMonth()+1);renderCalendar();}
 var popover=document.getElementById("pk-popover"),trigger=document.getElementById("pk-time-trigger");
@@ -243,42 +213,11 @@ document.getElementById("pk-minus").addEventListener("click",function(){
   if(state.people>1){state.people--;changed();}});
 document.getElementById("pk-plus").addEventListener("click",function(){
   if(state.people<12){state.people++;changed();}});
-function fmtFullDate(iso){var p=iso.split("-");
-  try{return new Intl.DateTimeFormat(LANG,{year:"numeric",month:"numeric",day:"numeric"})
-    .format(new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)));}
-  catch(e){return iso;}}
-var settleTimer=null;
-function settleConfirm(){settleTimer=null;
-  document.getElementById("pk-spinner").hidden=true;
-  document.getElementById("pk-check").hidden=false;
-  document.getElementById("pk-confirm-title").textContent=
-    strings.picker_confirm_title;}
-function showConfirm(){if(!state.date)return;
-  document.getElementById("pk-confirm-summary").textContent=
-    strings.picker_confirm_summary.replace("{date}",fmtFullDate(state.date))
-    .replace("{time}",state.time).replace("{people}",peopleText());
-  document.getElementById("pk-main").hidden=true;
-  document.getElementById("pk-confirm").hidden=false;
-  var age=state.confirmed_at?Date.now()-state.confirmed_at:Infinity;
-  if(age<10000){document.getElementById("pk-spinner").hidden=false;
-    document.getElementById("pk-check").hidden=true;
-    document.getElementById("pk-confirm-title").textContent=
-      strings.picker_loading;
-    if(settleTimer)clearTimeout(settleTimer);
-    settleTimer=setTimeout(settleConfirm,10000-age);}
-  else settleConfirm();}
-document.getElementById("pk-cta").addEventListener("click",function(){
-  if(!state.date)return;state.confirmed=true;state.confirmed_at=Date.now();save();renderControls();showConfirm();});
-document.getElementById("pk-edit").addEventListener("click",function(){
-  if(settleTimer){clearTimeout(settleTimer);settleTimer=null;}
-  document.getElementById("pk-confirm").hidden=true;
-  document.getElementById("pk-main").hidden=false;});
 document.addEventListener("hatch-widget-state",function(ev){
   var s=ev.detail&&ev.detail.state;if(!s)return;
   if(s.date&&s.date>=TODAY){state.date=s.date;view=s.date.slice(0,7);}
   if(s.time)state.time=s.time;
   if(s.people)state.people=Math.min(12,Math.max(1,parseInt(s.people,10)||state.people));
-  if(typeof s.confirmed==="boolean"){state.confirmed=s.confirmed&&!!state.date;state.confirmed_at=state.confirmed?(s.confirmed_at||state.confirmed_at):null;}
   render();});
-save();render();if(state.confirmed)showConfirm();
+save();render();
 })();</script>

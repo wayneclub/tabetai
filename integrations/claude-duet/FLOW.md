@@ -229,76 +229,34 @@ default stated, dietary re-check passed or explicitly accepted.
    plain-text question, when the host can show it: on Muse run
    `tabelog.py picker --lang <lang> --name <restaurant> --rating <r>
    --out <dir>/picker.html` (fixed generator; liquid-glass calendar,
-   time-slot popover, people stepper, past dates disabled in Japan
-   time), present it via `widget.create_html_file_widget` with one
-   confirm option via `muse.create_options` (e.g. 「選好了，查位子」)
-   as a fallback only, and immediately start the picker watcher
-   below so the CTA press alone moves the flow — the user never has
-   to type the date or tap anything else. Typed date/time/party in
-   chat is equally accepted; never block or nag a user who just
-   types it. Party 9+ from the picker triggers the phone-booking
-   rule. On Claude Duet (no Muse widgets) ask in text or its
-   native UI.
-
-   **Picker watcher (CTA press → agent acts).** The widget bridge
-   exposes only `getState`/`setState` — no send-message/trigger API
-   (verified live 2026-12-22); the CTA only saves
-   `{date, time, people, confirmed:true, confirmed_at}` to widget
-   state and never messages the agent by itself. So right after
-   presenting the picker, spawn one background watcher subagent
-   (never stack duplicates for one picker; skip it when
-   date/time/party are already known) that polls that widget's
-   state every ~5 seconds for up to 15 minutes: `widget.state`
-   by widget id where that tool exists, else `muse.db` on
-   `runtime.widgets` (`state_bundle_json`, `state_version`,
-   `state_updated_at_ms`; schema:
-   `/opt/muse/skills/muse_db/references/tables/runtime.widgets.md`).
-   Timing contract (the agent cannot write widget state, so the
-   spinner cannot be stopped by the reply itself): the picker
-   confirm view shows a loading state the moment the CTA is
-   pressed (spinner + localized "checking availability…" +
-   summary + edit button) and settles to the locked-in check
-   ~10s after the press, or immediately on re-render with an
-   older confirmation. The ~5s watcher poll plus the agent's
-   immediate acknowledgement put a chat reply in front of the
-   user inside that window, so the spinner never outlives the
-   reply by more than a few seconds and the widget never looks
-   frozen; the chat reply is the real completion signal. There is
-   no true observer channel to stop the spinner on completion:
-   the bridge is only `getState`/`setState`, `widget.state` and
-   `muse.db` are read-only, and no supported agent→widget push
-   exists (checked against host docs 2026-12-22); an external
-   status endpoint would need an update-in-place, CORS-readable,
-   private store the host does not provide, and publishing
-   booking details to one is forbidden. The short settle timer
-   plus immediate acknowledgement is the honest fallback — the
-   loading copy promises checking, never exact completion. The
-   edit button works during and after loading: it returns to the
-   calendar with the previous selections intact, any change
-   clears `confirmed`/`confirmed_at`, and pressing the CTA again
-   is a new confirmation. On `confirmed:true` the
-   watcher reports `{date, time, people, confirmed_at}` and the
-   main agent's first visible action is a short acknowledgement
-   naming the request (e.g. 「收到，韻松亭 1月14日 12:00 1位，
-   我查一下」) — never silent querying — then proceeds at once, in
-   the same flow, with no extra tap: State 6
-   vacancy/`booking-check` for
-   the picked restaurant and slot, then the normal ladder
-   (nearest slots → other restaurants → waitlist offer), then the
-   rest of this state and the one final confirmation. The watcher
-   does not stop at the first confirmation: it keeps polling for
-   the whole window and reports each new confirmation whose
-   `{date, time, people}` differs from the last acted-on one
-   (edit + re-press is a new action the agent must act on);
-   identical re-presses are deduped, keyed on widget id +
-   `confirmed_at` + values (fallback: `state_version`). Typed
-   date/time/party wins and ends the watch: cancel or ignore the
-   watcher, and stale confirmations are ignored. On timeout the
-   watcher ends silently — no nagging message; the confirm
-   option and typed input remain as fallbacks. Cost: at most
-   ~180 tiny state reads per picker (5s × 15 min); that bounded
-   poll is the price of the press-to-act experience, so never
-   widen the window or interval silently. Then collect the
+   time-slot popover, people stepper, summary line, past dates
+   disabled in Japan time), present it via
+   `widget.create_html_file_widget`, and put one trigger option
+   under it via `muse.create_options` (e.g. 「選好了，查位子」).
+   The picker only selects: every change saves
+   `{date, time, people}` to widget state, and the summary line
+   shows the current selection. There is deliberately no
+   in-picker CTA, confirm view, or spinner: the widget bridge
+   exposes only `getState`/`setState` with agent-side read-only
+   access (`widget.state`/`muse.db`), widget `fetch()` to
+   external HTTPS is blocked, and no agent→widget push exists
+   (all verified live 2026-12-22), so an in-widget button cannot
+   trigger or observe the agent — the chat options button is the
+   reliable trigger. On its tap, read `{date, time, people}` via
+   `widget.state` (if no date is selected yet, ask for one with
+   the picker still shown), send a short acknowledgement naming
+   the request first (e.g. 「收到，韻松亭 1月14日 12:00 1位，
+   我查一下」) — that message is the loading signal, never silent
+   querying — then proceed at once: State 6
+   vacancy/`booking-check` for the picked restaurant and slot,
+   then the normal ladder (nearest slots → other restaurants →
+   waitlist offer), then the rest of this state and the one final
+   confirmation. No background watcher/polling in the standard
+   flow. Typed date/time/party in chat is equally accepted; never
+   block or nag a user who just types it. Party 9+ from the
+   picker triggers the phone-booking rule. On Claude Duet (no
+   Muse widgets) ask in text or its native UI.
+   Then collect the
    rest: party makeup (adults/children/ages/stroller), name + katakana
    reading, reachable phone, email (guest), seating (non-smoking by
    default), notes, occasion (asked every time), allergies/dislikes,

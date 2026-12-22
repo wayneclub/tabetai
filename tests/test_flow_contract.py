@@ -135,51 +135,31 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("Muse-only widget UI", self.duet_skill)
         self.assertIn("liquid-glass tokens", design)
         self.assertIn("blur(40px)", design)
-        self.assertIn("confirmed:true", design)
+        self.assertIn("summary line", design)
 
-    def test_picker_watcher_contract(self):
-        # Wayne (2026-12-22): pressing the picker CTA must make the
-        # agent act directly. The bridge has no send-message API
-        # (verified live), so a bounded background watcher polls the
-        # widget state; typed input wins; timeout stays silent.
+    def test_picker_options_trigger_contract(self):
+        # Wayne (2026-12-22): no in-picker CTA — bridge is
+        # getState/setState only, widget fetch() is blocked, no
+        # agent->widget push (all verified live). The chat options
+        # button under the picker is the trigger; no watcher.
         booking = read(MUSE / "references" / "booking.md")
         design = read(MUSE / "DESIGN.md")
         for name, doc in (("SKILL.md", self.muse_skill),
                           ("FLOW.md", self.flow),
                           ("references/booking.md", booking)):
-            self.assertIn("watcher", doc, name)
-            self.assertIn("15 min", doc, name)
-        for marker in ("Picker watcher (CTA press",
+            self.assertIn("tabelog.py picker", doc, name)
+            self.assertIn("widget.state", doc, name)
+        for marker in ("no\n   in-picker CTA, confirm view, or spinner",
                        "only `getState`/`setState`",
-                       "no send-message/trigger API",
-                       "every ~5 seconds for up to 15 minutes",
-                       "runtime.widgets",
-                       "state_bundle_json",
-                       "confirmed_at",
-                       "wins and ends the watch",
-                       "watcher ends silently",
-                       "~180 tiny state reads",
-                       "Timing contract",
-                       "keeps polling for",
-                       "differs from the last acted-on one",
-                       "identical re-presses are deduped"):
+                       "external HTTPS is blocked",
+                       "chat options button is the\n   reliable trigger",
+                       "No background watcher/polling",
+                       "that message is the loading signal",
+                       "never silent"):
             self.assertIn(marker, self.flow, marker)
-        self.assertIn("confirmed_at", booking)
-        self.assertIn("confirmed_at", design)
-        self.assertIn("no extra tap", self.muse_skill)
-        # Never claim the widget button itself messages the agent.
-        self.assertIn("never messages the agent", self.flow)
-        # Loading state + acknowledgement: never silent querying,
-        # never a frozen-looking widget between press and reply.
-        for marker in ("loading state the moment the",
-                       "never silent querying",
-                       "first visible action is a short acknowledgement",
-                       "real completion signal"):
-            self.assertIn(marker, self.flow, marker)
-        self.assertIn("查位子中…", booking)
-        self.assertIn("picker_loading", design)
-        self.assertIn("no true observer channel", self.flow)
-        self.assertIn("No observer", design)
+        self.assertIn("chat button is the trigger", booking)
+        self.assertIn("no in-picker cta", design.lower())
+        self.assertIn("the picker has no CTA", self.muse_skill)
         self.assertIn("ack at once", self.muse_skill)
 
     def test_duet_read_only_gate(self):

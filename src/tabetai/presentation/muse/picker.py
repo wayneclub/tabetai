@@ -2,9 +2,13 @@
 
 Wayne chose this orange liquid-glass design on 2026-12-22. The agent
 never hand-writes this UI: `tabelog.py picker` renders it, the agent
-shows it with widget.create_html_file_widget, and reads the choice back
-from widget state ({date, time, people, confirmed}) after the user taps
-the confirm option. Past dates are disabled in Japan time.
+shows it with widget.create_html_file_widget plus a chat options
+button as the trigger, and reads the choice back from widget state
+({date, time, people}, saved on every change) after the user taps
+that button. There is no in-picker CTA: the widget bridge has no
+trigger API and widget fetch is blocked (both verified live
+2026-12-22), so the chat button is the reliable trigger. Past dates
+are disabled in Japan time.
 """
 import json
 from datetime import datetime
@@ -29,8 +33,8 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
                   name=None, rating=None):
     """Render the picker HTML fragment for one language.
 
-    No date is preselected unless a valid future `date` is given (the CTA
-    stays in its idle "select a date first" state until the user picks).
+    No date is preselected unless a valid future `date` is given (the
+    summary line shows "select a date first" until the user picks).
     Default time 19:00; people is clamped to 1..12 (9+ routes to the
     phone-booking rule). `name`/`rating` fill the header; without a name
     the localized picker title is shown instead.
@@ -65,9 +69,8 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
     weekdays = weekdays[-1:] + weekdays[:-1]
 
     strings = {key: I18N[lang][key] for key in (
-        "picker_cta", "picker_cta_idle", "picker_people_format",
-        "picker_people_one", "picker_confirm_summary",
-        "picker_loading", "picker_confirm_title")}
+        "picker_cta_idle", "picker_people_format",
+        "picker_people_one", "picker_selected")}
 
     return render_template(
         "picker.html",
@@ -85,8 +88,6 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
         nine_note=_esc(_t(args, "picker_nine_note")),
         prev_label=_esc(_t(args, "picker_prev_month")),
         next_label=_esc(_t(args, "picker_next_month")),
-        confirm_title=_esc(_t(args, "picker_confirm_title")),
-        edit_label=_esc(_t(args, "picker_edit")),
         minus_label=_esc(_t(args, "picker_people_minus")),
         plus_label=_esc(_t(args, "picker_people_plus")),
         strings_json=json.dumps(strings, ensure_ascii=False),
@@ -115,4 +116,4 @@ def write_picker(args):
     out.write_text(html, encoding="utf-8")
     return {"picker_html": str(out), "lang": _lang(args),
             "today_japan": today.isoformat(),
-            "state_keys": ["date", "time", "people", "confirmed"]}
+            "state_keys": ["date", "time", "people"]}
