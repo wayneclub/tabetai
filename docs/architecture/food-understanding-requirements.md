@@ -488,8 +488,12 @@ deterministic planner (`src/tabetai/providers/session_sync.py`, CLI
 auto|device|cloud] [--host-cookie-handoff]`, tests
 `test_session_sync_flow.py`): consent gate first (no consent = no
 browser), background deep-link login check from innerText markers,
-login ask only on logged_out (official SSO / secure credential card,
-never chat passwords), post-login automatic re-check + sync to the
+login ask only on logged_out and only when the user wants member
+features (guest booking on the Japanese site remains available
+logged out, no V points): open Tabelog's official login page in
+the browser for SSO or email verification code — Tabelog has no
+account+password login, so never pop a secure credential /
+Secure Vault card; never chat passwords/codes, post-login automatic re-check + sync to the
 plain-HTTP tool without re-asking consent, already-logged-in syncs
 immediately. Sync transport stays innerText (`--text-stdin`, cookie
 never leaves the browser) until a host cookie handoff exists, when
