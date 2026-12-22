@@ -222,6 +222,8 @@ class HotPepperCliTest(unittest.TestCase):
             self.assertEqual(bc_out["provider"], "hotpepper")
             self.assertTrue(bc_out["date_available"])
             self.assertEqual(bc_out["calendar_mark"], "○")
+            self.assertEqual(bc_out["calendar_mark_code"], "instant_available")
+            self.assertIn("有空位", bc_out["calendar_mark_meaning"])
             self.assertIsNone(bc_out["slot_available"])
             self.assertEqual(bc_out["availability_status"], "date_only")
             self.assertEqual(bc_out["slots"], [])

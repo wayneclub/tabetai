@@ -89,6 +89,23 @@ class HotPepperAPIError(OSError):
             self.payload["reason"] = "unauthorized"
 
 
+_CALENDAR_MARKS = {
+    "◎": ("instant_plenty", "有空位（餘位充足，可即時預約）"),
+    "○": ("instant_available", "有空位（可即時預約）"),
+    "△": ("limited_seats", "剩少量空位（部分方案或時段需確認）"),
+    "×": ("full", "已滿席"),
+    "TEL": ("phone_only", "僅限電話預約"),
+}
+
+
+def describe_calendar_mark(mark: str | None) -> tuple[str, str]:
+    """Return (code, human_meaning) for a Hot Pepper calendar mark."""
+    key = (mark or "").strip()
+    if key in _CALENDAR_MARKS:
+        return _CALENDAR_MARKS[key]
+    return ("unavailable", "未開放線上預約或無資料")
+
+
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
@@ -757,13 +774,14 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     rdt = args.date.replace("-", "")[:8]
     mark = cat.calendar_mark({"id": sid}, args.date, people)
+    mark_code, mark_meaning = describe_calendar_mark(mark)
     date_available = mark in ("◎", "○", "△")
     course_list = cat.courses({"id": sid}, locale)
     form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
     note = (
-        f"當天有位（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
+        f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
         if date_available
-        else "當天無線上空位或未開放，請於官方頁面確認。Pre-check only: nothing was booked."
+        else f"當天{mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
     )
     return {
         "provider": "hotpepper",
@@ -772,6 +790,8 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "time": wanted,
         "people": people,
         "calendar_mark": mark,
+        "calendar_mark_code": mark_code,
+        "calendar_mark_meaning": mark_meaning,
         "date_available": date_available,
         "slots": [],
         "slot_available": None if date_available else False,

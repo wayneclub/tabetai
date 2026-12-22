@@ -21,6 +21,51 @@ except ImportError:
 
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()
+_HOST_STATE_LOCK = threading.Lock()
+_HOST_NEXT_START: dict[str, float] = {}
+_HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
+_MEM_CACHE: dict[str, tuple[float, str]] = {}
+_MIN_INTERVAL_S = 0.25
+
+
+def _cache_ttl(url: str) -> float:
+    if "ajaxCalendar" in url or "reservable" in url or "graphql" in url:
+        return 90.0
+    if "/search" in url or "doBasic" in url:
+        return 300.0
+    return 900.0
+
+
+def _pace_and_check_host(url: str) -> str:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    now = time.monotonic()
+    with _HOST_STATE_LOCK:
+        blocked = _HOST_BLOCKED.get(host)
+        if blocked:
+            status, until = blocked
+            if until == 0.0 or now < until:
+                raise OSError(f"HTTP Error {status}: {host} blocked/rate-limited; cooldown active")
+            _HOST_BLOCKED.pop(host, None)
+        next_t = _HOST_NEXT_START.get(host, 0.0)
+        wait = next_t - now
+        _HOST_NEXT_START[host] = max(now, next_t) + _MIN_INTERVAL_S
+    if wait > 0:
+        time.sleep(wait)
+    return host
+
+
+def _record_host_error(host: str, status: int, retry_after: str | None = None) -> None:
+    if status not in (401, 403, 429):
+        return
+    until = 0.0
+    if status == 429:
+        try:
+            sec = max(5.0, min(float(retry_after or 60), 900.0))
+        except ValueError:
+            sec = 60.0
+        until = time.monotonic() + sec
+    with _HOST_STATE_LOCK:
+        _HOST_BLOCKED[host] = (status, until)
 
 
 def _get_curl_session():
@@ -235,12 +280,24 @@ class BrowserSession:
             time.sleep(0.2)
 
     def navigate_html(self, url: str, *, wait_ms: int = 3000) -> str:
-        """Fetch rendered/public HTML via curl_cffi (pure HTTP) or Chrome CDP fallback."""
+        """Fetch rendered/public HTML via curl_cffi (pure HTTP, cached & paced) or Chrome CDP fallback."""
+        now = time.monotonic()
+        with _HOST_STATE_LOCK:
+            cached = _MEM_CACHE.get(url)
+            if cached and cached[0] > now:
+                return cached[1]
         curl_sess = _get_curl_session()
         if curl_sess is not None:
+            host = _pace_and_check_host(url)
             resp = curl_sess.get(url, timeout=self._timeout)
-            if resp.status_code < 400:
-                return resp.text
+            if resp.status_code in (401, 403, 429):
+                _record_host_error(host, int(resp.status_code), resp.headers.get("Retry-After"))
+                raise OSError(f"HTTP Error {resp.status_code}: {url}")
+            if resp.status_code >= 400:
+                raise OSError(f"HTTP Error {resp.status_code}: {url}")
+            with _HOST_STATE_LOCK:
+                _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), resp.text)
+            return resp.text
         with self._lock:
             self._ensure_started()
             self._call("Page.navigate", {"url": url})
@@ -262,9 +319,10 @@ class BrowserSession:
         body: str | None = None,
         wait_ms: int = 2500,
     ) -> tuple[int, str]:
-        """Execute a same-origin request via curl_cffi (pure HTTP) or Chrome CDP fallback."""
+        """Execute a same-origin request via curl_cffi (pure HTTP, paced) or Chrome CDP fallback."""
         curl_sess = _get_curl_session()
         if curl_sess is not None:
+            host = _pace_and_check_host(target_url)
             origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url))
             req_headers = {
                 "Origin": origin,
@@ -279,8 +337,12 @@ class BrowserSession:
                 data=body,
                 timeout=self._timeout,
             )
-            if resp.status_code < 400:
-                return int(resp.status_code), resp.text
+            if resp.status_code in (401, 403, 429):
+                _record_host_error(host, int(resp.status_code), resp.headers.get("Retry-After"))
+                raise OSError(f"HTTP Error {resp.status_code}: {target_url}")
+            if resp.status_code >= 400:
+                raise OSError(f"HTTP Error {resp.status_code}: {target_url}")
+            return int(resp.status_code), resp.text
         with self._lock:
             self._ensure_started()
             target_origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url))
