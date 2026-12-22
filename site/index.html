@@ -1598,6 +1598,40 @@ body.install-done #installProgress .install-progress-bar{background:linear-gradi
 .jolly-shoulder{position:absolute;left:15px;top:2px;width:88px;height:auto;
   z-index:2;pointer-events:none;
   clip-path:polygon(60% 34%,78% 40%,82% 58%,80% 76%,62% 78%,58% 56%)}
+
+/* ===== v54: Jolly a little smaller, hand down until greeted =====
+   Wayne: slightly smaller; normally the hand is DOWN and the whole
+   body stays inside the circle on entry -- no constant waving.
+   Jolly only raises the hand for one short natural wave when the
+   mouse comes near the chat window, or the text input is pressed /
+   typed in, then the hand goes back down. Rest rotates the arm
+   layer 112deg around the shoulder so the raised artwork hand
+   rests along the torso; a circular clip matching the frame
+   guarantees nothing pokes out at rest (removed while waving so
+   the hand can leave the frame, restored once it is back inside).
+   Still Meta's default artwork, body + arm layers, not redrawn. */
+.jolly-circle img.jolly-body{left:0;top:3px;width:78px}
+.jolly-arm{left:16px;top:3px;width:78px;transform-origin:54px 32px;
+  transform:rotate(112deg);transition:transform .6s ease;
+  clip-path:circle(32px at 32px 29px)}
+.jolly-who[data-mood="idle"] .jolly-arm,.jolly-who[data-mood="look"] .jolly-arm,
+.jolly-who[data-mood="surprised"] .jolly-arm,.jolly-who[data-mood="sleepy"] .jolly-arm{
+  transform:rotate(112deg)}
+.jolly-shoulder{left:16px;top:3px;width:78px;
+  clip-path:circle(32px at 32px 29px)}
+.jolly-who.jolly-waving .jolly-arm{clip-path:none;
+  animation:jollyWave4 2.4s ease-in-out 1}
+@keyframes jollyWave4{
+  0%{transform:rotate(112deg)}
+  20%{transform:rotate(-2deg)}
+  34%{transform:rotate(7deg)}
+  48%{transform:rotate(-7deg)}
+  62%{transform:rotate(5deg)}
+  76%{transform:rotate(0deg)}
+  100%{transform:rotate(112deg)}}
+@media (prefers-reduced-motion:reduce){
+  .jolly-who.jolly-waving .jolly-arm{animation:none;transform:rotate(112deg)}
+  .jolly-arm{transition:none}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -2834,22 +2868,47 @@ function revealTabi(){
 initLangMenu();applyLang();initMascots();initModePills();restart();playIntro();
 </script>
 <script>
-/* Jolly moods: short wave, then rest -- expressions change over
-   time, the hand does not wave constantly, body stays still. */
+/* Jolly greeting: hand rests DOWN inside the circle on entry and
+   does not wave on a timer. One short natural wave (raise, wave,
+   lower) when the mouse comes near the chat window, or when the
+   text input is pressed / focused / typed in. Cooldowns keep it
+   from waving constantly. */
 (function(){var who=document.querySelector('.jolly-who');if(!who)return;
-if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
-  who.setAttribute('data-mood','idle');return}
-var seq=[['wave',2600],['idle',3400],['look',2600],['idle',2600],
-  ['surprised',1900],['sleepy',3400],['idle',3000]],i=0;
-function next(){var step=seq[i%seq.length];i++;
-  if(document.body.classList.contains('install-first')&&
-     !document.body.classList.contains('installed'))
-    who.setAttribute('data-mood',step[0]);
-  setTimeout(next,step[1])}
-/* first wave only after the intro animation lifts, so it is seen */
-(function waitIntro(){var intro=document.getElementById('introAnim');
-  if(!intro||intro.classList.contains('done')){next();return}
-  setTimeout(waitIntro,250)})()})();
+who.setAttribute('data-mood','idle');
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var lastWave=0,waving=false,wasNear=false;
+function ready(){
+  var intro=document.getElementById('introAnim');
+  if(intro&&!intro.classList.contains('done'))return false;
+  return document.body.classList.contains('install-first')&&
+    !document.body.classList.contains('installed')&&
+    !document.body.classList.contains('installing')&&
+    !document.body.classList.contains('install-done')}
+function wave(minGap){
+  var now=Date.now();
+  if(waving||now-lastWave<minGap||!ready())return;
+  lastWave=now;waving=true;
+  who.classList.add('jolly-waving');
+  setTimeout(function(){who.classList.remove('jolly-waving');waving=false},2450)}
+/* mouse near (or entering) the chat window: greet once per approach */
+document.addEventListener('pointermove',function(e){
+  if(e.pointerType&&e.pointerType!=='mouse')return;
+  var wrap=document.querySelector('.chatwrap');if(!wrap||!ready())return;
+  var r=wrap.getBoundingClientRect();
+  var dx=Math.max(r.left-e.clientX,0,e.clientX-r.right);
+  var dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);
+  var near=Math.hypot(dx,dy)<90;
+  if(near&&!wasNear)wave(6000);
+  wasNear=near},{passive:true});
+/* pressing / focusing / typing in the text input */
+var input=document.getElementById('input');
+if(input){
+  input.addEventListener('pointerdown',function(){wave(2500)});
+  input.addEventListener('focus',function(){wave(2500)});
+  input.addEventListener('input',function(){wave(7000)})}
+var bar=document.querySelector('.inputbar');
+if(bar)bar.addEventListener('pointerdown',function(){wave(2500)});
+})();
 </script>
 </body>
 </html>
