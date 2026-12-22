@@ -19,6 +19,10 @@ class LandmarkMappingTest(unittest.TestCase):
             self.assertIsNotNone(area_path(name), name)
             self.assertIsNotNone(landmark_info(name), name)
 
+    def test_asakusa_area_aliases(self):
+        for name in ("淺草", "浅草", "asakusa", "Asakusa"):
+            self.assertEqual(area_path(name), "tokyo/A1311/A131102", name)
+
     def test_non_landmark_unchanged(self):
         self.assertEqual(area_path("銀座"), "tokyo/A1301/A130101")
         self.assertIsNone(landmark_info("銀座"))
