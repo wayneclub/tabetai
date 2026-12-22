@@ -1351,6 +1351,29 @@ body.installed .chat .row,body.installed .chat .chips{animation:tabiFadeUp .45s 
   body.install-first .send{animation:none;box-shadow:0 0 0 3px rgba(255,122,26,.55)}
   .install-progress.run .install-progress-bar{animation-duration:.01s}
   body.installed .chathead .who,body.installed .chat .row,body.installed .chat .chips{animation:none}}
+
+/* ===== v44: install dialogue disappears, command becomes the pin =====
+   When installing finishes, the sent install-command bubble and the
+   progress card fade out and are removed from the chat; the install
+   command remains only as the pinned bar at the top of the chat,
+   above Tabi's greeting (desktop and mobile alike). */
+.row.install-msg,.install-progress{transition:opacity .28s ease,transform .28s ease}
+.row.install-msg.leaving,.install-progress.leaving{opacity:0;transform:translateY(-6px)}
+@media (min-width:761px){
+  body.installed .pinbar{flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    width:min(88%,420px);margin:10px auto 2px;padding:5px 5px 5px 14px;border-radius:999px;
+    background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);backdrop-filter:blur(32px) saturate(1.65);
+    animation:tabiFadeUp .5s ease both}
+  body.installed .pin-ic{flex:0 0 auto;display:grid;place-items:center;color:var(--orange-d)}
+  html[data-theme="dark"] body.installed .pin-ic{color:var(--salmon-300)}
+  body.installed .pin-ic svg{width:16px;height:16px;display:block}
+  body.installed .pinbar .cmdtext{font-size:13px}
+  body.installed .pinbar .copybtn{width:34px;height:34px;min-height:34px}
+  body.installed .pinbar .copybtn svg{width:15px;height:15px}}
+@media (prefers-reduced-motion:reduce){
+  .row.install-msg,.install-progress{transition:none}
+  body.installed .pinbar{animation:none}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -2328,7 +2351,8 @@ function setChatEnabled(on){
 document.getElementById('inputForm').addEventListener('submit',function(e){e.preventDefault();
   var inp=document.getElementById('input');var v=inp.value.trim();
   if(!installRevealed){if(installBusy)return;installBusy=true;interacted=true;
-    me(v||installCmdText());inp.value='';setChatEnabled(false);runInstallProgress();return}
+    var irow=me(v||installCmdText());irow.classList.add('install-msg');
+    inp.value='';setChatEnabled(false);runInstallProgress();return}
   if(!v)return;inp.value='';interacted=true;handleText(v)});
 document.getElementById('resetBtn').onclick=restart;
 document.getElementById('infoBtn').onclick=function(){document.getElementById('sheet').classList.add('open');fitCmd()};
@@ -2517,6 +2541,8 @@ function syncInstallStep(){
 var installRevealed=false,installBusy=false;
 var INSTALLING={'zh-TW':'安裝 Tabetai 中…','zh-CN':'安装 Tabetai 中…',
   en:'Installing Tabetai…',ja:'Tabetai をインストール中…',ko:'Tabetai 설치 중…'};
+var INSTALLED={'zh-TW':'安裝完成','zh-CN':'安装完成',
+  en:'Installed',ja:'インストール完了',ko:'설치 완료'};
 function installCmdText(){
   var pin=document.getElementById('pinCmd');
   var src=document.querySelector('#introExtra .cmdtext');
@@ -2532,15 +2558,24 @@ function runInstallProgress(){
   if(bar){bar.hidden=false;bar.classList.remove('run');
     void bar.offsetWidth;bar.classList.add('run');
     bar.setAttribute('aria-valuenow','100')}
-  /* ~1s of visible progress, then Tabi appears and speaks */
+  /* ~1s of visible progress; on completion the install dialogue (the
+     sent command bubble + this progress card) disappears and the
+     command remains only as the pinned bar, then Tabi speaks */
   setTimeout(function(){
-    if(bar){bar.hidden=true;bar.classList.remove('run')}
-    revealTabi()},1050)}
+    if(lab)lab.textContent=INSTALLED[lang]||INSTALLED.en;
+    setTimeout(function(){
+      var row=document.querySelector('.row.install-msg');
+      if(row)row.classList.add('leaving');
+      if(bar)bar.classList.add('leaving');
+      setTimeout(function(){
+        if(row)row.remove();
+        if(bar){bar.hidden=true;bar.classList.remove('run','leaving')}
+        revealTabi()},300)},280)},1050)}
 function revealTabi(){
   if(installRevealed)return;installRevealed=true;installBusy=false;
   document.body.classList.remove('install-first');
   document.body.classList.add('installed');
-  setChatEnabled(true);fitCmd();setMode('happy',1500);
+  setChatEnabled(true);syncPin();fitCmd();setMode('happy',1500);
   setTimeout(function(){
     typing(750,'wait').then(function(){
       setMode('happy',1800);bot(t().welcome);scenarioChips()})},350)}
