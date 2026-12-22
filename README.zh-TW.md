@@ -58,7 +58,7 @@ repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的
   候補也都只留在你自己的 Muse 裡。
 
 Tabetai 是非官方專案，與 Tabelog 及 Kakaku.com 無關。技術細節在
-[隱私與第三方服務](docs/privacy-and-third-parties.md)（英文）。
+[隱私與第三方服務](docs/operations/privacy-and-third-parties.md)（英文）。
 [MIT License](LICENSE)。
 
 ## 文件

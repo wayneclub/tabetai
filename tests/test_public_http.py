@@ -59,7 +59,8 @@ class TransportTest(unittest.TestCase):
                 self.sock = None
 
         return (PublicHTTP(factory=Connection, proxy_for=lambda _: proxy,
-                           clock=lambda: current[0], sleep=sleep),
+                           clock=lambda: current[0], sleep=sleep,
+                           interval=1.5, use_cache=False),
                 times, connections)
 
     def test_reuses_tunnel_and_keeps_start_interval(self):

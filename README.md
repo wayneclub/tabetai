@@ -69,7 +69,7 @@ A few things to know before you book:
 
 Tabetai is an unofficial project and is not affiliated with Tabelog or
 Kakaku.com. The technical details are in
-[Privacy and third parties](docs/privacy-and-third-parties.md).
+[Privacy and third parties](docs/operations/privacy-and-third-parties.md).
 [MIT License](LICENSE).
 
 ## Documentation

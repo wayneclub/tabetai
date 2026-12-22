@@ -8,4 +8,4 @@
 - [TableCheck integration](integrations/tablecheck.md): proposed provider integration.
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.
 - [Decision record: Provider-neutral source layout](decisions/0001-provider-neutral-source-layout.md).
-- [Privacy and third parties](privacy-and-third-parties.md): booking-record privacy rule and external services.
+- [Privacy and third parties](operations/privacy-and-third-parties.md): booking-record privacy rule and external services.
