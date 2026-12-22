@@ -1,6 +1,7 @@
 # Tabetai documentation
 
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
+- [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
 - [Development](development/README.md): naming, tests, and documentation rules.
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Claude Duet setup](integrations/claude-duet.md): package and smoke-test the read-only skill.
