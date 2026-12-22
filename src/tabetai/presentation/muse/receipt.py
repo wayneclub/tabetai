@@ -193,6 +193,36 @@ def _check_translated(args, b):
               "(originals stay in the summary for verification)")
 
 
+def v_points_earned(b):
+    """V points earned for this booking, or None when unknown/ineligible.
+
+    Tabelog official guide: at restaurants marked Vpoint earn (or
+    earn-and-redeem), an online booking that is honoured earns
+    50 points per person for dinner, 10 per person for lunch
+    (arrival 06:00-15:59), credited about 9 days after the visit.
+    Half is Tabelog-limited points when a V-point card is
+    registered, all of it when not. An explicit v_points_earned
+    from the booking confirmation page always wins; otherwise
+    compute only when eligibility, party size, and visit time are
+    all known -- never invent points for ineligible restaurants.
+    """
+    explicit = b.get("v_points_earned")
+    if isinstance(explicit, (int, float)) and explicit > 0:
+        return int(explicit)
+    if not b.get("v_points_earn_eligible"):
+        return None
+    party = b.get("party_size")
+    if not isinstance(party, (int, float)) or party <= 0:
+        return None
+    when = str(b.get("visit_time") or b.get("datetime") or "")
+    m = re.search(r"(\d{1,2}):(\d{2})", when)
+    if not m:
+        return None
+    hour = int(m.group(1))
+    per_person = 10 if 6 <= hour < 16 else 50
+    return per_person * int(party)
+
+
 def render_success_card(args, b):
     """b = booking dict (values already localized by the agent):
     name, name_gloss, rating, datetime, party_seat, course, total, deposit,
@@ -246,6 +276,9 @@ def render_success_card(args, b):
         info_row(_t(args, "course"), _esc(b.get("course"))),
         info_row(_t(args, "total"), _esc(b.get("total"))),
         info_row(_t(args, "deposit"), _esc(b.get("deposit"))),
+        info_row(_t(args, "v_points_earned"),
+                 _esc(_t(args, "v_points_earned_value").format(points=v_points_earned(b)))
+                 if v_points_earned(b) else ""),
         info_row(_t(args, "cancellation_policy"),
                  red(b["cancellation"]) if b.get("cancellation") else ""),
         info_row(_t(args, "change_policy"),

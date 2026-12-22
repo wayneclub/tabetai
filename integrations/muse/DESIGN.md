@@ -216,7 +216,7 @@ Generated only by `success-card` from booking JSON (fields documented in
    paragraph on the card. Rows: date/time, party/seating, **booker name (`booker_name`,
    the name booked under, for checking at the restaurant; from the
    confirmation page/account data, never invented, omitted when
-   unobtainable)**, course, total, **V points redeemed (only when points were used; show points and ¥ value, e.g. 「V 點數折抵 −1,000 pt（−¥1,000）」, plus expected bill after points when known; omitted when no points used, never invented)**, deposit
+   unobtainable)**, course, total, **V points redeemed (only when points were used; show points and ¥ value, e.g. 「V 點數折抵 −1,000 pt（−¥1,000）」, plus expected bill after points when known; omitted when no points used, never invented)**, **V points to earn (only when the restaurant is V-point earn-eligible; label 「可獲得 V 點數」, value 「+100 pt（來店後約 9 天入帳）」 -- dinner 50pt/person, lunch 10pt/person, computed by the generator from party size and visit time or taken from the confirmation page; omitted when ineligible/unknown, never invented)**, deposit
    (only when present; booking number is in the header badge, not a
    row), **cancellation policy
    (red bold)**, **change policy (red bold, only when known; beside
