@@ -31,7 +31,7 @@ class RegionalTest(TestCase):
         args = Namespace(**dict(dict(area="河口湖站", genre="yakiniku", keyword=None,
                                      limit=5, lang="zh-TW", locale="tw", date=None, time=None,
                                      people=2, meal=None, budget=None, out_dir=tmp.name,
-                                     regional_alternatives=True, muse_assist=bool(assist)), **overrides))
+                                     regional_alternatives=True, with_compare=True, muse_assist=bool(assist)), **overrides))
 
         def search(q):
             self.queries.append(q)

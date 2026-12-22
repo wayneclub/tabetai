@@ -19,18 +19,17 @@ def verify_inline_cards(rows, compare_path):
     """Count unique raster payloads, independently of provider URL variants."""
     hashes = set()
     paths = [r["card_html"] for r in rows]
-    if not compare_path:
-        return False
-    for path in paths + [compare_path]:
+    # The comparison is generated on demand, so it may be absent.
+    for path in paths + ([compare_path] if compare_path else []):
         document = Path(path).read_text(encoding="utf-8")
-        payloads = re.findall(r'src="data:image/[^;]+;base64,([^"]+)"', document)
+        payloads = re.findall(r"""(?:src="|url\(')data:image/[^;]+;base64,([^"']+)["']""", document)
         if len(payloads) != 5:
             return False
         digests = {hashlib.sha256(base64.b64decode(data, validate=True)).digest() for data in payloads}
         if path == compare_path:
             return len(hashes) == 25 and len(digests) == 5 and digests <= hashes
         hashes.update(digests)
-    return False
+    return len(rows) == 5 and len(hashes) == 25
 
 
 def main():

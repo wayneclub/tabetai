@@ -59,7 +59,7 @@ class BookingWordingTest(unittest.TestCase):
     def test_no_online_booking_still_red_once(self):
         html = _card("zh-TW", policy="無法預約")
         self.assertEqual(html.count("不可網路訂位"), 1)
-        self.assertIn('color:#c0392b;font-weight:700">不可網路訂位', html)
+        self.assertIn('color:var(--c-bad);font-weight:700">不可網路訂位', html)
         self.assertNotIn(EXPECTED["zh-TW"], html)
 
 

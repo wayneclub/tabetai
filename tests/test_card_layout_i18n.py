@@ -52,7 +52,10 @@ class CardLayoutI18nTest(unittest.TestCase):
     def test_booking_records_private_even_without_name(self):
         for doc in (DESIGN, SKILL, README):
             flat = " ".join(doc.split())
-            self.assertIn("Booking records are private", flat)
+            self.assertTrue("Booking records are private" in flat
+                            or "Your booking records are private" in flat)
+        for doc in (DESIGN, SKILL):
+            flat = " ".join(doc.split())
             self.assertTrue("even without a name" in flat
                             or "even with no name" in flat, flat[:200])
 

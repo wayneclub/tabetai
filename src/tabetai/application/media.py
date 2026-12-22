@@ -10,10 +10,22 @@ import threading
 import time
 
 IMAGE_TAG = re.compile(r"<img\b[^>]*>", re.I)
+# Generated cards paint photos as CSS backgrounds. Legacy cards may hold <img>.
+PHOTO_BOX = re.compile(r'<div role="img"[^>]*></div>', re.I)
+PAINTED_TAG = re.compile(r'<div\b[^>]*background-image:url\([^>]*>', re.I)
+PICTURE = re.compile("|".join(p.pattern for p in (IMAGE_TAG, PHOTO_BOX, PAINTED_TAG)), re.I)
+BACKGROUND = re.compile(r"background-image:url\((['\"]?)(.*?)\1\)", re.I)
+OMITTED = "<!--photo-omitted-->"
 SOURCE = re.compile(r"\bsrc\s*=\s*(['\"])(.*?)\1", re.I)
 MAX_IMAGE_BYTES = 1024 * 1024
 MAX_CARD_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 10 * 1024 * 1024
+
+
+def picture_source(tag):
+    """Read the photo address from either generated form."""
+    match = SOURCE.search(tag) if tag[:4].lower() == "<img" else BACKGROUND.search(tag)
+    return html.unescape(match[2]) if match else ""
 
 
 def image_mime(data):
@@ -118,8 +130,8 @@ def inline_files(root, paths, *, fetch_image, store=None):
     documents = {p: p.read_text(encoding="utf-8") for p in paths}
     requested = []
     for document in documents.values():
-        sources = [html.unescape(match[2]) for tag in IMAGE_TAG.findall(document)
-                   if (match := SOURCE.search(tag)) and not match[2].startswith("data:")]
+        sources = [source for match in PICTURE.finditer(document)
+                   if (source := picture_source(match[0])) and not source.startswith("data:")]
         requested.extend(list(dict.fromkeys(sources))[:5])
     requested = list(dict.fromkeys(requested))
     if len(requested) > 50:
@@ -144,8 +156,8 @@ def inline_files(root, paths, *, fetch_image, store=None):
         def replace_image(match):
             nonlocal size
             tag = match[0]
-            source_match = SOURCE.search(tag)
-            source = html.unescape(source_match[2]) if source_match else ""
+            painted = tag[:4].lower() != "<img"
+            source = picture_source(tag)
             inline = assets.get(source)
             if source.startswith("data:image/"):
                 try:
@@ -157,14 +169,18 @@ def inline_files(root, paths, *, fetch_image, store=None):
                     pass
             if not inline or len(used) >= 5 or size + len(inline) > MAX_CARD_BYTES:
                 omitted[0] += 1
-                return ""
+                # The hero also holds badges, so only its picture goes.
+                keeps_content = painted and not tag.endswith("</div>")
+                return BACKGROUND.sub("background-image:none;background-color:var(--c-soft)", tag) if keeps_content else OMITTED
             used.append(source)
             size += len(inline)
+            if painted:
+                return BACKGROUND.sub(lambda m: f"background-image:url('{inline}')", tag, count=1)
             tag = SOURCE.sub(lambda m: f'src="{inline}"', tag, count=1)
             return re.sub(r"\s+onerror\s*=\s*(['\"]).*?\1", "", tag, flags=re.I)
 
-        updated = IMAGE_TAG.sub(replace_image, document)
-        updated = re.sub(r"<a\b[^>]*>\s*</a>", "", updated, flags=re.I)
+        updated = PICTURE.sub(replace_image, document)
+        updated = re.sub(rf"<a\b[^>]*>\s*{OMITTED}\s*</a>", "", updated, flags=re.I).replace(OMITTED, "")
         if updated != document:
             path.write_text(updated, encoding="utf-8")
         reports.append({"card_html": str(path), "embedded": len(used), "omitted": omitted[0],

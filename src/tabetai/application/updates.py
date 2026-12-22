@@ -63,7 +63,8 @@ def update_cards(args, *, fetch_image, edit_card, write_compare):
                                "cache_written_local_overlay": save_translations(mapping, lang)}
     if getattr(args, "summaries", None):
         out.update(injected_ranks=done, missing_ranks=missing)
-    if summary.get("restaurants"):
+    # Refresh an existing comparison. Never create one as a side effect.
+    if summary.get("restaurants") and (summary.get("compare_html") or (root / "compare-card.html").exists()):
         out.update(_comparison(summary, root, root, SimpleNamespace(lang=lang), write_compare, fetch_image))
     for path, document in writes.items():
         path.write_text(document, encoding="utf-8")

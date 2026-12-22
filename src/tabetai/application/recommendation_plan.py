@@ -39,4 +39,6 @@ def plan_recommendation(args, catalog):
         budget=args.budget, menu_required=menu_required,
         page_limit=getattr(args, "search_pages", None) or 3, output_count=output,
         target_count=output if shortlist else args.limit + 5,
-        candidate_count=output if shortlist else args.limit + 7)
+        # Most well-rated rows may be full, so slot-only requests read more lists.
+        candidate_count=30 if getattr(args, "available_only", False)
+        else output if shortlist else args.limit + 5)

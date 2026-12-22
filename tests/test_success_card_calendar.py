@@ -162,7 +162,7 @@ class SuccessCardCalendarTest(unittest.TestCase):
         self.assertIn("overflow-wrap:anywhere", html)
         self.assertIn("前一天取消 50%（¥6,000）<br>當天取消", html)
         # uniform alignment: no left-stacked long values
-        self.assertNotIn("text-align:left", html)
+        self.assertNotIn("text-align:left", html.split("</style>",1)[-1])  # rows only, not shared card CSS
         self.assertGreaterEqual(html.count("text-align:right"), 8)
 
     def test_booking_number_header_badge_not_row(self):

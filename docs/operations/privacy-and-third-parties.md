@@ -12,10 +12,10 @@ it goes out.
 
 Third parties:
 
-- Card photos are downloaded from Tabelog image hosts. The final media
+- Card photos are downloaded directly from Tabelog image hosts. The final media
   step embeds raster bytes in the host's HTML, so image display does not
-  require a second source request. No additional image proxy is used.
-  Clicking a photo's source link still opens Tabelog's image host.
+  require a second source request. No image proxy is used and no booking data
+  is sent. Clicking a photo's source link still opens Tabelog's image host.
 - Google Maps and Google Calendar links send the restaurant or event
   details to Google only when the user taps them.
 - The Apple calendar button uses an .ics file uploaded to Muse's
@@ -24,7 +24,7 @@ Third parties:
   asks for approval before uploading. The same .ics is always attached
   in chat as a non expiring backup.
 
-Agent installation paths live in [INSTALL.md](../INSTALL.md).
+Agent installation paths live in [INSTALL.md](../../INSTALL.md).
 Architecture and contribution guidance live in
-[architecture](architecture/README.md), [AGENTS.md](../AGENTS.md), and
-[CONTRIBUTING.md](../CONTRIBUTING.md).
+[architecture](../architecture/README.md), [AGENTS.md](../../AGENTS.md), and
+[CONTRIBUTING.md](../../CONTRIBUTING.md).

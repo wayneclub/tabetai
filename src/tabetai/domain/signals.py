@@ -703,3 +703,15 @@ def _payment_info(info=None, genre=None, name=None):
                "maybe_cash_only" if (ramen and cash_only is None) else None)
     return {"cash_only": cash_only, "card_accepted": card_ok, "ramen": ramen,
             "cash_warning": warning, "evidence": joined[:200] or None}
+
+
+def pick_for_me(restaurants):
+    """Pick-for-me must be bookable: highest-ranked online-bookable first,
+    then unknown (confirm on Japanese site); never a no-online-booking
+    place while a bookable alternative exists."""
+    rests = restaurants or []
+    if not rests:
+        return None
+    return (next((r for r in rests if r.get("online_booking") is True), None)
+            or next((r for r in rests if r.get("online_booking") is not False), None)
+            or rests[0])

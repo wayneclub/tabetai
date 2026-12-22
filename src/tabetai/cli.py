@@ -18,9 +18,14 @@ from tabetai.application.updates import compare, update_cards
 from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
 from tabetai.providers.images import fetch_image, image_client
-from tabetai.application.recommendation import recommend
+from tabetai.providers.points import points
+from tabetai.providers.history import history
+from tabetai.providers.booking import booking_check
+from tabetai.providers.session_sync import session_sync
+from tabetai.application.recommendation import (RecommendFailed, recommend,
+                                                recommend_with_retry)
 from tabetai.application.snapshot import run_search
-from tabetai.application.workspace import favorite, waitlist
+from tabetai.application.workspace import bookings, favorite, waitlist
 
 
 def main():
@@ -68,6 +73,11 @@ def main():
     rc.add_argument("--budget", type=int, default=None, help="per-person budget cap (JPY, optional; omitted = value judged against the same-area/same-cuisine price median)")
     rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
     rc.add_argument("--limit", type=int, default=5)
+    rc.add_argument("--available-only", action="store_true", help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5")
+    rc.add_argument("--with-gallery", action="store_true",
+                    help="fetch food/interior/exterior gallery pages during recommend (default: deferred, hero photos fill the strip; gallery command fetches on demand)")
+    rc.add_argument("--with-compare", action="store_true",
+                    help="generate the compare card during recommend (default: deferred until the user taps Compare; compare command generates it on demand)")
     rc.add_argument("--regional-alternatives", action="store_true",
                     help="allow a source-backed local alternative when the requested cuisine is sparse")
     rc.add_argument("--embed-images", action="store_true", help="download photos during enrichment and inline image bytes before returning")
@@ -75,8 +85,8 @@ def main():
                     help="additional full cards beyond the requested count (default 0)")
     rc.add_argument("--search-pages", type=int, choices=range(1, 4), default=3,
                     help="maximum discovery pages; add pages after filtering unique candidates")
-    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=1,
-                    help="default 1 reuses list slots; larger values request additional date checks")
+    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=None,
+                    help="days of slot checks for primary cards (default 2: target day + next day; 1 with --muse-assist; use vacancy --days 7 for a selected restaurant)")
     rc.add_argument("--prefetch-limit", type=int, choices=range(5), default=4,
                     help="maximum speculative venue details while waiting for host selection")
     selection = rc.add_mutually_exclusive_group()
@@ -165,20 +175,89 @@ def main():
     ei = sub.add_parser("embed-images", help="download and inline up to five raster images per card; run after final card generation")
     ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
 
+    bk = sub.add_parser("bookings", help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove; day-before reminder on by default")
+    bk.add_argument("--file", help="bookings file path (default ~/workspace/tabetai-bookings.json)")
+    bsub = bk.add_subparsers(dest="bookings_cmd", required=True)
+    ba = bsub.add_parser("add"); ba.add_argument("--booking-json", help="success-card booking JSON file"); ba.add_argument("--name"); ba.add_argument("--url"); ba.add_argument("--date"); ba.add_argument("--time"); ba.add_argument("--people", type=int); ba.add_argument("--booking-number"); ba.add_argument("--status", choices=["confirmed", "cancelled", "completed", "no_show"])
+    bl = bsub.add_parser("list"); bl.add_argument("--upcoming", action="store_true")
+    br = bsub.add_parser("reminders"); br.add_argument("--within-days", type=int, default=0, help="also return day-before reminders due within N days (for scheduling ahead)"); br.add_argument("--mark", action="store_true", help="record due reminders as sent so they are not repeated"); br.add_argument("--include-sent", action="store_true")
+    bu = bsub.add_parser("update"); bu.add_argument("--index", type=int); bu.add_argument("--booking-number"); bu.add_argument("--booking-json"); bu.add_argument("--date"); bu.add_argument("--time"); bu.add_argument("--people", type=int); bu.add_argument("--status", choices=["confirmed", "cancelled", "completed", "no_show"])
+    brm = bsub.add_parser("remove"); brm.add_argument("--index", type=int); brm.add_argument("--booking-number"); brm.add_argument("--name")
+
+    pt = sub.add_parser("points", help="Tabelog V-point balance/expiry/history over plain HTTP (needs the user's own session cookie via TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored)")
+    pt_src = pt.add_mutually_exclusive_group()
+    pt_src.add_argument("--cookie-file", help="local cookie file (Netscape format or raw Cookie header) from the user's own logged-in Tabelog session")
+    pt_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
+    pt_src.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
+    pt_src.add_argument("--html-stdin", action="store_true", help="parse points-page HTML piped on stdin (browser data-sync; nothing written to disk)")
+    pt_src.add_argument("--text-stdin", action="store_true", help="parse points-page innerText piped on stdin (fastest no-platform browser sync; nothing written to disk)")
+
+    hs = sub.add_parser("history", help="Tabelog visit-history taste profile over plain HTTP, consent-first (aggregate only, raw history never stored; --revoke deletes the profile)")
+    hs.add_argument("--consent", action="store_true", help="explicit user consent to analyze past visits; without it nothing is fetched")
+    hs_src = hs.add_mutually_exclusive_group()
+    hs_src.add_argument("--cookie-file", help="local cookie file from the user's own session; read once, never stored")
+    hs_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff: read tabelog.com cookies from stdin once, in memory only, never stored")
+    hs_src.add_argument("--html-file", help="parse a saved history-page HTML file instead of fetching (parser validation)")
+    hs_src.add_argument("--html-stdin", action="store_true", help="parse history-page HTML piped on stdin (browser data-sync; raw history never written to disk)")
+    hs_src.add_argument("--text-stdin", action="store_true", help="parse history-page innerText piped on stdin (fastest no-platform browser sync; raw history never written to disk)")
+    hs.add_argument("--visited-list", action="store_true", help="input is the visited-restaurants list itself: rows count as visited (cancelled/future still excluded)")
+    hs.add_argument("--save-profile", action="store_true", help="save aggregate taste profile locally (default ~/workspace/tabetai-taste-profile.json, never uploaded)")
+    hs.add_argument("--profile-file", help="taste profile path override")
+    hs.add_argument("--revoke", action="store_true", help="stop history use and delete the derived profile")
+
+    bc = sub.add_parser("booking-check", help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; auth/card/final submit stay in the user's browser)")
+    bc.add_argument("--url", help="restaurant URL (id is extracted)")
+    bc.add_argument("--id", help="restaurant id")
+    bc.add_argument("--date", required=True, help="YYYY-MM-DD")
+    bc.add_argument("--time", help="HH:MM")
+    bc.add_argument("--people", type=int, default=2)
+    bc.add_argument("--plan-id", help="course plan id (default: seat-only)")
+    bc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    bc_src = bc.add_mutually_exclusive_group()
+    bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
+    bc_src.add_argument("--cookie-stdin", action="store_true", help="host-mediated session handoff via stdin, in memory only, never stored")
+
+    ss = sub.add_parser("session-sync", help="automatic browser session-sync flow planner: check Tabelog login in the browser, ask the user to log in only if logged out, then sync account data to the plain-HTTP tool (cookie never leaves the browser; --host-cookie-handoff switches to --cookie-stdin when the host supports it)")
+    ss.add_argument("--purpose", choices=["history", "visited-list", "points", "login-state"], default="history")
+    ss.add_argument("--consent", action="store_true", help="user consented to this read; without it the flow stops at ask_consent and no browser is opened")
+    ss.add_argument("--browser-state", choices=["unknown", "logged_in", "logged_out"], default="unknown", help="observed login state from the browser page innerText")
+    ss.add_argument("--browser", choices=["auto", "device", "cloud"], default="auto", help="device = phone browser where the login lives, cloud otherwise")
+    ss.add_argument("--host-cookie-handoff", action="store_true", help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of innerText")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
     def _bad(msg): ap.error(msg)
     for _f in ("people", "limit", "pages", "budget", "min_reviews", "max_lunch_budget", "reviews"):
         _v = getattr(args, _f, None)
-        if _v is not None and _v < (0 if _f in ("budget", "min_reviews") else 1):
+        if _v is not None and _v < (0 if _f == "min_reviews" else 1):
             _bad(f"--{_f.replace('_','-')} must be positive")
+    if getattr(args, "people", None) is not None and args.people > 100:
+        _bad("--people over 100 is not an online-booking party size; "
+             "confirm the number (large groups usually need a banquet/phone booking)")
+    # Dates/times are Japan time (Asia/Tokyo), never the user's local zone:
+    # a "tomorrow" computed in a US/EU timezone can already be today in Japan.
+    from datetime import date as _date, datetime as _dt
+    from zoneinfo import ZoneInfo as _ZI
+    _now_jp = _dt.now(_ZI("Asia/Tokyo"))
+    _parsed = {}
     for _f in ("date", "vacancy_date"):
         _v = getattr(args, _f, None)
-        if _v and not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v): _bad(f"--{_f.replace('_','-')} must be YYYY-MM-DD")
-    for _f in ("time", "vacancy_time"):
-        _v = getattr(args, _f, None)
-        if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v): _bad(f"--{_f.replace('_','-')} must be HH:MM")
+        if _v:
+            if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v): _bad(f"--{_f.replace('_','-')} must be YYYY-MM-DD")
+            try: _parsed[_f] = _date.fromisoformat(_v)
+            except ValueError: _bad(f"--{_f.replace('_','-')} {_v} is not a real calendar date")
+            if _parsed[_f] < _now_jp.date():
+                _bad(f"--{_f.replace('_','-')} {_v} is in the past in Japan time "
+                     f"(today in Japan is {_now_jp.date().isoformat()}); confirm the date")
+    for _f, _tf in (("date", "time"), ("vacancy_date", "vacancy_time")):
+        _v = getattr(args, _tf, None)
+        if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v): _bad(f"--{_tf.replace('_','-')} must be HH:MM")
+        if _v and _parsed.get(_f) == _now_jp.date():
+            _hh, _mm = map(int, _v.split(":"))
+            if (_hh, _mm) <= (_now_jp.hour, _now_jp.minute):
+                _bad(f"--{_tf.replace('_','-')} {_v} today has already passed in Japan time "
+                     f"(now {_now_jp:%H:%M} JST); confirm the date/time")
     if args.cmd == "recommend":
         args.people_assumed = args.people is None
         if args.people is None: args.people = 2
@@ -209,7 +288,7 @@ def main():
                 if path.exists():
                     data = json.loads(path.read_text(encoding="utf-8"))
                     if name == "error":
-                        raise ValueError(data["error"])
+                        raise RecommendFailed(data)
                     return data
             if ended:
                 raise ValueError("The recommendation run ended without a result")
@@ -247,7 +326,8 @@ def main():
         except Exception as error:
             # A detached host only sees this directory.
             if options.muse_assist and options.muse_assist.is_dir() and not (options.muse_assist / "delivery.json").exists():
-                (options.muse_assist / "error.tmp").write_text(json.dumps({"error": str(error)}), encoding="utf-8")
+                (options.muse_assist / "error.tmp").write_text(
+                    json.dumps(getattr(error, "payload", None) or {"error": str(error)}, ensure_ascii=False), encoding="utf-8")
                 (options.muse_assist / "error.tmp").replace(options.muse_assist / "error.json")
             raise
 
@@ -273,25 +353,42 @@ def main():
             if exchange:
                 exchange.publish("candidates", payload)
                 return exchange.receive("selection")
+            asked.append(True)
             print(json.dumps(payload, ensure_ascii=False), flush=True)
             return json.loads(sys.stdin.readline(4096))
+
+        # At most 3 attempts on transient failures. Once the host holds a
+        # decision, a silent restart would answer a different question.
+        asked = []
+
+        def attempt(run):
+            def guarded():
+                try:
+                    return run()
+                except OSError as error:
+                    if asked or (directory and any(directory.glob("*.json"))):
+                        raise ValueError(str(error)) from error
+                    raise
+            return recommend_with_retry(guarded)
 
         host_selects = options.select_stdin or options.muse_exchange or (assist and options.regional_alternatives)
         selector = select_batch if host_selects else None
         if assist:
             tabelog.client.assisted_pacing()
             options.embed_images = True
+            options.availability_days = options.availability_days or 1
         if not options.embed_images:
-            return recommend(options, selector=selector, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
+            return attempt(lambda: recommend(options, selector=selector, catalog=catalog,
+                                             render_card=_render_card, write_compare=_write_compare))
         with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
-            result = recommend(options, selector=selector, assist=assist, catalog=catalog, render_card=_render_card,
-                               write_compare=_write_compare, prepare_photos=store.prefetch)
+            result = attempt(lambda: recommend(
+                options, selector=selector, assist=assist, catalog=catalog, render_card=_render_card,
+                write_compare=_write_compare, prepare_photos=store.prefetch))
             result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
             if assist:
                 rows = result["restaurants"] + result["more_restaurants"]
                 photos = [item["embedded"] for item in result["media"]["cards"]]
-                complete = (len(result["restaurants"]) == options.limit and len(photos) == len(rows) + 1
-                            and photos == [5] * len(rows) + [min(options.limit, 5)]
+                complete = (len(result["restaurants"]) == options.limit and photos[:len(rows)] == [5] * len(rows)
                             and all(r.get("review_summary") and not r["enrich_failed"] for r in rows))
                 delivery = {"stage": "ready" if complete else "incomplete",
                             "cards": [r["card_html"] for r in rows], "images": photos,
@@ -320,11 +417,14 @@ def main():
         "export-translations": _export_translations, "compare": _compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card,
+        "success-card": success_card, "points": points, "history": history, "booking-check": booking_check,
+        "bookings": bookings, "session-sync": session_sync,
     }[args.cmd]
     try:
         compact = args.cmd == "finish" or getattr(args, "detach", False)
         print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))
+    except RecommendFailed as e:
+        print(json.dumps(e.payload, ensure_ascii=False)); sys.exit(1)
     except Exception as e:
         print(json.dumps({"error": str(e)}, ensure_ascii=False)); sys.exit(1)

@@ -51,12 +51,17 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
   right edges/pills. Width locked to 100%, `box-sizing:border-box`,
   long names `min-width:0;overflow-wrap:anywhere`. Check ~390px and
   ~358px widths: no horizontal overflow, buttons inside the card.
+- Card images (hero, photo strip, menu thumbnails, compare thumbnails)
+  are CSS `background-image` from the fixed generator, never `<img>`:
+  chat widgets pre-fetch `<img>` and Tabelog/proxy downloads fail there,
+  leaving blank boxes where `onerror` never fires.
 - Generators use original Tabelog image URLs. The final `embed-images` pass
-  replaces image sources with verified raster bytes (`data:image/...;base64`)
+  replaces those URLs with verified raster bytes (`data:image/...;base64`)
   before host publication, at most five pictures and 2 MiB encoded per card.
-  Failed or over-budget pictures are omitted; source click-through links remain.
-  Do not depend on a third-party proxy or JavaScript fallback. Inline-image
-  support and payload limits still require Muse acceptance testing.
+  Failed or over-budget pictures are omitted and counted; source click-through
+  links remain. Hiding a broken image is not a fix. No image proxy or
+  JavaScript fallback. Inline-image support and payload limits still require
+  Muse acceptance testing.
 - No redundant text, no repeated rank/rating, no explanatory small print
   under buttons. Fixed UI text comes from the i18n dictionaries
   (zh-TW/zh-CN/en/ja/ko); restaurant names stay original; changed menu labels retain provider text on assisted cards.
@@ -79,8 +84,9 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Recommendation card layout (in order)
 
-1. Hero image (original published Tabelog image, largest available variant;
-   final media pass embeds its bytes, tap opens original).
+1. Hero image (original published Tabelog image, largest available variant,
+   as CSS `background-image`, fixed 168px height, cover/center — never
+   `<img>` or a proxy; the final media pass embeds its bytes, tap opens original).
    Rank badge `#N` top-left (flame badge right after it for 500+ reviews),
    rating badge `★ 3.43` top-right — same style/height, rating shown once.
    "Excellent" (3.8+) text tag bottom-left.
@@ -132,8 +138,9 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
    within-budget = gray outline, all-you-can-eat/drink/both = outline with the correct term). Menu link
    buttons (Tabelog menu / Official menu) side by side in one row,
    outlined + underlined + ↗.
-8. "Availability" black button (`<details>`): 3 days + "more dates" for
-   the rest of 7; one row per day, date+weekday left, slot pills
+8. "Availability" black button (`<details>`): target day + next day by
+   default (7-day check on demand for a selected restaurant); one row
+   per day, date+weekday left, slot pills
    horizontally swipeable and tappable (selected = green); target day
    highlighted. **Only online-bookable places show this block**;
    non-bookable places omit it entirely (no slot chips, no label).
@@ -159,7 +166,7 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Compare card
 
-Presented after the 5 cards, outside them. Title only — **no area/date/time/party-size subtitle** (conditions may change after the search; the card only compares the restaurants) and **no top "Too much to read? We pick this one" banner**: it merely repeated the pick row's rank/name/rating/recommendation degree. The pick (highest-ranked online-bookable place) is marked solely by its row's green outline + pale background, and there is no explanatory note at the card bottom. Cash warning does not belong on the compare card: ramen cash-only / may-be-cash-only is noted on each recommendation card (red Payment info row only, never the Recommended-box note) and repeated at the final booking confirmation, never as a compare-row pill. Five compact rows: thumbnail fills the row height
+Generated on demand only (user taps "Compare these"; `recommend` defers it by default, `--with-compare` opts in), then presented after the 5 cards, outside them. Title only — **no area/date/time/party-size subtitle** (conditions may change after the search; the card only compares the restaurants) and **no top "Too much to read? We pick this one" banner**: it merely repeated the pick row's rank/name/rating/recommendation degree. The pick (highest-ranked online-bookable place) is marked solely by its row's green outline + pale background, and there is no explanatory note at the card bottom. Cash warning does not belong on the compare card: ramen cash-only / may-be-cash-only is noted on each recommendation card (red Payment info row only, never the Recommended-box note) and repeated at the final booking confirmation, never as a compare-row pill. Five compact rows: thumbnail fills the row height
 (`align-self:stretch`, 8px rounded corners clipped, rank tag flush in the
 thumbnail's top-left corner as a corner tab — `top:0;left:0`, radius
 `0 0 8px 0`, never a pill floating inset on the narrow image — no blank
@@ -219,7 +226,7 @@ Generated only by `success-card` from booking JSON (fields documented in
    paragraph on the card. Rows: date/time, party/seating, **booker name (`booker_name`,
    the name booked under, for checking at the restaurant; from the
    confirmation page/account data, never invented, omitted when
-   unobtainable)**, course, total, deposit
+   unobtainable)**, course, total, **V points redeemed (only when points were used; show points and ¥ value, e.g. 「V 點數折抵 −1,000 pt（−¥1,000）」, plus expected bill after points when known; omitted when no points used, never invented)**, **V points to earn (only when the restaurant is V-point earn-eligible; label 「可獲得 V 點數」, value 「+100 pt（來店後約 9 天入帳）」 -- dinner 50pt/person, lunch 10pt/person, computed by the generator from party size and visit time or taken from the confirmation page; omitted when ineligible/unknown, never invented)**, deposit
    (only when present; booking number is in the header badge, not a
    row), **cancellation policy
    (red bold)**, **change policy (red bold, only when known; beside
@@ -291,7 +298,7 @@ Generated only by `success-card` from booking JSON (fields documented in
 Layout is verified in every supported language (zh-TW/zh-CN/en/ja/ko),
 not just Chinese: English labels/values run longest, Korean/Japanese
 wrap differently. Before presenting or shipping a card change, render
-recommendation, preview, compare, favorites-compare, and
+recommendation, compare, favorites-compare, and
 booking-success cards at ~390px and ~358px in each language and check
 for horizontal overflow, squeezed columns, and truncated text
 (DOM overflow measurement + screenshots). Rules that keep every
@@ -322,8 +329,8 @@ language intact:
 
 ## Presentation order in chat
 
-5 recommendation cards → compare card → pick question with options
-(name + rating, "Pick for me", "See ranks 6-10", "None of these, search
-again"). After booking: success card (no in-card Cancel/Change
+5 recommendation cards → pick question with options
+(name + rating, "Compare these", "Pick for me", "See ranks 6-10",
+"None of these, search again"). Compare card only when tapped. After booking: success card (no in-card Cancel/Change
 buttons), then chat buttons "Cancel booking" / "Change booking"
 directly underneath as the only triggers.

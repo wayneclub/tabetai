@@ -3,7 +3,7 @@
 import os
 import re
 
-from tabetai.domain.signals import WARN_PILLS
+from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _reviews_plus
@@ -61,11 +61,11 @@ def _rec_tier(score):
     score band colors the number itself instead — deep green at the top,
     stepping down through green and warm amber to neutral gray."""
     if score is None: return "var(--c-muted)"
-    if score >= 85: return "#235c43"
-    if score >= 75: return "#3d7a5c"
-    if score >= 65: return "#9a5a12"
-    if score >= 55: return "#b45309"
-    return "#6b7280"
+    if score >= 85: return "var(--c-score-1)"
+    if score >= 75: return "var(--c-score-2)"
+    if score >= 65: return "var(--c-score-3)"
+    if score >= 55: return "var(--c-score-4)"
+    return "var(--c-score-5)"
 
 
 def _rec_degree(args, r):
@@ -112,17 +112,12 @@ def _write_compare(summary, out_dir, args):
     mark("nearest", lambda r: r.get("distance_m"), reverse=False)
     mark("most_reviews", lambda r: r.get("reviews"))
     mark("best_cp", cp)
-    # Pick-for-me must be bookable: highest-ranked online-bookable first,
-    # then unknown (confirm on Japanese site); never a no-online-booking place
-    # while a bookable alternative exists.
-    pick = (next((r for r in rests if r.get('online_booking') is True), None)
-            or next((r for r in rests if r.get('online_booking') is not False), None)
-            or rests[0])
+    pick = pick_for_me(rests)
     rows = []
     for r in rests:
         walk_min = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None
         far = walk_min and walk_min > 20
-        walk = (f'<span style="white-space:nowrap;{"color:#c0392b;font-weight:700" if far else ""}">'
+        walk = (f'<span style="white-space:nowrap;{"color:var(--c-bad);font-weight:700" if far else ""}">'
                 f'{_t(args, "walk_short", n=walk_min)}</span>') if walk_min else ""
         # All pills fully inline + flex-centered: class-only pills lose their
         # background/centering when widget CSS overrides them.
@@ -156,11 +151,11 @@ def _write_compare(summary, out_dir, args):
             # green (best value) through pale green and neutral to amber
             # and soft red (worst), mirroring the recommendation tiers.
             cp_colors = {
-                "cp_very_high": ("#235c43", "#ffffff", "#235c43"),
-                "cp_high": ("#e3efe7", "#235c43", "#b9d2c2"),
-                "cp_medium": ("#f3f4f6", "#374151", "#d1d5db"),
-                "cp_low": ("#fef3c7", "#92400e", "#fcd34d"),
-                "cp_very_low": ("#fee2e2", "#991b1b", "#fca5a5"),
+                "cp_very_high": ("var(--c-cp-vh-bg)", "var(--c-cp-vh-fg)", "var(--c-cp-vh-bg)"),
+                "cp_high": ("var(--c-cp-h-bg)", "var(--c-cp-h-fg)", "var(--c-cp-h-bd)"),
+                "cp_medium": ("var(--c-cp-m-bg)", "var(--c-cp-m-fg)", "var(--c-cp-m-bd)"),
+                "cp_low": ("var(--c-cp-l-bg)", "var(--c-cp-l-fg)", "var(--c-cp-l-bd)"),
+                "cp_very_low": ("var(--c-cp-vl-bg)", "var(--c-cp-vl-fg)", "var(--c-cp-vl-bd)"),
             }[cp_tier]
             cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', colors=cp_colors)
         warn = pill(_t(args, "no_online_booking"), warn=True) if r.get("online_booking") is False else ""
@@ -182,7 +177,7 @@ def _write_compare(summary, out_dir, args):
         thumb_box = ('flex:0 0 auto;align-self:stretch;width:64px;min-height:72px;'
                      'position:relative;border-radius:8px;overflow:hidden')
         thumb = (f'<div style="{thumb_box}">'
-                 f'<img src="{_esc(r["hero_photo_url"])}" alt="" onerror="this.style.display=\'none\'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">'
+                 f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(r["hero_photo_url"])}\');background-size:cover;background-position:center"></div>'
                  f'{rank_tag}</div>'
                  if r.get("hero_photo_url") else
                  f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')

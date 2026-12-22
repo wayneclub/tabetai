@@ -63,7 +63,7 @@ def main():
     exchange = root / "exchange"
     env = dict(os.environ, TABETAI_CACHE_DIR=str(root / "cache"),
                TABETAI_TRANSLATION_CACHE=str(root / "translations.json"),
-               TABETAI_HTTP_INTERVAL=str(args.interval), TABETAI_HTTP_CONCURRENCY="6",
+               TABETAI_HTTP_INTERVAL=str(args.interval), TABETAI_HTTP_CONCURRENCY="12",
                TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
     env.pop("TABETAI_NO_CACHE", None)
     cli = "import sys;sys.path.insert(0, 'src');from tabetai.cli import main;main()"

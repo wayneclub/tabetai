@@ -72,10 +72,10 @@ class PublicHTTP:
         self._binary = binary
         self._max_bytes = max_bytes
         try:
-            self._interval = float(os.environ.get("TABETAI_HTTP_INTERVAL", 0.2)
+            self._interval = float(os.environ.get("TABETAI_HTTP_INTERVAL", 0.08)
                                    if interval is None else interval)
         except (TypeError, ValueError):
-            self._interval = 0.2
+            self._interval = 0.08
         self._timeout = timeout
         self._retry_timeouts = retry_timeouts
         self._clock = clock
@@ -83,10 +83,10 @@ class PublicHTTP:
         self._factory = factory
         self._proxy_for = proxy_for or self._env_proxy
         try:
-            concurrency = int(os.environ.get("TABETAI_HTTP_CONCURRENCY", 6)
+            concurrency = int(os.environ.get("TABETAI_HTTP_CONCURRENCY", 12)
                               if concurrency is None else concurrency)
         except (TypeError, ValueError):
-            concurrency = 6
+            concurrency = 12
         self._sem = threading.BoundedSemaphore(max(1, concurrency))
         self._pace_lock = threading.Lock()
         self._next_start = 0.0
@@ -140,11 +140,14 @@ class PublicHTTP:
             raise HTTPError(url, status, "Provider denied further lookups", None, None)
 
     # ---- pacing: reserve a start slot, then sleep outside the lock ----
-    def _pace(self):
+    def _pace(self, url=""):
+        # The official vacancy JSON API returns a few hundred bytes; a
+        # shorter gate for it keeps 7-day probes from dominating the run.
+        interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
         with self._pace_lock:
             now = self._clock()
             start = max(now, self._next_start)
-            self._next_start = start + self._interval
+            self._next_start = start + interval
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)
@@ -200,7 +203,7 @@ class PublicHTTP:
         if via and (via.scheme != "http" or not via.hostname or via.username is not None):
             if self._opener is None:
                 self._opener = build_opener(_NoRedirect())
-            self._pace()
+            self._pace(url)
             self._check_allowed(url)
             try:
                 with self._opener.open(Request(url, headers=headers), timeout=self._timeout) as res:
@@ -216,7 +219,7 @@ class PublicHTTP:
         for attempt in range(2):
             conn = self._checkout(key, host, via)
             was_open = conn.sock is not None
-            self._pace()
+            self._pace(url)
             try:
                 self._check_allowed(url)
                 conn.request("GET", path, headers=headers)

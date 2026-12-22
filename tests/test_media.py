@@ -58,6 +58,37 @@ class InlineMediaTest(unittest.TestCase):
             media.embed_images(summary, fetch_image=Mock(side_effect=AssertionError("download repeated")))
             self.assertIn('src="data:image/png;base64,', compare.read_text())
 
+    def test_background_photos_are_embedded_and_keep_the_hero_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            good, bad = "https://tblg.k-img.com/good.png", "https://tblg.k-img.com/bad.png"
+            summary, card, compare = self.make_summary(root, [good])
+            compare.unlink()
+
+            def page(hero, thumb):
+                return (f'<div class="hero" style="height:168px;background-image:url(\'{hero}\')">'
+                        f'<a href="{hero}" aria-label="photo"></a><b>#1</b></div>'
+                        f'<a href="{thumb}"><div role="img" style="background-image:url(\'{thumb}\')"></div></a>')
+
+            def fetch(url):
+                if url == bad:
+                    raise OSError("timeout")
+                return PNG
+
+            card.write_text(page(good, bad))
+            self.assertEqual(media.embed_images(summary, fetch_image=fetch)["cards"][0]["embedded"], 1)
+            document = card.read_text()
+            self.assertIn("background-image:url('data:image/png;base64,", document)
+            self.assertIn(f'<a href="{good}" aria-label="photo"></a>', document)
+            self.assertNotIn(bad, document)
+
+            card.write_text(page(bad, good))
+            media.embed_images(summary, fetch_image=fetch)
+            document = card.read_text()
+            self.assertIn("background-image:none", document)
+            self.assertIn("<b>#1</b>", document)
+            self.assertEqual(document.count("data:image/png"), 1)
+
     def test_bad_and_failed_images_are_omitted_instead_of_remote_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             summary, card, _ = self.make_summary(Path(tmp), ["https://tblg.k-img.com/bad", "https://tblg.k-img.com/fail"])

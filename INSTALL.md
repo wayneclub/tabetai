@@ -20,9 +20,14 @@ same steps yourself:
 ```sh
 rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
 mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
-         ~/workspace/custom-skills/tabelog-booking/lib
+         ~/workspace/custom-skills/tabelog-booking/lib \
+         ~/workspace/custom-skills/tabelog-booking/assets/tabi
 cp /tmp/tabetai-src/integrations/muse/SKILL.md \
+   /tmp/tabetai-src/integrations/muse/FLOW.md \
    /tmp/tabetai-src/integrations/muse/DESIGN.md \
+   /tmp/tabetai-src/integrations/muse/FOOD-KNOWLEDGE.md \
+   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.md \
+   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.json \
    ~/workspace/custom-skills/tabelog-booking/
 rm -rf ~/workspace/custom-skills/tabelog-booking/references
 cp -R /tmp/tabetai-src/integrations/muse/references \
@@ -35,15 +40,24 @@ cp /tmp/tabetai-src/src/tabetai/calendar/feed.py \
    ~/workspace/custom-skills/tabelog-booking/bin/calendar_feed.py
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
+cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
+   /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
+   ~/workspace/custom-skills/tabelog-booking/assets/tabi/
 ```
 
 That is the whole install:
 
-- `SKILL.md`, `DESIGN.md` and `references/` come from `integrations/muse/`.
+- `SKILL.md`, `FLOW.md` (the canonical end-to-end process the agent must
+  execute state by state), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
+  `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand; `bin/calendar_feed.py`
   is a copy of the calendar feed module.
+- `assets/tabi/` holds Tabi mascot assets for the website/brand and
+  Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
+  Tabi images or animations in chat (mobile gray-bubble rendering);
+  see `FLOW.md` State 0.
 - Nothing is executed, compiled, or downloaded beyond the clone, and no
   third-party packages are needed (Python 3.12+, standard library only).
   No MCP server is needed.

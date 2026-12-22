@@ -129,7 +129,9 @@
       "access_exit_name": "（{exit}）",
       "ayce_food": "吃到飽",
       "ayce_drink": "喝到飽",
-      "ayce_both": "吃喝到飽"
+      "ayce_both": "吃喝到飽",
+      "v_points_earned": "可獲得 V 點數",
+      "v_points_earned_value": "+{points} pt（來店後約 9 天入帳）"
     },
     "en": {
       "source_label": "Listed as",
@@ -260,7 +262,9 @@
       "access_exit_name": " ({exit})",
       "ayce_food": "All-you-can-eat",
       "ayce_drink": "All-you-can-drink",
-      "ayce_both": "All-you-can-eat & drink"
+      "ayce_both": "All-you-can-eat & drink",
+      "v_points_earned": "V points you will earn",
+      "v_points_earned_value": "+{points} pt (credited ~9 days after your visit)"
     },
     "ja": {
       "source_label": "掲載名",
@@ -391,7 +395,9 @@
       "access_exit_name": "（{exit}）",
       "ayce_food": "食べ放題",
       "ayce_drink": "飲み放題",
-      "ayce_both": "食べ飲み放題"
+      "ayce_both": "食べ飲み放題",
+      "v_points_earned": "獲得予定Vポイント",
+      "v_points_earned_value": "+{points} pt（来店から約9日後に付与）"
     },
     "ko": {
       "source_label": "출처 표기",
@@ -522,7 +528,9 @@
       "access_exit_name": " ({exit})",
       "ayce_food": "무한리필",
       "ayce_drink": "무제한 음료",
-      "ayce_both": "무한리필·무제한 음료"
+      "ayce_both": "무한리필·무제한 음료",
+      "v_points_earned": "획득 예정 V 포인트",
+      "v_points_earned_value": "+{points} pt（방문 약 9일 후 적립）"
     },
     "zh-CN": {
       "source_label": "来源名称",
@@ -653,7 +661,9 @@
       "access_exit_name": "（{exit}）",
       "ayce_food": "吃到饱",
       "ayce_drink": "喝到饱",
-      "ayce_both": "吃喝到饱"
+      "ayce_both": "吃喝到饱",
+      "v_points_earned": "可获得 V 点数",
+      "v_points_earned_value": "+{points} pt（到店后约 9 天入账）"
     }
   },
   "WEEKDAYS": {

@@ -85,3 +85,4 @@ PWA `site.webmanifest` icons 用 android-chrome 192/512。
 ### Muse skill 分享
 - README 頂部放主圖：`![tabetai](assets/logo-stacked.png)`（或 social-preview 橫圖）。
 - Repo 設定好 social preview 後，朋友貼 repo 連結給自己的 Muse 或聊天軟體，都會出現這張圖。
+- Tabi 動畫：`tabi-bounce.json`（Lottie，透明背景，bounce/呼吸，白米臉完整；米粒只留 4 顆淡紋理，一點點就好）。對話聊天不直接播放 Lottie，聊天用 SVG，Lottie 給官網/app/widget 等有播放器的介面。

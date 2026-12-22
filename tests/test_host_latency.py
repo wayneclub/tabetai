@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 from unittest import TestCase
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,7 +75,8 @@ class OverlapTest(TestCase):
             detail_fn=detail or self.detail)
         with patch.object(catalog, "menus", side_effect=menus or self.menus), \
                 patch.object(catalog, "recommendation_photos", return_value={}):
-            return recommend(args, selector=lambda _: self.fail("extra call"), assist=host, catalog=catalog,
+            selector = options.get("selector", lambda _: self.fail("extra call"))
+            return recommend(args, selector=selector, assist=host, catalog=catalog,
                              render_card=_render_card, write_compare=_write_compare)
 
     @staticmethod
@@ -122,6 +124,49 @@ class OverlapTest(TestCase):
             raise OSError("HTTP Error 429: Tabelog request failed")
         with self.assertRaisesRegex(OSError, "429"):
             self.run_once(Host(), detail=detail)
+
+    def test_blocked_provider_keeps_its_status_so_it_is_never_retried(self):
+        def detail(args):
+            raise HTTPError("https://tabelog.com/", 429, "limited", None, None)
+        with self.assertRaises(HTTPError) as error:
+            self.run_once(Host(), detail=detail)
+        self.assertEqual(error.exception.code, 429)
+
+    def test_vacancy_reads_confirm_slots_that_lists_missed(self):
+        def slots(venue, day, people, locale):
+            return ["12:00", "19:00"] if venue["id"] == "1" else []
+
+        with patch.object(tabelog.TabelogCatalog, "availability_slots", side_effect=slots):
+            result = self.run_once(Host(), date="2099-01-05", time="19:00", availability_days=1)
+        rows = {r["name"]: r for r in result["restaurants"]}
+        first = rows[row(1)["name"]]
+        self.assertEqual((first["requested_slot"], first["available_times"]), ("available", ["19:00"]))
+        self.assertEqual(rows[row(2)["name"]]["requested_slot"], "unknown")
+
+    def test_available_only_keeps_confirmed_slots(self):
+        def slots(venue, day, people, locale):
+            return ["19:00"] if venue["id"] in {"2", "4"} else ["20:00"]
+
+        with patch.object(tabelog.TabelogCatalog, "availability_slots", side_effect=slots):
+            result = self.run_once(None, date="2099-01-05", time="19:00", selector=None,
+                                   regional_alternatives=False, muse_once=False, available_only=True)
+        self.assertCountEqual([r["name"] for r in result["restaurants"]], [row(2)["name"], row(4)["name"]])
+        self.assertEqual(result["filtered_no_vacancy"], 6)
+
+    def test_available_only_relaxes_ratings_until_seats_are_found(self):
+        def slots(venue, day, people, locale):
+            return ["19:00"] if int(venue["id"]) > 8 else []
+
+        def search(q):
+            return {"results": [row(i) for i in range(1, 9)]
+                    + [{**row(i), "rating": 3.42, "reviews": 90} for i in range(9, 15)], "has_next": False}
+
+        with patch.object(tabelog.TabelogCatalog, "availability_slots", side_effect=slots):
+            result = self.run_once(None, search=search, date="2099-01-05", time="19:00", selector=None,
+                                   regional_alternatives=False, muse_once=False, available_only=True)
+        self.assertEqual(len(result["restaurants"]), 5)
+        self.assertTrue(result["threshold_relaxed"])
+        self.assertTrue(all("19:00" in r["available_times"] for r in result["restaurants"]))
 
     def test_decision_carries_its_own_short_contract(self):
         host = Host()

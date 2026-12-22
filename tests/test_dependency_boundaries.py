@@ -48,7 +48,8 @@ class ArchitectureTest(TestCase):
             result = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],
                                     cwd=tmp, capture_output=True, text=True, check=True)
             self.assertEqual(result.stderr, "")
-            paths = ["bin/tabelog.py", "bin/calendar_feed.py", "SKILL.md", "DESIGN.md",
+            paths = ["bin/tabelog.py", "bin/calendar_feed.py", "SKILL.md", "FLOW.md", "DESIGN.md",
+                     "FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json",
                      "references/booking.md", "references/recommendation.md",
                      "lib/tabetai/presentation/muse/card.css",
                      "lib/tabetai/presentation/muse/templates/recommendation.html",

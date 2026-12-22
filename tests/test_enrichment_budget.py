@@ -64,7 +64,7 @@ class EnrichmentBudgetTest(unittest.TestCase):
         fields = ("name", "score", "plan", "score_breakdown", "ayce", "lunch_menu")
         self.assertEqual([[r[f] for f in fields] for r in full["restaurants"]],
                          [[r[f] for f in fields] for r in fast["restaurants"]])
-        self.assertEqual(len(old.menu_calls), 12)
+        self.assertEqual(len(old.menu_calls), 10)
         self.assertEqual(len(new.menu_calls), 5)
         self.assertEqual(new.gallery_calls, [])
 
@@ -74,7 +74,7 @@ class EnrichmentBudgetTest(unittest.TestCase):
             with self.subTest(options=options):
                 full, old = self.run_pipeline(False, **options)
                 fast, new = self.run_pipeline(True, **options)
-                self.assertGreaterEqual(len(new.menu_calls), 12)
+                self.assertGreaterEqual(len(new.menu_calls), 10)
                 self.assertEqual(sorted(new.menu_calls), sorted(old.menu_calls))
                 self.assertEqual([(r["name"], r["score"]) for r in full["restaurants"]],
                                  [(r["name"], r["score"]) for r in fast["restaurants"]])

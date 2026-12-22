@@ -52,6 +52,15 @@ class EmptySectionTest(unittest.TestCase):
         self.assertNotIn("評論摘要", html)
         self.assertNotIn("推薦套餐", html)
 
+    def test_hero_uses_direct_image_no_proxy(self):
+        # Chat widgets pre-fetch <img>; tblg/wsrv downloads fail there and
+        # blank the hero. Hero must be a CSS background (loads in client),
+        # never hidden on error.
+        html = _card()
+        self.assertNotIn("wsrv.nl", html)
+        self.assertIn("background-image:url('https://example.com/a.jpg')", html)
+        self.assertNotIn("this.style.display='none'\" src=\"https://example.com/a.jpg", html)
+
     def test_with_course_shows_recommended_box(self):
         html = _card(course={"name": "中華拉麵", "price_jpy": 1200})
         self.assertIn('class="planbox"', html)

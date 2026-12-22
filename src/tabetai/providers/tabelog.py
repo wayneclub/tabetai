@@ -55,6 +55,7 @@ AREA_PATHS = {
     "梅田": "osaka/A2701/A270101", "大阪站": "osaka/A2701/A270101",
     "京都站": "kyoto/A2601/A260101", "京都駅": "kyoto/A2601/A260101",
     "上野": "tokyo/A1311/A131101", "御徒町": "tokyo/A1311/A131101", "上野御徒町": "tokyo/A1311/A131101",
+    "淺草": "tokyo/A1311/A131102", "浅草": "tokyo/A1311/A131102",
     "六本木": "tokyo/A1307/A130701", "六本木一丁目": "tokyo/A1307/A130701", "乃木坂": "tokyo/A1307/A130701", "麻布十番": "tokyo/A1307/A130702",
     "ginza": "tokyo/A1301/A130101", "yurakucho": "tokyo/A1301/A130102",
     "hibiya": "tokyo/A1301/A130102", "shimbashi": "tokyo/A1301/A130103",
@@ -63,7 +64,8 @@ AREA_PATHS = {
     "ikebukuro": "tokyo/A1305/A130501", "namba": "osaka/A2701/A270202",
     "umeda": "osaka/A2701/A270101", "osaka station": "osaka/A2701/A270101",
     "kyoto station": "kyoto/A2601/A260101", "ueno": "tokyo/A1311/A131101",
-    "okachimachi": "tokyo/A1311/A131101", "roppongi": "tokyo/A1307/A130701",
+    "okachimachi": "tokyo/A1311/A131101", "asakusa": "tokyo/A1311/A131102",
+    "roppongi": "tokyo/A1307/A130701",
     "nogizaka": "tokyo/A1307/A130701", "azabu-juban": "tokyo/A1307/A130702",
     "東京": "tokyo", "tokyo": "tokyo", "大阪": "osaka", "osaka": "osaka",
     "京都": "kyoto", "kyoto": "kyoto", "名古屋": "aichi", "nagoya": "aichi",
@@ -79,9 +81,6 @@ AREA_PATHS = {
     "鎌倉": "kanagawa/A1404/A140402",
     "镰仓": "kanagawa/A1404/A140402",
     "kamakura": "kanagawa/A1404/A140402",
-    "淺草": "tokyo/A1311/A131102",
-    "浅草": "tokyo/A1311/A131102",
-    "asakusa": "tokyo/A1311/A131102",
     "祇園": "kyoto/A2601/A260301",
     "祇园": "kyoto/A2601/A260301",
     "gion": "kyoto/A2601/A260301",
@@ -417,6 +416,7 @@ def detail(args):
     info["courses"] = parse_courses(page)
     info["menu_counts"] = parse_menu_counts(page)
     info["overview_reviews"] = parse_overview_reviews(page)
+    info["reviews_recent"] = list(info["overview_reviews"])
     info["course_count"] = info["menu_counts"].get("courses")
     for course_link in re.finditer(r'href=[\"\'][^\"\']+/party/[\"\'][^>]*>(.*?)</a>', page, re.S):
         total = re.search(r'[（(]\s*(\d+)\s*[）)]', clean(course_link[1]))
@@ -615,26 +615,29 @@ def parse_official_menu(official_url, limit=10):
             break
     return items, menu_url
 
-def _gallery(base, locale):
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        f_food = ex.submit(fetch, base + "dtlphotolst/1/smp2/", locale)
-        f_int = ex.submit(fetch, base + "dtlphotolst/3/smp2/", locale)
-        f_ext = ex.submit(fetch, base + "dtlphotolst/4/smp2/", locale)
-        food = parse_photos(f_food.result())
-        interior = parse_photos(f_int.result(), 2)
-        exterior = parse_photos(f_ext.result(), 2)
-    return {
-        "food_photo_urls": food,
-        "restaurant_photo_url": (interior or exterior or [None])[0],
-        "interior_photo_urls": interior,
-        "exterior_photo_urls": exterior,
-    }
+def _gallery(base, locale, categories=(1, 3, 4)):
+    # 1=food, 3=interior, 4=exterior. Backup cards (ranks 6-10) fetch food
+    # only: the detail page already embeds up to 8 hero images for the strip.
+    names = {1: "food_photo_urls", 3: "interior_photo_urls",
+             4: "exterior_photo_urls"}
+    with ThreadPoolExecutor(max_workers=max(1, len(categories))) as ex:
+        futs = {c: ex.submit(fetch, base + f"dtlphotolst/{c}/smp2/", locale)
+                for c in categories}
+        out = {names[c]: parse_photos(f.result(), 4 if c == 1 else 2)
+               for c, f in futs.items()}
+    out.setdefault("food_photo_urls", [])
+    out.setdefault("interior_photo_urls", [])
+    out.setdefault("exterior_photo_urls", [])
+    out["restaurant_photo_url"] = (out["interior_photo_urls"]
+                                   or out["exterior_photo_urls"] or [None])[0]
+    return out
 
 
 def gallery(args):
     """Fetch only the additional photo collections for one venue."""
     base = _rst_base(args.url, args.locale)
-    return {"url": base, **_gallery(base, args.locale)}
+    return {"url": base, **_gallery(base, args.locale,
+                                    getattr(args, "categories", (1, 3, 4)))}
 
 
 def _menu_material(info, lunch_page, menu_page, *, allow_external=True):
@@ -666,29 +669,73 @@ def card(args):
     # detail/courses/reviews/menus/gallery are independent pages of the same
     # restaurant: fetch them concurrently through the one shared client.
     include_menus = getattr(args, "include_menus", True)
+    # menu_mode="fallback" (menu-capable callers without a ranking plan): the
+    # menu page only matters when there is no priced course to recommend.
+    # Standalone `card` keeps menu_mode="always".
+    _menu_mode = getattr(args, "menu_mode", "always")
+    _meal = getattr(args, "meal", None)
+    _always = include_menus and _menu_mode == "always"
     with ThreadPoolExecutor(max_workers=6) as ex:
         f_info = ex.submit(detail, argparse.Namespace(url=base, locale=args.locale))
         f_courses = ex.submit(fetch, base + "party/", args.locale)
         f_gallery = ex.submit(_gallery, base, args.locale) if getattr(args, "include_gallery", True) else None
-        f_reviews = ex.submit(fetch, base + "dtlrvwlst/", args.locale)
-        f_lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", args.locale) if include_menus else None
-        f_menu = ex.submit(_optional_menu_page, base + "dtlmenu/", args.locale) if include_menus else None
+        # Only the queried meal's menu page: a dinner card never shows the
+        # lunch menu and vice versa. meal=None (standalone card) fetches both.
+        f_lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", args.locale) if _always and _meal != "dinner" else None
+        f_menu = ex.submit(_optional_menu_page, base + "dtlmenu/", args.locale) if _always and _meal != "lunch" else None
         info = f_info.result()
         info["courses"] = parse_courses(f_courses.result())
         if f_gallery is not None:
             info.update(f_gallery.result())
-        info["reviews_recent"] = parse_reviews(f_reviews.result(),
-                                               getattr(args, "reviews", 3))
-        if include_menus:
-            info.update(_menu_material(info, f_lunch.result(), f_menu.result()))
-        else:
+        # The detail page embeds pickup reviews; only fetch the reviews page
+        # when it does not (one fewer request per candidate).
+        if not info.get("reviews_recent"):
+            try:
+                info["reviews_recent"] = parse_reviews(
+                    fetch(base + "dtlrvwlst/", args.locale),
+                    getattr(args, "reviews", 3))
+            except (OSError, ValueError):
+                info["reviews_recent"] = []
+        lunch_page = f_lunch.result() if f_lunch else ""
+        menu_page = f_menu.result() if f_menu else ""
+        if not include_menus:
             info["_menus_deferred"] = True
+        elif _menu_mode == "fallback" and any((c.get("price_jpy") or 0) >= 1000 for c in info["courses"]):
+            info.update(_menu_material(info, "", "", allow_external=False))
+            info["menu_deferred"] = True  # courses fill the card; menu on demand
+        else:
+            pages = {"dtlmenu/lunch/": lunch_page, "dtlmenu/": menu_page}
+            first, other = (("dtlmenu/lunch/", "dtlmenu/") if _meal == "lunch"
+                            else ("dtlmenu/", "dtlmenu/lunch/"))
+            if _menu_mode == "fallback":
+                pages[first] = _optional_menu_page(base + first, args.locale)
+            # An empty page for the queried meal falls back to the other page
+            # rather than showing no menu at all (one extra fetch, rare).
+            if (_meal or _menu_mode == "fallback") and not parse_menu(pages[first] or ""):
+                pages[other] = _optional_menu_page(base + other, args.locale)
+            info.update(_menu_material(info, pages["dtlmenu/lunch/"], pages["dtlmenu/"]))
+    info.setdefault("menu_deferred", False)
     info["note"] = ("Plain-HTTP pre-check (/tw or /en); courses and prices are "
                     "confirmed on the Japanese booking page, and localized pages "
                     "may list fewer or different courses. Review excerpts are for "
                     "summarizing only; do not copy them wholesale.")
     return info
 
+
+
+def availability_slots(rst_id_value, day, people, locale="tw"):
+    """Bookable times for one date via Tabelog's official vacancy JSON API
+    (tiny payload, no login) instead of a full vacancy-filtered search page
+    per day. Routed through the shared client: pacing, cache (90s), and the
+    401/403/429 hard stop all apply."""
+    params = urllib.parse.urlencode({
+        "rst_id": rst_id_value, "svd": day.replace("-", ""),
+        "svps": people or 2, "seat_only": "true"})
+    text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy?{params}", locale)
+    selection = (json.loads(text).get("selection") or {})
+    rows = selection.values() if isinstance(selection, dict) else selection
+    return sorted({row["time"] for row in rows
+                   if isinstance(row, dict) and row.get("time")})
 
 
 class TabelogCatalog:
@@ -735,9 +782,15 @@ class TabelogCatalog:
     def detail(self, url: str, locale: str) -> dict:
         return self._detail(argparse.Namespace(url=url, locale=locale))
 
-    def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True) -> dict:
+    def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True,
+               meal: str | None = None, menu_mode: str = "always") -> dict:
         return self._card(argparse.Namespace(url=venue["url"], reviews=3, locale=locale,
-                                             include_gallery=include_gallery))
+                                             include_gallery=include_gallery, meal=meal,
+                                             menu_mode=menu_mode))
+
+    @staticmethod
+    def http_stats() -> dict:
+        return dict(client.stats)
 
     def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
         return self._card(argparse.Namespace(url=venue["url"], reviews=3, locale=locale,
@@ -782,8 +835,13 @@ class TabelogCatalog:
         return {"additional_photo_urls": parse_photos(fetch(base + "dtlphotolst/", locale), 8)}
 
 
-    def gallery(self, venue: dict, locale: str) -> dict:
-        return self._gallery(argparse.Namespace(url=venue["url"], locale=locale))
+    def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
+        return self._gallery(argparse.Namespace(url=venue["url"], locale=locale,
+                                                categories=categories))
+
+    def availability_slots(self, venue: dict, day: str, people, locale: str) -> list:
+        return availability_slots(venue.get("id") or rst_id(venue.get("url")),
+                                  day, people, locale)
 
 
 def create_catalog() -> VenueCatalog:

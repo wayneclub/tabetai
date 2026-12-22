@@ -81,7 +81,7 @@ class ShortlistTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             args = Namespace(area=None, keyword=None, genre=None, date=None, time=None, people=2,
                              budget=None, meal="lunch", limit=5, prefer=prefer,
-                             backup_limit=0, out_dir=tmp, locale="en", lang="en")
+                             backup_limit=0, availability_days=1, out_dir=tmp, locale="en", lang="en")
             if minimum:
                 args.min_rating, args.min_reviews = minimum
             if dated:
@@ -173,7 +173,7 @@ class ShortlistTest(unittest.TestCase):
     def test_preference_requests_preserve_larger_candidate_evidence(self):
         result, catalog, _ = self.run_pipeline(prefer="vegetarian")
         self.assertEqual(catalog.short_calls, [])
-        self.assertEqual(len(catalog.full_calls), 12)
+        self.assertEqual(len(catalog.full_calls), 10)
         self.assertEqual(result["discovery"]["selection"], "enriched_candidate_rank")
 
     def test_text_only_courses_parse_and_complete_embedded_menu_skips_party_page(self):
@@ -270,4 +270,4 @@ class PlanningTest(unittest.TestCase):
         args = Namespace(meal=None, time=None, budget=None, limit=5, prefer="vegetarian")
         plan = plan_recommendation(args, tabelog.create_catalog())
         self.assertFalse(plan.shortlist)
-        self.assertEqual((plan.output_count, plan.candidate_count), (5, 12))
+        self.assertEqual((plan.output_count, plan.candidate_count), (5, 10))

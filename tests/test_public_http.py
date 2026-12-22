@@ -95,7 +95,7 @@ class TransportTest(unittest.TestCase):
 
     def test_queued_request_stops_if_blocked_during_pacing(self):
         client, starts, _ = self.transport([Response()])
-        def throttle():
+        def throttle(url):
             client._blocked = 429
         client._pace = throttle
         with self.assertRaises(HTTPError) as error:
