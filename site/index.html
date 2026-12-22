@@ -1374,6 +1374,52 @@ body.installed .chat .row,body.installed .chat .chips{animation:tabiFadeUp .45s 
 @media (prefers-reduced-motion:reduce){
   .row.install-msg,.install-progress{transition:none}
   body.installed .pinbar{animation:none}}
+
+/* ===== v45: install redesign — progress inside the command bubble =====
+   No separate progress card floating between the pin bar and the chat.
+   Sending the install command puts the progress at the foot of that
+   very bubble (label left, percent right, thin track under a hairline),
+   so it reads as "this message is installing". At 100% the whole
+   bubble fades up and disappears, the command reappears as the pinned
+   bar at the top, and Tabi appears and speaks. */
+.row.install-msg{transform-origin:top right}
+.row.install-msg.leaving{transform:translateY(-10px) scale(.98)}
+.row.install-msg .bubble{min-width:min(320px,78vw)}
+.row.install-msg .install-progress{display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:5px 8px;width:auto;margin:12px 0 2px;padding-top:10px;text-align:left;
+  border-top:1px solid rgba(120,72,20,.18)}
+.row.install-msg .install-progress[hidden]{display:none}
+.row.install-msg .install-progress-label{order:1;margin:0;font-size:12.5px;
+  font-weight:700;color:inherit;opacity:.72}
+.row.install-msg .install-progress-pct{order:2;margin-left:auto;font-size:12.5px;
+  font-weight:800;font-variant-numeric:tabular-nums;color:inherit;opacity:.85}
+.row.install-msg .install-progress-track{order:3;flex:1 1 100%;height:6px;
+  background:rgba(255,255,255,.55);border:none}
+.row.install-msg .install-progress-bar{
+  background:linear-gradient(90deg,#2e9e63,#1f7a4d)}
+
+/* ===== v46: before installing, the avatar is Jolly =====
+   Half-body Jolly sits where Tabi will appear, idly bobbing and
+   waving now and then (one short wave every ~7s, arm rests between).
+   Installing swaps Jolly out and Tabi in. */
+.jolly-who{display:none;flex-direction:column;align-items:center}
+body.install-first .chathead .who{display:flex}
+body.install-first .jolly-who{display:flex}
+body.install-first #mascotBtn,body.install-first .tabi-namepill{display:none}
+body.installed .jolly-who{display:none}
+.jolly-stage{width:86px;height:74px;overflow:hidden;line-height:0}
+.jolly-stage svg{width:86px;height:86px;display:block;animation:jollyBob 3.2s ease-in-out infinite}
+.jolly-arm{transform-box:view-box;transform-origin:88px 64px;animation:jollyWave 7s ease-in-out infinite}
+@keyframes jollyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes jollyWave{
+  0%,52%,100%{transform:rotate(38deg)}
+  58%{transform:rotate(-6deg)}64%{transform:rotate(14deg)}
+  70%{transform:rotate(-6deg)}76%{transform:rotate(12deg)}
+  84%{transform:rotate(38deg)}}
+.jolly-namepill{margin-top:-12px;position:relative;z-index:2}
+@media (prefers-reduced-motion:reduce){
+  .jolly-stage svg,.jolly-arm{animation:none}
+  .jolly-arm{transform:rotate(38deg)}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -1478,8 +1524,21 @@ body.installed .chat .row,body.installed .chat .chips{animation:tabiFadeUp .45s 
         </div>
       </div>
       <div class="who">
+        <div class="jolly-who" aria-hidden="true"><div class="jolly-stage"><svg viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg">
+<path d="M28 104c0-24 14-38 32-38s32 14 32 38Z" fill="#2f8f83"/>
+<path d="M48 70h24l-4 12H52Z" fill="#25776c"/>
+<path d="M30 78c-8 4-13 12-14 22l14 4c1-8 4-14 8-18Z" fill="#2f8f83"/>
+<circle cx="20" cy="102" r="7" fill="#ffd9b8"/>
+<g class="jolly-arm"><path d="M84 70c9-6 15-16 17-28l13 3c-2 16-10 29-22 37Z" fill="#2f8f83"/><circle cx="108" cy="40" r="8.5" fill="#ffd9b8"/></g>
+<circle cx="60" cy="40" r="27" fill="#ffe3c4"/>
+<path d="M33 38c0-17 12-28 27-28s27 11 27 28c0 3-1 6-2 8-3-10-9-15-17-17-11-3-24 2-31 12-2 3-4 2-4-3Z" fill="#4a3428"/>
+<circle cx="60" cy="12" r="8" fill="#4a3428"/>
+<circle cx="50" cy="42" r="3.2" fill="#35302c"/><circle cx="70" cy="42" r="3.2" fill="#35302c"/>
+<path d="M53 52q7 6 14 0" fill="none" stroke="#35302c" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="42" cy="50" rx="6" ry="3.6" fill="#ffb59d"/><ellipse cx="78" cy="50" rx="6" ry="3.6" fill="#ffb59d"/>
+</svg></div><div class="namepill jolly-namepill"><span class="mode-dot" aria-hidden="true"></span><b>Jolly</b></div></div>
         <button class="mascot-btn" id="mascotBtn" type="button" data-mode="idle" aria-label="Tabi"><span class="mascot-say"></span></button>
-        <div class="namepill"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><b>Tabi</b><span class="sr-only" id="modeLabel" aria-live="polite"></span></div>
+        <div class="namepill tabi-namepill"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><b>Tabi</b><span class="sr-only" id="modeLabel" aria-live="polite"></span></div>
       </div>
       <div class="headside right">
         <button class="iconbtn" id="resetBtn" type="button" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A8 8 0 1 1 4 13"/><path d="M4 3.8v4.2h4.2"/></svg></button>
@@ -1487,7 +1546,7 @@ body.installed .chat .row,body.installed .chat .chips{animation:tabiFadeUp .45s 
       </div>
     </div>
     <div class="pinbar" id="pinBar"><span class="pin-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.8 6.2 2.8 2.8H6.9l2.9-2.8Z"/><path d="M12 12.5v8"/></svg></span><code class="cmdtext" id="pinCmd">安裝 Tabetai：https://github.com/wayneclub/tabetai</code><button class="copybtn" id="pinCopy" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai" data-label="複製" data-copied="已複製" aria-label="複製"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div>
-    <div class="install-progress" id="installProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Installing Tabetai"><div class="install-progress-track"><div class="install-progress-bar"></div></div><span class="install-progress-label" id="installProgressLabel"></span></div>
+    <div class="install-progress" id="installProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Installing Tabetai"><div class="install-progress-track"><div class="install-progress-bar"></div></div><span class="install-progress-label" id="installProgressLabel"></span><span class="install-progress-pct" id="installProgressPct">0%</span></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
@@ -2340,7 +2399,13 @@ function fitCmd(){
     var size=13.5;el.style.fontSize=size+'px';
     while(el.scrollWidth>el.clientWidth&&size>7){size-=0.5;el.style.fontSize=size+'px'}})}
 window.addEventListener('resize',function(){fitCmd();fitSlogan()});
-function restart(){interacted=false;chat.innerHTML='';state={};setMode('idle');
+function restart(){interacted=false;
+  var prog=document.getElementById('installProgress');
+  if(prog&&prog.parentNode&&prog.parentNode!==chat.parentNode){
+    prog.hidden=true;prog.classList.remove('run','leaving');
+    chat.parentNode.insertBefore(prog,chat)}
+  if(!installRevealed){installGen++;installBusy=false}
+  chat.innerHTML='';state={};setMode('idle');
   /* desktop + phones, before installing: chat window is there but Tabi
      is not — input prefilled with the install command, send pulsing */
   if(!installRevealed){setChatEnabled(true);primeInstallInput();return}
@@ -2352,6 +2417,8 @@ document.getElementById('inputForm').addEventListener('submit',function(e){e.pre
   var inp=document.getElementById('input');var v=inp.value.trim();
   if(!installRevealed){if(installBusy)return;installBusy=true;interacted=true;
     var irow=me(v||installCmdText());irow.classList.add('install-msg');
+    var prog=document.getElementById('installProgress');
+    if(prog)irow.querySelector('.bubble').appendChild(prog);
     inp.value='';setChatEnabled(false);runInstallProgress();return}
   if(!v)return;inp.value='';interacted=true;handleText(v)});
 document.getElementById('resetBtn').onclick=restart;
@@ -2538,7 +2605,7 @@ function syncInstallStep(){
     el.querySelector('.cmdtext').textContent=src.textContent;
     ['data-copy','data-label','data-copied'].forEach(function(a){
       btn.setAttribute(a,srcBtn.getAttribute(a))})}}
-var installRevealed=false,installBusy=false;
+var installRevealed=false,installBusy=false,installGen=0;
 var INSTALLING={'zh-TW':'安裝 Tabetai 中…','zh-CN':'安装 Tabetai 中…',
   en:'Installing Tabetai…',ja:'Tabetai をインストール中…',ko:'Tabetai 설치 중…'};
 var INSTALLED={'zh-TW':'安裝完成','zh-CN':'安装完成',
@@ -2552,24 +2619,36 @@ function primeInstallInput(){
   if(installRevealed||installBusy)return;
   var inp=document.getElementById('input');if(inp)inp.value=installCmdText()}
 function runInstallProgress(){
+  var gen=++installGen;
   var bar=document.getElementById('installProgress'),
-      lab=document.getElementById('installProgressLabel');
+      lab=document.getElementById('installProgressLabel'),
+      pct=document.getElementById('installProgressPct');
   if(lab)lab.textContent=INSTALLING[lang]||INSTALLING.en;
-  if(bar){bar.hidden=false;bar.classList.remove('run');
+  if(pct)pct.textContent='0%';
+  if(bar){bar.hidden=false;bar.classList.remove('run','leaving');
     void bar.offsetWidth;bar.classList.add('run');
-    bar.setAttribute('aria-valuenow','100')}
-  /* ~1s of visible progress; on completion the install dialogue (the
-     sent command bubble + this progress card) disappears and the
-     command remains only as the pinned bar, then Tabi speaks */
+    bar.setAttribute('aria-valuenow','0')}
+  var t0=Date.now();
+  var tick=setInterval(function(){
+    if(gen!==installGen){clearInterval(tick);return}
+    var n=Math.min(100,Math.round((Date.now()-t0)/10));
+    if(pct)pct.textContent=n+'%';
+    if(bar)bar.setAttribute('aria-valuenow',String(n));
+    if(n>=100)clearInterval(tick)},50);
+  /* ~1s of progress inside the command bubble; at 100% the whole
+     bubble fades up and disappears, the command remains only as the
+     pinned bar at the top, then Tabi appears and speaks */
   setTimeout(function(){
+    if(gen!==installGen)return;
     if(lab)lab.textContent=INSTALLED[lang]||INSTALLED.en;
+    if(pct)pct.textContent='100%';
     setTimeout(function(){
+      if(gen!==installGen)return;
       var row=document.querySelector('.row.install-msg');
       if(row)row.classList.add('leaving');
-      if(bar)bar.classList.add('leaving');
       setTimeout(function(){
+        if(gen!==installGen)return;
         if(row)row.remove();
-        if(bar){bar.hidden=true;bar.classList.remove('run','leaving')}
         revealTabi()},300)},280)},1050)}
 function revealTabi(){
   if(installRevealed)return;installRevealed=true;installBusy=false;
