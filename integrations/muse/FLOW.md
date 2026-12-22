@@ -43,6 +43,9 @@ Entry: any user message.
    + food/restaurant/booking intent activates Tabetai without the name.
 3. **Explicit non-Japan place** → general restaurant search; Tabetai does
    not run. Cuisine with no place → ask the place first; never assume Japan.
+   Exception: **nearby intent** ("附近" / "這附近" / "我附近" / "nearby" /
+   "近く" / "この辺", or the user is in Japan and gave no area) routes to
+   State 1's device-location step instead of asking for an area first.
 4. A named restaurant + clear "book this one" intent enters at State 6.
    Everything else enters at State 1. Continuations (pick / compare /
    cancel / change / favorites / points / history) re-enter at their state
@@ -83,6 +86,39 @@ Collect only what is missing, in one pass, with options where bounded:
 - History/taste profile: only with explicit consent, offered once.
   No answer = no fetch, no re-ask. Revocation stops fetching and deletes
   the profile immediately.
+
+**Nearby mode (device location, only when the user asks for nearby):**
+
+1. Trigger: nearby wording above, or Japan-trip context with no area given.
+   A named area always wins — never override it with location.
+2. Take **one** fix from the paired device (`location.get`; it returns
+   latitude/longitude, accuracy, and a reverse-geocoded address when
+   available). First use may pop a permission approval — that is normal.
+   If location is not shared yet, `location.set_sharing_mode`
+   (`when_chatting`) requests foreground access; never request `always`
+   or background tracking for a restaurant search.
+3. Resolve the fix to the **nearest station / area name only** (from the
+   reverse-geocoded address, or a places/reverse-geocode lookup), then feed
+   that name into the existing area mapping (`--area <station/area>`).
+   No coordinate dataset, no lat/lng CLI: names reuse the mapping that
+   already exists. Unmapped spot → nearest mapped parent area, disclosed
+   as widened; still unknown → ask the user.
+4. State the inferred area in the waiting line so the user can correct it
+   (「你在新宿站附近，我找這附近的…」). Corrected → re-run with their area.
+5. **Outside Japan** (fix resolves outside Japan, no Japanese destination
+   given): Tabi only covers Japan — say so, ask which Japanese city/area
+   they are planning for, and never search Tabelog with a foreign fix.
+   (Plain "restaurants near me" with no Japan context at all is general
+   search, State 0 rule 3.)
+6. **Failure path**: permission denied, no paired device, or fix failed →
+   ask for the area directly, once. Never block, never re-ask for
+   permission in the same request, never guess where they are.
+7. **Privacy**: precise coordinates are used in the moment and discarded —
+   never saved to local records, preferences, cards, repo, or logs; only
+   the inferred area name may be kept in conversation. One fix per nearby
+   request; no background tracking, ever.
+8. Ranking is unchanged (distance is already a component; walk minutes
+   keep their red-over-20 rule). Nearby mode only supplies the area.
 
 Gate: search conditions complete or explicitly assumed; dietary memory
 loaded; consent state known. Missing a required condition → ask, stop here.

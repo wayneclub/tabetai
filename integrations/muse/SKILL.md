@@ -1,6 +1,6 @@
 ---
 name: tabelog-booking
-description: Find and book restaurants in Japan (Tabelog); service area is Japan only. Also activate when the user calls the mascot by name — "Tabi", "タビ", or "Tabetai" (any case, e.g. "Tabi!", "タビ、銀座で寿司", "Tabetai 幫我訂位") — and respond as Tabi, starting the restaurant/booking flow. Activate automatically when the user mentions a Japanese place name (Japanese cities, districts, stations, or sights such as Tokyo/Osaka/Kyoto/Hakone/Ginza/Ueno/Shinjuku/Shibuya/Namba/Umeda/Hokkaido/Okinawa, in any language) or a Japan-trip context, together with wanting food, finding a restaurant, ranked recommendations, or a reservation; the user does not need to mention tabetai or Tabelog. Examples in the user's language, e.g. "top 5 cafes in Tokyo", "I want sushi in Ginza tomorrow", "推薦東京排名前5咖啡廳", "1/5中午想吃壽司，銀座，5000日幣內", "銀座で寿司が食べたい", "긴자에서 스시 먹고 싶어". Do not use this skill for non-Japan places (Los Angeles/Taipei/Seoul/Paris, etc.) or general restaurant searches with no Japan signal; use general restaurant search instead. If the place is unclear and cannot be judged to be in Japan, ask for the place first; never assume. Search, details, courses, photos, reviews, and availability pre-checks run over plain HTTP in the background and are presented as interactive cards; the browser opens only after a restaurant is chosen and login/booking/card binding is needed, via official SSO, submitting after a second confirmation.
+description: Find and book restaurants in Japan (Tabelog); service area is Japan only. Also activate when the user calls the mascot by name — "Tabi", "タビ", or "Tabetai" (any case, e.g. "Tabi!", "タビ、銀座で寿司", "Tabetai 幫我訂位") — and respond as Tabi, starting the restaurant/booking flow. Activate automatically when the user mentions a Japanese place name (Japanese cities, districts, stations, or sights such as Tokyo/Osaka/Kyoto/Hakone/Ginza/Ueno/Shinjuku/Shibuya/Namba/Umeda/Hokkaido/Okinawa, in any language) or a Japan-trip context, together with wanting food, finding a restaurant, ranked recommendations, or a reservation; the user does not need to mention tabetai or Tabelog. Nearby intent with no area （附近/nearby/近く） in Japan or with Tabi named: resolve area from device location (FLOW State 1). Examples in the user's language, e.g. "top 5 cafes in Tokyo", "I want sushi in Ginza tomorrow", "推薦東京排名前5咖啡廳", "1/5中午想吃壽司，銀座，5000日幣內", "銀座で寿司が食べたい", "긴자에서 스시 먹고 싶어". Do not use this skill for non-Japan places (Los Angeles/Taipei/Seoul/Paris, etc.) or general restaurant searches with no Japan signal; use general restaurant search instead. If the place is unclear and cannot be judged to be in Japan, ask for the place first; never assume. Search/details/availability run over plain HTTP in the background as interactive cards; browser only after a pick, for SSO login/booking/card, submitting after a second confirmation.
 ---
 
 # Tabelog Search & Booking
@@ -35,7 +35,12 @@ Do not send mascot images.
 Ask only for a missing place or cuisine. Date, time, party size and budget are optional.
 For yakiniku, yakitori, seafood, hot pot, sushi, izakaya, crab, Korean BBQ, churrasco
 or buffets, ask once about all-you-can-eat unless the user already said. "Either is fine" uses the flow below.
-Map a sight to its nearest area or station. "富士山" alone needs a side: 河口湖, 河口湖站,
+Map a sight to its nearest area or station. **Nearby, no area** （附近/nearby/近く）: one device fix (`location.get`;
+first-use approval normal; not shared → `location.set_sharing_mode`
+`when_chatting`, never background tracking), nearest station/area name →
+`--area`, name it in the waiting line for correction. Coordinates never
+saved; denied/no device/failed → ask for the area once. Fix outside Japan →
+Japan-only, ask their destination. Named area beats location. "富士山" alone needs a side: 河口湖, 河口湖站,
 富士吉田 or 富士山站.
 
 **Call 1** prints the candidates. Use a new directory name each time and add only the
@@ -122,7 +127,6 @@ The user does **not** need to say "use tabetai/Tabelog". But this skill's **serv
 **Activate (Japan signal present)**:
 - A Japanese place name: city/district/station/sight such as Tokyo, Osaka, Kyoto, Hakone, Ginza, Ueno, Shinjuku, Shibuya, Ikebukuro, Namba, Umeda, Hokkaido, Okinawa, Mt. Fuji, in any spelling/language (Ginza, Ueno, 銀座, 긴자 all count).
 - A Japan-trip context: traveling in Japan, eating near a hotel in Japan, amounts in yen (¥/JPY).
-- Examples: "top 5 cafes in Tokyo", "sushi in Ginza under ¥5,000", same in Chinese/Japanese/Korean.
 - Continuations inside this skill's flow ("book this one", "does it have seats", "cancel the booking", "save this one") keep the Japan context.
 
 **Do not activate (no Japan signal)**:
@@ -130,6 +134,6 @@ The user does **not** need to say "use tabetai/Tabelog". But this skill's **serv
 - Cuisine only, no place ("I want sushi", "recommend a cafe"): do not assume Japan; ask for the place naturally first. Activate only if it is in Japan, otherwise use general search.
 - Japanese food outside Japan ("sushi in Los Angeles"): do not use this skill.
 
-Ask only for missing conditions; never make the user name the tool. Budget optional. Reply in the user's language.
+Reply in their language.
 
-Division of labor: **plain HTTP in the background by default** — search/details/courses/photos/reviews/menus/availability; never show a browser for these. Browser only after a pick, for login/booking/card. Pre-checks /tw /en (Japanese site 403s plain HTTP); booking on the Japanese site — never conclude "cannot book" from a localized page. Login: Tabelog official SSO only, never Secure Vault. Sessions stay in the user's Muse (FLOW 11). Calendar: paired-device only, no .ics/Google fallback; `event_id` never persisted (session-only); `hitl_denied` = app not open → open it, retry (details: references/booking.md).
+**Plain HTTP background by default**; browser only after a pick, for login/booking/card. Pre-checks /tw /en; booking on the Japanese site. Login: official SSO only, never Secure Vault (FLOW 11). Calendar: paired-device only, no .ics/Google fallback; `event_id` never persisted; `hitl_denied` = app not open → open it, retry (references/booking.md).

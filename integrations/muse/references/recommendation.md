@@ -20,6 +20,37 @@ any older step below.
 
 All card templates, CSS, and design tokens live in this repo: the HTML templates, `card.css`, and render functions in `lib/tabetai/presentation/muse/`, specified in **`DESIGN.md`** (read it before touching any card). Recommendation, compare, favorites-compare, and booking-success cards are generated only by their fixed generators (`recommend`, `compare`, `favorite compare`, `success-card --booking-json <file> --lang <user language>`); **never hand-write or restyle card HTML**, never change colors/layout per run. A design change edits the template + `DESIGN.md` together and is committed/pushed so every install renders identically.
 
+## Nearby mode (device location → area name)
+
+When the user asks for nearby （附近/這附近/我附近/nearby/近く/この辺） or is
+in Japan with no area given, resolve the area from the paired device
+instead of asking first (FLOW State 1 is canonical):
+
+1. One fix via `location.get` (latitude/longitude, accuracy, reverse-geocoded
+   address when available). First use may pop a permission approval — normal.
+   Not shared yet → `location.set_sharing_mode` with `when_chatting`
+   (foreground). Never `always`, never background tracking for a search.
+2. Convert the fix to the nearest station/area **name** (reverse-geocoded
+   address, or a places/reverse-geocode lookup) and pass that name to the
+   existing `--area` mapping. There is deliberately no lat/lng CLI and no
+   coordinate dataset to maintain. Unmapped → nearest mapped parent area,
+   disclosed as widened; still unknown → ask the user.
+3. Name the inferred area in the waiting line （「你在新宿站附近，我找這附近的…」)
+   so a wrong inference is corrected before results, then re-run with the
+   corrected area.
+4. Fix outside Japan and no Japanese destination given: Tabi covers Japan
+   only — say so and ask which Japanese city/area they are planning for.
+   Never feed a foreign fix to Tabelog.
+5. Permission denied / no paired device / fix failed: ask for the area
+   directly, once. Do not block, do not re-ask permission in the same
+   request, do not guess.
+6. Privacy: precise coordinates are used in the moment and discarded —
+   never saved to local records, preferences, cards, repo, or logs. Only
+   the inferred area name stays in conversation. One fix per nearby request.
+7. Ranking formula is unchanged: distance is already a component and walk
+   minutes over 20 stay red. Nearby mode only supplies the area; a named
+   area from the user always overrides location.
+
 ## Fixed pipeline (save tokens; fix everything fixable)
 
 When background execution is available use `--muse-assist <new-private-dir>`

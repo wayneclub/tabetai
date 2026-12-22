@@ -58,6 +58,19 @@ class FlowContractTest(unittest.TestCase):
         for phrase in required:
             self.assertIn(" ".join(phrase.lower().split()), normalized, phrase)
 
+    def test_nearby_location_contract(self):
+        # Wayne (2026-12-22): nearby requests use paired-device location.
+        rec = read(MUSE / "references" / "recommendation.md")
+        for text in (self.flow, self.muse_skill, rec):
+            normalized = " ".join(text.lower().split())
+            for phrase in ("location.get", "when_chatting",
+                           "background tracking", "outside japan",
+                           "never saved", "ask for the area"):
+                self.assertIn(phrase, normalized, phrase)
+        self.assertIn("Nearby mode (device location", self.flow)
+        self.assertIn("no coordinate dataset", self.flow.lower())
+        self.assertIn("one fix per nearby", self.flow.lower())
+
     def test_no_contradictory_instructions(self):
         design = read(MUSE / "DESIGN.md")
         install = read(ROOT / "INSTALL.md")
