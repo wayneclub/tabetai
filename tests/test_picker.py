@@ -51,7 +51,7 @@ class PickerTest(unittest.TestCase):
                        "v.confirmed_at=state.confirmed_at",
                        'id="pk-spinner"', "@keyframes pk-spin",
                        "picker_loading", "查位子中…",
-                       "25000-age", "settleConfirm"):
+                       "10000-age", "settleConfirm"):
             self.assertIn(marker, html, marker)
         # No dropdowns anymore: popover slots + stepper replace them.
         self.assertNotIn("<select", html)

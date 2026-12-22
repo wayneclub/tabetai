@@ -50,15 +50,27 @@ state bridge (other keys preserved; any later change clears
 the confirmation state: first a loading state (orange liquid-glass
 spinner, localized `picker_loading` "checking availability…",
 summary, edit button) so the widget never looks frozen while the
-agent checks, settling after ~25s — or immediately on re-render
-with an older confirmation — to the check icon + locked-in
-summary; edit returns to the calendar. The agent's chat reply,
-not the spinner, is the real completion signal. Every button gives tap feedback (day
+agent checks, settling ~10s after the press — or immediately on
+re-render with an older confirmation — to the check icon +
+locked-in summary. The agent cannot write widget state, so the
+timing contract is: ~5s watcher poll + immediate chat
+acknowledgement inside the ~10s spinner window; the chat reply,
+not the spinner, is the real completion signal, and the spinner
+must not outlive it by more than a few seconds. No observer
+channel exists to stop it exactly on completion (bridge is
+get/set-state only; `widget.state`/`muse.db` read-only; no
+agent→widget push in host docs; no private update-in-place
+status endpoint, and booking details must never be published to
+one; a Space backend could be polled but the picker is an
+in-chat widget, not a Space). Edit works
+during and after loading, returning to the calendar with
+selections intact; changing a value clears `confirmed`, and
+re-pressing the CTA is a new confirmation the watcher reports. Every button gives tap feedback (day
 hover/active scale, slot/stepper/nav active states, CTA hover lift +
 active scale); the popover is positioned against the full controls
 row, never squeezed into the half-width time column. The bridge
 has no send-message API, so the agent watches the widget state in
-the background (~10s polls, 15-minute bound; FLOW State 7) and
+the background (~5s polls, 15-minute bound; FLOW State 7) and
 acts on `confirmed:true` without an extra tap; the confirm option
 is only a fallback. Typed date/time/party remains equally
 accepted and wins over the watcher.

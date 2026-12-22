@@ -260,12 +260,12 @@ function showConfirm(){if(!state.date)return;
   document.getElementById("pk-main").hidden=true;
   document.getElementById("pk-confirm").hidden=false;
   var age=state.confirmed_at?Date.now()-state.confirmed_at:Infinity;
-  if(age<25000){document.getElementById("pk-spinner").hidden=false;
+  if(age<10000){document.getElementById("pk-spinner").hidden=false;
     document.getElementById("pk-check").hidden=true;
     document.getElementById("pk-confirm-title").textContent=
       strings.picker_loading;
     if(settleTimer)clearTimeout(settleTimer);
-    settleTimer=setTimeout(settleConfirm,25000-age);}
+    settleTimer=setTimeout(settleConfirm,10000-age);}
   else settleConfirm();}
 document.getElementById("pk-cta").addEventListener("click",function(){
   if(!state.date)return;state.confirmed=true;state.confirmed_at=Date.now();save();renderControls();showConfirm();});

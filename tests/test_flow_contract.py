@@ -152,14 +152,17 @@ class FlowContractTest(unittest.TestCase):
         for marker in ("Picker watcher (CTA press",
                        "only `getState`/`setState`",
                        "no send-message/trigger API",
-                       "every ~10 seconds for up to 15 minutes",
+                       "every ~5 seconds for up to 15 minutes",
                        "runtime.widgets",
                        "state_bundle_json",
                        "confirmed_at",
-                       "Act once",
-                       "Typed date/time/party wins",
-                       "timeout the watcher ends silently",
-                       "~90 tiny state reads"):
+                       "wins and ends the watch",
+                       "watcher ends silently",
+                       "~180 tiny state reads",
+                       "Timing contract",
+                       "keeps polling for",
+                       "differs from the last acted-on one",
+                       "identical re-presses are deduped"):
             self.assertIn(marker, self.flow, marker)
         self.assertIn("confirmed_at", booking)
         self.assertIn("confirmed_at", design)
@@ -175,6 +178,8 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(marker, self.flow, marker)
         self.assertIn("查位子中…", booking)
         self.assertIn("picker_loading", design)
+        self.assertIn("no true observer channel", self.flow)
+        self.assertIn("No observer", design)
         self.assertIn("ack at once", self.muse_skill)
 
     def test_duet_read_only_gate(self):

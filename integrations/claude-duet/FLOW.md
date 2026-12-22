@@ -248,17 +248,35 @@ default stated, dietary re-check passed or explicitly accepted.
    presenting the picker, spawn one background watcher subagent
    (never stack duplicates for one picker; skip it when
    date/time/party are already known) that polls that widget's
-   state every ~10 seconds for up to 15 minutes: `widget.state`
+   state every ~5 seconds for up to 15 minutes: `widget.state`
    by widget id where that tool exists, else `muse.db` on
    `runtime.widgets` (`state_bundle_json`, `state_version`,
    `state_updated_at_ms`; schema:
    `/opt/muse/skills/muse_db/references/tables/runtime.widgets.md`).
-   The picker confirm view shows a loading state the moment the
-   CTA is pressed (spinner + localized "checking availability…"
-   + summary + edit button, settling to the locked-in check after
-   ~25s or on re-render with an older confirmation), so the widget
-   never looks frozen while the agent checks; the agent's chat
-   reply is the real completion signal. On `confirmed:true` the
+   Timing contract (the agent cannot write widget state, so the
+   spinner cannot be stopped by the reply itself): the picker
+   confirm view shows a loading state the moment the CTA is
+   pressed (spinner + localized "checking availability…" +
+   summary + edit button) and settles to the locked-in check
+   ~10s after the press, or immediately on re-render with an
+   older confirmation. The ~5s watcher poll plus the agent's
+   immediate acknowledgement put a chat reply in front of the
+   user inside that window, so the spinner never outlives the
+   reply by more than a few seconds and the widget never looks
+   frozen; the chat reply is the real completion signal. There is
+   no true observer channel to stop the spinner on completion:
+   the bridge is only `getState`/`setState`, `widget.state` and
+   `muse.db` are read-only, and no supported agent→widget push
+   exists (checked against host docs 2026-12-22); an external
+   status endpoint would need an update-in-place, CORS-readable,
+   private store the host does not provide, and publishing
+   booking details to one is forbidden. The short settle timer
+   plus immediate acknowledgement is the honest fallback — the
+   loading copy promises checking, never exact completion. The
+   edit button works during and after loading: it returns to the
+   calendar with the previous selections intact, any change
+   clears `confirmed`/`confirmed_at`, and pressing the CTA again
+   is a new confirmation. On `confirmed:true` the
    watcher reports `{date, time, people, confirmed_at}` and the
    main agent's first visible action is a short acknowledgement
    naming the request (e.g. 「收到，韻松亭 1月14日 12:00 1位，
@@ -267,19 +285,20 @@ default stated, dietary re-check passed or explicitly accepted.
    vacancy/`booking-check` for
    the picked restaurant and slot, then the normal ladder
    (nearest slots → other restaurants → waitlist offer), then the
-   rest of this state and the one final confirmation. Act once
-   per confirmation, keyed on widget id + `confirmed_at` (fallback:
-   `state_version`); an edit plus re-confirmation carries a new
-   `confirmed_at` and is a new action — re-arm a watcher if the
-   picker is still in play. Typed date/time/party wins over the
-   watcher: cancel or ignore its result, and if both arrive, the
-   first acted-on values win and stale confirmations are ignored.
-   On timeout the watcher ends silently — no nagging message; the
-   confirm option and typed input remain as fallbacks. Cost: at
-   most ~90 tiny state reads per picker (10s × 15 min), ending
-   early on confirmation; that bounded poll is the price of the
-   press-to-act experience, so never widen the window or interval
-   silently. Then collect the
+   rest of this state and the one final confirmation. The watcher
+   does not stop at the first confirmation: it keeps polling for
+   the whole window and reports each new confirmation whose
+   `{date, time, people}` differs from the last acted-on one
+   (edit + re-press is a new action the agent must act on);
+   identical re-presses are deduped, keyed on widget id +
+   `confirmed_at` + values (fallback: `state_version`). Typed
+   date/time/party wins and ends the watch: cancel or ignore the
+   watcher, and stale confirmations are ignored. On timeout the
+   watcher ends silently — no nagging message; the confirm
+   option and typed input remain as fallbacks. Cost: at most
+   ~180 tiny state reads per picker (5s × 15 min); that bounded
+   poll is the price of the press-to-act experience, so never
+   widen the window or interval silently. Then collect the
    rest: party makeup (adults/children/ages/stroller), name + katakana
    reading, reachable phone, email (guest), seating (non-smoking by
    default), notes, occasion (asked every time), allergies/dislikes,

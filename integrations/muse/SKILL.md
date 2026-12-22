@@ -110,7 +110,7 @@ Restaurant names stay original. Ratings and prices come only from the output.
   `tabelog.py picker --lang <lang> --name <restaurant> --rating <r>
   --out <dir>/picker.html`, show it via `widget.create_html_file_widget`
   + one options confirm as fallback, and at once spawn a background
-  watcher polling `widget.state` every ~10s for 15 min. On
+  watcher polling `widget.state` every ~5s for 15 min. On
   `confirmed:true` ack at once, then act (State 6/7) — no extra tap.
   Typed values win; watcher timeout stays silent. Detail: FLOW State 7.
 
