@@ -34,6 +34,7 @@ cp /tmp/tabetai-src/src/tabetai/calendar/feed.py \
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
 cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
+   /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
    ~/workspace/custom-skills/tabelog-booking/assets/tabi/
 ```
 
@@ -45,7 +46,11 @@ That is the whole install:
   `integrations/muse/bin/` — copied, never written by hand; `bin/calendar_feed.py`
   is a copy of the calendar feed module.
 - `assets/tabi/` holds the Tabi mascot images the skill sends in chat at
-  three key moments (searching / found / booking success).
+  three key moments (searching / found / booking success), plus
+  `tabi-bounce.json`, a Lottie animation (transparent background) for
+  surfaces with a Lottie player (website/app/widget). Chat itself does
+  not render Lottie JSON as an animation, so the skill sends the SVG
+  images in chat and keeps the Lottie file for player surfaces.
 - Nothing is executed, compiled, or downloaded beyond the clone, and no
   third-party packages are needed (Python 3.12+, standard library only).
   No MCP server is needed.

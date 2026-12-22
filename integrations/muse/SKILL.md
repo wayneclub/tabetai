@@ -110,6 +110,13 @@ from the installed skill assets
 3. **Booking success** — when a booking (or a change) succeeds, send
    `tabi-success.svg` once, with/just before the booking-success card.
 
+`tabi-bounce.json` in the same folder is a Lottie animation of Tabi
+(bounce/breathing, transparent background, white rice face). Muse chat
+does not play Lottie JSON inline — sending the `.json` file shows a file,
+not an animation — so never send it expecting motion in chat. Use the
+SVG images above in chat; the Lottie file is for surfaces with a Lottie
+player (the demo website, an app, or an HTML widget embedding a player).
+
 Rules: at most these three images per booking flow, one per moment, never
 repeated within the same moment, and never on routine steps (collecting
 details, confirmations, availability checks, errors, cancellations,
