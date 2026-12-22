@@ -14,6 +14,7 @@ are the source of truth. If they disagree, fix one of them in the same commit.
 | Compare / pick-for-me card | `recommend` / `compare` → `_write_compare` + `CARD_CSS` | `compare-card.html` |
 | Favorites compare table | `favorite compare` + `CARD_CSS` | `favorites-compare.html` |
 | Booking-success card | `success-card --booking-json <file> --lang <lang>` → `render_success_card` | `booking-success-card.html` |
+| Date/time/party picker | `picker --lang <lang> --out <file>` → `render_picker` | `picker.html` |
 
 ## Presentation (how cards reach the user)
 
@@ -29,6 +30,30 @@ show file paths, or tell the user to open/download a file. If widget
 creation fails, retry once, then report the failure; do not fall back to
 sending the HTML file. This applies to recommendation, compare, ranks
 6–10, favorites-compare, and booking-success cards alike.
+
+The picker follows the same rule and is deliberately small: max-width
+300px centered in the bubble (never full-bleed), 28px day cells (never
+square/aspect-ratio cells), tight gaps, small type, time and people
+dropdowns in one row. Month navigation is bounded (current month to
++12), past dates in Japan time are disabled and muted, today is ringed,
+the selected day is a filled accent pill, weekends are tinted. Choice
+state is `{date, time, people}` via the widget state bridge, preserving
+other state keys; the agent reads it with `widget.state` after the
+confirm tap. Typed date/time/party remains equally accepted.
+
+Picker liquid-glass tokens (same family as the demo site): panel
+`rgba(255,255,255,.64)` light / `rgba(72,68,65,.58)` dark, strong
+`rgba(255,255,255,.84)` / `rgba(84,79,76,.78)`, edge line
+`rgba(255,255,255,.85)` / `rgba(255,255,255,.22)`, shadow
+`0 12px 34px rgba(70,60,50,.13)` light / `rgba(0,0,0,.4)` dark plus
+inset top highlight `rgba(255,255,255,.95)` / `.28`; panel
+`backdrop-filter: blur(20px) saturate(1.55)`, inner controls
+`blur(14px) saturate(1.4)`, radius 20px, subtle accent/orange radial
+glow behind the glass, glossy selected-day pill
+`linear-gradient(180deg,#2f7a56,#235c43)` with inset highlight. Dark
+tokens apply under both `html[data-theme="dark"]` and
+`prefers-color-scheme: dark`; text always uses the theme ink/muted
+variables so glass never washes it out.
 
 **Booking records are private, full stop: never upload a booking record to GitHub or anywhere public — even with no name on it, it is still private** (booking number, restaurant, date/time, party size, amounts, and itinerary all count). Test/example data must be entirely fictional (invented restaurant, number, dates, amounts, address, phone, booker), never a real booking with fields blanked out. Before every push, scan each file being pushed for booking records, personal data, sessions/cookies/tokens, and real .ics links.
 

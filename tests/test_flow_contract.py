@@ -116,6 +116,25 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("never copy Muse widget syntax", self.duet_skill)
         self.assertIn("never attach", self.duet_skill.lower())
 
+    def test_picker_contract(self):
+        # Wayne (2026-12-22): collect missing date/time/party with the
+        # picker widget, not plain text; typed answers stay acceptable.
+        booking = read(MUSE / "references" / "booking.md")
+        design = read(MUSE / "DESIGN.md")
+        for name, doc in (("SKILL.md", self.muse_skill),
+                          ("FLOW.md", self.flow),
+                          ("references/booking.md", booking)):
+            self.assertIn("tabelog.py picker", doc, name)
+            self.assertIn("widget.state", doc, name)
+        self.assertIn("never a\n   plain-text question", self.flow)
+        self.assertIn("equally", self.flow)
+        self.assertIn("max-width", design)
+        self.assertIn("300px", design)
+        self.assertIn("28px day cells", design)
+        self.assertIn("Muse-only widget UI", self.duet_skill)
+        self.assertIn("liquid-glass tokens", design)
+        self.assertIn("blur(20px) saturate(1.55)", design)
+
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)
         self.assertIn("stops before State 7", self.flow)

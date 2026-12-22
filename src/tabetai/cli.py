@@ -11,6 +11,7 @@ from tabetai.application.media import ImageStore, embed_images
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.favorites import render_favorites
+from tabetai.presentation.muse.picker import write_picker
 from tabetai.presentation.muse.receipt import success_card
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.presentation.muse.updates import edit_card
@@ -159,6 +160,13 @@ def main():
     sc.add_argument("--booking-json", required=True, help="booking JSON file (fields documented in render_success_card)")
     sc.add_argument("--out", default="booking-success-card.html", help="output HTML path")
     sc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
+
+    pk = sub.add_parser("picker", help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people} from widget state)")
+    pk.add_argument("--out", default="picker.html", help="output HTML path")
+    pk.add_argument("--date", help="preselected date YYYY-MM-DD (Japan time; default tomorrow)")
+    pk.add_argument("--time", help="preselected time HH:MM (default 19:00)")
+    pk.add_argument("--people", type=int, default=2, help="preselected party size 1-8 (9 = 9+, phone rule)")
+    pk.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="picker UI language; set from the user's chat language")
 
     wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP; book only after user confirmation)")
     wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
@@ -417,7 +425,7 @@ def main():
         "export-translations": _export_translations, "compare": _compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card, "points": points, "history": history, "booking-check": booking_check,
+        "success-card": success_card, "picker": write_picker, "points": points, "history": history, "booking-check": booking_check,
         "bookings": bookings, "session-sync": session_sync,
     }[args.cmd]
     try:

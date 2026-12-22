@@ -131,7 +131,17 @@
       "ayce_drink": "喝到飽",
       "ayce_both": "吃喝到飽",
       "v_points_earned": "可獲得 V 點數",
-      "v_points_earned_value": "+{points} pt（來店後約 9 天入帳）"
+      "v_points_earned_value": "+{points} pt（來店後約 9 天入帳）",
+      "picker_title": "選日期、時間和人數",
+      "picker_date": "日期",
+      "picker_time": "時間",
+      "picker_people": "人數",
+      "picker_lunch": "午餐",
+      "picker_dinner": "晚餐",
+      "picker_nine_note": "9 位以上建議先打電話訂位",
+      "picker_prev_month": "上個月",
+      "picker_next_month": "下個月",
+      "picker_selected": "已選：{date} {time}・{people} 位"
     },
     "en": {
       "source_label": "Listed as",
@@ -264,7 +274,17 @@
       "ayce_drink": "All-you-can-drink",
       "ayce_both": "All-you-can-eat & drink",
       "v_points_earned": "V points you will earn",
-      "v_points_earned_value": "+{points} pt (credited ~9 days after your visit)"
+      "v_points_earned_value": "+{points} pt (credited ~9 days after your visit)",
+      "picker_title": "Pick a date, time and party size",
+      "picker_date": "Date",
+      "picker_time": "Time",
+      "picker_people": "People",
+      "picker_lunch": "Lunch",
+      "picker_dinner": "Dinner",
+      "picker_nine_note": "9+ people: phoning the restaurant is recommended",
+      "picker_prev_month": "Previous month",
+      "picker_next_month": "Next month",
+      "picker_selected": "Selected: {date} {time} · {people} people"
     },
     "ja": {
       "source_label": "掲載名",
@@ -397,7 +417,17 @@
       "ayce_drink": "飲み放題",
       "ayce_both": "食べ飲み放題",
       "v_points_earned": "獲得予定Vポイント",
-      "v_points_earned_value": "+{points} pt（来店から約9日後に付与）"
+      "v_points_earned_value": "+{points} pt（来店から約9日後に付与）",
+      "picker_title": "日付・時間・人数を選ぶ",
+      "picker_date": "日付",
+      "picker_time": "時間",
+      "picker_people": "人数",
+      "picker_lunch": "ランチ",
+      "picker_dinner": "ディナー",
+      "picker_nine_note": "9名以上は電話予約がおすすめです",
+      "picker_prev_month": "前の月",
+      "picker_next_month": "次の月",
+      "picker_selected": "選択中：{date} {time}・{people}名"
     },
     "ko": {
       "source_label": "출처 표기",
@@ -530,7 +560,17 @@
       "ayce_drink": "무제한 음료",
       "ayce_both": "무한리필·무제한 음료",
       "v_points_earned": "획득 예정 V 포인트",
-      "v_points_earned_value": "+{points} pt（방문 약 9일 후 적립）"
+      "v_points_earned_value": "+{points} pt（방문 약 9일 후 적립）",
+      "picker_title": "날짜·시간·인원 선택",
+      "picker_date": "날짜",
+      "picker_time": "시간",
+      "picker_people": "인원",
+      "picker_lunch": "점심",
+      "picker_dinner": "저녁",
+      "picker_nine_note": "9명 이상은 전화 예약을 권장합니다",
+      "picker_prev_month": "이전 달",
+      "picker_next_month": "다음 달",
+      "picker_selected": "선택: {date} {time} · {people}명"
     },
     "zh-CN": {
       "source_label": "来源名称",
@@ -663,7 +703,17 @@
       "ayce_drink": "喝到饱",
       "ayce_both": "吃喝到饱",
       "v_points_earned": "可获得 V 点数",
-      "v_points_earned_value": "+{points} pt（到店后约 9 天入账）"
+      "v_points_earned_value": "+{points} pt（到店后约 9 天入账）",
+      "picker_title": "选日期、时间和人数",
+      "picker_date": "日期",
+      "picker_time": "时间",
+      "picker_people": "人数",
+      "picker_lunch": "午餐",
+      "picker_dinner": "晚餐",
+      "picker_nine_note": "9 位以上建议先打电话预订",
+      "picker_prev_month": "上个月",
+      "picker_next_month": "下个月",
+      "picker_selected": "已选：{date} {time}・{people} 位"
     }
   },
   "WEEKDAYS": {

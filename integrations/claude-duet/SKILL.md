@@ -51,7 +51,10 @@ Carry forward existing constraints and ask only for details the current task nee
   public restaurant links. The no-file rule still applies: never attach
   card HTML as a file, paste raw card HTML, show card file paths, or tell
   the user to open/download a card file; if rendering fails, report it
-  and summarize in text instead. No preview stage: run the full
+  and summarize in text instead. The Muse date/time/party picker
+  (`tabelog.py picker`) is likewise Muse-only widget UI: on Duet ask
+  date/time/party in text or native UI, and accept typed answers.
+  No preview stage: run the full
   `recommend` once and present all results together in one message — never
   `--preview-only`, never provisional/partial cards first.
 - Use `detail` for selected venues and `vacancy --url ... --date YYYY-MM-DD

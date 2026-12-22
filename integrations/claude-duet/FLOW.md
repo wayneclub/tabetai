@@ -224,8 +224,20 @@ default stated, dietary re-check passed or explicitly accepted.
 
 ## State 7 — Collect details once, then exactly one final confirmation
 
-1. Collect only genuinely missing details in one interactive pass:
-   date/time/party (adults/children/ages/stroller), name + katakana
+1. Collect only genuinely missing details in one interactive pass.
+   Missing date/time/party is collected with the picker, never a
+   plain-text question, when the host can show it: on Muse run
+   `tabelog.py picker --lang <lang> --out <dir>/picker.html` (fixed
+   generator; compact calendar + time/people dropdowns, past dates
+   disabled in Japan time), present it via
+   `widget.create_html_file_widget` with one confirm option via
+   `muse.create_options` (e.g. 「選好了，查位子」), and on tap read
+   `{date, time, people}` back with `widget.state` — the user never
+   has to type the date. Typed date/time/party in chat is equally
+   accepted; never block or nag a user who just types it. Party 9+
+   from the picker triggers the phone-booking rule. On Claude Duet
+   (no Muse widgets) ask in text or its native UI. Then collect the
+   rest: party makeup (adults/children/ages/stroller), name + katakana
    reading, reachable phone, email (guest), seating (non-smoking by
    default), notes, occasion (asked every time), allergies/dislikes,
    V-points redemption amount (member bookings only; ask, never assume).

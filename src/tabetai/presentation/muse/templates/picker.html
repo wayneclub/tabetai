@@ -1,0 +1,123 @@
+<style>${card_css}
+.card{max-width:300px;margin:0 auto;border-radius:20px;position:relative;
+--pk-glass:rgba(255,255,255,.64);--pk-glass-strong:rgba(255,255,255,.84);
+--pk-glass-line:rgba(255,255,255,.85);
+--pk-glass-shadow:0 12px 34px rgba(70,60,50,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4);
+background:var(--pk-glass);border:1px solid var(--pk-glass-line);
+box-shadow:var(--pk-glass-shadow);
+-webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+html[data-theme="dark"] .card{--pk-glass:rgba(72,68,65,.58);--pk-glass-strong:rgba(84,79,76,.78);
+--pk-glass-line:rgba(255,255,255,.22);
+--pk-glass-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06)}
+@media (prefers-color-scheme:dark){.card{--pk-glass:rgba(72,68,65,.58);--pk-glass-strong:rgba(84,79,76,.78);
+--pk-glass-line:rgba(255,255,255,.22);
+--pk-glass-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06)}}
+.pk{padding:10px 12px;box-sizing:border-box;width:100%;max-width:100%;position:relative;isolation:isolate}
+.pk::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:20px;
+background:radial-gradient(180px 120px at 8% -10%,rgba(35,92,67,.20),transparent 65%),
+radial-gradient(200px 140px at 105% 0%,rgba(255,122,26,.16),transparent 65%),
+radial-gradient(220px 160px at 50% 115%,rgba(35,92,67,.14),transparent 65%)}
+.pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk h2{margin:0;font-size:14px;line-height:1.3}
+.pk-cal-head{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.pk-month{font-size:12px;font-weight:800;white-space:nowrap;min-width:0}
+.pk-nav{width:24px;height:24px;flex:0 0 auto;border:1px solid var(--pk-glass-line);border-radius:50%;
+background:var(--pk-glass-strong);color:var(--c-ink);font-size:14px;line-height:1;cursor:pointer;padding:0;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.pk-nav:disabled{opacity:.3;cursor:default}
+.pk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.pk-wd{text-align:center;font-size:10px;font-weight:700;color:var(--c-muted);line-height:14px}
+.pk-day{height:28px;border:0;border-radius:999px;background:transparent;color:var(--c-ink);font-size:12px;cursor:pointer;padding:0}
+.pk-day:hover:not(:disabled){background:var(--pk-glass-strong)}
+.pk-day:disabled{opacity:.28;cursor:default}
+.pk-day.wknd{color:var(--c-warn)}
+.pk-day.today{box-shadow:inset 0 0 0 1.5px var(--c-accent);font-weight:800}
+.pk-day.sel{background:linear-gradient(180deg,#2f7a56,#235c43);color:#fff;font-weight:800;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18),0 4px 10px rgba(35,92,67,.35)}
+.pk-blank{height:28px}
+.pk-row{display:flex;gap:8px;margin-top:8px}
+.pk-field{flex:1 1 0;min-width:0}
+.pk-label{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--c-muted);margin:0 0 4px}
+.pk select{width:100%;max-width:100%;box-sizing:border-box;height:36px;border:1px solid var(--pk-glass-line);
+border-radius:10px;background:var(--pk-glass-strong);color:var(--c-ink);font-size:14px;padding:0 8px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.pk-note{margin-top:6px;font-size:12px;font-weight:700;color:var(--c-warn)}
+.pk-summary{margin-top:8px;padding:6px 8px;border:1px solid var(--pk-glass-line);border-radius:10px;
+background:var(--pk-glass-strong);color:var(--c-accent);font-size:12px;font-weight:800;text-align:center;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+user-select:text;-webkit-user-select:text}
+</style><div class="card"><div class="pk" data-tabetai-picker="1">
+<div class="pk-top"><h2>${title}</h2><div class="pk-cal-head"><button type="button" class="pk-nav" id="pk-prev" aria-label="${prev_label}">&#8249;</button><div class="pk-month" id="pk-month"></div><button type="button" class="pk-nav" id="pk-next" aria-label="${next_label}">&#8250;</button></div></div>
+<div class="pk-grid" id="pk-grid" aria-label="${date_label}"></div>
+<div class="pk-row">
+<div class="pk-field"><div class="pk-label">${time_label}</div><select id="pk-time" aria-label="${time_label}"><optgroup label="${lunch_label}">${lunch_options}</optgroup><optgroup label="${dinner_label}">${dinner_options}</optgroup></select></div>
+<div class="pk-field"><div class="pk-label">${people_label}</div><select id="pk-people" aria-label="${people_label}">${people_options}</select></div>
+</div>
+<div class="pk-note" id="pk-nine" hidden>${nine_note}</div>
+<div class="pk-summary" id="pk-summary"></div>
+</div></div>
+<script>(function(){
+var TODAY="${today}",LANG="${lang}";
+var defaults={date:"${default_date}",time:"${default_time}",people:${default_people}};
+var weekdays=${weekdays_json},selectedTemplate=${selected_template};
+var state={date:defaults.date,time:defaults.time,people:defaults.people};
+try{var saved=window.hatchWidget.getState(defaults)||{};
+  if(saved.date&&saved.date>=TODAY)state.date=saved.date;
+  if(saved.time)state.time=saved.time;
+  if(saved.people)state.people=Math.min(9,Math.max(1,parseInt(saved.people,10)||defaults.people));
+}catch(e){}
+var view=state.date.slice(0,7);
+var minMonth=TODAY.slice(0,7);
+var maxDate=new Date(parseInt(TODAY.slice(0,4),10),parseInt(TODAY.slice(5,7),10)-1+12,1);
+var maxMonth=maxDate.getFullYear()+"-"+("0"+(maxDate.getMonth()+1)).slice(-2);
+function pad(n){return ("0"+n).slice(-2);}
+function save(){try{var v=window.hatchWidget.getState(defaults)||{};
+  v.date=state.date;v.time=state.time;v.people=state.people;
+  window.hatchWidget.setState(v);}catch(e){}}
+function render(){
+  var y=parseInt(view.slice(0,4),10),m=parseInt(view.slice(5,7),10);
+  try{document.getElementById("pk-month").textContent=
+    new Intl.DateTimeFormat(LANG,{year:"numeric",month:"short"}).format(new Date(y,m-1,1));}
+  catch(e){document.getElementById("pk-month").textContent=y+" / "+m;}
+  document.getElementById("pk-prev").disabled=view<=minMonth;
+  document.getElementById("pk-next").disabled=view>=maxMonth;
+  var first=new Date(y,m-1,1),start=(first.getDay()+6)%7;
+  var days=new Date(y,m,0).getDate(),html="";
+  for(var i=0;i<7;i++)html+='<div class="pk-wd">'+weekdays[i]+"</div>";
+  for(var b=0;b<start;b++)html+='<div class="pk-blank"></div>';
+  for(var d=1;d<=days;d++){var iso=y+"-"+pad(m)+"-"+pad(d);
+    var dow=(start+d-1)%7;
+    html+='<button type="button" class="pk-day'+(dow>=5?" wknd":"")+(iso===state.date?" sel":"")+(iso===TODAY?" today":"")+
+      '" data-date="'+iso+'"'+(iso<TODAY?" disabled":"")+">"+d+"</button>";}
+  document.getElementById("pk-grid").innerHTML=html;
+  var sel=document.getElementById("pk-time");
+  if(sel.value!==state.time)sel.value=state.time;
+  if(!sel.value){state.time=defaults.time;sel.value=state.time;}
+  document.getElementById("pk-people").value=String(state.people);
+  document.getElementById("pk-nine").hidden=state.people<9;
+  document.getElementById("pk-summary").textContent=selectedTemplate
+    .replace("{date}",state.date).replace("{time}",state.time)
+    .replace("{people}",state.people>=9?"9+":String(state.people));
+}
+function shiftMonth(delta){var y=parseInt(view.slice(0,4),10),m=parseInt(view.slice(5,7),10)-1+delta;
+  var d=new Date(y,m,1);view=d.getFullYear()+"-"+pad(d.getMonth()+1);render();}
+document.getElementById("pk-prev").addEventListener("click",function(){shiftMonth(-1);});
+document.getElementById("pk-next").addEventListener("click",function(){shiftMonth(1);});
+document.getElementById("pk-grid").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-date]");if(!b||b.disabled)return;
+  state.date=b.dataset.date;save();render();});
+document.getElementById("pk-time").addEventListener("change",function(ev){
+  state.time=ev.target.value;save();render();});
+document.getElementById("pk-people").addEventListener("change",function(ev){
+  state.people=parseInt(ev.target.value,10);save();render();});
+document.addEventListener("hatch-widget-state",function(ev){
+  var s=ev.detail&&ev.detail.state;if(!s)return;
+  if(s.date&&s.date>=TODAY){state.date=s.date;view=s.date.slice(0,7);}
+  if(s.time)state.time=s.time;
+  if(s.people)state.people=Math.min(9,Math.max(1,parseInt(s.people,10)||state.people));
+  render();});
+save();render();
+})();</script>
