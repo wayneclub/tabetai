@@ -111,7 +111,7 @@ class ProviderBoundaryTest(unittest.TestCase):
                 self.gallery_calls.append(venue["id"])
                 return {"food_photo_urls": ["https://tblg.k-img.com/gallery-sample.jpg"]}
 
-            def enrich(self, venue, locale, *, include_gallery=True, meal=None):
+            def enrich(self, venue, locale, *, include_gallery=True, meal=None, menu_mode="always"):
                 self.enrichment_calls.append((venue["id"], include_gallery))
                 return {"courses": [{"name": "Lunch", "meal": "lunch", "price_jpy": 4500}]}
 
@@ -136,10 +136,17 @@ class ProviderBoundaryTest(unittest.TestCase):
                  patch.object(tabelog, "card", side_effect=AssertionError("legacy card called")):
                 result = recommendation.recommend(args, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
             self.assertEqual(len(result["more_restaurants"]), 5)
-            self.assertEqual(len(result["restaurants"][0]["availability_7d"]), 7)
+            # default availability preview is 2 days (target + next); 7-day
+            # checks are on demand for a selected restaurant
+            self.assertEqual(len(result["restaurants"][0]["availability_7d"]), 2)
             for row in result["more_restaurants"]:
                 self.assertEqual(row["availability_7d"][0]["reason"], "not_checked")
-            self.assertEqual(len([q for q in catalog.queries if q.keyword]), 7)
+            self.assertEqual(len([q for q in catalog.queries if q.keyword]), 2)
+            # compare card deferred by default; pick still computed
+            self.assertIsNone(result["compare_html"])
+            self.assertTrue(result["compare_deferred"])
+            self.assertIsNotNone(result["pick"])
+            self.assertFalse((Path(tmp) / "compare-card.html").exists())
 
     def test_one_day_preview_skips_thirty_slot_probes_without_changing_rank(self):
         from argparse import Namespace
@@ -160,7 +167,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         self.assertEqual(counts, {7: 35, 1: 5})
         self.assertEqual(displayed[7], displayed[1])
 
-    def test_gallery_runs_only_for_rendered_cards_and_is_present_in_first_html(self):
+    def test_gallery_deferred_by_default_and_opt_in_fetches_rendered_cards(self):
         from argparse import Namespace
         catalog = self.fake()
         rows = [{"id": str(i), "url": f"https://example.invalid/{i}", "name": f"Sample {i}",
@@ -173,10 +180,22 @@ class ProviderBoundaryTest(unittest.TestCase):
             emitted = result["restaurants"] + result["more_restaurants"]
             self.assertEqual(len(catalog.enrichment_calls), 10)
             self.assertFalse(any(include_gallery for _, include_gallery in catalog.enrichment_calls))
-            # food page overlaps enrichment for all 10 emitted cards, then
-            # interior/exterior for the 5 primary cards: 15 calls, 20 pages
-            self.assertEqual(len(catalog.gallery_calls), 15)
+            # gallery deferred by default: zero gallery calls, hero photos
+            # fill the strip, `gallery` command fetches on demand
+            self.assertEqual(len(catalog.gallery_calls), 0)
             for row in emitted:
+                self.assertEqual(row["gallery_status"], "deferred")
+            # opt-in restores in-recommend gallery: food page overlaps
+            # enrichment for all 10 emitted cards, then interior/exterior
+            # for the 5 primary cards: 15 calls, 20 pages
+            catalog2 = self.fake()
+            with patch.object(catalog2, "search", return_value=rows):
+                args2 = Namespace(area=None, keyword=None, genre=None, date=None,
+                                  time=None, people=2, budget=5000, meal=None, limit=5,
+                                  out_dir=tmp, locale="en", lang="en", with_gallery=True)
+                result2 = recommendation.recommend(args2, catalog=catalog2, render_card=_render_card, write_compare=_write_compare)
+            self.assertEqual(len(catalog2.gallery_calls), 15)
+            for row in result2["restaurants"] + result2["more_restaurants"]:
                 self.assertEqual(row["gallery_status"], "loaded")
                 self.assertIn("gallery-sample.jpg", Path(row["card_html"]).read_text())
 

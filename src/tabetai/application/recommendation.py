@@ -42,6 +42,7 @@ from tabetai.domain.signals import (
     _no_raw,
     _no_raw_booking_note_ja,
     _online_booking,
+    pick_for_me,
     _payment_info,
     _pref_bonus,
     _pref_list,
@@ -68,22 +69,20 @@ from tabetai.storage.summaries import _load_summaries
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     query = SearchQuery(area=args.area, vacancy_date=args.date,
                         vacancy_time=args.time or "12:00", people=args.people, locale=args.locale)
-    days = getattr(args, "availability_days", 7) if probe else 1
+    days = getattr(args, "availability_days", 2) if probe else 1
     return preview(catalog, r, query, days=days, probe=probe)
 
 
 def _pool_sufficient(pool_all, args):
-    """Page 1 of both searches (vacancy + unfiltered) usually holds enough
-    strict, above-threshold candidates to fill top-5 + backups; fetching
-    pages 2-3 anyway was 4 of the 6 preview requests. Widen only when the
-    merged pool cannot fill the ranks at the default thresholds."""
-    base_rating = getattr(args, "min_rating", None) or 3.6
-    base_reviews = getattr(args, "min_reviews", None)
-    base_reviews = 200 if base_reviews is None else base_reviews
+    """Page 1 of both searches (vacancy + unfiltered, ~40 rows) usually
+    holds enough strict candidates to fill top-5 + backups. Widening to
+    pages 2-3 (+4 search requests, ~1.4s) only helps when the merged pool
+    cannot fill the ranks, or budget/AYCE conditions starve it. Dense
+    low-rated areas (Shinjuku yakiniku) never meet the default threshold
+    on any page; the threshold-relaxation ladder already handles them and
+    discloses it, so sufficiency no longer requires above-threshold rows."""
     good = [r for r in pool_all
-            if (not args.genre or _genre_class(r, args.genre)["strict_ok"])
-            and (r.get("rating") or 0) >= base_rating
-            and (r.get("reviews") or 0) >= base_reviews]
+            if not args.genre or _genre_class(r, args.genre)["strict_ok"]]
     if len(good) < args.limit + 5:
         return False
     if args.budget:
@@ -104,9 +103,8 @@ def _adaptive_pool(catalog, query, args):
     from dataclasses import replace as _replace
     pool = candidate_pool(catalog, _replace(query, pages=1), args.limit)
     # Preview ranking is explicitly provisional: page 1 of both searches is
-    # enough for first paint, and the full run widens if the pool is short.
-    # (Dense-but-low-rated areas like Shinjuku yakiniku never meet the
-    # default threshold, so sufficiency alone would always widen.)
+    # enough for first paint; the full run widens only if the pool cannot
+    # fill the ranks (see _pool_sufficient).
     if getattr(args, "preview_only", False) or _pool_sufficient(pool, args):
         return pool
     return candidate_pool(catalog, _replace(query, pages=3), args.limit)
@@ -253,18 +251,32 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     # AYCE hard filter (only/exclude) needs course data, so enrich in
     # batches until enough matching places are found (food AYCE only;
     # drink-only never counts as food). any = single batch as before.
+    # Menu page is the 4th enrich request per candidate. It only decides
+    # the card when there is no priced course (menu-set fallback), or when
+    # menu text feeds a hard signal (AYCE filter, allergy/avoid/no-raw,
+    # preference matching). Default queries fetch it fallback-only.
+    _menu_always = (ayce_mode != "any" or bool(prefs) or _no_raw(args)
+                    or bool(_avoid_list(args)) or bool(_allergy_list(args)))
+    _with_gallery = bool(getattr(args, "with_gallery", False))
     def _enrich(r):
         try:
-            return catalog.enrich(r, args.locale, include_gallery=False, meal=meal)
+            return catalog.enrich(r, args.locale, include_gallery=False, meal=meal,
+                                  menu_mode="always" if _menu_always else "fallback")
+        except TypeError:  # provider without menu_mode support
+            try:
+                return catalog.enrich(r, args.locale, include_gallery=False, meal=meal)
+            except Exception:
+                return {"_enrich_failed": True}
         except Exception:
             return {"_enrich_failed": True}
     _want = args.limit + 5
-    # Overlap: in any mode the enriched candidates are exactly the emitted
-    # cards, so their food-gallery page and target-day slots (neither
-    # affects ranking) fetch concurrently with enrichment instead of
-    # waiting for the stage barrier. Interior/exterior (primary only) and
-    # the remaining 6 days still wait for the final ranking.
-    _food_gallery, _day0_slots = {}, {}
+    # Overlap: target-day slots fetch concurrently with enrichment instead
+    # of waiting for the stage barrier. Gallery pages (food/interior/
+    # exterior = 20 requests) are deferred by default: the detail page
+    # already embeds up to 8 hero photos for the strip, and the standalone
+    # `gallery` command fetches the rest for a selected restaurant.
+    # --with-gallery restores the old in-recommend gallery fetch.
+    _food_gallery, _day0_slots, _extra_slots = {}, {}, {}
     _overlap = None
     if ayce_mode == "any" and pool:
         def _food(r):
@@ -273,15 +285,36 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
             except Exception:
                 return None
         def _day0(r):
+            if r.get("available_times"):
+                return None  # vacancy search already seeded target-day slots
             if not args.date or not r.get("id") or not getattr(catalog, "availability_slots", None):
                 return None
             try:
                 return meal_window(catalog.availability_slots(r, args.date, args.people, args.locale), args.time)
             except Exception:
                 return None
+        def _extra_days(r):
+            # Speculative: final top-5 are a subset of these candidates, so
+            # probing days 2..N for all of them during enrichment removes
+            # the post-ranking availability stage barrier (~2s tail) at the
+            # cost of a few tiny JSON probes for backups.
+            _days = getattr(args, "availability_days", 2)
+            if _days <= 1 or not args.date or not r.get("id") or not getattr(catalog, "availability_slots", None):
+                return None
+            from datetime import date as _date, timedelta as _td
+            out = {}
+            for _off in range(1, _days):
+                _day = (_date.fromisoformat(args.date) + _td(days=_off)).isoformat()
+                try:
+                    out[_day] = meal_window(catalog.availability_slots(r, _day, args.people, args.locale), args.time)
+                except Exception:
+                    out[_day] = None
+            return out
         _overlap = ThreadPoolExecutor(max_workers=12)
         _cands = pool[:_cand]
-        _food_futs = {r.get("id") or r["url"]: _overlap.submit(_food, r) for r in _cands}
+        _extra_futs = {r.get("id") or r["url"]: _overlap.submit(_extra_days, r) for r in _cands}
+        _food_futs = ({r.get("id") or r["url"]: _overlap.submit(_food, r) for r in _cands}
+                      if _with_gallery else {})
         _day0_futs = {r.get("id") or r["url"]: _overlap.submit(_day0, r) for r in _cands}
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
@@ -330,6 +363,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     if _overlap is not None:
         _food_gallery = {k: f.result() for k, f in _food_futs.items()}
         _day0_slots = {k: f.result() for k, f in _day0_futs.items()}
+        _extra_slots = {k: f.result() for k, f in _extra_futs.items()}
         _overlap.shutdown()
     _t_enrich = time.monotonic()
     summaries = _load_summaries(getattr(args, "review_summaries", None))
@@ -372,16 +406,19 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                    "original kanji. Return {source: translation} or {id: translation} "
                    "and run render-translations before presenting full cards.",
                    "stats": _tstats, "strings": _pending}, _f, ensure_ascii=False, indent=2)
-    # Galleries + 7-day availability do not change ranking and are independent
-    # per restaurant: prefetch all of them concurrently before rendering, so
-    # every emitted card is complete when presented.
+    # Availability (2-day preview) does not change ranking and is independent
+    # per restaurant: prefetch concurrently before rendering. Gallery is
+    # deferred by default (see above).
     def _prefetch(item):
         idx, (r, info, *_rest) = item
-        gallery_status = "loaded"
+        gallery_status = "loaded" if _with_gallery else "deferred"
         _key = r.get("id") or r["url"]
         _pre = _food_gallery.get(_key)
+        photos = {}
         try:
-            if idx <= args.limit:
+            if not _with_gallery:
+                pass  # hero photos from detail fill the strip; gallery on demand
+            elif idx <= args.limit:
                 photos = catalog.gallery(
                     r, args.locale,
                     categories=(3, 4) if _pre else (1, 3, 4))
@@ -396,14 +433,35 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
                 "food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls")
                 if key in photos}}
         except (OSError, ValueError):
-            gallery_status = "unavailable"
+            gallery_status = "unavailable" if _with_gallery else "deferred"
             if _pre:
                 info = {**info, **{key: _pre[key] for key in (
                     "food_photo_urls",) if key in _pre}}
         if _day0_slots.get(_key):
             r["available_times"] = _day0_slots[_key]
         online = _online_booking(info, r)
-        avail7 = _availability_7d(r, args, catalog, probe=idx <= args.limit and online is not False)
+        _spec = _extra_slots.get(_key)
+        if idx <= args.limit and online is not False and _spec is not None and args.date:
+            from datetime import date as _date, timedelta as _td
+            _days = getattr(args, "availability_days", 2)
+            avail7 = []
+            for _off in range(_days):
+                _day = (_date.fromisoformat(args.date) + _td(days=_off)).isoformat()
+                if _off == 0:
+                    _times = r.get("available_times") or []
+                    _probed = _day0_slots.get(_key) is not None
+                    avail7.append({"date": _day, "times": _times,
+                                   "status": "available" if _times else "unknown",
+                                   "reason": None if _times else
+                                   ("no_slots_listed" if _probed else "not_checked")})
+                else:
+                    _times = _spec.get(_day)
+                    avail7.append({"date": _day, "times": _times or [],
+                                   "status": "available" if _times else "unknown",
+                                   "reason": None if _times else
+                                   ("provider_error" if _times is None else "no_slots_listed")})
+        else:
+            avail7 = _availability_7d(r, args, catalog, probe=idx <= args.limit and online is not False)
         if online is False:
             avail7 = [{**a, "times": [], "status": "unsupported", "reason": "no_online_booking"}
                       for a in avail7]
@@ -461,8 +519,33 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare):
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     summary["summary_json"] = spath
-    try:  # compare card: one card for people who will not read five; adds pick-for-me
-        summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
-    except Exception:
-        pass
+    # Compare card is deferred by default (Wayne: put it in the options,
+    # generate only when tapped). It is local rendering, so deferring
+    # saves presentation/token cost, not network time; pick-for-me is
+    # still computed here because the options need it immediately.
+    summary["pick"] = pick_for_me(summary.get("restaurants"))
+    summary["compare_html"] = None
+    summary["compare_deferred"] = not bool(getattr(args, "with_compare", False))
+    if getattr(args, "with_compare", False):
+        try:
+            summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
+        except Exception:
+            pass
+    summary["deferred"] = {
+        "gallery": not _with_gallery,
+        "compare": summary["compare_deferred"],
+        "availability_days": getattr(args, "availability_days", 2),
+        "note": "gallery/compare/7-day availability are on-demand: "
+                "`gallery --url <url>`, `compare --summary <summary>`, "
+                "`vacancy --days 7` for the selected restaurant"}
+    _stats = getattr(catalog, "http_stats", None)
+    if callable(_stats):
+        try:
+            summary["http_stats"] = _stats()
+        except Exception:
+            pass
+    # rewrite summary so deferred/pick/http_stats land in the file too
+    with open(spath, "w", encoding="utf-8") as f:
+        json.dump({k: v for k, v in summary.items() if k != "summary_json"},
+                  f, ensure_ascii=False, indent=2)
     return summary

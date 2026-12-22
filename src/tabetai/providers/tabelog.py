@@ -357,6 +357,7 @@ def detail(args):
                    if "tabelog.com" not in u and "google.com/maps" not in u]
             if ext:
                 info["official_url"] = htmlmod.unescape(ext[0]); break
+    info["reviews_recent"] = parse_embedded_reviews(page)
     info["menu_url"] = _rst_base(url, args.locale) + "dtlmenu/"
     info["online_booking"] = _online_booking(
         {**info, "online_booking": bool(
@@ -426,6 +427,30 @@ def parse_reviews(page, limit=3):
         }))
     cands.sort(key=lambda x: (x[0], x[1]), reverse=True)
     return [c[2] for c in cands[:limit]]
+
+def parse_embedded_reviews(page, limit=3):
+    """Pickup reviews embedded in the detail page (title/rating/visit/
+    excerpt): same fields the card shows, without fetching dtlrvwlst/.
+    Excerpts are source-truncated as-is; the "more" link text is dropped."""
+    out = []
+    for b in re.split(r'class="rstdtl-rvw js-rstdtl-rvw"', page)[1:]:
+        title = re.search(r'rstdtl-rvw__title-target"[^>]*>(.*?)</a>', b, re.S)
+        rating = re.search(r'c-rating-v3--val(\d+)', b)
+        date = re.search(r'(20\d\d/\d{1,2})\s*訪問', clean(b))
+        comment = re.search(r'rstdtl-rvw__comment"[^>]*>(.*?)</p>', b, re.S)
+        excerpt = None
+        if comment:
+            body = re.sub(r'<a[^>]*rstdtl-rvw__rvw-more[^>]*>.*?</a>', "", comment.group(1), flags=re.S)
+            excerpt = clean(body) or None
+        if not excerpt and not title:
+            continue
+        out.append({"title": clean(title.group(1)) if title else None,
+                    "rating": (int(rating.group(1)) / 10) if rating else None,
+                    "visit": date.group(1) if date else None,
+                    "excerpt": excerpt})
+        if len(out) >= limit:
+            break
+    return out
 
 def parse_menu(page, limit=12):
     out = []
@@ -553,27 +578,49 @@ def card(args):
             return fn()
         except Exception:
             return None
+    # menu_mode="fallback" (recommend default): the menu page only matters
+    # when there is no priced course to recommend (menu-set fallback), so
+    # fetch it after courses are known and skip it otherwise -- one fewer
+    # request per candidate. Standalone `card` keeps menu_mode="always".
+    _menu_mode = getattr(args, "menu_mode", "always")
+    _meal = getattr(args, "meal", None)
     with ThreadPoolExecutor(max_workers=6) as ex:
         f_info = ex.submit(detail, argparse.Namespace(url=base, locale=args.locale))
         f_courses = ex.submit(fetch, base + "party/", args.locale)
         f_gallery = ex.submit(_gallery, base, args.locale) if getattr(args, "include_gallery", True) else None
-        f_reviews = ex.submit(fetch, base + "dtlrvwlst/", args.locale)
         # Only the queried meal's menu page: a dinner card never shows the
         # lunch menu and vice versa. meal=None (standalone card) fetches both.
-        _meal = getattr(args, "meal", None)
-        f_lunch = ex.submit(_safe, lambda: fetch(base + "dtlmenu/lunch/", args.locale)) if _meal != "dinner" else None
-        f_menu = ex.submit(_safe, lambda: fetch(base + "dtlmenu/", args.locale)) if _meal != "lunch" else None
+        f_lunch = ex.submit(_safe, lambda: fetch(base + "dtlmenu/lunch/", args.locale)) if _menu_mode == "always" and _meal != "dinner" else None
+        f_menu = ex.submit(_safe, lambda: fetch(base + "dtlmenu/", args.locale)) if _menu_mode == "always" and _meal != "lunch" else None
         info = f_info.result()
         info["courses"] = parse_courses(f_courses.result())
         if f_gallery is not None:
             info.update(f_gallery.result())
-        info["reviews_recent"] = parse_reviews(f_reviews.result(),
-                                               getattr(args, "reviews", 3))
+        # Detail page embeds 3 pickup reviews; only fetch the reviews page
+        # when it does not (one fewer request per candidate).
+        if not info.get("reviews_recent"):
+            try:
+                info["reviews_recent"] = parse_reviews(
+                    fetch(base + "dtlrvwlst/", args.locale),
+                    getattr(args, "reviews", 3))
+            except Exception:
+                info["reviews_recent"] = []
         lunch_page = f_lunch.result() if f_lunch else None
         info["lunch_menu"] = parse_menu(lunch_page) if lunch_page else []
         menu_page = f_menu.result() if f_menu else None
         info["menu"] = parse_menu(menu_page) if menu_page else []
-    if _meal and not info["lunch_menu"] and not info["menu"]:
+    info["menu_deferred"] = False
+    if _menu_mode == "fallback":
+        if any((c.get("price_jpy") or 0) >= 1000 for c in info["courses"]):
+            info["menu_deferred"] = True  # courses fill the card; menu on demand
+        else:
+            _page = "dtlmenu/lunch/" if _meal == "lunch" else "dtlmenu/"
+            try:
+                items = parse_menu(fetch(base + _page, args.locale))
+            except Exception:
+                items = []
+            info["lunch_menu" if _meal == "lunch" else "menu"] = items
+    if _meal and not info.get("menu_deferred") and not info["lunch_menu"] and not info["menu"]:
         # queried meal's menu page was empty: fall back to the other page
         # rather than showing no menu at all (one extra fetch, rare)
         other = "dtlmenu/" if _meal == "lunch" else "dtlmenu/lunch/"
@@ -643,9 +690,14 @@ class TabelogCatalog:
         return self._detail(argparse.Namespace(url=url, locale=locale))
 
     def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True,
-               meal: str | None = None) -> dict:
+               meal: str | None = None, menu_mode: str = "always") -> dict:
         return self._card(argparse.Namespace(url=venue["url"], reviews=3, locale=locale,
-                                             include_gallery=include_gallery, meal=meal))
+                                             include_gallery=include_gallery, meal=meal,
+                                             menu_mode=menu_mode))
+
+    @staticmethod
+    def http_stats() -> dict:
+        return dict(client.stats)
 
 
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:

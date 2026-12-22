@@ -51,8 +51,8 @@ size, preview days, result count, and cold/warm state on both builds.
 Run one undated discovery case and a separate dated availability case; do
 not compare one against the other. Record first complete tappable card,
 all primary cards plus comparison, request counts by phase, and actual host
-render time, with no real reservation writes. Record 7-day defaults and
-opt-in `--availability-days 1` separately; keep unknown status explicit.
+render time, with no real reservation writes. Record the 2-day availability default and
+opt-in `--availability-days 7` separately; keep unknown status explicit.
 
 The provider transport uses a 0.08-second start gate with at most 12
 concurrent requests (0.03s for the official vacancy JSON API) through one shared client. The one-second measurements previously recorded

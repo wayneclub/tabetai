@@ -4,7 +4,7 @@ import json
 import os
 import re
 
-from tabetai.domain.signals import WARN_PILLS
+from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.localization.i18n import _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _reviews_plus
@@ -112,12 +112,7 @@ def _write_compare(summary, out_dir, args):
     mark("nearest", lambda r: r.get("distance_m"), reverse=False)
     mark("most_reviews", lambda r: r.get("reviews"))
     mark("best_cp", cp)
-    # Pick-for-me must be bookable: highest-ranked online-bookable first,
-    # then unknown (confirm on Japanese site); never a no-online-booking place
-    # while a bookable alternative exists.
-    pick = (next((r for r in rests if r.get('online_booking') is True), None)
-            or next((r for r in rests if r.get('online_booking') is not False), None)
-            or rests[0])
+    pick = pick_for_me(rests)
     rows = []
     for r in rests:
         walk_min = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None

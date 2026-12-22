@@ -2,35 +2,56 @@
 
 Measured 2026-12-22 (cold cache, Shinjuku yakiniku, dinner, 2 people):
 preview 2.80s and full `recommend` 29.4s over 121 cached pages before the
-speed pass below; preview 1.35s and full 10.5s after it (106 requests,
-including 5 extra target-day JSON probes overlapped with enrichment).
-Ginza sushi measured preview 1.38s / full 14.7s at the intermediate step.
-Stage timings now ship in the summary as `stage_elapsed_s`.
+first speed pass; preview 1.35s and full 10.5s after it (106 requests).
+After the second pass below: **preview 1.39s, full 4.95s cold standalone
+(40 network requests)**, same query. Ginza sushi preview-then-full flow:
+preview 1.50s wall, full 5.05s with search cache-hot (54 requests at the
+3-day availability step; 2-day default cuts ~10 more JSON probes).
+Stage timings ship in the summary as `stage_elapsed_s`, request counts as
+`http_stats`. A 429 was observed once after repeated back-to-back
+benchmark runs: the fix is fewer requests, never a higher request rate
+(the 0.08s start gate / 12 in-flight cap are unchanged).
 
-What changed, in impact order:
+Second pass, in impact order (request count is the bottleneck: Tabelog
+HTML pages take ~0.8-1.2s each, vacancy JSON ~0.5s):
 
-1. **Preview fetches page 1 only** of the vacancy + unfiltered searches
-   (2 requests, not 6). Preview ranking was already provisional; the full
-   run widens to 3 pages only when page 1 cannot fill top-5 + backups at
-   the default thresholds.
-2. **7-day availability uses the official vacancy JSON API**
-   (`find_vacancy`, a few hundred bytes, 0.03s gate) instead of a full
-   vacancy-filtered search page per day. Slots are filtered to the
-   queried meal half-day; empty stays `unknown`, never "sold out". It is
-   also more accurate: it found a 21:30 slot the search page missed.
-3. **Enrichment is exactly the emitted 10 candidates** (was 12) and
-   fetches only the queried meal's menu page (4 pages per candidate,
-   was 5), falling back to the other menu page only when empty.
-4. **Food-gallery pages and target-day slots overlap enrichment** for
-   all 10 candidates; interior/exterior pages are primary-only and
-   backup cards fetch food only (20 gallery pages, was 30).
-5. **gzip** on every request (search page 268KB -> 32KB on the wire),
-   start gate 0.2s -> 0.08s, in-flight cap 6 -> 12, all through the one
-   shared client; a 401/403/429 remains a hard stop for the process.
+1. **Gallery deferred by default** (-20 HTML requests). The detail page
+   already embeds up to 8 hero photos for the strip; food/interior/
+   exterior pages fetch on demand via `gallery` for a selected venue
+   (`--with-gallery` opts back in). `gallery_status: "deferred"`.
+2. **Embedded pickup reviews** (-10 HTML requests). The detail page
+   embeds 3 reviews (title/rating/visit/excerpt); `dtlrvwlst/` is fetched
+   only when they are missing. Excerpts are source-truncated as-is.
+3. **Menu page fallback-only** (up to -10 HTML requests). It only decides
+   the card when no priced course exists (menu-set fallback), or when
+   menu text feeds a hard signal (AYCE filter, allergy/avoid/no-raw,
+   preference matching) -- those queries still fetch it always.
+4. **No search widening when ranks fill** (-4 search requests in dense
+   low-rated areas). Pages 2-3 fetch only when page 1 of both searches
+   cannot fill top-5 + backups, or budget/AYCE conditions starve the
+   pool; threshold relaxation is disclosed as before.
+5. **Availability preview 2 days** (target + next day; was 7), probed
+   speculatively for all candidates overlapped with enrichment, which
+   removes the post-ranking stage barrier (~2s tail). 7-day checks are
+   on demand: `vacancy --days 7` for a selected restaurant
+   (`--availability-days 7` opts back in). Target-day slots already
+   seeded by the vacancy search are not re-probed.
+6. **Compare card deferred by default** (Wayne's suggestion): options
+   include "Compare these"; `compare` generates it only when tapped.
+   It is local rendering (~0.18s wall including Python startup), so this
+   saves a card presentation/token cost, not network time. Pick-for-me
+   is still computed in `recommend`. `--with-compare` opts back in;
+   `render-summaries` only refreshes an already-generated compare card.
 
-Remaining floor: Tabelog HTML pages take ~0.5-1.5s each server-side, so
-~100 requests at 12 in flight cannot go far below ~8-10s cold. Warm
-cache (detail/menu/reviews/photos 12h) is near-instant for repeats.
+First pass (still in effect): preview fetches page 1 only of both
+searches; availability uses the official vacancy JSON API (meal-filtered
+slots, empty stays `unknown`); enrichment is exactly the emitted 10
+candidates; gzip, 0.08s start gate (0.03s JSON), 12 in flight, one shared
+client; 401/403/429 is a hard stop.
+
+Remaining floor: ~40 requests at ~1s page latency and 12 in flight.
+Warm cache (detail/courses/reviews/photos 12h, search 5min) makes
+repeats and the preview-then-full flow much faster than cold standalone.
 
 ## Smaller first-pass preview
 
@@ -132,19 +153,19 @@ In a cloud run of the actual Python discovery code, two public result pages
 1.09 s respectively. Those are observations, not a latency SLA. Connection
 reuse does not speed the first cold connection or make a full query sub-second.
 
-**The first card shown to the user stays complete.** Gallery collection moves
-after ranking but before rendering. With the default limit and a full pool,
-10 candidates get score-relevant details, and only those ten rendered
-cards (five primary and up to five backups) need galleries.
-Tests check that each emitted HTML card includes the gallery when available
-and that the ranking pass did not fetch any galleries. If the provider does not
-return photos, leave the missing media out and report incomplete data rather
-than invent it.
+**Cards stay complete on score-relevant data; gallery is deferred.**
+Hero photos embedded in the detail page fill the photo strip; the
+food/interior/exterior gallery pages fetch on demand for a selected venue
+(`gallery` command, or `--with-gallery` during recommend). Tests check
+the deferred default (zero gallery calls, `gallery_status: "deferred"`)
+and the opt-in path. If the provider does not return photos, leave the
+missing media out and report incomplete data rather than invent it.
 
 There is no dependency on JavaScript fetching or repainting a static card.
-The seven-day primary preview remains the default. Use the existing
-`--availability-days 1` only for an explicitly requested shorter preview.
-The `gallery` command can fetch fresh photos for one venue without repeating
-the full recommendation, and `vacancy --days 7` can show dates selectively.
+The availability preview defaults to 2 days (target + next day);
+`vacancy --days 7` shows a wider window for a selected venue, and
+`--availability-days 7` restores the old preview. The `gallery` command
+fetches fresh photos for one venue without repeating the full
+recommendation.
 If a card is already in chat, deliver any new findings in a subsequent
 message, not by silently replacing the already delivered markup.

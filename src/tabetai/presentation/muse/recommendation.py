@@ -354,12 +354,18 @@ def render_summaries(args):
     with open(args.summary, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     out = {"injected_ranks": done, "missing_ranks": missing}
-    try:
-        out["compare_html"], out["pick"] = _write_compare(
-            summary, os.path.dirname(os.path.abspath(args.summary)),
-            argparse.Namespace(lang=getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG))
-    except Exception:
-        pass
+    # Compare card is deferred by default: only refresh it when one was
+    # already generated (summary compare_html set / file present), never
+    # create it as a side effect of injecting summaries.
+    _cmp_path = summary.get("compare_html") or os.path.join(
+        os.path.dirname(os.path.abspath(args.summary)), "compare-card.html")
+    if summary.get("compare_html") or os.path.exists(_cmp_path):
+        try:
+            out["compare_html"], out["pick"] = _write_compare(
+                summary, os.path.dirname(os.path.abspath(args.summary)),
+                argparse.Namespace(lang=getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG))
+        except Exception:
+            pass
     return out
 
 

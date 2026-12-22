@@ -156,7 +156,7 @@ Never commit real bookings, favorites, sessions, or personal data — a booking 
 
 ## Compare card
 
-Presented after the 5 cards, outside them. Title only — **no area/date/time/party-size subtitle** (conditions may change after the search; the card only compares the restaurants) and **no top "Too much to read? We pick this one" banner**: it merely repeated the pick row's rank/name/rating/recommendation degree. The pick (highest-ranked online-bookable place) is marked solely by its row's green outline + pale background, and there is no explanatory note at the card bottom. Cash warning does not belong on the compare card: ramen cash-only / may-be-cash-only is noted on each recommendation card (red Payment info row only, never the Recommended-box note) and repeated at the final booking confirmation, never as a compare-row pill. Five compact rows: thumbnail fills the row height
+Generated on demand only (user taps "Compare these"; `recommend` defers it by default, `--with-compare` opts in), then presented after the 5 cards, outside them. Title only — **no area/date/time/party-size subtitle** (conditions may change after the search; the card only compares the restaurants) and **no top "Too much to read? We pick this one" banner**: it merely repeated the pick row's rank/name/rating/recommendation degree. The pick (highest-ranked online-bookable place) is marked solely by its row's green outline + pale background, and there is no explanatory note at the card bottom. Cash warning does not belong on the compare card: ramen cash-only / may-be-cash-only is noted on each recommendation card (red Payment info row only, never the Recommended-box note) and repeated at the final booking confirmation, never as a compare-row pill. Five compact rows: thumbnail fills the row height
 (`align-self:stretch`, 8px rounded corners clipped, rank tag flush in the
 thumbnail's top-left corner as a corner tab — `top:0;left:0`, radius
 `0 0 8px 0`, never a pill floating inset on the narrow image — no blank
@@ -319,8 +319,8 @@ language intact:
 
 ## Presentation order in chat
 
-5 recommendation cards → compare card → pick question with options
-(name + rating, "Pick for me", "See ranks 6-10", "None of these, search
-again"). After booking: success card (no in-card Cancel/Change
+5 recommendation cards → pick question with options
+(name + rating, "Compare these", "Pick for me", "See ranks 6-10",
+"None of these, search again"). Compare card only when tapped. After booking: success card (no in-card Cancel/Change
 buttons), then chat buttons "Cancel booking" / "Change booking"
 directly underneath as the only triggers.

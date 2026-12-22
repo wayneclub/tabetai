@@ -65,8 +65,12 @@ def main():
     rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
     rc.add_argument("--limit", type=int, default=5)
     rc.add_argument("--preview-only", action="store_true", help="fast first paint: search-list preview cards only (<3s target), no enrichment; run again without it in the background for full cards")
-    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=7,
-                    help="days of slot preview for primary cards; use 1 for a faster first pass")
+    rc.add_argument("--availability-days", type=int, choices=range(1, 8), default=2,
+                    help="days of slot preview for primary cards (default 2: target day + next day; use vacancy --days 7 for a selected restaurant)")
+    rc.add_argument("--with-gallery", action="store_true",
+                    help="fetch food/interior/exterior gallery pages during recommend (default: deferred, hero photos fill the strip; gallery command fetches on demand)")
+    rc.add_argument("--with-compare", action="store_true",
+                    help="generate the compare card during recommend (default: deferred until the user taps Compare; compare command generates it on demand)")
     rc.add_argument("--out-dir", default="recommend-out", help="output directory for card HTML and summary")
     rc.add_argument("--prefer-view", action="store_true", help="only when the user explicitly asks for a view/night view: view signals add points; off by default")
     rc.add_argument("--prefer-vegetarian", action="store_true", help="only when the user asks for vegetarian: vegetarian signals add points and a pill; off by default")
