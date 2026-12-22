@@ -151,6 +151,7 @@
       "picker_people_minus": "減少人數",
       "picker_people_plus": "增加人數",
       "picker_confirm_title": "已鎖定訂位條件",
+      "picker_loading": "查位子中…",
       "picker_confirm_summary": "{date} {time} · {people}（只訂座位）",
       "picker_edit": "修改日期與人數"
     },
@@ -305,6 +306,7 @@
       "picker_people_minus": "Fewer people",
       "picker_people_plus": "More people",
       "picker_confirm_title": "Booking details locked in",
+      "picker_loading": "Checking availability…",
       "picker_confirm_summary": "{date} {time} · {people} (seat only)",
       "picker_edit": "Edit date & party"
     },
@@ -459,6 +461,7 @@
       "picker_people_minus": "人数を減らす",
       "picker_people_plus": "人数を増やす",
       "picker_confirm_title": "予約条件を確定しました",
+      "picker_loading": "空席を確認中…",
       "picker_confirm_summary": "{date} {time} · {people}（席のみ予約）",
       "picker_edit": "日付と人数を変更"
     },
@@ -613,6 +616,7 @@
       "picker_people_minus": "인원 줄이기",
       "picker_people_plus": "인원 늘리기",
       "picker_confirm_title": "예약 조건이 확정되었습니다",
+      "picker_loading": "자리 확인 중…",
       "picker_confirm_summary": "{date} {time} · {people} (좌석만 예약)",
       "picker_edit": "날짜·인원 수정"
     },
@@ -767,6 +771,7 @@
       "picker_people_minus": "减少人数",
       "picker_people_plus": "增加人数",
       "picker_confirm_title": "已锁定预订条件",
+      "picker_loading": "查位子中…",
       "picker_confirm_summary": "{date} {time} · {people}（只订座位）",
       "picker_edit": "修改日期与人数"
     }

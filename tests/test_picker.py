@@ -27,7 +27,7 @@ PICKER_KEYS = ("picker_title", "picker_date", "picker_time",
                "picker_people_format", "picker_people_one",
                "picker_people_minus", "picker_people_plus",
                "picker_confirm_title", "picker_confirm_summary",
-               "picker_edit")
+               "picker_edit", "picker_loading")
 
 
 class PickerTest(unittest.TestCase):
@@ -48,7 +48,10 @@ class PickerTest(unittest.TestCase):
                        "transform:scale(.94)", "transform:scale(.985)",
                        "v.confirmed=state.confirmed",
                        "state.confirmed_at=Date.now()",
-                       "v.confirmed_at=state.confirmed_at"):
+                       "v.confirmed_at=state.confirmed_at",
+                       'id="pk-spinner"', "@keyframes pk-spin",
+                       "picker_loading", "查位子中…",
+                       "25000-age", "settleConfirm"):
             self.assertIn(marker, html, marker)
         # No dropdowns anymore: popover slots + stepper replace them.
         self.assertNotIn("<select", html)

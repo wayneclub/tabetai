@@ -66,7 +66,8 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
 
     strings = {key: I18N[lang][key] for key in (
         "picker_cta", "picker_cta_idle", "picker_people_format",
-        "picker_people_one", "picker_confirm_summary")}
+        "picker_people_one", "picker_confirm_summary",
+        "picker_loading", "picker_confirm_title")}
 
     return render_template(
         "picker.html",

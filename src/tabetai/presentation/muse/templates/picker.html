@@ -126,6 +126,13 @@ background:var(--pk-control);box-shadow:var(--pk-control-shadow);color:var(--c-i
 -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:background .22s,transform .15s}
 .pk-edit:hover{background:var(--pk-control-hover)}
 .pk-edit:active{transform:scale(.985)}
+.pk-spinner{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;
+background:var(--pk-control);box-shadow:var(--pk-control-shadow);
+-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+border:3px solid rgba(255,107,26,.22);border-top-color:#ff6314;
+animation:pk-spin .8s linear infinite}
+.pk-spinner[hidden],.pk-check[hidden]{display:none}
+@keyframes pk-spin{to{transform:rotate(360deg)}}
 </style><div class="pk-wrap"><div class="card pk-card"><div class="pk" data-tabetai-picker="1">
 <div class="pk-head"><div class="pk-title"><h2>${header_name}</h2>${rating_pill}</div><div class="pk-meta">${meta_label}</div></div>
 <div class="pk-divider"></div>
@@ -142,9 +149,10 @@ background:var(--pk-control);box-shadow:var(--pk-control-shadow);color:var(--c-i
 <div class="pk-nine" id="pk-nine" hidden>${nine_note}</div>
 <button type="button" class="pk-cta idle" id="pk-cta" disabled></button>
 </div>
-<div class="pk-confirm" id="pk-confirm" hidden>
-<div class="pk-check"><svg width="24" height="24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-<h3>${confirm_title}</h3>
+<div class="pk-confirm" id="pk-confirm" hidden aria-live="polite">
+<div class="pk-spinner" id="pk-spinner" hidden></div>
+<div class="pk-check" id="pk-check"><svg width="24" height="24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+<h3 id="pk-confirm-title">${confirm_title}</h3>
 <p class="pk-confirm-summary" id="pk-confirm-summary"></p>
 <button type="button" class="pk-edit" id="pk-edit">${edit_label}</button>
 </div>
@@ -239,15 +247,30 @@ function fmtFullDate(iso){var p=iso.split("-");
   try{return new Intl.DateTimeFormat(LANG,{year:"numeric",month:"numeric",day:"numeric"})
     .format(new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)));}
   catch(e){return iso;}}
+var settleTimer=null;
+function settleConfirm(){settleTimer=null;
+  document.getElementById("pk-spinner").hidden=true;
+  document.getElementById("pk-check").hidden=false;
+  document.getElementById("pk-confirm-title").textContent=
+    strings.picker_confirm_title;}
 function showConfirm(){if(!state.date)return;
   document.getElementById("pk-confirm-summary").textContent=
     strings.picker_confirm_summary.replace("{date}",fmtFullDate(state.date))
     .replace("{time}",state.time).replace("{people}",peopleText());
   document.getElementById("pk-main").hidden=true;
-  document.getElementById("pk-confirm").hidden=false;}
+  document.getElementById("pk-confirm").hidden=false;
+  var age=state.confirmed_at?Date.now()-state.confirmed_at:Infinity;
+  if(age<25000){document.getElementById("pk-spinner").hidden=false;
+    document.getElementById("pk-check").hidden=true;
+    document.getElementById("pk-confirm-title").textContent=
+      strings.picker_loading;
+    if(settleTimer)clearTimeout(settleTimer);
+    settleTimer=setTimeout(settleConfirm,25000-age);}
+  else settleConfirm();}
 document.getElementById("pk-cta").addEventListener("click",function(){
   if(!state.date)return;state.confirmed=true;state.confirmed_at=Date.now();save();renderControls();showConfirm();});
 document.getElementById("pk-edit").addEventListener("click",function(){
+  if(settleTimer){clearTimeout(settleTimer);settleTimer=null;}
   document.getElementById("pk-confirm").hidden=true;
   document.getElementById("pk-main").hidden=false;});
 document.addEventListener("hatch-widget-state",function(ev){

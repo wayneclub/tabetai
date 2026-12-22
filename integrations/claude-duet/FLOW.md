@@ -253,9 +253,18 @@ default stated, dietary re-check passed or explicitly accepted.
    `runtime.widgets` (`state_bundle_json`, `state_version`,
    `state_updated_at_ms`; schema:
    `/opt/muse/skills/muse_db/references/tables/runtime.widgets.md`).
-   On `confirmed:true` the watcher reports `{date, time, people,
-   confirmed_at}` and the main agent proceeds at once, in the same
-   flow, with no extra tap: State 6 vacancy/`booking-check` for
+   The picker confirm view shows a loading state the moment the
+   CTA is pressed (spinner + localized "checking availability…"
+   + summary + edit button, settling to the locked-in check after
+   ~25s or on re-render with an older confirmation), so the widget
+   never looks frozen while the agent checks; the agent's chat
+   reply is the real completion signal. On `confirmed:true` the
+   watcher reports `{date, time, people, confirmed_at}` and the
+   main agent's first visible action is a short acknowledgement
+   naming the request (e.g. 「收到，韻松亭 1月14日 12:00 1位，
+   我查一下」) — never silent querying — then proceeds at once, in
+   the same flow, with no extra tap: State 6
+   vacancy/`booking-check` for
    the picked restaurant and slot, then the normal ladder
    (nearest slots → other restaurants → waitlist offer), then the
    rest of this state and the one final confirmation. Act once

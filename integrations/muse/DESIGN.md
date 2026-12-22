@@ -47,8 +47,13 @@ orange with the localized summary; tapping it saves
 `{date, time, people, confirmed:true, confirmed_at}` via the widget
 state bridge (other keys preserved; any later change clears
 `confirmed` and `confirmed_at`) and shows
-the confirmation state (check icon, locked-in summary, edit button
-returning to the calendar). Every button gives tap feedback (day
+the confirmation state: first a loading state (orange liquid-glass
+spinner, localized `picker_loading` "checking availability…",
+summary, edit button) so the widget never looks frozen while the
+agent checks, settling after ~25s — or immediately on re-render
+with an older confirmation — to the check icon + locked-in
+summary; edit returns to the calendar. The agent's chat reply,
+not the spinner, is the real completion signal. Every button gives tap feedback (day
 hover/active scale, slot/stepper/nav active states, CTA hover lift +
 active scale); the popover is positioned against the full controls
 row, never squeezed into the half-width time column. The bridge

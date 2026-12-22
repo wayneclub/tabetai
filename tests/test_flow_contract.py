@@ -166,6 +166,16 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("no extra tap", self.muse_skill)
         # Never claim the widget button itself messages the agent.
         self.assertIn("never messages the agent", self.flow)
+        # Loading state + acknowledgement: never silent querying,
+        # never a frozen-looking widget between press and reply.
+        for marker in ("loading state the moment the",
+                       "never silent querying",
+                       "first visible action is a short acknowledgement",
+                       "real completion signal"):
+            self.assertIn(marker, self.flow, marker)
+        self.assertIn("查位子中…", booking)
+        self.assertIn("picker_loading", design)
+        self.assertIn("ack at once", self.muse_skill)
 
     def test_duet_read_only_gate(self):
         self.assertIn("stops before FLOW State 7", self.duet_skill)
