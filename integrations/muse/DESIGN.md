@@ -303,48 +303,19 @@ Generated only by `success-card` from booking JSON (fields documented in
    name/address proper nouns exempt; originals stay in the summary).
    Check ~390px and ~358px: no overflow, no squeezed text.
 3. Black full-width "Open in Google Maps" button (short Maps link).
-4. "Add to calendar": **Apple / Google as two
-   equal-width buttons on the card** (no Outlook, no Yahoo), no explanatory
-   text under them, all plain https links
-   `target="_blank" rel="noopener"`. **Scheme links
-   (`webcal://`, `ms-outlook://`) are blocked by the Muse app's
-   link handling** (chat links too, real-device verified; a
-   webcal button worked on 2026-12-20 but no longer does) —
-   never render scheme buttons; only https opens. Apple has no
-   add-event URL and every in-card JS download is dead in the
-   widget (iOS share sheet has no Calendar option, `data:` URI
-   href blocked, JS Blob download blocked — all real-device
-   verified), so the Apple button is a **plain https link to a
-   hosted .ics** (`apple_url`, used as-is, never converted to
-   webcal; real-device verified to open the add-to-calendar
-   flow). Presentation flow: upload the .ics to Muse's built-in
-   file storage before generating the card, fill in the https
-   link as `apple_url`, and tell the user in chat the link
-   expires in about 48 hours, the upload needs their approval,
-   and anyone with the link can download it. The same .ics file
-   is attached immediately under the card as the always-kept
-   backup (tapping it opens the iOS calendar preview with Add
-   to Calendar; no expiry). Without `apple_url` the Apple
-   button renders muted with a down arrow pointing at the
-   attachment — an honest state, never a dead Blob/data/share/
-   scheme button. Only an explicitly configured
-   `calendar_feed_url` (subscription hosting is optional
-   advanced only, never the default, never asked about) makes
-   it link to that stable feed (https) instead of the expiring
-   hosted .ics link. Built from `calendar_event` (+ `apple_url`)
-   or a complete `calendar {apple_ics_path|apple_ics, apple_url,
-   google}`; the generator **fails loudly when Apple
-   data or Google is missing** (sole exception
-   `calendar_added=true`). Google is the **plain https official
-   add link** (`/calendar/render` TEMPLATE with UTC dates +
-   `stz`/`etz`, real-device verified working). Outlook is removed from the card
-   (see test record below); outlook.live.com web compose
-   link offered in chat only when the user needs Outlook. **No explanatory
-   text under the buttons** — only the label plus the two
-   buttons; explanations belong in chat. Real bookings never go
-   in a public repo, and a real booking .ics public link never
-   goes in the repo either.
-   **Calendar link real-device test record (2026-12-21, do not retest):** WORKS: Apple https hosted .ics link (`apple_url`, target=_blank) opens the add-to-calendar flow; Google https render TEMPLATE link opens prefilled. DOES NOT WORK, do not retry one by one: `webcal://` button (worked 2026-12-20, now blocked by the Muse app's scheme-link handling, chat links too); `ms-outlook://` direct anchor and JS (window.open/location) blocked; iOS share sheet (no Calendar option); `data:` URI href blocked; JS Blob download blocked; hosted redirect-page button did nothing. Outlook https links do not open the Outlook app even in Safari (no universal link), so the Outlook button was removed from the card; offer the outlook.live.com web compose link in chat only when the user needs Outlook.
+4. Calendar status line only (paired-device calendar is the ONLY
+   path, Wayne 2026-12-22: Apple hosted .ics / Google button / .ics
+   attachment / subscription feed removed — less maintenance, one
+   consistent experience; cost: no paired device or calendar
+   permission off = no event). `calendar_added=true` (+
+   `calendar_name`) → "Added to calendar: <name>" line, no buttons,
+   chat also names the calendar. Not added → red prompt line: pair
+   the device and enable calendar permission in Muse Settings >
+   Devices, then the agent adds it. Never render calendar buttons,
+   scheme links, in-card JS downloads, or hosted .ics links.
+   Device `event_id` is session-only, never stored on the card or
+   in the local record — change/cancel re-find by calendar search
+   (name + date, booking number in notes).
 5. Notes box (pale `#eef2ef`, 12px): arrive 10 minutes early, late may
    cancel, **cancellation fee in red bold** (`!!…!!` in notes), dining
    duration (say "dining duration", not "stay duration").

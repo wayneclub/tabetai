@@ -35,7 +35,6 @@ def build(out: Path, *, host: str) -> None:
     bin_dir = out / "bin"
     bin_dir.mkdir()
     (bin_dir / "tabelog.py").write_text(LAUNCHER, encoding="utf-8")
-    copy2(ROOT / "src" / "tabetai" / "calendar" / "feed.py", bin_dir / "calendar_feed.py")
 
 
 def main() -> None:

@@ -48,7 +48,7 @@ class ArchitectureTest(TestCase):
             result = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],
                                     cwd=tmp, capture_output=True, text=True, check=True)
             self.assertEqual(result.stderr, "")
-            paths = ["bin/tabelog.py", "bin/calendar_feed.py", "SKILL.md", "FLOW.md", "DESIGN.md",
+            paths = ["bin/tabelog.py", "SKILL.md", "FLOW.md", "DESIGN.md",
                      "FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json",
                      "references/booking.md", "references/recommendation.md",
                      "lib/tabetai/presentation/muse/card.css",
@@ -57,7 +57,8 @@ class ArchitectureTest(TestCase):
             for name in paths:
                 self.assertTrue((install/name).is_file(), name)
             self.assertFalse((install/"bin"/"tabetai").exists())
-            for script in ["tabelog.py","calendar_feed.py"]:
+            self.assertFalse((install/"bin"/"calendar_feed.py").exists())
+            for script in ["tabelog.py"]:
                 subprocess.run([sys.executable,str(install/"bin"/script),"--help"], cwd=tmp,
                                capture_output=True, text=True, check=True)
             second = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],

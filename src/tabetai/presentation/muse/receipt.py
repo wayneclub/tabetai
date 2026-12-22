@@ -1,6 +1,5 @@
 """Tabetai presentation receipt."""
 
-import base64
 import json
 import os
 import re
@@ -14,148 +13,11 @@ from tabetai.presentation.muse.common import _esc, _tel_html
 # ---------- booking-success card (fixed template; never hand-write it) ----------
 # Design: see integrations/muse/DESIGN.md. Gradient deep-green header, info rows
 # label-left / value-right uniformly, cancellation + service charge + house
-# rules in red bold, black Maps button, Apple/Google equal-width (Outlook removed),
+# rules in red bold, black Maps button, device-calendar status line,
 # notes box. Zero JS. No in-card Cancel/Change buttons (they do not reliably
 # trigger); the chat reply buttons under the card are the only triggers.
 # All styles inline
 # so widget-environment CSS overrides cannot break the layout.
-
-def _apple_ics_text(cal):
-    """Resolve the Apple .ics text from calendar fields, or None.
-
-    Apple has no add-event URL, and every in-card JS download is
-    dead in the widget: the iOS share sheet has no Calendar option,
-    a data: URI href is blocked by the widget iframe, and a JS Blob
-    download is blocked too (all real-device verified). The in-card Apple path
-    that works is a plain https link to a hosted .ics (apple_url,
-    target=_blank) -- real-device verified; scheme links
-    (webcal://, ms-outlook://) are blocked by the Muse app's link
-    handling (chat links too; a webcal button worked on 2026-12-20
-    but no longer does), so never render scheme buttons; this .ics
-    text is the file attached under the card, which iOS opens the
-    same way, and that attachment is always kept as backup.
-    A legacy data: URI supplied by the agent is decoded back to text.
-    """
-    if cal.get("apple_ics"):
-        return cal["apple_ics"]
-    if cal.get("apple_ics_path"):
-        path = cal["apple_ics_path"]
-        if not os.path.isabs(path) and cal.get("_booking_json_dir"):
-            path = os.path.join(cal["_booking_json_dir"], path)
-        with open(path, encoding="utf-8") as f:
-            return f.read()
-    apple = cal.get("apple") or ""
-    if apple.startswith("data:"):
-        payload = apple.split(",", 1)[1] if "," in apple else ""
-        if ";base64" in apple.split(",", 1)[0]:
-            return base64.b64decode(payload).decode("utf-8")
-        return urllib.parse.unquote(payload)
-    return None
-
-
-def _calendar_links(b):
-    """Return {apple_ics|apple_url,google}, both or raise.
-
-    Apple button is a plain https link to a hosted .ics
-    (apple_url, top-level or calendar.apple_url, target=_blank;
-    calendar_feed_url likewise as https): real-device verified
-    to open the add-to-calendar flow. Scheme links (webcal://,
-    ms-outlook://) are blocked by the Muse app (chat links too;
-    webcal worked 2026-12-20, no longer does) -- only https opens.
-    The hosted link expires (~48h for Muse file storage), so tell
-    the user; the .ics attachment backup always stays.
-    In-card JS downloads are all dead in the widget (share sheet has
-    no Calendar option, data: URI and Blob downloads blocked --
-    real-device verified), so without apple_url the Apple button
-    renders as an honest muted state pointing at the .ics file
-    attachment under the card, never a dead Blob/data/share button;
-    the attachment is always kept as backup. Google is the plain
-    https official add link (target=_blank, real-device verified
-    working). Outlook button REMOVED (real-device tested
-    2026-12-21, do not retest): https outlook links do not open
-    the app even in Safari (no universal link), ms-outlook://
-    scheme links (direct anchor and JS) are blocked by the Muse
-    app, and a hosted redirect-page button did nothing. If the
-    user needs Outlook, offer the outlook.live.com web compose
-    link in chat, never on the card. A partial calendar still
-    fails loudly: Apple data (for the attachment) plus Google
-    must both be present.
-    The sole exception is calendar_added (a calendar connector already
-    created the event), which renders no buttons.
-    """
-    if b.get("calendar_added"):
-        return None
-    ev = b.get("calendar_event") or {}
-    if ev:
-        missing = [k for k in ("title", "start_utc", "end_utc") if not ev.get(k)]
-        if missing:
-            raise ValueError("calendar_event missing: " + ", ".join(missing))
-        title, start, end = ev["title"], ev["start_utc"], ev["end_utc"]
-        desc, loc = ev.get("description") or "", ev.get("location") or ""
-        uid = ev.get("uid") or (f"{b.get('booking_number')}@tabetai" if b.get("booking_number") else "booking@tabetai")
-        esc = lambda x: (str(x).replace("\\", "\\\\").replace(";", "\\;")
-                         .replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n"))
-        ics = "\r\n".join([
-            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//tabetai//booking//EN",
-            "BEGIN:VEVENT", f"UID:{esc(uid)}", f"DTSTAMP:{start}", f"DTSTART:{start}", f"DTEND:{end}",
-            f"SUMMARY:{esc(title)}", f"LOCATION:{esc(loc)}",
-            f"DESCRIPTION:{esc(desc)}",
-            "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY",
-            f"DESCRIPTION:{esc(title)}", "END:VALARM",
-            "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY",
-            f"DESCRIPTION:{esc(title)}", "END:VALARM",
-            "END:VEVENT", "END:VCALENDAR", ""])
-        q = urllib.parse.quote
-        iso = lambda x: (f"{x[:4]}-{x[4:6]}-{x[6:8]}T{x[9:11]}:{x[11:13]}:{x[13:15]}Z"
-                         if re.fullmatch(r"\d{8}T\d{6}Z", x or "") else x)
-        feed_url = b.get("calendar_feed_url") or ""
-        apple_url = b.get("apple_url") or (b.get("calendar") or {}).get("apple_url") or ""
-        return {
-            "apple_ics": ics,
-            # Apple button: plain https hosted .ics link
-            # (target=_blank), real-device verified. Scheme links
-            # (webcal://) are blocked by the Muse app -- never
-            # convert to webcal. feed_url likewise stays https.
-            "apple_url": (feed_url if feed_url.startswith("https://")
-                          else apple_url if apple_url.startswith("https://")
-                          else None),
-            # Google: plain https official add link (verified working
-            # on device; needs the user signed in to that account in
-            # the opening browser, else Google redirects to sign-in).
-            "google": ("https://calendar.google.com/calendar/render"
-                       f"?action=TEMPLATE&text={q(title)}"
-                       f"&dates={start}%2F{end}"
-                       "&stz=Asia%2FTokyo&etz=Asia%2FTokyo"
-                       f"&details={q(desc)}&location={q(loc)}"),
-            # Outlook removed (tested 2026-12-21, see docstring).
-        }
-    cal = dict(b.get("calendar") or {})
-    cal["_booking_json_dir"] = b.get("_booking_json_dir")
-    # Subscription feed is optional advanced only (user decision: the
-    # .ics file attachment is the default -- tap it and the add sheet
-    # pops up). Only when the user has explicitly set up their own
-    # stable private feed URL does Apple link to that feed (https);
-    # never ask where to host a feed by default, and real bookings
-    # never go in a public repo. Scheme links are blocked by the
-    # Muse app, so Apple stays https (never webcal://).
-    feed_url = b.get("calendar_feed_url") or cal.get("feed_url") or ""
-    if feed_url.startswith("https://"):
-        cal["apple"] = feed_url
-    apple_ics = _apple_ics_text(cal)
-    _au = cal.get("apple_url") or b.get("apple_url") or cal.get("apple") or ""
-    apple_url = _au if _au.startswith("https://") else None
-    missing = ([] if apple_ics else ["apple_ics"]) + \
-        [k for k in ("google",) if not str(cal.get(k) or "").startswith("https://")]
-    if missing:
-        raise ValueError(
-            "success card calendar must include Apple and Google; "
-            "missing: " + ", ".join(missing)
-            + " (supply calendar_event, or calendar.apple_ics_path/"
-              "apple_ics + google, or calendar_added=true)")
-    return {"apple_ics": apple_ics, "apple_url": apple_url,
-            "google": cal["google"]}
-
-
 
 _KANA = re.compile(r"[\u3040-\u30fa\u30fc-\u30ff\u31f0-\u31ff]")  # ・ exempt
 # Japanese kanji words that are not Chinese/Korean/English wording and
@@ -229,23 +91,15 @@ def render_success_card(args, b):
     booking_number, booker_name, cancellation, change_policy,
     service_charge,
     house_rules (list of localized strings), dining_duration, address,
-    phone, maps_url, notes (list; !!text!! = red bold), and calendar:
-    either calendar_event {title,start_utc,end_utc,description,location,uid}
-    (generator builds the Apple .ics + Google link), or
-    calendar {apple_ics_path|apple_ics,google} with BOTH
-    present, or calendar_added=true (connector already added). Default
-    calendar handling is Apple + Google buttons (Outlook removed 2026-12-21) on the card. Apple is a
-    plain https hosted .ics link (apple_url; calendar_feed_url
-    likewise), target=_blank -- real-device verified; scheme
-    links (webcal://, ms-outlook://) are blocked by the Muse app
-    (webcal worked 2026-12-20, no longer does); hosted link
-    expires ~48h, tell the user -- in-card JS downloads are dead in the widget
-    (share sheet / data-URI / Blob all blocked, real-device
-    verified), so without apple_url Apple renders muted, pointing
-    at the .ics attachment under the card, which is always kept as
-    backup. Google is the plain https official add link,
-    target=_blank.
-    Missing calendar data fails loudly."""
+    phone, maps_url, notes (list; !!text!! = red bold), and calendar
+    state: calendar_added=true (+ calendar_name) when the agent
+    created the event in the paired-device calendar -- the ONLY
+    calendar path (Wayne 2026-12-22: no .ics/Google/subscription
+    fallback, less to maintain; no paired device or calendar
+    permission off = no calendar event, card prompts the user to
+    pair the device / enable calendar permission in Muse Settings
+    > Devices, then the agent can add it). No calendar buttons.
+    """
     _check_translated(args, b)
     row = ('display:flex;justify-content:space-between;align-items:flex-start;'
            'gap:16px;padding:9px 0;border-bottom:1px solid var(--c-line);font-size:14px;'
@@ -293,39 +147,17 @@ def render_success_card(args, b):
                  if b.get("address") else ""),
         info_row(_t(args, "phone"), _tel_html(b.get("phone")) or "", last=True),
     ])
-    cal = _calendar_links(b)
-    cal_html = ""
-    if cal:
-        btn = ('flex:1;text-align:center;border:1px solid var(--c-line);border-radius:12px;'
-               'padding:11px 0;font-size:14px;color:var(--c-ink);text-decoration:none;'
-               'background:transparent;font-family:inherit;cursor:pointer;'
-               'box-sizing:border-box')
-        # Both buttons, equal width, all plain https links
-        # target=_blank (scheme links webcal:// / ms-outlook:// are
-        # blocked by the Muse app, real-device verified). Apple:
-        # https hosted .ics; no apple_url -> honest muted state
-        # pointing at the attachment below (JS share/data/Blob
-        # downloads are all dead in the widget -- never render).
-        if cal.get("apple_url"):
-            apple_btn = (f'<a href="{_esc(cal["apple_url"])}" '
-                         f'target="_blank" rel="noopener" '
-                         f'style="{btn}">Apple</a>')
-        else:
-            apple_btn = (f'<span style="{btn};opacity:.55" '
-                         f'title="Apple: use the .ics attachment below">'
-                         f'Apple \u2193</span>')
-        def cal_link(key, label):
-            extra = (' target="_blank" rel="noopener"'
-                     if cal[key].startswith(("https://", "http://")) else "")
-            return f'<a href="{_esc(cal[key])}"{extra} style="{btn}">{label}</a>'
-        links = apple_btn + cal_link("google", "Google")
-        # Label + buttons only: no explanatory text under the
-        # buttons (no Microsoft 365 twin link, no subscription /
-        # attachment / sign-in hints on the card; real-device
-        # feedback). Those explanations belong in the chat message.
-        cal_html = (f'<div style="font-size:12px;color:var(--c-muted);margin:16px 0 8px">{_t(args, "add_calendar")}</div>'
-                    f'<div style="display:flex;gap:8px">{links}</div>'
-                    )
+    # Device calendar only: status line, no buttons, no .ics.
+    if b.get("calendar_added"):
+        cal_text = _t(args, "calendar_added")
+        if b.get("calendar_name"):
+            cal_text += "：" + str(b["calendar_name"]) if getattr(args, "lang", "") != "en" else ": " + str(b["calendar_name"])
+        cal_style = "color:var(--c-accent)"
+    else:
+        cal_text = _t(args, "calendar_not_added")
+        cal_style = "color:var(--c-bad)"
+    cal_html = (f'<div style="font-size:12px;{cal_style};margin:16px 0 8px;line-height:1.6">'
+                f'{_esc(cal_text)}</div>')
     notes_html = ""
     if b.get("notes"):
         items = "<br>".join("・" + re.sub(r"!!(.+?)!!",
@@ -371,10 +203,5 @@ def success_card(args):
     b.setdefault("_booking_json_dir", os.path.dirname(os.path.abspath(args.booking_json)))
     html = render_success_card(args, b)
     with open(args.out, "w", encoding="utf-8") as f: f.write(html)
-    out = {"success_html": args.out, "booking_number": b.get("booking_number")}
-    cal = _calendar_links(b)
-    if cal and cal.get("apple_ics"):
-        ics_path = os.path.splitext(args.out)[0] + ".ics"
-        with open(ics_path, "w", encoding="utf-8", newline="") as f: f.write(cal["apple_ics"])
-        out["apple_ics"] = ics_path
-    return out
+    return {"success_html": args.out, "booking_number": b.get("booking_number"),
+            "calendar_added": bool(b.get("calendar_added"))}

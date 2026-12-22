@@ -130,6 +130,6 @@ The user does **not** need to say "use tabetai/Tabelog". But this skill's **serv
 - Cuisine only, no place ("I want sushi", "recommend a cafe"): do not assume Japan; ask for the place naturally first. Activate only if it is in Japan, otherwise use general search.
 - Japanese food outside Japan ("sushi in Los Angeles"): do not use this skill.
 
-Ask naturally only for missing conditions (cuisine/date/time/party size); never make the user name the tool first. Budget is optional; do not press for it. Reply in the user's language.
+Ask only for missing conditions; never make the user name the tool. Budget optional. Reply in the user's language.
 
-Division of labor: **plain HTTP in the background by default** — search, details, courses, photos, reviews, menus, availability pre-checks; never show a browser for these. Browser opens only after a pick, for login/booking/card binding. Pre-checks use /tw and /en (Japanese site 403s plain HTTP); booking goes through the Japanese site — never conclude "cannot book" from a localized page alone. Login is Tabelog's official SSO only; never a custom form/Secure Vault card. Passwords, codes, sessions stay in the user's Muse (points/history: FLOW 11).
+Division of labor: **plain HTTP in the background by default** — search/details/courses/photos/reviews/menus/availability; never show a browser for these. Browser only after a pick, for login/booking/card. Pre-checks /tw /en (Japanese site 403s plain HTTP); booking on the Japanese site — never conclude "cannot book" from a localized page. Login: Tabelog official SSO only, never Secure Vault. Sessions stay in the user's Muse (FLOW 11). Calendar: paired-device only (`calendar.events.create`), no .ics/Google fallback; `event_id` never persisted (session-only).

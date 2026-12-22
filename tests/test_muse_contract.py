@@ -32,8 +32,8 @@ class MuseContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "booking-success-card.html"
             booking = json.loads((ROOT / "tabelog/examples/booking-example.json").read_text())
-            booking["calendar"] = {name: f"https://example.invalid/{name}"
-                                   for name in ("apple_ics", "google")}
+            booking["calendar_added"] = True
+            booking["calendar_name"] = "Example Calendar"
             source = Path(tmp) / "booking.json"
             source.write_text(json.dumps(booking))
             result = json.loads(run_cli("success-card", "--booking-json",
@@ -41,7 +41,7 @@ class MuseContractTest(unittest.TestCase):
                                "--out", str(out), "--lang", "en"))
             self.assertEqual(result["booking_number"], "EXAMPLE123")
             html = out.read_text()
-            for value in ("EXAMPLE123", "Example Sushi Ginza", "Google", "Apple"):
+            for value in ("EXAMPLE123", "Example Sushi Ginza", "Example Calendar"):
                 self.assertIn(value, html)
             self.assertNotIn("booking_action", html)
 

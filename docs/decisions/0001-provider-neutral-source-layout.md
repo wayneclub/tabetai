@@ -24,7 +24,8 @@ would introduce duplicated packaging and release maintenance before it is needed
 ## Consequences
 
 The old source-checkout CLI path is replaced by `tools/tabetai_cli.py`. A built
-Muse bundle keeps its `bin/tabelog.py` and `bin/calendar_feed.py` commands and
-unchanged card output. Other providers and hosts can be added without a shared
+Muse bundle keeps its `bin/tabelog.py` command (the `bin/calendar_feed.py`
+subscription feed was later removed, 2026-12-22: calendar is paired-device
+only) and unchanged card output. Other providers and hosts can be added without a shared
 core move; wiring new providers and validating their capabilities are still
 separate work.

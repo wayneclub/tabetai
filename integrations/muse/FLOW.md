@@ -313,10 +313,27 @@ submission — and no second confirmation asking the same thing.
 3. On success, all in the same flow without asking: present the fixed
    **booking-success card** (never plain text only; booking number,
    cancellation deadline, V points earned — guest bookings show no
-   points row), attach the .ics backup + Apple/Google calendar buttons,
-   save the local booking record (`bookings add`, never uploaded),
-   schedule the day-before reminder and any V-point expiry reminder,
-   and put Cancel/Change chat buttons under the card (never in-card).
+   points row), save the local booking record (`bookings add`, never
+   uploaded), schedule the day-before reminder and any V-point expiry
+   reminder, and put Cancel/Change chat buttons under the card
+   (never in-card). Calendar is **paired-device only** (deliberate
+   trade-off, Wayne 2026-12-22: no .ics/Google/subscription fallback
+   to maintain, one consistent path; cost: no paired device or
+   calendar permission off = no calendar event). Exactly one event:
+   `device.describe` shows `calendar.events.create` with calendar
+   permission usable → create directly (title = restaurant name,
+   Asia/Tokyo, address, notes with booking number/party/cancellation
+   deadline, reminder one day before; duration = known dining limit,
+   else 2 hours); card `calendar_added=true` + calendar name, chat
+   states which calendar. Dedupe first: local record
+   `calendar_added` already true → do not create a second event.
+   Store only `calendar_source: device`/`calendar_name`/`calendar_id`
+   locally — device `event_id` is session-only, never persist it.
+   No paired device / permission off or denied / creation failed →
+   booking still succeeds; card + chat explicitly prompt the user to
+   pair the device and enable calendar permission in Muse Settings
+   > Devices, after which the agent adds the event on request;
+   never claim it was added, never attach an .ics.
 4. On failure: report promptly with reason + next step (nearest slots /
    other restaurant / waitlist). Never claim booked without evidence.
 
@@ -355,9 +372,15 @@ Gate: booked + notified, expired + reported, or user stops it.
 3. Cancel: second-confirm restaurant/date/fee first; submit only on
    approval; uncertain result → check the record, never cancel twice.
 4. Same flow, without asking: local record updated, day-before reminder
-   rescheduled/stopped, calendar updated/deleted when permission was
-   granted (otherwise same-UID .ics attached + explicit tap reminder —
-   never pretend it auto-synced), V-point refund confirmed.
+   rescheduled/stopped, device-calendar event updated on change /
+   deleted on cancel (only path; no .ics). Device `event_id` was
+   never persisted (session-only), so re-find the event first with
+   `calendar.search` (restaurant name + visit date; booking number
+   in the event notes disambiguates) and update/delete that exact
+   event — multiple same-name same-day matches → confirm with the
+   user, never delete a guessed one; not found / no device access →
+   say so explicitly, do not pretend it synced. V-point refund
+   confirmed.
 5. Report explicitly in chat (changed: fresh success card + what changed
    + fee + calendar result; cancelled: restaurant/date/number/fee/
    restaurant notified + calendar result). Never end on "cancelling…".

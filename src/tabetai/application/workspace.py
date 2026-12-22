@@ -233,6 +233,22 @@ def _booking_entry(source, overrides=None):
         # only an explicit opt-out turns it off.
         "reminder_day_before": b.get("reminder_day_before") is not False,
         "reminder_sent_on": b.get("reminder_sent_on"),
+        # Calendar sync state (local record only, never uploaded):
+        # calendar_added is true only when the agent itself created the
+        # event in the paired-device calendar -- the only calendar
+        # path (no .ics/Google/subscription fallback, Wayne 2026-12-22).
+        # calendar_source: "device" | None.
+        # calendar_id/calendar_name identify which calendar holds it.
+        # The device event_id is deliberately NOT stored: device
+        # event ids are session-only ("never persist them"), so
+        # change/cancel re-find the event via calendar.search
+        # (restaurant name + date, booking number in notes).
+        "calendar_added": bool(b.get("calendar_added"))
+            and b.get("calendar_source") in ("device", None),
+        "calendar_source": "device" if b.get("calendar_source") == "device"
+            else None,
+        "calendar_name": b.get("calendar_name"),
+        "calendar_id": b.get("calendar_id"),
     }
     if not entry["name"] or not entry["date"]:
         raise ValueError("booking record needs at least name and date "
@@ -323,6 +339,12 @@ def bookings(args, today=None):
         if pos is None:
             items.append(entry); pos = len(items) - 1; action = "added"
         else:
+            # Re-adding the same booking must not lose (or duplicate)
+            # the calendar event already created for it.
+            if items[pos].get("calendar_added") and not entry["calendar_added"]:
+                for k in ("calendar_added", "calendar_source",
+                          "calendar_name", "calendar_id"):
+                    entry[k] = items[pos].get(k)
             if items[pos].get("date") != entry["date"] or \
                     items[pos].get("time") != entry["time"]:
                 entry["reminder_sent_on"] = None

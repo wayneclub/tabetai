@@ -36,8 +36,6 @@ rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
 cp -R /tmp/tabetai-src/src/tabetai \
    ~/workspace/custom-skills/tabelog-booking/lib/
 cp /tmp/tabetai-src/LICENSE ~/workspace/custom-skills/tabelog-booking/
-cp /tmp/tabetai-src/src/tabetai/calendar/feed.py \
-   ~/workspace/custom-skills/tabelog-booking/bin/calendar_feed.py
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
 cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
@@ -52,8 +50,7 @@ That is the whole install:
   `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.
 - `bin/tabelog.py` is the ready-made launcher shipped in
-  `integrations/muse/bin/` — copied, never written by hand; `bin/calendar_feed.py`
-  is a copy of the calendar feed module.
+  `integrations/muse/bin/` — copied, never written by hand.
 - `assets/tabi/` holds Tabi mascot assets for the website/brand and
   Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
   Tabi images or animations in chat (mobile gray-bubble rendering);

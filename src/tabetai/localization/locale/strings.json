@@ -92,7 +92,6 @@
       "booking_privacy_note": "這些資訊只用來訂位，tabetai 不會收集或保存你的個人資訊。",
       "booker": "訂位人",
       "dining_time": "用餐時間",
-      "add_calendar": "加入行事曆",
       "notes": "注意事項",
       "cancel_booking": "取消訂位",
       "change_booking": "變更訂位",
@@ -149,7 +148,9 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "減少人數",
-      "picker_people_plus": "增加人數"
+      "picker_people_plus": "增加人數",
+      "calendar_added": "已加入行事曆",
+      "calendar_not_added": "尚未加入行事曆：請到 Muse 設定 > Devices 配對裝置並開啟行事曆權限，開好告訴我，我再幫你補建。"
     },
     "en": {
       "source_label": "Listed as",
@@ -243,7 +244,6 @@
       "booking_privacy_note": "This information is used only for this booking; tabetai does not collect or store your personal information.",
       "booker": "Booked by",
       "dining_time": "Dining duration",
-      "add_calendar": "Add to calendar",
       "notes": "Notes",
       "cancel_booking": "Cancel booking",
       "change_booking": "Change booking",
@@ -300,7 +300,9 @@
       "picker_people_format": "{n} guests",
       "picker_people_one": "1 guest",
       "picker_people_minus": "Fewer people",
-      "picker_people_plus": "More people"
+      "picker_people_plus": "More people",
+      "calendar_added": "Added to calendar",
+      "calendar_not_added": "Not added to calendar yet: pair your device and enable calendar permission in Muse Settings > Devices, then tell me and I will add it."
     },
     "ja": {
       "source_label": "掲載名",
@@ -394,7 +396,6 @@
       "booking_privacy_note": "この情報は予約にのみ使用し、tabetai が個人情報を収集・保存することはありません。",
       "booker": "予約者",
       "dining_time": "食事時間",
-      "add_calendar": "カレンダーに追加",
       "notes": "注意事項",
       "cancel_booking": "予約をキャンセル",
       "change_booking": "予約を変更",
@@ -451,7 +452,9 @@
       "picker_people_format": "{n}名",
       "picker_people_one": "1名",
       "picker_people_minus": "人数を減らす",
-      "picker_people_plus": "人数を増やす"
+      "picker_people_plus": "人数を増やす",
+      "calendar_added": "カレンダーに追加済み",
+      "calendar_not_added": "カレンダー未追加：Muse 設定 > Devices でデバイスをペアリングしカレンダー権限をオンにして、教えてください。追加します。"
     },
     "ko": {
       "source_label": "출처 표기",
@@ -545,7 +548,6 @@
       "booking_privacy_note": "이 정보는 예약에만 사용되며, tabetai는 개인정보를 수집하거나 저장하지 않습니다。",
       "booker": "예약자",
       "dining_time": "식사 시간",
-      "add_calendar": "캘린더에 추가",
       "notes": "주의사항",
       "cancel_booking": "예약 취소",
       "change_booking": "예약 변경",
@@ -602,7 +604,9 @@
       "picker_people_format": "{n}명",
       "picker_people_one": "1명",
       "picker_people_minus": "인원 줄이기",
-      "picker_people_plus": "인원 늘리기"
+      "picker_people_plus": "인원 늘리기",
+      "calendar_added": "캘린더에 추가됨",
+      "calendar_not_added": "아직 캘린더에 추가되지 않았어요: Muse 설정 > Devices에서 기기를 페어링하고 캘린더 권한을 켠 뒤 알려 주세요. 추가해 드릴게요."
     },
     "zh-CN": {
       "source_label": "来源名称",
@@ -696,7 +700,6 @@
       "booking_privacy_note": "这些信息只用来预订，tabetai 不会收集或保存你的个人信息。",
       "booker": "预订人",
       "dining_time": "用餐时间",
-      "add_calendar": "加入日历",
       "notes": "注意事项",
       "cancel_booking": "取消预订",
       "change_booking": "变更预订",
@@ -753,7 +756,9 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "减少人数",
-      "picker_people_plus": "增加人数"
+      "picker_people_plus": "增加人数",
+      "calendar_added": "已加入日历",
+      "calendar_not_added": "尚未加入日历：请到 Muse 设置 > Devices 配对设备并开启日历权限，开好告诉我，我再帮你补建。"
     }
   },
   "WEEKDAYS": {
