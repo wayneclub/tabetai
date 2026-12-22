@@ -191,7 +191,9 @@ def booking_check(args):
     if feedback:
         result["large_party"] = feedback
     if slot and slot.get("form_url"):
-        cookie = _cookie_header(getattr(args, "cookie_file", None))
+        cookie = _cookie_header(getattr(args, "cookie_file", None),
+                                cookie_stdin=getattr(args, "cookie_stdin",
+                                                     False))
         result["form"] = form_precheck(slot["form_url"], cookie or None)
     elif wanted:
         result["nearby_dates"] = [d for d in vacancy_dates(

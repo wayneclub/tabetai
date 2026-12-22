@@ -382,8 +382,19 @@ Problem observed 2026-12-22: the user is logged in to Tabelog in the
 Muse browser, yet `history`/`points` return `login_required:true` —
 the browser session cookie is not visible to the plain-HTTP CLI, which
 only reads `TABETAI_TABELOG_COOKIE` / `--cookie-file`. "Auto-sync
-cookies" is the requested fix. Design below; **not yet implemented** —
-it depends on a host capability that may not exist.
+cookies" is the requested fix. The CLI side is implemented
+(`--cookie-stdin` / `--html-stdin`, tests in `test_session_sync.py`);
+the remaining dependency is a host capability that may not exist yet.
+
+### Options evaluated (2026-12-22)
+
+| Option | Can it background-sync? | Verdict |
+|---|---|---|
+| **Host handoff** (Muse cloud-browser profile, or Muse for Chrome in the user's own Chrome) | Yes, if the host exposes it: host pipes only `tabelog.com` cookies to the CLI on stdin for one invocation, or fetches the page itself and pipes HTML. No new install, cookie never lands on disk/chat. Cloud profile needs one Tabelog login there (phone login does not carry over); Muse for Chrome reuses the desktop Chrome login but not the phone's. | **Best. CLI side done; waiting on host surface.** |
+| Own MV3 extension | Technically yes on desktop Chrome: `chrome.cookies` + `cookies` permission + host permission can read even HttpOnly cookies, and a service worker can fetch in the background (`credentials:'include'` attachment from workers is reported unreliable, so explicit cookie read would be needed). But: install friction, scary `cookies` permission + Web Store review, desktop-only (the observed login was on the phone), and no channel to deliver anything into the user's Muse VM — exporting the cookie to a cloud endpoint would be credential exfiltration by design; aggregate-only export still needs a relay Muse does not expose. | Rejected as primary; revisit only if Muse gains an extension→VM channel, and then aggregate-only, never cookie export. |
+| Bookmarklet / in-page JS | Cannot read HttpOnly cookies (`document.cookie` excludes them), but same-origin `fetch` rides the session, so it can aggregate in-page and copy only the aggregate. Manual every time, painful install on iOS, CSP/site changes can break it. | Interim manual fallback at most; not background, not auto. |
+| Local proxy / MITM | Only by installing a CA cert and routing the phone/desktop through it: captures all traffic, breaks pinning/Cloudflare, huge security liability for a restaurant skill. | Rejected outright. |
+| Browser-task data sync (path B below) | Works today in both cloud and device browsers; cost is a browser task (slow, visible on device). Speed it up by deep-linking straight to the account page and returning page HTML to `--html-stdin` — no screenshots, no navigation wandering, no temp file with raw history. | **Interim implementation until host handoff exists.** |
 
 ### Hard constraints (non-negotiable)
 
@@ -417,9 +428,10 @@ site's cookies to a local tool:
    (domain-scoped, no other sites) and passes them to the CLI
    in-memory only — stdin or a one-shot env var for that single
    process invocation, never argv (visible in process lists), never
-   a file. Proposed CLI surface: `--cookie-stdin` alongside existing
-   `--cookie-file`; value read once, held in one variable, dropped
-   at process exit.
+   a file. CLI surface implemented: `--cookie-stdin` on
+   `points` / `history` / `booking-check` (mutually exclusive with
+   `--cookie-file` / `--html-*`); value read once, held in one
+   variable, dropped at process exit.
 3. CLI sends it only to `tabelog.com`, does not follow redirects to
    other hosts with the header, strips it on any cross-host redirect,
    and never logs headers (existing points/history pattern).
@@ -434,8 +446,10 @@ site's cookies to a local tool:
 ### Fallback path B — sync the data, not the cookie (works today)
 
 Until path A exists, the browser task (already logged in) fetches the
-authenticated page itself and returns structured JSON / saved HTML to
-the CLI parser (`--html-file` already supported by points/history).
+authenticated page itself and pipes the HTML to the CLI parser on
+stdin (`--html-stdin`, implemented; `--html-file` remains for parser
+validation with saved fixtures). Deep-link directly to the account
+page (one load, no screenshots) to keep it fast and unobtrusive.
 The cookie never leaves the browser; the CLI still does parsing,
 visited-only filtering (cancelled/future excluded), and local
 aggregation. Same consent gate, same read-only scope, same

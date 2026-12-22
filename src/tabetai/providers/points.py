@@ -15,6 +15,7 @@ says login_required instead of inventing a balance.
 import html
 import os
 import re
+import sys
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -28,25 +29,54 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _cookie_header(cookie_file=None, environ=None):
+def _parse_cookie_text(text):
+    """Netscape cookie-file text or a raw Cookie header -> header value."""
+    pairs = []
+    for ln in text.splitlines():
+        if ln.startswith("#HttpOnly_"):
+            ln = ln[len("#HttpOnly_"):]
+        elif not ln.strip() or ln.startswith("#"):
+            continue
+        parts = ln.split("\t")
+        if len(parts) >= 7 and "tabelog.com" in parts[0]:
+            pairs.append(f"{parts[5]}={parts[6]}")
+        elif "=" in ln and "\t" not in ln:
+            pairs.append(ln.strip().rstrip(";"))
+    return "; ".join(pairs)
+
+
+def _cookie_header(cookie_file=None, environ=None, cookie_stdin=False,
+                   stdin=None):
+    """Resolve the session cookie for one invocation; never stored.
+
+    Precedence: --cookie-stdin (host-mediated ephemeral handoff: the
+    host pipes the tabelog.com cookies in, they exist only in this
+    process's memory -- never argv, disk, or logs) > env var > file.
+    """
+    if cookie_stdin:
+        text = (stdin if stdin is not None else sys.stdin).read()
+        return _parse_cookie_text(text or "")
     environ = os.environ if environ is None else environ
     raw = environ.get("TABETAI_TABELOG_COOKIE", "").strip()
     if not raw and cookie_file:
         with open(cookie_file, encoding="utf-8") as f:
-            lines = [ln.rstrip("\n") for ln in f]
-        pairs = []
-        for ln in lines:
-            if ln.startswith("#HttpOnly_"):
-                ln = ln[len("#HttpOnly_"):]
-            elif not ln.strip() or ln.startswith("#"):
-                continue
-            parts = ln.split("\t")
-            if len(parts) >= 7 and "tabelog.com" in parts[0]:
-                pairs.append(f"{parts[5]}={parts[6]}")
-            elif "=" in ln and "\t" not in ln:
-                pairs.append(ln.strip())
-        raw = "; ".join(pairs)
+            raw = _parse_cookie_text(f.read())
     return raw
+
+
+def _html_input(args, stdin=None):
+    """Saved-page HTML from --html-file / --html-stdin, else None.
+
+    --html-stdin is the data-sync path: the logged-in browser hands the
+    authenticated page over in memory, so raw account HTML never has
+    to be written to a temp file on disk.
+    """
+    if getattr(args, "html_stdin", False):
+        return (stdin if stdin is not None else sys.stdin).read()
+    if getattr(args, "html_file", None):
+        with open(args.html_file, encoding="utf-8") as f:
+            return f.read()
+    return None
 
 
 def fetch_points_html(cookie, opener=None):
@@ -185,14 +215,15 @@ def expiry_alerts(result, today=None):
             "remind": any(a["remind"] for a in alerts), "alerts": alerts}
 
 
-def points(args, today=None):
-    """CLI entry: `points [--cookie-file F | --html-file F]`."""
-    page = None
-    if getattr(args, "html_file", None):
-        with open(args.html_file, encoding="utf-8") as f:
-            page = f.read()
-    else:
-        cookie = _cookie_header(getattr(args, "cookie_file", None))
+def points(args, today=None, stdin=None):
+    """CLI entry: `points [--cookie-file F | --cookie-stdin |
+    --html-file F | --html-stdin]`."""
+    page = _html_input(args, stdin)
+    if page is None:
+        cookie = _cookie_header(getattr(args, "cookie_file", None),
+                                cookie_stdin=getattr(args, "cookie_stdin",
+                                                     False),
+                                stdin=stdin)
         if not cookie:
             return {"login_required": True, "balance": None,
                     "reason": "no Tabelog session cookie available",

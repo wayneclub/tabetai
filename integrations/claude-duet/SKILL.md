@@ -52,8 +52,10 @@ Carry forward existing constraints and ask only for details the current task nee
   re-ask; revocable with immediate profile deletion. When consented, fetch
   in background over plain HTTP with the user's own session (browser→CLI
   sync consent-gated, ephemeral, read-only, never stored/logged/shown;
-  until host cookie handoff exists, browser fetches and hands data to the
-  CLI parser — never extract cookies or ask for them in chat;
+  `--cookie-stdin` implemented for host handoff; until then browser
+  deep-links to the account page and pipes HTML to `--html-stdin`
+  (no temp file) — never extract cookies, ask for them in chat, or use
+  a cookie-export extension/bookmarklet/MITM proxy;
   `tabelog.py history --consent --save-profile`, `--revoke` on withdrawal;
   only actually-visited rows count, cancelled/future/unknown excluded),
   analyze locally, keep only a derived profile (gitignored, never uploaded);

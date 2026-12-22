@@ -27,7 +27,8 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from tabetai.providers.points import POINTS_URL, _cookie_header, _text
+from tabetai.providers.points import (POINTS_URL, _cookie_header,
+                                      _html_input, _text)
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_PAGES = 5
@@ -184,9 +185,9 @@ def taste_profile(visits, today=None):
     }
 
 
-def history(args, today=None, fetcher=None):
-    """CLI entry: `history --consent [--cookie-file F | --html-file F]
-    [--save-profile [PATH]] [--revoke]`."""
+def history(args, today=None, fetcher=None, stdin=None):
+    """CLI entry: `history --consent [--cookie-file F | --cookie-stdin |
+    --html-file F | --html-stdin] [--save-profile [PATH]] [--revoke]`."""
     profile_path = Path(os.path.expanduser(
         getattr(args, "profile_file", None) or DEFAULT_PROFILE))
     if getattr(args, "revoke", False):
@@ -201,12 +202,15 @@ def history(args, today=None, fetcher=None):
                           "consent first; nothing was fetched"}
     fetch = fetcher or _fetch
     visits, pages = [], 0
-    if getattr(args, "html_file", None):
-        with open(args.html_file, encoding="utf-8") as f:
-            visits = parse_visits(f.read())
+    page_html = _html_input(args, stdin)
+    if page_html is not None:
+        visits = parse_visits(page_html)
         pages = 1
     else:
-        cookie = _cookie_header(getattr(args, "cookie_file", None))
+        cookie = _cookie_header(getattr(args, "cookie_file", None),
+                                cookie_stdin=getattr(args, "cookie_stdin",
+                                                     False),
+                                stdin=stdin)
         if not cookie:
             return {"login_required": True, "fetched": False,
                     "reason": "no Tabelog session cookie available; "
