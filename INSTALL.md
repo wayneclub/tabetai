@@ -20,7 +20,8 @@ same steps yourself:
 ```sh
 rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
 mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
-         ~/workspace/custom-skills/tabelog-booking/lib
+         ~/workspace/custom-skills/tabelog-booking/lib \
+         ~/workspace/custom-skills/tabelog-booking/assets/tabi
 cp /tmp/tabetai-src/integrations/muse/SKILL.md \
    /tmp/tabetai-src/integrations/muse/DESIGN.md \
    ~/workspace/custom-skills/tabelog-booking/
@@ -32,6 +33,8 @@ cp /tmp/tabetai-src/src/tabetai/calendar/feed.py \
    ~/workspace/custom-skills/tabelog-booking/bin/calendar_feed.py
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
+cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
+   ~/workspace/custom-skills/tabelog-booking/assets/tabi/
 ```
 
 That is the whole install:
@@ -41,6 +44,8 @@ That is the whole install:
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand; `bin/calendar_feed.py`
   is a copy of the calendar feed module.
+- `assets/tabi/` holds the Tabi mascot images the skill sends in chat at
+  three key moments (searching / found / booking success).
 - Nothing is executed, compiled, or downloaded beyond the clone, and no
   third-party packages are needed (Python 3.12+, standard library only).
   No MCP server is needed.

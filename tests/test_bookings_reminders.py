@@ -130,7 +130,9 @@ class LargePartyTest(unittest.TestCase):
         self.assertTrue(no_slots["cap_is_per_restaurant"])
         self.assertIn("suggest_phone", no_slots["action"])
         with_slots = large_party_feedback(12, [{"time": "19:00"}])
-        self.assertEqual(with_slots["action"], "proceed_online")
+        self.assertTrue(with_slots["recommend_phone_first"])
+        self.assertEqual(with_slots["action"],
+                         "recommend_phone_first_online_slots_available")
 
 
 if __name__ == "__main__":

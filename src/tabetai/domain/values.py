@@ -26,14 +26,17 @@ LARGE_PARTY_PEOPLE = 9
 
 
 def large_party_feedback(people, slots):
-    """9+ people: no fixed Tabelog platform cap -- feedback, not a ban.
+    """9+ people: recommend phoning first -- feedback, not a ban.
 
     Verified 2026-12-22: Tabelog's owner support tells restaurants to
     raise their own online-booking party cap (multi-table bookings,
     earlier cutoffs for 10+), and course party ranges on the site run
     to 20/25/30 people. The cap is per restaurant / course / seat type,
-    so 9+ is never hard-rejected here: if slots exist, book normally;
-    if none do, the agent tells the user this restaurant does not take
+    so 9+ is never hard-rejected here, but phoning is the recommended
+    route (banquet/private-room terms negotiate better by phone): the
+    agent suggests calling up front, and only books online when the
+    user prefers it and slots exist. If none do, the agent tells the
+    user this restaurant does not take
     that party size online and suggests phoning / a banquet plan --
     never silently splitting into multiple bookings.
     """
@@ -44,13 +47,18 @@ def large_party_feedback(people, slots):
         "platform_cap": None,
         "cap_is_per_restaurant": True,
         "online_slots_found": bool(slots),
-        "action": ("proceed_online" if slots else
+        "recommend_phone_first": True,
+        "action": ("recommend_phone_first_online_slots_available" if slots else
                    "tell_user_no_online_slots_for_party_size_suggest_phone_or_banquet"),
-        "note": ("Tabelog has no fixed 9-person platform limit; each "
-                 "restaurant/course sets its own online party cap. "
-                 "No slots for this size means this restaurant does not "
-                 "take it online -- suggest phoning (give the number) "
-                 "or a banquet/private-room plan, offer a bookable "
-                 "alternative, and never split into multiple bookings "
-                 "without explicit user approval."),
+        "note": ("For 9+ people, recommend phoning the restaurant first "
+                 "(give the number) -- banquet/private-room terms, table "
+                 "layout, and cancellation terms negotiate better by "
+                 "phone. Tabelog has no fixed 9-person platform limit; "
+                 "each restaurant/course sets its own online party cap, "
+                 "so if the user prefers online booking and slots exist, "
+                 "book online as usual. No slots for this size means "
+                 "this restaurant does not take it online -- suggest "
+                 "phoning or a banquet/private-room plan, offer a "
+                 "bookable alternative, and never split into multiple "
+                 "bookings without explicit user approval."),
     }

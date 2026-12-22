@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 800 620" role="img" aria-label="Tabi searching">
+<title>Tabi searching</title>
+<defs><clipPath id="salmon-clip"><path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z"/></clipPath></defs>
+
+<path d="M150 288 Q400 214 650 288 Q662 432 522 482 Q400 518 278 482 Q138 432 150 288 Z" fill="#FFFFFF" stroke="#D8D0C8" stroke-width="6"/>
+<path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z" fill="#FF7A1A"/>
+<g clip-path="url(#salmon-clip)" fill="none" stroke="#E05E0B" stroke-width="15" opacity="0.5" stroke-linecap="round">
+<path d="M250 130 Q205 220 215 325"/><path d="M390 108 Q345 210 355 300"/><path d="M525 112 Q485 205 500 292"/></g>
+<ellipse cx="318" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+<ellipse cx="482" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+<g fill="#35302C"><circle cx="362" cy="372" r="11"/><circle cx="452" cy="372" r="11"/></g>
+<path d="M392 398 Q400 404 408 398" fill="none" stroke="#35302C" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="#35302C" stroke-width="16" stroke-linecap="round"><circle cx="648" cy="408" r="62" fill="#FFFFFF" fill-opacity="0.35"/><path d="M694 454 L758 518"/></g>
+</svg>

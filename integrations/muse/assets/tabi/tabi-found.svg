@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 800 620" role="img" aria-label="Tabi found restaurants">
+<title>Tabi found restaurants</title>
+<defs><clipPath id="salmon-clip"><path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z"/></clipPath></defs>
+<g fill="#FF7A1A"><path d="M96 150 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10 Z"/><path d="M700 96 l8 20 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8 Z"/></g>
+<path d="M150 288 Q400 214 650 288 Q662 432 522 482 Q400 518 278 482 Q138 432 150 288 Z" fill="#FFFFFF" stroke="#D8D0C8" stroke-width="6"/>
+<path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z" fill="#FF7A1A"/>
+<g clip-path="url(#salmon-clip)" fill="none" stroke="#E05E0B" stroke-width="15" opacity="0.5" stroke-linecap="round">
+<path d="M250 130 Q205 220 215 325"/><path d="M390 108 Q345 210 355 300"/><path d="M525 112 Q485 205 500 292"/></g>
+<ellipse cx="318" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+<ellipse cx="482" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
+<g fill="#35302C"><circle cx="355" cy="372" r="12"/><circle cx="445" cy="372" r="12"/><circle cx="359" cy="368" r="4" fill="#FFFFFF"/><circle cx="449" cy="368" r="4" fill="#FFFFFF"/></g>
+<path d="M382 392 Q400 410 418 392" fill="none" stroke="#35302C" stroke-width="7" stroke-linecap="round"/>
+
+</svg>
