@@ -9,3 +9,4 @@
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.
 - [Decision record: Provider-neutral source layout](decisions/0001-provider-neutral-source-layout.md).
 - [Privacy and third parties](operations/privacy-and-third-parties.md): booking-record privacy rule and external services.
+- [Plain-HTTP booking](operations/plain-http-booking.md): what can be plain HTTP (vacancy API, form pre-check) and what stays in the browser (auth, card/3D, submit).

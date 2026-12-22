@@ -13,6 +13,7 @@ from tabetai.presentation.muse.recommendation import _render_card, render_summar
 from tabetai.localization.translate import export_local_additions
 from tabetai.providers import tabelog
 from tabetai.providers.points import points
+from tabetai.providers.booking import booking_check
 from tabetai.application.recommendation import recommend
 from tabetai.application.snapshot import run_search
 from tabetai.application.workspace import favorite, waitlist
@@ -137,6 +138,16 @@ def main():
     pt.add_argument("--cookie-file", help="local cookie file (Netscape format or raw Cookie header) from the user's own logged-in Tabelog session")
     pt.add_argument("--html-file", help="parse a saved points-page HTML file instead of fetching")
 
+    bc = sub.add_parser("booking-check", help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; auth/card/final submit stay in the user's browser)")
+    bc.add_argument("--url", help="restaurant URL (id is extracted)")
+    bc.add_argument("--id", help="restaurant id")
+    bc.add_argument("--date", required=True, help="YYYY-MM-DD")
+    bc.add_argument("--time", help="HH:MM")
+    bc.add_argument("--people", type=int, default=2)
+    bc.add_argument("--plan-id", help="course plan id (default: seat-only)")
+    bc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    bc.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
@@ -181,7 +192,7 @@ def main():
         "export-translations": _export_translations, "compare": compare,
         "favorite": lambda options: favorite(options, render_favorites=render_favorites),
         "waitlist": lambda options: waitlist(options, check_availability=check_availability),
-        "success-card": success_card, "points": points,
+        "success-card": success_card, "points": points, "booking-check": booking_check,
     }[args.cmd]
     try:
         print(json.dumps(fn(args), ensure_ascii=False, indent=2))
