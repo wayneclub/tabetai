@@ -1729,6 +1729,25 @@ body.install-done #installProgress .install-progress-bar{background:linear-gradi
 .jolly-frame i.jf-in{clip-path:circle(31.5px at 35px 32px)}
 .jf-wave{transform:translateX(2.5px)}
 .jolly-who[data-pose="wave"] .jf-wave{animation:none}
+/* ===== v58: wave lower body fills the ring, no side gaps =====
+   Wayne close look: while waving, gaps opened between the lower
+   body and both sides of the ring (measured right gap ~3.3px at
+   y48, ~2.3px at y54; rest/half were 0). The wave artwork's
+   torso is narrower because the arm is up, and the old
+   translateX(2.5px) also shifted the circle clip off the ring.
+   Fix: drop the transform (clip stays ring-aligned) and scale
+   only the wave background to 108% anchored at the top, so the
+   lower body widens to fill the ring while the head keeps its
+   ~3px breathing room; half gets 104% as the in-between step so
+   rest -> half -> wave does not jump. The i elements extend
+   6px right so the raised hand is not cut at the frame edge,
+   and the wave hand clip reaches a little lower so the hand's
+   underside is not sliced flat outside the ring. No sway. */
+.jf-wave{transform:none}
+.jf-half i,.jf-wave i{right:-6px}
+.jf-half i{background-size:72.8px 72.8px;background-position:2.9px 0}
+.jf-wave i{background-size:75.6px 75.6px;background-position:.1px 0}
+.jf-wave i.jf-out{clip-path:polygon(60% 0,100% 0,100% 62%,90% 62%,82% 52%,66% 40%,60% 28%)}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
