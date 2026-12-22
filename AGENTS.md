@@ -21,3 +21,26 @@ Developer docs and comments are in English. Use sanitized fixtures and
 never submit, change, or cancel real reservations during tests. Do not store
 booking records or credentials in Git. Report host behavior and latency only
 when measured. Use `main` for remote history; do not force-push.
+
+## Multi-AI collaboration: pull before every push
+
+Multiple AIs and humans work on this repository in parallel, so the remote
+`main` can move at any time. **Always pull before pushing — never push from
+a stale local copy, and never overwrite another contributor's work.**
+
+1. Before editing, pull/fetch the latest remote `main` (in a Git checkout:
+   `git pull --rebase origin main`; without Git metadata, read the remote
+   head and the current remote contents of every file you will touch).
+2. If the remote head moved since your local base, reconcile first:
+   re-read the changed files, re-apply your change on top of the newest
+   version, and resolve conflicts by merging intent — never by blindly
+   replacing a file with your older local copy.
+3. Re-run the tests and the privacy scan after reconciling, on the merged
+   result, not on your pre-pull copy.
+4. Immediately before pushing, check the remote head again. If it changed
+   since your pull, go back to step 1. A push that would discard or
+   overwrite commits you have not seen is forbidden; force-push is always
+   forbidden.
+5. For snapshot-style pushes (no local Git history), compare each selected
+   path against its last synced remote version and the current head;
+   any divergence stops the push until reconciled.
