@@ -109,7 +109,7 @@ def _wait_load(path):
     return _load_json(path, {"waitlist": []})
 
 
-def waitlist(args, *, check_availability, describe_failure=lambda error: {"error": str(error)}):
+def waitlist(args, *, check_availability, check_also=None, describe_failure=lambda error: {"error": str(error)}):
     """Seat watchlist: add/list/check/remove. check reports availability over
     plain HTTP and never books by itself; waitlist consent is upfront
     auto-book authorization, so when seats open the agent books immediately
@@ -118,6 +118,8 @@ def waitlist(args, *, check_availability, describe_failure=lambda error: {"error
     data = _wait_load(path); items = data["waitlist"]
     if args.wait_cmd == "add":
         entry = {"name": args.name, "url": args.url, "area": args.area,
+                 "provider": getattr(args, "provider", None),
+                 "also": getattr(args, "also", None),
                  "date": args.date, "time": args.time, "people": args.people,
                  "plan": args.plan or "seat_only", "booking_plan_default": "seat_only", "note": args.note, "status": "watching"}
         items[:] = [x for x in items if not (entry["url"] and x.get("url")==entry["url"] and x.get("date")==entry["date"] and x.get("time")==entry["time"])] + [entry]
@@ -151,9 +153,24 @@ def waitlist(args, *, check_availability, describe_failure=lambda error: {"error
                                 "booking_url": None, "action": "expired_remove_watch"})
                 continue
             try:
-                r = check_availability(argparse.Namespace(name=x.get("name"), url=x.get("url"), id=None,
-                            area=x.get("area"), date=x["date"], time=x.get("time"),
-                            people=x.get("people") or 2, locale=args.locale))
+                if x.get("also") == "all" and check_also is not None:
+                    compared = check_also(x, args.locale)
+                    avail = compared.get("available_providers") or []
+                    first_p = avail[0] if avail else None
+                    first_info = (compared.get("providers") or {}).get(first_p) if first_p else None
+                    r = {
+                        "available": bool(avail),
+                        "availability_status": "available" if avail else "unavailable",
+                        "availability_reason": None if avail else "slots_not_listed",
+                        "booking_url": (first_info or {}).get("form_url") or x.get("url"),
+                        "available_providers": avail,
+                    }
+                else:
+                    r = check_availability(argparse.Namespace(
+                        name=x.get("name"), url=x.get("url"), id=None,
+                        area=x.get("area"), provider=x.get("provider"),
+                        date=x["date"], time=x.get("time"),
+                        people=x.get("people") or 2, locale=args.locale))
             except OSError as error:  # one provider's failure must not stop the other watches
                 r = {"available": False, "availability_status": "unknown",
                      "availability_reason": "provider_error", "limited": describe_failure(error)}
@@ -161,6 +178,8 @@ def waitlist(args, *, check_availability, describe_failure=lambda error: {"error
             x["last_checked_status"] = r["availability_status"]
             results.append({"index": i, "name": x.get("name"), "date": x["date"],
                             "time": x.get("time"), "people": x.get("people"),
+                            "provider": x.get("provider"),
+                            **({"available_providers": r["available_providers"]} if r.get("available_providers") else {}),
                             "available": r["available"], "availability_status": r["availability_status"],
                             "availability_reason": r["availability_reason"], "booking_url": r.get("booking_url"),
                             "action": "book_immediately_then_notify" if r["available"] else "keep_watching"})

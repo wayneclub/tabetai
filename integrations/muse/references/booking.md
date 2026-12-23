@@ -191,7 +191,7 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Waiting list
 
-- Add: `waitlist add --name <name> --url <url> --area <area> --date <date> --time <time> --people <n>`.
+- Add: `waitlist add --name <name> --url <url> --area <area> --date <date> --time <time> --people <n>` (supports `--provider` for Tabelog/TableCheck/Ikyu/Hot Pepper, and `--also all` to watch all connected platforms for an opening).
 - Schedule `waitlist check`, more often as the date gets closer, at polite intervals. It only
   reads availability and never books.
 - `waitlist remove --index <n>` ends a watch. Stop its schedule too. Expired watches are

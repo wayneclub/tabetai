@@ -187,7 +187,7 @@ def main():
     wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
     wl.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     wsub = wl.add_subparsers(dest="wait_cmd", required=True)
-    wa = wsub.add_parser("add"); wa.add_argument("--name", required=True); wa.add_argument("--url"); wa.add_argument("--area"); wa.add_argument("--date", required=True); wa.add_argument("--time"); wa.add_argument("--people", type=int, default=2); wa.add_argument("--plan"); wa.add_argument("--note")
+    wa = wsub.add_parser("add"); wa.add_argument("--name", required=True); wa.add_argument("--url"); wa.add_argument("--area"); wa.add_argument("--date", required=True); wa.add_argument("--time"); wa.add_argument("--people", type=int, default=2); wa.add_argument("--plan"); wa.add_argument("--note"); wa.add_argument("--provider", default=None, choices=registry.names()); wa.add_argument("--also", choices=["all"])
     wsub.add_parser("list")
     wc = wsub.add_parser("check"); wc.add_argument("--index", type=int)
     wr = wsub.add_parser("remove"); wr.add_argument("--index", type=int); wr.add_argument("--name")
@@ -535,7 +535,27 @@ def main():
 
     def _waitlist(options):
         from tabetai.application.workspace import waitlist
-        return waitlist(options, check_availability=check_availability, describe_failure=failure)
+        from tabetai.application.booking_compare import compare_booking
+
+        def _check_also(entry, locale):
+            primary = registry.resolve(entry.get("provider"), entry.get("url")).name
+            providers = {
+                name: (registry.resolve(name).catalog(), registry.resolve(name).booking_check)
+                for name in registry.names()
+            }
+            sub = argparse.Namespace(
+                name=entry.get("name"),
+                url=entry.get("url"),
+                area=entry.get("area"),
+                date=entry["date"],
+                time=entry.get("time"),
+                people=entry.get("people") or 2,
+                locale=locale,
+            )
+            return compare_booking(sub, providers=providers, primary=primary)
+
+        return waitlist(options, check_availability=check_availability,
+                        check_also=_check_also, describe_failure=failure)
 
     def _success_card(options):
         from tabetai.presentation.muse.receipt import success_card

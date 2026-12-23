@@ -2,10 +2,12 @@
 from argparse import Namespace
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.booking_compare import compare_booking
+from tabetai.application.workspace import waitlist
 
 
 class _StubCatalog:
@@ -107,6 +109,34 @@ class BookingCompareTest(unittest.TestCase):
         self.assertEqual(res["available_providers"], ["tabelog"])
         self.assertEqual(res["providers"]["tablecheck"]["status"], "error")
         self.assertIn("timeout", res["providers"]["tablecheck"]["error"])
+
+    def test_waitlist_supports_provider_and_also_all(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wfile = str(Path(tmp) / "waitlist.json")
+            added = waitlist(
+                Namespace(
+                    wait_cmd="add", file=wfile, name="焼肉かなう", url=None, area="Shinjuku",
+                    provider="ikyu", also="all", date="2027-01-10", time="19:00", people=2,
+                    plan=None, note=None, locale="tw",
+                ),
+                check_availability=lambda a: self.fail("should use check_also when also=all"),
+            )
+            self.assertEqual(added["added"]["provider"], "ikyu")
+            self.assertEqual(added["added"]["also"], "all")
+
+            checked = waitlist(
+                Namespace(wait_cmd="check", file=wfile, index=None, locale="tw"),
+                check_availability=lambda a: self.fail("should use check_also when also=all"),
+                check_also=lambda entry, loc: {
+                    "available_providers": ["tablecheck"],
+                    "providers": {"tablecheck": {"form_url": "https://www.tablecheck.com/en/shops/kanau"}},
+                },
+            )
+            row = checked["results"][0]
+            self.assertTrue(row["available"])
+            self.assertEqual(row["available_providers"], ["tablecheck"])
+            self.assertEqual(row["booking_url"], "https://www.tablecheck.com/en/shops/kanau")
+            self.assertEqual(row["action"], "book_immediately_then_notify")
 
 
 if __name__ == "__main__":
