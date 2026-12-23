@@ -5,6 +5,10 @@ from tabetai.application.discovery import classify_slot, preview
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 
 
+def _no_area(error):
+    return (getattr(error, "payload", None) or {}).get("reason") == "no_area"
+
+
 def vacancy(args, *, catalog: VenueCatalog):
     """Look for the selected venue and time; absence is not proof of no seats."""
     from datetime import date
@@ -38,7 +42,14 @@ def vacancy(args, *, catalog: VenueCatalog):
                 raise ValueError("restaurant name could not be resolved")
         query = SearchQuery(area=args.area, keyword=name, vacancy_date=args.date,
                             vacancy_time=args.time, people=args.people, locale=args.locale)
-        rows = catalog.search(query)
+        searched = True
+        try:
+            rows = catalog.search(query)
+        except ValueError as error:
+            # A known restaurant needs no area: ask it directly below.
+            if not (target_id and _no_area(error)):
+                raise
+            rows, searched = [], False
         if target_id:
             matches = [r for r in rows if r.get("id") == target_id]
             if not matches and callable(getattr(catalog, "availability_slots", None)):
@@ -48,7 +59,7 @@ def vacancy(args, *, catalog: VenueCatalog):
                     args.people,
                     args.locale,
                 )
-                if direct_slots:
+                if direct_slots or not searched:
                     matches = [{
                         "id": target_id,
                         "name": name,
@@ -59,7 +70,7 @@ def vacancy(args, *, catalog: VenueCatalog):
         else:
             matches = rows
             status, reason = "unknown", "venue_id_missing"
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
         if target_id and callable(getattr(catalog, "availability_slots", None)):
             try:
                 direct_slots = catalog.availability_slots(
@@ -81,7 +92,7 @@ def vacancy(args, *, catalog: VenueCatalog):
             except (OSError, ValueError):
                 status, reason = "unknown", "provider_error"
         else:
-            status, reason = "unknown", "provider_error"
+            status, reason = "unknown", "no_area" if _no_area(error) else "provider_error"
     result = {"name": name, "id": target_id, "date": args.date, "time": args.time,
               "people": args.people, "available": status == "available", "matches": matches,
               "availability_status": status, "availability_reason": reason,

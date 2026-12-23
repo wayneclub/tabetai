@@ -122,17 +122,20 @@ Consequences:
 
 ## Problems to fix first
 
-1. **Unknown areas search Tokyo.** TableCheck falls back to one point in Ginza
-   and Hot Pepper to `SA11`. Ueno, Asakusa, Kawaguchiko, Tenjin, Hakone and Nara
-   Park all do this today. Merged results would be wrong without any warning.
+1. **Unknown areas search Tokyo.** Fixed. Both resolve names through
+   `tabelog_areas.py`. An area a provider cannot search returns `no_area` and
+   sends nothing. Positions are
+   in `places.py`; a place without one uses its district and reports `wider_than_asked`.
 2. **Hot Pepper areas are whole prefectures or cities.** Ueno and Ginza would be the same query.
+   Fixed: the search uses Hot Pepper's district code, or the Japanese
+   place name, and reports `area_searched`.
 3. **Bare ids can collide.** Tabelog and Ikyu both use numeric ids, and the
    recommendation removes duplicates by `id`. Use `provider:id`.
 4. **Venues without a rating never reach Muse.** The host-selection filter in
    `recommendation.py` requires a rating and reviews, and later code compares the
    rating as a number. See Eligibility.
-5. **Cuisine words are passed through unchanged.** `ramen` goes into a Japanese
-   text search on Ikyu and Hot Pepper. Each provider needs its own term.
+5. **Cuisine words are passed through unchanged.** Fixed for Ikyu and Hot Pepper:
+   `domain/cuisines.py` gives them the Japanese word. TableCheck gets its own code.
 6. **A Hot Pepper key does not stop web reads.** With web access on, a dated search
    still reads the calendar, and details still read course and menu pages. The
    combined search must build it API-only, with a test that no page is requested.

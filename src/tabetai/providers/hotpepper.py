@@ -9,8 +9,11 @@ import urllib.parse
 import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.domain.cuisines import japanese_word
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
+from tabetai.providers.places import locate
+from tabetai.providers.tabelog_areas import PREFECTURES, area_path
 
 WEB_BASE = "https://www.hotpepper.jp"
 DEFAULT_API_BASE = "https://webservice.recruit.co.jp/hotpepper/gourmet/v1/"
@@ -19,48 +22,84 @@ CREDIT_TEXT = "Powered by ホットペッパーグルメ Webサービス"
 _ID_RE = re.compile(r"/str(J[0-9A-Za-z]{6,})(?:/|$)")
 _RAW_ID_RE = re.compile(r"^J[0-9A-Za-z]{6,}$")
 
-_AREA_SA_MAP = {
-    "tokyo": "SA11",
-    "東京": "SA11",
-    "ginza": "SA11",
-    "銀座": "SA11",
-    "shinjuku": "SA11",
-    "新宿": "SA11",
-    "shibuya": "SA11",
-    "渋谷": "SA11",
-    "shinbashi": "SA11",
-    "新橋": "SA11",
-    "kanagawa": "SA12",
-    "神奈川": "SA12",
-    "yokohama": "SA12",
-    "横浜": "SA12",
-    "osaka": "SA23",
-    "大阪": "SA23",
-    "kyoto": "SA22",
-    "京都": "SA22",
-    "fukuoka": "SA91",
-    "福岡": "SA91",
-    "hokkaido": "SA41",
-    "北海道": "SA41",
-    "sapporo": "SA41",
-    "札幌": "SA41",
-    "aichi": "SA33",
-    "愛知": "SA33",
-    "nagoya": "SA33",
-    "名古屋": "SA33",
+# Hot Pepper searches one prefecture at a time.
+_PREFECTURE_SA = {
+    "hokkaido": "SA41", "aomori": "SA51", "akita": "SA54", "yamagata": "SA55", "iwate": "SA52", "miyagi": "SA53",
+    "fukushima": "SA56", "tokyo": "SA11", "kanagawa": "SA12", "saitama": "SA13", "chiba": "SA14", "tochigi": "SA16",
+    "ibaraki": "SA15", "gunma": "SA17", "niigata": "SA61", "yamanashi": "SA65", "nagano": "SA66", "ishikawa": "SA63",
+    "toyama": "SA62", "fukui": "SA64", "aichi": "SA33", "gifu": "SA31", "shizuoka": "SA32", "mie": "SA34",
+    "osaka": "SA23", "hyogo": "SA24", "kyoto": "SA22", "shiga": "SA21", "nara": "SA25", "wakayama": "SA26",
+    "okayama": "SA73", "hiroshima": "SA74", "tottori": "SA71", "shimane": "SA72", "yamaguchi": "SA75", "kagawa": "SA82",
+    "tokushima": "SA81", "ehime": "SA83", "kochi": "SA84", "fukuoka": "SA91", "saga": "SA92", "nagasaki": "SA93",
+    "kumamoto": "SA94", "oita": "SA95", "miyazaki": "SA96", "kagoshima": "SA97", "okinawa": "SA98",
+}
+
+# Districts, by the name on Hot Pepper's own link. A station name keeps 駅.
+_DISTRICTS = {
+    "浅草": "SA11/Y015/X051", "秋葉原": "SA11/Y020/X060", "錦糸町": "SA11/Y017/X193",
+    "上野": "SA11/Y015/X045", "新宿": "SA11/Y055", "北千住": "SA11/Y016/X192", "池袋": "SA11/Y050",
+    "蒲田": "SA11/Y026/X281", "築地": "SA11/Y005/X025", "五反田": "SA11/Y025/X086",
+    "神楽坂": "SA11/Y006/X068", "人形町": "SA11/Y010/XA2S", "吉祥寺": "SA11/Y100/X200",
+    "品川": "SA11/Y025/X075", "渋谷": "SA11/Y030", "中野": "SA11/Y060/X175",
+    "大井町": "SA11/Y080/X216", "下北沢": "SA11/Y070/X171", "日本橋": "SA11/Y010/X035",
+    "新橋": "SA11/Y005/X020", "水道橋": "SA11/Y006/X071", "恵比寿": "SA11/Y040/X115",
+    "銀座": "SA11/Y005/X005", "立川": "SA11/Y110/X222", "神保町": "SA11/Y020/X070",
+    "門前仲町": "SA11/Y018/X197", "浜松町": "SA11/Y025/X085", "三軒茶屋": "SA11/Y073/X137",
+    "鎌倉": "SA12/Y853", "横浜": "SA12/Y135", "小田原": "SA12/Y854/X882", "箱根": "SA12/Y854/X880",
+    "新横浜": "SA12/Y085/X271", "江ノ島": "SA12/Y853/XAKW", "横須賀": "SA12/Y855/X883",
+    "川崎": "SA12/Y140/X280", "武蔵小杉": "SA12/Y084/X575", "木更津": "SA14/Y859",
+    "館山": "SA14/Y121/X887", "銚子": "SA14/Y858/XBK4", "鴨川": "SA14/Y122/XBJG", "川越": "SA13/Y861",
+    "秩父": "SA13/Y160/X890", "大宮": "SA13/Y130", "所沢": "SA13/Y845", "日光": "SA16/Y863/XCI1",
+    "宇都宮": "SA16/Y580", "高崎": "SA17/Y966", "前橋": "SA17/Y929", "水戸": "SA15/Y924",
+    "大洗": "SA15/Y927/XC04", "新大阪": "SA23/Y360/X424", "天王寺": "SA23/Y325",
+    "京橋": "SA23/Y310/X345", "梅田": "SA23/Y300", "難波": "SA23/Y315/X375", "天満": "SA23/Y310/XEIG",
+    "江坂": "SA23/Y360/X422", "神戸": "SA24/Y370", "姫路": "SA24/Y850", "三宮": "SA24/Y370/X440",
+    "明石": "SA24/Y371", "天橋立": "SA22/Y869/XE14", "舞鶴": "SA22/Y869/XE13",
+    "彦根": "SA21/Y947/X796", "白浜": "SA26/Y400/X465", "名古屋": "SA33/Y200",
+    "豊橋": "SA33/Y994/XHJC", "大須": "SA33/Y210/X472", "金山": "SA33/Y215/X480",
+    "蒲郡": "SA33/Y875/XHJW", "沼津": "SA32/Y997/X922", "熱海": "SA32/Y876",
+    "御殿場": "SA32/Y997/X920", "浜松": "SA32/Y800", "四日市": "SA34/Y971", "鳥羽": "SA34/Y991/X791",
+    "高山": "SA31/Y879/X924", "函館": "SA41/Y883", "小樽": "SA41/Y884/X938", "札幌": "SA41/Y505",
+    "富良野": "SA41/Y502/X942", "帯広": "SA41/Y885/X941", "仙台": "SA53/Y550",
+    "松島": "SA53/Y554/X944", "盛岡": "SA52/Y915", "会津若松": "SA56/Y890", "弘前": "SA51/Y911",
+    "鶴岡": "SA55/Y922/XL03", "軽井沢": "SA66/Y941", "松本": "SA66/Y940", "金沢": "SA63/Y840",
+    "山中湖": "SA65/Y936/XO01", "甲府": "SA65/Y973", "越後湯沢": "SA61/Y828/XM0F", "敦賀": "SA64/Y935",
+    "尾道": "SA74/Y894", "呉": "SA74/Y986", "下関": "SA75/Y957", "倉敷": "SA73/Y611",
+    "松江": "SA72/Y955", "米子": "SA71/Y954/X469", "今治": "SA83/Y898", "博多": "SA91/Y700",
+    "小倉": "SA91/Y730/X730", "久留米": "SA91/Y900", "石垣島": "SA98/Y963/X117", "阿蘇": "SA94/Y905",
+    "佐世保": "SA93/Y741/X968", "鳥栖": "SA92/Y960/XU00", "天文館": "SA97/Y780/X780",
+    "湯布院": "SA95/Y751/X970", "延岡": "SA96/Y907/XW04", "銀座駅": "SA11/Y005/X005",
+    "池袋駅": "SA11/Y050/XA9B", "新宿駅": "SA11/Y055/XA06", "浅草駅": "SA11/Y015/X051",
+    "吉祥寺駅": "SA11/Y100/X200", "渋谷駅": "SA11/Y030/XA0S", "秋葉原駅": "SA11/Y020/X060",
+    "上野駅": "SA11/Y015/X045", "恵比寿駅": "SA11/Y040/X115", "表参道駅": "SA11/Y035/X110",
+    "神楽坂駅": "SA11/Y006/X068", "新橋駅": "SA11/Y005/X020", "東京駅": "SA11/Y010/X030",
+    "自由が丘駅": "SA11/Y046/X136", "亀戸駅": "SA11/Y017/X198", "人形町駅": "SA11/Y010/XA2S",
+    "下北沢駅": "SA11/Y070/X171", "六本木駅": "SA11/Y045/X130", "品川駅": "SA11/Y025/X075",
+    "八王子駅": "SA11/Y110/X220", "鎌倉駅": "SA12/Y853/X876", "小田原駅": "SA12/Y854/X882",
+    "横浜駅": "SA12/Y135/X270", "千葉駅": "SA14/Y115/X230", "宇都宮駅": "SA16/Y580/XCIK",
+    "京都駅": "SA22/Y435/X434", "大阪駅": "SA23/Y300/X300", "梅田駅": "SA23/Y300/XEI0",
+    "神戸駅": "SA24/Y370/X441", "浜松駅": "SA32/Y800/X800", "名古屋駅": "SA33/Y200/X450",
+    "札幌駅": "SA41/Y505/X501", "函館駅": "SA41/Y883/X935", "旭川駅": "SA41/Y530/X530",
+    "仙台駅": "SA53/Y550/X551", "新潟駅": "SA61/Y820/X820", "甲府駅": "SA65/Y973/X694",
+    "岡山駅": "SA73/Y610/X609", "尾道駅": "SA74/Y894/X955", "広島駅": "SA74/Y605/X604",
+    "徳島駅": "SA81/Y660/X660", "博多駅": "SA91/Y700/X701", "上野広小路": "SA11/Y015/XA1S",
+    "御徒町": "SA11/Y015/XA1T", "湯島": "SA11/Y015/XA1U", "末広町": "SA11/Y015/XA1V",
+    "蔵前": "SA11/Y015/XA1W", "田原町": "SA11/Y015/XA1X", "鶯谷": "SA11/Y015/X050",
+    "入谷": "SA11/Y015/XA1Y", "三ノ輪": "SA11/Y015/XA1Z", "本所吾妻橋": "SA11/Y015/XA20",
 }
 
 
 class UnsupportedLookupError(ValueError):
     """Raised when direct Hot Pepper API lookup is requested without credentials."""
 
-    def __init__(self, message: str, *, booking_url: str | None = None, shop_id: str | None = None):
+    def __init__(self, message: str, *, booking_url: str | None = None, shop_id: str | None = None,
+                 reason: str = "credentials_missing"):
         super().__init__(message)
         self.payload = {
             "provider": "hotpepper",
             "status": "unsupported",
             "availability_status": "unsupported",
-            "reason": "credentials_missing",
+            "reason": reason,
             "id": shop_id,
             "provider_id": f"hotpepper:{shop_id}" if shop_id else None,
             "booking_url": booking_url,
@@ -376,6 +415,8 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     checked_at = _utc_now_iso()
     rows: list[dict] = []
     seen: set[str] = set()
+    # Each card starts with its cuisine and district, such as 焼肉・ホルモン｜上野.
+    labels = [(m.start(), _clean(m.group(1))) for m in re.finditer(r'class="parentGenreName">([^<]*)<', page)]
     for m in re.finditer(
         r'<a[^>]+href=["\'](/str(J[0-9A-Za-z]{6,})/)["\'][^>]*>(.*?)</a>',
         page,
@@ -391,6 +432,11 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
         ctx = page[max(0, m.start() - 600):min(len(page), m.end() + 800)]
         photo_m = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', ctx)
         canon = canonical_url(sid)
+        label = next((text for at, text in reversed(labels) if at < m.start()), "") or ""
+        between = page[max((at for at, _ in labels if at < m.start()), default=m.start()):m.start()]
+        cuisine, _, district = label.partition("｜")
+        # A label belongs to one shop only: another shop's link in between ends it.
+        own = district and not (set(re.findall(r'/str(J[0-9A-Za-z]{6,})/', between)) - {sid})
         rows.append({
             "provider": "hotpepper",
             "id": sid,
@@ -398,7 +444,7 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
             "name": name,
             "url": canon,
             "booking_url": canon,
-            "area_genre": None,
+            "area_genre": f"{district} / {cuisine}" if own else None,
             "rating": None,
             "reviews": None,
             "budget_lunch": None,
@@ -488,14 +534,23 @@ def parse_web_detail(page: str, url: str) -> dict:
     return info
 
 
-def _resolve_sa(area: str | None) -> str:
-    if not area:
-        return "SA11"
-    low = area.strip().lower()
-    for key, sa in _AREA_SA_MAP.items():
-        if key in low:
-            return sa
-    return "SA11"
+def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
+    """(area code path, place name to add to the text, what that covers)."""
+    path = area_path(area)
+    prefecture = (path or "").split("/")[0]
+    if prefecture not in _PREFECTURE_SA:
+        raise UnsupportedLookupError(
+            f"Hot Pepper has no area for {area!r}; ask for a city, station or prefecture." if area
+            else "Hot Pepper search needs an area.", reason="no_area")
+    code, place = _PREFECTURE_SA[prefecture], locate(area)
+    if place:
+        names = [place.name] + ([place.name + "駅"] if path.count("/") == 2 else [])
+        district = next((_DISTRICTS[n] for n in names if _DISTRICTS.get(n, "").startswith(code + "/")), None)
+        if district:
+            return district, None, {"name": place.name, "wider_than_asked": False}
+        if place.name != PREFECTURES[prefecture][0]:  # 福岡 as text would match the whole prefecture
+            return code, place.name, {"name": place.name, "wider_than_asked": False}
+    return code, None, {"name": PREFECTURES[prefecture][0], "wider_than_asked": path != prefecture}
 
 
 class HotPepperCatalog:
@@ -519,6 +574,7 @@ class HotPepperCatalog:
         self._web_fetch = web_fetch_fn or fetch_web
         self._web_xhr = web_xhr_fn or fetch_web_xhr
         self._use_web = use_web
+        self.area_searched = None  # set by a web search
 
     @property
     def supports_direct_lookup(self) -> bool:
@@ -552,26 +608,31 @@ class HotPepperCatalog:
             raise HotPepperAPIError(f"Hot Pepper API error: {msg}", status=400 if code else None)
         return results if isinstance(results, dict) else {}
 
+    def _list(self, code: str, words: list[str], locale: str, count: int) -> list[dict]:
+        url = f"{WEB_BASE}/{code}/"
+        if words:
+            fields = dict(zip(("SA", "MA", "SMA"), code.split("/")))
+            url = f"{WEB_BASE}/CSP/psh010/doBasic?" + urllib.parse.urlencode({"FWT": " ".join(words), **fields})
+        return parse_web_search(self._web_fetch(url, locale), limit=count)
+
     def search(self, query: SearchQuery) -> list[dict]:
         count = max(1, min(int(query.limit or 10), 100))
         if self._api_key:
             checked_at = _utc_now_iso()
-            terms = [t for t in (query.area, query.keyword, query.genre) if t]
+            terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]
             start = 1 + max(0, int(query.start_page or 1) - 1) * count
             params = {"keyword": " ".join(terms) if terms else None, "count": count, "start": start, "order": 4}
             results = self._get(params)
             shops = results.get("shop") or []
             rows = [_normalize_shop(shop, checked_at=checked_at) for shop in shops if isinstance(shop, dict)][:count]
         elif self._use_web:
-            sa = _resolve_sa(query.area)
-            terms = [t for t in (query.keyword, query.genre) if t]
-            if terms:
-                qs = urllib.parse.urlencode({"FWT": " ".join(terms), "SA": sa})
-                url = f"{WEB_BASE}/CSP/psh010/doBasic?{qs}"
-            else:
-                url = f"{WEB_BASE}/{sa}/"
-            page = self._web_fetch(url, query.locale)
-            rows = parse_web_search(page, limit=count)
+            code, place, self.area_searched = _resolve_area(query.area)
+            words = [t for t in (japanese_word(query.keyword), japanese_word(query.genre)) if t]
+            rows = self._list(code, [place, *words] if place else words, query.locale, count)
+            if place and not rows:  # no shop mentions the place: look across the prefecture, and say so
+                self.area_searched = {"name": PREFECTURES[area_path(query.area).split("/")[0]][0],
+                                      "wider_than_asked": True}
+                rows = self._list(code, words, query.locale, count)
         else:
             raise UnsupportedLookupError(
                 "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY)."
@@ -728,8 +789,14 @@ def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
             "results": [],
             "note": "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY).",
         }
-    rows = cat.search(query)
+    try:
+        rows = cat.search(query)
+    except UnsupportedLookupError as error:
+        if error.payload["reason"] != "no_area":
+            raise
+        return {**error.payload, "results": [], "note": str(error)}
     return {
+        **({"area_searched": cat.area_searched} if cat.area_searched else {}),
         "provider": "hotpepper",
         "status": "ok",
         "availability_status": "available" if query.vacancy_date else "not_checked",

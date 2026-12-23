@@ -11,6 +11,9 @@ import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
+from tabetai.domain.cuisines import cuisine_id
+from tabetai.providers.places import locate
+from tabetai.providers.tabelog_areas import area_path
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"
@@ -18,32 +21,14 @@ PUBLIC_SEARCH_BASE = "https://search-v4.production.ap-northeast-1.aws.tablecheck
 PUBLIC_SEARCH_KEY = "13ca76faf721de2afbfacd33f35adb8c7f37ac569259a76cd15da066739dedb4"
 ALLOWED_WEB_HOSTS = {"www.tablecheck.com", "tablecheck.com"}
 
-_AREA_COORDS = {
-    "ginza": (35.6717, 139.7649),
-    "銀座": (35.6717, 139.7649),
-    "tokyo": (35.6812, 139.7671),
-    "東京": (35.6812, 139.7671),
-    "shinjuku": (35.6896, 139.7006),
-    "新宿": (35.6896, 139.7006),
-    "shibuya": (35.6580, 139.7016),
-    "渋谷": (35.6580, 139.7016),
-    "roppongi": (35.6628, 139.7314),
-    "六本木": (35.6628, 139.7314),
-    "shinbashi": (35.6664, 139.7583),
-    "新橋": (35.6664, 139.7583),
-    "yokohama": (35.4658, 139.6221),
-    "横浜": (35.4658, 139.6221),
-    "osaka": (34.6937, 135.5023),
-    "大阪": (34.6937, 135.5023),
-    "kyoto": (35.0116, 135.7681),
-    "京都": (35.0116, 135.7681),
-    "fukuoka": (33.5902, 130.4017),
-    "福岡": (33.5902, 130.4017),
-    "sapporo": (43.0618, 141.3545),
-    "札幌": (43.0618, 141.3545),
-    "nagoya": (35.1815, 136.9066),
-    "名古屋": (35.1815, 136.9066),
+# TableCheck searches around a point. These cover a whole prefecture or city from its centre.
+_CENTRES = {
+    "tokyo": (35.6812, 139.7671), "osaka": (34.6937, 135.5023), "kyoto": (35.0116, 135.7681),
+    "nara/A2901/A290101": (34.6812, 135.8199), "kanagawa/A1401": (35.4658, 139.6221),
+    "hyogo/A2801": (34.6913, 135.1930), "hiroshima/A3401": (34.3930, 132.4610),
 }
+_CUISINES = {"washoku": "japanese", "shabu": "shabu_shabu", "dessert": "sweets", "hamburger": "burgers",
+             "jingisukan": "mongolian_bbq", "churrasco": "brazilian"}
 LOCALE_MAP = {
     "tw": "zh-TW",
     "zh-tw": "zh-TW",
@@ -62,13 +47,14 @@ _TIME_RE = re.compile(r"\b([01]\d|2[0-3]):[0-5]\d\b")
 class UnsupportedLookupError(ValueError):
     """Raised when direct TableCheck API lookup is requested without credentials."""
 
-    def __init__(self, message: str, *, booking_url: str | None = None, slug: str | None = None):
+    def __init__(self, message: str, *, booking_url: str | None = None, slug: str | None = None,
+                 reason: str = "credentials_missing"):
         super().__init__(message)
         self.payload = {
             "provider": "tablecheck",
             "status": "unsupported",
             "availability_status": "unsupported",
-            "reason": "credentials_missing",
+            "reason": reason,
             "id": slug,
             "provider_id": f"tablecheck:{slug}" if slug else None,
             "booking_url": booking_url,
@@ -203,7 +189,8 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read(4 * 1024 * 1024).decode("utf-8")
+            # A busy area lists every line of every station: 4.4 MB for 20 shops in Ueno.
+            raw = resp.read(16 * 1024 * 1024).decode("utf-8")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
         retry_after = err.headers.get("Retry-After") if err.headers else None
@@ -363,14 +350,17 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
     }
 
 
-def _resolve_coords(area: str | None) -> tuple[float, float]:
-    if not area:
-        return (35.6717, 139.7649)
-    low = area.strip().lower()
-    for key, coords in _AREA_COORDS.items():
-        if key in low:
-            return coords
-    return (35.6717, 139.7649)
+def _resolve_coords(area: str | None) -> tuple[tuple[float, float], dict]:
+    """The point to search around, and what that covers compared with the request."""
+    path = area_path(area)
+    if path in _CENTRES:
+        return _CENTRES[path], {"name": area.strip(), "wider_than_asked": False}
+    place = locate(area)
+    if not place or not place.point:
+        raise UnsupportedLookupError(
+            f"TableCheck has no position for {area!r}; ask for a city or station." if area
+            else "TableCheck search needs an area.", reason="no_area")
+    return place.point, {"name": place.near or place.name, "wider_than_asked": bool(place.near)}
 
 
 def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> dict:
@@ -711,6 +701,7 @@ class TableCheckCatalog:
         use_public_web: bool | None = None,
         search_key: str | None = None,
     ):
+        self.area_searched = None  # set by a public search
         self._session = session
         self._api_key = (api_key if api_key is not None else _env_api_key()) or None
         self._base_url = _validate_api_base(base_url if base_url is not None else _env_api_base())
@@ -761,7 +752,7 @@ class TableCheckCatalog:
 
     def _public_search(self, query: SearchQuery) -> list[dict]:
         checked_at = _utc_now_iso()
-        lat, lng = _resolve_coords(query.area)
+        (lat, lng), self.area_searched = _resolve_coords(query.area)
         kw = (query.keyword or "").strip().lower()
         params = {
             "queryProfile": "venue-search",
@@ -770,7 +761,7 @@ class TableCheckCatalog:
             "lng": lng,
             "radius_km": 10 if kw else 5,
             "party_size": int(query.people or 2),
-            "cuisine": query.genre or "any",
+            "cuisine": _CUISINES.get(cuisine_id(query.genre), cuisine_id(query.genre)) or "any",
             "sort": "distance",
             "hits": 50 if kw else max(20, min(int(query.limit or 10) * 4, 50)),
             "offset": max(0, int(query.start_page or 1) - 1) * int(query.limit or 10),
@@ -1023,8 +1014,14 @@ def search(args, *, catalog: TableCheckCatalog | None = None) -> dict:
             "note": "TableCheck directory search requires an authorized partner API key "
                     "(TABETAI_TABLECHECK_API_KEY). Offer an official TableCheck shop URL when known." + session_note,
         }
-    rows = cat.search(query)
+    try:
+        rows = cat.search(query)
+    except UnsupportedLookupError as error:
+        if error.payload["reason"] != "no_area":
+            raise
+        return {**error.payload, "results": [], "note": str(error)}
     return {
+        **({"area_searched": cat.area_searched} if cat.area_searched else {}),
         "provider": "tablecheck",
         "status": "ok",
         "availability_status": "checked" if query.vacancy_date else "not_checked",
