@@ -114,7 +114,27 @@ def localized_prose(text, lang):
 _ZH_FORMS = re.compile(r"[麵雞鹽燒醬國產氣壽豬廣澤單價發專圓戰歸藥鹹蔥蝦滷燉餡餅醃煎與僅讓您們這個很]"
                        r"|(?<![格統般])的|套餐|拼盤|烏龍|米飯|筍|豆芽|外帶|迷你|兒童|暢飲|吃到飽|牛排|蔬菜|[蛋份]")
 _LEFTOVER = re.compile(r"師走|砂肝|出汁|塔拉巴|掛烏冬|肉增|囲|[(\s]並(?:$|[)\s])|[附僅供](?:$|[\s(])")
+# A reading in brackets repeats its kanji, as in 極(きわみ). Katakana, common foods and
+# words written only in Chinese are excluded: there the brackets may add meaning.
+_READING = re.compile(r"(?:(?<=[^一-鿿])|^)([一-鿿]{1,5})(?:\(([ぁ-ゖー]{2,})\)|[~〜]([ぁ-ゖー]{2,})[~〜])")
+_KANA_FOOD = frozenset("""うに いくら もつ かに えび いか たこ ふぐ あなご うなぎ まぐろ さば あじ いわし さんま
+    ほっけ ほたて あわび かき はまぐり しじみ あさり すっぽん あんこう くじら たらこ めんたいこ しらす なまこ ほや
+    つけ そば うどん すし おでん すき しゃぶ しゃぶしゃぶ すきやき おまかせ たたき なめろう つくね かしわ せせり
+    ささみ ねぎま はつ ればー ほるもん みの ちまき ぎょうざ おにぎり ごはん おかゆ ぞうすい だし ゆず わさび しそ
+    ごま きのこ まつたけ しいたけ たけのこ なす ねぎ とうふ ゆば わかめ のり もち だんご おはぎ あんみつ
+    いわな あゆ やまめ たい ぶり かんぱち ひらめ かれい きす はも くえ のどぐろ きんき きんめ さわら かつお
+    さけ ます うなじゅう いせえび くるまえび ずわいがに たらばがに けがに あんきも ふかひれ なべ どんぶり""".split())
 _OTHER_SCRIPT = re.compile(r"[ぁ-ゖァ-ヺ가-힣Ѐ-ӿ฀-๿]")
+
+
+def without_readings(text):
+    """Drop kana that only repeats the kanji before it. Doubtful brackets stay."""
+    def drop(match):
+        word, reading = match[1], match[2] or match[3]
+        repeats = (len(reading) * 2 >= len(word) * 3 and reading not in _KANA_FOOD
+                   and not _ZH_FORMS.search(word))
+        return word if repeats else match[0]
+    return _READING.sub(drop, unicodedata.normalize("NFKC", text))
 
 
 def localized_source(text, lang):

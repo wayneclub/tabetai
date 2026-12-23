@@ -37,7 +37,7 @@ import os
 import re
 from pathlib import Path
 
-from tabetai.localization.menu_language import displayable, localized_prose, localized_source
+from tabetai.localization.menu_language import displayable, localized_prose, localized_source, without_readings
 from tabetai.localization.i18n import (
     GLOSSARY,
     I18N,
@@ -389,7 +389,9 @@ def collect_pending(items, lang):
             continue
         fallback = (_translate_text(source, lang) if context == "review_title"
                     else _translate_dish(source, lang))
-        if localized_source(source, lang) and not lint_text(fallback, lang, context):
+        bare = without_readings(source) if lang in ("zh-TW", "zh-CN") else source
+        if localized_source(bare, lang) and not lint_text(
+                fallback if bare == source else _translate_dish(bare, lang), lang, context):
             kept["target"] += 1
             continue
         pending.append({"id": _key(source, lang), "source": source,

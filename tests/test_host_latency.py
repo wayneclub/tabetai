@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from tabetai.application import card_assist
 from tabetai.application.card_assist import Exchange, check_reply
 from tabetai.application.recommendation import recommend
 from tabetai.application.recommendation_plan import RecommendationPlan
@@ -44,6 +45,28 @@ class LocalizedSourceTest(TestCase):
         labels = ["大根煮込", "岩魚", "鰻", "焼肉定食", "きじ亭的全力之作鍋", "雅套餐 料理僅",
                   "牛舌筋大根燉煮", "특선 拉麵"]
         self.assertEqual(pending(labels), labels)
+
+    def test_a_reading_beside_its_kanji_needs_no_translation(self):
+        self.assertEqual(pending(["2200日圓OFF!!【早割】極(きわみ)套餐[附120分鐘無限暢飲]",
+                                  "2100日圓OFF!!【早鳥優惠】至福(しふく)套餐[含120分鐘無限暢飲]",
+                                  "遠瀛觀〜えいえんかん〜 上海蟹兩隻 豪華蟹殼盛合套餐"], context="course"), [])
+
+    def test_kana_that_may_carry_meaning_still_goes_to_the_host(self):
+        labels = [
+            "海鮮(いくら)套餐", "特選（うに）套餐", "極(もつ)套餐",  # food in brackets, not a reading
+            "拼盤(きわみ)套餐", "燒肉(しふく)套餐",               # Chinese words have no Japanese reading
+            "極(ハラミ)套餐", "極(カルビ)套餐",                   # katakana usually names food
+            "岩魚(いわな)套餐", "香魚(あゆ)套餐",               # the reading names a fish
+            "岩魚（いわな）", "諧奇趣〜かいきしゅ〜",              # nothing shows the rest is Chinese
+            "極(きわみ)定食", "極(きわみ)套餐 つけ麵",             # Japanese left outside the brackets
+            "炙りサーモン丼", "兩種沾醬 つけ麵", "【Wechat】烤肉うしごろ套餐",
+        ]
+        self.assertEqual(pending(labels), labels)
+        self.assertEqual(pending(["極(きわみ)套餐"], "en"), ["極(きわみ)套餐"])
+
+    def test_host_is_told_to_leave_out_labels_with_only_a_name_in_kana(self):
+        for task in (card_assist.TASK, card_assist.TASK_TEN, card_assist.TEXT_TASK):
+            self.assertIn("If `lang` is Chinese, also omit a label that is Chinese apart from a shop name or reading in kana.", task)
 
     def test_chinese_evidence_does_not_exempt_other_languages(self):
         for lang in ("ja", "ko", "en"):
