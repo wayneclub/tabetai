@@ -174,10 +174,22 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     buffered_rating = 3.4 if rating_floor is None else rating_floor
     buffered_reviews = 80 if reviews_floor is None else reviews_floor
     ayce_mode = getattr(args, "ayce", None) or "any"
+    _prefs = set(_pref_list(args))
+    _non_tabelog = getattr(args, "provider", "tabelog") != "tabelog"
     discovery_query = SearchQuery(
         area=args.area, keyword=args.keyword, genre=args.genre,
         vacancy_date=args.date, vacancy_time=args.time, people=args.people,
-        pages=1, limit=20, locale=args.locale, sort="rating" if shortlist else None)
+        pages=1, limit=20, locale=args.locale, sort="rating" if shortlist else None,
+        **({
+            "budget_max": getattr(args, "budget", None),
+            "meal": _query_meal(args),
+            "private_room": "private_room" in _prefs,
+            "non_smoking": True if "non_smoking" in _prefs else None,
+            "counter": "counter" in _prefs,
+            "kid_friendly": "child_friendly" in _prefs,
+            "ayce_food": ayce_mode == "only",
+            "scene": "date" if "date" in _prefs else "anniversary" if "celebration" in _prefs else None,
+        } if _non_tabelog else {}))
 
     def cuisine_match(row):
         if args.genre in ("shabu", "sukiyaki", "steak", "seafood"):

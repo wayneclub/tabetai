@@ -325,3 +325,48 @@ class HotPepperCliTest(unittest.TestCase):
             self.assertEqual(bc_out["availability_status"], "date_only")
             self.assertEqual(bc_out["slots"], [])
             self.assertEqual(len(bc_out["form"]["plans"]), 1)
+
+    def test_search_forwards_official_filters_and_parses_rich_detail(self):
+        seen_urls = []
+
+        def fake_fetch(url, locale="tw"):
+            seen_urls.append(url)
+            return WEB_SEARCH_HTML
+
+        cat = hotpepper.HotPepperCatalog(web_fetch_fn=fake_fetch)
+        cat.search(SearchQuery(
+            area="Shinjuku",
+            genre="yakiniku",
+            budget_min=3000,
+            budget_max=6000,
+            meal="dinner",
+            private_room=True,
+            non_smoking=True,
+            counter=True,
+            kid_friendly=True,
+            ayce_food=True,
+            ayce_drink=True,
+            card_accepted=True,
+        ))
+        qs = seen_urls[0]
+        for token in ("CBF=2001", "CBT=7001", "SLB=0", "SMK=1", "FCS=U002", "FCS=U003", "FCS=U004", "FCS=U033", "FCS=U012", "SIT=sit4"):
+            self.assertIn(token, qs)
+
+        rich_html = (
+            '<html><head><script type="application/ld+json">'
+            '{"@type":"Restaurant","name":"Rich HP","aggregateRating":{"ratingValue":"4.3","reviewCount":"114"},'
+            '"review":[{"author":{"name":"Taro"},"datePublished":"2026-12-18","reviewBody":"Great meat","reviewRating":{"ratingValue":"5.0"}}]}'
+            '</script></head><body><table>'
+            '<tr><th>アクセス</th><td>新宿駅徒歩3分</td></tr>'
+            '<tr><th>営業時間</th><td>17:00～23:00</td></tr>'
+            '<tr><th>定休日</th><td>なし</td></tr>'
+            '<tr><th>総席数</th><td>40席</td></tr>'
+            '<tr><th>個室</th><td>あり</td></tr>'
+            '<tr><th>禁煙・喫煙</th><td>全席禁煙</td></tr>'
+            '</table></body></html>'
+        )
+        info = hotpepper.parse_web_detail(rich_html, "https://www.hotpepper.jp/strJ000000001/")
+        self.assertEqual((info["rating"], info["reviews"]), (4.3, 114))
+        self.assertEqual(info["access"], "新宿駅徒歩3分")
+        self.assertEqual(info["seats"], "40席")
+        self.assertEqual(len(info["reviews_recent"]), 1)

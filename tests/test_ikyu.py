@@ -260,3 +260,53 @@ class IkyuCliTest(unittest.TestCase):
             self.assertEqual(bc_out["provider"], "ikyu")
             self.assertTrue(bc_out["slot_available"])
             self.assertEqual(len(bc_out["form"]["plans"]), 2)
+
+    def test_restaurants_v2_search_with_filters_and_paging(self):
+        captured = {}
+
+        def fake_restaurants(inp, *, start=0, end=20):
+            captured["inp"] = inp
+            captured["range"] = (start, end)
+            return {
+                "searchRestaurants": {
+                    "totalCount": 1,
+                    "edges": [{
+                        "node": {
+                            "restaurantId": "123456",
+                            "name": "個室焼肉 銀座",
+                            "area": {"displayName": "銀座"},
+                            "genre": {"displayName": "焼肉"},
+                            "rating": {"totalCount": 42, "totalValue": 4.25},
+                            "lunchReferencePriceRange": {"lower": 3000, "upper": 3999},
+                            "dinnerReferencePriceRange": {"lower": 8000, "upper": 9999},
+                            "phoneNumber": "03-1234-5678",
+                            "images": [{"url": "https://restaurant.img-ikyu.com/rsDatas/r123456/orig/1.jpg"}],
+                            "description": "完全個室の焼肉店",
+                        }
+                    }],
+                }
+            }
+
+        cat = ikyu.IkyuCatalog(restaurants_fn=fake_restaurants, graphql_fn=lambda *a, **k: {})
+        rows = cat.search(SearchQuery(
+            area="Ginza",
+            genre="yakiniku",
+            private_room=True,
+            non_smoking=True,
+            kid_friendly=True,
+            ayce_drink=True,
+            budget_min=3000,
+            budget_max=10000,
+            sort="rating",
+            start_page=2,
+        ))
+        self.assertEqual(captured["range"], (20, 40))
+        self.assertEqual(captured["inp"]["seatTypes"], ["PRIVATE_ROOM", "SEMI_PRIVATE_ROOM"])
+        self.assertFalse(captured["inp"]["smokingAllowed"])
+        self.assertEqual(captured["inp"]["childUses"], ["PRE_SCHOOLERS"])
+        self.assertTrue(captured["inp"]["freeFlow"])
+        self.assertEqual(captured["inp"]["sortOrder"], "REVIEW")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["rating"], rows[0]["reviews"]), (4.25, 42))
+        self.assertEqual(rows[0]["telephone"], "03-1234-5678")
+        self.assertEqual(rows[0]["budget_lunch_low"], 3000)
