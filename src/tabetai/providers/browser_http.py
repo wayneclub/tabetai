@@ -248,6 +248,11 @@ class BrowserSession:
         if self._proc is not None and self._proc.poll() is None and self._sock is not None:
             return
         self.close()
+        if os.environ.get("TABETAI_ALLOW_CHROME") != "1":
+            raise RuntimeError(
+                "curl_cffi is unavailable and Chrome fallback is disabled "
+                "(install curl_cffi[cffi] or set TABETAI_ALLOW_CHROME=1 for headless Chrome)."
+            )
         chrome = find_chrome_executable()
         if not chrome:
             raise RuntimeError(
@@ -264,10 +269,7 @@ class BrowserSession:
             "--disable-background-networking",
             "--disable-sync",
         ]
-        if self._headless:
-            args.append("--headless=new")
-        else:
-            args.extend(["--window-position=-2400,-2400", "--window-size=1280,720"])
+        args.append("--headless=new")
         args.append("about:blank")
 
         self._proc = subprocess.Popen(

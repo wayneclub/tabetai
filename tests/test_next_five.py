@@ -241,6 +241,12 @@ class DishesTest(TestCase):
         self.assertEqual(found["conflict"], {"蝦仁拉麵": ["shrimp"], "羊肉串": ["lamb"]})
         self.assertEqual((found["no_conflict_found"], found["totals"]), (["雞白湯拉麵", "煎餃"], [2, 2]))
 
+    def test_a_course_is_judged_by_the_dishes_it_lists(self):
+        found = self.dishes(courses=[{"name": "おまかせコース", "summary": "【前菜】\n蝦仁沙拉", "summary_original": "海老のサラダ"},
+                                     {"name": "季節のコース", "summary": "【前菜】\n豆腐"}])
+        self.assertEqual(found["conflict"], {"おまかせコース": ["shrimp"]})
+        self.assertEqual(found["no_conflict_found"], ["季節のコース"])
+
     def test_reviews_name_dishes_when_the_menu_is_missing(self):
         found = self.dishes(reviews_recent=[{"title": "人生第一名的口水雞", "excerpt": "排隊買食券，也點了豚骨拉麵和天婦羅"}])
         self.assertEqual(found["review_titles"], ["人生第一名的口水雞"])

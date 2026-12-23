@@ -35,6 +35,8 @@ def host_flow(command, env, args, root):
               "program_s": round(end - start - args.delay, 3), "delay": args.delay, "scripted_host": True,
               "decision_chars": len(shown.stdout), "texts_for_host": len(decision["translations"]),
               "source_labels": summary["translation"].get("source_labels"), "images": result["images"],
+              "sources": result.get("sources"),
+              "also_on_counts": [len(r.get("also_on") or []) for r in summary.get("restaurants", [])],
               "requests": result["transport"]["pages"]["network"],
               "blocked": [v["blocked_status"] for v in result["transport"].values()],
               "verified": verify_inline_cards(summary["restaurants"], result.get("comparison"))}
@@ -51,6 +53,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--lang", default="zh-TW", choices=("zh-TW", "zh-CN", "ja", "ko", "en"))
     parser.add_argument("--locale", default="tw", choices=("tw", "en"))
+    parser.add_argument("--provider", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], default="tabelog")
+    parser.add_argument("--also", choices=["all"])
     parser.add_argument("--mode", choices=("host", "split", "once", "all"), default="host",
                         help="host runs the shipped two-call flow")
     parser.add_argument("--interval", type=float, choices=(0.075, 0.1, 0.2), default=0.1)
@@ -67,10 +71,12 @@ def main():
                TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
     env.pop("TABETAI_NO_CACHE", None)
     cli = "import sys;sys.path.insert(0, 'src');from tabetai.cli import main;main()"
-    command = [sys.executable, "-c", cli, "recommend", "--area", args.area, "--genre", args.genre,
+    command = [sys.executable, "-c", cli, "recommend", "--provider", args.provider, "--area", args.area, "--genre", args.genre,
                "--regional-alternatives", "--people", "2", "--lang", args.lang, "--locale", args.locale,
                "--muse-assist", str(exchange), "--out-dir", str(root / "cards"),
                "--prefetch-limit", str(args.prefetch)]
+    if args.also:
+        command.extend(["--also", args.also])
     if args.mode == "host":
         return host_flow(command, env, args, root)
     if args.mode != "split":

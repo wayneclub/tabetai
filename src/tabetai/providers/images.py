@@ -6,7 +6,9 @@ from urllib.error import HTTPError
 from tabetai.providers.http import PublicHTTP
 
 MAX_IMAGE_BYTES = 1024 * 1024
-image_client = PublicHTTP(allowed_hosts={"tblg.k-img.com", "imgfp.hotp.jp", *(f"{n}.image.cdn.tablecheck.com" for n in range(1, 5)),
+image_client = PublicHTTP(allowed_hosts={"tblg.k-img.com", "imgfp.hotp.jp",
+                                         "restaurant.img-ikyu.com", "img-ikyu.com", "www.img-ikyu.com",
+                                         *(f"{n}.image.cdn.tablecheck.com" for n in range(1, 5)),
                                          *(f"cdn{n}.tablecheck.com" for n in range(4))}, binary=True,
                           max_bytes=MAX_IMAGE_BYTES, timeout=3, retry_timeouts=True,
                           concurrency=os.environ.get("TABETAI_IMAGE_CONCURRENCY", 6),

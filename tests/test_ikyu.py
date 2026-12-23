@@ -113,6 +113,28 @@ class IkyuFullCatalogTest(unittest.TestCase):
         self.assertEqual(info["courses"][0]["price_num"], 15000)
         self.assertEqual(len(info["seat_only_plans"]), 1)
 
+    def test_detail_extracts_photos_without_json_ld(self):
+        html = (
+            '<html><head><title>焼肉かなう 新宿店 - 一休.comレストラン</title>'
+            '<meta property="og:image" content="https://restaurant.img-ikyu.com/rsDatas/rsData157000/r156969/orig/156969ga10000006.jpg">'
+            '</head><body>'
+            '<img src="https://restaurant.img-ikyu.com/rsDatas/rsData157000/r156969/orig/156969ga10000006.jpg?auto=compress">'
+            '<img src="https://restaurant.img-ikyu.com/rsDatas/rsData157000/r156969/orig/156969ga10000007.jpg?auto=compress">'
+            '<img src="https://restaurant.img-ikyu.com/rsDatas/rsData100500/r100416/orig/100416ga10000805.jpg">'
+            '<div>4.16 - 良い (622件)</div>'
+            '</body></html>'
+        )
+        info = ikyu.parse_detail(html, "https://restaurant.ikyu.com/156969/")
+        self.assertEqual(info["name"], "焼肉かなう 新宿店")
+        self.assertEqual((info["rating"], info["reviews"]), (4.16, 622))
+        self.assertEqual(
+            info["hero_photo_urls"],
+            [
+                "https://restaurant.img-ikyu.com/rsDatas/rsData157000/r156969/orig/156969ga10000006.jpg",
+                "https://restaurant.img-ikyu.com/rsDatas/rsData157000/r156969/orig/156969ga10000007.jpg",
+            ],
+        )
+
     def test_search_and_vacancy_with_graphql_slots(self):
         detail_html = (FIXTURES / "restaurant_detail.html").read_text(encoding="utf-8")
 

@@ -82,7 +82,7 @@ def _info_blob(info, course=None):
     texts = [info.get(k) for k in ("name", "cuisine", "view_text", "remarks", "seats",
              "hours", "access", "reservation_policy", "budget")]
     for c in (info.get("courses") or []):
-        texts += [c.get("name"), c.get("summary"), c.get("rule")]
+        texts += [c.get("name"), c.get("summary"), c.get("summary_original"), c.get("rule")]
     for m in (info.get("lunch_menu") or []) + (info.get("menu") or []):
         texts += [m.get("name"), m.get("desc")]
     if course:

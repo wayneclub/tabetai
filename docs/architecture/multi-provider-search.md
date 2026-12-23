@@ -29,6 +29,9 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   deep-fried skewers have no exact page.
 - Hot Pepper fills a short result page with other places. Only the block of real results is read.
   Each row carries its position, so most matches need no shop page.
+- TableCheck details come from its public shop page (`/<locale>/<slug>`), in one request: phone,
+  address, tags, photos, and courses with their dishes and terms. About half of its shops use a
+  new booking page that loads its times later. Those seats are `times_not_shown`, never "none".
 - TableCheck searches 1.2 km around one point: a station, else the town centre or sight. A
   prefecture spelled out (静岡県) is too wide for that and is `no_area`; the name alone means the city.
 - Hot Pepper districts are read from its own area pages (`_DISTRICTS`). A prefecture by name uses the

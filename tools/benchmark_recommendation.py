@@ -40,6 +40,9 @@ def main():
     parser.add_argument("--genre", default="sushi")
     parser.add_argument("--locale", choices=["en", "tw"], default="en")
     parser.add_argument("--lang", choices=["en", "zh-TW", "zh-CN", "ja", "ko"], default="en")
+    parser.add_argument("--provider", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], default="tabelog")
+    parser.add_argument("--also", choices=["all"])
+    parser.add_argument("--with-compare", action="store_true")
     parser.add_argument("--regional-alternatives", action="store_true")
     parser.add_argument("--date")
     parser.add_argument("--time")
@@ -64,8 +67,8 @@ finally:
 '''
     report = {"started_utc": datetime.now(timezone.utc).isoformat(),
               "scope": "CLI with inline images; includes list slots when dated, excludes Muse, agent translation/review and booking verification",
-              "query": {"area": args.area, "genre": args.genre, "locale": args.locale,
-                        "lang": args.lang, "regional_alternatives": args.regional_alternatives, "date": args.date, "time": args.time, "people": args.people},
+              "query": {"provider": args.provider, "also": args.also, "area": args.area, "genre": args.genre, "locale": args.locale,
+                        "lang": args.lang, "with_compare": args.with_compare, "regional_alternatives": args.regional_alternatives, "date": args.date, "time": args.time, "people": args.people},
               "transport": {"page_interval_s": 0.2, "page_concurrency": 6,
                             "image_interval_s": 0.025, "image_concurrency": 6}, "runs": []}
     for number in range(1, args.runs + 1):
@@ -75,11 +78,15 @@ finally:
                    TABETAI_HTTP_INTERVAL="0.2", TABETAI_HTTP_CONCURRENCY="6",
                    TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
         env.pop("TABETAI_NO_CACHE", None)
-        command = [sys.executable, "-c", wrapper, "recommend", "--area", args.area,
+        command = [sys.executable, "-c", wrapper, "recommend", "--provider", args.provider, "--area", args.area,
                    "--genre", args.genre, "--lang", args.lang, "--locale", args.locale,
                    "--limit", "5", "--backup-limit", "0",
                    "--availability-days", "1", "--embed-images", "--out-dir", str(run_root / "cards")]
         command.extend(["--people", str(args.people)])
+        if args.also:
+            command.extend(["--also", args.also])
+        if args.with_compare:
+            command.append("--with-compare")
         if args.regional_alternatives:
             command.append("--regional-alternatives")
         if args.date:
@@ -117,13 +124,20 @@ finally:
                     "enrichment_failures": sum(bool(r.get("enrich_failed")) for r in rows),
                     "pending_translations": result.get("translation", {}).get("pending", 0)})
         run["quality_bands"] = [r.get("quality_band") for r in rows]
+        run["providers"] = [r.get("provider") for r in rows]
+        run["also_on_counts"] = [len(r.get("also_on") or []) for r in rows]
         run["regional"] = result.get("regional")
+        expected_cards = len(rows) + (1 if result.get("compare_html") else 0)
         run["unique_payloads_verified"] = verify_inline_cards(rows, result.get("compare_html"))
-        run["cards_complete"] = (len(rows) == 5 and run["unique_payloads_verified"] and run["enrichment_failures"] == 0
-                                 and len(run["embedded_per_card"]) == 6
-                                 and all(n == 5 for n in run["embedded_per_card"])
-                                 and media.get("failed_images") == 0
-                                 and all(r.get("menu_status") == "loaded" for r in rows))
+        if args.provider == "tabelog":
+            run["cards_complete"] = (len(rows) == 5 and run["unique_payloads_verified"] and run["enrichment_failures"] == 0
+                                     and len(run["embedded_per_card"]) == expected_cards
+                                     and all(n == 5 for n in run["embedded_per_card"])
+                                     and media.get("failed_images") == 0
+                                     and all(r.get("menu_status") == "loaded" for r in rows))
+        else:
+            run["cards_complete"] = (len(rows) >= 1 and run["enrichment_failures"] == 0
+                                     and media.get("failed_images", 0) == 0)
         run["cold_pass"] = (run["cards_complete"] and run["within_5s"]
                             and all(stats[k]["mem_hits"] == stats[k]["disk_hits"] == 0
                                     for k in ("pages", "images")))

@@ -12,7 +12,7 @@ import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
-from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
 from tabetai.domain.venue import distance_m
 from tabetai.providers.places import CAPITALS, PLACES, locate
@@ -265,6 +265,11 @@ def parse_reserve_slots(page: str) -> list[str]:
     return sorted(times)
 
 
+def _times_shown(page: str) -> bool:
+    """False for the new booking page, which loads its times later: an empty list would read as no seats."""
+    return 'reservation[start_at_epoch]' in page or not re.search(r'"booking_page_mode":\s*"v2"', page)
+
+
 def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") -> list[dict]:
     """Parse courses / menu items from TableCheck /reserve HTML."""
     items: list[dict] = []
@@ -384,11 +389,17 @@ def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> d
     area = fields.get("area") or {}
     area_name = area.get("names", {}).get(tc_loc) if isinstance(area, dict) and isinstance(area.get("names"), dict) else (area.get("name") if isinstance(area, dict) else None)
     cuisines = fields.get("cuisines") or []
-    cuisine_str = " / ".join(str(c) for c in cuisines if c) if isinstance(cuisines, list) else None
+    cuisine_str = _cuisine_words(cuisines) if isinstance(cuisines, list) else None
     area_genre = " / ".join(p for p in (area_name, cuisine_str) if p)
     lunch_avg = fields.get("budget_lunch_avg")
     dinner_avg = fields.get("budget_dinner_avg")
     loc = fields.get("location") if isinstance(fields.get("location"), dict) else None
+    texts = fields.get("headlines") if isinstance(fields.get("headlines"), dict) else {}
+    station = fields.get("nearest_station") if isinstance(fields.get("nearest_station"), dict) else {}
+    near, walk = (station.get("names") or {}).get("ja"), distance_m(loc, station.get("location"))
+    address = (fields.get("address") or {}).get("ja") if isinstance(fields.get("address"), dict) else None
+    seats = [o.get("key") for o in fields.get("seating_options") or [] if isinstance(o, dict)]
+    photos = _photo_list([fields.get("image"), *(fields.get("photos") or [])], 8)
     return {
         "provider": "tablecheck",
         "id": slug,
@@ -406,9 +417,13 @@ def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> d
         "available_times": [],
         "online_booking": True,
         "geo": loc,
+        "address": "".join(p.strip() for p in address.split(",")) if address else None,
+        "access": near and near.removesuffix("駅") + "駅" + (f" {round(walk)}m" if walk is not None else ""),
+        "description": texts.get(tc_loc) or texts.get("ja") or texts.get("en"),
+        "remarks": _tag_words([*(fields.get("features") or []), *seats]),
         "checked_at": checked_at,
-        "hero_photo_url": None,
-        "hero_photo_urls": [],
+        "hero_photo_url": photos[0] if photos else None,
+        "hero_photo_urls": photos,
     }
 
 
@@ -682,6 +697,133 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
     }
 
 
+# TableCheck's own codes in the words the cards and checks know.
+_CUISINE_WORDS = {"kaiseki": "懐石料理", "vegetarian": "ベジタリアン", "french": "フレンチ", "modern_french": "フレンチ"}
+_TAG_WORDS = {"private": "個室", "private_room": "個室", "quiet": "静か", "dates": "デート", "business": "接待",
+              "kids": "お子様可", "groups": "団体", "birthday": "誕生日", "smoking": "喫煙可", "non_smoking": "禁煙",
+              "counter": "カウンター"}
+_CODE_IDS = {code: cuisine for cuisine, code in _CUISINES.items()}
+
+
+def _cuisine_words(codes) -> str | None:
+    words = []
+    for code in codes or []:
+        key = str(code).strip().lower().replace("-", "_")
+        known = _CODE_IDS.get(key, key)
+        words.append(_CUISINE_WORDS.get(key) or (japanese_word(known) if known in CUISINES else key.replace("_", " ")))
+    return " / ".join(dict.fromkeys(w for w in words if w)) or None
+
+
+def _tag_words(tags) -> str | None:
+    keys = (str(t).lower().replace("-", "_") for t in tags or [])
+    return "、".join(dict.fromkeys(_TAG_WORDS[k] for k in keys if k in _TAG_WORDS)) or None
+
+
+def _translated(entries, *locales) -> str | None:
+    """The first of `locales` that has text. Unlike a name, a text in any other language is no use."""
+    found = {e.get("locale"): e.get("translation") for e in entries or [] if isinstance(e, dict)}
+    return next((htmlmod.unescape(found[k]).strip() for k in locales if (found.get(k) or "").strip()), None)
+
+
+def _card_photo(url: str | None) -> str | None:
+    """The photo in the size the site itself shows. Full files are up to 400 KB, too much for five in a card."""
+    cdn = re.match(r"https://cdn(\d)\.tablecheck\.com/", url or "")
+    if not cdn:
+        return url
+    return (f"https://{int(cdn.group(1)) % 4 + 1}.image.cdn.tablecheck.com/unsafe/full-fit-in/720x420/smart/"
+            f"filters:format(webp)/{urllib.parse.quote(url, safe='')}")
+
+
+def _photo_list(urls, most: int) -> list[str]:
+    """One size of each photo: the same one is listed under several addresses."""
+    found: dict[str, str] = {}
+    for url in urls:
+        if isinstance(url, str) and url.startswith("https://"):
+            image = re.search(r"/images/([^/]+)/images/", url)
+            found.setdefault(image.group(1) if image else url, _card_photo(url))
+    return list(found.values())[:most]
+
+
+def shop_page_url(slug: str, locale: str = "tw") -> str:
+    return f"{WEB_BASE}/{_tc_locale(locale)}/{urllib.parse.quote(slug, safe='')}"
+
+
+def _page_state(page: str) -> dict:
+    """The page's own data by kind: venue, gallery, menuItems."""
+    start = re.search(r'__REACT_QUERY_STATE__\s*=\s*(?=\{)', page)
+    if not start:
+        return {}
+    try:
+        state, _ = json.JSONDecoder().raw_decode(page, start.end())
+        return {q["queryKey"][0]: (q.get("state") or {}).get("data") or {} for q in state["queries"]}
+    except (ValueError, KeyError, TypeError, IndexError):
+        return {}
+
+
+def _page_course(item: dict, slug: str, locale: str) -> dict | None:
+    name = _translated(item.get("name_translations"), "ja", _tc_locale(locale), "en")
+    if not name or item.get("is_hidden") or item.get("is_active") is False:
+        return None
+    try:
+        if datetime.fromisoformat(item["max_time_cutoff_at"]) < datetime.now(timezone.utc):
+            return None  # the last day it could be booked has passed
+    except (KeyError, TypeError, ValueError):
+        pass
+    meals = item.get("meals") or []
+    dishes = item.get("description_translations")
+    images = item.get("image_urls") or {}
+    return {
+        "id": item.get("id"),
+        "name": name,
+        "type": item.get("menu_type"),
+        "payment_type": item.get("payment_type"),
+        "requires_card": "required" in str(item.get("payment_type") or ""),
+        "meal": meals[0] if len(meals) == 1 and meals[0] in ("lunch", "dinner") else None if meals else course_meal(name),
+        "price_jpy": _num(item.get("price")) or None,
+        "summary": _translated(dishes, _tc_locale(locale), "ja", "en"),
+        "summary_original": _translated(dishes, "ja"),
+        "rule": (_translated(item.get("fine_print_translations"), _tc_locale(locale), "ja", "en") or "")[:300] or None,
+        "photo_url": _card_photo(images.get("md") or images.get("lg")),
+        "url": booking_url(slug, locale, menu_item_id=item.get("id")),
+    }
+
+
+def parse_shop_page(page: str, slug: str, locale: str = "tw", *, photos: int = 8) -> dict | None:
+    """Everything the public shop page says, or None when it carries no data."""
+    state = _page_state(page)
+    shop = next(iter((state.get("venue") or {}).get("shops") or []), None)
+    if not isinstance(shop, dict):
+        return None
+    info = _normalize_detail_v2({**shop, "url": None}, slug=slug, locale=locale, checked_at=_utc_now_iso())
+    address = shop.get("address") if isinstance(shop.get("address"), dict) else {}
+    street = "".join((address.get(k) or "").strip() for k in ("region", "city", "street"))
+    station = next(iter(shop.get("stations") or []), None) or {}
+    near = _translated(station.get("name_translations"), "ja")
+    cuisine = _cuisine_words(shop.get("cuisines"))
+    gallery = [image for part in (state.get("gallery") or {}).get("pages") or [] for image in part.get("images") or []]
+    pictures = _photo_list([shop.get("search_image"), *(i.get("thumbnail") or i.get("large") for i in gallery)], photos)
+    listed = [c for item in (state.get("menuItems") or {}).get("menu_items") or []
+              if (c := _page_course(item, slug, locale))]
+    # The same course is entered once per season or seat type.
+    courses = list({(c["name"], c["price_jpy"], c["meal"]): c for c in reversed(listed)}.values())[::-1]
+    info.update({
+        "name": _translated(shop.get("name_translations"), "ja") or info["name"],
+        "address": " ".join(p for p in (street, (address.get("street2") or "").strip()) if p) or info["address"],
+        "telephone": shop.get("phone_natl") or shop.get("phone"),
+        "access": near and near.removesuffix("駅") + "駅"
+                  + (f" {round(station['distance'])}m" if station.get("distance") else ""),
+        "cuisine": cuisine,
+        "area_genre": " / ".join(p for p in (address.get("city"), cuisine) if p) or None,
+        "description": _translated(shop.get("content_body_translations"), _tc_locale(locale), "ja", "en"),
+        "remarks": _tag_words(shop.get("tags")),
+        "hero_photo_url": pictures[0] if pictures else None,
+        "hero_photo_urls": pictures,
+        "courses": courses,
+        "course_count": len(courses),
+    })
+    return info
+
+
 WALK_M = 1200  # the public search has a radius of 5 km, which mixes districts
 
 
@@ -801,6 +943,7 @@ class TableCheckCatalog:
                     str(row.get("name") or ""),
                     str(row.get("id") or ""),
                     str(row.get("area_genre") or ""),
+                    " ".join(map(str, fields.get("cuisines") or [])),
                     json.dumps(fields.get("names") or {}, ensure_ascii=False),
                 ]).lower()
                 if kw not in hay:
@@ -896,8 +1039,10 @@ class TableCheckCatalog:
             return _normalize_detail_v2({"slug": slug, **shop}, slug=slug, locale=locale, checked_at=checked_at)
         if not self._api_key:
             if self._use_public_web:
-                reserve_url = booking_url(slug, locale)
-                page = self._web_fetch(reserve_url, timeout=self._timeout)
+                info = parse_shop_page(self._web_fetch(shop_page_url(slug, locale), timeout=self._timeout), slug, locale)
+                if info:
+                    return info
+                page = self._web_fetch(booking_url(slug, locale), timeout=self._timeout)
                 return parse_reserve_detail(page, slug, locale=locale)
             raise UnsupportedLookupError(
                 "TableCheck direct lookup requires authorized API credentials (TABETAI_TABLECHECK_API_KEY).",
@@ -920,8 +1065,7 @@ class TableCheckCatalog:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         if not slug or not self._use_public_web:
             return []
-        page = self._web_fetch(booking_url(slug, locale), timeout=self._timeout)
-        return parse_reserve_menus(page, slug=slug, locale=locale)
+        return self.detail(canonical_shop_url(slug, locale), locale)["courses"]
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         items = self.courses(venue, locale)
@@ -959,6 +1103,9 @@ class TableCheckCatalog:
         if not self._api_key and self._use_public_web:
             url = booking_url(slug, locale, date=day, people=people or 2)
             page = self._web_fetch(url, timeout=self._timeout)
+            if not _times_shown(page):
+                raise UnsupportedLookupError("This TableCheck page does not list its times; check them on booking_url.",
+                                             booking_url=url, slug=slug, reason="times_not_shown")
             return parse_reserve_slots(page)
         if self._session is not None and not self._api_key:
             raise UnsupportedLookupError(
@@ -994,7 +1141,12 @@ class TableCheckCatalog:
         return info
 
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
-        info = self.detail(venue["url"], locale)
+        slug = venue.get("id") or shop_slug(venue.get("url") or "")
+        info = None
+        if self._use_public_web and not self._api_key and self._session is None and slug:
+            page = self._web_fetch(shop_page_url(slug, locale), timeout=self._timeout)
+            info = parse_shop_page(page, slug, locale, photos=40)
+        info = info or self.detail(venue["url"], locale)
         return {"url": info["url"], "photos": info.get("hero_photo_urls") or []}
 
 
@@ -1112,7 +1264,8 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": bool(matched) if wanted else None,
+        "slot_available": bool(matched) if wanted and _times_shown(page) else None,
+        "times_status": "shown" if _times_shown(page) else "times_not_shown",
         "form_url": (matched or {}).get("form_url") or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
         "form": {
             "plans": menus,

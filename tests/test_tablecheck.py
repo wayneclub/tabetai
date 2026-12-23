@@ -22,6 +22,90 @@ def _load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+def _words(ja, zh=None):
+    return [{"locale": "ja", "translation": ja}] + ([{"locale": "zh-TW", "translation": zh}] if zh else [])
+
+
+def _shop_page(**menu):
+    """The state a public shop page carries, with made-up values."""
+    item = {"id": "m1", "name_translations": _words("ランチ会席「見本」", "午餐會席「樣本」"), "price": "6000.0",
+            "description_translations": _words("【前菜】\n蟹の豆腐", "【前菜】\n松葉蟹豆腐"),
+            "fine_print_translations": _words("前日の取消は50%", "前一天取消收取50%"),
+            "image_urls": {"md": "https://cdn1.tablecheck.com/menu_items/m1/images/md/a.jpg"},
+            "menu_type": "main", "is_active": True, "is_hidden": False, "meals": ["lunch"], "payment_type": "prepay_required"}
+    shop = {"slug": "sample", "name_translations": [{"locale": "en", "translation": "Sample"}, *_words("見本 本店")],
+            "phone": "+81300000000", "phone_natl": "03-0000-0000", "cuisines": ["shabu-shabu", "vegetarian"],
+            "tags": ["private", "smoking"], "budget_lunch_avg": "6000.0", "budget_dinner_avg": "12500.0",
+            "address": {"region": "東京都", "city": "港区", "street": "見本1-2-3 ", "street2": "見本ビル 1F"},
+            "alt_address": {"region": "Tokyo", "city": "Minato-ku, ", "street": "1-2-3 Sample"},
+            "geocode": {"lat": 35.66, "lon": 139.72}, "booking_page_mode": "v2",
+            "content_body_translations": _words("全席個室です。", "全部是包廂。"),
+            "search_image": "https://cdn3.tablecheck.com/images/p1/images/md/a.jpg",
+            "stations": [{"name_translations": _words("見本駅"), "distance": 651.85}]}
+    photos = [{"thumbnail": f"https://cdn{n}.tablecheck.com/images/p{n}/images/md/a.jpg",
+               "original": f"https://cdn{n}.tablecheck.com/images/p{n}/images/original/a.jpg"} for n in (1, 2)]
+    hidden = {**item, "id": "m2", "is_hidden": True}
+    ended = {**item, "id": "m3", "max_time_cutoff_at": "2020-01-01T00:00:00.000+09:00"}
+    state = {"mutations": [], "queries": [
+        {"queryKey": ["venue", "sample", "zh-TW"], "state": {"data": {"shops": [shop]}}},
+        {"queryKey": ["gallery", "sample", "zh-TW"], "state": {"data": {"pages": [{"images": photos}]}}},
+        {"queryKey": ["menuItems", "sample", "zh-TW"], "state": {"data": {"menu_items": [{**item, **menu}, hidden, ended]}}}]}
+    return f"<html><script>window.__REACT_QUERY_STATE__={json.dumps(state, ensure_ascii=False)};</script></html>"
+
+
+NEW_BOOKING_PAGE = '<title>Sample - TableCheck</title><script>{"booking_page_mode":"v2"}</script>'
+
+
+class ShopPageTest(unittest.TestCase):
+    URL = "https://www.tablecheck.com/zh-TW/shops/sample"
+
+    def catalog(self, page):
+        self.asked = []
+        return tablecheck.TableCheckCatalog(
+            api_key="", web_fetch_fn=lambda url, timeout=25.0: self.asked.append(url) or page)
+
+    def test_detail_reads_the_shop_page_in_one_request(self):
+        info = self.catalog(_shop_page()).detail(self.URL, "tw")
+        self.assertEqual(self.asked, ["https://www.tablecheck.com/zh-TW/sample"])
+        self.assertEqual((info["name"], info["telephone"]), ("見本 本店", "03-0000-0000"))
+        self.assertEqual(info["address"], "東京都港区見本1-2-3 見本ビル 1F")
+        self.assertEqual((info["access"], info["cuisine"]), ("見本駅 652m", "しゃぶしゃぶ / ベジタリアン"))
+        self.assertEqual((info["budget_lunch"], info["budget_dinner"]), ("JPY 6,000", "JPY 12,500"))
+        self.assertEqual((info["description"], info["geo"]), ("全部是包廂。", {"lat": 35.66, "lng": 139.72}))
+        self.assertEqual(info["url"], self.URL)
+        self.assertIn("個室", info["remarks"])
+        self.assertIn("喫煙可", info["remarks"])
+        self.assertEqual([p.split("%2Fimages%2F")[1] for p in info["hero_photo_urls"]], ["p1", "p2"])  # none twice
+        # The size the site shows: five originals do not fit into one card.
+        self.assertTrue(all("image.cdn.tablecheck.com/unsafe/full-fit-in/720x420/" in p for p in info["hero_photo_urls"]))
+        self.assertIsNone(info["rating"])
+
+    def test_a_course_keeps_its_name_dishes_and_terms(self):
+        course, = self.catalog(_shop_page()).detail(self.URL, "tw")["courses"]  # hidden and ended ones are left out
+        self.assertEqual((course["name"], course["meal"], course["price_jpy"]), ("ランチ会席「見本」", "lunch", 6000))
+        self.assertEqual((course["summary"], course["summary_original"]), ("【前菜】\n松葉蟹豆腐", "【前菜】\n蟹の豆腐"))
+        self.assertEqual((course["rule"], course["requires_card"]), ("前一天取消收取50%", True))
+        self.assertTrue(course["photo_url"].endswith("%2Fm1%2Fimages%2Fmd%2Fa.jpg"))
+        self.assertIsNone(self.catalog(_shop_page(meals=["lunch", "dinner"])).detail(self.URL)["courses"][0]["meal"])
+
+    def test_a_page_without_that_state_falls_back_to_the_booking_page(self):
+        info = self.catalog(TableCheckPublicWebTest.RESERVE_HTML).detail(self.URL, "tw")
+        self.assertEqual((len(self.asked), len(info["courses"])), (2, 1))
+
+    def test_seats_a_page_does_not_show_are_not_called_none(self):
+        catalog = self.catalog(NEW_BOOKING_PAGE)
+        with self.assertRaises(ValueError) as error:
+            catalog.availability_slots({"id": "sample"}, "2099-01-05", 2)
+        self.assertEqual(error.exception.payload["reason"], "times_not_shown")
+        asked = argparse.Namespace(url=self.URL, id=None, name="Sample", area=None, date="2099-01-05", time="19:00",
+                                   people=2, days=1, locale="tw", plan_id=None)
+        found = availability.vacancy(asked, catalog=catalog)
+        self.assertEqual((found["availability_status"], found["availability_reason"]), ("unknown", "times_not_shown"))
+        check = tablecheck.booking_check(asked, catalog=catalog)
+        self.assertEqual((check["slot_available"], check["times_status"]), (None, "times_not_shown"))
+        self.assertIn("/reserve", check["form_url"])
+
+
 class CombinedListingTest(unittest.TestCase):
     def hit(self, slug, lat, ja):
         return {"fields": {"slug": slug, "names": {"en": slug, "ja": ja}, "cuisines": ["ramen"],
@@ -37,6 +121,20 @@ class CombinedListingTest(unittest.TestCase):
             SearchQuery(area="上野", genre="ramen", vacancy_date="2027-01-05"))
         self.assertEqual([r["name"] for r in rows], ["山田屋"])
         self.assertEqual(len(asked), 1)  # a date never adds seat checks
+
+    def test_a_list_row_carries_what_the_reply_already_says(self):
+        hit = self.hit("near", 35.713, "山田屋")
+        hit["fields"].update(
+            image="https://cdn1.tablecheck.com/images/a/images/lg/1.jpg", photos=["https://cdn0.tablecheck.com/images/b/images/lg/2.jpg"],
+            cuisines=["shabu_shabu", "japanese"], features=["quiet"], seating_options=[{"key": "private_room"}],
+            address={"ja": "東京都, 台東区, 上野1-2-3 "}, headlines={"zh-TW": "包廂餐廳"}, smoking=["smoking"],
+            nearest_station={"names": {"ja": "上野"}, "location": {"lat": 35.7138, "lng": 139.777}})
+        row, = tablecheck.TableCheckCatalog(request_fn=lambda *_: {"root": {"children": [hit]}}).listing(
+            SearchQuery(area="上野", genre="shabu"))
+        self.assertEqual(len(row["hero_photo_urls"]), 2)
+        self.assertEqual((row["area_genre"], row["address"]), ("しゃぶしゃぶ / 和食", "東京都台東区上野1-2-3"))
+        self.assertEqual((row["description"], row["access"]), ("包廂餐廳", "上野駅 89m"))
+        self.assertIn("個室", row["remarks"])
 
     def test_a_page_with_attributes_on_its_title_is_read(self):
         info = tablecheck.parse_reserve_detail(

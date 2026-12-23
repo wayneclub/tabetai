@@ -98,7 +98,11 @@ def dishes(info, args, most=12):
 
     One place sells many dishes, so the split shows how much is left to eat.
     """
-    names = [item.get("name") for key in ("courses", "menu", "lunch_menu") for item in info.get(key) or []]
+    items = [item for key in ("courses", "menu", "lunch_menu") for item in info.get(key) or []]
+    names = [item.get("name") for item in items]
+    listed = {}  # a course often names its dishes only in its text
+    for item in items:
+        listed.setdefault(item.get("name"), []).extend(filter(None, (item.get("summary"), item.get("summary_original"))))
     reviews = (info.get("reviews_recent") or [])[:3]
     titles = [r["title"] for r in reviews if r.get("title")]
     names += _mentioned(titles + [r["excerpt"] for r in reviews if r.get("excerpt")])
@@ -108,7 +112,7 @@ def dishes(info, args, most=12):
         words["raw"] = _RAW_WORDS
     conflict, other = {}, []
     for name in dict.fromkeys(filter(None, names)):
-        hits = [key for key, known in words.items() if _word_hit([name], known)]
+        hits = [key for key, known in words.items() if _word_hit([name, *listed.get(name, ())], known)]
         if hits:
             conflict[name] = hits
         else:

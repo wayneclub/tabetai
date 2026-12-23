@@ -28,14 +28,14 @@ These samples are small and not random. They show direction, not rates for Japan
 
 | Fact | Tabelog (71) | Hot Pepper (9) | TableCheck (8) | Ikyu (single-venue) |
 | --- | --- | --- | --- | --- |
-| Address | 71 | 9 | 0 | Yes (JSON-LD) |
-| Phone | 70 | 9 | 0 | Yes (JSON-LD) |
-| Position | 71 | 9 | On the list row, not the page | Yes (JSON-LD `geo`) |
+| Address | 71 | 9 | Yes, shop page | Yes (JSON-LD) |
+| Phone | 70 | 9 | Yes, shop page | Yes (JSON-LD) |
+| Position | 71 | 9 | List row and shop page | Yes (JSON-LD `geo`) |
 | Hours | 67 | Not read | Not read | Not read |
 | Budget | 71 | 0 | On some list rows | Price range (JSON-LD) |
-| Photos | 71 | 9 | 7 | Yes (JSON-LD + `og:image`, up to 8) |
+| Photos | 71 | 9 | Yes, list row and shop page | Yes (JSON-LD + `og:image`, up to 8) |
 | Rating and reviews | 70 | None used | None used | Yes, its own scale (not ranked) |
-| **Courses** | **21** | **9** | **3** | **Yes (`ReservableItemsSearchPlans`, with cancel policy)** |
+| **Courses** | **21** | **9** | **Yes, shop page, with dishes and terms** | **Yes (`ReservableItemsSearchPlans`, with cancel policy)** |
 | Takes online booking | 44 | Yes, with login | Yes, as a guest | Yes, with login |
 | Seat times for a day | Yes | Open days only | Yes | Yes (`GetTimes`) |
 | Time to read one restaurant | Not measured here | 3.2-5.4 s, three requests | 1.0-3.5 s, one request | Public detail + GraphQL plans/times |
@@ -44,8 +44,9 @@ What follows from this:
 
 1. **The gap is courses and booking**, not photos, phone or address. Filling those
    for a Tabelog restaurant would add almost nothing.
-2. **A restaurant found only on TableCheck has no address or phone.** There a proven
-   Hot Pepper page helps.
+2. **A restaurant found only on TableCheck has everything but ratings and hours.** The first
+   count read its booking page (3 of 8 with courses, no address or phone). The shop page
+   gives both, and six Roppongi shops read from it all had courses and a phone.
 3. **Reading a full second page costs seconds.** It cannot happen for all ten
    candidates before Muse chooses.
 
@@ -66,8 +67,8 @@ for a course (`name`, `meal`, `price_jpy`, `summary`, `photo_url`, `url`) and a 
 | With prices known, a drinks plan could become the recommended course | Drinks with separately ordered food do not count as a course |
 | A lunch-only course from another platform could be picked for dinner | The name decides the meal, by one rule for all three |
 
-A TableCheck "course" can be a seat reservation only, so the count in the table above
-overstates how many of its restaurants sell a meal.
+On the TableCheck booking page a "course" could be a seat reservation only. The shop page
+does not list those.
 
 ## Rules
 

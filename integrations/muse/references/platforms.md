@@ -31,7 +31,8 @@ what to say about them, and how to book a place there.
 
 - For each `also_on` page run `booking-check --url <url> --date <date> --time <time> --people <n>`.
 - Keep the answers apart: full on one platform and free on another are both true.
-- TableCheck lists times. Hot Pepper only shows whether the day is open, so say that the time
+- TableCheck lists times, except where `times_status` is `times_not_shown`: say the time is
+  unconfirmed and give `form_url`. Hot Pepper only shows whether the day is open, so say that the time
   is unconfirmed.
 - Price, course and cancellation terms belong to the platform that sells them. Never mix them.
 - No `also_on` means no proven match. Offer no page that only has a similar name.

@@ -336,15 +336,15 @@ def _clean(s: str | None) -> str:
 
 
 def fetch(url: str, locale: str = "tw") -> str:
-    """Fetch a public Ikyu page via offscreen Chrome CDP (Akamai-protected origin)."""
-    sess = browser_http.get_session(headless=False)
+    """Fetch a public Ikyu page via headless transport."""
+    sess = browser_http.get_session(headless=True)
     return sess.navigate_html(url, wait_ms=3500)
 
 
 def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = None) -> dict:
     """Execute a read-only GraphQL query against restaurant.ikyu.com/api/v2/graphql."""
     origin_url = canonical_url(restaurant_id) if restaurant_id else f"{BASE}/"
-    sess = browser_http.get_session(headless=False)
+    sess = browser_http.get_session(headless=True)
     status, text = sess.fetch_text(
         origin_url,
         GRAPHQL_URL,
@@ -359,7 +359,7 @@ def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = No
 
 def fetch_suggestions(query_text: str) -> dict:
     """Fetch Ikyu keyword suggestions JSON from /api/v2/t/suggestions."""
-    sess = browser_http.get_session(headless=False)
+    sess = browser_http.get_session(headless=True)
     url = f"{BASE}/api/v2/t/suggestions?{urllib.parse.urlencode({'q': query_text})}"
     status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
     if status >= 400:
@@ -439,22 +439,41 @@ def _format_address(addr) -> str | None:
     return None
 
 
-def _extract_photos(data: dict, page: str) -> list[str]:
+def _extract_photos(data: dict, page: str, vid: str | None = None) -> list[str]:
     photos: list[str] = []
+    seen_bases: set[str] = set()
+
+    def _add(raw_url: object) -> None:
+        if not isinstance(raw_url, str):
+            return
+        url = htmlmod.unescape(raw_url).strip()
+        if not url.startswith("https://"):
+            return
+        base = url.split("?", 1)[0]
+        if base in seen_bases:
+            return
+        seen_bases.add(base)
+        photos.append(url)
+
     img = data.get("image")
-    if isinstance(img, str) and img.startswith("https://"):
-        photos.append(img)
+    if isinstance(img, str):
+        _add(img)
     elif isinstance(img, list):
         for item in img:
-            url = item.get("url") if isinstance(item, dict) else item
-            if isinstance(url, str) and url.startswith("https://") and url not in photos:
-                photos.append(url)
-    elif isinstance(img, dict) and isinstance(img.get("url"), str) and img["url"].startswith("https://"):
-        photos.append(img["url"])
+            _add(item.get("url") if isinstance(item, dict) else item)
+    elif isinstance(img, dict):
+        _add(img.get("url"))
 
     for m in re.findall(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page, re.I):
-        if m.startswith("https://") and m not in photos:
-            photos.append(m)
+        _add(m)
+
+    if vid:
+        pattern = rf'https://restaurant\.img-ikyu\.com/rsDatas/[^"\'\s<>]*?/r{re.escape(vid)}/[^"\'\s<>]*?\.(?:jpg|jpeg|webp|png)'
+        for m in re.findall(pattern, page, re.I):
+            _add(m)
+    if not photos:
+        for m in re.findall(r'https://restaurant\.img-ikyu\.com/rsDatas/[^"\'\s<>]+?\.(?:jpg|jpeg|webp|png)', page, re.I):
+            _add(m)
     return photos[:8]
 
 
@@ -522,10 +541,88 @@ def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
         geo = data.get("geo") or {}
         if isinstance(geo, dict) and geo.get("latitude") is not None and geo.get("longitude") is not None:
             info["geo"] = {"lat": geo["latitude"], "lng": geo["longitude"]}
-        photos = _extract_photos(data, page)
+        photos = _extract_photos(data, page, vid)
         info["hero_photo_urls"] = photos
         info["hero_photo_url"] = photos[0] if photos else None
         break
+
+    if not info["hero_photo_urls"]:
+        photos = _extract_photos({}, page, vid)
+        info["hero_photo_urls"] = photos
+        info["hero_photo_url"] = photos[0] if photos else None
+
+    if info["rating"] is None or info["reviews"] is None:
+        m_rate = re.search(r"([0-5]\.\d{1,2})\s*[-ー－]\s*[^(<]{1,20}\((\d[\d,]*)件\)", _clean(page))
+        if m_rate:
+            if info["rating"] is None:
+                info["rating"] = float(m_rate.group(1))
+            if info["reviews"] is None:
+                info["reviews"] = int(m_rate.group(2).replace(",", ""))
+        elif vid:
+            m_link = re.search(rf'href=["\']/{re.escape(vid)}/reviews/?["\'][^>]*>(.*?)</a>', page, re.S | re.I)
+            if m_link:
+                text = _clean(m_link.group(1))
+                rm = re.search(r"([0-5]\.\d{1,2})", text)
+                cm = re.search(r"(\d[\d,]*)\s*件", text)
+                if info["rating"] is None and rm:
+                    info["rating"] = float(rm.group(1))
+                if info["reviews"] is None and cm:
+                    info["reviews"] = int(cm.group(1).replace(",", ""))
+
+    sections: dict[str, str] = {}
+    for sm in re.finditer(r"<h3[^>]*>([^<]+)</h3>\s*<div[^>]*>(.*?)</section>", page, re.S | re.I):
+        k, v = _clean(sm.group(1)), _clean(sm.group(2))
+        if k and v and k not in sections:
+            sections[k] = v
+
+    if not info["name"] and sections.get("名前"):
+        info["name"] = sections["名前"]
+    if not info["address"] and sections.get("住所"):
+        info["address"] = sections["住所"]
+    if not info["telephone"] and sections.get("電話番号"):
+        pm = re.search(r"0\d{1,4}-\d{1,4}-\d{3,4}", sections["電話番号"])
+        info["telephone"] = pm.group(0) if pm else sections["電話番号"]
+    if not info["price_range"]:
+        pr_m = re.search(r'itemProp=["\']priceRange["\'][^>]+content=["\']([^"\']+)["\']', page, re.I)
+        if pr_m:
+            info["price_range"] = _clean(pr_m.group(1)) or None
+            info["budget"] = info["price_range"]
+    if not info["cuisine"]:
+        cu_m = re.search(r'itemProp=["\']servesCuisine["\'][^>]*>(.*?)</', page, re.S | re.I)
+        if cu_m:
+            info["cuisine"] = _clean(cu_m.group(1)) or None
+    if not info["geo"]:
+        lat_m = re.search(r'itemProp=["\']latitude["\'][^>]+content=["\']([^"\']+)["\']', page, re.I)
+        lng_m = re.search(r'itemProp=["\']longitude["\'][^>]+content=["\']([^"\']+)["\']', page, re.I)
+        if lat_m and lng_m:
+            try:
+                info["geo"] = {"lat": float(lat_m.group(1)), "lng": float(lng_m.group(1))}
+            except ValueError:
+                pass
+    if sections.get("アクセス"):
+        info["access"] = sections["アクセス"]
+    if sections.get("営業時間"):
+        info["hours"] = sections["営業時間"]
+    if sections.get("定休日"):
+        info["closed"] = sections["定休日"]
+    if sections.get("お支払い"):
+        info["payment_methods"] = sections["お支払い"]
+    if sections.get("サービス料・チャージ"):
+        info["service_charge_note"] = sections["サービス料・チャージ"]
+    if sections.get("座席"):
+        info["seats"] = sections["座席"]
+        if "個室" in sections["座席"]:
+            info["private_room"] = sections["座席"]
+    if sections.get("喫煙可否"):
+        info["non_smoking"] = sections["喫煙可否"]
+    if sections.get("お子様の同伴"):
+        info["children"] = sections["お子様の同伴"]
+    if sections.get("ドレスコード・服装") and sections["ドレスコード・服装"] != "なし":
+        info["dress_code"] = sections["ドレスコード・服装"]
+    if sections.get("キャンセル料"):
+        info["cancel_policy"] = sections["キャンセル料"]
+    if sections.get("店舗注意事項"):
+        info["house_rules"] = [sections["店舗注意事項"]]
 
     if not info["name"]:
         title_m = re.search(r"<title>(.*?)</title>", page, re.S | re.I)

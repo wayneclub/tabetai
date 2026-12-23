@@ -364,6 +364,7 @@ def parse_web_detail(page: str, url: str) -> dict:
         "hero_photo_urls": [],
         "courses": [],
         "menu": [],
+        "reviews_recent": [],
         "online_booking": True,
         "checked_at": checked_at,
         "_directory_only": True,
@@ -393,7 +394,63 @@ def parse_web_detail(page: str, url: str) -> dict:
         geo = data.get("geo") or {}
         if isinstance(geo, dict) and geo.get("latitude") is not None and geo.get("longitude") is not None:
             info["geo"] = {"lat": geo["latitude"], "lng": geo["longitude"]}
+        agg = data.get("aggregateRating") or {}
+        if isinstance(agg, dict):
+            if agg.get("ratingValue") is not None:
+                try:
+                    info["rating"] = float(agg["ratingValue"])
+                except (TypeError, ValueError):
+                    pass
+            if agg.get("reviewCount") is not None:
+                try:
+                    info["reviews"] = int(str(agg["reviewCount"]).replace(",", ""))
+                except (TypeError, ValueError):
+                    pass
+        recent: list[dict] = []
+        for rev in data.get("review") or []:
+            if not isinstance(rev, dict):
+                continue
+            body = _clean(rev.get("reviewBody"))
+            if not body:
+                continue
+            author = rev.get("author")
+            author_name = _clean(author.get("name")) if isinstance(author, dict) else _clean(author) if isinstance(author, str) else None
+            rr = rev.get("reviewRating")
+            rval = rr.get("ratingValue") if isinstance(rr, dict) else None
+            recent.append({
+                "author": author_name or None,
+                "date": rev.get("datePublished"),
+                "rating": rval,
+                "excerpt": body[:240],
+            })
+            if len(recent) >= 5:
+                break
+        info["reviews_recent"] = recent
         break
+
+    table: dict[str, str] = {}
+    for tm in re.finditer(r"<tr[^>]*>\s*<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", page, re.S | re.I):
+        k, v = _clean(tm.group(1)), _clean(tm.group(2))
+        if k and v and v not in ("－", "-", "―") and k not in table:
+            table[k] = v
+    if not info["address"] and table.get("住所"):
+        info["address"] = table["住所"]
+    info["access"] = table.get("アクセス")
+    info["hours"] = table.get("営業時間")
+    info["closed"] = table.get("定休日")
+    if not info["budget"]:
+        info["budget"] = table.get("予算詳細") or table.get("予算")
+        info["budget_dinner"] = info["budget"]
+    info["seats"] = table.get("総席数")
+    info["private_room"] = table.get("個室")
+    info["non_smoking"] = table.get("禁煙・喫煙")
+    info["counter"] = table.get("カウンター")
+    info["children"] = table.get("お子様連れ")
+    if table.get("料金備考"):
+        info["service_charge_note"] = table["料金備考"]
+    pay_parts = [f"{k}: {table[k]}" for k in ("クレジットカード", "電子マネー", "QRコード決済") if table.get(k)]
+    if pay_parts:
+        info["payment_methods"] = " / ".join(pay_parts)
 
     if not info["name"]:
         tm = re.search(r"<title>(.*?)</title>", page, re.S | re.I)
