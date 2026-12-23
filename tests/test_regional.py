@@ -25,6 +25,17 @@ def venue(i, genre, rating=3.6, reviews=180):
                 area_genre="Station / " + genre, rating=rating, reviews=reviews)
 
 
+class RequestedCuisineTest(TestCase):
+    def test_every_offered_cuisine_recognises_its_own_label(self):
+        features, aliases, _ = food_catalog()
+        for genre, label in {"gyutan": "牛舌, 郷土料理", "izakaya": "居酒屋 (酒館), 海鮮", "korean": "韓國料理",
+                             "nabe": "火鍋", "crab": "螃蟹", "teppanyaki": "鐵板燒", "churrasco": "巴西烤肉",
+                             "dessert": "甜點", "washoku": "日本料理", "ramen": "拉麵"}.items():
+            intent = FoodIntent(genre, features, aliases, {})
+            self.assertTrue(intent.matches({"area_genre": f"仙台車站 1m / {label}"}), genre)
+            self.assertFalse(intent.matches({"area_genre": "仙台車站 1m / 中國菜"}), genre)
+
+
 class RegionalTest(TestCase):
     def pipeline(self, selector=None, assist=None, **overrides):
         self.queries = []
