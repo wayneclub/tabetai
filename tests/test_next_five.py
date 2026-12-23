@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_host_latency as base
+from tabetai.application import card_assist
 from tabetai.application.host_exchange import RunFailed, check_reply, finish, next_cards
 from tabetai.application.recommendation import recommend
 from tabetai.presentation.muse.compare import _write_compare
@@ -71,6 +72,13 @@ class NextFiveTest(PassCase):
         host = Host(lambda d: list(range(d["count"])))
         result, read = self.run_pass(host)
         decision = host.asked["decision"]
+        self.assertIn("scan in list order", decision["task"])
+        self.assertIn("stop at `count`", decision["task"])
+        self.assertNotIn("best first", decision["task"])
+        # The program matched these labels already, so only the others need judging.
+        self.assertIn("A category equal to `genre` already fits: take it without checking", decision["task"])
+        self.assertNotIn("check every place", decision["task"])
+        self.assertIn("With `needs`, check every place", card_assist.TASK_NEEDS)
         self.assertEqual((len(decision["candidates"]), decision["count"], decision["show"]), (20, 10, 5))
         self.assertEqual(sorted(read), list(range(1, 8)))
         self.assertNotIn("text", host.asked)

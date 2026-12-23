@@ -22,7 +22,7 @@ def host_flow(command, env, args, root):
     time.sleep(args.delay)
     ids = args.ids or [c["id"] for c in decision["candidates"][:decision["count"]]]
     chosen = {c["id"]: c for c in decision["candidates"]}
-    reply = {"selection": ids, "summaries": {str(i): "測試" for i in ids if chosen[i]["reviews_sample"]}}
+    reply = {"selection": ids, "summaries": {str(i): "測試" for i in ids[:decision["show"]] if chosen[i].get("reviews_sample")}}
     cli = command[:3] + ["finish", "--dir", str(root / "exchange")]
     sent = time.monotonic()
     done = subprocess.run(cli, input=json.dumps(reply), cwd=REPO, env=env, capture_output=True, text=True, timeout=60)

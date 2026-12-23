@@ -75,11 +75,11 @@ TASK = ("Decide now from this file alone. No web search, no other files or tools
 # One ranking serves both sets of cards, so the host never chooses twice.
 TASK_TEN = TASK.replace(
     "selection: exactly `count` candidate ids, best first, fitting what the user asked for. ",
-    "selection: up to `count` candidate ids, best first, fitting what the user asked for. "
-    "The first `show` appear now and the rest when the user wants more. Give at least `least`, then leave out "
-    "any that do not fit. Category `unclear` means the program could not match the labels: judge from area_genre "
-    "and name. Never pick a place that does not serve the requested food or a close alternative, whatever its "
-    "rating. Candidates without reviews_sample are not read yet and are just as eligible. ").replace(
+    "selection: scan in list order. Keep matching ids in that order and stop at `count`. Do not re-rank. "
+    "A category equal to `genre` already fits: take it without checking. Check only the others, by area_genre and "
+    "available dish evidence, and skip one that does not fit, whatever its rating. "
+    "Hold close alternatives for gaps unless the user wants a mix. Unread places remain eligible. "
+    "Return at least `least` ids. Only the first `show` appear now. ").replace(
     "for each selected id that has reviews_sample", "for each of the first `show` ids that has reviews_sample").replace(
     "listed under the selected candidates", "listed under the first `show` candidates")
 BY_DISH = (
@@ -89,8 +89,8 @@ BY_DISH = (
     "allergy also when the shared broth or sauce conflicts. Nothing found is not proof of safety.")
 TASK_NEEDS = (
     " `needs` is what the user cannot or will not eat, or wants. `saved` entries may be old or about someone else: use "
-    "them only if they apply now. " + BY_DISH + " Candidates without `dishes` are unread: never leave them out by name "
-    "alone, rank them after read ones that fit. Their dishes are checked before they are shown, and the last ones "
+    "them only if they apply now. With `needs`, check every place, also one whose category fits. " + BY_DISH + " Candidates without `dishes` are unread: never leave them out by name "
+    "alone. For dietary needs, check read places first, then unread ones in list order. Their dishes are checked before they are shown, and the last ones "
     "are spares, so give as many as `count` when you can.")
 TASK_CHECK = (
     " These places were chosen before their dishes were known. " + BY_DISH + " Also leave out a place whose dishes show "

@@ -71,9 +71,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-How to choose: you judge what fits, not the program. Judge by `dishes`, never by the name alone,
-because one place sells many dishes. Leave out what does not fit the request or the user's diet, then order by the requested cuisine,
-rating with enough reviews, and distance. Use alternatives only when originals are few or weak.
+Follow the printed selection order and stopping rule. Use dish evidence when available.
 Do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2
