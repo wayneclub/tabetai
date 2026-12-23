@@ -420,6 +420,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     # drink-only never counts as food). any = single batch as before.
     # Keep the image queue available for the final five on large text batches.
     early_photos = None if (combined or chosen) and len(pool) > args.limit + (2 if combined else 0) else prepare_photos
+    # The leading places are nearly always chosen. A spare gets photos once it is.
+    leading = {r["url"] for r in pool[:args.limit]}
 
     # Menus on a page already in the user's language need no host translation,
     # so they load while the host decides. A meal filter needs them up front.
@@ -437,7 +439,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                 reuse = {"detail": detail} if detail is not None else {}
                 if menus_can_wait and not r.get("category_unclear"):
                     reuse["defer_courses"] = True
-                info = catalog.enrich_shortlist(r, args.locale, on_photos=early_photos, **reuse)
+                photos_now = None if combined and r["url"] not in leading else early_photos
+                info = catalog.enrich_shortlist(r, args.locale, on_photos=photos_now, **reuse)
                 if not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
                     # All online courses are already present. Do not request
                     # a separate a-la-carte menu just to decorate these cards.
@@ -446,8 +449,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                 elif not menus_can_wait or r.get("category_unclear"):
                     info = {**info, **catalog.menus(r, args.locale, info),
                             "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu"}
-                if early_photos:
-                    early_photos(card_photos(info, r.get("photo_url")))
+                if photos_now:
+                    photos_now(card_photos(info, r.get("photo_url")))
                 return info
             phased = getattr(catalog, "enrich_for_ranking", None)
             if callable(phased) and callable(getattr(catalog, "menus", None)):

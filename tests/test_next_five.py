@@ -43,7 +43,8 @@ class Host:
 
 
 class PassCase(TestCase):
-    def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None, **options):
+    def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None,
+                 prepare_photos=None, **options):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         read = []
@@ -63,7 +64,8 @@ class PassCase(TestCase):
                 patch.object(catalog, "recommendation_photos", return_value={}):
             result = recommend(args, selector=(lambda _: self.fail("extra call")) if chosen is None else None,
                                assist=host, catalog=catalog, render_card=_render_card,
-                               write_compare=_write_compare, chosen=chosen, first_rank=first_rank)
+                               write_compare=_write_compare, chosen=chosen, first_rank=first_rank,
+                               prepare_photos=prepare_photos)
         return result, read
 
 
@@ -250,6 +252,18 @@ class SparesTest(PassCase):
         self.assertEqual([r["name"] for r in result["restaurants"]], ["Shop 1", "Shop 2", "Shop 3"])
         self.assertNotIn(13, read)
         self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 13"])
+
+    def test_spares_get_photos_only_when_they_are_chosen(self):
+        def photographed(pick):
+            prepared = []
+            detail = lambda args: {**base.OverlapTest.detail(args),
+                                   "hero_photo_urls": [args.url + f"{n}.jpg" for n in range(5)]}
+            _, read = self.run_pass(Host(pick), detail=detail, prepare_photos=prepared.append)
+            self.assertEqual(sorted(read), list(range(1, 8)))
+            return {int(url.rsplit("/", 2)[1]) for urls in prepared for url in urls}
+
+        self.assertEqual(photographed(lambda d: list(range(10))), {1, 2, 3, 4, 5})
+        self.assertEqual(photographed(lambda d: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10]), {1, 2, 3, 4, 5, 6})
 
     def test_host_answers_at_once_only_when_nothing_needs_judging(self):
         def task(**options):
