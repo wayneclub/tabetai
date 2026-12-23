@@ -1240,6 +1240,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     ]
     matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
     requires_card = any(m.get("requires_card") for m in menus)
+    cancel_rules = [m["rule"] for m in menus if m.get("rule")]
     feedback = large_party_feedback(people, slots)
     return {
         "provider": "tablecheck",
@@ -1256,9 +1257,17 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "form": {
             "plans": menus,
             "requires_card": requires_card,
+            "cancel_policy": cancel_rules[0] if cancel_rules else None,
             "login_required": False,
             "guest_booking_supported": True,
             "guest_fields": ["first_name", "last_name", "email", "phone"],
+            "manage_booking": {
+                "change_supported": True,
+                "cancel_supported": True,
+                "entry": "confirmation_email_link",
+                "login_required": False,
+                "note": "Use the reservation link in the TableCheck confirmation email to view, change, or cancel.",
+            },
         },
         "note": "Pre-check only: nothing was booked. TableCheck supports guest booking at form_url (card may be required for certain courses).",
     }

@@ -1221,6 +1221,13 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
             "cancel_policy": cancel_policies[0] if cancel_policies else None,
             "login_required": True,
             "guest_booking_supported": False,
+            "manage_booking": {
+                "change_supported": True,
+                "cancel_supported": True,
+                "url": f"{BASE}/me/reservations",
+                "login_required": True,
+                "note": "Log in to Ikyu at /me/reservations to view, change, or cancel.",
+            },
         },
         "note": "Pre-check only: nothing was booked. Log in inside Muse browser at form_url to submit.",
     }

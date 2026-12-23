@@ -45,5 +45,5 @@ what to say about them, and how to book a place there.
 - Tabelog login, guest booking and V points do not apply.
 - Until the user says it is booked, say that nothing is booked. Then ask for date, time and booking
   number, save the record, and offer the calendar event and reminder as usual.
-- Changing or cancelling happens on the same platform, with its confirmation email.
-- Waiting for seats works for TableCheck pages. Hot Pepper shows no times, so do not offer it there.
+- Changing or cancelling happens on the same platform: TableCheck via its confirmation email link, Ikyu via `https://restaurant.ikyu.com/me/reservations` (logged in), and Hot Pepper via `https://www.hotpepper.jp/CSP/yoyaku/` (logged in). Always check `cancel_policy` / `reserve_limits` from `booking-check` first, then run `bookings update` after completion.
+- Waiting for seats works for Tabelog, TableCheck, Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper shows no times, so do not offer time-slot watches there alone.

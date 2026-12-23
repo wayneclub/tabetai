@@ -848,6 +848,14 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
             "reserve_limits": [c["reserve_limit"] for c in course_list if c.get("reserve_limit")],
             "login_required": True,
             "guest_booking_supported": False,
+            "manage_booking": {
+                "change_supported": True,
+                "cancel_supported": True,
+                "url": f"{WEB_BASE}/CSP/yoyaku/",
+                "guide_url": f"{WEB_BASE}/yoyaku/guide/",
+                "login_required": True,
+                "note": "Log in with Recruit ID on Hot Pepper to view, change, or cancel.",
+            },
         },
         "note": note,
     }

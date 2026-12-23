@@ -207,8 +207,11 @@ may read a fresh code from the user's connected email and fill it in.
 - Check the change fee, the change deadline and whether the old booking is already in its
   cancellation-fee period. If a fee cannot be read, say so.
 - In old → new, include the Japanese note. If the old booking had a course, flag course → seat-only.
-- On the Japanese site open the booking record and look for 予約変更. A guest booking
+- On Tabelog's Japanese site open the booking record and look for 予約変更. A guest booking
   opens with booking number, email link and phone number, without an account.
+- On TableCheck open the confirmation email's reservation link to view, change, or cancel (no account needed).
+- On Ikyu open `https://restaurant.ikyu.com/me/reservations` (logged in) to view, change, or cancel; check `cancel_policy` from `booking-check`.
+- On Hot Pepper log in with Recruit ID at `https://www.hotpepper.jp/CSP/yoyaku/` to view, change, or cancel; check `reserve_limits` from `booking-check`.
 - With a change entry, edit in one pass. Without one, verify the number of the new booking
   before cancelling the old one, and verify the cancellation too.
 - If the new booking fails, the old one stands. If only the cancellation fails,
