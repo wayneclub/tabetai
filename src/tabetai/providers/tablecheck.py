@@ -14,6 +14,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
+from tabetai.domain.values import budget_low
 from tabetai.domain.venue import distance_m
 from tabetai.providers.places import CAPITALS, PLACES, locate
 from tabetai.providers.tabelog_areas import PREFECTURES, area_path
@@ -954,6 +955,21 @@ class TableCheckCatalog:
                 r for r in rows
                 if r.get("budget_lunch_low") is None or r["budget_lunch_low"] <= query.max_lunch_budget
             ]
+        if query.budget_min is not None or query.budget_max is not None:
+            filtered = []
+            for r in rows:
+                val = r.get("budget_lunch_low") if query.meal == "lunch" else (
+                    budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low")
+                )
+                if val is not None:
+                    if query.budget_min is not None and val < query.budget_min:
+                        continue
+                    if query.budget_max is not None and val > query.budget_max:
+                        continue
+                filtered.append(r)
+            rows = filtered
+        if query.sort == "low_price":
+            rows.sort(key=lambda r: (budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low") or 10**9))
         rows = rows[: query.limit]
         if query.vacancy_date:
             people = int(query.people or 2)
@@ -1169,6 +1185,18 @@ def search(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         locale=getattr(args, "locale", "tw"),
         min_rating=getattr(args, "min_rating", None),
         max_lunch_budget=getattr(args, "max_lunch_budget", None),
+        budget_min=getattr(args, "budget_min", None),
+        budget_max=getattr(args, "budget_max", None),
+        meal=getattr(args, "meal", None),
+        private_room=bool(getattr(args, "private_room", False)),
+        non_smoking=getattr(args, "non_smoking", None),
+        counter=bool(getattr(args, "counter", False)),
+        kid_friendly=bool(getattr(args, "kid_friendly", False)),
+        ayce_food=bool(getattr(args, "ayce_food", False)),
+        ayce_drink=bool(getattr(args, "ayce_drink", False)),
+        card_accepted=bool(getattr(args, "card_accepted", False)),
+        scene=getattr(args, "scene", None),
+        sort=getattr(args, "sort", None),
     )
     if not cat.supports_search:
         session_note = (

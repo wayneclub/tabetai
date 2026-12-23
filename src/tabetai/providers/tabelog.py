@@ -142,9 +142,28 @@ def search(args):
     if getattr(args, "max_lunch_budget", None):
         results = [r for r in results
                    if (budget_low(r.get("budget_lunch")) or 10**9) <= args.max_lunch_budget]
+    bmin = getattr(args, "budget_min", None)
+    bmax = getattr(args, "budget_max", None)
+    meal = getattr(args, "meal", None)
+    if bmin is not None or bmax is not None:
+        filtered = []
+        for r in results:
+            val = budget_low(r.get("budget_lunch")) if meal == "lunch" else (
+                budget_low(r.get("budget_dinner")) or budget_low(r.get("budget_lunch"))
+            )
+            if val is not None:
+                if bmin is not None and val < bmin:
+                    continue
+                if bmax is not None and val > bmax:
+                    continue
+            filtered.append(r)
+        results = filtered
     for r in results:
         r["budget_lunch_low"] = budget_low(r.get("budget_lunch"))
-    results.sort(key=lambda r: -(r["rating"] or 0))
+    if getattr(args, "sort", None) == "low_price":
+        results.sort(key=lambda r: (budget_low(r.get("budget_dinner")) or budget_low(r.get("budget_lunch")) or 10**9))
+    else:
+        results.sort(key=lambda r: -(r["rating"] or 0))
     has_next = bool(re.search(r"""<a\b[^>]*(?:rel=["']next["']|c-pagination__arrow--next)""",
                               pages[-1], re.I))
     return {"query": params, "area_path": apath, "has_next": has_next, "parsed": total, "kept": len(results),
