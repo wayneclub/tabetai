@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+SUPPORTED_LOCALES = ("tw", "en", "kr", "cn", "th")
+
 
 @dataclass(frozen=True)
 class SearchQuery:
@@ -29,6 +31,35 @@ class SearchQuery:
     ayce_drink: bool = False
     card_accepted: bool = False
     scene: str | None = None
+
+    @classmethod
+    def from_args(cls, args) -> "SearchQuery":
+        """Build a normalized SearchQuery from CLI/handler argparse Namespace."""
+        return cls(
+            area=getattr(args, "area", None),
+            keyword=getattr(args, "keyword", None),
+            genre=getattr(args, "genre", None),
+            vacancy_date=getattr(args, "vacancy_date", None),
+            vacancy_time=getattr(args, "vacancy_time", None),
+            people=getattr(args, "people", None),
+            pages=getattr(args, "pages", 1),
+            limit=getattr(args, "limit", 10),
+            locale=getattr(args, "locale", "tw"),
+            min_rating=getattr(args, "min_rating", None),
+            max_lunch_budget=getattr(args, "max_lunch_budget", None),
+            budget_min=getattr(args, "budget_min", None),
+            budget_max=getattr(args, "budget_max", None),
+            meal=getattr(args, "meal", None),
+            private_room=bool(getattr(args, "private_room", False)),
+            non_smoking=getattr(args, "non_smoking", None),
+            counter=bool(getattr(args, "counter", False)),
+            kid_friendly=bool(getattr(args, "kid_friendly", False)),
+            ayce_food=bool(getattr(args, "ayce_food", False)),
+            ayce_drink=bool(getattr(args, "ayce_drink", False)),
+            card_accepted=bool(getattr(args, "card_accepted", False)),
+            scene=getattr(args, "scene", None),
+            sort=getattr(args, "sort", None),
+        )
 
 
 class Catalog(Protocol):

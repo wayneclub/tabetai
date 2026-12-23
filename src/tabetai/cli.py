@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id
 from tabetai.localization.i18n import DEFAULT_LANG
-from tabetai.ports.catalog import SearchQuery
+from tabetai.ports.catalog import SUPPORTED_LOCALES, SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.cooldown import Cooldown, failure, wait
 from tabetai.providers.tabelog_areas import require_one_place
@@ -42,7 +42,7 @@ def main():
     s.add_argument("--scene", choices=["date", "business", "family", "anniversary", "friends", "solo", "group"])
     s.add_argument("--sort", help="provider sort preference (e.g. rating, low_price, distance)")
     s.add_argument("--provider", default="tabelog", choices=registry.names(), help="catalog provider (default: tabelog)")
-    s.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    s.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     snapshot = s.add_mutually_exclusive_group()
     snapshot.add_argument("--snapshot", metavar="FILE", help="read a recent local directory snapshot only")
     snapshot.add_argument("--save-snapshot", metavar="FILE", help="save a live directory search for later local use")
@@ -50,18 +50,18 @@ def main():
     d = sub.add_parser("detail", help="one restaurant in detail")
     d.add_argument("--url", required=True, help="restaurant URL (the url from search results)")
     d.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
-    d.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    d.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
     c = sub.add_parser("card", help="info-card material: courses/photos/reviews/menu")
     c.add_argument("--url", required=True)
     c.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     c.add_argument("--reviews", type=int, default=3)
-    c.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    c.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
     g = sub.add_parser("gallery", help="fetch photos only for a selected restaurant")
     g.add_argument("--url", required=True)
     g.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
-    g.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    g.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
     rc = sub.add_parser("recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary")
     rc.add_argument("--provider", default="tabelog", choices=registry.names(), help="catalog provider (default: tabelog)")
@@ -123,7 +123,7 @@ def main():
     rc.add_argument("--avoid", help="ingredients the user does not eat (dislike, not allergy), comma-separated (e.g. beef,lamb,pork,fish; aliases in several languages accepted): places built around them are penalized and flagged, courses avoiding them preferred, Japanese booking note attached; not mentioned = off")
     rc.add_argument("--allergy", help="user allergens, comma-separated (e.g. shrimp,peanut; aliases in several languages accepted): detects the ingredient in menu/courses or category risk such as seafood restaurants, card warning plus Japanese booking note; not mentioned = not detected")
     rc.add_argument("--review-summaries", help="review-summaries JSON file (optional; injected while generating cards)")
-    rc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    rc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     rc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language (restaurant/course names stay original)")
 
     rs = sub.add_parser("render-summaries", help="inject review-summary JSON into generated cards")
@@ -165,7 +165,7 @@ def main():
     v.add_argument("--people", type=int, default=2)
     v.add_argument("--days", type=int, choices=range(1, 8), default=1,
                    help="check up to seven days for the selected restaurant")
-    v.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    v.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     v.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
 
 
@@ -185,7 +185,7 @@ def main():
 
     wl = sub.add_parser("waitlist", help="seat watchlist: add/list/check/remove (check is plain-HTTP availability only; on opening, book immediately under the user's upfront authorization, then notify)")
     wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
-    wl.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    wl.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     wsub = wl.add_subparsers(dest="wait_cmd", required=True)
     wa = wsub.add_parser("add"); wa.add_argument("--name", required=True); wa.add_argument("--url"); wa.add_argument("--area"); wa.add_argument("--date", required=True); wa.add_argument("--time"); wa.add_argument("--people", type=int, default=2); wa.add_argument("--plan"); wa.add_argument("--note")
     wsub.add_parser("list")
@@ -202,7 +202,7 @@ def main():
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
     pw.add_argument("--genre", type=cuisine_id, help="same value as the coming `recommend`")
     pw.add_argument("--keyword", help="same value as the coming `recommend`")
-    pw.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    pw.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
     wt = sub.add_parser("wait", help="after a request limit: sleep up to 60 s until requests are allowed again")
     wt.add_argument("--provider", default="tabelog", choices=registry.names(), help="provider that sent the limit (default: tabelog)")
@@ -252,7 +252,7 @@ def main():
     bc.add_argument("--time", help="HH:MM")
     bc.add_argument("--people", type=int, default=2)
     bc.add_argument("--plan-id", help="course plan id (default: seat-only)")
-    bc.add_argument("--locale", default="tw", choices=["tw", "en", "kr", "cn", "th"])
+    bc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     bc.add_argument("--provider", default=None, choices=registry.names(), help="catalog provider (auto-detected from URL)")
     bc_src = bc.add_mutually_exclusive_group()
     bc_src.add_argument("--cookie-file", help="local cookie file from the user's own session, only to report login state; never stored")

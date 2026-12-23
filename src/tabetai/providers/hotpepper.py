@@ -8,7 +8,7 @@ import urllib.parse
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.values import large_party_feedback
+from tabetai.domain.values import clean_html as _clean, large_party_feedback, utc_now_iso as _utc_now_iso
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 from tabetai.providers.places import locate
@@ -162,14 +162,6 @@ def describe_calendar_mark(mark: str | None) -> tuple[str, str]:
     if key in _CALENDAR_MARKS:
         return _CALENDAR_MARKS[key]
     return ("unknown", "日曆沒有這天的資料，是否有位未確認")
-
-
-def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-
-def _clean(s: str | None) -> str:
-    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
 def fetch_web(url: str, locale: str = "tw") -> str:
@@ -774,31 +766,7 @@ def create_catalog(**kwargs) -> VenueCatalog:
 def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     """CLI-compatible search entrypoint using live Hot Pepper web."""
     cat = catalog or HotPepperCatalog()
-    query = SearchQuery(
-        area=getattr(args, "area", None),
-        keyword=getattr(args, "keyword", None),
-        genre=getattr(args, "genre", None),
-        vacancy_date=getattr(args, "vacancy_date", None),
-        vacancy_time=getattr(args, "vacancy_time", None),
-        people=getattr(args, "people", None),
-        pages=getattr(args, "pages", 1),
-        limit=getattr(args, "limit", 10),
-        locale=getattr(args, "locale", "tw"),
-        min_rating=getattr(args, "min_rating", None),
-        max_lunch_budget=getattr(args, "max_lunch_budget", None),
-        budget_min=getattr(args, "budget_min", None),
-        budget_max=getattr(args, "budget_max", None),
-        meal=getattr(args, "meal", None),
-        private_room=bool(getattr(args, "private_room", False)),
-        non_smoking=getattr(args, "non_smoking", None),
-        counter=bool(getattr(args, "counter", False)),
-        kid_friendly=bool(getattr(args, "kid_friendly", False)),
-        ayce_food=bool(getattr(args, "ayce_food", False)),
-        ayce_drink=bool(getattr(args, "ayce_drink", False)),
-        card_accepted=bool(getattr(args, "card_accepted", False)),
-        scene=getattr(args, "scene", None),
-        sort=getattr(args, "sort", None),
-    )
+    query = SearchQuery.from_args(args)
     try:
         rows = cat.search(query)
     except UnsupportedLookupError as error:

@@ -37,13 +37,13 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from tabetai.domain.values import large_party_feedback  # re-exported
+from tabetai.ports.catalog import SUPPORTED_LOCALES as LOCALES
 from tabetai.providers.points import _cookie_header
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 MAX_BYTES = 4 * 1024 * 1024
-LOCALES = ("tw", "en", "kr", "cn", "th")
 
 
 class _NoRedirect(HTTPRedirectHandler):

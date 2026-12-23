@@ -1,10 +1,56 @@
-"""Shared price and media helpers for normalized restaurant records."""
+"""Shared price, text, timestamp, and media helpers for normalized restaurant records."""
+from datetime import datetime, timezone
+import html as htmlmod
 import re
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 Z format."""
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def clean_html(text: str | None) -> str:
+    """Strip HTML tags, unescape entities, and collapse whitespace."""
+    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
 def budget_low(b):
     m = re.search(r"JPY\s*([\d,]+)", b or "")
     return int(m.group(1).replace(",", "")) if m else None
+
+
+def filter_budget_range(rows: list[dict], *, budget_min: int | None = None,
+                        budget_max: int | None = None, meal: str | None = None) -> list[dict]:
+    """Filter normalized search rows by per-person budget_min/budget_max."""
+    if budget_min is None and budget_max is None:
+        return rows
+    out = []
+    for r in rows:
+        val = (
+            r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+            if meal == "lunch"
+            else budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+        )
+        if val is not None:
+            if budget_min is not None and val < budget_min:
+                continue
+            if budget_max is not None and val > budget_max:
+                continue
+        out.append(r)
+    return out
+
+
+def sort_by_low_price(rows: list[dict]) -> list[dict]:
+    """Sort normalized search rows ascending by lowest known dinner/lunch budget."""
+    return sorted(
+        rows,
+        key=lambda r: (
+            budget_low(r.get("budget_dinner"))
+            or r.get("budget_lunch_low")
+            or budget_low(r.get("budget_lunch"))
+            or 10**9
+        ),
+    )
 
 
 def _photo_key(u):

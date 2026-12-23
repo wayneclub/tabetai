@@ -14,7 +14,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.values import budget_low, large_party_feedback
+from tabetai.domain.values import budget_low, clean_html as _clean, filter_budget_range, large_party_feedback, sort_by_low_price, utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import distance_m
 from tabetai.providers.places import CAPITALS, PLACES, locate
 from tabetai.providers.tabelog_areas import PREFECTURES, area_path
@@ -86,10 +86,6 @@ class TableCheckAPIError(OSError):
                     pass
         elif status in (401, 403):
             self.payload["reason"] = "unauthorized"
-
-
-def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def _tc_locale(locale: str | None) -> str:
@@ -213,10 +209,6 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
         raise TableCheckAPIError(f"TableCheck API HTTP {status}", status=status) from err
     except (urllib.error.URLError, TimeoutError, ValueError) as err:
         raise TableCheckAPIError(f"TableCheck API request failed: {err}") from err
-
-
-def _clean(s: str | None) -> str:
-    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
 def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout: float = 25.0) -> str:
@@ -955,21 +947,9 @@ class TableCheckCatalog:
                 r for r in rows
                 if r.get("budget_lunch_low") is None or r["budget_lunch_low"] <= query.max_lunch_budget
             ]
-        if query.budget_min is not None or query.budget_max is not None:
-            filtered = []
-            for r in rows:
-                val = r.get("budget_lunch_low") if query.meal == "lunch" else (
-                    budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low")
-                )
-                if val is not None:
-                    if query.budget_min is not None and val < query.budget_min:
-                        continue
-                    if query.budget_max is not None and val > query.budget_max:
-                        continue
-                filtered.append(r)
-            rows = filtered
+        rows = filter_budget_range(rows, budget_min=query.budget_min, budget_max=query.budget_max, meal=query.meal)
         if query.sort == "low_price":
-            rows.sort(key=lambda r: (budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low") or 10**9))
+            rows = sort_by_low_price(rows)
         rows = rows[: query.limit]
         if query.vacancy_date:
             people = int(query.people or 2)
@@ -1173,31 +1153,7 @@ def create_catalog(**kwargs) -> VenueCatalog:
 def search(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     """CLI-compatible search entrypoint returning structured unsupported status when unconfigured."""
     cat = catalog or TableCheckCatalog()
-    query = SearchQuery(
-        area=getattr(args, "area", None),
-        keyword=getattr(args, "keyword", None),
-        genre=getattr(args, "genre", None),
-        vacancy_date=getattr(args, "vacancy_date", None),
-        vacancy_time=getattr(args, "vacancy_time", None),
-        people=getattr(args, "people", None),
-        pages=getattr(args, "pages", 1),
-        limit=getattr(args, "limit", 10),
-        locale=getattr(args, "locale", "tw"),
-        min_rating=getattr(args, "min_rating", None),
-        max_lunch_budget=getattr(args, "max_lunch_budget", None),
-        budget_min=getattr(args, "budget_min", None),
-        budget_max=getattr(args, "budget_max", None),
-        meal=getattr(args, "meal", None),
-        private_room=bool(getattr(args, "private_room", False)),
-        non_smoking=getattr(args, "non_smoking", None),
-        counter=bool(getattr(args, "counter", False)),
-        kid_friendly=bool(getattr(args, "kid_friendly", False)),
-        ayce_food=bool(getattr(args, "ayce_food", False)),
-        ayce_drink=bool(getattr(args, "ayce_drink", False)),
-        card_accepted=bool(getattr(args, "card_accepted", False)),
-        scene=getattr(args, "scene", None),
-        sort=getattr(args, "sort", None),
-    )
+    query = SearchQuery.from_args(args)
     if not cat.supports_search:
         session_note = (
             " A diner web session (TABETAI_TABLECHECK_WEB_TOKEN / _EMAIL+_PASSWORD) powers `detail` "

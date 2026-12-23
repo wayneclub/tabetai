@@ -12,7 +12,7 @@ from tabetai.providers.http import client
 from tabetai.domain.ranking import course_meal
 from tabetai.domain.signals import _online_booking
 from tabetai.providers.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
-from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restaurant_photos
+from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -142,26 +142,16 @@ def search(args):
     if getattr(args, "max_lunch_budget", None):
         results = [r for r in results
                    if (budget_low(r.get("budget_lunch")) or 10**9) <= args.max_lunch_budget]
-    bmin = getattr(args, "budget_min", None)
-    bmax = getattr(args, "budget_max", None)
-    meal = getattr(args, "meal", None)
-    if bmin is not None or bmax is not None:
-        filtered = []
-        for r in results:
-            val = budget_low(r.get("budget_lunch")) if meal == "lunch" else (
-                budget_low(r.get("budget_dinner")) or budget_low(r.get("budget_lunch"))
-            )
-            if val is not None:
-                if bmin is not None and val < bmin:
-                    continue
-                if bmax is not None and val > bmax:
-                    continue
-            filtered.append(r)
-        results = filtered
+    results = filter_budget_range(
+        results,
+        budget_min=getattr(args, "budget_min", None),
+        budget_max=getattr(args, "budget_max", None),
+        meal=getattr(args, "meal", None),
+    )
     for r in results:
         r["budget_lunch_low"] = budget_low(r.get("budget_lunch"))
     if getattr(args, "sort", None) == "low_price":
-        results.sort(key=lambda r: (budget_low(r.get("budget_dinner")) or budget_low(r.get("budget_lunch")) or 10**9))
+        results = sort_by_low_price(results)
     else:
         results.sort(key=lambda r: -(r["rating"] or 0))
     has_next = bool(re.search(r"""<a\b[^>]*(?:rel=["']next["']|c-pagination__arrow--next)""",
