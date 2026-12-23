@@ -31,7 +31,8 @@ what to say about them, and how to book a place there.
 ## The same place elsewhere
 
 - Compare once with `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n>`.
-  Add `--name <name>`: other platforms can then answer while Tabelog is limited.
+  Add `--summary <summary>` for a recommended place, else `--name <name>`: other platforms can then
+  answer while Tabelog is limited.
   Use proven pages only. Recheck the chosen seller alone before booking.
 - `identity.confirmed: false` means the place was found by name alone. Show its address and ask
   whether it is the right one before booking.

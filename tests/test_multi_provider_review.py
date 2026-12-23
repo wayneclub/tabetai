@@ -232,3 +232,89 @@ class PackedListTest(TestCase):
             self.assertEqual(len(catalog._request("https://example.test/", {}, 5)["shops"]), 500)
         self.assertEqual(sent, ["gzip"])
         self.assertEqual(len(tablecheck._body(Reply(gzip.compress(plain)), 100)), 100)
+
+
+class LiveComparisonFindingsTest(TestCase):
+    """Each case was a wrong answer about a real restaurant."""
+
+    def check(self, seats, courses, **overrides):
+        from tabetai.providers.adapters import booking
+
+        def slots(rst_id, date, people, locale="tw", plan_id=None, seat_only=True):
+            return [{"time": t, "form_url": None} for t in (seats if seat_only else courses)]
+
+        args = Namespace(**{"url": None, "id": "1", **WHEN, **overrides})
+        with patch.object(booking, "vacancy_slots", side_effect=slots) as read, \
+                patch.object(booking, "vacancy_dates", return_value=[]):
+            return booking.booking_check(args), read.call_count
+
+    def test_a_course_only_place_is_not_full(self):
+        for seats, courses, free, needed, reads in (
+            ([], ["18:00", "19:00"], True, True, 2),
+            (["19:00"], ["19:00"], True, False, 1),
+            (["18:00"], ["18:00", "19:00"], True, True, 2),
+            (["18:00"], ["18:00"], False, False, 2),
+        ):
+            found, count = self.check(seats, courses)
+            self.assertEqual((found["slot_available"], found.get("course_required", False), count), (free, needed, reads))
+        found, _ = self.check([], ["19:00"], time=None)
+        self.assertEqual((len(found["slots"]), found["course_required"]), (1, True))
+
+    def test_a_watch_asks_before_taking_a_course(self):
+        both = {"a": {"course_required": True, "form_url": "a"}, "b": {"form_url": "b"}}
+        for providers, action, url in ((both, "book_immediately_then_notify", "b"),
+                                       ({"a": both["a"]}, "ask_user_to_choose_course", "a")):
+            with TemporaryDirectory() as tmp:
+                base = dict(file=str(Path(tmp) / "w.json"), index=None, plan=None, note=None, provider=None, also="all")
+                entry = dict(name="架空亭", url="u", **WHEN)
+                waitlist(Namespace(wait_cmd="add", **base, **entry), check_availability=None)
+                answers = {"available_providers": list(providers), "providers": providers}
+                row = waitlist(Namespace(wait_cmd="check", **base, **entry), check_availability=None,
+                               check_also=lambda *_, found=answers: found)["results"][0]
+            self.assertEqual((row["available"], row["action"], row["booking_url"]), (True, action, url))
+
+    def test_afternoon_tea_is_not_dinner(self):
+        from tabetai.domain.course_rules import exclusion
+
+        tea = {"name": "TEA", "meal": "teatime"}
+        self.assertEqual([exclusion(tea, None, t, 2) for t in ("11:30", "15:00", "19:00")], ["meal", None, "meal"])
+
+    def test_a_joined_name_is_searched_again_by_its_japanese_part(self):
+        from tabetai.application.integration.booking_compare import _find_match
+
+        asked = []
+
+        def search(query):
+            asked.append(query.keyword)
+            return [{"url": "u", **target}] if query.keyword == "カクウ テイ" else []
+
+        target = {"name": "KAKU / TEI カクウ / テイ", "address": FACTS["address"], "geo": PIN, "telephone": "0311112222"}
+        self.assertEqual(_find_match(target, Mock(spec=["search"], search=search), "銀座", "tw")["url"], "u")
+        self.assertEqual(asked, [target["name"], "カクウ テイ"])
+
+    def test_facts_read_earlier_still_prove_the_place(self):
+        states = HonestStatesTest()
+        for facts, matched in ((FACTS, True), ({**FACTS, "geo": {"lat": 34.7, "lng": 135.5}}, False)):
+            seller, _ = states.seller("架空亭")
+            seller[0].search.side_effect = lambda query: [{"name": "架空亭", "url": "https://seller.example/0", "geo": PIN}]
+            main = Mock(spec=["search", "detail"])
+            main.detail.side_effect = refused(429)
+            args = Namespace(url="https://tabelog.com/x", place={"name": "架空亭", **facts}, **WHEN)
+            providers = {"tabelog": (main, None), "seller": seller}
+            if matched:
+                found = compare_booking(args, providers=providers)
+                self.assertEqual(found["identity"], {"confirmed": True, "source": "earlier_read"})
+                self.assertEqual(found["available_providers"], ["seller"])
+            else:
+                with self.assertRaises(OSError):
+                    compare_booking(args, providers=providers)
+
+    def test_a_watch_remembers_which_restaurant_it_is(self):
+        with TemporaryDirectory() as tmp:
+            base = dict(file=str(Path(tmp) / "w.json"), index=None, plan=None, note=None, provider=None, also="all")
+            entry = dict(name="架空亭", url="u", **WHEN)
+            waitlist(Namespace(wait_cmd="add", **base, **entry), check_availability=None)
+            answers = {"providers": {}, "identity": {"confirmed": True}, "venue": {"name": "架空亭", **FACTS, "offers": []}}
+            waitlist(Namespace(wait_cmd="check", **base, **entry), check_availability=None, check_also=lambda *_: answers)
+            saved = json.loads(Path(base["file"]).read_text(encoding="utf-8"))["waitlist"][0]["place"]
+        self.assertEqual(saved, {"name": "架空亭", **FACTS})

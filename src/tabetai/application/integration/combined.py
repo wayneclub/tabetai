@@ -42,6 +42,9 @@ def _state(error):
     return {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
 
 
+IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address")
+
+
 def identity(row, info):
     """What proves which restaurant this is, from its list row and its page."""
     place = {
@@ -49,7 +52,7 @@ def identity(row, info):
         "geo": info.get("geo") or row.get("geo"),
         "telephone": info.get("telephone") or row.get("telephone"),
     }
-    for key in ("branch", "floor", "ward", "venue_alias", "name_ja", "address"):
+    for key in IDENTITY[3:]:
         place[key] = info.get(key) or row.get(key)
     return place
 

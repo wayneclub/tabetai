@@ -30,6 +30,8 @@ def exclusion(plan, day, clock, people):
         # A window that ends before it starts runs past midnight.
         if not (start <= clock <= end if start <= end else clock >= start or clock <= end):
             return "hours"
+        if meal == "teatime" and not "13:00" <= clock < "18:00":
+            return "meal"
         if meal in ("lunch", "dinner") and meal != ("lunch" if clock < "16:00" else "dinner"):
             return "meal"
     return None

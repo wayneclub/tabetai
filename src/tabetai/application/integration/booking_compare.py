@@ -1,5 +1,6 @@
 """Cross-provider single-venue booking availability and plan comparison."""
 
+import re
 from argparse import Namespace
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
@@ -23,7 +24,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "read_failed") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "read_failed", "course_required") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -45,11 +46,24 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
     }
 
 
+def _keywords(target):
+    """The name, then its Japanese part when a page joins two spellings: no list has both together."""
+    name = next(iter(names(target)), target["name"])
+    words = name.split()
+    japanese = " ".join(w for w in words if re.search(r"[぀-ヿ㐀-鿿]", w))
+    joined = japanese and re.search(r"[A-Za-z]{2}", name) and japanese != name
+    return [name, japanese] if joined else [name]
+
+
 def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None:
-    query = SearchQuery(area=area, keyword=next(iter(names(target)), target["name"]), locale=locale, limit=5)
     lookup = getattr(cat, "venue_candidates", None)
-    rows = lookup(target, query) if callable(lookup) else cat.search(query)
-    return confirmed_match(target, rows, cat, locale, identity_limit=5)
+    for keyword in _keywords(target):
+        query = SearchQuery(area=area, keyword=keyword, locale=locale, limit=5)
+        rows = lookup(target, query) if callable(lookup) else cat.search(query)
+        match = confirmed_match(target, rows, cat, locale, identity_limit=5)
+        if match or rows or callable(lookup):  # a second search is only for a name nobody lists
+            return match
+    return None
 
 
 def _stand_in(name, area, providers, primary, locale):
@@ -112,17 +126,19 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
         try:
             info = primary_cat.detail(url, locale)
         except (OSError, RuntimeError) as error:
-            found = _stand_in(name, area, providers, primary, locale)
+            failure, known = error, getattr(args, "place", None)
+            # Facts read earlier still prove the same restaurant. A name alone does not.
+            found = (None, known) if known else _stand_in(name, area, providers, primary, locale)
             if not found:
                 raise
-            (lead, info), failure = found, error
+            lead, info = found
         target = {
             "name": info.get("name") or name,
             "address": info.get("address"),
             "telephone": info.get("telephone"),
             "geo": info.get("geo"),
         }
-        primary_url = info.get("url") or url if lead == primary else info["url"]
+        primary_url = info.get("url") or url
     else:
         rows = primary_cat.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5))
         if not rows:
@@ -237,6 +253,10 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                     slots=[], slot_available=None, date_available=None, availability_status=observed["state"]
                 )
         records[name] = source
+    if lead is None:
+        lead = next(iter(records), None)
+        if lead is None:
+            raise failure
     main = records.pop(lead)
     data = combine(main, records.values())
     for name in records.keys() - data["sources"].keys():
@@ -261,8 +281,8 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                 "note": f"The {primary} page could not be read. This place was found on {lead} by name alone. "
                 "Show the user its address and ask whether it is the right one before any booking.",
             }
-            if failure
-            else {"confirmed": True, "source": primary}
+            if failure and not getattr(args, "place", None)
+            else {"confirmed": True, "source": "earlier_read" if failure else primary}
         ),
         "venue": {**target, **data},
         "date": args.date,

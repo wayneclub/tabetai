@@ -1243,6 +1243,8 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "slot_available": bool(matched) if wanted else None,
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
+        **({"course_required": True} if slots and not plan_id and plans["courses"] and not plans["seat_only_plans"]
+           else {}),
         "form_url": form_url,
         **({} if plans_read else {"read_failed": ["courses"]}),
         "form": {

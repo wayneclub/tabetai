@@ -2,6 +2,7 @@
 
 import argparse
 
+from tabetai.application.integration.combined import IDENTITY
 from tabetai.storage.workspace import data_file, load_json, save_json
 
 from .selection import _remove_unique
@@ -34,8 +35,12 @@ def _compared(compared, entry):
         **({"unchecked_providers": unchecked} if unchecked else {}),
     }
     if available:
+        # Seats alone are what the user agreed to, so a seller with them comes first.
+        available = sorted(available, key=lambda name: bool((providers.get(name) or {}).get("course_required")))
+        first = providers.get(available[0]) or {}
         found.update(
-            booking_url=(providers.get(available[0]) or {}).get("form_url") or entry.get("url"),
+            course_required=bool(first.get("course_required")),
+            booking_url=first.get("form_url") or entry.get("url"),
             available_providers=available,
         )
         if (compared.get("identity") or {}).get("confirmed", True):
@@ -133,7 +138,11 @@ def waitlist(
                 continue
             try:
                 if x.get("also") == "all" and check_also is not None:
-                    r = _compared(check_also(x, args.locale), x)
+                    compared = check_also(x, args.locale)
+                    r = _compared(compared, x)
+                    if (compared.get("identity") or {}).get("confirmed") and compared.get("venue"):
+                        # The next check can then prove the restaurant without its first page.
+                        x["place"] = {k: compared["venue"][k] for k in IDENTITY if compared["venue"].get(k)}
                 else:
                     r = check_availability(
                         argparse.Namespace(
@@ -170,7 +179,9 @@ def waitlist(
                     "availability_status": r["availability_status"],
                     "availability_reason": r["availability_reason"],
                     "booking_url": r.get("booking_url"),
-                    "action": "book_immediately_then_notify"
+                    "action": "ask_user_to_choose_course"
+                    if r["available"] and r.get("course_required") and x.get("plan") in (None, "seat_only")
+                    else "book_immediately_then_notify"
                     if r["available"]
                     else "ask_user_to_confirm_place"
                     if r["availability_reason"] == "place_not_confirmed"
@@ -185,7 +196,8 @@ def waitlist(
             "results": results,
             "note": "Availability only — this check never books. Under the "
             "user's upfront waitlist authorization, book immediately "
-            "when available:true without re-confirming, then notify; "
+            "without re-confirming when action says so, then notify. "
+            "An action that starts with ask_user needs the user first; "
             "close the watch with waitlist remove after "
             "booking/expiry.",
         }

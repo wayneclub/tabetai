@@ -706,6 +706,10 @@ class TabelogCatalog:
         info["data_sources"] = {"courses": course_source, "reviews": "overview_sample" if sampled else "review_list"}
         return info
 
+    def identity(self, venue: dict, locale: str) -> dict:
+        """Lists carry no position or phone, so the page says which restaurant a row is."""
+        return self.detail(venue["url"], locale)
+
     def courses(self, venue: dict, locale: str) -> list[dict]:
         """The full course list, when the restaurant page shows only a part."""
         return parse_courses(fetch(_rst_base(venue["url"], locale) + "party/", locale))

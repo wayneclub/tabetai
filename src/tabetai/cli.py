@@ -106,10 +106,22 @@ def main():
                 time=entry.get("time"),
                 people=entry.get("people") or 2,
                 locale=locale,
+                place=entry.get("place"),
             )
             return compare_booking(sub, providers=registry.booking_sources(primary), primary=primary)
 
-        return waitlist(options, check_availability=check_availability,
+        def _check(entry):
+            """Seats that need a course are not what a seat-only watch agreed to."""
+            result = check_availability(entry)
+            provider = _provider(entry)
+            if result.get("available") and entry.url and provider.supports("booking-check"):
+                try:
+                    result["course_required"] = provider.booking_check(entry).get("course_required", False)
+                except OSError:
+                    pass  # The booking step checks the plan again.
+            return result
+
+        return waitlist(options, check_availability=_check,
                         check_also=_check_also, describe_failure=failure)
 
     def _success_card(options):
@@ -132,6 +144,10 @@ def main():
         if getattr(options, "also", None) == "all":
             from tabetai.application.integration.booking_compare import compare_booking
             primary = _provider(options).name
+            if options.summary and options.url:
+                rows = json.loads(options.summary.read_text(encoding="utf-8"))
+                rows = rows["restaurants"] + rows["more_restaurants"]
+                options.place = next((r.get("place") for r in rows if r["url"] == options.url), None)
 
             lookup = None
             if os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":

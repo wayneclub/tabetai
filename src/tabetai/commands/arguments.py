@@ -639,6 +639,11 @@ def add_accounts(sub):
     bc.add_argument("--id", help="restaurant id")
     bc.add_argument("--name", help="restaurant name (used with --also all when --url is omitted)")
     bc.add_argument("--area", help="area name (helps match across providers)")
+    bc.add_argument(
+        "--summary",
+        type=Path,
+        help="recommend summary with this --url: with --also all, other providers can answer while its own is limited",
+    )
     bc.add_argument("--allergy", help="local allergy checks on compared plans only")
     bc.add_argument("--avoid", help="local ingredient checks on compared plans only")
     bc.add_argument("--no-raw", action="store_true", help="check compared plans for raw food locally")

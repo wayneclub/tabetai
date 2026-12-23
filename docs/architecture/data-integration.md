@@ -219,6 +219,11 @@ measured latency. Four sellers can each run a check. Lookup, identity and adapte
 requests mean this is not a four-HTTP-request ceiling. Recheck the selected seller
 before proceeding. A paused or refused source supplies no new availability evidence.
 
+Tabelog is asked for seats alone first. Without one, it is asked again for seats with a course,
+marked `course_required`. A watch agreed to seats only, so its `action` then asks the user.
+If the picked page cannot be read, `place` from the recommendation (`--summary`) or an earlier
+waiting-list check still proves the others. A place found by name alone is `identity.confirmed: false`.
+
 ## Reading offers
 
 `domain/course_rules.py` applies known party, weekday, date, time and meal

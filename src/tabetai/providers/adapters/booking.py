@@ -199,12 +199,27 @@ def booking_check(args):
             raise
         return unknown("failed", "calendar_http_400")
     wanted = getattr(args, "time", None)
-    slot = next((s for s in slots if s["time"] == wanted), None) if wanted else None
+
+    def at(rows):
+        return next((s for s in rows if s["time"] == wanted), None) if wanted else None
+
+    slot, course_required = at(slots), False
+    if not plan_id and not (slot if wanted else slots):
+        # Seats without a course come first. No such seat does not mean full: many places sell courses only.
+        try:
+            with_course = vacancy_slots(rst_id, args.date, people, locale, seat_only=False)
+        except HTTPError as error:
+            if error.code != 400:
+                raise
+            return unknown("failed", "calendar_http_400")
+        if at(with_course) if wanted else with_course:
+            slots, slot, course_required = with_course, at(with_course), True
     result = {
         "rst_id": rst_id, "date": args.date, "time": wanted,
         "people": people, "plan_id": plan_id,
         "slots": slots,
         "slot_available": bool(slot) if wanted else None,
+        **({"course_required": True} if course_required else {}),
         "form_url": (slot or {}).get("form_url"),
         "note": ("Plain-HTTP pre-check only: nothing was booked. Auth "
                  "(SSO/email code), card/3D Secure and the final submit "
