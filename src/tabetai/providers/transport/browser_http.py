@@ -5,6 +5,7 @@ Hot Pepper uses ``fetch_plain``. Only Ikyu still needs ``BrowserSession``.
 import atexit
 import base64
 import gzip
+import hashlib
 import http.client
 import json
 import os
@@ -28,20 +29,69 @@ except ImportError:
 
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()
+_CURL_CALL_LOCK = threading.Lock()
 _HOST_STATE_LOCK = threading.Lock()
 _HOST_NEXT_START: dict[str, float] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
-_MIN_INTERVAL_S = 0.25
+_MIN_INTERVAL_S = 0.5
 _MAX_BODY = 8 * 1024 * 1024
 
 
 def _cache_ttl(url: str) -> float:
     if "ajaxCalendar" in url or "reservable" in url or "graphql" in url:
         return 90.0
-    if "/search" in url or "doBasic" in url:
+    if "/search" in url or "doBasic" in url or "/api/v2/restaurants" in url or "/api/v2/t/suggestions" in url:
         return 300.0
     return 900.0
+
+
+def _disk_cache_path(key: str) -> str:
+    base = os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai/http")
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return os.path.join(base, "browser", digest)
+
+
+def _cache_get(url: str) -> str | None:
+    now_mono = time.monotonic()
+    with _HOST_STATE_LOCK:
+        cached = _MEM_CACHE.get(url)
+        if cached and cached[0] > now_mono:
+            return cached[1]
+    if os.environ.get("TABETAI_NO_CACHE") == "1":
+        return None
+    try:
+        path = _disk_cache_path(url)
+        with open(path, "rb") as f:
+            head, _, body = f.read().partition(b"\n")
+        expires = float(head)
+        if expires > time.time():
+            text = body.decode("utf-8", "replace")
+            remaining = max(0.0, expires - time.time())
+            with _HOST_STATE_LOCK:
+                _MEM_CACHE[url] = (time.monotonic() + remaining, text)
+            return text
+    except Exception:
+        pass
+    return None
+
+
+def _cache_put(url: str, text: str) -> None:
+    ttl = _cache_ttl(url)
+    with _HOST_STATE_LOCK:
+        _MEM_CACHE[url] = (time.monotonic() + ttl, text)
+    if os.environ.get("TABETAI_NO_CACHE") == "1":
+        return
+    try:
+        path = _disk_cache_path(url)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(f"{time.time() + ttl}\n".encode("ascii"))
+            f.write(text.encode("utf-8", "replace"))
+        os.replace(tmp, path)
+    except Exception:
+        pass
 
 
 def _pace_and_check_host(url: str) -> str:
@@ -332,18 +382,17 @@ class BrowserSession:
 
     def navigate_html(self, url: str, *, wait_ms: int = 3000) -> str:
         """Fetch rendered/public HTML via curl_cffi (pure HTTP, cached & paced) or Chrome CDP fallback."""
-        now = time.monotonic()
-        with _HOST_STATE_LOCK:
-            cached = _MEM_CACHE.get(url)
-            if cached and cached[0] > now:
-                return cached[1]
+        cached = _cache_get(url)
+        if cached is not None:
+            return cached
         curl_sess = _get_curl_session()
         if curl_sess is not None:
             host = _pace_and_check_host(url)
-            resp = curl_sess.get(url, timeout=self._timeout)
+            with _CURL_CALL_LOCK:
+                resp = curl_sess.get(url, timeout=self._timeout)
             _raise_for_status(host, url, int(resp.status_code), resp.headers.get("Retry-After"))
-            with _HOST_STATE_LOCK:
-                _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), resp.text)
+            if int(resp.status_code) == 200:
+                _cache_put(url, resp.text)
             return resp.text
         with self._lock:
             self._open(url, wait_ms)
@@ -352,8 +401,7 @@ class BrowserSession:
                 {"expression": "document.documentElement.outerHTML", "returnByValue": True},
             )
             text = (res.get("result") or {}).get("value") or ""
-            with _HOST_STATE_LOCK:
-                _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
+            _cache_put(url, text)
             return text
 
     def _open(self, url: str, wait_ms: int) -> None:
@@ -380,6 +428,11 @@ class BrowserSession:
         wait_ms: int = 2500,
     ) -> tuple[int, str]:
         """Execute a same-origin request via curl_cffi (pure HTTP, paced) or Chrome CDP fallback."""
+        cacheable = method.upper() == "GET" and body is None
+        if cacheable:
+            cached = _cache_get(target_url)
+            if cached is not None:
+                return 200, cached
         curl_sess = _get_curl_session()
         if curl_sess is not None:
             host = _pace_and_check_host(target_url)
@@ -387,18 +440,21 @@ class BrowserSession:
             req_headers = {
                 "Origin": origin,
                 "Referer": origin_url,
-                "X-Requested-With": "XMLHttpRequest",
                 **(headers or {}),
             }
-            resp = curl_sess.request(
-                method,
-                target_url,
-                headers=req_headers,
-                data=body,
-                timeout=self._timeout,
-            )
-            _raise_for_status(host, target_url, int(resp.status_code), resp.headers.get("Retry-After"))
-            return int(resp.status_code), resp.text
+            with _CURL_CALL_LOCK:
+                resp = curl_sess.request(
+                    method,
+                    target_url,
+                    headers=req_headers,
+                    data=body,
+                    timeout=self._timeout,
+                )
+            status = int(resp.status_code)
+            _raise_for_status(host, target_url, status, resp.headers.get("Retry-After"))
+            if cacheable and status == 200:
+                _cache_put(target_url, resp.text)
+            return status, resp.text
         with self._lock:
             self._ensure_started()
             if self._origin != "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url)):
@@ -426,8 +482,12 @@ class BrowserSession:
             if not val:
                 raise RuntimeError(f"Browser fetch returned empty result for {target_url}")
             parsed = json.loads(val)
-            _raise_for_status(host, target_url, int(parsed.get("status", 0)), parsed.get("retry"))
-            return int(parsed.get("status", 0)), str(parsed.get("text", ""))
+            status = int(parsed.get("status", 0))
+            _raise_for_status(host, target_url, status, parsed.get("retry"))
+            text = str(parsed.get("text", ""))
+            if cacheable and status == 200:
+                _cache_put(target_url, text)
+            return status, text
 
     def close(self) -> None:
         if self._sock is not None:

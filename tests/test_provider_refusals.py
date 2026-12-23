@@ -129,6 +129,32 @@ class CurlRefusalTest(Offline):
         result = self.command("detail", "--url", IKYU)
         self.assertEqual((result["status"], result["retry"], len(self.requests)), (403, "user", 1))
 
+    def test_browser_http_caches_get_on_disk_and_omits_xhr_header(self):
+        seen_headers = []
+        calls = []
+
+        class Session:
+            def request(self, method, url, headers=None, **_):
+                calls.append((method, url))
+                seen_headers.append(dict(headers or {}))
+                return argparse.Namespace(status_code=200, text='{"ok": true}', headers={})
+
+        url = "https://restaurant.ikyu.com/api/v2/t/suggestions?q=ginza"
+        with patch.object(browser_http, "_get_curl_session", return_value=Session()):
+            sess = browser_http.BrowserSession()
+            self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
+            browser_http._MEM_CACHE.clear()
+            self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn("X-Requested-With", seen_headers[0])
+
+        # TABETAI_NO_CACHE=1 bypasses the disk cache
+        with patch.dict("os.environ", {"TABETAI_NO_CACHE": "1"}), \
+                patch.object(browser_http, "_get_curl_session", return_value=Session()):
+            browser_http._MEM_CACHE.clear()
+            self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
+        self.assertEqual(len(calls), 2)
+
     def test_a_broken_course_page_keeps_the_rest_and_is_named(self):
         self.answer(lambda url: (500, "") if "/course/" in url else (200, SHOP))
         result = self.command("detail", "--url", HOTPEPPER)
