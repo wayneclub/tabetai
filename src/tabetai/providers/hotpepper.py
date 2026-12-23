@@ -518,6 +518,58 @@ def _results_only(page: str) -> str:
     return re.split(r'<div[^>]+class="recommendWrap', blocks[1] if len(blocks) > 1 else page)[0]
 
 
+_HP_BUDGET_STEPS = (501, 1001, 1501, 2001, 3001, 4001, 5001, 7001, 10001, 15001, 20001, 30001)
+_HP_SCENES = {
+    "date": "sit1",
+    "friends": "sit3",
+    "family": "sit4",
+    "business": "sit5",
+    "solo": "sit6",
+    "group": "sit8",
+    "anniversary": "sit10",
+}
+
+
+def _hp_search_params(query: SearchQuery) -> list[tuple[str, str]]:
+    """Build real Hot Pepper /CSP/psh010/doBasic filter parameters."""
+    params: list[tuple[str, str]] = []
+    if query.budget_min is not None:
+        step = max((s for s in _HP_BUDGET_STEPS if s <= query.budget_min), default=_HP_BUDGET_STEPS[0])
+        params.append(("CBF", str(step)))
+    bmax = query.budget_max if query.budget_max is not None else query.max_lunch_budget
+    if bmax is not None:
+        step = min((s for s in _HP_BUDGET_STEPS if s >= bmax), default=_HP_BUDGET_STEPS[-1])
+        params.append(("CBT", str(step)))
+    if query.meal == "lunch" or (query.max_lunch_budget is not None and not query.meal):
+        params.append(("SLB", "1"))
+    elif query.meal == "dinner":
+        params.append(("SLB", "0"))
+    if query.non_smoking is True:
+        params.append(("SMK", "1"))
+    elif query.non_smoking is False:
+        params.append(("SMK", "3"))
+    for enabled, code in (
+        (query.ayce_drink, "U002"),
+        (query.ayce_food, "U003"),
+        (query.private_room, "U004"),
+        (query.counter, "U033"),
+        (query.card_accepted, "U012"),
+    ):
+        if enabled:
+            params.append(("FCS", code))
+    if query.scene and query.scene in _HP_SCENES:
+        params.append(("SIT", _HP_SCENES[query.scene]))
+    elif query.kid_friendly:
+        params.append(("SIT", "sit4"))
+    if query.vacancy_date:
+        params.append(("RDT", query.vacancy_date.replace("-", "")[:8]))
+        if query.people:
+            params.append(("RPN", str(int(query.people))))
+        if query.vacancy_time:
+            params.append(("RTM", query.vacancy_time.replace(":", "")[:4]))
+    return params
+
+
 class HotPepperCatalog:
     """Read-only Hot Pepper Gourmet adapter implementing VenueCatalog."""
 
@@ -547,22 +599,38 @@ class HotPepperCatalog:
     def booking_link(url: str, locale: str = "tw") -> str | None:
         return booking_url(url, locale)
 
-    def _list(self, code: str, words: list[str], locale: str, count: int) -> list[dict]:
-        url = f"{WEB_BASE}/{code}/"
-        if words:
-            fields = dict(zip(("SA", "MA", "SMA"), code.split("/")))
-            url = f"{WEB_BASE}/CSP/psh010/doBasic?" + urllib.parse.urlencode({"FWT": " ".join(words), **fields})
+    def _list(
+        self,
+        code: str,
+        words: list[str],
+        locale: str,
+        count: int,
+        *,
+        extra_params: list[tuple[str, str]] = (),
+        page: int = 1,
+    ) -> list[dict]:
+        url = f"{WEB_BASE}/{code}/" + (f"bgn{page}/" if page > 1 else "")
+        if words or extra_params:
+            fields = list(zip(("SA", "MA", "SMA"), code.split("/")))
+            pairs: list[tuple[str, str]] = []
+            if words:
+                pairs.append(("FWT", " ".join(words)))
+            pairs.extend(fields)
+            pairs.extend(extra_params)
+            url = f"{WEB_BASE}/CSP/psh010/doBasic?" + urllib.parse.urlencode(pairs)
         return parse_web_search(self._web_fetch(url, locale), limit=count)
 
     def search(self, query: SearchQuery) -> list[dict]:
         count = max(1, min(int(query.limit or 10), 100))
         code, place, self.area_searched = _resolve_area(query.area)
         words = [t for t in (japanese_word(query.keyword), japanese_word(query.genre)) if t]
-        rows = self._list(code, [place, *words] if place else words, query.locale, count)
+        extra = _hp_search_params(query)
+        page = max(1, int(query.start_page or 1))
+        rows = self._list(code, [place, *words] if place else words, query.locale, count, extra_params=extra, page=page)
         if place and not rows:  # no shop mentions the place: look across the prefecture, and say so
             self.area_searched = {"name": PREFECTURES[area_path(query.area).split("/")[0]][0],
                                   "wider_than_asked": True}
-            rows = self._list(code, words, query.locale, count)
+            rows = self._list(code, words, query.locale, count, extra_params=extra, page=page)
 
         if query.vacancy_date:
             people = int(query.people or 2)
@@ -713,6 +781,18 @@ def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         locale=getattr(args, "locale", "tw"),
         min_rating=getattr(args, "min_rating", None),
         max_lunch_budget=getattr(args, "max_lunch_budget", None),
+        budget_min=getattr(args, "budget_min", None),
+        budget_max=getattr(args, "budget_max", None),
+        meal=getattr(args, "meal", None),
+        private_room=bool(getattr(args, "private_room", False)),
+        non_smoking=getattr(args, "non_smoking", None),
+        counter=bool(getattr(args, "counter", False)),
+        kid_friendly=bool(getattr(args, "kid_friendly", False)),
+        ayce_food=bool(getattr(args, "ayce_food", False)),
+        ayce_drink=bool(getattr(args, "ayce_drink", False)),
+        card_accepted=bool(getattr(args, "card_accepted", False)),
+        scene=getattr(args, "scene", None),
+        sort=getattr(args, "sort", None),
     )
     try:
         rows = cat.search(query)

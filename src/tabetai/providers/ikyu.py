@@ -10,6 +10,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import japanese_word
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
+from tabetai.providers.places import locate
 
 BASE = "https://restaurant.ikyu.com"
 ALLOWED_HOSTS = {"restaurant.ikyu.com"}
@@ -364,6 +365,21 @@ def fetch_suggestions(query_text: str) -> dict:
     status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
     if status >= 400:
         raise OSError(f"Ikyu suggestions HTTP {status}")
+    return json.loads(text) if text.strip() else {}
+
+
+def fetch_restaurants(input_data: dict, *, start: int = 0, end: int = 20) -> dict:
+    """Fetch Ikyu filtered restaurant list JSON from /api/v2/restaurants."""
+    sess = browser_http.get_session(headless=True)
+    qs = urllib.parse.urlencode({
+        "from": start,
+        "to": end,
+        "input": json.dumps(input_data, ensure_ascii=False),
+    })
+    url = f"{BASE}/api/v2/restaurants?{qs}"
+    status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
+    if status >= 400:
+        raise OSError(f"Ikyu restaurants HTTP {status}")
     return json.loads(text) if text.strip() else {}
 
 
@@ -786,16 +802,138 @@ def parse_search(page: str, *, limit: int = 10, locale: str = "tw") -> list[dict
     return rows
 
 
+_IKYU_SCENES = {
+    "anniversary": ["93"],
+    "business": ["129"],
+}
+_IKYU_SORTS = {
+    "rating": "REVIEW",
+    "low_price": "LOW_PRICE",
+    "distance": "DISTANCE",
+    "recommend": "RECOMMEND",
+}
+
+
+def _fmt_price_range(r: dict | None) -> str | None:
+    if not isinstance(r, dict):
+        return None
+    lo, hi = r.get("lower"), r.get("upper")
+    if lo is not None and hi is not None:
+        return f"{lo:,}円〜{hi:,}円"
+    if lo is not None:
+        return f"{lo:,}円〜"
+    if hi is not None:
+        return f"〜{hi:,}円"
+    return None
+
+
+def _build_restaurants_input(query: SearchQuery) -> dict:
+    """Build strict SearchRestaurants input payload for /api/v2/restaurants."""
+    inp: dict = {
+        "childUses": ["PRE_SCHOOLERS"] if query.kid_friendly else [],
+        "drinkTagIds": [],
+        "excludeRestaurantIds": [],
+        "foodTagIds": [],
+        "genreCodes": [],
+        "genreFeatureIds": [],
+        "genreTagIds": [],
+        "includeRestaurantIds": [],
+        "isLastMinutePromotion": False,
+        "isPointUp": False,
+        "isTimesale": False,
+        "minimumAreaCodes": [],
+        "sceneFeatureIds": _IKYU_SCENES.get(query.scene, []) if query.scene else [],
+        "sceneTagIds": [],
+        "seatTypes": [
+            *(["PRIVATE_ROOM", "SEMI_PRIVATE_ROOM"] if query.private_room else []),
+            *(["COUNTER"] if query.counter else []),
+        ],
+        "smallAreaCodes": [],
+    }
+    place = locate(query.area) if query.area else None
+    if place and place.point:
+        inp["coordinate"] = {"latitude": place.point[0], "longitude": place.point[1]}
+        inp["radius"] = 3
+    kw_parts = [t for t in (query.keyword, japanese_word(query.genre)) if t]
+    if kw_parts:
+        inp["keyword"] = " ".join(kw_parts)
+        inp["keywordSearchMode"] = "FREE"
+    if query.non_smoking is not None:
+        inp["smokingAllowed"] = not query.non_smoking
+    if query.ayce_food:
+        inp["buffet"] = True
+    if query.ayce_drink:
+        inp["freeFlow"] = True
+    if query.card_accepted:
+        inp["cardPaymentAvailable"] = True
+    if query.budget_min is not None:
+        inp["lowerBoundPrice"] = int(query.budget_min)
+    bmax = query.budget_max if query.budget_max is not None else query.max_lunch_budget
+    if bmax is not None:
+        inp["upperBoundPrice"] = int(bmax)
+    if query.vacancy_date:
+        inp["visitDate"] = query.vacancy_date
+        if query.people:
+            inp["visitorsCount"] = int(query.people)
+    if query.sort and query.sort in _IKYU_SORTS:
+        inp["sortOrder"] = _IKYU_SORTS[query.sort]
+    return inp
+
+
+def _normalize_restaurant_edge(edge: dict, query: SearchQuery, checked_at: str) -> dict | None:
+    node = edge.get("node") if isinstance(edge, dict) else None
+    if not isinstance(node, dict):
+        return None
+    vid = str(node.get("restaurantId") or "").strip()
+    name = _clean(node.get("name"))
+    if not vid or not name:
+        return None
+    canon = canonical_url(vid)
+    area = (node.get("area") or {}).get("displayName")
+    genre = (node.get("genre") or {}).get("displayName")
+    rating_obj = node.get("rating") or {}
+    count = rating_obj.get("totalCount")
+    score = rating_obj.get("totalValue")
+    lunch_r = node.get("lunchReferencePriceRange") or {}
+    dinner_r = node.get("dinnerReferencePriceRange") or {}
+    photos = [
+        img["url"] for img in (node.get("images") or [])
+        if isinstance(img, dict) and isinstance(img.get("url"), str) and img["url"].startswith("https://")
+    ][:5]
+    return {
+        "provider": "ikyu",
+        "id": vid,
+        "provider_id": f"ikyu:{vid}",
+        "name": name,
+        "url": canon,
+        "booking_url": booking_url(vid, query.locale, date=query.vacancy_date, time=query.vacancy_time, people=query.people),
+        "area_genre": " / ".join(p for p in (area, genre) if p) or None,
+        "rating": float(score) if score and count else None,
+        "reviews": int(count) if count else None,
+        "budget_lunch": _fmt_price_range(lunch_r),
+        "budget_dinner": _fmt_price_range(dinner_r),
+        "budget_lunch_low": lunch_r.get("lower") if isinstance(lunch_r, dict) else None,
+        "telephone": node.get("phoneNumber"),
+        "available_times": [],
+        "online_booking": True,
+        "checked_at": checked_at,
+        "hero_photo_url": photos[0] if photos else None,
+        "hero_photo_urls": photos,
+        "_desc": _clean(node.get("description")),
+    }
+
+
 class IkyuCatalog:
     """Read-only Ikyu adapter implementing VenueCatalog."""
 
     supports_direct_lookup = True
 
-    def __init__(self, fetch_fn=None, graphql_fn=None, suggestions_fn=None):
+    def __init__(self, fetch_fn=None, graphql_fn=None, suggestions_fn=None, restaurants_fn=None):
         self._custom_fetch = fetch_fn is not None
         self._fetch = fetch_fn or fetch
         self._graphql = graphql_fn or (None if self._custom_fetch else fetch_graphql)
         self._suggestions = suggestions_fn or (None if self._custom_fetch else fetch_suggestions)
+        self._restaurants = restaurants_fn or (None if self._custom_fetch else fetch_restaurants)
 
     @staticmethod
     def restaurant_id(url: str) -> str | None:
@@ -839,7 +977,42 @@ class IkyuCatalog:
         terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]
         limit = max(1, int(query.limit or 10))
         rows: list[dict] = []
-        if terms and self._suggestions:
+        has_filters = any((
+            query.budget_min is not None,
+            query.budget_max is not None,
+            query.max_lunch_budget is not None,
+            query.private_room,
+            query.non_smoking is not None,
+            query.counter,
+            query.kid_friendly,
+            query.ayce_food,
+            query.ayce_drink,
+            query.card_accepted,
+            query.scene is not None,
+            query.sort is not None,
+            (query.start_page or 1) > 1,
+        ))
+        if has_filters and self._restaurants:
+            inp = _build_restaurants_input(query)
+            page_no = max(1, int(query.start_page or 1))
+            payload = self._restaurants(inp, start=(page_no - 1) * 20, end=page_no * 20)
+            checked_at = _utc_now_iso()
+            genre_ja = japanese_word(query.genre)
+            kw = (query.keyword or "").strip().lower()
+            for edge in ((payload or {}).get("searchRestaurants") or {}).get("edges") or []:
+                row = _normalize_restaurant_edge(edge, query, checked_at)
+                if not row:
+                    continue
+                hay = f"{row['name']} {row.get('area_genre') or ''} {row.get('_desc') or ''}".lower()
+                if genre_ja and genre_ja.lower() not in hay:
+                    continue
+                if kw and kw not in hay:
+                    continue
+                row.pop("_desc", None)
+                rows.append(row)
+                if len(rows) >= limit:
+                    break
+        if not rows and not has_filters and terms and self._suggestions:
             payload = self._suggestions(" ".join(terms))
             checked_at = _utc_now_iso()
             for item in (payload or {}).get("restaurants") or []:
@@ -991,6 +1164,20 @@ def search(args, *, catalog: IkyuCatalog | None = None) -> dict:
         pages=getattr(args, "pages", 1),
         limit=getattr(args, "limit", 10),
         locale=getattr(args, "locale", "tw"),
+        min_rating=getattr(args, "min_rating", None),
+        max_lunch_budget=getattr(args, "max_lunch_budget", None),
+        budget_min=getattr(args, "budget_min", None),
+        budget_max=getattr(args, "budget_max", None),
+        meal=getattr(args, "meal", None),
+        private_room=bool(getattr(args, "private_room", False)),
+        non_smoking=getattr(args, "non_smoking", None),
+        counter=bool(getattr(args, "counter", False)),
+        kid_friendly=bool(getattr(args, "kid_friendly", False)),
+        ayce_food=bool(getattr(args, "ayce_food", False)),
+        ayce_drink=bool(getattr(args, "ayce_drink", False)),
+        card_accepted=bool(getattr(args, "card_accepted", False)),
+        scene=getattr(args, "scene", None),
+        sort=getattr(args, "sort", None),
     )
     rows = cat.search(query)
     return {

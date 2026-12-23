@@ -157,6 +157,15 @@ Consequences:
 - TableCheck gives phone and address only through the partner API or a signed-in
   session. On the public route, match with the search row's position and name.
 
+## Languages supported by each provider
+
+| Provider | Native site / API languages | What arrives localized vs Japanese |
+| --- | --- | --- |
+| **Tabelog** | `ja`, `en`, `zh-TW` (`/tw/`), `zh-CN` (`/cn/`), `ko` (`/ko/`) | Area/genre/UI labels are localized (`tabetai` uses `tw`/`en`); restaurant-authored prose, reviews, and some courses stay `ja` for Muse translation |
+| **TableCheck** | `ja`, `en`, `zh-TW`, `zh-CN`, `ko` (`LOCALE_MAP`) | `name_translations`, `content_body_translations`, `fine_print_translations`, and menu item descriptions return in the requested locale when provided by the venue, reducing Muse translation |
+| **Ikyu** | `ja` only | All search, detail, course, and plan text is `ja` and requires Muse translation for non-Japanese users |
+| **Hot Pepper** | `ja` only | All search, detail, course, menu, and calendar text is `ja` and requires Muse translation for non-Japanese users |
+
 ## Problems to fix first
 
 1. **Unknown areas search Tokyo.** Fixed. Both resolve names through

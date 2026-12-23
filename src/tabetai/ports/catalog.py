@@ -18,6 +18,17 @@ class SearchQuery:
     max_lunch_budget: int | None = None
     sort: str | None = None
     start_page: int = 1
+    budget_min: int | None = None
+    budget_max: int | None = None
+    meal: str | None = None
+    private_room: bool = False
+    non_smoking: bool | None = None
+    counter: bool = False
+    kid_friendly: bool = False
+    ayce_food: bool = False
+    ayce_drink: bool = False
+    card_accepted: bool = False
+    scene: str | None = None
 
 
 class Catalog(Protocol):
