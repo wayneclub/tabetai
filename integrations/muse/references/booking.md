@@ -312,3 +312,4 @@ may read a fresh code from the user's connected email and fill it in.
   shows the Japanese name, address and phone.
 - **Sharing**: screenshots and calendar invites reveal the plan. Say so before sharing.
 - **User data files**: updating the skill keeps them. If one is damaged, stop and report it.
+- **Bug reports**: when a command or provider fails unexpectedly, run `bug-report --title ... --command ... --error ...` to build a privacy-sanitized preview, show the full sanitized text to the user, and only run `--submit --consent` (or share `prefilled_issue_url`) after their explicit approval.

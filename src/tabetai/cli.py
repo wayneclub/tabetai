@@ -266,6 +266,18 @@ def main():
     ss.add_argument("--browser", choices=["auto", "device", "cloud"], default="auto", help="device = phone browser where the login lives, cloud otherwise")
     ss.add_argument("--host-cookie-handoff", action="store_true", help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of the browser envelope (no host offers this today)")
 
+    br_rpt = sub.add_parser("bug-report", help="build a privacy-sanitized bug report preview or submit after explicit user consent")
+    br_rpt.add_argument("--title", required=True, help="short bug summary")
+    br_rpt.add_argument("--command", help="command and flags that triggered the issue")
+    br_rpt.add_argument("--provider", choices=registry.names(), help="provider involved")
+    br_rpt.add_argument("--error", help="error message or log snippet (auto-sanitized)")
+    br_rpt.add_argument("--notes", help="optional reproduction notes")
+    br_rpt.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
+    br_rpt.add_argument("--relay-url", help="override TABETAI_BUG_REPORT_URL")
+    br_rpt.add_argument("--repo", default="wayneclub/tabetai")
+    br_rpt.add_argument("--submit", action="store_true", help="submit to relay after showing sanitized preview and getting --consent")
+    br_rpt.add_argument("--consent", action="store_true", help="explicit user consent to send the sanitized report")
+
     args = ap.parse_args()
     # input validation: fail with a clear message, never silently misrun
     import re as _re
@@ -584,6 +596,10 @@ def main():
             return compare_booking(options, providers=providers, primary=primary)
         return _provider(options).booking_check(options)
 
+    def _bug_report(options):
+        from tabetai.application.bug_report import build_bug_report
+        return build_bug_report(options)
+
     fn = {
         "prewarm": _prewarm,
         "search": _search,
@@ -600,6 +616,7 @@ def main():
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _load("history", "history"),
         "booking-check": _booking_check,
         "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
+        "bug-report": _bug_report,
     }[args.cmd]
     try:
         if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
