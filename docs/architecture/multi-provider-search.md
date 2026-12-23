@@ -161,7 +161,7 @@ Consequences:
 
 | Provider | Native site / API languages | What arrives localized vs Japanese |
 | --- | --- | --- |
-| **Tabelog** | `ja`, `en`, `zh-TW` (`/tw/`), `zh-CN` (`/cn/`), `ko` (`/ko/`) | Area/genre/UI labels are localized (`tabetai` uses `tw`/`en`); restaurant-authored prose, reviews, and some courses stay `ja` for Muse translation |
+| **Tabelog** | `ja`, `en`, `zh-TW` (`/tw/`), `zh-CN` (`/cn/`), `ko` (`/kr/`), `th` (`/th/`) | Area/genre/UI labels and restaurant names are localized (`--locale tw\|en\|kr\|cn\|th`); restaurant-authored prose, reviews, and some courses stay `ja` for Muse translation |
 | **TableCheck** | `ja`, `en`, `zh-TW`, `zh-CN`, `ko` (`LOCALE_MAP`) | `name_translations`, `content_body_translations`, `fine_print_translations`, and menu item descriptions return in the requested locale when provided by the venue, reducing Muse translation |
 | **Ikyu** | `ja` only | All search, detail, course, and plan text is `ja` and requires Muse translation for non-Japanese users |
 | **Hot Pepper** | `ja` only | All search, detail, course, menu, and calendar text is `ja` and requires Muse translation for non-Japanese users |

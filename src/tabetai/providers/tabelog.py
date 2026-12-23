@@ -17,9 +17,12 @@ from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restau
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+_ACCEPT_LANG = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}
+
+
 def fetch(url, locale="tw"):
     return client.fetch(url, {"User-Agent": UA,
-                              "Accept-Language": "zh-TW" if locale == "tw" else "en"})
+                              "Accept-Language": _ACCEPT_LANG.get(locale, "en")})
 
 
 def clean(s):
