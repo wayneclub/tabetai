@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.http import client
 from tabetai.domain.signals import _online_booking
-from tabetai.providers.tabelog_areas import AREA_NAMES
+from tabetai.providers.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restaurant_photos
 
 BASE = "https://tabelog.com"
@@ -41,168 +41,6 @@ def booking_url(url, locale="tw"):
 # search does not mix in same-named restaurants elsewhere (e.g. searching the
 # Ginza keyword also matches "Ginza" restaurants in Sapporo/Kumamoto).
 # Keys are accepted input aliases in several languages.
-AREA_PATHS = {
-    "kawaguchiko": "yamanashi/A1903/A190303",
-    "富士吉田": "yamanashi/A1903/A190301", "fujiyoshida": "yamanashi/A1903/A190301",
-    **dict.fromkeys(("河口湖駅", "河口湖站", "河口湖車站", "kawaguchiko station"), "yamanashi/A1903/A190303/R2844"),
-    **dict.fromkeys(("富士山駅", "富士山站", "富士山車站", "mt fuji station", "fujisan station"), "yamanashi/A1903/A190301/R8813"),
-    "銀座": "tokyo/A1301/A130101", "有樂町": "tokyo/A1301/A130102",
-    "有楽町": "tokyo/A1301/A130102", "日比谷": "tokyo/A1301/A130102",
-    "新橋": "tokyo/A1301/A130103", "汐留": "tokyo/A1301/A130103",
-    "丸之內": "tokyo/A1302/A130201", "丸の内": "tokyo/A1302/A130201",
-    "澀谷": "tokyo/A1303/A130301", "渋谷": "tokyo/A1303/A130301",
-    "新宿": "tokyo/A1304/A130401", "池袋": "tokyo/A1305/A130501",
-    "難波": "osaka/A2701/A270202", "なんば": "osaka/A2701/A270202",
-    "梅田": "osaka/A2701/A270101", "大阪站": "osaka/A2701/A270101", "大阪駅": "osaka/A2701/A270101",
-    "京都站": "kyoto/A2601/A260101", "京都駅": "kyoto/A2601/A260101",
-    "上野": "tokyo/A1311/A131101", "御徒町": "tokyo/A1311/A131101", "上野御徒町": "tokyo/A1311/A131101",
-    "淺草": "tokyo/A1311/A131102", "浅草": "tokyo/A1311/A131102",
-    "六本木": "tokyo/A1307/A130701", "六本木一丁目": "tokyo/A1307/A130701", "乃木坂": "tokyo/A1307/A130701", "麻布十番": "tokyo/A1307/A130702",
-    "ginza": "tokyo/A1301/A130101", "yurakucho": "tokyo/A1301/A130102",
-    "hibiya": "tokyo/A1301/A130102", "shimbashi": "tokyo/A1301/A130103",
-    "shiodome": "tokyo/A1301/A130103", "marunouchi": "tokyo/A1302/A130201",
-    "shibuya": "tokyo/A1303/A130301", "shinjuku": "tokyo/A1304/A130401",
-    "ikebukuro": "tokyo/A1305/A130501", "namba": "osaka/A2701/A270202",
-    "umeda": "osaka/A2701/A270101", "osaka station": "osaka/A2701/A270101",
-    "kyoto station": "kyoto/A2601/A260101", "ueno": "tokyo/A1311/A131101",
-    "okachimachi": "tokyo/A1311/A131101", "asakusa": "tokyo/A1311/A131102",
-    "roppongi": "tokyo/A1307/A130701",
-    "nogizaka": "tokyo/A1307/A130701", "azabu-juban": "tokyo/A1307/A130702",
-    "東京": "tokyo", "tokyo": "tokyo", "大阪": "osaka", "osaka": "osaka",
-    "京都": "kyoto", "kyoto": "kyoto",
-    "箱根": "kanagawa/A1410", "hakone": "kanagawa/A1410",
-    "銀座駅": "tokyo/A1301/A130101", "新宿駅": "tokyo/A1304/A130401",
-    "긴자": "tokyo/A1301/A130101", "신주쿠": "tokyo/A1304/A130401",
-    "시부야": "tokyo/A1303/A130301", "우에노": "tokyo/A1311/A131101",
-    "롯폰기": "tokyo/A1307/A130701", "난바": "osaka/A2701/A270202",
-    "우메다": "osaka/A2701/A270101", "이케부쿠로": "tokyo/A1305/A130501",
-    # Codes verified through the landmark table below.
-    "鎌倉": "kanagawa/A1404/A140402",
-    "镰仓": "kanagawa/A1404/A140402",
-    "kamakura": "kanagawa/A1404/A140402",
-    "祇園": "kyoto/A2601/A260301",
-    "祇园": "kyoto/A2601/A260301",
-    "gion": "kyoto/A2601/A260301",
-    "奈良": "nara/A2901/A290101",
-    "nara": "nara/A2901/A290101",
-    "天神": "fukuoka/A4001/A400103",
-    **{name: path for path, names in AREA_NAMES.items() for name in names},
-}
-_STATION = re.compile(r"(?:車站|车站|駅|站|역| station)$", re.I)
-
-
-# Landmark -> Tabelog area mapping (verified 2026-12-21 against Tabelog
-# restaurant/area page URLs in or beside each landmark). Keys are accepted
-# input aliases in several languages; values carry the area-code path, the
-# Tabelog area name, and the nearest station(s). Note Kyoto/Osaka child
-# codes do not extend the parent prefix (kyoto/A2601/A26xxxx,
-# osaka/A2701/A2702xx) -- never assume prefix inheritance.
-# The agent maps any other landmark from geographic knowledge to the
-# nearest station/area and passes that area (or an explicit code path);
-# this table only covers common sights so they never fall back to a
-# Japan-wide keyword search.
-LANDMARKS = {
-    "大阪城": ("osaka/A2701/A270104", "天満橋・谷町四丁目", "大阪城公園/谷町四丁目"),
-    "osaka castle": ("osaka/A2701/A270104", "天満橋・谷町四丁目", "大阪城公園/谷町四丁目"),
-    "오사카성": ("osaka/A2701/A270104", "天満橋・谷町四丁目", "大阪城公園/谷町四丁目"),
-    "東京鐵塔": ("tokyo/A1314/A131401", "浜松町・芝公園", "赤羽橋"),
-    "東京タワー": ("tokyo/A1314/A131401", "浜松町・芝公園", "赤羽橋"),
-    "tokyo tower": ("tokyo/A1314/A131401", "浜松町・芝公園", "赤羽橋"),
-    "도쿄타워": ("tokyo/A1314/A131401", "浜松町・芝公園", "赤羽橋"),
-    "淺草寺": ("tokyo/A1311/A131102", "浅草", "浅草"),
-    "浅草寺": ("tokyo/A1311/A131102", "浅草", "浅草"),
-    "senso-ji": ("tokyo/A1311/A131102", "浅草", "浅草"),
-    "센소지": ("tokyo/A1311/A131102", "浅草", "浅草"),
-    "清水寺": ("kyoto/A2601/A260301", "祇園", "清水五条/祇園四条"),
-    "kiyomizu-dera": ("kyoto/A2601/A260301", "祇園", "清水五条/祇園四条"),
-    "기요미즈데라": ("kyoto/A2601/A260301", "祇園", "清水五条/祇園四条"),
-    "伏見稻荷": ("kyoto/A2601/A260601", "伏見稲荷・伏見桃山", "稲荷/伏見稲荷"),
-    "伏見稲荷": ("kyoto/A2601/A260601", "伏見稲荷・伏見桃山", "稲荷/伏見稲荷"),
-    "fushimi inari": ("kyoto/A2601/A260601", "伏見稲荷・伏見桃山", "稲荷/伏見稲荷"),
-    "후시미이나리": ("kyoto/A2601/A260601", "伏見稲荷・伏見桃山", "稲荷/伏見稲荷"),
-    "嵐山": ("kyoto/A2601/A260403", "嵯峨・嵐山・保津峡", "嵐山/嵯峨嵐山"),
-    "arashiyama": ("kyoto/A2601/A260403", "嵯峨・嵐山・保津峡", "嵐山/嵯峨嵐山"),
-    "아라시야마": ("kyoto/A2601/A260403", "嵯峨・嵐山・保津峡", "嵐山/嵯峨嵐山"),
-    "東京晴空塔": ("tokyo/A1312/A131203", "押上", "押上"),
-    "東京スカイツリー": ("tokyo/A1312/A131203", "押上", "押上"),
-    "tokyo skytree": ("tokyo/A1312/A131203", "押上", "押上"),
-    "도쿄스카이트리": ("tokyo/A1312/A131203", "押上", "押上"),
-    "澀谷十字路口": ("tokyo/A1303/A130301", "渋谷", "渋谷"),
-    "忠犬八公": ("tokyo/A1303/A130301", "渋谷", "渋谷"),
-    "shibuya crossing": ("tokyo/A1303/A130301", "渋谷", "渋谷"),
-    "hachiko": ("tokyo/A1303/A130301", "渋谷", "渋谷"),
-    "明治神宮": ("tokyo/A1306/A130601", "原宿・表参道・青山", "原宿/明治神宮前"),
-    "meiji jingu": ("tokyo/A1306/A130601", "原宿・表参道・青山", "原宿/明治神宮前"),
-    "메이지신궁": ("tokyo/A1306/A130601", "原宿・表参道・青山", "原宿/明治神宮前"),
-    "築地市場": ("tokyo/A1313/A131301", "築地", "築地/築地市場"),
-    "築地場外市場": ("tokyo/A1313/A131301", "築地", "築地/築地市場"),
-    "tsukiji": ("tokyo/A1313/A131301", "築地", "築地/築地市場"),
-    "츠키지": ("tokyo/A1313/A131301", "築地", "築地/築地市場"),
-    "道頓堀": ("osaka/A2701/A270202", "難波・日本橋・道頓堀", "なんば"),
-    "dotonbori": ("osaka/A2701/A270202", "難波・日本橋・道頓堀", "なんば"),
-    "도톤보리": ("osaka/A2701/A270202", "難波・日本橋・道頓堀", "なんば"),
-    "通天閣": ("osaka/A2701/A270206", "恵美須・今宮・芦原", "恵美須町/動物園前"),
-    "tsutenkaku": ("osaka/A2701/A270206", "恵美須・今宮・芦原", "恵美須町/動物園前"),
-    "츠텐카쿠": ("osaka/A2701/A270206", "恵美須・今宮・芦原", "恵美須町/動物園前"),
-    "金閣寺": ("kyoto/A2601/A260501", "金閣寺・北野天満宮周辺", "北野白梅町"),
-    "kinkaku-ji": ("kyoto/A2601/A260501", "金閣寺・北野天満宮周辺", "北野白梅町"),
-    "킨카쿠지": ("kyoto/A2601/A260501", "金閣寺・北野天満宮周辺", "北野白梅町"),
-    "奈良公園": ("nara/A2901/A290101", "奈良市・近鉄奈良", "近鉄奈良"),
-    "nara park": ("nara/A2901/A290101", "奈良市・近鉄奈良", "近鉄奈良"),
-    "나라공원": ("nara/A2901/A290101", "奈良市・近鉄奈良", "近鉄奈良"),
-    "鎌倉大佛": ("kanagawa/A1404/A140402", "鎌倉", "長谷"),
-    "鎌倉大仏": ("kanagawa/A1404/A140402", "鎌倉", "長谷"),
-    "kamakura daibutsu": ("kanagawa/A1404/A140402", "鎌倉", "長谷"),
-    "가마쿠라 대불": ("kanagawa/A1404/A140402", "鎌倉", "長谷"),
-    "河口湖": ("yamanashi/A1903/A190303", "河口湖・鳴沢", "河口湖"),
-    "富士山河口湖": ("yamanashi/A1903/A190303", "河口湖・鳴沢", "河口湖"),
-    "lake kawaguchi": ("yamanashi/A1903/A190303", "河口湖・鳴沢", "河口湖"),
-    "가와구치호": ("yamanashi/A1903/A190303", "河口湖・鳴沢", "河口湖"),
-    "札幌大通公園": ("hokkaido/A0101/A010102", "大通", "大通"),
-    "大通公園": ("hokkaido/A0101/A010102", "大通", "大通"),
-    "odori park": ("hokkaido/A0101/A010102", "大通", "大通"),
-    "오도리공원": ("hokkaido/A0101/A010102", "大通", "大通"),
-    "福岡天神": ("fukuoka/A4001/A400103", "天神", "天神"),
-    "tenjin": ("fukuoka/A4001/A400103", "天神", "天神"),
-    "텐진": ("fukuoka/A4001/A400103", "天神", "天神"),
-    "名古屋城": ("aichi/A2301/A230109", "名古屋城周辺", "名古屋城/名城公園"),
-    "nagoya castle": ("aichi/A2301/A230109", "名古屋城周辺", "名古屋城/名城公園"),
-    "나고야성": ("aichi/A2301/A230109", "名古屋城周辺", "名古屋城/名城公園"),
-    "姬路城": ("hyogo/A2805/A280501", "姫路", "姫路"),
-    "姫路城": ("hyogo/A2805/A280501", "姫路", "姫路"),
-    "himeji castle": ("hyogo/A2805/A280501", "姫路", "姫路"),
-    "히메지성": ("hyogo/A2805/A280501", "姫路", "姫路"),
-    "嚴島神社": ("hiroshima/A3402/A340202", "宮島", "宮島口"),
-    "厳島神社": ("hiroshima/A3402/A340202", "宮島", "宮島口"),
-    "itsukushima": ("hiroshima/A3402/A340202", "宮島", "宮島口"),
-    "이츠쿠시마": ("hiroshima/A3402/A340202", "宮島", "宮島口"),
-}
-
-def landmark_info(area):
-    """Mapping disclosure for a landmark --area, else None."""
-    if not area: return None
-    key = area.strip()
-    hit = LANDMARKS.get(key) or LANDMARKS.get(key.lower())
-    if not hit: return None
-    return {"landmark": key, "area_path": hit[0], "area_name": hit[1],
-            "nearest_station": hit[2]}
-
-_AREA_PATH_RE = re.compile(r"^[a-z]+(?:/A\d{4}(?:/A\d{6})?)?$")
-
-def area_path(area):
-    if not area: return None
-    area = area.strip()
-    if "/" in area:  # explicit code path, e.g. tokyo/A1301/A130101; validated
-        return area.strip("/") if _AREA_PATH_RE.match(area.strip("/")) else None
-    hit = AREA_PATHS.get(area) or AREA_PATHS.get(area.lower())
-    if hit: return hit
-    lm = landmark_info(area)
-    if lm: return lm["area_path"]
-    # A station stands for the area around it, but never for a whole prefecture.
-    around = AREA_PATHS.get(_STATION.sub("", area).lower())
-    return around if around and "/" in around else None
-
-
 # ---------- search ----------
 
 def parse_list(page):
@@ -261,7 +99,9 @@ def _search_filters(args):
         if kw:
             words.append(kw); params["sw"] = " ".join(words)
         else:
-            params["genre_name"] = {"hoto": "RC012404", "tofu": "RC019910", "shabu": "RC0121", "sukiyaki": "RC010701"}.get(args.genre, args.genre)
+            params["genre_name"] = {"hoto": "RC012404", "tofu": "RC019910", "shabu": "RC0121", "sukiyaki": "RC010701",
+                                    "buffet": "viking", "gyoza": "gyouza", "monjayaki": "monjya", "motsunabe": "motsu",
+                                    "hamburg_steak": "hamburgersteak"}.get(args.genre, args.genre)
     if getattr(args, "vacancy_date", None):
         params["svd"] = args.vacancy_date.replace("-", "")
         params["vac_net"] = "1"

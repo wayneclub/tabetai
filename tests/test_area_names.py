@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.providers.tabelog import AREA_PATHS, area_path
-from tabetai.providers.tabelog_areas import AREA_NAMES
+from tabetai.providers.tabelog_areas import AREA_NAMES, PREFECTURES
 
 
 class AreaNameTest(unittest.TestCase):
@@ -45,6 +45,24 @@ class AreaNameTest(unittest.TestCase):
             for name in names:
                 self.assertEqual(area_path(name), path, name)
         self.assertEqual(area_path("大阪駅"), area_path("大阪站"))
+
+    def test_every_prefecture_is_known(self):
+        self.assertEqual(len(PREFECTURES), 47)
+        for path, names in PREFECTURES.items():
+            for suffix in ("縣", "県", "县", " prefecture"):
+                self.assertEqual(area_path(names[0] + suffix), path)
+        for name, path in {"北海道": "hokkaido", "靜岡": "shizuoka", "長野": "nagano", "沖繩": "okinawa",
+                           "Kagoshima": "kagoshima", "福岡": "fukuoka/A4001", "福岡縣": "fukuoka"}.items():
+            self.assertEqual(area_path(name), path, name)
+
+    def test_smaller_cities_and_districts(self):
+        for name, path in {"濱松": "shizuoka/A2202/A220201", "旭川站": "hokkaido/A0104",
+                           "松本": "nagano/A2002/A200201", "神保町": "tokyo/A1310/A131003",
+                           "嵐山": "kyoto/A2601/A260403", "靜岡站": "shizuoka/A2201",
+                           "濱松町": "tokyo/A1314/A131401", "Kawasaki": "kanagawa/A1405"}.items():
+            self.assertEqual(area_path(name), path, name)
+        # Two well-known places share this name, so nobody may guess.
+        self.assertIsNone(area_path("京橋"))
 
     def test_table_has_no_conflicts(self):
         names = [name for group in AREA_NAMES.values() for name in group]

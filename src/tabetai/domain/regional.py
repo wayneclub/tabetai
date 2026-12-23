@@ -3,6 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 import unicodedata
 
+from tabetai.domain.cuisines import cuisine_id
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category
 
 # These are provider-searchable category IDs, never origin/destination pairs.
@@ -19,8 +20,12 @@ class FoodIntent:
 
     def category(self, token):
         known = self.aliases.get(" ".join(unicodedata.normalize("NFKC", token).casefold().split()))
-        if known or self.requested in self.aliases.values():
+        if known:
             return known
+        if cuisine_id(token) == self.requested:
+            return self.requested
+        if self.requested in self.aliases.values():
+            return None
         # The food catalog has no entry for some offered cuisines, such as izakaya and gyutan.
         return self.requested if _token_category(token) == self.requested else None
 

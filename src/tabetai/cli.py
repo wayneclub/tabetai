@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from urllib.error import HTTPError
 
+from tabetai.domain.cuisines import cuisine_id
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.providers import registry
 from tabetai.providers.cooldown import Cooldown, failure, wait
@@ -18,7 +19,7 @@ def main():
     s = sub.add_parser("search", help="search by area/keyword/genre, filter by rating, optional vacancy filter")
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
     s.add_argument("--keyword", help="keyword, e.g. a restaurant name or cuisine word")
-    s.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
+    s.add_argument("--genre", type=cuisine_id, help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki/tempura/tonkatsu/udon/soba/unagi/curry/gyoza/okonomiyaki/monjayaki/kushiage/motsunabe/chinese/hamburger/buffet, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
     s.add_argument("--min-rating", type=float, default=3.6)
     s.add_argument("--vacancy-date", help="YYYY-MM-DD, enables the vacancy filter")
     s.add_argument("--vacancy-time", help="HH:MM")
@@ -52,7 +53,7 @@ def main():
     rc.add_argument("--provider", default="tabelog", choices=registry.names(), help="catalog provider (default: tabelog)")
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
     rc.add_argument("--keyword", help="keyword")
-    rc.add_argument("--genre", help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
+    rc.add_argument("--genre", type=cuisine_id, help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki/tempura/tonkatsu/udon/soba/unagi/curry/gyoza/okonomiyaki/monjayaki/kushiage/motsunabe/chinese/hamburger/buffet, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)")
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")
     rc.add_argument("--people", type=int, default=None)
@@ -180,7 +181,7 @@ def main():
 
     pw = sub.add_parser("prewarm", help="cache the list pages while the user answers a question, so the next `recommend` starts sooner")
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
-    pw.add_argument("--genre", help="same value as the coming `recommend`")
+    pw.add_argument("--genre", type=cuisine_id, help="same value as the coming `recommend`")
     pw.add_argument("--keyword", help="same value as the coming `recommend`")
     pw.add_argument("--locale", default="tw", choices=["tw", "en"])
 

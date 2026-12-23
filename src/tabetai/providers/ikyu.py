@@ -6,6 +6,7 @@ import re
 import urllib.parse
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.domain.cuisines import japanese_word
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 
@@ -713,7 +714,7 @@ class IkyuCatalog:
         return parse_plans(payload, vid)
 
     def search(self, query: SearchQuery) -> list[dict]:
-        terms = [t for t in (query.area, query.keyword, query.genre) if t]
+        terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]
         params: dict[str, str] = {}
         if terms:
             params["kw"] = " ".join(terms)
