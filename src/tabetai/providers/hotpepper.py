@@ -8,6 +8,7 @@ import urllib.parse
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
+from tabetai.domain.values import large_party_feedback
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 from tabetai.providers.places import locate
@@ -693,17 +694,21 @@ class HotPepperCatalog:
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
         return {"menu": parse_menus(html)}
 
-    def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
-        """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""
+    def calendar_marks(self, venue: dict, day: str, people=2) -> dict[str, str]:
+        """Fetch {YYYYMMDD: mark} map for the month from ajaxCalendar."""
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid:
-            return None
+            return {}
         cdt = day.replace("-", "")[:6]
-        rdt = day.replace("-", "")[:8]
         params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": "", "SP": sid})
         cal_url = f"{WEB_BASE}/CSP/psi060/ajaxCalendar?{params}"
         html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
-        return parse_calendar(html).get(rdt)
+        return parse_calendar(html)
+
+    def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
+        """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""
+        rdt = day.replace("-", "")[:8]
+        return self.calendar_marks(venue, day, people).get(rdt)
 
     def availability_slots(
         self,
@@ -831,12 +836,22 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     locale = getattr(args, "locale", "tw")
     people = getattr(args, "people", 2) or 2
     wanted = getattr(args, "time", None)
+    plan_id = getattr(args, "plan_id", None)
     rdt = args.date.replace("-", "")[:8]
-    mark = cat.calendar_mark({"id": sid}, args.date, people)
+    marks = cat.calendar_marks({"id": sid}, args.date, people)
+    mark = marks.get(rdt)
     mark_code, mark_meaning = describe_calendar_mark(mark)
     date_available = None if mark_code == "unknown" else mark in ("◎", "○", "△")
     course_list, courses_read = optional(lambda: cat.courses({"id": sid}, locale), [])
     form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
+    if plan_id:
+        form_url += f"&{urllib.parse.urlencode({'CN': plan_id})}"
+    feedback = large_party_feedback(people, [])
+    nearby = [
+        {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
+        for d, m in sorted(marks.items())
+        if d > rdt and m in ("◎", "○", "△")
+    ][:7] if date_available is False else []
     note = (
         f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
         if date_available
@@ -848,6 +863,7 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "date": args.date,
         "time": wanted,
         "people": people,
+        "plan_id": plan_id,
         "calendar_mark": mark,
         "calendar_mark_code": mark_code,
         "calendar_mark_meaning": mark_meaning,
@@ -855,6 +871,8 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "slots": [],
         "slot_available": False if date_available is False else None,
         "availability_status": {True: "date_only", False: "unavailable", None: "unknown"}[date_available],
+        **({"large_party": feedback} if feedback else {}),
+        **({"nearby_dates": nearby} if nearby else {}),
         **({} if courses_read else {"read_failed": ["courses"]}),
         "form_url": form_url,
         "form": {

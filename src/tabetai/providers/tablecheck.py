@@ -14,7 +14,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.values import budget_low
+from tabetai.domain.values import budget_low, large_party_feedback
 from tabetai.domain.venue import distance_m
 from tabetai.providers.places import CAPITALS, PLACES, locate
 from tabetai.providers.tabelog_areas import PREFECTURES, area_path
@@ -1284,6 +1284,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     ]
     matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
     requires_card = any(m.get("requires_card") for m in menus)
+    feedback = large_party_feedback(people, slots)
     return {
         "provider": "tablecheck",
         "id": slug,
@@ -1294,6 +1295,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "slots": slots,
         "slot_available": bool(matched) if wanted and _times_shown(page) else None,
         "times_status": "shown" if _times_shown(page) else "times_not_shown",
+        **({"large_party": feedback} if feedback else {}),
         "form_url": (matched or {}).get("form_url") or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
         "form": {
             "plans": menus,

@@ -1,6 +1,6 @@
 """Read-only Ikyu (restaurant.ikyu.com) provider: search, detail, courses/plans, and availability."""
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import html as htmlmod
 import json
 import re
@@ -8,6 +8,7 @@ import urllib.parse
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import japanese_word
+from tabetai.domain.values import large_party_feedback
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 from tabetai.providers.places import locate
@@ -1210,7 +1211,10 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     slots = [
         {
             "time": t,
-            "form_url": booking_url(vid, locale, date=args.date, time=t, people=people),
+            "form_url": (
+                f"{BASE}/{vid}/plans/{plan_id}/?visit_date={args.date}&visit_time={urllib.parse.quote(t)}&num_guests={people}"
+                if plan_id else booking_url(vid, locale, date=args.date, time=t, people=people)
+            ),
         }
         for t in times
     ]
@@ -1221,6 +1225,15 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         else (matched["form_url"] if matched else booking_url(vid, locale, date=args.date, time=wanted, people=people))
     )
     cancel_policies = [p["cancel_policy"] for p in (*plans["courses"], *plans["seat_only_plans"]) if p.get("cancel_policy")]
+    feedback = large_party_feedback(people, slots)
+    nearby: list[dict] = []
+    if wanted and not matched and cat._graphql:
+        base_day = date.fromisoformat(args.date)
+        for offset in range(1, 4):
+            cand = (base_day + timedelta(days=offset)).isoformat()
+            cand_slots, ok = optional(lambda d=cand: cat.availability_slots({"id": vid}, d, people, locale), [])
+            if ok and cand_slots:
+                nearby.append({"date": cand, "available": True, "slots": cand_slots})
     return {
         "provider": "ikyu",
         "id": vid,
@@ -1230,6 +1243,8 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "plan_id": plan_id,
         "slots": slots,
         "slot_available": bool(matched) if wanted else None,
+        **({"large_party": feedback} if feedback else {}),
+        **({"nearby_dates": nearby} if nearby else {}),
         "form_url": form_url,
         **({} if plans_read else {"read_failed": ["courses"]}),
         "form": {
