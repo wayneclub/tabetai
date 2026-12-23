@@ -1806,6 +1806,38 @@ body.install-done #installProgress .install-progress-bar{background:linear-gradi
   .jolly-who[data-pose="rest"] .jf6-rest,.jolly-who[data-pose="raise1"] .jf6-raise1,
   .jolly-who[data-pose="raise2"] .jf6-raise2,.jolly-who[data-pose="wave-out"] .jf6-wave-out,
   .jolly-who[data-pose="wave-in"] .jf6-wave-in{transition:none}}
+
+/* ===== v61: one avatar frame + nametag for Jolly and Tabi =====
+   Wayne: the two circles differed in size/background/border and
+   so did the nametags. One shared token set now drives both:
+   --avatar-d (78px desktop, 64px <=760px) for the circle,
+   --pill-overlap (-14px / -12px) for how far the nametag pill
+   rides up over the circle. Same glass background, border,
+   shadow and backdrop in light and dark (all via the same
+   --glass-* vars). Nametag is a fixed width (80px / 56px) with
+   centered content, same padding/font/green dot, so Jolly and
+   Tabi pills are identical boxes; only the character and the
+   name differ. Jolly's v6 frames scale proportionally with
+   --avatar-d (ratios taken from the approved 64px composition:
+   frames 57.5x55.1 at +2.1/+12.1 from the circle corner, clip
+   r31.5 at 29.9/19.9), so she stays centered, belly snug on
+   the ring bottom, head breathing room, hand inside. Tabi's
+   artwork size/position inside the circle is unchanged. */
+.chathead{--avatar-d:78px;--pill-overlap:-14px;--pill-w:80px}
+@media (max-width:760px){.chathead{--avatar-d:64px;--pill-overlap:-12px;--pill-w:56px}}
+#mascotBtn,.jolly-circle{width:var(--avatar-d);height:var(--avatar-d);border-radius:50%;
+  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+.jolly-stage{width:var(--avatar-d);height:var(--avatar-d)}
+.jolly-circle{left:0;top:0}
+.jolly-frames{left:calc(var(--avatar-d)*.0328);top:calc(var(--avatar-d)*.1891);
+  width:calc(var(--avatar-d)*.8984);height:calc(var(--avatar-d)*.8609)}
+.jolly-frame i{background-size:calc(var(--avatar-d)*.8984) calc(var(--avatar-d)*.8609);
+  clip-path:circle(calc(var(--avatar-d)*.4922) at calc(var(--avatar-d)*.4672) calc(var(--avatar-d)*.3109))}
+.jolly-lid{top:calc(var(--avatar-d)*.4219);width:calc(var(--avatar-d)*.125);height:calc(var(--avatar-d)*.125)}
+.jolly-lid.l{left:calc(var(--avatar-d)*.3125)}.jolly-lid.r{left:calc(var(--avatar-d)*.5156)}
+.chathead .namepill{width:var(--pill-w);box-sizing:border-box;justify-content:center;
+  margin-top:var(--pill-overlap)}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
