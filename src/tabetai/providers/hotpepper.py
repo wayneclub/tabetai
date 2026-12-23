@@ -155,18 +155,14 @@ def _clean(s: str | None) -> str:
 
 
 def fetch_web(url: str, locale: str = "tw") -> str:
-    """Fetch a public www.hotpepper.jp page via headless Chrome CDP."""
-    sess = browser_http.get_session(headless=True)
-    return sess.navigate_html(url, wait_ms=3000)
+    """Read a public www.hotpepper.jp page."""
+    return browser_http.fetch_plain(url)
 
 
 def fetch_web_xhr(origin_url: str, target_url: str) -> str:
-    """Fetch an internal Hot Pepper XHR/HTML fragment inside the origin context."""
-    sess = browser_http.get_session(headless=True)
-    status, text = sess.fetch_text(origin_url, target_url)
-    if status >= 400:
-        raise OSError(f"Hot Pepper web HTTP {status}")
-    return text
+    """Read a page fragment, such as the seat calendar. It answers 400 without the page it belongs to."""
+    return browser_http.fetch_plain(target_url, cache=False, headers={
+        "Referer": origin_url, "X-Requested-With": "XMLHttpRequest"})
 
 
 def is_hotpepper_url(url: str | None) -> bool:

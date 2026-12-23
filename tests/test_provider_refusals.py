@@ -1,5 +1,7 @@
 """A refused provider stops at once, pauses across commands, and says so. Offline."""
 import argparse
+from email.message import Message
+import gzip
 import io
 import json
 from pathlib import Path
@@ -7,6 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -45,6 +48,35 @@ class Offline(TestCase):
         return json.loads(out.getvalue())
 
 
+class FakeReply(io.BytesIO):
+    def __init__(self, body, headers):
+        super().__init__(body)
+        self.headers, self.status = headers, 200
+
+
+class PlainHotPepperTest(Offline):
+    def test_every_page_is_read_without_a_browser(self):
+        sent = []
+        page = '<script type="application/ld+json">{"@type": "Restaurant", "name": "Fixture Shop"}</script>'
+
+        def plain(request, timeout):
+            sent.append(request)
+            headers = Message()
+            headers["Content-Encoding"] = "gzip"
+            return FakeReply(gzip.compress(page.encode()), headers)
+
+        with patch("urllib.request.urlopen", side_effect=plain), \
+                patch.object(browser_http, "get_session", side_effect=AssertionError("used a browser")), \
+                patch.object(browser_http, "_get_curl_session", side_effect=AssertionError("imitated a browser")):
+            self.assertEqual(self.command("detail", "--url", HOTPEPPER)["name"], "Fixture Shop")
+            self.command("booking-check", "--url", HOTPEPPER, *WHEN)
+        calendar = next(r for r in sent if "ajaxCalendar" in r.full_url)
+        self.assertEqual(calendar.get_header("Referer"), HOTPEPPER + "yoyaku/")
+        for request in sent:
+            agent = request.get_header("User-agent")
+            self.assertFalse(any(word in agent for word in ("Mozilla", "Chrome", "tabetai")), agent)
+
+
 class CurlRefusalTest(Offline):
     def answer(self, reply):
         test = self
@@ -58,9 +90,18 @@ class CurlRefusalTest(Offline):
             def request(self, method, url, **_):
                 return self.get(url)
 
-        item = patch.object(browser_http, "_get_curl_session", return_value=Session())
-        item.start()
-        self.addCleanup(item.stop)
+        def plain(request, timeout):
+            answer = Session().get(request.full_url)
+            headers = Message()
+            headers["Retry-After"] = "90"
+            if answer.status_code >= 400:
+                raise HTTPError(request.full_url, answer.status_code, "", headers, None)
+            return FakeReply(answer.text.encode(), headers)
+
+        for item in (patch.object(browser_http, "_get_curl_session", return_value=Session()),
+                     patch("urllib.request.urlopen", side_effect=plain)):
+            item.start()
+            self.addCleanup(item.stop)
 
     def test_a_limit_pauses_the_next_command_too(self):
         self.answer(lambda url: (429, ""))
@@ -146,12 +187,12 @@ class ChromeRefusalTest(Offline):
     def test_the_browser_route_stops_on_a_refusal(self):
         for status in (403, 429):
             self.chrome(status)
-            result = self.command("detail", "--url", HOTPEPPER)
+            result = self.command("detail", "--url", IKYU)
             self.assertEqual((result["status"], len(self.requests)), (status, 1))
 
     def test_a_readable_page_still_works(self):
         self.chrome(200)
-        self.assertEqual(self.command("detail", "--url", HOTPEPPER)["provider"], "hotpepper")
+        self.assertEqual(self.command("detail", "--url", IKYU)["provider"], "ikyu")
 
 
 class TableCheckReadTest(Offline):

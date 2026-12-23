@@ -1,6 +1,10 @@
-"""Stdlib-only Chrome CDP transport for public web providers with bot-filtered HTTP."""
+"""Shared pacing, cache and stop rules for public web pages, over plain HTTP or a browser.
+
+Hot Pepper uses ``fetch_plain``. Only Ikyu still needs ``BrowserSession``.
+"""
 import atexit
 import base64
+import gzip
 import http.client
 import json
 import os
@@ -13,6 +17,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import urllib.request
 from urllib.error import HTTPError
 
 try:
@@ -27,6 +32,7 @@ _HOST_NEXT_START: dict[str, float] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _MIN_INTERVAL_S = 0.25
+_MAX_BODY = 8 * 1024 * 1024
 
 
 def _cache_ttl(url: str) -> float:
@@ -82,6 +88,31 @@ def _raise_for_status(host: str, url: str, status: int, retry_after: str | None 
     if retry_after:
         error.payload = {"error": str(error), "retry_after_s": retry_after}
     raise error
+
+
+def fetch_plain(url: str, *, headers: dict[str, str] | None = None, timeout: float = 25.0, cache: bool = True) -> str:
+    """Read one public page as an ordinary client that does not pose as a browser."""
+    if cache:
+        with _HOST_STATE_LOCK:
+            cached = _MEM_CACHE.get(url)
+        if cached and cached[0] > time.monotonic():
+            return cached[1]
+    host = _pace_and_check_host(url)
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "restaurant-lookup/1.0", "Accept-Encoding": "gzip", **(headers or {})})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as reply:
+            body = reply.read(_MAX_BODY)
+            if reply.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
+    except HTTPError as error:
+        _raise_for_status(host, url, error.code, error.headers.get("Retry-After") if error.headers else None)
+        raise
+    text = body.decode("utf-8", "replace")
+    if cache:
+        with _HOST_STATE_LOCK:
+            _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
+    return text
 
 
 def _get_curl_session():
