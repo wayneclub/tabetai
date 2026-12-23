@@ -18,7 +18,10 @@ BACKGROUND = re.compile(r"background-image:url\((['\"]?)(.*?)\1\)", re.I)
 OMITTED = "<!--photo-omitted-->"
 SOURCE = re.compile(r"\bsrc\s*=\s*(['\"])(.*?)\1", re.I)
 MAX_IMAGE_BYTES = 1024 * 1024
-MAX_CARD_BYTES = 2 * 1024 * 1024
+# The whole HTML file. Muse was seen to refuse a card of 1.07 MB and show one of 0.74 MB.
+MAX_CARD_BYTES = 900 * 1024
+MAX_IMAGES = 60  # ten cards of five, plus their comparison
+EMBEDDED = re.compile(r"data:image/[^'\")]*")
 MAX_TOTAL_BYTES = 10 * 1024 * 1024
 
 
@@ -74,7 +77,7 @@ class ImageStore:
     def prefetch(self, urls):
         with self._lock:
             for url in urls:
-                if url not in self._futures and len(self._futures) < 50:
+                if url not in self._futures and len(self._futures) < MAX_IMAGES:
                     self._futures[url] = self._executor.submit(self._load, url)
 
     def load(self, url):
@@ -134,8 +137,7 @@ def inline_files(root, paths, *, fetch_image, store=None):
                    if (source := picture_source(match[0])) and not source.startswith("data:")]
         requested.extend(list(dict.fromkeys(sources))[:5])
     requested = list(dict.fromkeys(requested))
-    if len(requested) > 50:
-        requested = requested[:50]
+    requested = requested[:MAX_IMAGES]
     owned_store = store is None
     store = store or ImageStore(root / "_media", fetch_image=fetch_image)
     assets, raw_bytes = {}, 0
@@ -152,6 +154,7 @@ def inline_files(root, paths, *, fetch_image, store=None):
     reports = []
     for path, document in documents.items():
         used, size, omitted = [], 0, [0]
+        markup = len(EMBEDDED.sub("", document).encode("utf-8"))
 
         def replace_image(match):
             nonlocal size
@@ -167,7 +170,7 @@ def inline_files(root, paths, *, fetch_image, store=None):
                         inline = source
                 except (ValueError, TypeError):
                     pass
-            if not inline or len(used) >= 5 or size + len(inline) > MAX_CARD_BYTES:
+            if not inline or len(used) >= 5 or markup + size + len(inline) > MAX_CARD_BYTES:
                 omitted[0] += 1
                 # The hero also holds badges, so only its picture goes.
                 keeps_content = painted and not tag.endswith("</div>")

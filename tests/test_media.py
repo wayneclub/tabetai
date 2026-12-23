@@ -6,12 +6,25 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application import media
+from tabetai.domain.values import card_photos
+from tabetai.providers import images
 from tabetai.providers.http import PublicHTTP
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
+
+
+class CardPhotoTest(unittest.TestCase):
+    def test_only_the_main_photo_is_large(self):
+        base = "https://tblg.k-img.com/restaurant/images/Rvw/1/{}_{}aaaaaaaaaaaaaaaa.jpg"
+        info = {"hero_photo_urls": [base.format("640x640_rect", i) for i in range(6)]}
+        self.assertEqual(card_photos(info), [base.format("640x640_rect", 0)]
+                         + [base.format("320x320_rect", i) for i in range(1, 5)])
+        other = {"hero_photo_urls": ["https://example.com/a.jpg", "https://example.com/640x640_rect_b.jpg"]}
+        self.assertEqual(card_photos(other), other["hero_photo_urls"])
 
 
 class InlineMediaTest(unittest.TestCase):
@@ -105,6 +118,36 @@ class InlineMediaTest(unittest.TestCase):
             self.assertEqual(fetch.call_count, 5)
             self.assertLessEqual(card.read_text().count("<img"), 1)
             self.assertGreater(result["cards"][0]["omitted"], 0)
+
+    def test_whole_card_file_stays_under_the_host_limit(self):
+        # The chat host refuses a widget of about 1 MiB, markup included.
+        jpeg = b"\xff\xd8\xff" + b"x" * 200_000 + b"\xff\xd9"
+        with tempfile.TemporaryDirectory() as tmp:
+            summary, card, _ = self.make_summary(Path(tmp), [f"https://tblg.k-img.com/{i}.jpg" for i in range(5)])
+            card.write_text("<p>" + "m" * 200_000 + "</p>" + card.read_text())
+            result = media.embed_images(summary, fetch_image=Mock(return_value=jpeg))
+            self.assertLess(card.stat().st_size, 1_000_000)
+            self.assertEqual(result["cards"][0]["embedded"], 2)
+            self.assertEqual(result["cards"][0]["omitted"], 3)
+            # A second pass must not count the embedded photos twice.
+            before = card.read_text()
+            media.embed_images(summary, fetch_image=Mock(return_value=jpeg))
+            self.assertEqual(card.read_text(), before)
+
+    def test_missing_small_photo_uses_the_large_one_but_a_refusal_stops(self):
+        base = "https://tblg.k-img.com/restaurant/images/Rvw/1/{}_rect_aaaaaaaaaaaaaaaa.jpg"
+        small, large = base.format("320x320"), base.format("640x640")
+        client = Mock()
+        client.fetch.side_effect = [HTTPError(small, 404, "gone", None, None), PNG]
+        with patch.object(images, "image_client", client):
+            self.assertEqual(images.fetch_image(small), PNG)
+            self.assertEqual([c.args[0] for c in client.fetch.call_args_list], [small, large])
+            for status in (403, 429):
+                client.fetch.reset_mock()
+                client.fetch.side_effect = HTTPError(small, status, "no", None, None)
+                with self.assertRaises(HTTPError):
+                    images.fetch_image(small)
+                self.assertEqual(client.fetch.call_count, 1)
 
     def test_image_transport_rejects_non_image_hosts_before_network(self):
         client = PublicHTTP(allowed_hosts={"tblg.k-img.com"}, binary=True,

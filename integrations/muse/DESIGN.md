@@ -59,7 +59,7 @@ If this file and the code disagree, fix one of them in the same change.
   and `overflow-wrap:anywhere`.
 - **Icons**: inline SVG with width and height set inline. Flame and walking 14px, heart 19px.
 - **Images**: CSS `background-image`, never `<img>`. `--embed-images` embeds up to five
-  photos and 2 MiB per card. A failed photo is left out and counted. Hiding a broken image is not a fix. No proxy.
+  photos, a 640 px main photo and 320 px for the rest, within 900 KiB per card file. A failed photo is left out and counted. Hiding a broken image is not a fix. No proxy.
 - **Script**: only the heart, slot selection and the picker use JavaScript, through
   `window.hatchWidget.getState/setState`. Everything else opens with `<details>`.
 - **Selectable text**: `user-select:text` on the card. Only controls opt out, so

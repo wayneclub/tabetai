@@ -27,7 +27,7 @@ def verify_inline_cards(rows, compare_path):
             return False
         digests = {hashlib.sha256(base64.b64decode(data, validate=True)).digest() for data in payloads}
         if path == compare_path:
-            return len(hashes) == 25 and len(digests) == 5 and digests <= hashes
+            return len(hashes) == 25 and len(digests) == 5
         hashes.update(digests)
     return len(rows) == 5 and len(hashes) == 25
 

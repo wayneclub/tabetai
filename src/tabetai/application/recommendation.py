@@ -15,7 +15,7 @@ from tabetai.ports.catalog import Catalog, SearchQuery
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (collect_pending, glossary,
     lint_text, preserve_labels, parse_access, render_access, render_station)
-from tabetai.domain.values import restaurant_photos
+from tabetai.domain.values import card_photos, restaurant_photos
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
     VIEW_BONUS,
@@ -447,7 +447,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                     info = {**info, **catalog.menus(r, args.locale, info),
                             "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu"}
                 if early_photos:
-                    early_photos(restaurant_photos(info, r.get("photo_url"))[:5])
+                    early_photos(card_photos(info, r.get("photo_url")))
                 return info
             phased = getattr(catalog, "enrich_for_ranking", None)
             if callable(phased) and callable(getattr(catalog, "menus", None)):
@@ -577,7 +577,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         start_rest(enriched)
         if early_photos is None and prepare_photos:
             for row, info, *_ in enriched[:args.limit]:
-                prepare_photos(restaurant_photos(info, row.get("photo_url"))[:5])
+                prepare_photos(card_photos(info, row.get("photo_url")))
         # A backup that missed the decision is still a choice.
         read_urls = {row["url"] for row, _ in read}
         unread = [row for row in pool if row["url"] not in read_urls] + unread
@@ -624,7 +624,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
     if prepare_photos:
         for r, info, *_ in emitted:
-            prepare_photos(restaurant_photos(info, r.get("photo_url"))[:5])
+            prepare_photos(card_photos(info, r.get("photo_url")))
     # Finish only the winners' deferred menus before translation collection.
     # The gate above proves they cannot change the score or selected course.
     def _finish_menus(item):

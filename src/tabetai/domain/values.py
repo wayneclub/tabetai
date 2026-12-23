@@ -33,6 +33,19 @@ def restaurant_photos(info, fallback=None):
                          + (info.get("exterior_photo_urls") or []))
 
 
+def small_photo(url):
+    """The site's own 320 px copy, for photos shown at 120 px or less."""
+    if (url or "").startswith("https://tblg.k-img.com/"):
+        return url.replace("/640x640_rect_", "/320x320_rect_")
+    return url
+
+
+def card_photos(info, fallback=None):
+    """The files one card embeds: a large main photo, then small ones."""
+    photos = restaurant_photos(info, fallback)[:5]
+    return photos[:1] + [small_photo(url) for url in photos[1:]]
+
+
 LARGE_PARTY_PEOPLE = 9
 
 

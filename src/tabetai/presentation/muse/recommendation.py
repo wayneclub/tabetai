@@ -25,7 +25,7 @@ from tabetai.presentation.muse.common import (
     _station_walk_html,
     _tel_html,
 )
-from tabetai.domain.values import _dedup_photos, restaurant_photos
+from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
 from tabetai.domain.ranking import _meal_service
 from tabetai.domain.signals import (
     WARN_PILLS,
@@ -330,7 +330,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         meta_block=f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '',
         review_summary=revsum_html,
         plan_block=plan_block,
-        photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(u)}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
+        photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(small_photo(u))}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
         menu_block=menu_block,
         availability=avail_html,
         information=info_html,

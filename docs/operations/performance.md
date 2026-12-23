@@ -332,8 +332,8 @@ reasoning, tool routing and publication.
 After final HTML generation, `embed-images --summary <path>` downloads public
 images through a pooled three-request, 0.2-second-paced image client. It
 accepts only HTTPS on the Tabelog image host, verifies raster signatures,
-limits each image to 1 MiB, each card to five pictures/2 MiB encoded media,
-and the selected set to 50 sources/10 MiB accepted raw bytes. Output-local
+limits each image to 1 MiB, each card to five pictures and 900 KiB for the whole file,
+and the selected set to 60 sources/10 MiB accepted raw bytes. Output-local
 image files are reused for 12 hours. Invalid, oversized, failed or over-budget
 images are omitted rather than falling back to display-time remote requests.
 Base64 is stored only in HTML; the compact response reports counts and paths.

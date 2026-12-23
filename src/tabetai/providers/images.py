@@ -1,6 +1,7 @@
 """Bounded, pooled reads of public Tabelog image bytes, separate from page I/O."""
 import atexit
 import os
+from urllib.error import HTTPError
 
 from tabetai.providers.http import PublicHTTP
 
@@ -13,4 +14,11 @@ atexit.register(image_client.close)
 
 
 def fetch_image(url):
-    return image_client.fetch(url, {"User-Agent": "Tabetai/1.0", "Accept": "image/jpeg,image/png,image/webp"})
+    headers = {"User-Agent": "Tabetai/1.0", "Accept": "image/jpeg,image/png,image/webp"}
+    try:
+        return image_client.fetch(url, headers)
+    except HTTPError as exc:
+        large = url.replace("/320x320_rect_", "/640x640_rect_")
+        if exc.code != 404 or large == url:
+            raise
+    return image_client.fetch(large, headers)

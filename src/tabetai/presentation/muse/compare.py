@@ -4,6 +4,7 @@ import os
 import re
 
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
+from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _reviews_plus
@@ -177,7 +178,7 @@ def _write_compare(summary, out_dir, args):
         thumb_box = ('flex:0 0 auto;align-self:stretch;width:64px;min-height:72px;'
                      'position:relative;border-radius:8px;overflow:hidden')
         thumb = (f'<div style="{thumb_box}">'
-                 f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(r["hero_photo_url"])}\');background-size:cover;background-position:center"></div>'
+                 f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(small_photo(r["hero_photo_url"]))}\');background-size:cover;background-position:center"></div>'
                  f'{rank_tag}</div>'
                  if r.get("hero_photo_url") else
                  f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')

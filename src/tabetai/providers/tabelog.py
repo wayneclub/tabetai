@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.http import client
 from tabetai.domain.signals import _online_booking
-from tabetai.domain.values import _dedup_photos, budget_low, restaurant_photos
+from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restaurant_photos
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -816,7 +816,7 @@ class TabelogCatalog:
         base = _rst_base(venue["url"], locale)
         info = self.detail(base, locale) if detail is None else dict(detail)
         if on_photos:
-            on_photos(restaurant_photos(info)[:5])
+            on_photos(card_photos(info))
         samples = (info.get("overview_reviews") or [])[:3]
         total_reviews = venue.get("reviews")
         if total_reviews is None:
