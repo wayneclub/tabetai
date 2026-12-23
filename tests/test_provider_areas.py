@@ -94,7 +94,14 @@ class ProviderAreaTest(unittest.TestCase):
         self.assertEqual(searched("Nemuro"), (43.3, 145.6, {"name": "根室", "wider_than_asked": False}))
         self.assertEqual(searched("河口湖站")[2]["name"], "河口湖")
         # No station of that name, so a place in the same district stands in.
-        self.assertEqual(searched("上高地"), (36.2, 138.0, {"name": "松本", "wider_than_asked": True}))
+        self.assertEqual(searched("伊豆")[2]["wider_than_asked"], True)
+        # A resort or island has the position of its centre.
+        self.assertEqual(searched("上高地"), (36.2, 137.6, {"name": "上高地", "wider_than_asked": False}))
+        self.assertEqual(searched("宮古島"), (24.8, 125.3, {"name": "宮古島", "wider_than_asked": False}))
+        self.assertEqual(searched("河原町"), (35.0, 135.8, {"name": "河原町", "wider_than_asked": False}))
+        # A capital that shares its prefecture's name means the city, unless the prefecture is spelled out.
+        self.assertEqual(searched("靜岡"), (35.0, 138.4, {"name": "静岡", "wider_than_asked": False}))
+        self.assertEqual(searched("長崎"), (32.8, 129.9, {"name": "長崎", "wider_than_asked": False}))
         self.assertEqual(searched("清水寺")[2]["name"], "祇園")  # a sight uses its own area
 
     def test_tablecheck_gets_its_own_cuisine_codes(self):

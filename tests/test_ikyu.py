@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
 from tabetai.application import availability
+from tabetai.application.combined import OtherSources
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import ikyu
 
@@ -171,7 +172,13 @@ class IkyuFullCatalogTest(unittest.TestCase):
         )
         rows = cat.listing(SearchQuery(area="Ginza", genre="kaiseki", limit=5))
         self.assertEqual(len(rows), 1)
-        self.assertIn("Ginza", rows[0]["area_genre"])
+        # Suggestions name no district or cuisine. The search words are not evidence of either.
+        self.assertIsNone(rows[0]["area_genre"])
+        others = OtherSources({"ikyu": cat}, SearchQuery(area="Ginza", genre="kaiseki", limit=5))
+        others.arrived(2)
+        self.assertEqual(others.new_places([]), [])
+        same = {"name": "Fixture Kaiseki Ginza"}
+        self.assertEqual([x["provider"] for x in others.also_on(same, cat.identity(rows[0], "tw"), "tw")], ["ikyu"])
         ident = cat.identity(rows[0], "tw")
         self.assertEqual(ident["geo"], {"lat": 35.6731, "lng": 139.7671})
 

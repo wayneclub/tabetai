@@ -726,14 +726,11 @@ class IkyuCatalog:
         return parse_plans(payload, vid)
 
     def listing(self, query: SearchQuery) -> list[dict]:
-        """One request for a combined search using Ikyu keyword suggestions."""
-        rows = self.search(replace(query, vacancy_date=None, vacancy_time=None))
-        label = " / ".join(p for p in (query.area, japanese_word(query.genre)) if p)
-        if label:
-            for row in rows:
-                if not row.get("area_genre"):
-                    row["area_genre"] = label
-        return rows
+        """One request for a combined search using Ikyu keyword suggestions.
+
+        They name no district or cuisine, so ``area_genre`` stays empty: such a place can
+        only add a booking page to a restaurant it is proven to match."""
+        return self.search(replace(query, vacancy_date=None, vacancy_time=None))
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Phone and position from the restaurant page alone, to prove a match."""

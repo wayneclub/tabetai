@@ -98,7 +98,34 @@ class SharedFormatTest(unittest.TestCase):
         self.assertIn("海老の天ぷら", found["conflict"])
 
 
+def _card(number, name, label="上野"):
+    return (f'<div class="shopDetailTop"><p class="parentGenreName">各国料理｜{label}</p>'
+            f'<h3 class="shopDetailStoreName"><a href="/strJ00000000{number}/">{name}</a></h3></div>')
+
+
 class CombinedListingTest(unittest.TestCase):
+    def test_only_the_results_are_read_not_what_the_page_adds(self):
+        heading = '<h2 class="searchResultHeader">上野 | {}のグルメ・クーポン情報</h2>'
+        page = ('<a href="/strJ000000008/">Promoted Place</a>' + heading.format("各国料理 | シュラスコ") + _card(1, "Real Place")
+                + heading.format("各国料理") + _card(2, "Filler Place")
+                + '<div class="recommendWrap">' + _card(3, "Recommended Place") + "</div>")
+        self.assertEqual([r["name"] for r in hotpepper.parse_web_search(page)], ["Real Place"])
+        full = heading.format("焼肉") + _card(1, "Real Place") + '<div class="recommendWrap">' + _card(3, "Other Place")
+        self.assertEqual([r["name"] for r in hotpepper.parse_web_search(full)], ["Real Place"])
+
+    def test_a_card_gives_its_position_and_survives_an_empty_second_label(self):
+        page = (_card(1, "First Place").replace('"shopDetailTop"', '"shopDetailTop" data-lat="35.695509" data-lon="139.702141"')
+                .replace("</p>", '</p><p class="parentGenreName"></p>') + _card(2, "Second Place"))
+        first, second = hotpepper.parse_web_search(page)
+        self.assertEqual(first["geo"], {"lat": 35.695509, "lng": 139.702141})
+        self.assertEqual(first["area_genre"], "上野 / 各国料理")
+        self.assertIsNone(second["geo"])
+
+    def test_a_narrow_cuisine_uses_its_own_page(self):
+        for genre, path in (("sushi", "G004/g042"), ("yakitori", "G004/g046"), ("tempura", "G004/MT00071"),
+                            ("unagi", "G004/MT00070"), ("gyutan", "MT00144"), ("italian", "G006/g060")):
+            self.assertEqual(self.listing("上野", genre)[1], [f"https://www.hotpepper.jp/SA11/Y015/X045/{path}/"])
+
     def listing(self, area, genre):
         asked = []
 
@@ -135,7 +162,7 @@ class CombinedListingTest(unittest.TestCase):
         self.assertEqual(catalog.listing_page(SearchQuery(area="上野", genre="ramen"), 1)[1], 1)
 
     def test_no_exact_page_means_no_request(self):
-        self.assertEqual(self.listing("上野", "sushi"), ("no_cuisine", []))
+        self.assertEqual(self.listing("上野", "buffet"), ("no_cuisine", []))
         self.assertEqual(self.listing("福岡", "ramen"), ("no_area", []))  # the city, and only a prefecture page
 
     def test_a_whole_prefecture_has_its_own_page(self):

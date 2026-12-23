@@ -286,11 +286,14 @@ def parse_calendar(page: str) -> dict[str, str]:
 
 def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     """Parse shop cards from www.hotpepper.jp search / area listing HTML."""
+    page = _results_only(page)
     checked_at = _utc_now_iso()
     rows: list[dict] = []
     seen: set[str] = set()
     # Each card starts with its cuisine and district, such as 焼肉・ホルモン｜上野.
-    labels = [(m.start(), _clean(m.group(1))) for m in re.finditer(r'class="parentGenreName">([^<]*)<', page)]
+    labels = [(m.start(), _clean(m.group(1))) for m in re.finditer(r'class="parentGenreName">([^<]+)<', page)]
+    cards = [(m.start(), m.group(1), m.group(2)) for m in re.finditer(
+        r'class="shopDetailTop[^>]*?(?:data-lat="([\d.]+)" data-lon="([\d.]+)")?>', page)]
     for m in re.finditer(
         r'<a[^>]+href=["\'](/str(J[0-9A-Za-z]{6,})/)["\'][^>]*>(.*?)</a>',
         page,
@@ -309,6 +312,7 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
         label = next((text for at, text in reversed(labels) if at < m.start()), "") or ""
         between = page[max((at for at, _ in labels if at < m.start()), default=m.start()):m.start()]
         cuisine, _, district = label.partition("｜")
+        card = next((c for c in reversed(cards) if c[0] < m.start()), None)
         # A label belongs to one shop only: another shop's link in between ends it.
         own = district and not (set(re.findall(r'/str(J[0-9A-Za-z]{6,})/', between)) - {sid})
         rows.append({
@@ -319,6 +323,7 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
             "url": canon,
             "booking_url": canon,
             "area_genre": f"{district} / {cuisine}" if own else None,
+            "geo": {"lat": float(card[1]), "lng": float(card[2])} if card and card[1] else None,
             "rating": None,
             "reviews": None,
             "budget_lunch": None,
@@ -429,13 +434,28 @@ def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
     return code, None, {"name": PREFECTURES[prefecture][0], "wider_than_asked": path != prefecture}
 
 
-# Hot Pepper's own cuisine pages. A cuisine that only has a broader page is left out:
-# 和食 for sushi would mostly list other food.
+# Hot Pepper's own pages: a cuisine, a kind within it, or places of that cuisine serving a dish (MT).
+# Left out: buffet, and deep-fried skewers, whose page also holds grilled ones.
 _GENRE_PAGES = {
-    "izakaya": "G001", "washoku": "G004", "italian": "G006", "chinese": "G007", "yakiniku": "G008",
-    "bar": "G012", "ramen": "G013", "cafe": "G014", "dessert": "G014", "okonomiyaki": "G016",
-    "monjayaki": "G016", "korean": "G017",
+    "izakaya": "G001", "seafood": "G001/g012", "washoku": "G004", "sushi": "G004/g042", "yakitori": "G004/g046",
+    "nabe": "G004/g047", "shabu": "G004/MT00045", "sukiyaki": "G004/MT00046", "udon": "G004/MT00047",
+    "soba": "G004/MT00048", "motsunabe": "G004/MT00056", "tonkatsu": "G004/MT00069", "unagi": "G004/MT00070",
+    "tempura": "G004/MT00071", "crab": "G004/MT00016", "curry": "G005/g052", "teppanyaki": "G005/g053",
+    "steak": "G005/MT00086", "hamburg_steak": "G005/MT00087", "italian": "G006/g060", "bistro": "G006/g154",
+    "chinese": "G007", "gyoza": "G007/MT00123", "yakiniku": "G008", "jingisukan": "G008/MT00139",
+    "churrasco": "G010/MT00174", "bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
+    "hamburger": "G015/MT00184", "okonomiyaki": "G016/g150", "monjayaki": "G016/g161", "korean": "G017",
+    "gyutan": "MT00144",  # sold by grills, Japanese restaurants and izakaya alike
 }
+
+# Each block of results starts with this heading. A short list is followed by a second block of
+# other places, and every list by recommendations.
+_RESULTS = re.compile(r"<h\d[^>]*>(?:(?!</h\d>).)*グルメ・クーポン情報(?:(?!</h\d>).)*</h\d>", re.S)
+
+
+def _results_only(page: str) -> str:
+    blocks = _RESULTS.split(page)
+    return re.split(r'<div[^>]+class="recommendWrap', blocks[1] if len(blocks) > 1 else page)[0]
 
 
 class HotPepperCatalog:

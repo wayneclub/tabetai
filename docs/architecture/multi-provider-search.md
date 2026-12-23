@@ -15,6 +15,8 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 
 - A list of ten or more goes to Muse at once. A shorter one waits for the others until 1.5 s after
   the start. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
+- A place whose list names no district and cuisine, such as every Ikyu suggestion, is never offered
+  by itself. It only adds a booking page to a proven match. Search words are not used as its label.
 - Other places come after every Tabelog place and carry `unrated`. The host checks their dishes.
 - Links to the same restaurant are added only when proven, from data that has already arrived or
   one shop page. They wait at most 0.3 s.
@@ -22,6 +24,13 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - The first page of a list is used at once. Later pages serve what comes after it: matches for
   `also_on`, `elsewhere` and ranks 6-10. If every place on the first page was shown before, as in
   a new search, the first later page with another place counts as the answer.
+- Hot Pepper cuisines use its cuisine page, a kind within it, or its page of places serving a dish
+  (`_GENRE_PAGES`). Such a place may be an izakaya, so the host still judges by dishes. Buffet and
+  deep-fried skewers have no exact page.
+- Hot Pepper fills a short result page with other places. Only the block of real results is read.
+  Each row carries its position, so most matches need no shop page.
+- TableCheck searches 1.2 km around one point: a station, else the town centre or sight. A
+  prefecture spelled out (静岡県) is too wide for that and is `no_area`; the name alone means the city.
 - Hot Pepper districts are read from its own area pages (`_DISTRICTS`). A prefecture by name uses the
   prefecture's page. A place without a district is `no_area`: a neighbour or a wider area never
   answers for it. Known gaps: Fukuoka and Saitama as cities (several districts each), Azabu, Kibune,
