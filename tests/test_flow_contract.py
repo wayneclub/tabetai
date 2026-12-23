@@ -67,6 +67,14 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(phrase, rule)
         self.assertLess(skill.index("**Is the place certain?**"), skill.index("**Call 1**"))
 
+    def test_a_new_search_takes_taps_and_typed_answers(self):
+        text = " ".join(read(MUSE / "references" / "recommendation.md").split())
+        rule = text[text.index("## Search again"):text.index("## Manual handoff")]
+        for phrase in ("`muse.create_options`", "A typed answer is equally accepted", "may name several changes",
+                       "太貴了", "想換地區", "想吃別的", "評分高一點", "換個氣氛", "條件一樣，換別間",
+                       "--skip-shown"):
+            self.assertIn(phrase, rule)
+
     def test_no_contradictory_instructions(self):
         design = read(MUSE / "DESIGN.md")
         install = read(ROOT / "INSTALL.md")

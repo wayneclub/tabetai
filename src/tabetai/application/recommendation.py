@@ -181,11 +181,16 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         return [row for row in rows if (row.get("rating") or 0) >= rating
                 and (row.get("reviews") or 0) >= reviews]
 
+    skipped = getattr(args, "skip_urls", None) or []
+
+    def unseen(rows):
+        return [row for row in rows if row["url"] not in skipped]
+
     def strict_rows(rows):
-        return qualified(row for row in rows if cuisine_match(row))
+        return qualified(row for row in unseen(rows) if cuisine_match(row))
 
     def buffer_rows(rows):
-        return qualified((row for row in rows if cuisine_match(row)), buffered_rating, buffered_reviews)
+        return qualified((row for row in unseen(rows) if cuisine_match(row)), buffered_rating, buffered_reviews)
 
     def quality_band(row):
         if qualified([row]):
@@ -204,7 +209,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
 
     def start_details(intent, rows):
         """Well-reviewed originals lead the shortlist whatever the other lists return."""
-        certain = [r for r in rows if strong(r) and intent.matches(r) and plan.budget_rank(r) == 0
+        certain = [r for r in unseen(rows) if strong(r) and intent.matches(r) and plan.budget_rank(r) == 0
                    and qualified([r], rating_floor or 0, reviews_floor or 0) and meal_compatible(r, requested_meal)]
         for r in likely_rows(certain, [])[:args.limit + 2]:
             speculative[r["url"]] = background.submit(lookup, r, args.locale)
@@ -212,6 +217,14 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog, discovery_query, plan, strict_rows, buffer_rows, args, ayce_mode,
         on_primary=start_details if combined and lookup else None)
+    if skipped:
+        pool_all, regional_rows = unseen(pool_all), unseen(regional_rows)
+        if not pool_all and not regional_rows:
+            error = ValueError("Every matching restaurant was already shown")
+            error.payload = {"error": str(error), "next_step":
+                             "Tell the user that nothing new matches these conditions. Offer another area, cuisine or "
+                             "budget as options. Do not show the earlier places again as new."}
+            raise error
     if selector and not direction:
         raise ValueError("Host selection requires flexible discovery in a known area without menu constraints or backups")
     search_pages = len(page_history)
@@ -595,7 +608,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     summaries = _load_summaries(getattr(args, "review_summaries", None))
     os.makedirs(args.out_dir, exist_ok=True)
     summary = {"stage": "full", "query": {"lang": _lang(args), "area": args.area, "genre": args.genre, "date": args.date,
-               "time": args.time, "people": args.people, "budget": args.budget, "prefer_view": bool(getattr(args, "prefer_view", False)), "preferences": prefs, "allergies": _allergy_list(args), "no_raw": _no_raw(args), "avoid_foods": _avoid_list(args), "ayce": ayce_mode, "area_fallback": bool(args.area and not getattr(catalog, 'area_known', lambda a: True)(args.area)), "landmark": _landmark, "assumed": [k for k, v in (("people", getattr(args, "people_assumed", False)), ("time", getattr(args, "time_assumed", False))) if v]},
+               "time": args.time, "people": args.people, "budget": args.budget, "prefer_view": bool(getattr(args, "prefer_view", False)), "preferences": prefs, "allergies": _allergy_list(args), "no_raw": _no_raw(args), "avoid_foods": _avoid_list(args), "ayce": ayce_mode, "area_fallback": bool(args.area and not getattr(catalog, 'area_known', lambda a: True)(args.area)), "landmark": _landmark, **({"skipped": skipped} if skipped else {}), "assumed": [k for k, v in (("people", getattr(args, "people_assumed", False)), ("time", getattr(args, "time_assumed", False))) if v]},
                "genre_filter": {"strict": not genre_relaxed, "relaxed": genre_relaxed,
                    "excluded": [{"name": r["name"], "primary_genre": _genre_class(r, args.genre)["primary"],
                                  "sibling": _genre_class(r, args.genre)["sibling"]} for r in genre_excluded],

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_host_latency as base
 from tabetai.application import card_assist
-from tabetai.application.host_exchange import RunFailed, check_reply, finish, next_cards
+from tabetai.application.host_exchange import RunFailed, check_reply, finish, next_cards, shown_before
 from tabetai.application.recommendation import recommend
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
@@ -45,7 +45,7 @@ class Host:
 
 class PassCase(TestCase):
     def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None,
-                 prepare_photos=None, **options):
+                 prepare_photos=None, search=None, **options):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         read = []
@@ -59,7 +59,7 @@ class PassCase(TestCase):
             people=2, meal=None, budget=None, out_dir=out or tmp.name, regional_alternatives=True,
             muse_once=chosen is None, next_batch=chosen is None, muse_assist=True), **options))
         catalog = tabelog.TabelogCatalog(
-            search_fn=lambda q: {"results": rows or [base.row(i) for i in range(1, shops + 1)], "has_next": False},
+            search_fn=search or (lambda q: {"results": rows or [base.row(i) for i in range(1, shops + 1)], "has_next": False}),
             detail_fn=details)
         with patch.object(catalog, "menus", side_effect=base.OverlapTest.menus), \
                 patch.object(catalog, "recommendation_photos", return_value={}):
@@ -134,6 +134,51 @@ class NextFiveTest(PassCase):
         self.assertEqual(result["restaurants"][0]["review_summary"], "補寫 Shop 10")
         self.assertTrue(result["restaurants"][0]["card_html"].endswith("recommend-card-6.html"))
         self.assertIn("#6", Path(result["restaurants"][0]["card_html"]).read_text(encoding="utf-8"))
+
+
+class SearchAgainTest(PassCase):
+    def test_places_already_shown_do_not_come_back(self):
+        first, _ = self.run_pass(Host(lambda d: list(range(d["count"]))))
+        shown = [r["url"] for r in first["restaurants"]]
+        host = Host(lambda d: list(range(d["count"])))
+        again, read = self.run_pass(host, skip_urls=shown)
+        names = [c["name"] for c in host.asked["decision"]["candidates"]]
+        self.assertEqual((len(names), names[0]), (15, "Shop 6"))
+        self.assertFalse(set(read) & {1, 2, 3, 4, 5})
+        self.assertEqual(again["query"]["skipped"], shown)
+
+    def test_the_next_page_is_read_when_the_first_one_was_shown(self):
+        pages = {1: [base.row(i) for i in range(1, 21)], 2: [base.row(i) for i in range(21, 31)]}
+        asked = []
+
+        def search(query):
+            asked.append(query.start_page)
+            return {"results": pages.get(query.start_page, []), "has_next": query.start_page == 1}
+        host = Host(lambda d: list(range(d["count"])))
+        self.run_pass(host, search=search, skip_urls=[r["url"] for r in pages[1]])
+        self.assertIn(2, asked)
+        self.assertEqual(host.asked["decision"]["candidates"][0]["name"], "Shop 21")
+
+    def test_nothing_new_tells_the_host_what_to_offer(self):
+        with self.assertRaisesRegex(ValueError, "already shown") as caught:
+            self.run_pass(Host(None), skip_urls=[base.row(i)["url"] for i in range(1, 21)])
+        self.assertIn("another area", caught.exception.payload["next_step"])
+
+    def test_a_higher_rating_can_be_asked_for(self):
+        rows = [dict(base.row(i), rating=3.3 if i % 2 else 3.7) for i in range(1, 21)]
+        host = Host(lambda d: list(range(d["count"])))
+        self.run_pass(host, rows=rows, min_rating=3.5)
+        self.assertEqual({c["rating"] for c in host.asked["decision"]["candidates"]}, {3.7})
+
+    def test_a_third_round_remembers_the_first(self):
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            summary = {"restaurants": [{"url": "b"}], "query": {"skipped": ["a"]}}
+            (run / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+            (run / "delivery.json").write_text(json.dumps({"summary": str(run / "summary.json")}), encoding="utf-8")
+            self.assertEqual(shown_before([run]), ["b", "a"])
+            with self.assertRaisesRegex(ValueError, "finished run"):
+                shown_before([run / "missing"])
 
 
 class HostJudgesTest(PassCase):

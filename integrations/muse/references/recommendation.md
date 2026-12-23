@@ -8,7 +8,8 @@ For requests the usual two calls do not cover, and for diet and preferences.
 | Run the ordinary command | Ordinary command |
 | Allergy, diet, dislikes, all-you-can-eat, preferences | What the user cannot or will not eat, Preferences |
 | Few places match | Local alternatives |
-| Ranks 6-10, or none of the places fits | After the cards |
+| Ranks 6-10, comparing backups | After the cards |
+| None of the places fits | Search again |
 | Detached runs do not survive | Manual handoff |
 
 ## Ordinary command
@@ -158,7 +159,35 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 - Ranks 6-10 from `next` have their own `summary` path for compare and favorites. If `next`
   reports an error, run the ordinary command with `--backup-limit 5`.
 - If the user says they cannot decide, show the comparison before picking for them.
-- **None of these**: ask what to change, then search with it. Do not repeat the same list.
+- For the ordinary command, `more_options` belong under ranks 6-10, and
+  `compare --more --summary <summary>` compares those.
+
+## Search again
+
+"None of these" means these places did not fit. Find out why, change only what the user
+names, and keep every other condition.
+
+1. Ask why in one short question, with the six reasons below as `muse.create_options`, in the
+   user's language. Skip it if the user already said why.
+   - A typed answer is equally accepted and may name several changes, such as
+     「便宜一點，要安靜」. Apply all of them. Do not ask again for what it already says.
+   - If the value is missing, ask once more with options: two or three amounts, nearby
+     areas or cuisines. The user may type another.
+   - Then send the waiting line with the new conditions and run the usual two calls.
+
+| Option | Change |
+|---|---|
+| 太貴了 | `--budget`, below what they just saw |
+| 想換地區 | `--area` |
+| 想吃別的 | `--genre` |
+| 評分高一點 | `--min-rating 3.5` |
+| 換個氣氛 | `--prefer quiet`, or another value under Preferences |
+| 條件一樣，換別間 | Nothing. If ranks 6-10 were not shown yet, show them instead of searching |
+
+2. Add `--skip-shown "<last path>/host"`, so no place comes back. If ranks 6-10 were shown,
+   add `--skip-shown "<last path>/host/next"` too. Earlier rounds are remembered by the last run.
+3. In the answer, say in one sentence what changed. Never pick places at random or show an
+   earlier place as new. If nothing new is left, the error says what to offer.
 
 ## Manual handoff
 

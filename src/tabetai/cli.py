@@ -86,6 +86,9 @@ def main():
                     help="combine choice and text on up to seven enriched candidates")
     rc.add_argument("--dietary-memory", type=Path, metavar="FILE",
                     help="with --next-batch: saved dietary memory to apply. A missing file is fine")
+    rc.add_argument("--skip-shown", type=Path, action="append", metavar="DIR",
+                    help="leave out the restaurants of an earlier run, and those it left out: its --muse-assist directory, "
+                         "or DIR/next for ranks 6-10. Repeatable")
     rc.add_argument("--next-batch", action="store_true",
                     help="with --muse-once: offer every eligible venue, rank up to ten, then prepare ranks 6-10 "
                          "in the same run (`next`)")
@@ -125,6 +128,7 @@ def main():
 
     cp = sub.add_parser("compare", help="compare for the user: build one polished compare card from a recommend summary (five rows + best markers + pick-for-me), returns pick = highest-ranked online-bookable place")
     cp.add_argument("--summary", required=True, help="path to recommend-summary.json")
+    cp.add_argument("--more", action="store_true", help="compare the backups in `more_restaurants` instead of the first places")
     cp.add_argument("--summaries", help="review-summaries JSON (optional, for reasons; defaults to review-summaries.json beside the summary)")
     cp.add_argument("--out-dir", help="compare-card output directory (default: beside the summary)")
     cp.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card UI language; set from the user's chat language")
@@ -357,6 +361,7 @@ def main():
         from tabetai.application.media import ImageStore, embed_images
         from tabetai.application.recommendation import recommend, recommend_with_retry
         from tabetai.presentation.muse.compare import _write_compare
+        from tabetai.presentation.muse.options import pick_options
         from tabetai.presentation.muse.recommendation import _render_card
         from tabetai.providers import tabelog
         from tabetai.providers.images import fetch_image, image_client
@@ -378,6 +383,9 @@ def main():
         if options.muse_assist and options.review_summaries:
             raise ValueError("Use either Muse text or existing review summaries")
         exchange = Exchange(directory) if directory else None
+        if options.skip_shown:
+            from tabetai.application.host_exchange import shown_before
+            options.skip_urls = shown_before(options.skip_shown)
         assist = exchange if options.muse_assist else None
 
         def select_batch(batch):
@@ -424,6 +432,10 @@ def main():
                     selector=None if chosen else selector, **chosen))
                 result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
             if not exchange:
+                backups = result["more_restaurants"]
+                result["options"] = pick_options(options, result["restaurants"], len(backups))
+                if backups:
+                    result["more_options"] = pick_options(options, backups)
                 return result, result
             rows = result["restaurants"] + result["more_restaurants"]
             photos = [item["embedded"] for item in result["media"]["cards"]]
@@ -440,6 +452,7 @@ def main():
                 for r in rows]
             delivery["pick"] = result.get("pick")
             delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
+            delivery["options"] = pick_options(options, rows, delivery["more"])
             delivery["enriched"] = result["discovery"]["enriched_candidates"]
             delivery["prefetch"] = result.get("regional", {}).get("prefetch")
             delivery["transport"] = {

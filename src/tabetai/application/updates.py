@@ -91,8 +91,11 @@ def _comparison(summary, root, output, args, write_compare, fetch_image):
 def compare(args, *, write_compare, fetch_image):
     manifest = Path(args.summary).resolve()
     root = manifest.parent
-    output = Path(args.out_dir).resolve() if args.out_dir else root
+    more = getattr(args, "more", False)
+    output = Path(args.out_dir).resolve() if args.out_dir else root / "more" if more else root
     summary = json.loads(manifest.read_text(encoding="utf-8"))
+    if more:
+        summary["restaurants"] = summary.get("more_restaurants")
     reviews = _load_summaries(args.summaries)
     auto = root / "review-summaries.json"
     if not reviews and auto.exists():
@@ -103,7 +106,7 @@ def compare(args, *, write_compare, fetch_image):
         if text and not row.get("review_summary"):
             row["review_summary"] = text
     out = _comparison(summary, root, output, args, write_compare, fetch_image)
-    if output == root:
+    if output == root and not more:
         manifest.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     fields = ("rank", "name", "rating", "reviews", "price_jpy", "score")
     return {**out, "restaurants": [{key: row.get(key) for key in fields} for row in rows]}

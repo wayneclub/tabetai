@@ -5,6 +5,7 @@ start in tens of milliseconds while the detached run loads the application.
 """
 import json
 import os
+from pathlib import Path
 import sys
 import time
 
@@ -172,6 +173,19 @@ def finish(directory, reply):
     if question == "decision":
         return await_file(directory, "delivery", "text")
     return await_file(asked.parent, "delivery")
+
+
+def shown_before(directories):
+    """URLs of the places earlier runs delivered, and of those they had left out."""
+    urls = []
+    for directory in directories:
+        try:
+            delivery = json.loads((directory / "delivery.json").read_text(encoding="utf-8"))
+            summary = json.loads(Path(delivery["summary"]).read_text(encoding="utf-8"))
+        except (OSError, KeyError) as error:
+            raise ValueError(f"--skip-shown needs a finished run: {directory}") from error
+        urls += [r["url"] for r in summary["restaurants"]] + (summary["query"].get("skipped") or [])
+    return list(dict.fromkeys(urls))
 
 
 def next_cards(directory):

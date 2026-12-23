@@ -89,17 +89,16 @@ follow its `task` and send that JSON with the same command. Keys in `leave_out` 
    never send the file. Same for compare, 6–10, favorites, success cards.
 2. One or two sentences: how many match the request, which are alternatives, and any
    `local_alternative` with its real rating and review count.
-3. Options via `muse.create_options`, after the cards: each restaurant by name
-   and rating, "Compare these", "Pick for me", "See ranks 6-10" when `more`
-   is above 0, and "None of these, search again"; embed its token unchanged at the end of the same message.
+3. Options via `muse.create_options`, after the cards: every entry of the printed `options`, in order
+   and unchanged. Embed its token unchanged at the end of the same message.
    "Pick for me" uses `pick`. For "Compare these" run
-   `tabelog.py compare --summary <summary>` with the printed `summary` path,
-   present that card as a widget the same way, then repeat the options.
+   `tabelog.py compare --summary <summary>` with the `summary` path printed with those cards,
+   present that card as a widget the same way, then repeat the same options.
 
 **Call 3, right after sending the cards**, when `more` is above 0. Run
 `tabelog.py next --dir "<the printed path>/host"`, follow its `task`, and send that JSON with
 the call 2 command. Say nothing to the user. When they tap "See ranks 6-10", show those cards
-the same way. If you could not prepare them, do it on the tap after one waiting line.
+with their own `options` the same way. If you could not prepare them, do it on the tap after one waiting line.
 Running `next` again prints finished cards at once.
 
 If a card's `diet` in the output holds an allergy word, say which dish to avoid. Tell the user which places still need a dietary check with the restaurant.
@@ -113,6 +112,7 @@ Restaurant names stay original. Ratings and prices come only from the output.
 | Nearby with no area, Mt. Fuji, an unknown area, or an error that lists `choices` | `references/place.md` |
 | User picks a place or "Pick for me" (date, time or party size may still be missing), or asks to book, change, cancel, wait for seats, see favorites, points or visit history | `FLOW.md` State 6 on, and `references/booking.md` |
 | The requested time is full and only bookable places will do | `references/recommendation.md`, ordinary command with `--available-only` |
+| User taps "None of these, search again" | `references/recommendation.md`, search again |
 | User is undecided, or rejects a cuisine | `FOOD-KNOWLEDGE.md`, then `FOOD-TOPOLOGY.md` |
 | The user states an allergy, diet or disliked food | `references/recommendation.md`, dietary memory. Keep using the two calls |
 | All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, use the ordinary `recommend` command |

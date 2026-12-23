@@ -54,7 +54,7 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
     local, failures = [], []
     with ThreadPoolExecutor(max_workers=3) as executor:
         # The requested cuisine goes first: its rows can start detail reads early.
-        primary = executor.submit(discover_pages, catalog, query, replace(plan, page_limit=1),
+        primary = executor.submit(discover_pages, catalog, query, plan if getattr(args, "skip_urls", None) else replace(plan, page_limit=1),
                                   strict_rows, buffer_rows=buffer_rows)
         def later(genre):
             # The gate holds these anyway. Yield so the primary list takes its first slot.
