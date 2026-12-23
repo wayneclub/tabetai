@@ -245,6 +245,9 @@ def main():
     bc = sub.add_parser("booking-check", help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; auth/card/final submit stay in the user's browser)")
     bc.add_argument("--url", help="restaurant URL (id is extracted)")
     bc.add_argument("--id", help="restaurant id")
+    bc.add_argument("--name", help="restaurant name (used with --also all when --url is omitted)")
+    bc.add_argument("--area", help="area name (helps match across providers)")
+    bc.add_argument("--also", choices=["all"], help="compare slots and plans across all providers for this restaurant")
     bc.add_argument("--date", required=True, help="YYYY-MM-DD")
     bc.add_argument("--time", help="HH:MM")
     bc.add_argument("--people", type=int, default=2)
@@ -550,6 +553,17 @@ def main():
         from tabetai.entry import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale)
 
+    def _booking_check(options):
+        if getattr(options, "also", None) == "all":
+            from tabetai.application.booking_compare import compare_booking
+            primary = _provider(options).name
+            providers = {
+                name: (registry.resolve(name).catalog(), registry.resolve(name).booking_check)
+                for name in registry.names()
+            }
+            return compare_booking(options, providers=providers, primary=primary)
+        return _provider(options).booking_check(options)
+
     fn = {
         "prewarm": _prewarm,
         "search": _search,
@@ -564,7 +578,7 @@ def main():
         "favorite": _favorite,
         "waitlist": _waitlist,
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _load("history", "history"),
-        "booking-check": _lookup("booking_check"),
+        "booking-check": _booking_check,
         "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
     }[args.cmd]
     try:
