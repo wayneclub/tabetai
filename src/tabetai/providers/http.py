@@ -24,6 +24,7 @@ import hashlib
 import io
 import os
 import queue
+import re
 import ssl
 import threading
 import time
@@ -49,11 +50,17 @@ def _validate(url, hosts=None):
     return parts
 
 
+_DETAIL_PATH = re.compile(r"/\d{6,}/|/(?:party|dtlmenu|dtlrvwlst|dtlphotolst|booking)(?:/|$)")
+
+
 def _ttl_for(url):
     if "svd=" in url or "vac_net" in url:
         return 90.0            # availability: volatile
     if "/rstLst" in url:
-        return 300.0           # search list
+        return 300.0           # search list (legacy /rstLst/ path)
+    path = urlsplit(url).path
+    if path.startswith(("/tw/", "/en/", "/kr/", "/cn/", "/th/")) and not _DETAIL_PATH.search(path):
+        return 300.0           # canonical area search list (e.g. /tw/tokyo/A1301/A130101/)
     return 12 * 3600.0         # detail/courses/menu/reviews/photos
 
 
@@ -259,9 +266,17 @@ class PublicHTTP:
                     continue
                 raise
             try:
-                body = response.read(self._max_bytes + 1) if response.status == 200 else b""
-                reusable = not response.will_close and response.status == 200 \
-                    and len(body) <= self._max_bytes
+                if response.status == 200:
+                    body = response.read(self._max_bytes + 1)
+                    reusable = not response.will_close and len(body) <= self._max_bytes
+                elif response.status in REDIRECTS:
+                    # Drain short redirect bodies so pooled TLS connections stay reusable.
+                    body = b""
+                    drained = response.read(65537)
+                    reusable = not response.will_close and len(drained) <= 65536
+                else:
+                    body = b""
+                    reusable = False
                 return response.status, response.headers, body, key, conn, reusable
             except (OSError, HTTPException) as exc:
                 self._checkin(key, conn, False)

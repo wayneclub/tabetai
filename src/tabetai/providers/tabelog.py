@@ -214,7 +214,19 @@ def parse_list(page):
         reviews = re.search(r'cpy-review-count">([\d,]+)<', b)
         area_genre = re.search(r'cpy-area-genre">(.*?)</div>', b, re.S)
         budgets = re.findall(r'c-rating-v3__val">([^<]+)<', b)
-        out.append({
+        photos = list(dict.fromkeys(
+            re.findall(r'(https://tblg\.k-img\.com/restaurant/images/Rvw/[^"\'\s&]+\.jpg)', b)
+        ))[:5]
+        holiday_m = re.search(r'list-rst__holiday-text"[^>]*>(.*?)</', b, re.S)
+        holiday = clean(holiday_m.group(1)) if holiday_m and clean(holiday_m.group(1)) else None
+        tags = [t for t in (clean(x) for x in re.findall(r'list-rst__search-word-item"[^>]*>(.*?)</', b, re.S)) if t]
+        award_m = re.search(r'list-rst__award-tooltip"[^>]*>(.*?)</', b, re.S)
+        award = clean(award_m.group(1)) if award_m and clean(award_m.group(1)) else None
+        pr_m = re.search(r'list-rst__pr-title[^"]*"[^>]*>(.*?)</', b, re.S)
+        pr_title = clean(pr_m.group(1)) if pr_m else None
+        if not pr_title:
+            pr_title = None
+        item = {
             "name": clean(name.group(1)),
             "id": rst_id(m.group(1)),
             "url": m.group(1),
@@ -224,10 +236,21 @@ def parse_list(page):
             "budget_dinner": budgets[0].strip() if len(budgets) > 0 else None,
             "budget_lunch": budgets[1].strip() if len(budgets) > 1 else None,
             "online_booking": "list-rst__calendar-title" in b,
-            "photo_url": (re.search(r'(https://tblg\.k-img\.com/[^"]+\.jpg)', b) or [None, None])[1],
+            "photo_url": photos[0] if photos else (re.search(r'(https://tblg\.k-img\.com/[^"]+\.jpg)', b) or [None, None])[1],
             "available_times": sorted(set(
                 f"{t[:2]}:{t[2:]}" for t in re.findall(r"visit_time=(\d{4})", b))),
-        })
+        }
+        if photos:
+            item["photos"] = photos
+        if holiday:
+            item["holiday"] = holiday
+        if tags:
+            item["tags"] = tags
+        if award:
+            item["award"] = award
+        if pr_title:
+            item["pr_title"] = pr_title
+        out.append(item)
     return out
 
 GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "nabe": "鍋", "crab": "かに", "dessert": "スイーツ"}
@@ -272,7 +295,7 @@ def search(args):
         p = dict(params)
         if page_no > 1:
             p["PG"] = str(page_no)
-        base = f"{BASE}/{args.locale}/{apath}/rstLst/" if apath else f"{BASE}/{args.locale}/rstLst/"
+        base = f"{BASE}/{args.locale}/{apath}/" if apath else f"{BASE}/{args.locale}/rstLst/"
         urls.append(base + "?" + urllib.parse.urlencode(p))
     # pages are independent: fetch concurrently through the shared client
     with ThreadPoolExecutor(max_workers=min(len(urls), 3)) as ex:
@@ -812,8 +835,15 @@ class TabelogCatalog:
         if on_photos:
             on_photos(restaurant_photos(info)[:5])
         samples = (info.get("overview_reviews") or [])[:3]
-        sampled = len(samples) == 3 and all(
-            r.get("rating") is not None and (r.get("excerpt") or "").strip() for r in samples)
+        total_reviews = venue.get("reviews")
+        if total_reviews is None:
+            total_reviews = info.get("reviews")
+        sampled = (
+            (len(samples) == 3 and all(
+                r.get("rating") is not None and (r.get("excerpt") or "").strip() for r in samples))
+            or (total_reviews is not None and len(samples) >= total_reviews and all(
+                (r.get("excerpt") or "").strip() for r in samples))
+        )
         courses = info.get("courses") or []
         total = info.get("course_count")
         incomplete = total != 0 and (not courses or total is None or len(courses) < total)

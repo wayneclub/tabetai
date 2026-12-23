@@ -34,7 +34,39 @@ def _handoff(argv):
         from pathlib import Path
         from tabetai.application.host_exchange import next_cards
         return lambda: next_cards(Path(_value(argv, "--dir")))
+    if argv[:1] == ["prewarm"]:
+        return lambda: _prewarm(argv[1:])
     return None
+
+
+def _prewarm(argv):
+    """Fetch one canonical list page into disk cache without loading the full CLI."""
+    import time
+    from types import SimpleNamespace
+    from urllib.parse import urlencode
+    from tabetai.providers import tabelog
+    area = _value(argv, "--area")
+    genre = _value(argv, "--genre")
+    locale = _value(argv, "--locale") or "tw"
+    if not area:
+        raise ValueError("prewarm requires --area")
+    started = time.monotonic()
+    args = SimpleNamespace(
+        area=area, genre=genre, keyword=_value(argv, "--keyword"),
+        sort="rating", vacancy_date=None, vacancy_time=None, people=None,
+    )
+    apath, params = tabelog._search_filters(args)
+    base = f"{tabelog.BASE}/{locale}/{apath}/" if apath else f"{tabelog.BASE}/{locale}/rstLst/"
+    url = base + ("?" + urlencode(params) if params else "")
+    before = tabelog.client.stats["disk_hits"] + tabelog.client.stats["mem_hits"]
+    tabelog.fetch(url, locale)
+    after = tabelog.client.stats["disk_hits"] + tabelog.client.stats["mem_hits"]
+    return {
+        "prewarmed": True,
+        "url": url,
+        "cache_hit": after > before,
+        "elapsed_s": round(time.monotonic() - started, 3),
+    }
 
 
 def main():
@@ -50,7 +82,7 @@ def main():
     if sys.argv[1:2] == ["recommend"] and _value(sys.argv, "--muse-assist"):
         # Handshakes for the first lists overlap loading the application.
         from tabetai.providers.http import client
-        client.warm("tabelog.com", 3)
+        client.warm("tabelog.com", 5)
     from tabetai.cli import main as full
     full()
 

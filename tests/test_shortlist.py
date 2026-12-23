@@ -258,6 +258,15 @@ class ShortlistTest(unittest.TestCase):
         self.assertEqual(fetch.call_count, 2)
         self.assertEqual(info["data_sources"]["reviews"], "review_list")
 
+    def test_exhausted_review_count_skips_review_list(self):
+        url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"
+        page = course_html(2) + f'<a href="{url}party/">View more set menu（1）</a>' + overview_review(1)
+        with patch.object(tabelog, "fetch", return_value=page) as fetch:
+            info = tabelog.create_catalog().enrich_shortlist({"url": url, "reviews": 1}, "en")
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(info["data_sources"]["reviews"], "overview_sample")
+        self.assertEqual(len(info["reviews_recent"]), 1)
+
 
 class PlanningTest(unittest.TestCase):
     def test_dinner_discovery_uses_dinner_budget(self):

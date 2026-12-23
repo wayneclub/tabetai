@@ -103,6 +103,8 @@ in Japan and names no area; a named area always wins):**
 6. Coordinates are used once and discarded, never saved anywhere. Only the
    area name stays in the conversation. One fix per nearby request.
 
+- Once area and cuisine are known while asking for remaining optional conditions, you may run `prewarm --area ... --genre ... --locale ...` once in the background to fill the list-page cache before State 2.
+
 Gate: search conditions complete or explicitly assumed; dietary memory
 loaded; consent state known. Missing a required condition → ask, stop here.
 

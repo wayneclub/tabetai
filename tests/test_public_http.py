@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from tabetai.providers.http import PublicHTTP
+from tabetai.providers.http import PublicHTTP, _ttl_for
 
 URL = "https://tabelog.com/en/tokyo/A1301/rstLst/"
 
@@ -166,3 +166,20 @@ class TransportTest(unittest.TestCase):
         with self.assertRaises(OSError):
             client.fetch(URL, {})
         client.close()
+
+    def test_redirect_reuses_pooled_connection(self):
+        client, starts, conns = self.transport([
+            Response(301, {"Location": "https://tabelog.com/en/tokyo/A1301/"}, b"moved"),
+            Response(200, body=b"<html>ok</html>"),
+        ])
+        self.assertIn("ok", client.fetch(URL, {}))
+        self.assertEqual(len(conns), 1)
+        self.assertEqual(starts, [0, 1.5])
+        client.close()
+
+    def test_ttl_treats_canonical_area_list_as_search_list(self):
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?SrtT=rt"), 300.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/rstLst/?SrtT=rt"), 300.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/"), 12 * 3600.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/party/"), 12 * 3600.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?svd=20261223&vac_net=1"), 90.0)

@@ -6,27 +6,9 @@ from pathlib import Path
 import sys
 from urllib.error import HTTPError
 
-from tabetai.application.card_assist import Exchange
-from tabetai.application.host_exchange import detach, detached_command, finish, next_cards
-from tabetai.application.availability import vacancy
-from tabetai.application.dietary import apply_memory
-from tabetai.application.media import ImageStore, embed_images
 from tabetai.localization.i18n import DEFAULT_LANG
-from tabetai.presentation.muse.compare import _write_compare
-from tabetai.presentation.muse.favorites import render_favorites
-from tabetai.presentation.muse.picker import write_picker
-from tabetai.presentation.muse.receipt import success_card
-from tabetai.presentation.muse.recommendation import _render_card
-from tabetai.presentation.muse.updates import edit_card
-from tabetai.application.updates import compare, update_cards
-from tabetai.localization.translate import export_local_additions
-from tabetai.providers import registry, tabelog
+from tabetai.providers import registry
 from tabetai.providers.cooldown import Cooldown, failure, wait
-from tabetai.providers.images import fetch_image, image_client
-from tabetai.application.recommendation import (recommend,
-                                                recommend_with_retry)
-from tabetai.application.snapshot import run_search
-from tabetai.application.workspace import bookings, favorite, waitlist
 
 
 def main():
@@ -305,6 +287,7 @@ def main():
         return run
 
     def check_availability(options):
+        from tabetai.application.availability import vacancy
         provider = _provider(options)
         with provider.limits():
             catalog = provider.catalog()
@@ -316,18 +299,27 @@ def main():
     def _search(options):
         provider = _provider(options)
         if provider.snapshots:
+            from tabetai.application.snapshot import run_search
             return run_search(options, provider.search)
         if options.snapshot or options.save_snapshot:
             raise ValueError("Directory snapshots are only supported for Tabelog.")
         return _lookup("search")(options)
 
     def _update_cards(options):
+        from tabetai.application.updates import update_cards
+        from tabetai.presentation.muse.compare import _write_compare
+        from tabetai.presentation.muse.updates import edit_card
+        from tabetai.providers.images import fetch_image
         return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
 
     def _compare(options):
+        from tabetai.application.updates import compare
+        from tabetai.presentation.muse.compare import _write_compare
+        from tabetai.providers.images import fetch_image
         return compare(options, write_compare=_write_compare, fetch_image=fetch_image)
 
     def _export_translations(options):
+        from tabetai.localization.translate import export_local_additions
         data = export_local_additions()
         if options.out:
             with open(options.out, "w", encoding="utf-8") as f:
@@ -338,6 +330,7 @@ def main():
         if options.detach:
             if options.muse_assist is None:
                 raise ValueError("--detach requires --muse-assist")
+            from tabetai.application.host_exchange import detach, detached_command
             return detach(options.muse_assist, detached_command())
         try:
             with _provider(options).limits():
@@ -352,6 +345,13 @@ def main():
 
     def _run_recommend(options):
         import time
+        from tabetai.application.card_assist import Exchange
+        from tabetai.application.media import ImageStore, embed_images
+        from tabetai.application.recommendation import recommend, recommend_with_retry
+        from tabetai.presentation.muse.compare import _write_compare
+        from tabetai.presentation.muse.recommendation import _render_card
+        from tabetai.providers import tabelog
+        from tabetai.providers.images import fetch_image, image_client
         started = time.monotonic()
         catalog = _provider(options).catalog()
         directory = options.muse_assist or options.muse_exchange
@@ -365,6 +365,7 @@ def main():
         if options.dietary_memory:
             if not options.next_batch:
                 raise ValueError("--dietary-memory requires --next-batch")
+            from tabetai.application.dietary import apply_memory
             apply_memory(options, options.dietary_memory)
         if options.muse_assist and options.review_summaries:
             raise ValueError("Use either Muse text or existing review summaries")
@@ -449,6 +450,7 @@ def main():
 
     def _next_cards(options, rows, cards, first_rank):
         """Ranks 6-10 of the same choice. A failure never affects the first five."""
+        from tabetai.application.card_assist import Exchange
         later = argparse.Namespace(**{
             **vars(options), "limit": min(options.limit, len(rows)), "out_dir": str(Path(options.out_dir) / "next"),
             "muse_once": False, "next_batch": False, "continues": True, "with_compare": False})
@@ -463,21 +465,55 @@ def main():
         from importlib import import_module
         return lambda options: getattr(import_module("tabetai.providers." + module), name)(options)
 
+    def _finish(options):
+        from tabetai.application.host_exchange import finish
+        return finish(options.dir, json.loads(sys.stdin.read(262144)))
+
+    def _next(options):
+        from tabetai.application.host_exchange import next_cards
+        return next_cards(options.dir)
+
+    def _embed(options):
+        from tabetai.application.media import embed_images
+        from tabetai.providers.images import fetch_image
+        return embed_images(options.summary, fetch_image=fetch_image)
+
+    def _favorite(options):
+        from tabetai.application.workspace import favorite
+        from tabetai.presentation.muse.favorites import render_favorites
+        return favorite(options, render_favorites=render_favorites)
+
+    def _waitlist(options):
+        from tabetai.application.workspace import waitlist
+        return waitlist(options, check_availability=check_availability, describe_failure=failure)
+
+    def _success_card(options):
+        from tabetai.presentation.muse.receipt import success_card
+        return success_card(options)
+
+    def _picker(options):
+        from tabetai.presentation.muse.picker import write_picker
+        return write_picker(options)
+
+    def _bookings(options):
+        from tabetai.application.workspace import bookings
+        return bookings(options)
+
     fn = {
         "search": _search,
         "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),
         "vacancy": check_availability,
-        "recommend": _recommend, "finish": lambda options: finish(options.dir, json.loads(sys.stdin.read(262144))),
+        "recommend": _recommend, "finish": _finish,
         "wait": lambda options: wait(Cooldown(options.provider)),
-        "next": lambda options: next_cards(options.dir),
+        "next": _next,
         "render-summaries": _update_cards, "render-translations": _update_cards,
-        "embed-images": lambda options: embed_images(options.summary, fetch_image=fetch_image),
+        "embed-images": _embed,
         "export-translations": _export_translations, "compare": _compare,
-        "favorite": lambda options: favorite(options, render_favorites=render_favorites),
-        "waitlist": lambda options: waitlist(options, check_availability=check_availability, describe_failure=failure),
-        "success-card": success_card, "picker": write_picker, "points": _load("points", "points"), "history": _load("history", "history"),
+        "favorite": _favorite,
+        "waitlist": _waitlist,
+        "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _load("history", "history"),
         "booking-check": _lookup("booking_check"),
-        "bookings": bookings, "session-sync": _load("session_sync", "session_sync"),
+        "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
     }[args.cmd]
     try:
         compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)
