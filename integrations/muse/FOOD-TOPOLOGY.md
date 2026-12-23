@@ -61,7 +61,9 @@ graph LR
    human-feeling pick).
 5. **Diversify** — offer 3–4 from different branches (one light, one
    local specialty, one seasonal) with an options widget, unless the
-   user already narrowed it down.
+   user already narrowed it down. Hungry but undecided: ask light, rich,
+   noodles or rice. Rejected as plain → richer; rejected fried → grilled,
+   steamed or raw.
 6. **Humanize** — say the *path* as one warm sentence with a sensory
    detail, then one question. Not a fact list, not a weather report.
 
@@ -102,31 +104,15 @@ More seed→path→reply examples live in the JSON under `inference.examples`
 Kyoto November foliage). Follow that shape: seeds are silent, the reply
 is a person talking.
 
-## Weather humidity, meal time, and service reality
+## Weather, meal time and service
 
-Seed **humidity** and **meal time (Japan time)** alongside temperature:
-dry winter air → steamy soupy food (oden, yudofu, hot udon, hot sake);
-humid/muggy tsuyu-summer → cold/sour/spicy and light (cold soba/somen,
-sushi, hiyayakko, kakigori, edamame + cold beer), heavy oily deprioritized.
-Breakfast is light/warm/quick, lunch is best-value sets and cheaper
-sushi/kaiseki lunch courses, afternoon many shops are in midday break
-（中休み — cafe/sweets/snacks), dinner is the main counter/course seating,
-宵夜 (21:00–24:00) is izakaya/yakitori/oden/shime ramen/yatai/gyudon,
-after midnight only station ramen/gyudon chains/izakaya chains (verify).
+Seed humidity and meal time (Japan time) with the temperature. What people want in each
+case, and which shops cannot be promised, is in `FOOD-KNOWLEDGE.md`.
 
-**Prune by `not_available_at`:** counter omakase （板前） and kaiseki have
-fixed lunch/dinner seatings and **no late-night （宵夜） seating** — never
-recommend them at 宵夜/after-midnight/breakfast/afternoon. Traverse
-`reserve_next_day` instead: offer booking tomorrow lunch (cheaper) or
-dinner, plus a real late-night alternative for tonight, said warmly.
-
-**Never promise walk-in-only shops:** `booking_rule: walk_in_only` /
-`queue_ticket` means queue/number-ticket only — no promised seat, entry,
-or wait time. State queue and sell-out/early-close risk up front, suggest
-before-opening/off-peak arrival, and offer a bookable backup. Only a
-confirmed booking can be presented as secured. Graph patterns are
-typical; verify the specific shop's hours, last order, closed days, and
-booking policy before stating them.
+- `not_available_at` prunes a dish at that meal time, such as counter omakase late at night.
+  Follow `reserve_next_day` instead: a booking tomorrow, plus a real option for tonight.
+- `booking_rule: walk_in_only` or `queue_ticket` means no promised seat. Offer a bookable backup.
+- Graph patterns are typical. Check the shop's own hours, last order and closed days.
 
 ## Maintenance
 

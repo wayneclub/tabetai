@@ -15,7 +15,7 @@ CSS = (ROOT / "src/tabetai/presentation/muse/card.css").read_text(encoding="utf-
 COMPARE = (ROOT / "src/tabetai/presentation/muse/compare.py").read_text(encoding="utf-8")
 FAVORITES = (ROOT / "src/tabetai/presentation/muse/templates/favorites.html").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
-FLOW = (ROOT / "integrations/muse/FLOW.md").read_text(encoding="utf-8")
+SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -51,7 +51,7 @@ class CardLayoutI18nTest(unittest.TestCase):
     def test_booking_records_private_even_without_name(self):
         for doc in (DESIGN, README):
             self.assertIn("ooking records are private", " ".join(doc.split()))
-        for doc in (DESIGN, FLOW):
+        for doc in (DESIGN, SKILL):
             self.assertIn("even with no name", " ".join(doc.split()))
 
 

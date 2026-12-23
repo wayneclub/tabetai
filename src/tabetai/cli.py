@@ -10,6 +10,7 @@ from tabetai.domain.cuisines import cuisine_id
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.providers import registry
 from tabetai.providers.cooldown import Cooldown, failure, wait
+from tabetai.providers.tabelog_areas import require_one_place
 
 
 def main():
@@ -528,6 +529,8 @@ def main():
         "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
     }[args.cmd]
     try:
+        if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
+            require_one_place(args.area)
         compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)
         print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))

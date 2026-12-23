@@ -2,9 +2,8 @@
 
 **Status: Lexical retrieval and category-based discovery implemented.** The larger food system
 below remains a proposal. The baseline inspection on 2026-12-22 predates
-the pilot. The runtime imports 557 draft entities as names and aliases only. Graph claims remain excluded. See the
-[runtime architecture](README.md#regional-food-discovery) for the active
-data flow, boundaries and evidence requirements.
+the pilot. The runtime imports 557 draft entities as names and aliases only. Graph claims remain excluded. The runtime
+architecture page describes the active data flow, boundaries and evidence requirements.
 Numbers below are initial engineering budgets and acceptance targets, not
 measured performance or validated culinary truth.
 

@@ -5,7 +5,7 @@ Templates, `card.css` and render functions in `lib/tabetai/presentation/muse/`
 (`src/tabetai/presentation/muse/` in the repository) draw it the same way every time.
 If this file and the code disagree, fix one of them in the same change.
 
-`FLOW.md` State 5 owns how a card is shown and which options follow it.
+This file covers looks only, not when a card is shown or which options follow it.
 
 ## Principles
 
@@ -132,11 +132,9 @@ It scrolls sideways with the label column fixed on the left. Cells wrap. A row w
 
 There are no Cancel or Change buttons on the card. They did not work there, so they are chat options.
 
-What was tried on a device: `docs/operations/muse-widget-limits.md` in the repository.
-
 ## Picker
 
-Orange liquid glass. It only selects. `FLOW.md` State 7 owns how it is started and read.
+Orange liquid glass. It only selects.
 
 - **Panel**: max-width 388px, radius 32px, `blur(40px) saturate(1.9)`. Bright edge, soft shadow, warm and cool glow behind.
 - **Header**: name, amber rating pill, one meta line. Round glass month buttons.

@@ -2,7 +2,7 @@
 
 ## Before a change
 
-Identify the owning directory in [Architecture](../architecture/README.md).
+Identify the owning directory in `docs/architecture/README.md`.
 Keep provider evidence, domain policy, renderer behavior, and host wiring
 separate. Use a sanitized fixture to reproduce a bug; do not test by booking
 a restaurant. A CLI or output-schema change must specify its compatibility
@@ -36,8 +36,9 @@ examples and cuisine names can remain in their original language.
 - `docs/decisions/`: context, decision, alternatives, and consequences for durable choices.
 
 Every new document starts with one H1, belongs to one category, and is linked
-from [the documentation index](../README.md). Keep one source of truth:
-link to the owning document rather than duplicating it. Mark proposals,
+from the documentation index, `docs/README.md`. Keep one source of truth:
+link to the owning document rather than duplicating it. Links point one way, from
+an index or overview to its details, never back (`tests/test_doc_structure.py`). Mark proposals,
 known limitations, and what was actually measured. Update existing docs in
 the same change as a behavior or package-path change.
 

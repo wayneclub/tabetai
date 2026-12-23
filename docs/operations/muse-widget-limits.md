@@ -1,7 +1,7 @@
 # Muse widget limits: device record
 
 What was tested on a real device, so nobody repeats it. The resulting rules live in
-`integrations/muse/DESIGN.md` (buttons) and `FLOW.md` State 7 (picker).
+`integrations/muse/`: `DESIGN.md` (looks), `FLOW.md` (picker and calendar) and `SKILL.md` (showing cards).
 
 ## Calendar on the paired device, 2026-12-22
 

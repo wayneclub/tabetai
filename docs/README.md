@@ -1,8 +1,7 @@
 # Tabetai documentation
 
-- [Canonical flow](../integrations/muse/FLOW.md): the authoritative
-  end-to-end process (States 0–12, gates, forbidden improvisations) the
-  Muse agent executes.
+- [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.
+- [Flow after a pick](../integrations/muse/FLOW.md): order and gates from a pick to the visit.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
 - [Japanese food understanding](architecture/food-understanding.md): proposed knowledge structure, evidence sources, reasoning contracts, and implementation plan.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.

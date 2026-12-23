@@ -92,13 +92,13 @@ class SuccessCardCalendarTest(unittest.TestCase):
 
     def test_docs_device_only(self):
         # FLOW owns the policy, the booking reference the call parameters.
-        for marker in ("only calendar path", "calendar.events.create",
+        for marker in ("calendar.events.create", "If several match, ask",
                        "calendar.search", "never persisted"):
             self.assertIn(marker, SKILL, marker)
         flow = " ".join(FLOW.split())
-        for marker in ("paired-device only", "session-only", "hitl_denied",
-                       "never a second event", "never attach an .ics",
-                       "Muse Settings > Devices", "never delete a guessed one"):
+        for marker in ("paired device, the only calendar path", "hitl_denied",
+                       "do not add another", "or attach an .ics",
+                       "Muse Settings > Devices", "If the event cannot be found, say so"):
             self.assertIn(marker, flow, marker)
         self.assertIn("Calendar status line only", DESIGN)
         self.assertIn("Muse Settings > Devices", " ".join(DESIGN.split()))

@@ -7,22 +7,48 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 
 | Content | Owner |
 | --- | --- |
-| Process: states, gates, order, what is forbidden | `FLOW.md` |
-| The two-command recommendation, speed rules, and when to open another file | Muse `SKILL.md` |
-| States 1-5 parameters: ordinary `recommend`, diet, preferences, manual handoff, error wording | `references/recommendation.md` |
-| States 6-12 parameters: booking, waitlist, change, calendar, points, special cases | `references/booking.md` |
+| The recommendation, how any card is shown, rules for every request, when to open another file | `SKILL.md` |
+| Order, gates and limits after a pick (States 6-12) | `FLOW.md` |
+| Where to search: nearby, sights, unknown or wider areas | `references/place.md` |
+| The ordinary `recommend`, diet, preferences, manual handoff | `references/recommendation.md` |
+| Commands, fields and edge cases for booking, waiting, changes, points, favorites | `references/booking.md` |
+| What to say when a command fails | `references/errors.md` |
 | How cards and the picker look | `DESIGN.md` |
-| Food facts | `FOOD-KNOWLEDGE.md`, `FOOD-TOPOLOGY.*` |
+| How to choose a dish for an undecided user | `FOOD-TOPOLOGY.*` |
+| Food facts | `FOOD-KNOWLEDGE.md` |
 | Command options | `--help`, never a copied list |
 | How the program works inside | Code and `docs/architecture/` |
 | Why something changed, tests on a device, measurements, dates | Git history or `docs/operations/` |
 
-Everywhere else, name the owner instead of repeating the rule. One exception:
-a Muse recommendation never opens `FLOW.md`, so `SKILL.md` carries States 0-5 in
-short form, including how cards are shown.
+There are no exceptions: a rule is written once.
 
 **Is it process, parameter or look?** "Ask before cancelling" is process. "Use
 `--status cancelled`" is a parameter. "The fee is red" is look.
+
+## Layers
+
+A file may name only files in a lower layer, so there are no circles and a change below
+never forces a change above.
+
+```text
+1  SKILL.md                               always read
+2  FLOW.md                                read after a pick
+3  references/ place, recommendation, booking, errors
+4  FOOD-TOPOLOGY.md, DESIGN.md
+5  FOOD-KNOWLEDGE.md
+```
+
+- Files in the same layer do not name each other. `SKILL.md` or `FLOW.md` opens both.
+- A lower file may rely on what `SKILL.md` said, because it is always read first. It
+  writes "show it like every other card", not the file name.
+- Only `SKILL.md` and `FLOW.md` use state numbers. `FLOW.md` names `references/booking.md`
+  sections by title in its "How" lines.
+- No skill file names `docs/`, which is not installed with the skill.
+
+Opening a file costs Muse one more round, so keep what most recommendations need in
+`SKILL.md`. The size limits are ours, not Muse's, and live in
+`tests/test_skill_authoring.py`: `SKILL.md` once reached 96 KB and every request paid for it.
+When a file is full, move a topic to its owner or give it its own file, a layer and a table row.
 
 ## Before adding text
 
@@ -58,7 +84,10 @@ and the test together. Its token tables must match `card.css` and the picker tem
 
 ## Tests
 
+- `tests/test_doc_structure.py`: layers, no circles, named sections exist, every file is reachable.
 - `tests/test_skill_authoring.py`: file size, one rule per bullet, no rule written twice, named
   files and sections exist, no history. If a size limit is reached, move or cut text before raising it.
 - `tests/test_design_spec.py`: token values match the code, text contrast, no new text under 11px.
-- `tests/test_flow_contract.py`: the agreed process. Pin a rule in its owner only.
+- `tests/test_flow_contract.py`: the agreed behavior. Pin a rule in its owner only.
+
+If a real run deviates from a rule, fix the run or change the rule on purpose.

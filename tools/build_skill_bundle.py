@@ -23,7 +23,7 @@ def build(out: Path, *, host: str) -> None:
     # Refuse to touch existing skill installs or owned data.
     out.mkdir(parents=True, exist_ok=False)
     copy2(ROOT / "LICENSE", out / "LICENSE")
-    # FLOW.md is the canonical process; FOOD files are referenced by
+    # FLOW.md is the process after a pick; FOOD files are referenced by
     # SKILL.md, so the bundle must carry them.
     filenames = ("SKILL.md", "FLOW.md", "FOOD-KNOWLEDGE.md",
                  "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json", "DESIGN.md")

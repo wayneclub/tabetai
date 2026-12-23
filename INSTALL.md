@@ -45,16 +45,14 @@ cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
 
 That is the whole install:
 
-- `SKILL.md`, `FLOW.md` (the canonical end-to-end process the agent must
-  execute state by state), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
+- `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
   `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand.
 - `assets/tabi/` holds Tabi mascot assets for the website/brand and
   Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
-  Tabi images or animations in chat (mobile gray-bubble rendering);
-  see `FLOW.md` State 0.
+  Tabi images or animations in chat (mobile gray-bubble rendering).
 - Nothing is executed, compiled, or downloaded beyond the clone, and no
   third-party packages are needed (Python 3.12+, standard library only).
   No MCP server is needed.

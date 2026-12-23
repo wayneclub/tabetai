@@ -492,8 +492,8 @@ strings. Agent text, publication, Muse rendering, and date checks are excluded.
 The tolerance filled the Miyajima set but could not supply five qualified
 originals in any of the six sparse cases. Use it as a paging signal. The
 3.2/20 secondary cutoff and the two-original preference are pilot choices,
-not estimates of customer satisfaction. See the
-[regional discovery design](../architecture/README.md#regional-food-discovery).
+not estimates of customer satisfaction. The
+architecture page describes regional food discovery.
 
 ## Food index and flexible discovery cold runs
 

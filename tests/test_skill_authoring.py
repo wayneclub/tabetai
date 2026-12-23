@@ -5,9 +5,10 @@ from unittest import TestCase
 
 ROOT = Path(__file__).resolve().parents[1]
 MUSE = ROOT / "integrations/muse"
-SECTIONS = ["Canonical flow", "Speed rules", "Recommend", "When to read more", "Always", "Service area"]
-MAX_BYTES = {"SKILL.md": 10_000, "FLOW.md": 27_000, "DESIGN.md": 14_000,
-             "references/booking.md": 22_000, "references/recommendation.md": 15_000}
+SECTIONS = ["Scope", "Speed rules", "Recommend", "When to read more", "Always", "Service area"]
+MAX_BYTES = {"SKILL.md": 10_000, "FLOW.md": 12_000, "DESIGN.md": 14_000,
+             "references/booking.md": 22_000, "references/recommendation.md": 13_000,
+             "references/place.md": 4_000, "references/errors.md": 3_000}
 FILES = {name: MUSE / name for name in MAX_BYTES}
 HISTORY = r"\b20\d\d-\d\d-\d\d\b|Wayne|verified live|real-device|researched"
 
@@ -35,10 +36,8 @@ class SkillAuthoringTest(TestCase):
 
     def test_one_rule_per_bullet(self):
         for name in FILES:
-            # FLOW keeps two long steps: how cards are shown, and what is confirmed.
-            limit = 1_100 if name == "FLOW.md" else 600
             for rule in rules(body(name)):
-                self.assertLessEqual(len(rule), limit, f"{name}: split this: {rule[:80]}")
+                self.assertLessEqual(len(rule), 600, f"{name}: split this: {rule[:80]}")
 
     def test_no_rule_is_written_twice(self):
         seen = {}
@@ -55,7 +54,7 @@ class SkillAuthoringTest(TestCase):
                 self.assertTrue((MUSE / target).is_file(), f"{name}: {target}")
 
     def test_sections_named_in_the_references_exist(self):
-        for name in ("references/booking.md", "references/recommendation.md"):
+        for name in ("references/booking.md", "references/recommendation.md", "references/place.md"):
             text = body(name)
             headings = re.findall(r"^#{2,3} (.+)$", text, re.M)
             table = text.split("\n## ", 1)[0]

@@ -18,7 +18,7 @@ AREA_NAMES = {
     "hyogo/A2801": ("神戶", "神戸", "神户", "kobe", "고베"),
     # Tokyo
     "tokyo/A1302/A130201": ("東京站", "東京駅", "东京站", "東京車站", "tokyo station", "도쿄역", "大手町", "otemachi"),
-    "tokyo/A1302/A130202": ("日本橋", "日本桥", "nihonbashi", "니혼바시", "三越前"),
+    "tokyo/A1302/A130202": ("東京日本橋", "东京日本桥", "nihonbashi", "니혼바시", "三越前", "東京京橋", "东京京桥"),
     "tokyo/A1302/A130204": ("人形町", "ningyocho", "닌교초"),
     "tokyo/A1303/A130302": ("惠比壽", "恵比寿", "惠比寿", "ebisu", "에비스"),
     "tokyo/A1303/A130303": ("代官山", "daikanyama", "다이칸야마"),
@@ -51,7 +51,7 @@ AREA_NAMES = {
     "tochigi/A0903/A090301": ("日光", "nikko", "닛코"),
     "kanagawa/A1401/A140101": ("橫濱站", "横浜駅", "横浜站", "横滨站", "橫濱車站", "yokohama station", "요코하마역"),
     "kanagawa/A1401/A140103": ("港未來", "港未来", "みなとみらい", "minato mirai", "미나토미라이"),
-    "kanagawa/A1401/A140105": ("橫濱中華街", "横浜中華街", "横滨中华街", "yokohama chinatown", "요코하마 차이나타운"),
+    "kanagawa/A1401/A140105": ("橫濱元町", "横浜元町", "横滨元町", "yokohama motomachi", "橫濱中華街", "横浜中華街", "横滨中华街", "yokohama chinatown", "요코하마 차이나타운"),
     "kanagawa/A1409/A140901": ("小田原", "odawara", "오다와라"),
     # Kansai
     "osaka/A2701/A270201": ("心齋橋", "心斎橋", "心斋桥", "shinsaibashi", "신사이바시"),
@@ -145,7 +145,7 @@ AREA_NAMES = {
     "miyagi/A0404": ("松島", "松岛", "matsushima", "마쓰시마"),
     "miyagi/A0404/A040401": ("気仙沼", "氣仙沼", "气仙沼", "kesennuma"),
     "miyagi/A0404/A040404": ("塩釜", "鹽釜", "盐釜", "shiogama"),
-    "aichi/A2301/A230102": ("名古屋伏見",),
+    "aichi/A2301/A230102": ("名古屋伏見", "名古屋伏见", "nagoya fushimi"),
     "aichi/A2301/A230105": ("大須", "大须", "osu", "오스", "金山", "kanayama", "鶴舞", "鹤舞"),
     "aichi/A2303": ("犬山", "inuyama", "이누야마"),
     "aichi/A2304/A230402": ("常滑", "tokoname", "知多", "chita"),
@@ -182,6 +182,8 @@ AREA_NAMES = {
     "kyoto/A2601/A260502": ("貴船", "贵船", "kibune", "鞍馬", "鞍马", "kurama"),
     "kyoto/A2608": ("亀岡", "龜岡", "龟冈", "kameoka", "福知山", "fukuchiyama"),
     "kyoto/A2609/A260901": ("天橋立", "天桥立", "amanohashidate", "아마노하시다테", "伊根", "ine"),
+    "osaka/A2701/A270202": ("大阪日本橋", "大阪日本桥", "nipponbashi", "닛폰바시"),
+    "kyoto/A2601/A260601": ("京都伏見", "京都伏见", "kyoto fushimi"),
     "osaka/A2701/A270107": ("大阪京橋", "大阪京桥"),
     "osaka/A2705/A270501": ("堺", "sakai"),
     "osaka/A2706": ("豊中", "豐中", "toyonaka", "高槻", "takatsuki"),
@@ -203,6 +205,15 @@ AREA_NAMES = {
     "okinawa/A4701/A470102": ("首里", "首里城", "shuri"),
     "okinawa/A4702/A470201": ("名護", "名护", "nago"),
     "okinawa/A4705": ("宮古島", "宫古岛", "miyakojima", "미야코지마"),
+}
+
+# One name, two well-known places. ``area_path`` refuses the bare name; ask which one.
+# Every choice is a name above.
+_SAME_NAME = {
+    ("京橋", "京桥", "kyobashi", "교바시"): ("東京京橋", "大阪京橋"),
+    ("日本橋", "日本桥"): ("東京日本橋", "大阪日本橋"),
+    ("元町", "motomachi", "모토마치"): ("神戶元町", "橫濱元町"),
+    ("伏見", "伏见", "fushimi", "후시미"): ("京都伏見", "名古屋伏見"),
 }
 
 # A bare name such as 静岡 means the prefecture. Where a city above has the same
@@ -406,6 +417,23 @@ def landmark_info(area):
             "nearest_station": hit[2]}
 
 _AREA_PATH_RE = re.compile(r"^[a-z]+(?:/A\d{4}(?:/A\d{6})?)?$")
+
+def same_name(area):
+    """The places a shared name can mean, or an empty tuple when it means one place."""
+    name = _STATION.sub("", (area or "").strip()).lower()
+    return next((choices for names, choices in _SAME_NAME.items() if name in names), ())
+
+
+def require_one_place(area):
+    """Stop before any request when the name is shared, and tell the host what to ask."""
+    choices = same_name(area)
+    if choices:
+        error = ValueError(f"{area} is the name of more than one place")
+        error.payload = {"error": str(error), "choices": choices, "next_step":
+                         "Ask the user which one, with these choices as options. Then run the same command "
+                         "with the chosen name in a new directory."}
+        raise error
+
 
 def area_path(area):
     if not area: return None

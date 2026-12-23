@@ -22,6 +22,8 @@ def _handoff(argv):
             raise ValueError("--detach requires --muse-assist")
         from pathlib import Path
         from tabetai.application.host_exchange import detach, detached_command
+        from tabetai.providers.tabelog_areas import require_one_place
+        require_one_place(_value(argv, "--area"))  # a background run could not report this
         return lambda: detach(Path(directory), detached_command())
     if argv[:1] == ["finish"] and _value(argv, "--dir"):
         from pathlib import Path
@@ -38,6 +40,8 @@ def _handoff(argv):
         area = _value(argv, "--area")
         if not area:
             raise ValueError("prewarm requires --area")
+        from tabetai.providers.tabelog_areas import require_one_place
+        require_one_place(area)
         return lambda: prewarm(area, _value(argv, "--genre"), _value(argv, "--keyword"), _value(argv, "--locale") or "tw")
     return None
 
@@ -46,11 +50,12 @@ def prewarm(area, genre=None, keyword=None, locale="tw"):
     """Cache the lists `recommend` reads."""
     import time
     from tabetai.application.regional import prewarm_lists
+    from tabetai.domain.cuisines import cuisine_id
     from tabetai.ports.catalog import SearchQuery
     from tabetai.providers import tabelog
     started = time.monotonic()
     lists = prewarm_lists(tabelog.create_catalog(), SearchQuery(
-        area=area, genre=genre, keyword=keyword, locale=locale, sort="rating"))
+        area=area, genre=cuisine_id(genre), keyword=keyword, locale=locale, sort="rating"))
     return {"prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
 
 

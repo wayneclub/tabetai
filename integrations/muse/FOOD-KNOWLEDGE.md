@@ -201,12 +201,8 @@ When the meal date falls in a festival/season below, recommend the matching food
 - **Winter illuminations & Christmas (Dec):** illumination districts (Tokyo Marunouchi/Roppongi, Kobe Luminarie early Dec, Sapporo White Illumination + Snow Festival Feb). Christmas Eve is a couples' dinner night in Japan — course dinners book out early; Christmas cake (strawberry shortcake), fried chicken custom. **Sapporo Snow Festival (雪まつり, early Feb):** miso ramen, soup curry, jingisukan, hot drinks; hotels/restaurants book out — early booking essential.
 - **Regional food festivals:** local matsuri stalls (屋台: yakisoba, takoyaki, okonomiyaki, grilled corn, chocolate banana, shaved ice) — suggest trying stalls for lunch/snack and booking a sit-down dinner away from the crush; cash often needed at stalls.
 
-## Recommendation logic
+## Prices, genre words and allergens
 
-1. **Place first:** if user names a city/region but no cuisine, suggest that region's specialties (3–4, mix light/rich unless stated).
-2. **Mood first:** hungry but undecided → ask light vs rich vs noodle vs rice, or offer one from each with options widget.
-3. **Rejection handling:** rejected as oily → light list; rejected as too light/plain → medium/rich; rejected fried → grilled/steamed/raw; no raw → cooked only (also `--no-raw`).
-4. **Budget hints (rough, per person):** noodles/udon/soba ¥800–1,500; ramen ¥1,000–1,800; sushi lunch ¥2,000–5,000, dinner omakase ¥10,000+; yakiniku ¥5,000–12,000; kaiseki ¥8,000–25,000; izakaya ¥3,000–6,000. State as rough ranges, Tabelog price on card wins.
-5. **Genre mapping for search:** use Tabelog genre terms (寿司, 蕎麦, うどん, ラーメン, 焼肉, すき焼き, しゃぶしゃぶ, 懐石, 天ぷら, うなぎ, お好み焼き, もつ鍋, 居酒屋, カフェ). Strict cuisine separation still applies (yakiniku ≠ yakitori ≠ Korean BBQ).
-6. **Allergy/avoid:** shellfish, raw fish, pork, beef, alcohol in cooking (mirin/sake), buckwheat (soba allergy is serious in Japan), peanuts. Flag, don't guarantee.
-7. Keep it conversational as Tabi: short, warm, options widget for choices, never a lecture or long list.
+- **Budget (rough, per person):** noodles/udon/soba ¥800–1,500; ramen ¥1,000–1,800; sushi lunch ¥2,000–5,000, dinner omakase ¥10,000+; yakiniku ¥5,000–12,000; kaiseki ¥8,000–25,000; izakaya ¥3,000–6,000. The price on the card wins.
+- **Tabelog genre words:** 寿司, 蕎麦, うどん, ラーメン, 焼肉, すき焼き, しゃぶしゃぶ, 懐石, 天ぷら, うなぎ, お好み焼き, もつ鍋, 居酒屋, カフェ.
+- **Common allergens and avoided foods:** shellfish, raw fish, pork, beef, alcohol in cooking (mirin/sake), buckwheat (soba allergy is serious in Japan), peanuts. Flag, don't guarantee.

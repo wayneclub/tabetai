@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOKING = " ".join((ROOT / "integrations/muse/references/booking.md").read_text(encoding="utf-8").split())
-SKILL = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+FLOW = (ROOT / "integrations/muse/FLOW.md").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
 REC = (ROOT / "src/tabetai/application/recommendation.py").read_text(encoding="utf-8")
 
@@ -25,7 +25,7 @@ class SeatOnlyDefaultTest(unittest.TestCase):
         self.assertIn("pick-for-me auto-booking, waitlist auto-booking", BOOKING)
         self.assertIn("course → seat-only", BOOKING)
         # final confirmation states seat-only vs course
-        self.assertIn("seat-only by default", SKILL)
+        self.assertIn("seat-only by default", FLOW)
 
     def test_design_rule(self):
         self.assertIn("reference only", DESIGN)
