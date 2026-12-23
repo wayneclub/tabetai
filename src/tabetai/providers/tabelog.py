@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.http import client
 from tabetai.domain.signals import _online_booking
+from tabetai.providers.tabelog_areas import AREA_NAMES
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restaurant_photos
 
 BASE = "https://tabelog.com"
@@ -52,7 +53,7 @@ AREA_PATHS = {
     "澀谷": "tokyo/A1303/A130301", "渋谷": "tokyo/A1303/A130301",
     "新宿": "tokyo/A1304/A130401", "池袋": "tokyo/A1305/A130501",
     "難波": "osaka/A2701/A270202", "なんば": "osaka/A2701/A270202",
-    "梅田": "osaka/A2701/A270101", "大阪站": "osaka/A2701/A270101",
+    "梅田": "osaka/A2701/A270101", "大阪站": "osaka/A2701/A270101", "大阪駅": "osaka/A2701/A270101",
     "京都站": "kyoto/A2601/A260101", "京都駅": "kyoto/A2601/A260101",
     "上野": "tokyo/A1311/A131101", "御徒町": "tokyo/A1311/A131101", "上野御徒町": "tokyo/A1311/A131101",
     "淺草": "tokyo/A1311/A131102", "浅草": "tokyo/A1311/A131102",
@@ -68,10 +69,8 @@ AREA_PATHS = {
     "roppongi": "tokyo/A1307/A130701",
     "nogizaka": "tokyo/A1307/A130701", "azabu-juban": "tokyo/A1307/A130702",
     "東京": "tokyo", "tokyo": "tokyo", "大阪": "osaka", "osaka": "osaka",
-    "京都": "kyoto", "kyoto": "kyoto", "名古屋": "aichi", "nagoya": "aichi",
-    "福岡": "fukuoka", "fukuoka": "fukuoka", "札幌": "hokkaido", "sapporo": "hokkaido",
-    "神戶": "hyogo", "神戸": "hyogo", "kobe": "hyogo", "橫濱": "kanagawa", "横浜": "kanagawa",
-    "yokohama": "kanagawa", "箱根": "kanagawa/A1410", "hakone": "kanagawa/A1410",
+    "京都": "kyoto", "kyoto": "kyoto",
+    "箱根": "kanagawa/A1410", "hakone": "kanagawa/A1410",
     "銀座駅": "tokyo/A1301/A130101", "新宿駅": "tokyo/A1304/A130401",
     "긴자": "tokyo/A1301/A130101", "신주쿠": "tokyo/A1304/A130401",
     "시부야": "tokyo/A1303/A130301", "우에노": "tokyo/A1311/A131101",
@@ -87,7 +86,9 @@ AREA_PATHS = {
     "奈良": "nara/A2901/A290101",
     "nara": "nara/A2901/A290101",
     "天神": "fukuoka/A4001/A400103",
+    **{name: path for path, names in AREA_NAMES.items() for name in names},
 }
+_STATION = re.compile(r"(?:車站|车站|駅|站|역| station)$", re.I)
 
 
 # Landmark -> Tabelog area mapping (verified 2026-12-21 against Tabelog
@@ -196,7 +197,10 @@ def area_path(area):
     hit = AREA_PATHS.get(area) or AREA_PATHS.get(area.lower())
     if hit: return hit
     lm = landmark_info(area)
-    return lm["area_path"] if lm else None
+    if lm: return lm["area_path"]
+    # A station stands for the area around it, but never for a whole prefecture.
+    around = AREA_PATHS.get(_STATION.sub("", area).lower())
+    return around if around and "/" in around else None
 
 
 # ---------- search ----------
