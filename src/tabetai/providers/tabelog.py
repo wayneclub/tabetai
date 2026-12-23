@@ -723,15 +723,20 @@ def card(args):
 
 
 
-def availability_slots(rst_id_value, day, people, locale="tw"):
+def availability_slots(rst_id_value, day, people, locale="tw", *, seat_only=False):
     """Bookable times for one date via Tabelog's official vacancy JSON API
     (tiny payload, no login) instead of a full vacancy-filtered search page
-    per day. Routed through the shared client: pacing, cache (90s), and the
-    401/403/429 hard stop all apply."""
-    params = urllib.parse.urlencode({
-        "rst_id": rst_id_value, "svd": day.replace("-", ""),
-        "svps": people or 2, "seat_only": "true"})
-    text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy?{params}", locale)
+    per day. Returns every bookable time by default; seat_only=True restricts
+    to seat-only plans. A course-only restaurant has no seat-only slot, so
+    seat_only=True would report it empty even when it is bookable -- discovery
+    keeps the complete set so such places are not hidden. Routed through the
+    shared client: pacing, cache (90s), and the 401/403/429 hard stop apply."""
+    params = {"rst_id": rst_id_value, "svd": day.replace("-", ""),
+              "svps": people or 2}
+    if seat_only:
+        params["seat_only"] = "true"
+    text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy?"
+                 + urllib.parse.urlencode(params), locale)
     selection = (json.loads(text).get("selection") or {})
     rows = selection.values() if isinstance(selection, dict) else selection
     return sorted({row["time"] for row in rows

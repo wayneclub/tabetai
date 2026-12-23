@@ -218,6 +218,23 @@ class OverlapTest(TestCase):
         self.assertEqual((first["requested_slot"], first["available_times"]), ("available", ["19:00"]))
         self.assertEqual(rows[row(2)["name"]]["requested_slot"], "unknown")
 
+    def test_vacancy_api_overrides_truncated_list_times(self):
+        # The rstLst list shows only a window around the queried time; the
+        # official vacancy API is authoritative and complete. A seeded (short)
+        # list time must not suppress the fuller API read for the queried day.
+        def search(q):
+            return {"results": [{**row(1), "available_times": ["19:00"]}, row(2)],
+                    "has_next": False}
+
+        def slots(venue, day, people, locale):
+            return ["18:00", "19:00", "19:30", "20:00"] if venue["id"] == "1" else []
+
+        with patch.object(tabelog.TabelogCatalog, "availability_slots", side_effect=slots):
+            result = self.run_once(Host(), search=search, date="2099-01-05",
+                                   time="19:00", availability_days=1)
+        first = {r["name"]: r for r in result["restaurants"]}[row(1)["name"]]
+        self.assertEqual(first["available_times"], ["18:00", "19:00", "19:30", "20:00"])
+
     def test_available_only_keeps_confirmed_slots(self):
         def slots(venue, day, people, locale):
             return ["19:00"] if venue["id"] in {"2", "4"} else ["20:00"]

@@ -128,34 +128,42 @@ def preview(catalog: Catalog, venue: dict, query: SearchQuery, days: int, *,
 
     def one(offset):
         day = (start + timedelta(days=offset)).isoformat()
-        times = (venue.get("available_times") or []) if offset == 0 and seed else []
-        reason = None
-        if times:
-            status = "available"
-        elif not probe or not venue.get("id"):
-            status, reason = "unknown", "not_checked" if not probe else "venue_id_missing"
-        elif getattr(catalog, "availability_slots", None):
-            # official vacancy JSON API: one tiny response per day instead
-            # of a full search page. Empty means no seat-only slots listed;
-            # that is not proof the restaurant is full (course-only plans
-            # may still book), so it stays unknown, never "sold out".
+        # The rstLst list only shows a window around the queried time, so its
+        # slots undercount. Use them as a seed/fallback, never as the answer.
+        seed_times = (venue.get("available_times") or []) if offset == 0 and seed else []
+        if not probe:
+            return {"date": day, "times": seed_times,
+                    "status": "available" if seed_times else "unknown",
+                    "reason": None if seed_times else "not_checked"}
+        if venue.get("id") and getattr(catalog, "availability_slots", None):
+            # official vacancy JSON API: one tiny response per day, and the
+            # authoritative, complete slot set. An empty answer is not proof
+            # the restaurant is full (it stays unknown, never "sold out") and
+            # falls back to any slot the list itself showed.
             try:
                 times = meal_window(catalog.availability_slots(
                     venue, day, query.people, query.locale), query.vacancy_time)
-                status, reason = (("available", None) if times
-                                  else ("unknown", "no_slots_listed"))
+                times = times or seed_times
+                return {"date": day, "times": times,
+                        "status": "available" if times else "unknown",
+                        "reason": None if times else "no_slots_listed"}
             except (OSError, ValueError):
-                status, reason = "unknown", "provider_error"
-        else:
-            try:
-                rows = catalog.search(replace(query, keyword=venue["name"], genre=None,
-                                              vacancy_date=day, pages=1, limit=20))
-                matches = [row for row in rows if row.get("id") == venue["id"]]
-                times = sorted({time for row in matches for time in row.get("available_times") or []})
-                status, reason = classify_slot(matches, None)
-            except (OSError, ValueError):
-                status, reason = "unknown", "provider_error"
-        return {"date": day, "times": times, "status": status, "reason": reason}
+                if seed_times:
+                    return {"date": day, "times": seed_times, "status": "available", "reason": None}
+                return {"date": day, "times": [], "status": "unknown", "reason": "provider_error"}
+        if seed_times:
+            return {"date": day, "times": seed_times, "status": "available", "reason": None}
+        if not venue.get("id"):
+            return {"date": day, "times": [], "status": "unknown", "reason": "venue_id_missing"}
+        try:
+            rows = catalog.search(replace(query, keyword=venue["name"], genre=None,
+                                          vacancy_date=day, pages=1, limit=20))
+            matches = [row for row in rows if row.get("id") == venue["id"]]
+            times = sorted({time for row in matches for time in row.get("available_times") or []})
+            status, reason = classify_slot(matches, None)
+            return {"date": day, "times": times, "status": status, "reason": reason}
+        except (OSError, ValueError):
+            return {"date": day, "times": [], "status": "unknown", "reason": "provider_error"}
 
     # each day is an independent search: run them concurrently, keep order
     with ThreadPoolExecutor(max_workers=min(days, 7)) as ex:

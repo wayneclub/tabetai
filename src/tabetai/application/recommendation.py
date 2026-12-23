@@ -133,7 +133,10 @@ def _availability_7d(r, args, catalog: Catalog, *, probe=True):
                         vacancy_time=clock, people=args.people, locale=args.locale)
     days = (getattr(args, "availability_days", None) or 2) if probe else 1
     # The list already answers a single day unless the vacancy API can add to it.
-    direct = probe and not r.get("available_times") and getattr(catalog, "availability_slots", None)
+    # Prefer the official vacancy API for the queried day even when the list
+    # seeded slots: the rstLst list shows only a window around the queried
+    # time, so its times undercount. find_vacancy is authoritative.
+    direct = probe and getattr(catalog, "availability_slots", None)
     if args.date and days == 1 and not direct:
         status, reason = classify_slot([r], args.time)
         return [{"date": args.date, "times": r.get("available_times") or [],
