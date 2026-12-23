@@ -13,6 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli, entry
 from tabetai.providers.tabelog import AREA_PATHS, area_path
+from tabetai.providers.places import locate
 from tabetai.providers.tabelog_areas import AREA_NAMES, PREFECTURES, same_name
 
 
@@ -69,6 +70,37 @@ class AreaNameTest(unittest.TestCase):
                            "嵐山": "kyoto/A2601/A260403", "靜岡站": "shizuoka/A2201",
                            "濱松町": "tokyo/A1314/A131401", "Kawasaki": "kanagawa/A1405"}.items():
             self.assertEqual(area_path(name), path, name)
+
+    def test_cities_and_stations_travellers_ask_for(self):
+        for path, names in {
+            "iwate/A0301/A030101": ["盛岡", "盛冈", "盛岡站", "Morioka"],
+            "okayama/A3302/A330201": ["倉敷", "仓敷", "倉敷駅", "Kurashiki"],
+            "kanagawa/A1401/A140206": ["新橫濱", "新横浜", "新橫濱站", "Shin-Yokohama"],
+            "kanagawa/A1404/A140403": ["江之島", "江の島", "江ノ島", "江之岛", "Enoshima"],
+            "fukuoka/A4004/A400401": ["小倉", "小仓", "小倉站", "Kokura"],
+            "niigata/A1501/A150101": ["新潟站", "新潟駅", "新潟市", "Niigata Station"],
+            "okayama/A3301/A330101": ["岡山站", "岡山駅", "岡山市", "Okayama Station"],
+            "tokushima/A3601/A360101": ["德島站", "徳島駅", "德島市"],
+            "oita/A4402/A440201": ["由布院", "湯布院", "Yufuin"],
+            "kagoshima/A4601/A460101": ["天文館", "天文馆", "Tenmonkan"],
+            "mie/A2403/A240302": ["鳥羽", "鸟羽", "Toba"],
+        }.items():
+            for name in names:
+                self.assertEqual(area_path(name), path, name)
+        # Without 站 or 市 these still mean the whole prefecture.
+        for name, path in {"新潟": "niigata", "岡山": "okayama", "德島": "tokushima"}.items():
+            self.assertEqual(area_path(name), path, name)
+
+    def test_new_places_have_their_own_position(self):
+        for typed, name in {"新潟站": "新潟", "岡山駅": "岡山", "德島站": "徳島", "倉敷": "倉敷", "新橫濱": "新横浜",
+                            "江之島": "江の島", "三軒茶屋": "三軒茶屋", "Yufuin": "湯布院"}.items():
+            place = locate(typed)
+            self.assertEqual((place.name, place.near), (name, None), typed)
+            self.assertIsNotNone(place.point, typed)
+
+    def test_a_station_name_used_in_several_prefectures_is_not_guessed(self):
+        for name in ("山田駅", "香川駅", "長浜駅", "青葉駅"):
+            self.assertIsNone(area_path(name), name)
 
     def test_a_name_shared_by_two_cities_is_never_guessed(self):
         for name in ("京橋", "京桥", "Kyobashi", "京橋站", "京橋駅", "日本橋", "日本橋站", "元町", "伏見"):

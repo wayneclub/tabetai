@@ -1,8 +1,8 @@
 """Area names people type, by Tabelog area.
 
 Every code was read from the title or link text of Tabelog's own area page.
-Codes do not follow the map (下北沢 is A131802, not A131801), so open
-https://tabelog.com/<path>/ and check the title before adding one.
+Codes do not follow the map (下北沢 is A131802, not A131801), so check the title
+of https://tabelog.com/<path>/ before adding one; a search engine shows it too.
 Names are lower case. A station suffix is handled by ``area_path``.
 Other providers resolve names here too, so one name means one place everywhere.
 Keep this file free of network code.
@@ -205,6 +205,52 @@ AREA_NAMES = {
     "okinawa/A4701/A470102": ("首里", "首里城", "shuri"),
     "okinawa/A4702/A470201": ("名護", "名护", "nago"),
     "okinawa/A4705": ("宮古島", "宫古岛", "miyakojima", "미야코지마"),
+    # Tokyo
+    "tokyo/A1313/A131303": ("門前仲町", "门前仲町", "monzen-nakacho"),
+    "tokyo/A1317/A131706": ("三軒茶屋", "三轩茶屋", "sangenjaya"),
+    "tokyo/A1312/A131202": ("亀戸", "龜戶", "龟户", "kameido"),
+    # Around Tokyo
+    "kanagawa/A1401/A140206": ("新横浜", "新橫濱", "新横滨", "shin-yokohama", "shin yokohama", "신요코하마"),
+    "kanagawa/A1404/A140403": ("江の島", "江ノ島", "江之島", "江之岛", "enoshima", "에노시마"),
+    "kanagawa/A1405/A140504": ("武蔵小杉", "武藏小杉", "musashi-kosugi"),
+    "gunma/A1001/A100101": ("前橋", "前桥", "maebashi"),
+    "gunma/A1001/A100102": ("高崎", "takasaki"),
+    "ibaraki/A0801/A080101": ("水戸", "水戶", "水户", "mito"),
+    "ibaraki/A0801/A080102": ("大洗", "oarai"),
+    "yamanashi/A1901/A190101": ("甲府", "kofu"),
+    "yamanashi/A1903/A190302": ("山中湖", "yamanakako"),
+    # Tohoku and Hokuriku
+    "iwate/A0301/A030101": ("盛岡", "盛冈", "morioka", "모리오카"),
+    "aomori/A0202/A020201": ("弘前", "hirosaki"),
+    "yamagata/A0603/A060302": ("鶴岡", "鹤冈", "tsuruoka"),
+    "fukushima/A0705": ("会津若松", "會津若松", "aizuwakamatsu", "aizu-wakamatsu"),
+    "niigata/A1501/A150101": ("新潟站", "新潟駅", "新潟車站", "新潟市", "niigata station"),
+    "niigata/A1504/A150404": ("越後湯沢", "越後湯澤", "越后汤泽", "echigo-yuzawa"),
+    "fukui/A1803/A180301": ("敦賀", "敦贺", "tsuruga"),
+    # Central Japan and Kansai
+    "aichi/A2306/A230603": ("蒲郡", "gamagori"),
+    "mie/A2402/A240201": ("四日市", "yokkaichi"),
+    "mie/A2403/A240302": ("鳥羽", "鸟羽", "toba"),
+    "osaka/A2701/A270103": ("天満", "天滿", "天满", "tenma"),
+    "osaka/A2706/A270602": ("江坂", "esaka"),
+    "kyoto/A2609/A260902": ("舞鶴", "舞鹤", "maizuru"),
+    "shiga/A2503/A250303": ("彦根", "彥根", "hikone"),
+    "wakayama/A3004/A300401": ("白浜", "白濱", "白滨", "shirahama"),
+    # Chugoku, Shikoku and Kyushu
+    "okayama/A3301/A330101": ("岡山站", "岡山駅", "岡山車站", "冈山站", "岡山市", "okayama station"),
+    "okayama/A3302/A330201": ("倉敷", "仓敷", "kurashiki", "구라시키"),
+    "shimane/A3201/A320101": ("松江", "matsue"),
+    "tottori/A3103/A310301": ("米子", "yonago"),
+    "yamaguchi/A3502/A350201": ("下関", "下關", "下关", "shimonoseki"),
+    "tokushima/A3601/A360101": ("徳島駅", "德島站", "德島車站", "德岛站", "徳島市", "德島市", "tokushima station"),
+    "ehime/A3802/A380201": ("今治", "imabari"),
+    "fukuoka/A4004/A400401": ("小倉", "小仓", "kokura", "고쿠라"),
+    "saga/A4101/A410103": ("鳥栖", "鸟栖", "tosu"),
+    "nagasaki/A4202/A420201": ("佐世保", "sasebo"),
+    "kumamoto/A4302": ("阿蘇", "阿苏", "aso"),
+    "oita/A4402/A440201": ("湯布院", "由布院", "汤布院", "yufuin", "유후인"),
+    "miyazaki/A4505/A450501": ("延岡", "延冈", "nobeoka"),
+    "kagoshima/A4601/A460101": ("天文館", "天文馆", "tenmonkan"),
 }
 
 # One name, two well-known places. ``area_path`` refuses the bare name; ask which one.
