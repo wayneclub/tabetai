@@ -8,9 +8,10 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | Part | Where | What it does |
 | --- | --- | --- |
 | Matching | `domain/venue.py` | Proven, conflicting or only possible. Names, branch, position and phone |
-| Search beside Tabelog | `application/combined.py` | One list request per provider, on its own thread |
+| Search beside Tabelog | `application/combined.py` | One list per provider, on its own thread |
 | Who joins | `providers/registry.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
-| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/t/suggestions` keyword search. Hot Pepper: its district and cuisine page, which `robots.txt` allows, never `/CSP/` |
+| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/t/suggestions` keyword search. Hot Pepper: its district and cuisine pages, which `robots.txt` allows, never `/CSP/` |
+| Later pages | `listing_page()`, optional | Hot Pepper only. Read in the background, one at a time with a second between, up to page 10 |
 
 - A list of ten or more goes to Muse at once. A shorter one waits for the others until 1.5 s after
   the start. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
@@ -18,6 +19,11 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - Links to the same restaurant are added only when proven, from data that has already arrived or
   one shop page. They wait at most 0.3 s.
 - Ten places from Tabelog leave the rest in `elsewhere`, up to three.
+- The first page of a list is used at once. Later pages serve what comes after it: matches for
+  `also_on`, `elsewhere` and ranks 6-10. If every place on the first page was shown before, as in
+  a new search, the first later page with another place counts as the answer.
+- A 401, 403 or 429 on a later page stops that provider and is reported. Places already found stay.
+- Reading stops when the command ends, so a large district is not always read to its last page.
 - Not built: the shared request budget, `venue_id`, stored matches, seat states per provider, and
   the labelled set of real pairs. A list that arrives after the choice adds no restaurant.
 
@@ -132,8 +138,6 @@ Consequences:
 
 - Ikyu and Hot Pepper rows cannot be matched or filtered by cuisine without a
   detail read. Before Muse chooses they carry a name and little else.
-- With a key, the Hot Pepper official API also gives area, cuisine and budget in
-  search rows. The adapter keeps its position only for details, so carry it over.
 - TableCheck gives phone and address only through the partner API or a signed-in
   session. On the public route, match with the search row's position and name.
 
@@ -153,9 +157,6 @@ Consequences:
    rating as a number. See Eligibility.
 5. **Cuisine words are passed through unchanged.** Fixed for Ikyu and Hot Pepper:
    `domain/cuisines.py` gives them the Japanese word. TableCheck gets its own code.
-6. **A Hot Pepper key does not stop web reads.** With web access on, a dated search
-   still reads the calendar, and details still read course and menu pages. The
-   combined search must build it API-only, with a test that no page is requested.
 
 ## Access
 
@@ -165,7 +166,7 @@ a route its owner allows. Today:
 | Provider | Today | Needed before it joins by default |
 | --- | --- | --- |
 | Tabelog | Public pages, paced | Unchanged |
-| Hot Pepper | Keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API with the user's own key |
+| Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API or written permission |
 | TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
 | Ikyu | Public `/api/v2/t/suggestions`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API or written permission |
 
@@ -363,9 +364,8 @@ Stages 0 to 3 are offline and need no decision about access.
 
 ## Decisions for the owner
 
-1. **First added source.** Proposed: Hot Pepper through the official API. The user
-   needs a key. It adds restaurants, not seats: seats come from web pages the plan
-   does not use. For seats, TableCheck needs approval, and OpenTable needs the
+1. **First added source.** Hot Pepper uses public district and cuisine pages
+   without a key. For seats, TableCheck needs approval, and OpenTable needs the
    connector check.
 2. **Venues without a Tabelog rating in the first five.** Proposed: allowed when
    Muse chooses them, with the label.

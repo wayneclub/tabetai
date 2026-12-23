@@ -368,12 +368,16 @@ def main():
         from tabetai.providers import tabelog
         from tabetai.providers.images import fetch_image, image_client
         started = time.monotonic()
+        if options.skip_shown:
+            from tabetai.application.host_exchange import shown_before
+            options.skip_urls = shown_before(options.skip_shown)
         catalog, others = _provider(options).catalog(), None
         if options.also:
             from tabetai.application.combined import OtherSources, Routed
             catalogs, states = registry.beside(_provider(options).name)
             others = OtherSources(catalogs, SearchQuery(area=options.area, genre=options.genre, keyword=options.keyword,
-                                                        people=options.people, locale=options.locale), states=states)
+                                                        people=options.people, locale=options.locale), states=states,
+                                  skip=getattr(options, "skip_urls", ()))
             catalog = Routed(catalog, catalogs)
         directory = options.muse_assist or options.muse_exchange
         if options.all_candidates and not options.muse_once:
@@ -391,9 +395,6 @@ def main():
         if options.muse_assist and options.review_summaries:
             raise ValueError("Use either Muse text or existing review summaries")
         exchange = Exchange(directory) if directory else None
-        if options.skip_shown:
-            from tabetai.application.host_exchange import shown_before
-            options.skip_urls = shown_before(options.skip_shown)
         assist = exchange if options.muse_assist else None
 
         def select_batch(batch):

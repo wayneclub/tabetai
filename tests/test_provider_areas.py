@@ -20,7 +20,7 @@ def ask(area, **more):
 class ProviderAreaTest(unittest.TestCase):
     def hotpepper(self, area, **more):
         urls = []
-        catalog = hotpepper.HotPepperCatalog(api_key="", web_fetch_fn=lambda url, locale: urls.append(url) or "")
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: urls.append(url) or "")
         return hotpepper.search(ask(area, **more), catalog=catalog), urls
 
     def tablecheck(self, area):

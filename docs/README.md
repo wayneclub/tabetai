@@ -13,6 +13,7 @@
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Muse acceptance](integrations/muse-acceptance.md): install and iPhone verification.
 - [TableCheck integration](integrations/tablecheck.md): proposed provider integration.
+- [Official-site booking plan](integrations/official-site-booking.md): proposed fallback to the restaurant's own booking page when the platforms are full.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.

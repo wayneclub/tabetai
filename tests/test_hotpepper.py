@@ -88,7 +88,7 @@ class SharedFormatTest(unittest.TestCase):
         self.assertEqual(_pick_course(courses, "lunch", None)["price_jpy"], 2739)
 
     def test_dishes_reach_the_diet_check(self):
-        catalog = hotpepper.HotPepperCatalog(api_key="", web_fetch_fn=lambda url, locale="tw": (
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale="tw": (
             '<li><h4 class="title">海老の天ぷら</h4><p class="price">1,280円（税込）</p></li>'
             '<li><h4 class="title">枝豆</h4><p class="price">時価</p></li>' if "/food/" in url
             else WEB_COURSE_HTML if "/course/" in url else WEB_DETAIL_HTML))
@@ -116,6 +116,24 @@ class CombinedListingTest(unittest.TestCase):
         self.assertEqual(asked, ["https://www.hotpepper.jp/SA11/Y015/X045/G013/"])
         self.assertEqual(len(rows), 1)
 
+    def test_later_pages_have_their_own_address_and_the_last_is_known(self):
+        asked = []
+
+        def page(url, locale):
+            asked.append(url)
+            return WEB_SEARCH_HTML + "<li>1/3ページ</li>"
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=page)
+        query = SearchQuery(area="上野", genre="ramen")
+        self.assertEqual(catalog.listing_page(query, 1)[1], 3)
+        rows, last = catalog.listing_page(query, 2)
+        self.assertEqual((len(rows), last), (1, 3))
+        self.assertEqual(asked, ["https://www.hotpepper.jp/SA11/Y015/X045/G013/",
+                                 "https://www.hotpepper.jp/SA11/Y015/X045/G013/bgn2/"])
+
+    def test_a_list_without_a_page_count_is_one_page(self):
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: WEB_SEARCH_HTML)
+        self.assertEqual(catalog.listing_page(SearchQuery(area="上野", genre="ramen"), 1)[1], 1)
+
     def test_no_exact_page_means_no_request(self):
         self.assertEqual(self.listing("上野", "sushi"), ("no_cuisine", []))
         self.assertEqual(self.listing("東京", "ramen"), ("no_area", []))
@@ -136,29 +154,7 @@ class HotPepperUrlTest(unittest.TestCase):
         self.assertIsNone(hotpepper.hotpepper_id("https://restaurant.ikyu.com/116808/"))
 
 
-class HotPepperUnsupportedWhenWebDisabledTest(unittest.TestCase):
-    def test_search_detail_and_vacancy_report_unsupported_without_key_or_web(self):
-        with patch.dict(os.environ, {}, clear=True):
-            cat = hotpepper.HotPepperCatalog(api_key="", use_web=False)
-            self.assertFalse(cat.supports_direct_lookup)
-            with self.assertRaises(hotpepper.UnsupportedLookupError):
-                cat.search(SearchQuery(area="Ginza", keyword="izakaya"))
-
-            search_res = hotpepper.search(
-                argparse.Namespace(area="Ginza", keyword="izakaya", locale="tw", limit=5),
-                catalog=cat,
-            )
-            self.assertEqual(search_res["status"], "unsupported")
-
-            detail_res = hotpepper.detail(
-                argparse.Namespace(url="https://www.hotpepper.jp/strJ000000001/", locale="tw"),
-                catalog=cat,
-            )
-            self.assertEqual(detail_res["status"], "unsupported")
-            self.assertEqual(detail_res["id"], "J000000001")
-
-
-class HotPepperWebAndApiTest(unittest.TestCase):
+class HotPepperWebTest(unittest.TestCase):
     def test_web_search_detail_courses_menus_and_vacancy(self):
         tomorrow = date.today() + timedelta(days=1)
         rdt = tomorrow.strftime("%Y%m%d")
@@ -174,7 +170,6 @@ class HotPepperWebAndApiTest(unittest.TestCase):
             return WEB_SEARCH_HTML
 
         cat = hotpepper.HotPepperCatalog(
-            api_key="",
             web_fetch_fn=fake_web_fetch,
             web_xhr_fn=lambda origin, url: cal_html,
         )
@@ -209,28 +204,6 @@ class HotPepperWebAndApiTest(unittest.TestCase):
         self.assertEqual(vac["availability_status"], "unknown")
         self.assertEqual(vac["availability_reason"], "slots_not_listed")
         self.assertEqual(cat.calendar_mark({"id": "J000000001"}, tomorrow.isoformat(), 2), "◎")
-
-    def test_authorized_api_mode_with_fixture(self):
-        payload = _load_fixture("gourmet_search.json")
-        cat = hotpepper.HotPepperCatalog(
-            api_key="hp_test_key",
-            request_fn=lambda *_: payload,
-            use_web=False,
-        )
-        rows = cat.search(SearchQuery(area="Ginza", keyword="izakaya", limit=5))
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["provider_id"], "hotpepper:J000000001")
-        self.assertEqual(rows[0]["credit"], hotpepper.CREDIT_TEXT)
-
-        detail = cat.detail("https://www.hotpepper.jp/strJ000000001/", "tw")
-        self.assertEqual(detail["name"], "Fixture Ginza Izakaya")
-        self.assertEqual(detail["seats"], "48")
-
-    def test_recruit_error_payload_raises_api_error(self):
-        err_payload = {"results": {"error": [{"code": 2000, "message": "Invalid key"}]}}
-        cat = hotpepper.HotPepperCatalog(api_key="bad_key", request_fn=lambda *_: err_payload)
-        with self.assertRaises(hotpepper.HotPepperAPIError):
-            cat.search(SearchQuery(keyword="sushi"))
 
 
 class HotPepperCliTest(unittest.TestCase):

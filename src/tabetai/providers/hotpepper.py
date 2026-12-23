@@ -1,13 +1,9 @@
-"""Read-only Hot Pepper Gourmet provider (Recruit API + public web/CDP fallback)."""
-from dataclasses import replace
+"""Read-only Hot Pepper Gourmet provider (public web/CDP)."""
 from datetime import datetime, timezone
 import html as htmlmod
 import json
-import os
 import re
-import urllib.error
 import urllib.parse
-import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import cuisine_id, japanese_word
@@ -18,9 +14,7 @@ from tabetai.providers.places import locate
 from tabetai.providers.tabelog_areas import PREFECTURES, area_path
 
 WEB_BASE = "https://www.hotpepper.jp"
-DEFAULT_API_BASE = "https://webservice.recruit.co.jp/hotpepper/gourmet/v1/"
 ALLOWED_WEB_HOSTS = {"www.hotpepper.jp", "hotpepper.jp"}
-CREDIT_TEXT = "Powered by ホットペッパーグルメ Webサービス"
 _ID_RE = re.compile(r"/str(J[0-9A-Za-z]{6,})(?:/|$)")
 _RAW_ID_RE = re.compile(r"^J[0-9A-Za-z]{6,}$")
 
@@ -92,10 +86,10 @@ _DISTRICTS = {
 
 
 class UnsupportedLookupError(ValueError):
-    """Raised when direct Hot Pepper API lookup is requested without credentials."""
+    """Raised when a Hot Pepper area or cuisine page is unavailable."""
 
     def __init__(self, message: str, *, booking_url: str | None = None, shop_id: str | None = None,
-                 reason: str = "credentials_missing"):
+                 reason: str = "no_area"):
         super().__init__(message)
         self.payload = {
             "provider": "hotpepper",
@@ -107,28 +101,6 @@ class UnsupportedLookupError(ValueError):
             "booking_url": booking_url,
             "error": message,
         }
-
-
-class HotPepperAPIError(OSError):
-    """Structured error for Hot Pepper Gourmet API failures or rate limits."""
-
-    def __init__(self, message: str, *, status: int | None = None, retry_after: str | None = None):
-        super().__init__(message)
-        self.code = status
-        self.payload = {
-            "provider": "hotpepper",
-            "status": status,
-            "error": message,
-        }
-        if status == 429:
-            self.payload["reason"] = "rate_limited"
-            if retry_after is not None:
-                try:
-                    self.payload["retry_after_s"] = int(retry_after)
-                except ValueError:
-                    pass
-        elif status in (401, 403):
-            self.payload["reason"] = "unauthorized"
 
 
 _CALENDAR_MARKS = {
@@ -204,137 +176,6 @@ def canonical_url(url_or_id: str | None) -> str | None:
 def booking_url(url_or_id: str | None, locale: str = "tw") -> str | None:
     """Return the official Hot Pepper Gourmet page URL for reservation/coupons."""
     return canonical_url(url_or_id)
-
-
-def _validate_api_base(base_url: str) -> str:
-    parts = urllib.parse.urlsplit(base_url.strip())
-    if (
-        parts.scheme != "https"
-        or not parts.hostname
-        or parts.username is not None
-        or parts.password is not None
-    ):
-        raise ValueError("Hot Pepper API base URL must be an HTTPS URL without embedded credentials.")
-    return base_url.rstrip("/") + "/"
-
-
-def _env_api_key() -> str | None:
-    for key in ("TABETAI_HOTPEPPER_API_KEY", "RECRUIT_API_KEY"):
-        value = (os.environ.get(key) or "").strip()
-        if value:
-            return value
-    return None
-
-
-def _env_api_base() -> str:
-    return (os.environ.get("TABETAI_HOTPEPPER_BASE_URL") or DEFAULT_API_BASE).strip()
-
-
-def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
-    req = urllib.request.Request(url, headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read(4 * 1024 * 1024).decode("utf-8")
-            return json.loads(raw) if raw.strip() else {}
-    except urllib.error.HTTPError as err:
-        retry_after = err.headers.get("Retry-After") if err.headers else None
-        status = err.code
-        if status == 429:
-            raise HotPepperAPIError(
-                "Hot Pepper API rate limit reached; retry after cooldown.",
-                status=429,
-                retry_after=retry_after,
-            ) from err
-        if status in (401, 403):
-            raise HotPepperAPIError("Hot Pepper API refused credentials or access.", status=status) from err
-        raise HotPepperAPIError(f"Hot Pepper API HTTP {status}", status=status) from err
-    except (urllib.error.URLError, TimeoutError, ValueError) as err:
-        raise HotPepperAPIError(f"Hot Pepper API request failed: {err}") from err
-
-
-def _extract_photos(shop: dict) -> list[str]:
-    photos: list[str] = []
-    photo = shop.get("photo") or {}
-    for device in ("pc", "mobile"):
-        block = photo.get(device) or {}
-        for size in ("l", "m", "s"):
-            u = block.get(size)
-            if isinstance(u, str) and u.startswith("https://") and u not in photos:
-                photos.append(u)
-    return photos[:8]
-
-
-def _format_area_genre(shop: dict) -> str:
-    parts = []
-    for key in ("middle_area", "small_area", "large_area"):
-        area = shop.get(key)
-        if isinstance(area, dict) and area.get("name"):
-            parts.append(str(area["name"]).strip())
-            break
-    genre = shop.get("genre")
-    if isinstance(genre, dict) and genre.get("name"):
-        parts.append(str(genre["name"]).strip())
-    return " / ".join(parts)
-
-
-def _normalize_shop(shop: dict, *, checked_at: str) -> dict:
-    sid = str(shop.get("id") or "").strip()
-    urls = shop.get("urls") or {}
-    pc_url = urls.get("pc") if is_hotpepper_url(urls.get("pc")) else canonical_url(sid)
-    handoff = pc_url or canonical_url(sid)
-    budget = shop.get("budget") or {}
-    budget_name = budget.get("average") or budget.get("name")
-    photos = _extract_photos(shop)
-    return {
-        "provider": "hotpepper",
-        "id": sid,
-        "provider_id": f"hotpepper:{sid}" if sid else None,
-        "name": shop.get("name"),
-        "url": pc_url,
-        "booking_url": handoff,
-        "area_genre": _format_area_genre(shop),
-        "rating": None,
-        "reviews": None,
-        "budget_lunch": None,
-        "budget_dinner": budget_name,
-        "budget_lunch_low": None,
-        "available_times": [],
-        "online_booking": True if handoff else None,
-        "credit": CREDIT_TEXT,
-        "checked_at": checked_at,
-        "hero_photo_url": photos[0] if photos else None,
-        "hero_photo_urls": photos,
-    }
-
-
-def _normalize_detail(shop: dict, *, checked_at: str) -> dict:
-    base = _normalize_shop(shop, checked_at=checked_at)
-    genre = shop.get("genre") or {}
-    sub_genre = shop.get("sub_genre") or {}
-    cuisines = [g.get("name") for g in (genre, sub_genre) if isinstance(g, dict) and g.get("name")]
-    lat = shop.get("lat")
-    lng = shop.get("lng")
-    geo = {"lat": lat, "lng": lng} if lat is not None and lng is not None else None
-    return {
-        **base,
-        "cuisine": " / ".join(cuisines) if cuisines else None,
-        "address": shop.get("address"),
-        "access": shop.get("access"),
-        "hours": shop.get("open"),
-        "closed": shop.get("close"),
-        "budget": base["budget_dinner"],
-        "seats": str(shop["capacity"]) if shop.get("capacity") is not None else None,
-        "geo": geo,
-        "course_available": shop.get("course"),
-        "free_drink": shop.get("free_drink"),
-        "free_food": shop.get("free_food"),
-        "private_room": shop.get("private_room"),
-        "non_smoking": shop.get("non_smoking"),
-        "payment_methods": shop.get("card"),
-        "coupon_urls": shop.get("coupon_urls"),
-        "reviews_recent": [],
-        "_directory_only": True,
-    }
 
 
 def _yen(text: str | None) -> int | None:
@@ -560,26 +401,18 @@ class HotPepperCatalog:
     def __init__(
         self,
         *,
-        api_key: str | None = None,
-        base_url: str | None = None,
         timeout: float = 25.0,
-        request_fn=None,
         web_fetch_fn=None,
         web_xhr_fn=None,
-        use_web: bool = True,
     ):
-        self._api_key = (api_key if api_key is not None else _env_api_key()) or None
-        self._base_url = _validate_api_base(base_url if base_url is not None else _env_api_base())
         self._timeout = timeout
-        self._request = request_fn or _default_request
         self._web_fetch = web_fetch_fn or fetch_web
         self._web_xhr = web_xhr_fn or fetch_web_xhr
-        self._use_web = use_web
         self.area_searched = None  # set by a web search
 
     @property
     def supports_direct_lookup(self) -> bool:
-        return bool(self._api_key) or self._use_web
+        return True
 
     @staticmethod
     def restaurant_id(url: str) -> str | None:
@@ -588,26 +421,6 @@ class HotPepperCatalog:
     @staticmethod
     def booking_link(url: str, locale: str = "tw") -> str | None:
         return booking_url(url, locale)
-
-    def _get(self, params: dict) -> dict:
-        if not self._api_key:
-            raise UnsupportedLookupError(
-                "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY)."
-            )
-        clean_params = {
-            "key": self._api_key,
-            "format": "json",
-            **{k: v for k, v in params.items() if v is not None and v != ""},
-        }
-        url = f"{self._base_url}?{urllib.parse.urlencode(clean_params)}"
-        payload = self._request(url, {"Accept": "application/json"}, self._timeout)
-        results = payload.get("results") if isinstance(payload, dict) else None
-        if isinstance(results, dict) and results.get("error"):
-            err = results["error"][0] if isinstance(results["error"], list) else results["error"]
-            msg = err.get("message") if isinstance(err, dict) else str(err)
-            code = err.get("code") if isinstance(err, dict) else None
-            raise HotPepperAPIError(f"Hot Pepper API error: {msg}", status=400 if code else None)
-        return results if isinstance(results, dict) else {}
 
     def _list(self, code: str, words: list[str], locale: str, count: int) -> list[dict]:
         url = f"{WEB_BASE}/{code}/"
@@ -618,28 +431,15 @@ class HotPepperCatalog:
 
     def search(self, query: SearchQuery) -> list[dict]:
         count = max(1, min(int(query.limit or 10), 100))
-        if self._api_key:
-            checked_at = _utc_now_iso()
-            terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]
-            start = 1 + max(0, int(query.start_page or 1) - 1) * count
-            params = {"keyword": " ".join(terms) if terms else None, "count": count, "start": start, "order": 4}
-            results = self._get(params)
-            shops = results.get("shop") or []
-            rows = [_normalize_shop(shop, checked_at=checked_at) for shop in shops if isinstance(shop, dict)][:count]
-        elif self._use_web:
-            code, place, self.area_searched = _resolve_area(query.area)
-            words = [t for t in (japanese_word(query.keyword), japanese_word(query.genre)) if t]
-            rows = self._list(code, [place, *words] if place else words, query.locale, count)
-            if place and not rows:  # no shop mentions the place: look across the prefecture, and say so
-                self.area_searched = {"name": PREFECTURES[area_path(query.area).split("/")[0]][0],
-                                      "wider_than_asked": True}
-                rows = self._list(code, words, query.locale, count)
-        else:
-            raise UnsupportedLookupError(
-                "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY)."
-            )
+        code, place, self.area_searched = _resolve_area(query.area)
+        words = [t for t in (japanese_word(query.keyword), japanese_word(query.genre)) if t]
+        rows = self._list(code, [place, *words] if place else words, query.locale, count)
+        if place and not rows:  # no shop mentions the place: look across the prefecture, and say so
+            self.area_searched = {"name": PREFECTURES[area_path(query.area).split("/")[0]][0],
+                                  "wider_than_asked": True}
+            rows = self._list(code, words, query.locale, count)
 
-        if query.vacancy_date and self._use_web:
+        if query.vacancy_date:
             people = int(query.people or 2)
             for row in rows[:5]:
                 row["available_times"], _ = optional(lambda: self.availability_slots(
@@ -647,16 +447,22 @@ class HotPepperCatalog:
         return rows
 
     def listing(self, query: SearchQuery) -> list[dict]:
-        """One request for a combined search, never through /CSP/, which robots.txt disallows."""
-        if self._api_key:
-            return self.search(replace(query, vacancy_date=None))
+        """One request for a combined search."""
+        return self.listing_page(query, 1)[0]
+
+    def listing_page(self, query: SearchQuery, page: int) -> tuple[list[dict], int]:
+        """One page of a district and cuisine list, and the number of its last page.
+
+        Never through /CSP/, which robots.txt disallows."""
         code, place, _ = _resolve_area(query.area)
         genre = _GENRE_PAGES.get(cuisine_id(query.genre))
         if place or "/" not in code:
             raise UnsupportedLookupError(f"Hot Pepper has no district page for {query.area!r}.", reason="no_area")
         if not genre or query.keyword:
             raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
-        return self._list(f"{code}/{genre}", [], query.locale, query.limit)
+        html = self._web_fetch(f"{WEB_BASE}/{code}/{genre}/" + (f"bgn{page}/" if page > 1 else ""), query.locale)
+        count = re.search(r"\d+/(\d+)ページ", html)
+        return parse_web_search(html, limit=query.limit), int(count.group(1)) if count else page
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Phone and position from the shop page alone, to prove a match."""
@@ -667,44 +473,29 @@ class HotPepperCatalog:
         sid = hotpepper_id(url)
         if not sid:
             raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
-        if self._api_key:
-            checked_at = _utc_now_iso()
-            results = self._get({"id": sid})
-            shops = results.get("shop") or []
-            if not shops or not isinstance(shops[0], dict):
-                raise ValueError("Hot Pepper Gourmet restaurant details were not found")
-            info = _normalize_detail(shops[0], checked_at=checked_at)
-        elif self._use_web:
-            canon = canonical_url(sid)
-            page = self._web_fetch(canon, locale)
-            info = parse_web_detail(page, canon)
-        else:
-            raise UnsupportedLookupError(
-                "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY).",
-                booking_url=booking_url(sid, locale),
-                shop_id=sid,
-            )
+        canon = canonical_url(sid)
+        page = self._web_fetch(canon, locale)
+        info = parse_web_detail(page, canon)
 
-        if self._use_web:
-            venue = {"id": sid, "url": info["url"]}
-            info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
-            info["menu"], menu_read = optional(lambda: self.menus(venue, locale, info)["menu"], [])
-            failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
-            if failed:
-                info["read_failed"] = failed
-            info["course_count"] = len(info["courses"])
+        venue = {"id": sid, "url": info["url"]}
+        info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
+        info["menu"], menu_read = optional(lambda: self.menus(venue, locale, info)["menu"], [])
+        failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
+        if failed:
+            info["read_failed"] = failed
+        info["course_count"] = len(info["courses"])
         return info
 
     def courses(self, venue: dict, locale: str = "tw") -> list[dict]:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
-        if not sid or not self._use_web:
+        if not sid:
             return []
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/course/", locale)
         return parse_courses(html, sid)
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
-        if not sid or not self._use_web:
+        if not sid:
             return {"menu": []}
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
         return {"menu": parse_menus(html)}
@@ -712,7 +503,7 @@ class HotPepperCatalog:
     def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
         """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
-        if not sid or not self._use_web:
+        if not sid:
             return None
         cdt = day.replace("-", "")[:6]
         rdt = day.replace("-", "")[:8]
@@ -783,7 +574,7 @@ def create_catalog(**kwargs) -> VenueCatalog:
 
 
 def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
-    """CLI-compatible search entrypoint using Recruit API or live Hot Pepper web."""
+    """CLI-compatible search entrypoint using live Hot Pepper web."""
     cat = catalog or HotPepperCatalog()
     query = SearchQuery(
         area=getattr(args, "area", None),
@@ -798,15 +589,6 @@ def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         min_rating=getattr(args, "min_rating", None),
         max_lunch_budget=getattr(args, "max_lunch_budget", None),
     )
-    if not cat.supports_direct_lookup:
-        return {
-            "provider": "hotpepper",
-            "status": "unsupported",
-            "availability_status": "unsupported",
-            "reason": "credentials_missing",
-            "results": [],
-            "note": "Hot Pepper Gourmet direct lookup requires an API key (TABETAI_HOTPEPPER_API_KEY).",
-        }
     try:
         rows = cat.search(query)
     except UnsupportedLookupError as error:
@@ -818,7 +600,6 @@ def search(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "provider": "hotpepper",
         "status": "ok",
         "availability_status": "available" if query.vacancy_date else "not_checked",
-        "credit": CREDIT_TEXT if cat._api_key else None,
         "kept": len(rows),
         "results": rows,
     }
@@ -832,23 +613,6 @@ def detail(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     sid = hotpepper_id(url)
     if not sid:
         raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
-    if not cat.supports_direct_lookup:
-        return {
-            "provider": "hotpepper",
-            "status": "unsupported",
-            "availability_status": "unsupported",
-            "reason": "credentials_missing",
-            "id": sid,
-            "provider_id": f"hotpepper:{sid}",
-            "url": canonical_url(sid),
-            "booking_url": booking_url(sid, locale),
-            "name": None,
-            "rating": None,
-            "reviews": None,
-            "online_booking": True,
-            "note": "Direct Hot Pepper Gourmet lookup is unsupported without an API key; "
-                    "use booking_url for the official restaurant page.",
-        }
     return cat.detail(url, locale)
 
 

@@ -162,6 +162,75 @@ class OtherSourcesTest(TestCase):
         self.assertFalse(hasattr(catalog, "landmark"))
 
 
+class Paged(Fake):
+    """A provider whose list has several pages. An error in place of a page is raised."""
+
+    def __init__(self, *pages, gate=None):
+        super().__init__()
+        self.pages, self.gate, self.asked = pages, gate, []
+
+    def listing_page(self, query, page):
+        self.asked.append(page)
+        if page > 1 and self.gate:
+            self.gate.wait(5)
+        found = self.pages[page - 1]
+        if isinstance(found, Exception):
+            raise found
+        return [dict(r) for r in found], len(self.pages)
+
+
+class LaterPagesTest(TestCase):
+    def sources(self, catalog, skip=()):
+        others = OtherSources({"a": catalog}, QUERY, skip=skip, page_gap=0)
+        self.addCleanup(lambda: catalog.gate and catalog.gate.set())
+        return others
+
+    def names(self, others):
+        return [r["name"] for r in others.new_places([])]
+
+    def finish(self, others, count):
+        deadline = time.monotonic() + 2
+        while len(self.names(others)) < count and time.monotonic() < deadline:
+            time.sleep(0.01)
+
+    def test_the_first_page_is_used_while_the_rest_is_read(self):
+        others = self.sources(Paged([row("a", "山田屋")], [row("a", "川島")], gate=Event()))
+        started = time.monotonic()
+        self.assertTrue(others.arrived(2))
+        self.assertLess(time.monotonic() - started, 0.5)
+        self.assertEqual((self.names(others), others.report()["a"]), (["山田屋"], "ok"))
+
+    def test_later_pages_add_places_once_and_stop_at_the_last(self):
+        catalog = Paged([row("a", "山田屋")], [row("a", "山田屋"), row("a", "川島")], [row("a", "木村")])
+        others = self.sources(catalog)
+        self.finish(others, 3)
+        self.assertEqual(self.names(others), ["山田屋", "川島", "木村"])
+        self.assertEqual(catalog.asked, [1, 2, 3])
+
+    def test_a_first_page_that_was_all_shown_is_not_an_answer_yet(self):
+        first = row("a", "山田屋")
+        others = self.sources(Paged([first], [row("a", "川島")]), skip=[first["url"]])
+        others.arrived(2)
+        self.assertEqual([r["name"] for r in others.new_places([], [first["url"]])], ["川島"])
+
+    def test_all_pages_shown_ends_the_wait(self):
+        first = row("a", "山田屋")
+        others = self.sources(Paged([first]), skip=[first["url"]])
+        started = time.monotonic()
+        others.arrived(2)
+        self.assertLess(time.monotonic() - started, 0.5)
+
+    def test_a_limit_on_a_later_page_stops_and_is_reported(self):
+        for error, state in ((HTTPError("", 429, "wait", None, None), "paused"), (OSError("down"), "ok")):
+            catalog = Paged([row("a", "山田屋")], error, [row("a", "川島")])
+            others = self.sources(catalog)
+            deadline = time.monotonic() + 1
+            while others.report()["a"] != state and time.monotonic() < deadline or len(catalog.asked) < 2:
+                time.sleep(0.01)
+            time.sleep(0.05)
+            self.assertEqual((self.names(others), others.report()["a"], catalog.asked), (["山田屋"], state, [1, 2]))
+
+
 class WholeRunTest(TestCase):
     """The real command. Tabelog lists twenty invented places; other providers add theirs."""
 

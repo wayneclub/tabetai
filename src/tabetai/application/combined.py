@@ -1,7 +1,8 @@
 """Search other providers beside the main one, without slowing it down.
 
-``OtherSources`` sends one list request per provider when it is built. Lists that
-have arrived add restaurants to the choice. Later ones only add booking pages to
+``OtherSources`` sends one list request per provider when it is built. A provider with
+``listing_page`` is read further in the background. Lists that have arrived add
+restaurants to the choice. Later ones only add booking pages to
 restaurants already chosen. ``Routed`` sends each detail read to its provider.
 """
 from threading import Condition, Thread
@@ -12,6 +13,8 @@ from tabetai.domain.venue import same_place, similar_name
 ROW_READS = {"enrich_shortlist", "enrich", "gallery", "availability_slots", "menus", "courses", "recommendation_photos"}
 WITH_DETAIL = {"menus", "courses", "recommendation_photos"}  # other providers return these with the detail page
 NEW_PLACES = 10
+MOST_PAGES = 10  # of one provider's list, for one search
+PAGE_GAP_S = 1.0  # leaves the provider free for the chosen restaurants
 
 
 def _state(error):
@@ -23,19 +26,35 @@ def _state(error):
 
 
 class OtherSources:
-    def __init__(self, catalogs, query, *, states=None):
-        self._catalogs, self._states = catalogs, dict(states or {})
+    def __init__(self, catalogs, query, *, states=None, skip=(), page_gap=PAGE_GAP_S):
+        self._catalogs, self._states, self._skip, self._gap = catalogs, dict(states or {}), set(skip), page_gap
         self._rows, self._changed, self._started = {}, Condition(), time.monotonic()
         for name, catalog in catalogs.items():
             # A daemon thread cannot hold the finished cards back.
             Thread(target=self._read, args=(name, catalog, query), daemon=True).start()
 
     def _read(self, name, catalog, query):
-        rows, state = [], "ok"
-        try:
-            rows = [r for r in catalog.listing(query) if r.get("name") and r.get("url")]
-        except Exception as error:
-            state = _state(error)
+        """Publish the first page at once, or the first one with a place not shown before."""
+        paged = getattr(catalog, "listing_page", None)
+        found, page, last = {}, 1, 1
+        while page <= min(last, MOST_PAGES):
+            state = "ok"
+            try:
+                rows, last = paged(query, page) if paged else (catalog.listing(query), 1)
+                for row in rows:
+                    if row.get("name") and row.get("url"):
+                        found.setdefault(row["url"], row)
+            except Exception as error:
+                state, last = _state(error), page
+                if page > 1 and state not in ("refused", "paused"):
+                    state = "ok"  # the pages before it still stand
+            if page >= min(last, MOST_PAGES) or found.keys() - self._skip:
+                self._publish(name, list(found.values()), state)
+            page += 1
+            if page <= min(last, MOST_PAGES) and name in self._rows:  # with nothing new yet, the user is waiting
+                time.sleep(self._gap)
+
+    def _publish(self, name, rows, state):
         with self._changed:
             self._rows[name], self._states[name] = rows, state
             self._changed.notify_all()
