@@ -8,6 +8,7 @@ from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _reviews_plus
+from tabetai.presentation.muse.options import rating_label
 
 
 # ---------- compare (one polished card for all five) ----------
@@ -91,7 +92,7 @@ def _rec_degree(args, r):
             f'white-space:nowrap">{num}</span></div>')
 
 
-def _write_compare(summary, out_dir, args):
+def _write_compare(summary, out_dir, args, *, provider_names=None):
     """Build compare-card.html from a recommend summary; returns (path, pick dict).
     Five rows: rank/thumbnail/name/recommendation degree (composite score,
     not price — price lives on the recommendation cards)/rating/reviews/walk/tags/
@@ -191,8 +192,8 @@ def _write_compare(summary, out_dir, args):
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
             f'{_rec_degree(args, r)}</div>'
             f'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--c-muted);line-height:1.5">'
-            f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">★ {r.get("rating") or "-"}</span>'
-            f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(r.get("reviews") or 0))}</span>'
+            f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">{_esc(rating_label(r, provider_names) or "★ -")}</span>'
+            f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(r.get("reviews") or r.get("source_reviews") or 0))}</span>'
             f'{walk}</div>'
             + (f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
             + f'<div style="margin-top:5px;font-size:12px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'

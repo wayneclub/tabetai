@@ -372,8 +372,12 @@ def discover(run: Run):
         ]
         if not extra:
             return rows
+        if combined:
+            # The same label settles the cuisine on every platform.
+            for r in extra:
+                r["category_unclear"] = not (direction and direction.matches(r))
         candidates = [dict(r) for r in rows] + sorted(extra, key=lambda r: not r.get("hero_photo_url"))
-        reputation(candidates, primary_name)
+        reputation(candidates, primary_name, others.scales)
         # Share the comparison price distribution while keeping the original score context intact.
         ctx.update({k: v for k, v in _score_ctx(candidates, meal).items() if k in ("prices", "price_median")})
         return diversify(
@@ -546,6 +550,7 @@ def discover(run: Run):
             ),
             "landmark": _landmark,
             **({"skipped": skipped} if skipped else {}),
+            **({"shown_places": args.shown_places} if getattr(args, "shown_places", None) else {}),
             "assumed": [
                 k
                 for k, v in (

@@ -25,3 +25,5 @@ graphify-out/
 food-import-*/
 food-profile*.json
 food-preferences*.json
+.spannercg/
+.wrangler/

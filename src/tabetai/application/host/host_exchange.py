@@ -194,6 +194,17 @@ def shown_before(directories):
     return list(dict.fromkeys(urls))
 
 
+def shown_places(directories):
+    """Identities of the same places, for when another platform lists one of them."""
+    places = []
+    for directory in directories:
+        delivery = json.loads((directory / "delivery.json").read_text(encoding="utf-8"))
+        summary = json.loads(Path(delivery["summary"]).read_text(encoding="utf-8"))
+        places += [r["place"] for r in summary["restaurants"] if r.get("place")]
+        places += [p for p in summary["query"].get("shown_places") or [] if p not in places]
+    return places
+
+
 def next_cards(directory):
     """Ranks 6-10: the finished cards, or the text still needed for them."""
     delivery = directory / "delivery.json"

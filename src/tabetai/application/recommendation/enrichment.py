@@ -7,6 +7,7 @@ from typing import Callable
 
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import combined_choice, needs_check, screen
+from tabetai.application.integration.combined import distinct
 from tabetai.domain.discovery_rank import diversify
 from tabetai.domain.ranking import (
     _meal_budget_low,
@@ -172,6 +173,15 @@ def enrich(run: Run, candidates: Candidates):
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 
+    def _read_spares(count, tried, failed):
+        """Read the next `count` places that no earlier batch tried."""
+        spare = [r for r in pool if r["url"] not in tried and r.get("provider") not in failed][:count]
+        if not spare:
+            return []
+        tried.update(r["url"] for r in spare)
+        read_slots(spare)
+        return _read_candidates(spare)
+
     def _assess(r, info):
         _courses = info.get("courses") or []
         if ayce_mode == "only":
@@ -212,6 +222,12 @@ def enrich(run: Run, candidates: Candidates):
         )  # raw/avoided/no-online-booking penalties
         return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen)
 
+    shown = getattr(args, "shown_places", None) or ()
+
+    def _prefer(row):
+        """Of one restaurant's pages: a confirmed seat first, then the main platform."""
+        return bool(args.date and matches_slot(row)), not row.get("unrated")
+
     _want = plan.target_count
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
@@ -226,15 +242,12 @@ def enrich(run: Run, candidates: Candidates):
         if ayce_mode == "any":
             batch = batch + candidates.probes
         read = _read_candidates(batch)
+        failed, tried = set(), {r["url"] for r in batch}
         if not combined and not chosen and ayce_mode == "any":
             # A page that could not be read elsewhere must not take a card from the next place.
             failed = {r["provider"] for r, info in read if r.get("unrated") and info.get("_enrich_failed")}
             lost = sum(r.get("unrated", False) and bool(info.get("_enrich_failed")) for r, info in read)
-            tried = {r["url"] for r in batch}
-            spare = [r for r in pool if r["url"] not in tried and r.get("provider") not in failed][:lost]
-            if spare:
-                read_slots(spare)
-                read += _read_candidates(spare)
+            read += _read_spares(lost, tried, failed)
         if args.date and not combined and not chosen:
             # Order by the seat calendars. One that is still loading counts as unconfirmed.
             deadline = time.monotonic() + SLOT_WAIT_S
@@ -250,6 +263,19 @@ def enrich(run: Run, candidates: Candidates):
             if ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
                 continue  # hard filter; unknown (enrich failed) is not compliant
             enriched.append(_assess(r, info))
+        if not chosen:
+            found = len(enriched)
+            enriched = distinct(enriched, prefer=_prefer, shown=shown)
+            if not combined and ayce_mode == "any" and len(enriched) < found:
+                # The next places fill the cards that a repeated restaurant would have taken.
+                spare = _read_spares(found - len(enriched), tried, failed)
+                candidate_count += len(spare)
+                enriched = distinct(
+                    enriched + [_assess(r, info) for r, info in spare
+                     if not direction or meal_compatible(r, requested_meal, info)],
+                    prefer=_prefer,
+                    shown=shown,
+                )
         if ayce_mode != "any" and len(enriched) >= _want:
             break
     # relaxed sibling cuisines only fill ranks after strict places, never
@@ -258,6 +284,9 @@ def enrich(run: Run, candidates: Candidates):
         enriched = [item for item in enriched if not item[1].get("_enrich_failed")]
         if not enriched:
             raise next(iter(causes.values()), OSError("Restaurant pages unavailable"))
+        enriched = distinct(enriched, prefer=_prefer, shown=shown)
+        if not enriched:
+            raise ValueError("The remaining places were already shown")
         if assist and needs_check(chosen, args):
             enriched, _, checked = screen(
                 enriched, args.limit, assist, args, _lang(args), "text", "reply", first_rank

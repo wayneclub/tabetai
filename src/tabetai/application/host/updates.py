@@ -109,4 +109,7 @@ def compare(args, *, write_compare, fetch_image):
     if output == root and not more:
         manifest.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     fields = ("rank", "name", "rating", "reviews", "price_jpy", "score")
-    return {**out, "restaurants": [{key: row.get(key) for key in fields} for row in rows]}
+    return {**out, "restaurants": [
+        {**{key: row.get(key) for key in fields},
+         **{key: row[key] for key in ("provider", "source_rating", "source_reviews") if row.get("source_rating") and row.get(key)}}
+        for row in rows]}

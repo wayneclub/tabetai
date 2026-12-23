@@ -12,6 +12,7 @@ from tabetai.providers.profiles import LABELS
 
 FIRST, LATER, LONGEST = 60, 300, 3600
 WINDOW = 1800  # A limit this soon after the last one counts as repeated.
+REFUSED = 1800  # Automatic searches leave a provider alone this long after a 401 or 403.
 
 
 class Cooldown:
@@ -19,6 +20,7 @@ class Cooldown:
         self._path = Path(directory or os.environ.get("TABETAI_CACHE_DIR")
                           or os.path.expanduser("~/.cache/tabetai/http")) / (
                               "cooldown.json" if provider == "tabelog" else f"cooldown-{provider}.json")
+        self._refused = self._path.with_name(f"refused-{provider}.json")
         self._clock = clock
 
     def _state(self):
@@ -44,6 +46,22 @@ class Cooldown:
             temporary.replace(self._path)
         except OSError:
             pass  # This process still stops by itself.
+
+    def refuse(self):
+        """Record a refusal. Only automatic searches heed it: a retry the user asks for still goes out."""
+        try:
+            self._refused.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self._refused.with_suffix(f".{os.getpid()}.tmp")
+            temporary.write_text(str(self._clock() + REFUSED), encoding="utf-8")
+            temporary.replace(self._refused)
+        except OSError:
+            pass
+
+    def refused(self):
+        try:
+            return 0 < float(self._refused.read_text(encoding="utf-8")) - self._clock() <= REFUSED
+        except (OSError, ValueError):
+            return False
 
     def remaining(self):
         left = self._state()["until"] - self._clock()

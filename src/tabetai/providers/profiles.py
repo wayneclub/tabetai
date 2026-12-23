@@ -17,6 +17,7 @@ class Profile:
     booking_module: str | None = None
     snapshots: bool = False
     own_limits: bool = False
+    rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
     session: dict | None = field(default=None, hash=False)
 
 
@@ -30,6 +31,7 @@ PROFILES = (
         booking_module="booking",
         snapshots=True,
         own_limits=True,
+        rating_scale=(3.4, 4.1),
         session={
             "name": "Tabelog",
             "domain": "tabelog.com",
@@ -75,6 +77,7 @@ PROFILES = (
         booking_module="ikyu",
         joins=True,
         card_label="一休.com",
+        rating_scale=(3.7, 4.9),
         session={
             "name": "Ikyu",
             "domain": "restaurant.ikyu.com",

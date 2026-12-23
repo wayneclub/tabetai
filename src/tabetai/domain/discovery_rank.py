@@ -7,8 +7,16 @@ from collections import Counter, defaultdict
 from tabetai.domain.ranking import _genre_tokens, _token_category
 
 
-def reputation(rows, primary):
-    """Use a midrank for ties and shrink sparse evidence toward neutral."""
+UNRATED = 0.4  # slightly below the middle: no rating is not proof of a good place
+
+
+def reputation(rows, primary, scales=None):
+    """Rank within one platform's list, together with what its ratings mean.
+
+    Rank alone would call the lower half of an already good list poor. `scales`
+    has (poor, outstanding) ratings per platform. Without one, rank decides
+    alone. Ties share a midrank and sparse evidence shrinks toward neutral."""
+    scales = scales or {}
     groups = defaultdict(list)
     for row in rows:
         groups[row.get("provider") or primary].append(row)
@@ -26,13 +34,19 @@ def reputation(rows, primary):
                 rank = (bisect_left(ratings, value) + bisect_right(ratings, value)) / (2 * len(ratings))
             confidence = (count or 0) / ((count or 0) + 100)
             # Very small result sets cannot establish a reliable percentile.
-            confidence *= min(1, len(ratings) / 8)
+            quality = 0.5 + (rank - 0.5) * confidence * min(1, len(ratings) / 8)
+            if not value:
+                quality = UNRATED
+            elif source in scales:
+                low, high = scales[source]
+                standing = min(1, max(0, (value - low) / (high - low)))
+                quality = (quality + 0.5 + (standing - 0.5) * confidence) / 2
             r["reputation"] = {
                 "source": source,
                 "rated_sample": len(ratings),
                 "rating": value,
                 "reviews": count,
-                "quality": 0.5 + (rank - 0.5) * confidence,
+                "quality": quality,
                 "volume": min(1, math.log1p(max(0, count)) / math.log1p(1000)) if count is not None else 0.5,
             }
 

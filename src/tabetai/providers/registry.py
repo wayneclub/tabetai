@@ -86,6 +86,8 @@ class Provider:
             cooldown = Cooldown(self.name)
             if status == 429 and not cooldown.remaining():
                 cooldown.start(asked)
+            elif status != 429 and not self.profile.own_limits:
+                cooldown.refuse()
             self._named(error)
         return status
 
@@ -134,13 +136,23 @@ def card_labels():
     return {p.name: p.card_label or p.label for p in PROFILES if p.name != DEFAULT}
 
 
-def booking_sources():
-    """Both waitlist monitoring and direct comparisons use the same readers."""
-    return {
-        p.name: (p.catalog(), p.booking_check)
-        for p in _PROVIDERS.values()
-        if p.supports("booking-check") and {"search", "detail"} <= p.profile.commands
-    }
+def rating_scales():
+    """(poor, outstanding) ratings of each platform. One without a scale is judged by rank alone."""
+    return {p.name: p.rating_scale for p in PROFILES if p.rating_scale}
+
+
+def booking_sources(primary=None):
+    """Both waitlist monitoring and direct comparisons use the same readers.
+
+    With `primary`, the others are only extras: one that refused us lately is not asked again."""
+    sources = {}
+    for p in _PROVIDERS.values():
+        if p.supports("booking-check") and {"search", "detail"} <= p.profile.commands:
+            catalog = p.catalog()
+            if primary and p.name != primary and isinstance(catalog, _Watched) and Cooldown(p.name).refused():
+                catalog.refused = p._named(status_error("", 403, "Refused access recently", None))
+            sources[p.name] = (catalog, p.booking_check)
+    return sources
 
 
 def names(command=None):
@@ -157,6 +169,8 @@ def beside(name):
             states[other.name] = "not_connected"
         elif Cooldown(other.name).remaining():
             states[other.name] = "paused"
+        elif Cooldown(other.name).refused():
+            states[other.name] = "refused"
         else:
             try:
                 catalogs[other.name] = other.catalog()

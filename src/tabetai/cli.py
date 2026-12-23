@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+from functools import partial
 
 from tabetai.commands.arguments import parse_args
 from tabetai.commands.recommendation import run_recommendation
@@ -52,13 +53,13 @@ def main():
         from tabetai.presentation.muse.compare import _write_compare
         from tabetai.presentation.muse.updates import edit_card
         from tabetai.providers.transport.images import fetch_image
-        return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=_write_compare)
+        return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=partial(_write_compare, provider_names=registry.card_labels()))
 
     def _compare(options):
         from tabetai.application.host.updates import compare
         from tabetai.presentation.muse.compare import _write_compare
         from tabetai.providers.transport.images import fetch_image
-        return compare(options, write_compare=_write_compare, fetch_image=fetch_image)
+        return compare(options, write_compare=partial(_write_compare, provider_names=registry.card_labels()), fetch_image=fetch_image)
 
     def _export_translations(options):
         from tabetai.localization.translate import export_local_additions
@@ -106,7 +107,7 @@ def main():
                 people=entry.get("people") or 2,
                 locale=locale,
             )
-            return compare_booking(sub, providers=registry.booking_sources(), primary=primary)
+            return compare_booking(sub, providers=registry.booking_sources(primary), primary=primary)
 
         return waitlist(options, check_availability=check_availability,
                         check_also=_check_also, describe_failure=failure)
@@ -137,7 +138,7 @@ def main():
                 from tabetai.providers.google_maps import booking_links
 
                 lookup = booking_links
-            return compare_booking(options, providers=registry.booking_sources(), primary=primary, link_lookup=lookup)
+            return compare_booking(options, providers=registry.booking_sources(primary), primary=primary, link_lookup=lookup)
         return _provider(options).booking_check(options)
 
     def _bug_report(options):

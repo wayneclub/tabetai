@@ -14,7 +14,7 @@ what to say about them, and how to book a place there.
 | Field | Meaning |
 |---|---|
 | `provider` | Where this place was found |
-| `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. A card can show the other platform's own rating: name that platform |
+| `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. `source_rating` is the other platform's own rating: name that platform |
 | `also_on` | Pages of the same restaurant on other platforms, already matched |
 | `elsewhere` | Up to three places found only on another platform |
 | `venue` | Sourced facts, seller offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
@@ -31,7 +31,10 @@ what to say about them, and how to book a place there.
 ## The same place elsewhere
 
 - Compare once with `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n>`.
+  Add `--name <name>`: other platforms can then answer while Tabelog is limited.
   Use proven pages only. Recheck the chosen seller alone before booking.
+- `identity.confirmed: false` means the place was found by name alone. Show its address and ask
+  whether it is the right one before booking.
 - Keep the answers apart: full on one platform and free on another are both true.
 - TableCheck lists times, except where `times_status` is `times_not_shown`: say the time is
   unconfirmed and give `form_url`. Hot Pepper only shows whether the day is open, so say that the time

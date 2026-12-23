@@ -14,6 +14,43 @@ def _wait_load(path):
     return load_json(path, {"waitlist": []})
 
 
+def _compared(compared, entry):
+    """Seats across platforms. A platform that gave no answer never counts as full."""
+    providers = compared.get("providers") or {}
+    available = compared.get("available_providers") or []
+    unchecked = {}
+    answered = False
+    for name, result in providers.items():
+        state = (result.get("seats") or {}).get("state")
+        if result.get("status") == "error":
+            unchecked[name] = result.get("state") or "failed"
+        elif state in ("unavailable", "nearby_available"):
+            answered = True
+        elif result.get("status") == "ok" and name not in available:
+            unchecked[name] = state or "not_checked"
+    found = {
+        "available": False,
+        "booking_url": entry.get("url"),
+        **({"unchecked_providers": unchecked} if unchecked else {}),
+    }
+    if available:
+        found.update(
+            booking_url=(providers.get(available[0]) or {}).get("form_url") or entry.get("url"),
+            available_providers=available,
+        )
+        if (compared.get("identity") or {}).get("confirmed", True):
+            return {**found, "available": True, "availability_status": "available", "availability_reason": None}
+        return {**found, "availability_status": "unknown", "availability_reason": "place_not_confirmed"}
+    if answered:
+        return {**found, "availability_status": "unavailable", "availability_reason": "slots_not_listed"}
+    failed = any(result.get("status") == "error" for result in providers.values())
+    return {
+        **found,
+        "availability_status": "unknown",
+        "availability_reason": "provider_error" if failed else "seats_not_confirmed",
+    }
+
+
 def waitlist(
     args, *, check_availability, check_also=None, describe_failure=lambda error: {"error": str(error)}
 ):
@@ -96,17 +133,7 @@ def waitlist(
                 continue
             try:
                 if x.get("also") == "all" and check_also is not None:
-                    compared = check_also(x, args.locale)
-                    avail = compared.get("available_providers") or []
-                    first_p = avail[0] if avail else None
-                    first_info = (compared.get("providers") or {}).get(first_p) if first_p else None
-                    r = {
-                        "available": bool(avail),
-                        "availability_status": "available" if avail else "unavailable",
-                        "availability_reason": None if avail else "slots_not_listed",
-                        "booking_url": (first_info or {}).get("form_url") or x.get("url"),
-                        "available_providers": avail,
-                    }
+                    r = _compared(check_also(x, args.locale), x)
                 else:
                     r = check_availability(
                         argparse.Namespace(
@@ -121,7 +148,7 @@ def waitlist(
                             locale=args.locale,
                         )
                     )
-            except OSError as error:  # one provider's failure must not stop the other watches
+            except (OSError, ValueError) as error:  # one provider's failure must not stop the other watches
                 r = {
                     "available": False,
                     "availability_status": "unknown",
@@ -138,16 +165,16 @@ def waitlist(
                     "time": x.get("time"),
                     "people": x.get("people"),
                     "provider": x.get("provider"),
-                    **(
-                        {"available_providers": r["available_providers"]}
-                        if r.get("available_providers")
-                        else {}
-                    ),
+                    **{k: r[k] for k in ("available_providers", "unchecked_providers") if r.get(k)},
                     "available": r["available"],
                     "availability_status": r["availability_status"],
                     "availability_reason": r["availability_reason"],
                     "booking_url": r.get("booking_url"),
-                    "action": "book_immediately_then_notify" if r["available"] else "keep_watching",
+                    "action": "book_immediately_then_notify"
+                    if r["available"]
+                    else "ask_user_to_confirm_place"
+                    if r["availability_reason"] == "place_not_confirmed"
+                    else "keep_watching",
                 }
             )
             if r.get("limited"):

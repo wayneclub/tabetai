@@ -1,6 +1,7 @@
 """Compact text handoff for single-pass card rendering."""
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
+from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
 
@@ -209,13 +210,22 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     screened = False
     first, queue, checked = [], list(chosen), {"summaries": {}, "translations": {}}
     unread = [row for row in chosen[:limit] if row["url"] not in by_url]
+    shown = getattr(args, "shown_places", None) or ()
+
+    def repeated():
+        """Read places that turned out to be one already chosen on another platform."""
+        found = [by_url[row["url"]] for row in chosen if row["url"] in by_url]
+        return {item[0]["url"] for item in found} - {item[0]["url"] for item in distinct(found, shown=shown)}
+
     if load and unread and needs_check(unread, args):
         # Two spares are read too, so a place that does not fit is replaced at once.
         extra = chosen[limit:limit + 2]
         by_url.update((item[0]["url"], item) for item in
                       load(unread + [row for row in extra if row["url"] not in by_url])
                       if not item[1].get("_enrich_failed"))
-        items = [by_url[row["url"]] for row in unread + extra if row["url"] in by_url]
+        twice = repeated()
+        queue = [row for row in queue if row["url"] not in twice]
+        items = [by_url[row["url"]] for row in unread + extra if row["url"] in by_url and row["url"] not in twice]
         if items:
             kept, _, checked = screen(items, limit - len(answered), exchange, args, lang, "text", "text-reply")
             gone = {item[0]["url"] for item in items} - {item[0]["url"] for item in kept}
@@ -230,7 +240,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         unread = [row for row in batch if row["url"] not in by_url]
         if unread:
             by_url.update((item[0]["url"], item) for item in load(unread) if not item[1].get("_enrich_failed"))
-        first += [by_url[row["url"]] for row in batch if row["url"] in by_url]
+        first = distinct(first + [by_url[row["url"]] for row in batch if row["url"] in by_url], shown=shown)
     if not first:
         raise OSError("Restaurant pages unavailable")
     # Restaurants whose text the decision did not cover.

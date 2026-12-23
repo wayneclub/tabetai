@@ -6,6 +6,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import replace
 from datetime import datetime, timezone
 
@@ -192,12 +193,20 @@ def _env_api_base() -> str:
     return (os.environ.get("TABETAI_TABLECHECK_BASE_URL") or DEFAULT_API_BASE).strip()
 
 
+def _body(resp, most):
+    """At most `most` bytes, unpacked. A list of 50 shops is 3 MB plain and 0.15 MB packed."""
+    raw = resp.read(most)
+    if raw[:2] != b"\x1f\x8b":
+        return raw
+    return zlib.decompressobj(31).decompress(raw, most)
+
+
 def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
-    req = urllib.request.Request(url, headers=headers, method="GET")
+    req = urllib.request.Request(url, headers={**headers, "Accept-Encoding": "gzip"}, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             # A busy area lists every line of every station: 4.4 MB for 20 shops in Ueno.
-            raw = resp.read(16 * 1024 * 1024).decode("utf-8")
+            raw = _body(resp, 16 * 1024 * 1024).decode("utf-8")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
         err.close()
@@ -224,12 +233,13 @@ def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout:
         url,
         headers={
             "User-Agent": "restaurant-lookup/1.0",
+            "Accept-Encoding": "gzip",
             **(headers or {}),
         },
         method="GET",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read(4 * 1024 * 1024).decode("utf-8", "replace")
+        return _body(resp, 4 * 1024 * 1024).decode("utf-8", "replace")
 
 
 def _to_24h(label: str) -> str | None:

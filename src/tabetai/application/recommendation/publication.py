@@ -5,6 +5,7 @@ import os
 import time
 
 from tabetai.application.dietary import evidence, needs
+from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
@@ -99,8 +100,10 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "rank": i,
                 "name": r["name"],
                 "venue_alias": info.get("venue_alias"),
+                "place": {k: v for k, v in identity(r, info).items() if v},
                 "rating": r.get("rating"),
                 "reviews": r.get("reviews"),
+                **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
                 "price_jpy": price,
                 "plan": course["name"] if course else None,
                 "recommended_plan": course["name"] if course else None,

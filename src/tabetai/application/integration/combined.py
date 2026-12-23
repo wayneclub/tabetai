@@ -28,7 +28,7 @@ WITH_DETAIL = {
     "courses",
     "recommendation_photos",
 }  # other providers return these with the detail page
-SHORT_LIST_S = 1.5
+SHORT_LIST_S = 2.0
 ALONE_S = 5.0
 MOST_PAGES = 10  # of one provider's list, for one search
 PAGE_GAP_S = 1.0  # leaves the provider free for the chosen restaurants
@@ -42,8 +42,54 @@ def _state(error):
     return {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
 
 
+def identity(row, info):
+    """What proves which restaurant this is, from its list row and its page."""
+    place = {
+        "name": row["name"],
+        "geo": info.get("geo") or row.get("geo"),
+        "telephone": info.get("telephone") or row.get("telephone"),
+    }
+    for key in ("branch", "floor", "ward", "venue_alias", "name_ja", "address"):
+        place[key] = info.get(key) or row.get(key)
+    return place
+
+
+def distinct(items, *, prefer=None, shown=()):
+    """One item per restaurant, now that its page has been read.
+
+    A list often has only a translated name, so two platforms can list one
+    restaurant unnoticed. `items` start with (row, info). The first stays, unless
+    `prefer(row)` is higher for the later one, which then takes over its place.
+    `shown` holds identities the user has already seen."""
+    kept, places = [], []
+    for item in items:
+        row, info = item[0], item[1]
+        place = identity(row, info)
+        if info.get("_enrich_failed"):
+            kept.append(item)
+            places.append(place)
+            continue
+        if any(same_place(place, known) is True for known in shown):
+            continue
+        twin = next(
+            (
+                i
+                for i, known in enumerate(places)
+                if kept[i][0].get("provider") != row.get("provider") and same_place(place, known) is True
+            ),
+            None,
+        )
+        if twin is None:
+            kept.append(item)
+            places.append(place)
+        elif prefer and prefer(row) > prefer(kept[twin][0]):
+            kept[twin], places[twin] = item, place
+    return kept
+
+
 class OtherSources:
-    def __init__(self, catalogs, query, *, states=None, skip=(), page_gap=PAGE_GAP_S):
+    def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, page_gap=PAGE_GAP_S):
+        self._shown, self.scales = list(shown), dict(scales or {})
         self._catalogs, self._states, self._skip, self._gap = (
             catalogs,
             dict(states or {}),
@@ -111,6 +157,13 @@ class OtherSources:
         with self._changed:
             return {**dict.fromkeys(self._catalogs, "late"), **self._states}
 
+    def note(self, name, error):
+        """Record that a provider stopped us after its list had arrived."""
+        state = _state(error)
+        if state in ("refused", "paused"):
+            with self._changed:
+                self._states[name] = state
+
     def _snapshot(self):
         with self._changed:  # Published lists are replaced, never extended in place.
             return [(name, self._rows.get(name, ())) for name in self._catalogs]
@@ -136,7 +189,7 @@ class OtherSources:
             if (
                 row.get("area_genre")
                 and row["url"] not in seen
-                and not any(same_place(row, known) is True for known in [*listed, *new])
+                and not any(same_place(row, known) is True for known in [*self._shown, *listed, *new])
             ):
                 seen.add(row["url"])
                 # Preserve raw seller values separately from the primary rating scale.
@@ -171,13 +224,7 @@ class OtherSources:
 
     def matches(self, row, info, locale, *, courses=False):
         """Collect proof once. Only a subsequent batch may spend a course read."""
-        place = {
-            "name": row["name"],
-            "geo": info.get("geo") or row.get("geo"),
-            "telephone": info.get("telephone") or row.get("telephone"),
-        }
-        for key in ("branch", "floor", "ward", "venue_alias", "name_ja", "address"):
-            place[key] = info.get(key) or row.get(key)
+        place = identity(row, info)
         matches = []
         for name, rows in self._snapshot():
             if name == row.get("provider") or not rows or self.report()[name] in ("paused", "refused"):
@@ -196,10 +243,7 @@ class OtherSources:
                     source["courses"] = catalog.courses(source, locale)
                     source["offer_checked_at"] = utc_now_iso()
             except Exception as error:
-                state = _state(error)
-                if state in ("refused", "paused"):
-                    with self._changed:
-                        self._states[name] = state
+                self.note(name, error)
                 if matches and matches[-1]["provider"] == name:
                     matches[-1]["read_failed"] = ["courses"]
         return matches
@@ -208,8 +252,8 @@ class OtherSources:
 class Routed:
     """The main catalog, with the other providers' own rows read by them."""
 
-    def __init__(self, main, others):
-        self._main, self._others = main, others
+    def __init__(self, main, others, sources=None):
+        self._main, self._others, self._sources = main, others, sources
 
     def __getattr__(self, name):
         main = getattr(self._main, name)
@@ -224,7 +268,12 @@ class Routed:
                 return {}
             if name == "availability_slots" and not getattr(other, "lists_times", True):
                 raise ValueError("This provider shows open days, not times")
-            found = getattr(other, name)(row, *args, **kwargs)
+            try:
+                found = getattr(other, name)(row, *args, **kwargs)
+            except Exception as error:
+                if self._sources:
+                    self._sources.note(row["provider"], error)
+                raise
             if name.startswith("enrich") and not (found.get("courses") or found.get("available_times")):
                 found = {**found, "online_booking": None}  # a page there is not proof that it takes bookings
             return found

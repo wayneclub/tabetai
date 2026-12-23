@@ -73,16 +73,16 @@ does not list those.
 5. **Never mix inside an offer.** Course, price, seats, card rule, cancellation and
    booking link come from the same platform.
 6. **Never average.** Ratings are not converted or joined. Ranking uses only a place's
-   standing within its own platform. See [Ranking](ranking.md#several-platforms).
+   standing on its own platform. See [Ranking](ranking.md#several-platforms).
 7. **Silence is not proof.** No course seen is not "no courses". No allergen named is
    not "safe".
-8. **The wait is bounded.** Lists have until 1.5 s after the start. Later ones are left out.
+8. **The wait is bounded.** Lists have until 2 s after the start. Later ones are left out.
 
 ## Discovery and identity
 
 Each provider can contribute independent restaurants. A listing still needs
-evidence that it fits the search. Skip previously shown URLs and collapse
-confirmed duplicates only. Keep similar names and unresolved addresses as
+evidence that it fits the search. Skip previously shown restaurants, also
+under another platform's URL, and collapse confirmed duplicates only. Keep similar names and unresolved addresses as
 separate candidates without sharing offers. Every listed place then competes for
 the cards as described in [Ranking](ranking.md#several-platforms). No platform has
 turns or reserved places. `elsewhere` names up to three that were not chosen. A

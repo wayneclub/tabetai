@@ -47,12 +47,15 @@ def _run_recommend(options):
     from tabetai.presentation.muse.recommendation import _render_card
     from tabetai.providers.transport.images import fetch_image, image_client
 
-    render_card = partial(_render_card, provider_names=registry.card_labels())
+    labels = registry.card_labels()
+    render_card = partial(_render_card, provider_names=labels)
+    write_compare = partial(_write_compare, provider_names=labels)
     started = time.monotonic()
     if options.skip_shown:
-        from tabetai.application.host.host_exchange import shown_before
+        from tabetai.application.host.host_exchange import shown_before, shown_places
 
         options.skip_urls = shown_before(options.skip_shown)
+        options.shown_places = shown_places(options.skip_shown)
     directory = options.muse_assist or options.muse_exchange
     if options.all_candidates and not options.muse_once:
         raise ValueError("--all-candidates requires --muse-once")
@@ -93,8 +96,10 @@ def _run_recommend(options):
             ),
             states=states,
             skip=getattr(options, "skip_urls", ()),
+            shown=getattr(options, "shown_places", ()),
+            scales=registry.rating_scales(),
         )
-        catalog = Routed(catalog, catalogs)
+        catalog = Routed(catalog, catalogs, others)
     exchange = Exchange(directory) if directory else None
     assist = exchange if options.muse_assist else None
 
@@ -148,7 +153,7 @@ def _run_recommend(options):
                 catalog=catalog,
                 others=others,
                 render_card=render_card,
-                write_compare=_write_compare,
+                write_compare=write_compare,
             )
         )
 
@@ -162,7 +167,7 @@ def _run_recommend(options):
                     catalog=catalog,
                     others=others,
                     render_card=render_card,
-                    write_compare=_write_compare,
+                    write_compare=write_compare,
                     prepare_photos=store.prefetch,
                     selector=None if chosen else selector,
                     **chosen,
@@ -171,9 +176,9 @@ def _run_recommend(options):
             result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
         if not exchange:
             backups = result["more_restaurants"]
-            result["options"] = pick_options(options, result["restaurants"], len(backups))
+            result["options"] = pick_options(options, result["restaurants"], len(backups), labels)
             if backups:
-                result["more_options"] = pick_options(options, backups)
+                result["more_options"] = pick_options(options, backups, provider_names=labels)
             return result, result
         rows = result["restaurants"] + result["more_restaurants"]
         photos = [item["embedded"] for item in result["media"]["cards"]]
@@ -215,6 +220,8 @@ def _run_recommend(options):
             }
             for r in rows
         ]
+        for item, row in zip(delivery["restaurants"], rows):
+            item.update({k: row[k] for k in ("source_rating", "source_reviews") if row.get(k)})
         if others:
             from tabetai.application.integration.records import alerts
 
@@ -226,7 +233,7 @@ def _run_recommend(options):
                     item["conflicts"] = alerts(data)
         delivery["pick"] = result.get("pick")
         delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
-        delivery["options"] = pick_options(options, rows, delivery["more"])
+        delivery["options"] = pick_options(options, rows, delivery["more"], labels)
         if others and "listed" in result:
             delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
         delivery["enriched"] = result["discovery"]["enriched_candidates"]
@@ -245,11 +252,12 @@ def _run_recommend(options):
 
     delivery, result = cards(options, assist)
     if assist and result.get("next_rows"):
-        _next_cards(options, result["next_rows"], cards, len(result["restaurants"]) + 1)
+        shown = [r["place"] for r in result["restaurants"]]
+        _next_cards(options, result["next_rows"], cards, len(result["restaurants"]) + 1, shown)
     return delivery
 
 
-def _next_cards(options, rows, cards, first_rank):
+def _next_cards(options, rows, cards, first_rank, shown=()):
     """Ranks 6-10 of the same choice. A failure never affects the first five."""
     from tabetai.application.host.card_assist import Exchange
 
@@ -261,6 +269,7 @@ def _next_cards(options, rows, cards, first_rank):
             "muse_once": False,
             "next_batch": False,
             "continues": True,
+            "shown_places": [*(getattr(options, "shown_places", None) or ()), *shown],
             "with_compare": False,
         }
     )

@@ -52,6 +52,27 @@ def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None
     return confirmed_match(target, rows, cat, locale, identity_limit=5)
 
 
+def _stand_in(name, area, providers, primary, locale):
+    """The one place of this name on another platform, when the asked page cannot be read.
+
+    The name is all there is, so nothing proves the branch. More than one match proves nothing at all."""
+    if not name:
+        return None
+    for other, (catalog, _) in providers.items():
+        if other == primary:
+            continue
+        try:
+            rows = catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5))
+            plausible = [row for row in rows if similar_name(row.get("name"), name)]
+            if len(plausible) > 1:
+                return None
+            if plausible:
+                return other, {**plausible[0], **catalog.detail(plausible[0]["url"], locale)}
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return None
+
+
 def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
     """Retry a clean miss only. Retain refusals, partial failures and all direct matches."""
     main, *others = reads
@@ -86,15 +107,22 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
     if not url and not name:
         raise ValueError("booking-check --also all needs --url or --name")
 
+    lead, failure = primary, None  # the platform whose page says which restaurant this is
     if url:
-        info = primary_cat.detail(url, locale)
+        try:
+            info = primary_cat.detail(url, locale)
+        except (OSError, RuntimeError) as error:
+            found = _stand_in(name, area, providers, primary, locale)
+            if not found:
+                raise
+            (lead, info), failure = found, error
         target = {
             "name": info.get("name") or name,
             "address": info.get("address"),
             "telephone": info.get("telephone"),
             "geo": info.get("geo"),
         }
-        primary_url = info.get("url") or url
+        primary_url = info.get("url") or url if lead == primary else info["url"]
     else:
         rows = primary_cat.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5))
         if not rows:
@@ -120,7 +148,10 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
         cat, check_fn = providers[pname]
         matched = None
         try:
-            if pname == primary:
+            if failure and pname == primary:
+                raise failure
+            if pname == lead:
+                own = pname == primary  # a plan id and cookies belong to the page the user asked about
                 matched = {**info, **target, "url": primary_url}
                 sub = Namespace(
                     url=primary_url,
@@ -130,9 +161,9 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                     time=getattr(args, "time", None),
                     people=args.people,
                     locale=locale,
-                    plan_id=getattr(args, "plan_id", None),
-                    cookie_file=getattr(args, "cookie_file", None),
-                    cookie_stdin=getattr(args, "cookie_stdin", False),
+                    plan_id=getattr(args, "plan_id", None) if own else None,
+                    cookie_file=getattr(args, "cookie_file", None) if own else None,
+                    cookie_stdin=getattr(args, "cookie_stdin", False) if own else False,
                 )
             else:
                 matched = (
@@ -206,7 +237,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                     slots=[], slot_available=None, date_available=None, availability_status=observed["state"]
                 )
         records[name] = source
-    main = records.pop(primary)
+    main = records.pop(lead)
     data = combine(main, records.values())
     for name in records.keys() - data["sources"].keys():
         results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
@@ -222,6 +253,16 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
             }
             if fallback
             else {}
+        ),
+        "identity": (
+            {
+                "confirmed": False,
+                "source": lead,
+                "note": f"The {primary} page could not be read. This place was found on {lead} by name alone. "
+                "Show the user its address and ask whether it is the right one before any booking.",
+            }
+            if failure
+            else {"confirmed": True, "source": primary}
         ),
         "venue": {**target, **data},
         "date": args.date,

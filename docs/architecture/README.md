@@ -108,7 +108,8 @@ listing URL and use `domain/venue.py` for the match decision.
 `Provider.limits()` wraps each command. A 429 pauses that provider only, on
 disk, so the next command does not send requests. `wait --provider <name>`
 sleeps until it is ready. A 401 or 403 stops the command and is left to the
-user. Tabelog does the same inside its own HTTP client. A catalog method that
+user. Searches and comparisons that only add this provider beside another then
+leave it out for 30 minutes; a command that names it still goes out. Tabelog does the same inside its own HTTP client. A catalog method that
 catches its own errors hides a limit from this wrapper. Read a part that may
 fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.

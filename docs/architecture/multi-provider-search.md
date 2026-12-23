@@ -14,7 +14,7 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km, else a keyword search. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine. `robots.txt` allows these, never `/CSP/` |
 | Later pages | `listing_page()`, optional | Hot Pepper cuisine pages only. Read in the background, one at a time with a second between, up to page 10 |
 
-- Every search waits for the other lists until 1.5 s after the start, however long the Tabelog list
+- Every search waits for the other lists until 2 s after the start, however long the Tabelog list
   is. With a requested minimum rating or review count, only Tabelog places are ranked. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
 - A place whose list names no district and cuisine, such as an Ikyu suggestion, is never offered
   by itself. It only adds a booking page to a proven match. Search words are not used as its label.
