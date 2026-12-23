@@ -481,8 +481,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
             if combined and not args.date and args.limit + 1 < len(rows) <= args.limit + 2:
                 wait(reads[:args.limit])
                 backups = reads[args.limit:]
-                wait(backups, return_when=FIRST_COMPLETED)
-                wait(backups, timeout=0.15)
+                failed = any(read.result().get("_enrich_failed") for read in reads[:args.limit])
+                if failed or needs(args) or not ranks_ten:
+                    # Only then is a backup likely to replace a leading place.
+                    wait(backups, return_when=FIRST_COMPLETED)
+                    wait(backups, timeout=0.15)
                 kept = [(row, read.result()) for row, read in zip(rows, reads) if read.done()]
                 if sum(not info.get("_enrich_failed") for _, info in kept) >= args.limit:
                     return kept

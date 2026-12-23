@@ -25,7 +25,8 @@ Do not send mascot images.
 
 ## Speed rules
 
-- Start the command as soon as the place and cuisine are known. Do not plan aloud first.
+- Place and cuisine known and nothing to ask? After the waiting line, make call 1 your very next action,
+  with no thinking before it.
 - **Never search the web, open a browser or read other files for a recommendation.**
 - Do not double-check ratings, translate the whole menu, re-rank, or rewrite card HTML.
 - Load a reference file only when the table below says so.

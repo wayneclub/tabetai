@@ -4,7 +4,8 @@ from pathlib import Path
 import json
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
+from time import monotonic
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -253,6 +254,24 @@ class SparesTest(PassCase):
         self.assertNotIn(13, read)
         self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 13"])
 
+    def test_decision_waits_for_spares_only_when_diet_may_need_them(self):
+        def offered(**options):
+            leaders_only = Event()
+
+            def detail(args):
+                if int(args.url.rstrip("/").rsplit("/", 1)[1]) in (6, 7):
+                    leaders_only.wait(1 if options else 5)
+                return base.OverlapTest.detail(args)
+
+            host = Host(lambda d: leaders_only.set() or list(range(d["count"])))
+            self.run_pass(host, detail=detail, **options)
+            return [c["id"] for c in host.asked["decision"]["candidates"] if c.get("reviews_sample")]
+
+        started = monotonic()
+        self.assertEqual(offered(), [0, 1, 2, 3, 4])
+        self.assertLess(monotonic() - started, 3)  # both spares were still loading
+        self.assertGreater(len(offered(allergy="shrimp")), 5)
+
     def test_spares_get_photos_only_when_they_are_chosen(self):
         def photographed(pick):
             prepared = []
@@ -278,6 +297,7 @@ class SparesTest(PassCase):
             {**base.row(i), **({} if i < 10 else {"area_genre": "Ueno Station 100m / Dorayaki"})} for i in range(1, 21)]))
         skill = (Path(__file__).resolve().parents[1] / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("If `task` says to send at once", skill)
+        self.assertIn("make call 1 your very next action", skill)
 
     def test_unclear_cuisine_is_settled_by_dishes(self):
         rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), name="阿吽", area_genre="湯島站 1m / 担担麵")]
