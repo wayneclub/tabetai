@@ -214,18 +214,8 @@ def parse_list(page):
         reviews = re.search(r'cpy-review-count">([\d,]+)<', b)
         area_genre = re.search(r'cpy-area-genre">(.*?)</div>', b, re.S)
         budgets = re.findall(r'c-rating-v3__val">([^<]+)<', b)
-        photos = list(dict.fromkeys(
-            re.findall(r'(https://tblg\.k-img\.com/restaurant/images/Rvw/[^"\'\s&]+\.jpg)', b)
-        ))[:5]
-        holiday_m = re.search(r'list-rst__holiday-text"[^>]*>(.*?)</', b, re.S)
-        holiday = clean(holiday_m.group(1)) if holiday_m and clean(holiday_m.group(1)) else None
-        tags = [t for t in (clean(x) for x in re.findall(r'list-rst__search-word-item"[^>]*>(.*?)</', b, re.S)) if t]
         award_m = re.search(r'list-rst__award-tooltip"[^>]*>(.*?)</', b, re.S)
         award = clean(award_m.group(1)) if award_m and clean(award_m.group(1)) else None
-        pr_m = re.search(r'list-rst__pr-title[^"]*"[^>]*>(.*?)</', b, re.S)
-        pr_title = clean(pr_m.group(1)) if pr_m else None
-        if not pr_title:
-            pr_title = None
         item = {
             "name": clean(name.group(1)),
             "id": rst_id(m.group(1)),
@@ -236,20 +226,13 @@ def parse_list(page):
             "budget_dinner": budgets[0].strip() if len(budgets) > 0 else None,
             "budget_lunch": budgets[1].strip() if len(budgets) > 1 else None,
             "online_booking": "list-rst__calendar-title" in b,
-            "photo_url": photos[0] if photos else (re.search(r'(https://tblg\.k-img\.com/[^"]+\.jpg)', b) or [None, None])[1],
+            "photo_url": (re.search(r'(https://tblg\.k-img\.com/restaurant/images/Rvw/[^"\'\s&]+\.jpg)', b)
+                          or re.search(r'(https://tblg\.k-img\.com/[^"]+\.jpg)', b) or [None, None])[1],
             "available_times": sorted(set(
                 f"{t[:2]}:{t[2:]}" for t in re.findall(r"visit_time=(\d{4})", b))),
         }
-        if photos:
-            item["photos"] = photos
-        if holiday:
-            item["holiday"] = holiday
-        if tags:
-            item["tags"] = tags
         if award:
             item["award"] = award
-        if pr_title:
-            item["pr_title"] = pr_title
         out.append(item)
     return out
 

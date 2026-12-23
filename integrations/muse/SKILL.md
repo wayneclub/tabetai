@@ -7,7 +7,7 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 Goal: five finished cards from **two tool calls**. The program searches, downloads
 photos and renders. You rank up to ten once and write one short line for the first
-five. The other five are prepared after the first five are sent.
+five.
 
 ## Canonical flow (read first when booking; recommendations are inlined below)
 
@@ -27,7 +27,6 @@ Do not send mascot images.
 
 - Start the command as soon as the place and cuisine are known. Do not plan aloud first.
 - **Never search the web, open a browser or read other files for a recommendation.**
-  Everything needed is in the first command's output.
 - Do not double-check ratings, translate the whole menu, re-rank, or rewrite card HTML.
 - Load a reference file only when the table below says so.
 
@@ -38,6 +37,10 @@ For yakiniku, yakitori, seafood, hot pot, sushi, izakaya, crab, Korean BBQ, chur
 or buffets, ask once about all-you-can-eat unless the user already said. "Either is fine" uses the flow below.
 Map a sight to its nearest area or station. "富士山" alone needs a side: 河口湖, 河口湖站,
 富士吉田 or 富士山站.
+
+**Asking anything once place and cuisine are known?** Send the question, then at once run
+`tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
+Never wait for it or mention it.
 
 **Nearby, no area named** （附近, nearby, 近く）: take one device fix with `location.get`. If location is not
 shared, call `location.set_sharing_mode` with `when_chatting`, never background tracking. Pass the nearest

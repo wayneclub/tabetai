@@ -35,38 +35,23 @@ def _handoff(argv):
         from tabetai.application.host_exchange import next_cards
         return lambda: next_cards(Path(_value(argv, "--dir")))
     if argv[:1] == ["prewarm"]:
-        return lambda: _prewarm(argv[1:])
+        area = _value(argv, "--area")
+        if not area:
+            raise ValueError("prewarm requires --area")
+        return lambda: prewarm(area, _value(argv, "--genre"), _value(argv, "--keyword"), _value(argv, "--locale") or "tw")
     return None
 
 
-def _prewarm(argv):
-    """Fetch one canonical list page into disk cache without loading the full CLI."""
+def prewarm(area, genre=None, keyword=None, locale="tw"):
+    """Cache the lists `recommend` reads."""
     import time
-    from types import SimpleNamespace
-    from urllib.parse import urlencode
+    from tabetai.application.regional import prewarm_lists
+    from tabetai.ports.catalog import SearchQuery
     from tabetai.providers import tabelog
-    area = _value(argv, "--area")
-    genre = _value(argv, "--genre")
-    locale = _value(argv, "--locale") or "tw"
-    if not area:
-        raise ValueError("prewarm requires --area")
     started = time.monotonic()
-    args = SimpleNamespace(
-        area=area, genre=genre, keyword=_value(argv, "--keyword"),
-        sort="rating", vacancy_date=None, vacancy_time=None, people=None,
-    )
-    apath, params = tabelog._search_filters(args)
-    base = f"{tabelog.BASE}/{locale}/{apath}/" if apath else f"{tabelog.BASE}/{locale}/rstLst/"
-    url = base + ("?" + urlencode(params) if params else "")
-    before = tabelog.client.stats["disk_hits"] + tabelog.client.stats["mem_hits"]
-    tabelog.fetch(url, locale)
-    after = tabelog.client.stats["disk_hits"] + tabelog.client.stats["mem_hits"]
-    return {
-        "prewarmed": True,
-        "url": url,
-        "cache_hit": after > before,
-        "elapsed_s": round(time.monotonic() - started, 3),
-    }
+    lists = prewarm_lists(tabelog.create_catalog(), SearchQuery(
+        area=area, genre=genre, keyword=keyword, locale=locale, sort="rating"))
+    return {"prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
 
 
 def main():

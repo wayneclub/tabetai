@@ -2,21 +2,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from threading import Event, Lock
+from time import sleep
 
 from tabetai.application.discovery import discover_pages
 from tabetai.domain.regional import FoodIntent
 from tabetai.storage.food_catalog import food_catalog
 
 
-def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None):
-    enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
-               and query.genre and query.area and not query.keyword and plan.output_count == args.limit)
-    scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
-    if not scope:
-        rows, history = discover_pages(catalog, query, plan, strict_rows,
-                                       require_menu_filter=ayce != "any", buffer_rows=buffer_rows)
-        return rows, history, None, [], None
-
+def _other_lists(query, scope):
+    """The cuisine's food intent, and the genres read beside the requested one."""
     features, aliases, facts = food_catalog()
     sources = {f["category"]: f["source"] for f in facts
                if scope == f["scope"] or scope.startswith(f["scope"] + "/")}
@@ -29,25 +23,54 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
         probe = intent.probe(prefer_local=True)
         if probe:
             searches.append(probe)
-    # Run the requested cuisine first; only probe fallback lists when it is sparse.
-    rows, history = discover_pages(catalog, query, replace(plan, page_limit=1),
-                                   strict_rows, buffer_rows=buffer_rows)
-    if on_primary:
-        on_primary(intent, rows)
+    return intent, searches
+
+
+def prewarm_lists(catalog, query):
+    """Read every list an undated recommendation will need, so its cache is ready."""
+    scope = getattr(catalog, "area_scope", lambda _: None)(query.area)
+    genres = [query.genre]
+    if scope and query.genre and not query.keyword:
+        genres += _other_lists(query, scope)[1]
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        # The requested cuisine must succeed. The other lists are read again if they fail.
+        futures = [executor.submit(catalog.search, replace(query, genre=genre)) for genre in genres]
+        futures[0].result()
+    return len(genres)
+
+
+def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None):
+    enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
+               and query.genre and query.area and not query.keyword and plan.output_count == args.limit)
+    scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
+    if not scope:
+        rows, history = discover_pages(catalog, query, plan, strict_rows,
+                                       require_menu_filter=ayce != "any", buffer_rows=buffer_rows)
+        return rows, history, None, [], None
+
+    intent, searches = _other_lists(query, scope)
+    # Read all lists together. The others end while detail pages are still loading, so
+    # waiting for them costs little, and only they hold alternatives and unclear labels.
     local, failures = [], []
-    enough_primary = len(strict_rows(rows)) >= plan.target_count
-    if enough_primary:
-        ran_queries = []
-    else:
-        ran_queries = [genre or "area" for genre in searches]
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            futures = [(genre, executor.submit(catalog.search, replace(query, genre=genre)))
-                       for genre in searches]
-            for genre, future in futures:
-                try:
-                    local.extend(future.result())
-                except (OSError, ValueError):
-                    failures.append(genre or "area")
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        # The requested cuisine goes first: its rows can start detail reads early.
+        primary = executor.submit(discover_pages, catalog, query, replace(plan, page_limit=1),
+                                  strict_rows, buffer_rows=buffer_rows)
+        def later(genre):
+            # The gate holds these anyway. Yield so the primary list takes its first slot.
+            sleep(0.03)
+            return catalog.search(replace(query, genre=genre))
+
+        futures = [(genre, executor.submit(later, genre))
+                   for genre in searches]
+        rows, history = primary.result()
+        if on_primary:
+            on_primary(intent, rows)
+        for genre, future in futures:
+            try:
+                local.extend(future.result())
+            except (OSError, ValueError):
+                failures.append(genre or "area")
     # Keep direct matches found on any list. Preserve primary slot evidence.
     seen = {r.get("id") or r["url"] for r in rows}
     for row in local:
@@ -56,10 +79,8 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
             rows.append(row)
             seen.add(key)
     report = {"scope": scope, "suggestion_only": True, "requested": query.genre,
-              "queries": ran_queries, "unavailable": failures,
+              "queries": [genre or "area" for genre in searches], "unavailable": failures,
               "received": len(local), "primary_page_limit": 1}
-    if enough_primary:
-        report["skipped"] = "primary_sufficient"
     return rows, history, intent, local, report
 
 
@@ -70,8 +91,7 @@ def choose_batch(primary, alternatives, limit, intent, selector, show=None, leas
     `show` appear at once."""
     rows, seen, batch = [], set(), []
     fields = ("name", "area_genre", "rating", "reviews", "budget_lunch", "budget_dinner",
-              "available_times", "category_evidence", "over_budget",
-              "holiday", "tags", "award", "pr_title")
+              "available_times", "category_evidence", "over_budget", "award")
     for row in primary + alternatives:
         key = row.get("id") or row["url"]
         if key in seen:

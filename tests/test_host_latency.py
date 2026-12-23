@@ -3,6 +3,8 @@ from argparse import Namespace
 from pathlib import Path
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -17,9 +19,13 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from tabetai.application.card_assist import Exchange, check_reply
 from tabetai.application.recommendation import recommend
+from tabetai.application.recommendation_plan import RecommendationPlan
+from tabetai.application.regional import discover_with_region
 from tabetai.localization.translate import collect_pending
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
+from tabetai import entry
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import tabelog
 from tabetai.providers.http import PublicHTTP
 
@@ -350,6 +356,49 @@ class SkillSizeTest(TestCase):
         for name in ("references/booking.md", "references/recommendation.md", "DESIGN.md"):
             self.assertIn(name, skill)
             self.assertTrue((ROOT / "integrations/muse" / name).is_file())
+
+
+class PrewarmTest(TestCase):
+    def test_skill_prewarm_fills_every_list_that_call_one_reads(self):
+        skill = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+        command = re.search(r"tabelog\.py (prewarm [^`]+)`", skill).group(1)
+        self.assertNotIn("prewarm", (ROOT / "integrations/muse/FLOW.md").read_text(encoding="utf-8"))
+        options_with_name = shlex.split(command)
+        options = options_with_name[1:]
+        read = []
+        with patch.object(tabelog, "fetch", side_effect=lambda url, locale: read.append((url, locale)) or ""):
+            with patch.object(sys, "argv", ["tabelog.py", *options_with_name]), patch("builtins.print"):
+                entry.main()
+            ready = set(read)
+            read.clear()
+            # Call 1 passes no locale, and the ranked flow asks for the rating order.
+            query = SearchQuery(area=options[options.index("--area") + 1],
+                                genre=options[options.index("--genre") + 1], sort="rating")
+            plan = RecommendationPlan(shortlist=True, meal="dinner", budget=None, menu_required=False,
+                                      page_limit=3, output_count=5, target_count=5, candidate_count=5)
+            discover_with_region(tabelog.create_catalog(), query, plan, list, list,
+                                 Namespace(regional_alternatives=True, limit=5), "any")
+        self.assertEqual(len(read), 3)
+        self.assertEqual(set(read), ready)
+
+    def test_prewarm_is_listed_in_help(self):
+        done = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'src'); "
+                               "sys.argv = ['x', 'prewarm', '--help']; from tabetai import entry; entry.main()"],
+                              capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("--genre", done.stdout)
+
+
+class ListRowTest(TestCase):
+    def test_candidates_carry_an_award_but_no_filler(self):
+        page = ('<div class="list-rst js-bookmark js-rst-cassette-wrap" data-detail-url="https://tabelog.com/tw/tokyo/A1304/A130401/13000001/">'
+                '<a class="cpy-rst-name" href="#">Example</a>'
+                '<p class="list-rst__holiday-text">-</p><li class="list-rst__search-word-item">可信用卡付款</li>'
+                '<p class="list-rst__pr-title">Special offer</p>'
+                '<div class="list-rst__award-tooltip">百名店 2026</div></div>')
+        row, = tabelog.parse_list(page)
+        self.assertEqual(row["award"], "百名店 2026")
+        self.assertFalse({"holiday", "tags", "pr_title", "photos"} & set(row))
 
 
 class AreaAliasTest(TestCase):

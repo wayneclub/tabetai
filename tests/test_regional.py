@@ -4,16 +4,19 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from threading import Barrier
 from unittest import TestCase
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
-from tabetai.application.regional import choose_batch
+from tabetai.application.recommendation_plan import RecommendationPlan
+from tabetai.application.regional import choose_batch, discover_with_region
 from tabetai.domain.regional import FoodIntent, local_candidates, compose
 from tabetai.storage.food_catalog import food_catalog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import tabelog
 
 
@@ -122,6 +125,31 @@ class RegionalTest(TestCase):
         self.pipeline(date="2027-01-08", time="12:00")
         self.assertCountEqual([(q.genre, q.vacancy_date) for q in self.queries],
                               [("yakiniku", "2027-01-08"), ("yakiniku", None), (None, "2027-01-08")])
+
+    def discover(self, originals):
+        # A list answers only once all three are open: one after another would time out.
+        together = Barrier(3)
+
+        def search(q):
+            together.wait(timeout=5)
+            rows = [venue(i, "燒肉") for i in range(1, originals + 1)] if q.genre == "yakiniku" else \
+                [venue(i, "餺飥") for i in range(50, 60)]
+            return {"results": rows, "has_next": False}
+
+        plan = RecommendationPlan(shortlist=True, meal="dinner", budget=None, menu_required=False,
+                                  page_limit=3, output_count=5, target_count=5, candidate_count=5)
+        return discover_with_region(
+            tabelog.TabelogCatalog(search_fn=search), SearchQuery(area="河口湖站", genre="yakiniku", locale="tw"),
+            plan, list, list, Namespace(regional_alternatives=True, limit=5), "any")
+
+    def test_lists_are_read_together_however_many_originals_match(self):
+        for originals in (3, 7, 20):
+            with self.subTest(originals=originals):
+                rows, _, _, local, report = self.discover(originals)
+                self.assertEqual(len(rows), originals)
+                # Muse ranks ten, and only these lists hold alternatives and unclear labels.
+                self.assertTrue(any("餺飥" in row["area_genre"] for row in local))
+                self.assertEqual(len(report["queries"]), 2)
 
     def test_directory_menu_keeps_external_site_off_the_critical_path(self):
         info = dict(_directory_only=True, official_url="https://example.invalid",

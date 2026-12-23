@@ -178,6 +178,12 @@ def main():
     nx = sub.add_parser("next", help="ranks 6-10 of a --detach run: the finished cards, or the text to send with `finish`")
     nx.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
 
+    pw = sub.add_parser("prewarm", help="cache the list pages while the user answers a question, so the next `recommend` starts sooner")
+    pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
+    pw.add_argument("--genre", help="same value as the coming `recommend`")
+    pw.add_argument("--keyword", help="same value as the coming `recommend`")
+    pw.add_argument("--locale", default="tw", choices=["tw", "en"])
+
     wt = sub.add_parser("wait", help="after a request limit: sleep up to 60 s until requests are allowed again")
     wt.add_argument("--provider", default="tabelog", choices=registry.names(), help="provider that sent the limit (default: tabelog)")
 
@@ -499,7 +505,12 @@ def main():
         from tabetai.application.workspace import bookings
         return bookings(options)
 
+    def _prewarm(options):
+        from tabetai.entry import prewarm
+        return prewarm(options.area, options.genre, options.keyword, options.locale)
+
     fn = {
+        "prewarm": _prewarm,
         "search": _search,
         "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),
         "vacancy": check_availability,
