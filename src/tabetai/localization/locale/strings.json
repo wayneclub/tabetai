@@ -1,6 +1,8 @@
 {
   "I18N": {
     "zh-TW": {
+      "no_rating": "Tabelog 評分未查到",
+      "also_on": "其他平台",
       "opt_compare": "比較這幾間",
       "opt_more": "看第 {n} 名",
       "opt_again": "都不要，重新找",
@@ -156,6 +158,8 @@
       "calendar_not_added": "尚未加入行事曆：請到 Muse 設定 > Devices 配對裝置並開啟行事曆權限，開好告訴我，我再幫你補建。"
     },
     "en": {
+      "no_rating": "Tabelog rating not found",
+      "also_on": "Also listed on",
       "opt_compare": "Compare these",
       "opt_more": "See ranks {n}",
       "opt_again": "None of these, search again",
@@ -311,6 +315,8 @@
       "calendar_not_added": "Not added to calendar yet: pair your device and enable calendar permission in Muse Settings > Devices, then tell me and I will add it."
     },
     "ja": {
+      "no_rating": "食べログの評価は未確認",
+      "also_on": "ほかの掲載サイト",
       "opt_compare": "この中で比較",
       "opt_more": "{n}位を見る",
       "opt_again": "どれも違う、探し直す",
@@ -466,6 +472,8 @@
       "calendar_not_added": "カレンダー未追加：Muse 設定 > Devices でデバイスをペアリングしカレンダー権限をオンにして、教えてください。追加します。"
     },
     "ko": {
+      "no_rating": "Tabelog 평점 미확인",
+      "also_on": "다른 플랫폼",
       "opt_compare": "이 식당들 비교",
       "opt_more": "{n}위 보기",
       "opt_again": "다 별로예요, 다시 찾기",
@@ -621,6 +629,8 @@
       "calendar_not_added": "아직 캘린더에 추가되지 않았어요: Muse 설정 > Devices에서 기기를 페어링하고 캘린더 권한을 켠 뒤 알려 주세요. 추가해 드릴게요."
     },
     "zh-CN": {
+      "no_rating": "Tabelog 评分未查到",
+      "also_on": "其他平台",
       "opt_compare": "比较这几家",
       "opt_more": "看第 {n} 名",
       "opt_again": "都不要，重新找",

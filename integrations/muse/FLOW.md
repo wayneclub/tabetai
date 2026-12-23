@@ -21,6 +21,11 @@ fields and edge cases.
 - Unknown is a first-class result. Never invent slots, prices, policies, points, history
   or login state. Say what is unconfirmed and when it will be confirmed.
 - Say a relative date back with its date and weekday.
+- **The user changes their mind** before a submission: another place or slot goes back to
+  State 6 and keeps the details already given. If they stop, say that nothing was booked and
+  offer the options of the last cards again.
+- A place whose `provider` is not Tabelog follows "Book on another platform" in
+  `references/platforms.md` instead of States 7 and 8.
 - Search, checks, forms, changes and cancellation run in the background. The user's browser
   opens only for the first login, card entry, 3D Secure or a passkey.
 
@@ -28,21 +33,22 @@ fields and edge cases.
 
 1. A slot chosen on the card wins over the searched one. A pick with date, time and
    party known is already booking intent, so never ask "book this?" again.
-2. **No online booking**: say so at once, give the phone number, offer a bookable
-   alternative, collect nothing and open no browser.
+2. **No online booking**: check the place's `also_on` pages first. If none takes the booking, say
+   so at once, give the phone number, offer a bookable alternative, collect nothing and open no browser.
 3. **Pick for me**: take the highest-ranked place with online booking, give one sentence of
    reason, then continue into booking in the same turn.
 4. Date, time or party size missing: do State 7 step 1 first, then come back.
 5. Check the exact slot in the background. The plan is seat-only by default.
 6. Check the menu against every active dietary entry. Raise a hit now, with an alternative.
-7. **Slot not available**, in this order: offer the nearest open slots as options. If the
-   user cannot move, offer to wait (State 9). If they cannot wait, run
+7. **Slot not available**, in this order: check the same slot on the `also_on` pages. Offer the
+   nearest open slots as options. If the user cannot move, offer to wait (State 9). If they cannot wait, run
    `recommend --available-only` and show the places that have the slot, even if fewer than five.
 
 Gate: the slot is confirmed or a step of 7 was chosen, and the dietary check passed or
 the user accepted the risk.
 
-How: "Check the place and the slot", "Dietary check of the menu", "Seat-only by default"
+How: "Check the place and the slot", "Dietary check of the menu", "Seat-only by default", and
+`references/platforms.md` for `also_on`
 
 ## State 7: Collect once, then exactly one final confirmation
 

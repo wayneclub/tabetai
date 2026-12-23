@@ -4,7 +4,7 @@ import html as htmlmod
 import re
 
 from tabetai.localization.i18n import _lang, _normalize_place, _t
-from tabetai.localization.translate import parse_access, render_access, render_station
+from tabetai.localization.translate import parse_access, render_access, place_label
 from tabetai.domain.ranking import _dist
 
 
@@ -37,7 +37,7 @@ def _walk_text(args, meters):
 
 
 def _station_walk(args, r):
-    base = render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args))
+    base = place_label(r, _lang(args))
     d = _dist(r)
     base = re.sub(r"\s*\d+\s*m\b", "", base).strip()
     return f"{base} {_walk_text(args, d)}" if d else base
@@ -56,7 +56,7 @@ def _reviews_plus(n):
 
 
 def _station_walk_html(args, r):
-    base = render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args))
+    base = place_label(r, _lang(args))
     d = _dist(r)
     if not d: return _esc(base)
     mins = max(1, round(d/80))

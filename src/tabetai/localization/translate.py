@@ -207,6 +207,12 @@ def render_station(name, lang):
     return to_simplified(out) if lang == "zh-CN" else out
 
 
+def place_label(row, lang):
+    """Where a listed place is. Tabelog names a station, other providers a district."""
+    area = (row.get("area_genre") or "").split("/")[0].strip()
+    return render_station(area, lang) if (row.get("provider") or "tabelog") == "tabelog" else area
+
+
 # ------------------------------------------------------------------ linter
 _KANA_RE = re.compile(r"[ぁ-ゖァ-ヺー]")
 _SIMPLIFIED = set("线车离铁桥乐难涩滨锦叶广内银东门绫学艺纲横国时这们个为来开关见长鹤绿斋云风气电"

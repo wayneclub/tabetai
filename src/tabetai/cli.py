@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id
 from tabetai.localization.i18n import DEFAULT_LANG
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.cooldown import Cooldown, failure, wait
 from tabetai.providers.tabelog_areas import require_one_place
@@ -86,6 +87,7 @@ def main():
                     help="combine choice and text on up to seven enriched candidates")
     rc.add_argument("--dietary-memory", type=Path, metavar="FILE",
                     help="with --next-batch: saved dietary memory to apply. A missing file is fine")
+    rc.add_argument("--also", choices=["all"], help="search the other connected providers beside --provider")
     rc.add_argument("--skip-shown", type=Path, action="append", metavar="DIR",
                     help="leave out the restaurants of an earlier run, and those it left out: its --muse-assist directory, "
                          "or DIR/next for ranks 6-10. Repeatable")
@@ -366,7 +368,13 @@ def main():
         from tabetai.providers import tabelog
         from tabetai.providers.images import fetch_image, image_client
         started = time.monotonic()
-        catalog = _provider(options).catalog()
+        catalog, others = _provider(options).catalog(), None
+        if options.also:
+            from tabetai.application.combined import OtherSources, Routed
+            catalogs, states = registry.beside(_provider(options).name)
+            others = OtherSources(catalogs, SearchQuery(area=options.area, genre=options.genre, keyword=options.keyword,
+                                                        people=options.people, locale=options.locale), states=states)
+            catalog = Routed(catalog, catalogs)
         directory = options.muse_assist or options.muse_exchange
         if options.all_candidates and not options.muse_once:
             raise ValueError("--all-candidates requires --muse-once")
@@ -420,14 +428,14 @@ def main():
             options.embed_images = True
             options.availability_days = options.availability_days or 1
         if not options.embed_images:
-            return attempt(lambda: recommend(options, selector=selector, catalog=catalog,
+            return attempt(lambda: recommend(options, selector=selector, catalog=catalog, others=others,
                                              render_card=_render_card, write_compare=_write_compare))
 
         def cards(options, exchange, **chosen):
             """Render one batch with embedded photos and deliver it."""
             with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
                 result = attempt(lambda: recommend(
-                    options, assist=exchange, catalog=catalog, render_card=_render_card,
+                    options, assist=exchange, catalog=catalog, others=others, render_card=_render_card,
                     write_compare=_write_compare, prepare_photos=store.prefetch,
                     selector=None if chosen else selector, **chosen))
                 result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
@@ -440,7 +448,8 @@ def main():
             rows = result["restaurants"] + result["more_restaurants"]
             photos = [item["embedded"] for item in result["media"]["cards"]]
             complete = (len(result["restaurants"]) == result["expected"] and photos[:len(rows)] == [5] * len(rows)
-                        and all(r.get("review_summary") and not r["enrich_failed"] for r in rows))
+                        and all((r.get("review_summary") or r["quality_band"] == "unrated") and not r["enrich_failed"]
+                                for r in rows))
             delivery = {"stage": "ready" if complete else "incomplete",
                         "cards": [r["card_html"] for r in rows], "images": photos,
                         "comparison": result.get("compare_html"), "summary": result["summary_json"],
@@ -448,11 +457,15 @@ def main():
                         "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3))}
             delivery["restaurants"] = [
                 {k: r.get(k) for k in ("rank", "name", "rating", "reviews", "price_jpy", "online_booking",
-                                       "quality_band", "regional_dish", "requested_slot", "diet") if k != "diet" or k in r}
+                                       "quality_band", "regional_dish", "requested_slot", "provider", "also_on", "diet") if k != "diet" or k in r}
                 for r in rows]
             delivery["pick"] = result.get("pick")
             delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
             delivery["options"] = pick_options(options, rows, delivery["more"])
+            if others and "listed" in result:
+                delivery["sources"] = others.report()
+                delivery["elsewhere"] = [{k: r.get(k) for k in ("name", "provider", "url", "area_genre")}
+                                         for r in others.new_places(result["listed"], getattr(options, "skip_urls", ()))][:3]
             delivery["enriched"] = result["discovery"]["enriched_candidates"]
             delivery["prefetch"] = result.get("regional", {}).get("prefetch")
             delivery["transport"] = {

@@ -39,7 +39,8 @@ def prewarm_lists(catalog, query):
     return len(genres)
 
 
-def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None):
+def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None, instead=None):
+    """`instead(error)` says whether other sources can answer when the requested list fails."""
     enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
                and query.genre and query.area and not query.keyword and plan.output_count == args.limit)
     scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
@@ -63,7 +64,12 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
 
         futures = [(genre, executor.submit(later, genre))
                    for genre in searches]
-        rows, history = primary.result()
+        try:
+            rows, history = primary.result()
+        except (OSError, ValueError) as error:
+            if not (instead and instead(error)):
+                raise
+            rows, history = [], [{"page": 1, "received": 0, "stop_reason": "failed"}]
         if on_primary:
             on_primary(intent, rows)
         for genre, future in futures:

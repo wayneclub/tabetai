@@ -14,7 +14,7 @@ from tabetai.application.recommendation_plan import plan_recommendation
 from tabetai.ports.catalog import Catalog, SearchQuery
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (collect_pending, glossary,
-    lint_text, preserve_labels, parse_access, render_access, render_station)
+    lint_text, preserve_labels, parse_access, place_label, render_access)
 from tabetai.domain.values import card_photos, restaurant_photos
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
@@ -144,15 +144,22 @@ def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     return preview(catalog, r, query, days=days, probe=probe)
 
 
+# Seconds from the start of the search that other providers may use.
+SHORT_LIST_S = 1.5
+ALONE_S = 5.0
+
+
 def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_photos=None, selector=None, assist=None,
-              chosen=None, first_rank=1):
+              chosen=None, first_rank=1, others=None):
     """Fixed pipeline: search -> rating and review filters (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
     fixed-template card HTML + compact summary. The agent only reads the
     summary and presents it; it does not process restaurants one by one.
 
     `chosen` continues an earlier run: those rows, in that order, become the
-    cards from `first_rank` on. The searches then come from the cache."""
+    cards from `first_rank` on. The searches then come from the cache.
+
+    `others` is a combined search: more places for a short list, and their booking pages."""
     import os
     _t0 = time.monotonic()
     if (args.area or "").strip().casefold() in {"富士山", "富士山口", "mt fuji", "mt. fuji", "mount fuji"}:
@@ -214,12 +221,19 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         for r in likely_rows(certain, [])[:args.limit + 2]:
             speculative[r["url"]] = background.submit(lookup, r, args.locale)
 
+    def instead(error):
+        """Without the main list, the other providers answer alone."""
+        if not others or rating_floor is not None or not others.arrived(ALONE_S):
+            return False
+        others.note("tabelog", "limited" if getattr(error, "code", None) in (401, 403, 429) else "failed")
+        return True
+
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog, discovery_query, plan, strict_rows, buffer_rows, args, ayce_mode,
-        on_primary=start_details if combined and lookup else None)
+        on_primary=start_details if combined and lookup else None, instead=instead if ranks_ten or chosen else None)
     if skipped:
         pool_all, regional_rows = unseen(pool_all), unseen(regional_rows)
-        if not pool_all and not regional_rows:
+        if not pool_all and not regional_rows and not (others and others.new_places([], skipped)):
             error = ValueError("Every matching restaurant was already shown")
             error.payload = {"error": str(error), "next_step":
                              "Tell the user that nothing new matches these conditions. Offer another area, cuisine or "
@@ -243,7 +257,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         except (OSError, ValueError):
             extra = []
         seen = {r.get("id") or r["url"] for r in pool_all}
-        for row in extra:
+        for row in unseen(extra):
             key = row.get("id") or row["url"]
             if key not in seen:
                 pool_all.append(row); seen.add(key)
@@ -259,7 +273,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         except (OSError, ValueError):
             extra = []
         seen = {r.get("id") or r["url"] for r in pool_all}
-        for row in extra:
+        for row in unseen(extra):
             key = row.get("id") or row["url"]
             if key not in seen:
                 pool_all.append({**row, "available_times": [], "_ayce_candidate": True}); seen.add(key)
@@ -365,6 +379,13 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                     pool += [{**r, "category_unclear": True} for r in sorted(
                         unclear.values(), key=lambda r: (plan.budget_rank(r), -r["rating"], -r["reviews"]))]
                     regional["unclear"] = len(unclear)
+                    if others and rating_floor is None:
+                        # A full list goes on at once. Only a short one waits for more places.
+                        if len(pool) < args.limit * 2:
+                            others.arrived(SHORT_LIST_S)
+                        new = others.new_places(pool_all + regional_rows, skipped)
+                        pool += sorted((r for r in new if not built_around(r, args)),
+                                       key=lambda r: (plan.budget_rank(r), not r.get("hero_photo_url")))
                 if not getattr(args, "all_candidates", False):
                     unread, pool = pool[args.limit + 2:] if ranks_ten else [], pool[:args.limit + 2]
                 regional["eligible_total"] = len(primary) + len(options)
@@ -662,6 +683,9 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         result[1] = info
         result[8] = _raw_penalty(r, info, course, args)[1]
         return tuple(result)
+    links = {}
+    if others:  # overlaps the text and photos below
+        links = {r["url"]: background.submit(others.also_on, r, info, args.locale) for r, info, *_ in emitted}
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         emitted = list(ex.map(_finish_menus, emitted))
@@ -675,7 +699,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
     _lint = []
     for _r, _info, _course, *_rest in emitted:
         _lint += lint_text(render_access(_info.get("access"), _lang(args)), _lang(args), "access")
-        _lint += lint_text(render_station((_r.get("area_genre") or "").split("/")[0], _lang(args)), _lang(args), "station")
+        _lint += lint_text(place_label(_r, _lang(args)), _lang(args), "station")
     _pending_path = os.path.join(args.out_dir, "strings-to-translate.json")
     with open(_pending_path, "w", encoding="utf-8") as _f:
         json.dump({"lang": _lang(args), "glossary": glossary(_lang(args)),
@@ -748,6 +772,11 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         _tstats.update(pending=0, source_labels=len(_pending) - len(offered), translated=len(offered) - len(preserved), host_kept=len(preserved))
     if selector:
         summary["timings_s"]["host_selection"] = round(selection_time, 3)
+    if links:
+        wait(links.values(), timeout=0.3)  # a late answer is left out, never waited for
+        links = {url: future.result() for url, future in links.items() if future.done()}
+        # A place known here only by its own page was never offered twice, so no card repeats.
+        emitted = [({**r, "also_on": links[r["url"]]} if links.get(r["url"]) else r, *rest) for r, *rest in emitted]
     for i, ((r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos, nb_pen),
             (info, gallery_status, avail7)) in enumerate(zip(emitted, prefetched), first_rank):
         reasons = []
@@ -763,7 +792,8 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         (summary["restaurants"] if i < first_rank + args.limit else summary["more_restaurants"]).append({
             "rank": i, "name": r["name"], "venue_alias": info.get("venue_alias"), "rating": r.get("rating"), "reviews": r.get("reviews"),
             "price_jpy": price, "plan": course["name"] if course else None, "recommended_plan": course["name"] if course else None, "booking_plan_default": "seat_only", "plan_source": (course.get("source") if course else None) or ("online_course" if course else None),
-            "quality_band": quality_band(r),
+            "quality_band": "unrated" if r.get("unrated") else quality_band(r),
+            "provider": r.get("provider") or "tabelog", "also_on": r.get("also_on") or [],
             "food_evidence": r.get("food_evidence"),
             "regional_dish": r.get("regional_dish"), "category_evidence": r.get("category_evidence"),
             "requested_slot": ("unsupported" if online_booking is False else classify_slot([r], args.time)[0]) if args.date else "not_checked",
@@ -786,7 +816,7 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
                 "visit": x.get("visit"), "excerpt": x.get("excerpt") or ""}
                 for x in (info.get("reviews_recent") or [])[:3]],
             **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
-            "address": info.get("address"), "station": render_station((r.get("area_genre") or "").split("/")[0].strip(), _lang(args)),
+            "address": info.get("address"), "station": place_label(r, _lang(args)),
             "distance_m": _dist(r), "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
             "pills": _review_pills(info, course, prefs, r.get("name")), "view": _view_info(info, course), "vegetarian": _veg_info(info, course), "preferences_matched": pref_matches, "preference_bonus": pref_bonus, "allergy_warnings": _allergy_warnings(info, course, _allergy_list(args)), "allergy_booking_note_ja": _allergy_booking_note_ja(_allergy_list(args)), "raw_food": {**raw_ri, "penalty": raw_pen}, "no_raw_booking_note_ja": _no_raw_booking_note_ja(args), "avoid_foods": avoid_infos, "avoid_booking_note_ja": _avoid_booking_note_ja(args), "service_charge": _service_charge(info, course), "house_rules": _house_rules(info, course), "payment": _payment_info(info, args.genre, r.get("name")),
             "review_summary": review if assist else _translate_text(review, _lang(args)),
@@ -818,4 +848,6 @@ def recommend(args, *, catalog: Catalog, render_card, write_compare, prepare_pho
         json.dump(summary, f, ensure_ascii=False, indent=2)
     if ranks_ten:
         summary["next_rows"] = combined_reply.later
+        chosen_rows = [item[0] for item in emitted] + combined_reply.later
+        summary["listed"] = pool_all + regional_rows + [r for r in chosen_rows if r.get("unrated")]
     return summary

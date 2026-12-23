@@ -22,6 +22,29 @@ def _load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+class CombinedListingTest(unittest.TestCase):
+    def hit(self, slug, lat, ja):
+        return {"fields": {"slug": slug, "names": {"en": slug, "ja": ja}, "cuisines": ["ramen"],
+                           "location": {"lat": lat, "lng": 139.777}}}
+
+    def test_a_station_lists_only_places_in_walking_distance_under_their_own_name(self):
+        asked = []
+
+        def reply(url, *_):
+            asked.append(url)
+            return {"root": {"children": [self.hit("near", 35.713, "山田屋"), self.hit("far", 35.75, "川島")]}}
+        rows = tablecheck.TableCheckCatalog(request_fn=reply).listing(
+            SearchQuery(area="上野", genre="ramen", vacancy_date="2027-01-05"))
+        self.assertEqual([r["name"] for r in rows], ["山田屋"])
+        self.assertEqual(len(asked), 1)  # a date never adds seat checks
+
+    def test_a_page_with_attributes_on_its_title_is_read(self):
+        info = tablecheck.parse_reserve_detail(
+            '<title lang="zh-TW">Sample Shop - TableCheck</title>'
+            '<meta name="og:image" content="https://cdn0.tablecheck.com/a.jpg" />', "sample")
+        self.assertEqual((info["name"], info["hero_photo_urls"]), ("Sample Shop", ["https://cdn0.tablecheck.com/a.jpg"]))
+
+
 class TableCheckUrlTest(unittest.TestCase):
     def test_extracts_slug_and_builds_web_booking_handoff(self):
         url = "https://www.tablecheck.com/en/shops/fixture-ginza-sushi/reserve?num_people=4"

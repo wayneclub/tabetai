@@ -1,0 +1,215 @@
+"""Several providers, one list: each restaurant once, and Tabelog's speed kept."""
+from pathlib import Path
+import json
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+import time
+from unittest import TestCase
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import test_pick_options as whole
+
+from tabetai.application.combined import OtherSources, Routed
+from tabetai.domain.venue import same_place
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import registry, tabelog
+
+HERE = {"lat": 35.7000, "lng": 139.7700}
+NEAR = {"lat": 35.7002, "lng": 139.7701}       # about 25 m
+BLOCK = {"lat": 35.7018, "lng": 139.7700}      # about 200 m
+FAR = {"lat": 35.7100, "lng": 139.7700}        # about 1.1 km
+
+
+def place(name, geo=None, phone=None):
+    return {"name": name, "geo": geo, "telephone": phone}
+
+
+class SamePlaceTest(TestCase):
+    def check(self, expected, a, b):
+        self.assertIs(same_place(a, b), expected)
+        self.assertIs(same_place(b, a), expected)
+
+    def test_equal_name_at_the_same_spot_is_one_place(self):
+        self.check(True, place("焼肉 山田", HERE), place("焼肉山田", NEAR))
+        self.check(True, place("焼肉山田 上野店", HERE), place("焼肉山田", NEAR))
+
+    def test_slogans_and_readings_do_not_hide_a_match(self):
+        self.check(True, place("【個室完備】山田屋 上野店", HERE), place("山田屋 (やまだや) 上野店", NEAR))
+        self.check(True, place("焼肉山田上野店", HERE), place("焼肉山田 上野店", NEAR))
+
+    def test_same_phone_nearby_and_a_similar_name_is_one_place(self):
+        self.check(True, place("和牛焼肉 山田屋", HERE, "03-1234-5678"), place("山田屋", BLOCK, "0312345678"))
+
+    def test_the_same_named_branch_may_be_placed_a_block_away(self):
+        self.check(True, place("一蘭 アトレ上野山下口店", HERE), place("一蘭 （いちらん） アトレ上野山下口店", BLOCK))
+
+    def test_branches_and_neighbours_stay_apart(self):
+        self.check(False, place("山田屋 上野店", HERE), place("山田屋 御徒町店", NEAR))
+        self.check(False, place("山田屋 本店", HERE, "03-1234-5678"), place("山田屋 2号店", NEAR, "03-1234-5678"))
+        self.check(False, place("鮨 青木", HERE, "03-1234-5678"), place("天ぷら 山川", NEAR, "03-1234-5678"))
+        self.check(False, place("山田屋", HERE), place("山田屋", FAR))
+
+    def test_without_proof_it_is_only_possible(self):
+        self.check(None, place("山田屋", HERE), place("山田屋"))
+        self.check(None, place("山田屋", HERE), place("Yamadaya", NEAR))
+        self.check(None, place("山田屋", HERE), place("山田屋", BLOCK))
+
+
+class Fake:
+    def __init__(self, rows=(), error=None, gate=None, details=None):
+        self.rows, self.error, self.gate, self.details, self.asked, self.read = rows, error, gate, details or {}, 0, []
+
+    def listing(self, query):
+        self.asked += 1
+        if self.gate:
+            self.gate.wait(5)
+        if self.error:
+            raise self.error
+        return [dict(r) for r in self.rows]
+
+    def identity(self, row, locale):
+        self.read.append(row["url"])
+        return self.details[row["url"]]
+
+    def enrich_shortlist(self, row, locale, **_):
+        return {"name": row["name"], "from": "other"}
+
+
+def row(provider, name, geo=None):
+    return {"provider": provider, "id": name, "name": name, "url": f"https://{provider}.example/{name}",
+            "geo": geo, "area_genre": "上野 / 焼肉", "rating": None, "reviews": None}
+
+
+QUERY = SearchQuery(area="上野", genre="yakiniku")
+
+
+def sources(states=None, **catalogs):
+    return OtherSources(catalogs, QUERY, states=states)
+
+
+class OtherSourcesTest(TestCase):
+    def test_a_slow_provider_is_not_waited_for(self):
+        gate = Event()
+        others = sources(slow=Fake([row("slow", "山田屋")], gate=gate), quick=Fake([row("quick", "川島")]))
+        others.arrived(1)
+        started = time.monotonic()
+        self.assertEqual([r["name"] for r in others.new_places([])], ["川島"])
+        self.assertLess(time.monotonic() - started, 0.2)
+        self.assertEqual(others.report()["slow"], "late")
+        gate.set()
+
+    def test_one_request_each_and_every_state_is_named(self):
+        no_area = ValueError("no area")
+        no_area.payload = {"reason": "no_area"}
+        fakes = {"a": Fake([row("a", "山田屋")]), "b": Fake(error=no_area),
+                 "c": Fake(error=HTTPError("", 403, "no", None, None)), "d": Fake(error=OSError("down"))}
+        others = sources({"ikyu": "not_connected"}, **fakes)
+        others.arrived(2)
+        self.assertEqual(others.report(), {"a": "ok", "b": "no_area", "c": "refused", "d": "failed",
+                                           "ikyu": "not_connected"})
+        self.assertEqual([f.asked for f in fakes.values()], [1, 1, 1, 1])
+
+    def test_a_place_already_listed_or_shown_is_not_new(self):
+        others = sources(a=Fake([row("a", "山田屋"), row("a", "川島", HERE), row("a", "木村")]),
+                         b=Fake([row("b", "川島", NEAR), row("b", "山田屋 御徒町店")]))
+        others.arrived(2)
+        new = others.new_places([place("山田屋 上野店")], skip=["https://a.example/木村"])
+        self.assertEqual([(r["provider"], r["name"]) for r in new], [("a", "川島"), ("b", "山田屋 御徒町店")])
+
+    def test_a_place_without_a_cuisine_label_is_not_offered(self):
+        others = sources(a=Fake([{**row("a", "山田屋"), "area_genre": None}]))
+        others.arrived(2)
+        self.assertEqual(others.new_places([]), [])
+
+    def test_another_booking_page_needs_proof(self):
+        listed, unproven, other = row("a", "山田屋", NEAR), row("b", "山田屋"), row("b", "山田屋 御徒町店")
+        b = Fake([unproven, other], details={unproven["url"]: place("山田屋", NEAR, "03-1234-5678")})
+        others = sources(a=Fake([listed]), b=b)
+        others.arrived(2)
+        links = others.also_on(place("山田屋 上野店"), {"geo": HERE, "telephone": "03-1234-5678"}, "tw")
+        self.assertEqual([x["provider"] for x in links], ["a", "b"])
+        self.assertEqual(b.read, [unproven["url"]])  # one read, and none for a different branch
+
+    def test_a_page_that_disagrees_or_fails_is_left_out(self):
+        far = row("b", "山田屋")
+        others = sources(b=Fake([far], details={far["url"]: place("山田屋", FAR)}), c=Fake([row("c", "山田屋")]))
+        others.arrived(2)
+        self.assertEqual(others.also_on(place("山田屋"), {"geo": HERE}, "tw"), [])
+
+    def test_details_go_to_the_provider_that_listed_the_place(self):
+        class Main:
+            def enrich_shortlist(self, row, locale, **_):
+                return {"from": "main"}
+
+            def menus(self, row, locale, info):
+                return {"menus": ["main"]}
+
+            def search(self, query):
+                return ["main"]
+
+        catalog = Routed(Main(), {"a": Fake()})
+        self.assertEqual(catalog.enrich_shortlist(row("a", "x"), "tw")["from"], "other")
+        self.assertEqual(catalog.enrich_shortlist({"name": "x"}, "tw")["from"], "main")
+        self.assertIsNone(catalog.enrich_shortlist(row("a", "x"), "tw")["online_booking"])
+        self.assertEqual(catalog.search(QUERY), ["main"])
+        self.assertEqual(catalog.menus(row("a", "x"), "tw", {}), {})
+        self.assertFalse(hasattr(catalog, "landmark"))
+
+
+class WholeRunTest(TestCase):
+    """The real command. Tabelog lists twenty invented places; other providers add theirs."""
+
+    run_command = whole.WholeRunTest.run_command
+
+    class Other(Fake):
+        def enrich_shortlist(self, row, locale, *, on_photos=None, **_):
+            return {"name": row["name"], "url": row["url"], "booking_url": row["url"], "online_booking": True,
+                    "courses": [{"name": "特製拉麵套餐", "price_jpy": 3000}], "geo": row["geo"]}
+
+        def availability_slots(self, *_):
+            return []
+
+    def go(self, tmp, name, other, *options, tabelog_error=None):
+        root = Path(tmp) / name
+        root.mkdir()
+        beside = ({"tablecheck": other}, {"ikyu": "not_connected"})
+        with patch.object(registry, "beside", return_value=beside):
+            if tabelog_error:
+                with patch.object(tabelog.TabelogCatalog, "search", side_effect=tabelog_error), \
+                        patch.object(tabelog.TabelogCatalog, "search_page", side_effect=tabelog_error, create=True):
+                    return (*self.run_command(root, "--also", "all", *options), root)
+            return (*self.run_command(root, "--also", "all", *options), root)
+
+    def test_a_full_list_keeps_its_ten_and_names_the_rest(self):
+        with TemporaryDirectory() as tmp:
+            first, later, _ = self.go(tmp, "a", self.Other([row("tablecheck", "川島", HERE)]))
+            self.assertEqual({r["provider"] for r in first["restaurants"] + later["restaurants"]}, {"tabelog"})
+            self.assertEqual(first["sources"], {"tablecheck": "ok", "ikyu": "not_connected"})
+            self.assertEqual([r["name"] for r in first["elsewhere"]], ["川島"])
+
+    def test_when_tabelog_is_down_the_others_answer(self):
+        rows = [row("tablecheck", n, HERE) for n in ("川島", "木村", "佐藤", "高橋", "中村", "小林", "加藤")]
+        rows[6]["hero_photo_url"] = "https://imgfp.hotp.jp/a.jpg"
+        with TemporaryDirectory() as tmp:
+            self.later = None
+            first, later, root = self.go(tmp, "a", self.Other(rows), tabelog_error=HTTPError("", 403, "no", None, None))
+            self.assertEqual(len(first["restaurants"]), 5)
+            self.assertEqual([r["rank"] for r in later["restaurants"]], [6, 7])
+            self.assertEqual({r["quality_band"] for r in first["restaurants"]}, {"unrated"})
+            self.assertTrue(all(r["online_booking"] for r in first["restaurants"]))
+            self.assertEqual(first["sources"]["tabelog"], "limited")
+            self.assertEqual(first["restaurants"][0]["name"], "加藤")  # the listing with a photo leads
+            card = Path(first["cards"][0]).read_text(encoding="utf-8")
+            self.assertIn("Tabelog 評分未查到", card)
+            self.assertIn(">TableCheck</a>", card)
+            self.assertNotIn("★ -", card)
+            self.assertNotIn("上野站", card)  # a district, not a station
+            again, _, _ = self.go(tmp, "b", self.Other(rows), "--skip-shown", str(root / "host"),
+                                  tabelog_error=HTTPError("", 403, "no", None, None))
+            self.assertFalse({r["name"] for r in again["restaurants"]} & {r["name"] for r in first["restaurants"]})

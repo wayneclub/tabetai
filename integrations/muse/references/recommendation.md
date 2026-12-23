@@ -137,8 +137,9 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 
 ## Read the result
 
-- Default floor is 3.5 with 100 reviews, then 3.4 with 80. An explicit minimum is
-  never lowered. Show fewer than five when fewer qualify.
+- Every place rated 3.0 or more can be chosen in the two-command flow. 3.4 with 80 reviews
+  only affects the order. The ordinary command starts at 3.5 with 100 reviews and loosens in steps.
+- An explicit minimum is never lowered. Show fewer than five when fewer qualify.
 - Budget never removes a restaurant. Places above it rank lower and carry `over_budget`.
 - To explain a rank, use `score_breakdown` and `score_weights`. Keep the order and weights.
 - Prices, courses and seats can change. The official booking page has the final word.
@@ -167,6 +168,9 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 "None of these" means these places did not fit. Find out why, change only what the user
 names, and keep every other condition.
 
+If the user only changes a condition, such as 「改成週五晚上」 or 「變成 4 個人」, do not ask why.
+Search again with that change and without `--skip-shown`, because the same places may still fit.
+
 1. Ask why in one short question, with the six reasons below as `muse.create_options`, in the
    user's language. Skip it if the user already said why.
    - A typed answer is equally accepted and may name several changes, such as
@@ -180,7 +184,7 @@ names, and keep every other condition.
 | 太貴了 | `--budget`, below what they just saw |
 | 想換地區 | `--area` |
 | 想吃別的 | `--genre` |
-| 評分高一點 | `--min-rating 3.5` |
+| 評分高一點 | `--min-rating`, above most of what they just saw, such as 3.6 |
 | 換個氣氛 | `--prefer quiet`, or another value under Preferences |
 | 條件一樣，換別間 | Nothing. If ranks 6-10 were not shown yet, show them instead of searching |
 

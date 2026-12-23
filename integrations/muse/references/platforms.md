@@ -1,0 +1,48 @@
+# Other platforms
+
+Tabelog is the main source. TableCheck and Hot Pepper are searched beside it. This file owns
+what to say about them, and how to book a place there.
+
+| Need | Section |
+|---|---|
+| Read `sources`, `elsewhere`, `also_on` or `unrated` | What the output means |
+| Tabelog has no online booking, or the slot is full | The same place elsewhere |
+| The picked place is not from Tabelog | Book on another platform |
+
+## What the output means
+
+| Field | Meaning |
+|---|---|
+| `provider` | Where this place was found |
+| `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one |
+| `also_on` | Pages of the same restaurant on other platforms, already matched |
+| `elsewhere` | Up to three places found only on another platform |
+| `sources` | One state per platform |
+
+- States: `ok`, `late` (slower than Tabelog), `no_area` and `no_cuisine` (no such list there),
+  `paused`, `limited` or `refused` (it stopped us), `failed`, `not_connected`.
+- Mention a state only when it changes the answer: Tabelog `limited` or `failed`, so these
+  places have no Tabelog rating.
+- A platform that is not `ok` says nothing about seats. Never call it "no places" or "full".
+- If the user asks about a place in `elsewhere`, use `detail --url <url>`, then treat it as a pick.
+- Never compare or average ratings of different platforms.
+
+## The same place elsewhere
+
+- For each `also_on` page run `booking-check --url <url> --date <date> --time <time> --people <n>`.
+- Keep the answers apart: full on one platform and free on another are both true.
+- TableCheck lists times. Hot Pepper only shows whether the day is open, so say that the time
+  is unconfirmed.
+- Price, course and cancellation terms belong to the platform that sells them. Never mix them.
+- No `also_on` means no proven match. Offer no page that only has a similar name.
+
+## Book on another platform
+
+- `booking-check` returns the page with date and party filled in when the platform allows it.
+- Give the user that link, with restaurant, Japan date, time and party. The user reads the terms
+  and submits there. You do not log in, fill in or submit.
+- Tabelog login, guest booking and V points do not apply.
+- Until the user says it is booked, say that nothing is booked. Then ask for date, time and booking
+  number, save the record, and offer the calendar event and reminder as usual.
+- Changing or cancelling happens on the same platform, with its confirmation email.
+- Waiting for seats works for TableCheck pages. Hot Pepper shows no times, so do not offer it there.

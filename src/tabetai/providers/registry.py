@@ -23,6 +23,7 @@ class Provider:
     booking_module: str | None = None  # when booking_check lives in its own file
     snapshots: bool = False            # directory snapshots of a search
     own_limits: bool = False           # its HTTP client already pauses and stops
+    joins: bool = False                # has an allowed one-request list for a combined search
 
     def _module(self, name=None):
         return import_module("tabetai.providers." + (name or self.name))
@@ -104,14 +105,29 @@ class _Watched:
 _PROVIDERS = {p.name: p for p in (
     Provider("tabelog", frozenset({"tabelog.com", "s.tabelog.com"}), booking_module="booking",
              snapshots=True, own_limits=True),
-    Provider("tablecheck", frozenset({"www.tablecheck.com", "tablecheck.com"})),
+    Provider("tablecheck", frozenset({"www.tablecheck.com", "tablecheck.com"}), joins=True),
     Provider("ikyu", frozenset({"restaurant.ikyu.com"})),
-    Provider("hotpepper", frozenset({"www.hotpepper.jp", "hotpepper.jp"})),
+    Provider("hotpepper", frozenset({"www.hotpepper.jp", "hotpepper.jp"}), joins=True),
 )}
 
 
 def names():
     return list(_PROVIDERS)
+
+
+def beside(name):
+    """Catalogs to search beside this provider, and why the rest are left out."""
+    catalogs, states = {}, {}
+    for other in _PROVIDERS.values():
+        if other.name == name:
+            continue
+        if not other.joins:
+            states[other.name] = "not_connected"
+        elif Cooldown(other.name).remaining():
+            states[other.name] = "paused"
+        else:
+            catalogs[other.name] = other.catalog()
+    return catalogs, states
 
 
 def resolve(name=None, url=None):

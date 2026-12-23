@@ -67,6 +67,21 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(phrase, rule)
         self.assertLess(skill.index("**Is the place certain?**"), skill.index("**Call 1**"))
 
+    def test_changing_a_condition_or_stopping_is_defined(self):
+        again = " ".join(read(MUSE / "references" / "recommendation.md").split())
+        self.assertIn("If the user only changes a condition", again)
+        self.assertIn("without `--skip-shown`, because the same places may still fit", again)
+        flow = " ".join(read(MUSE / "FLOW.md").split())
+        self.assertIn("If they stop, say that nothing was booked", flow)
+        self.assertIn("check the same slot on the `also_on` pages", flow)
+        self.assertIn("A new request replaces the one still running", " ".join(self.muse_skill.split()))
+
+    def test_other_platforms_are_searched_and_the_user_submits_there(self):
+        self.assertIn("--also all", self.muse_skill)
+        rules = " ".join(read(MUSE / "references" / "platforms.md").split())
+        self.assertIn("The user reads the terms and submits there", rules)
+        self.assertIn("It is not a low rating", rules)
+
     def test_a_new_search_takes_taps_and_typed_answers(self):
         text = " ".join(read(MUSE / "references" / "recommendation.md").split())
         rule = text[text.index("## Search again"):text.index("## Manual handoff")]

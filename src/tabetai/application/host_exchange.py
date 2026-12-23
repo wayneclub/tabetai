@@ -89,6 +89,10 @@ def check_text(request, reply):
     needed = list(request["summaries"])
     if "show" in request:
         needed = [key for key in kept_places(request, reply) if request["summaries"][key]["reviews"]]
+        if isinstance(summaries, dict):
+            # A sentence for a place without reviews has no source. Drop it instead of asking again.
+            for key in [k for k in summaries if k in request["summaries"] and not request["summaries"][k]["reviews"]]:
+                del summaries[key]
     if not isinstance(summaries, dict) or set(summaries) != set(needed):
         raise ValueError("summaries needs exactly these keys: " + ", ".join(needed))
     if not isinstance(texts, dict) or not set(texts) <= set(request["translations"]):
@@ -184,7 +188,9 @@ def shown_before(directories):
             summary = json.loads(Path(delivery["summary"]).read_text(encoding="utf-8"))
         except (OSError, KeyError) as error:
             raise ValueError(f"--skip-shown needs a finished run: {directory}") from error
-        urls += [r["url"] for r in summary["restaurants"]] + (summary["query"].get("skipped") or [])
+        for r in summary["restaurants"]:  # the same place has another address on each provider
+            urls += [r["url"], *(link["url"] for link in r.get("also_on") or [])]
+        urls += summary["query"].get("skipped") or []
     return list(dict.fromkeys(urls))
 
 

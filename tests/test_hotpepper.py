@@ -51,6 +51,29 @@ def _load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+class CombinedListingTest(unittest.TestCase):
+    def listing(self, area, genre):
+        asked = []
+
+        def page(url, locale):
+            asked.append(url)
+            return WEB_SEARCH_HTML
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=page)
+        try:
+            return catalog.listing(SearchQuery(area=area, genre=genre, vacancy_date="2027-01-05")), asked
+        except hotpepper.UnsupportedLookupError as error:
+            return error.payload["reason"], asked
+
+    def test_one_public_page_and_never_the_disallowed_search(self):
+        rows, asked = self.listing("上野", "ramen")
+        self.assertEqual(asked, ["https://www.hotpepper.jp/SA11/Y015/X045/G013/"])
+        self.assertEqual(len(rows), 1)
+
+    def test_no_exact_page_means_no_request(self):
+        self.assertEqual(self.listing("上野", "sushi"), ("no_cuisine", []))
+        self.assertEqual(self.listing("東京", "ramen"), ("no_area", []))
+
+
 class HotPepperUrlTest(unittest.TestCase):
     def test_extracts_id_and_builds_official_handoff(self):
         url = "https://www.hotpepper.jp/strJ000000001/coupon/"

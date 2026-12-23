@@ -1,5 +1,6 @@
 """Read-only TableCheck provider: official booking handoff and authorized API queries."""
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 import html as htmlmod
 import json
@@ -12,6 +13,7 @@ import urllib.request
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
 from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.venue import distance_m
 from tabetai.providers.places import locate
 from tabetai.providers.tabelog_areas import area_path
 
@@ -219,7 +221,7 @@ def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "User-Agent": "restaurant-lookup/1.0",
             **(headers or {}),
         },
         method="GET",
@@ -309,12 +311,12 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
     """Parse shop metadata, menus, and photos from TableCheck /reserve HTML."""
     checked_at = _utc_now_iso()
     name = None
-    tm = re.search(r"<title>(.*?)</title>", page, re.S | re.I)
+    tm = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
     if tm:
         name = re.sub(r"\s*[-|｜]\s*TableCheck.*$", "", _clean(tm.group(1))).strip() or None
     menus = parse_reserve_menus(page, slug=slug, locale=locale)
     photos: list[str] = []
-    for pm in re.findall(r'property=["\']og:image["\'][^>]+content=["\'](https://[^"\']+)["\']', page, re.I):
+    for pm in re.findall(r'(?:property|name)=["\']og:image["\'][^>]+content=["\'](https://[^"\']+)["\']', page, re.I):
         if pm not in photos:
             photos.append(pm)
     for item in menus:
@@ -387,6 +389,7 @@ def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> d
         "id": slug,
         "provider_id": f"tablecheck:{slug}" if slug else None,
         "name": name,
+        "name_ja": names.get("ja"),
         "url": canonical_shop_url(slug, locale),
         "booking_url": booking_url(slug, locale),
         "area_genre": area_genre or None,
@@ -674,6 +677,9 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
     }
 
 
+WALK_M = 1200  # the public search has a radius of 5 km, which mixes districts
+
+
 class TableCheckCatalog:
     """Read-only TableCheck adapter implementing VenueCatalog.
 
@@ -807,6 +813,14 @@ class TableCheckCatalog:
                 row["available_times"], _ = optional(
                     lambda: self.availability_slots(row, query.vacancy_date, people, query.locale), [])
         return rows
+
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """One request for a combined search: places in the asked area, under their original names."""
+        rows = self.search(replace(query, vacancy_date=None, vacancy_time=None, limit=50))
+        if (area_path(query.area) or "").count("/") == 2:  # a station or district, not a whole city
+            centre = dict(zip(("lat", "lng"), _resolve_coords(query.area)[0]))
+            rows = [r for r in rows if (away := distance_m(r.get("geo"), centre)) is not None and away <= WALK_M]
+        return [{**r, "name": r.get("name_ja") or r["name"]} for r in rows][:query.limit]
 
     def search(self, query: SearchQuery) -> list[dict]:
         if self._session is not None and not self._api_key and not self._use_public_web:

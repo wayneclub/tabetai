@@ -50,7 +50,7 @@ class ArchitectureTest(TestCase):
             self.assertEqual(result.stderr, "")
             paths = ["bin/tabelog.py", "SKILL.md", "FLOW.md", "DESIGN.md",
                      "FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json",
-                     "references/booking.md", "references/recommendation.md", "references/place.md", "references/errors.md",
+                     "references/booking.md", "references/recommendation.md", "references/place.md", "references/platforms.md", "references/errors.md",
                      "lib/tabetai/presentation/muse/card.css",
                      "lib/tabetai/presentation/muse/templates/recommendation.html",
                      "lib/tabetai/localization/locale/strings.json"]

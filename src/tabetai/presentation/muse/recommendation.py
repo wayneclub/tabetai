@@ -52,6 +52,8 @@ from tabetai.localization.translate import translate_dish_cached, translate_titl
 
 
 
+_PROVIDER_NAMES = {"tablecheck": "TableCheck", "hotpepper": "Hot Pepper", "ikyu": "一休.com"}
+
 _NO_ONLINE_PHRASES = ("不可網路訂位", "不可網絡訂位", "No online booking",
                       "ネット予約不可", "온라인 예약 불가")
 
@@ -249,7 +251,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              # approximate budget instead of sitting alone in
                              # an otherwise empty Recommended box.
                              _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
-                             _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None] if b]
+                             _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
+                             _esc(_t(args, "no_rating")) if (not hero and r.get("unrated")) else None] if b]
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
@@ -266,6 +269,9 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "no_online_booking"))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
+        (_t(args, "also_on"), " · ".join(
+            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(_PROVIDER_NAMES.get(x["provider"], x["provider"]))}</a>'
+            for x in r.get("also_on") or []) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
         (_t(args, "rules"), _house_rules_html(args, _rules)),
@@ -314,12 +320,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
                   if (menu_items or _has_official_link) else "")
+    _rating_badge = _esc(_t(args, "no_rating")) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
     hero_block = ""
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
                       + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
-                      + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">★ {r.get('rating') or "-"}</span></span>'
+                      + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">{_rating_badge}</span></span>'
                       + (f'<span class="qbadges"><span class="qbadge excellent">{_t(args, "excellent")}</span></span>' if 'excellent' in _quality_tags(r) else '')
                       + '</div>')
     return render_template("recommendation.html",
@@ -335,5 +342,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         availability=avail_html,
         information=info_html,
         source_url=_esc(r['url']),
-        source_label=_t(args, 'orig_page'),
+        source_label=_PROVIDER_NAMES.get(r.get("provider")) or _t(args, 'orig_page'),
     )

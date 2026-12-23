@@ -1,4 +1,5 @@
 """Read-only Hot Pepper Gourmet provider (Recruit API + public web/CDP fallback)."""
+from dataclasses import replace
 from datetime import datetime, timezone
 import html as htmlmod
 import json
@@ -9,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
-from tabetai.domain.cuisines import japanese_word
+from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 from tabetai.providers.places import locate
@@ -549,8 +550,19 @@ def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
     return code, None, {"name": PREFECTURES[prefecture][0], "wider_than_asked": path != prefecture}
 
 
+# Hot Pepper's own cuisine pages. A cuisine that only has a broader page is left out:
+# 和食 for sushi would mostly list other food.
+_GENRE_PAGES = {
+    "izakaya": "G001", "washoku": "G004", "italian": "G006", "chinese": "G007", "yakiniku": "G008",
+    "bar": "G012", "ramen": "G013", "cafe": "G014", "dessert": "G014", "okonomiyaki": "G016",
+    "monjayaki": "G016", "korean": "G017",
+}
+
+
 class HotPepperCatalog:
     """Read-only Hot Pepper Gourmet adapter implementing VenueCatalog."""
+
+    lists_times = False  # the calendar marks days only
 
     def __init__(
         self,
@@ -640,6 +652,23 @@ class HotPepperCatalog:
                 row["available_times"], _ = optional(lambda: self.availability_slots(
                     row, query.vacancy_date, people, query.locale, target_time=query.vacancy_time), [])
         return rows
+
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """One request for a combined search, never through /CSP/, which robots.txt disallows."""
+        if self._api_key:
+            return self.search(replace(query, vacancy_date=None))
+        code, place, _ = _resolve_area(query.area)
+        genre = _GENRE_PAGES.get(cuisine_id(query.genre))
+        if place or "/" not in code:
+            raise UnsupportedLookupError(f"Hot Pepper has no district page for {query.area!r}.", reason="no_area")
+        if not genre or query.keyword:
+            raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
+        return self._list(f"{code}/{genre}", [], query.locale, query.limit)
+
+    def identity(self, row: dict, locale: str = "tw") -> dict:
+        """Phone and position from the shop page alone, to prove a match."""
+        page = parse_web_detail(self._web_fetch(canonical_url(row["url"]), locale), row["url"])
+        return {"telephone": page.get("telephone"), "geo": page.get("geo")}
 
     def detail(self, url: str, locale: str = "tw") -> dict:
         sid = hotpepper_id(url)

@@ -1,8 +1,25 @@
 # Multi-provider search plan
 
-Status: proposal. Nothing here is built. Facts marked "today" were read from
-the code; no restaurant search was sent to a provider for this plan. OpenTable
-facts come from the pages linked in its section, read on 2026-12-22.
+Status: partly built, as `recommend --also all`. The rest of this page is the plan it
+came from. OpenTable facts come from the pages linked in its section, read on 2026-12-22.
+
+## Built
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Matching | `domain/venue.py` | Proven, conflicting or only possible. Names, branch, position and phone |
+| Search beside Tabelog | `application/combined.py` | One list request per provider, on its own thread |
+| Who joins | `providers/registry.py` (`joins`) | TableCheck and Hot Pepper. Ikyu is `not_connected`: its adapter imitates a browser |
+| List request | `listing()` in each provider | TableCheck: public search, within 1.2 km of a station. Hot Pepper: its district and cuisine page, which `robots.txt` allows, never `/CSP/` |
+
+- A list of ten or more goes to Muse at once. A shorter one waits for the others until 1.5 s after
+  the start. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
+- Other places come after every Tabelog place and carry `unrated`. The host checks their dishes.
+- Links to the same restaurant are added only when proven, from data that has already arrived or
+  one shop page. They wait at most 0.3 s.
+- Ten places from Tabelog leave the rest in `elsewhere`, up to three.
+- Not built: the shared request budget, `venue_id`, stored matches, seat states per provider, and
+  the labelled set of real pairs. A list that arrives after the choice adds no restaurant.
 
 ## Goal
 
