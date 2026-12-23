@@ -112,6 +112,7 @@ PLACES = {
     "小田原": ("kanagawa/A1409/A140901", 35.2562, 139.1558),
     "箱根": ("kanagawa/A1410", 35.2324, 139.1069),
     "京都": ("kyoto/A2601/A260101", 34.9855, 135.7577),
+    "烏丸御池": ("kyoto/A2601/A260202", 35.0107, 135.7595),
     "河原町": ("kyoto/A2601/A260201", None, None),
     "木屋町": ("kyoto/A2601/A260201", None, None),
     "先斗町": ("kyoto/A2601/A260201", None, None),
@@ -355,7 +356,10 @@ def locate(area):
         return None
     text = area.strip().lower()
     here = [name for name, place in PLACES.items() if place[0] == path]
-    name = _spelled(text, path) or _spelled(_STATION.sub("", text), path) or next(iter(here), None)
+    station = _STATION.sub("", text)
+    # 東京站 is 東京, although its area lists 大手町 first.
+    name = (station if station in here else None) or _spelled(text, path) or _spelled(station, path) \
+        or next(iter(here), None)
     if name and PLACES[name][1] is not None:
         return Place(name, path, PLACES[name][1:])
     # No position of its own: use another place in the same district, and say so.

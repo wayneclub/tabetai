@@ -22,6 +22,10 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - The first page of a list is used at once. Later pages serve what comes after it: matches for
   `also_on`, `elsewhere` and ranks 6-10. If every place on the first page was shown before, as in
   a new search, the first later page with another place counts as the answer.
+- Hot Pepper districts are read from its own area pages (`_DISTRICTS`). A prefecture by name uses the
+  prefecture's page. A place without a district is `no_area`: a neighbour or a wider area never
+  answers for it. Known gaps: Fukuoka and Saitama as cities (several districts each), Azabu, Kibune,
+  Kurama, Ine, Shirakawa-go and some mountain areas.
 - A 401, 403 or 429 on a later page stops that provider and is reported. Places already found stay.
 - Reading stops when the command ends, so a large district is not always read to its last page.
 - Not built: the shared request budget, `venue_id`, stored matches, seat states per provider, and

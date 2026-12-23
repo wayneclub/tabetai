@@ -82,7 +82,50 @@ _DISTRICTS = {
     "御徒町": "SA11/Y015/XA1T", "湯島": "SA11/Y015/XA1U", "末広町": "SA11/Y015/XA1V",
     "蔵前": "SA11/Y015/XA1W", "田原町": "SA11/Y015/XA1X", "鶯谷": "SA11/Y015/X050",
     "入谷": "SA11/Y015/XA1Y", "三ノ輪": "SA11/Y015/XA1Z", "本所吾妻橋": "SA11/Y015/XA20",
+    "有楽町": "SA11/Y005/X015", "汐留": "SA11/Y005/X021", "日比谷": "SA11/Y005/XA32", "豊洲": "SA11/Y005/XA36",
+    "飯田橋": "SA11/Y006/X069", "台場": "SA11/Y007", "お台場": "SA11/Y007", "丸の内": "SA11/Y010/X030",
+    "大手町": "SA11/Y010/XA2P", "市ヶ谷": "SA11/Y013/X074", "四ツ谷": "SA11/Y013/XA18", "葛飾": "SA11/Y016",
+    "日暮里": "SA11/Y016/X185", "綾瀬": "SA11/Y016/XA44", "小岩": "SA11/Y017/X196", "両国": "SA11/Y017/XA3P",
+    "神田": "SA11/Y020/X055", "田町": "SA11/Y025/X080", "目黒": "SA11/Y025/X122", "大崎": "SA11/Y025/XA26",
+    "白金": "SA11/Y025/XA29", "原宿": "SA11/Y035/X100", "青山": "SA11/Y035/X105", "広尾": "SA11/Y040/X120",
+    "中目黒": "SA11/Y040/X121", "代官山": "SA11/Y040/XA0Y", "赤坂": "SA11/Y045/X125", "溜池": "SA11/Y045/XA13",
+    "永田町": "SA11/Y045/XA14", "麻布十番": "SA11/Y045/XA15", "赤羽": "SA11/Y051/X141", "代々木": "SA11/Y055/X155",
+    "大久保": "SA11/Y056/X170", "巣鴨": "SA11/Y057/X139", "大塚": "SA11/Y057/X142", "駒込": "SA11/Y057/XA0M",
+    "高田馬場": "SA11/Y072/X165", "早稲田": "SA11/Y072/XA0E", "調布": "SA11/Y077/X178", "府中": "SA11/Y077/X182",
+    "大井": "SA11/Y080/X216", "国分寺": "SA11/Y088/X223", "国立": "SA11/Y088/XA6Z", "三鷹": "SA11/Y100/X202",
+    "西荻窪": "SA11/Y100/XA6V", "町田": "SA11/Y105", "八王子": "SA11/Y110/X220", "横浜中華街": "SA12/Y136/X274",
+    "みなとみらい": "SA12/Y136/X277", "桜木町": "SA12/Y136/XAIE", "海老名": "SA12/Y141/X214", "厚木": "SA12/Y141/XAK8",
+    "相模原": "SA12/Y142/X215", "湘南": "SA12/Y145", "江の島": "SA12/Y853", "逗子": "SA12/Y856/X885",
+    "葉山": "SA12/Y856/XALF", "川口": "SA13/Y131/X262", "浦和": "SA13/Y132/X261", "熊谷": "SA13/Y133/XB13",
+    "長瀞": "SA13/Y163/XB23", "飯能": "SA13/Y860/X891", "千葉": "SA14/Y115", "幕張": "SA14/Y115/XBI4",
+    "船橋": "SA14/Y120/X243", "市川": "SA14/Y120/XBII", "勝浦": "SA14/Y122/XBK7", "柏": "SA14/Y125/X250",
+    "舞浜": "SA14/Y126", "浦安": "SA14/Y126/X244", "成田": "SA14/Y127/XBJV", "鬼怒川": "SA16/Y863/X894",
+    "那須": "SA16/Y864/X898", "烏丸御池": "SA22/Y365/X863", "下鴨神社": "SA22/Y430/XE02", "銀閣寺": "SA22/Y430/XE03",
+    "河原町": "SA22/Y432", "木屋町": "SA22/Y432/X902", "祇園": "SA22/Y433/X432", "先斗町": "SA22/Y433/X903",
+    "嵐山": "SA22/Y434/X868", "稲荷": "SA22/Y437/X436", "宇治": "SA22/Y437/X871", "伏見稲荷": "SA22/Y437/XE0R",
+    "福知山": "SA22/Y869/XE12", "亀岡": "SA22/Y869/XE16", "心斎橋": "SA23/Y315/X350", "堺": "SA23/Y350/X400",
+    "高槻": "SA23/Y355", "豊中": "SA23/Y360/XEJY", "東大阪": "SA23/Y361/XELO", "箕面": "SA23/Y998/XEKH",
+    "神戸元町": "SA24/Y370/XF01", "淡路島": "SA24/Y870", "西宮": "SA24/Y871/X910", "宝塚": "SA24/Y871/XF1L",
+    "城崎": "SA24/Y872/X912", "尼崎": "SA24/Y874", "奈良": "SA25/Y949", "岐阜": "SA31/Y810", "大垣": "SA31/Y813/XGID",
+    "飛騨市": "SA31/Y879/X925", "中津川": "SA31/Y879/XGII", "多治見": "SA31/Y880/XGIE", "下呂": "SA31/Y988/X926",
+    "郡上": "SA31/Y988/XGIK", "恵那": "SA31/Y988/XGIL", "静岡": "SA32/Y230", "伊豆": "SA32/Y848",
+    "焼津": "SA32/Y849/XH0H", "藤枝": "SA32/Y849/XH0I", "三島": "SA32/Y997/XH0G", "名古屋伏見": "SA33/Y205/XHI5",
+    "栄": "SA33/Y210/X470", "豊田": "SA33/Y223", "岡崎": "SA33/Y875/XHJB", "知多": "SA33/Y992/XHK3",
+    "常滑": "SA33/Y995/XHK2", "すすきの": "SA41/Y500", "室蘭": "SA41/Y501/XIIL", "ニセコ": "SA41/Y502/XIIO",
+    "稚内": "SA41/Y502/XIIP", "網走": "SA41/Y502/XIIQ", "紋別": "SA41/Y502/XIIX", "根室": "SA41/Y502/XIIY",
+    "夕張": "SA41/Y502/XIJJ", "円山公園": "SA41/Y512/XIIC", "旭川": "SA41/Y530", "千歳": "SA41/Y884/X856",
+    "苫小牧": "SA41/Y884/X857", "釧路": "SA41/Y885/X940", "北見": "SA41/Y885/XIIK", "気仙沼": "SA53/Y554/X947",
+    "塩釜": "SA53/Y554/XK06", "輪島": "SA63/Y882/X931", "七尾": "SA63/Y882/X932", "加賀": "SA63/Y882/X933",
+    "小松": "SA63/Y882/XN09", "和倉温泉": "SA63/Y882/XN0A", "河口湖": "SA65/Y936/X692", "富士山": "SA65/Y936/X691", "安曇野": "SA66/Y806",
+    "諏訪": "SA66/Y807/XOIA", "小諸": "SA66/Y808/XOI5", "白馬": "SA66/Y808/XOIC", "蓼科": "SA66/Y808/XOID",
+    "志賀高原": "SA66/Y808/XOIK", "長野": "SA66/Y939", "上田": "SA66/Y942/X787", "広島": "SA74/Y600",
+    "福山": "SA74/Y620", "宮島": "SA74/Y987/XQIQ", "中洲": "SA91/Y705/X703", "天神": "SA91/Y706/X702",
+    "北九州": "SA91/Y730", "門司": "SA91/Y730/XTIO", "糸島": "SA91/Y901/XTIZ", "太宰府": "SA91/Y901/XTJ4",
+    "那覇": "SA98/Y961", "首里": "SA98/Y961/X718", "首里城": "SA98/Y961/X718", "宮古島": "SA98/Y963/X116",
+    "名護": "SA98/Y964/X119",
 }
+# Areas that the place table only knows by a neighbour, by Tabelog path.
+_PATH_DISTRICTS = {"okinawa/A4701/A470101": "Y961", "tokyo/A1315/A131504": "Y026/X281"}
 
 
 class UnsupportedLookupError(ValueError):
@@ -374,7 +417,9 @@ def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
             f"Hot Pepper has no area for {area!r}; ask for a city, station or prefecture." if area
             else "Hot Pepper search needs an area.", reason="no_area")
     code, place = _PREFECTURE_SA[prefecture], locate(area)
-    if place:
+    if path in _PATH_DISTRICTS:
+        return f"{code}/{_PATH_DISTRICTS[path]}", None, {"name": area.strip(), "wider_than_asked": False}
+    if place and place.near != place.name:  # else only a neighbour is known, and it may be far away
         names = [place.name] + ([place.name + "駅"] if path.count("/") == 2 else [])
         district = next((_DISTRICTS[n] for n in names if _DISTRICTS.get(n, "").startswith(code + "/")), None)
         if district:
@@ -451,18 +496,18 @@ class HotPepperCatalog:
         return self.listing_page(query, 1)[0]
 
     def listing_page(self, query: SearchQuery, page: int) -> tuple[list[dict], int]:
-        """One page of a district and cuisine list, and the number of its last page.
+        """One page of an area and cuisine list, and the number of its last page.
 
         Never through /CSP/, which robots.txt disallows."""
-        code, place, _ = _resolve_area(query.area)
+        code, place, searched = _resolve_area(query.area)
         genre = _GENRE_PAGES.get(cuisine_id(query.genre))
-        if place or "/" not in code:
+        if place or ("/" not in code and searched["wider_than_asked"]):
             raise UnsupportedLookupError(f"Hot Pepper has no district page for {query.area!r}.", reason="no_area")
         if not genre or query.keyword:
             raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
         html = self._web_fetch(f"{WEB_BASE}/{code}/{genre}/" + (f"bgn{page}/" if page > 1 else ""), query.locale)
         count = re.search(r"\d+/(\d+)ページ", html)
-        return parse_web_search(html, limit=query.limit), int(count.group(1)) if count else page
+        return parse_web_search(html, limit=100), int(count.group(1)) if count else page
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Phone and position from the shop page alone, to prove a match."""

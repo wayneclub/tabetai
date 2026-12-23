@@ -47,9 +47,9 @@ class ProviderAreaTest(unittest.TestCase):
         self.assertEqual(self.hotpepper("上野")[1], ["https://www.hotpepper.jp/SA11/Y015/X045/"])
 
     def test_hotpepper_uses_the_japanese_place_name_without_a_district_code(self):
-        result, urls = self.hotpepper("稚內", keyword="拉麵")
+        result, urls = self.hotpepper("洞爺", keyword="拉麵")
         query = parse_qs(urlsplit(urls[0]).query)
-        self.assertEqual((query["SA"], query["FWT"], query.get("MA")), (["SA41"], ["稚内 ラーメン"], None))
+        self.assertEqual((query["SA"], query["FWT"], query.get("MA")), (["SA41"], ["洞爺 ラーメン"], None))
         # Nothing mentions the place, so the prefecture is searched and reported.
         self.assertEqual(parse_qs(urlsplit(urls[1]).query)["FWT"], ["ラーメン"])
         self.assertEqual(result["area_searched"], {"name": "北海道", "wider_than_asked": True})

@@ -136,7 +136,25 @@ class CombinedListingTest(unittest.TestCase):
 
     def test_no_exact_page_means_no_request(self):
         self.assertEqual(self.listing("上野", "sushi"), ("no_cuisine", []))
-        self.assertEqual(self.listing("東京", "ramen"), ("no_area", []))
+        self.assertEqual(self.listing("福岡", "ramen"), ("no_area", []))  # the city, and only a prefecture page
+
+    def test_a_whole_prefecture_has_its_own_page(self):
+        for area, code in (("京都", "SA22"), ("東京", "SA11")):
+            self.assertEqual(self.listing(area, "ramen")[1], [f"https://www.hotpepper.jp/{code}/G013/"])
+
+    def test_known_places_have_their_own_district(self):
+        for area, code in (("河原町", "SA22/Y432"), ("四条河原町", "SA22/Y432"), ("kiyamachi", "SA22/Y432/X902"),
+                           ("先斗町", "SA22/Y433/X903"), ("祇園", "SA22/Y433/X432"), ("嵐山", "SA22/Y434/X868"),
+                           ("宇治", "SA22/Y437/X871"), ("烏丸御池", "SA22/Y365/X863"), ("京都駅", "SA22/Y435/X434"),
+                           ("kyoto/A2601/A260202", "SA22/Y365/X863"), ("赤坂", "SA11/Y045/X125"),
+                           ("東京駅", "SA11/Y010/X030"), ("東京站", "SA11/Y010/X030"), ("大手町", "SA11/Y010/XA2P"),
+                           ("心齋橋", "SA23/Y315/X350"), ("天神", "SA91/Y706/X702"), ("廣島", "SA74/Y600"),
+                           ("國際通", "SA98/Y961"), ("奈良", "SA25/Y949")):
+            self.assertEqual(self.listing(area, "ramen")[1], [f"https://www.hotpepper.jp/{code}/G013/"], area)
+
+    def test_a_far_neighbour_is_not_the_place(self):
+        self.assertEqual(self.listing("白川鄉", "ramen"), ("no_area", []))  # not 下呂
+        self.assertEqual(self.listing("kyoto/A2601", "ramen"), ("no_area", []))  # the city, not its station
 
 
 class HotPepperUrlTest(unittest.TestCase):
