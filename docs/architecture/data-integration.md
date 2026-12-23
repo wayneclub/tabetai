@@ -1,11 +1,14 @@
 # Data integration plan
 
 **Status: proposed, for review. Only the course and dish words of stage 1 are built.** It decides how facts about one
-restaurant from Tabelog, TableCheck and Hot Pepper are put together. How the
+restaurant from Tabelog, TableCheck, Hot Pepper and Ikyu are put together. How the
 recommendation card shows them is a separate, later plan.
 
-The plan covers the three platforms that join a combined search today. Another source
-(Ikyu, OpenTable, a restaurant's own site) can be added later by returning the same format.
+The plan covers Tabelog, TableCheck and Hot Pepper (which join a combined search today)
+plus Ikyu (which already supplies `detail`, `courses`, `availability_slots` and
+`booking_check`, while staying `not_connected` in combined search until `listing()` is
+wired). Another source (OpenTable, a restaurant's own site) can be added later by
+returning the same format.
 
 Finding restaurants on several platforms and proving that two pages are the same place
 is built already; see [multi-provider-search.md](multi-provider-search.md). If this plan is
@@ -25,19 +28,19 @@ Tabelog: 71 restaurant pages saved on one computer, mostly Tokyo. No new request
 The others: up to nine restaurants each in Ueno, Kurashiki and Kichijoji, read live.
 These samples are small and not random. They show direction, not rates for Japan.
 
-| Fact | Tabelog (71) | Hot Pepper (9) | TableCheck (8) |
-| --- | --- | --- | --- |
-| Address | 71 | 9 | 0 |
-| Phone | 70 | 9 | 0 |
-| Position | 71 | 9 | On the list row, not the page |
-| Hours | 67 | Not read | Not read |
-| Budget | 71 | 0 | On some list rows |
-| Photos | 71 | 9 | 7 |
-| Rating and reviews | 70 | None used | None used |
-| **Courses** | **21** | **9** | **3** |
-| Takes online booking | 44 | Yes, with login | Yes, as a guest |
-| Seat times for a day | Yes | Open days only | Yes |
-| Time to read one restaurant | Not measured here | 3.2-5.4 s, three requests | 1.0-3.5 s, one request |
+| Fact | Tabelog (71) | Hot Pepper (9) | TableCheck (8) | Ikyu (single-venue) |
+| --- | --- | --- | --- | --- |
+| Address | 71 | 9 | 0 | Yes (JSON-LD) |
+| Phone | 70 | 9 | 0 | Yes (JSON-LD) |
+| Position | 71 | 9 | On the list row, not the page | Yes (JSON-LD `geo`) |
+| Hours | 67 | Not read | Not read | Not read |
+| Budget | 71 | 0 | On some list rows | Price range (JSON-LD) |
+| Photos | 71 | 9 | 7 | Yes (JSON-LD + `og:image`, up to 8) |
+| Rating and reviews | 70 | None used | None used | Yes, its own scale (not ranked) |
+| **Courses** | **21** | **9** | **3** | **Yes (`ReservableItemsSearchPlans`, with cancel policy)** |
+| Takes online booking | 44 | Yes, with login | Yes, as a guest | Yes, with login |
+| Seat times for a day | Yes | Open days only | Yes | Yes (`GetTimes`) |
+| Time to read one restaurant | Not measured here | 3.2-5.4 s, three requests | 1.0-3.5 s, one request | Public detail + GraphQL plans/times |
 
 What follows from this:
 
@@ -116,13 +119,13 @@ Offer
 | Data | Kind | Order | When they disagree |
 | --- | --- | --- | --- |
 | Name | Fact | Main platform's original name | Keep the main one; others are used only for matching |
-| Address, phone, access | Fact | Tabelog, Hot Pepper, TableCheck | Keep the first. A different phone is normal: booking sites publish forwarding numbers |
-| Position | Fact | Tabelog, Hot Pepper, TableCheck | Over 300 m apart is not a match at all |
+| Address, phone, access | Fact | Tabelog, Ikyu, Hot Pepper, TableCheck | Keep the first. A different phone is normal: booking sites publish forwarding numbers |
+| Position | Fact | Tabelog, Ikyu, Hot Pepper, TableCheck | Over 300 m apart is not a match at all |
 | Hours, closing days | Fact | Tabelog only for now | Not filled: a wrong closing day sends someone to a shut door |
-| Budget | Fact | Tabelog, TableCheck | Keep the first. Lunch and dinner are separate facts |
+| Budget | Fact | Tabelog, TableCheck, Ikyu | Keep the first. Lunch and dinner are separate facts |
 | Cuisine | Fact | Main platform | Others are evidence for Muse, not a replacement |
 | Photos | Fact, as one set | First platform with five | Never mixed; the source is kept for credit |
-| Rating, reviews | Not joined | Tabelog | Others are not shown |
+| Rating, reviews | Not joined | Tabelog (Ikyu shown under its own name if read) | Never averaged or converted |
 | Courses, menu, price | Offer | All, side by side | Both kept. The same dish is not joined across platforms |
 | Seats | Offer | All, side by side | Both kept: full on one and free on another is useful |
 | Card, deposit, cancellation | Offer | The platform that takes the booking | Never copied to another platform's offer |
