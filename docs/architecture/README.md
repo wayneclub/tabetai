@@ -58,9 +58,8 @@ catches its own errors hides a limit from this wrapper. Read a part that may
 fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.
 
-One command uses one provider. Filling a venue from several providers needs a
-shared venue format with a source per field and a verified match by phone,
-address and position. That is not built.
+One command uses one provider. Searching several together is proposed in
+[Multi-provider search plan](multi-provider-search.md) and is not built.
 
 ## Add a feature or a host
 

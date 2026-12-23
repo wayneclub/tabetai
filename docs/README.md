@@ -6,6 +6,7 @@
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
 - [Japanese food understanding](architecture/food-understanding.md): proposed knowledge structure, evidence sources, reasoning contracts, and implementation plan.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
+- [Multi-provider search plan](architecture/multi-provider-search.md): proposed combined search, data flow, matching and stages.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Development](development/README.md): naming, tests, and documentation rules.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
