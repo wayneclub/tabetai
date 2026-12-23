@@ -178,8 +178,8 @@ class TransportTest(unittest.TestCase):
         client.close()
 
     def test_ttl_treats_canonical_area_list_as_search_list(self):
-        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?SrtT=rt"), 300.0)
-        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/rstLst/?SrtT=rt"), 300.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?SrtT=rt"), 3600.0)
+        self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/rstLst/?SrtT=rt"), 3600.0)
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/"), 12 * 3600.0)
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/party/"), 12 * 3600.0)
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?svd=20261223&vac_net=1"), 90.0)

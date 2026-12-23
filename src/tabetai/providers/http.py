@@ -8,7 +8,7 @@ per host (keep-alive), identical in-flight requests are de-duplicated
 disk with a TTL that depends on how volatile the page is:
 
 - availability / vacancy-filtered search: 90 seconds
-- plain search lists: 5 minutes
+- plain search lists: 1 hour (rating order, no seats)
 - restaurant detail / courses / menu / reviews / photos: 12 hours
 
 Only public, unauthenticated GET pages are cached.  Errors and
@@ -57,10 +57,10 @@ def _ttl_for(url):
     if "svd=" in url or "vac_net" in url:
         return 90.0            # availability: volatile
     if "/rstLst" in url:
-        return 300.0           # search list (legacy /rstLst/ path)
+        return 3600.0          # search list (legacy /rstLst/ path)
     path = urlsplit(url).path
     if path.startswith(("/tw/", "/en/", "/kr/", "/cn/", "/th/")) and not _DETAIL_PATH.search(path):
-        return 300.0           # canonical area search list (e.g. /tw/tokyo/A1301/A130101/)
+        return 3600.0          # canonical area search list (e.g. /tw/tokyo/A1301/A130101/)
     return 12 * 3600.0         # detail/courses/menu/reviews/photos
 
 
