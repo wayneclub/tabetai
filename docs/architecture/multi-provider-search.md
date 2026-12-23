@@ -143,11 +143,11 @@ numbers from the stage 0 count.
 | | Tabelog | TableCheck | Ikyu | Hot Pepper (web) |
 | --- | --- | --- | --- | --- |
 | Name | yes | yes, several languages | yes | yes |
-| Rating, reviews | yes | no | yes, its own scale | no |
-| Area, cuisine | yes | yes | no | no |
-| Budget | yes | yes | dinner range | no |
+| Rating, reviews | yes | no | yes, its own scale (`/api/v2/restaurants` & detail) | yes, in detail (`JSON-LD`) |
+| Area, cuisine | yes | yes | yes (`/api/v2/restaurants` & detail) | yes |
+| Budget | yes | yes | lunch & dinner (`/api/v2/restaurants` & detail) | in detail |
 | Position in the search row | no | yes | no | no |
-| Phone, position in detail | yes | partner API or session only | yes | yes |
+| Phone, position in detail | yes | partner API or session only | yes (phone also in `/api/v2/restaurants`) | yes |
 | Seats | times | times | times | day only |
 
 Consequences:
@@ -156,6 +156,20 @@ Consequences:
   detail read. Before Muse chooses they carry a name and little else.
 - TableCheck gives phone and address only through the partner API or a signed-in
   session. On the public route, match with the search row's position and name.
+
+## Search filters supported per provider
+
+`SearchQuery` (`src/tabetai/ports/catalog.py`) and `tabetai search` accept these parameters across providers:
+
+| Filter / parameter | Tabelog | TableCheck | Hot Pepper | Ikyu |
+| --- | --- | --- | --- | --- |
+| Area & genre (`--area`, `--genre`) | Path + `genre_name` | `lat`/`lon`/`radius_km` + `cuisine` | `SA`/`MA`/`SMA` + Japanese word / `G001`..`G017` | Text `q` or `coordinate`/`radius` + genre filter |
+| Keyword (`--keyword`) | `sw` | Hit text/tag filter | `FWT` | `q` / `keyword` + hit filter |
+| Paging (`start_page`) | `PG` | `offset` | `bgn{page}/` (directory pages) | `from`/`to` (`/api/v2/restaurants`) |
+| Vacancy (`--vacancy-date`, `--vacancy-time`, `--people`) | `svd`/`svt`/`svps` | `party_size` + slots | `RDT`/`RTM`/`RPN` + `ajaxCalendar` | `visitDate`/`visitorsCount` + GraphQL `GetTimes` |
+| Budget (`--max-lunch-budget`, `--budget-min`, `--budget-max`, `--meal`) | Post-filter | Post-filter | `CBF`/`CBT`/`SLB` | `lowerBoundPrice`/`upperBoundPrice` |
+| Seating & rules (`--private-room`, `--non-smoking`, `--counter`, `--kid-friendly`, `--ayce-food`, `--ayce-drink`, `--card-accepted`, `--scene`) | Post-enrichment scoring/notes | Post-enrichment tags | `SMK`, `FCS` (`U002`/`U003`/`U004`/`U033`/`U012`), `SIT` (`sit1`..`sit10`) | `seatTypes`, `smokingAllowed`, `childUses`, `freeFlow`, `buffet`, `cardPaymentAvailable`, `sceneFeatureIds` |
+| Sort (`--sort`) | `SrtT=rt` / `low_price` | `sort=distance` / `low_price` | Default order | `sortOrder` (`REVIEW`/`LOW_PRICE`/`DISTANCE`/`RECOMMEND`) |
 
 ## Languages supported by each provider
 
@@ -193,7 +207,7 @@ a route its owner allows. Today:
 | Tabelog | Public pages, paced | Unchanged |
 | Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API or written permission |
 | TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
-| Ikyu | Public `/api/v2/t/suggestions`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API or written permission |
+| Ikyu | Public `/api/v2/t/suggestions`, `/api/v2/restaurants`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API or written permission |
 
 A source without an allowed route is reported as `not_connected`. No shared key goes in Git or in the skill.
 
