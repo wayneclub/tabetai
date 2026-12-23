@@ -251,6 +251,20 @@ class SparesTest(PassCase):
         self.assertNotIn(13, read)
         self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 13"])
 
+    def test_host_answers_at_once_only_when_nothing_needs_judging(self):
+        def task(**options):
+            host = Host(lambda d: list(range(d["count"])))
+            self.run_pass(host, **options)
+            return host.asked["decision"]["task"]
+
+        self.assertTrue(task().endswith(card_assist.AT_ONCE))
+        self.assertNotIn(card_assist.AT_ONCE, task(allergy="shrimp"))
+        # Nine matches cannot fill ten places, so the host has to look at the rest.
+        self.assertNotIn(card_assist.AT_ONCE, task(rows=[
+            {**base.row(i), **({} if i < 10 else {"area_genre": "Ueno Station 100m / Dorayaki"})} for i in range(1, 21)]))
+        skill = (Path(__file__).resolve().parents[1] / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("If `task` says to send at once", skill)
+
     def test_unclear_cuisine_is_settled_by_dishes(self):
         rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), name="阿吽", area_genre="湯島站 1m / 担担麵")]
         host = Host(lambda d: [8, 0, 1, 2, 3, 4, 5])

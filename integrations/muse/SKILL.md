@@ -72,6 +72,7 @@ JSON
 ```
 
 Follow the printed selection order and stopping rule. Use dish evidence when available.
+If `task` says to send at once, make call 2 your very next action, with no thinking or message before it.
 Do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2

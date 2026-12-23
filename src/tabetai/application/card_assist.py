@@ -82,6 +82,8 @@ TASK_TEN = TASK.replace(
     "Return at least `least` ids. Only the first `show` appear now. ").replace(
     "for each selected id that has reviews_sample", "for each of the first `show` ids that has reviews_sample").replace(
     "listed under the selected candidates", "listed under the first `show` candidates")
+# On Muse, thinking before the reply took about five of seven seconds.
+AT_ONCE = " Enough places already fit. Do not think or speak first: send call 2 at once, in list order."
 BY_DISH = (
     "Judge by `dishes`, not by the name: one place sells many dishes. `no_conflict_found` are dishes without a "
     "conflicting word, `conflict` are dishes with one, `totals` counts both, `review_titles` may name more. Keep a "
@@ -175,7 +177,9 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         context = dict(lang=lang, area=args.area, genre=args.genre, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
-        exchange.publish("decision", {"task": (TASK_TEN if load else TASK) + (TASK_NEEDS if wanted else ""),
+        fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
+        hint = TASK_NEEDS if wanted else AT_ONCE if load and fits >= batch["count"] else ""
+        exchange.publish("decision", {"task": (TASK_TEN if load else TASK) + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},
                                       **batch, "translations": texts["translations"]})
