@@ -175,7 +175,29 @@ def booking_check(args):
         locale = "tw"
     people = getattr(args, "people", 2) or 2
     plan_id = getattr(args, "plan_id", None)
-    slots = vacancy_slots(rst_id, args.date, people, locale, plan_id)
+
+    def unknown(state, reason):
+        return {
+            "rst_id": rst_id,
+            "date": args.date,
+            "people": people,
+            "time": getattr(args, "time", None),
+            "plan_id": plan_id,
+            "slots": [],
+            "slot_available": None,
+            "availability_status": state,
+            "reason": reason,
+            "form_url": None,
+        }
+
+    if getattr(args, "online_booking", None) is False and not plan_id:
+        return unknown("unsupported", "reservation_policy_excludes_booking")
+    try:
+        slots = vacancy_slots(rst_id, args.date, people, locale, plan_id)
+    except HTTPError as error:
+        if error.code != 400:
+            raise
+        return unknown("failed", "calendar_http_400")
     wanted = getattr(args, "time", None)
     slot = next((s for s in slots if s["time"] == wanted), None) if wanted else None
     result = {
@@ -192,11 +214,15 @@ def booking_check(args):
     if feedback:
         result["large_party"] = feedback
     if slot and slot.get("form_url"):
-        cookie = _cookie_header(getattr(args, "cookie_file", None),
-                                cookie_stdin=getattr(args, "cookie_stdin",
-                                                     False))
+        cookie = _cookie_header(
+            getattr(args, "cookie_file", None), cookie_stdin=getattr(args, "cookie_stdin", False)
+        )
         result["form"] = form_precheck(slot["form_url"], cookie or None)
     elif wanted:
-        result["nearby_dates"] = [d for d in vacancy_dates(
-            rst_id, locale, plan_id) if d["available"]][:7]
+        try:
+            result["nearby_dates"] = [d for d in vacancy_dates(rst_id, locale, plan_id) if d["available"]][:7]
+        except HTTPError as error:
+            if error.code != 400:
+                raise
+            result["read_failed"] = ["nearby_dates"]
     return result

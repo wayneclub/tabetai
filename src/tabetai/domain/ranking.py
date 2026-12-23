@@ -197,6 +197,10 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     parts["reviews_log"] = _clamp01(math.log10(1 + (r.get("reviews") or 0)) / math.log10(1001))
     recent = [x["rating"] for x in (info.get("reviews_recent") or []) if x.get("rating")]
     parts["recent_reviews"] = _clamp01((sum(recent)/len(recent) - 2.5) / 2) if recent else 0.5
+    if evidence := r.get("reputation"):
+        parts.update(bayes_rating=evidence["quality"], reviews_log=evidence["volume"])
+        if r.get("unrated"):
+            parts["recent_reviews"] = 0.5
     p = price if price is not None else _meal_budget_low(r, _query_meal(args))
     prices = ctx.get("prices") or []
     if p and prices:

@@ -78,9 +78,9 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
             except (OSError, ValueError):
                 failures.append(genre or "area")
     # Keep direct matches found on any list. Preserve primary slot evidence.
-    seen = {r.get("id") or r["url"] for r in rows}
+    seen = {(r.get("provider"), r.get("id") or r["url"]) for r in rows}
     for row in local:
-        key = row.get("id") or row["url"]
+        key = (row.get("provider"), row.get("id") or row["url"])
         if key not in seen and intent.matches(row):
             rows.append(row)
             seen.add(key)
@@ -96,10 +96,10 @@ def choose_batch(primary, alternatives, limit, intent, selector, show=None, leas
     With `show`, the host ranks up to `limit`, at least `least`, and the first
     `show` appear at once."""
     rows, seen, batch = [], set(), []
-    fields = ("name", "area_genre", "rating", "reviews", "budget_lunch", "budget_dinner",
+    fields = ("name", "area_genre", "rating", "reviews", "provider", "reputation", "budget_lunch", "budget_dinner",
               "available_times", "category_evidence", "over_budget", "award")
     for row in primary + alternatives:
-        key = row.get("id") or row["url"]
+        key = (row.get("provider"), row.get("id") or row["url"])
         if key in seen:
             continue
         seen.add(key)

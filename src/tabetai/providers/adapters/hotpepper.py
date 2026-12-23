@@ -1,18 +1,18 @@
 """Read-only Hot Pepper Gourmet provider (public web/CDP)."""
-from datetime import datetime, timezone
-import html as htmlmod
 import json
 import re
 import urllib.parse
 
-from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.values import clean_html as _clean, large_party_feedback, utc_now_iso as _utc_now_iso
-from tabetai.providers.transport import browser_http
-from tabetai.providers.transport.cooldown import optional
+from tabetai.domain.values import clean_html as _clean
+from tabetai.domain.values import large_party_feedback
+from tabetai.domain.values import utc_now_iso as _utc_now_iso
+from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.geography.places import locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
+from tabetai.providers.transport import browser_http
+from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://www.hotpepper.jp"
 ALLOWED_WEB_HOSTS = {"www.hotpepper.jp", "hotpepper.jp"}
@@ -279,7 +279,8 @@ def parse_calendar(page: str) -> dict[str, str]:
 
 def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     """Parse shop cards from www.hotpepper.jp search / area listing HTML."""
-    page = _results_only(page)
+    # Banner links wrap scripts, whose text is not a shop name.
+    page = re.sub(r"<script\b.*?</script>", "", _results_only(page), flags=re.S | re.I)
     checked_at = _utc_now_iso()
     rows: list[dict] = []
     seen: set[str] = set()
@@ -646,6 +647,10 @@ class HotPepperCatalog:
         genre = _GENRE_PAGES.get(cuisine_id(query.genre))
         if place or ("/" not in code and searched["wider_than_asked"]):
             raise UnsupportedLookupError(f"Hot Pepper has no district page for {query.area!r}.", reason="no_area")
+        if not query.genre and not query.keyword and "/" in code:
+            # The district page itself lists no shops. This is its link to those with online booking.
+            # One page only: broad searches must not start a pagination crawl.
+            return parse_web_search(self._web_fetch(f"{WEB_BASE}/{code}/net1/", query.locale), limit=100), 1
         if not genre or query.keyword:
             raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
         html = self._web_fetch(f"{WEB_BASE}/{code}/{genre}/" + (f"bgn{page}/" if page > 1 else ""), query.locale)
@@ -808,7 +813,7 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     plan_id = getattr(args, "plan_id", None)
     rdt = args.date.replace("-", "")[:8]
-    marks = cat.calendar_marks({"id": sid}, args.date, people)
+    marks, calendar_read = optional(lambda: cat.calendar_marks({"id": sid}, args.date, people), {})
     mark = marks.get(rdt)
     mark_code, mark_meaning = describe_calendar_mark(mark)
     date_available = None if mark_code == "unknown" else mark in ("◎", "○", "△")
@@ -840,11 +845,23 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "date_available": date_available,
         "slots": [],
         "slot_available": False if date_available is False else None,
-        "availability_status": {True: "date_only", False: "unavailable", None: "unknown"}[date_available],
+        "availability_status": {
+            True: "date_only",
+            False: "unavailable",
+            None: "unknown" if calendar_read else "failed",
+        }[date_available],
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
-        **({} if courses_read else {"read_failed": ["courses"]}),
-        "form_url": form_url,
+        **(
+            {
+                "read_failed": [
+                    key for key, ok in (("seats", calendar_read), ("courses", courses_read)) if not ok
+                ]
+            }
+            if not (calendar_read and courses_read)
+            else {}
+        ),
+        "form_url": form_url if calendar_read else f"{WEB_BASE}/str{sid}/",
         "form": {
             "plans": course_list,
             "reserve_limits": [c["reserve_limit"] for c in course_list if c.get("reserve_limit")],

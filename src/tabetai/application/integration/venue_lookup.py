@@ -1,6 +1,6 @@
 """Confirm a venue across catalogs without mixing offers or replacing source URLs."""
 
-from tabetai.domain.venue import same_place, similar_name
+from tabetai.domain.venue import related_names, same_place
 
 
 def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_geo_only=False):
@@ -14,7 +14,7 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
             continue
         if missing_geo_only and row.get("geo"):
             continue
-        if similar_name(row.get("name"), target.get("name")):
+        if related_names(row, target):
             possible.append(row)
 
     identity = getattr(catalog, "identity", None)
@@ -36,3 +36,20 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
             if same_place(target, resolved) is True:
                 return resolved
     return None
+
+
+def linked_match(target, catalog, url, locale):
+    """A directory link is a candidate. Validate the seller's own page before checking seats."""
+    expected = catalog.restaurant_id(url)
+    if not expected:
+        return None
+    identity = getattr(catalog, "identity", None)
+    row = {"url": url, "id": expected}
+    info = identity(row, locale) if callable(identity) else catalog.detail(url, locale)
+    if not info or same_place(target, info) is not True:
+        return None
+    if info.get("id") and str(info["id"]) != str(expected):
+        return None
+    if info.get("url") and catalog.restaurant_id(info["url"]) != expected:
+        return None
+    return {**info, **row}

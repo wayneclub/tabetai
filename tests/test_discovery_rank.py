@@ -1,0 +1,49 @@
+"""Relative quality and diversity are independent of registered seller names."""
+import sys
+from pathlib import Path
+from unittest import TestCase
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai.domain.discovery_rank import diversify, reputation
+
+
+class DiscoveryRankTest(TestCase):
+    def test_different_scales_ties_and_small_samples(self):
+        rows = [
+            dict(provider=p, rating=offset+grade, reviews=100)
+            for p,offset in [("one",0),("two",1)]
+            for grade in [2,2,3,3,3,3,4,4]
+        ]
+        reputation(rows, "one")
+        quality=[r["reputation"]["quality"] for r in rows]
+        self.assertEqual(quality[:8],quality[8:])
+        self.assertEqual(quality[0],quality[1])
+        self.assertGreater(quality[7],quality[0])
+        self.assertLess(quality[7],1)
+        rare=[dict(provider="new",source_rating=5,source_reviews=1),{}]
+        reputation(rare,"primary")
+        self.assertEqual(rare[0]["reputation"]["quality"],.5)
+        self.assertEqual(rare[1]["reputation"]["volume"],.5)
+
+    def test_reviews_reduce_uncertainty_and_saturate(self):
+        rows=[dict(rating=4,reviews=v) for v in (1,100,1000,5000)]+[dict(rating=3,reviews=100)]*4
+        reputation(rows,"source")
+        self.assertGreater(rows[1]["reputation"]["quality"],rows[0]["reputation"]["quality"])
+        self.assertEqual(rows[2]["reputation"]["volume"],rows[3]["reputation"]["volume"])
+
+    def test_every_source_competes_without_turns_or_reserved_places(self):
+        def ordered(values):
+            rows=[dict(provider=name,score=score,tier=tier) for name,score,tier in values]
+            reputation(rows,"primary")
+            return [r["provider"] for r in diversify(rows,lambda r:r,lambda r:r["score"],lambda r:r["tier"],5)]
+        values=[("a",99,0),("a",95,0),("b",70,0),("new",83,0),("c",71,0),("d",100,1)]
+        self.assertEqual(ordered(values),["a","a","new","c","b","d"])
+        self.assertEqual(ordered([("a",90,0)]*5+[("new",55,0)])[:5],["a"]*5)
+        for name in ("tablecheck","hotpepper","ikyu","unknown"):
+            self.assertIn(name,ordered([("a",75,0)]*5+[(name,74,0)])[:5])
+
+    def test_similar_quality_prefers_another_cuisine(self):
+        rows=[dict(area_genre="駅 / "+genre) for genre in ["焼肉","焼肉","鮨"]]
+        reputation(rows,"a")
+        result=diversify(rows,lambda r:r,lambda r:70,lambda r:0,3)
+        self.assertIs(result[1],rows[2])

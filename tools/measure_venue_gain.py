@@ -13,29 +13,48 @@ def measure(samples):
         if not key.startswith("tabelog:"):
             continue
         entry = venues.setdefault(
-            key, {"city": city, "days": set(), "matched": False, "courses": False, "seats": False}
+            key,
+            {
+                "city": city,
+                "days": set(),
+                "matched": False,
+                "primary_courses": set(),
+                "secondary_courses": set(),
+                "seats": False,
+                "other_exact": False,
+            },
         )
         entry["days"].add(day)
         offers = {o["provider"]: o for o in venue["offers"]}
         main = offers.pop("tabelog", None)
         if not main:
             continue
-        entry["matched"] |= len(venue["sources"]) > 1
+        entry["matched"] |= any(
+            p != "tabelog" and source["state"] == "ok" for p, source in venue["sources"].items()
+        )
 
         def course(offer):
             return any(c.get("name") and not c.get("seat_only") for c in offer.get("courses", []))
 
-        if not course(main) and "courses" not in main.get("read_failed", []):
-            entry["courses"] |= any(course(o) for o in offers.values())
+        # Join the card and booking read for the same day before counting a gap.
+        if course(main) or "courses" in main.get("read_failed", []):
+            entry["primary_courses"].add(day)
+        if any(course(o) for o in offers.values()):
+            entry["secondary_courses"].add(day)
 
         def exact(offer):
             return offer["seats"]["state"] == "exact_available"
 
-        if not exact(main):
-            entry["seats"] |= any(exact(o) for o in offers.values())
+        if any(exact(o) for o in offers.values()):
+            if main["seats"]["state"] in ("nearby_available", "unavailable"):
+                entry["seats"] = True
+            elif not exact(main):
+                entry["other_exact"] = True
     n = len(venues)
     cities = len({v["city"] for v in venues.values()})
     days = len({day for v in venues.values() for day in v["days"]})
+    for entry in venues.values():
+        entry["courses"] = bool(entry["secondary_courses"] - entry["primary_courses"])
     gains = sum(v["courses"] or v["seats"] for v in venues.values())
     ready = n >= 50 and cities >= 5 and days >= 2
     return {
@@ -45,6 +64,7 @@ def measure(samples):
         "matched": sum(v["matched"] for v in venues.values()),
         "gained_courses": sum(v["courses"] for v in venues.values()),
         "gained_seats": sum(v["seats"] for v in venues.values()),
+        "other_exact_main_unknown": sum(v["other_exact"] and not v["seats"] for v in venues.values()),
         "gained_either": gains,
         "fraction": gains / n if n else None,
         "decision": "insufficient" if not ready else "stop" if gains * 10 < n else "review",

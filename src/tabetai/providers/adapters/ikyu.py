@@ -1,17 +1,20 @@
 """Read-only Ikyu (restaurant.ikyu.com) provider: search, detail, courses/plans, and availability."""
-from dataclasses import replace
-from datetime import date, datetime, timedelta, timezone
 import html as htmlmod
 import json
 import re
 import urllib.parse
+from dataclasses import replace
+from datetime import date, timedelta
 
-from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import japanese_word
-from tabetai.domain.values import clean_html as _clean, large_party_feedback, utc_now_iso as _utc_now_iso
+from tabetai.domain.values import clean_html as _clean
+from tabetai.domain.values import large_party_feedback
+from tabetai.domain.values import utc_now_iso as _utc_now_iso
+from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.geography.places import locate
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
-from tabetai.providers.geography.places import locate
+from tabetai.providers.transport.errors import status_error
 
 BASE = "https://restaurant.ikyu.com"
 ALLOWED_HOSTS = {"restaurant.ikyu.com"}
@@ -347,7 +350,7 @@ def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = No
         body=json.dumps({"query": query, "variables": variables}),
     )
     if status >= 400:
-        raise OSError(f"Ikyu GraphQL HTTP {status}")
+        raise status_error(GRAPHQL_URL, status, "Ikyu GraphQL failed")
     return json.loads(text) if text.strip() else {}
 
 
@@ -357,7 +360,7 @@ def fetch_suggestions(query_text: str) -> dict:
     url = f"{BASE}/api/v2/t/suggestions?{urllib.parse.urlencode({'q': query_text})}"
     status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
     if status >= 400:
-        raise OSError(f"Ikyu suggestions HTTP {status}")
+        raise status_error(url, status, "Ikyu suggestions failed")
     return json.loads(text) if text.strip() else {}
 
 
@@ -372,7 +375,7 @@ def fetch_restaurants(input_data: dict, *, start: int = 0, end: int = 20) -> dic
     url = f"{BASE}/api/v2/restaurants?{qs}"
     status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
     if status >= 400:
-        raise OSError(f"Ikyu restaurants HTTP {status}")
+        raise status_error(url, status, "Ikyu restaurants failed")
     return json.loads(text) if text.strip() else {}
 
 
@@ -513,6 +516,11 @@ def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
         "checked_at": _utc_now_iso(),
         "_directory_only": True,
     }
+
+    # Structured data may append a phonetic reading to the actual shop name.
+    heading = re.search(r"""<h1\b[^>]*\bitemprop=["']name["'][^>]*>(.*?)</h1>""", page, re.I | re.S)
+    if heading and (label := _clean(heading[1])):
+        info["name_ja"] = label
 
     for m in re.finditer(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', page, re.S | re.I):
         try:
@@ -694,6 +702,8 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
             "meal_period": first_plan.get("mealPeriod"),
             "price": price_str,
             "price_num": amount,
+            "price_jpy": amount,
+            "meal": str(first_plan.get("mealPeriod") or "").lower() or None,
             "cancel_policy": _format_cancel_policy(first_plan.get("cancelPolicy")),
             "request_reservation": bool(first_plan.get("isRequestReservation")),
             "url": f"{BASE}/{restaurant_id}/plans/{pid}/" if pid and restaurant_id else canonical_url(restaurant_id),
@@ -706,6 +716,7 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
         pid = str(plan.get("planId") or "").strip() or None
         seat_only.append({
             "plan_id": pid,
+            "seat_only": True,
             "name": _clean(plan.get("name")) or "席のみ予約",
             "description": _clean(plan.get("description")) or None,
             "meal_period": plan.get("mealPeriod"),
@@ -956,11 +967,77 @@ class IkyuCatalog:
         return parse_plans(payload, vid)
 
     def listing(self, query: SearchQuery) -> list[dict]:
-        """One request for a combined search using Ikyu keyword suggestions.
+        """Use local directory listings when available. Suggestions lack area evidence."""
+        query = replace(query, vacancy_date=None, vacancy_time=None)
+        place = locate(query.area) if query.area else None
+        if not self._restaurants or not (place and place.point):
+            return self.search(query)
+        params = _build_restaurants_input(query)
+        params["radius"] = 1
+        response = self._restaurants(params, start=0, end=20)
+        checked = _utc_now_iso()
+        rows = []
+        for edge in ((response or {}).get("searchRestaurants") or {}).get("edges") or []:
+            row = _normalize_restaurant_edge(edge, query, checked)
+            if row:
+                row.pop("_desc", None)
+                rows.append(row)
+        return rows[:query.limit]
 
-        They name no district or cuisine, so ``area_genre`` stays empty: such a place can
-        only add a booking page to a restaurant it is proven to match."""
-        return self.search(replace(query, vacancy_date=None, vacancy_time=None))
+    def _suggested_rows(self, term, query, limit):
+        rows = []
+        payload = self._suggestions(term)
+        checked_at = _utc_now_iso()
+        for item in (payload or {}).get("restaurants") or []:
+            if not isinstance(item, dict):
+                continue
+            vid = str(item.get("restaurantId") or "").strip()
+            name = _clean(item.get("name"))
+            if not vid or not name:
+                continue
+            canon = canonical_url(vid)
+            rows.append({
+                "provider": "ikyu",
+                "id": vid,
+                "provider_id": f"ikyu:{vid}",
+                "name": name,
+                "url": canon,
+                "booking_url": booking_url(vid, query.locale, date=query.vacancy_date, time=query.vacancy_time, people=query.people),
+                "area_genre": None,
+                "rating": None,
+                "reviews": None,
+                "budget_lunch": None,
+                "budget_dinner": None,
+                "budget_lunch_low": None,
+                "available_times": [],
+                "online_booking": True,
+                "checked_at": checked_at,
+                "hero_photo_url": None,
+                "hero_photo_urls": [],
+            })
+            if len(rows) >= limit:
+                break
+        return rows
+
+    def venue_candidates(self, target, query):
+        # Suggestions accept a name, not concatenated district + translated name.
+        from tabetai.domain.venue import names, related_names
+
+        rows = {}
+        for term in names(target)[:2]:
+            if not term:
+                continue
+            candidates = (
+                self._suggested_rows(term, query, query.limit)
+                if self._suggestions
+                else self.search(replace(query, area=None, keyword=term))
+            )
+            for row in candidates:
+                if related_names(target, row):
+                    rows[row["url"]] = row
+            if rows:
+                break
+        return list(rows.values())[:query.limit]
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Identity and reusable facts from the restaurant page alone, to prove a match."""
@@ -1008,37 +1085,7 @@ class IkyuCatalog:
                 if len(rows) >= limit:
                     break
         if not rows and not has_filters and terms and self._suggestions:
-            payload = self._suggestions(" ".join(terms))
-            checked_at = _utc_now_iso()
-            for item in (payload or {}).get("restaurants") or []:
-                if not isinstance(item, dict):
-                    continue
-                vid = str(item.get("restaurantId") or "").strip()
-                name = _clean(item.get("name"))
-                if not vid or not name:
-                    continue
-                canon = canonical_url(vid)
-                rows.append({
-                    "provider": "ikyu",
-                    "id": vid,
-                    "provider_id": f"ikyu:{vid}",
-                    "name": name,
-                    "url": canon,
-                    "booking_url": booking_url(vid, query.locale, date=query.vacancy_date, time=query.vacancy_time, people=query.people),
-                    "area_genre": None,
-                    "rating": None,
-                    "reviews": None,
-                    "budget_lunch": None,
-                    "budget_dinner": None,
-                    "budget_lunch_low": None,
-                    "available_times": [],
-                    "online_booking": True,
-                    "checked_at": checked_at,
-                    "hero_photo_url": None,
-                    "hero_photo_urls": [],
-                })
-                if len(rows) >= limit:
-                    break
+            rows = self._suggested_rows(" ".join(terms), query, limit)
         if not rows:
             params: dict[str, str] = {}
             if terms:

@@ -11,10 +11,11 @@ from threading import Condition, Thread
 
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue import same_place, similar_name
+from tabetai.domain.venue import same_place
 
 ROW_READS = {
     "enrich_shortlist",
+    "enrich_for_ranking",
     "enrich",
     "gallery",
     "availability_slots",
@@ -29,7 +30,6 @@ WITH_DETAIL = {
 }  # other providers return these with the detail page
 SHORT_LIST_S = 1.5
 ALONE_S = 5.0
-NEW_PLACES = 10
 MOST_PAGES = 10  # of one provider's list, for one search
 PAGE_GAP_S = 1.0  # leaves the provider free for the chosen restaurants
 
@@ -115,28 +115,31 @@ class OtherSources:
         with self._changed:  # Published lists are replaced, never extended in place.
             return [(name, self._rows.get(name, ())) for name in self._catalogs]
 
-    def _listed(self):
-        return [row for _, rows in self._snapshot() for row in rows]
+    def lists_times(self, name):
+        """Whether this provider can confirm a requested time before booking."""
+        catalog = self._catalogs.get(name)
+        return callable(getattr(catalog, "availability_slots", None)) and getattr(catalog, "lists_times", True)
 
-    def new_places(self, listed, skip=(), *, short=False):
+    def _listed(self):
+        return (row for _, rows in self._snapshot() for row in rows)
+
+    def new_places(self, listed, skip=(), *, short=False, limit=None):
         """Restaurants that are not in `listed` and were not shown before."""
         if short:
             self.arrived(SHORT_LIST_S)
 
-        def duplicate(candidate, known):
-            match = same_place(candidate, known)
-            return match if match is not None else similar_name(candidate["name"], known["name"])
-
+        seen = set(skip)
+        seen.update(r.get("url") for r in listed)
         new = []
         for row in self._listed():
-            # A similar name is left out too: the user already sees that one.
-            # Without a district and cuisine on the list, nothing says it fits.
+            # A possible duplicate remains independent until the identity check succeeds.
             if (
                 row.get("area_genre")
-                and row["url"] not in skip
-                and not any(duplicate(row, known) for known in [*listed, *new])
+                and row["url"] not in seen
+                and not any(same_place(row, known) is True for known in [*listed, *new])
             ):
-                # Only the primary rating scale participates in selection.
+                seen.add(row["url"])
+                # Preserve raw seller values separately from the primary rating scale.
                 new.append(
                     {
                         **row,
@@ -148,9 +151,19 @@ class OtherSources:
                         "reviews": None,
                     }
                 )
-                if len(new) == NEW_PLACES:
+                if len(new) == limit:
                     break
         return new
+
+    def preview(self, listed, skip=()):
+        """Independent directory suggestions, separate from ranked and verified offers."""
+        return {
+            "sources": self.report(),
+            "elsewhere": [
+                {key: row.get(key) for key in ("name", "provider", "url", "area_genre")}
+                for row in self.new_places(listed, skip, limit=3)
+            ],
+        }
 
     def also_on(self, row, info, locale):
         """Booking pages of the same restaurant elsewhere. Only proven matches."""
@@ -163,7 +176,7 @@ class OtherSources:
             "geo": info.get("geo") or row.get("geo"),
             "telephone": info.get("telephone") or row.get("telephone"),
         }
-        for key in ("branch", "floor", "ward"):
+        for key in ("branch", "floor", "ward", "venue_alias", "name_ja", "address"):
             place[key] = info.get(key) or row.get(key)
         matches = []
         for name, rows in self._snapshot():

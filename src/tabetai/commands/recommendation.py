@@ -228,11 +228,7 @@ def _run_recommend(options):
         delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
         delivery["options"] = pick_options(options, rows, delivery["more"])
         if others and "listed" in result:
-            delivery["sources"] = others.report()
-            delivery["elsewhere"] = [
-                {k: r.get(k) for k in ("name", "provider", "url", "area_genre")}
-                for r in others.new_places(result["listed"], getattr(options, "skip_urls", ()))
-            ][:3]
+            delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
         delivery["enriched"] = result["discovery"]["enriched_candidates"]
         delivery["prefetch"] = result.get("regional", {}).get("prefetch")
         blocked = getattr(catalog, "blocked_status", None)

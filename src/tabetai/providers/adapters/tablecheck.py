@@ -1,7 +1,4 @@
 """Read-only TableCheck provider: official booking handoff and authorized API queries."""
-import argparse
-from dataclasses import replace
-from datetime import datetime, timezone
 import html as htmlmod
 import json
 import os
@@ -9,15 +6,25 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import replace
+from datetime import datetime, timezone
 
-from tabetai.ports.catalog import SearchQuery, VenueCatalog
-from tabetai.providers.transport.cooldown import optional
+from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.values import budget_low, clean_html as _clean, filter_budget_range, large_party_feedback, sort_by_low_price, utc_now_iso as _utc_now_iso
+from tabetai.domain.values import clean_html as _clean
+from tabetai.domain.values import (
+    filter_budget_range,
+    large_party_feedback,
+    sort_by_low_price,
+)
+from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import distance_m
+from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.adapters.tablecheck_terms import terms
 from tabetai.providers.geography.places import CAPITALS, PLACES, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
+from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"
@@ -292,13 +299,15 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
                     pass
         mid = id_m.group(1) if id_m else None
         pay_type = pay_m.group(1) if pay_m else None
+        rules = terms(block, name)
         items.append({
             "id": mid,
+            **rules,
             "name": name,
             "type": type_m.group(1) if type_m else None,
             "payment_type": pay_type,
             "requires_card": bool(pay_type and "required" in pay_type.lower()),
-            "meal": course_meal(name),
+            "meal": rules.get("meal") or course_meal(name),
             "price_jpy": price_num or None,
             "summary": _clean(desc_m.group(1)) if desc_m else None,
             "photo_url": img_m.group(1) if img_m else None,
@@ -870,6 +879,15 @@ class TableCheckCatalog:
         return bool(self._api_key or self._use_public_web)
 
     @staticmethod
+    def linked_url(url: str) -> str | None:
+        """Maps can link directly to /<slug>/reserve without the shops prefix."""
+        slug = shop_slug(url)
+        if not slug and is_tablecheck_url(url):
+            match = re.fullmatch(r"/([^/]+)/reserve/?", urllib.parse.urlsplit(url).path)
+            slug = match[1] if match else None
+        return canonical_shop_url(slug)
+
+    @staticmethod
     def restaurant_id(url: str) -> str | None:
         return shop_slug(url)
 
@@ -899,9 +917,25 @@ class TableCheckCatalog:
         }
         return self._request(url, headers, self._timeout)
 
-    def _public_search(self, query: SearchQuery) -> list[dict]:
+    def venue_candidates(self, target, query):
+        from tabetai.domain.venue import related_names
+
+        geo = target.get("geo")
+        if (
+            self._api_key
+            or not self._use_public_web
+            or not (isinstance(geo, dict) and all(geo.get(k) is not None for k in ("lat", "lng")))
+        ):
+            return self.search(query)
+        rows = self._public_search(replace(query, keyword=None, limit=50), centre=geo)
+        return [row for row in rows if related_names(target, row)][: query.limit]
+
+    def _public_search(self, query: SearchQuery, *, centre=None) -> list[dict]:
         checked_at = _utc_now_iso()
-        (lat, lng), self.area_searched = _resolve_coords(query.area)
+        if centre:
+            lat, lng = centre["lat"], centre["lng"]
+        else:
+            (lat, lng), self.area_searched = _resolve_coords(query.area)
         kw = (query.keyword or "").strip().lower()
         params = {
             "queryProfile": "venue-search",
@@ -1233,11 +1267,14 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     reserve_url = booking_url(slug, locale, date=args.date, people=people, menu_item_id=plan_id)
     page = cat._web_fetch(reserve_url, timeout=cat._timeout)
     times = parse_reserve_slots(page)
-    menus = parse_reserve_menus(page, slug=slug, locale=locale)
+    raw_menus = parse_reserve_menus(page, slug=slug, locale=locale)
+    menus = eligible_plans(raw_menus, args.date, wanted, people)
     slots = [
         {
             "time": t,
-            "form_url": booking_url(slug, locale, date=args.date, time=t, people=people, menu_item_id=plan_id),
+            "form_url": booking_url(
+                slug, locale, date=args.date, time=t, people=people, menu_item_id=plan_id
+            ),
         }
         for t in times
     ]
@@ -1256,9 +1293,11 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "slot_available": bool(matched) if wanted and _times_shown(page) else None,
         "times_status": "shown" if _times_shown(page) else "times_not_shown",
         **({"large_party": feedback} if feedback else {}),
-        "form_url": (matched or {}).get("form_url") or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
+        "form_url": (matched or {}).get("form_url")
+        or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
         "form": {
             "plans": menus,
+            "raw_plan_count": len(raw_menus),
             "requires_card": requires_card,
             "cancel_policy": cancel_rules[0] if cancel_rules else None,
             "login_required": False,

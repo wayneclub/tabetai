@@ -36,7 +36,19 @@ COURSE = (
     "rule",
     "cancel_policy",
     "reserve_limit",
+    "request_reservation",
+    "date_ranges",
+    "unparsed_dates",
+    "min_people",
+    "max_people",
+    "start_time",
+    "end_time",
+    "weekdays",
+    "holidays",
+    "unparsed_days",
 )
+# Confirmed duplicates show the best maintained source first, whichever seller was picked.
+MAINTAINED = {"address": ("tabelog",)}
 STATES = {"ok", "not_read", "failed", "refused", "paused"}
 
 
@@ -155,7 +167,10 @@ def combine(main, others):
         if row.get("diet_evidence"):
             evidence[provider] = _fact(row, row["diet_evidence"])
     for key, order in PRIORITY.items():
-        choices = sorted(usable, key=lambda r: (r is not main, _priority(r, order)))
+        choices = sorted(
+            usable,
+            key=lambda r: (r["provider"] not in MAINTAINED.get(key, ()), r is not main, _priority(r, order)),
+        )
         values = []
         for row in choices:
             if not order and row is not main:

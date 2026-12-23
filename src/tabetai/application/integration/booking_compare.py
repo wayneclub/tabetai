@@ -2,15 +2,17 @@
 
 from argparse import Namespace
 from concurrent.futures import ThreadPoolExecutor
+from time import monotonic
 
 from tabetai.application.integration.records import (
     booking_record,
     plans_from_check,
     record,
 )
-from tabetai.application.integration.venue_lookup import confirmed_match
+from tabetai.application.integration.venue_lookup import confirmed_match, linked_match
+from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue import similar_name
+from tabetai.domain.venue import names, similar_name
 from tabetai.domain.venue_data import combine
 from tabetai.ports.catalog import SearchQuery
 
@@ -21,6 +23,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
+        **{k: checked[k] for k in ("reason", "read_failed") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -43,11 +46,33 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
 
 
 def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None:
-    rows = cat.search(SearchQuery(area=area, keyword=target["name"], locale=locale, limit=5))
+    query = SearchQuery(area=area, keyword=next(iter(names(target)), target["name"]), locale=locale, limit=5)
+    lookup = getattr(cat, "venue_candidates", None)
+    rows = lookup(target, query) if callable(lookup) else cat.search(query)
     return confirmed_match(target, rows, cat, locale, identity_limit=5)
 
 
-def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
+def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
+    """Retry a clean miss only. Retain refusals, partial failures and all direct matches."""
+    main, *others = reads
+    if not lookup or not others or main[1]["status"] != "ok":
+        return reads, None
+    if any(result["status"] != "not_found" for _, result, _, _ in others):
+        return reads, None
+    started = monotonic()
+    try:
+        status, links = lookup(target, area, providers, main[0], primary_url)
+    except Exception:
+        status, links = "failed", {}
+    candidates = [p for p, *_ in others if p in links]
+    if candidates:
+        with ThreadPoolExecutor(max_workers=min(4, len(candidates))) as pool:
+            retries = dict(zip(candidates, pool.map(check, candidates, [links[p] for p in candidates])))
+        reads = [retries.get(row[0], row) for row in reads]
+    return reads, {"status": status, "candidates": candidates, "elapsed_s": round(monotonic() - started, 3)}
+
+
+def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers."""
     if primary not in providers:
         raise ValueError(f"Unknown provider: {primary}")
@@ -87,9 +112,11 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
         }
         primary_url = info.get("url") or picked["url"]
 
-    target.update({key: info[key] for key in ("branch", "ward", "floor") if info.get(key)})
+    target.update(
+        {key: info[key] for key in ("branch", "ward", "floor", "venue_alias", "name_ja") if info.get(key)}
+    )
 
-    def _run_one(pname):
+    def _run_one(pname, link=None):
         cat, check_fn = providers[pname]
         matched = None
         try:
@@ -97,6 +124,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
                 matched = {**info, **target, "url": primary_url}
                 sub = Namespace(
                     url=primary_url,
+                    online_booking=info.get("online_booking"),
                     provider=pname,
                     date=args.date,
                     time=getattr(args, "time", None),
@@ -107,7 +135,11 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
                     cookie_stdin=getattr(args, "cookie_stdin", False),
                 )
             else:
-                matched = _find_match(target, cat, area, locale)
+                matched = (
+                    linked_match(target, cat, link, locale)
+                    if link
+                    else _find_match(target, cat, area, locale)
+                )
                 if not matched:
                     return (
                         pname,
@@ -150,6 +182,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
     ordered = [primary, *(p for p in providers if p != primary)]
     with ThreadPoolExecutor(max_workers=min(len(ordered), 4)) as ex:
         reads = list(ex.map(_run_one, ordered))
+    reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one)
     results, records = {}, {}
     now = utc_now_iso()
     for name, result, matched, checked in reads:
@@ -162,6 +195,10 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
         else:
             source["id"] = source.get("id") or checked.get("id") or checked.get("rst_id")
             source = booking_record(source, checked, args, now)
+            result["raw_plan_count"] = (checked.get("form") or {}).get("raw_plan_count", len(result["plans"]))
+            result["plans"] = eligible_plans(
+                result["plans"], args.date, getattr(args, "time", None), args.people
+            )
             observed = source["seat_observation"]
             result["seats"] = observed
             if observed["state"] in ("not_checked", "failed", "unsupported"):
@@ -176,6 +213,16 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog") -> dict:
     eligible = {"exact_available"} if getattr(args, "time", None) else {"day_available", "exact_available"}
     available = {offer["provider"] for offer in data["offers"] if offer["seats"]["state"] in eligible}
     return {
+        **(
+            {
+                "link_fallback": {
+                    **fallback,
+                    "matched": [p for p in fallback["candidates"] if results[p]["status"] == "ok"],
+                }
+            }
+            if fallback
+            else {}
+        ),
         "venue": {**target, **data},
         "date": args.date,
         "time": getattr(args, "time", None),

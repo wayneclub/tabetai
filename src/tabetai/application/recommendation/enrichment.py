@@ -7,6 +7,7 @@ from typing import Callable
 
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import combined_choice, needs_check, screen
+from tabetai.domain.discovery_rank import diversify
 from tabetai.domain.ranking import (
     _meal_budget_low,
     _pick_course,
@@ -32,6 +33,9 @@ from tabetai.localization.i18n import _lang
 
 from .candidates import Candidates
 from .plan import Run
+
+
+SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
 
 
 @dataclass
@@ -219,7 +223,23 @@ def enrich(run: Run, candidates: Candidates):
         )
         if not batch:
             break
+        if ayce_mode == "any":
+            batch = batch + candidates.probes
         read = _read_candidates(batch)
+        if not combined and not chosen and ayce_mode == "any":
+            # A page that could not be read elsewhere must not take a card from the next place.
+            failed = {r["provider"] for r, info in read if r.get("unrated") and info.get("_enrich_failed")}
+            lost = sum(r.get("unrated", False) and bool(info.get("_enrich_failed")) for r, info in read)
+            tried = {r["url"] for r in batch}
+            spare = [r for r in pool if r["url"] not in tried and r.get("provider") not in failed][:lost]
+            if spare:
+                read_slots(spare)
+                read += _read_candidates(spare)
+        if args.date and not combined and not chosen:
+            # Order by the seat calendars. One that is still loading counts as unconfirmed.
+            deadline = time.monotonic() + SLOT_WAIT_S
+            for r, _ in read:
+                candidates.confirmed_days(r, max(0, deadline - time.monotonic()))
         candidate_count += len(read)
         for r, info in read:
             if direction and not meal_compatible(r, requested_meal, info):
@@ -244,6 +264,19 @@ def enrich(run: Run, candidates: Candidates):
             )
             if not enriched:
                 raise ValueError("None of the remaining places fit what the user can eat")
+    elif not selector and enriched and all(x[0].get("reputation") for x in enriched):
+        enriched = diversify(
+            enriched,
+            lambda x: x[0],
+            lambda x: x[4],
+            lambda x: (
+                bool(x[1].get("_enrich_failed")),
+                plan.budget_rank(x[0]),
+                not cuisine_match(x[0]),
+                bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
+            ),
+            plan.output_count,
+        )
     elif not selector:
         enriched.sort(
             key=lambda x: (

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 
 from tabetai.commands.arguments import parse_args
@@ -130,7 +131,13 @@ def main():
         if getattr(options, "also", None) == "all":
             from tabetai.application.integration.booking_compare import compare_booking
             primary = _provider(options).name
-            return compare_booking(options, providers=registry.booking_sources(), primary=primary)
+
+            lookup = None
+            if os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":
+                from tabetai.providers.google_maps import booking_links
+
+                lookup = booking_links
+            return compare_booking(options, providers=registry.booking_sources(), primary=primary, link_lookup=lookup)
         return _provider(options).booking_check(options)
 
     def _bug_report(options):

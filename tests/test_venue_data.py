@@ -67,6 +67,16 @@ class VenueDataTest(TestCase):
         self.assertNotIn("rating", facts)
         self.assertNotIn("ikyu", str(combine(main, [b, c])))
 
+    def test_a_confirmed_tabelog_address_leads_for_any_picked_seller(self):
+        shown = {"address": "難波中2-4-4"}
+        main, other = place("ikyu", **shown), place("tabelog", address="難波中2-4-17")
+        row, display = card_data(main, shown, [other], ARGS, "tabelog", None)
+        self.assertEqual(display["address"], "難波中2-4-17")
+        conflict = next(c for c in row["venue"]["conflicts"] if c["fact"] == "address")
+        self.assertEqual([v["provider"] for v in conflict["values"]], ["tabelog", "ikyu"])
+        _, alone = card_data(main, shown, [place("demo", address="難波中2-4-17")], ARGS, "tabelog", None)
+        self.assertEqual(alone["address"], "難波中2-4-4")
+
     def test_unproven_and_branch_conflicts_share_nothing(self):
         main = place("tabelog")
         self.assertEqual(

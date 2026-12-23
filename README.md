@@ -52,6 +52,8 @@ Use `recommend --also all` for combined discovery and `booking-check --also all`
 to compare offers for a picked restaurant. Extra course reads require
 `--next-batch --also-courses` on a combined run. Muse handles calendar actions.
 
+With `TABETAI_ALLOW_CHROME=1`, a clean miss on all other sellers triggers a Google Maps reservation-link lookup in a temporary Chrome session. Set `TABETAI_MAPS_FALLBACK=0` to skip that extra wait. This applies only to direct `booking-check --also all` comparisons.
+
 For optional offline food lookup, try `python3 tools/tabetai_cli.py food resolve --allow-draft --term 抹茶`. Draft relationships remain unverified.
 
 ## Limits and privacy

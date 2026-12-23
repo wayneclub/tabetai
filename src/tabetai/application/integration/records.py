@@ -1,9 +1,10 @@
 """Build short-lived source records from existing reads and project safe card fields."""
 
 from tabetai.application.dietary import evidence, needs
+from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue_data import combine, seats
+from tabetai.domain.venue_data import MAINTAINED, combine, seats
 
 
 def record(row, info, provider, args):
@@ -64,7 +65,9 @@ def booking_record(row, checked, args, now):
         **row,
         "offer_checked_at": checked["checked_at"],
         "booking_url": checked.get("form_url") or row.get("booking_url") or row["url"],
-        "courses": plans or row.get("courses"),
+        "courses": eligible_plans(
+            plans or row.get("courses") or [], args.date, getattr(args, "time", None), args.people
+        ),
         "rules": rules,
         "read_failed": checked.get("read_failed") or [],
         "seat_observation": seats(
@@ -94,7 +97,7 @@ def card_data(row, info, matched, args, primary, availability):
     ]
     display = dict(info)
     for key in ("address", "telephone", "access", "geo"):
-        if not display.get(key) and key in data["facts"]:
+        if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
             display[key] = data["facts"][key]["value"]
     return {**row, "also_on": links, "venue": data}, display
 

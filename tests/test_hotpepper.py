@@ -166,6 +166,17 @@ class CombinedListingTest(unittest.TestCase):
         self.assertEqual(asked, ["https://www.hotpepper.jp/SA11/Y015/X045/G013/",
                                  "https://www.hotpepper.jp/SA11/Y015/X045/G013/bgn2/"])
 
+    def test_a_search_without_a_cuisine_reads_one_page_of_bookable_places(self):
+        asked = []
+        page = (
+            '<a href="/strJ000000009/"><script>banner_id[0]="J000000009";</script></a>'
+            '<p class="parentGenreName">和食｜お初天神</p><a href="/strJ000000001/">架空亭</a>1/60ページ'
+        )
+        catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: asked.append(url) or page)
+        rows, last = catalog.listing_page(SearchQuery(area="梅田"), 1)
+        self.assertEqual([(r["name"], r["area_genre"]) for r in rows], [("架空亭", "お初天神 / 和食")])
+        self.assertEqual((last, asked), (1, ["https://www.hotpepper.jp/SA23/Y300/net1/"]))
+
     def test_a_list_without_a_page_count_is_one_page(self):
         catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: WEB_SEARCH_HTML)
         self.assertEqual(catalog.listing_page(SearchQuery(area="上野", genre="ramen"), 1)[1], 1)

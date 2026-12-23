@@ -27,3 +27,28 @@ Adjustments after the sum:
 
 With a budget, places within it come first, then unknown prices and up to double,
 then the rest by how far over they are. None are removed.
+
+## Several platforms
+
+With `--also all`, `domain/discovery_rank.py` compares places from any provider. A new
+provider needs no change here. It applies when another platform adds at least one place
+and the user set no minimum rating or review count.
+
+1. `reputation` replaces the weighted rating and review count. Quality is the place's
+   percentile within its own platform's list, pulled toward 0.5 by `v/(v+100)` and by lists
+   with fewer than eight ratings. No rating is 0.5, neither good nor bad. The other parts keep
+   their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.
+2. Budget, cuisine and the requested time come first, as tiers. Score never crosses a tier.
+3. `diversify` fills the cards one at a time. Each card already taken costs the next one from
+   the same platform 6 points (at most 18) and from the same cuisine 4 (at most 8). A clearly
+   better place still wins, so five cards may all come from one platform.
+
+Other platforms list no seats. With a date, an ordinary run checks the time of the best two
+(`SLOT_PROBES`) next to the detail pages. A confirmed one competes with the Tabelog places that
+have that time. An unconfirmed one stays behind them. When a page elsewhere cannot be read, the
+next place takes its card.
+
+Every ordinary dated run, with one platform or several, reads the seat calendars before the
+final order. A place whose calendar lacks the requested time falls behind those that have it,
+even if its list showed the time. Calendars get one more second after the detail pages
+(`SLOT_WAIT_S`).

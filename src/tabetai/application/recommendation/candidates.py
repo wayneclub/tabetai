@@ -1,6 +1,7 @@
 """Discover and qualify candidates, scheduling speculative reads only for promising rows."""
 
 import time
+from concurrent.futures import TimeoutError as NotReady
 from dataclasses import dataclass
 from typing import Callable
 
@@ -13,6 +14,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
+from tabetai.domain.discovery_rank import diversify, reputation
 from tabetai.domain.ranking import (
     VIEW_BONUS,
     _genre_class,
@@ -38,12 +40,16 @@ from tabetai.ports.catalog import Catalog, SearchQuery
 from .plan import RecommendationPlan, Run
 
 
+SLOT_PROBES = 2  # places elsewhere whose requested time is checked before the final order
+
+
 @dataclass(kw_only=True)
 class Candidates:
     plan: RecommendationPlan
     pool: list
     pool_all: list
     unread: list
+    probes: list
     regional_rows: list
     regional: dict | None
     direction: object
@@ -352,6 +358,32 @@ def discover(run: Run):
     # A local fallback should never displace a qualifying restaurant.
     if threshold_relaxed:
         pool.sort(key=lambda row: quality_band(row) == "local_alternative")
+
+    def mix(rows):
+        if not others or chosen or rating_floor is not None or reviews_floor is not None:
+            return rows
+        extra = others.new_places(pool_all + regional_rows, skipped, short=True)
+        extra = [
+            r
+            for r in extra
+            if not built_around(r, args)
+            and meal_compatible(r, requested_meal)
+            and (combined or not args.genre or cuisine_match(r))
+        ]
+        if not extra:
+            return rows
+        candidates = [dict(r) for r in rows] + sorted(extra, key=lambda r: not r.get("hero_photo_url"))
+        reputation(candidates, primary_name)
+        # Share the comparison price distribution while keeping the original score context intact.
+        ctx.update({k: v for k, v in _score_ctx(candidates, meal).items() if k in ("prices", "price_median")})
+        return diversify(
+            candidates,
+            lambda r: r,
+            lambda r: -list_rank(r),
+            lambda r: (plan.budget_rank(r), not cuisine_match(r), bool(args.date and not matches_slot(r))),
+            max(plan.candidate_count, args.limit + 2),
+        )
+
     selection_time = 0.0
     if direction:
 
@@ -409,14 +441,7 @@ def discover(run: Run):
                         )
                     ]
                     regional["unclear"] = len(unclear)
-                    if others and rating_floor is None:
-                        new = others.new_places(
-                            pool_all + regional_rows, skipped, short=len(pool) < args.limit * 2
-                        )
-                        pool += sorted(
-                            (r for r in new if not built_around(r, args)),
-                            key=lambda r: (plan.budget_rank(r), not r.get("hero_photo_url")),
-                        )
+                pool = mix(pool)
                 if not getattr(args, "all_candidates", False):
                     unread, pool = pool[args.limit + 2 :] if ranks_ten else [], pool[: args.limit + 2]
                 regional["eligible_total"] = len(primary) + len(options)
@@ -437,12 +462,25 @@ def discover(run: Run):
             primary = sorted((r for r in pool if meal_compatible(r, requested_meal)), key=plan.budget_rank)
             pool = list(chosen) if chosen else compose(primary, options, args.limit, accepted)
         regional.update(eligible=len(options), primary_candidates=len(primary))
-        if any(r.get("regional_dish") for r in pool):
+        if any(r.get("regional_dish") for r in pool) and not any(r.get("reputation") for r in pool):
             ctx = _score_ctx(pool_all + options, meal)
+    available_only = bool(getattr(args, "available_only", False))
+    if not selector and not available_only:
+        pool = mix(pool)
+    probes = []
+    if args.date and others and not selector and not chosen and not available_only:
+        # Their lists carry no seats, so an unchecked time would always lose to a listed one.
+        probes = [
+            row
+            for row in pool[plan.candidate_count :]
+            if row.get("unrated")
+            and others.lists_times(row["provider"])
+            and plan.budget_rank(row) == 0
+            and cuisine_match(row)
+        ][:SLOT_PROBES]
     # Tiny vacancy reads overlap the detail pages. They confirm slots that the
     # filtered lists missed, and never turn an empty answer into "sold out".
     slot_reads = {}
-    available_only = bool(getattr(args, "available_only", False))
     filtered_no_vacancy = 0
 
     def read_slots(rows):
@@ -451,10 +489,13 @@ def discover(run: Run):
                 if row.get("id") and row["url"] not in slot_reads:
                     slot_reads[row["url"]] = background.submit(availability, row, args, catalog)
 
-    def confirmed_days(row):
-        """Return the finished vacancy reads and record the target-day slots."""
+    def confirmed_days(row, wait=None):
+        """Return the vacancy reads, at most `wait` seconds from now, and record the target-day slots."""
         future = slot_reads.get(row["url"])
-        days = future.result() if future else None
+        try:
+            days = future.result(wait) if future else None
+        except NotReady:
+            return None
         if days and days[0]["times"]:
             row["available_times"] = days[0]["times"]
         return days
@@ -480,7 +521,7 @@ def discover(run: Run):
         filtered_no_vacancy = len(checked) - len(pool)
         pool = pool[: plan.target_count]
     elif not combined:
-        read_slots(pool[: plan.candidate_count])
+        read_slots(pool[: plan.candidate_count] + probes)
     discovery_elapsed = round(time.monotonic() - _t0 - selection_time, 3)
 
     prefs = _pref_list(args)
@@ -582,6 +623,7 @@ def discover(run: Run):
         pool=pool,
         pool_all=pool_all,
         unread=unread,
+        probes=probes,
         regional_rows=regional_rows,
         regional=regional,
         direction=direction,

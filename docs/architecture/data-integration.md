@@ -72,10 +72,92 @@ does not list those.
    none. A read that failed is "not read", never "none".
 5. **Never mix inside an offer.** Course, price, seats, card rule, cancellation and
    booking link come from the same platform.
-6. **Never average.** Only a Tabelog rating is ranked. Ratings are not converted.
+6. **Never average.** Ratings are not converted or joined. Ranking uses only a place's
+   standing within its own platform. See [Ranking](ranking.md#several-platforms).
 7. **Silence is not proof.** No course seen is not "no courses". No allergen named is
    not "safe".
-8. **The first five are not delayed.** Data that is not ready is left out.
+8. **The wait is bounded.** Lists have until 1.5 s after the start. Later ones are left out.
+
+## Discovery and identity
+
+Each provider can contribute independent restaurants. A listing still needs
+evidence that it fits the search. Skip previously shown URLs and collapse
+confirmed duplicates only. Keep similar names and unresolved addresses as
+separate candidates without sharing offers. Every listed place then competes for
+the cards as described in [Ranking](ranking.md#several-platforms). No platform has
+turns or reserved places. `elsewhere` names up to three that were not chosen. A
+picked restaurant comparison only enriches that restaurant.
+
+## Identifying a picked restaurant
+
+Keep the display name for the user. For lookup, pass the original Japanese
+label (`name_ja` or `venue_alias` where available), then retain other explicit
+spellings for comparison. A detail page can put the two names together.
+Normalize width and punctuation without discarding branch evidence.
+Keep documented cross-script brand readings and equivalent branch spellings
+in `domain/venue_aliases.py`. An identical full name within five metres is the
+same shop even when the last street number differs, unless both phones are known
+and disagree. The Tabelog address is then shown (`MAINTAINED` in
+`domain/venue_data.py`), and `conflicts` keeps every seller's version.
+
+- Equal names within 50 m, or the same named branch within 300 m, can match.
+  Similar names within 300 m need the same normalized Japanese phone number.
+- With missing coordinates, require equal names, a shared phone and a matching
+  Japanese street and three-part block. Unknown address formats supply no proof.
+- A floor range such as 1-2F includes each of its floors.
+- Reject conflicting named branches, wards, floors, other comparable block numbers or
+  a distance above 300 m. Shared hotel switchboards alone prove nothing.
+  Forwarding numbers can differ. Never join by translated name alone.
+- A Google Maps reservation link is a candidate for a seller lookup.
+  A link alone gives no seat, partnership or plan evidence.
+
+A catalog may implement `VenueCandidates.venue_candidates(target, query)`
+to narrow a picked-place search. Return ordinary candidates with stable URLs
+and identity fields. The default uses `search(query)`. All candidates pass
+through the same proof and conflict checks. Keep list discovery separate.
+TableCheck centers a public lookup on the chosen coordinates. Ikyu tries
+at most two names through suggestions without an area prefix. Hot Pepper
+uses its district search. A district-only listing reads one page.
+
+## Optional Google Maps fallback
+
+For an interactive comparison, enable the existing Chrome permission.
+
+```sh
+TABETAI_ALLOW_CHROME=1 python3 tools/tabetai_cli.py booking-check \
+  --url "$RESTAURANT_URL" --area 銀座 --also all --date "$DAY" --people 2 --time 19:00
+```
+
+Set `TABETAI_MAPS_FALLBACK=0` to retain Chrome for other providers while
+skipping Maps. The CLI injects the lookup only for `booking-check --also all`.
+Recommendation, pagination, single-seller checks and background waitlist checks
+never start Maps. A successful primary check and a clean `not_found` from
+every secondary seller are required. Any direct match, provider error or
+refusal skips the extra lookup.
+
+1. `providers/google_maps.py` opens a temporary signed-out Chrome session
+   with the original name and district (address if no district). The query
+   contains no party, date, booking record, cookie or account information.
+   Verify the place using the shared name, phone, address and position rules
+   before reading the direct reservation URL or opening the service selector.
+   No booking form is submitted. Browser startup and cleanup add latency.
+2. Resolve HTTPS hosts via the registry. Use the catalog's `restaurant_id`
+   and optional `linked_url` to normalize deep links. Remove query strings
+   and fragments. Skip ambiguous seller IDs. A conflicting primary ID vetoes
+   the menu. Adding a seller requires no new branch in search or comparison.
+3. `application/integration/venue_lookup.linked_match` checks the seller
+   page identity and ID before the normal seller check. Every offer still
+   belongs to its own platform. Unsupported sellers are excluded.
+4. `link_fallback` appears only on attempts. It reports `status`, candidate
+   and matched provider names, and `elapsed_s` including retries. A menu may
+   have a primary link only, unsupported links, ambiguous IDs, or candidates
+   that fail verification. Missing menus, unresolved places, browser failures
+   and access limits leave the original results intact. None establish that
+   a restaurant lacks a booking partnership. A challenge starts a cooldown.
+
+Test with `python3 -m unittest discover -s tests -p test_google_maps.py`.
+For measurements, freeze the original IDs, count only new proven matches,
+and report sparse fallback latency separately from first-batch discovery.
 
 ## Data format
 
@@ -137,6 +219,23 @@ measured latency. Four sellers can each run a check. Lookup, identity and adapte
 requests mean this is not a four-HTTP-request ceiling. Recheck the selected seller
 before proceeding. A paused or refused source supplies no new availability evidence.
 
+## Reading offers
+
+`domain/course_rules.py` applies known party, weekday, date, time and meal
+limits per seller. Adapters own parsing, including TableCheck menu metadata
+in `providers/adapters/tablecheck_terms.py`. Compare named meals separately
+from seat-only options. TableCheck labels are read in Chinese, Japanese and
+English. A plan with holidays listed also applies on Japanese national holidays.
+A window such as 18:00-01:00 runs past midnight. Unknown restrictions stay
+unknown, as `unparsed_dates` or `unparsed_days`. A named course
+and a slot at the same seller do not prove that specific course is bookable.
+A calendar failure leaves independent course evidence intact when available.
+
+When the primary page explicitly rules out online booking, skip its default
+calendar read and report `unsupported`. A Tabelog calendar HTTP 400 is
+`failed` with reason `calendar_http_400`. Neither means sold out.
+Refusals still stop reads. A Hot Pepper day mark cannot confirm a time.
+
 ## What is kept
 
 - Joined data is built from saved pages and is not stored as a new copy. Page storage
@@ -166,8 +265,14 @@ with additional city/file pairs from sanitized summaries or comparisons. Collect
 50 distinct Tabelog picks across five cities over multiple days at the normal pace.
 Stop expansion if fewer than 10% gain courses or a bookable seat. A passing sample
 still requires review of reuse terms, attribution and measured first-batch latency.
+For an exact-seat gain, require a checked primary showing unavailable or
+only nearby times. Report secondary exact slots against an unverified
+primary separately as `other_exact_main_unknown`. Count matches only from
+usable sources. Compare the original IDs even when the top five change and
+check course gaps across both the initial card and the selected-place read.
 Keep extra course reads opt-in. A new comparison card remains a separate design decision.
 
+`tests/test_venue_integration.py` checks aliases, catalog fallback, partial reads and offer terms.
 `tests/test_venue_data.py` covers identity, ordering, provenance, stale slots,
 seller isolation and sample decisions. `tests/test_combined.py` exercises first
 delivery and the later course reads with offline catalogs.

@@ -244,6 +244,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         for u, label in _menu_links) + '</div>') if _menu_links else ""
     menu_html = "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
+    source_rating = r.get("source_rating")
+    source_count = r.get("source_reviews")
+    label = provider_names.get(r.get("provider")) or r.get("provider") or ""
+    source_badge = _esc(f"{label} ★ {source_rating}") if source_rating else None
+    if source_badge and source_count is not None:
+        source_badge += _esc(f" ({source_count:,})")
     meta_bits = [b for b in [_station_walk_html(args, r),
                              _esc(_t(args, "reviews", n=_reviews_plus(r['reviews']))) if r.get("reviews") else None,
                              # No course/menu item fetched (Tabelog "No Menu"):
@@ -252,7 +258,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              # an otherwise empty Recommended box.
                              _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
-                             _esc(_t(args, "no_rating")) if (not hero and r.get("unrated")) else None] if b]
+                             (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None] if b]
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
@@ -320,7 +326,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
                   if (menu_items or _has_official_link) else "")
-    _rating_badge = _esc(_t(args, "no_rating")) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
+    _rating_badge = (source_badge or _esc(_t(args, "no_rating"))) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
     hero_block = ""
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'

@@ -3,25 +3,39 @@
 A wrong match can send someone to the wrong door, and a missed one only shows a
 place twice, so anything short of proof is "possible". Distances are starting values.
 """
+
 import math
 import re
 import unicodedata
+from functools import lru_cache
 
+from tabetai.domain.venue_aliases import BRANCHES, BRANDS
+
+SAME_PIN_M = 5
 SAME_SPOT_M = 50
 SAME_BLOCK_M = 300
 _BRANCH = re.compile(r"(?:^|[\s(\[【])([^\s(\[【]+店|本店)[)\]】]?$|(本店|\d+号店)$")
 _JAPANESE = re.compile(r"[぀-ヿ㐀-鿿]")
 
 
+def _label(text):
+    """Fold punctuation, width and known orthographic variants before comparing branches."""
+    return re.sub(r"[\W_・]+", "", text).replace("髙", "高").replace("ジェイアール", "jr")
+
+
+@lru_cache(maxsize=2048)
 def _parts(name):
     """(name without spaces, marks or branch; the branch, if it names one)."""
     text = unicodedata.normalize("NFKC", name or "").casefold()
     # Listings add slogans and readings in brackets: 【個室完備】, 一蘭 (いちらん).
     text = (re.sub(r"【[^】]*】|\([^)]*\)", " ", text).strip() or text).strip()
+    # A separator may mark the start of a branch even when there is no space.
+    text = re.sub(r"[|｜]+", " ", text).strip()
     found = _BRANCH.search(text)
     branch = (found.group(1) or found.group(2)) if found and found.start() > 0 else ""
-    core = text[:found.start()] if branch else text
-    return re.sub(r"[\W_]+", "", core), re.sub(r"[\W_]+", "", branch)
+    core = text[: found.start()] if branch else text
+    core, branch = _label(core), _label(branch)
+    return BRANDS.get(core, core), BRANCHES.get(branch, branch)
 
 
 def _names(a, b):
@@ -53,22 +67,125 @@ def distance_m(a, b):
 
 
 def _digits(phone):
-    return re.sub(r"\D", "", phone or "")
+    number = re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or "")))
+    if number.startswith("81"):
+        number = "0" + number[2:].lstrip("0")
+    return number if re.fullmatch(r"0[1-9]\d{8,9}", number) else ""
+
+
+def names(row):
+    """Prefer the original Japanese label while keeping explicit alternate spellings."""
+    labels = dict.fromkeys(
+        row[k].strip()
+        for k in ("name_ja", "venue_alias", "name")
+        if isinstance(row.get(k), str) and row[k].strip()
+    )
+    return tuple(sorted(labels, key=lambda label: not _JAPANESE.search(label)))
+
+
+def _forms(row):
+    labels = list(names(row))
+    # Some detail pages concatenate the two names in either order.
+    for left in names(row):
+        for right in names(row):
+            if left != right and bool(_JAPANESE.search(left)) != bool(_JAPANESE.search(right)):
+                labels.append(left + " " + right)
+    return labels
+
+
+def related_names(a, b):
+    return any(similar_name(x, y) for x in names(a) for y in names(b))
+
+
+_LEVEL = r"(B|地下)?([0-9]{1,2})"
+_FLOORS = re.compile(rf"(?<![0-9-]){_LEVEL}\s*(?:F|階)?\s*[-~〜・,、&]\s*{_LEVEL}\s*(?:F|階)(?![0-9])")
+_FLOOR = re.compile(rf"(?<![0-9]){_LEVEL}\s*(?:F|階)(?![0-9])")
+
+
+def _floors(text):
+    """(match, every floor it names). A shop on 1-2F is also the shop on 1F."""
+
+    def level(basement, number):
+        return -int(number) if basement else int(number)
+
+    for m in _FLOORS.finditer(text):
+        low, high = level(m[1], m[2]), level(m[3], m[4])
+        if low < high:
+            return m, frozenset(range(low, high + 1)) - {0}
+    m = _FLOOR.search(text)
+    return m, frozenset([level(m[1], m[2])]) if m else frozenset()
+
+
+@lru_cache(maxsize=2048)
+def _address_parts(address):
+    """(floors, ward, street, block). Empty parts prove nothing."""
+    text = unicodedata.normalize("NFKC", address).upper()
+    floor, floors = _floors(text)
+    if floor:
+        text = text[: floor.start()] + "/" + text[floor.end() :]
+    # Keep a building number separate from the final street number.
+    text = re.sub(r"(?<=\d)\s+(?=\d)", "/", text)
+    text = re.sub(r"[−‐‑–—ー](?=\d)", "-", re.sub(r"\s+", "", text))
+    text = re.sub(r"〒?\d{3}-\d{4}(?!\d)", "", text)
+    ward = re.search(r"([一-龥]{1,6}区)", text)
+    text = re.sub(
+        r"(?<![一二三四五六七八九十])[一二三四五六七八九十](?=丁目)",
+        lambda m: str("〇一二三四五六七八九十".index(m[0])),
+        text,
+    )
+    text = re.sub("丁目|番地?|号", "-", text)
+    block = re.search(r"([一-龥ぁ-んァ-ヶ]+)(\d+-\d+-\d+)", text)
+    street = re.split("[市区]", block[1])[-1] if block else ""
+    return (
+        floors,
+        ward[1].split("市")[-1].split("都")[-1] if ward else "",
+        street,
+        block[2] if block else "",
+    )
 
 
 def same_place(a, b):
-    """True when proven, False when they conflict, None when only possible."""
+    """True when proven, False for conflicts, None when only possible."""
     for key in ("branch", "floor", "ward"):
         if a.get(key) and b.get(key) and str(a[key]).strip() != str(b[key]).strip():
             return False
-    names, apart = _names(a.get("name"), b.get("name")), distance_m(a.get("geo"), b.get("geo"))
-    if names == "different" or (apart is not None and apart > SAME_BLOCK_M):
+    # Cheap checks first: a long list is compared pair by pair.
+    apart = distance_m(a.get("geo"), b.get("geo"))
+    if apart is not None and apart > SAME_BLOCK_M:
         return False
-    if apart is None or names == "unknown":
+    pairs = [(_names(x, y), x, y) for x in _forms(a) for y in _forms(b)]
+    if pairs and all(n == "different" for n, _, _ in pairs):
+        return False
+    for x in names(a):
+        for y in names(b):
+            core, branch = _parts(x)
+            other, suffix = _parts(y)
+            if branch and suffix and core == other and branch != suffix:
+                return False
+    left, right = (_address_parts(str(row.get("address") or "")) for row in (a, b))
+    if left[0] and right[0] and not left[0] & right[0] or left[1] and right[1] and left[1] != right[1]:
+        return False
+    phone, other_phone = _digits(a.get("telephone")), _digits(b.get("telephone"))
+    same_phone = bool(phone and phone == other_phone)
+    same_street = bool(left[2] and left[2] == right[2])
+    if same_street and left[3] != right[3]:
+        # Listings misprint the last number. The same full name on the same spot is one shop.
+        misprint = (
+            apart is not None
+            and apart <= SAME_PIN_M
+            and left[3].rsplit("-", 1)[0] == right[3].rsplit("-", 1)[0]
+            and any(relation == "equal" and _parts(x) == _parts(y) for relation, x, y in pairs)
+        )
+        if not misprint:
+            return False
+        return True if same_phone or not (phone and other_phone) else None
+    if apart is None:
+        if same_street and same_phone and any(n == "equal" for n, _, _ in pairs):
+            return True
         return None
-    phone = _digits(a.get("telephone"))
-    if names == "equal" and (apart <= SAME_SPOT_M or _parts(a["name"])[1] and _parts(b["name"])[1]):
-        return True  # providers place one branch up to a few hundred metres apart
-    if phone and phone == _digits(b.get("telephone")):
-        return True
+    for relation, x, y in pairs:
+        if relation == "equal" and (apart <= SAME_SPOT_M or _parts(x)[1] and _parts(y)[1]):
+            return True
+        if relation in ("similar", "equal") and same_phone:
+            return True
     return None

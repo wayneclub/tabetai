@@ -7,20 +7,22 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Matching | `domain/venue.py` | Proven, conflicting or only possible. Names, branch, position and phone |
+| Matching | `domain/venue.py` | Proven, conflicting or only possible. Japanese names and aliases, branch, position, address and phone |
+| Selected restaurant | Optional `VenueCandidates` in `ports/catalog.py` | Seller-specific candidates verified by the shared identity rules |
 | Search beside Tabelog | `application/integration/combined.py` | One list per provider, on its own thread |
 | Who joins | `providers/profiles.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
-| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/t/suggestions` keyword search. Hot Pepper: its district and cuisine pages, which `robots.txt` allows, never `/CSP/` |
-| Later pages | `listing_page()`, optional | Hot Pepper only. Read in the background, one at a time with a second between, up to page 10 |
+| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km, else a keyword search. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine. `robots.txt` allows these, never `/CSP/` |
+| Later pages | `listing_page()`, optional | Hot Pepper cuisine pages only. Read in the background, one at a time with a second between, up to page 10 |
 
-- A list of ten or more goes to Muse at once. A shorter one waits for the others until 1.5 s after
-  the start. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
-- A place whose list names no district and cuisine, such as every Ikyu suggestion, is never offered
+- Every search waits for the other lists until 1.5 s after the start, however long the Tabelog list
+  is. With a requested minimum rating or review count, only Tabelog places are ranked. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
+- A place whose list names no district and cuisine, such as an Ikyu suggestion, is never offered
   by itself. It only adds a booking page to a proven match. Search words are not used as its label.
-- Other places come after every Tabelog place and carry `unrated`. The host checks their dishes.
+- All places are ranked together, as in [Ranking](ranking.md#several-platforms). Those from elsewhere
+  carry `unrated`, and the card shows that platform's own rating by name. The host checks their dishes.
 - Links to the same restaurant are added only when proven, from data that has already arrived or
   one shop page. They wait at most 0.3 s.
-- Ten places from Tabelog leave the rest in `elsewhere`, up to three.
+- Places that were not chosen are named in `elsewhere`, up to three.
 - The first page of a list is used at once. Later pages serve what comes after it: matches for
   `also_on`, `elsewhere` and ranks 6-10. If every place on the first page was shown before, as in
   a new search, the first later page with another place counts as the answer.
@@ -308,7 +310,7 @@ Then look for evidence:
 | --- | --- |
 | Same phone, positions within 300 m, and similar names | Same venue |
 | Positions within 50 m and names equal after normalising | Same venue |
-| Same normalised address including floor, and similar names | Same venue |
+| Missing coordinates, equal names, matching street and block, same phone, no floor conflict | Same venue |
 | Same phone, but far apart, or names that cannot be compared | Keep apart, mark possible duplicate |
 | Similar names only | Keep apart, mark possible duplicate |
 | Different phones | Proves nothing: booking sites may publish forwarding numbers |

@@ -42,6 +42,8 @@ repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的
 預設使用 Tabelog。可用 `--provider` 或餐廳網址指定 TableCheck、Ikyu 或 Hot Pepper。
 用 `recommend --also all` 搜尋多個平台，選定餐廳後用 `booking-check --also all` 比較各平台的方案與空位。額外讀取下一批套餐須加上 `--next-batch --also-courses`。行事曆由 Muse 處理。
 
+啟用 `TABETAI_ALLOW_CHROME=1` 後，直接執行 `booking-check --also all` 且其他平台都找不到同店時，程式會另開暫時的 Chrome 工作階段，查詢 Google Maps 的訂位連結。可用 `TABETAI_MAPS_FALLBACK=0` 略過這段等待。首批推薦不會查詢 Maps。
+
 可在本機用 `python3 tools/tabetai_cli.py food resolve --allow-draft --term 抹茶` 查詢飲食知識草稿。草稿中的食材與過敏原關係尚未查證，不能用來判定食用安全。
 
 ## 限制與隱私

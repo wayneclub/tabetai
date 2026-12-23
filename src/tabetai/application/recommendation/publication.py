@@ -128,7 +128,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "online_booking": _online_booking(info, r),
                 "online_booking_penalty": nb_pen,
                 "quality_tags": _quality_tags(r),
-                "weighted_rating": round(_bayes_rating(r, ctx["mean_rating"]), 3),
+                "weighted_rating": None if r.get("reputation") else round(_bayes_rating(r, ctx["mean_rating"]), 3),
+                **({"reputation": r["reputation"]} if r.get("reputation") else {}),
                 "score_breakdown": {
                     k: round(v, 3)
                     for k, v in _score_parts(
@@ -253,6 +254,9 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     }
     if assist:
         summary["translation"]["note"] = "Host text applied before rendering."
+    if run.others and not ranks_ten and first_rank == 1:
+        listed = pool_all + regional_rows + [item[0] for item in emitted]
+        summary.update(run.others.preview(listed, getattr(args, "skip_urls", ())))
     summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
     spath = os.path.join(args.out_dir, "recommend-summary.json")
     summary["summary_json"] = spath

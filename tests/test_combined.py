@@ -116,12 +116,43 @@ class OtherSourcesTest(TestCase):
                                            "ikyu": "not_connected"})
         self.assertEqual([f.asked for f in fakes.values()], [1, 1, 1, 1])
 
-    def test_a_place_already_listed_or_shown_is_not_new(self):
+    def test_only_proven_duplicates_and_skipped_urls_are_removed(self):
         others = sources(a=Fake([row("a", "山田屋"), row("a", "川島", HERE), row("a", "木村")]),
                          b=Fake([row("b", "川島", NEAR), row("b", "山田屋 御徒町店")]))
         others.arrived(2)
         new = others.new_places([place("山田屋 上野店")], skip=["https://a.example/木村"])
-        self.assertEqual([(r["provider"], r["name"]) for r in new], [("a", "川島"), ("b", "山田屋 御徒町店")])
+        self.assertEqual([(r["provider"], r["name"]) for r in new],
+                         [("a", "山田屋"), ("a", "川島"), ("b", "山田屋 御徒町店")])
+
+    def test_all_sources_reach_ranking_without_a_per_source_turn(self):
+        busy = [row("a", f"店{i}") for i in range(12)]
+        other = row("b", "炭火焼 山田屋")
+        catalogs = sources(a=Fake(busy), b=Fake([other]))
+        catalogs.arrived(2)
+        new = catalogs.new_places([place("山田屋"), busy[0]])
+        self.assertEqual(len(new), 12)
+        self.assertIn(other["url"], [r["url"] for r in new])
+        self.assertNotIn(busy[0]["url"], [r["url"] for r in new])
+        preview = catalogs.preview([place("山田屋"), busy[0]])
+        self.assertEqual(len(preview["elsewhere"]), 3)
+        self.assertEqual(preview["elsewhere"][0]["url"], busy[1]["url"])
+        self.assertEqual(catalogs.also_on(place("山田屋"), {}, "tw"), [])
+
+    def test_cross_script_brand_and_branch_spelling(self):
+        latin = place("Le Supreme ジェイアール名古屋高島屋店", HERE)
+        kana = place("ル･シュプレーム｜髙島屋JR名古屋店", NEAR)
+        self.assertTrue(same_place(latin, kana))
+        self.assertIsNone(same_place(latin, {**kana, "geo": None}))
+        self.assertFalse(same_place(latin, place("ル・シュプレーム 栄生店", NEAR)))
+        self.assertTrue(same_place(place("カフェ 新宿伊勢丹店", HERE), place("カフェ 伊勢丹新宿店", NEAR)))
+
+    def test_same_name_at_nearly_identical_pins_with_conflicting_door_numbers(self):
+        a = dict(place("き田たけうどん", HERE), address="浪速区難波中2-4-17")
+        b = dict(row("b", a["name"], HERE), address="浪速区難波中２丁目４−４")
+        self.assertTrue(same_place(a, b))
+        catalogs = sources(b=Fake([b]))
+        catalogs.arrived(2)
+        self.assertEqual(catalogs.new_places([a]), [])
 
     def test_a_place_without_a_cuisine_label_is_not_offered(self):
         others = sources(a=Fake([{**row("a", "山田屋"), "area_genre": None}]))
