@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.http import client
+from tabetai.domain.ranking import course_meal
 from tabetai.domain.signals import _online_booking
 from tabetai.providers.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, restaurant_photos
@@ -303,8 +304,7 @@ def parse_courses(page):
         t = clean(title.group(1))
         out.append({
             "name": t,
-            "meal": "lunch" if ("午餐" in t or "ランチ" in t or re.search(r"\blunch\b", t, re.I)) else
-                    ("dinner" if ("晚餐" in t or "ディナー" in t or re.search(r"\bdinner\b", t, re.I)) else None),
+            "meal": course_meal(t),
             "price_jpy": int(price.group(1).replace(",", "")) if price else None,
             "url": link.group(1) if link else None,
             "photo_url": img.group(1) if img else None,

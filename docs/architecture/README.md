@@ -58,8 +58,9 @@ catches its own errors hides a limit from this wrapper. Read a part that may
 fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.
 
-One command uses one provider. Searching several together is proposed in
-[Multi-provider search plan](multi-provider-search.md) and is not built.
+`recommend --also all` lists other providers beside Tabelog; see
+[Multi-provider search plan](multi-provider-search.md). Every other command uses one
+provider. Joining their facts is proposed in [Data integration plan](data-integration.md).
 
 ## Add a feature or a host
 

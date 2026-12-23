@@ -13,6 +13,7 @@ import urllib.request
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.cooldown import optional
 from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.ranking import course_meal
 from tabetai.domain.venue import distance_m
 from tabetai.providers.places import locate
 from tabetai.providers.tabelog_areas import area_path
@@ -298,10 +299,10 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
             "type": type_m.group(1) if type_m else None,
             "payment_type": pay_type,
             "requires_card": bool(pay_type and "required" in pay_type.lower()),
-            "price": price_str or None,
-            "price_num": price_num,
-            "description": _clean(desc_m.group(1)) if desc_m else None,
-            "photo": img_m.group(1) if img_m else None,
+            "meal": course_meal(name),
+            "price_jpy": price_num or None,
+            "summary": _clean(desc_m.group(1)) if desc_m else None,
+            "photo_url": img_m.group(1) if img_m else None,
             "url": booking_url(slug, locale, menu_item_id=mid) if slug else None,
         })
     return items
@@ -320,8 +321,8 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
         if pm not in photos:
             photos.append(pm)
     for item in menus:
-        if item.get("photo") and item["photo"] not in photos:
-            photos.append(item["photo"])
+        if item.get("photo_url") and item["photo_url"] not in photos:
+            photos.append(item["photo_url"])
     return {
         "provider": "tablecheck",
         "id": slug,
@@ -343,7 +344,6 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
         "hero_photo_url": photos[0] if photos else None,
         "hero_photo_urls": photos[:8],
         "courses": menus,
-        "menus": menus,
         "course_count": len(menus),
         "available_times": parse_reserve_slots(page),
         "online_booking": True,
@@ -920,7 +920,7 @@ class TableCheckCatalog:
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         items = self.courses(venue, locale)
-        return {"courses": items, "menus": items}
+        return {"courses": items}
 
     @staticmethod
     def discovery_filters(query: SearchQuery) -> dict:

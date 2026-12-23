@@ -11,6 +11,7 @@ import urllib.request
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.domain.cuisines import cuisine_id, japanese_word
+from tabetai.domain.ranking import course_meal
 from tabetai.providers import browser_http
 from tabetai.providers.cooldown import optional
 from tabetai.providers.places import locate
@@ -336,49 +337,41 @@ def _normalize_detail(shop: dict, *, checked_at: str) -> dict:
     }
 
 
+def _yen(text: str | None) -> int | None:
+    """The price in a label, or None when it names none. A course that only holds a seat says 0."""
+    found = re.search(r"\d[\d,]*", text or "")
+    return (int(found.group().replace(",", "")) or None) if found else None
+
+
 def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
-    """Parse course blocks from https://www.hotpepper.jp/strJ.../course/ HTML."""
+    """Parse courses from https://www.hotpepper.jp/strJ.../course/ HTML. Each starts at its title."""
     courses: list[dict] = []
-    parts = re.split(r'<div[^>]+class=["\'][^"\']*courseCassetteContent[^"\']*["\']', page)
-    for idx, block in enumerate(parts[1:], start=1):
-        prev = parts[idx - 1][-600:]
-        title_p = re.search(r'<p[^>]+class=["\'][^"\']*courseCassetteTitle[^"\']*["\'][^>]*>(.*?)</p>', prev, re.S)
-        href_m = re.search(r'href=["\'](/strJ[0-9A-Za-z]{6,}/course_[^"\']+)["\']', prev + block)
-        title = _clean(title_p.group(1)) if title_p else None
-        if not title:
-            for tm in re.finditer(r"<li[^>]*>(.*?)</li>", block, re.S):
-                cand = _clean(tm.group(1))
-                if cand and not cand.startswith("コース品数") and not cand.startswith("利用人数") and not cand.startswith("予約締切") and "円" not in cand[:20]:
-                    title = cand
-                    break
-        price_num_m = re.search(r'class=["\']priceNumber["\'][^>]*>(.*?)</span>', block, re.S)
-        price_str = None
-        price_num = None
-        if price_num_m:
-            raw_num = _clean(price_num_m.group(1))
-            price_str = f"{raw_num}円"
-            try:
-                price_num = int(raw_num.replace(",", ""))
-            except ValueError:
-                pass
-        items_m = re.search(r"(コース品数：[^<]+)", block)
-        limit_m = re.search(r"予約締切：([^<\n]+)", block)
-        photo_m = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', block)
-        if title or href_m:
-            courses.append({
-                "name": title or "Course",
-                "price": price_str,
-                "price_num": price_num,
-                "description": _clean(items_m.group(1)) if items_m else None,
-                "reserve_limit": _clean(limit_m.group(1)) if limit_m else None,
-                "url": f"{WEB_BASE}{href_m.group(1)}" if href_m else canonical_url(shop_id),
-                "photo": photo_m.group(1) if photo_m else None,
-            })
+    for block in re.split(r'<p[^>]+class=["\'][^"\']*courseCassetteTitle[^"\']*["\'][^>]*>', page)[1:]:
+        title, _, rest = block.partition("</p>")
+        # Coupons, the next course and the page's side column are not this course.
+        rest = re.split(r'class=["\'][^"\']*(?:couponList|reserveBtn|sideContent)\b', rest)[0]
+        name = _clean(title)
+        if not name:
+            continue
+        link = re.search(r'href=["\'](/strJ[0-9A-Za-z]{6,}/course_[^"\'/]+/?)["\']', title)
+        price = re.search(r'class=["\']priceNumber["\'][^>]*>(.*?)</span>', rest, re.S)
+        limit = re.search(r"予約締切：([^<\n]+)", rest)
+        photo = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', rest)
+        lines = [_clean(line) for line in re.findall(r"<li[^>]*>\s*([^<]*)</li>", rest)]
+        courses.append({
+            "name": name,
+            "meal": course_meal(name),
+            "price_jpy": _yen(_clean(price.group(1))) if price else None,
+            "summary": " ".join(filter(None, lines))[:300] or None,
+            "reserve_limit": _clean(limit.group(1)) if limit else None,
+            "url": f"{WEB_BASE}{link.group(1)}" if link else canonical_url(shop_id),
+            "photo_url": photo.group(1) if photo else None,
+        })
     return courses
 
 
 def parse_menus(page: str) -> list[dict]:
-    """Parse food/drink menu items from https://www.hotpepper.jp/strJ.../food/ HTML."""
+    """Parse dishes from https://www.hotpepper.jp/strJ.../food/ HTML."""
     items: list[dict] = []
     for li_m in re.finditer(r"<li[^>]*>(.*?)</li>", page, re.S):
         block = li_m.group(1)
@@ -389,8 +382,8 @@ def parse_menus(page: str) -> list[dict]:
         desc_m = re.search(r'<p[^>]+class=["\']text["\'][^>]*>(.*?)</p>', block, re.S)
         items.append({
             "name": _clean(title_m.group(1)),
-            "price": _clean(price_m.group(1)) if price_m else None,
-            "description": _clean(desc_m.group(1)) if desc_m else None,
+            "price_jpy": _yen(_clean(price_m.group(1))) if price_m else None,
+            "desc": _clean(desc_m.group(1))[:200] if desc_m else None,
         })
     return items
 
@@ -481,7 +474,7 @@ def parse_web_detail(page: str, url: str) -> dict:
         "hero_photo_url": None,
         "hero_photo_urls": [],
         "courses": [],
-        "menus": [],
+        "menu": [],
         "online_booking": True,
         "checked_at": checked_at,
         "_directory_only": True,
@@ -695,8 +688,8 @@ class HotPepperCatalog:
         if self._use_web:
             venue = {"id": sid, "url": info["url"]}
             info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
-            info["menus"], menus_read = optional(lambda: self.menus(venue, locale, info)["menus"], [])
-            failed = [part for part, read in (("courses", courses_read), ("menus", menus_read)) if not read]
+            info["menu"], menu_read = optional(lambda: self.menus(venue, locale, info)["menu"], [])
+            failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
             if failed:
                 info["read_failed"] = failed
             info["course_count"] = len(info["courses"])
@@ -712,9 +705,9 @@ class HotPepperCatalog:
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid or not self._use_web:
-            return {"menus": []}
+            return {"menu": []}
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
-        return {"menus": parse_menus(html)}
+        return {"menu": parse_menus(html)}
 
     def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
         """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""

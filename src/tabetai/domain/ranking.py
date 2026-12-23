@@ -255,8 +255,19 @@ def _is_drink_or_seat_only(name):
     n = name or ""
     if any(w in n for w in _SEAT_ONLY_WORDS):
         return True
-    return (any(w in n for w in _DRINK_ONLY_WORDS)
-            and not any(w in n for w in _FOOD_COURSE_WORDS))
+    if not any(w in n for w in _DRINK_ONLY_WORDS):
+        return False
+    if "単品" in n:  # food is ordered separately, unless the plan names it
+        return not re.search(r"食べ放題|吃到飽|\d+\s*品", n)
+    return not any(w in n for w in _FOOD_COURSE_WORDS)
+
+
+def course_meal(name):
+    """The meal a course is limited to by its name, or None for either."""
+    n = name or ""
+    lunch = "午餐" in n or "ランチ" in n or re.search(r"\blunch\b", n, re.I)
+    dinner = "晚餐" in n or "ディナー" in n or re.search(r"\bdinner\b", n, re.I)
+    return None if bool(lunch) == bool(dinner) else "lunch" if lunch else "dinner"
 
 
 def _pick_course(courses, meal, budget, no_raw=False, avoid=()):

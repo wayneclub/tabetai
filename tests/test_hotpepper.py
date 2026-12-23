@@ -11,6 +11,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
 from tabetai.application import availability
+from tabetai.application.dietary import dishes
+from tabetai.domain.ranking import _pick_course
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import hotpepper
 
@@ -32,13 +34,25 @@ WEB_DETAIL_HTML = """
 </head><body></body></html>
 """
 
-WEB_COURSE_HTML = """
-<div class="courseCassetteContent">
-  <a href="/strJ000000001/course_cnod01/"></a>
-  <ul><li>飲み放題付・季節の刺身コース</li><li>コース品数：8品</li></ul>
-  <span class="priceNumber">5,000</span>
-</div>
-"""
+def _course_html(number, title, *lines, price=None, photo=None, coupon=""):
+    """One course as the public page lays it out."""
+    link = f"/strJ000000001/course_cnod{number}/"
+    return f"""<li>
+  <p class="courseCassetteTitle"><a href="{link}" onclick="location.href='{link}'">{title}</a></p>
+  <div class="courseCassetteContent"><div class="courseCassetteContentInner"><div class="courseCassetteDetail">
+    {f'<img src="{photo}" alt="">' if photo else ""}
+    <ul class="summaryList">{"".join(f"<li>{line}</li>" for line in lines)}
+      <li><p class="courseCassetteReserveLimit">予約締切：来店日の当日22時まで<br /></p></li>
+      {f'<li class="coursePrice"><span class="priceNumber">{price}</span><span class="priceUnit">円</span></li>' if price else ""}
+    </ul></div>
+    <ul class="couponList"><li><a href="{link}cpnh01/"><span class="detail">{coupon}</span></a></li></ul>
+  </div></div></li>"""
+
+
+COURSE_PHOTO = "https://imgfp.hotp.jp/IMGH/00/02/P000000002/P000000002_238.jpg"
+WEB_COURSE_HTML = '<ul class="courseList">' + _course_html(
+    "01", "飲み放題付・季節の刺身コース", "旬の魚を楽しむコース", "コース品数：8品／利用人数：2～40名",
+    price="5,000", photo=COURSE_PHOTO, coupon="8名様で1名様無料") + "</ul>"
 
 WEB_FOOD_HTML = """
 <ul class="menuList">
@@ -49,6 +63,39 @@ WEB_FOOD_HTML = """
 
 def _load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+class SharedFormatTest(unittest.TestCase):
+    """Courses and dishes use the words that the cards and the diet check read."""
+
+    def test_each_course_is_read_once_with_its_own_link_and_price(self):
+        page = "<ul>" + _course_html("01", "Aコース", "定番の肉", "コース品数：7品", price="3,300", photo=COURSE_PHOTO) \
+            + _course_html("02", "Bコース", "コース品数：12品", price="4,400") \
+            + _course_html("03", "お席のみのご予約", "利用人数：1名～", price="0", coupon="10％OFF") \
+            + '</ul><div class="sideContent"><img src="https://imgfp.hotp.jp/IMGH/9/P9.jpg">' \
+            + '<span class="priceNumber">9,999</span></div>'
+        courses = hotpepper.parse_courses(page)
+        self.assertEqual([(c["name"], c["price_jpy"], c["url"][-14:]) for c in courses],
+                         [("Aコース", 3300, "course_cnod01/"), ("Bコース", 4400, "course_cnod02/"),
+                          ("お席のみのご予約", None, "course_cnod03/")])
+        self.assertEqual([c["photo_url"] for c in courses], [COURSE_PHOTO, None, None])
+        self.assertEqual(courses[0]["summary"], "定番の肉 コース品数：7品")
+
+    def test_a_lunch_course_is_not_offered_for_dinner(self):
+        courses = hotpepper.parse_courses(_course_html("01", "【ランチタイム限定】焼肉食べ放題コース", price="2,739")
+                                          + _course_html("02", "焼肉食べ放題コース", price="3,619"))
+        self.assertEqual(_pick_course(courses, "dinner", None)["price_jpy"], 3619)
+        self.assertEqual(_pick_course(courses, "lunch", None)["price_jpy"], 2739)
+
+    def test_dishes_reach_the_diet_check(self):
+        catalog = hotpepper.HotPepperCatalog(api_key="", web_fetch_fn=lambda url, locale="tw": (
+            '<li><h4 class="title">海老の天ぷら</h4><p class="price">1,280円（税込）</p></li>'
+            '<li><h4 class="title">枝豆</h4><p class="price">時価</p></li>' if "/food/" in url
+            else WEB_COURSE_HTML if "/course/" in url else WEB_DETAIL_HTML))
+        info = catalog.detail("https://www.hotpepper.jp/strJ000000001/")
+        self.assertEqual([(m["name"], m["price_jpy"]) for m in info["menu"]], [("海老の天ぷら", 1280), ("枝豆", None)])
+        found = dishes(info, argparse.Namespace(allergy="shrimp", avoid=None, no_raw=False))
+        self.assertIn("海老の天ぷら", found["conflict"])
 
 
 class CombinedListingTest(unittest.TestCase):
@@ -140,9 +187,9 @@ class HotPepperWebAndApiTest(unittest.TestCase):
         detail = cat.detail("https://www.hotpepper.jp/strJ000000001/", "tw")
         self.assertEqual(detail["name"], "Fixture Ginza Izakaya")
         self.assertEqual(len(detail["courses"]), 1)
-        self.assertEqual(detail["courses"][0]["price_num"], 5000)
-        self.assertEqual(len(detail["menus"]), 1)
-        self.assertEqual(detail["menus"][0]["name"], "特製だし巻き玉子")
+        self.assertEqual(detail["courses"][0]["price_jpy"], 5000)
+        self.assertEqual(len(detail["menu"]), 1)
+        self.assertEqual(detail["menu"][0]["name"], "特製だし巻き玉子")
 
         vac = availability.vacancy(
             argparse.Namespace(
@@ -221,7 +268,7 @@ class HotPepperCliTest(unittest.TestCase):
             detail_out = json.loads(buf.getvalue())
             self.assertEqual(detail_out["name"], "Fixture Ginza Izakaya")
             self.assertEqual(len(detail_out["courses"]), 1)
-            self.assertEqual(len(detail_out["menus"]), 1)
+            self.assertEqual(len(detail_out["menu"]), 1)
 
             buf = io.StringIO()
             with patch.object(

@@ -317,7 +317,10 @@ class TableCheckPublicWebTest(unittest.TestCase):
         detail = cat.detail("https://www.tablecheck.com/en/shops/fixture-steak-tokyo", "en")
         self.assertEqual(detail["name"], "Fixture Steak Tokyo")
         self.assertEqual(len(detail["courses"]), 1)
-        self.assertEqual(detail["courses"][0]["price_num"], 4300)
+        self.assertEqual(detail["courses"][0]["price_jpy"], 4300)
+        self.assertEqual(detail["courses"][0]["summary"], "Appetizer and main dish")
+        self.assertEqual(detail["courses"][0]["meal"], "lunch")
+        self.assertNotIn("menus", detail)  # the courses again, under another name
         self.assertEqual(detail["available_times"], ["11:30", "19:00"])
 
         vac = availability.vacancy(
