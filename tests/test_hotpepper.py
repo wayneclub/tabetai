@@ -103,6 +103,15 @@ def _card(number, name, label="上野"):
             f'<h3 class="shopDetailStoreName"><a href="/strJ00000000{number}/">{name}</a></h3></div>')
 
 
+class ReviewTest(unittest.TestCase):
+    def test_a_review_rating_is_a_number_or_absent(self):
+        reviews = [{"reviewBody": f"Sample {n}", "reviewRating": {"ratingValue": value}} for n, value in enumerate(("4", "-", None))]
+        page = '<script type="application/ld+json">' + json.dumps(
+            {"@type": "Restaurant", "name": "Sample", "review": reviews}) + "</script>"
+        info = hotpepper.parse_web_detail(page, "https://www.hotpepper.jp/strJ000000001/")
+        self.assertEqual([r["rating"] for r in info["reviews_recent"]], [4.0, None, None])  # the ranking adds them up
+
+
 class CombinedListingTest(unittest.TestCase):
     def test_only_the_results_are_read_not_what_the_page_adds(self):
         heading = '<h2 class="searchResultHeader">上野 | {}のグルメ・クーポン情報</h2>'

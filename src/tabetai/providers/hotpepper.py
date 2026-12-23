@@ -416,7 +416,10 @@ def parse_web_detail(page: str, url: str) -> dict:
             author = rev.get("author")
             author_name = _clean(author.get("name")) if isinstance(author, dict) else _clean(author) if isinstance(author, str) else None
             rr = rev.get("reviewRating")
-            rval = rr.get("ratingValue") if isinstance(rr, dict) else None
+            try:
+                rval = float(rr["ratingValue"])
+            except (KeyError, TypeError, ValueError):
+                rval = None
             recent.append({
                 "author": author_name or None,
                 "date": rev.get("datePublished"),
