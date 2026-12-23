@@ -150,6 +150,17 @@ class IkyuFullCatalogTest(unittest.TestCase):
         self.assertEqual(res["availability_status"], "available")
         self.assertEqual(res["matches"][0]["available_times"], ["18:00", "19:00", "20:00"])
 
+    def test_search_uses_suggestions_json_when_available(self):
+        cat = ikyu.IkyuCatalog(
+            suggestions_fn=lambda q: {
+                "restaurants": [{"name": "焼肉うしごろ新宿三丁目店", "restaurantId": "117069"}]
+            }
+        )
+        rows = cat.search(SearchQuery(area="新宿", keyword="焼肉", limit=5))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "117069")
+        self.assertEqual(rows[0]["name"], "焼肉うしごろ新宿三丁目店")
+
 
 class IkyuCliTest(unittest.TestCase):
     def test_cli_routes_search_detail_and_vacancy_for_ikyu(self):
@@ -164,7 +175,7 @@ class IkyuCliTest(unittest.TestCase):
 
         with patch.object(ikyu, "fetch", side_effect=fake_fetch), patch.object(
             ikyu, "fetch_graphql", side_effect=fake_gql
-        ):
+        ), patch.object(ikyu, "fetch_suggestions", return_value={}):
             buf = io.StringIO()
             with patch.object(sys, "argv", ["tabetai", "search", "--provider", "ikyu", "--area", "Ginza"]), patch(
                 "sys.stdout", buf

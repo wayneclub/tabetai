@@ -356,6 +356,16 @@ def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = No
     return json.loads(text) if text.strip() else {}
 
 
+def fetch_suggestions(query_text: str) -> dict:
+    """Fetch Ikyu keyword suggestions JSON from /api/v2/t/suggestions."""
+    sess = browser_http.get_session(headless=False)
+    url = f"{BASE}/api/v2/t/suggestions?{urllib.parse.urlencode({'q': query_text})}"
+    status, text = sess.fetch_text(f"{BASE}/search", url, headers={"Accept": "application/json"})
+    if status >= 400:
+        raise OSError(f"Ikyu suggestions HTTP {status}")
+    return json.loads(text) if text.strip() else {}
+
+
 def is_ikyu_url(url: str | None) -> bool:
     """Return True if the URL points to restaurant.ikyu.com over HTTPS."""
     if not url:
@@ -683,10 +693,11 @@ class IkyuCatalog:
 
     supports_direct_lookup = True
 
-    def __init__(self, fetch_fn=None, graphql_fn=None):
+    def __init__(self, fetch_fn=None, graphql_fn=None, suggestions_fn=None):
         self._custom_fetch = fetch_fn is not None
         self._fetch = fetch_fn or fetch
         self._graphql = graphql_fn or (None if self._custom_fetch else fetch_graphql)
+        self._suggestions = suggestions_fn or (None if self._custom_fetch else fetch_suggestions)
 
     @staticmethod
     def restaurant_id(url: str) -> str | None:
@@ -715,17 +726,52 @@ class IkyuCatalog:
 
     def search(self, query: SearchQuery) -> list[dict]:
         terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]
-        params: dict[str, str] = {}
-        if terms:
-            params["kw"] = " ".join(terms)
-        if query.people:
-            params["pu"] = str(query.people)
-        if query.vacancy_date:
-            params["dt"] = query.vacancy_date
-        qs = urllib.parse.urlencode(params)
-        url = f"{BASE}/search?{qs}" if qs else f"{BASE}/search"
-        page = self._fetch(url, query.locale)
-        rows = parse_search(page, limit=max(1, int(query.limit or 10)), locale=query.locale)
+        limit = max(1, int(query.limit or 10))
+        rows: list[dict] = []
+        if terms and self._suggestions:
+            payload = self._suggestions(" ".join(terms))
+            checked_at = _utc_now_iso()
+            for item in (payload or {}).get("restaurants") or []:
+                if not isinstance(item, dict):
+                    continue
+                vid = str(item.get("restaurantId") or "").strip()
+                name = _clean(item.get("name"))
+                if not vid or not name:
+                    continue
+                canon = canonical_url(vid)
+                rows.append({
+                    "provider": "ikyu",
+                    "id": vid,
+                    "provider_id": f"ikyu:{vid}",
+                    "name": name,
+                    "url": canon,
+                    "booking_url": booking_url(vid, query.locale, date=query.vacancy_date, time=query.vacancy_time, people=query.people),
+                    "area_genre": None,
+                    "rating": None,
+                    "reviews": None,
+                    "budget_lunch": None,
+                    "budget_dinner": None,
+                    "budget_lunch_low": None,
+                    "available_times": [],
+                    "online_booking": True,
+                    "checked_at": checked_at,
+                    "hero_photo_url": None,
+                    "hero_photo_urls": [],
+                })
+                if len(rows) >= limit:
+                    break
+        if not rows:
+            params: dict[str, str] = {}
+            if terms:
+                params["kw"] = " ".join(terms)
+            if query.people:
+                params["pu"] = str(query.people)
+            if query.vacancy_date:
+                params["dt"] = query.vacancy_date
+            qs = urllib.parse.urlencode(params)
+            url = f"{BASE}/search?{qs}" if qs else f"{BASE}/search"
+            page = self._fetch(url, query.locale)
+            rows = parse_search(page, limit=limit, locale=query.locale)
         if query.vacancy_date and self._graphql:
             people = int(query.people or 2)
             for row in rows[:5]:

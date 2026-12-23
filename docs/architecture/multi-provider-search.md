@@ -167,7 +167,7 @@ a route its owner allows. Today:
 | Tabelog | Public pages, paced | Unchanged |
 | Hot Pepper | Keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API with the user's own key |
 | TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
-| Ikyu | Public detail and `/api/v2/graphql` plans/times work via Chrome TLS impersonation (`curl_cffi`) or CDP (`403` to plain `urllib`/`robots.txt`); `/search` SSR ignores keyword params | Official API/permission, or area-scoped `listing()` |
+| Ikyu | Public detail, `/api/v2/t/suggestions`, and `/api/v2/graphql` plans/times work via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API/permission, or area-scoped `listing()` |
 
 A source without an allowed route is reported as `not_connected`. No shared key goes in Git or in the skill.
 
