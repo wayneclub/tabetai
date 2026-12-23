@@ -4,11 +4,9 @@
 restaurant from Tabelog, TableCheck, Hot Pepper and Ikyu are put together. How the
 recommendation card shows them is a separate, later plan.
 
-The plan covers Tabelog, TableCheck and Hot Pepper (which join a combined search today)
-plus Ikyu (which already supplies `detail`, `courses`, `availability_slots` and
-`booking_check`, while staying `not_connected` in combined search until `listing()` is
-wired). Another source (OpenTable, a restaurant's own site) can be added later by
-returning the same format.
+The plan covers all four platforms that join a combined search today (Tabelog,
+TableCheck, Hot Pepper and Ikyu). Another source (OpenTable, a restaurant's own
+site) can be added later by returning the same format.
 
 Finding restaurants on several platforms and proving that two pages are the same place
 is built already; see [multi-provider-search.md](multi-provider-search.md). If this plan is

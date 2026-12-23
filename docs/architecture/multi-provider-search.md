@@ -9,8 +9,8 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | --- | --- | --- |
 | Matching | `domain/venue.py` | Proven, conflicting or only possible. Names, branch, position and phone |
 | Search beside Tabelog | `application/combined.py` | One list request per provider, on its own thread |
-| Who joins | `providers/registry.py` (`joins`) | TableCheck and Hot Pepper join `recommend --also all`. Ikyu supports `detail`, `courses`, `availability_slots`, and `booking_check` directly, and stays `not_connected` for `recommend --also all` (`joins=False`) until `listing()` is wired |
-| List request | `listing()` in each provider | TableCheck: public search, within 1.2 km of a station. Hot Pepper: its district and cuisine page, which `robots.txt` allows, never `/CSP/` |
+| Who joins | `providers/registry.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
+| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/t/suggestions` keyword search. Hot Pepper: its district and cuisine page, which `robots.txt` allows, never `/CSP/` |
 
 - A list of ten or more goes to Muse at once. A shorter one waits for the others until 1.5 s after
   the start. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
@@ -167,7 +167,7 @@ a route its owner allows. Today:
 | Tabelog | Public pages, paced | Unchanged |
 | Hot Pepper | Keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API with the user's own key |
 | TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
-| Ikyu | Public detail, `/api/v2/t/suggestions`, and `/api/v2/graphql` plans/times work via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API/permission, or area-scoped `listing()` |
+| Ikyu | Public `/api/v2/t/suggestions`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API or written permission |
 
 A source without an allowed route is reported as `not_connected`. No shared key goes in Git or in the skill.
 

@@ -1,4 +1,5 @@
 """Read-only Ikyu (restaurant.ikyu.com) provider: search, detail, courses/plans, and availability."""
+from dataclasses import replace
 from datetime import datetime, timezone
 import html as htmlmod
 import json
@@ -723,6 +724,22 @@ class IkyuCatalog:
             restaurant_id=vid,
         )
         return parse_plans(payload, vid)
+
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """One request for a combined search using Ikyu keyword suggestions."""
+        rows = self.search(replace(query, vacancy_date=None, vacancy_time=None))
+        label = " / ".join(p for p in (query.area, japanese_word(query.genre)) if p)
+        if label:
+            for row in rows:
+                if not row.get("area_genre"):
+                    row["area_genre"] = label
+        return rows
+
+    def identity(self, row: dict, locale: str = "tw") -> dict:
+        """Phone and position from the restaurant page alone, to prove a match."""
+        canon = canonical_url(row["url"])
+        page = parse_detail(self._fetch(canon, locale), canon, locale)
+        return {"telephone": page.get("telephone"), "geo": page.get("geo")}
 
     def search(self, query: SearchQuery) -> list[dict]:
         terms = [t for t in (query.area, query.keyword, japanese_word(query.genre)) if t]

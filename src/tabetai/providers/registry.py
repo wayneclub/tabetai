@@ -106,7 +106,7 @@ _PROVIDERS = {p.name: p for p in (
     Provider("tabelog", frozenset({"tabelog.com", "s.tabelog.com"}), booking_module="booking",
              snapshots=True, own_limits=True),
     Provider("tablecheck", frozenset({"www.tablecheck.com", "tablecheck.com"}), joins=True),
-    Provider("ikyu", frozenset({"restaurant.ikyu.com"})),
+    Provider("ikyu", frozenset({"restaurant.ikyu.com"}), joins=True),
     Provider("hotpepper", frozenset({"www.hotpepper.jp", "hotpepper.jp"}), joins=True),
 )}
 

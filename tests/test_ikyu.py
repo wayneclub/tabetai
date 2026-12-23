@@ -161,6 +161,20 @@ class IkyuFullCatalogTest(unittest.TestCase):
         self.assertEqual(rows[0]["id"], "117069")
         self.assertEqual(rows[0]["name"], "焼肉うしごろ新宿三丁目店")
 
+    def test_listing_and_identity_for_combined_search(self):
+        detail_html = (FIXTURES / "restaurant_detail.html").read_text(encoding="utf-8")
+        cat = ikyu.IkyuCatalog(
+            fetch_fn=lambda url, locale: detail_html,
+            suggestions_fn=lambda q: {
+                "restaurants": [{"name": "Fixture Kaiseki Ginza", "restaurantId": "116808"}]
+            },
+        )
+        rows = cat.listing(SearchQuery(area="Ginza", genre="kaiseki", limit=5))
+        self.assertEqual(len(rows), 1)
+        self.assertIn("Ginza", rows[0]["area_genre"])
+        ident = cat.identity(rows[0], "tw")
+        self.assertEqual(ident["geo"], {"lat": 35.6731, "lng": 139.7671})
+
 
 class IkyuCliTest(unittest.TestCase):
     def test_cli_routes_search_detail_and_vacancy_for_ikyu(self):
