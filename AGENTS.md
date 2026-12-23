@@ -22,7 +22,11 @@ the CLI boundary. Do not duplicate the core in host folders. Run
 Stage a new skill bundle if any paths or assets changed.
 
 Developer docs and comments are in English. Use sanitized fixtures and
-never submit, change, or cancel real reservations during tests. Do not store
+never submit, change, or cancel real reservations during automated unit tests.
+Live end-to-end reservation, change, or cancellation verification is permitted
+only with explicit user approval and within strict limits (free-cancellation
+window, seat-only or zero-fee plan, and immediate cancellation/cleanup once
+verified). Do not store
 booking records or credentials in Git. Report host behavior and latency only
 when measured. Use `main` for remote history; do not force-push.
 
