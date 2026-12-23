@@ -1884,6 +1884,27 @@ body.leapt .tabi-namepill{animation:tabiFadeUp .4s ease both}
   .install-tabi,.install-tabi::after,.install-tabi .acc-spark,
   #installProgress .install-progress-bar::after{animation:none}
   #installProgress{transition:none}}
+
+/* ===== v63: install animation smoothness (Wayne: 卡卡的) =====
+   Progress is rAF-driven scaleX (compositor), shimmer moves by
+   transform, shadow is a gradient (no filter repaint), ambient
+   orbs pause while installing, card blur drops during the leap. */
+#installProgress .install-progress-bar{width:100%;transform:scaleX(0);
+  transform-origin:left center;transition:none;will-change:transform}
+#installProgress .install-progress-bar::after{inset:0 auto 0 0;width:55%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  background-size:auto;animation:installShimmerX .9s linear infinite;will-change:transform}
+@keyframes installShimmerX{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+.install-tabi::after{filter:none;
+  background:radial-gradient(ellipse at center,rgba(90,55,20,.28),rgba(90,55,20,0) 70%)}
+html[data-theme="dark"] .install-tabi::after{
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)}
+body.installing .ambient-canvas .orb,body.install-done .ambient-canvas .orb{
+  animation-play-state:paused}
+#installProgress{transition:opacity .28s ease,transform .28s ease}
+.install-progress-pct{display:inline-block;min-width:3.2em}
+@media (prefers-reduced-motion:reduce){
+  #installProgress .install-progress-bar::after{animation:none}}
 </style>
 <script src="assets/imgs0.js"></script><script src="assets/imgs1.js"></script><script src="assets/imgs2.js"></script><script src="assets/imgs3.js"></script><script src="assets/imgs4.js"></script><script src="assets/imgs5.js"></script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('*').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
 <body class="install-first">
@@ -3078,18 +3099,21 @@ function runInstallProgress(){
       tabi=document.getElementById('installTabi');
   if(tabi&&!tabi.firstChild)tabi.innerHTML=mascotSVG(false);
   if(prog){prog.hidden=false;prog.classList.remove('leaving','leaping')}
-  if(bar)bar.style.width='0%';if(pct)pct.textContent='0%';
+  if(bar)bar.style.transform='scaleX(0)';if(pct)pct.textContent='0%';
   document.body.classList.add('installing');
   document.body.classList.remove('install-done','install-leaving','leapt');
   if(lab)lab.textContent=INSTALLING[lang]||INSTALLING.en;
-  var t0=Date.now();
-  var tick=setInterval(function(){
-    if(gen!==installGen){clearInterval(tick);return}
-    var n=Math.min(100,Math.round((Date.now()-t0)/8));
-    if(bar)bar.style.width=n+'%';
-    if(pct)pct.textContent=n+'%';
-    if(prog)prog.setAttribute('aria-valuenow',n);
-    if(n>=100)clearInterval(tick)},40);
+  var t0=performance.now(),lastN=-1;
+  (function tick(now){
+    if(gen!==installGen)return;
+    var p=Math.min(1,(now-t0)/800);
+    var e=1-Math.pow(1-p,2.2);
+    if(bar)bar.style.transform='scaleX('+e+')';
+    var n=Math.round(e*100);
+    if(n!==lastN){lastN=n;
+      if(pct)pct.textContent=n+'%';
+      if(prog)prog.setAttribute('aria-valuenow',n)}
+    if(p<1)requestAnimationFrame(tick)})(t0);
   /* v62: Tabi bounces over the orange bar for ~0.8s; at 100% it
      turns green, then the card melts and Tabi leaps on a parabola
      into the avatar ring, lands with a squash, nametag appears,
@@ -3098,7 +3122,7 @@ function runInstallProgress(){
     if(gen!==installGen)return;
     document.body.classList.remove('installing');
     document.body.classList.add('install-done');
-    if(bar)bar.style.width='100%';
+    if(bar)bar.style.transform='scaleX(1)';
     if(pct)pct.textContent='100%';
     if(lab)lab.textContent=INSTALLED[lang]||INSTALLED.en;
     setTimeout(function(){
@@ -3130,14 +3154,19 @@ function runInstallProgress(){
       if(prog)prog.classList.add('leaping');
       var anim=tabi.animate([
         {transform:'translate(0,0) scale(1.05,.93)'},
-        {transform:'translate('+(dx*.5)+'px,'+(dy*.5-arc)+'px) scale('+
-          ((1+end)/2)+') rotate(-6deg)',offset:.48},
-        {transform:'translate('+dx+'px,'+(dy+5)+'px) scale('+(end*1.1)+','+
-          (end*.88)+') rotate(0deg)',offset:.82},
+        {transform:'translate('+(dx*.28)+'px,'+(dy*.28-arc*.82)+'px) scale('+
+          (1+(end-1)*.28)+') rotate(-4deg)',offset:.3},
+        {transform:'translate('+(dx*.58)+'px,'+(dy*.58-arc)+'px) scale('+
+          (1+(end-1)*.58)+') rotate(-2deg)',offset:.55},
+        {transform:'translate('+(dx*.85)+'px,'+(dy*.85-arc*.42)+'px) scale('+
+          (1+(end-1)*.85)+') rotate(0deg)',offset:.78},
+        {transform:'translate('+dx+'px,'+(dy+4)+'px) scale('+(end*1.08)+','+
+          (end*.9)+') rotate(0deg)',offset:.92},
         {transform:'translate('+dx+'px,'+dy+'px) scale('+end+')'}
-      ],{duration:540,easing:'cubic-bezier(.3,.65,.4,1)',fill:'forwards'});
-      anim.onfinish=finish;
-      setTimeout(finish,700)},230)},850)}
+      ],{duration:600,easing:'cubic-bezier(.22,.9,.3,1)',fill:'forwards'});
+      var finished=false;
+      anim.onfinish=function(){if(!finished){finished=true;finish()}};
+      setTimeout(function(){if(!finished){finished=true;finish()}},900)},230)},850)}
 function revealTabi(){
   if(installRevealed)return;installRevealed=true;installBusy=false;
   document.body.classList.remove('install-first');
@@ -3147,7 +3176,8 @@ function revealTabi(){
     typing(750,'wait').then(function(){
       setMode('happy',1800);bot(t().welcome);scenarioChips()})},350)}
 
-initLangMenu();applyLang();initMascots();initModePills();restart();playIntro();
+initLangMenu();applyLang();initMascots();
+(function(){var t=document.getElementById('installTabi');if(t&&!t.firstChild)t.innerHTML=mascotSVG(false)})();initModePills();restart();playIntro();
 </script>
 <script>
 /* Jolly greeting: hand rests DOWN inside the circle on entry and
