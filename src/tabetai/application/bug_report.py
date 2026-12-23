@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 DEFAULT_REPO = "wayneclub/tabetai"
+DEFAULT_RELAY_URL = "https://tabetai-bug-report.throbbing-morning-8c2b.workers.dev"
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+81[-\s]?|0)\d{1,4}[-\s]?\d{1,4}[-\s]?\d{3,4}(?!\d)")
@@ -91,7 +92,7 @@ def build_bug_report(args, *, post_fn=None) -> dict:
     prefilled_url = f"https://github.com/{repo}/issues/new?{issue_qs}"
 
     relay_url = _validate_relay_url(
-        getattr(args, "relay_url", None) or os.environ.get("TABETAI_BUG_REPORT_URL")
+        getattr(args, "relay_url", None) or os.environ.get("TABETAI_BUG_REPORT_URL") or DEFAULT_RELAY_URL
     )
 
     if not getattr(args, "submit", False):
