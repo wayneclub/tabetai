@@ -1,0 +1,236 @@
+"""Restaurant evidence for diet."""
+import re
+
+from .text import _info_blob, _word_hit
+
+# Allergy warnings: if the user is allergic to shrimp, a seafood restaurant
+# must be flagged. Passed via --allergy shrimp,peanut (aliases in several
+# languages accepted); the card warns on a direct hit in cuisine/menu/courses
+# or a category risk (e.g. seafood restaurant). Labels localize via FOOD_I18N.
+# key: (English label, Japanese label, detection words, category-risk words or None)
+_ALLERGENS = {
+ "shrimp": ("shrimp", "えび", ("海老", "えび", "エビ", "蝦", "shrimp", "prawn", "車海老", "甘えび", "桜えび", "伊勢海老"), ("海鮮", "魚介", "寿司", "鮨", "壽司", "seafood", "sushi")),
+ "crab": ("crab", "かに", ("蟹", "かに", "カニ", "crab", "ズワイ", "タラバ"), ("海鮮", "魚介", "寿司", "鮨", "壽司", "seafood", "sushi")),
+ "shellfish": ("shellfish", "貝類", ("貝", "貝類", "牡蠣", "かき", "カキ", "あさり", "しじみ", "はまぐり", "ホタテ", "帆立", "shellfish", "oyster", "scallop", "clam"), ("海鮮", "魚介", "寿司", "鮨", "壽司", "seafood", "sushi")),
+ "fish": ("fish", "魚", ("魚", "さかな", "刺身", "生魚片", "fish", "sashimi", "鮪", "まぐろ", "サーモン", "鮭"), ("海鮮", "魚介", "寿司", "鮨", "壽司", "seafood", "sushi")),
+ "peanut": ("peanut", "落花生", ("落花生", "ピーナッツ", "花生", "peanut"), None),
+ "egg": ("egg", "卵", ("卵", "玉子", "たまご", "雞蛋", "蛋", "egg"), None),
+ "milk": ("milk", "乳", ("牛乳", "ミルク", "乳製品", "チーズ", "牛奶", "起司", "milk", "cheese", "dairy"), None),
+ "wheat": ("wheat", "小麦", ("小麦", "小麥", "うどん", "麺", "麵", "パン", "wheat", "gluten", "麩質"), None),
+ "soy": ("soy", "大豆", ("大豆", "豆腐", "醤油", "醬油", "soy", "tofu"), None),
+ "sesame": ("sesame", "ごま", ("ごま", "ゴマ", "胡麻", "芝麻", "sesame"), None),
+ "nuts": ("nuts", "ナッツ", ("ナッツ", "くるみ", "アーモンド", "堅果", "核桃", "杏仁", "almond", "walnut", "cashew"), None),
+ "beef": ("beef", "牛肉", ("牛肉", "和牛", "牛タン", "beef", "wagyu"), ("焼肉", "燒肉", "焼き肉", "yakiniku", "ステーキ", "牛排")),
+ "pork": ("pork", "豚肉", ("豚肉", "豚", "豬肉", "猪肉", "pork", "とんかつ", "豚骨"), None),
+ "chicken": ("chicken", "鶏肉", ("鶏肉", "鶏", "雞肉", "鸡肉", "chicken", "焼鳥", "燒鳥"), None),
+ "buckwheat": ("buckwheat", "そば", ("そば", "蕎麦", "蕎麥", "荞麦", "ソバ", "ガレット", "buckwheat", "soba"), None),
+}
+# "Seafood" and "crustacean" are how people state these allergies.
+_ALLERGENS["crustacean"] = ("crustacean", "甲殻類", (*_ALLERGENS["shrimp"][2], *_ALLERGENS["crab"][2], "甲殻類", "甲殼類", "シャコ", "ロブスター", "lobster"),
+                            _ALLERGENS["shrimp"][3])
+_ALLERGENS["seafood"] = ("seafood", "魚介類", (*_ALLERGENS["crustacean"][2], *_ALLERGENS["shellfish"][2], *_ALLERGENS["fish"][2],
+                         "イカ", "いか", "烏賊", "タコ", "たこ", "蛸", "octopus", "squid",
+                         "うに", "ウニ", "雲丹", "いくら", "イクラ", "海鮮", "魚介", "seafood"), _ALLERGENS["shrimp"][3])
+
+
+_ALLERGY_ALIASES = {"蝦": "shrimp", "虾": "shrimp", "海老": "shrimp", "shrimp": "shrimp", "prawn": "shrimp",
+ "蟹": "crab", "螃蟹": "crab", "crab": "crab", "貝": "shellfish", "貝類": "shellfish", "贝类": "shellfish", "shellfish": "shellfish",
+ "魚": "fish", "鱼": "fish", "fish": "fish", "花生": "peanut", "peanut": "peanut",
+ "蛋": "egg", "雞蛋": "egg", "egg": "egg", "牛奶": "milk", "乳": "milk", "milk": "milk", "dairy": "milk",
+ "小麥": "wheat", "小麦": "wheat", "麩質": "wheat", "wheat": "wheat", "gluten": "wheat",
+ "大豆": "soy", "soy": "soy", "芝麻": "sesame", "sesame": "sesame",
+ "堅果": "nuts", "nuts": "nuts", "nut": "nuts", "牛肉": "beef", "beef": "beef",
+ "豬肉": "pork", "猪肉": "pork", "pork": "pork", "雞肉": "chicken", "鸡肉": "chicken", "chicken": "chicken"}
+_ALLERGY_ALIASES.update({alias: key for key, aliases in {
+    "shrimp": "えび エビ 蝦子 虾子 鮮蝦 새우 shrimps prawns", "crab": "かに カニ 게 꽃게 crabs",
+    "crustacean": "甲殻類 甲殼類 甲壳类 갑각류 crustacean crustaceans",
+    "seafood": "海鮮 海鲜 魚介 魚介類 해산물 seafood",
+    "shellfish": "조개 조개류 패류", "fish": "魚類 鱼类 さかな 생선",
+    "peanut": "落花生 ピーナッツ 땅콩 peanuts", "egg": "卵 玉子 たまご 鸡蛋 계란 달걀 eggs",
+    "milk": "牛乳 乳製品 乳制品 奶製品 奶 우유 유제품", "wheat": "麵粉 面粉 麸质 グルテン 밀 밀가루 글루텐",
+    "soy": "黃豆 黄豆 콩 대두 soybean soybeans", "sesame": "ごま ゴマ 胡麻 참깨 깨",
+    "nuts": "ナッツ 坚果 견과 견과류", "beef": "소고기 쇠고기", "pork": "豚肉 돼지고기", "chicken": "鶏肉 닭고기",
+    "buckwheat": "蕎麥 荞麦 蕎麦 そば ソバ 메밀 buckwheat soba"}.items() for alias in aliases.split()})
+
+
+def _allergy_list(args):
+    """User allergen list from --allergy. Not mentioned = not detected, never assumed."""
+    out = []
+    for tok in re.split(r"[,，、/ ]+", (getattr(args, "allergy", None) or "").strip()):
+        key = _ALLERGY_ALIASES.get(tok.lower()) or _ALLERGY_ALIASES.get(tok)
+        if key and key not in out: out.append(key)
+        elif tok and tok not in out: out.append(tok)  # unknown ingredient: detect it as-is
+    return out
+
+
+def _allergy_warnings(info, course, allergies):
+    """Returns [{allergen,label,label_ja,level:direct|category,evidence}].
+    direct = menu/courses/cuisine contain the ingredient; category = category
+    risk such as a seafood/sushi restaurant for a shrimp allergy."""
+    if not allergies: return []
+    texts = _info_blob(info, course)
+    out = []
+    for key in allergies:
+        if key in _ALLERGENS:
+            label, label_ja, words, cat_words = _ALLERGENS[key]
+        else:
+            label, label_ja, words, cat_words = key, key, (key,), None
+        ev = _word_hit(texts, words)
+        if ev:
+            out.append({"allergen": key, "label": label, "label_ja": label_ja,
+                        "level": "direct", "evidence": ev})
+        elif cat_words:
+            ev = _word_hit(texts, cat_words)
+            if ev:
+                out.append({"allergen": key, "label": label, "label_ja": label_ja,
+                            "level": "category", "evidence": ev})
+    return out
+
+
+def _allergy_booking_note_ja(allergies):
+    """Japanese booking note for allergies; shown verbatim at final confirmation."""
+    if not allergies: return None
+    labels = [_ALLERGENS[k][1] if k in _ALLERGENS else k for k in allergies]
+    return ("アレルギーのため、" + "・".join(labels) +
+            "を含む料理は提供しないでください。交差汚染にもご配慮いただけますと幸いです。")
+
+
+# No raw food: when the user does not eat raw food, raw-focused places
+# (sushi/sashimi) must not be recommended first even if they rank high.
+# Passed via --no-raw or --prefer no-raw; not mentioned = no penalty, never assumed.
+_RAW_PRIMARY_WORDS = ("寿司", "鮨", "壽司", "sushi", "刺身", "さしみ", "生魚片", "海鮮丼", "海鮮飯", "回転寿司", "迴轉壽司", "立ち食い寿司")
+
+
+_RAW_WORDS = ("刺身", "さしみ", "生魚片", "sashimi", "生牡蠣", "生かき", "生海老", "生えび", "生うに", "生雲丹", "ユッケ", "生肉", "タルタル", "カルパッチョ", "carpaccio", "生もの", "生食")
+
+
+_COOKED_WORDS = ("焼", "燒", "烤", "揚", "炸", "天ぷら", "天婦羅", "煮", "蒸", "炊", "鍋", "しゃぶ", "すき焼", "うなぎ", "鰻", "とんかつ", "唐揚", "炒", "grill", "fried", "tempura")
+
+
+def _no_raw(args):
+    if getattr(args, "no_raw", False): return True
+    raw = (getattr(args, "prefer", None) or "").lower()
+    return any(w in raw for w in ("不吃生食", "不吃生的", "no_raw", "no-raw", "no raw", "cooked_only", "熟食"))
+
+
+def _raw_info(r, info=None, course=None):
+    """Raw-food level: primary = sushi/sashimi-focused, present = menu/courses
+    contain raw items, none = not detected."""
+    r = r or {}; info = info or {}
+    head = " ".join(x for x in (r.get("name"), r.get("area_genre"), info.get("name"), info.get("cuisine")) if x)
+    ev = _word_hit([head], _RAW_PRIMARY_WORDS) if head else None
+    if ev: return {"level": "primary", "evidence": ev}
+    ev = _word_hit(_info_blob(info, course), _RAW_WORDS)
+    if ev: return {"level": "present", "evidence": ev}
+    return {"level": "none", "evidence": None}
+
+
+def _raw_penalty(r, info, course, args):
+    """No-raw penalty: raw-focused -25 (not recommended first), contains-raw -8;
+    a cooked recommended course softens it (primary -15, present -3).
+    Not mentioned = 0."""
+    if not _no_raw(args): return 0, _raw_info(r, info, course)
+    ri = _raw_info(r, info, course)
+    if ri["level"] == "none": return 0, ri
+    course_text = " ".join(x for x in ((course or {}).get("name"), (course or {}).get("summary")) if x)
+    cooked_course = bool(course_text) and any(w in course_text for w in _COOKED_WORDS) \
+        and not any(w in course_text for w in _RAW_WORDS + _RAW_PRIMARY_WORDS)
+    pen = (15 if cooked_course else 25) if ri["level"] == "primary" else (3 if cooked_course else 8)
+    return pen, ri
+
+
+def _no_raw_booking_note_ja(args):
+    return "生ものは食べられません。加熱した料理でお願いいたします。" if _no_raw(args) else None
+
+
+# Avoided ingredients (dislike, not allergy, not raw-food): when the user does
+# not eat beef/lamb/pork/fish etc., restaurants built around that ingredient
+# are penalized and flagged, and courses avoiding it are preferred.
+# Passed via --avoid beef,lamb; not mentioned = no penalty, never assumed.
+# Distinct from allergy (warning only, no ranking penalty) and from no-raw
+# (cooked-vs-raw); all three can combine.
+# key: (English label, Japanese label, focus words (name/cuisine), contains words (menu/courses))
+_AVOID_FOODS = {
+ "beef": ("beef", "牛肉", ("焼肉", "燒肉", "焼き肉", "yakiniku", "ステーキ", "牛排", "牛タン", "牛舌", "和牛", "すき焼", "壽喜燒", "しゃぶしゃぶ"),
+          ("牛肉", "和牛", "牛タン", "牛舌", "牛排", "ステーキ", "beef", "wagyu", "牛丼", "ローストビーフ", "牛すじ", "牛雜")),
+ "lamb": ("lamb", "羊肉", ("ジンギスカン", "成吉思汗", "羊肉", "ラム", "羊排", "lamb", "mutton"),
+          ("羊肉", "ラム", "羊排", "ジンギスカン", "成吉思汗", "lamb", "mutton", "マトン")),
+ "pork": ("pork", "豚肉", ("豚骨", "とんかつ", "豬排", "豚しゃぶ", "豚肉", "チャーシュー", "叉燒", "pork"),
+          ("豚肉", "豚", "豬肉", "猪肉", "とんかつ", "豚骨", "チャーシュー", "叉燒", "pork", "ベーコン", "培根", "ハム", "火腿", "ソーセージ", "香腸")),
+ "fish": ("fish", "魚", ("寿司", "鮨", "壽司", "海鮮", "魚介", "刺身", "魚料理", "seafood", "sushi", "うなぎ", "鰻"),
+          ("魚", "刺身", "生魚片", "海鮮", "魚介", "鮪", "まぐろ", "サーモン", "鮭", "うなぎ", "鰻", "fish", "sashimi", "焼き魚", "烤魚")),
+ "chicken": ("chicken", "鶏肉", ("焼鳥", "燒鳥", "鶏肉", "唐揚", "yakitori", "chicken"),
+             ("鶏肉", "鶏", "雞肉", "鸡肉", "焼鳥", "燒鳥", "唐揚", "炸雞", "chicken")),
+ "shrimp": ("shrimp", "えび", ("海老", "えび", "エビ", "蝦", "shrimp"),
+            ("海老", "えび", "エビ", "蝦", "shrimp", "prawn", "車海老", "甘えび", "桜えび", "伊勢海老")),
+}
+
+
+_AVOID_ALIASES = {"牛": "beef", "牛肉": "beef", "beef": "beef", "wagyu": "beef",
+ "羊": "lamb", "羊肉": "lamb", "lamb": "lamb", "mutton": "lamb",
+ "豬": "pork", "猪": "pork", "豬肉": "pork", "猪肉": "pork", "pork": "pork",
+ "魚": "fish", "鱼": "fish", "魚肉": "fish", "fish": "fish", "海鮮": "fish",
+ "雞": "chicken", "鸡": "chicken", "雞肉": "chicken", "鸡肉": "chicken", "chicken": "chicken",
+ "蝦": "shrimp", "虾": "shrimp", "shrimp": "shrimp"}
+
+
+def _avoid_list(args):
+    """User avoided-ingredient list from --avoid. Not mentioned = no penalty, never assumed."""
+    out = []
+    for tok in re.split(r"[,，、/ ]+", (getattr(args, "avoid", None) or "").strip()):
+        t = tok[3:] if tok.startswith("不吃") else tok
+        key = _AVOID_ALIASES.get(t.lower()) or _AVOID_ALIASES.get(t)
+        if key and key not in out: out.append(key)
+        elif t and t not in out: out.append(t)  # unknown ingredient: detect it as-is
+    return out
+
+
+def _avoid_words(key):
+    if key in _AVOID_FOODS: return _AVOID_FOODS[key][2], _AVOID_FOODS[key][3]
+    return (key,), (key,)
+
+
+def _avoid_course_hit(text, avoid):
+    """Whether course/menu text contains an avoided ingredient (course picking)."""
+    t = (text or "").lower()
+    return any(w.lower() in t for key in (avoid or ()) for w in _avoid_words(key)[1])
+
+
+def _avoid_info(r, info, course, avoid):
+    """Per-ingredient level: primary = built around it, present = menu/courses
+    contain it, none = not detected. Returns [{food,label,label_ja,level,
+    evidence,penalty}]; penalty includes the course-avoids softening and the
+    total is capped at 30."""
+    if not avoid: return []
+    r = r or {}; info = info or {}
+    head = " ".join(x for x in (r.get("name"), r.get("area_genre"), info.get("name"), info.get("cuisine")) if x)
+    course_text = " ".join(x for x in ((course or {}).get("name"), (course or {}).get("summary")) if x)
+    out, total = [], 0
+    for key in avoid:
+        if key in _AVOID_FOODS:
+            label, label_ja, primary_words, present_words = _AVOID_FOODS[key]
+        else:
+            label, label_ja, primary_words, present_words = key, key, (key,), (key,)
+        ev = _word_hit([head], primary_words) if head else None
+        level = "primary" if ev else None
+        if not ev:
+            ev = _word_hit(_info_blob(info, course), present_words)
+            level = "present" if ev else "none"
+        # a recommended course that avoids the ingredient softens it (primary -12, present -2)
+        course_avoids = bool(course_text) and not _avoid_course_hit(course_text, [key])
+        pen = (12 if course_avoids else 20) if level == "primary" else (2 if course_avoids else 6) if level == "present" else 0
+        pen = min(pen, max(0, 30 - total)); total += pen
+        out.append({"food": key, "label": label, "label_ja": label_ja,
+                    "level": level, "evidence": ev, "penalty": pen})
+    return out
+
+
+def _avoid_penalty(r, info, course, args):
+    return sum(x["penalty"] for x in _avoid_info(r, info, course, _avoid_list(args)))
+
+
+def _avoid_booking_note_ja(args):
+    avoid = _avoid_list(args)
+    if not avoid: return None
+    labels = [_AVOID_FOODS[k][1] if k in _AVOID_FOODS else k for k in avoid]
+    return "・".join(labels) + "は食べられません。ほかの食材の料理でお願いいたします。"

@@ -58,8 +58,8 @@ def main():
     wrapper = f'''import json, sys
 sys.path.insert(0, {str(REPO / "src")!r})
 from tabetai.cli import main
-from tabetai.providers.http import client
-from tabetai.providers.images import image_client
+from tabetai.providers.transport.http import client
+from tabetai.providers.transport.images import image_client
 try:
     main()
 finally:

@@ -13,7 +13,7 @@ from tabetai.presentation.muse.common import _esc, _tel_html
 # ---------- booking-success card (fixed template; never hand-write it) ----------
 # Design: see integrations/muse/DESIGN.md. Gradient deep-green header, info rows
 # label-left / value-right uniformly, cancellation + service charge + house
-# rules in red bold, black Maps button, device-calendar status line,
+# rules in red bold, black Maps button,
 # notes box. Zero JS. No in-card Cancel/Change buttons (they do not reliably
 # trigger); the chat reply buttons under the card are the only triggers.
 # All styles inline
@@ -91,14 +91,7 @@ def render_success_card(args, b):
     booking_number, booker_name, cancellation, change_policy,
     service_charge,
     house_rules (list of localized strings), dining_duration, address,
-    phone, maps_url, notes (list; !!text!! = red bold), and calendar
-    state: calendar_added=true (+ calendar_name) when the agent
-    created the event in the paired-device calendar -- the ONLY
-    calendar path (Wayne 2026-12-22: no .ics/Google/subscription
-    fallback, less to maintain; no paired device or calendar
-    permission off = no calendar event, card prompts the user to
-    pair the device / enable calendar permission in Muse Settings
-    > Devices, then the agent can add it). No calendar buttons.
+    phone, maps_url and notes (list; !!text!! = red bold).
     """
     _check_translated(args, b)
     row = ('display:flex;justify-content:space-between;align-items:flex-start;'
@@ -147,17 +140,6 @@ def render_success_card(args, b):
                  if b.get("address") else ""),
         info_row(_t(args, "phone"), _tel_html(b.get("phone")) or "", last=True),
     ])
-    # Device calendar only: status line, no buttons, no .ics.
-    if b.get("calendar_added"):
-        cal_text = _t(args, "calendar_added")
-        if b.get("calendar_name"):
-            cal_text += "：" + str(b["calendar_name"]) if getattr(args, "lang", "") != "en" else ": " + str(b["calendar_name"])
-        cal_style = "color:var(--c-accent)"
-    else:
-        cal_text = _t(args, "calendar_not_added")
-        cal_style = "color:var(--c-bad)"
-    cal_html = (f'<div style="font-size:12px;{cal_style};margin:16px 0 8px;line-height:1.6">'
-                f'{_esc(cal_text)}</div>')
     notes_html = ""
     if b.get("notes"):
         items = "<br>".join("・" + re.sub(r"!!(.+?)!!",
@@ -190,7 +172,6 @@ def render_success_card(args, b):
         details=rows,
         map_url=_esc(maps_url),
         map_label=_t(args, 'maps_open'),
-        calendar=cal_html,
         notes=notes_html,
     )
 
@@ -203,5 +184,4 @@ def success_card(args):
     b.setdefault("_booking_json_dir", os.path.dirname(os.path.abspath(args.booking_json)))
     html = render_success_card(args, b)
     with open(args.out, "w", encoding="utf-8") as f: f.write(html)
-    return {"success_html": args.out, "booking_number": b.get("booking_number"),
-            "calendar_added": bool(b.get("calendar_added"))}
+    return {"success_html": args.out, "booking_number": b.get("booking_number")}

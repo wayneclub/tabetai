@@ -10,14 +10,14 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
-from tabetai.application.recommendation_plan import RecommendationPlan
-from tabetai.application.regional import choose_batch, discover_with_region
+from tabetai.application.recommendation.plan import RecommendationPlan
+from tabetai.application.search.regional import choose_batch, discover_with_region
 from tabetai.domain.regional import FoodIntent, local_candidates, compose
 from tabetai.storage.food_catalog import food_catalog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import tabelog
+from tabetai.providers.adapters import tabelog
 
 
 def venue(i, genre, rating=3.6, reviews=180):
@@ -218,10 +218,10 @@ class RegionalTest(TestCase):
         self.assertIn("醬汁好", Path(result["compare_html"]).read_text())
 
     def test_clipped_review_does_not_become_a_schedule_claim(self):
-        from tabetai.application.card_assist import apply_text
+        from tabetai.application.host.card_assist import apply_text
         request = {"lang": "zh-TW", "translations": {"1": ["review_title", "週三週..."]}, "summaries": {}}
         reply = {"translations": {"1": "週三週四休息"}, "summaries": {}}
-        with patch("tabetai.application.card_assist.save_translations") as save:
+        with patch("tabetai.application.host.card_assist.save_translations") as save:
             apply_text(request, reply)
             self.assertEqual(reply["translations"]["1"], "週三週...")
             save.assert_not_called()
@@ -232,9 +232,9 @@ class RegionalTest(TestCase):
         self.assertEqual(_translate_visible(source + '<p>玄</p>', {'玄': 'Gen'}), source + '<p>Gen</p>')
 
     def test_assist_rejects_incomplete_or_unknown_text_before_cache_write(self):
-        from tabetai.application.card_assist import apply_text
+        from tabetai.application.host.card_assist import apply_text
         request = {"lang": "zh-TW", "translations": {"1": ["course", "例"]}, "summaries": {"1": {}}}
-        with patch("tabetai.application.card_assist.save_translations") as save:
+        with patch("tabetai.application.host.card_assist.save_translations") as save:
             for values in ({}, {"1": " "}, {"2": "bad"}, {"1": 1}):
                 with self.assertRaises(ValueError):
                     apply_text(request, {"summaries": {"1": "ok"}, "translations": values})
@@ -244,7 +244,7 @@ class RegionalTest(TestCase):
 
     def test_speculation_overlaps_selection_without_changing_order(self):
         from threading import Event
-        from tabetai.application.regional import select_with_prefetch
+        from tabetai.application.search.regional import select_with_prefetch
         intent = FoodIntent("sushi", *food_catalog()[:2], {})
         rows = [venue(i, "Sushi") for i in range(8)]
         reading, release = Event(), Event()
@@ -291,7 +291,7 @@ class RegionalTest(TestCase):
             self.assertNotIn("text_round_trip", result["timings_s"])
 
     def test_one_reply_only_translates_selected_sources(self):
-        from tabetai.application.card_assist import combined_choice, text_request
+        from tabetai.application.host.card_assist import combined_choice, text_request
         from tabetai.localization.translate import collect_pending
         intent = FoodIntent("sushi", *food_catalog()[:2], {})
         args = Namespace(area="Ueno", genre="sushi", budget=None, meal=None, date=None, time=None, people=2)

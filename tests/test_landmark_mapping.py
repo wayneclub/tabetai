@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.providers.tabelog import area_path, landmark_info, LANDMARKS
+from tabetai.providers.adapters.tabelog import area_path, landmark_info, LANDMARKS
 
 class LandmarkMappingTest(unittest.TestCase):
     def test_osaka_castle_maps_to_local_area(self):

@@ -9,8 +9,8 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.application import availability
-from tabetai.providers import hotpepper, tablecheck
+from tabetai.application.search import availability
+from tabetai.providers.adapters import hotpepper, tablecheck
 
 
 def ask(area, **more):

@@ -1,6 +1,6 @@
 # Other platforms
 
-Tabelog is the main source. TableCheck and Hot Pepper are searched beside it. This file owns
+Tabelog is the main source. TableCheck, Ikyu and Hot Pepper are searched beside it. This file owns
 what to say about them, and how to book a place there.
 
 | Need | Section |
@@ -17,6 +17,7 @@ what to say about them, and how to book a place there.
 | `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one |
 | `also_on` | Pages of the same restaurant on other platforms, already matched |
 | `elsewhere` | Up to three places found only on another platform |
+| `venue` | Sourced facts, seller offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
 | `sources` | One state per platform |
 
 - States: `ok`, `late` (slower than Tabelog), `no_area` and `no_cuisine` (no such list there),
@@ -29,7 +30,8 @@ what to say about them, and how to book a place there.
 
 ## The same place elsewhere
 
-- For each `also_on` page run `booking-check --url <url> --date <date> --time <time> --people <n>`.
+- Compare once with `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n>`.
+  Use proven pages only. Recheck the chosen seller alone before booking.
 - Keep the answers apart: full on one platform and free on another are both true.
 - TableCheck lists times, except where `times_status` is `times_not_shown`: say the time is
   unconfirmed and give `form_url`. Hot Pepper only shows whether the day is open, so say that the time
@@ -44,6 +46,6 @@ what to say about them, and how to book a place there.
   and submits there. You do not log in, fill in or submit.
 - Tabelog login, guest booking and V points do not apply.
 - Until the user says it is booked, say that nothing is booked. Then ask for date, time and booking
-  number, save the record, and offer the calendar event and reminder as usual.
+  number, save the record, and offer the reminder as usual.
 - Changing or cancelling happens on the same platform: TableCheck via its confirmation email link, Ikyu via `https://restaurant.ikyu.com/me/reservations` (logged in), and Hot Pepper via `https://www.hotpepper.jp/CSP/yoyaku/` (logged in). Always check `cancel_policy` / `reserve_limits` from `booking-check` first, then run `bookings update` after completion.
 - Waiting for seats works for Tabelog, TableCheck, Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper shows no times, so do not offer time-slot watches there alone.

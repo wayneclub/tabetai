@@ -153,9 +153,7 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "減少人數",
-      "picker_people_plus": "增加人數",
-      "calendar_added": "已加入行事曆",
-      "calendar_not_added": "尚未加入行事曆：請到 Muse 設定 > Devices 配對裝置並開啟行事曆權限，開好告訴我，我再幫你補建。"
+      "picker_people_plus": "增加人數"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -310,9 +308,7 @@
       "picker_people_format": "{n} guests",
       "picker_people_one": "1 guest",
       "picker_people_minus": "Fewer people",
-      "picker_people_plus": "More people",
-      "calendar_added": "Added to calendar",
-      "calendar_not_added": "Not added to calendar yet: pair your device and enable calendar permission in Muse Settings > Devices, then tell me and I will add it."
+      "picker_people_plus": "More people"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -467,9 +463,7 @@
       "picker_people_format": "{n}名",
       "picker_people_one": "1名",
       "picker_people_minus": "人数を減らす",
-      "picker_people_plus": "人数を増やす",
-      "calendar_added": "カレンダーに追加済み",
-      "calendar_not_added": "カレンダー未追加：Muse 設定 > Devices でデバイスをペアリングしカレンダー権限をオンにして、教えてください。追加します。"
+      "picker_people_plus": "人数を増やす"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -624,9 +618,7 @@
       "picker_people_format": "{n}명",
       "picker_people_one": "1명",
       "picker_people_minus": "인원 줄이기",
-      "picker_people_plus": "인원 늘리기",
-      "calendar_added": "캘린더에 추가됨",
-      "calendar_not_added": "아직 캘린더에 추가되지 않았어요: Muse 설정 > Devices에서 기기를 페어링하고 캘린더 권한을 켠 뒤 알려 주세요. 추가해 드릴게요."
+      "picker_people_plus": "인원 늘리기"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -781,9 +773,7 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "减少人数",
-      "picker_people_plus": "增加人数",
-      "calendar_added": "已加入日历",
-      "calendar_not_added": "尚未加入日历：请到 Muse 设置 > Devices 配对设备并开启日历权限，开好告诉我，我再帮你补建。"
+      "picker_people_plus": "增加人数"
     }
   },
   "WEEKDAYS": {

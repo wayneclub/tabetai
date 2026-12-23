@@ -19,3 +19,9 @@ tabemasu-*.json
 tabemasu-calendar/
 scratch/
 *-output.json
+
+# Local architecture graph
+graphify-out/
+food-import-*/
+food-profile*.json
+food-preferences*.json

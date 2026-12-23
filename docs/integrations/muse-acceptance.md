@@ -8,10 +8,8 @@
 
 Start from the tested main commit. Build a staged bundle, then run it from
 outside the repository before replacing any installed skill. The bundle uses
-`bin/tabelog.py` (calendar is paired-device only; the old
-`bin/calendar_feed.py` subscription feed was removed 2026-12-22); source code and assets are
-now staged in `lib/tabetai/`. Do not manually replace individual files or
-overwrite favorites, waitlist, booking data, or calendar state.
+`bin/tabelog.py` and `lib/tabetai/`. Muse handles personal calendars independently.
+Do not replace individual files or overwrite favorites, waitlists or bookings.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -62,4 +60,4 @@ or seats. See [performance notes](../operations/performance.md).
 
 The Dot-only release experiments (interactive adapter, synthetic picker
 flows, server demo and landmark preset) are not part of this integration.
-TableCheck notes are design-only; they do not add a second live provider.
+TableCheck supports read-only checks. Complete bookings on the seller’s own site.

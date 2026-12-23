@@ -125,10 +125,7 @@ It scrolls sideways with the label column fixed on the left. Cells wrap. A row w
    - Cancellation, change policy, service charge and house rules are red, short phrases only.
      A new line in the value starts a new line on the card.
 3. **Map**: black full-width button.
-4. **Calendar status line only**, no buttons, links or downloads. Added: "Added to calendar" and the
-   calendar name. Not added: a red line asking to pair the device and turn on calendar permission in
-   Muse Settings > Devices.
-5. **Notes**: pale green box, 12px. The cancellation fee is red.
+4. **Notes**: pale green box, 12px. The cancellation fee is red.
 
 There are no Cancel or Change buttons on the card. They did not work there, so they are chat options.
 

@@ -15,7 +15,7 @@ separate layouts.
 | `src/tabetai/providers/` | HTTP and conversion of source responses to the provider contract | Ranking, user-facing widgets |
 | `src/tabetai/localization/` | Language selection and translated strings | Fetching or persisted user state |
 | `src/tabetai/presentation/muse/` | Existing Muse renderer, templates, style and widget-specific behavior | Provider calls and ranking decisions |
-| `src/tabetai/storage/`, `src/tabetai/calendar/` | File-backed helpers and calendar export | Host publication and booking submission |
+| `src/tabetai/storage/` | File-backed helpers | Host publication and booking submission |
 | `src/tabetai/entry.py` | Command entry: answer host handoff commands without loading the application | Importing providers for a handoff |
 | `src/tabetai/cli.py` | Composition: inject provider and renderer into workflows | Parsing provider HTML |
 | `integrations/muse/` | Host skill instructions and design reference | A duplicate Python core |
@@ -28,27 +28,82 @@ normalize responses; they do not render. The default CLI intentionally still
 wires Tabelog and the existing Muse output to preserve the public command and
 HTML contracts.
 
+## Runtime map
+
+Follow a recommendation from `entry.py` through `cli.py` to `commands/`.
+Arguments and validation live in `arguments.py`. Provider and renderer wiring
+lives in `commands/recommendation.py`. Keep search independent of the number of sellers.
+
+| Area under `src/tabetai/` | Ownership |
+| --- | --- |
+| `application/recommendation/` | The public `recommend` coordinates plan, candidates, enrichment, preparation, publication and retry. Run state belongs to one invocation. |
+| `application/search/` | Discovery, regional alternatives, availability and snapshots for a single catalog |
+| `application/integration/` | Multi-source matching, source records, venue lookup and booking comparison |
+| `application/host/` | Host exchange, card assistance, media and updates |
+| `application/workspace/` | Selection, favorites, waitlist and bookings. Muse owns calendar actions. |
+| `providers/` | Profiles and registry select adapters. Transport, accounts and geography own shared HTTP, sessions and area resolution respectively. |
+| `domain/signals/` | Diet, preferences, text, offers and policies. Ranking consumes these signals. |
+| `knowledge/`, `storage/` | Curated inputs and persistence. Workspace writes use `storage/workspace.py`. |
+| `localization/`, `presentation/muse/` | Language resources, translation access and linting, then host-specific HTML and images |
+
+For seller boundaries and verification see [cross-platform restaurant data](data-integration.md).
+
 ## Add a provider without moving the core
 
-1. Add the provider implementation under `providers/<provider>.py` and
-   sanitized response fixtures under `tests/fixtures/<provider>/`.
-2. Implement the read-only `Catalog` contract; implement `VenueCatalog` only
-   if the provider can safely parse an identifier and resolve an official
-   booking handoff. Treat availability as unknown unless exact time, date and
-   party size are supported and matched.
-3. Add one row to `providers/registry.py`: name, official hosts and whether
-   its HTTP client already handles limits. Every command then accepts it; the
-   CLI has no per-provider branch. Keep provider identifiers scoped before
-   combining providers, and do not pretend that discovery, menus and booking
-   capabilities are equivalent across sources.
-4. Test the provider against the common workflow using fixtures before any
-   live traffic. Define its supported operations and rate limits separately.
+The minimum directory integration has two runtime edits. Add a module under
+`src/tabetai/providers/adapters/` and a declaration in `providers/profiles.py`. Keep
+sanitized examples in `tests/fixtures/<name>/` and test the adapter offline.
+
+```python
+# providers/profiles.py, inside PROFILES
+Profile("demo", "Demo", frozenset({"demo.example"})),
+```
+
+`providers/adapters/demo.py` supplies `create_catalog()`. The default profile enables
+only `search`. Its catalog implements `search(SearchQuery)` and returns rows.
+The registry supplies the CLI envelope. A module can override `search(args)`
+for source-specific metadata, as TableCheck does. The same convention applies
+to `detail`, `card` and `gallery`. Keep new request parameters and HTML parsing
+in the adapter. Extend SearchQuery only for a shared user intent.
+
+| Capability | Opt in | Implementation |
+| --- | --- | --- |
+| Direct lookup | Add commands to the profile | Catalog methods for those commands. Use `VENUE_COMMANDS` for the full existing set |
+| Upstream recommendation filters | Catalog sets `accepts_preferences = True` | Receive budget, meal and preferences in the primary query. Leave disabled for broad discovery |
+| Combined recommendation | `joins=True` | `listing(query)` or `listing_page(query, page)`, plus enrichment for selectable rows. Optional `identity(row, locale)` supplies proof |
+| Direct booking check | `booking_module="demo"` | The named module supplies read-only `booking_check(args)`. A link-only source sets `commands=frozenset()` |
+| Booking comparison and waitlist comparison | Booking check plus search and detail | Registry supplies the same readers to both workflows |
+| Session planning | `session` | Approved login hosts, links and markers. Keep credentials out of profiles |
+| Photos and source labels | `images`, `label`, optional `card_label` | Exact image hosts and display text. CLI passes labels to Muse |
 
 ## Provider registry
 
 `registry.resolve(name, url)` returns the named provider, else the one that
-owns the URL, else Tabelog. A provider module supplies `create_catalog`,
-`search`, `detail` and `booking_check`. It loads on first use.
+owns the URL, else Tabelog. Profiles contain static data. The registry loads
+the selected implementation on first use. The CLI derives command choices
+from declared capabilities.
+
+```mermaid
+flowchart LR
+    P[Provider profiles] --> R[Registry]
+    R --> D[Direct search]
+    R --> M[Primary discovery]
+    R --> O[OtherSources]
+    R --> B[Booking comparison and waitlist]
+    M --> C[Recommendation]
+    O --> C
+    C --> V[Confirmed match]
+    B --> V
+    V --> E[Domain venue evidence]
+```
+
+One direct search stays on its selected catalog. Only combined recommendations
+start side listings. `OtherSources` owns pagination, deadlines and snapshots.
+`Routed` sends selected rows back to their source. `application/integration/venue_lookup.py`
+checks all available list evidence before spending an identity read. A card
+allows one identity read per other source for a row missing coordinates.
+A booking comparison allows up to five per source. Both keep the original
+listing URL and use `domain/venue.py` for the match decision.
 
 `Provider.limits()` wraps each command. A 429 pauses that provider only, on
 disk, so the next command does not send requests. `wait --provider <name>`
@@ -59,8 +114,8 @@ fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.
 
 `recommend --also all` lists other providers beside Tabelog; see
-[Multi-provider search plan](multi-provider-search.md). Every other command uses one
-provider. Joining their facts is proposed in [Data integration plan](data-integration.md).
+[Multi-provider search plan](multi-provider-search.md). `booking-check --also all` and
+waitlist comparison reuse `registry.booking_sources()`. See [cross-platform data](data-integration.md) for fact priority and seller-specific offers.
 
 ## Add a feature or a host
 
@@ -79,10 +134,11 @@ See the [contributor workflow](../development/README.md),
 [performance notes](../operations/performance.md) and
 [TableCheck integration design](../integrations/tablecheck.md).
 
-The [Japanese food understanding proposal](food-understanding.md) specifies
-reviewed culinary knowledge, host-model reasoning, evidence-based meal offers,
-and a staged implementation. It is design-only; the current ranking and host
-contracts remain in effect until its migration and acceptance steps pass.
+The [food workflow](food-understanding.md) has two entry points. Ordinary
+recommendations use the compact lexical index. Explicit food commands use
+`application/food/` for retrieval, memory and meal evaluation. The provider
+registry supplies the evaluation catalog. Domain policy and service hours
+stay separate from corpus validation and private file storage.
 
 ## Optional phased enrichment
 
@@ -101,18 +157,18 @@ image support is an acceptance gate, not a provider guarantee.
 
 ## Recommendation lifecycle
 
-1. `application/recommendation_plan.py` resolves the meal, page cap, evidence requirements and output size once.
+1. `application/recommendation/plan.py` resolves the meal, page cap, evidence requirements and output size once.
    A menu-sensitive query can widen the ranking pool without adding backup
    cards. Budget checks use the same meal as ranking.
-2. `application/recommendation.py` coordinates discovery,
+2. `application/recommendation/__init__.py` coordinates discovery,
    ranking and final artifacts. Tabelog owns page parsing and source
    completeness. The CLI injects renderers and the image prefetch callback.
    The full manifest records the comparison and pick after successful rendering.
-3. `application/updates.py` applies translations and review summaries in one
+3. `application/host/updates.py` applies translations and review summaries in one
    pass per restaurant. The injected Muse editor owns text markup. Comparison
    generation failures propagate to the caller. Rebuilding a comparison
    reapplies the manifest's inline image policy only to the new file.
-4. `application/media.py` owns image budgets and output-local reuse. Only the current run’s comparison is included. Check pending translations,
+4. `application/host/media.py` owns image budgets and output-local reuse. Only the current run’s comparison is included. Check pending translations,
    missing review ranks and omitted images separately before publishing.
 
 The editor still relies on generated HTML and review markers. A future host
@@ -121,8 +177,7 @@ versioned restaurant model would also support layout changes after discovery.
 
 ## Regional food discovery
 
-The [food understanding proposal](food-understanding.md) has one executable
-slice. The host passes an explicit willingness to consider local alternatives.
+For regional discovery the host passes an explicit willingness to consider local alternatives.
 A station is a different search scope from its surrounding district. Unknown
 Fuji locations need clarification before any HTTP call.
 
@@ -146,7 +201,7 @@ groups original choices before alternatives, then ranks within each group.
 
 ### Knowledge provenance
 
-Run `python3 tools/sync_food_names.py ../tabetai-food-understanding` to
+Run `python3 tools/sync_food_names.py` to
 refresh the lexical projection. The original FoodIndex resolves draft
 names and aliases only. No draft relation is evidence. The 36 entries in
 `knowledge/categories.json` encode approximate traits for retrieval.

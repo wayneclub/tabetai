@@ -8,8 +8,8 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.application.media import embed_images
-from tabetai.application.updates import compare, update_cards
+from tabetai.application.host.media import embed_images
+from tabetai.application.host.updates import compare, update_cards
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.updates import edit_card
 
@@ -35,7 +35,7 @@ class CardUpdates(TestCase):
         self.offline = Mock(side_effect=AssertionError("repeated download"))
 
     def update(self):
-        with patch("tabetai.application.updates.save_translations", return_value=1):
+        with patch("tabetai.application.host.updates.save_translations", return_value=1):
             return update_cards(self.args, fetch_image=self.offline,
                                 edit_card=edit_card, write_compare=_write_compare)
 

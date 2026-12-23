@@ -52,7 +52,6 @@ from tabetai.localization.translate import translate_dish_cached, translate_titl
 
 
 
-_PROVIDER_NAMES = {"tablecheck": "TableCheck", "hotpepper": "Hot Pepper", "ikyu": "一休.com"}
 
 _NO_ONLINE_PHRASES = ("不可網路訂位", "不可網絡訂位", "No online booking",
                       "ネット予約不可", "온라인 예약 불가")
@@ -85,7 +84,8 @@ def _house_rules_html(args, rules):
     return "；".join(parts)
 
 
-def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None):
+def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
+    provider_names = provider_names or {}
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
     # Hero/thumbs/menu as CSS background-image, not <img>: the chat widget
     # pre-fetches <img> and downloads fail there leaving blanks (onerror never
@@ -270,7 +270,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # cancellation policy/fee, e.g. on the booking-success card).
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "no_online_booking"))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
         (_t(args, "also_on"), " · ".join(
-            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(_PROVIDER_NAMES.get(x["provider"], x["provider"]))}</a>'
+            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(provider_names.get(x["provider"], x["provider"]))}</a>'
             for x in r.get("also_on") or []) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
@@ -342,5 +342,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         availability=avail_html,
         information=info_html,
         source_url=_esc(r['url']),
-        source_label=_PROVIDER_NAMES.get(r.get("provider")) or _t(args, 'orig_page'),
+        source_label=provider_names.get(r.get("provider")) or _t(args, 'orig_page'),
     )

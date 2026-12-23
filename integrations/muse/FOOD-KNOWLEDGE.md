@@ -201,8 +201,57 @@ When the meal date falls in a festival/season below, recommend the matching food
 - **Winter illuminations & Christmas (Dec):** illumination districts (Tokyo Marunouchi/Roppongi, Kobe Luminarie early Dec, Sapporo White Illumination + Snow Festival Feb). Christmas Eve is a couples' dinner night in Japan — course dinners book out early; Christmas cake (strawberry shortcake), fried chicken custom. **Sapporo Snow Festival (雪まつり, early Feb):** miso ramen, soup curry, jingisukan, hot drinks; hotels/restaurants book out — early booking essential.
 - **Regional food festivals:** local matsuri stalls (屋台: yakisoba, takoyaki, okonomiyaki, grilled corn, chocolate banana, shaved ice) — suggest trying stalls for lunch/snack and booking a sit-down dinner away from the crush; cash often needed at stalls.
 
+## Tea, cafes, Japanese sweets, and fruit liqueurs (抹茶・甜點・梅酒)
+
+General descriptions, not venue facts. Confirm the actual menu, allergens, and alcohol with the shop.
+
+- **Matcha (抹茶):** powdered green tea; grassy, umami, clearly bitter. Kyoto/Uji is the classic association. Contains caffeine.
+- **Hojicha (焙茶, ほうじ茶):** roasted green tea; toasty, low bitterness, light. The usual alternative when matcha is too bitter. Usually less caffeine, not caffeine-free.
+- **Where to sit:** cafe (咖啡廳, カフェ), kissaten (喫茶店, retro coffee house), kanmidokoro (甘味処, Japanese sweets parlor), patisserie (パティスリー, Western cakes). Ask which mood; many close early and many do not take bookings.
+- **Wagashi (和菓子):** sweet but rarely oily — daifuku, dorayaki, yokan, dango, warabimochi, anmitsu, zenzai, monaka, taiyaki, nerikiri. Hot day → warabimochi/anmitsu; cold day → zenzai with hojicha. "Not greasy" → wagashi over cream cake; "not sweet" → tea or coffee, not wagashi.
+- **Cakes and pastries (蛋糕・糕點):** shortcake, mont blanc (autumn chestnut), cheesecake, baked sweets, parfait, purin, soft serve. Usually egg, dairy, and wheat.
+- **Allergens to raise first:** egg + wheat in castella and dorayaki; soybean flour (kinako) on warabimochi; dairy in lattes, parfait, and cakes. A sweet not listed here is not therefore safe.
+- **Umeshu (梅酒) and fruit liqueurs (果実酒, 水果酒):** umeshu is sweet-tart; cloudy (にごり) is thicker; yuzu is sharper; peach is sweeter; also mikan, apple, strawberry, apricot. Sweetness varies by bottle.
+- **Alcohol rules:** suggest only when the user brings up drinking. Drinking age in Japan is 20. Never suggest to someone who is driving, pregnant, underage, or avoiding alcohol; offer hojicha, yuzu soda, or a non-alcoholic umeshu (ノンアルコール梅酒, still confirm the label).
+- **Searching:** 抹茶, 和菓子, 甘味処, 喫茶店, カフェ, パフェ work as keywords. 梅酒/果実酒 rarely appear in shop names: search 居酒屋 or 日本酒 too, and say the drink still needs confirming.
+
+## Wider food map (更多料理種類)
+
+General descriptions, not venue facts. Use them to offer a direction, then confirm the menu. Search with the Japanese term.
+
+- **Fried and grilled (炸物・燒烤):** とんかつ (ロース rich, ヒレ lean), 牛カツ, からあげ, メンチカツ, コロッケ, アジフライ, カキフライ (winter), 串揚げ, 炉端焼き, 焼きとん, ホルモン.
+- **Rice bowls and rice (丼飯):** 親子丼, カツ丼, 天丼, 牛丼, うな重, 海鮮丼, 釜飯, 雑炊 and お粥 (gentle, good for a tired stomach).
+- **Noodles (麵類):** local ramen (博多, 札幌, 喜多方, 和歌山, 徳島), 油そば, まぜそば, 焼きそば, 盛岡冷麺 (summer), きしめん, 讃岐うどん, 稲庭うどん, 信州そば, 出雲そば. Most soba also contains wheat; only 十割 is meant to be all buckwheat, often boiled in shared water.
+- **Hot pot (鍋物, winter):** 水炊き, 石狩鍋, あんこう鍋, ふぐ鍋, かに鍋, 牡蠣鍋, 芋煮 (autumn).
+- **Sushi styles (壽司):** 握り, ちらし, 巻き, 押し寿司 (Osaka), 鯖寿司 (Kyoto), 柿の葉寿司 (Nara), いなり (no raw fish as a rule).
+- **Yoshoku (洋食):** オムライス, ハンバーグ, ナポリタン, ハヤシライス, グラタン, ドリア, エビフライ. Easy with children; usually egg, dairy, and wheat.
+- **Chinese, Korean, Southeast and South Asian:** 餃子, 小籠包, 麻婆豆腐, 飲茶, 町中華; サムギョプサル, スンドゥブ, ビビンバ, 参鶏湯; ガパオ, トムヤムクン, フォー, インドカレー, 台湾料理. Raise shrimp, peanut, sesame, and egg.
+- **Bread and sweets (麵包・甜點):** 食パン, 塩パン, カレーパン, フルーツサンド, 小倉トースト (Nagoya breakfast), パンケーキ, クレープ, シュークリーム, ジェラート, 桜餅 (spring), 柏餅 (May), おはぎ (September), 葛餅 (summer), シメパフェ (Sapporo, late).
+- **Drinks (飲品):** 煎茶, 玉露, 玄米茶, 麦茶 (no caffeine), クリームソーダ, 甘酒 (some contain alcohol); with drinkers, 日本酒, 焼酎, 泡盛, 地ビール, ハイボール, レモンサワー, 日本ワイン, and fruit liqueurs from すだち to 梨. The alcohol rules above apply.
+- **Venue formats (店型):** 食堂, 立ち飲み, 割烹, 料亭, ビュッフェ, デパ地下, 市場食堂, フルーツパーラー, オイスターバー, ビアガーデン (summer), 川床 (Kyoto summer), 横丁. Prefer these when the user describes a mood, not a dish.
+
 ## Prices, genre words and allergens
 
 - **Budget (rough, per person):** noodles/udon/soba ¥800–1,500; ramen ¥1,000–1,800; sushi lunch ¥2,000–5,000, dinner omakase ¥10,000+; yakiniku ¥5,000–12,000; kaiseki ¥8,000–25,000; izakaya ¥3,000–6,000. The price on the card wins.
-- **Tabelog genre words:** 寿司, 蕎麦, うどん, ラーメン, 焼肉, すき焼き, しゃぶしゃぶ, 懐石, 天ぷら, うなぎ, お好み焼き, もつ鍋, 居酒屋, カフェ.
+- **Tabelog genre words:** 寿司, 蕎麦, うどん, ラーメン, 焼肉, すき焼き, しゃぶしゃぶ, 懐石, 天ぷら, うなぎ, お好み焼き, もつ鍋, とんかつ, 餃子, カレー, 中華料理, 韓国料理, 洋食, パスタ, フレンチ, パン, 居酒屋, カフェ.
 - **Common allergens and avoided foods:** shellfish, raw fish, pork, beef, alcohol in cooking (mirin/sake), buckwheat (soba allergy is serious in Japan), peanuts. Flag, don't guarantee.
+
+## Optional food commands
+
+Use ordinary `recommend` by default. For a food question, resolve a term with
+`food resolve --term 焙茶`. Convert the conversation to a structured context
+for `food retrieve --context ctx.json`. Use `--allow-draft` only for draft
+research. Keep unverified claims tentative. If the corpus is missing or
+unavailable, continue with the ordinary workflow.
+
+Use `food plan --context ctx.json --directions dirs.json --area Ginza --out plan.json`.
+Put the exact Japanese term before a broader alternative. Evaluate read-only
+with `food evaluate --plan plan.json --out-dir DIR --cards`. Present confirmed
+offers separately from conditional ones. A venue match does not confirm an
+unseen dish or guarantee seats. Check named allergens against the original menu,
+especially when automatic detection is unavailable.
+
+For saved restrictions use `food preference show|record|remove|check-menu`.
+Pass each companion with `--person`. A one-meal override applies only to dislikes.
+Use `food feedback eligible --mark` only when asking about the returned visit.
+Record the answer with `food feedback record` and respect opt-out.

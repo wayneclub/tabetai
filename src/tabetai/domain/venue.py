@@ -58,6 +58,9 @@ def _digits(phone):
 
 def same_place(a, b):
     """True when proven, False when they conflict, None when only possible."""
+    for key in ("branch", "floor", "ward"):
+        if a.get(key) and b.get(key) and str(a[key]).strip() != str(b[key]).strip():
+            return False
     names, apart = _names(a.get("name"), b.get("name")), distance_m(a.get("geo"), b.get("geo"))
     if names == "different" or (apart is not None and apart > SAME_BLOCK_M):
         return False

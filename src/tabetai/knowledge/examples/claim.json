@@ -1,0 +1,57 @@
+{
+  "assertion": "possible",
+  "basis": "source_statement",
+  "confidence": "supported",
+  "evidence": [
+    {
+      "locator": "/edges/0",
+      "source_id": "source:legacy:10e95b5ec26c3a0245f354f5"
+    },
+    {
+      "locator": "/edges/1",
+      "source_id": "source:legacy:10e95b5ec26c3a0245f354f5"
+    }
+  ],
+  "evidence_group": "source:legacy:10e95b5ec26c3a0245f354f5",
+  "exceptions": [],
+  "freshness": {
+    "expires_at": null,
+    "layer": "static",
+    "next_review_at": "2027-12-22T12:00:00Z"
+  },
+  "id": "claim:legacy:de232d767a8e01470e47ee36",
+  "legacy": null,
+  "predicate": "has_sensory_profile",
+  "review_status": "draft",
+  "reviewed_at": "2026-12-22T12:00:00Z",
+  "reviewer": "reviewer:synthetic",
+  "schema_version": 1,
+  "scope": {
+    "conditions": [],
+    "months": [],
+    "region_ids": [],
+    "year": null
+  },
+  "source_ids": [
+    "source:legacy:10e95b5ec26c3a0245f354f5"
+  ],
+  "subject": "dish_family:demo",
+  "supersedes": [],
+  "value": {
+    "kind": "sensory",
+    "dimensions": {
+      "body": [
+        3,
+        4
+      ],
+      "fat_coating": [
+        0,
+        1
+      ]
+    },
+    "aroma_ids": [],
+    "texture_ids": [],
+    "temperature": "unknown"
+  },
+  "verified_at": "2026-12-22T12:00:00Z"
+}

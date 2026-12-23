@@ -1,11 +1,36 @@
 # Japanese food understanding system
 
-**Status: Lexical retrieval and category-based discovery implemented.** The larger food system
-below remains a proposal. The baseline inspection on 2026-12-22 predates
-the pilot. The runtime imports 557 draft entities as names and aliases only. Graph claims remain excluded. The runtime
-architecture page describes the active data flow, boundaries and evidence requirements.
-Numbers below are initial engineering budgets and acceptance targets, not
-measured performance or validated culinary truth.
+## Implementation status
+
+The ordinary recommendation path reads curated categories and the compact
+names-only index. All source topics, import tools and tests now live in this
+checkout. No sibling repository is needed. The optional workflow is available
+through `tools/tabetai_cli.py food` and the Muse bundle launcher.
+
+| Command | Current behavior |
+| --- | --- |
+| `food resolve --allow-draft --term 抹茶` | Resolve a name offline. An explicit corpus or the environment overrides the bundled sources. |
+| `food retrieve --context context.json` | Return directions and evidence for a validated meal context. |
+| `food plan --context context.json --directions directions.json --area Ginza` | Check host directions and produce a bounded search plan. |
+| `food evaluate --plan plan.json --out-dir results` | Read public Tabelog results for the plan, check meal feasibility and produce a trace. Optional `--cards` renders Muse HTML. |
+| `food preference`, `food feedback` | Manage local constraints, taste events and optional feedback. |
+| `history status`, `history consent`, `history fetch`, `history show` | Gate history reads and derived taste data on consent. Revocation removes the profile. |
+
+The first four commands require a published corpus by default. With no installed
+release, add `--allow-draft` to each step for a temporary local import. It includes
+11 draft topics with 557 entities and 2,525 draft claims alongside the older
+graph. Its status is `quarantine`. Claims remain unverified. Never use the import
+to assure allergy safety. `--no-memory` isolates a retrieval, plan or evaluation
+from saved preferences. Use the same corpus through planning and evaluation.
+
+`commands/food.py` wires the optional workflow. `application/food/retrieval.py`
+validates context and directions. `evaluation.py` evaluates offers. `memory.py`
+owns consent, preferences and feedback. Domain rules live in `food_policy.py`,
+`food_hours.py` and `taste.py`. The storage layer validates files and builds
+the index. See `tests/food_fixtures.py` for synthetic inputs.
+
+The original design and acceptance targets follow. Publication, held-out
+quality measurements and live host acceptance remain open.
 
 ## 1. Outcome and scope
 
@@ -36,14 +61,14 @@ permission to book it or to contact another person.
 | Owning source | Actual behavior | Design implication |
 | --- | --- | --- |
 | `src/tabetai/ports/catalog.py` | `SearchQuery`, `Catalog`, optional `VenueCatalog`; read-only provider lookup | Reuse for live venues; do not put cuisine reasoning in providers |
-| `src/tabetai/application/discovery.py` | Merges dated/undated candidates, preserves unknown slot status | Keep failure/empty/unknown distinctions and deduplication |
-| `src/tabetai/application/recommendation.py` | Search, rating/review threshold ladder, preliminary score, enrich top candidates, pick a course, rerank, render summaries/cards | Food intent must affect candidate generation before this shortlist, not just decorate final reasons |
+| `src/tabetai/application/search/discovery.py` | Merges dated/undated candidates, preserves unknown slot status | Keep failure/empty/unknown distinctions and deduplication |
+| `src/tabetai/application/recommendation/__init__.py` | Search, rating/review threshold ladder, preliminary score, enrich top candidates, pick a course, rerank, render summaries/cards | Food intent must affect candidate generation before this shortlist, not just decorate final reasons |
 | `src/tabetai/domain/ranking.py` | Rating 35%, review count 10%, recent reviews 10%, value 20%, other signals 25%; value also includes rating | Existing score is a baseline, not a taste model; correlated quality signals cannot be added as independent evidence |
-| `src/tabetai/domain/signals.py` | Token-based preference bonuses, no-raw and avoid penalties; allergy warnings without ranking penalty | Keep legacy behavior for legacy calls; new hard constraints require explicit policy and eligibility before scoring |
+| `src/tabetai/domain/signals/` | Token-based preference bonuses, no-raw and avoid penalties; allergy warnings without ranking penalty | Keep legacy behavior for legacy calls; new hard constraints require explicit policy and eligibility before scoring |
 | `src/tabetai/cli.py` | Composition; `recommend` defaults missing party size to two and supports only lunch/dinner meal labels | New meal context must retain unknowns and six meal periods without altering old flags silently |
-| `src/tabetai/providers/tabelog.py` | Public-page detail, courses, menu and limited official-menu extraction | Structured provenance and item-level identity are incomplete; text match is not full ingredient knowledge |
-| `src/tabetai/providers/http.py` | Shared paced HTTP, cache, timeout and URL restrictions | Reuse transport controls; do not create an unbounded crawler in the runtime |
-| `src/tabetai/application/snapshot.py` | Opt-in directory snapshots with no inventory, 24-hour maximum age | Never repurpose these as current availability or as a culinary knowledge store |
+| `src/tabetai/providers/adapters/tabelog.py` | Public-page detail, courses, menu and limited official-menu extraction | Structured provenance and item-level identity are incomplete; text match is not full ingredient knowledge |
+| `src/tabetai/providers/transport/http.py` | Shared paced HTTP, cache, timeout and URL restrictions | Reuse transport controls; do not create an unbounded crawler in the runtime |
+| `src/tabetai/application/search/snapshot.py` | Opt-in directory snapshots with no inventory, 24-hour maximum age | Never repurpose these as current availability or as a culinary knowledge store |
 | `src/tabetai/localization/locale/glossary.json` | Translation seed with confusable terms | Reuse translations; cuisine entity identity is a separate concern |
 | `integrations/muse/SKILL.md` | Fixed five-card flow, ranking preservation, constrained host improvisation, booking-oriented pick | Requires an explicit understanding-mode branch; adding a knowledge file alone cannot change this behavior |
 | `tools/build_skill_bundle.py` | Copies shared core and selected host skill into a new directory | Put redistributable runtime knowledge under shared package assets, never duplicate host cores |
@@ -693,28 +718,56 @@ ranker requires opt-in outcome labels and bias controls; clicks/favorites are
 not equivalent to enjoying a meal. Every learned option must beat the current
 baseline without weakening deterministic hard constraints.
 
-## 11. Current handover
+## 11. Host requirements reconciliation
 
-- Completed: source/skill/packaging review and design; public source starting
-  points checked. No corpus acquired and no new runtime commands implemented.
-- Existing unrelated edits in TableCheck, performance and privacy documents
-  belong to other work and are outside this proposal.
-- Next implementation step: F0, then F1. Decide evidence schemas and freeze
-  evaluation cases before rewriting host instructions or changing ranking.
-- Open dependencies: domain reviewer availability, rights review for selected
-  pages/publications, actual host model capabilities and measured budgets.
-- Validation: changed-document relative links, `git diff --check`, checkout
-  CLI help and a fresh Muse bundle smoke check passed. No runtime
-  food commands or host food behavior have been tested because none exists.
-- Full existing suite: 81 tests, five failures under default configuration;
-  disabling cache leaves four failures. They concern the README's exact
-  privacy phrase, the existing root-level privacy document classification,
-  and transport tests expecting 1.5-second pacing while code defaults to
-  0.2 seconds. Cache affects transport expectations too. These unchanged
-  sources/tests were inspected; unrelated failures were not repaired here.
-  Focused architecture/portable-bundle tests passed (2/2); transport tests
-  passed (4/4) with cache disabled and interval explicitly set to 1.5 seconds,
-  confirming the configuration-sensitive expectations without changing code.
-  Preserve the full outputs in the task's temporary test logs, rather than
-  describing this run as a passing release check. Implementation milestones
-  must update this section with actual evidence.
+The [host requirements](food-understanding-requirements.md) provide the content
+and host workflow requirements. This section records deliberate resolutions;
+the F0 authoring guide and executable schemas define the concrete contract.
+
+- Karina authors/reviews cuisine content, owns persona, five-language prose,
+  host cards and the 120 evaluation cases. Engine code takes structured JSON,
+  never parses free text or generates user-facing prose. Python emits reason
+  codes, intent-field paths, evidence, unknowns and alternatives.
+- Retain retrieve/plan/evaluate and add private preference record/read/correct/
+  delete operations. Retrieval labels use available translations; alias gaps
+  are reported, never fabricated to satisfy five-language coverage.
+- Preserve the three freshness layers: static, slow-changing and real-time.
+  Every claim requires source references, verified date, scope, exceptions,
+  confidence, and expiry/next review. Nulls are explicit and downgrade usage.
+  Source kind is not a universal credibility ranking: venue statements apply
+  to that venue, official regional histories to their stated scope, and
+  inference cannot establish a safety fact. Conflicts remain visible.
+- A known explicit dietary/sensory hard conflict prunes before scoring.
+  Unknown compliance is requires_confirmation, not pass or fail. Soft
+  preferences downrank; a hard rejected attribute excludes matching variants,
+  not whole food families without evidence. Allergens missing from a menu are
+  unknown. Pregnancy/child-related medical rules require reviewed sources,
+  never demographic inference or automated medical assurance.
+- Typical hours/booking customs are not venue facts. No categorical ban on
+  late counter sushi; verify actual seatings. A next-day alternative is an
+  option, not an automatic booking or a promise that lunch is cheaper.
+  Walk-in-only is a transaction conflict only when a reservation is required;
+  otherwise it remains a labeled food option. Queue-ticket systems do not
+  universally mean reservations are impossible.
+- Exact no-vacancy evidence only invalidates its exact date/time/party/offer;
+  missing listings and unknown availability never mean full. Party 9+ gets
+  a phone-first research warning if supported, no automatic call or split.
+  Account/points claims use the existing points/provider evidence, not the
+  cuisine corpus. Guest points policy requires current source verification.
+- Dates, last trains, park events, fishing regulations and slow-changing
+  seasonality stay region/year-specific. Weather beyond a source's forecast
+  horizon is unknown; climate averages are separately labeled and never a
+  forecast. Do not hard-code a universal ten-day forecast horizon.
+- Preserve current 90-second vacancy, five-minute search, twelve-hour detail
+  cache rules; recheck time-sensitive facts before booking. Retry ceilings
+  apply across layers, not three retries per wrapper; stop on access denial.
+- Local retrieval/planning target is <200 ms; host-reported 1.35-second preview
+  and 4.95-second full cold timings are historical evidence in the performance
+  owner document, not measurements of the new engine. Dependent enrichment
+  cannot run before a venue exists; parallelize only independent work and
+  label first-paint feasibility provisional.
+- P0 sensory decomposition, dietary distinctions (including halal certification
+  versus no-pork), service and price structures take priority. P1 logistics,
+  regional differences, pairings, modern foods and context follow. P2
+  explanatory depth stays important for reliable comparisons, with expert
+  claims gated on review rather than sacrificed for breadth.

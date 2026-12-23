@@ -1,4 +1,5 @@
 """Provider interfaces and normalized search inputs."""
+
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -62,13 +63,43 @@ class SearchQuery:
         )
 
 
-class Catalog(Protocol):
-    """One provider's lookup contract; no ranking, rendering or booking writes."""
+class Directory(Protocol):
+    """Smallest searchable source."""
 
     def search(self, query: SearchQuery) -> list[dict]: ...
+
+
+class Listing(Protocol):
+    """An optional side list independent of primary search filters."""
+
+    def listing(self, query: SearchQuery) -> list[dict]: ...
+
+
+class Identity(Protocol):
+    """A single page of evidence for an ambiguous listing."""
+
+    def identity(self, row: dict, locale: str) -> dict: ...
+
+
+class Courses(Protocol):
+    """Optional seller-specific course read for a confirmed match."""
+
+    def courses(self, venue: dict, locale: str) -> list[dict]: ...
+
+
+class Catalog(Directory, Protocol):
+    """Full lookup contract for recommendation."""
+
     def detail(self, url: str, locale: str) -> dict: ...
-    def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True,
-               meal: str | None = None, menu_mode: str = "always") -> dict: ...
+    def enrich(
+        self,
+        venue: dict,
+        locale: str,
+        *,
+        include_gallery: bool = True,
+        meal: str | None = None,
+        menu_mode: str = "always",
+    ) -> dict: ...
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict: ...
 
 

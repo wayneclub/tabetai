@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
-from tabetai.application import availability
+from tabetai.application.search import availability
 from tabetai.application.dietary import dishes
 from tabetai.domain.ranking import _pick_course
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import hotpepper
+from tabetai.providers.adapters import hotpepper
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "hotpepper"
 

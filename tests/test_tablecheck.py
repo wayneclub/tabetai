@@ -11,9 +11,9 @@ import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
-from tabetai.application import availability
+from tabetai.application.search import availability
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import tablecheck
+from tabetai.providers.adapters import tablecheck
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tablecheck"
 

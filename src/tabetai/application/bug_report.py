@@ -55,6 +55,7 @@ def _default_post(url: str, payload: dict, timeout: float = 15.0) -> dict:
             raw = resp.read(256 * 1024).decode("utf-8", "replace")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
+        err.close()
         raise OSError(f"Bug report relay HTTP {err.code}") from err
 
 

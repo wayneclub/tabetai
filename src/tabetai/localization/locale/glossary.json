@@ -1688,6 +1688,66 @@
       "ko": "면의 단단함"
     },
     {
+      "source": "牛肉",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "牛肉",
+      "en": "beef",
+      "ja": "牛肉",
+      "ko": "소고기",
+      "key": "beef"
+    },
+    {
+      "source": "豚肉",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "豬肉",
+      "en": "pork",
+      "ja": "豚肉",
+      "ko": "돼지고기",
+      "key": "pork"
+    },
+    {
+      "source": "鶏肉",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "雞肉",
+      "en": "chicken",
+      "ja": "鶏肉",
+      "ko": "닭고기",
+      "key": "chicken"
+    },
+    {
+      "source": "そば",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "蕎麥",
+      "en": "buckwheat",
+      "ja": "そば",
+      "ko": "메밀",
+      "key": "buckwheat"
+    },
+    {
+      "source": "魚介類",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "海鮮",
+      "en": "seafood",
+      "ja": "魚介類",
+      "ko": "해산물",
+      "key": "seafood"
+    },
+    {
+      "source": "甲殻類",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，四語固定譯法",
+      "zh-TW": "甲殼類",
+      "en": "crustaceans",
+      "ja": "甲殻類",
+      "ko": "갑각류",
+      "key": "crustacean"
+    },
+    {
       "source": "えび",
       "category": "food_label",
       "why": "過敏/忌口食材標籤，四語固定譯法",

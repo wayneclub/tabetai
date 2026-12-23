@@ -25,10 +25,16 @@ def apply_memory(args, path):
     """Add the user's own standing entries to the options. Pass on the rest unjudged."""
     args.saved_needs = []
     try:
-        entries = _entries(json.loads(path.expanduser().read_text(encoding="utf-8")))
+        path = path.expanduser()
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and data.get("schema_version") == 1 and "dietary" in data:
+            from tabetai.application.food.memory import Preferences
+            entries = Preferences(path).dietary(None)
+        else:
+            entries = _entries(data)
     except FileNotFoundError:
         return
-    except (OSError, ValueError):
+    except (OSError, ValueError, KeyError, TypeError):
         # Silence here could look like "no allergies".
         args.saved_needs = [{"error": "Dietary memory could not be read"}]
         return

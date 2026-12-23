@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli, entry
-from tabetai.providers.tabelog import AREA_PATHS, area_path
-from tabetai.providers.places import locate
-from tabetai.providers.tabelog_areas import AREA_NAMES, PREFECTURES, same_name
+from tabetai.providers.adapters.tabelog import AREA_PATHS, area_path
+from tabetai.providers.geography.places import locate
+from tabetai.providers.geography.tabelog_areas import AREA_NAMES, PREFECTURES, same_name
 
 
 class AreaNameTest(unittest.TestCase):
@@ -135,7 +135,7 @@ class AreaNameTest(unittest.TestCase):
 
     def test_prewarm_and_search_ask_for_the_same_cuisine(self):
         asked = []
-        with patch("tabetai.application.regional.prewarm_lists", side_effect=lambda _, query: asked.append(query.genre)), \
+        with patch("tabetai.application.search.regional.prewarm_lists", side_effect=lambda _, query: asked.append(query.genre)), \
                 patch.object(sys, "argv", ["tabelog.py", "prewarm", "--area", "上野", "--genre", "居酒屋"]), \
                 redirect_stdout(io.StringIO()):
             entry.main()

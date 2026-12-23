@@ -20,7 +20,7 @@ responsibly leave the user's browser.
 
 ## What shipped
 
-`booking-check` (providers/booking.py): one plain-HTTP call chain —
+`booking-check` (providers/adapters/booking.py): one plain-HTTP call chain —
 vacancy JSON API → exact slot → form pre-check — returning bookable
 times, the prefilled form URL for the chosen slot, seat-only/course
 plan ids, the free-cancellation deadline, and whether auth is still

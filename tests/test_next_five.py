@@ -12,12 +12,12 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_host_latency as base
-from tabetai.application import card_assist
-from tabetai.application.host_exchange import RunFailed, check_reply, finish, next_cards, shown_before
+from tabetai.application.host import card_assist
+from tabetai.application.host.host_exchange import RunFailed, check_reply, finish, next_cards, shown_before
 from tabetai.application.recommendation import recommend
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
-from tabetai.providers import tabelog
+from tabetai.providers.adapters import tabelog
 
 
 class Host:
@@ -450,7 +450,7 @@ class HandoffTest(TestCase):
                 check_reply(self.decision, bad)
 
     def test_leave_out_moves_the_text_to_the_next_place(self):
-        from tabetai.application.host_exchange import check_text
+        from tabetai.application.host.host_exchange import check_text
         asked = {"show": 1, "translations": {}, "summaries": {
             "6": {"reviews": [[4, "x"]]}, "7": {"reviews": [[4, "x"]]}, "8": {"reviews": []}}}
         check_text(asked, {"summaries": {"6": "ok"}})

@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tabetai.providers.history import (find_history_url, history,
+from tabetai.providers.accounts.history import (find_history_url, history,
                                       parse_visits, taste_profile)
 
 NAV = '<a href="/setting/reservation/history/">予約履歴</a>'

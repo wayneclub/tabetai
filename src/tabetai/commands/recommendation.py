@@ -1,0 +1,275 @@
+"""Wire the selected catalogs to the Muse host and renderers."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from tabetai.providers.transport.errors import status_error
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import registry
+from tabetai.providers.transport.cooldown import failure
+
+
+def run_recommendation(options):
+    if options.detach:
+        if options.muse_assist is None:
+            raise ValueError("--detach requires --muse-assist")
+        from tabetai.application.host.host_exchange import detach, detached_command
+
+        return detach(options.muse_assist, detached_command())
+    try:
+        with registry.resolve(options.provider).limits():
+            return _run_recommend(options)
+    except Exception as error:
+        # A detached host only sees this directory.
+        if (
+            options.muse_assist
+            and options.muse_assist.is_dir()
+            and not (options.muse_assist / "delivery.json").exists()
+        ):
+            (options.muse_assist / "error.tmp").write_text(
+                json.dumps(failure(error), ensure_ascii=False), encoding="utf-8"
+            )
+            (options.muse_assist / "error.tmp").replace(options.muse_assist / "error.json")
+        raise
+
+
+def _run_recommend(options):
+    import time
+    from functools import partial
+
+    from tabetai.application.host.card_assist import Exchange
+    from tabetai.application.host.media import ImageStore, embed_images
+    from tabetai.application.recommendation import recommend, recommend_with_retry
+    from tabetai.presentation.muse.compare import _write_compare
+    from tabetai.presentation.muse.options import pick_options
+    from tabetai.presentation.muse.recommendation import _render_card
+    from tabetai.providers.transport.images import fetch_image, image_client
+
+    render_card = partial(_render_card, provider_names=registry.card_labels())
+    started = time.monotonic()
+    if options.skip_shown:
+        from tabetai.application.host.host_exchange import shown_before
+
+        options.skip_urls = shown_before(options.skip_shown)
+    directory = options.muse_assist or options.muse_exchange
+    if options.all_candidates and not options.muse_once:
+        raise ValueError("--all-candidates requires --muse-once")
+    if options.muse_once and not (
+        options.muse_assist
+        and options.regional_alternatives
+        and 1 <= options.limit <= 5
+        and not options.backup_limit
+    ):
+        raise ValueError(
+            "--muse-once requires --muse-assist, --regional-alternatives, 1-5 cards and no backups"
+        )
+    if options.also_courses and not (options.also and options.next_batch):
+        raise ValueError("--also-courses requires --also all --next-batch")
+    if options.next_batch and not options.muse_once:
+        raise ValueError("--next-batch requires --muse-once")
+    if options.dietary_memory:
+        if not options.next_batch:
+            raise ValueError("--dietary-memory requires --next-batch")
+        from tabetai.application.dietary import apply_memory
+
+        apply_memory(options, options.dietary_memory)
+    if options.muse_assist and options.review_summaries:
+        raise ValueError("Use either Muse text or existing review summaries")
+    catalog, others = registry.resolve(options.provider).catalog(), None
+    if options.also:
+        from tabetai.application.integration.combined import OtherSources, Routed
+
+        catalogs, states = registry.beside(registry.resolve(options.provider).name)
+        others = OtherSources(
+            catalogs,
+            SearchQuery(
+                area=options.area,
+                genre=options.genre,
+                keyword=options.keyword,
+                people=options.people,
+                locale=options.locale,
+            ),
+            states=states,
+            skip=getattr(options, "skip_urls", ()),
+        )
+        catalog = Routed(catalog, catalogs)
+    exchange = Exchange(directory) if directory else None
+    assist = exchange if options.muse_assist else None
+
+    def select_batch(batch):
+        payload = {
+            "stage": "candidates",
+            "area": options.area,
+            "genre": options.genre,
+            "budget": options.budget,
+            "meal": options.meal,
+            "date": options.date,
+            "time": options.time,
+            "people": options.people,
+            **batch,
+        }
+        if exchange:
+            exchange.publish("candidates", payload)
+            return exchange.receive("selection")
+        asked.append(True)
+        print(json.dumps(payload, ensure_ascii=False), flush=True)
+        return json.loads(sys.stdin.readline(4096))
+
+    # At most 3 attempts on transient failures. Once the host holds a
+    # decision, a silent restart would answer a different question.
+    asked = []
+
+    def attempt(run):
+        def guarded():
+            try:
+                return run()
+            except OSError as error:
+                if asked or (directory and any(directory.glob("*.json"))):
+                    raise ValueError(str(error)) from error
+                raise
+
+        return recommend_with_retry(guarded)
+
+    host_selects = options.select_stdin or options.muse_exchange or (assist and options.regional_alternatives)
+    selector = select_batch if host_selects else None
+    if assist:
+        pacing = getattr(catalog, "assisted_pacing", None)
+        if pacing:
+            pacing()
+        options.embed_images = True
+        options.availability_days = options.availability_days or 1
+    if not options.embed_images:
+        return attempt(
+            lambda: recommend(
+                options,
+                selector=selector,
+                catalog=catalog,
+                others=others,
+                render_card=render_card,
+                write_compare=_write_compare,
+            )
+        )
+
+    def cards(options, exchange, **chosen):
+        """Render one batch with embedded photos and deliver it."""
+        with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
+            result = attempt(
+                lambda: recommend(
+                    options,
+                    assist=exchange,
+                    catalog=catalog,
+                    others=others,
+                    render_card=render_card,
+                    write_compare=_write_compare,
+                    prepare_photos=store.prefetch,
+                    selector=None if chosen else selector,
+                    **chosen,
+                )
+            )
+            result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
+        if not exchange:
+            backups = result["more_restaurants"]
+            result["options"] = pick_options(options, result["restaurants"], len(backups))
+            if backups:
+                result["more_options"] = pick_options(options, backups)
+            return result, result
+        rows = result["restaurants"] + result["more_restaurants"]
+        photos = [item["embedded"] for item in result["media"]["cards"]]
+        complete = (
+            len(result["restaurants"]) == result["expected"]
+            and photos[: len(rows)] == [5] * len(rows)
+            and all(
+                (r.get("review_summary") or r["quality_band"] == "unrated") and not r["enrich_failed"]
+                for r in rows
+            )
+        )
+        delivery = {
+            "stage": "ready" if complete else "incomplete",
+            "cards": [r["card_html"] for r in rows],
+            "images": photos,
+            "comparison": result.get("compare_html"),
+            "summary": result["summary_json"],
+            "warnings": result["translation"]["lint_warnings"],
+            "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
+        }
+        delivery["restaurants"] = [
+            {
+                k: r.get(k)
+                for k in (
+                    "rank",
+                    "name",
+                    "rating",
+                    "reviews",
+                    "price_jpy",
+                    "online_booking",
+                    "quality_band",
+                    "regional_dish",
+                    "requested_slot",
+                    "provider",
+                    "also_on",
+                    "diet",
+                )
+                if k != "diet" or k in r
+            }
+            for r in rows
+        ]
+        if others:
+            from tabetai.application.integration.records import alerts
+
+            for item, row in zip(delivery["restaurants"], rows):
+                data = row.get("venue") or {}
+                if data.get("diet_evidence"):
+                    item["diet_evidence"] = data["diet_evidence"]
+                if data and alerts(data):
+                    item["conflicts"] = alerts(data)
+        delivery["pick"] = result.get("pick")
+        delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
+        delivery["options"] = pick_options(options, rows, delivery["more"])
+        if others and "listed" in result:
+            delivery["sources"] = others.report()
+            delivery["elsewhere"] = [
+                {k: r.get(k) for k in ("name", "provider", "url", "area_genre")}
+                for r in others.new_places(result["listed"], getattr(options, "skip_urls", ()))
+            ][:3]
+        delivery["enriched"] = result["discovery"]["enriched_candidates"]
+        delivery["prefetch"] = result.get("regional", {}).get("prefetch")
+        blocked = getattr(catalog, "blocked_status", None)
+        delivery["transport"] = {
+            "pages": dict(getattr(catalog, "http_stats", dict)(), blocked_status=blocked),
+            "images": dict(image_client.stats, blocked_status=image_client.blocked_status),
+        }
+        refusal = getattr(catalog, "refused", None)
+        if blocked or refusal:
+            limited = failure(refusal or status_error("", blocked, "Provider limited this search"))
+            delivery["limited"] = {k: limited[k] for k in ("status", "retry_after_s") if k in limited}
+        exchange.publish("delivery", delivery)
+        return delivery, result
+
+    delivery, result = cards(options, assist)
+    if assist and result.get("next_rows"):
+        _next_cards(options, result["next_rows"], cards, len(result["restaurants"]) + 1)
+    return delivery
+
+
+def _next_cards(options, rows, cards, first_rank):
+    """Ranks 6-10 of the same choice. A failure never affects the first five."""
+    from tabetai.application.host.card_assist import Exchange
+
+    later = argparse.Namespace(
+        **{
+            **vars(options),
+            "limit": min(options.limit, len(rows)),
+            "out_dir": str(Path(options.out_dir) / "next"),
+            "muse_once": False,
+            "next_batch": False,
+            "continues": True,
+            "with_compare": False,
+        }
+    )
+    exchange = Exchange(options.muse_assist / "next", timeout=1800)
+    try:
+        cards(later, exchange, chosen=rows, first_rank=first_rank)
+    except Exception as error:
+        exchange.publish("error", failure(error))

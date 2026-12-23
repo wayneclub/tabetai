@@ -2,10 +2,10 @@
 import sys
 import unittest
 from pathlib import Path
-from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from tabetai.providers.transport.errors import status_error
 from tabetai.application.recommendation import (MAX_RECOMMEND_ATTEMPTS,
                                                 RecommendFailed,
                                                 recommend_with_retry)
@@ -14,7 +14,7 @@ NO_SLEEP = lambda _: None
 
 
 def http_error(code):
-    return HTTPError("https://tabelog.com/", code, "failed", None, None)
+    return status_error("https://tabelog.com/", code, "failed", None)
 
 
 class RecommendRetryTest(unittest.TestCase):

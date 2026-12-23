@@ -15,12 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_host_latency as base
 from tabetai import cli
-from tabetai.application.host_exchange import await_file, finish, next_cards
-from tabetai.application.updates import compare
+from tabetai.application.host.host_exchange import await_file, finish, next_cards
+from tabetai.application.host.updates import compare
 from tabetai.localization.i18n import I18N
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.options import pick_options
-from tabetai.providers import tabelog
+from tabetai.providers.adapters import tabelog
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -102,7 +102,7 @@ class WholeRunTest(TestCase):
         with patch.object(tabelog, "search", side_effect=search), patch.object(tabelog, "detail", side_effect=detail), \
                 patch.object(tabelog.TabelogCatalog, "menus", side_effect=base.OverlapTest.menus), \
                 patch.object(tabelog.TabelogCatalog, "recommendation_photos", return_value={}), \
-                patch("tabetai.providers.images.fetch_image", side_effect=OSError("offline")), \
+                patch("tabetai.providers.transport.images.fetch_image", side_effect=OSError("offline")), \
                 patch("urllib.request.urlopen", side_effect=OSError("offline")), \
                 patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
             cli.main()

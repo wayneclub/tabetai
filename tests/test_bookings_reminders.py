@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.application.workspace import bookings
 from tabetai.domain.values import large_party_feedback
-from tabetai.providers.points import expiry_alerts
+from tabetai.providers.accounts.points import expiry_alerts
 
 TODAY = date(2027, 1, 4)  # fictional "today" (Japan time)
 
@@ -97,9 +97,7 @@ class BookingsTest(unittest.TestCase):
         self.assertEqual(bookings(ns(self.path, "list", upcoming=True),
                                   today=TODAY)["count"], 0)
 
-    def test_calendar_fields_local_only_no_event_id(self):
-        # Device-calendar creation state is kept in the local record;
-        # the session-only device event_id is never persisted.
+    def test_muse_calendar_fields_are_not_saved(self):
         src = os.path.join(self.dir.name, "booking.json")
         with open(src, "w", encoding="utf-8") as f:
             json.dump({"name": "Example Sushi Ginza",
@@ -111,37 +109,9 @@ class BookingsTest(unittest.TestCase):
                        "event_id": "session-only-id"}, f)
         out = bookings(ns(self.path, "add", booking_json=src), today=TODAY)
         rec = out["added"]
-        self.assertTrue(rec["calendar_added"])
-        self.assertEqual(rec["calendar_source"], "device")
-        self.assertEqual(rec["calendar_name"], "Example Calendar")
-        self.assertEqual(rec["calendar_id"], "example-cal-1")
-        self.assertNotIn("event_id", rec)
-        with open(self.path, encoding="utf-8") as f:
-            self.assertNotIn("session-only-id", f.read())
-        # Re-adding the same booking keeps calendar state (dedupe:
-        # no second event, state not lost).
-        with open(src, "w", encoding="utf-8") as f:
-            json.dump({"name": "Example Sushi Ginza",
-                       "datetime": "2027-01-05 19:00",
-                       "booking_number": "EXAMPLE123"}, f)
-        out = bookings(ns(self.path, "add", booking_json=src), today=TODAY)
-        self.assertTrue(out["updated"]["calendar_added"])
-        self.assertEqual(out["count"], 1)
-        # .ics fallback never counts as added.
-        out = bookings(ns(self.path, "update", booking_number="EXAMPLE123",
-                          booking_json=src), today=TODAY)
-        self.assertTrue(out["updated"]["calendar_added"])
-
-    def test_non_device_source_not_calendar_added(self):
-        src = os.path.join(self.dir.name, "booking.json")
-        with open(src, "w", encoding="utf-8") as f:
-            json.dump({"name": "Example Sushi Ginza",
-                       "datetime": "2027-01-05 19:00",
-                       "booking_number": "EXAMPLE123",
-                       "calendar_added": True, "calendar_source": "ics"}, f)
-        out = bookings(ns(self.path, "add", booking_json=src), today=TODAY)
-        self.assertFalse(out["added"]["calendar_added"])
-        self.assertIsNone(out["added"]["calendar_source"])
+        for key in ("calendar_added", "calendar_source", "calendar_name", "calendar_id", "event_id"):
+            self.assertNotIn(key, rec)
+            self.assertNotIn(key, Path(self.path).read_text())
 
     def test_remove_and_validation(self):
         self.add()

@@ -15,9 +15,9 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tabetai.providers.envelope import EnvelopeError, parse_envelope
-from tabetai.providers.history import history
-from tabetai.providers.points import points
+from tabetai.providers.accounts.envelope import EnvelopeError, parse_envelope
+from tabetai.providers.accounts.history import history
+from tabetai.providers.accounts.points import points
 
 MARKER = "fictional-raw-envelope-marker-67890"
 TODAY = date(2026, 12, 22)

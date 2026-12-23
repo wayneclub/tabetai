@@ -32,7 +32,7 @@ class ArchitectureTest(TestCase):
             "providers": {"providers","ports","domain"},
             "presentation": {"presentation","localization","domain","storage"},
             "localization": {"localization"},
-            "calendar": {"calendar"},
+            "commands": {"commands", "providers", "presentation", "application", "storage", "domain", "ports", "localization"},
             "storage": {"storage"},
         }
         for layer, allowed in rules.items():

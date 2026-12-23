@@ -12,9 +12,10 @@ from urllib.error import HTTPError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tabetai.application.host_exchange import RunFailed, await_file
-from tabetai.providers.cooldown import Cooldown, failure
-from tabetai.providers.http import PublicHTTP
+from tabetai.providers.transport.errors import status_error
+from tabetai.application.host.host_exchange import RunFailed, await_file
+from tabetai.providers.transport.cooldown import Cooldown, failure
+from tabetai.providers.transport.http import PublicHTTP
 
 
 class CooldownTest(TestCase):
@@ -71,12 +72,12 @@ class CooldownTest(TestCase):
     def test_repeated_limits_wait_longer_and_then_leave_it_to_the_user(self):
         cooldown = self.cooldown()
         cooldown.start()
-        first = failure(HTTPError("u", 429, "limited", None, None), cooldown)
+        first = failure(status_error("u", 429, "limited", None), cooldown)
         self.assertEqual((first["status"], first["retry_after_s"], first["retry"]), (429, 60, "once"))
         self.assertIn("Tell the user now", first["next_step"])
         self.now += 70
         cooldown.start()
-        second = failure(HTTPError("u", 429, "limited", None, None), cooldown)
+        second = failure(status_error("u", 429, "limited", None), cooldown)
         self.assertEqual((second["retry_after_s"], second["retry"]), (300, "user"))
         self.now += 3600
         cooldown.start()
@@ -85,7 +86,7 @@ class CooldownTest(TestCase):
     def test_wrapped_errors_keep_their_status(self):
         try:
             try:
-                raise HTTPError("u", 403, "denied", None, None)
+                raise status_error("u", 403, "denied", None)
             except HTTPError as error:
                 raise ValueError("stopped") from error
         except ValueError as error:

@@ -1,0 +1,191 @@
+"""Restaurant evidence for preferences."""
+import re
+
+from .offers import _ayce_pill
+from .text import _info_blob, _word_hit
+
+# Review-keyword pills: fixed rules extract short tags from review excerpts
+# (ingredients/vibe/service/portions/occasion/cautions), sorted by hit count,
+# top 2-4; omit when nothing fits, never invent. Keys are canonical English;
+# detection words match the source review language.
+REVIEW_PILL_RULES = [
+    ("Fresh ingredients", ["新鮮"]),
+    ("Quality ingredients", ["高級食材", "食材優良", "食材原味", "食材都非常濃郁", "原味濃郁"]),
+    ("Delicious", ["美味", "好吃", "出色", "盛讚"]),
+    ("Generous portions", ["份量足", "分量也很足", "分量足", "吃不完", "份量適中"]),
+    ("Quiet vibe", ["寧靜", "安靜"]),
+    ("Lively vibe", ["熱鬧", "喧鬧", "歡樂", "活力十足"]),
+    ("Bright interior", ["明亮"]),
+    ("Clean", ["乾淨"]),
+    ("Great vibe", ["氛圍很好", "氛圍不錯", "氣氛好"]),
+    ("Friendly service", ["關心周到", "態度也很好", "態度很好", "服務都非常出色", "服務親切"]),
+    ("Fast service", ["服務速度", "動作迅速", "服務快速", "上菜快"]),
+    ("Good value", ["性價比高", "相對便宜", "划算", "CP值"]),
+    ("Good for dates", ["約會"]),
+    ("Good for groups", ["聚餐", "女子聚", "媽媽聚會"]),
+    ("Good for celebrations", ["紀念日", "生日", "慶祝"]),
+    ("Spacious private rooms", ["包廂也很寬敞", "包廂寬敞"]),
+    ("Repeat visitors", ["再來的", "第二次來", "回訪", "半年來第一次"]),
+    ("Crowded at peak", ["擁擠", "擠滿", "都滿了"]),
+    ("Many tourists", ["外國客人", "觀光客"]),
+    ("Service could improve", ["服務不夠周到", "服務待加強"]),
+    ("View", ["夜景", "景觀", "景色", "眺望", "眺め", "view", "高樓", "高層"]),
+    ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),
+    ("Private room", ["包廂", "個室"]),
+    ("Pricey", ["酒的價格", "酒價", "價格偏高"]),
+]
+
+# Caution pills: always rendered after the positive pills, never before.
+WARN_PILLS = {"Crowded at peak", "Many tourists", "Service could improve", "Pricey"}
+
+
+_VIEW_WORDS = ("夜景", "風景優美", "景色", "眺望", "眺め", "夜景が見", "景色が見", "眺望が", "海が見", "庭園を望", "花園",
+               "高層階", "高樓層", "最上階", "最上層", "窓際", "窗邊座位", "window seat")
+
+
+def _view_info(info, course=None):
+    """Detect a view: night-view / scenery / high-floor signals in detail,
+    course, or review text. Returns {has_view, evidence}; a high floor in the
+    address (>=10F) also counts, with evidence. Never invent a view."""
+    info = info or {}
+    texts = [info.get(k) for k in ("view_text", "remarks", "address", "seats", "hours", "access", "reservation_policy")]
+    for c in (info.get("courses") or []):
+        texts += [c.get("name"), c.get("summary"), c.get("rule")]
+    if course:
+        texts += [course.get("name"), course.get("summary"), course.get("rule")]
+    for x in info.get("reviews_recent") or []:
+        texts += [x.get("title"), x.get("excerpt")]
+    for t in texts:
+        if not t: continue
+        for w in _VIEW_WORDS:
+            if w.lower() in t.lower():
+                i = t.lower().find(w.lower())
+                return {"has_view": True, "evidence": t[max(0, i-20):i+len(w)+20].strip()}
+    m = re.search(r"(\d{1,3})\s*(?:F|階|樓|层)\b", info.get("address") or "")
+    if m and int(m.group(1)) >= 10:
+        return {"has_view": True, "evidence": (info.get("address") or "")[max(0, m.start()-20):m.end()+10].strip()}
+    return {"has_view": False, "evidence": None}
+
+
+# User-preference-first: matched preferences add points, unmatched ones never
+# subtract (no harsh penalty). The more conditions, the harder to satisfy all,
+# so there is no hard filter: take the most important ones in the order the
+# user described them, with decaying weights (1st 100% / 2nd 75% / 3rd 50% /
+# rest 35%), total bonus capped at 8, then rank matches by the overall
+# value-first formula.
+_VEG_WORDS = ("ベジタリアン", "ヴィーガン", "ビーガン", "ベジ対応", "ヴィーガン対応",
+              "菜食", "精進料理", "素食", "蔬食", "野菜中心", "野菜料理",
+              "vegetarian", "vegan", "plant-based")
+
+
+def _veg_info(info, course=None):
+    """Detect vegetarian options from detail/course/menu/review text.
+    Returns {has_vegetarian, evidence}."""
+    ev = _word_hit(_info_blob(info, course), _VEG_WORDS)
+    return {"has_vegetarian": bool(ev), "evidence": ev}
+
+
+# key: (pill label, base bonus, detection words); hard needs (diet/seating)
+# score higher than vibe preferences
+_PREF_DEFS = {
+ "vegetarian": ("Vegetarian", 4, _VEG_WORDS),
+ "private_room": ("Private room", 3, ("完全個室", "個室", "包廂", "包厢", "private room")),
+ "ayce": ("All-you-can-eat", 3, ("食べ放題", "吃到飽", "無限暢吃", "all you can eat", "all-you-can-eat")),
+ "child_friendly": ("Kid-friendly", 3, ("子連れ可", "お子様可", "お子様歓迎", "兒童可", "親子", "kid-friendly", "children welcome")),
+ "view": ("View", 2, _VIEW_WORDS),
+ "quiet": ("Quiet", 2, ("寧靜", "安靜", "静か", "落ち着いた", "quiet")),
+ "non_smoking": ("Non-smoking", 2, ("禁煙", "禁菸", "禁烟", "non-smoking", "no smoking")),
+ "counter": ("Counter", 2, ("カウンター", "吧台", "counter seat")),
+ "date": ("Good for dates", 2, ("約會", "デート", "date night")),
+ "celebration": ("Good for celebrations", 2, ("紀念日", "記念日", "生日", "誕生日", "慶祝", "anniversary", "birthday")),
+}
+
+
+_PREF_ALIASES = {"景觀": "view", "夜景": "view", "view": "view",
+ "素食": "vegetarian", "蔬食": "vegetarian", "vegetarian": "vegetarian", "vegan": "vegetarian", "veg": "vegetarian",
+ "放題": "ayce", "吃到飽": "ayce", "ayce": "ayce",
+ "安靜": "quiet", "quiet": "quiet",
+ "包廂": "private_room", "包厢": "private_room", "private": "private_room", "private_room": "private_room",
+ "禁菸": "non_smoking", "禁烟": "non_smoking", "non_smoking": "non_smoking", "nonsmoking": "non_smoking",
+ "吧台": "counter", "counter": "counter",
+ "約會": "date", "date": "date",
+ "慶祝": "celebration", "celebration": "celebration",
+ "親子": "child_friendly", "兒童": "child_friendly", "child": "child_friendly", "child_friendly": "child_friendly"}
+
+
+PREF_BONUS_CAP = 8
+
+
+_PREF_SCALE = (1.0, 0.75, 0.5, 0.35)
+
+
+def _pref_list(args):
+    """User preference conditions in described order (= importance order):
+    the --prefer comma list first, then --prefer-view/--prefer-vegetarian
+    flags. Nothing mentioned, nothing added; never assume."""
+    out = []
+    raw = getattr(args, "prefer", None) or ""
+    for tok in re.split(r"[,，、/ ]+", raw.strip()):
+        key = _PREF_ALIASES.get(tok.lower()) or _PREF_ALIASES.get(tok)
+        if key and key not in out: out.append(key)
+    if getattr(args, "prefer_vegetarian", False) and "vegetarian" not in out:
+        out.append("vegetarian")
+    if getattr(args, "prefer_view", False) and "view" not in out:
+        out.append("view")
+    return out
+
+
+def _pref_matches(info, course, prefs):
+    """Matched preferences [{key,pill,bonus,evidence}]; unmatched ones neither
+    subtract points nor filter anything out."""
+    if not prefs: return []
+    texts = _info_blob(info, course)
+    out = []
+    for i, key in enumerate(prefs):
+        pill, base, words = _PREF_DEFS[key]
+        ev = (_view_info(info, course)["evidence"] if key == "view" and _view_info(info, course)["has_view"]
+              else _word_hit(texts, words))
+        if ev:
+            scale = _PREF_SCALE[i] if i < len(_PREF_SCALE) else 0.35
+            out.append({"key": key, "pill": pill, "bonus": round(base * scale, 2), "evidence": ev})
+    return out
+
+
+def _pref_bonus(matches):
+    return round(min(PREF_BONUS_CAP, sum(m["bonus"] for m in matches)), 2)
+
+
+def _review_pills(info, course=None, prefs=None, name=None):
+    texts = []
+    for x in info.get("reviews_recent") or []:
+        texts.append((x.get("title") or "") + " " + (x.get("excerpt") or ""))
+    blob = " ".join(texts)
+    scored = []
+    for idx, (pill, keys) in enumerate(REVIEW_PILL_RULES):
+        hits = sum(blob.count(k) for k in keys)
+        if hits:
+            scored.append((-hits, idx, pill))
+    scored.sort()
+    pills = [pill for _, _, pill in scored[:4]]
+    # user-preference pills first (importance order); vegetarian/view are
+    # tagged whenever detected, whether or not the user asked
+    front = [m["pill"] for m in _pref_matches(info, course, prefs or [])]
+    if _veg_info(info, course)["has_vegetarian"] and "Vegetarian" not in front:
+        front.append("Vegetarian")
+    if _view_info(info, course)["has_view"] and "View" not in front:
+        front.append("View")
+    _ap = _ayce_pill(info, course, name)
+    if _ap and _ap not in front:
+        front.append(_ap)
+    pills = front + [x for x in pills if x not in front]
+    # Positive pills first, cautions/weaknesses last (stable within each group).
+    pills = [x for x in pills if x not in WARN_PILLS] + [x for x in pills if x in WARN_PILLS]
+    return pills[:max(4, len(front))]
+
+
+def _quality_tags(r):
+    """Quality tags: rating 3.8+ = excellent, 500+ reviews = strong (i18n keys)."""
+    tags = []
+    if (r.get("rating") or 0) >= 3.8: tags.append("excellent")
+    if (r.get("reviews") or 0) >= 500: tags.append("strong")
+    return tags

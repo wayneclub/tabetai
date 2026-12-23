@@ -1,0 +1,268 @@
+# Food knowledge authoring
+
+**Status:** authoring contract v1. The runtime commands (F3–F5) read this
+corpus; see [architecture](../architecture/food-understanding.md#implementation-status).
+No reviewed release exists yet. This guide owns runnable authoring steps, schema interpretation
+and verification. [Architecture](../architecture/food-understanding.md) owns
+the design and [host requirements](../architecture/food-understanding-requirements.md)
+record the original input and its resolved conflicts.
+
+## Start here for Karina
+
+1. Use `src/tabetai/knowledge/schemas/food-v1.schema.json` as the executable
+   contract. Select `#/$defs/entity`, `claim`, `source`, `explanation`, `case`,
+   `context`, `direction`, or `preference` for that record. `fragment` and
+   `manifest` are tooling records. No external schema lookup is needed.
+2. Copy the synthetic `entity.json`, `claim.json`, and `source.json` examples
+   in `src/tabetai/knowledge/examples/` into an editorial workspace outside
+   the checkout. They are invented shape examples, not culinary facts. Replace
+   every synthetic identity, source and reviewer before claiming review.
+3. Import the old host assets with the command below. Do not hand-copy the
+   graph into a new unsourced knowledge list. Preserve the original files.
+4. Resolve entity classification and source evidence before promotion. Author
+   P0 body-versus-oil, sauce/stock/technique decomposition, dietary distinctions,
+   service and price records first. GPT owns tools/schema, Karina owns content
+   and human review. Changes to either shared contract require compatibility
+   review; schema major versions are not silently changed.
+5. Submit JSONL with one record per nonblank line, plus explanations/cases as
+   needed. Run draft build and validation. Use JSON error paths to correct
+   records. A structurally valid draft is not a verified statement.
+
+Do not commit private preference files, booking records, real-user cases or
+copied material without redistribution rights. No content is sent to another
+person or host by these tools. Share the reviewed artifact through the user's
+chosen process; bundle staging does not install or publish it.
+
+## Commands
+
+Run from the checkout with Python 3.12+ and no additional packages. The
+timestamp is an explicit clock for reproducibility, not a claim verification
+date. Replace the illustrative date with the actual acquisition/evaluation
+time. All output directories must be new; tools refuse overwrite.
+
+```sh
+python3 tools/import_food_topology.py \
+  --graph integrations/muse/FOOD-TOPOLOGY.json \
+  --prose integrations/muse/FOOD-KNOWLEDGE.md \
+  --prose integrations/muse/FOOD-TOPOLOGY.md \
+  --as-of 2026-12-22T12:00:00Z \
+  --out /tmp/food-import-karina-v1
+
+python3 tools/validate_food_knowledge.py \
+  --record src/tabetai/knowledge/examples/claim.json --kind claim \
+  --as-of 2026-12-22T12:00:00Z
+
+python3 tools/validate_food_knowledge.py \
+  --corpus /tmp/food-import-karina-v1 \
+  --as-of 2026-12-22T12:00:00Z
+
+python3 tools/build_food_knowledge.py \
+  --input /tmp/food-import-karina-v1 --out /tmp/food-draft-karina-v1 \
+  --release karina-draft-v1 --as-of 2026-12-22T12:00:00Z
+```
+
+Two optional inputs extend the import. Both are machine-drafted and need review:
+
+- `--labels src/tabetai/knowledge/labels/food-labels-draft.json` fills the
+  Simplified Chinese and Korean names the legacy graph lacks. Existing names win.
+- `--draft src/tabetai/knowledge/drafts` adds every topic file in the
+  directory; pass one file to add only that topic. The compact files list names
+  and claims; the importer expands them with an `inference` source, so they stay
+  unverified and cannot be published until a reviewer attaches real sources.
+
+Topic file rules:
+
+- A draft may not redefine an existing entity. Use `extra_names` to add
+  synonyms to one, as `legacy-composition.json` does.
+- Topics may refer to one another. Every name, in every language, must resolve
+  to exactly one entity.
+- A variant repeats its family's ingredients. The engine does not lend them, so
+  an omission would hide an allergen. State `may_use_ingredient` when a recipe
+  varies.
+- An ingredient that is not listed is unknown, never absent.
+
+Edit editorial JSONL in the input directory. Its old manifest checksums will
+no longer match after edits: use **build** to regenerate a new manifest from
+the edited files, then validate the output. Build does not trust the input
+manifest or mutate input files. It only reads the documented JSONL names.
+Unknown files (including import reports) are not included in a release.
+
+`--publish` on build/validation is a stricter gate, not a deployment command.
+It requires reviewed entities/claims/explanations, current verified evidence,
+resolved classifications, explicit rights review/attribution, a published
+manifest and no raw quarantined fragments or held-out evaluation cases.
+Remove quarantined raw fragments from the release input after preserving
+them privately. An unresolved draft cannot be published by adding a manifest
+flag. Failed builds do not create the requested output directory.
+
+Every tool emits JSON on stdout and exits 0 on success, 1 for invalid data,
+or 2 for command-line usage errors. Diagnostics include record IDs or JSON
+paths and reason codes. No HTTP calls, LLM calls, browser use or booking
+actions occur. The runtime `food` commands accept an unpublished directory
+only with `--allow-draft`, and label every claim from it `unverified`.
+
+## Record definitions
+
+Objects reject unknown fields. Major version is `schema_version: 1`; new
+schema versions need a migration and tests. IDs are stable namespaced ASCII
+strings (e.g. `dish_variant:example-clear-broth`). Labels and aliases always
+contain keys `ja`, `en`, `zh-TW`, `zh-CN`, `ko`; missing translations are null
+and empty lists, never invented. Alias collision/disambiguation search is a
+later retrieval concern, not solved by a shape validator.
+
+### Entity
+
+An entity describes a concept, not a recommendation. Kinds distinguish dish
+family/variant, ingredient/variant/cut, technique/preparation, seasoning/stock/
+sauce, sensory descriptor, place, tradition/occasion, venue format, service
+style, beverage/pairing and legacy contextual concepts. `classification_candidates`
+must be empty before publication. `legacy` retains raw attributes, source
+hash and locators; it is not a factual property of the food.
+
+### Source
+
+Record the actual publisher/title/URL, language, acquisition/publication date,
+content hash, rights status/terms/check date/attribution and evidence lineage.
+`kind` is official/venue/publication/inference/legacy, not an ordinal trust
+score. Different sources copying the same origin share `evidence_group`.
+Inference and legacy sources cannot support published factual claims.
+Unknown source metadata stays null. A source timestamp is not the claim's
+verification date. The tools never fetch URLs or determine legal rights.
+
+### Claim
+
+Required evidence fields:
+
+| Field | Meaning |
+| --- | --- |
+| `source_ids`, `evidence` | References to registered sources, each with a locator/section; the two sets must agree |
+| `verified_at` | Actual verification timestamp, null for unverified imports |
+| `scope` | Region IDs, months, year if relevant, and structured intent conditions |
+| `exceptions` | Explicit limits to the statement; empty means none recorded, not no exceptions possible |
+| `freshness` | Layer and explicit `expires_at` and `next_review_at`, at least one nonnull before review |
+| `confidence` | unknown/tentative/supported/strong; not a probability, review state or graph weight |
+
+`review_status` is draft/reviewed/reference_only/quarantined/retired. Reviewed
+claims require `reviewer`, `reviewed_at`, verification and deadline. Changing
+these fields is an editor attestation; the validator cannot prove review
+occurred. `assertion` documented/typical/possible/disputed is separate.
+`basis` identifies source statement, expert description, recipe inference or
+legacy import. Never use recipe inference to establish dietary safety.
+
+Predicate controls value shape:
+
+| Predicate | `value.kind` and content |
+| --- | --- |
+| variant_of, uses_ingredient, may_use_ingredient, uses_technique, associated_with_place, contrasts_with, substitutable_for, explained_by, contextual_affinity | `entity_ref`, target entity ID; qualifications belong in scope/exceptions |
+| has_sensory_profile | `sensory`, independent dimensions plus aroma/texture IDs and temperature |
+| seasonal_window | `season`, harvest/fishing/commercial/cultural months, regional offset, supply type; reviewed claims require a regional scope |
+| has_service_parameters | `service`, booking window, duration, queue, last-order offset, breaks, closing days, party/children/accessibility policy; optional structured opening intervals support cross-midnight hours |
+| has_price_structure | `price`, JPY range, meal period, per-person basis, tax, service/seat/otoshi fees, minimum spend, inclusions and premium |
+| has_dietary_status | `dietary`, restriction type, ingredient, status, certifier and cross-contact uncertainty |
+| legacy_relation | `entity_ref`, original relation retained in legacy metadata; unresolved semantics are not runtime rules |
+
+Use decomposition claims to connect a dish to its stock, sauce and main
+ingredient, then to a preparation/technique. Do not replace that structure
+with "light". Ordinal sensory ranges are 0–4 (absent/low/moderate/high/dominant)
+and ordered `[low, high]`; null/omission means unknown. `body` and `fat_coating`
+are independent. These are perceived attributes, not nutrition measurements.
+Temperature and texture are separate. Certification requires a named certifier;
+no-pork is not halal, vegetarian is not necessarily vegan/no-alliums, and a
+documented ingredient exclusion is not a cross-contact guarantee.
+
+Scope conditions use JSON-pointer-like `intent_path`, an operator (eq/in/gte/
+lte) and a scalar or string-list value. These are declarative content; F0–F1
+stores/validates them but does not execute inference. Regional/recipe claims
+never establish an individual venue's current hours, prices or ingredients.
+
+### Freshness and conflicts
+
+- **Static:** review annually or after a correction. A verification deadline
+  is mandatory before reviewed status, not fabricated during legacy import.
+- **Slow-changing:** recheck seasonal/year-specific announcements; record
+  geography, season type and scope. A regional offset is an attributed value,
+  not a generic national rule. Forecasts remain distinct from climate averages.
+- **Real-time:** target-specific observations, not timeless cuisine knowledge.
+  Existing runtime HTTP TTLs remain unchanged. Recheck before booking.
+
+`domain.food.claim_readiness` returns `evidence_current` or `unverified` plus
+reason codes, including expired/future/missing verification, missing source,
+unknown confidence, conflict and forbidden safety inference. "Current" means
+the evidence gates pass; it does not mean objectively true or safe. Corpus
+validation reports stale claims; publication rejects them. Incomparable or
+conflicting claims stay separate and flagged/disputed until human review.
+
+### Explanations and cases
+
+`explanation` records have entity/claim links, language, review status and
+definition/structure/mechanisms/variants/contrasts/misunderstandings/exceptions
+sections. This F0 representation uses JSONL instead of Markdown front matter
+so authors can submit one validated format. It does not generate prose.
+
+`case` records must be synthetic and include utterance, structured context,
+relevant claims, acceptable entities, forbidden deductions, correction and
+split (authoring/held_out). Host parses utterances; engine never does. Keep
+held-out cases in the private evaluation corpus, not a published retrieval
+release. The host's full 120 cases are still outstanding.
+
+### Context, directions and private preferences
+
+Context fixes Japan timezone, six meal periods and explicit unknown values.
+It carries structured budget, party, travel/wait limits, recent/rejected food
+IDs and restrictions. Optional craving/occasion/member IDs, departure deadline
+and attributed weather are supported. `restriction:no_alcohol` covers
+abstention and driving. A direction supplies entity/claim IDs,
+intent paths, unknowns and Japanese search terms.
+
+Preference records include member, target, direction, strength, hard/soft,
+meal/trip/persistent scope, explicit/inferred source, evidence turn and dates.
+Meal/trip events require expiry. Inference cannot create a hard or persistent
+rule. `food preference` stores them; persistent taste needs `--agreed`.
+
+## Legacy migration behavior
+
+Importer preserves all nodes and edge occurrences. Exact triples coalesce;
+different weights or notes are reported and quarantined, never averaged.
+All weights remain legacy metadata, never confidence or sensory strength.
+Each source file is hashed; every edge/node retains its original locator.
+Companion Markdown and graph meta/inference instructions become quarantined
+fragments, not facts or system instructions. Content is never executed.
+
+Only narrow relation mappings are attempted; original relation is retained.
+Ambiguous dish/variant classification stays unresolved, including venue/service/
+beverage concepts embedded in legacy dishes. Rule edges (avoid_when,
+not_available_at, booking_rule, reserve_next_day) are quarantined. Other edges
+are reference-only. Missing source dates/rights/confidence are not invented.
+The two host copies are imported separately; byte-identical sources produce
+the same stable IDs and records, not two independent supporting sources.
+
+Importer outputs `entities.jsonl`, `claims.jsonl`, `sources.jsonl`,
+`legacy-fragments.jsonl`, `manifest.json` and `import-report.json`. The report
+contains relation counts, duplicate locations, conflicting variants, ID map,
+classification candidates and input hashes. Validation checks checksums,
+duplicate IDs/claims and dangling references. Publication has separate gates.
+
+Limits: 16 MiB/file, 64 MiB/corpus, 256 KiB/record, 20,000 records. No input
+symlinks, path traversal or overwrite. Duplicate JSON keys, non-finite numbers,
+unknown fields, unsupported major versions and invalid timestamps fail. The
+built-in schema interpreter intentionally supports only the committed schema
+keywords; adding a keyword requires implementing/testing it first.
+
+## Verification and remaining work
+
+The legacy import yields 202 entities and 680 claims from 756 edges, with 76
+duplicate occurrences and 37 quarantined rule claims. The 11 draft
+topics add 557 entities and 2,525 claims. None of it is publishable: evidence,
+rights and culinary review are outstanding.
+
+Run focused authoring tests first, then the required suite:
+
+```sh
+python3 -m unittest discover -s tests -p test_food_knowledge.py -v
+python3 -m unittest discover -s tests -v
+git diff --check
+```
+
+Next: source and review P0 records, have native speakers check the drafted
+names, and author the 120 cases. Never describe the imported or drafted corpus
+as verified knowledge.

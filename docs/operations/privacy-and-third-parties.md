@@ -17,5 +17,14 @@ Third parties:
   require a second source request. No image proxy is used and no booking data
   is sent. Clicking a photo's source link still opens Tabelog's image host.
 - Google Maps links send the restaurant to Google only when the user taps them.
-- Calendar events are created on the user's own paired device. No calendar file is
-  hosted and no calendar link is used.
+- Muse handles personal calendars. Tabetai creates no events and stores no device calendar identifiers in new records.
+
+## Food preferences and visit history
+
+Food commands use private JSON under `~/workspace` for preferences, feedback,
+history consent and an aggregate taste profile. A one-time history read does
+not grant future access. Ask before saving or enabling recurring history use.
+`history consent --answer revoke` removes the profile and blocks subsequent
+reads. Explicitly supplied dietary entries are independent. No raw visit
+history belongs in bundles, logs, fixtures or Git. Evaluation output may
+contain personal constraints and must stay in a private local directory.

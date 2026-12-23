@@ -1,63 +1,78 @@
-"""Which provider answers a command. Add a provider here and nowhere else.
+"""Bind static profiles to lazy provider modules and enforce per-provider limits."""
 
-Provider modules load on first use, so one command never imports the others.
-A module supplies ``create_catalog()``, ``search(args)``, ``detail(args)`` and
-``booking_check(args)``. ``card`` and ``gallery`` come from the catalog unless
-the module has its own.
-"""
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import cached_property
 from importlib import import_module
-from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
-from tabetai.providers.cooldown import Cooldown, refusal
+from tabetai.providers.transport.errors import status_error
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.profiles import PROFILES, Profile
+from tabetai.providers.transport.cooldown import Cooldown, refusal
 
 DEFAULT = "tabelog"
 
 
 @dataclass(frozen=True)
 class Provider:
-    name: str
-    hosts: frozenset
-    booking_module: str | None = None  # when booking_check lives in its own file
-    snapshots: bool = False            # directory snapshots of a search
-    own_limits: bool = False           # its HTTP client already pauses and stops
-    joins: bool = False                # has an allowed one-request list for a combined search
+    profile: Profile
 
-    def _module(self, name=None):
-        return import_module("tabetai.providers." + (name or self.name))
+    @property
+    def name(self):
+        return self.profile.name
+
+    def supports(self, command):
+        if command == "booking-check":
+            return bool(self.profile.booking_module)
+        if command == "session-sync":
+            return bool(self.profile.session)
+        return command in self.profile.commands
+
+    @cached_property
+    def module(self):
+        return import_module("tabetai.providers.adapters." + self.name)
 
     def catalog(self):
         """A read-only catalog. After a refusal it sends nothing more; see ``refused``."""
-        catalog = self._module().create_catalog()
-        return catalog if self.own_limits else _Watched(self, catalog)
+        catalog = self.module.create_catalog()
+        return catalog if self.profile.own_limits else _Watched(self, catalog)
 
     def search(self, args):
-        return self._module().search(args)
+        custom = getattr(self.module, "search", None)
+        if custom:
+            return custom(args)
+        rows = self.catalog().search(SearchQuery.from_args(args))
+        return {"provider": self.name, "status": "ok", "results": rows, "count": len(rows)}
 
     def detail(self, args):
-        return self._module().detail(args)
+        custom = getattr(self.module, "detail", None)
+        return custom(args) if custom else self.catalog().detail(args.url, getattr(args, "locale", "tw"))
 
     def card(self, args):
-        own = getattr(self._module(), "card", None)
+        own = getattr(self.module, "card", None)
         return own(args) if own else self.catalog().enrich({"url": args.url}, getattr(args, "locale", "tw"))
 
     def gallery(self, args):
-        own = getattr(self._module(), "gallery", None)
+        own = getattr(self.module, "gallery", None)
         return own(args) if own else self.catalog().gallery({"url": args.url}, getattr(args, "locale", "tw"))
 
     def booking_check(self, args):
-        return self._module(self.booking_module).booking_check(args)
+        if not self.profile.booking_module:
+            raise ValueError(f"{self.name} does not support booking checks")
+        with self.limits():
+            return import_module("tabetai.providers.adapters." + self.profile.booking_module).booking_check(
+                args
+            )
 
     @contextmanager
     def limits(self):
         """Hold a paused provider, and record a limit this call runs into."""
-        if self.own_limits:
+        if self.profile.own_limits:
             yield
             return
         if Cooldown(self.name).remaining():
-            raise self._named(HTTPError("", 429, "Waiting after a recent request limit", None, None))
+            raise self._named(status_error("", 429, "Waiting after a recent request limit", None))
         try:
             yield
         except Exception as error:
@@ -75,7 +90,11 @@ class Provider:
         return status
 
     def _named(self, error):
-        error.payload = {"error": str(error), **(getattr(error, "payload", None) or {}), "provider": self.name}
+        error.payload = {
+            "error": str(error),
+            **(getattr(error, "payload", None) or {}),
+            "provider": self.name,
+        }
         return error
 
 
@@ -93,26 +112,39 @@ class _Watched:
         def call(*args, **kwargs):
             if self.refused and name not in ("restaurant_id", "booking_link"):  # these only build text
                 raise self.refused
+            if name not in ("restaurant_id", "booking_link") and Cooldown(self._provider.name).remaining():
+                self.refused = self._provider._named(
+                    status_error("", 429, "Waiting after a recent request limit", None)
+                )
+                raise self.refused
             try:
                 return value(*args, **kwargs)
             except Exception as error:
                 if self._provider.note(error):
                     self.refused = error
                 raise
+
         return call
 
 
-_PROVIDERS = {p.name: p for p in (
-    Provider("tabelog", frozenset({"tabelog.com", "s.tabelog.com"}), booking_module="booking",
-             snapshots=True, own_limits=True),
-    Provider("tablecheck", frozenset({"www.tablecheck.com", "tablecheck.com"}), joins=True),
-    Provider("ikyu", frozenset({"restaurant.ikyu.com"}), joins=True),
-    Provider("hotpepper", frozenset({"www.hotpepper.jp", "hotpepper.jp"}), joins=True),
-)}
+_PROVIDERS = {profile.name: Provider(profile) for profile in PROFILES}
 
 
-def names():
-    return list(_PROVIDERS)
+def card_labels():
+    return {p.name: p.card_label or p.label for p in PROFILES if p.name != DEFAULT}
+
+
+def booking_sources():
+    """Both waitlist monitoring and direct comparisons use the same readers."""
+    return {
+        p.name: (p.catalog(), p.booking_check)
+        for p in _PROVIDERS.values()
+        if p.supports("booking-check") and {"search", "detail"} <= p.profile.commands
+    }
+
+
+def names(command=None):
+    return [p.name for p in _PROVIDERS.values() if command is None or p.supports(command)]
 
 
 def beside(name):
@@ -121,12 +153,16 @@ def beside(name):
     for other in _PROVIDERS.values():
         if other.name == name:
             continue
-        if not other.joins:
+        if not other.profile.joins:
             states[other.name] = "not_connected"
         elif Cooldown(other.name).remaining():
             states[other.name] = "paused"
         else:
-            catalogs[other.name] = other.catalog()
+            try:
+                catalogs[other.name] = other.catalog()
+            except Exception as error:
+                status = other.note(error)
+                states[other.name] = {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
     return catalogs, states
 
 
@@ -139,4 +175,4 @@ def resolve(name=None, url=None):
         host = parts.hostname if parts.scheme == "https" and parts.username is None else None
     except ValueError:
         host = None
-    return next((p for p in _PROVIDERS.values() if host in p.hosts), _PROVIDERS[DEFAULT])
+    return next((p for p in _PROVIDERS.values() if host in p.profile.hosts), _PROVIDERS[DEFAULT])

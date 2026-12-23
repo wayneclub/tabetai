@@ -160,7 +160,7 @@ An answer is valid for 90 s and is read again right before submission.
 
 ### 5. After the booking
 
-- Success card, record, calendar and reminders work as today, with the official site as the source.
+- Success card, record and reminders work as today, with the official site as the source.
 - V points and Tabelog account history do not apply. Say so in the confirmation.
 - Change and cancel use the link in the confirmation email. An `auth_key` is a secret: never
   store, log or show it.
@@ -169,10 +169,10 @@ An answer is valid for 90 s and is read again right before submission.
 
 | Part | Change |
 | --- | --- |
-| `providers/resty.py` | New. Reads a booking page and its sets, builds the prefilled link. `booking_check` returns the same shape as TableCheck |
-| `providers/official_site.py` | New. From an official URL to candidate booking pages. Holds the list of known systems |
+| `providers/adapters/resty.py` | New. Reads a booking page and its sets, builds the prefilled link. `booking_check` returns the same shape as TableCheck |
+| `providers/adapters/official_site.py` | New. From an official URL to candidate booking pages. Holds the list of known systems |
 | `domain/venue.py` | Phone or address proof when there is no position |
-| `providers/registry.py` | One `resty` entry with its hosts and `joins=False` |
+| `providers/profiles.py` | One `resty` profile with its hosts, `commands=frozenset()`, `booking_module="resty"` and `joins=False` |
 | `cli.py` | `official-check --url <tabelog url> --date --time --people`: finds, proves and checks in one call |
 | `FLOW.md` State 6 | The official site after `also_on`, in "No online booking" and "Slot not available" |
 | `references/platforms.md` | Owns the new section "Book on the official site", with an exception to "You do not log in, fill in or submit" |

@@ -1,0 +1,815 @@
+{
+ "schema_version": 1,
+ "status": "draft",
+ "note": "Machine-drafted Simplified Chinese and Korean names for legacy entity IDs. Names only, not food facts; native-speaker review required before entity review.",
+ "labels": {
+  "context_concept:after_midnight": {
+   "zh-CN": "深夜（零点后）",
+   "ko": "심야"
+  },
+  "context_concept:after_onsen": {
+   "zh-CN": "泡完温泉后",
+   "ko": "온천 후"
+  },
+  "context_concept:after_theme_park": {
+   "zh-CN": "游乐园玩完后",
+   "ko": "테마파크 후"
+  },
+  "context_concept:afternoon": {
+   "zh-CN": "下午茶",
+   "ko": "오후"
+  },
+  "context_concept:autumn": {
+   "zh-CN": "秋天",
+   "ko": "가을"
+  },
+  "context_concept:big_appetite": {
+   "zh-CN": "大胃口",
+   "ko": "대식가"
+  },
+  "context_concept:breakfast": {
+   "zh-CN": "早上",
+   "ko": "아침"
+  },
+  "context_concept:budget": {
+   "zh-CN": "省钱",
+   "ko": "가성비"
+  },
+  "context_concept:business": {
+   "zh-CN": "商务宴请",
+   "ko": "접대"
+  },
+  "context_concept:celebration": {
+   "zh-CN": "庆祝纪念日",
+   "ko": "기념일"
+  },
+  "context_concept:cold": {
+   "zh-CN": "天冷",
+   "ko": "추운 날"
+  },
+  "context_concept:cold_beer": {
+   "zh-CN": "冰啤酒",
+   "ko": "시원한 맥주"
+  },
+  "context_concept:date": {
+   "zh-CN": "约会",
+   "ko": "데이트"
+  },
+  "context_concept:dinner": {
+   "zh-CN": "晚上",
+   "ko": "저녁"
+  },
+  "context_concept:dry": {
+   "zh-CN": "干燥",
+   "ko": "건조함"
+  },
+  "context_concept:family_kids": {
+   "zh-CN": "带孩子的家庭",
+   "ko": "아이 동반 가족"
+  },
+  "context_concept:family_restaurant": {
+   "zh-CN": "家庭餐厅",
+   "ko": "패밀리 레스토랑"
+  },
+  "context_concept:hangover": {
+   "zh-CN": "宿醉疲劳",
+   "ko": "숙취"
+  },
+  "context_concept:hot": {
+   "zh-CN": "天热",
+   "ko": "더운 날"
+  },
+  "context_concept:hot_sake": {
+   "zh-CN": "热清酒",
+   "ko": "데운 사케"
+  },
+  "context_concept:humid": {
+   "zh-CN": "潮湿闷热",
+   "ko": "무더위"
+  },
+  "context_concept:izakaya": {
+   "zh-CN": "居酒屋",
+   "ko": "이자카야"
+  },
+  "context_concept:kobe_beef": {
+   "zh-CN": "神户牛",
+   "ko": "고베규"
+  },
+  "context_concept:late_night": {
+   "zh-CN": "深夜",
+   "ko": "늦은 밤"
+  },
+  "context_concept:lunch": {
+   "zh-CN": "中午",
+   "ko": "점심"
+  },
+  "context_concept:meal_time-late_night": {
+   "zh-CN": "夜宵",
+   "ko": "야식"
+  },
+  "context_concept:mild": {
+   "zh-CN": "舒适",
+   "ko": "온화한 날씨"
+  },
+  "context_concept:no_raw": {
+   "zh-CN": "不吃生食",
+   "ko": "날음식 제외"
+  },
+  "context_concept:omakase": {
+   "zh-CN": "无菜单寿司",
+   "ko": "오마카세 스시"
+  },
+  "context_concept:rain": {
+   "zh-CN": "下雨",
+   "ko": "비"
+  },
+  "context_concept:snow": {
+   "zh-CN": "下雪",
+   "ko": "눈"
+  },
+  "context_concept:solo": {
+   "zh-CN": "一个人",
+   "ko": "혼밥"
+  },
+  "context_concept:spicy": {
+   "zh-CN": "爱吃辣",
+   "ko": "매운맛 선호"
+  },
+  "context_concept:spring": {
+   "zh-CN": "春天",
+   "ko": "봄"
+  },
+  "context_concept:summer": {
+   "zh-CN": "夏天",
+   "ko": "여름"
+  },
+  "context_concept:vegetarian": {
+   "zh-CN": "素食",
+   "ko": "채식"
+  },
+  "context_concept:winter": {
+   "zh-CN": "冬天",
+   "ko": "겨울"
+  },
+  "context_concept:yatai": {
+   "zh-CN": "路边摊",
+   "ko": "야타이"
+  },
+  "dish_family:basashi": {
+   "zh-CN": "马肉刺身",
+   "ko": "말고기 회"
+  },
+  "dish_family:bento": {
+   "zh-CN": "便当",
+   "ko": "도시락"
+  },
+  "dish_family:cafe_sweets": {
+   "zh-CN": "咖啡馆甜点",
+   "ko": "카페 디저트"
+  },
+  "dish_family:champon": {
+   "zh-CN": "什锦汤面",
+   "ko": "나가사키 짬뽕"
+  },
+  "dish_family:chanko": {
+   "zh-CN": "相扑火锅",
+   "ko": "창코나베"
+  },
+  "dish_family:chicken_nanban": {
+   "zh-CN": "南蛮鸡",
+   "ko": "치킨난반"
+  },
+  "dish_family:conveyor_sushi": {
+   "zh-CN": "回转寿司",
+   "ko": "회전초밥"
+  },
+  "dish_family:curry_rice": {
+   "zh-CN": "咖喱饭",
+   "ko": "카레라이스"
+  },
+  "dish_family:edamame": {
+   "zh-CN": "毛豆",
+   "ko": "에다마메"
+  },
+  "dish_family:goya_champuru": {
+   "zh-CN": "苦瓜炒",
+   "ko": "고야 참푸루"
+  },
+  "dish_family:grilled_fish": {
+   "zh-CN": "烤鱼",
+   "ko": "생선구이"
+  },
+  "dish_family:gyokai_ramen": {
+   "zh-CN": "鱼介拉面",
+   "ko": "해물 라멘"
+  },
+  "dish_family:gyudon": {
+   "zh-CN": "牛肉饭",
+   "ko": "규동"
+  },
+  "dish_family:gyutan": {
+   "zh-CN": "牛舌",
+   "ko": "규탄"
+  },
+  "dish_family:hitsumabushi": {
+   "zh-CN": "鳗鱼三吃",
+   "ko": "히츠마부시"
+  },
+  "dish_family:hiyashi_chuka": {
+   "zh-CN": "中华冷面",
+   "ko": "히야시추카"
+  },
+  "dish_family:hiyayakko": {
+   "zh-CN": "冷豆腐",
+   "ko": "히야얏코"
+  },
+  "dish_family:houtou": {
+   "zh-CN": "馎饦面",
+   "ko": "호토"
+  },
+  "dish_family:jingisukan": {
+   "zh-CN": "成吉思汗烤羊肉",
+   "ko": "징기스칸"
+  },
+  "dish_family:kaiseki": {
+   "zh-CN": "怀石料理",
+   "ko": "가이세키"
+  },
+  "dish_family:kaisendon": {
+   "zh-CN": "海鲜盖饭",
+   "ko": "카이센동"
+  },
+  "dish_family:kakigori": {
+   "zh-CN": "刨冰",
+   "ko": "카키고리"
+  },
+  "dish_family:katsuo_tataki": {
+   "zh-CN": "炙烤鲣鱼",
+   "ko": "가쓰오 다타키"
+  },
+  "dish_family:kiritanpo": {
+   "zh-CN": "米棒火锅",
+   "ko": "기리탄포나베"
+  },
+  "dish_family:kurobuta_shabu": {
+   "zh-CN": "黑猪肉涮锅",
+   "ko": "흑돼지 샤부샤부"
+  },
+  "dish_family:kushikatsu": {
+   "zh-CN": "炸串",
+   "ko": "쿠시카츠"
+  },
+  "dish_family:miso_katsu": {
+   "zh-CN": "味噌猪排",
+   "ko": "미소카츠"
+  },
+  "dish_family:monjayaki": {
+   "zh-CN": "文字烧",
+   "ko": "몬자야키"
+  },
+  "dish_family:motsunabe": {
+   "zh-CN": "牛杂锅",
+   "ko": "모츠나베"
+  },
+  "dish_family:ochazuke": {
+   "zh-CN": "茶泡饭",
+   "ko": "오차즈케"
+  },
+  "dish_family:oden": {
+   "zh-CN": "关东煮",
+   "ko": "오뎅"
+  },
+  "dish_family:okinawa_soba": {
+   "zh-CN": "冲绳面",
+   "ko": "오키나와 소바"
+  },
+  "dish_family:okonomiyaki_hiroshima": {
+   "zh-CN": "广岛烧",
+   "ko": "히로시마식 오코노미야키"
+  },
+  "dish_family:okonomiyaki_osaka": {
+   "zh-CN": "大阪烧",
+   "ko": "오코노미야키"
+  },
+  "dish_family:onigiri": {
+   "zh-CN": "饭团",
+   "ko": "오니기리"
+  },
+  "dish_family:rafute": {
+   "zh-CN": "冲绳炖猪肉",
+   "ko": "라후테"
+  },
+  "dish_family:ramen_iekei": {
+   "zh-CN": "家系拉面",
+   "ko": "이에케 라멘"
+  },
+  "dish_family:ramen_jiro": {
+   "zh-CN": "二郎系拉面",
+   "ko": "지로계 라멘"
+  },
+  "dish_family:ramen_miso": {
+   "zh-CN": "味噌拉面",
+   "ko": "미소라멘"
+  },
+  "dish_family:ramen_shio": {
+   "zh-CN": "盐味拉面",
+   "ko": "시오라멘"
+  },
+  "dish_family:ramen_shoyu": {
+   "zh-CN": "酱油拉面",
+   "ko": "쇼유라멘"
+  },
+  "dish_family:ramen_tonkotsu": {
+   "zh-CN": "豚骨拉面",
+   "ko": "돈코츠라멘"
+  },
+  "dish_family:sasebo_burger": {
+   "zh-CN": "佐世保汉堡",
+   "ko": "사세보 버거"
+  },
+  "dish_family:sashimi": {
+   "zh-CN": "刺身",
+   "ko": "사시미"
+  },
+  "dish_family:shabu": {
+   "zh-CN": "涮涮锅",
+   "ko": "샤부샤부"
+  },
+  "dish_family:shime_ochazuke": {
+   "zh-CN": "收尾茶泡饭",
+   "ko": "마무리 오차즈케"
+  },
+  "dish_family:shojin": {
+   "zh-CN": "精进料理",
+   "ko": "쇼진요리"
+  },
+  "dish_family:soba_cold": {
+   "zh-CN": "冷荞麦面",
+   "ko": "냉소바"
+  },
+  "dish_family:somen": {
+   "zh-CN": "冷素面",
+   "ko": "소멘"
+  },
+  "dish_family:soup_curry": {
+   "zh-CN": "汤咖喱",
+   "ko": "수프카레"
+  },
+  "dish_family:sukiyaki": {
+   "zh-CN": "寿喜烧",
+   "ko": "스키야키"
+  },
+  "dish_family:sushi": {
+   "zh-CN": "寿司",
+   "ko": "스시"
+  },
+  "dish_family:tai_meshi": {
+   "zh-CN": "鲷鱼饭",
+   "ko": "타이메시"
+  },
+  "dish_family:takoyaki": {
+   "zh-CN": "章鱼烧",
+   "ko": "타코야키"
+  },
+  "dish_family:tantanmen": {
+   "zh-CN": "担担面",
+   "ko": "탄탄멘"
+  },
+  "dish_family:tebasaki": {
+   "zh-CN": "名古屋鸡翅",
+   "ko": "테바사키"
+  },
+  "dish_family:teishoku": {
+   "zh-CN": "定食",
+   "ko": "정식"
+  },
+  "dish_family:tempura": {
+   "zh-CN": "天妇罗",
+   "ko": "덴푸라"
+  },
+  "dish_family:teppanyaki": {
+   "zh-CN": "铁板烧",
+   "ko": "데판야키"
+  },
+  "dish_family:tori_paitan": {
+   "zh-CN": "鸡白汤拉面",
+   "ko": "토리파이탄 라멘"
+  },
+  "dish_family:tsukemen": {
+   "zh-CN": "蘸面",
+   "ko": "츠케멘"
+  },
+  "dish_family:udon": {
+   "zh-CN": "乌冬面",
+   "ko": "우동"
+  },
+  "dish_family:unagi": {
+   "zh-CN": "鳗鱼饭",
+   "ko": "장어덮밥"
+  },
+  "dish_family:wanko_soba": {
+   "zh-CN": "碗子荞麦面",
+   "ko": "완코소바"
+  },
+  "dish_family:yakiniku": {
+   "zh-CN": "日式烤肉",
+   "ko": "야키니쿠"
+  },
+  "dish_family:yakitori": {
+   "zh-CN": "日式烤鸡串",
+   "ko": "야키토리"
+  },
+  "dish_family:yudofu": {
+   "zh-CN": "汤豆腐",
+   "ko": "유도후"
+  },
+  "ingredient:apple": {
+   "zh-CN": "苹果",
+   "ko": "사과"
+  },
+  "ingredient:ayu": {
+   "zh-CN": "香鱼",
+   "ko": "은어"
+  },
+  "ingredient:buri": {
+   "zh-CN": "鰤鱼",
+   "ko": "방어"
+  },
+  "ingredient:cherry": {
+   "zh-CN": "樱桃",
+   "ko": "체리"
+  },
+  "ingredient:chestnut": {
+   "zh-CN": "栗子",
+   "ko": "밤"
+  },
+  "ingredient:fugu": {
+   "zh-CN": "河豚",
+   "ko": "복어"
+  },
+  "ingredient:grapes": {
+   "zh-CN": "葡萄",
+   "ko": "포도"
+  },
+  "ingredient:hairy_crab": {
+   "zh-CN": "毛蟹",
+   "ko": "털게"
+  },
+  "ingredient:hamo": {
+   "zh-CN": "海鳗",
+   "ko": "갯장어"
+  },
+  "ingredient:hanasaki_crab": {
+   "zh-CN": "花咲蟹",
+   "ko": "하나사키 게"
+  },
+  "ingredient:hotaru_ika": {
+   "zh-CN": "萤乌贼",
+   "ko": "반딧불오징어"
+  },
+  "ingredient:king_crab": {
+   "zh-CN": "帝王蟹",
+   "ko": "킹크랩"
+  },
+  "ingredient:mango": {
+   "zh-CN": "芒果",
+   "ko": "망고"
+  },
+  "ingredient:matcha": {
+   "zh-CN": "抹茶甜点",
+   "ko": "말차 디저트"
+  },
+  "ingredient:matsutake": {
+   "zh-CN": "松茸",
+   "ko": "송이버섯"
+  },
+  "ingredient:melon": {
+   "zh-CN": "蜜瓜",
+   "ko": "멜론"
+  },
+  "ingredient:mikan": {
+   "zh-CN": "蜜柑",
+   "ko": "귤"
+  },
+  "ingredient:nodoguro": {
+   "zh-CN": "喉黑鱼",
+   "ko": "눈볼대"
+  },
+  "ingredient:oyster": {
+   "zh-CN": "牡蛎",
+   "ko": "굴"
+  },
+  "ingredient:peach": {
+   "zh-CN": "水蜜桃",
+   "ko": "복숭아"
+  },
+  "ingredient:persimmon": {
+   "zh-CN": "柿子",
+   "ko": "감"
+  },
+  "ingredient:sakura_sweets": {
+   "zh-CN": "樱花甜点",
+   "ko": "벚꽃 디저트"
+  },
+  "ingredient:sanma": {
+   "zh-CN": "秋刀鱼",
+   "ko": "꽁치"
+  },
+  "ingredient:shirasu": {
+   "zh-CN": "银鱼",
+   "ko": "시라스"
+  },
+  "ingredient:snow_crab": {
+   "zh-CN": "松叶蟹",
+   "ko": "대게"
+  },
+  "ingredient:strawberry": {
+   "zh-CN": "草莓",
+   "ko": "딸기"
+  },
+  "ingredient:tai": {
+   "zh-CN": "鲷鱼",
+   "ko": "도미"
+  },
+  "ingredient:takenoko": {
+   "zh-CN": "竹笋",
+   "ko": "죽순"
+  },
+  "ingredient:uni": {
+   "zh-CN": "海胆",
+   "ko": "성게알"
+  },
+  "ingredient:wagyu": {
+   "zh-CN": "和牛",
+   "ko": "와규"
+  },
+  "occasion:autumn_foliage": {
+   "zh-CN": "红叶季",
+   "ko": "단풍철"
+  },
+  "occasion:cherry_blossom": {
+   "zh-CN": "樱花季",
+   "ko": "벚꽃철"
+  },
+  "occasion:christmas": {
+   "zh-CN": "圣诞灯饰",
+   "ko": "크리스마스"
+  },
+  "occasion:fireworks": {
+   "zh-CN": "花火大会",
+   "ko": "불꽃축제"
+  },
+  "occasion:gion": {
+   "zh-CN": "祇园祭",
+   "ko": "기온마쓰리"
+  },
+  "occasion:golden_week": {
+   "zh-CN": "黄金周",
+   "ko": "골든위크"
+  },
+  "occasion:hinamatsuri": {
+   "zh-CN": "女儿节",
+   "ko": "히나마쓰리"
+  },
+  "occasion:new_year": {
+   "zh-CN": "新年",
+   "ko": "설날"
+  },
+  "occasion:obon": {
+   "zh-CN": "盂兰盆节",
+   "ko": "오봉"
+  },
+  "occasion:rainy_season": {
+   "zh-CN": "梅雨",
+   "ko": "장마"
+  },
+  "occasion:setsbun": {
+   "zh-CN": "节分",
+   "ko": "세쓰분"
+  },
+  "occasion:snow_festival": {
+   "zh-CN": "札幌雪祭",
+   "ko": "삿포로 눈축제"
+  },
+  "occasion:summer_festivals": {
+   "zh-CN": "夏日祭",
+   "ko": "여름 축제"
+  },
+  "occasion:valentine": {
+   "zh-CN": "情人节",
+   "ko": "밸런타인데이"
+  },
+  "place:chubu": {
+   "zh-CN": "中部地区",
+   "ko": "주부"
+  },
+  "place:chugoku": {
+   "zh-CN": "中国地方",
+   "ko": "주고쿠"
+  },
+  "place:fuji_q": {
+   "zh-CN": "富士急乐园",
+   "ko": "후지큐 하이랜드"
+  },
+  "place:fukuoka": {
+   "zh-CN": "福冈／博多",
+   "ko": "후쿠오카"
+  },
+  "place:hakodate": {
+   "zh-CN": "函馆",
+   "ko": "하코다테"
+  },
+  "place:hiroshima": {
+   "zh-CN": "广岛",
+   "ko": "히로시마"
+  },
+  "place:hokkaido": {
+   "zh-CN": "北海道",
+   "ko": "홋카이도"
+  },
+  "place:huis_ten_bosch": {
+   "zh-CN": "豪斯登堡",
+   "ko": "하우스텐보스"
+  },
+  "place:kagoshima": {
+   "zh-CN": "鹿儿岛",
+   "ko": "가고시마"
+  },
+  "place:kamakura": {
+   "zh-CN": "镰仓",
+   "ko": "가마쿠라"
+  },
+  "place:kanazawa": {
+   "zh-CN": "金泽",
+   "ko": "가나자와"
+  },
+  "place:kansai": {
+   "zh-CN": "关西",
+   "ko": "간사이"
+  },
+  "place:kanto": {
+   "zh-CN": "关东",
+   "ko": "간토"
+  },
+  "place:kobe": {
+   "zh-CN": "神户",
+   "ko": "고베"
+  },
+  "place:kochi": {
+   "zh-CN": "高知",
+   "ko": "고치"
+  },
+  "place:kumamoto": {
+   "zh-CN": "熊本",
+   "ko": "구마모토"
+  },
+  "place:kyoto": {
+   "zh-CN": "京都",
+   "ko": "교토"
+  },
+  "place:kyushu": {
+   "zh-CN": "九州",
+   "ko": "규슈"
+  },
+  "place:legoland": {
+   "zh-CN": "乐高乐园",
+   "ko": "레고랜드 재팬"
+  },
+  "place:matsuyama": {
+   "zh-CN": "松山",
+   "ko": "마쓰야마"
+  },
+  "place:miyazaki": {
+   "zh-CN": "宫崎",
+   "ko": "미야자키"
+  },
+  "place:nagano": {
+   "zh-CN": "长野",
+   "ko": "나가노"
+  },
+  "place:nagasaki": {
+   "zh-CN": "长崎",
+   "ko": "나가사키"
+  },
+  "place:nagashima": {
+   "zh-CN": "长岛温泉乐园",
+   "ko": "나가시마 스파랜드"
+  },
+  "place:nagoya": {
+   "zh-CN": "名古屋",
+   "ko": "나고야"
+  },
+  "place:naha": {
+   "zh-CN": "那霸",
+   "ko": "나하"
+  },
+  "place:nara": {
+   "zh-CN": "奈良",
+   "ko": "나라"
+  },
+  "place:okinawa": {
+   "zh-CN": "冲绳",
+   "ko": "오키나와"
+  },
+  "place:osaka": {
+   "zh-CN": "大阪",
+   "ko": "오사카"
+  },
+  "place:sanrio_puroland": {
+   "zh-CN": "三丽鸥彩虹乐园",
+   "ko": "산리오 퓨로랜드"
+  },
+  "place:sapporo": {
+   "zh-CN": "札幌",
+   "ko": "삿포로"
+  },
+  "place:seibuen": {
+   "zh-CN": "西武园游乐园",
+   "ko": "세이부엔 유원지"
+  },
+  "place:sendai": {
+   "zh-CN": "仙台",
+   "ko": "센다이"
+  },
+  "place:shikoku": {
+   "zh-CN": "四国",
+   "ko": "시코쿠"
+  },
+  "place:shimonoseki": {
+   "zh-CN": "下关",
+   "ko": "시모노세키"
+  },
+  "place:shizuoka": {
+   "zh-CN": "静冈",
+   "ko": "시즈오카"
+  },
+  "place:takamatsu": {
+   "zh-CN": "高松",
+   "ko": "다카마쓰"
+  },
+  "place:tohoku": {
+   "zh-CN": "东北地方",
+   "ko": "도호쿠"
+  },
+  "place:tokyo": {
+   "zh-CN": "东京",
+   "ko": "도쿄"
+  },
+  "place:tokyo_disney": {
+   "zh-CN": "东京迪士尼",
+   "ko": "도쿄 디즈니 리조트"
+  },
+  "place:toshimaen_harry_potter": {
+   "zh-CN": "哈利·波特影城",
+   "ko": "해리 포터 스튜디오 도쿄"
+  },
+  "place:tottori": {
+   "zh-CN": "鸟取",
+   "ko": "돗토리"
+  },
+  "place:usj": {
+   "zh-CN": "日本环球影城",
+   "ko": "유니버설 스튜디오 재팬"
+  },
+  "place:yokohama": {
+   "zh-CN": "横滨",
+   "ko": "요코하마"
+  },
+  "place:yomiuriland": {
+   "zh-CN": "读卖乐园",
+   "ko": "요미우리랜드"
+  },
+  "sensory_descriptor:light": {
+   "zh-CN": "清淡",
+   "ko": "담백한 맛"
+  },
+  "sensory_descriptor:medium": {
+   "zh-CN": "适中",
+   "ko": "보통"
+  },
+  "sensory_descriptor:rich": {
+   "zh-CN": "浓郁油腻",
+   "ko": "진한 맛"
+  },
+  "service_style:counter_omakase": {
+   "zh-CN": "板前料理",
+   "ko": "카운터 오마카세"
+  },
+  "service_style:online_bookable": {
+   "zh-CN": "可网上订位",
+   "ko": "온라인 예약 가능"
+  },
+  "service_style:queue_ticket": {
+   "zh-CN": "取号排队",
+   "ko": "대기표"
+  },
+  "service_style:reservation_only": {
+   "zh-CN": "需预约",
+   "ko": "예약 필수"
+  },
+  "service_style:walk_in_only": {
+   "zh-CN": "只能现场排队",
+   "ko": "현장 대기만 가능"
+  }
+ }
+}

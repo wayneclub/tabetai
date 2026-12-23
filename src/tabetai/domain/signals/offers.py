@@ -1,0 +1,120 @@
+"""Restaurant evidence for offers."""
+# 放題 alone is ambiguous (food? drink?) and must never count as food AYCE:
+# 食べ放題 = all-you-can-eat (food), 飲み放題 = all-you-can-drink,
+# 食べ飲み放題 = both. A drink-only plan is not an eat-all-you-can plan.
+_AYCE_FOOD_WORDS = ("食べ放題", "吃到飽", "無限暢吃", "all you can eat", "all-you-can-eat")
+_AYCE_DRINK_WORDS = ("飲み放題", "喝到飽", "飲到飽", "無限暢飲", "飲料暢飲", "all you can drink", "all-you-can-drink")
+_AYCE_BOTH_WORDS = ("食べ飲み放題", "飲み食べ放題", "吃喝到飽", "吃喝無限暢享", "all you can eat and drink")
+# side-only AYCE (rice/salad) is not a food-AYCE course
+_AYCE_LIMITED = ("白飯吃到飽", "米飯吃到飽", "沙拉吃到飽", "ご飯食べ放題", "ライス食べ放題", "サラダ食べ放題", "野菜食べ放題")
+
+
+def _ayce_info(*texts):
+    """{food, drink} AYCE detection, kept separate: food=食べ放題,
+    drink=飲み放題, both phrase sets both. Bare 放題 counts as neither."""
+    t = " ".join(str(x or "") for x in texts).lower()
+    for neg in ("食べ放題ではありません", "食べ放題ではない", "飲み放題ではありません",
+                "飲み放題ではない", "不是吃到飽", "不是喝到飽", "no all-you-can-eat",
+                "not all-you-can-eat", "no all-you-can-drink", "not all-you-can-drink"):
+        t = t.replace(neg, "")
+    for w in _AYCE_LIMITED:
+        t = t.replace(w.lower(), "")
+    both = any(w.lower() in t for w in _AYCE_BOTH_WORDS)
+    return {"food": both or any(w.lower() in t for w in _AYCE_FOOD_WORDS),
+            "drink": both or any(w.lower() in t for w in _AYCE_DRINK_WORDS)}
+
+
+_CHILD_WORDS = ("小学生不可", "小學生不可", "中学生以上", "中學生以上", "年齢制限", "年齡限制", "年齢制限あり",
+                "お子様不可", "お子様の入店不可", "子供不可", "兒童不可", "未就学児不可", "未就學兒童不可",
+                "小学生以下不可", "小學生以下不可", "18歳未満不可", "未滿18歲不可", "未成年不可",
+                "お子様連れ不可", "兒童同行不可", "子連れ不可")
+
+
+_NO_BOOKING_WORDS = ("無法預約", "不可預訂", "不能預訂", "不接受預約", "不接受預訂",
+                     "予約不可", "予約を受け付けていません", "予約を受け付けておりません", "予約受付不可", "予約は受け付けていません", "ネット予約不可",
+                     "reservations not accepted", "reservations are not accepted",
+                     "no reservations", "not accepting reservations", "예약 불가", "예약할 수 없")
+
+
+_YES_BOOKING_WORDS = ("可以預訂", "可預訂", "接受預約", "予約可能", "ネット予約可", "予約を受け付けています", "予約受付中",
+                      "reservations accepted", "online booking available", "예약 가능")
+
+
+def _online_booking(info, r=None):
+    """Whether online booking is possible: True/False/None (unknown).
+    Decided only from explicit reservation-policy text or a booking entry
+    point; a missing entry on a localized page does not mean the Japanese
+    site cannot book, so unknown returns None rather than a false negative."""
+    info = info or {}
+    if isinstance(info.get("online_booking"), bool) and info.get("reservation_policy"):
+        pass  # re-decide from explicit text anyway; an old bool may be wrong
+    policy = str(info.get("reservation_policy") or "")
+    low = policy.lower()
+    if any(w.lower() in low for w in _NO_BOOKING_WORDS):
+        return False
+    if any(w.lower() in low for w in _YES_BOOKING_WORDS):
+        return True
+    if info.get("online_booking") is True or (r or {}).get("available_times"):
+        return True
+    if info.get("courses"):
+        return True
+    return None
+
+
+def _no_booking_penalty(info, r=None):
+    """Penalty for no online booking: it must not be the top pick when the user
+    wants to book; unknown is not penalized."""
+    return 12 if _online_booking(info, r) is False else 0
+
+
+def _is_ayce(*texts):
+    """Food AYCE only (食べ放題); drink-only 飲み放題 is not AYCE food."""
+    return _ayce_info(*texts)["food"]
+
+
+def _ayce_offer(info=None, course=None, name=None):
+    """Restaurant-level AYCE offer {food, drink, evidence}: any course/menu
+    item or the restaurant name advertising 食べ放題 (food) / 飲み放題
+    (drink) / 食べ飲み放題 (both). Drink-only never counts as food."""
+    info = info or {}
+    texts = [name, info.get("name")]
+    for c in (info.get("courses") or []):
+        texts += [c.get("name"), c.get("summary")]
+    for m in (info.get("lunch_menu") or []) + (info.get("menu") or []):
+        texts.append(m.get("name"))
+    if course:
+        texts += [course.get("name"), course.get("summary")]
+    food = drink = False; evidence = None
+    for t in texts:
+        if not t: continue
+        a = _ayce_info(t)
+        if a["food"] or a["drink"]:
+            if a["food"] and not food:
+                evidence = t  # prefer food evidence over drink-only text
+            food = food or a["food"]; drink = drink or a["drink"]
+            evidence = evidence or t
+    return {"food": food, "drink": drink, "evidence": evidence}
+
+
+def _ayce_pill(info=None, course=None, name=None):
+    """Canonical summary pill for the AYCE offer, or None. Mixed display
+    must label AYCE places in the summary pills with the correct term:
+    food=All-you-can-eat （吃到飽）, drink=All-you-can-drink （喝到飽）,
+    both=All-you-can-eat & drink （吃喝到飽）; never bare 放題."""
+    a = _ayce_offer(info, course, name)
+    if a["food"] and a["drink"]: return "All-you-can-eat & drink"
+    if a["food"]: return "All-you-can-eat"
+    if a["drink"]: return "All-you-can-drink"
+    return None
+
+
+def pick_for_me(restaurants):
+    """Pick-for-me must be bookable: highest-ranked online-bookable first,
+    then unknown (confirm on Japanese site); never a no-online-booking
+    place while a bookable alternative exists."""
+    rests = restaurants or []
+    if not rests:
+        return None
+    return (next((r for r in rests if r.get("online_booking") is True), None)
+            or next((r for r in rests if r.get("online_booking") is not False), None)
+            or rests[0])

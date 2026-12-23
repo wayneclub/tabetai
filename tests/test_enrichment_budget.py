@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.presentation.muse.compare import _write_compare
-from tabetai.providers import tabelog
+from tabetai.providers.adapters import tabelog
 
 
 class EnrichmentBudgetTest(unittest.TestCase):

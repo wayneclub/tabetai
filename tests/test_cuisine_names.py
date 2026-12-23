@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.regional import FoodIntent
-from tabetai.providers.tabelog import _search_filters
+from tabetai.providers.adapters.tabelog import _search_filters
 from tabetai.storage.food_catalog import food_catalog
 
 

@@ -14,8 +14,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tabetai.providers.history import history
-from tabetai.providers.points import _cookie_header, points
+from tabetai.providers.accounts import visits
+from tabetai.providers.accounts.history import history
+from tabetai.providers.accounts.points import _cookie_header, points
 
 SECRET = "fictional-session-value-12345"
 HISTORY_PAGE = """
@@ -38,6 +39,16 @@ def ns(**kw):
 
 
 class CookieStdinTest(unittest.TestCase):
+    def test_history_uses_a_piped_cookie_without_keeping_it(self):
+        sent = []
+        def fetch(url, cookie):
+            sent.append(cookie)
+            return HISTORY_PAGE
+        rows, info = visits.fetch_history(url="https://tabelog.com/demo/", cookie_stdin=True, fetch=fetch,
+                                           stdin=io.StringIO(f"session={SECRET}"))
+        self.assertEqual(sent, [f"session={SECRET}"])
+        self.assertNotIn(SECRET, json.dumps([rows, info]))
+
     def test_raw_header_from_stdin(self):
         got = _cookie_header(cookie_stdin=True,
                              stdin=io.StringIO(f"session={SECRET}; lang=ja"))
@@ -92,7 +103,6 @@ class TextStdinSync(unittest.TestCase):
     def test_history_text_stdin_visited_list(self):
         import io
         from types import SimpleNamespace
-        from tabetai.providers.history import history
         text = ("2026/01/10\n銀座 寿司 ¥12,000\n"
                  "2026/02/01\n新宿 ラーメン ¥1,200 キャンセル\n"
                  "2099/01/01\n渋谷 焼肉 ¥8,000\n")
@@ -106,7 +116,7 @@ class TextStdinSync(unittest.TestCase):
     def test_points_text_stdin(self):
         import io
         from types import SimpleNamespace
-        from tabetai.providers.points import points
+        from tabetai.providers.accounts.points import points
         args = SimpleNamespace(text_stdin=True)
         r = points(args, stdin=io.StringIO("保有Vポイント 1,250 pt\n有効期限 2027/01/28\n"))
         self.assertEqual(r["balance"], 1250)

@@ -1,0 +1,107 @@
+"""Static provider declarations. Importing these never loads a network client."""
+
+from dataclasses import dataclass, field
+
+VENUE_COMMANDS = frozenset({"search", "detail", "card", "gallery", "recommend", "vacancy"})
+
+
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    label: str
+    hosts: frozenset[str]
+    commands: frozenset[str] = frozenset({"search"})
+    images: tuple[str, ...] = ()
+    card_label: str | None = None
+    joins: bool = False
+    booking_module: str | None = None
+    snapshots: bool = False
+    own_limits: bool = False
+    session: dict | None = field(default=None, hash=False)
+
+
+PROFILES = (
+    Profile(
+        "tabelog",
+        "Tabelog",
+        frozenset({"tabelog.com", "s.tabelog.com"}),
+        commands=VENUE_COMMANDS,
+        images=("tblg.k-img.com",),
+        booking_module="booking",
+        snapshots=True,
+        own_limits=True,
+        session={
+            "name": "Tabelog",
+            "domain": "tabelog.com",
+            "check_url": "https://tabelog.com/",
+            "login_url": "https://tabelog.com/",
+            "logged_in_markers": (
+                "マイページ",
+                "ログアウト",
+                "予約一覧",
+                "行った",
+                "保有Vポイント",
+                "Vポイント履歴",
+            ),
+            "logged_out_markers": ("無料会員登録・ログイン", "無料会員登録", "ログインしてください"),
+        },
+    ),
+    Profile(
+        "tablecheck",
+        "TableCheck",
+        frozenset({"www.tablecheck.com", "tablecheck.com"}),
+        commands=VENUE_COMMANDS,
+        images=(
+            *(f"{n}.image.cdn.tablecheck.com" for n in range(1, 5)),
+            *(f"cdn{n}.tablecheck.com" for n in range(4)),
+        ),
+        booking_module="tablecheck",
+        joins=True,
+        session={
+            "name": "TableCheck",
+            "domain": "www.tablecheck.com",
+            "check_url": "https://www.tablecheck.com/en/account",
+            "login_url": "https://www.tablecheck.com/en/users/sign_in",
+            "logged_in_markers": ("Sign Out", "ログアウト", "My Reservations", "予約一覧"),
+            "logged_out_markers": ("Sign In", "ログイン", "Create Account"),
+        },
+    ),
+    Profile(
+        "ikyu",
+        "Ikyu",
+        frozenset({"restaurant.ikyu.com"}),
+        commands=VENUE_COMMANDS,
+        images=("restaurant.img-ikyu.com", "img-ikyu.com", "www.img-ikyu.com"),
+        booking_module="ikyu",
+        joins=True,
+        card_label="一休.com",
+        session={
+            "name": "Ikyu",
+            "domain": "restaurant.ikyu.com",
+            "check_url": "https://restaurant.ikyu.com/mypage/",
+            "login_url": "https://restaurant.ikyu.com/login/",
+            "logged_in_markers": ("マイページ", "ログアウト", "予約確認", "一休ポイント"),
+            "logged_out_markers": ("ログイン", "新規会員登録", "Yahoo! JAPAN IDでログイン"),
+        },
+    ),
+    Profile(
+        "hotpepper",
+        "Hot Pepper",
+        frozenset({"www.hotpepper.jp", "hotpepper.jp"}),
+        commands=VENUE_COMMANDS,
+        images=("imgfp.hotp.jp",),
+        booking_module="hotpepper",
+        joins=True,
+        session={
+            "name": "Hot Pepper Gourmet",
+            "domain": "www.hotpepper.jp",
+            "check_url": "https://www.hotpepper.jp/CSP/myPage/",
+            "login_url": "https://www.hotpepper.jp/CSP/login/",
+            "logged_in_markers": ("マイページ", "ログアウト", "予約履歴", "Pontaポイント"),
+            "logged_out_markers": ("ログイン", "リクルートID", "新規会員登録"),
+        },
+    ),
+)
+
+SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}
+LABELS = {p.name: p.label for p in PROFILES}

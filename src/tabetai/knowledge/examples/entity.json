@@ -1,0 +1,29 @@
+{
+  "aliases": {
+    "en": [
+      "Fictional meal"
+    ],
+    "ja": [
+      "架空料理"
+    ],
+    "ko": [],
+    "zh-CN": [],
+    "zh-TW": []
+  },
+  "classification_candidates": [],
+  "id": "dish_family:demo",
+  "kind": "dish_family",
+  "labels": {
+    "en": "Fictional meal",
+    "ja": "架空料理",
+    "ko": null,
+    "zh-CN": null,
+    "zh-TW": null
+  },
+  "legacy": null,
+  "review_status": "draft",
+  "schema_version": 1,
+  "source_ids": [
+    "source:legacy:10e95b5ec26c3a0245f354f5"
+  ]
+}

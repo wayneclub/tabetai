@@ -3,16 +3,17 @@
 - [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.
 - [Flow after a pick](../integrations/muse/FLOW.md): order and gates from a pick to the visit.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
-- [Japanese food understanding](architecture/food-understanding.md): proposed knowledge structure, evidence sources, reasoning contracts, and implementation plan.
+- [Japanese food understanding](architecture/food-understanding.md): lexical discovery, optional reasoning workflows and remaining rollout targets.
+- [Food knowledge authoring](development/food-knowledge-authoring.md) covers draft import, validation and release checks.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
-- [Multi-provider search plan](architecture/multi-provider-search.md): proposed combined search, data flow, matching and stages.
-- [Data integration plan](architecture/data-integration.md): proposed rules for joining facts and offers about one restaurant.
+- [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
+- [Data integration plan](architecture/data-integration.md): runtime facts, seller offers and rollout checks.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Development](development/README.md): naming, tests, and documentation rules.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Muse acceptance](integrations/muse-acceptance.md): install and iPhone verification.
-- [TableCheck integration](integrations/tablecheck.md): proposed provider integration.
+- [TableCheck integration](integrations/tablecheck.md): current adapter and original handoff plan.
 - [Official-site booking plan](integrations/official-site-booking.md): proposed fallback to the restaurant's own booking page when the platforms are full.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.

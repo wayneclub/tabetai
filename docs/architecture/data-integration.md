@@ -1,24 +1,15 @@
-# Data integration plan
+# Cross-platform restaurant data
 
-**Status: proposed, for review. Only the course and dish words of stage 1 are built.** It decides how facts about one
-restaurant from Tabelog, TableCheck, Hot Pepper and Ikyu are put together. How the
-recommendation card shows them is a separate, later plan.
-
-The plan covers all four platforms that join a combined search today (Tabelog,
-TableCheck, Hot Pepper and Ikyu). Another source (OpenTable, a restaurant's own
-site) can be added later by returning the same format.
-
-Finding restaurants on several platforms and proving that two pages are the same place
-is built already; see [multi-provider-search.md](multi-provider-search.md). If this plan is
-accepted, it replaces the `facts` and `offers` parts of the venue format there.
+Combined recommendations and booking comparisons share a projection for Tabelog,
+TableCheck, Ikyu and Hot Pepper. This contract supersedes the original venue sketch
+in [multi-provider search](multi-provider-search.md). The examples below are historical
+observations. The rollout sample and live latency checks remain open.
 
 ## Problem
 
-Tabetai is a command-line tool, used through the Muse assistant, that recommends
-restaurants in Japan. One command searches three platforms and delivers five cards.
-Today each card uses one platform's data. A proven match on another platform adds only
-a link. If Tabelog has no course for a restaurant and TableCheck sells three, the
-user has to open the link to find out.
+A single restaurant can offer different courses and seats on each site. A link
+alone cannot explain those differences. Prove the branch before filling missing
+facts, and keep the seller attached to every offer.
 
 ## What was measured
 
@@ -135,30 +126,16 @@ are stored and not shown.
 
 ## When the data is read
 
-```mermaid
-flowchart LR
-    L[Lists from three platforms] --> C[Muse chooses, once]
-    C --> P[Prove matches for the chosen]
-    P --> F[First five: use only what is already read]
-    P --> B[Places 6-10: read full pages in the background]
-    F --> D[Deliver five cards]
-    D --> S[User picks one: read every offer for it]
-```
+| Command | Reads | Result |
+| --- | --- | --- |
+| `recommend --also all` | Reuse listings and identity reads for selected restaurants. No extra course calls for the first batch. | Each restaurant in the summary carries a `venue` and proven `also_on` links. |
+| Add `--also-courses` to a combined `--next-batch` run | After first delivery, request courses for proven secondary matches that support them. Allow up to six seconds for matching and enrichment in the later batch. | Course names enter the later translation step. A missing response leaves that seller's courses unknown. |
+| `booking-check --url URL --area AREA --also all --date YYYY-MM-DD --people 2 --time 19:00` | Resolve the target, prove other pages and run read-only checks. | Compare `venue.offers`. Only fresh exact slots count toward `available_providers` when a time was requested. |
 
-| Moment | What is joined | Added wait | Extra requests |
-| --- | --- | --- | --- |
-| First five | List rows, and the page already read to prove a match | None. The existing 0.3 s limit stays | None |
-| 6-10, in the background | The same, plus courses | None for the user | Up to 3 per match |
-| After a pick, or "other ways to book" | All offers and seats for that one place | 1-6 s, with a message | Up to 4 |
-
-- The matching step already downloads a Hot Pepper page with address, phone and
-  photos, and keeps only phone and position. Keeping the rest costs nothing.
-- Course names need translation. Muse translates once, together with its choice, so a
-  course that arrives later has no translation. This is why the first five do not get
-  courses from other platforms at first. Places 6-10 have their own text step.
-- Joined data never changes the order of the cards, because it arrives after the choice.
-  A new allergy warning is the exception: it goes to Muse before the booking step.
-- A provider that answers 401, 403 or 429 is not asked again in that run.
+The initial matching wait is bounded to 0.3 seconds. These are wait settings, not
+measured latency. Four sellers can each run a check. Lookup, identity and adapter
+requests mean this is not a four-HTTP-request ceiling. Recheck the selected seller
+before proceeding. A paused or refused source supplies no new availability evidence.
 
 ## What is kept
 
@@ -171,40 +148,29 @@ flowchart LR
 
 ## Code shape
 
-| Part | Job |
-| --- | --- |
-| `domain/venue_data.py` (new) | `combine(main, others)` returns facts, offers and conflicts. Pure: no network, clock or display |
-| Each provider | Returns the shared format. Its own field names stop there |
-| `application/combined.py` | Decides which pages to read and when; passes them to `combine` |
-| `presentation/` | Unchanged at first: a small adapter gives it today's fields. The card plan replaces this |
+- `application/integration/combined.py` collects listings and proven matches.
+  `venue_lookup.py` resolves a picked restaurant. `booking_compare.py` isolates seller checks.
+- `application/integration/records.py` translates existing reads into source records
+  and fills missing contact fields for display. The summary retains the complete projection.
+- `domain/venue.py` owns identity. `domain/venue_data.py` combines records without I/O.
+  The primary fact wins when eligible. The order above breaks ties for missing values.
+  Secondary ratings stay in `ratings`. Review all `diet_evidence` by provider.
+  A warning remains relevant even if another page omits it.
+- Rebuild without a rejected source to retract its facts. Published summaries are
+  snapshots. Do not reuse an old summary as current seat availability.
 
-The table of sources above lives in one place in `domain/venue_data.py`, as data.
-Rejected: merging in each provider (every pair would need its own rules), and one flat
-record with the "best" value of each field (it loses the source and mixes offers).
+## Rollout and tests
 
-## Stages
+Run `python3 tools/measure_venue_gain.py --sample Tokyo tokyo.json --sample Osaka osaka.json`
+with additional city/file pairs from sanitized summaries or comparisons. Collect at least
+50 distinct Tabelog picks across five cities over multiple days at the normal pace.
+Stop expansion if fewer than 10% gain courses or a bookable seat. A passing sample
+still requires review of reuse terms, attribution and measured first-batch latency.
+Keep extra course reads opt-in. A new comparison card remains a separate design decision.
 
-| Stage | Work | Done when |
-| --- | --- | --- |
-| 0. Measure | For 50 chosen Tabelog restaurants in five cities, count proven matches and how many gain courses or seats. Spread over days, at the normal pace | **Stop if fewer than 10% gain courses or a bookable seat** |
-| 1. Shared format | Courses and dishes are done. Left: facts with their source and time, seat states | Every provider returns the shared format; Tabelog output is unchanged |
-| 2. `combine` | Facts, offers and conflicts, on saved pages | The tests below pass |
-| 3. First five and 6-10 | Keep what matching already read; courses for 6-10 | No extra request and no measurable delay before the first five |
-| 4. After a pick | All offers and seats for one restaurant | "Full on Tabelog, 19:00 on TableCheck" is answered in one step |
-| 5. Card | A separate plan | Owner approves it |
-
-Stage 1 is worth doing whatever stage 0 shows, so the two can run together.
-
-## Tests
-
-- The same input in any order gives the same result.
-- A possible match shares nothing. A wrong match, when removed, leaves no trace.
-- A failed read never becomes "none", "full" or "no booking".
-- A price never appears under another platform's booking link.
-- Adding a source never removes an allergy warning.
-- A missing price is absent, not 0, and cannot win "cheapest".
-- With other platforms slow, paused or failing, the five cards are the same as today.
-- Lunch and dinner budgets, and prices with and without tax, are never compared as equal.
+`tests/test_venue_data.py` covers identity, ordering, provenance, stale slots,
+seller isolation and sample decisions. `tests/test_combined.py` exercises first
+delivery and the later course reads with offline catalogs.
 
 ## Risks
 
@@ -215,17 +181,3 @@ Stage 1 is worth doing whatever stage 0 shows, so the two can run together.
 | More requests cause a block | None added before the first five; hard stop on 401, 403, 429 |
 | Hot Pepper's or TableCheck's terms on reuse and credit | Owner checks before stage 3. TableCheck is read without a partner agreement today |
 | Little overlap between platforms | Stage 0 stops the work early |
-
-## Questions for the reviewer
-
-1. Is 10% the right point to stop at in stage 0, and are 50 restaurants enough?
-2. Is "fact" against "offer" the right line? Is anything in the source table on the
-   wrong side?
-3. Should the first five wait for courses from another platform when Tabelog has none, or
-   is it right to add them only after a pick?
-4. Is it safe to leave hours unfilled, or should a disagreement in hours be shown?
-5. Should an untranslated Japanese course name be shown in the first five, marked as
-   original text, instead of left out?
-6. Can any rule here let a wrong match, an old price or a missing allergen reach the user
-   without a sign?
-7. What is missing that the later card plan will need from this format?

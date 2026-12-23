@@ -34,8 +34,6 @@ def snapshots(recommend_card, compare_card, favorites_card, receipt_card):
         "lunch_menu": [{"name": "Sample Lunch", "price_jpy": 4500}],
     }
     booking = json.loads((ROOT / "tabelog/examples/booking-example.json").read_text())
-    booking["calendar_added"] = True
-    booking["calendar_name"] = "Example Calendar"
     date = "2027-01-05"
     out = {}
     for lang in LANGUAGES:

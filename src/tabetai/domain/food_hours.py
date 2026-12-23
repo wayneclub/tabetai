@@ -1,0 +1,186 @@
+"""Conservative reader for listed business hours; anything unclear is unknown.
+
+Only a cleanly parsed table can show that a venue is closed. Irregular
+closing days, holiday rules and unrecognized text never become a verdict.
+"""
+
+from datetime import date, timedelta
+import re
+
+DAYS = "月火水木金土日"
+CHINESE_DAYS = {"一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6}
+ENGLISH_DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+UNCERTAIN = (
+    "不定",
+    "第",
+    "祝",
+    "假日",
+    "隔週",
+    "除",
+    "翌日",
+    "翌平日",
+    "場合",
+    "異な",
+    "holiday",
+    "irregular",
+    "except",
+)
+CLOSED = r"(?:定休日|店休日|公休日|休業日|定休|公休|closed)"
+SPAN = re.compile(r"(\d{1,2}):(\d{2})\s*[-–—~〜～]\s*(翌日?|隔日|次日)?\s*(\d{1,2}):(\d{2})")
+LAST_ORDER = re.compile(
+    r"(?:L\.?\s?O\.?|ラストオーダー|最後點餐|last order)[^\d]{0,12}(\d{1,2}):(\d{2})", re.I
+)
+
+# Holiday columns are handled by date; "節假日" must not be read as Sunday.
+HOLIDAY = re.compile(r"[・、,，]?\s*(?:節假日|节假日|祝(?:日|前日|後日|前|後)|public holidays?)[前後后]?")
+# Standard page disclaimers, not a statement about this venue's closing days.
+DISCLAIMER = re.compile(r"營業時間及店休[^。■]*變更[^。■]*。?|営業時間・定休日は変更[^。■]*。?")
+DATED = re.compile(r"年末|年始|年初|\d\s*月\s*\d")
+
+
+def japan_holiday(day):
+    """National holidays under the current law, including substitutes."""
+
+    def named(d):
+        monday = lambda nth: d.weekday() == 0 and (d.day - 1) // 7 == nth - 1
+        spring = int(20.8431 + 0.242194 * (d.year - 1980)) - (d.year - 1980) // 4
+        autumn = int(23.2488 + 0.242194 * (d.year - 1980)) - (d.year - 1980) // 4
+        return (
+            (d.month, d.day)
+            in {
+                (1, 1),
+                (2, 11),
+                (2, 23),
+                (3, spring),
+                (4, 29),
+                (5, 3),
+                (5, 4),
+                (5, 5),
+                (8, 11),
+                (9, autumn),
+                (11, 3),
+                (11, 23),
+            }
+            or d.month in (1, 10)
+            and monday(2)
+            or d.month in (7, 9)
+            and monday(3)
+        )
+
+    if named(day):
+        return True
+    back = day - timedelta(1)
+    while named(back):  # a Sunday holiday moves to the next free day
+        if back.weekday() == 6:
+            return True
+        back -= timedelta(1)
+    return named(day - timedelta(1)) and named(day + timedelta(1))
+
+
+def _days(text):
+    """Weekday indexes in a label that contains nothing else, else None."""
+    value = re.sub(r"[\s\[\]【】()（）:：]", "", text.lower())
+    if not value:
+        return None
+    if value in {"毎日", "每日", "每天", "daily", "everyday"}:
+        return set(range(7))
+    value = re.sub(r"(星期|週|周)", "", value).replace("曜日", "").replace("曜", "")
+    value = re.sub(r"(mon|tue|wed|thu|fri|sat|sun)[a-z]*", lambda m: DAYS[ENGLISH_DAYS.index(m[1])], value)
+    value = "".join(DAYS[CHINESE_DAYS[c]] if c in CHINESE_DAYS else c for c in value)
+    found, tokens = set(), re.split(r"[・、,，/.]", value)
+    for token in tokens:
+        span = re.fullmatch(f"([{DAYS}])[-–~〜～至到]([{DAYS}])", token)
+        if span:
+            start, end = (DAYS.index(d) for d in span.groups())
+            found.update((start + i) % 7 for i in range((end - start) % 7 + 1))
+        elif token and all(c in DAYS for c in token):
+            found.update(DAYS.index(c) for c in token)
+        else:
+            return None
+    return found or None
+
+
+def _label(text):
+    """The weekday label immediately before a span, or None if there is none."""
+    match = re.search(
+        r"((?:[\[【]?(?:(?:星期|週|周)?[一二三四五六日]|[月火水木金土日](?:曜日?)?|"
+        r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*|毎日|每日|每天|daily)[\]】]?"
+        r"[\s・、,，/.\-–~〜～至到:：]*)+)$",
+        text.strip(),
+        re.I,
+    )
+    return match.group(1).strip(" ・、,，/.-–~〜～:：") if match else None
+
+
+def service_window(text, weekday, minute, day: date | None = None):
+    """Classify an arrival minute against listed hours for one weekday.
+
+    ``day`` marks national holidays and the year-end period, when ordinary
+    weekday tables do not apply.
+
+    Returns status open/closed/unknown with a stable reason code and, when
+    listed, the minutes left before last order. ``open`` means listed as
+    open, never that a seat exists.
+    """
+    unknown = {"status": "unknown", "reason": "hours_not_parsed", "minutes_to_last_order": None}
+    if not text or weekday is None:
+        return {**unknown, "reason": "hours_missing" if not text else "date_unknown"}
+    if day and (day.month, day.day) >= (12, 28) or day and (day.month, day.day) <= (1, 4):
+        return {**unknown, "reason": "year_end_hours_unconfirmed"}
+    if day and japan_holiday(day):
+        return {**unknown, "reason": "holiday_hours_unconfirmed"}
+    low = HOLIDAY.sub("", DISCLAIMER.sub("", text.lower()))
+    # Sections about specific dates say nothing about an ordinary week.
+    low = "■".join(part for part in low.split("■") if not DATED.search(part))
+    uncertain = any(w in low for w in UNCERTAIN)
+    for closing in re.finditer(CLOSED + r"\s*[：:]?\s*([^■※\n]*)", low, re.I):
+        # Japanese pages list "定休日 水曜日"; zh-TW pages "星期三 店休日".
+        rule, before = closing.group(1).strip(" 。."), _label(low[: closing.start()])
+        if weekday in (_days(rule) or ()) or before and weekday in (_days(before) or ()):
+            return (
+                {**unknown, "reason": "closing_day_uncertain"}
+                if uncertain
+                else {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
+            )
+    if minute is None:
+        return {**unknown, "reason": "time_unknown"}
+    spans, active, position = [], None, 0
+    matches = list(SPAN.finditer(low))
+    for index, match in enumerate(matches):
+        label = _label(low[position : match.start()])
+        if label is not None:
+            active = _days(label)
+            if active is None:
+                return unknown
+        start = int(match[1]) * 60 + int(match[2])
+        end = int(match[4]) * 60 + int(match[5])
+        if match[3] or end <= start:
+            end += 1440
+        tail = low[match.end() : matches[index + 1].start() if index + 1 < len(matches) else len(low)]
+        order = LAST_ORDER.search(tail)
+        last = int(order[1]) * 60 + int(order[2]) if order else None
+        if last is not None and last < start:
+            last += 1440
+        spans.append((active, start, end, last))
+        position = match.end()
+    if not spans:
+        return unknown
+    # Labels on only some spans mean the table was not understood.
+    if any(s[0] is None for s in spans) and any(s[0] is not None for s in spans):
+        return unknown
+    # The previous day's service can run past midnight.
+    for days, start, end, last in spans:
+        for shift in (0, 1440):
+            day = (weekday - (1 if shift else 0)) % 7
+            at = minute + shift
+            if (days is None or day in days) and start <= at < end:
+                if last is not None and at > last:
+                    return {"status": "closed", "reason": "after_last_order", "minutes_to_last_order": 0}
+                return {
+                    "status": "open",
+                    "reason": "listed_open",
+                    "minutes_to_last_order": last - at if last is not None else None,
+                }
+    if uncertain:
+        return {**unknown, "reason": "hours_have_exceptions"}
+    return {"status": "closed", "reason": "outside_listed_hours", "minutes_to_last_order": None}

@@ -5,7 +5,7 @@ Never submits, changes, or cancels a real reservation.
 import unittest
 from unittest.mock import patch
 
-from tabetai.providers import booking
+from tabetai.providers.adapters import booking
 
 
 class VacancySlotsTest(unittest.TestCase):

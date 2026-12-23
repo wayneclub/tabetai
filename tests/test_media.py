@@ -9,10 +9,11 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.application import media
+from tabetai.providers.transport.errors import status_error
+from tabetai.application.host import media
 from tabetai.domain.values import card_photos
-from tabetai.providers import images
-from tabetai.providers.http import PublicHTTP
+from tabetai.providers.transport import images
+from tabetai.providers.transport.http import PublicHTTP
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
 
@@ -138,13 +139,13 @@ class InlineMediaTest(unittest.TestCase):
         base = "https://tblg.k-img.com/restaurant/images/Rvw/1/{}_rect_aaaaaaaaaaaaaaaa.jpg"
         small, large = base.format("320x320"), base.format("640x640")
         client = Mock()
-        client.fetch.side_effect = [HTTPError(small, 404, "gone", None, None), PNG]
+        client.fetch.side_effect = [status_error(small, 404, "gone", None), PNG]
         with patch.object(images, "image_client", client):
             self.assertEqual(images.fetch_image(small), PNG)
             self.assertEqual([c.args[0] for c in client.fetch.call_args_list], [small, large])
             for status in (403, 429):
                 client.fetch.reset_mock()
-                client.fetch.side_effect = HTTPError(small, status, "no", None, None)
+                client.fetch.side_effect = status_error(small, status, "no", None)
                 with self.assertRaises(HTTPError):
                     images.fetch_image(small)
                 self.assertEqual(client.fetch.call_count, 1)

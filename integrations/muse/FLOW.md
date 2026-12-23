@@ -86,19 +86,14 @@ How: "Missing date, time or party size", "Details to collect", "Guest or member"
    - Show the success card as a widget, like every other card. Plain text alone is not a report.
    - Save the booking record and schedule the reminders.
    - Put "Cancel booking" and "Change booking" options under the card, never in it.
-   - Add one calendar event through the paired device, the only calendar path. If
-     `calendar_added` is already true, do not add another.
-3. **Calendar failed**: the booking stands. Never claim the event was added or attach an .ics.
-   - `hitl_denied`: the Muse app is not open. Ask the user to keep it on screen, then retry.
-   - No device or permission: ask the user to pair it and turn on the permission in
-     Muse Settings > Devices.
-4. **Booking failed**: say why at once, with a next step: nearest slots, another restaurant
+   - Leave calendar handling to Muse. Report a calendar result separately only if Muse confirms it.
+3. **Booking failed**: say why at once, with a next step: nearest slots, another restaurant
    or a wait. Never claim a booking without evidence.
 
 Gate: the card is shown and the record and reminders are saved, or the failure was reported
 with a next step.
 
-How: "Submit", "Success card", "Calendar", "Record and reminders"
+How: "Submit", "Success card", "Record and reminders"
 
 ## State 9: Wait for seats
 
@@ -124,12 +119,11 @@ How: "Waiting list"
    only then cancel the old one.
 4. **Cancel**: confirm restaurant, date and fee, then submit once. If the result is
    uncertain, check the record. Never cancel twice.
-5. Then, without asking, update the record, the reminder, the points and the calendar event.
-   If the event cannot be found, say so.
+5. Then update the record, reminder and points. Muse handles any calendar changes.
 6. Report the outcome. A change shows a new success card with what changed and any fee. A
    cancellation names restaurant, date, number, fee, refunded points and that the restaurant was told.
 
-Gate: exactly one live booking, or none after a cancellation, reported with the calendar result.
+Gate: exactly one live booking, or none after a cancellation.
 
 How: "Change a booking", "Update everything else"
 

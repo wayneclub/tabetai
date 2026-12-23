@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
-from tabetai.application.recommendation_plan import plan_recommendation
+from tabetai.application.recommendation.plan import plan_recommendation
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
-from tabetai.providers import tabelog
+from tabetai.providers.adapters import tabelog
 
 
 def course_html(number):
@@ -120,7 +120,7 @@ class ShortlistTest(unittest.TestCase):
         self.assertFalse(result["threshold_relaxed"])
 
     def test_dated_and_unrestricted_pagination_end_independently(self):
-        from tabetai.application.discovery import discover_pages
+        from tabetai.application.search.discovery import discover_pages
         from tabetai.ports.catalog import SearchQuery
         calls = []
 

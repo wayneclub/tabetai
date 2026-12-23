@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from tabetai.domain.signals import _ayce_info, _online_booking
-from tabetai.providers.tabelog import area_path
+from tabetai.providers.adapters.tabelog import area_path
 
 
 class AuditRegressions(unittest.TestCase):

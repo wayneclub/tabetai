@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.application.booking_compare import compare_booking
+from tabetai.application.integration.booking_compare import compare_booking
 from tabetai.application.workspace import waitlist
 
 

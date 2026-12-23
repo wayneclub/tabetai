@@ -21,26 +21,26 @@ def _handoff(argv):
         if not directory:
             raise ValueError("--detach requires --muse-assist")
         from pathlib import Path
-        from tabetai.application.host_exchange import detach, detached_command
-        from tabetai.providers.tabelog_areas import require_one_place
+        from tabetai.application.host.host_exchange import detach, detached_command
+        from tabetai.providers.geography.tabelog_areas import require_one_place
         require_one_place(_value(argv, "--area"))  # a background run could not report this
         return lambda: detach(Path(directory), detached_command())
     if argv[:1] == ["finish"] and _value(argv, "--dir"):
         from pathlib import Path
-        from tabetai.application.host_exchange import finish
+        from tabetai.application.host.host_exchange import finish
         return lambda: finish(Path(_value(argv, "--dir")), json.loads(sys.stdin.read(262144)))
     if argv == ["wait"]:
-        from tabetai.providers.cooldown import Cooldown, wait
+        from tabetai.providers.transport.cooldown import Cooldown, wait
         return lambda: wait(Cooldown())
     if argv[:1] == ["next"] and _value(argv, "--dir"):
         from pathlib import Path
-        from tabetai.application.host_exchange import next_cards
+        from tabetai.application.host.host_exchange import next_cards
         return lambda: next_cards(Path(_value(argv, "--dir")))
     if argv[:1] == ["prewarm"]:
         area = _value(argv, "--area")
         if not area:
             raise ValueError("prewarm requires --area")
-        from tabetai.providers.tabelog_areas import require_one_place
+        from tabetai.providers.geography.tabelog_areas import require_one_place
         require_one_place(area)
         return lambda: prewarm(area, _value(argv, "--genre"), _value(argv, "--keyword"), _value(argv, "--locale") or "tw")
     return None
@@ -49,10 +49,10 @@ def _handoff(argv):
 def prewarm(area, genre=None, keyword=None, locale="tw"):
     """Cache the lists `recommend` reads."""
     import time
-    from tabetai.application.regional import prewarm_lists
+    from tabetai.application.search.regional import prewarm_lists
     from tabetai.domain.cuisines import cuisine_id
     from tabetai.ports.catalog import SearchQuery
-    from tabetai.providers import tabelog
+    from tabetai.providers.adapters import tabelog
     started = time.monotonic()
     lists = prewarm_lists(tabelog.create_catalog(), SearchQuery(
         area=area, genre=cuisine_id(genre), keyword=keyword, locale=locale, sort="rating"))
@@ -66,12 +66,12 @@ def main():
             print(json.dumps(handoff(), ensure_ascii=False, separators=(",", ":")))
             return
     except Exception as error:
-        from tabetai.providers.cooldown import failure
+        from tabetai.providers.transport.cooldown import failure
         print(json.dumps(failure(error), ensure_ascii=False))
         sys.exit(1)
     if sys.argv[1:2] == ["recommend"] and _value(sys.argv, "--muse-assist"):
         # Handshakes for the first lists overlap loading the application.
-        from tabetai.providers.http import client
+        from tabetai.providers.transport.http import client
         client.warm("tabelog.com", 5)
     from tabetai.cli import main as full
     full()

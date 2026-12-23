@@ -2,8 +2,7 @@
 
 Status: requirements from the host side (Karina / Tabi conversation), 2026-12-22.
 Audience: the engineer building the food-understanding engine (GPT).
-Companion: `food-understanding.md` (design, currently on Wayne's machine; it
-must be committed to this repo before implementation starts).
+See `food-understanding.md` for implementation status and remaining acceptance targets.
 
 ## Why this document exists
 
@@ -482,7 +481,7 @@ for in chat. Auto-sync must not silently write such a file.
 
 Wayne's flow: open the browser, check login, ask the user to log in
 only if logged out, then sync automatically. Implemented as a
-deterministic planner (`src/tabetai/providers/session_sync.py`, CLI
+deterministic planner (`src/tabetai/providers/accounts/session_sync.py`, CLI
 `session-sync --purpose history|visited-list|points|login-state
 --consent --browser-state unknown|logged_in|logged_out [--browser
 auto|device|cloud] [--host-cookie-handoff]`, tests
@@ -542,7 +541,7 @@ fixable today:
   (rows parse before free text; no neighbouring-row status bleed),
   and the final URL (login redirects detected, not misparsed as an
   empty history).
-- **CLI validation before parsing** (`providers/envelope.py`,
+- **CLI validation before parsing** (`providers/accounts/envelope.py`,
   `--envelope-stdin` on `points`/`history`): Tabelog hosts only
   (`tabelog.com`/`s.tabelog.com`/`yoyaku.tabelog.com`), HTTPS only,
   2 MiB envelope cap, per-purpose page caps (history 5, points 2),

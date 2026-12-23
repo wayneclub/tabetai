@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "tools/tabetai_cli.py"
 sys.path.insert(0, str(ROOT / "src"))
 from tabetai import cli
-from tabetai.application import availability, recommendation
-from tabetai.providers import tabelog
+from tabetai.application import recommendation
+from tabetai.application.search import availability
+from tabetai.providers.adapters import tabelog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 
@@ -32,8 +33,6 @@ class MuseContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "booking-success-card.html"
             booking = json.loads((ROOT / "tabelog/examples/booking-example.json").read_text())
-            booking["calendar_added"] = True
-            booking["calendar_name"] = "Example Calendar"
             source = Path(tmp) / "booking.json"
             source.write_text(json.dumps(booking))
             result = json.loads(run_cli("success-card", "--booking-json",
@@ -41,7 +40,7 @@ class MuseContractTest(unittest.TestCase):
                                "--out", str(out), "--lang", "en"))
             self.assertEqual(result["booking_number"], "EXAMPLE123")
             html = out.read_text()
-            for value in ("EXAMPLE123", "Example Sushi Ginza", "Example Calendar"):
+            for value in ("EXAMPLE123", "Example Sushi Ginza"):
                 self.assertIn(value, html)
             self.assertNotIn("booking_action", html)
 
@@ -181,7 +180,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         return ExampleCatalog()
 
     def test_fallback_only_runs_once_when_candidates_still_short(self):
-        from tabetai.application.discovery import candidate_pool
+        from tabetai.application.search.discovery import candidate_pool
         from tabetai.ports.catalog import SearchQuery
         catalog = self.fake()
         rows = candidate_pool(catalog, SearchQuery(vacancy_date="2027-01-05"), 10)
@@ -261,7 +260,7 @@ class ProviderBoundaryTest(unittest.TestCase):
                 self.assertIn("gallery-sample.jpg", Path(row["card_html"]).read_text())
 
     def test_no_match_and_provider_error_are_not_sold_out(self):
-        from tabetai.application.discovery import preview
+        from tabetai.application.search.discovery import preview
         from tabetai.ports.catalog import SearchQuery
         catalog = self.fake()
         query = SearchQuery(vacancy_date="2027-01-05")
@@ -273,7 +272,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         self.assertEqual((row["status"], row["reason"]), ("unknown", "provider_error"))
 
     def test_requested_slot_is_distinct_from_nearby_slots(self):
-        from tabetai.application.discovery import classify_slot
+        from tabetai.application.search.discovery import classify_slot
         match = [{"id": "2", "available_times": ["12:30"]}]
         self.assertEqual(classify_slot(match, "12:00"), ("unknown", "nearby_slots_only"))
         self.assertEqual(classify_slot(match, "12:30"), ("available", None))

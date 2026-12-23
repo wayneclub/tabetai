@@ -14,7 +14,7 @@ impact and migration, including how any old consumer still works.
 | --- | --- | --- |
 | Python modules and functions | `snake_case`; name by purpose, not platform popularity | `classify_slot` |
 | Python types and protocols | `PascalCase`; name the capability and keep contracts provider-neutral | `VenueCatalog` |
-| Provider modules | Provider name within `providers/`; never add a provider as the project root | `providers/tabelog.py` |
+| Provider modules | Provider name within `providers/`; never add a provider as the project root | `providers/adapters/tabelog.py` |
 | Host adapters | Host name under `integrations/` and its matching renderer namespace | `integrations/muse/` |
 | Unit tests | `test_<subject>.py`; describe observable behavior in test names | `test_dependency_boundaries.py` |
 | Documentation filenames | Lowercase kebab-case; `README.md` is an index only | `muse-acceptance.md` |
@@ -54,3 +54,17 @@ python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
 The bundle command refuses existing paths; use a fresh directory. Regression
 tests use fixtures and temporary folders. Host UI and live providers require
 separate, explicit verification. Use `git diff --check` before committing.
+
+## Updating a checkout or bundle
+
+Rebuild the entire Muse bundle after moving modules. Keep the CLI entry point.
+Internal Python imports have changed. Import `recommend` from
+`tabetai.application.recommendation` and catalog protocols from `tabetai.ports.catalog`.
+Move provider imports to `providers.adapters`, `providers.accounts`,
+`providers.transport` or `providers.geography` according to responsibility.
+Search, integration, workspace and host workflows now have their own application packages.
+Use the dependency boundary and registry tests to check a new adapter before the full suite.
+
+Combined JSON consumers can read `venue.facts` and iterate `venue.offers` by seller.
+Existing booking records need no migration. Legacy calendar fields are omitted from
+display and Muse handles calendar requests. Reminders remain available.

@@ -1,0 +1,1 @@
+"""Tabetai application integration."""

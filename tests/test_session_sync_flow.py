@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tabetai.providers.session_sync import detect_login_state, plan_sync
+from tabetai.providers.accounts.session_sync import detect_login_state, plan_sync
 
 
 class FlowTest(unittest.TestCase):

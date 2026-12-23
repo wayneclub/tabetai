@@ -39,7 +39,10 @@ repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的
   主動提醒、Tabelog V 點數快到期前主動提醒。
 - 使用者語言：繁體中文、簡體中文、英文、日文、韓文。
 
-目前唯一上線的服務是 Tabelog。TableCheck 規劃中。
+預設使用 Tabelog。可用 `--provider` 或餐廳網址指定 TableCheck、Ikyu 或 Hot Pepper。
+用 `recommend --also all` 搜尋多個平台，選定餐廳後用 `booking-check --also all` 比較各平台的方案與空位。額外讀取下一批套餐須加上 `--next-batch --also-courses`。行事曆由 Muse 處理。
+
+可在本機用 `python3 tools/tabetai_cli.py food resolve --allow-draft --term 抹茶` 查詢飲食知識草稿。草稿中的食材與過敏原關係尚未查證，不能用來判定食用安全。
 
 ## 限制與隱私
 

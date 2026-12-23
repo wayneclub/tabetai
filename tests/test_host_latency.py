@@ -17,18 +17,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from tabetai.application import card_assist
-from tabetai.application.card_assist import Exchange, check_reply
+from tabetai.providers.transport.errors import status_error
+from tabetai.application.host import card_assist
+from tabetai.application.host.card_assist import Exchange, check_reply
 from tabetai.application.recommendation import recommend
-from tabetai.application.recommendation_plan import RecommendationPlan
-from tabetai.application.regional import discover_with_region
+from tabetai.application.recommendation.plan import RecommendationPlan
+from tabetai.application.search.regional import discover_with_region
 from tabetai.localization.translate import collect_pending
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai import entry
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import tabelog
-from tabetai.providers.http import PublicHTTP
+from tabetai.providers.adapters import tabelog
+from tabetai.providers.transport.http import PublicHTTP
 
 
 def pending(labels, lang="zh-TW", context="menu_item"):
@@ -231,7 +232,7 @@ class OverlapTest(TestCase):
 
     def test_blocked_provider_keeps_its_status_so_it_is_never_retried(self):
         def detail(args):
-            raise HTTPError("https://tabelog.com/", 429, "limited", None, None)
+            raise status_error("https://tabelog.com/", 429, "limited", None)
         with self.assertRaises(HTTPError) as error:
             self.run_once(Host(), detail=detail)
         self.assertEqual(error.exception.code, 429)
@@ -364,7 +365,7 @@ class HostEntryTest(TestCase):
         code = ("import sys; sys.path.insert(0, 'src'); sys.argv = ['x', 'finish', '--dir', '/nonexistent']\n"
                 "from tabetai import entry\n"
                 "try: entry.main()\nexcept SystemExit: pass\n"
-                "print([m for m in sys.modules if m in ('tabetai.cli', 'tabetai.providers.http', 'argparse')])")
+                "print([m for m in sys.modules if m in ('tabetai.cli', 'tabetai.providers.transport.http', 'argparse')])")
         done = subprocess.run([sys.executable, "-c", code], input="{}", capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(done.stdout.strip().split("\n")[-1], "[]", done.stderr)
 

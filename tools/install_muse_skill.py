@@ -7,7 +7,7 @@ Usage (from a checkout of wayneclub/tabetai):
 
 Builds the Muse bundle in a staging directory, verifies the launcher runs,
 then swaps it into the destination. User data files in the destination
-(favorites/waitlist/bookings/calendar state) are preserved.
+(favorites/waitlist/bookings) are preserved.
 """
 from argparse import ArgumentParser
 from pathlib import Path

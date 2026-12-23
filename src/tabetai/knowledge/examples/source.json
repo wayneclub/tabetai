@@ -1,0 +1,19 @@
+{
+  "content_hash": "10e95b5ec26c3a0245f354f51264c6afc2d064347c99baea4c74041da4c33e1d",
+  "evidence_group": "source:legacy:10e95b5ec26c3a0245f354f5",
+  "id": "source:legacy:10e95b5ec26c3a0245f354f5",
+  "kind": "publication",
+  "language": "und",
+  "published_at": null,
+  "publisher": "Fictional editorial test",
+  "retrieved_at": "2026-12-22T12:00:00Z",
+  "rights": {
+    "attribution": "Synthetic test data",
+    "checked_at": "2026-12-22T12:00:00Z",
+    "status": "redistribution_approved",
+    "terms_url": null
+  },
+  "schema_version": 1,
+  "title": "legacy.json",
+  "url": "https://example.invalid/fixture"
+}

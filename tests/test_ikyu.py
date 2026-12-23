@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
-from tabetai.application import availability
-from tabetai.application.combined import OtherSources
+from tabetai.application.search import availability
+from tabetai.application.integration.combined import OtherSources
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import ikyu
+from tabetai.providers.adapters import ikyu
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "ikyu"
 

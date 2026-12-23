@@ -1,0 +1,167 @@
+"""Command syntax for optional food and visit workflows."""
+
+from argparse import SUPPRESS
+
+
+def add_parsers(sub):
+    food = sub.add_parser(
+        "food",
+        help="food understanding (opt-in): resolve/retrieve/plan are offline; evaluate reads public venue pages",
+    )
+    actions = food.add_subparsers(dest="food_cmd", required=True)
+
+    def knowledge(name, text):
+        p = actions.add_parser(name, help=text)
+        p.add_argument(
+            "--corpus", help="food corpus directory (default: TABETAI_FOOD_CORPUS, then the packaged release)"
+        )
+        p.add_argument(
+            "--allow-draft",
+            action="store_true",
+            help="permit unpublished knowledge; every claim stays marked unverified",
+        )
+        p.add_argument("--as-of", help="evaluation time, RFC3339 with offset (default: now)")
+        return p
+
+    def personal(p):
+        p.add_argument(
+            "--preferences", help="dietary memory file (default ~/workspace/tabetai-preferences.json)"
+        )
+        p.add_argument(
+            "--person",
+            action="append",
+            help="whose remembered restrictions apply; repeat for companions (default: user)",
+        )
+        p.add_argument(
+            "--override-dislike",
+            action="append",
+            default=[],
+            help="lift one remembered dislike for this meal; allergies cannot be lifted",
+        )
+        p.add_argument(
+            "--no-memory", action="store_true", help="ignore remembered data and the taste profile"
+        )
+        p.add_argument("--feedback-file")
+        p.add_argument("--profile-file")
+        p.add_argument("--consent-file")
+
+    p = knowledge("resolve", "find entity IDs for names in any supported language")
+    p.add_argument("--term", action="append", required=True)
+    p = knowledge("retrieve", "ranked food directions with evidence for a structured context")
+    p.add_argument("--context", required=True)
+    p.add_argument("--term", action="append", default=[])
+    p.add_argument("--out")
+    personal(p)
+    p = knowledge("plan", "validate host directions and create bounded searches")
+    p.add_argument("--context", required=True)
+    p.add_argument("--directions", required=True)
+    p.add_argument("--area", help="provider area name, e.g. Ginza")
+    p.add_argument("--out")
+    personal(p)
+    p = knowledge("evaluate", "run a plan read-only and rank meal offers")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--out-dir", required=True)
+    p.add_argument("--limit", type=int, default=5, choices=range(1, 11))
+    p.add_argument("--locale", default="tw", choices=["tw", "en"])
+    p.add_argument("--cards", action="store_true", help="also render the existing venue cards")
+    personal(p)
+
+    pref = actions.add_parser("preference", help="local dietary memory and taste preferences").add_subparsers(
+        dest="action", required=True
+    )
+    for name in ("show", "record", "remove", "check-menu"):
+        p = pref.add_parser(name)
+        p.add_argument("--file", help="default ~/workspace/tabetai-preferences.json")
+        if name == "record":
+            p.add_argument(
+                "--input", required=True, help="JSON: a dietary entry (has type) or a preference event"
+            )
+            p.add_argument(
+                "--agreed",
+                action="store_true",
+                help="the user agreed to keep this taste preference long term",
+            )
+            p.add_argument("--replaces", help="ID of the entry this one corrects")
+        elif name == "remove":
+            p.add_argument("--id", required=True)
+        elif name == "check-menu":
+            p.add_argument("--item", action="append", required=True)
+            p.add_argument("--person", action="append")
+
+    feed = actions.add_parser("feedback", help="typed post-visit feedback, stored locally").add_subparsers(
+        dest="action", required=True
+    )
+    for name in ("eligible", "record", "list", "remove", "opt-out", "opt-in"):
+        p = feed.add_parser(name)
+        p.add_argument("--file", help="default ~/workspace/tabetai-feedback.json")
+        if name == "eligible":
+            p.add_argument("--bookings")
+            p.add_argument(
+                "--mark",
+                action="store_true",
+                help="record that the question is being asked now, so it is never repeated",
+            )
+        elif name == "record":
+            p.add_argument("--input", required=True)
+        elif name == "remove":
+            p.add_argument("--id", required=True)
+
+
+def add_history_actions(past):
+    _history_source(past, envelope=True)
+    past.add_argument("--consent-file")
+    actions = past.add_subparsers(dest="action")
+    for name in ("status", "consent", "fetch", "show", "exclude", "forget"):
+        p = actions.add_parser(name)
+        p.add_argument("--consent-file", default=SUPPRESS)
+        p.add_argument("--profile-file", default=SUPPRESS)
+        if name == "consent":
+            p.add_argument(
+                "--answer",
+                required=True,
+                choices=["yes", "no", "later", "revoke"],
+                help="the user's own answer; no/later/revoke delete any profile",
+            )
+        elif name == "fetch":
+            _history_source(p)
+        elif name == "exclude":
+            p.add_argument("--cuisine", required=True)
+
+
+def _history_source(parser, *, envelope=False):
+    parser.add_argument(
+        "--url", help="history page address seen on the logged-in site; default: the link on the points page"
+    )
+    source = parser.add_mutually_exclusive_group()
+    if envelope:
+        source.add_argument(
+            "--envelope-stdin",
+            action="store_true",
+            help="read validated browser history pages from stdin, never save raw rows",
+        )
+    source.add_argument(
+        "--text-stdin",
+        action="store_true",
+        help="page innerText from the logged-in browser on stdin (default route; the cookie stays there)",
+    )
+    source.add_argument(
+        "--html-stdin", action="store_true", help="page HTML from the logged-in browser on stdin"
+    )
+    source.add_argument(
+        "--html-file", action="append", help="parse a page the user saved instead of fetching"
+    )
+    source.add_argument(
+        "--cookie-file", help="user's own session (or TABETAI_TABELOG_COOKIE); used once, never stored"
+    )
+    source.add_argument(
+        "--cookie-stdin", action="store_true", help="session handed over by the host on stdin; memory only"
+    )
+    parser.add_argument(
+        "--visited-list",
+        action="store_true",
+        help="the page is the visited-restaurants list, so its rows count as visited",
+    )
+    parser.add_argument("--max-pages", type=int, default=5, choices=range(1, 10 + 1))
+    parser.add_argument(
+        "--with-bookings", nargs="?", const="", help="also use local booking records (optional file)"
+    )

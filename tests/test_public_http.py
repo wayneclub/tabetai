@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from tabetai.providers.http import PublicHTTP, _ttl_for
+from tabetai.providers.transport.http import PublicHTTP, _ttl_for
 
 URL = "https://tabelog.com/en/tokyo/A1301/rstLst/"
 

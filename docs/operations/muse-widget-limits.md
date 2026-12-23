@@ -1,13 +1,12 @@
 # Muse widget limits: device record
 
 What was tested on a real device, so nobody repeats it. The resulting rules live in
-`integrations/muse/`: `DESIGN.md` (looks), `FLOW.md` (picker and calendar) and `SKILL.md` (showing cards).
+`integrations/muse/`: `DESIGN.md` (looks), `FLOW.md` (picker) and `SKILL.md` (showing cards).
 
 ## Calendar on the paired device, 2026-12-22
 
-This is the only calendar path. Hosted .ics, the Google button, attachments and the
-subscription feed were removed for one consistent path with less to maintain. The cost:
-without a paired device or calendar permission there is no event.
+Historical device observations only. Muse now owns calendar actions.
+Tabetai does not call the calendar API or store event identifiers.
 
 | Tried | Result |
 | --- | --- |

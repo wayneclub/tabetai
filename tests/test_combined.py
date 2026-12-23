@@ -7,7 +7,6 @@ from threading import Event
 import time
 from unittest import TestCase
 from unittest.mock import patch
-from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -15,10 +14,12 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import test_pick_options as whole
 
-from tabetai.application.combined import OtherSources, Routed
+from tabetai.providers.transport.errors import status_error
+from tabetai.application.integration.combined import OtherSources, Routed
 from tabetai.domain.venue import same_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry, tabelog
+from tabetai.providers import registry
+from tabetai.providers.adapters import tabelog
 
 HERE = {"lat": 35.7000, "lng": 139.7700}
 NEAR = {"lat": 35.7002, "lng": 139.7701}       # about 25 m
@@ -108,7 +109,7 @@ class OtherSourcesTest(TestCase):
         no_area = ValueError("no area")
         no_area.payload = {"reason": "no_area"}
         fakes = {"a": Fake([row("a", "山田屋")]), "b": Fake(error=no_area),
-                 "c": Fake(error=HTTPError("", 403, "no", None, None)), "d": Fake(error=OSError("down"))}
+                 "c": Fake(error=status_error("", 403, "no", None)), "d": Fake(error=OSError("down"))}
         others = sources({"ikyu": "not_connected"}, **fakes)
         others.arrived(2)
         self.assertEqual(others.report(), {"a": "ok", "b": "no_area", "c": "refused", "d": "failed",
@@ -126,6 +127,17 @@ class OtherSourcesTest(TestCase):
         others = sources(a=Fake([{**row("a", "山田屋"), "area_genre": None}]))
         others.arrived(2)
         self.assertEqual(others.new_places([]), [])
+
+    def test_list_proof_precedes_identity_reads_and_source_owns_the_url(self):
+        uncertain, proven = row("a", "山田屋"), row("a", "山田屋", NEAR)
+        proven["url"] += "/confirmed"
+        del proven["provider"]
+        catalog = Fake([uncertain, proven])
+        others = sources(a=catalog)
+        self.assertTrue(others.arrived(2))
+        self.assertEqual(others.also_on(place("山田屋"), {"geo": HERE}, "tw"),
+                         [{"provider": "a", "url": proven["url"]}])
+        self.assertEqual(catalog.read, [])
 
     def test_another_booking_page_needs_proof(self):
         listed, unproven, other = row("a", "山田屋", NEAR), row("b", "山田屋"), row("b", "山田屋 御徒町店")
@@ -221,7 +233,7 @@ class LaterPagesTest(TestCase):
         self.assertLess(time.monotonic() - started, 0.5)
 
     def test_a_limit_on_a_later_page_stops_and_is_reported(self):
-        for error, state in ((HTTPError("", 429, "wait", None, None), "paused"), (OSError("down"), "ok")):
+        for error, state in ((status_error("", 429, "wait", None), "paused"), (OSError("down"), "ok")):
             catalog = Paged([row("a", "山田屋")], error, [row("a", "川島")])
             others = self.sources(catalog)
             deadline = time.monotonic() + 1
@@ -255,6 +267,30 @@ class WholeRunTest(TestCase):
                     return (*self.run_command(root, "--also", "all", *options), root)
             return (*self.run_command(root, "--also", "all", *options), root)
 
+    def test_summary_keeps_provider_offers_and_spends_course_reads_only_after_delivery(self):
+        class Seller(self.Other):
+            reads = []
+            def courses(self, venue, locale):
+                self.reads.append(venue["name"])
+                return [{"name":"店家特別套餐","price_jpy":3200}]
+        seller=Seller([{**row("tablecheck",f"Shop {i}", HERE),"address":"Test Street"} for i in range(1,21)])
+        original=whole.base.OverlapTest.detail
+        with TemporaryDirectory() as tmp, patch.object(whole.base.OverlapTest,"detail",
+                side_effect=lambda args: {**original(args),"geo":HERE}):
+            first,later,_ = self.go(tmp,"offers",seller,"--also-courses")
+            def records(delivery):
+                return json.loads(Path(delivery["summary"]).read_text())["restaurants"]
+            front,back=records(first),records(later)
+            self.assertEqual(len(front),5)
+            self.assertEqual(len(back),5)
+            self.assertCountEqual(seller.reads,[r["name"] for r in back])
+            for item in front+back:
+                self.assertEqual(item["venue"]["facts"]["address"]["provider"],"tablecheck")
+                self.assertEqual(item["address"],"Test Street")
+                self.assertEqual(item["venue"]["offers"][1].get("courses"),
+                                 None if item in front else [{"name":"店家特別套餐","price_jpy":3200}])
+                self.assertNotIn("店家特別套餐",str(item["courses"]))
+
     def test_a_full_list_keeps_its_ten_and_names_the_rest(self):
         with TemporaryDirectory() as tmp:
             first, later, _ = self.go(tmp, "a", self.Other([row("tablecheck", "川島", HERE)]))
@@ -267,7 +303,7 @@ class WholeRunTest(TestCase):
         rows[6]["hero_photo_url"] = "https://imgfp.hotp.jp/a.jpg"
         with TemporaryDirectory() as tmp:
             self.later = None
-            first, later, root = self.go(tmp, "a", self.Other(rows), tabelog_error=HTTPError("", 403, "no", None, None))
+            first, later, root = self.go(tmp, "a", self.Other(rows), tabelog_error=status_error("", 403, "no", None))
             self.assertEqual(len(first["restaurants"]), 5)
             self.assertEqual([r["rank"] for r in later["restaurants"]], [6, 7])
             self.assertEqual({r["quality_band"] for r in first["restaurants"]}, {"unrated"})
@@ -280,5 +316,5 @@ class WholeRunTest(TestCase):
             self.assertNotIn("★ -", card)
             self.assertNotIn("上野站", card)  # a district, not a station
             again, _, _ = self.go(tmp, "b", self.Other(rows), "--skip-shown", str(root / "host"),
-                                  tabelog_error=HTTPError("", 403, "no", None, None))
+                                  tabelog_error=status_error("", 403, "no", None))
             self.assertFalse({r["name"] for r in again["restaurants"]} & {r["name"] for r in first["restaurants"]})

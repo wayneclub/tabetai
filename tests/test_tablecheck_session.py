@@ -8,8 +8,8 @@ from unittest.mock import patch
 import urllib.parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.providers import tablecheck_session as tcs
-from tabetai.providers.tablecheck_session import (
+from tabetai.providers.accounts import tablecheck_session as tcs
+from tabetai.providers.accounts.tablecheck_session import (
     TableCheckAuthError,
     TableCheckHTTPError,
     TableCheckSession,

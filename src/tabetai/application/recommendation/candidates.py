@@ -1,0 +1,604 @@
+"""Discover and qualify candidates, scheduling speculative reads only for promising rows."""
+
+import time
+from dataclasses import dataclass
+from typing import Callable
+
+from tabetai.application.dietary import built_around
+from tabetai.application.recommendation.plan import plan_recommendation
+from tabetai.application.search.discovery import candidate_pool, classify_slot, preview
+from tabetai.application.search.regional import (
+    discover_with_region,
+    likely_rows,
+    select_with_prefetch,
+    strong,
+)
+from tabetai.domain.ranking import (
+    VIEW_BONUS,
+    _genre_class,
+    _genre_tokens,
+    _score,
+    _score_ctx,
+    _token_category,
+)
+from tabetai.domain.regional import compose, local_candidates, meal_compatible
+from tabetai.domain.signals import (
+    PREF_BONUS_CAP,
+    _allergy_list,
+    _avoid_list,
+    _avoid_penalty,
+    _no_raw,
+    _pref_list,
+    _quality_tags,
+    _raw_penalty,
+)
+from tabetai.localization.i18n import _lang
+from tabetai.ports.catalog import Catalog, SearchQuery
+
+from .plan import RecommendationPlan, Run
+
+
+@dataclass(kw_only=True)
+class Candidates:
+    plan: RecommendationPlan
+    pool: list
+    pool_all: list
+    unread: list
+    regional_rows: list
+    regional: dict | None
+    direction: object
+    ctx: dict
+    speculative: dict
+    watch_pool: list
+    combined: bool
+    ranks_ten: bool
+    requested_meal: str | None
+    ayce_mode: str
+    primary_name: str
+    cuisine_match: Callable
+    quality_band: Callable
+    matches_slot: Callable
+    read_slots: Callable
+    confirmed_days: Callable
+    selection_time: float
+    discovery_elapsed: float
+    summary: dict
+
+
+def _availability_7d(r, args, catalog: Catalog, *, probe=True):
+    clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
+    query = SearchQuery(
+        area=args.area, vacancy_date=args.date, vacancy_time=clock, people=args.people, locale=args.locale
+    )
+    days = (getattr(args, "availability_days", None) or 2) if probe else 1
+    # The list already answers a single day unless the vacancy API can add to it.
+    # Prefer the official vacancy API for the queried day even when the list
+    # seeded slots: the rstLst list shows only a window around the queried
+    # time, so its times undercount. find_vacancy is authoritative.
+    direct = probe and getattr(catalog, "availability_slots", None)
+    if args.date and days == 1 and not direct:
+        status, reason = classify_slot([r], args.time)
+        return [
+            {
+                "date": args.date,
+                "times": r.get("available_times") or [],
+                "status": status,
+                "reason": reason if probe else "not_checked",
+            }
+        ]
+    return preview(catalog, r, query, days=days, probe=probe)
+
+
+def discover(run: Run):
+    args = run.args
+    catalog = run.catalog
+    selector = run.selector
+    chosen = run.chosen
+    others = run.others
+    background = run.background
+    _t0 = run.started
+    availability = run.availability
+    plan = plan_recommendation(args, catalog)
+    shortlist, meal = plan.shortlist, plan.meal
+    page_limit, target_count = plan.page_limit, plan.target_count
+    rating_floor = getattr(args, "min_rating", None)
+    reviews_floor = getattr(args, "min_reviews", None)
+    base_rating = 3.5 if rating_floor is None else rating_floor
+    base_reviews = 100 if reviews_floor is None else reviews_floor
+    buffered_rating = 3.4 if rating_floor is None else rating_floor
+    buffered_reviews = 80 if reviews_floor is None else reviews_floor
+    ayce_mode = getattr(args, "ayce", None) or "any"
+    primary_name = getattr(args, "provider", None) or "tabelog"
+    discovery_query = plan.discovery_query(args, catalog)
+
+    def cuisine_match(row):
+        if args.genre in ("shabu", "sukiyaki", "steak", "seafood"):
+            return args.genre in {_token_category(token) for token in _genre_tokens(row)}
+        return not args.genre or _genre_class(row, args.genre)["strict_ok"]
+
+    def qualified(rows, rating=base_rating, reviews=base_reviews):
+        return [
+            row for row in rows if (row.get("rating") or 0) >= rating and (row.get("reviews") or 0) >= reviews
+        ]
+
+    skipped = getattr(args, "skip_urls", None) or []
+
+    def unseen(rows):
+        return [row for row in rows if row["url"] not in skipped]
+
+    def strict_rows(rows):
+        return qualified(row for row in unseen(rows) if cuisine_match(row))
+
+    def buffer_rows(rows):
+        return qualified(
+            (row for row in unseen(rows) if cuisine_match(row)), buffered_rating, buffered_reviews
+        )
+
+    def quality_band(row):
+        if qualified([row]):
+            return "standard"
+        if qualified([row], buffered_rating, buffered_reviews):
+            return "near_threshold"
+        return "local_alternative"
+
+    combined = getattr(args, "muse_once", False)
+    ranks_ten = combined and getattr(args, "next_batch", False)
+    unread = []
+    requested_meal = meal if args.meal or args.time else None
+    speculative = {}
+    lookup = getattr(catalog, "prefetch_detail", None)
+
+    def start_details(intent, rows):
+        """Well-reviewed originals lead the shortlist whatever the other lists return."""
+        certain = [
+            r
+            for r in unseen(rows)
+            if strong(r)
+            and intent.matches(r)
+            and plan.budget_rank(r) == 0
+            and qualified([r], rating_floor or 0, reviews_floor or 0)
+            and meal_compatible(r, requested_meal)
+        ]
+        for r in likely_rows(certain, [])[: args.limit + 2]:
+            speculative[r["url"]] = background.submit(lookup, r, args.locale)
+
+    def instead(error):
+        """Without the main list, the other providers answer alone."""
+        return bool(others and rating_floor is None and others.fallback(primary_name, error))
+
+    pool_all, page_history, direction, regional_rows, regional = discover_with_region(
+        catalog,
+        discovery_query,
+        plan,
+        strict_rows,
+        buffer_rows,
+        args,
+        ayce_mode,
+        on_primary=start_details if combined and lookup else None,
+        instead=instead if ranks_ten or chosen else None,
+    )
+    if skipped:
+        pool_all, regional_rows = unseen(pool_all), unseen(regional_rows)
+        if not pool_all and not regional_rows and not (others and others.new_places([], skipped)):
+            error = ValueError("Every matching restaurant was already shown")
+            error.payload = {
+                "error": str(error),
+                "next_step": "Tell the user that nothing new matches these conditions. Offer another area, cuisine or "
+                "budget as options. Do not show the earlier places again as new.",
+            }
+            raise error
+    if selector and not direction:
+        raise ValueError(
+            "Host selection requires flexible discovery in a known area without menu constraints or backups"
+        )
+    search_pages = len(page_history)
+    # Landmark sub-areas can be sparse (Osaka Castle sukiyaki: 1 result);
+    # widen to the parent area so the ranking can fill, and disclose it.
+    _landmark = getattr(catalog, "landmark", lambda a: None)(args.area) if args.area else None
+    if _landmark and not direction and sum(cuisine_match(row) for row in pool_all) < plan.output_count:
+        parent = "/".join(_landmark["area_path"].split("/")[:2])
+        try:
+            extra = candidate_pool(
+                catalog,
+                SearchQuery(
+                    area=parent,
+                    keyword=args.keyword,
+                    genre=args.genre,
+                    vacancy_date=args.date,
+                    vacancy_time=args.time,
+                    people=args.people,
+                    pages=search_pages,
+                    limit=20 * search_pages,
+                    locale=args.locale,
+                ),
+                args.limit,
+            )
+        except (OSError, ValueError):
+            extra = []
+        seen = {r.get("id") or r["url"] for r in pool_all}
+        for row in unseen(extra):
+            key = row.get("id") or row["url"]
+            if key not in seen:
+                pool_all.append(row)
+                seen.add(key)
+        if extra:
+            _landmark = {**_landmark, "widened_to": parent}
+    if ayce_mode == "only":
+        # food-AYCE places are a minority: widen with a 食べ放題 keyword
+        # search in the same area/genre so the hard filter can fill ranks
+        try:
+            extra = catalog.search(
+                SearchQuery(
+                    area=args.area,
+                    keyword="食べ放題",
+                    genre=args.genre,
+                    pages=search_pages,
+                    limit=20 * search_pages,
+                    locale=args.locale,
+                )
+            )
+        except (OSError, ValueError):
+            extra = []
+        seen = {r.get("id") or r["url"] for r in pool_all}
+        for row in unseen(extra):
+            key = row.get("id") or row["url"]
+            if key not in seen:
+                pool_all.append({**row, "available_times": [], "_ayce_candidate": True})
+                seen.add(key)
+    # strict cuisine: sibling cuisines (yakitori/Korean/churrasco/gyutan
+    # specialists/buffets for yakiniku) are excluded, not down-ranked;
+    # relax only when the strict pool cannot fill top5 + backups, noted.
+    genre_excluded = []
+    if args.genre:
+        strict = []
+        for r in pool_all:
+            (strict if cuisine_match(r) else genre_excluded).append(r)
+        genre_relaxed = not direction and len(strict) < target_count
+        pool_all = strict + (
+            sorted(genre_excluded, key=lambda r: -(r.get("rating") or 0)) if genre_relaxed else []
+        )
+    else:
+        genre_relaxed = False
+    # Use the same tolerance for paging and ranking. Explicit floors never relax.
+    ladder = [(base_rating, base_reviews), (buffered_rating, buffered_reviews)]
+    for rating, reviews in ((3.3, 50), (3.0, 20), (0.0, 0)):
+        ladder.append(
+            (
+                rating if rating_floor is None else rating_floor,
+                reviews if reviews_floor is None else reviews_floor,
+            )
+        )
+    ladder = list(dict.fromkeys(ladder))
+    threshold, reviews_threshold, pool = base_rating, base_reviews, []
+    for th, rv in ladder:
+        pool = qualified(pool_all, th, rv)
+        near = [r for r in pool if plan.near_budget(r)]
+        threshold, reviews_threshold = th, rv
+        # AYCE-only: food-AYCE places rate lower; keep relaxing until the
+        # pool holds enough AYCE candidates, else the hard filter starves
+        _ayce_pot = sum(
+            1
+            for r in pool
+            if r.get("_ayce_candidate")
+            or "吃到飽" in (r.get("name") or "")
+            or "食べ放題" in (r.get("name") or "")
+        )
+        if (
+            len(pool) >= min(target_count, len(pool_all))
+            and len(near) >= min(args.limit, len(pool_all))
+            and (ayce_mode != "only" or _ayce_pot >= target_count)
+        ):
+            break
+    if not pool:
+        threshold, reviews_threshold = base_rating, base_reviews
+    threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
+    ctx = _score_ctx(pool_all, meal)
+
+    # no-raw: penalize raw-focused places in the first sort (even high-rated sushi
+    # does not enter candidates first) and widen the pool so cooked places fill in
+    def list_rank(r):
+        return -(
+            _score(r, args, ctx=ctx)
+            - _raw_penalty(r, None, None, args)[0]
+            - _avoid_penalty(r, None, None, args)
+        )
+
+    pool.sort(key=list_rank)
+    if ayce_mode == "only":
+        # enrich AYCE candidates first (final ranking still by score)
+        pool.sort(
+            key=lambda r: (
+                0
+                if (
+                    r.get("_ayce_candidate")
+                    or "吃到飽" in (r.get("name") or "")
+                    or "食べ放題" in (r.get("name") or "")
+                )
+                else 1
+            )
+        )
+
+    # Keep a separate path to high-rated venues, even outside the five cards.
+    # Search results alone cannot establish that a restaurant accepts bookings.
+    def matches_slot(row):
+        return classify_slot([row], args.time)[0] == "available"
+
+    watch_pool = []
+    if args.date:
+        watch_pool = sorted(
+            (row for row in pool_all if cuisine_match(row) and not matches_slot(row) and _quality_tags(row)),
+            key=lambda row: (row.get("rating") or 0, row.get("reviews") or 0),
+            reverse=True,
+        )
+        # Preserve one standout that would otherwise disappear behind slot matches.
+        standout = next(
+            (
+                row
+                for row in watch_pool
+                if "excellent" in _quality_tags(row) and row in pool and plan.near_budget(row)
+            ),
+            None,
+        )
+        pool.sort(key=lambda row: not matches_slot(row))
+        if (
+            standout
+            and args.limit > 1
+            and not plan.menu_required
+            and standout not in pool[: args.limit]
+            and standout["rating"] > max((r.get("rating") or 0 for r in pool[: args.limit]), default=0)
+        ):
+            pool.remove(standout)
+            pool.insert(args.limit - 1, standout)
+    # A local fallback should never displace a qualifying restaurant.
+    if threshold_relaxed:
+        pool.sort(key=lambda row: quality_band(row) == "local_alternative")
+    selection_time = 0.0
+    if direction:
+
+        def accepted(row):
+            return quality_band(row) != "local_alternative"
+
+        if selector:
+
+            def accepted(row):
+                return bool(
+                    row.get("rating")
+                    and row.get("reviews")
+                    and qualified([row], rating_floor or 0, reviews_floor or 0)
+                )
+
+        options = local_candidates(
+            direction, regional_rows, pool_all, accepted, requested_meal, host=bool(selector)
+        )
+        if selector:
+            primary = [
+                r
+                for r in pool_all
+                if direction.matches(r) and accepted(r) and meal_compatible(r, requested_meal)
+            ]
+            if combined:
+                if ranks_ten:
+                    # Only a place built around refused food goes without asking the host.
+                    regional["removed"] = [r["name"] for r in primary + options if built_around(r, args)]
+                    primary, options = (
+                        [r for r in rows if not built_around(r, args)] for rows in (primary, options)
+                    )
+                pool = sorted(likely_rows(primary, options), key=plan.budget_rank)
+                for row in pool:
+                    if plan.over_budget(row):
+                        row["over_budget"] = True
+                if ranks_ten and rating_floor is None:
+                    rated = [r for r in pool if r["rating"] >= 3.0]
+                    pool = rated if len(rated) >= args.limit else pool
+                if ranks_ten:
+                    # Labels alone cannot settle what a place serves. The host decides.
+                    listed = {r["url"] for r in primary + options}
+                    unclear = {
+                        r["url"]: r
+                        for r in pool_all + genre_excluded + regional_rows
+                        if r["url"] not in listed
+                        and not built_around(r, args)
+                        and accepted(r)
+                        and meal_compatible(r, requested_meal)
+                        and (rating_floor is not None or r["rating"] >= 3.0)
+                    }
+                    pool += [
+                        {**r, "category_unclear": True}
+                        for r in sorted(
+                            unclear.values(), key=lambda r: (plan.budget_rank(r), -r["rating"], -r["reviews"])
+                        )
+                    ]
+                    regional["unclear"] = len(unclear)
+                    if others and rating_floor is None:
+                        new = others.new_places(
+                            pool_all + regional_rows, skipped, short=len(pool) < args.limit * 2
+                        )
+                        pool += sorted(
+                            (r for r in new if not built_around(r, args)),
+                            key=lambda r: (plan.budget_rank(r), not r.get("hero_photo_url")),
+                        )
+                if not getattr(args, "all_candidates", False):
+                    unread, pool = pool[args.limit + 2 :] if ranks_ten else [], pool[: args.limit + 2]
+                regional["eligible_total"] = len(primary) + len(options)
+            else:
+                start = time.monotonic()
+                pool, regional["selection"], speculative, started = select_with_prefetch(
+                    primary,
+                    options,
+                    args.limit,
+                    direction,
+                    selector,
+                    lambda row: lookup(row, args.locale),
+                    getattr(args, "prefetch_limit", 4) if lookup else 0,
+                )
+                regional["prefetch"] = {"started": started, "matched": len(speculative)}
+                selection_time = time.monotonic() - start
+        else:
+            primary = sorted((r for r in pool if meal_compatible(r, requested_meal)), key=plan.budget_rank)
+            pool = list(chosen) if chosen else compose(primary, options, args.limit, accepted)
+        regional.update(eligible=len(options), primary_candidates=len(primary))
+        if any(r.get("regional_dish") for r in pool):
+            ctx = _score_ctx(pool_all + options, meal)
+    # Tiny vacancy reads overlap the detail pages. They confirm slots that the
+    # filtered lists missed, and never turn an empty answer into "sold out".
+    slot_reads = {}
+    available_only = bool(getattr(args, "available_only", False))
+    filtered_no_vacancy = 0
+
+    def read_slots(rows):
+        if args.date and getattr(catalog, "availability_slots", None):
+            for row in rows:
+                if row.get("id") and row["url"] not in slot_reads:
+                    slot_reads[row["url"]] = background.submit(availability, row, args, catalog)
+
+    def confirmed_days(row):
+        """Return the finished vacancy reads and record the target-day slots."""
+        future = slot_reads.get(row["url"])
+        days = future.result() if future else None
+        if days and days[0]["times"]:
+            row["available_times"] = days[0]["times"]
+        return days
+
+    if available_only:
+        if selector or not (args.date and args.time):
+            raise ValueError("--available-only needs --date and --time, and cannot use host selection")
+        # Relax the rating floor only as far as confirmed seats require.
+        checked, pool = [], []
+        for threshold, reviews_threshold in ladder:
+            level = sorted(
+                (r for r in qualified(pool_all, threshold, reviews_threshold) if r not in checked),
+                key=lambda r: (plan.budget_rank(r), list_rank(r)),
+            )[: 30 - len(checked)]
+            read_slots(level)
+            for row in level:
+                confirmed_days(row)
+            checked += level
+            pool += [row for row in level if matches_slot(row)]
+            if len(pool) >= plan.target_count or len(checked) >= 30:
+                break
+        threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
+        filtered_no_vacancy = len(checked) - len(pool)
+        pool = pool[: plan.target_count]
+    elif not combined:
+        read_slots(pool[: plan.candidate_count])
+    discovery_elapsed = round(time.monotonic() - _t0 - selection_time, 3)
+
+    prefs = _pref_list(args)
+    summary = {
+        "stage": "full",
+        "query": {
+            "lang": _lang(args),
+            "area": args.area,
+            "genre": args.genre,
+            "date": args.date,
+            "time": args.time,
+            "people": args.people,
+            "budget": args.budget,
+            "prefer_view": bool(getattr(args, "prefer_view", False)),
+            "preferences": prefs,
+            "allergies": _allergy_list(args),
+            "no_raw": _no_raw(args),
+            "avoid_foods": _avoid_list(args),
+            "ayce": ayce_mode,
+            "area_fallback": bool(
+                args.area and not getattr(catalog, "area_known", lambda a: True)(args.area)
+            ),
+            "landmark": _landmark,
+            **({"skipped": skipped} if skipped else {}),
+            "assumed": [
+                k
+                for k, v in (
+                    ("people", getattr(args, "people_assumed", False)),
+                    ("time", getattr(args, "time_assumed", False)),
+                )
+                if v
+            ],
+        },
+        "genre_filter": {
+            "strict": not genre_relaxed,
+            "relaxed": genre_relaxed,
+            "excluded": [
+                {
+                    "name": r["name"],
+                    "primary_genre": _genre_class(r, args.genre)["primary"],
+                    "sibling": _genre_class(r, args.genre)["sibling"],
+                }
+                for r in genre_excluded
+            ],
+            "note": (
+                "strict cuisine pool could not fill ranks; sibling cuisines mixed in and must be disclosed"
+                if genre_relaxed
+                else "sibling cuisines excluded from ranking"
+            ),
+        },
+        "ayce_filter": {
+            "mode": ayce_mode,
+            "note": {
+                "only": "hard filter: only food all-you-can-eat (食べ放題) places; drink-only does not count",
+                "exclude": "hard filter: food all-you-can-eat places excluded; drink-only may remain and is labeled",
+                "any": "mixed display; AYCE places labeled in summary pills (eat/drink/both)",
+            }[ayce_mode],
+        },
+        "more_restaurants": [],
+        "rating_threshold_used": threshold,
+        "reviews_threshold_used": reviews_threshold,
+        "threshold_default": {"min_rating": base_rating, "min_reviews": base_reviews},
+        "threshold_relaxed": threshold_relaxed,
+        "threshold_note": (
+            f"default {base_rating} stars/{base_reviews} reviews not met; relaxed to {threshold} stars/{reviews_threshold} reviews"
+            if threshold_relaxed
+            else f"applied {base_rating} stars/{base_reviews} reviews"
+        ),
+        "score_ctx": {
+            "mean_rating": round(ctx["mean_rating"], 3),
+            "price_median": ctx["price_median"],
+            "bayes_m": 100,
+            "view_bonus": VIEW_BONUS if getattr(args, "prefer_view", False) else 0,
+            "preference_bonus_cap": PREF_BONUS_CAP,
+        },
+        "restaurants": [],
+    }
+    summary["available_only"] = available_only
+    summary["filtered_no_vacancy"] = filtered_no_vacancy
+    summary["discovery"] = {
+        "area": args.area,
+        "genre": args.genre,
+        "keyword": args.keyword,
+        "search_pages_per_pass": search_pages,
+        "pool_size": len(pool_all),
+        "search_page_limit": page_limit,
+        "page_history": page_history,
+        "selection": "host"
+        if selector
+        else "list_rank_then_full_finalists"
+        if shortlist
+        else "enriched_candidate_rank",
+    }
+    if callable(getattr(catalog, "discovery_filters", None)):
+        summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
+
+    return Candidates(
+        plan=plan,
+        pool=pool,
+        pool_all=pool_all,
+        unread=unread,
+        regional_rows=regional_rows,
+        regional=regional,
+        direction=direction,
+        ctx=ctx,
+        speculative=speculative,
+        watch_pool=watch_pool,
+        combined=combined,
+        ranks_ten=ranks_ten,
+        requested_meal=requested_meal,
+        ayce_mode=ayce_mode,
+        primary_name=primary_name,
+        cuisine_match=cuisine_match,
+        quality_band=quality_band,
+        matches_slot=matches_slot,
+        read_slots=read_slots,
+        confirmed_days=confirmed_days,
+        selection_time=selection_time,
+        discovery_elapsed=discovery_elapsed,
+        summary=summary,
+    )

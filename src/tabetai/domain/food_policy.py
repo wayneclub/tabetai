@@ -1,0 +1,524 @@
+"""Pure evidence, preference, restriction and scoring rules for food reasoning.
+
+Unknown is always its own outcome. A missing ingredient never proves
+absence, and general dish knowledge never becomes a fact about one venue.
+"""
+
+from datetime import datetime
+import re
+import unicodedata
+
+from tabetai.domain.food import parse_instant
+from tabetai.domain.signals.diet import (
+    _ALLERGENS,
+    _ALLERGY_ALIASES,
+    _AVOID_ALIASES,
+    _AVOID_FOODS,
+    _RAW_PRIMARY_WORDS,
+    _RAW_WORDS,
+)
+
+POLICY_VERSION = "food-rank-v1"
+DIMENSIONS = (
+    "sweetness",
+    "saltiness",
+    "sourness",
+    "bitterness",
+    "umami",
+    "chili_heat",
+    "numbing",
+    "fat_coating",
+    "body",
+    "portion",
+    "satiety",
+)
+RESTRICTIONS = (
+    "no_raw",
+    "no_pork",
+    "halal",
+    "vegetarian",
+    "vegan",
+    "no_alliums",
+    "no_alcohol",
+    "child_policy",
+    "pregnancy_guidance",
+)
+STRENGTH = {"weak": 1.0, "moderate": 2.0, "strong": 3.0}
+SCORE_GROUPS = {
+    "preference_fit": 0.45,
+    "practical_fit": 0.20,
+    "value_fit": 0.15,
+    "quality_prior": 0.15,
+    "requested_discovery_fit": 0.05,
+}
+DIVERSITY_PENALTY = 0.10
+_PORK = (*_AVOID_FOODS["pork"][3], "とんこつ", "ラード", "角煮")
+_MEAT = tuple(w for k in ("beef", "lamb", "pork", "chicken") for w in _AVOID_FOODS[k][3])
+_FISH = (
+    *_AVOID_FOODS["fish"][3],
+    *_AVOID_FOODS["shrimp"][3],
+    *_ALLERGENS["crab"][2],
+    "牡蠣",
+    "帆立",
+    "鰹",
+    "寿司",
+    "鮨",
+    "壽司",
+)
+_DRINKS = (
+    "日本酒",
+    "清酒",
+    "ワイン",
+    "ビール",
+    "焼酎",
+    "ウイスキー",
+    "ハイボール",
+    "サワー",
+    "カクテル",
+    "リキュール",
+    "シャンパン",
+    "梅酒",
+    "果実酒",
+    "水果酒",
+    "ゆず酒",
+    "柚子酒",
+    "桃酒",
+    "もも酒",
+    "みかん酒",
+    "りんご酒",
+    "いちご酒",
+    "あんず酒",
+    "杏酒",
+    "啤酒",
+    "葡萄酒",
+    "燒酒",
+    "燒酎",
+    "雞尾酒",
+    "調酒",
+    "アルコール",
+    "酒精",
+    "알코올",
+    "매실주",
+    "과실주",
+    "umeshu",
+    "sake",
+    "wine",
+    "beer",
+    "liqueur",
+    "whisky",
+    "cocktail",
+    "alcohol",
+)
+_ALCOHOL = ("飲み放題", "酒蒸し", *_DRINKS)
+# Only the named drink is cleared; the rest of the text is still checked.
+_ALCOHOL_FREE = re.compile(
+    r"(?:ノンアルコール|ノンアル|無酒精|无酒精|non-?alcoholic|alcohol-free)\s*の?\s*(?:"
+    + "|".join(_DRINKS)
+    + r")?",
+    re.I,
+)
+_ANIMAL = (*_ALLERGENS["egg"][2], *_ALLERGENS["milk"][2])
+_ALLIUMS = (
+    "ねぎ",
+    "ネギ",
+    "葱",
+    "玉ねぎ",
+    "にんにく",
+    "ニンニク",
+    "ガーリック",
+    "大蒜",
+    "にら",
+    "ニラ",
+    "garlic",
+    "onion",
+)
+# Only a particle may sit between the food and its negation: in
+# "shrimp, no sesame" the shrimp must still count as present.
+_NEGATED = re.compile(
+    r"^\s*[はをがもの]?\s*(?:不使用|抜き|なし|無し|フリー(?!ドリンク|フロー)|使わ(?:ない|ず)|使用して(?:いません|おりません)"
+    r"|含みません|入っていません|-?free(?![\s-]*(?:flow|drink|refill)))",
+    re.I,
+)
+
+
+def plain(text):
+    return unicodedata.normalize("NFKC", str(text or "")).casefold()
+
+
+def word_hit(text, words):
+    """Return (snippet, stated_exclusion) for the first affirmative mention."""
+    value, excluded = plain(text), None
+    for word in words:
+        needle = plain(word)
+        if not needle:
+            continue
+        for match in re.finditer(re.escape(needle), value):
+            snippet = value[max(0, match.start() - 20) : match.end() + 20].strip()
+            if _NEGATED.match(value[match.end() :]):
+                excluded = excluded or snippet
+            else:
+                return snippet, False
+    return (excluded, True) if excluded else (None, False)
+
+
+# ---------- constraints: allergy / religious_ethical / no_raw / dislike ----------
+
+
+def constraint(kind, key, *, source, person="user", names=(), label_ja=None, path=None):
+    """Typed restriction with detection words; detection can only find hits."""
+    primary, risk = (), ()
+    if kind == "allergy":
+        canon = _ALLERGY_ALIASES.get(plain(key), plain(key))
+        row = _ALLERGENS.get(canon)
+        words = row[2] if row else (key,)
+        risk = (row[3] or ()) if row else ()
+        label_ja = label_ja or (row[1] if row else None)
+        key = canon
+    elif kind == "dislike":
+        canon = _AVOID_ALIASES.get(plain(key), plain(key))
+        row = _AVOID_FOODS.get(canon)
+        words, primary = (row[3], row[2]) if row else ((key,), (key,))
+        label_ja = label_ja or (row[1] if row else None)
+        key = canon
+    elif key == "no_raw":
+        words, primary = _RAW_WORDS, _RAW_PRIMARY_WORDS
+    elif key == "no_pork":
+        words = _PORK
+    elif key == "halal":
+        words = (*_PORK, *_ALCOHOL)
+    elif key in {"no_alcohol", "pregnancy_guidance"}:
+        words = (*_DRINKS, "酒蒸し")
+    elif key == "vegetarian":
+        words = (*_MEAT, *_FISH)
+    elif key == "vegan":
+        words = (*_MEAT, *_FISH, *_ANIMAL)
+    elif key == "no_alliums":
+        words = _ALLIUMS
+    else:
+        words = ()
+    return {
+        "type": kind,
+        "key": key,
+        "source": source,
+        "person": person,
+        "path": path,
+        "label_ja": label_ja,
+        "hard": kind != "dislike",
+        "words": tuple(dict.fromkeys([*words, *names])),
+        "primary_words": tuple(primary),
+        "risk_words": tuple(risk),
+    }
+
+
+_SEASON_MONTHS = {"春": {3, 4, 5}, "夏": {6, 7, 8, 9}, "秋": {9, 10, 11}, "冬": {12, 1, 2}}
+
+
+def limited_period(text, month):
+    """'out_of_season', 'limited' or None for menu text such as 夏季限定."""
+    seasons = re.findall(r"([春夏秋冬])[季期の]?\s*限定", text)
+    if seasons and month and not any(month in _SEASON_MONTHS[s] for s in seasons):
+        return "out_of_season"
+    return (
+        "limited"
+        if seasons or re.search(r"(?:期間|季節)限定|(?:至|[~〜～])\s*\d{1,2}月\d{1,2}日|\d日まで", text)
+        else None
+    )
+
+
+# Words that merely contain a food word: shaved ice is not oyster (かき).
+_LOOKALIKES = {
+    "shellfish": re.compile(r"かき(?:氷|揚|あげ|混ぜ)"),
+    "seafood": re.compile(r"かき(?:氷|揚|あげ|混ぜ)|ように|いか(?:が|に)|いくらでも|したこと"),
+    "no_raw": re.compile(r"いなり寿司|稲荷寿司|稻荷壽司|稻荷寿司|豆皮壽司|豆皮寿司|inari sushi"),
+    "lamb": re.compile(r"ラム(?:ネ|酒|レーズン)"),
+    "nuts": re.compile(r"ココナッツ"),
+    "milk": re.compile(r"ココナッツミルク|アーモンドミルク|オーツミルク"),
+}
+_NOT_ALCOHOL = re.compile(r"サワー(?:クリーム|ドウ)|(?:シュリンプ|フルーツ)カクテル")
+
+
+def contains_alcohol(text):
+    text = _NOT_ALCOHOL.sub("", plain(text))
+    hit, excluded = word_hit(_ALCOHOL_FREE.sub("", text), _DRINKS)
+    return bool(hit and not excluded)
+
+
+def check_text(rule, item_text, venue_text=""):
+    """Outcome for one observed item inside one venue.
+
+    conflict: the item or the venue's focus names the restricted food.
+    requires_confirmation: nothing found, which is not evidence of safety.
+    """
+    if rule["key"] in _LOOKALIKES:
+        item_text, venue_text = (_LOOKALIKES[rule["key"]].sub("", plain(t)) for t in (item_text, venue_text))
+    if rule["key"] in {"no_alcohol", "pregnancy_guidance", "halal"}:
+        item_text = _ALCOHOL_FREE.sub("", _NOT_ALCOHOL.sub("", plain(item_text)))
+    hit, excluded = word_hit(item_text, (*rule["words"], *rule["primary_words"]))
+    base = {"type": rule["type"], "key": rule["key"], "person": rule["person"], "source": rule["source"]}
+    if hit and not excluded:
+        return {**base, "outcome": "conflict", "reason": "named_in_item", "evidence": hit}
+    focus, focus_excluded = word_hit(venue_text, rule["primary_words"] or rule["words"])
+    if focus and not focus_excluded and rule["type"] != "religious_ethical":
+        if rule["key"] == "no_raw":
+            return {**base, "outcome": "requires_confirmation", "reason": "venue_focus", "evidence": focus}
+        return {**base, "outcome": "conflict", "reason": "venue_focus", "evidence": focus}
+    if excluded and hit:
+        return {
+            **base,
+            "outcome": "requires_confirmation",
+            "reason": "exclusion_stated_cross_contact_unknown",
+            "evidence": hit,
+        }
+    risk, _ = word_hit(f"{item_text} {venue_text}", rule["risk_words"])
+    if risk:
+        return {**base, "outcome": "requires_confirmation", "reason": "category_risk", "evidence": risk}
+    if rule["type"] == "dislike":
+        return {**base, "outcome": "none_found", "reason": "not_detected", "evidence": None}
+    # An allergen outside the word table was only searched by its own spelling.
+    known = rule["type"] != "allergy" or rule["key"] in _ALLERGENS
+    return {
+        **base,
+        "outcome": "requires_confirmation",
+        "evidence": None,
+        "reason": "not_detected_is_not_safe" if known else "allergen_not_auto_detectable",
+    }
+
+
+# ---------- preferences ----------
+
+
+def active_preferences(events, now):
+    """Drop expired/superseded events; explicit and newer statements win.
+
+    A later soft wish cannot quietly undo a hard one: that pair is reported
+    as a conflict and the hard rule stays active until it is superseded.
+    """
+    instant = parse_instant(now)
+    live = [
+        e
+        for e in events
+        if not e["superseded_by"] and (not e["expires_at"] or parse_instant(e["expires_at"]) > instant)
+    ]
+    groups = {}
+    for event in live:
+        groups.setdefault((event["member_id"], event["target"]), []).append(event)
+    chosen, conflicts = [], []
+    for _, rows in sorted(groups.items()):
+        rows.sort(key=lambda e: (e["source"] == "explicit", parse_instant(e["created_at"]), e["id"]))
+        winner = rows[-1]
+        opposed = [
+            e for e in rows if is_hard(e) and (e["direction"] == "avoid") != (winner["direction"] == "avoid")
+        ]
+        if opposed:
+            conflicts.append(
+                {
+                    "code": "conflicting_preferences",
+                    "target": winner["target"],
+                    "event_ids": sorted({winner["id"], *(e["id"] for e in opposed)}),
+                }
+            )
+            winner = opposed[-1]
+        chosen.append(winner)
+    return chosen, conflicts
+
+
+def is_hard(event):
+    return event["hard"] or event["direction"] == "require"
+
+
+def dimension(target):
+    name = target.removeprefix("dimension:")
+    return name if name in DIMENSIONS else None
+
+
+def desired_interval(event):
+    if event["direction"] == "avoid":
+        return (0, 2) if event["strength"] == "weak" else (0, 1)
+    return (2, 4) if event["strength"] == "weak" else (3, 4)
+
+
+def interval_fit(desired, actual):
+    gap = max(0, desired[0] - actual[1], actual[0] - desired[1])
+    return 1 - gap / 4
+
+
+def assess_preference(event, features):
+    """Compare one preference with supported features of a dish or offer."""
+    base = {
+        "preference_id": event["id"],
+        "target": event["target"],
+        "hard": is_hard(event),
+        "direction": event["direction"],
+        "weight": STRENGTH[event["strength"]],
+    }
+    unknown = {
+        **base,
+        "outcome": "unknown",
+        "fit": 0.5,
+        "claim_ids": [],
+        "verified": False,
+        "basis": None,
+        "interval": None,
+    }
+    name = dimension(event["target"])
+    if name:
+        row = features["dims"].get(name)
+        if not row:
+            return unknown
+        low, high = row["interval"]
+        want = desired_interval(event)
+        outcome = (
+            "match"
+            if low >= want[0] and high <= want[1]
+            else "conflict"
+            if high < want[0] or low > want[1]
+            else "mixed"
+        )
+        fit = interval_fit(want, (low, high))
+        if outcome == "mixed":  # a wide range only partly supports the wish
+            fit = 0.5 + 0.5 * (min(high, want[1]) - max(low, want[0])) / max(high - low, 1)
+        elif outcome == "conflict":  # known contradiction ranks below no information
+            fit /= 2
+        return {
+            **base,
+            "outcome": outcome,
+            "fit": round(fit, 4),
+            "claim_ids": row["claim_ids"],
+            "verified": row["verified"],
+            "basis": row["basis"],
+            "interval": [low, high],
+        }
+    row = features["entities"].get(event["target"])
+    if not row:
+        return unknown
+    present = event["direction"] != "avoid"
+    outcome = "mixed" if row["certainty"] == "possible" else "match" if present else "conflict"
+    fit = 0.5 if outcome == "mixed" else 1.0 if present else 0.0
+    return {
+        **base,
+        "outcome": outcome,
+        "fit": fit,
+        "claim_ids": row["claim_ids"],
+        "verified": row["verified"],
+        "basis": row["basis"],
+        "interval": None,
+    }
+
+
+def merge_dims(rows):
+    """Hull of supported intervals. Current evidence replaces unverified rows."""
+    merged = {}
+    for name in sorted({r["dimension"] for r in rows}):
+        group = [r for r in rows if r["dimension"] == name]
+        current = [r for r in group if r["verified"]] or group
+        lows, highs = [r["interval"][0] for r in current], [r["interval"][1] for r in current]
+        merged[name] = {
+            "interval": [min(lows), max(highs)],
+            "verified": current[0]["verified"],
+            "claim_ids": sorted({r["claim_id"] for r in current}),
+            "basis": current[0]["basis"],
+            "disputed": max(lows) > min(highs),
+        }
+    return merged
+
+
+# ---------- claim scope ----------
+
+
+def _pointer(context, path):
+    value = context
+    for part in path.strip("/").split("/"):
+        if isinstance(value, list) and part.isdigit() and int(part) < len(value):
+            value = value[int(part)]
+        elif isinstance(value, dict) and part in value:
+            value = value[part]
+        else:
+            return None
+    return value
+
+
+def scope_state(scope, context, regions, month, year):
+    """applies / excluded / unknown for one claim's declared scope."""
+    states = []
+    if scope["region_ids"]:
+        states.append(
+            "unknown" if not regions else "applies" if regions & set(scope["region_ids"]) else "excluded"
+        )
+    if scope["months"]:
+        states.append("unknown" if not month else "applies" if month in scope["months"] else "excluded")
+    if scope["year"]:
+        states.append("unknown" if not year else "applies" if year == scope["year"] else "excluded")
+    for rule in scope["conditions"]:
+        actual, wanted = _pointer(context, rule["intent_path"]), rule["value"]
+        if actual is None or actual == "unknown":
+            states.append("unknown")
+            continue
+        try:
+            passed = {
+                "eq": lambda: actual == wanted or (isinstance(actual, list) and wanted in actual),
+                "in": lambda: set(actual) & set(wanted) if isinstance(actual, list) else actual in wanted,
+                "gte": lambda: actual >= wanted,
+                "lte": lambda: actual <= wanted,
+            }[rule["operator"]]()
+            states.append("applies" if passed else "excluded")
+        except TypeError:
+            states.append("unknown")
+    return "excluded" if "excluded" in states else "unknown" if "unknown" in states else "applies"
+
+
+# ---------- fusion, scoring and selection ----------
+
+
+def fuse(rankings, k=10):
+    """Reciprocal rank fusion with shared ranks for equal raw scores."""
+    scores = {}
+    for ranking in rankings:
+        rank, previous = 0, None
+        for key, raw in sorted(ranking.items(), key=lambda row: (-row[1], row[0])):
+            if raw != previous:
+                rank, previous = rank + 1, raw
+            scores[key] = scores.get(key, 0) + 1 / (k + rank)
+    return scores
+
+
+def weighted_fit(rows):
+    """Weighted mean fit plus how much of the request had any evidence."""
+    total = sum(r["weight"] for r in rows)
+    if not total:
+        return 0.5, 0.0
+    known = sum(r["weight"] for r in rows if r["outcome"] != "unknown")
+    return sum(r["weight"] * r["fit"] for r in rows) / total, known / total
+
+
+def total_score(groups):
+    return 100 * sum(weight * groups[name] for name, weight in SCORE_GROUPS.items())
+
+
+def select(offers, limit, *, diversify=True, one_per_venue=True):
+    """Greedy pick that trades up to ten points against repeated features."""
+    remaining, chosen, venues = list(offers), [], set()
+    while remaining and len(chosen) < limit:
+        used = [set(o["features_key"]) for o in chosen]
+
+        def value(offer):
+            mine = set(offer["features_key"])
+            overlap = max(
+                (len(mine & other) / len(mine | other) for other in used if mine | other), default=0
+            )
+            return offer["score"] - (100 * DIVERSITY_PENALTY * overlap if diversify else 0)
+
+        best = min(
+            remaining, key=lambda o: (o.get("tier", 0), -value(o), -o["evidence_coverage"], o["offer_id"])
+        )
+        remaining.remove(best)
+        if one_per_venue and best["venue_key"] in venues:
+            continue
+        venues.add(best["venue_key"])
+        chosen.append(best)
+    return chosen
+
+
+def japan_time(value):
+    from zoneinfo import ZoneInfo
+
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Tokyo"))

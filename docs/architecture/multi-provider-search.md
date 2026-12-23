@@ -8,8 +8,8 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | Part | Where | What it does |
 | --- | --- | --- |
 | Matching | `domain/venue.py` | Proven, conflicting or only possible. Names, branch, position and phone |
-| Search beside Tabelog | `application/combined.py` | One list per provider, on its own thread |
-| Who joins | `providers/registry.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
+| Search beside Tabelog | `application/integration/combined.py` | One list per provider, on its own thread |
+| Who joins | `providers/profiles.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
 | List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/t/suggestions` keyword search. Hot Pepper: its district and cuisine pages, which `robots.txt` allows, never `/CSP/` |
 | Later pages | `listing_page()`, optional | Hot Pepper only. Read in the background, one at a time with a second between, up to page 10 |
 
@@ -40,8 +40,14 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   Kurama, Ine, Shirakawa-go and some mountain areas.
 - A 401, 403 or 429 on a later page stops that provider and is reported. Places already found stay.
 - Reading stops when the command ends, so a large district is not always read to its last page.
-- Not built: the shared request budget, `venue_id`, stored matches, seat states per provider, and
+- Not built: the shared request budget, `venue_id`, stored matches and
   the labelled set of real pairs. A list that arrives after the choice adds no restaurant.
+
+## Original proposal
+
+The remaining sections preserve the original design and provider research.
+Use the Built section above for current CLI behavior. Combined summaries now
+include venue facts and separate offers. Extra course reads require explicit opt-in.
 
 ## Goal
 
@@ -357,7 +363,7 @@ Everything stays on the user's host.
 ## Code shape
 
 - `domain/venue.py`: the venue format, `match` and `merge`. No network.
-- `application/combined.py`: a coordinator above the catalogs. It starts the existing
+- `application/integration/combined.py`: a coordinator above the catalogs. It starts the existing
   Tabelog discovery unchanged and one search per added provider, then applies the
   cut-off, request budget, merge and routing of detail reads.
 - Each provider keeps its own `Catalog`. A single combined `Catalog` was rejected:

@@ -48,6 +48,11 @@ conversation and ask for restaurants in your language.
   English, Japanese, and Korean.
 
 Tabelog is the default provider. TableCheck, Ikyu and Hot Pepper are chosen with `--provider` or by URL.
+Use `recommend --also all` for combined discovery and `booking-check --also all`
+to compare offers for a picked restaurant. Extra course reads require
+`--next-batch --also-courses` on a combined run. Muse handles calendar actions.
+
+For optional offline food lookup, try `python3 tools/tabetai_cli.py food resolve --allow-draft --term 抹茶`. Draft relationships remain unverified.
 
 ## Limits and privacy
 

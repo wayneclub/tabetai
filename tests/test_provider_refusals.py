@@ -9,14 +9,15 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai import cli
-from tabetai.providers import browser_http, hotpepper, ikyu, tablecheck
-from tabetai.providers.cooldown import Cooldown
+from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport import browser_http
+from tabetai.providers.adapters import hotpepper, tablecheck
+from tabetai.providers.transport.cooldown import Cooldown
 
 HOTPEPPER = "https://www.hotpepper.jp/strJ000000001/"
 IKYU = "https://restaurant.ikyu.com/100001/"
@@ -95,7 +96,7 @@ class CurlRefusalTest(Offline):
             headers = Message()
             headers["Retry-After"] = "90"
             if answer.status_code >= 400:
-                raise HTTPError(request.full_url, answer.status_code, "", headers, None)
+                raise status_error(request.full_url, answer.status_code, "", headers)
             return FakeReply(answer.text.encode(), headers)
 
         for item in (patch.object(browser_http, "_get_curl_session", return_value=Session()),
@@ -202,3 +203,17 @@ class TableCheckReadTest(Offline):
         catalog = tablecheck.TableCheckCatalog(api_key="", web_fetch_fn=broken)
         with self.assertRaises(OSError):
             catalog.menus({"id": "demo"})
+
+
+class PrimaryDiscoveryTest(Offline):
+    def test_primary_discovery_receives_only_supported_preferences(self):
+        for name in ("ikyu", "tablecheck", "hotpepper", "tabelog"):
+            with self.subTest(name=name), TemporaryDirectory() as directory, \
+                 patch("tabetai.application.recommendation.candidates.discover_with_region",
+                       side_effect=ValueError("discovery reached")) as discover:
+                response = self.command("recommend", "--provider", name, "--area", "ginza", "--budget", "6000",
+                                 "--meal", "dinner", "--prefer", "private_room", "--out-dir", directory)
+                self.assertTrue(discover.called, response)
+                query = discover.call_args.args[1]
+                expected = (None, None, False) if name == "tabelog" else ("dinner", 6000, True)
+                self.assertEqual((query.meal, query.budget_max, query.private_room), expected)

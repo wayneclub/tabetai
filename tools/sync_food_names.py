@@ -1,4 +1,4 @@
-"""Compile lexical hints only from a food-understanding checkout."""
+"""Compile lexical hints only from the local draft topics."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -20,7 +20,7 @@ def compile_names(directory):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", type=Path)
+    parser.add_argument("checkout", type=Path, nargs="?", default=ROOT)
     args = parser.parse_args()
     names = compile_names(args.checkout / "src/tabetai/knowledge/drafts")
     out = ROOT / "src/tabetai/knowledge/food_names.json"

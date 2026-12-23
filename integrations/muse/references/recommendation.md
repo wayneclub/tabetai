@@ -46,8 +46,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 
 - `summaries.json` is `{"1": "…"}`, keyed by rank or name.
 - Check `missing_ranks` and `summary.translation.lint_warnings`. Fix or mention what remains.
-- The glossary hints cover common mistakes, not every term. Your translations are
-  saved in `~/workspace/tabetai-translations.json` and reused.
+- The glossary is partial. Translations are saved in `~/workspace/tabetai-translations.json` and reused.
 - Translate course names by meaning. They are often wordplay: たべごろ is "at its
   best", not "just enough". N品 is N道 and N名様 is N位 in Chinese.
 - Write summaries fully in the user's language (煮干 is 小魚乾). Mark a strength
@@ -59,9 +58,11 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 - Every card file exists. Fewer than five: say why, and never pad with another cuisine.
 - No string is still waiting for translation. Mention any remaining lint warning.
 - Say what was assumed or relaxed: people, time, rating floor, area or cuisine.
-- A photo is missing or a card looks wrong: run the generator again, never edit the HTML.
+- If a photo is missing or a card looks wrong, regenerate it. Never edit HTML.
 
 ## Cuisine
+
+Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy safety.
 
 - Similar cuisines stay separate: yakiniku, yakitori, Korean barbecue, gyutan and
   churrasco. Search the one the user asked for.

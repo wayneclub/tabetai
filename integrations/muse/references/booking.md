@@ -10,7 +10,7 @@ Japan time.
 |---|---|
 | Check a picked place, its seats or its menu | Check the place and the slot, Dietary check of the menu, Seat-only by default |
 | Collect details, log in, use points, confirm | Missing date, Details to collect, Guest or member, Card and payment, V points, The final confirmation |
-| Submit, success card, calendar, reminders | Submit, Success card, Calendar, Record and reminders |
+| Submit, success card, reminders | Submit, Success card, Record and reminders |
 | Wait for seats | Waiting list |
 | Change or cancel | Change a booking, Update everything else |
 | Points, visit history | Session sync, Points, Visit history |
@@ -160,23 +160,6 @@ may read a fresh code from the user's connected email and fill it in.
   50 per person and lunch 10, about 9 days after the visit. Leave it out for
   guests and places that are not eligible.
 
-## Calendar
-
-- `device.describe` shows whether the calendar is usable.
-- `calendar.events.create` takes `events_json`, a JSON array as a string. `start_date` and `end_date`
-  need an offset, such as `2027-02-01T19:00:00+09:00`. Add `timezone: Asia/Tokyo`.
-- Title is the restaurant name, location the address, `reminder_minutes: 1440`. The length is the known
-  dining limit, otherwise 2 hours.
-- Notes have one fact per line: number, party, course, total, cancellation deadline.
-- Success returns `calendar_name` and `events[].item_id`. Pass `calendar_added: true` and `calendar_name` to the card.
-- Save `calendar_added`, `calendar_source: device`, `calendar_name` and `calendar_id` in the local
-  record. The event id is never persisted.
-- To change or delete an event later, find it with `calendar.search` by restaurant name and visit
-  date (the old date after a change), with the booking number in its notes. If several match, ask.
-  Then use `calendar.events.update`, or `calendar.events.delete` with `targets_json`
-  `{"event_id": <item_id>}`.
-- After adding, name the calendar in chat.
-
 ## Record and reminders
 
 - `bookings add --booking-json <booking.json>` saves the booking in the user's Muse only.
@@ -223,7 +206,6 @@ may read a fresh code from the user's connected email and fill it in.
 - Change: `bookings update --booking-number <n> --booking-json <new.json>` and reschedule
   the reminder. Points are recalculated, so ask again before using them.
 - Cancel: `bookings update --booking-number <n> --status cancelled` and delete the reminder.
-- After a change, the new success card carries the calendar result.
 
 ## Session sync
 
@@ -256,11 +238,16 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Visit history
 
+- Check `history status` before offering personalization. If `may_offer` is false,
+  respect the recorded answer. Use `history consent --answer yes|no|later|revoke`
+  for an explicit decision. A one-time read cannot undo a refusal or withdrawal.
 - Offer once: 「要我看你以前去過的餐廳，之後推薦更準嗎？只在你自己的 Muse 裡分析，不上傳。」
   Without a yes, recommend from this conversation and do not ask again.
 - `history --consent --save-profile` keeps only a taste profile. `history --revoke`
   deletes it, and you confirm in one line.
-- On `consent_required`, `login_required` or `history_link_not_found`, stop and say
+- Use `history show` to explain the aggregate and `history exclude --cuisine ramen`
+  to correct a cuisine. Count only confirmed visits. Never infer meals from missing data.
+- On `consent_required`, `login_required`, `parse_warning` or `history_link_not_found`, stop and say
   why. Guest bookings have no history.
 - The profile adds a small ranking bonus. What the user asks for now comes first,
   then allergies and dislikes, then the profile. Keep suggesting new cuisines.
