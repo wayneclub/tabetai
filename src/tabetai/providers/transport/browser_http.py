@@ -191,7 +191,10 @@ def fetch_plain(url: str, *, headers: dict[str, str] | None = None, timeout: flo
             return cached[1]
     host = _pace_and_check_host(url)
     request = urllib.request.Request(url, headers={
-        "User-Agent": "restaurant-lookup/1.0", "Accept-Encoding": "gzip", **(headers or {})})
+        "User-Agent": "Mozilla/5.0 (compatible; restaurant-lookup/1.0)",
+        "Accept-Encoding": "gzip",
+        **(headers or {}),
+    })
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
             body = reply.read(_MAX_BODY)

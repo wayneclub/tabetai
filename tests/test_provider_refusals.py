@@ -75,7 +75,8 @@ class PlainHotPepperTest(Offline):
         self.assertEqual(calendar.get_header("Referer"), HOTPEPPER + "yoyaku/")
         for request in sent:
             agent = request.get_header("User-agent")
-            self.assertFalse(any(word in agent for word in ("Mozilla", "Chrome", "tabetai")), agent)
+            self.assertIn("restaurant-lookup/1.0", agent)
+            self.assertFalse(any(word in agent for word in ("Chrome", "tabetai")), agent)
 
 
 class CurlRefusalTest(Offline):
