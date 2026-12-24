@@ -386,3 +386,50 @@ class IkyuCliTest(unittest.TestCase):
         with self.assertRaises(Exception):
             cat_ref.detail("https://restaurant.ikyu.com/123456/")
         self.assertEqual(html_called, [])
+
+    def test_route_data_extracts_structured_reviews(self):
+        turbo = json.dumps([
+            {"_1": 2, "_3": 4},
+            "routes/$restaurantId",
+            {"_5": 6},
+            "routes/$restaurantId.reviews",
+            {"_5": 7},
+            "data",
+            {"_8": 9},
+            {"_10": 11},
+            "restaurant",
+            {"_12": 13},
+            "dehydratedState",
+            {"_14": 15},
+            "name", "Fixture Review Bistro",
+            "queries", [16],
+            {"_17": 18, "_19": 20},
+            "queryKey", [21, 22],
+            "state", {"_5": 23},
+            "reviews", {"_24": 25},
+            {"_8": 26},
+            "restaurantId", "123456",
+            {"_27": 28},
+            "reviews2", {"_29": 30},
+            "edges", [31],
+            {"_32": 33},
+            "node", {
+                "_34": 35, "_36": 37, "_38": 39, "_40": 41, "_42": 43,
+            },
+            "userComment", "Great lunch service.",
+            "userPostDate", "2026-11-27",
+            "planName", "Lunch Set",
+            "mealPeriod", "LUNCH",
+            "rating", {"_44": 45},
+            "totalValue", 4,
+        ])
+        parsed = ikyu.parse_route_data(turbo, "https://restaurant.ikyu.com/123456/")
+        self.assertEqual(parsed["name"], "Fixture Review Bistro")
+        self.assertEqual(len(parsed["reviews_recent"]), 1)
+        self.assertEqual(parsed["reviews_recent"][0], {
+            "rating": 4.0,
+            "excerpt": "Great lunch service.",
+            "visit": "2026-11-27",
+            "title": "Lunch Set",
+            "meal": "lunch",
+        })

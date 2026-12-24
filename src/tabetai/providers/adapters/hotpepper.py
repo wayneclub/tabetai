@@ -347,6 +347,18 @@ def _list_price(kind: str, card: str) -> str | None:
     return to.join(f"JPY {int(price):,}" if price else "" for price in (low, high))
 
 
+def parse_photo_slide(xml_text: str) -> list[str]:
+    """Extract high-resolution HTTPS photo URLs from Hot Pepper's store_photo_slide XML."""
+    photos: list[str] = []
+    seen: set[str] = set()
+    for match in re.finditer(r"<photo>\s*(https://imgfp\.hotp\.jp/[^<\s]+)\s*</photo>", xml_text or "", re.I):
+        url = match.group(1).strip()
+        if url not in seen:
+            seen.add(url)
+            photos.append(url)
+    return photos
+
+
 def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     """Parse shop cards from www.hotpepper.jp search / area listing HTML."""
     # Banner links wrap scripts, whose text is not a shop name.
@@ -920,7 +932,16 @@ class HotPepperCatalog:
         return info
 
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
-        info = self.detail(venue["url"], locale)
+        sid = venue.get("id") or hotpepper_id(venue.get("url"))
+        canon = canonical_url(sid or venue.get("url") or "")
+        if sid:
+            xml_url = f"{WEB_BASE}/s/flash/store_photo_slide/{sid[-2:]}/{sid}.xml"
+            raw, read = optional(lambda: self._web_fetch(xml_url, locale), "")
+            if read and raw:
+                photos = parse_photo_slide(raw)
+                if photos:
+                    return {"url": canon, "photos": photos}
+        info = self.detail(venue["url"], locale, with_menu=False)
         return {"url": info["url"], "photos": info.get("hero_photo_urls") or []}
 
 

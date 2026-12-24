@@ -382,6 +382,20 @@ class HotPepperCliTest(unittest.TestCase):
         self.assertEqual(info["seats"], "40席")
         self.assertEqual(len(info["reviews_recent"]), 1)
 
+    def test_gallery_uses_photo_slide_xml(self):
+        xml = (
+            "<photoSlide><items>"
+            "<item><photo>https://imgfp.hotp.jp/IMGH/95/28/P034409528/P034409528_480.jpg</photo></item>"
+            "<item><photo>https://imgfp.hotp.jp/IMGH/24/34/P047752434/P047752434_480.jpg</photo></item>"
+            "<item><photo>https://imgfp.hotp.jp/IMGH/95/28/P034409528/P034409528_480.jpg</photo></item>"
+            "</items></photoSlide>"
+        )
+        seen = []
+        cat = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale="tw": (seen.append(url) or xml))
+        out = cat.gallery({"id": "J000767291", "url": "https://www.hotpepper.jp/strJ000767291/"}, "tw")
+        self.assertEqual(seen, ["https://www.hotpepper.jp/s/flash/store_photo_slide/91/J000767291.xml"])
+        self.assertEqual(len(out["photos"]), 2)
+
     def test_calendar_parses_rtm_links_and_course_stock_by_time(self):
         # ajaxCalendar appends &RTM=1900 after RDT=YYYYMMDD when filtered by time.
         cal_html = (

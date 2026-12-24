@@ -380,10 +380,10 @@ def fetch_restaurants(input_data: dict, *, start: int = 0, end: int = 20) -> dic
 
 
 def fetch_route_data(restaurant_id: str) -> str:
-    """Fetch structured React Router route data instead of the full HTML page."""
+    """Fetch structured React Router route data (detail + reviews) instead of full HTML."""
     sess = browser_http.get_session(headless=True)
-    route = urllib.parse.quote("routes/$restaurantId,routes/$restaurantId.access", safe=",")
-    url = f"{BASE}/{restaurant_id}/access.data?_routes={route}"
+    route = urllib.parse.quote("routes/$restaurantId,routes/$restaurantId.reviews", safe=",")
+    url = f"{BASE}/{restaurant_id}/reviews.data?_routes={route}"
     status, text = sess.fetch_text(
         canonical_url(restaurant_id),
         url,
@@ -720,6 +720,52 @@ def _format_accesses(accesses) -> str | None:
     return " / ".join(parts) or None
 
 
+def _parse_route_reviews(decoded: dict, *, limit: int = 5) -> list[dict]:
+    """Extract recent structured reviews from routes/$restaurantId.reviews."""
+    route = decoded.get("routes/$restaurantId.reviews")
+    data = route.get("data") if isinstance(route, dict) else None
+    queries = ((data.get("dehydratedState") or {}).get("queries") or []) if isinstance(data, dict) else []
+    reviews: list[dict] = []
+    for query in queries:
+        if not isinstance(query, dict):
+            continue
+        qkey = query.get("queryKey")
+        if not (isinstance(qkey, list) and qkey and qkey[0] == "reviews"):
+            continue
+        edges = (
+            (((query.get("state") or {}).get("data") or {}).get("restaurant") or {})
+            .get("reviews2", {})
+            .get("edges")
+            or []
+        )
+        for edge in edges:
+            node = edge.get("node") if isinstance(edge, dict) else None
+            if not isinstance(node, dict):
+                continue
+            excerpt = _clean(node.get("userComment"))
+            if not excerpt:
+                continue
+            rating_obj = node.get("rating") if isinstance(node.get("rating"), dict) else {}
+            rating_val = rating_obj.get("totalValue")
+            try:
+                score = float(rating_val) if rating_val is not None else None
+            except (TypeError, ValueError):
+                score = None
+            item = {
+                "rating": score,
+                "excerpt": excerpt,
+                "visit": _clean(node.get("userPostDate")) or None,
+                "title": _clean(node.get("planName")) or None,
+            }
+            meal = str(node.get("mealPeriod") or "").lower()
+            if meal in ("lunch", "dinner"):
+                item["meal"] = meal
+            reviews.append(item)
+            if len(reviews) >= limit:
+                return reviews
+    return reviews
+
+
 def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
     """Parse structured routes/$restaurantId turbo-stream data into the detail schema."""
     vid = ikyu_id(url)
@@ -854,6 +900,9 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
 
     if notes := _clean(rest.get("notes")):
         info["house_rules"] = [notes]
+
+    if recent := _parse_route_reviews(decoded):
+        info["reviews_recent"] = recent
 
     return info
 
