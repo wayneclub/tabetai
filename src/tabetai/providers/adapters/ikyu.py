@@ -720,6 +720,44 @@ def _format_accesses(accesses) -> str | None:
     return " / ".join(parts) or None
 
 
+def _parse_route_menu(menus) -> list[dict]:
+    """Extract a-la-carte dishes from routes/$restaurantId menus.aLaCarte."""
+    if not isinstance(menus, dict):
+        return []
+    alacarte = menus.get("aLaCarte")
+    sections = alacarte.get("sections") if isinstance(alacarte, dict) else None
+    if not isinstance(sections, list):
+        return []
+    items: list[dict] = []
+    seen: set[tuple[str, int | None]] = set()
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        category = _clean(section.get("title")) or None
+        for entry in section.get("items") or []:
+            if not isinstance(entry, dict):
+                continue
+            name = _clean(entry.get("name"))
+            if not name:
+                continue
+            raw_price = entry.get("price")
+            try:
+                price = int(raw_price) if raw_price is not None and int(raw_price) > 0 else None
+            except (TypeError, ValueError):
+                price = None
+            key = (name, price)
+            if key in seen:
+                continue
+            seen.add(key)
+            item: dict = {"name": name, "price_jpy": price}
+            if desc := _clean(entry.get("description")):
+                item["desc"] = desc
+            if category:
+                item["category"] = category
+            items.append(item)
+    return items
+
+
 def _parse_route_reviews(decoded: dict, *, limit: int = 5) -> list[dict]:
     """Extract recent structured reviews from routes/$restaurantId.reviews."""
     route = decoded.get("routes/$restaurantId.reviews")
@@ -903,6 +941,9 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
 
     if recent := _parse_route_reviews(decoded):
         info["reviews_recent"] = recent
+
+    if menu_items := _parse_route_menu(rest.get("menus")):
+        info["menu"] = menu_items
 
     return info
 

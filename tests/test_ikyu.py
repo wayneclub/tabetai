@@ -433,3 +433,30 @@ class IkyuCliTest(unittest.TestCase):
             "title": "Lunch Set",
             "meal": "lunch",
         })
+
+    def test_route_data_extracts_alacarte_menu(self):
+        turbo = json.dumps([
+            {"_1": 2},
+            "routes/$restaurantId",
+            {"_3": 4},
+            "data",
+            {"_5": 6},
+            "restaurant",
+            {"_7": 8, "_9": 10},
+            "name", "Fixture Menu Bistro",
+            "menus", {"_11": 12},
+            "aLaCarte", {"_13": 14},
+            "sections", [15],
+            {"_16": 17, "_18": 19},
+            "title", "Main",
+            "items", [20, 21],
+            {"_7": 22, "_23": 24, "_25": 26},
+            {"_7": 22, "_23": 24, "_25": 26},
+            "Wagyu Steak",
+            "price", 4900,
+            "description", "200g",
+        ])
+        parsed = ikyu.parse_route_data(turbo, "https://restaurant.ikyu.com/123456/")
+        self.assertEqual(parsed["menu"], [
+            {"name": "Wagyu Steak", "price_jpy": 4900, "desc": "200g", "category": "Main"}
+        ])
