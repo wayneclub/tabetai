@@ -218,8 +218,8 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
         value = 0.8 * fit + 0.2 * value
     # value is not cheapest-wins: price advantage 70% + Bayesian rating quality 30%
     if evidence and not evidence.get("rating") and not args.budget:
-        # Without a rating, low price alone does not prove value.
-        value = min(value, 0.5)
+        # Low price alone does not prove value, so it counts half. A ceiling would tie whole platforms.
+        value = min(value, 0.5 + (value - 0.5) / 2)
     parts["price_value"] = _clamp01(0.7 * value + 0.3 * parts["bayes_rating"])
     # Between platforms only `from_place_m` compares. The metres in a Tabelog label lead to any station.
     d = r.get("from_place_m") if r.get("reputation") else _dist(r)

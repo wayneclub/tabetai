@@ -8,7 +8,7 @@ the result with these and never change it.
 | Part | Weight | Calculation |
 | --- | --- | --- |
 | Weighted rating | 35% | `v/(v+100)*R + 100/(v+100)*C`; v reviews, R rating, C pool mean. Few reviews move toward the mean |
-| Value | 20% | 70% price advantage, 30% rating quality. Not "cheapest wins" |
+| Value | 20% | 70% price advantage, 30% rating quality. Not "cheapest wins". In a mixed search without a budget, a low price counts half for a place without a rating |
 | Review count | 10% | Log scale, so large places do not dominate |
 | Sampled reviews | 10% | Mean of sampled ratings; 0.5 when unavailable |
 | Bookable slot | 5% | Requested slot 1.0, other slots 0.4, unknown 0.5 |

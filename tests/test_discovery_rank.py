@@ -49,7 +49,7 @@ class DiscoveryRankTest(TestCase):
         result=diversify(rows,lambda r:r,lambda r:70,lambda r:0,3)
         self.assertIs(result[1],rows[2])
 
-    def test_unrated_cheap_place_cannot_win_value_bonus_without_budget(self):
+    def test_low_price_counts_half_without_a_rating(self):
         from argparse import Namespace
         from tabetai.domain.ranking import _score_parts
 
@@ -61,8 +61,22 @@ class DiscoveryRankTest(TestCase):
         args = Namespace(meal="lunch", time="12:00", budget=None, genre=None)
         unrated_parts = _score_parts(cheap_unrated, args, ctx=ctx)
         rated_parts = _score_parts(cheap_rated, args, ctx=ctx)
-        self.assertAlmostEqual(unrated_parts["price_value"], 0.7 * 0.5 + 0.3 * 0.4, places=6)
+        self.assertAlmostEqual(unrated_parts["price_value"], 0.7 * 0.75 + 0.3 * 0.4, places=6)
         self.assertGreater(rated_parts["price_value"], unrated_parts["price_value"])
         # Explicit budget still scores budget fit normally.
         budget_parts = _score_parts(cheap_unrated, Namespace(meal="lunch", time="12:00", budget=2000, genre=None), ctx=ctx)
         self.assertGreater(budget_parts["price_value"], unrated_parts["price_value"])
+
+    def test_unrated_places_still_differ_by_price(self):
+        from argparse import Namespace
+        from tabetai.domain.ranking import _score_parts
+
+        # A shared ceiling gave whole platforms one score, so their pages, and ratings, were never read.
+        prices = [1000, 2000, 5000, 9000]
+        rows = [dict(provider="unrated_src", unrated=True, budget_lunch_low=p) for p in prices]
+        reputation(rows, "rated_src")
+        args = Namespace(meal="lunch", time="12:00", budget=None, genre=None)
+        values = [_score_parts(r, args, ctx={"prices": prices, "price_median": 5000})["price_value"] for r in rows]
+        self.assertEqual(values, sorted(set(values), reverse=True))
+        # A high price keeps its full cost: only the advantage is halved.
+        self.assertAlmostEqual(values[-1], 0.7 * 0.25 + 0.3 * 0.4, places=6)
