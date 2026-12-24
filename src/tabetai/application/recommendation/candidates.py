@@ -8,6 +8,7 @@ from typing import Callable
 from tabetai.application.dietary import built_around
 from tabetai.application.recommendation.plan import plan_recommendation
 from tabetai.application.search.discovery import candidate_pool, classify_slot, preview
+from tabetai.application.integration.combined import SHORT_LIST_S
 from tabetai.application.search.regional import (
     discover_with_region,
     likely_rows,
@@ -34,10 +35,12 @@ from tabetai.domain.signals import (
     _quality_tags,
     _raw_penalty,
 )
+from tabetai.domain.venue import distance_m
 from tabetai.localization.i18n import _lang
 from tabetai.ports.catalog import Catalog, SearchQuery
 
 from .plan import RecommendationPlan, Run
+from .reading import Reader
 
 
 SLOT_PROBES = 2  # places elsewhere whose requested time is checked before the final order
@@ -54,7 +57,8 @@ class Candidates:
     regional: dict | None
     direction: object
     ctx: dict
-    speculative: dict
+    reader: Reader
+    learn: Callable
     watch_pool: list
     combined: bool
     ranks_ten: bool
@@ -154,6 +158,7 @@ def discover(run: Run):
     unread = []
     requested_meal = meal if args.meal or args.time else None
     speculative = {}
+    reader = Reader(run, plan, combined=combined, requested_meal=requested_meal, details=speculative)
     lookup = getattr(catalog, "prefetch_detail", None)
 
     def start_details(intent, rows):
@@ -301,10 +306,12 @@ def discover(run: Run):
         threshold, reviews_threshold = base_rating, base_reviews
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
     ctx = _score_ctx(pool_all, meal)
+    compared = []  # every place that competed, for as long as this choice lasts
+    lists_at_choice = {}  # a list that came after the choice reads "ok" later on, so it is noted here
 
     # no-raw: penalize raw-focused places in the first sort (even high-rated sushi
     # does not enter candidates first) and widen the pool so cooked places fill in
-    def list_rank(r):
+    def list_rank(r, ctx=ctx):
         return -(
             _score(r, args, ctx=ctx)
             - _raw_penalty(r, None, None, args)[0]
@@ -364,31 +371,81 @@ def discover(run: Run):
     def mix(rows):
         if not others or chosen or rating_floor is not None or reviews_floor is not None:
             return rows
-        extra = others.new_places(pool_all + regional_rows, skipped, short=True)
-        extra = [
-            r
-            for r in extra
-            if not built_around(r, args)
-            and meal_compatible(r, requested_meal)
-            and (combined or not args.genre or cuisine_match(r))
-        ]
+
+        def tier(r):
+            return plan.budget_rank(r), not cuisine_match(r), bool(args.date and not matches_slot(r))
+
+        def gathered():
+            """Everything that competes with the lists that have arrived, and the prices to compare."""
+            extra = [
+                r
+                for r in others.new_places(pool_all + regional_rows, skipped)
+                if not built_around(r, args)
+                and meal_compatible(r, requested_meal)
+                and (combined or not args.genre or cuisine_match(r))
+            ]
+            if combined:
+                # The same label settles the cuisine on every platform.
+                for r in extra:
+                    r["category_unclear"] = not (direction and direction.matches(r))
+            places = [dict(r) for r in rows] + extra
+            reputation(places, primary_name, others.scales)
+            # Share the comparison price distribution while keeping the original score context intact.
+            prices = {k: v for k, v in _score_ctx(places, meal).items() if k in ("prices", "price_median")}
+            return places, extra, prices
+
+        def start_certain(missing):
+            """Read the pages of places that stay chosen even if every list still to come is a strong one."""
+            places, extra, prices = gathered()
+            if not extra:
+                return
+            shared = {**ctx, **prices}
+            best = max(-list_rank(r, shared) for r in extra)
+            rivals = [
+                {"rival": True, "url": f"{name}/{n}", "reputation": {"source": name}}
+                for name in missing
+                for n in range(args.limit)
+            ]
+            order = diversify(
+                places + rivals,
+                lambda r: r,
+                lambda r: best if r.get("rival") else -list_rank(r, shared),
+                lambda r: (0, False, False) if r.get("rival") else tier(r),
+                args.limit,
+            )
+            for r in order[: args.limit]:
+                if not r.get("rival"):
+                    reader.start(r)
+
+        # The host flow starts its own reads, and other orders are not settled by this score alone.
+        guess = not combined and not selector and plan.shortlist and ayce_mode == "any"
+        others.arrived(SHORT_LIST_S, meanwhile=start_certain if guess else None)
+        lists_at_choice.update(others.report())
+        places, extra, prices = gathered()
         if not extra:
             return rows
-        if combined:
-            # The same label settles the cuisine on every platform.
-            for r in extra:
-                r["category_unclear"] = not (direction and direction.matches(r))
-        candidates = [dict(r) for r in rows] + sorted(extra, key=lambda r: not r.get("hero_photo_url"))
-        reputation(candidates, primary_name, others.scales)
-        # Share the comparison price distribution while keeping the original score context intact.
-        ctx.update({k: v for k, v in _score_ctx(candidates, meal).items() if k in ("prices", "price_median")})
-        return diversify(
-            candidates,
-            lambda r: r,
-            lambda r: -list_rank(r),
-            lambda r: (plan.budget_rank(r), not cuisine_match(r), bool(args.date and not matches_slot(r))),
-            max(plan.candidate_count, args.limit + 2),
-        )
+        ctx.update(prices)
+        compared[:] = places
+        # Spares come from the rest, so that is ranked too. The host flow reads its rest in list order.
+        ranked = args.limit + 2 if combined else len(places)
+        order = diversify(places, lambda r: r, lambda r: -list_rank(r), tier, max(plan.candidate_count, ranked))
+        if guess:
+            reader.keep_only({r["url"] for r in order[: plan.candidate_count]})
+        return order
+
+    def learn(read):
+        """Let a rating or position that only the page shows count.
+
+        Ratings are measured against the places first compared. Every platform's page has a position."""
+        found = False
+        for row, info in read:
+            if compared and others.near:
+                row["from_place_m"] = distance_m(others.near, info.get("geo") or row.get("geo"))
+            if row.get("unrated") and not row.get("source_rating") and info.get("rating") and info.get("reviews"):
+                row.update(source_rating=info["rating"], source_reviews=info["reviews"])
+                found = True
+        if found and compared:
+            reputation(compared, primary_name, others.scales)
 
     selection_time = 0.0
     if direction:
@@ -462,6 +519,7 @@ def discover(run: Run):
                     lambda row: lookup(row, args.locale),
                     getattr(args, "prefetch_limit", 4) if lookup else 0,
                 )
+                reader.details = speculative
                 regional["prefetch"] = {"started": started, "matched": len(speculative)}
                 selection_time = time.monotonic() - start
         else:
@@ -622,6 +680,8 @@ def discover(run: Run):
         if shortlist
         else "enriched_candidate_rank",
     }
+    if lists_at_choice:
+        summary["discovery"]["lists_at_choice"] = lists_at_choice
     if callable(getattr(catalog, "discovery_filters", None)):
         summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
 
@@ -635,7 +695,8 @@ def discover(run: Run):
         regional=regional,
         direction=direction,
         ctx=ctx,
-        speculative=speculative,
+        reader=reader,
+        learn=learn,
         watch_pool=watch_pool,
         combined=combined,
         ranks_ten=ranks_ten,

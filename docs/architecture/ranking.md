@@ -37,14 +37,28 @@ and the user set no minimum rating or review count.
 1. `reputation` replaces the weighted rating and review count. Quality is the mean of two
    parts: the place's percentile within its own platform's list, and where its rating lies in
    that platform's `rating_scale` (`providers/profiles.py`). Percentile alone would call half
-   of an already good list poor. Both are pulled toward 0.5 by `v/(v+100)`, the percentile also
-   by lists with fewer than eight ratings. A platform without a scale uses the percentile
-   alone. No rating is 0.4 (`UNRATED`), slightly below the middle. The other parts keep
+   of an already good list poor. Both are pulled toward 0.5 by few reviews, the percentile also
+   by lists with fewer than eight ratings. Review counts are measured against the median of the same
+   platform's list, because a usual place has hundreds on one platform and a few on another. The
+   median, within 20 to 100, is also how many reviews make half of a rating count. A platform without a scale uses the percentile
+   alone. No rating is 0.4 (`UNRATED`), slightly below the middle. Sampled reviews are neutral, since only one platform
+   supplies them. Distance counts only when the user named a station that has its own position
+   (`exact_point`). It is then measured from there with the position on each platform's page, for the
+   places whose pages were read. For a district it is neutral for all. The other parts keep
    their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.
 2. Budget, cuisine and the requested time come first, as tiers. Score never crosses a tier.
 3. `diversify` fills the cards one at a time. Each card already taken costs the next one from
    the same platform 6 points (at most 18) and from the same cuisine 4 (at most 8). A clearly
-   better place still wins, so five cards may all come from one platform.
+   better place still wins, so five cards may all come from one platform. The words of each
+   platform for one cuisine count as one (`domain/cuisines.py`).
+4. `tie_key` settles equal scores: more known facts first (rating, price, photo), then a hash of
+   the name. Provider order, arrival order and list position never decide. A list may start with
+   an advertisement.
+5. A rating or position that only the restaurant's page shows counts once the page is read. It is measured
+   against the places that were first compared, so the scale of the others stays the same.
+
+A matched page elsewhere adds its own rating and review count to `also_on` and the card. It is a second
+opinion under its own name, never averaged in. No platform has a reserved card, a turn or a bonus.
 
 Other platforms list no seats. With a date, an ordinary run checks the time of the best two
 (`SLOT_PROBES`) next to the detail pages. A confirmed one competes with the Tabelog places that

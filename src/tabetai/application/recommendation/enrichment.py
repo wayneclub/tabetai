@@ -60,12 +60,12 @@ def enrich(run: Run, candidates: Candidates):
     first_rank = run.first_rank
     prepare_photos = run.prepare_photos
     plan = candidates.plan
-    shortlist, meal = plan.shortlist, plan.meal
+    meal = plan.meal
     pool, unread = candidates.pool, candidates.unread
     combined, ranks_ten = candidates.combined, candidates.ranks_ten
     requested_meal, ayce_mode = candidates.requested_meal, candidates.ayce_mode
     direction, regional = candidates.direction, candidates.regional
-    speculative, ctx = candidates.speculative, candidates.ctx
+    ctx = candidates.ctx
     read_slots, matches_slot = candidates.read_slots, candidates.matches_slot
     cuisine_match, quality_band = candidates.cuisine_match, candidates.quality_band
     selection_time, combined_reply = candidates.selection_time, None
@@ -84,56 +84,10 @@ def enrich(run: Run, candidates: Candidates):
     # The leading places are nearly always chosen. A spare gets photos once it is.
     leading = {r["url"] for r in pool[: args.limit]}
 
-    # Menus on a page already in the user's language need no host translation,
-    # so they load while the host decides. A meal filter needs them up front.
-    # Diet evidence also comes from the menu.
-    menus_can_wait = (
-        combined
-        and not requested_meal
-        and not plan.menu_required
-        and _lang(args) in {"tw": ("zh-TW", "zh-CN"), "en": ("en",)}.get(args.locale, ())
-    )
-
-    causes = {}
-
-    def _enrich(r):
-        try:
-            if shortlist:
-                future = speculative.get(r["url"])
-                detail = future.result() if future else None
-                reuse = {"detail": detail} if detail is not None else {}
-                if menus_can_wait and not r.get("category_unclear"):
-                    reuse["defer_courses"] = True
-                photos_now = None if combined and r["url"] not in leading else early_photos
-                info = catalog.enrich_shortlist(r, args.locale, on_photos=photos_now, **reuse)
-                if not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
-                    # All online courses are already present. Do not request
-                    # a separate a-la-carte menu just to decorate these cards.
-                    info = {
-                        **info,
-                        "_menus_deferred": False,
-                        "menu_status": "loaded",
-                        "menu_scope": "online_courses",
-                    }
-                elif not menus_can_wait or r.get("category_unclear"):
-                    info = {
-                        **info,
-                        **catalog.menus(r, args.locale, info),
-                        "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu",
-                    }
-                if photos_now:
-                    photos_now(card_photos(info, r.get("photo_url")))
-                return info
-            phased = getattr(catalog, "enrich_for_ranking", None)
-            if callable(phased) and callable(getattr(catalog, "menus", None)):
-                info = phased(r, args.locale)
-                if info.get("_menus_deferred") and not plan.can_defer_menu(r, info):
-                    info = {**info, **catalog.menus(r, args.locale, info)}
-                return info
-            return catalog.enrich(r, args.locale, include_gallery=False)
-        except Exception as error:
-            causes[r["url"]] = error
-            return {"_enrich_failed": True}
+    reader = candidates.reader
+    reader.on_photos = early_photos
+    reader.photos_for = lambda row: not combined or row["url"] in leading
+    causes, menus_can_wait, _enrich = reader.causes, reader.menus_can_wait, reader.read
 
     def _remaining(r, info):
         """Course and menu pages that load while the host decides."""
@@ -254,6 +208,7 @@ def enrich(run: Run, candidates: Candidates):
             for r, _ in read:
                 candidates.confirmed_days(r, max(0, deadline - time.monotonic()))
         candidate_count += len(read)
+        candidates.learn(read)
         for r, info in read:
             if direction and not meal_compatible(r, requested_meal, info):
                 continue
@@ -270,6 +225,7 @@ def enrich(run: Run, candidates: Candidates):
                 # The next places fill the cards that a repeated restaurant would have taken.
                 spare = _read_spares(found - len(enriched), tried, failed)
                 candidate_count += len(spare)
+                candidates.learn(spare)
                 enriched = distinct(
                     enriched + [_assess(r, info) for r, info in spare
                      if not direction or meal_compatible(r, requested_meal, info)],

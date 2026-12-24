@@ -69,10 +69,15 @@ def main():
         from tabetai.providers.transport.cooldown import failure
         print(json.dumps(failure(error), ensure_ascii=False))
         sys.exit(1)
-    if sys.argv[1:2] == ["recommend"] and _value(sys.argv, "--muse-assist"):
+    if sys.argv[1:2] == ["recommend"] and not {"-h", "--help"} & set(sys.argv):
         # Handshakes for the first lists overlap loading the application.
-        from tabetai.providers.transport.http import client
-        client.warm("tabelog.com", 5)
+        beside, provider = _value(sys.argv, "--also"), _value(sys.argv, "--provider") or "tabelog"
+        if _value(sys.argv, "--muse-assist") or beside and provider == "tabelog":
+            from tabetai.providers.transport.http import client
+            client.warm("tabelog.com", 5)
+        if beside:
+            from tabetai.providers.transport.keepalive import warm_sellers
+            warm_sellers(provider)
     from tabetai.cli import main as full
     full()
 

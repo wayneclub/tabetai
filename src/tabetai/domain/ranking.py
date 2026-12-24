@@ -202,8 +202,7 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     parts["recent_reviews"] = _clamp01((sum(recent)/len(recent) - 2.5) / 2) if recent else 0.5
     if evidence := r.get("reputation"):
         parts.update(bayes_rating=evidence["quality"], reviews_log=evidence["volume"])
-        if r.get("unrated"):
-            parts["recent_reviews"] = 0.5
+        parts["recent_reviews"] = 0.5  # sampled on one platform only, so it cannot compare them
     p = price if price is not None else _meal_budget_low(r, _query_meal(args))
     prices = ctx.get("prices") or []
     if p and prices:
@@ -219,7 +218,8 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
         value = 0.8 * fit + 0.2 * value
     # value is not cheapest-wins: price advantage 70% + Bayesian rating quality 30%
     parts["price_value"] = _clamp01(0.7 * value + 0.3 * parts["bayes_rating"])
-    d = _dist(r)
+    # Between platforms only `from_place_m` compares. The metres in a Tabelog label lead to any station.
+    d = r.get("from_place_m") if r.get("reputation") else _dist(r)
     parts["distance"] = math.exp(-max(1, round(d/80)) / 10) if d is not None else 0.5
     times = r.get("available_times") or []
         # unknown availability (pool filler / no online booking yet) gets a

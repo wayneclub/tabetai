@@ -27,7 +27,7 @@ WITH_DETAIL = {
     "menus",
     "courses",
     "recommendation_photos",
-}  # other providers return these with the detail page
+}  # other providers return these with the detail page, unless `menus_apart`
 SHORT_LIST_S = 2.0
 ALONE_S = 5.0
 MOST_PAGES = 10  # of one provider's list, for one search
@@ -91,8 +91,10 @@ def distinct(items, *, prefer=None, shown=()):
 
 
 class OtherSources:
-    def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, page_gap=PAGE_GAP_S):
+    def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
+                 page_gap=PAGE_GAP_S):
         self._shown, self.scales = list(shown), dict(scales or {})
+        self.near = near  # the spot the user named, or None for a district
         self._catalogs, self._states, self._skip, self._gap = (
             catalogs,
             dict(states or {}),
@@ -139,14 +141,24 @@ class OtherSources:
                 self._states[name] = state
             self._changed.notify_all()
 
-    def arrived(self, seconds):
-        """Wait until `seconds` after the start for every provider. True when any place was found."""
-        with self._changed:
-            self._changed.wait_for(
-                lambda: len(self._rows) == len(self._catalogs),
-                max(0, self._started + seconds - time.monotonic()),
-            )
-            return any(self._rows.values())
+    def arrived(self, seconds, meanwhile=None):
+        """Wait until `seconds` after the start for every provider. True when any place was found.
+
+        `meanwhile(missing)` runs before the wait and after each arrival, with the providers still
+        to come, so the caller can use the time."""
+        deadline, answered = self._started + seconds, -1
+        while True:
+            with self._changed:
+                self._changed.wait_for(
+                    lambda: len(self._rows) == len(self._catalogs)
+                    or meanwhile and len(self._rows) != answered,
+                    max(0, deadline - time.monotonic()),
+                )
+                missing = [name for name in self._catalogs if name not in self._rows]
+                if not missing or not meanwhile or time.monotonic() >= deadline:
+                    return any(self._rows.values())
+                answered = len(self._rows)
+            meanwhile(missing)
 
     def fallback(self, primary, error):
         """Give the other sources a longer deadline if the primary fails."""
@@ -179,11 +191,8 @@ class OtherSources:
     def _listed(self):
         return (row for _, rows in self._snapshot() for row in rows)
 
-    def new_places(self, listed, skip=(), *, short=False, limit=None):
+    def new_places(self, listed, skip=(), *, limit=None):
         """Restaurants that are not in `listed` and were not shown before."""
-        if short:
-            self.arrived(SHORT_LIST_S)
-
         seen = set(skip)
         seen.update(r.get("url") for r in listed)
         new = []
@@ -267,7 +276,7 @@ class Routed:
             other = self._others.get(row.get("provider"))
             if other is None:
                 return main(row, *args, **kwargs)
-            if name in WITH_DETAIL:
+            if name in WITH_DETAIL and not (name == "menus" and getattr(other, "menus_apart", False)):
                 return {}
             if name == "availability_slots" and not getattr(other, "lists_times", True):
                 raise ValueError("This provider shows open days, not times")
@@ -276,6 +285,9 @@ class Routed:
             except Exception as error:
                 if self._sources:
                     self._sources.note(row["provider"], error)
+                if name == "menus" and _state(error) not in ("refused", "paused"):
+                    failed = (args[1] if len(args) > 1 else {}).get("read_failed", ())
+                    return {"_menus_deferred": False, "read_failed": [*failed, "menu"]}  # the rest stands
                 raise
             if name.startswith("enrich") and not (found.get("courses") or found.get("available_times")):
                 found = {**found, "online_booking": None}  # a page there is not proof that it takes bookings

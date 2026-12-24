@@ -25,7 +25,10 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.tablecheck_terms import terms
 from tabetai.providers.geography.places import CAPITALS, PLACES, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
+from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.cooldown import optional, refusal
+
+keepalive.install()
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"

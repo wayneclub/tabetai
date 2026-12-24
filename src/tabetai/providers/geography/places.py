@@ -362,6 +362,17 @@ def _spelled(text, path):
     return None
 
 
+def exact_point(area):
+    """The position when the user named a station, or None. A district has no such point.
+
+    A station that only stands for its district (祇園四条駅 for 祇園) is not exact either."""
+    text = (area or "").strip()
+    place = locate(text) if _STATION.search(text) else None
+    if not place or place.near or not place.point or _STATION.sub("", text) != _STATION.sub("", place.name):
+        return None
+    return dict(zip(("lat", "lng"), place.point))
+
+
 def locate(area):
     """One place for a name in any language, or None for a prefecture or an unknown name."""
     path = "/".join((area_path(area) or "").split("/")[:3])  # a station page adds a fourth part

@@ -1,0 +1,140 @@
+"""Let ``urllib.request.urlopen`` reuse HTTPS connections in this process.
+
+urllib closes the connection after every answer, so each page of a restaurant paid for a new
+handshake. Pacing, refusals and caching stay with the callers. Only GET reuses a connection:
+a request that changes something must never be sent twice. Proxies keep urllib's own handling.
+"""
+
+import atexit
+import io
+import ssl
+import threading
+import urllib.request
+from collections import defaultdict, deque
+from concurrent.futures import Future
+from functools import lru_cache
+from http.client import HTTPSConnection
+from urllib.error import URLError
+from urllib.response import addinfourl
+
+from tabetai.providers.profiles import PROFILES
+from tabetai.providers.transport.cooldown import Cooldown
+
+MOST_BYTES = 32 * 1024 * 1024  # callers set their own, lower limits
+HANDSHAKE_S = 3.0  # how long a request waits for a connection that is already being opened
+
+
+@lru_cache(maxsize=1)
+def _context():
+    return ssl.create_default_context()
+
+
+class Pool:
+    """Idle connections by host. One still being opened counts, so its request does not open another."""
+
+    def __init__(self, connect=HTTPSConnection):
+        self._connect, self._idle, self._lock = connect, defaultdict(deque), threading.Lock()
+
+    def new(self, host, timeout):
+        return self._connect(host, timeout=timeout, context=_context())
+
+    def take(self, host):
+        with self._lock:
+            waiting = self._idle[host].popleft() if self._idle[host] else None
+        try:
+            return waiting.result(HANDSHAKE_S) if waiting else None
+        except (OSError, TimeoutError):
+            return None  # the request opens its own and reports the error
+
+    def give(self, host, connection):
+        ready = Future()
+        ready.set_result(connection)
+        with self._lock:
+            self._idle[host].append(ready)
+
+    def warm(self, host):
+        """Open one connection in the background. This sends no request."""
+        if urllib.request.getproxies().get("https") and not urllib.request.proxy_bypass(host):
+            return
+        ready = Future()
+        with self._lock:
+            self._idle[host].append(ready)
+
+        def connect():
+            try:
+                connection = self.new(host, HANDSHAKE_S)
+                connection.connect()
+                ready.set_result(connection)
+            except Exception as error:
+                ready.set_exception(error)
+
+        threading.Thread(target=connect, daemon=True).start()
+
+    def close(self):
+        with self._lock:
+            idle = [ready for waiting in self._idle.values() for ready in waiting]
+            self._idle.clear()
+        for ready in idle:
+            if ready.done() and not ready.exception():
+                ready.result().close()
+
+
+class _Handler(urllib.request.HTTPSHandler):
+    def __init__(self, pool):
+        super().__init__()
+        self._pool = pool
+
+    def https_open(self, request):
+        if request.get_method() != "GET" or request._tunnel_host:
+            return super().https_open(request)
+        host = request.host
+        connection = self._pool.take(host)
+        if connection:
+            try:
+                return self._send(connection, request)
+            except ConnectionError:
+                pass  # the server may close an idle connection at any time
+        try:
+            return self._send(self._pool.new(host, request.timeout), request)
+        except TimeoutError:
+            raise
+        except OSError as error:
+            raise URLError(error) from error
+
+    def _send(self, connection, request):
+        try:
+            if connection.sock:
+                connection.sock.settimeout(request.timeout)
+            connection.request("GET", request.selector, headers={**request.unredirected_hdrs, **request.headers})
+            reply = connection.getresponse()
+            body = reply.read(MOST_BYTES)
+        except BaseException:
+            connection.close()
+            raise
+        if reply.will_close or not reply.isclosed():
+            connection.close()
+        else:
+            self._pool.give(request.host, connection)
+        answer = addinfourl(io.BytesIO(body), reply.headers, request.full_url, reply.status)
+        answer.msg = reply.reason
+        return answer
+
+
+_pool = Pool()
+atexit.register(_pool.close)
+
+
+def warm_sellers(primary, pool=_pool):
+    """Open the connections that the lists beside `primary` use, except to a provider that asked us to stop."""
+    for profile in PROFILES:
+        if profile.joins and profile.name != primary:
+            pause = Cooldown(profile.name)
+            if not pause.remaining() and not pause.refused():
+                for host in profile.connects:
+                    pool.warm(host)
+
+
+@lru_cache(maxsize=1)
+def install():
+    """Make later `urlopen` calls reuse connections. Repeating it changes nothing."""
+    urllib.request.install_opener(urllib.request.build_opener(_Handler(_pool)))

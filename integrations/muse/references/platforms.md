@@ -15,7 +15,7 @@ what to say about them, and how to book a place there.
 |---|---|
 | `provider` | Where this place was found |
 | `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. `source_rating` is the other platform's own rating: name that platform |
-| `also_on` | Pages of the same restaurant on other platforms, already matched |
+| `also_on` | Pages of the same restaurant on other platforms, already matched, with that platform's own `rating` and `reviews` when known. Name the platform and never average them |
 | `elsewhere` | Up to three places found only on another platform |
 | `venue` | Sourced facts, seller offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
 | `sources` | One state per platform |

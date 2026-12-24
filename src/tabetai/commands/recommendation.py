@@ -8,6 +8,7 @@ from pathlib import Path
 from tabetai.providers.transport.errors import status_error
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
+from tabetai.providers.geography.places import exact_point
 from tabetai.providers.transport.cooldown import failure
 
 
@@ -98,6 +99,7 @@ def _run_recommend(options):
             skip=getattr(options, "skip_urls", ()),
             shown=getattr(options, "shown_places", ()),
             scales=registry.rating_scales(),
+            near=exact_point(options.area),
         )
         catalog = Routed(catalog, catalogs, others)
     exchange = Exchange(directory) if directory else None

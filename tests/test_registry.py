@@ -115,6 +115,7 @@ class ExtensionTest(TestCase):
     def test_broken_optional_catalog_does_not_abort_discovery(self):
         with patch.dict(registry._PROVIDERS, {n: registry.resolve(n) for n in URLS}, clear=True), \
              patch.object(registry.Cooldown, "remaining", return_value=0), \
+             patch.object(registry.Cooldown, "refused", return_value=False), \
              patch.object(registry.Provider, "catalog", side_effect=[ValueError("config"), "b", "c"]):
             catalogs, states = registry.beside("tabelog")
         self.assertEqual(states, {"tablecheck": "failed"})

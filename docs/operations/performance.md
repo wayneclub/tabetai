@@ -624,3 +624,48 @@ every run under this load. The two-second target is not met. Provider response
 alone was about 0.7 s for a list and 0.35 s for a detail page. No Muse inference
 was timed: the CLI still returns HTTP 402. Reproduce with
 `python3 tools/benchmark_muse_assist.py --area Ueno --genre shabu --delay 2 --out <new-directory>`.
+
+## Mixed search across platforms: 2026-12-23
+
+What `recommend --also all` does now: it opens the connections of the other platforms while the
+program loads, reuses them, reads pages of certain places during the wait for the lists, and
+leaves Hot Pepper's separate dish page until it is needed. The 2 s limit for the lists is unchanged.
+[Multi-provider search](../architecture/multi-provider-search.md) describes the rules.
+
+### Measured
+
+One paired run on one machine, cold processes, no cache, version order alternating, 3 s between
+searches. It was planned for ten areas and stopped after eight pairs, when Ikyu answered 403 to a
+page read of the old version in Sakae. No live search followed. The two Fukuoka areas have no paired result.
+
+| Eight pairs | Before | After |
+| --- | ---: | ---: |
+| Mean, s | 3.667 | 3.141 |
+| Median, s | 3.516 | 3.146 |
+| Slowest of eight, s | 4.707 | 3.967 |
+| Requests | 91 | 103 |
+| Platforms per five | 2.88 | 3.25 |
+| Cuisines per five | 4.88 | 5.00 |
+| Cards from Hot Pepper | 0 of 40 | 6 of 40 |
+
+The ranking changed after this run: review counts and distance now compare between platforms, as in
+[Ranking](../architecture/ranking.md#several-platforms). It has only been replayed on recorded pages, where
+an Ikyu place led one of ten areas instead of none. 15 pages of new winners were not on record, so
+that replay says nothing about speed or requests.
+
+Seven of the eight areas were faster. Without the pair that met the 403, the means are 3.604 and
+3.240 s. Eight pairs cannot support a p95. The extra requests are mostly the shop and course pages
+of Hot Pepper winners. Four pages were read ahead for nothing.
+
+A replay of recorded pages for all ten areas compared list limits. At 2 s no list was late. At
+1.75 s one was, at 1.5 s four and at 1.25 s ten, each time with places lost, so the limit stayed.
+
+### Reproduce
+
+`tools/benchmark_mixed.py` runs two source trees in turn and stops at a refusal. `--mode record`
+and `--mode replay` use recorded pages. `tools/mixed_trace.py` records the stages from outside, so
+the package holds no tracing code. Keep recordings out of Git.
+
+```sh
+python3 tools/benchmark_mixed.py --out <new-directory> --src before=<old-src> --src after=src --mode live
+```

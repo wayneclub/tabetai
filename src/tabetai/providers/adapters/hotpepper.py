@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
 from tabetai.domain.values import clean_html as _clean
-from tabetai.domain.values import large_party_feedback
+from tabetai.domain.values import budget_low, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.hotpepper_terms import terms
@@ -337,6 +337,15 @@ def parse_course_stock(page: str) -> dict:
     }
 
 
+def _list_price(kind: str, card: str) -> str | None:
+    """A card's own usual spend for a meal, 3001～4000円, in the wording every list shares."""
+    found = re.search(rf'<p[^>]+class="{kind}"[^>]*>([^<]*)</p>', card)
+    low, to, high = re.sub(r"[円,\s]", "", found.group(1)).replace("〜", "～").partition("～") if found else ("", "", "")
+    if not re.fullmatch(r"\d*", low + high) or not int(low or high or 0):
+        return None
+    return to.join(f"JPY {int(price):,}" if price else "" for price in (low, high))
+
+
 def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     """Parse shop cards from www.hotpepper.jp search / area listing HTML."""
     # Banner links wrap scripts, whose text is not a shop name.
@@ -369,6 +378,11 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
         card = next((c for c in reversed(cards) if c[0] < m.start()), None)
         # A label belongs to one shop only: another shop's link in between ends it.
         own = district and not (set(re.findall(r'/str(J[0-9A-Za-z]{6,})/', between)) - {sid})
+        # Its prices follow its name, before the next card.
+        after = min((at for at, _ in labels if at > m.start()), default=len(page))
+        after = min([after, *(c[0] for c in cards if c[0] > m.start())])
+        lunch, dinner = (_list_price(kind, page[m.end():after]) if own else None
+                         for kind in ("lunchBudget", "dinnerBudget"))
         rows.append({
             "provider": "hotpepper",
             "id": sid,
@@ -380,9 +394,9 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
             "geo": {"lat": float(card[1]), "lng": float(card[2])} if card and card[1] else None,
             "rating": None,
             "reviews": None,
-            "budget_lunch": None,
-            "budget_dinner": None,
-            "budget_lunch_low": None,
+            "budget_lunch": lunch,
+            "budget_dinner": dinner,
+            "budget_lunch_low": budget_low(lunch),
             "available_times": [],
             "online_booking": True,
             "checked_at": checked_at,
@@ -643,6 +657,8 @@ class HotPepperCatalog:
 
     lists_times = False  # the calendar marks days only
 
+    menus_apart = True  # the dishes have their own page, read only when the courses are not enough
+
     # Lists add slogans to a name (… イカ活造りと個室). The page has the plain one.
     list_names_inexact = True
 
@@ -738,7 +754,7 @@ class HotPepperCatalog:
         page = parse_web_detail(self._web_fetch(canonical_url(row["url"]), locale), row["url"])
         return page
 
-    def detail(self, url: str, locale: str = "tw") -> dict:
+    def detail(self, url: str, locale: str = "tw", *, with_menu: bool = True) -> dict:
         sid = hotpepper_id(url)
         if not sid:
             raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
@@ -748,7 +764,9 @@ class HotPepperCatalog:
 
         venue = {"id": sid, "url": info["url"]}
         info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
-        info["menu"], menu_read = optional(lambda: self.menus(venue, locale, info)["menu"], [])
+        info["menu"], menu_read = (
+            optional(lambda: self.menus(venue, locale, info)["menu"], []) if with_menu else ([], True)
+        )
         failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
         if failed:
             info["read_failed"] = failed
@@ -885,7 +903,11 @@ class HotPepperCatalog:
         detail: dict | None = None,
         defer_courses: bool = False,
     ) -> dict:
-        info = self.detail(venue["url"], locale) if detail is None else dict(detail)
+        info = (
+            {**self.detail(venue["url"], locale, with_menu=False), "_menus_deferred": True}
+            if detail is None
+            else dict(detail)
+        )
         if on_photos:
             on_photos(info.get("hero_photo_urls") or [])
         return info

@@ -15,9 +15,20 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | Later pages | `listing_page()`, optional | Hot Pepper cuisine pages only. Read in the background, one at a time with a second between, up to page 10 |
 
 - Every search waits for the other lists until 2 s after the start, however long the Tabelog list
-  is. With a requested minimum rating or review count, only Tabelog places are ranked. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
+  is. It goes on at once when all lists are in. While it waits, an ordinary run reads the pages of
+  places that stay in the five even if each missing list brings five strong rivals
+  (`start_certain`). A wrong guess costs one page and never a card. With a requested minimum rating or review count, only Tabelog places are ranked. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
 - A place whose list names no district and cuisine, such as an Ikyu suggestion, is never offered
   by itself. It only adds a booking page to a proven match. Search words are not used as its label.
+- `discovery.lists_at_choice` holds the state of each list when the cards were chosen. A list that
+  came later is `late` there, even when `sources` says `ok` at the end.
+- Each profile names the hosts of its list and pages in `connects`. `providers/transport/keepalive.py`
+  opens those connections while the program loads and reuses them for later GET requests. A provider
+  that is paused or refused us is not contacted.
+- Hot Pepper list cards show an average budget for lunch and dinner. A price is taken only from the
+  card that owns its label. Without one the price stays unknown.
+- Dishes come with the shop page, except where a catalog sets `menus_apart`. Hot Pepper keeps them on
+  a separate page, which is read only when the courses are not enough.
 - All places are ranked together, as in [Ranking](ranking.md#several-platforms). Those from elsewhere
   carry `unrated`, and the card shows that platform's own rating by name. The host checks their dishes.
 - Links to the same restaurant are added only when proven, from data that has already arrived or

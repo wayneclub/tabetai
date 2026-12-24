@@ -20,12 +20,15 @@ import time
 import urllib.parse
 import urllib.request
 from urllib.error import HTTPError
+from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.errors import status_error
 
 try:
     from curl_cffi import requests as _curl_requests
 except ImportError:
     _curl_requests = None
+
+keepalive.install()  # the pages of one restaurant follow each other on one connection
 
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()

@@ -38,7 +38,7 @@ CUISINES = {
     "monjayaki": ("もんじゃ焼き", "もんじゃ", "文字燒", "文字烧", "monja", "monjya", "몬자야키"),
     "kushiage": ("串揚げ", "串カツ", "炸串", "串炸", "kushikatsu", "쿠시카츠"),
     "motsunabe": ("もつ鍋", "大腸火鍋", "牛腸鍋", "內臟鍋", "牛肠锅", "motsu", "모츠나베"),
-    "chinese": ("中華料理", "中華", "中餐", "中國菜", "中国菜", "中菜", "chinese food", "중화요리"),
+    "chinese": ("中華料理", "中国料理", "中華", "中餐", "中國菜", "中国菜", "中菜", "chinese food", "중화요리"),
     "hamburg_steak": ("ハンバーグ", "漢堡排", "汉堡排", "hamburg steak", "hamburgersteak", "함박스테이크"),
     "hamburger": ("ハンバーガー", "漢堡", "汉堡", "burger", "햄버거"),
     "bistro": ("ビストロ", "法式小酒館", "法式小酒馆"),

@@ -29,7 +29,8 @@ class DiscoveryRankTest(TestCase):
         rows=[dict(rating=4,reviews=v) for v in (1,100,1000,5000)]+[dict(rating=3,reviews=100)]*4
         reputation(rows,"source")
         self.assertGreater(rows[1]["reputation"]["quality"],rows[0]["reputation"]["quality"])
-        self.assertEqual(rows[2]["reputation"]["volume"],rows[3]["reputation"]["volume"])
+        volume=[r["reputation"]["volume"] for r in rows]
+        self.assertLess(volume[3]-volume[2],(volume[1]-volume[0])/2)
 
     def test_every_source_competes_without_turns_or_reserved_places(self):
         def ordered(values):

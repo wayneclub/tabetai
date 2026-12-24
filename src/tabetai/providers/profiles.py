@@ -18,6 +18,7 @@ class Profile:
     snapshots: bool = False
     own_limits: bool = False
     rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
+    connects: tuple[str, ...] = ()  # hosts of its list and pages, opened early for a combined search
     session: dict | None = field(default=None, hash=False)
 
 
@@ -59,6 +60,7 @@ PROFILES = (
         ),
         booking_module="tablecheck",
         joins=True,
+        connects=("search-v4.production.ap-northeast-1.aws.tablecheck.net", "www.tablecheck.com"),
         session={
             "name": "TableCheck",
             "domain": "www.tablecheck.com",
@@ -95,6 +97,8 @@ PROFILES = (
         images=("imgfp.hotp.jp",),
         booking_module="hotpepper",
         joins=True,
+        connects=("www.hotpepper.jp",),
+        rating_scale=(3.7, 4.5),  # 11 shop pages: 3.8-4.4, median 4.1. Its lists show no rating
         session={
             "name": "Hot Pepper Gourmet",
             "domain": "www.hotpepper.jp",

@@ -70,7 +70,7 @@ in the adapter. Extend SearchQuery only for a shared user intent.
 | --- | --- | --- |
 | Direct lookup | Add commands to the profile | Catalog methods for those commands. Use `VENUE_COMMANDS` for the full existing set |
 | Upstream recommendation filters | Catalog sets `accepts_preferences = True` | Receive budget, meal and preferences in the primary query. Leave disabled for broad discovery |
-| Combined recommendation | `joins=True` | `listing(query)` or `listing_page(query, page)`, plus enrichment for selectable rows. Optional `identity(row, locale)` supplies proof |
+| Combined recommendation | `joins=True` | `listing(query)` or `listing_page(query, page)`, plus enrichment for selectable rows. Optional `identity(row, locale)` supplies proof. `connects` in the profile names hosts to open early, and `menus_apart = True` on the catalog marks dishes on a separate page |
 | Direct booking check | `booking_module="demo"` | The named module supplies read-only `booking_check(args)`. A link-only source sets `commands=frozenset()` |
 | Booking comparison and waitlist comparison | Booking check plus search and detail | Registry supplies the same readers to both workflows |
 | Session planning | `session` | Approved login hosts, links and markers. Keep credentials out of profiles |

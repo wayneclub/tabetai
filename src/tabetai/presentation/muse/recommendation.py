@@ -278,6 +278,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
         (_t(args, "also_on"), " · ".join(
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(provider_names.get(x["provider"], x["provider"]))}</a>'
+            + (f' ★ {_esc(x["rating"])}' if x.get("rating") else "")
+            + (f' ({_esc(x["reviews"])})' if x.get("rating") and x.get("reviews") else "")
             for x in r.get("also_on") or []) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),

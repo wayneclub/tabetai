@@ -60,7 +60,7 @@ class OneRestaurantTest(TestCase):
 
         class Same(ranking.Seller):
             def listing(self, query):
-                return [dict(super().listing(query)[0], name="架空亭", geo=PIN)]
+                return [dict(super().listing(query)[0], name="架空亭", geo=PIN, rating=4.5, reviews=30)]
 
             def enrich_shortlist(self, row, locale, **_):
                 return dict(FACTS, name="架空亭", url=row["url"], online_booking=True)
@@ -78,6 +78,8 @@ class OneRestaurantTest(TestCase):
             found = case.run_with(Same(1), rows)
         same = [r for r in found if r["phone"] == FACTS["telephone"]]
         self.assertEqual([(r["provider"], len(r["also_on"])) for r in same], [("tabelog", 1)])
+        self.assertEqual({k: same[0]["also_on"][0].get(k) for k in ("rating", "reviews")}, {"rating": 4.5, "reviews": 30})
+        self.assertIn("★ 4.5 (30)", Path(same[0]["card_html"]).read_text(encoding="utf-8"))
         self.assertEqual(len(found), 5)
 
     def test_a_place_shown_before_stays_away_under_another_address(self):

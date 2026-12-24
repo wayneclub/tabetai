@@ -90,8 +90,13 @@ def card_data(row, info, matched, args, primary, availability):
         )
     extra = [record(other, {}, other["provider"], args) for other in matched]
     data = combine(source, extra)
+    # Another platform's rating of the same restaurant is a second opinion, shown under its own name.
+    opinions = {
+        m["provider"]: {k: v for k in ("rating", "reviews") if (v := m.get(k) or m.get("source_" + k))}
+        for m in matched
+    }
     links = [
-        {"provider": name, "url": v["url"]}
+        {"provider": name, "url": v["url"], **opinions.get(name, {})}
         for name, v in data["sources"].items()
         if name != source["provider"] and v["state"] == "ok"
     ]
