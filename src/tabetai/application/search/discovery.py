@@ -143,6 +143,13 @@ def preview(catalog: Catalog, venue: dict, query: SearchQuery, days: int, *,
                     "status": "available" if seed_times else "unknown",
                     "reason": None if seed_times else "not_checked"}
         if venue.get("id") and getattr(catalog, "availability_slots", None):
+            day_statuses = venue.get("_day_statuses")
+            if isinstance(day_statuses, dict) and day.replace("-", "") in day_statuses:
+                # Batch status verified against find_vacancy: 0/3/4 return no slots.
+                if day_statuses[day.replace("-", "")] in (0, 3, 4):
+                    return {"date": day, "times": seed_times,
+                            "status": "available" if seed_times else "unknown",
+                            "reason": None if seed_times else "no_slots_listed"}
             # official vacancy JSON API: one tiny response per day, and the
             # authoritative, complete slot set. An empty answer is not proof
             # the restaurant is full (it stays unknown, never "sold out") and

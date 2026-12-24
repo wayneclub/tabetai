@@ -147,13 +147,52 @@ class CurlRefusalTest(Offline):
             self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
         self.assertEqual(len(calls), 1)
         self.assertNotIn("X-Requested-With", seen_headers[0])
+        self.assertNotIn("Origin", seen_headers[0])
+
+        # POST requests still include Origin
+        with patch.object(browser_http, "_get_curl_session", return_value=Session()):
+            sess.fetch_text(
+                "https://restaurant.ikyu.com/search",
+                "https://restaurant.ikyu.com/api/v2/graphql",
+                method="POST",
+                body="{}",
+            )
+        self.assertEqual(seen_headers[-1].get("Origin"), "https://restaurant.ikyu.com")
 
         # TABETAI_NO_CACHE=1 bypasses the disk cache
         with patch.dict("os.environ", {"TABETAI_NO_CACHE": "1"}), \
                 patch.object(browser_http, "_get_curl_session", return_value=Session()):
             browser_http._MEM_CACHE.clear()
             self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 3)
+
+    def test_host_pacing_persists_across_processes(self):
+        slept = []
+        with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), \
+                patch.object(browser_http.time, "sleep", side_effect=slept.append):
+            browser_http._HOST_NEXT_START.clear()
+            browser_http._pace_and_check_host(IKYU)
+            self.assertEqual(slept, [])
+            # Simulate a fresh process: in-memory schedule is gone, disk pace remains.
+            browser_http._HOST_NEXT_START.clear()
+            browser_http._pace_and_check_host(IKYU)
+        self.assertEqual(len(slept), 1)
+        self.assertGreater(slept[0], 0.0)
+
+    def test_ikyu_shortlist_defers_graphql_until_menus(self):
+        from tabetai.providers.adapters import ikyu
+
+        gql_calls = []
+        catalog = ikyu.IkyuCatalog(
+            fetch_fn=lambda url, locale="tw": SHOP,
+            graphql_fn=lambda query, variables, **_: (gql_calls.append(variables) or {}),
+        )
+        info = catalog.enrich_shortlist({"url": IKYU, "id": "100001"}, "tw")
+        self.assertTrue(info["_courses_deferred"])
+        self.assertEqual(gql_calls, [])
+        menus = catalog.menus({"url": IKYU, "id": "100001"}, "tw", info)
+        self.assertFalse(menus["_courses_deferred"])
+        self.assertEqual(len(gql_calls), 1)
 
     def test_a_broken_course_page_keeps_the_rest_and_is_named(self):
         self.answer(lambda url: (500, "") if "/course/" in url else (200, SHOP))

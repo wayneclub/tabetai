@@ -379,6 +379,21 @@ def fetch_restaurants(input_data: dict, *, start: int = 0, end: int = 20) -> dic
     return json.loads(text) if text.strip() else {}
 
 
+def fetch_route_data(restaurant_id: str) -> str:
+    """Fetch structured React Router route data instead of the full HTML page."""
+    sess = browser_http.get_session(headless=True)
+    route = urllib.parse.quote("routes/$restaurantId,routes/$restaurantId.access", safe=",")
+    url = f"{BASE}/{restaurant_id}/access.data?_routes={route}"
+    status, text = sess.fetch_text(
+        canonical_url(restaurant_id),
+        url,
+        headers={"Accept": "*/*"},
+    )
+    if status >= 400:
+        raise status_error(url, status, "Ikyu route data failed")
+    return text
+
+
 def is_ikyu_url(url: str | None) -> bool:
     """Return True if the URL points to restaurant.ikyu.com over HTTPS."""
     if not url:
@@ -647,6 +662,198 @@ def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
             title = _clean(title_m.group(1))
             title = re.sub(r"\s*[-|｜]\s*一休\.comレストラン.*$", "", title).strip()
             info["name"] = title or None
+
+    return info
+
+
+def _decode_turbo_stream(raw):
+    """Decode React Router single-fetch turbo-stream JSON array into Python objects."""
+    if not isinstance(raw, list) or not raw:
+        return None
+    memo: dict[int, object] = {}
+
+    def dec(val):
+        if isinstance(val, int):
+            if val < 0:
+                return None if val in (-5, -7) else val
+            if val >= len(raw):
+                return None
+            if val in memo:
+                return memo[val]
+            item = raw[val]
+            if isinstance(item, dict):
+                out: dict = {}
+                memo[val] = out
+                for k, v in item.items():
+                    key = dec(int(k[1:])) if len(k) > 1 and k[0] == "_" and k[1:].isdigit() else k
+                    if isinstance(key, str):
+                        out[key] = dec(v)
+                return out
+            if isinstance(item, list):
+                out_list: list = []
+                memo[val] = out_list
+                for x in item:
+                    out_list.append(dec(x))
+                return out_list
+            memo[val] = item
+            return item
+        return val
+
+    return dec(0)
+
+
+def _format_accesses(accesses) -> str | None:
+    if not isinstance(accesses, list):
+        return None
+    parts = []
+    for item in accesses:
+        if not isinstance(item, dict):
+            continue
+        segs = [
+            _clean(item.get("line")),
+            _clean(item.get("station")),
+            _clean(item.get("note")),
+        ]
+        line = " ".join(s for s in segs if s)
+        if line:
+            parts.append(line)
+    return " / ".join(parts) or None
+
+
+def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
+    """Parse structured routes/$restaurantId turbo-stream data into the detail schema."""
+    vid = ikyu_id(url)
+    if not vid or not (text or "").strip():
+        return None
+    try:
+        decoded = _decode_turbo_stream(json.loads(text))
+    except (ValueError, TypeError, RecursionError):
+        return None
+    if not isinstance(decoded, dict):
+        return None
+    route = decoded.get("routes/$restaurantId")
+    data = route.get("data") if isinstance(route, dict) else None
+    rest = data.get("restaurant") if isinstance(data, dict) else None
+    if not isinstance(rest, dict) or not _clean(rest.get("name")):
+        return None
+
+    canon = canonical_url(vid)
+    name = _clean(rest.get("name"))
+    genre_obj = rest.get("genre") if isinstance(rest.get("genre"), dict) else {}
+    cuisine = _clean(genre_obj.get("displayName")) or None
+    lunch_r = rest.get("lunchReferencePriceRange") if isinstance(rest.get("lunchReferencePriceRange"), dict) else None
+    dinner_r = rest.get("dinnerReferencePriceRange") if isinstance(rest.get("dinnerReferencePriceRange"), dict) else None
+    price_parts = [p for p in (_fmt_price_range(lunch_r), _fmt_price_range(dinner_r)) if p]
+    price_range = " / ".join(price_parts) or None
+
+    geo = None
+    lat, lng = rest.get("latitude"), rest.get("longitude")
+    if lat is not None and lng is not None:
+        try:
+            geo = {"lat": float(lat), "lng": float(lng)}
+        except (TypeError, ValueError):
+            geo = None
+
+    rating_obj = rest.get("rating") if isinstance(rest.get("rating"), dict) else {}
+    rating_val = rating_obj.get("totalValue")
+    rating_cnt = rating_obj.get("totalCount")
+    try:
+        rating = float(rating_val) if rating_val is not None and rating_cnt else None
+    except (TypeError, ValueError):
+        rating = None
+    try:
+        reviews = int(rating_cnt) if rating_cnt else None
+    except (TypeError, ValueError):
+        reviews = None
+
+    photos = []
+    seen_photos = set()
+    for img in rest.get("images") or []:
+        u = img.get("url") if isinstance(img, dict) else None
+        if isinstance(u, str) and u.startswith("https://") and u not in seen_photos:
+            seen_photos.add(u)
+            photos.append(u)
+
+    info: dict = {
+        "provider": "ikyu",
+        "id": vid,
+        "provider_id": f"ikyu:{vid}",
+        "url": canon,
+        "booking_url": booking_url(vid, locale),
+        "name": name,
+        "name_ja": name,
+        "cuisine": cuisine,
+        "price_range": price_range,
+        "budget": price_range,
+        "telephone": _clean(rest.get("phoneNumber")) or None,
+        "address": _clean(rest.get("fullAddress") or rest.get("address")) or None,
+        "geo": geo,
+        "rating": rating,
+        "reviews": reviews,
+        "hero_photo_url": photos[0] if photos else None,
+        "hero_photo_urls": photos,
+        "courses": [],
+        "seat_only_plans": [],
+        "online_booking": True,
+        "checked_at": _utc_now_iso(),
+        "_directory_only": True,
+    }
+    if access := _format_accesses(rest.get("accesses")):
+        info["access"] = access
+    if hours := _clean(rest.get("openingHoursText")):
+        info["hours"] = hours
+    if closed := _clean(rest.get("regularHolidayText")):
+        info["closed"] = closed
+
+    payment_bits = [_clean(rest.get("paymentMethodText"))]
+    card = rest.get("cardPaymentForDisplay")
+    if isinstance(card, dict) and card.get("note"):
+        payment_bits.append(_clean(card.get("note")))
+    qr = rest.get("qrCodePaymentAvailability")
+    if isinstance(qr, dict) and isinstance(qr.get("availableQrCodePayments"), list):
+        qr_names = [_clean(x) for x in qr["availableQrCodePayments"] if _clean(x)]
+        if qr_names:
+            payment_bits.append(" / ".join(qr_names))
+    if payment := " / ".join(b for b in payment_bits if b):
+        info["payment_methods"] = payment
+
+    svc_bits = [_clean(rest.get("serviceFeeText")), _clean(rest.get("tableChargeText"))]
+    if svc := " / ".join(b for b in svc_bits if b):
+        info["service_charge_note"] = svc
+
+    if seats := _clean(rest.get("seatsText")):
+        info["seats"] = seats
+        if "個室" in seats:
+            info["private_room"] = seats
+
+    smoking = rest.get("smoking")
+    if isinstance(smoking, dict):
+        policy = _clean(smoking.get("policy"))
+        note = _clean(smoking.get("note"))
+        if policy or note:
+            label = {"NOT_ALLOWED": "禁煙", "ALLOWED": "喫煙可"}.get(policy, policy)
+            info["non_smoking"] = f"{label} ({note})" if label and note else (label or note)
+
+    child = rest.get("childAvailability")
+    if isinstance(child, dict):
+        child_note = _clean(child.get("note"))
+        age_limit = _clean(child.get("ageLimit"))
+        if child_note:
+            info["children"] = child_note
+        elif age_limit == "NO_LIMIT":
+            info["children"] = "年齢制限なし"
+        elif age_limit:
+            info["children"] = age_limit
+
+    dress = _clean(rest.get("dressCodeText"))
+    if dress and dress != "なし":
+        info["dress_code"] = dress
+
+    if cp := _format_cancel_policy(rest.get("cancelPolicy")):
+        info["cancel_policy"] = cp
+
+    if notes := _clean(rest.get("notes")):
+        info["house_rules"] = [notes]
 
     return info
 
@@ -990,12 +1197,15 @@ class IkyuCatalog:
 
     supports_direct_lookup = True
 
-    def __init__(self, fetch_fn=None, graphql_fn=None, suggestions_fn=None, restaurants_fn=None):
+    menus_apart = True  # plans live in a separate GraphQL call; skip it for dropped read-ahead guesses
+
+    def __init__(self, fetch_fn=None, graphql_fn=None, suggestions_fn=None, restaurants_fn=None, route_data_fn=None):
         self._custom_fetch = fetch_fn is not None
         self._fetch = fetch_fn or fetch
         self._graphql = graphql_fn or (None if self._custom_fetch else fetch_graphql)
         self._suggestions = suggestions_fn or (None if self._custom_fetch else fetch_suggestions)
         self._restaurants = restaurants_fn or (None if self._custom_fetch else fetch_restaurants)
+        self._route_data = route_data_fn or (None if self._custom_fetch else fetch_route_data)
 
     @staticmethod
     def restaurant_id(url: str) -> str | None:
@@ -1163,13 +1373,20 @@ class IkyuCatalog:
                     lambda: self.availability_slots(row, query.vacancy_date, people, query.locale), [])
         return rows
 
-    def detail(self, url: str, locale: str = "tw") -> dict:
+    def _detail_page(self, url: str, locale: str = "tw") -> tuple[str, dict]:
         vid = ikyu_id(url)
         if not vid:
             raise ValueError("detail needs an official restaurant.ikyu.com restaurant URL")
         canon = canonical_url(vid)
+        if self._route_data:
+            raw, read = optional(lambda: self._route_data(vid), "")
+            if read and (parsed := parse_route_data(raw, canon, locale)):
+                return vid, parsed
         page = self._fetch(canon, locale)
-        info = parse_detail(page, canon, locale)
+        return vid, parse_detail(page, canon, locale)
+
+    def detail(self, url: str, locale: str = "tw") -> dict:
+        vid, info = self._detail_page(url, locale)
         plans, read = optional(lambda: self._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
         if not read:
             info["read_failed"] = ["courses"]
@@ -1187,9 +1404,17 @@ class IkyuCatalog:
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         vid = venue.get("id") or ikyu_id(venue.get("url"))
         if not vid:
-            return {"courses": [], "seat_only_plans": [], "menus": []}
-        plans = self._fetch_plans(vid)
-        return {**plans, "menus": plans["courses"]}
+            return {"courses": [], "seat_only_plans": [], "menus": [], "_courses_deferred": False}
+        plans, read = optional(lambda: self._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
+        out = {
+            **plans,
+            "menus": plans["courses"],
+            "course_count": len(plans["courses"]),
+            "_courses_deferred": False,
+        }
+        if not read:
+            out["read_failed"] = ["courses"]
+        return out
 
     @staticmethod
     def discovery_filters(query: SearchQuery) -> dict:
@@ -1211,7 +1436,14 @@ class IkyuCatalog:
         detail: dict | None = None,
         defer_courses: bool = False,
     ) -> dict:
-        info = self.detail(venue["url"], locale) if detail is None else dict(detail)
+        if detail is None:
+            _, info = self._detail_page(venue["url"], locale)
+            info["courses"] = []
+            info["seat_only_plans"] = []
+            info["course_count"] = 0
+            info["_courses_deferred"] = True
+        else:
+            info = dict(detail)
         if on_photos:
             on_photos(info.get("hero_photo_urls") or [])
         return info

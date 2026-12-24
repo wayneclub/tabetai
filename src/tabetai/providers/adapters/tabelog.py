@@ -620,6 +620,30 @@ def availability_slots(rst_id_value, day, people, locale="tw", *, seat_only=Fals
                    if isinstance(row, dict) and row.get("time")})
 
 
+def batch_availability_status(rst_ids, locale="tw"):
+    """Read date-level booking statuses for many restaurants in one JSON request.
+
+    Verified against find_vacancy: 1 and 2 have bookable slots; 0, 3 and 4 have
+    none; an empty date_list means no online status was returned."""
+    ids = list(dict.fromkeys(str(rid).strip() for rid in rst_ids if str(rid).strip().isdigit()))
+    if not ids:
+        return {}
+    params = [("rst_id_list[]", rid) for rid in ids]
+    text = fetch(f"{BASE}/contents/reserve_date_status_list?" + urllib.parse.urlencode(params), locale)
+    items = (json.loads(text) or {}).get("reserve_status_by_restaurant_list") or []
+    result = {}
+    for item in items:
+        if not isinstance(item, dict) or item.get("rst_id") is None:
+            continue
+        rid = str(item["rst_id"])
+        days = {}
+        for entry in item.get("date_list") or []:
+            if isinstance(entry, dict) and entry.get("date") and isinstance(entry.get("status"), int):
+                days[str(entry["date"])] = entry["status"]
+        result[rid] = days
+    return result
+
+
 class TabelogCatalog:
     """Translate the discovery interface to the existing provider commands."""
 
@@ -753,6 +777,9 @@ class TabelogCatalog:
     def availability_slots(self, venue: dict, day: str, people, locale: str) -> list:
         return availability_slots(venue.get("id") or rst_id(venue.get("url")),
                                   day, people, locale)
+
+    def batch_availability_status(self, rst_ids, locale: str = "tw") -> dict[str, dict[str, int]]:
+        return batch_availability_status(rst_ids, locale)
 
 
 def create_catalog() -> VenueCatalog:

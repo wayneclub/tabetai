@@ -39,3 +39,44 @@ class AvailabilitySlotsTest(TestCase):
     def test_seat_only_is_an_explicit_opt_in(self):
         url, _ = self._run(seat_only=True)
         self.assertIn("seat_only=true", url)
+
+    def test_batch_availability_status_parses_statuses(self):
+        payload = json.dumps({
+            "reserve_status_by_restaurant_list": [
+                {"rst_id": 40056552, "date_list": [
+                    {"date": "20261226", "status": 0},
+                    {"date": "20261229", "status": 1},
+                    {"date": "20270105", "status": 2},
+                ]},
+                {"rst_id": 40034544, "date_list": []},
+            ]
+        })
+        seen = []
+        with patch.object(tabelog, "fetch", side_effect=lambda url, locale="tw": (seen.append(url) or payload)):
+            got = tabelog.batch_availability_status(["40056552", "40034544", "40056552"])
+        self.assertEqual(len(seen), 1)
+        self.assertIn("/contents/reserve_date_status_list?", seen[0])
+        self.assertEqual(got["40056552"], {"20261226": 0, "20261229": 1, "20270105": 2})
+        self.assertEqual(got["40034544"], {})
+
+    def test_preview_skips_slot_probe_when_batch_status_unavailable(self):
+        from tabetai.application.search.discovery import preview
+        from tabetai.ports.catalog import SearchQuery
+
+        probed = []
+
+        class FakeCatalog:
+            def availability_slots(self, venue, day, people, locale):
+                probed.append(day)
+                return ["18:00"]
+
+        query = SearchQuery(area="Ginza", vacancy_date="2026-12-26", vacancy_time="18:00", people=2)
+        venue = {
+            "id": "40056552",
+            "url": "https://tabelog.com/fukuoka/A4001/A400103/40056552/",
+            "_day_statuses": {"20261226": 0, "20261227": 2},
+        }
+        days = preview(FakeCatalog(), venue, query, days=2, seed=False, probe=True)
+        self.assertEqual(probed, ["2026-12-27"])
+        self.assertEqual(days[0]["status"], "unknown")
+        self.assertEqual(days[1]["times"], ["18:00"])

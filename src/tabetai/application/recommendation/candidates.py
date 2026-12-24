@@ -549,9 +549,21 @@ def discover(run: Run):
 
     def read_slots(rows):
         if args.date and getattr(catalog, "availability_slots", None):
-            for row in rows:
-                if row.get("id") and row["url"] not in slot_reads:
-                    slot_reads[row["url"]] = background.submit(availability, row, args, catalog)
+            pending = [row for row in rows if row.get("id") and row["url"] not in slot_reads]
+            batch = getattr(catalog, "batch_availability_status", None)
+            if callable(batch) and len(pending) >= 2:
+                try:
+                    status_map = batch([row["id"] for row in pending], args.locale) or {}
+                except (OSError, ValueError) as error:
+                    if getattr(error, "code", None) in (401, 403, 429):
+                        raise
+                    status_map = {}
+                for row in pending:
+                    rid = str(row["id"])
+                    if rid in status_map and status_map[rid]:
+                        row["_day_statuses"] = status_map[rid]
+            for row in pending:
+                slot_reads[row["url"]] = background.submit(availability, row, args, catalog)
 
     def confirmed_days(row, wait=None):
         """Return the vacancy reads, at most `wait` seconds from now, and record the target-day slots."""

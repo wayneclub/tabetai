@@ -217,6 +217,8 @@ class IkyuCliTest(unittest.TestCase):
             return TIMES_GQL if "GetTimes" in query else PLANS_GQL
 
         with patch.object(ikyu, "fetch", side_effect=fake_fetch), patch.object(
+            ikyu, "fetch_route_data", return_value=""
+        ), patch.object(
             ikyu, "fetch_graphql", side_effect=fake_gql
         ), patch.object(ikyu, "fetch_suggestions", return_value={}):
             buf = io.StringIO()
@@ -314,3 +316,73 @@ class IkyuCliTest(unittest.TestCase):
         for genre, expected_id in (("crab", "38"), ("gyutan", "65")):
             inp = ikyu._build_restaurants_input(SearchQuery(area="Ginza", genre=genre))
             self.assertEqual(inp["genreFeatureIds"], [expected_id], genre)
+
+    def test_route_data_replaces_html_and_stops_on_refusal(self):
+        from tabetai.providers.transport.errors import status_error
+
+        turbo = json.dumps([
+            {"_1": 2},
+            "routes/$restaurantId",
+            {"_3": 4},
+            "data",
+            {"_5": 6},
+            "restaurant",
+            {
+                "_7": 8, "_9": 10, "_11": 12, "_13": 14, "_15": 16,
+                "_17": 18, "_19": 20, "_21": 22, "_23": 24, "_25": 26,
+            },
+            "name", "Fixture Bistro",
+            "fullAddress", "Tokyo Chuo-ku 1-2-3",
+            "phoneNumber", "03-0000-1111",
+            "latitude", "35.671",
+            "longitude", "139.764",
+            "genre", {"_27": 28},
+            "rating", {"_29": 30, "_31": 32},
+            "openingHoursText", "11:30-14:00",
+            "regularHolidayText", "Mon",
+            "images", [33],
+            "displayName", "French",
+            "totalValue", 4.35,
+            "totalCount", 12,
+            {"_34": 35},
+            "url", "https://restaurant.img-ikyu.com/rsDatas/r123456/orig/1.jpg",
+        ])
+        parsed = ikyu.parse_route_data(turbo, "https://restaurant.ikyu.com/123456/")
+        self.assertEqual(parsed["name"], "Fixture Bistro")
+        self.assertEqual(parsed["address"], "Tokyo Chuo-ku 1-2-3")
+        self.assertEqual(parsed["geo"], {"lat": 35.671, "lng": 139.764})
+        self.assertEqual((parsed["rating"], parsed["reviews"]), (4.35, 12))
+        self.assertEqual(parsed["cuisine"], "French")
+        self.assertEqual(len(parsed["hero_photo_urls"]), 1)
+
+        # Prefers route data without fetching HTML.
+        html_called = []
+        cat = ikyu.IkyuCatalog(
+            fetch_fn=lambda *a, **k: html_called.append(True) or "",
+            route_data_fn=lambda vid: turbo,
+            graphql_fn=lambda *a, **k: {},
+        )
+        info = cat.detail("https://restaurant.ikyu.com/123456/")
+        self.assertEqual(info["name"], "Fixture Bistro")
+        self.assertEqual(html_called, [])
+
+        # Non-refusal error falls back to HTML.
+        html_called.clear()
+        cat_fb = ikyu.IkyuCatalog(
+            fetch_fn=lambda *a, **k: (html_called.append(True) or "<html><title>Fallback Shop</title></html>"),
+            route_data_fn=lambda vid: (_ for _ in ()).throw(OSError("down")),
+            graphql_fn=lambda *a, **k: {},
+        )
+        self.assertEqual(cat_fb.detail("https://restaurant.ikyu.com/123456/")["name"], "Fallback Shop")
+        self.assertEqual(html_called, [True])
+
+        # Refusal (403) stops immediately without trying HTML.
+        html_called.clear()
+        cat_ref = ikyu.IkyuCatalog(
+            fetch_fn=lambda *a, **k: html_called.append(True) or "",
+            route_data_fn=lambda vid: (_ for _ in ()).throw(status_error("https://restaurant.ikyu.com/123456/", 403, "refused")),
+            graphql_fn=lambda *a, **k: {},
+        )
+        with self.assertRaises(Exception):
+            cat_ref.detail("https://restaurant.ikyu.com/123456/")
+        self.assertEqual(html_called, [])

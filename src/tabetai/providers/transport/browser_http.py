@@ -49,10 +49,40 @@ def _cache_ttl(url: str) -> float:
     return 900.0
 
 
+def _cache_dir() -> str:
+    return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai/http")
+
+
 def _disk_cache_path(key: str) -> str:
-    base = os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai/http")
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
-    return os.path.join(base, "browser", digest)
+    return os.path.join(_cache_dir(), "browser", digest)
+
+
+def _pace_path(host: str) -> str:
+    safe = re.sub(r"[^a-z0-9.-]", "_", host)
+    return os.path.join(_cache_dir(), f"pace-{safe}.json")
+
+
+def _read_disk_next_start(host: str, now_wall: float) -> float:
+    try:
+        with open(_pace_path(host), encoding="utf-8") as f:
+            val = float(f.read().strip())
+        # Ignore stale timestamps and clamp against extreme future clock skew.
+        return val if now_wall < val <= now_wall + max(5.0, _MIN_INTERVAL_S * 4) else 0.0
+    except (OSError, ValueError):
+        return 0.0
+
+
+def _write_disk_next_start(host: str, next_wall: float) -> None:
+    try:
+        path = _pace_path(host)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(f"{next_wall:.6f}")
+        os.replace(tmp, path)
+    except OSError:
+        pass
 
 
 def _cache_get(url: str) -> str | None:
@@ -100,6 +130,7 @@ def _cache_put(url: str, text: str) -> None:
 def _pace_and_check_host(url: str) -> str:
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
     now = time.monotonic()
+    now_wall = time.time()
     with _HOST_STATE_LOCK:
         blocked = _HOST_BLOCKED.get(host)
         if blocked:
@@ -108,8 +139,15 @@ def _pace_and_check_host(url: str) -> str:
                 raise status_error(url, status, f"{host} refused earlier requests", None)
             _HOST_BLOCKED.pop(host, None)
         next_t = _HOST_NEXT_START.get(host, 0.0)
+        if _MIN_INTERVAL_S > 0:
+            disk_next = _read_disk_next_start(host, now_wall)
+            if disk_next > now_wall:
+                next_t = max(next_t, now + (disk_next - now_wall))
         wait = next_t - now
-        _HOST_NEXT_START[host] = max(now, next_t) + _MIN_INTERVAL_S
+        scheduled = max(now, next_t) + _MIN_INTERVAL_S
+        _HOST_NEXT_START[host] = scheduled
+        if _MIN_INTERVAL_S > 0:
+            _write_disk_next_start(host, now_wall + (scheduled - now))
     if wait > 0:
         time.sleep(wait)
         with _HOST_STATE_LOCK:  # another request may have been refused meanwhile
@@ -441,10 +479,11 @@ class BrowserSession:
             host = _pace_and_check_host(target_url)
             origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url))
             req_headers = {
-                "Origin": origin,
                 "Referer": origin_url,
                 **(headers or {}),
             }
+            if method.upper() not in ("GET", "HEAD"):
+                req_headers.setdefault("Origin", origin)
             with _CURL_CALL_LOCK:
                 resp = curl_sess.request(
                     method,

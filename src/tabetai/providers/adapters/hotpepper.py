@@ -2,6 +2,7 @@
 import json
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id, japanese_word
@@ -759,14 +760,20 @@ class HotPepperCatalog:
         if not sid:
             raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
         canon = canonical_url(sid)
-        page = self._web_fetch(canon, locale)
-        info = parse_web_detail(page, canon)
-
-        venue = {"id": sid, "url": info["url"]}
-        info["courses"], courses_read = optional(lambda: self.courses(venue, locale), [])
-        info["menu"], menu_read = (
-            optional(lambda: self.menus(venue, locale, info)["menu"], []) if with_menu else ([], True)
-        )
+        venue = {"id": sid, "url": canon}
+        # All three pages depend only on sid; overlap their network waits (host pacing still spaces starts).
+        with ThreadPoolExecutor(max_workers=3 if with_menu else 2) as ex:
+            page_fut = ex.submit(self._web_fetch, canon, locale)
+            courses_fut = ex.submit(lambda: optional(lambda: self.courses(venue, locale), []))
+            menu_fut = (
+                ex.submit(lambda: optional(lambda: self.menus(venue, locale, None)["menu"], []))
+                if with_menu
+                else None
+            )
+            page = page_fut.result()
+            info = parse_web_detail(page, canon)
+            info["courses"], courses_read = courses_fut.result()
+            info["menu"], menu_read = menu_fut.result() if menu_fut else ([], True)
         failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
         if failed:
             info["read_failed"] = failed
