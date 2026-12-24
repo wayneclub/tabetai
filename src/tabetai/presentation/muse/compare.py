@@ -7,7 +7,7 @@ from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, _reviews_plus
+from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus
 from tabetai.presentation.muse.options import rating_label
 
 
@@ -160,7 +160,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                 "cp_very_low": ("var(--c-cp-vl-bg)", "var(--c-cp-vl-fg)", "var(--c-cp-vl-bd)"),
             }[cp_tier]
             cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', colors=cp_colors)
-        warn = pill(_t(args, "no_online_booking"), warn=True) if r.get("online_booking") is False else ""
+        warn = pill(_no_booking_text(args, r), warn=True) if r.get("online_booking") is False else ""
         cmp_tags = [(t, w) for t, w in _cmp_tags(args, r) if t != _t(args, "no_online_booking")][:1]
         # Pill order: positives first (best marker, good CP, positive tag),
         # then drawbacks/cautions (low CP, caution tag, no-online-booking).
@@ -209,4 +209,5 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     with open(cpath, "w", encoding="utf-8") as f: f.write(html)
     return cpath, {"rank": pick["rank"], "name": pick.get("name"), "rating": pick.get("rating"),
                    "price_jpy": pick.get("price_jpy"), "online_booking": pick.get("online_booking"),
+                   **({"walk_in_only": True} if pick.get("walk_in_only") else {}),
                    "reason": _cmp_reason(args, pick)}

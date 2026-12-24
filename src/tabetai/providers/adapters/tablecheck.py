@@ -42,7 +42,7 @@ _CENTRES = {
     "hyogo/A2801": (34.6913, 135.1930), "hiroshima/A3401": (34.3930, 132.4610),
 }
 _CUISINES = {"washoku": "japanese", "shabu": "shabu_shabu", "dessert": "sweets", "hamburger": "burgers",
-             "jingisukan": "mongolian_bbq", "churrasco": "brazilian"}
+             "jingisukan": "mongolian_bbq", "churrasco": "brazilian", "conveyor_sushi": "kaiten_zushi"}
 LOCALE_MAP = {
     "tw": "zh-TW",
     "zh-tw": "zh-TW",

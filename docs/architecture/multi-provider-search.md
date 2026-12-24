@@ -30,12 +30,20 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   (`_GENRE_PAGES`). Such a place may be an izakaya, so the host still judges by dishes. Buffet and
   deep-fried skewers have no exact page.
 - Ikyu's list API ignores free text. A cuisine is sent as its number in `genreFeatureIds`
-  (`_GENRE_FEATURES`); without one, only rows that name the cuisine are kept.
+  (`_GENRE_FEATURES`). The number means "serves this dish", so a row must also name the cuisine.
+  Izakaya and regional places only fill a list up to five.
 - A row from a platform's own cuisine list carries `genre_listed`: it may be filed under a broad
   label, such as yakitori under 和食, and still counts as that cuisine. A label naming another cuisine
   still excludes it.
 - Hot Pepper confirms a time per course. Without a chosen course, a seat-only course is checked. If
   that one is full, other courses may still be sold, so the answer stays `date_only`.
+- `domain/booking_steps.py` adds `to_confirm` to every seat check that a platform cannot settle:
+  choose a course, send a request, open the page, phone, or queue (`walk_in`). The comparison adds the
+  phone number that any platform gave. Only when none did, Hot Pepper's `/tel/` page is read, once.
+- A Tabelog place with an empty calendar may take no online bookings. Its page then decides:
+  `walk_in_only`, `online_booking_closed` (by phone), or really full.
+- `domain/cuisines.py` holds the words for each cuisine, and each adapter the platform's own code for
+  it. Codes come from the platforms' public category lists. Never guess one.
 - Hot Pepper fills a short result page with other places. Only the block of real results is read.
   Each row carries its position, so most matches need no shop page.
 - TableCheck details come from its public shop page (`/<locale>/<slug>`), in one request: phone,

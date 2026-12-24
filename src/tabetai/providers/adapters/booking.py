@@ -33,12 +33,15 @@ import html
 import json
 import re
 import urllib.parse
+from argparse import Namespace
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from tabetai.domain.signals.offers import _online_booking, walk_in_only
 from tabetai.domain.values import large_party_feedback  # re-exported
 from tabetai.ports.catalog import SUPPORTED_LOCALES as LOCALES
 from tabetai.providers.accounts.points import _cookie_header
+from tabetai.providers.transport.cooldown import optional
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -166,8 +169,8 @@ def form_precheck(form_url, cookie=None):
 
 def booking_check(args):
     """CLI entry: `booking-check --url/--id --date [--time] --people`."""
-    from tabetai.providers.adapters.tabelog import rst_id as _rst_id
-    rst_id = getattr(args, "id", None) or _rst_id(getattr(args, "url", "") or "")
+    from tabetai.providers.adapters import tabelog
+    rst_id = getattr(args, "id", None) or tabelog.rst_id(getattr(args, "url", "") or "")
     if not rst_id:
         raise ValueError("booking-check needs --url or --id")
     locale = getattr(args, "locale", "tw")
@@ -190,14 +193,34 @@ def booking_check(args):
             "form_url": None,
         }
 
-    if getattr(args, "online_booking", None) is False and not plan_id:
-        return unknown("unsupported", "reservation_policy_excludes_booking")
+    def not_online(venue):
+        """Why this place has no online seats at all, or None when it may simply be full."""
+        if walk_in_only(venue):
+            return unknown("unsupported", "walk_in_only")
+        if _online_booking(venue) is False:
+            return unknown("unsupported", "reservation_policy_excludes_booking")
+        # Its page takes bookings but offers none here, and its calendar is empty: by phone.
+        entry = venue.get("online_booking", True)
+        return unknown("unsupported", "online_booking_closed") if entry is None and venue.get("reservation_policy") else None
+
+    venue = getattr(args, "venue", None)  # the page, when the caller has read it
+    if venue and not plan_id and _online_booking(venue) is False:
+        return not_online(venue)
+
+    def empty_calendar():
+        """An empty calendar also belongs to places without online booking. Their own page tells them apart."""
+        url = getattr(args, "url", None)
+        page = venue
+        if not page and url and not plan_id:
+            page = optional(lambda: tabelog.detail(Namespace(url=url, locale=locale)), None)[0]
+        return not_online(page) if page and not plan_id else None
+
     try:
         slots = vacancy_slots(rst_id, args.date, people, locale, plan_id)
     except HTTPError as error:
         if error.code != 400:
             raise
-        return unknown("failed", "calendar_http_400")
+        return empty_calendar() or unknown("failed", "calendar_http_400")
     wanted = getattr(args, "time", None)
 
     def at(rows):
@@ -240,4 +263,6 @@ def booking_check(args):
             if error.code != 400:
                 raise
             result["read_failed"] = ["nearby_dates"]
+    if not slots and not result.get("nearby_dates"):
+        return empty_calendar() or result
     return result

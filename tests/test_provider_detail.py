@@ -21,4 +21,7 @@ class ProviderDetailTest(unittest.TestCase):
         fetch.assert_called_once_with(url, "en")
         self.assertEqual(row["name"], "Fixture Sukiyaki")
         self.assertEqual(row["address"], "Osaka")
+        self.assertIsNone(row["online_booking"])  # it may take them by phone only
+        with patch.object(tabelog, "fetch", return_value=html + '<a class="js-show-yoyaku-modal">'):
+            row = tabelog.detail(argparse.Namespace(url=url, locale="en"))
         self.assertIs(row["online_booking"], True)

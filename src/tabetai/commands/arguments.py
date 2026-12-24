@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
@@ -85,7 +85,7 @@ def add_lookup(sub):
     s.add_argument(
         "--genre",
         type=cuisine_id,
-        help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki/tempura/tonkatsu/udon/soba/unagi/curry/gyoza/okonomiyaki/monjayaki/kushiage/motsunabe/chinese/hamburger/buffet, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
+        help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
     s.add_argument("--min-rating", type=float, default=3.6)
     s.add_argument("--vacancy-date", help="YYYY-MM-DD, enables the vacancy filter")
@@ -168,7 +168,7 @@ def add_recommendation(sub):
     rc.add_argument(
         "--genre",
         type=cuisine_id,
-        help="genre: sushi/ramen/yakiniku/yakitori/korean/gyutan/churrasco/seafood/nabe/shabu/sukiyaki/crab/dessert/izakaya/cafe/steak/italian/washoku/teppanyaki/tempura/tonkatsu/udon/soba/unagi/curry/gyoza/okonomiyaki/monjayaki/kushiage/motsunabe/chinese/hamburger/buffet, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
+        help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")

@@ -391,7 +391,7 @@ class EvaluationTest(FoodCase):
         catalog = fx.Catalog([fx.venue(1, rating=4.2, reviews=900), fx.venue(2, rating=3.1)], {
             "13000001": fx.course("架空赤身の架空串", reservation_policy="予約不可"), "13000002": fx.course("架空串")}, {"13000002": ["19:00"]})
         result, _, _, _ = self.run_plan(catalog, meal_at=MEAL, party_size=2, preferences=[fx.wish("fat_coating")])
-        self.assertIn("walk_in_or_phone_only", result["offers"][0]["flags"])
+        self.assertIn("walk_in_only", result["offers"][0]["flags"])
         self.assertEqual(result["bookable_alternative"], result["offers"][1]["offer_id"])
 
 

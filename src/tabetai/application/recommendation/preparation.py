@@ -20,6 +20,7 @@ from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
     _raw_penalty,
+    walk_in_only,
 )
 from tabetai.domain.values import card_photos, restaurant_photos
 from tabetai.localization.i18n import _lang
@@ -203,7 +204,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         avail7 = (confirmed_days(r) if probe else None) or availability(r, args, catalog, probe=probe)
         if online is False:
             avail7 = [
-                {**a, "times": [], "status": "unsupported", "reason": "no_online_booking"} for a in avail7
+                {**a, "times": [], "status": "unsupported", "reason": "walk_in_only" if walk_in_only(info) else "no_online_booking"} for a in avail7
             ]
         return info, gallery_status, avail7
 

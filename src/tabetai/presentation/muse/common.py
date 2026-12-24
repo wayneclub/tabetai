@@ -6,9 +6,15 @@ import re
 from tabetai.localization.i18n import _lang, _normalize_place, _t
 from tabetai.localization.translate import parse_access, render_access, place_label
 from tabetai.domain.ranking import _dist
+from tabetai.domain.signals.offers import walk_in_only
 
 
 def _esc(x): return htmlmod.escape(str(x or ""), quote=True)
+
+
+def _no_booking_text(args, venue):
+    """Queue there, or only no booking online: the user acts on them differently."""
+    return _t(args, "walk_in_only" if walk_in_only(venue) else "no_online_booking")
 
 
 def _tel_html(phone):

@@ -57,10 +57,15 @@ class BookingWordingTest(unittest.TestCase):
             self.assertNotIn("#c0392b", html.split(text.replace("&", "&amp;"))[0].rsplit("ival", 1)[-1])
 
     def test_no_online_booking_still_red_once(self):
-        html = _card("zh-TW", policy="無法預約")
+        html = _card("zh-TW", policy="ネット予約不可")
         self.assertEqual(html.count("不可網路訂位"), 1)
         self.assertIn('color:var(--c-bad);font-weight:700">不可網路訂位', html)
         self.assertNotIn(EXPECTED["zh-TW"], html)
+
+    def test_a_place_without_reservations_says_to_queue(self):
+        html = _card("zh-TW", policy="無法預約")
+        self.assertIn("不接受預約，只能現場排隊", html)
+        self.assertNotIn("不可網路訂位", html)
 
 
 if __name__ == "__main__":

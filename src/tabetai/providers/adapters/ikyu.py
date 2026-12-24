@@ -833,21 +833,57 @@ def _fmt_price_range(r: dict | None) -> str | None:
     return None
 
 
-# Ikyu's own cuisine numbers, as in https://restaurant.ikyu.com/keyword/genre/. The list API ignores
-# free text, so a cuisine without a number has to be found in the rows themselves.
+# Ikyu's own numbers for "serves this dish", as in https://restaurant.ikyu.com/keyword/genre/. The list
+# API ignores free text. Each number must open a page there: https://restaurant.ikyu.com/keyword/38-カニ/.
 _GENRE_FEATURES = {
     "izakaya": 1, "ramen": 2, "yakiniku": 3, "cafe": 4, "sushi": 7, "yakitori": 8, "chinese": 9, "italian": 11,
     "soba": 13, "washoku": 14, "unagi": 16, "udon": 18, "okonomiyaki": 23, "curry": 25, "dessert": 27,
-    "tonkatsu": 31, "steak": 32, "tempura": 35, "seafood": 36, "nabe": 41, "korean": 42, "teppanyaki": 43,
-    "motsunabe": 44, "hamburg_steak": 47, "gyoza": 52, "shabu": 54, "sukiyaki": 60, "kushiage": 68,
-    "hamburger": 72, "jingisukan": 74, "bistro": 79, "churrasco": 104, "buffet": 3032,
+    "tonkatsu": 31, "steak": 32, "tempura": 35, "seafood": 36, "crab": 38, "nabe": 41, "korean": 42,
+    "teppanyaki": 43, "motsunabe": 44, "hamburg_steak": 47, "gyoza": 52, "shabu": 54, "sukiyaki": 60,
+    "gyutan": 65, "kushiage": 68, "hamburger": 72, "jingisukan": 74, "bistro": 79,
+    "churrasco": 104, "buffet": 3032,
+    "oden": 33, "fugu": 595, "oyster": 296, "kaiseki": 91, "kappo": 62, "kaisendon": 78, "kamameshi": 196,
+    "kushiyaki": 281, "horumon": 636, "mizutaki": 168, "okinawan": 163, "obanzai": 142, "kyoto_cuisine": 527, "tofu": 429,
+    "takoyaki": 63, "teishoku": 70, "yoshoku": 49, "omurice": 86, "french": 34, "spanish": 144, "pasta": 37,
+    "pizza": 39, "german": 583, "russian": 530, "hawaiian": 590, "mexican": 231, "taiwanese": 137, "sichuan": 275,
+    "cantonese": 1127, "shanghai": 1962, "beijing": 2009, "dimsum": 171, "thai": 112, "vietnamese": 181, "indian": 297,
+    "indonesian": 874, "singaporean": 877, "turkish": 560, "creative": 289, "cake": 17, "pancakes": 76, "bakery": 28,
+    "afternoon_tea": 15, "karaage": 69, "sashimi": 138, "beer_garden": 1013,
 }
 
 
-def _serves(row: dict, genre: str | None) -> bool:
-    """Whether a row Ikyu did not filter names the cuisine itself."""
-    label = f"{row['name']} {row.get('area_genre') or ''}".lower()
-    return any(word.lower() in label for word in CUISINES.get(cuisine_id(genre), (genre or "",)))
+# Words Ikyu prints for a cuisine besides those in CUISINES.
+_LABELS = {
+    "italian": ("イタリア",), "chinese": ("中国", "四川", "広東", "北京", "上海", "台湾", "飲茶", "点心"),
+    "seafood": ("シーフード", "魚料理", "オイスター"), "sukiyaki": ("すきやき", "すき焼"), "buffet": ("ブッフェ",),
+    "teppanyaki": ("鉄板",), "kushiage": ("串かつ", "串揚"), "nabe": ("しゃぶ", "すき焼", "すきやき", "水炊"),
+    "unagi": ("鰻",), "korean": ("韓国",), "bistro": ("ブラッスリー",),
+    "afternoon_tea": ("ラウンジ", "カフェ", "ティー"), "pasta": ("イタリア",), "pizza": ("イタリア",), "omurice": ("洋食",),
+    "french": ("フランス",), "sashimi": ("海鮮", "魚料理"),
+    "cafe": ("ラウンジ", "アフタヌーンティー"), "dessert": ("カフェ", "ケーキ", "パティスリー", "デザート"),
+}
+_BROAD = re.compile(r"居酒屋|郷土料理|九州料理")
+_ENOUGH = 5  # restaurants of the cuisine itself; fewer are filled up with places that also serve it
+
+
+def _of_cuisine(rows: list[dict], genre: str | None, *, serves: bool) -> list[dict]:
+    """The rows that are restaurants of this cuisine.
+
+    `serves`: Ikyu says each row serves the dish, which is also true of a Chinese place with a crab course.
+    So a row must name the cuisine. Izakaya and regional places only fill up a short list."""
+    if not genre:
+        return rows
+    key = cuisine_id(genre)
+    words = [w.lower() for w in (*CUISINES.get(key, (genre,)), *_LABELS.get(key, ()))]
+
+    def label(row):
+        return f"{row['name']} {row.get('area_genre') or ''}".lower()
+
+    named = [row for row in rows if any(word in label(row) for word in words)]
+    if not serves:
+        return named
+    broad = [row for row in rows if row not in named and _BROAD.search(label(row))]
+    return [{**row, "genre_listed": True} for row in named + broad[: max(0, _ENOUGH - len(named))]]
 
 
 def _build_restaurants_input(query: SearchQuery) -> dict:
@@ -1005,10 +1041,10 @@ class IkyuCatalog:
         rows = []
         for edge in ((response or {}).get("searchRestaurants") or {}).get("edges") or []:
             row = _normalize_restaurant_edge(edge, query, checked)
-            if row and (listed or not query.genre or _serves(row, query.genre)):
+            if row:
                 row.pop("_desc", None)
-                rows.append({**row, "genre_listed": True} if listed else row)
-        return rows[:query.limit]
+                rows.append(row)
+        return _of_cuisine(rows, query.genre, serves=listed)[:query.limit]
 
     def _suggested_rows(self, term, query, limit):
         rows = []
@@ -1095,21 +1131,17 @@ class IkyuCatalog:
             page_no = max(1, int(query.start_page or 1))
             payload = self._restaurants(inp, start=(page_no - 1) * 20, end=page_no * 20)
             checked_at = _utc_now_iso()
-            genre_ja = japanese_word(query.genre)
             kw = (query.keyword or "").strip().lower()
             for edge in ((payload or {}).get("searchRestaurants") or {}).get("edges") or []:
                 row = _normalize_restaurant_edge(edge, query, checked_at)
                 if not row:
                     continue
                 hay = f"{row['name']} {row.get('area_genre') or ''} {row.get('_desc') or ''}".lower()
-                if genre_ja and not inp["genreFeatureIds"] and genre_ja.lower() not in hay:
-                    continue
                 if kw and kw not in hay:
                     continue
                 row.pop("_desc", None)
                 rows.append(row)
-                if len(rows) >= limit:
-                    break
+            rows = _of_cuisine(rows, query.genre, serves=bool(inp["genreFeatureIds"]))[:limit]
         if not rows and not has_filters and terms and self._suggestions:
             rows = self._suggested_rows(" ".join(terms), query, limit)
         if not rows:

@@ -11,8 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.regional import FoodIntent
+from tabetai.application.dietary import _mentioned
+from tabetai.providers.adapters import hotpepper, ikyu, tablecheck, tabelog
 from tabetai.providers.adapters.tabelog import _search_filters
-from tabetai.storage.food_catalog import food_catalog
+from tabetai.storage.food_catalog import dish_names, food_catalog
 
 
 class CuisineNameTest(unittest.TestCase):
@@ -28,6 +30,25 @@ class CuisineNameTest(unittest.TestCase):
         }.items():
             for word in words:
                 self.assertEqual(cuisine_id(word), wanted, word)
+
+    def test_cuisines_from_the_platforms_own_lists(self):
+        def params(genre):
+            return _search_filters(SimpleNamespace(area="上野", genre=cuisine_id(genre)))[1]
+        for word, name in {"關東煮": "RC0108", "おでん": "RC0108", "法式料理": "french", "西班牙料理": "spain",
+                           "越南菜": "RC040202", "章魚燒": "RC010911", "迴轉壽司": "RC010202"}.items():
+            self.assertEqual(params(word)["genre_name"], name, word)
+        self.assertEqual(params("懷石料理")["sw"], "懐石料理")  # it has no such category, so by keyword
+
+    def test_every_platform_code_belongs_to_a_known_cuisine(self):
+        for table in (hotpepper._GENRE_PAGES, ikyu._GENRE_FEATURES, tablecheck._CUISINES, tabelog._GENRES, tabelog.GENRE_KEYWORDS):
+            self.assertLessEqual(set(table), set(CUISINES))
+
+    def test_dishes_the_platforms_list_are_known(self):
+        known = dish_names()
+        for name in ("おでん", "ガパオ", "部隊鍋", "羅宋湯", "カルボナーラ", "藁焼き", "打拋飯", "Soup curry"):
+            self.assertIn(name, known)
+        self.assertEqual(_mentioned(["スパイスが効いた一皿"]), [])
+        self.assertEqual(_mentioned(["名物のパイ"]), ["パイ"])
 
     def test_unknown_words_are_kept_for_the_caller(self):
         self.assertEqual(cuisine_id("ethiopian"), "ethiopian")

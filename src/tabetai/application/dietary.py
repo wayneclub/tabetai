@@ -1,6 +1,7 @@
 """What the user cannot or will not eat. Evidence for the host, never a verdict."""
 from functools import lru_cache
 import json
+import re
 
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
@@ -88,12 +89,17 @@ def _known_dishes():
     return sorted(names - _NOT_FOOD, key=len, reverse=True)
 
 
+def _whole_word(name, text):
+    """A short or Latin name must stand alone: スパイス is no パイ, and "piece" is no pie."""
+    return re.search(rf"(?<![A-Za-zァ-ー]){re.escape(name)}(?![A-Za-zァ-ー])", text)
+
+
 def _mentioned(texts):
     """Known dishes named in reviews. A longer name hides the shorter ones inside it."""
     found = []
     for text in texts:
         for name in _known_dishes():
-            if name in text:
+            if name in text and (len(name) > 2 and not name.isascii() or _whole_word(name, text)):
                 found.append(name)
                 text = text.replace(name, " ")
     return list(dict.fromkeys(found))

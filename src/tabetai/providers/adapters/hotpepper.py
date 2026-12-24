@@ -2,6 +2,7 @@
 import json
 import re
 import urllib.parse
+from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
@@ -148,6 +149,10 @@ class UnsupportedLookupError(ValueError):
         }
 
 
+class OnlineBookingClosed(ValueError):
+    """The shop's page is up, but it takes no online bookings now."""
+
+
 _CALENDAR_MARKS = {
     "◎": ("instant_plenty", "有空位（餘位充足，可即時預約）"),
     "○": ("instant_available", "有空位（可即時預約）"),
@@ -155,6 +160,7 @@ _CALENDAR_MARKS = {
     "□": ("request_only", "可送出預約申請（需店家確認）"),
     "×": ("full", "已滿席"),
     "TEL": ("phone_only", "僅限電話預約"),
+    "休": ("closed", "公休日"),
 }
 
 
@@ -285,6 +291,15 @@ def parse_calendar(page: str) -> dict[str, str]:
         re.S | re.I,
     ):
         marks[m.group(1)] = _clean(m.group(2))
+    # Days that cannot be booked online (TEL, ×, 休) have no link, only their number under the month's title.
+    month = None
+    for m in re.finditer(
+        r"(\d{4})年\s*(\d{1,2})月|cellNumber[^>]*>\s*(\d{1,2})\s*</p>\s*<p class=[\"']cellMark[^>]*>(.*?)</p>", page, re.S
+    ):
+        if m.group(1):
+            month = m.group(1) + m.group(2).zfill(2)
+        elif month and _clean(m.group(4)):
+            marks.setdefault(month + m.group(3).zfill(2), _clean(m.group(4)))
     return marks
 
 
@@ -549,6 +564,13 @@ _GENRE_PAGES = {
     "chinese": "G007", "gyoza": "G007/MT00123", "yakiniku": "G008", "jingisukan": "G008/MT00139",
     "churrasco": "G010/MT00174", "bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
     "hamburger": "G015/MT00184", "okonomiyaki": "G016/g150", "monjayaki": "G016/g161", "korean": "G017",
+    "oden": "MT00073", "robatayaki": "MT00009", "fugu": "MT00036", "oyster": "MT00023", "kappo": "MT00035",
+    "kaisendon": "MT00043", "horumon": "G008/g082", "mizutaki": "MT00057", "chanko": "MT00058", "okinawan": "MT00013",
+    "obanzai": "MT00083", "tofu": "MT00040", "takoyaki": "MT00189", "yakisoba": "MT00191", "champon": "MT00147",
+    "tsukemen": "MT00202", "yoshoku": "G005", "omurice": "MT00091", "french": "G006/g061", "pasta": "MT00094",
+    "pizza": "MT00095", "sichuan": "G007/g071", "cantonese": "G007/g070", "shanghai": "G007/g072", "beijing": "G007/g073",
+    "dimsum": "MT00121", "indian": "G009/g091", "soup_curry": "MT00090", "gibier": "MT00194", "creative": "G003",
+    "cake": "MT00179", "pancakes": "MT00178", "karaage": "MT00004", "sashimi": "MT00020",
     "gyutan": "MT00144",  # sold by grills, Japanese restaurants and izakaya alike
 }
 
@@ -747,6 +769,13 @@ class HotPepperCatalog:
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
         return {"menu": parse_menus(html)}
 
+    def telephone(self, venue: dict, locale: str = "tw") -> str | None:
+        """The number from the shop's own phone page, for shop pages that leave it out. One request."""
+        sid = venue.get("id") or hotpepper_id(venue.get("url"))
+        page = self._web_fetch(f"{WEB_BASE}/str{sid}/tel/", locale) if sid else ""
+        found = re.search(r'class="telephoneNumber">\s*(0[\d-]{9,12})\s*<', page)
+        return found.group(1) if found else None
+
     def calendar_marks(
         self,
         venue: dict,
@@ -767,7 +796,14 @@ class HotPepperCatalog:
         )
         params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": rtm, "SP": sid})
         cal_url = f"{WEB_BASE}/CSP/psi060/ajaxCalendar?{params}"
-        html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
+        try:
+            html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
+        except HTTPError as error:
+            if error.code == 400 and rtm:  # a time this shop does not take; its days can still be read
+                return self.calendar_marks(venue, day, people)
+            if error.code == 404:  # its page says that it takes no online bookings now
+                raise OnlineBookingClosed("This shop takes no online bookings now.") from error
+            raise
         return parse_calendar(html)
 
     def calendar_mark(
@@ -906,13 +942,19 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     plan_id = getattr(args, "plan_id", None)
     rdt = args.date.replace("-", "")[:8]
-    marks, calendar_read = optional(
-        lambda: cat.calendar_marks({"id": sid}, args.date, people, target_time=wanted),
-        {},
-    )
+
+    def read_marks():
+        try:
+            return cat.calendar_marks({"id": sid}, args.date, people, target_time=wanted)
+        except OnlineBookingClosed:
+            return None
+
+    marks, calendar_read = optional(read_marks, {})
+    closed = marks is None
+    marks = marks or {}
     mark = marks.get(rdt)
     mark_code, mark_meaning = describe_calendar_mark(mark)
-    date_available = True if mark in ("◎", "○", "△") else (False if mark in ("×", "TEL") else None)
+    date_available = True if mark in ("◎", "○", "△") else (False if mark in ("×", "休") else None)
     course_list, courses_read = optional(lambda: cat.courses({"id": sid}, locale), [])
     rtm = wanted.replace(":", "")[:4] if wanted and re.fullmatch(r"\d{2}:\d{2}", wanted) else None
     form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
@@ -927,11 +969,15 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         False: "unavailable",
         None: "unknown" if calendar_read else "failed",
     }[date_available]
+    if closed:
+        availability_status = "unsupported"
+    elif mark == "TEL":  # not full: the shop answers by phone
+        availability_status = "phone_only"
     stock = None
     # Without a chosen course, the seat-only one tells whether a table is free at that time.
     seat_only = next((c["plan_id"] for c in course_list if c.get("plan_id") and c.get("seat_only")), None)
     probe = plan_id or seat_only
-    if wanted and probe and date_available is not False:
+    if wanted and probe and not closed and mark != "TEL" and date_available is not False:
         stock, _ = optional(
             lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, probe),
             None,
@@ -955,13 +1001,17 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
         for d, m in sorted(marks.items())
         if d > rdt and m in ("◎", "○", "△")
-    ][:7] if date_available is False else []
+    ][:7] if date_available is False or mark == "TEL" else []
     if availability_status == "available":
         note = f"指定時段 {wanted} 有可即時預約座位{'' if plan_id else '（僅訂座位，不含套餐）'}。Pre-check only: nothing was booked."
     elif availability_status == "request_only":
         note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。Pre-check only: nothing was booked."
     elif availability_status == "unavailable" and stock is not None:
         note = f"指定時段 {wanted} 此方案目前無可預約座位。Pre-check only: nothing was booked."
+    elif closed:
+        note = "這家店目前不受理網路訂位，請打電話詢問。Pre-check only: nothing was booked."
+    elif mark == "TEL":
+        note = "這個日期或時段只能打電話向店家詢問。Pre-check only: nothing was booked."
     elif date_available:
         note = f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
     else:
@@ -973,6 +1023,8 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "time": wanted,
         "people": people,
         "plan_id": plan_id,
+        **({"reason": "online_booking_closed"} if closed else {}),
+        "telephone_url": f"{WEB_BASE}/str{sid}/tel/",  # shows the number that some shop pages leave out
         "calendar_mark": mark,
         "calendar_mark_code": mark_code,
         "calendar_mark_meaning": mark_meaning,

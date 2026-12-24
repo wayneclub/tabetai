@@ -82,7 +82,20 @@ def parse_list(page):
         out.append(item)
     return out
 
-GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "nabe": "鍋", "crab": "かに", "dessert": "スイーツ"}
+GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "nabe": "鍋", "crab": "かに", "dessert": "スイーツ",
+    "kaiseki": "懐石料理", "kappo": "割烹", "obanzai": "おばんざい", "kyoto_cuisine": "京料理", "tsukemen": "つけ麺", "cantonese": "広東料理",
+    "shanghai": "上海料理", "beijing": "北京料理", "pancakes": "パンケーキ", "afternoon_tea": "アフタヌーンティー", "sashimi": "刺身"}
+# Its own category names, from https://tabelog.com/cat_lst/. An id that is already the name is not listed.
+_GENRES = {
+    "shabu": "RC0121", "sukiyaki": "RC010701", "buffet": "viking", "gyoza": "gyouza", "monjayaki": "monjya", "motsunabe": "motsu",
+    "hamburg_steak": "hamburgersteak", "oden": "RC0108", "robatayaki": "RC019903", "fugu": "RC011212", "oyster": "RC011216", "conveyor_sushi": "RC010202",
+    "kaisendon": "RC011105", "anago": "RC010503", "kamameshi": "RC019909", "kushiyaki": "RC010602", "mizutaki": "RC1404", "chanko": "RC1401",
+    "okinawan": "okinawafood", "tofu": "RC019910", "hoto": "RC012404", "takoyaki": "RC010911", "yakisoba": "RC012402", "champon": "RC012405",
+    "omurice": "RC020912", "spanish": "spain", "german": "RC021903", "russian": "RC021904", "hawaiian": "RC022003", "mexican": "RC041101",
+    "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
+    "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
+    "karaage": "RC012504", "beer_garden": "RC210401",
+}
 
 
 def _search_filters(args):
@@ -103,9 +116,7 @@ def _search_filters(args):
         if kw:
             words.append(kw); params["sw"] = " ".join(words)
         else:
-            params["genre_name"] = {"hoto": "RC012404", "tofu": "RC019910", "shabu": "RC0121", "sukiyaki": "RC010701",
-                                    "buffet": "viking", "gyoza": "gyouza", "monjayaki": "monjya", "motsunabe": "motsu",
-                                    "hamburg_steak": "hamburgersteak"}.get(args.genre, args.genre)
+            params["genre_name"] = _GENRES.get(args.genre, args.genre)
     if getattr(args, "vacancy_date", None):
         params["svd"] = args.vacancy_date.replace("-", "")
         params["vac_net"] = "1"
@@ -275,7 +286,7 @@ def detail(args):
     info["menu_url"] = _rst_base(url, args.locale) + "dtlmenu/"
     info["online_booking"] = _online_booking(
         {**info, "online_booking": bool(
-            "js-show-yoyaku-modal" in page or "potentialAction" in page)})
+            "js-show-yoyaku-modal" in page or "potentialAction" in page) or None})
     info["courses"] = parse_courses(page)
     info["menu_counts"] = parse_menu_counts(page)
     info["overview_reviews"] = parse_overview_reviews(page)

@@ -22,6 +22,7 @@ from .offers import _ayce_pill as _ayce_pill
 from .offers import _is_ayce as _is_ayce
 from .offers import _no_booking_penalty as _no_booking_penalty
 from .offers import _online_booking as _online_booking
+from .offers import walk_in_only as walk_in_only
 from .offers import pick_for_me as pick_for_me
 from .policies import _child_warning as _child_warning
 from .policies import _house_rules as _house_rules

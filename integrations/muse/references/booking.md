@@ -30,9 +30,11 @@ Japan time.
 - `vacancy --days 7` finds the nearest open slots for one chosen restaurant.
   `available: false` alone does not mean sold out. Provider errors, no match and
   nearby-only slots are unconfirmed.
-- `online_booking: false` means phone or walk-in only. `null` means unknown, so
-  confirm on the Japanese page. A localized page that says "cannot book" does
-  not settle it either.
+- `walk_in_only: true` means no bookings at all, common for ramen. Tell the user to
+  queue, and never to phone for a seat. Read `remarks` and `hours` for numbered
+  tickets or a sign-up sheet. Offer a bookable place too if they need a fixed time.
+- `online_booking: false` without it means no online booking, so phone. `null` means
+  unknown: the page has no booking entry, or accepts bookings by phone only.
 - Check that the restaurant serves that meal. A lunch-only place cannot take a
   dinner booking. Offer another time or place.
 - "Not open yet" is not "full". Some places open bookings a fixed number of days

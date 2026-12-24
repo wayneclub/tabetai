@@ -221,7 +221,7 @@ def _run_recommend(options):
             for r in rows
         ]
         for item, row in zip(delivery["restaurants"], rows):
-            item.update({k: row[k] for k in ("source_rating", "source_reviews") if row.get(k)})
+            item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only") if row.get(k)})
         if others:
             from tabetai.application.integration.records import alerts
 

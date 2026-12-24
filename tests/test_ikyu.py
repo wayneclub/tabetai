@@ -310,3 +310,7 @@ class IkyuCliTest(unittest.TestCase):
         self.assertEqual((rows[0]["rating"], rows[0]["reviews"]), (4.25, 42))
         self.assertEqual(rows[0]["telephone"], "03-1234-5678")
         self.assertEqual(rows[0]["budget_lunch_low"], 3000)
+
+        for genre, expected_id in (("crab", "38"), ("gyutan", "65")):
+            inp = ikyu._build_restaurants_input(SearchQuery(area="Ginza", genre=genre))
+            self.assertEqual(inp["genreFeatureIds"], [expected_id], genre)

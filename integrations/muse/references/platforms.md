@@ -37,9 +37,10 @@ what to say about them, and how to book a place there.
 - `identity.confirmed: false` means the place was found by name alone. Show its address and ask
   whether it is the right one before booking.
 - Keep the answers apart: full on one platform and free on another are both true.
-- TableCheck lists times, except where `times_status` is `times_not_shown`: say the time is
-  unconfirmed and give `form_url`. Hot Pepper confirms a time only for a chosen
-  course or a seat-only booking. When the status is `date_only`, say that the time is unconfirmed.
+- `to_confirm`: say that the time is unconfirmed, then offer these ways in order. `choose_course`:
+  show the `plans`, then check again with `--plan-id`. `send_request`: the restaurant must accept it.
+  `open_page`: see the times at `form_url`. `phone`: call `telephone`, or give `telephone_url`.
+  `walk_in`: no bookings, not even by phone, so the user queues there.
 - Price, course and cancellation terms belong to the platform that sells them. Never mix them.
 - `reason: plan_not_sold`: the chosen plan is not sold for that visit. Offer the listed `plans` instead.
 - No `also_on` means no proven match. Offer no page that only has a similar name.

@@ -24,6 +24,7 @@ from tabetai.presentation.muse.common import (
     _service_charge_text,
     _station_walk_html,
     _tel_html,
+    _no_booking_text,
 )
 from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
 from tabetai.domain.ranking import _meal_service
@@ -274,7 +275,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # a card is required, confirmed at booking" -- never as a settled
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
-        (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "no_online_booking"))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
+        (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
         (_t(args, "also_on"), " · ".join(
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(provider_names.get(x["provider"], x["provider"]))}</a>'
             for x in r.get("also_on") or []) or None),

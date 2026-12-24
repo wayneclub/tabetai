@@ -1,0 +1,5205 @@
+{
+ "schema_version": 1,
+ "status": "draft",
+ "title": "Machine-drafted names: cuisines and dishes in the public category lists of the four platforms",
+ "note": "Not sourced or reviewed. Every claim stays unverified until a reviewer attaches real evidence.",
+ "entities": {
+  "dish_family:agemono": {
+   "labels": {
+    "ja": "揚げ物",
+    "en": "Deep-fried dishes",
+    "zh-TW": "日式炸物",
+    "zh-CN": "日式炸物",
+    "ko": "튀김 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Agemono"
+    ],
+    "zh-TW": [
+     "炸物"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:noodles": {
+   "labels": {
+    "ja": "麺類",
+    "en": "Noodles",
+    "zh-TW": "麵類",
+    "zh-CN": "面类",
+    "ko": "면 요리"
+   },
+   "aliases": {
+    "ja": [
+     "麺"
+    ],
+    "en": [
+     "Asian noodles"
+    ],
+    "zh-TW": [
+     "麵食"
+    ],
+    "zh-CN": [
+     "面食"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:aburiyaki": {
+   "labels": {
+    "ja": "炙り焼き",
+    "en": "Flame-seared dishes",
+    "zh-TW": "炙燒料理",
+    "zh-CN": "炙烧料理",
+    "ko": "아부리 구이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Aburi"
+    ],
+    "zh-TW": [
+     "直火炙燒"
+    ],
+    "zh-CN": [
+     "直火炙烧"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:warayaki": {
+   "labels": {
+    "ja": "藁焼き",
+    "en": "Straw-grilled dishes",
+    "zh-TW": "稻草燒",
+    "zh-CN": "稻草烧",
+    "ko": "볏짚구이"
+   },
+   "aliases": {
+    "ja": [
+     "わら焼き"
+    ],
+    "en": [
+     "Warayaki"
+    ],
+    "zh-TW": [
+     "稻稈燒"
+    ],
+    "zh-CN": [
+     "稻秆烧"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:shioyaki": {
+   "labels": {
+    "ja": "塩焼き",
+    "en": "Salt-grilled dishes",
+    "zh-TW": "鹽烤料理",
+    "zh-CN": "盐烤料理",
+    "ko": "소금구이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Shioyaki"
+    ],
+    "zh-TW": [
+     "鹽燒"
+    ],
+    "zh-CN": [
+     "盐烧"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:ayu_shioyaki": {
+   "labels": {
+    "ja": "鮎の塩焼き",
+    "en": "Salt-grilled sweetfish",
+    "zh-TW": "鹽烤香魚",
+    "zh-CN": "盐烤香鱼",
+    "ko": "은어 소금구이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:sumibiyaki": {
+   "labels": {
+    "ja": "炭火焼き",
+    "en": "Charcoal-grilled dishes",
+    "zh-TW": "炭火燒烤",
+    "zh-CN": "炭火烧烤",
+    "ko": "숯불구이"
+   },
+   "aliases": {
+    "ja": [
+     "炭火焼"
+    ],
+    "en": [
+     "Charcoal grill"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:kunsei": {
+   "labels": {
+    "ja": "燻製",
+    "en": "Smoked dishes",
+    "zh-TW": "煙燻料理",
+    "zh-CN": "烟熏料理",
+    "ko": "훈제 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Smoked food"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:seiromushi": {
+   "labels": {
+    "ja": "せいろ蒸し",
+    "en": "Steamed dishes in a bamboo steamer",
+    "zh-TW": "蒸籠料理",
+    "zh-CN": "蒸笼料理",
+    "ko": "세이로무시"
+   },
+   "aliases": {
+    "ja": [
+     "蒸籠蒸し"
+    ],
+    "en": [
+     "Seiromushi"
+    ],
+    "zh-TW": [
+     "蒸籠蒸"
+    ],
+    "zh-CN": [
+     "蒸笼蒸"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:kinoko_ryori": {
+   "labels": {
+    "ja": "きのこ料理",
+    "en": "Mushroom dishes",
+    "zh-TW": "菇類料理",
+    "zh-CN": "菇类料理",
+    "ko": "버섯 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "蕈菇料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:matsutake_ryori": {
+   "labels": {
+    "ja": "松茸料理",
+    "en": "Matsutake dishes",
+    "zh-TW": "松茸料理",
+    "zh-CN": "松茸料理",
+    "ko": "송이버섯 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:dobin_mushi": {
+   "labels": {
+    "ja": "土瓶蒸し",
+    "en": "Dobin mushi teapot soup",
+    "zh-TW": "土瓶蒸",
+    "zh-CN": "土瓶蒸",
+    "ko": "도빙무시"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Dobin mushi"
+    ],
+    "zh-TW": [
+     "松茸土瓶蒸"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:cheese_ryori": {
+   "labels": {
+    "ja": "チーズ料理",
+    "en": "Cheese dishes",
+    "zh-TW": "起司料理",
+    "zh-CN": "起司料理",
+    "ko": "치즈 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "乳酪料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:garlic_ryori": {
+   "labels": {
+    "ja": "にんにく料理",
+    "en": "Garlic dishes",
+    "zh-TW": "大蒜料理",
+    "zh-CN": "大蒜料理",
+    "ko": "마늘 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "蒜味料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:hakko_ryori": {
+   "labels": {
+    "ja": "発酵料理",
+    "en": "Fermented food",
+    "zh-TW": "發酵料理",
+    "zh-CN": "发酵料理",
+    "ko": "발효 음식"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Fermented dishes"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:beef_ryori": {
+   "labels": {
+    "ja": "牛料理",
+    "en": "Beef dishes",
+    "zh-TW": "牛肉料理",
+    "zh-CN": "牛肉料理",
+    "ko": "소고기 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:pork_ryori": {
+   "labels": {
+    "ja": "豚料理",
+    "en": "Pork dishes",
+    "zh-TW": "豬肉料理",
+    "zh-CN": "猪肉料理",
+    "ko": "돼지고기 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:duck_ryori": {
+   "labels": {
+    "ja": "鴨料理",
+    "en": "Duck dishes",
+    "zh-TW": "鴨肉料理",
+    "zh-CN": "鸭肉料理",
+    "ko": "오리 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:sakana_ryori": {
+   "labels": {
+    "ja": "魚料理",
+    "en": "Fish dishes",
+    "zh-TW": "魚料理",
+    "zh-CN": "鱼料理",
+    "ko": "생선 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "鮮魚料理"
+    ],
+    "zh-CN": [
+     "鲜鱼料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:ebi_ryori": {
+   "labels": {
+    "ja": "エビ料理",
+    "en": "Shrimp and prawn dishes",
+    "zh-TW": "蝦料理",
+    "zh-CN": "虾料理",
+    "ko": "새우 요리"
+   },
+   "aliases": {
+    "ja": [
+     "海老料理"
+    ],
+    "en": [
+     "Prawn dishes"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:ise_ebi_ryori": {
+   "labels": {
+    "ja": "伊勢海老料理",
+    "en": "Ise lobster dishes",
+    "zh-TW": "伊勢龍蝦料理",
+    "zh-CN": "伊势龙虾料理",
+    "ko": "이세새우 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:uni_ryori": {
+   "labels": {
+    "ja": "ウニ料理",
+    "en": "Sea urchin dishes",
+    "zh-TW": "海膽料理",
+    "zh-CN": "海胆料理",
+    "ko": "성게 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Uni dishes"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:shellfish": {
+   "labels": {
+    "ja": "貝料理",
+    "en": "Shellfish dishes",
+    "zh-TW": "貝類料理",
+    "zh-CN": "贝类料理",
+    "ko": "조개 요리"
+   },
+   "aliases": {
+    "ja": [
+     "貝専門店"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:iwashi_ryori": {
+   "labels": {
+    "ja": "いわし料理",
+    "en": "Sardine dishes",
+    "zh-TW": "沙丁魚料理",
+    "zh-CN": "沙丁鱼料理",
+    "ko": "정어리 요리"
+   },
+   "aliases": {
+    "ja": [
+     "イワシ料理"
+    ],
+    "en": [],
+    "zh-TW": [
+     "鰯魚料理"
+    ],
+    "zh-CN": [
+     "鰯鱼料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:kue_ryori": {
+   "labels": {
+    "ja": "クエ料理",
+    "en": "Longtooth grouper dishes",
+    "zh-TW": "九繪魚料理",
+    "zh-CN": "九绘鱼料理",
+    "ko": "자바리 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kue dishes"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:ikizukuri": {
+   "labels": {
+    "ja": "活き造り",
+    "en": "Ikizukuri live sashimi",
+    "zh-TW": "活魚生魚片",
+    "zh-CN": "活鱼生鱼片",
+    "ko": "활어회"
+   },
+   "aliases": {
+    "ja": [
+     "活造り",
+     "生け造り"
+    ],
+    "en": [
+     "Ikizukuri"
+    ],
+    "zh-TW": [
+     "活造"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:abalone_sashimi": {
+   "labels": {
+    "ja": "アワビ刺身",
+    "en": "Abalone sashimi",
+    "zh-TW": "鮑魚生魚片",
+    "zh-CN": "鲍鱼生鱼片",
+    "ko": "전복회"
+   },
+   "aliases": {
+    "ja": [
+     "アワビの刺身"
+    ],
+    "en": [],
+    "zh-TW": [
+     "鮑魚刺身"
+    ],
+    "zh-CN": [
+     "鲍鱼刺身"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:sasami_sashimi": {
+   "labels": {
+    "ja": "ささみ刺身",
+    "en": "Raw chicken tenderloin",
+    "zh-TW": "雞柳刺身",
+    "zh-CN": "鸡柳刺身",
+    "ko": "닭안심 회"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:shiokara": {
+   "labels": {
+    "ja": "塩辛",
+    "en": "Shiokara fermented seafood",
+    "zh-TW": "鹽辛（發酵海鮮）",
+    "zh-CN": "盐辛（发酵海鲜）",
+    "ko": "시오카라"
+   },
+   "aliases": {
+    "ja": [
+     "いかの塩辛"
+    ],
+    "en": [
+     "Shiokara"
+    ],
+    "zh-TW": [
+     "鹽辛"
+    ],
+    "zh-CN": [
+     "盐辛"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:ankimo": {
+   "labels": {
+    "ja": "あん肝",
+    "en": "Monkfish liver",
+    "zh-TW": "鮟鱇魚肝",
+    "zh-CN": "𩽾𩾌鱼肝",
+    "ko": "아귀 간"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Ankimo"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:nimono_karei": {
+   "labels": {
+    "ja": "カレイの煮付け",
+    "en": "Simmered flounder",
+    "zh-TW": "燉煮鰈魚",
+    "zh-CN": "炖煮鲽鱼",
+    "ko": "가자미 조림"
+   },
+   "aliases": {
+    "ja": [
+     "かれいの煮付け"
+    ],
+    "en": [],
+    "zh-TW": [
+     "紅燒鰈魚"
+    ],
+    "zh-CN": [
+     "红烧鲽鱼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:nikudofu": {
+   "labels": {
+    "ja": "肉豆腐",
+    "en": "Niku-dofu beef and tofu",
+    "zh-TW": "日式肉豆腐",
+    "zh-CN": "日式肉豆腐",
+    "ko": "니쿠도후"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Nikudofu"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:motsu_nikomi": {
+   "labels": {
+    "ja": "モツ煮込み",
+    "en": "Stewed offal",
+    "zh-TW": "燉煮內臟",
+    "zh-CN": "炖煮内脏",
+    "ko": "모츠니코미"
+   },
+   "aliases": {
+    "ja": [
+     "もつ煮込み"
+    ],
+    "en": [
+     "Motsu nikomi"
+    ],
+    "zh-TW": [
+     "味噌燉內臟"
+    ],
+    "zh-CN": [
+     "味噌炖内脏"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:motsuyaki": {
+   "labels": {
+    "ja": "モツ焼き",
+    "en": "Grilled offal skewers",
+    "zh-TW": "烤內臟串",
+    "zh-CN": "烤内脏串",
+    "ko": "모츠야키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Motsuyaki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:gyusuji": {
+   "labels": {
+    "ja": "牛すじ",
+    "en": "Beef tendon",
+    "zh-TW": "牛筋",
+    "zh-CN": "牛筋",
+    "ko": "소 힘줄"
+   },
+   "aliases": {
+    "ja": [
+     "牛すじ煮込み"
+    ],
+    "en": [
+     "Gyusuji"
+    ],
+    "zh-TW": [
+     "燉牛筋"
+    ],
+    "zh-CN": [
+     "炖牛筋"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:dengaku": {
+   "labels": {
+    "ja": "田楽",
+    "en": "Miso-glazed skewers",
+    "zh-TW": "味噌田樂",
+    "zh-CN": "味噌田乐",
+    "ko": "덴가쿠"
+   },
+   "aliases": {
+    "ja": [
+     "味噌田楽"
+    ],
+    "en": [
+     "Dengaku"
+    ],
+    "zh-TW": [
+     "田樂燒"
+    ],
+    "zh-CN": [
+     "田乐烧"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:liver": {
+   "labels": {
+    "ja": "レバー",
+    "en": "Liver",
+    "zh-TW": "肝臟料理",
+    "zh-CN": "肝脏料理",
+    "ko": "간 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Grilled liver"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:liver_karaage": {
+   "labels": {
+    "ja": "レバーの唐揚げ",
+    "en": "Fried liver",
+    "zh-TW": "炸肝",
+    "zh-CN": "炸肝",
+    "ko": "간 튀김"
+   },
+   "aliases": {
+    "ja": [
+     "レバー唐揚げ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:liver_sashimi": {
+   "labels": {
+    "ja": "レバ刺し",
+    "en": "Raw liver",
+    "zh-TW": "生肝",
+    "zh-CN": "生肝",
+    "ko": "간 회"
+   },
+   "aliases": {
+    "ja": [
+     "レバー刺し"
+    ],
+    "en": [
+     "Rebasashi"
+    ],
+    "zh-TW": [
+     "生牛肝"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tsukune": {
+   "labels": {
+    "ja": "つくね",
+    "en": "Chicken meatball skewer",
+    "zh-TW": "雞肉丸串",
+    "zh-CN": "鸡肉丸串",
+    "ko": "츠쿠네"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Tsukune"
+    ],
+    "zh-TW": [
+     "月見雞肉丸"
+    ],
+    "zh-CN": [
+     "月见鸡肉丸"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:negima": {
+   "labels": {
+    "ja": "ねぎま",
+    "en": "Chicken and leek skewer",
+    "zh-TW": "蔥肉串",
+    "zh-CN": "葱肉串",
+    "ko": "네기마"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Negima"
+    ],
+    "zh-TW": [
+     "雞肉蔥串"
+    ],
+    "zh-CN": [
+     "鸡肉葱串"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:torikawa": {
+   "labels": {
+    "ja": "鶏皮",
+    "en": "Chicken skin skewer",
+    "zh-TW": "雞皮串",
+    "zh-CN": "鸡皮串",
+    "ko": "닭껍질 꼬치"
+   },
+   "aliases": {
+    "ja": [
+     "とり皮",
+     "鳥皮"
+    ],
+    "en": [
+     "Torikawa"
+    ],
+    "zh-TW": [
+     "雞皮"
+    ],
+    "zh-CN": [
+     "鸡皮"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kashira": {
+   "labels": {
+    "ja": "カシラ",
+    "en": "Pork cheek skewer",
+    "zh-TW": "豬頭肉串",
+    "zh-CN": "猪头肉串",
+    "ko": "가시라"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kashira"
+    ],
+    "zh-TW": [
+     "豬頰肉串"
+    ],
+    "zh-CN": [
+     "猪颊肉串"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:yakitori_don": {
+   "labels": {
+    "ja": "焼き鳥丼",
+    "en": "Yakitori rice bowl",
+    "zh-TW": "串燒雞肉丼",
+    "zh-CN": "串烧鸡肉丼",
+    "ko": "야키토리동"
+   },
+   "aliases": {
+    "ja": [
+     "焼鳥丼"
+    ],
+    "en": [
+     "Yakitori don"
+    ],
+    "zh-TW": [
+     "燒鳥丼"
+    ],
+    "zh-CN": [
+     "烧鸟丼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:ikura_don": {
+   "labels": {
+    "ja": "いくら丼",
+    "en": "Salmon roe rice bowl",
+    "zh-TW": "鮭魚卵丼",
+    "zh-CN": "鲑鱼卵丼",
+    "ko": "이쿠라동"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Ikura don"
+    ],
+    "zh-TW": [
+     "鮭魚卵蓋飯"
+    ],
+    "zh-CN": [
+     "鲑鱼卵盖饭"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:uni_don": {
+   "labels": {
+    "ja": "ウニ丼",
+    "en": "Sea urchin rice bowl",
+    "zh-TW": "海膽丼",
+    "zh-CN": "海胆丼",
+    "ko": "성게덮밥"
+   },
+   "aliases": {
+    "ja": [
+     "うに丼"
+    ],
+    "en": [
+     "Uni don"
+    ],
+    "zh-TW": [
+     "海膽蓋飯"
+    ],
+    "zh-CN": [
+     "海胆盖饭"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:donabe_gohan": {
+   "labels": {
+    "ja": "土鍋ご飯",
+    "en": "Clay pot rice",
+    "zh-TW": "土鍋飯",
+    "zh-CN": "土锅饭",
+    "ko": "솥밥"
+   },
+   "aliases": {
+    "ja": [
+     "土鍋ごはん"
+    ],
+    "en": [
+     "Donabe rice"
+    ],
+    "zh-TW": [
+     "砂鍋飯"
+    ],
+    "zh-CN": [
+     "砂锅饭"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:tai_chazuke": {
+   "labels": {
+    "ja": "鯛茶漬け",
+    "en": "Sea bream tea rice",
+    "zh-TW": "鯛魚茶泡飯",
+    "zh-CN": "鲷鱼茶泡饭",
+    "ko": "도미 오차즈케"
+   },
+   "aliases": {
+    "ja": [
+     "鯛茶"
+    ],
+    "en": [
+     "Tai chazuke"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:yaki_udon": {
+   "labels": {
+    "ja": "焼きうどん",
+    "en": "Stir-fried udon",
+    "zh-TW": "炒烏龍麵",
+    "zh-CN": "炒乌龙面",
+    "ko": "야키우동"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Yaki udon"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gomoku_yakisoba": {
+   "labels": {
+    "ja": "五目焼きそば",
+    "en": "Mixed-topping fried noodles",
+    "zh-TW": "什錦炒麵",
+    "zh-CN": "什锦炒面",
+    "ko": "고모쿠 야키소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gomoku yakisoba"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:fukahire_ramen": {
+   "labels": {
+    "ja": "フカヒレラーメン",
+    "en": "Shark fin ramen",
+    "zh-TW": "魚翅拉麵",
+    "zh-CN": "鱼翅拉面",
+    "ko": "샥스핀 라멘"
+   },
+   "aliases": {
+    "ja": [
+     "ふかひれラーメン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kaisen_nabe": {
+   "labels": {
+    "ja": "海鮮鍋",
+    "en": "Seafood hot pot",
+    "zh-TW": "海鮮鍋",
+    "zh-CN": "海鲜锅",
+    "ko": "해물 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "海鮮火鍋"
+    ],
+    "zh-CN": [
+     "海鲜火锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kue_nabe": {
+   "labels": {
+    "ja": "クエ鍋",
+    "en": "Longtooth grouper hot pot",
+    "zh-TW": "九繪魚鍋",
+    "zh-CN": "九绘鱼锅",
+    "ko": "자바리 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kue nabe"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kinoko_nabe": {
+   "labels": {
+    "ja": "きのこ鍋",
+    "en": "Mushroom hot pot",
+    "zh-TW": "菇菇鍋",
+    "zh-CN": "菇菇锅",
+    "ko": "버섯 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "鮮菇鍋"
+    ],
+    "zh-CN": [
+     "鲜菇锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:seri_nabe": {
+   "labels": {
+    "ja": "せり鍋",
+    "en": "Japanese parsley hot pot",
+    "zh-TW": "水芹鍋",
+    "zh-CN": "水芹锅",
+    "ko": "미나리 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Seri nabe"
+    ],
+    "zh-TW": [
+     "仙台水芹鍋"
+    ],
+    "zh-CN": [
+     "仙台水芹锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:yakuzen_nabe": {
+   "labels": {
+    "ja": "薬膳鍋",
+    "en": "Medicinal hot pot",
+    "zh-TW": "藥膳鍋",
+    "zh-CN": "药膳锅",
+    "ko": "약선 전골"
+   },
+   "aliases": {
+    "ja": [
+     "薬膳火鍋"
+    ],
+    "en": [],
+    "zh-TW": [
+     "藥膳火鍋"
+    ],
+    "zh-CN": [
+     "药膳火锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:tsufu_nabe": {
+   "labels": {
+    "ja": "痛風鍋",
+    "en": "Rich seafood roe and liver hot pot",
+    "zh-TW": "痛風鍋",
+    "zh-CN": "痛风锅",
+    "ko": "통풍 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Tsufu nabe"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:harihari_nabe": {
+   "labels": {
+    "ja": "はりはり鍋",
+    "en": "Mizuna hot pot",
+    "zh-TW": "水菜鍋",
+    "zh-CN": "水菜锅",
+    "ko": "하리하리나베"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Harihari nabe"
+    ],
+    "zh-TW": [
+     "鯨魚水菜鍋"
+    ],
+    "zh-CN": [
+     "鲸鱼水菜锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kamo_nabe": {
+   "labels": {
+    "ja": "鴨鍋",
+    "en": "Duck hot pot",
+    "zh-TW": "鴨肉鍋",
+    "zh-CN": "鸭肉锅",
+    "ko": "오리 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kamo nabe"
+    ],
+    "zh-TW": [
+     "鴨肉火鍋"
+    ],
+    "zh-CN": [
+     "鸭肉火锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:negima_nabe": {
+   "labels": {
+    "ja": "ねぎま鍋",
+    "en": "Tuna and leek hot pot",
+    "zh-TW": "鮪魚蔥鍋",
+    "zh-CN": "鲔鱼葱锅",
+    "ko": "네기마 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Negima nabe"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gyu_nabe": {
+   "labels": {
+    "ja": "牛鍋",
+    "en": "Gyunabe beef hot pot",
+    "zh-TW": "牛肉鍋",
+    "zh-CN": "牛肉锅",
+    "ko": "규나베"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gyunabe"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kani_shabu": {
+   "labels": {
+    "ja": "かにしゃぶ",
+    "en": "Crab shabu-shabu",
+    "zh-TW": "螃蟹涮涮鍋",
+    "zh-CN": "螃蟹涮涮锅",
+    "ko": "게 샤브샤브"
+   },
+   "aliases": {
+    "ja": [
+     "カニしゃぶ"
+    ],
+    "en": [
+     "Kani shabu"
+    ],
+    "zh-TW": [
+     "蟹肉涮涮鍋"
+    ],
+    "zh-CN": [
+     "蟹肉涮涮锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kamo_shabu": {
+   "labels": {
+    "ja": "鴨しゃぶ",
+    "en": "Duck shabu-shabu",
+    "zh-TW": "鴨肉涮涮鍋",
+    "zh-CN": "鸭肉涮涮锅",
+    "ko": "오리 샤브샤브"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kamo shabu"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:lamb_shabu": {
+   "labels": {
+    "ja": "ラムしゃぶ",
+    "en": "Lamb shabu-shabu",
+    "zh-TW": "羊肉涮涮鍋",
+    "zh-CN": "羊肉涮涮锅",
+    "ko": "양고기 샤브샤브"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tan_shabu": {
+   "labels": {
+    "ja": "たんしゃぶ",
+    "en": "Beef tongue shabu-shabu",
+    "zh-TW": "牛舌涮涮鍋",
+    "zh-CN": "牛舌涮涮锅",
+    "ko": "우설 샤브샤브"
+   },
+   "aliases": {
+    "ja": [
+     "牛タンしゃぶしゃぶ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:cha_kaiseki": {
+   "labels": {
+    "ja": "茶懐石",
+    "en": "Tea ceremony kaiseki",
+    "zh-TW": "茶懷石",
+    "zh-CN": "茶怀石",
+    "ko": "차카이세키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Cha-kaiseki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kyo_kaiseki": {
+   "labels": {
+    "ja": "京懐石",
+    "en": "Kyoto kaiseki",
+    "zh-TW": "京懷石",
+    "zh-CN": "京怀石",
+    "ko": "교카이세키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kyo-kaiseki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:niku_kaiseki": {
+   "labels": {
+    "ja": "肉懐石",
+    "en": "Meat kaiseki",
+    "zh-TW": "肉懷石",
+    "zh-CN": "肉怀石",
+    "ko": "고기 가이세키"
+   },
+   "aliases": {
+    "ja": [
+     "肉割烹"
+    ],
+    "en": [
+     "Niku kappo",
+     "Meat kappo"
+    ],
+    "zh-TW": [
+     "肉割烹"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:soba_kaiseki": {
+   "labels": {
+    "ja": "蕎麦懐石",
+    "en": "Soba kaiseki",
+    "zh-TW": "蕎麥懷石",
+    "zh-CN": "荞麦怀石",
+    "ko": "소바 가이세키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:sushi_kaiseki": {
+   "labels": {
+    "ja": "寿司懐石",
+    "en": "Sushi kaiseki",
+    "zh-TW": "壽司懷石",
+    "zh-CN": "寿司怀石",
+    "ko": "스시 가이세키"
+   },
+   "aliases": {
+    "ja": [
+     "寿司割烹"
+    ],
+    "en": [
+     "Sushi kappo"
+    ],
+    "zh-TW": [
+     "壽司割烹"
+    ],
+    "zh-CN": [
+     "寿司割烹"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:aged_sushi": {
+   "labels": {
+    "ja": "熟成寿司",
+    "en": "Aged-fish sushi",
+    "zh-TW": "熟成壽司",
+    "zh-CN": "熟成寿司",
+    "ko": "숙성 스시"
+   },
+   "aliases": {
+    "ja": [
+     "熟成鮨"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:aged_beef": {
+   "labels": {
+    "ja": "熟成肉",
+    "en": "Aged beef",
+    "zh-TW": "熟成牛肉",
+    "zh-CN": "熟成牛肉",
+    "ko": "숙성육"
+   },
+   "aliases": {
+    "ja": [
+     "ドライエイジング"
+    ],
+    "en": [
+     "Dry-aged beef"
+    ],
+    "zh-TW": [
+     "乾式熟成牛"
+    ],
+    "zh-CN": [
+     "干式熟成牛"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:tosa_ryori": {
+   "labels": {
+    "ja": "土佐料理",
+    "en": "Tosa (Kochi) cuisine",
+    "zh-TW": "土佐料理",
+    "zh-CN": "土佐料理",
+    "ko": "도사 요리"
+   },
+   "aliases": {
+    "ja": [
+     "高知料理"
+    ],
+    "en": [
+     "Kochi cuisine"
+    ],
+    "zh-TW": [
+     "高知料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:kaga_ryori": {
+   "labels": {
+    "ja": "加賀料理",
+    "en": "Kaga (Kanazawa) cuisine",
+    "zh-TW": "加賀料理",
+    "zh-CN": "加贺料理",
+    "ko": "가가 요리"
+   },
+   "aliases": {
+    "ja": [
+     "金沢料理"
+    ],
+    "en": [
+     "Kanazawa cuisine"
+    ],
+    "zh-TW": [
+     "金澤料理"
+    ],
+    "zh-CN": [
+     "金泽料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:miyazaki_ryori": {
+   "labels": {
+    "ja": "宮崎料理",
+    "en": "Miyazaki cuisine",
+    "zh-TW": "宮崎料理",
+    "zh-CN": "宫崎料理",
+    "ko": "미야자키 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:kyushu_ryori": {
+   "labels": {
+    "ja": "九州料理",
+    "en": "Kyushu cuisine",
+    "zh-TW": "九州料理",
+    "zh-CN": "九州料理",
+    "ko": "규슈 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:hakata_ryori": {
+   "labels": {
+    "ja": "博多料理",
+    "en": "Hakata cuisine",
+    "zh-TW": "博多料理",
+    "zh-CN": "博多料理",
+    "ko": "하카타 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:akita_ryori": {
+   "labels": {
+    "ja": "秋田料理",
+    "en": "Akita cuisine",
+    "zh-TW": "秋田料理",
+    "zh-CN": "秋田料理",
+    "ko": "아키타 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:nagoya_meshi": {
+   "labels": {
+    "ja": "名古屋めし",
+    "en": "Nagoya specialties",
+    "zh-TW": "名古屋美食",
+    "zh-CN": "名古屋美食",
+    "ko": "나고야 명물 요리"
+   },
+   "aliases": {
+    "ja": [
+     "名古屋料理"
+    ],
+    "en": [
+     "Nagoya meshi"
+    ],
+    "zh-TW": [
+     "名古屋料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:portuguese": {
+   "labels": {
+    "ja": "ポルトガル料理",
+    "en": "Portuguese",
+    "zh-TW": "葡萄牙料理",
+    "zh-CN": "葡萄牙料理",
+    "ko": "포르투갈 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Portuguese cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:greek": {
+   "labels": {
+    "ja": "ギリシャ料理",
+    "en": "Greek",
+    "zh-TW": "希臘料理",
+    "zh-CN": "希腊料理",
+    "ko": "그리스 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Greek cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:european": {
+   "labels": {
+    "ja": "ヨーロッパ料理",
+    "en": "European",
+    "zh-TW": "歐洲料理",
+    "zh-CN": "欧洲料理",
+    "ko": "유럽 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "European cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:mediterranean": {
+   "labels": {
+    "ja": "地中海料理",
+    "en": "Mediterranean",
+    "zh-TW": "地中海料理",
+    "zh-CN": "地中海料理",
+    "ko": "지중해 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Mediterranean cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:swiss": {
+   "labels": {
+    "ja": "スイス料理",
+    "en": "Swiss",
+    "zh-TW": "瑞士料理",
+    "zh-CN": "瑞士料理",
+    "ko": "스위스 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Swiss cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:hungarian": {
+   "labels": {
+    "ja": "ハンガリー料理",
+    "en": "Hungarian",
+    "zh-TW": "匈牙利料理",
+    "zh-CN": "匈牙利料理",
+    "ko": "헝가리 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Hungarian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:belgian": {
+   "labels": {
+    "ja": "ベルギー料理",
+    "en": "Belgian",
+    "zh-TW": "比利時料理",
+    "zh-CN": "比利时料理",
+    "ko": "벨기에 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Belgian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:ukrainian": {
+   "labels": {
+    "ja": "ウクライナ料理",
+    "en": "Ukrainian",
+    "zh-TW": "烏克蘭料理",
+    "zh-CN": "乌克兰料理",
+    "ko": "우크라이나 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Ukrainian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:british": {
+   "labels": {
+    "ja": "イギリス料理",
+    "en": "British",
+    "zh-TW": "英國料理",
+    "zh-CN": "英国料理",
+    "ko": "영국 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "British cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:irish": {
+   "labels": {
+    "ja": "アイルランド料理",
+    "en": "Irish",
+    "zh-TW": "愛爾蘭料理",
+    "zh-CN": "爱尔兰料理",
+    "ko": "아일랜드 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:scandinavian": {
+   "labels": {
+    "ja": "北欧料理",
+    "en": "Scandinavian",
+    "zh-TW": "北歐料理",
+    "zh-CN": "北欧料理",
+    "ko": "북유럽 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Nordic cuisine",
+     "Scandinavian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:catalan": {
+   "labels": {
+    "ja": "カタルーニャ料理",
+    "en": "Catalan",
+    "zh-TW": "加泰隆尼亞料理",
+    "zh-CN": "加泰隆尼亚料理",
+    "ko": "카탈루냐 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Catalan cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:american": {
+   "labels": {
+    "ja": "アメリカ料理",
+    "en": "American",
+    "zh-TW": "美式料理",
+    "zh-CN": "美式料理",
+    "ko": "미국 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "American cuisine"
+    ],
+    "zh-TW": [
+     "美國料理"
+    ],
+    "zh-CN": [
+     "美国料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:californian": {
+   "labels": {
+    "ja": "カリフォルニア料理",
+    "en": "Californian",
+    "zh-TW": "加州料理",
+    "zh-CN": "加州料理",
+    "ko": "캘리포니아 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Californian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:cajun": {
+   "labels": {
+    "ja": "ケイジャン料理",
+    "en": "Cajun and Creole",
+    "zh-TW": "肯瓊料理",
+    "zh-CN": "肯琼料理",
+    "ko": "케이준 요리"
+   },
+   "aliases": {
+    "ja": [
+     "クレオール料理"
+    ],
+    "en": [
+     "Cajun"
+    ],
+    "zh-TW": [
+     "克里奧爾料理"
+    ],
+    "zh-CN": [
+     "克里奥尔料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:australian": {
+   "labels": {
+    "ja": "オーストラリア料理",
+    "en": "Australian",
+    "zh-TW": "澳洲料理",
+    "zh-CN": "澳洲料理",
+    "ko": "호주 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Australian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:southeast_asian": {
+   "labels": {
+    "ja": "東南アジア料理",
+    "en": "Southeast Asian",
+    "zh-TW": "東南亞菜",
+    "zh-CN": "东南亚菜",
+    "ko": "동남아 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Southeast Asian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:south_asian": {
+   "labels": {
+    "ja": "南アジア料理",
+    "en": "South Asian",
+    "zh-TW": "南亞料理",
+    "zh-CN": "南亚料理",
+    "ko": "남아시아 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:malaysian": {
+   "labels": {
+    "ja": "マレーシア料理",
+    "en": "Malaysian",
+    "zh-TW": "馬來西亞料理",
+    "zh-CN": "马来西亚料理",
+    "ko": "말레이시아 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Malaysian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:pakistani": {
+   "labels": {
+    "ja": "パキスタン料理",
+    "en": "Pakistani",
+    "zh-TW": "巴基斯坦料理",
+    "zh-CN": "巴基斯坦料理",
+    "ko": "파키스탄 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pakistani cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:sri_lankan": {
+   "labels": {
+    "ja": "スリランカ料理",
+    "en": "Sri Lankan",
+    "zh-TW": "斯里蘭卡料理",
+    "zh-CN": "斯里兰卡料理",
+    "ko": "스리랑카 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Sri Lankan cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:mongolian": {
+   "labels": {
+    "ja": "モンゴル料理",
+    "en": "Mongolian",
+    "zh-TW": "蒙古料理",
+    "zh-CN": "蒙古料理",
+    "ko": "몽골 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Mongolian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:uzbek": {
+   "labels": {
+    "ja": "ウズベキスタン料理",
+    "en": "Uzbek",
+    "zh-TW": "烏茲別克料理",
+    "zh-CN": "乌兹别克料理",
+    "ko": "우즈베키스탄 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Uzbek cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:persian": {
+   "labels": {
+    "ja": "ペルシャ料理",
+    "en": "Persian",
+    "zh-TW": "波斯料理",
+    "zh-CN": "波斯料理",
+    "ko": "페르시아 요리"
+   },
+   "aliases": {
+    "ja": [
+     "イラン料理"
+    ],
+    "en": [
+     "Iranian cuisine"
+    ],
+    "zh-TW": [
+     "伊朗料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:israeli": {
+   "labels": {
+    "ja": "イスラエル料理",
+    "en": "Israeli",
+    "zh-TW": "以色列料理",
+    "zh-CN": "以色列料理",
+    "ko": "이스라엘 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Israeli cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:arabic": {
+   "labels": {
+    "ja": "アラブ料理",
+    "en": "Arabic",
+    "zh-TW": "阿拉伯料理",
+    "zh-CN": "阿拉伯料理",
+    "ko": "아랍 요리"
+   },
+   "aliases": {
+    "ja": [
+     "アラビア料理"
+    ],
+    "en": [
+     "Arabic cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:moroccan": {
+   "labels": {
+    "ja": "モロッコ料理",
+    "en": "Moroccan",
+    "zh-TW": "摩洛哥料理",
+    "zh-CN": "摩洛哥料理",
+    "ko": "모로코 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Moroccan cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:tunisian": {
+   "labels": {
+    "ja": "チュニジア料理",
+    "en": "Tunisian",
+    "zh-TW": "突尼西亞料理",
+    "zh-CN": "突尼西亚料理",
+    "ko": "튀니지 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Tunisian cuisine"
+    ],
+    "zh-TW": [
+     "突尼斯料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:falafel": {
+   "labels": {
+    "ja": "ファラフェル",
+    "en": "Falafel",
+    "zh-TW": "炸鷹嘴豆丸子",
+    "zh-CN": "炸鹰嘴豆丸子",
+    "ko": "팔라펠"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "法拉費"
+    ],
+    "zh-CN": [
+     "法拉费"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:african": {
+   "labels": {
+    "ja": "アフリカ料理",
+    "en": "African",
+    "zh-TW": "非洲料理",
+    "zh-CN": "非洲料理",
+    "ko": "아프리카 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "African cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:multinational": {
+   "labels": {
+    "ja": "多国籍料理",
+    "en": "Multinational cuisine",
+    "zh-TW": "多國籍料理",
+    "zh-CN": "多国籍料理",
+    "ko": "다국적 요리"
+   },
+   "aliases": {
+    "ja": [
+     "各国料理"
+    ],
+    "en": [
+     "International",
+     "International cuisine"
+    ],
+    "zh-TW": [
+     "各國料理",
+     "國際料理"
+    ],
+    "zh-CN": [
+     "各国料理",
+     "国际料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:hunan": {
+   "labels": {
+    "ja": "湖南料理",
+    "en": "Hunan",
+    "zh-TW": "湖南料理",
+    "zh-CN": "湖南料理",
+    "ko": "후난 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Hunan cuisine"
+    ],
+    "zh-TW": [
+     "湘菜"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:fujian": {
+   "labels": {
+    "ja": "福建料理",
+    "en": "Fujianese",
+    "zh-TW": "閩菜",
+    "zh-CN": "闽菜",
+    "ko": "푸젠 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Fujian cuisine"
+    ],
+    "zh-TW": [
+     "福建菜"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:sui_gyoza": {
+   "labels": {
+    "ja": "水餃子",
+    "en": "Boiled dumplings",
+    "zh-TW": "水餃",
+    "zh-CN": "水饺",
+    "ko": "물만두"
+   },
+   "aliases": {
+    "ja": [
+     "スイギョーザ"
+    ],
+    "en": [
+     "Sui gyoza"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:anman": {
+   "labels": {
+    "ja": "あんまん",
+    "en": "Sweet bean bun",
+    "zh-TW": "豆沙包",
+    "zh-CN": "豆沙包",
+    "ko": "안만"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Anman"
+    ],
+    "zh-TW": [
+     "紅豆包"
+    ],
+    "zh-CN": [
+     "红豆包"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:fresh_spring_roll": {
+   "labels": {
+    "ja": "生春巻き",
+    "en": "Fresh spring rolls",
+    "zh-TW": "越南生春捲",
+    "zh-CN": "越南生春卷",
+    "ko": "월남쌈"
+   },
+   "aliases": {
+    "ja": [
+     "生春巻"
+    ],
+    "en": [
+     "Summer rolls"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:yukhoe": {
+   "labels": {
+    "ja": "ユッケ",
+    "en": "Yukhoe Korean beef tartare",
+    "zh-TW": "韓式生牛肉",
+    "zh-CN": "韩式生牛肉",
+    "ko": "육회"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Yukhoe"
+    ],
+    "zh-TW": [
+     "生拌牛肉"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:gejang": {
+   "labels": {
+    "ja": "ケジャン",
+    "en": "Gejang marinated crab",
+    "zh-TW": "韓式醃蟹",
+    "zh-CN": "韩式腌蟹",
+    "ko": "게장"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gejang"
+    ],
+    "zh-TW": [
+     "醃漬螃蟹"
+    ],
+    "zh-CN": [
+     "腌渍螃蟹"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:ganjang_gejang": {
+   "labels": {
+    "ja": "カンジャンケジャン",
+    "en": "Soy-marinated crab",
+    "zh-TW": "醬油蟹",
+    "zh-CN": "酱油蟹",
+    "ko": "간장게장"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Ganjang gejang"
+    ],
+    "zh-TW": [
+     "韓式醬油蟹"
+    ],
+    "zh-CN": [
+     "韩式酱油蟹"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:dakhanmari": {
+   "labels": {
+    "ja": "タッカンマリ",
+    "en": "Whole chicken hot pot",
+    "zh-TW": "韓式一隻雞",
+    "zh-CN": "韩式一只鸡",
+    "ko": "닭한마리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Dakhanmari"
+    ],
+    "zh-TW": [
+     "韓式全雞鍋"
+    ],
+    "zh-CN": [
+     "韩式全鸡锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:korean_hotpot": {
+   "labels": {
+    "ja": "チゲ鍋",
+    "en": "Korean hot pot",
+    "zh-TW": "韓國火鍋",
+    "zh-CN": "韩国火锅",
+    "ko": "찌개"
+   },
+   "aliases": {
+    "ja": [
+     "チゲ"
+    ],
+    "en": [
+     "Jjigae"
+    ],
+    "zh-TW": [
+     "韓式火鍋",
+     "韓式鍋物"
+    ],
+    "zh-CN": [
+     "韩式火锅",
+     "韩式锅物"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:osteria": {
+   "labels": {
+    "ja": "オステリア",
+    "en": "Osteria",
+    "zh-TW": "義式小餐館",
+    "zh-CN": "义式小餐馆",
+    "ko": "오스테리아"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:sicilian": {
+   "labels": {
+    "ja": "シチリア料理",
+    "en": "Sicilian",
+    "zh-TW": "西西里料理",
+    "zh-CN": "西西里料理",
+    "ko": "시칠리아 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Sicilian cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:tuscan": {
+   "labels": {
+    "ja": "トスカーナ料理",
+    "en": "Tuscan",
+    "zh-TW": "托斯卡納料理",
+    "zh-CN": "托斯卡纳料理",
+    "ko": "토스카나 요리"
+   },
+   "aliases": {
+    "ja": [
+     "トスカーナ"
+    ],
+    "en": [
+     "Tuscan cuisine"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:neapolitan": {
+   "labels": {
+    "ja": "ナポリ料理",
+    "en": "Neapolitan",
+    "zh-TW": "拿坡里料理",
+    "zh-CN": "拿坡里料理",
+    "ko": "나폴리 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "那不勒斯料理"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:bistecca": {
+   "labels": {
+    "ja": "ビステッカ",
+    "en": "Bistecca Florentine steak",
+    "zh-TW": "佛羅倫斯丁骨牛排",
+    "zh-CN": "佛罗伦斯丁骨牛排",
+    "ko": "비스테카"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Bistecca"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pomodoro": {
+   "labels": {
+    "ja": "ポモドーロ",
+    "en": "Tomato pasta",
+    "zh-TW": "番茄義大利麵",
+    "zh-CN": "番茄义大利面",
+    "ko": "포모도로"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pomodoro"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:carbonara": {
+   "labels": {
+    "ja": "カルボナーラ",
+    "en": "Carbonara",
+    "zh-TW": "培根蛋麵",
+    "zh-CN": "培根蛋面",
+    "ko": "카르보나라"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "卡波納拉",
+     "奶油培根麵"
+    ],
+    "zh-CN": [
+     "卡波纳拉",
+     "奶油培根面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:peperoncino": {
+   "labels": {
+    "ja": "ペペロンチーノ",
+    "en": "Aglio e olio",
+    "zh-TW": "蒜香辣椒義大利麵",
+    "zh-CN": "蒜香辣椒义大利面",
+    "ko": "알리오 올리오"
+   },
+   "aliases": {
+    "ja": [
+     "アーリオ・オーリオ"
+    ],
+    "en": [
+     "Peperoncino"
+    ],
+    "zh-TW": [
+     "香蒜橄欖油義大利麵"
+    ],
+    "zh-CN": [
+     "香蒜橄榄油义大利面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:lasagna": {
+   "labels": {
+    "ja": "ラザニア",
+    "en": "Lasagna",
+    "zh-TW": "千層麵",
+    "zh-CN": "千层面",
+    "ko": "라자냐"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Lasagne"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:bagna_cauda": {
+   "labels": {
+    "ja": "バーニャカウダ",
+    "en": "Bagna cauda",
+    "zh-TW": "香蒜鯷魚熱沾醬",
+    "zh-CN": "香蒜鳀鱼热沾酱",
+    "ko": "바냐 카우다"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:carpaccio": {
+   "labels": {
+    "ja": "カルパッチョ",
+    "en": "Carpaccio",
+    "zh-TW": "義式薄切生肉",
+    "zh-CN": "义式薄切生肉",
+    "ko": "카르파초"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "卡帕喬"
+    ],
+    "zh-CN": [
+     "卡帕乔"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:focaccia": {
+   "labels": {
+    "ja": "フォカッチャ",
+    "en": "Focaccia",
+    "zh-TW": "佛卡夏",
+    "zh-CN": "佛卡夏",
+    "ko": "포카치아"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:chateaubriand": {
+   "labels": {
+    "ja": "シャトーブリアン",
+    "en": "Chateaubriand",
+    "zh-TW": "夏多布里昂牛排",
+    "zh-CN": "夏多布里昂牛排",
+    "ko": "샤토브리앙"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:beefsteak_yoshoku": {
+   "labels": {
+    "ja": "ビフテキ",
+    "en": "Japanese-style beefsteak",
+    "zh-TW": "日式牛排",
+    "zh-CN": "日式牛排",
+    "ko": "비프테키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Bifuteki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kobe_steak": {
+   "labels": {
+    "ja": "神戸ステーキ",
+    "en": "Kobe beef steak",
+    "zh-TW": "神戶牛排",
+    "zh-CN": "神户牛排",
+    "ko": "고베규 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:harami_steak": {
+   "labels": {
+    "ja": "ハラミステーキ",
+    "en": "Skirt steak",
+    "zh-TW": "橫膈膜牛排",
+    "zh-CN": "横膈膜牛排",
+    "ko": "안창살 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Outside skirt steak"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:rossini": {
+   "labels": {
+    "ja": "ロッシーニ",
+    "en": "Tournedos Rossini",
+    "zh-TW": "羅西尼牛排",
+    "zh-CN": "罗西尼牛排",
+    "ko": "로시니 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pulled_pork": {
+   "labels": {
+    "ja": "プルドポーク",
+    "en": "Pulled pork",
+    "zh-TW": "手撕豬肉",
+    "zh-CN": "手撕猪肉",
+    "ko": "풀드포크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:barbecue": {
+   "labels": {
+    "ja": "バーベキュー",
+    "en": "Barbecue",
+    "zh-TW": "烤肉BBQ",
+    "zh-CN": "烤肉BBQ",
+    "ko": "바비큐"
+   },
+   "aliases": {
+    "ja": [
+     "BBQ"
+    ],
+    "en": [
+     "BBQ"
+    ],
+    "zh-TW": [
+     "燒烤"
+    ],
+    "zh-CN": [
+     "烧烤"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:roast": {
+   "labels": {
+    "ja": "ロースト",
+    "en": "Roasts",
+    "zh-TW": "爐烤料理",
+    "zh-CN": "炉烤料理",
+    "ko": "로스트 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Roast"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:grill": {
+   "labels": {
+    "ja": "グリル",
+    "en": "Western-style grill",
+    "zh-TW": "炙烤料理",
+    "zh-CN": "炙烤料理",
+    "ko": "그릴 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Grill"
+    ],
+    "zh-TW": [
+     "燒烤料理"
+    ],
+    "zh-CN": [
+     "烧烤料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:rotisserie_chicken": {
+   "labels": {
+    "ja": "ロティサリーチキン",
+    "en": "Rotisserie chicken",
+    "zh-TW": "旋轉烤雞",
+    "zh-CN": "旋转烤鸡",
+    "ko": "로티세리 치킨"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:fish_and_chips": {
+   "labels": {
+    "ja": "フィッシュアンドチップス",
+    "en": "Fish and chips",
+    "zh-TW": "炸魚薯條",
+    "zh-CN": "炸鱼薯条",
+    "ko": "피시 앤 칩스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hot_wings": {
+   "labels": {
+    "ja": "バッファローウィング",
+    "en": "Buffalo wings",
+    "zh-TW": "水牛城辣雞翅",
+    "zh-CN": "水牛城辣鸡翅",
+    "ko": "버팔로윙"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Chicken hot wings"
+    ],
+    "zh-TW": [
+     "布法羅辣雞翅"
+    ],
+    "zh-CN": [
+     "布法罗辣鸡翅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:galette": {
+   "labels": {
+    "ja": "ガレット",
+    "en": "Buckwheat galette",
+    "zh-TW": "法式蕎麥可麗餅",
+    "zh-CN": "法式荞麦可丽饼",
+    "ko": "갈레트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Galette"
+    ],
+    "zh-TW": [
+     "布列塔尼可麗餅"
+    ],
+    "zh-CN": [
+     "布列塔尼可丽饼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:bouillabaisse": {
+   "labels": {
+    "ja": "ブイヤベース",
+    "en": "Bouillabaisse",
+    "zh-TW": "馬賽魚湯",
+    "zh-CN": "马赛鱼汤",
+    "ko": "부야베스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:quiche": {
+   "labels": {
+    "ja": "キッシュ",
+    "en": "Quiche",
+    "zh-TW": "法式鹹派",
+    "zh-CN": "法式咸派",
+    "ko": "키슈"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "法式鹹塔"
+    ],
+    "zh-CN": [
+     "法式咸塔"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:cocotte": {
+   "labels": {
+    "ja": "ココット",
+    "en": "Cocotte",
+    "zh-TW": "法式砂鍋",
+    "zh-CN": "法式砂锅",
+    "ko": "코코트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "小鑄鐵鍋料理"
+    ],
+    "zh-CN": [
+     "小铸铁锅料理"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:raclette": {
+   "labels": {
+    "ja": "ラクレット",
+    "en": "Raclette",
+    "zh-TW": "瑞士烤起司",
+    "zh-CN": "瑞士烤起司",
+    "ko": "라클렛"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hors_doeuvre": {
+   "labels": {
+    "ja": "オードブル",
+    "en": "Hors d'oeuvres",
+    "zh-TW": "開胃拼盤",
+    "zh-CN": "开胃拼盘",
+    "ko": "오르되브르"
+   },
+   "aliases": {
+    "ja": [
+     "前菜盛り合わせ"
+    ],
+    "en": [
+     "Appetizer platter"
+    ],
+    "zh-TW": [
+     "前菜拼盤"
+    ],
+    "zh-CN": [
+     "前菜拼盘"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:tapas": {
+   "labels": {
+    "ja": "タパス",
+    "en": "Tapas",
+    "zh-TW": "西班牙小菜",
+    "zh-CN": "西班牙小菜",
+    "ko": "타파스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "西班牙下酒菜"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pintxos": {
+   "labels": {
+    "ja": "ピンチョス",
+    "en": "Pintxos",
+    "zh-TW": "巴斯克串點",
+    "zh-CN": "巴斯克串点",
+    "ko": "핀초스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pinchos"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:borscht": {
+   "labels": {
+    "ja": "ボルシチ",
+    "en": "Borscht",
+    "zh-TW": "羅宋湯",
+    "zh-CN": "罗宋汤",
+    "ko": "보르시"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "甜菜湯"
+    ],
+    "zh-CN": [
+     "甜菜汤"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:omelette": {
+   "labels": {
+    "ja": "オムレツ",
+    "en": "Omelette",
+    "zh-TW": "歐姆蛋",
+    "zh-CN": "欧姆蛋",
+    "ko": "오믈렛"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:eggs_benedict": {
+   "labels": {
+    "ja": "エッグベネディクト",
+    "en": "Eggs Benedict",
+    "zh-TW": "班尼迪克蛋",
+    "zh-CN": "班尼迪克蛋",
+    "ko": "에그 베네딕트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:popover": {
+   "labels": {
+    "ja": "ポップオーバー",
+    "en": "Popover",
+    "zh-TW": "美式泡泡芙",
+    "zh-CN": "美式泡泡芙",
+    "ko": "팝오버"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "空心鬆餅"
+    ],
+    "zh-CN": [
+     "空心松饼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:okosama_lunch": {
+   "labels": {
+    "ja": "お子様ランチ",
+    "en": "Children's plate",
+    "zh-TW": "兒童餐",
+    "zh-CN": "儿童餐",
+    "ko": "어린이 런치"
+   },
+   "aliases": {
+    "ja": [
+     "大人のお子様ランチ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ebi_fry_jumbo": {
+   "labels": {
+    "ja": "ジャンボエビフライ",
+    "en": "Jumbo fried prawn",
+    "zh-TW": "巨無霸炸蝦",
+    "zh-CN": "巨无霸炸虾",
+    "ko": "점보 새우튀김"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:curry_european": {
+   "labels": {
+    "ja": "欧風カレー",
+    "en": "European-style curry",
+    "zh-TW": "歐式咖哩",
+    "zh-CN": "欧式咖哩",
+    "ko": "유럽풍 카레"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "European curry"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:scone": {
+   "labels": {
+    "ja": "スコーン",
+    "en": "Scone",
+    "zh-TW": "司康",
+    "zh-CN": "司康",
+    "ko": "스콘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Scones"
+    ],
+    "zh-TW": [
+     "英式司康"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:savory_tea": {
+   "labels": {
+    "ja": "セイボリー",
+    "en": "Savoury tea snacks",
+    "zh-TW": "鹹點",
+    "zh-CN": "咸点",
+    "ko": "세이보리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Savoury",
+     "Savory"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pie": {
+   "labels": {
+    "ja": "パイ",
+    "en": "Pie",
+    "zh-TW": "派",
+    "zh-CN": "派",
+    "ko": "파이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pies"
+    ],
+    "zh-TW": [
+     "派餅"
+    ],
+    "zh-CN": [
+     "派饼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:lemon_pie": {
+   "labels": {
+    "ja": "レモンパイ",
+    "en": "Lemon pie",
+    "zh-TW": "檸檬派",
+    "zh-CN": "柠檬派",
+    "ko": "레몬파이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:napoleon_pie": {
+   "labels": {
+    "ja": "ナポレオンパイ",
+    "en": "Strawberry napoleon",
+    "zh-TW": "拿破崙派",
+    "zh-CN": "拿破仑派",
+    "ko": "나폴레옹 파이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:mille_feuille": {
+   "labels": {
+    "ja": "ミルフィーユ",
+    "en": "Mille-feuille",
+    "zh-TW": "千層酥",
+    "zh-CN": "千层酥",
+    "ko": "밀푀유"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "法式千層酥"
+    ],
+    "zh-CN": [
+     "法式千层酥"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:mille_crepe": {
+   "labels": {
+    "ja": "ミルクレープ",
+    "en": "Mille crepe cake",
+    "zh-TW": "千層蛋糕",
+    "zh-CN": "千层蛋糕",
+    "ko": "밀크레이프"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Mille crepe"
+    ],
+    "zh-TW": [
+     "千層可麗餅"
+    ],
+    "zh-CN": [
+     "千层可丽饼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:whole_cake": {
+   "labels": {
+    "ja": "ホールケーキ",
+    "en": "Whole cake",
+    "zh-TW": "整模蛋糕",
+    "zh-CN": "整模蛋糕",
+    "ko": "홀케이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Birthday cake"
+    ],
+    "zh-TW": [
+     "生日蛋糕"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:carrot_cake": {
+   "labels": {
+    "ja": "キャロットケーキ",
+    "en": "Carrot cake",
+    "zh-TW": "胡蘿蔔蛋糕",
+    "zh-CN": "胡萝卜蛋糕",
+    "ko": "당근 케이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "紅蘿蔔蛋糕"
+    ],
+    "zh-CN": [
+     "红萝卜蛋糕"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:meat_cake": {
+   "labels": {
+    "ja": "肉ケーキ",
+    "en": "Meat cake",
+    "zh-TW": "肉蛋糕",
+    "zh-CN": "肉蛋糕",
+    "ko": "고기 케이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:marron_chantilly": {
+   "labels": {
+    "ja": "マロンシャンテリー",
+    "en": "Marron chantilly",
+    "zh-TW": "栗子鮮奶油",
+    "zh-CN": "栗子鲜奶油",
+    "ko": "마롱 샹티이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:beignet": {
+   "labels": {
+    "ja": "ベニエ",
+    "en": "Beignet",
+    "zh-TW": "法式甜甜圈",
+    "zh-CN": "法式甜甜圈",
+    "ko": "베녜"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nougat": {
+   "labels": {
+    "ja": "ヌガ",
+    "en": "Nougat",
+    "zh-TW": "牛軋糖",
+    "zh-CN": "牛轧糖",
+    "ko": "누가"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:crepe_suzette": {
+   "labels": {
+    "ja": "クレープシュゼット",
+    "en": "Crepes Suzette",
+    "zh-TW": "橙香火焰可麗餅",
+    "zh-CN": "橙香火焰可丽饼",
+    "ko": "크레프 수제트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pudding_a_la_mode": {
+   "labels": {
+    "ja": "プリンアラモード",
+    "en": "Pudding a la mode",
+    "zh-TW": "水果布丁聖代",
+    "zh-CN": "水果布丁圣代",
+    "ko": "푸딩 아라모드"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:dessert_plate": {
+   "labels": {
+    "ja": "デザートプレート",
+    "en": "Dessert plate",
+    "zh-TW": "甜點拼盤",
+    "zh-CN": "甜点拼盘",
+    "ko": "디저트 플레이트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:cookie": {
+   "labels": {
+    "ja": "クッキー",
+    "en": "Cookies",
+    "zh-TW": "餅乾",
+    "zh-CN": "饼干",
+    "ko": "쿠키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Cookie"
+    ],
+    "zh-TW": [
+     "曲奇"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nama_choco": {
+   "labels": {
+    "ja": "生チョコ",
+    "en": "Nama chocolate",
+    "zh-TW": "生巧克力",
+    "zh-CN": "生巧克力",
+    "ko": "생초콜릿"
+   },
+   "aliases": {
+    "ja": [
+     "生チョコレート"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:halal_food": {
+   "labels": {
+    "ja": "ハラール",
+    "en": "Halal",
+    "zh-TW": "清真飲食",
+    "zh-CN": "清真饮食",
+    "ko": "할랄"
+   },
+   "aliases": {
+    "ja": [
+     "ハラル"
+    ],
+    "en": [
+     "Halal food"
+    ],
+    "zh-TW": [
+     "清真"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:kosher_food": {
+   "labels": {
+    "ja": "コーシャ",
+    "en": "Kosher",
+    "zh-TW": "猶太潔食",
+    "zh-CN": "犹太洁食",
+    "ko": "코셔"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kosher food"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:wine_cellar_dining": {
+   "labels": {
+    "ja": "ワイナリー",
+    "en": "Winery",
+    "zh-TW": "酒莊",
+    "zh-CN": "酒庄",
+    "ko": "와이너리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:brewery": {
+   "labels": {
+    "ja": "ブルワリー",
+    "en": "Brewery",
+    "zh-TW": "精釀啤酒廠",
+    "zh-CN": "精酿啤酒厂",
+    "ko": "양조장"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Craft brewery"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:rooftop_bar": {
+   "labels": {
+    "ja": "ルーフトップバー",
+    "en": "Rooftop bar",
+    "zh-TW": "頂樓酒吧",
+    "zh-CN": "顶楼酒吧",
+    "ko": "루프탑 바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "高空酒吧"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:steakhouse": {
+   "labels": {
+    "ja": "ステーキハウス",
+    "en": "Steakhouse",
+    "zh-TW": "牛排館",
+    "zh-CN": "牛排馆",
+    "ko": "스테이크하우스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "牛排餐廳"
+    ],
+    "zh-CN": [
+     "牛排餐厅"
+    ],
+    "ko": []
+   }
+  },
+  "venue_format:nikubaru": {
+   "labels": {
+    "ja": "肉バル",
+    "en": "Meat bar",
+    "zh-TW": "肉食酒吧",
+    "zh-CN": "肉食酒吧",
+    "ko": "고기 바르"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Niku baru"
+    ],
+    "zh-TW": [
+     "肉料理餐酒館"
+    ],
+    "zh-CN": [
+     "肉料理餐酒馆"
+    ],
+    "ko": []
+   }
+  },
+  "venue_format:deli": {
+   "labels": {
+    "ja": "惣菜",
+    "en": "Deli",
+    "zh-TW": "熟食店",
+    "zh-CN": "熟食店",
+    "ko": "반찬 가게"
+   },
+   "aliases": {
+    "ja": [
+     "デリ",
+     "惣菜・デリ"
+    ],
+    "en": [
+     "Delicatessen"
+    ],
+    "zh-TW": [
+     "日式熟食"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:ryokan_dining": {
+   "labels": {
+    "ja": "料理旅館",
+    "en": "Culinary ryokan",
+    "zh-TW": "料理旅館",
+    "zh-CN": "料理旅馆",
+    "ko": "요리 여관"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Ryokan (Japanese Inn)"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:sports_bar": {
+   "labels": {
+    "ja": "スポーツバー",
+    "en": "Sports bar",
+    "zh-TW": "運動酒吧",
+    "zh-CN": "运动酒吧",
+    "ko": "스포츠 바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "體育觀賽酒吧"
+    ],
+    "zh-CN": [
+     "体育观赛酒吧"
+    ],
+    "ko": []
+   }
+  },
+  "venue_format:pub": {
+   "labels": {
+    "ja": "パブ",
+    "en": "Pub",
+    "zh-TW": "英式酒館",
+    "zh-CN": "英式酒馆",
+    "ko": "펍"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gastropub"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:all_day_dining": {
+   "labels": {
+    "ja": "オールデイダイニング",
+    "en": "All-day dining",
+    "zh-TW": "全日餐廳",
+    "zh-CN": "全日餐厅",
+    "ko": "올데이 다이닝"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:fine_dining": {
+   "labels": {
+    "ja": "ファインダイニング",
+    "en": "Fine dining",
+    "zh-TW": "精緻餐飲",
+    "zh-CN": "精致餐饮",
+    "ko": "파인 다이닝"
+   },
+   "aliases": {
+    "ja": [
+     "ガストロノミー"
+    ],
+    "en": [
+     "Gastronomy"
+    ],
+    "zh-TW": [
+     "高級精緻料理"
+    ],
+    "zh-CN": [
+     "高级精致料理"
+    ],
+    "ko": []
+   }
+  },
+  "venue_format:bakery_restaurant": {
+   "labels": {
+    "ja": "ベーカリーレストラン",
+    "en": "Bakery restaurant",
+    "zh-TW": "麵包餐廳",
+    "zh-CN": "面包餐厅",
+    "ko": "베이커리 레스토랑"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "venue_format:cafeteria": {
+   "labels": {
+    "ja": "学生食堂",
+    "en": "University cafeteria",
+    "zh-TW": "學生餐廳",
+    "zh-CN": "学生餐厅",
+    "ko": "학생식당"
+   },
+   "aliases": {
+    "ja": [
+     "学食"
+    ],
+    "en": [],
+    "zh-TW": [
+     "學餐"
+    ],
+    "zh-CN": [
+     "学餐"
+    ],
+    "ko": []
+   }
+  },
+  "venue_format:staff_canteen": {
+   "labels": {
+    "ja": "社員食堂",
+    "en": "Company cafeteria",
+    "zh-TW": "員工餐廳",
+    "zh-CN": "员工餐厅",
+    "ko": "구내식당"
+   },
+   "aliases": {
+    "ja": [
+     "社食"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:shumai": {
+   "labels": {
+    "ja": "焼売",
+    "en": "Shumai dumplings",
+    "zh-TW": "燒賣",
+    "zh-CN": "烧卖",
+    "ko": "슈마이"
+   },
+   "aliases": {
+    "ja": [
+     "シュウマイ",
+     "しゅうまい"
+    ],
+    "en": [
+     "Shumai",
+     "Siu mai"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:annin_tofu": {
+   "labels": {
+    "ja": "杏仁豆腐",
+    "en": "Almond tofu",
+    "zh-TW": "杏仁豆腐",
+    "zh-CN": "杏仁豆腐",
+    "ko": "안닌도후"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Annin tofu"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:age_gyoza": {
+   "labels": {
+    "ja": "揚げ餃子",
+    "en": "Deep-fried dumplings",
+    "zh-TW": "炸餃子",
+    "zh-CN": "炸饺子",
+    "ko": "튀김만두"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hanetsuki_gyoza": {
+   "labels": {
+    "ja": "羽根つき餃子",
+    "en": "Lace-skirt gyoza",
+    "zh-TW": "冰花煎餃",
+    "zh-CN": "冰花煎饺",
+    "ko": "날개 교자"
+   },
+   "aliases": {
+    "ja": [
+     "羽根付き餃子"
+    ],
+    "en": [],
+    "zh-TW": [
+     "脆皮煎餃"
+    ],
+    "zh-CN": [
+     "脆皮煎饺"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:wonton_noodles": {
+   "labels": {
+    "ja": "ワンタン麺",
+    "en": "Wonton noodles",
+    "zh-TW": "餛飩麵",
+    "zh-CN": "馄饨面",
+    "ko": "완탕면"
+   },
+   "aliases": {
+    "ja": [
+     "ワンタンメン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "雲吞麵"
+    ],
+    "zh-CN": [
+     "云吞面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:green_curry": {
+   "labels": {
+    "ja": "グリーンカレー",
+    "en": "Green curry",
+    "zh-TW": "綠咖哩",
+    "zh-CN": "绿咖哩",
+    "ko": "그린 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "泰式綠咖哩"
+    ],
+    "zh-CN": [
+     "泰式绿咖哩"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:red_curry": {
+   "labels": {
+    "ja": "レッドカレー",
+    "en": "Red curry",
+    "zh-TW": "紅咖哩",
+    "zh-CN": "红咖哩",
+    "ko": "레드 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "泰式紅咖哩"
+    ],
+    "zh-CN": [
+     "泰式红咖哩"
+    ],
+    "ko": []
+   }
+  },
+  "dish_family:thai_curry": {
+   "labels": {
+    "ja": "タイカレー",
+    "en": "Thai curry",
+    "zh-TW": "泰式咖哩",
+    "zh-CN": "泰式咖哩",
+    "ko": "태국 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:poo_phat_pong": {
+   "labels": {
+    "ja": "プーパッポンカレー",
+    "en": "Crab curry stir-fry",
+    "zh-TW": "咖哩炒蟹",
+    "zh-CN": "咖哩炒蟹",
+    "ko": "푸팟퐁커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Poo phat phong curry"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:thai_suki": {
+   "labels": {
+    "ja": "タイスキ",
+    "en": "Thai suki hot pot",
+    "zh-TW": "泰式火鍋",
+    "zh-CN": "泰式火锅",
+    "ko": "타이 수끼"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Thai suki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:bak_kut_teh": {
+   "labels": {
+    "ja": "バクテー",
+    "en": "Bak kut teh",
+    "zh-TW": "肉骨茶",
+    "zh-CN": "肉骨茶",
+    "ko": "바쿠테"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tandoori_chicken": {
+   "labels": {
+    "ja": "タンドリーチキン",
+    "en": "Tandoori chicken",
+    "zh-TW": "坦都里烤雞",
+    "zh-CN": "坦都里烤鸡",
+    "ko": "탄두리 치킨"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "印度烤雞"
+    ],
+    "zh-CN": [
+     "印度烤鸡"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:budae_jjigae": {
+   "labels": {
+    "ja": "プデチゲ",
+    "en": "Budae jjigae",
+    "zh-TW": "部隊鍋",
+    "zh-CN": "部队锅",
+    "ko": "부대찌개"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Army stew"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gamjatang": {
+   "labels": {
+    "ja": "カムジャタン",
+    "en": "Gamjatang",
+    "zh-TW": "馬鈴薯排骨湯",
+    "zh-CN": "马铃薯排骨汤",
+    "ko": "감자탕"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pork backbone stew"
+    ],
+    "zh-TW": [
+     "韓式豬骨湯"
+    ],
+    "zh-CN": [
+     "韩式猪骨汤"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:margherita": {
+   "labels": {
+    "ja": "マルゲリータ",
+    "en": "Pizza Margherita",
+    "zh-TW": "瑪格麗特披薩",
+    "zh-CN": "玛格丽特披萨",
+    "ko": "마르게리타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "瑪格麗特比薩"
+    ],
+    "zh-CN": [
+     "玛格丽特比萨"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:chicago_pizza": {
+   "labels": {
+    "ja": "シカゴピザ",
+    "en": "Chicago deep-dish pizza",
+    "zh-TW": "芝加哥披薩",
+    "zh-CN": "芝加哥披萨",
+    "ko": "시카고 피자"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "深盤披薩"
+    ],
+    "zh-CN": [
+     "深盘披萨"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:bolognese": {
+   "labels": {
+    "ja": "ボロネーゼ",
+    "en": "Bolognese",
+    "zh-TW": "波隆那肉醬麵",
+    "zh-CN": "波隆那肉酱面",
+    "ko": "볼로네제"
+   },
+   "aliases": {
+    "ja": [
+     "ミートソース"
+    ],
+    "en": [],
+    "zh-TW": [
+     "義大利肉醬麵"
+    ],
+    "zh-CN": [
+     "义大利肉酱面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:genovese": {
+   "labels": {
+    "ja": "ジェノベーゼ",
+    "en": "Pesto pasta",
+    "zh-TW": "青醬義大利麵",
+    "zh-CN": "青酱义大利面",
+    "ko": "제노베제"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Genovese"
+    ],
+    "zh-TW": [
+     "羅勒青醬麵"
+    ],
+    "zh-CN": [
+     "罗勒青酱面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:pescatore": {
+   "labels": {
+    "ja": "ペスカトーレ",
+    "en": "Seafood tomato pasta",
+    "zh-TW": "番茄海鮮義大利麵",
+    "zh-CN": "番茄海鲜义大利面",
+    "ko": "페스카토레"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Pescatore"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ikasumi_pasta": {
+   "labels": {
+    "ja": "イカスミパスタ",
+    "en": "Squid ink pasta",
+    "zh-TW": "墨魚麵",
+    "zh-CN": "墨鱼面",
+    "ko": "오징어 먹물 파스타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "墨魚義大利麵"
+    ],
+    "zh-CN": [
+     "墨鱼义大利面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:nama_pasta": {
+   "labels": {
+    "ja": "生パスタ",
+    "en": "Fresh pasta",
+    "zh-TW": "生義大利麵",
+    "zh-CN": "生义大利面",
+    "ko": "생파스타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:cold_pasta": {
+   "labels": {
+    "ja": "冷製パスタ",
+    "en": "Cold pasta",
+    "zh-TW": "冷製義大利麵",
+    "zh-CN": "冷制义大利面",
+    "ko": "냉파스타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gnocchi": {
+   "labels": {
+    "ja": "ニョッキ",
+    "en": "Gnocchi",
+    "zh-TW": "義式麵疙瘩",
+    "zh-CN": "义式面疙瘩",
+    "ko": "뇨키"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:acqua_pazza": {
+   "labels": {
+    "ja": "アクアパッツァ",
+    "en": "Acqua pazza",
+    "zh-TW": "義式水煮魚",
+    "zh-CN": "义式水煮鱼",
+    "ko": "아쿠아파차"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "瘋狂水煮魚"
+    ],
+    "zh-CN": [
+     "疯狂水煮鱼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:tagliata": {
+   "labels": {
+    "ja": "タリアータ",
+    "en": "Tagliata sliced steak",
+    "zh-TW": "義式切片牛排",
+    "zh-CN": "义式切片牛排",
+    "ko": "탈리아타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Tagliata"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:pate": {
+   "labels": {
+    "ja": "パテ",
+    "en": "Pate",
+    "zh-TW": "法式肉醬",
+    "zh-CN": "法式肉酱",
+    "ko": "파테"
+   },
+   "aliases": {
+    "ja": [
+     "パテ・ド・カンパーニュ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "法式肉凍"
+    ],
+    "zh-CN": [
+     "法式肉冻"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:foie_gras": {
+   "labels": {
+    "ja": "フォアグラ",
+    "en": "Foie gras",
+    "zh-TW": "鵝肝",
+    "zh-CN": "鹅肝",
+    "ko": "푸아그라"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "肥肝"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:escargot": {
+   "labels": {
+    "ja": "エスカルゴ",
+    "en": "Escargot",
+    "zh-TW": "法式田螺",
+    "zh-CN": "法式田螺",
+    "ko": "에스카르고"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "焗烤田螺"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:cassoulet": {
+   "labels": {
+    "ja": "カスレ",
+    "en": "Cassoulet",
+    "zh-TW": "卡酥來砂鍋",
+    "zh-CN": "卡酥来砂锅",
+    "ko": "카술레"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "法式白豆燉肉"
+    ],
+    "zh-CN": [
+     "法式白豆炖肉"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:truffle_dish": {
+   "labels": {
+    "ja": "トリュフ",
+    "en": "Truffle dishes",
+    "zh-TW": "松露料理",
+    "zh-CN": "松露料理",
+    "ko": "트러플 요리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "松露"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_family:stew": {
+   "labels": {
+    "ja": "シチュー",
+    "en": "Stew",
+    "zh-TW": "日式燉菜",
+    "zh-CN": "日式炖菜",
+    "ko": "스튜"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:yaki_curry": {
+   "labels": {
+    "ja": "焼きカレー",
+    "en": "Baked curry",
+    "zh-TW": "焗烤咖哩",
+    "zh-CN": "焗烤咖哩",
+    "ko": "야키카레"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:roll_cabbage": {
+   "labels": {
+    "ja": "ロールキャベツ",
+    "en": "Cabbage rolls",
+    "zh-TW": "高麗菜捲",
+    "zh-CN": "高丽菜卷",
+    "ko": "양배추롤"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "捲心菜捲"
+    ],
+    "zh-CN": [
+     "卷心菜卷"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:lemon_steak": {
+   "labels": {
+    "ja": "レモンステーキ",
+    "en": "Lemon steak",
+    "zh-TW": "檸檬牛排",
+    "zh-CN": "柠檬牛排",
+    "ko": "레몬 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:rare_steak": {
+   "labels": {
+    "ja": "レアステーキ",
+    "en": "Rare steak",
+    "zh-TW": "三分熟牛排",
+    "zh-CN": "三分熟牛排",
+    "ko": "레어 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:rump_steak": {
+   "labels": {
+    "ja": "ランプステーキ",
+    "en": "Rump steak",
+    "zh-TW": "臀肉牛排",
+    "zh-CN": "臀肉牛排",
+    "ko": "럼프 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:rib_steak": {
+   "labels": {
+    "ja": "リブステーキ",
+    "en": "Rib steak",
+    "zh-TW": "肋眼牛排",
+    "zh-CN": "肋眼牛排",
+    "ko": "립 스테이크"
+   },
+   "aliases": {
+    "ja": [
+     "リブアイステーキ",
+     "リブロースステーキ"
+    ],
+    "en": [
+     "Ribeye steak",
+     "Rib eye steak"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:t_bone": {
+   "labels": {
+    "ja": "Tボーンステーキ",
+    "en": "T-bone steak",
+    "zh-TW": "丁骨牛排",
+    "zh-CN": "丁骨牛排",
+    "ko": "티본 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hida_steak": {
+   "labels": {
+    "ja": "飛騨牛ステーキ",
+    "en": "Hida beef steak",
+    "zh-TW": "飛驒牛牛排",
+    "zh-CN": "飞驒牛牛排",
+    "ko": "히다규 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:dal_curry": {
+   "labels": {
+    "ja": "ダルカレー",
+    "en": "Dal curry",
+    "zh-TW": "豆子咖哩",
+    "zh-CN": "豆子咖哩",
+    "ko": "달 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Dal"
+    ],
+    "zh-TW": [
+     "印度豆咖哩"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:saag_curry": {
+   "labels": {
+    "ja": "サグカレー",
+    "en": "Saag curry",
+    "zh-TW": "菠菜咖哩",
+    "zh-CN": "菠菜咖哩",
+    "ko": "사그 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Saag"
+    ],
+    "zh-TW": [
+     "印度菠菜咖哩"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:lamb_curry": {
+   "labels": {
+    "ja": "ラムカレー",
+    "en": "Lamb curry",
+    "zh-TW": "羊肉咖哩",
+    "zh-CN": "羊肉咖哩",
+    "ko": "양고기 커리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:taiwan_ramen": {
+   "labels": {
+    "ja": "台湾ラーメン",
+    "en": "Taiwan ramen (Nagoya)",
+    "zh-TW": "台灣拉麵（名古屋）",
+    "zh-CN": "台湾拉面（名古屋）",
+    "ko": "타이완 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Taiwan ramen"
+    ],
+    "zh-TW": [
+     "名古屋台灣拉麵"
+    ],
+    "zh-CN": [
+     "名古屋台湾拉面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:gomoku_ramen": {
+   "labels": {
+    "ja": "五目ラーメン",
+    "en": "Mixed-topping ramen",
+    "zh-TW": "什錦拉麵",
+    "zh-CN": "什锦拉面",
+    "ko": "고모쿠 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gomoku ramen"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:stamina_ramen": {
+   "labels": {
+    "ja": "スタミナラーメン",
+    "en": "Stamina ramen",
+    "zh-TW": "元氣拉麵",
+    "zh-CN": "元气拉面",
+    "ko": "스태미나 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tomato_ramen": {
+   "labels": {
+    "ja": "トマトラーメン",
+    "en": "Tomato ramen",
+    "zh-TW": "番茄拉麵",
+    "zh-CN": "番茄拉面",
+    "ko": "토마토 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:negi_ramen": {
+   "labels": {
+    "ja": "ネギラーメン",
+    "en": "Green onion ramen",
+    "zh-TW": "青蔥拉麵",
+    "zh-CN": "青葱拉面",
+    "ko": "파 라멘"
+   },
+   "aliases": {
+    "ja": [
+     "ねぎラーメン"
+    ],
+    "en": [
+     "Negi ramen"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:miso_butter_ramen": {
+   "labels": {
+    "ja": "味噌バターラーメン",
+    "en": "Miso butter ramen",
+    "zh-TW": "味噌奶油拉麵",
+    "zh-CN": "味噌奶油拉面",
+    "ko": "미소 버터 라멘"
+   },
+   "aliases": {
+    "ja": [
+     "味噌バターコーンラーメン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "味噌奶油玉米拉麵"
+    ],
+    "zh-CN": [
+     "味噌奶油玉米拉面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:shoyu_tonkotsu_ramen": {
+   "labels": {
+    "ja": "醤油豚骨ラーメン",
+    "en": "Soy tonkotsu ramen",
+    "zh-TW": "醬油豚骨拉麵",
+    "zh-CN": "酱油豚骨拉面",
+    "ko": "쇼유 돈코츠 라멘"
+   },
+   "aliases": {
+    "ja": [
+     "豚骨醤油ラーメン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "豚骨醬油拉麵"
+    ],
+    "zh-CN": [
+     "豚骨酱油拉面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:miso_tonkotsu_ramen": {
+   "labels": {
+    "ja": "豚骨味噌ラーメン",
+    "en": "Miso tonkotsu ramen",
+    "zh-TW": "豚骨味噌拉麵",
+    "zh-CN": "豚骨味噌拉面",
+    "ko": "돈코츠 미소 라멘"
+   },
+   "aliases": {
+    "ja": [
+     "味噌豚骨ラーメン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "味噌豚骨拉麵"
+    ],
+    "zh-CN": [
+     "味噌豚骨拉面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:paitan_ramen": {
+   "labels": {
+    "ja": "白湯ラーメン",
+    "en": "Paitan ramen",
+    "zh-TW": "白湯拉麵",
+    "zh-CN": "白汤拉面",
+    "ko": "파이탄 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:yasai_ramen": {
+   "labels": {
+    "ja": "野菜ラーメン",
+    "en": "Vegetable ramen",
+    "zh-TW": "蔬菜拉麵",
+    "zh-CN": "蔬菜拉面",
+    "ko": "야채 라멘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:levateki": {
+   "labels": {
+    "ja": "レバテキ",
+    "en": "Liver steak",
+    "zh-TW": "厚切煎肝",
+    "zh-CN": "厚切煎肝",
+    "ko": "간 스테이크"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:buta_yakiniku": {
+   "labels": {
+    "ja": "豚焼肉",
+    "en": "Grilled pork yakiniku",
+    "zh-TW": "豬肉燒肉",
+    "zh-CN": "猪肉烧肉",
+    "ko": "돼지고기 야키니쿠"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  }
+ },
+ "extra_names": {
+  "dish_family:donburi": {
+   "ja": [
+    "丼"
+   ],
+   "en": [
+    "Rice bowls",
+    "Donburi",
+    "Rice bowl"
+   ]
+  },
+  "dish_family:dojo": {
+   "ja": [
+    "どじょう",
+    "どじょう鍋"
+   ],
+   "zh-TW": [
+    "泥鰍鍋"
+   ],
+   "en": [
+    "Dojo nabe"
+   ]
+  },
+  "dish_family:robatayaki": {
+   "ja": [
+    "ろばた焼き",
+    "炉ばた焼き",
+    "原始焼き"
+   ],
+   "zh-TW": [
+    "爐邊燒"
+   ],
+   "en": [
+    "Robatayaki",
+    "Robata"
+   ]
+  },
+  "dish_family:soup": {
+   "ja": [
+    "スープ"
+   ],
+   "en": [
+    "Soups"
+   ]
+  },
+  "dish_family:salad": {
+   "en": [
+    "Salad"
+   ]
+  },
+  "dish_family:vegetable_cuisine": {
+   "en": [
+    "Vegetable dishes",
+    "Vegetable cuisine"
+   ]
+  },
+  "dish_family:yakuzen": {
+   "ja": [
+    "薬膳料理"
+   ],
+   "zh-TW": [
+    "藥膳料理"
+   ],
+   "en": [
+    "Yakuzen"
+   ]
+  },
+  "dish_variant:kake_udon": {
+   "ja": [
+    "きつね"
+   ],
+   "en": [
+    "Kitsune udon with fried tofu",
+    "Kitsune udon"
+   ]
+  },
+  "dish_variant:nigiri": {
+   "ja": [
+    "にぎり",
+    "にぎり寿司"
+   ],
+   "en": [
+    "Nigiri"
+   ]
+  },
+  "dish_family:middle_eastern": {
+   "en": [
+    "Middle Eastern",
+    "Middle Eastern cuisine"
+   ]
+  },
+  "dish_family:latin_american": {
+   "zh-TW": [
+    "拉美料理",
+    "南美料理"
+   ],
+   "en": [
+    "Latin American"
+   ]
+  },
+  "dish_variant:cantonese": {
+   "zh-TW": [
+    "粵菜",
+    "廣東菜"
+   ],
+   "en": [
+    "Cantonese"
+   ]
+  },
+  "dish_variant:sichuan": {
+   "ja": [
+    "四川"
+   ],
+   "en": [
+    "Sichuan",
+    "Szechuan"
+   ]
+  },
+  "dish_variant:shanghai": {
+   "zh-TW": [
+    "上海菜"
+   ],
+   "en": [
+    "Shanghainese"
+   ]
+  },
+  "dish_variant:beijing": {
+   "zh-TW": [
+    "北京菜"
+   ]
+  },
+  "dish_family:vegan_food": {
+   "ja": [
+    "ヴィーガン",
+    "ビーガン",
+    "菜食料理"
+   ],
+   "zh-TW": [
+    "純素",
+    "全素",
+    "素食料理"
+   ],
+   "en": [
+    "Vegan",
+    "Vegan food",
+    "Vegetarian cuisine",
+    "Vegetarian dishes"
+   ]
+  },
+  "venue_format:yakatabune": {
+   "ja": [
+    "クルージング"
+   ],
+   "zh-TW": [
+    "遊船",
+    "觀光船"
+   ],
+   "en": [
+    "Dinner boat",
+    "Yakatabune",
+    "Boat cruise"
+   ]
+  },
+  "dish_variant:gapao": {
+   "ja": [
+    "ガパオ"
+   ],
+   "zh-TW": [
+    "泰式打拋"
+   ],
+   "en": [
+    "Gapao rice",
+    "Pad krapow"
+   ]
+  },
+  "dish_variant:tom_yum": {
+   "ja": [
+    "トムヤンクン"
+   ],
+   "en": [
+    "Tom yum goong",
+    "Tom yum"
+   ]
+  },
+  "dish_variant:samgyetang": {
+   "ja": [
+    "サムゲタン"
+   ],
+   "zh-TW": [
+    "人參雞湯",
+    "蔘雞湯"
+   ],
+   "en": [
+    "Ginseng chicken soup"
+   ]
+  },
+  "dish_family:kiritanpo": {
+   "ja": [
+    "きりたんぽ"
+   ]
+  },
+  "dish_family:champon": {
+   "ja": [
+    "チャンポン"
+   ]
+  },
+  "dish_family:kushikatsu": {
+   "ja": [
+    "串かつ"
+   ]
+  },
+  "context_concept:izakaya": {
+   "ja": [
+    "海鮮居酒屋",
+    "寿司居酒屋"
+   ],
+   "zh-TW": [
+    "壽司居酒屋"
+   ],
+   "en": [
+    "Izakaya & Dining"
+   ]
+  },
+  "dish_family:motsunabe": {
+   "ja": [
+    "博多もつ鍋"
+   ],
+   "zh-TW": [
+    "博多牛腸鍋",
+    "豬大腸火鍋"
+   ]
+  },
+  "dish_family:sashimi": {
+   "ja": [
+    "刺身盛り合わせ",
+    "お造り"
+   ],
+   "zh-TW": [
+    "生魚片拼盤"
+   ],
+   "en": [
+    "Sashimi platter"
+   ]
+  },
+  "dish_family:sukiyaki": {
+   "ja": [
+    "和牛すき焼き"
+   ]
+  },
+  "dish_family:yakitori": {
+   "ja": [
+    "炭火焼き鳥",
+    "炭火焼鳥",
+    "鳥焼き"
+   ],
+   "en": [
+    "Yakitori & Kushiyaki (Skewers)"
+   ]
+  },
+  "dish_family:yakiniku": {
+   "ja": [
+    "炭火焼肉",
+    "和牛焼肉",
+    "個室焼肉"
+   ],
+   "zh-TW": [
+    "燒肉、韓式烤肉"
+   ],
+   "en": [
+    "Yakiniku & BBQ",
+    "Yakiniku & Korean BBQ"
+   ]
+  },
+  "context_concept:family_restaurant": {
+   "ja": [
+    "ファミレス"
+   ]
+  },
+  "dish_family:okonomiyaki_osaka": {
+   "zh-TW": [
+    "御好燒"
+   ],
+   "en": [
+    "Okonomiyaki"
+   ]
+  },
+  "dish_family:okinawa_soba": {
+   "zh-TW": [
+    "沖繩麵條"
+   ],
+   "en": [
+    "Okinawan soba"
+   ]
+  },
+  "dish_family:chinese_cuisine": {
+   "ja": [
+    "中華"
+   ],
+   "zh-TW": [
+    "中式料理"
+   ],
+   "en": [
+    "Chinese"
+   ]
+  },
+  "dish_family:korean_cuisine": {
+   "zh-TW": [
+    "韓式料理"
+   ],
+   "en": [
+    "Korean"
+   ]
+  },
+  "dish_family:thai_cuisine": {
+   "zh-TW": [
+    "泰國料理"
+   ],
+   "en": [
+    "Thai"
+   ]
+  },
+  "dish_family:german_cuisine": {
+   "en": [
+    "German"
+   ]
+  },
+  "dish_family:russian_cuisine": {
+   "en": [
+    "Russian"
+   ]
+  },
+  "dish_family:kaiseki": {
+   "ja": [
+    "懐石料理"
+   ]
+  },
+  "dish_family:kappo": {
+   "ja": [
+    "板前割烹",
+    "くずし割烹",
+    "カジュアル割烹"
+   ],
+   "en": [
+    "Kappo"
+   ]
+  },
+  "dish_family:ice_cream": {
+   "ja": [
+    "アイス"
+   ]
+  },
+  "ingredient:offal": {
+   "ja": [
+    "焼肉ホルモン"
+   ],
+   "en": [
+    "Horumonyaki"
+   ]
+  },
+  "ingredient:anago": {
+   "en": [
+    "Anago"
+   ],
+   "zh-TW": [
+    "康吉鰻"
+   ]
+  },
+  "venue_format:kissaten": {
+   "zh-TW": [
+    "日式咖啡館"
+   ]
+  },
+  "dish_family:okayu": {
+   "ja": [
+    "お粥専門店"
+   ]
+  },
+  "dish_family:tempura": {
+   "ja": [
+    "天ぷら定食"
+   ]
+  },
+  "dish_family:ethnic": {
+   "ja": [
+    "エスニック",
+    "アジア・エスニック"
+   ]
+  },
+  "dish_family:soba_cold": {
+   "ja": [
+    "手打ちそば"
+   ]
+  },
+  "ingredient:oyster": {
+   "ja": [
+    "かき",
+    "カキ"
+   ]
+  },
+  "dish_family:kaki_ryori": {
+   "ja": [
+    "カキ料理",
+    "オイスター"
+   ]
+  },
+  "venue_format:buffet": {
+   "ja": [
+    "ブッフェ"
+   ]
+  },
+  "dish_family:gibier": {
+   "ja": [
+    "ジビエ料理"
+   ]
+  },
+  "dish_family:dashimaki": {
+   "ja": [
+    "卵焼き"
+   ]
+  },
+  "ingredient:abalone": {
+   "ja": [
+    "アワビ"
+   ]
+  },
+  "dish_family:hawaiian_food": {
+   "ja": [
+    "ハワイアン"
+   ]
+  },
+  "dish_family:ramen_tonkotsu": {
+   "ja": [
+    "とんこつラーメン"
+   ]
+  },
+  "dish_family:ramen_miso": {
+   "ja": [
+    "みそラーメン"
+   ]
+  },
+  "dish_family:okonomiyaki_hiroshima": {
+   "ja": [
+    "広島お好み焼き"
+   ]
+  },
+  "dish_family:kani_ryori": {
+   "ja": [
+    "カニ料理",
+    "かにざんまい"
+   ]
+  },
+  "dish_family:seafood_cuisine": {
+   "ja": [
+    "シーフード"
+   ]
+  },
+  "dish_variant:bibimbap": {
+   "ja": [
+    "石焼きビビンバ",
+    "石焼ビビンバ"
+   ]
+  }
+ },
+ "claims": []
+}

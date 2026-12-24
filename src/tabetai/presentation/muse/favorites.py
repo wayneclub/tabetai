@@ -4,7 +4,7 @@ import re
 from tabetai.localization.i18n import _lang, _normalize_place, _t, _translate_text
 from tabetai.localization.translate import render_station, translate_dish_cached
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, _markup_summary
+from tabetai.presentation.muse.common import _esc, _markup_summary, _no_booking_text
 
 
 def render_favorites(args, favs):
@@ -13,7 +13,7 @@ def render_favorites(args, favs):
             (_t(args, "fav_price"), [f"¥{x['price_jpy']:,}" if x.get("price_jpy") else "-" for x in favs]),
             (_t(args, "fav_plan"), [_esc(translate_dish_cached(x.get("plan"), _lang(args)) or "-") for x in favs]),
             (_t(args, "fav_distance"), [f"{_esc(render_station(x.get('station') or '', _lang(args)))} {_t(args, 'walk', n=max(1, round(x['distance_m'] / 80)))}" if x.get("distance_m") else _esc(render_station(x.get("station") or "-", _lang(args))) for x in favs]),
-            (_t(args, "fav_bookable"), [_t(args, "no_online_booking") if x.get("online_booking") is False else "; ".join(f"{a['date'][5:].replace('-','/')} {'・'.join(a['times'][:3])}" for a in (x.get("availability_7d") or [])[:3] if a.get("times")) or ", ".join((x.get("available_times") or [])[:3]) or _t(args, "avail_tbc") for x in favs]),
+            (_t(args, "fav_bookable"), [_no_booking_text(args, x) if x.get("online_booking") is False else "; ".join(f"{a['date'][5:].replace('-','/')} {'・'.join(a['times'][:3])}" for a in (x.get("availability_7d") or [])[:3] if a.get("times")) or ", ".join((x.get("available_times") or [])[:3]) or _t(args, "avail_tbc") for x in favs]),
             (_t(args, "fav_summary"), [_markup_summary(_translate_text(x.get("review_summary") or "-", _lang(args))) for x in favs])]
     # Empty-section rule: a row with no information for any favorite is omitted.
     rows = [(k, vs) for k, vs in rows if any(str(v).strip() not in ("", "-", "★ -") for v in vs)]

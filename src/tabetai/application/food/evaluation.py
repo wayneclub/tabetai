@@ -15,7 +15,7 @@ from tabetai.application.food.retrieval import SEARCH_BUDGET, FoodError, Request
 from tabetai.domain import food_policy as policy
 from tabetai.domain.food_hours import service_window
 from tabetai.domain.ranking import _dist, _meal_budget_low, _score_ctx, _score_parts
-from tabetai.domain.signals import _online_booking, _service_charge
+from tabetai.domain.signals import _online_booking, _service_charge, walk_in_only
 from tabetai.domain.taste import cuisines_in, price_band
 from tabetai.ports.catalog import SearchQuery
 
@@ -257,7 +257,7 @@ def _feasibility(request, info, row):
     if request.context.get("departure_deadline"):
         unknowns.append("meal_duration_unknown")
     if _online_booking(info, row) is False:
-        flags.append("walk_in_or_phone_only")
+        flags.append("walk_in_only" if walk_in_only(info) else "walk_in_or_phone_only")
     if (request.context["party_size"] or 0) >= 9:
         flags.append("recommend_phone_first")
     return window, unknowns, flags

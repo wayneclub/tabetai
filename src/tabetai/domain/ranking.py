@@ -55,7 +55,9 @@ def _genre_tokens(r, info=None):
     tokens = []
     ag = (r or {}).get("area_genre") or ""
     if "/" in ag:
-        tokens += [t.strip() for t in re.split(r"[,、]|\s/\s", ag.split("/", 1)[1]) if t.strip()]
+        # The area may hold a slash of its own: 東銀座/新橋 / 焼鳥・鳥料理.
+        kinds = (re.split(r"\s/\s", ag, maxsplit=1) if re.search(r"\s/\s", ag) else ag.split("/", 1))[1]
+        tokens += [t.strip() for t in re.split(r"[,、・×/／]", kinds) if t.strip()]
     cuisine = (info or {}).get("cuisine") or ""
     if cuisine:
         tokens += [t.strip() for t in re.split(r"[,、/]", cuisine) if t.strip()]

@@ -24,7 +24,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "read_failed", "course_required") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "read_failed", "course_required", "to_confirm") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -90,6 +90,20 @@ def _stand_in(name, area, providers, primary, locale):
         except (OSError, RuntimeError, ValueError):
             continue
     return None
+
+
+def _read_page(venue):
+    """The place's page when its booking policy is known, so the check need not read it again."""
+    return venue if "reservation_policy" in venue else None
+
+
+def _ask_phone(catalog, venue, locale):
+    """The number from a platform that keeps it on a page of its own."""
+    ask = getattr(catalog, "telephone", None)
+    try:
+        return ask(venue, locale) if callable(ask) else None
+    except (OSError, RuntimeError, ValueError):
+        return None  # the user still gets the link to that page
 
 
 def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
@@ -176,7 +190,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                 matched = {**info, **target, "url": primary_url}
                 sub = Namespace(
                     url=primary_url,
-                    online_booking=info.get("online_booking"),
+                    venue=_read_page(info),
                     provider=pname,
                     date=args.date,
                     time=getattr(args, "time", None),
@@ -204,6 +218,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                     provider=pname,
                     url=matched["url"],
                     id=matched.get("id"),
+                    venue=_read_page(matched),
                     date=args.date,
                     time=getattr(args, "time", None),
                     people=args.people,
@@ -237,6 +252,8 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
     reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one)
     results, records = {}, {}
     now = utc_now_iso()
+    # One restaurant, so any platform's number will do. Only without one is another page read.
+    phone = next((m["telephone"] for _, _, m, _ in reads if m and m.get("telephone")), target.get("telephone"))
     for name, result, matched, checked in reads:
         results[name] = result
         if not matched:
@@ -251,6 +268,10 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
             result["plans"] = eligible_plans(
                 result["plans"], args.date, getattr(args, "time", None), args.people
             )
+            if "phone" in result.get("to_confirm", ()):
+                phone = phone or _ask_phone(providers[name][0], matched, locale)
+                page = checked.get("telephone_url")
+                result.update({"telephone": phone} if phone else {"telephone_url": page} if page else {})
             observed = source["seat_observation"]
             result["seats"] = observed
             if observed["state"] in ("not_checked", "failed", "unsupported"):

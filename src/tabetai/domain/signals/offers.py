@@ -1,4 +1,6 @@
 """Restaurant evidence for offers."""
+import re
+
 # 放題 alone is ambiguous (food? drink?) and must never count as food AYCE:
 # 食べ放題 = all-you-can-eat (food), 飲み放題 = all-you-can-drink,
 # 食べ飲み放題 = both. A drink-only plan is not an eat-all-you-can plan.
@@ -40,18 +42,35 @@ _YES_BOOKING_WORDS = ("可以預訂", "可預訂", "接受預約", "予約可能
                       "reservations accepted", "online booking available", "예약 가능")
 
 
+_WALK_IN = re.compile(r"(?:無法|不可|不能|不接受|无法|不可以)(?:預約|預訂|预约|预订)|予約(?:受付)?不可|"
+                      r"予約(?:を|は)受け付けて(?:いません|おりません)|(?:no reservations?|reservations? (?:is |are )?not )|예약 ?(?:불가|할 수 없)", re.I)
+_BOOKABLE = re.compile(r"(?:可以|僅限|仅限)(?:預約|預訂|预约|预订)|予約可(?!否)|完全予約制|예약 가능", re.I)
+
+
+def walk_in_only(info):
+    """True when the place takes no booking at all, by phone or online, so people queue (many ramen shops).
+
+    The policy must open with that. Refusing online bookings, or bookings for lunch only, says less."""
+    info = info or {}
+    policy = str(info.get("reservation_policy") or "").strip()
+    refused = _WALK_IN.match(policy)
+    return info.get("walk_in_only") is True or bool(refused and not _BOOKABLE.search(policy[refused.end():]))
+
+
 def _online_booking(info, r=None):
     """Whether online booking is possible: True/False/None (unknown).
     Decided only from explicit reservation-policy text or a booking entry
     point; a missing entry on a localized page does not mean the Japanese
     site cannot book, so unknown returns None rather than a false negative."""
     info = info or {}
-    if isinstance(info.get("online_booking"), bool) and info.get("reservation_policy"):
-        pass  # re-decide from explicit text anyway; an old bool may be wrong
-    policy = str(info.get("reservation_policy") or "")
+    policy = str(info.get("reservation_policy") or "").strip()
     low = policy.lower()
+    if info.get("online_booking") is True and _BOOKABLE.match(policy):
+        return True  # a later "this course by phone only" limits one course
     if any(w.lower() in low for w in _NO_BOOKING_WORDS):
         return False
+    if "online_booking" in info and info["online_booking"] is None and not (r or {}).get("available_times"):
+        return None  # the page was read and has no booking entry: "reservations accepted" may mean by phone
     if any(w.lower() in low for w in _YES_BOOKING_WORDS):
         return True
     if info.get("online_booking") is True or (r or {}).get("available_times"):

@@ -37,6 +37,7 @@ from tabetai.domain.signals import (
     _veg_info,
     _view_info,
     pick_for_me,
+    walk_in_only,
 )
 from tabetai.domain.values import restaurant_photos
 from tabetai.localization.i18n import _lang, _t, _translate_text
@@ -129,6 +130,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "score": max(0.0, min(100.0, score)),
                 "enrich_failed": bool(info.get("_enrich_failed")),
                 "online_booking": _online_booking(info, r),
+                **({"walk_in_only": True} if walk_in_only(info) else {}),
                 "online_booking_penalty": nb_pen,
                 "quality_tags": _quality_tags(r),
                 "weighted_rating": None if r.get("reputation") else round(_bayes_rating(r, ctx["mean_rating"]), 3),

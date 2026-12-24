@@ -7,6 +7,7 @@ from importlib import import_module
 from urllib.parse import urlsplit
 
 from tabetai.providers.transport.errors import status_error
+from tabetai.domain.booking_steps import to_confirm
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.profiles import PROFILES, Profile
 from tabetai.providers.transport.cooldown import Cooldown, refusal
@@ -61,9 +62,10 @@ class Provider:
         if not self.profile.booking_module:
             raise ValueError(f"{self.name} does not support booking checks")
         with self.limits():
-            return import_module("tabetai.providers.adapters." + self.profile.booking_module).booking_check(
-                args
-            )
+            adapter = import_module("tabetai.providers.adapters." + self.profile.booking_module)
+            checked = adapter.booking_check(args)
+        steps = to_confirm(checked)
+        return {**checked, "to_confirm": steps} if steps else checked
 
     @contextmanager
     def limits(self):

@@ -207,10 +207,10 @@ class OfferTest(TestCase):
 
     @patch.object(booking, "vacancy_slots")
     def test_policy_and_calendar_error_are_not_sold_out(self, slots):
-        args = Namespace(id="12345678", date=DAY, time="19:00", online_booking=False)
+        args = Namespace(id="12345678", date=DAY, time="19:00", venue={"reservation_policy": "予約不可"})
         self.assertEqual(booking.booking_check(args)["availability_status"], "unsupported")
         slots.assert_not_called()
-        args.online_booking = True
+        args.venue = None
         slots.side_effect = HTTPError("https://example.org", 400, "bad request", {}, None)
         result = booking.booking_check(args)
         self.assertEqual(result["reason"], "calendar_http_400")
