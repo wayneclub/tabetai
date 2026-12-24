@@ -339,16 +339,27 @@ class KeepAliveTest(TestCase):
         self.assertEqual(self.made[0].sent, [("GET", "/a")])
 
     def test_a_provider_that_asked_us_to_stop_gets_no_connection(self):
-        opened = []
+        opened, dns = [], []
         pool = Namespace(warm=opened.append)
-        with TemporaryDirectory() as tmp, patch.dict("os.environ", TABETAI_CACHE_DIR=tmp):
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", TABETAI_CACHE_DIR=tmp), \
+                patch.object(keepalive, "_warm_dns", side_effect=dns.append):
             keepalive.Cooldown("hotpepper").refuse()
             keepalive.Cooldown("tablecheck").start()
+            keepalive.Cooldown("ikyu").refuse()
             keepalive.warm_sellers("tabelog", pool)
-            self.assertEqual(opened, [])
+            self.assertEqual((opened, dns), ([], []))
             keepalive.Cooldown("hotpepper")._refused.unlink()
+            keepalive.Cooldown("ikyu")._refused.unlink()
             keepalive.warm_sellers("tabelog", pool)
+            self.assertEqual(opened, ["www.hotpepper.jp"])
+            self.assertEqual(dns, ["restaurant.ikyu.com"])
+            opened.clear()
+            dns.clear()
+            keepalive.warm_provider("hotpepper", pool)
+            keepalive.warm_provider("ikyu", pool)
+            keepalive.warm_provider("tablecheck", pool)
         self.assertEqual(opened, ["www.hotpepper.jp"])
+        self.assertEqual(dns, ["restaurant.ikyu.com"])
 
 
 class MeasureTest(TestCase):

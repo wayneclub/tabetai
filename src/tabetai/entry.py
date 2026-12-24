@@ -69,12 +69,24 @@ def main():
         from tabetai.providers.transport.cooldown import failure
         print(json.dumps(failure(error), ensure_ascii=False))
         sys.exit(1)
-    if sys.argv[1:2] == ["recommend"] and not {"-h", "--help"} & set(sys.argv):
-        # Handshakes for the first lists overlap loading the application.
-        beside, provider = _value(sys.argv, "--also"), _value(sys.argv, "--provider") or "tabelog"
-        if _value(sys.argv, "--muse-assist") or beside and provider == "tabelog":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
+        # Handshakes for the first request overlap loading the application.
+        beside = _value(sys.argv, "--also") if cmd == "recommend" else None
+        provider = _value(sys.argv, "--provider")
+        url = _value(sys.argv, "--url") if not provider else None
+        if url and not provider:
+            from urllib.parse import urlsplit
+            from tabetai.providers.profiles import PROFILES
+            host = (urlsplit(url).hostname or "").lower()
+            provider = next((p.name for p in PROFILES if host in p.hosts), None)
+        provider = provider or "tabelog"
+        if provider == "tabelog":
             from tabetai.providers.transport.http import client
             client.warm("tabelog.com", 5)
+        else:
+            from tabetai.providers.transport.keepalive import warm_provider
+            warm_provider(provider)
         if beside:
             from tabetai.providers.transport.keepalive import warm_sellers
             warm_sellers(provider)

@@ -7,6 +7,7 @@ a request that changes something must never be sent twice. Proxies keep urllib's
 
 import atexit
 import io
+import socket
 import ssl
 import threading
 import urllib.request
@@ -124,14 +125,44 @@ _pool = Pool()
 atexit.register(_pool.close)
 
 
+def _warm_dns(host):
+    """Resolve DNS in the background for hosts served outside urllib (zero socket opened)."""
+    def resolve():
+        try:
+            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        except OSError:
+            pass
+    threading.Thread(target=resolve, daemon=True).start()
+
+
+def warm_provider(name, pool=_pool):
+    """Open connections (or warm DNS) for one named provider, unless it asked us to stop."""
+    profile = next((p for p in PROFILES if p.name == name), None)
+    if not profile:
+        return
+    pause = Cooldown(profile.name)
+    if pause.remaining() or pause.refused():
+        return
+    if profile.connects:
+        for host in profile.connects:
+            pool.warm(host)
+    elif profile.name != "tabelog":
+        for host in sorted(profile.hosts)[:1]:
+            _warm_dns(host)
+
+
 def warm_sellers(primary, pool=_pool):
     """Open the connections that the lists beside `primary` use, except to a provider that asked us to stop."""
     for profile in PROFILES:
         if profile.joins and profile.name != primary:
             pause = Cooldown(profile.name)
             if not pause.remaining() and not pause.refused():
-                for host in profile.connects:
-                    pool.warm(host)
+                if profile.connects:
+                    for host in profile.connects:
+                        pool.warm(host)
+                else:
+                    for host in sorted(profile.hosts)[:1]:
+                        _warm_dns(host)
 
 
 @lru_cache(maxsize=1)
