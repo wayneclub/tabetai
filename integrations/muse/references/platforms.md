@@ -41,6 +41,7 @@ what to say about them, and how to book a place there.
   unconfirmed and give `form_url`. Hot Pepper only shows whether the day is open, so say that the time
   is unconfirmed.
 - Price, course and cancellation terms belong to the platform that sells them. Never mix them.
+- `reason: plan_not_sold`: the chosen plan is not sold for that visit. Offer the listed `plans` instead.
 - No `also_on` means no proven match. Offer no page that only has a similar name.
 
 ## Book on another platform

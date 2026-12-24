@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from tabetai.domain.values import restaurant_photos
-from tabetai.domain.venue import same_place
+from tabetai.domain.venue import names, same_fact, same_place
 
 CONTACT = ("tabelog", "ikyu", "hotpepper", "tablecheck")
 BUDGET = ("tabelog", "tablecheck", "ikyu")
@@ -38,6 +38,7 @@ COURSE = (
     "reserve_limit",
     "request_reservation",
     "date_ranges",
+    "months",
     "unparsed_dates",
     "min_people",
     "max_people",
@@ -180,7 +181,7 @@ def combine(main, others):
             if key.startswith("budget_") and row["provider"] not in order and row is not main:
                 continue
             value = row.get(key)
-            if value and all(v["value"] != value for v in values):
+            if value and not any(same_fact(key, v["value"], value) for v in values):
                 values.append(_fact(row, value))
         if values:
             facts[key] = values[0]
@@ -194,7 +195,9 @@ def combine(main, others):
             facts["photos"] = _fact(row, urls)
     for key in ("name", "branch"):
         variants = [_fact(r, r[key]) for r in usable if r.get(key)]
-        if len({v["value"] for v in variants}) > 1:
+        if len({v["value"] for v in variants}) > 1 and not (
+            key == "name" and all(set(names(main)) & set(names(r)) for r in usable)  # a translated label
+        ):
             conflicts.append({"fact": key, "values": variants})
     if len(evidence) > 1 and any(
         v["value"] != next(iter(evidence.values()))["value"] for v in evidence.values()

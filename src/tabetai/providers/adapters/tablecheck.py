@@ -882,6 +882,7 @@ def parse_shop_page(page: str, slug: str, locale: str = "tw", *, photos: int = 8
     courses = list({(c["name"], c["price_jpy"], c["meal"]): c for c in reversed(listed)}.values())[::-1]
     info.update({
         "name": _translated(shop.get("name_translations"), "ja") or info["name"],
+        "venue_alias": _translated(shop.get("name_translations"), "en"),  # other sellers may list only this one
         "address": " ".join(p for p in (street, (address.get("street2") or "").strip()) if p) or info["address"],
         "telephone": shop.get("phone_natl") or shop.get("phone"),
         "access": near and near.removesuffix("駅") + "駅"

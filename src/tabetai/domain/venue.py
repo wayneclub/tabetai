@@ -90,7 +90,22 @@ def _forms(row):
         for right in names(row):
             if left != right and bool(_JAPANESE.search(left)) != bool(_JAPANESE.search(right)):
                 labels.append(left + " " + right)
+            # Others give the joined name and only one of its halves. The rest is the other name.
+            for rest in (left.removeprefix(right), left.removesuffix(right)):
+                rest = rest.strip()
+                if rest != left and len(rest) >= 3 and bool(_JAPANESE.search(rest)) != bool(_JAPANESE.search(right)):
+                    labels.append(rest)
     return labels
+
+
+def same_fact(key, a, b):
+    """Two spellings of one phone number, or two pins on one door, are not a disagreement."""
+    if key == "telephone":
+        return a == b or bool(_digits(a)) and _digits(a) == _digits(b)
+    if key == "geo":
+        apart = distance_m(a, b)
+        return a == b or apart is not None and apart <= SAME_SPOT_M
+    return a == b
 
 
 def related_names(a, b):
@@ -156,12 +171,12 @@ def same_place(a, b):
     pairs = [(_names(x, y), x, y) for x in _forms(a) for y in _forms(b)]
     if pairs and all(n == "different" for n, _, _ in pairs):
         return False
-    for x in names(a):
-        for y in names(b):
-            core, branch = _parts(x)
-            other, suffix = _parts(y)
-            if branch and suffix and core == other and branch != suffix:
-                return False
+    parts = [(_parts(x), _parts(y)) for x in names(a) for y in names(b)]
+    # One name shared down to the branch settles it: another label may be a translation of it.
+    if not any(x == y and x[1] for x, y in parts) and any(
+        x[0] == y[0] and x[1] and y[1] and x[1] != y[1] for x, y in parts
+    ):
+        return False
     left, right = (_address_parts(str(row.get("address") or "")) for row in (a, b))
     if left[0] and right[0] and not left[0] & right[0] or left[1] and right[1] and left[1] != right[1]:
         return False

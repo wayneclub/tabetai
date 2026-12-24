@@ -9,6 +9,7 @@ from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.adapters.hotpepper_terms import terms
 from tabetai.providers.geography.places import locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
 from tabetai.providers.transport import browser_http
@@ -235,11 +236,13 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
         limit = re.search(r"予約締切：([^<\n]+)", rest)
         photo = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', rest)
         lines = [_clean(line) for line in re.findall(r"<li[^>]*>\s*([^<]*)</li>", rest)]
+        summary = " ".join(filter(None, lines))[:300] or None
         courses.append({
             "name": name,
             "meal": course_meal(name),
             "price_jpy": _yen(_clean(price.group(1))) if price else None,
-            "summary": " ".join(filter(None, lines))[:300] or None,
+            "summary": summary,
+            **terms(name, " ".join(filter(None, lines))),
             "reserve_limit": _clean(limit.group(1)) if limit else None,
             "url": f"{WEB_BASE}{link.group(1)}" if link else canonical_url(shop_id),
             "photo_url": photo.group(1) if photo else None,

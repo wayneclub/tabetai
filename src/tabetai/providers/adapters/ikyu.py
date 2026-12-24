@@ -690,6 +690,7 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
         first_plan = (plans[0].get("plan") or {}) if plans and isinstance(plans[0], dict) else (item.get("plan") or {})
         cid = str(course.get("courseId") or first_plan.get("planId") or "").strip() or None
         pid = str(first_plan.get("planId") or "").strip() or None
+        ids = [str((p.get("plan") or {}).get("planId") or "") for p in plans if isinstance(p, dict)]
         amount = first_plan.get("price")
         if amount is None and isinstance(item.get("price"), dict):
             amount = item["price"].get("amount")
@@ -697,6 +698,7 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
         courses.append({
             "course_id": cid,
             "plan_id": pid,
+            **({"plan_ids": ids} if len(ids) > 1 else {}),
             "name": _clean(course.get("name") or first_plan.get("name")) or None,
             "description": _clean(course.get("menuText") or first_plan.get("description")) or None,
             "meal_period": first_plan.get("mealPeriod"),
@@ -956,12 +958,17 @@ class IkyuCatalog:
     ) -> str | None:
         return booking_url(url, locale, date=date, time=time, people=people)
 
-    def _fetch_plans(self, vid: str) -> dict:
+    def _fetch_plans(self, vid: str, *, day=None, clock=None, people=None) -> dict:
+        """Every plan, or only those Ikyu sells for this visit: a plan names no period of its own."""
         if not self._graphql:
             return {"courses": [], "seat_only_plans": []}
         payload = self._graphql(
             _GQL_SEARCH_PLANS,
-            {"restaurantId": vid, "searchInput": {}},
+            {"restaurantId": vid, "searchInput": {
+                **({"visitDate": day} if day else {}),
+                **({"visitTime": clock} if day and clock else {}),
+                **({"visitorsCount": int(people)} if people else {}),
+            }},
             restaurant_id=vid,
         )
         return parse_plans(payload, vid)
@@ -1205,7 +1212,10 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     plan_id = getattr(args, "plan_id", None)
     times = cat.availability_slots({"id": vid}, args.date, people, locale)
-    plans, plans_read = optional(lambda: cat._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
+    # A full time sells no plan. The day's list still tells what the open times offer.
+    clock = wanted if wanted in times else None
+    plans, plans_read = optional(lambda: cat._fetch_plans(vid, day=args.date, clock=clock, people=people),
+                                 {"courses": [], "seat_only_plans": []})
     slots = [
         {
             "time": t,
@@ -1222,10 +1232,15 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         if plan_id
         else (matched["form_url"] if matched else booking_url(vid, locale, date=args.date, time=wanted, people=people))
     )
+    sold = {str(i) for p in (*plans["courses"], *plans["seat_only_plans"]) for i in (p["plan_id"], *p.get("plan_ids", ()))}
+    # The times are the restaurant's, so a chosen plan needs its own proof that it is sold then.
+    unsold = bool(plan_id and plans_read and cat._graphql and str(plan_id) not in sold)
+    if unsold:
+        slots, matched = [], None
     cancel_policies = [p["cancel_policy"] for p in (*plans["courses"], *plans["seat_only_plans"]) if p.get("cancel_policy")]
     feedback = large_party_feedback(people, slots)
     nearby: list[dict] = []
-    if wanted and not matched and cat._graphql:
+    if wanted and not matched and not unsold and cat._graphql:
         base_day = date.fromisoformat(args.date)
         for offset in range(1, 4):
             cand = (base_day + timedelta(days=offset)).isoformat()
@@ -1240,7 +1255,8 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": bool(matched) if wanted else None,
+        "slot_available": False if unsold else bool(matched) if wanted else None,
+        **({"reason": "plan_not_sold"} if unsold else {}),
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
         **({"course_required": True} if slots and not plan_id and plans["courses"] and not plans["seat_only_plans"]

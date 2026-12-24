@@ -1,11 +1,15 @@
 """Filter explicit offer constraints without turning missing terms into seat promises."""
 
 import json
+import re
 from datetime import date
 from unicodedata import normalize
 
 from tabetai.domain.food_hours import japan_holiday
 from tabetai.domain.ranking import course_meal
+
+# A Christmas course whose page gives no period. Shops sell it from November.
+_CHRISTMAS = re.compile(r"クリスマス|christmas|x'?mas|natale|聖誕|圣诞", re.I)
 
 
 def exclusion(plan, day, clock, people):
@@ -23,6 +27,10 @@ def exclusion(plan, day, clock, people):
         if ranges and not any(
             (not start or start <= day) and (not end or day <= end) for start, end in ranges
         ):
+            return "date"
+        if plan.get("months") and when.month not in plan["months"]:
+            return "date"
+        if not ranges and when.month < 11 and _CHRISTMAS.search(normalize("NFKC", plan.get("name") or "").replace("’", "'")):
             return "date"
     if clock:
         meal = plan.get("meal") or course_meal(plan.get("name") or "")

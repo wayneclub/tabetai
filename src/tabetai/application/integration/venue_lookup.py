@@ -2,20 +2,33 @@
 
 from tabetai.domain.venue import related_names, same_place
 
+_NAMES = ("name", "name_ja", "venue_alias", "branch")
+TRANSLATED_READS = 2
+
 
 def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_geo_only=False):
     """Use list evidence first. Each workflow sets its own detail-read budget."""
-    possible = []
+    possible, translated = [], []
+    # A translated name neither proves nor disproves a place: only its own page can.
+    by_page = getattr(catalog, "list_names_translated", False) is True
     for row in rows:
         match = same_place(target, row)
         if match is True:
             return row
+        if match is False and by_page:
+            facts = {k: v for k, v in row.items() if k not in _NAMES}
+            if same_place(target, facts) is not False:
+                translated.append(row)
+            continue
         if match is False or len(possible) >= identity_limit:
             continue
         if missing_geo_only and row.get("geo"):
             continue
         if related_names(row, target):
             possible.append(row)
+        elif by_page:
+            translated.append(row)
+    possible += translated[:max(0, min(TRANSLATED_READS, identity_limit - len(possible)))]
 
     identity = getattr(catalog, "identity", None)
     if not callable(identity):

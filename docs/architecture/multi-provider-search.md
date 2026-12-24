@@ -34,6 +34,13 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - TableCheck details come from its public shop page (`/<locale>/<slug>`), in one request: phone,
   address, tags, photos, and courses with their dishes and terms. About half of its shops use a
   new booking page that loads its times later. Those seats are `times_not_shown`, never "none".
+- Tabelog lists show translated names only (博多站前通店). A different name there proves nothing, so
+  a comparison reads up to two such pages, which carry the original name, phone and position.
+- Ikyu plans name no period. `booking-check` asks for the visit date, time and party, so Ikyu itself
+  leaves out plans it does not sell then. A chosen plan it leaves out is `plan_not_sold`.
+- Hot Pepper courses state their months, weekdays and hours only in words. `hotpepper_terms.py`
+  reads an explicit 限定 and the party size, and ignores a weekday that only earns an extra.
+- A Christmas plan without a stated period is not offered from January to October, on any platform.
 - TableCheck searches 1.2 km around one point: a station, else the town centre or sight. A
   prefecture spelled out (静岡県) is too wide for that and is `no_area`; the name alone means the city.
 - Hot Pepper districts are read from its own area pages (`_DISTRICTS`). A prefecture by name uses the

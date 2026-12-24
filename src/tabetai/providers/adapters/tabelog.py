@@ -608,6 +608,9 @@ def availability_slots(rst_id_value, day, people, locale="tw", *, seat_only=Fals
 class TabelogCatalog:
     """Translate the discovery interface to the existing provider commands."""
 
+    # Lists show a translated name only (博多站前通店). The page adds the original one.
+    list_names_translated = True
+
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):
         self._search = search_fn
         self._detail = detail_fn
