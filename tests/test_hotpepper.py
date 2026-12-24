@@ -396,6 +396,33 @@ class HotPepperCliTest(unittest.TestCase):
         self.assertEqual(seen, ["https://www.hotpepper.jp/s/flash/store_photo_slide/91/J000767291.xml"])
         self.assertEqual(len(out["photos"]), 2)
 
+    def test_enrich_shortlist_respects_defer_courses(self):
+        seen = []
+
+        def fake_fetch(url, locale="tw"):
+            seen.append(url)
+            return WEB_DETAIL_HTML
+
+        cat = hotpepper.HotPepperCatalog(web_fetch_fn=fake_fetch)
+        venue = {"id": "J000000001", "url": "https://www.hotpepper.jp/strJ000000001/"}
+        info = cat.enrich_shortlist(venue, "tw", defer_courses=True)
+        self.assertEqual(seen, ["https://www.hotpepper.jp/strJ000000001/"])
+        self.assertTrue(info["_courses_deferred"])
+        self.assertTrue(info["_menus_deferred"])
+        self.assertEqual((info["courses"], info["course_count"]), ([], 0))
+
+        seen.clear()
+        info2 = cat.enrich_shortlist(venue, "tw", defer_courses=False)
+        self.assertEqual(
+            sorted(seen),
+            [
+                "https://www.hotpepper.jp/strJ000000001/",
+                "https://www.hotpepper.jp/strJ000000001/course/",
+            ],
+        )
+        self.assertFalse(info2.get("_courses_deferred"))
+        self.assertTrue(info2["_menus_deferred"])
+
     def test_calendar_parses_rtm_links_and_course_stock_by_time(self):
         # ajaxCalendar appends &RTM=1900 after RDT=YYYYMMDD when filtered by time.
         cal_html = (

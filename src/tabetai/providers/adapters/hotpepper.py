@@ -922,11 +922,20 @@ class HotPepperCatalog:
         detail: dict | None = None,
         defer_courses: bool = False,
     ) -> dict:
-        info = (
-            {**self.detail(venue["url"], locale, with_menu=False), "_menus_deferred": True}
-            if detail is None
-            else dict(detail)
-        )
+        if detail is not None:
+            info = dict(detail)
+        elif defer_courses:
+            sid = hotpepper_id(venue["url"])
+            if not sid:
+                raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
+            canon = canonical_url(sid)
+            info = parse_web_detail(self._web_fetch(canon, locale), canon)
+            info["courses"] = []
+            info["course_count"] = 0
+            info["_courses_deferred"] = True
+            info["_menus_deferred"] = True
+        else:
+            info = {**self.detail(venue["url"], locale, with_menu=False), "_menus_deferred": True}
         if on_photos:
             on_photos(info.get("hero_photo_urls") or [])
         return info
