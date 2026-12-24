@@ -45,7 +45,8 @@ _CENTRES = {
     "hyogo/A2801": (34.6913, 135.1930), "hiroshima/A3401": (34.3930, 132.4610),
 }
 _CUISINES = {"washoku": "japanese", "shabu": "shabu_shabu", "dessert": "sweets", "hamburger": "burgers",
-             "jingisukan": "mongolian_bbq", "churrasco": "brazilian", "conveyor_sushi": "kaiten_zushi"}
+             "jingisukan": "mongolian_bbq", "churrasco": "brazilian", "conveyor_sushi": "kaiten_zushi",
+             "cocktail_bar": "bar", "coffee": "cafe"}
 LOCALE_MAP = {
     "tw": "zh-TW",
     "zh-tw": "zh-TW",
@@ -234,17 +235,9 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
 
 
 def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout: float = 25.0) -> str:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "restaurant-lookup/1.0",
-            "Accept-Encoding": "gzip",
-            **(headers or {}),
-        },
-        method="GET",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return _body(resp, 4 * 1024 * 1024).decode("utf-8", "replace")
+    from tabetai.providers.transport import browser_http
+
+    return browser_http.fetch_plain(url, headers=headers, timeout=timeout)
 
 
 def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
@@ -797,7 +790,7 @@ _CUISINE_WORDS = {"kaiseki": "懐石料理", "vegetarian": "ベジタリアン",
 _TAG_WORDS = {"private": "個室", "private_room": "個室", "quiet": "静か", "dates": "デート", "business": "接待",
               "kids": "お子様可", "groups": "団体", "birthday": "誕生日", "smoking": "喫煙可", "non_smoking": "禁煙",
               "counter": "カウンター"}
-_CODE_IDS = {code: cuisine for cuisine, code in _CUISINES.items()}
+_CODE_IDS = {code: cuisine for cuisine, code in _CUISINES.items() if code not in CUISINES}
 
 
 def _cuisine_words(codes) -> str | None:
