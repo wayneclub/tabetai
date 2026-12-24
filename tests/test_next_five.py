@@ -247,6 +247,11 @@ class DishesTest(TestCase):
         self.assertEqual(found["conflict"], {"おまかせコース": ["shrimp"]})
         self.assertEqual(found["no_conflict_found"], ["季節のコース"])
 
+    def test_a_review_warns_of_an_ingredient_it_names_in_no_known_dish(self):
+        found = self.dishes(reviews_recent=[{"title": "桜エビの香りがすごい", "excerpt": "ラム肉も大根も新鮮。ドラムの音が響く"}])
+        self.assertEqual(found["conflict"], {"エビ": ["shrimp"], "ラム肉": ["lamb"]})
+        self.assertNotIn("大根", found.get("no_conflict_found", []))
+
     def test_reviews_name_dishes_when_the_menu_is_missing(self):
         found = self.dishes(reviews_recent=[{"title": "人生第一名的口水雞", "excerpt": "排隊買食券，也點了豚骨拉麵和天婦羅"}])
         self.assertEqual(found["review_titles"], ["人生第一名的口水雞"])

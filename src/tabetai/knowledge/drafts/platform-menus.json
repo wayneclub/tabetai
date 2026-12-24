@@ -815,7 +815,10 @@
     "ko": "네기마"
    },
    "aliases": {
-    "ja": [],
+    "ja": [
+     "ねぎ間",
+     "ネギ間"
+    ],
     "en": [
      "Negima"
     ],
@@ -7028,7 +7031,8 @@
    "aliases": {
     "ja": [
      "鯉のあらい",
-     "鯉料理"
+     "鯉料理",
+     "鯉洗い"
     ],
     "en": [],
     "zh-TW": [],
@@ -8237,7 +8241,9 @@
    },
    "aliases": {
     "ja": [
-     "おかかご飯"
+     "おかかご飯",
+     "かつおぶし飯",
+     "かつぶしめし"
     ],
     "en": [],
     "zh-TW": [],
@@ -9068,7 +9074,8 @@
    },
    "aliases": {
     "ja": [
-     "明太子ライス"
+     "明太子ライス",
+     "明太ごはん"
     ],
     "en": [],
     "zh-TW": [],
@@ -9155,7 +9162,10 @@
     "ko": "우둔 이치보"
    },
    "aliases": {
-    "ja": [],
+    "ja": [
+     "いちぼ",
+     "和牛いちぼ"
+    ],
     "en": [
      "Picanha"
     ],
@@ -13782,7 +13792,9 @@
     "ko": "우자쿠"
    },
    "aliases": {
-    "ja": [],
+    "ja": [
+     "鰻ざく"
+    ],
     "en": [
      "Uzaku"
     ],
@@ -16930,7 +16942,8 @@
    "aliases": {
     "ja": [
      "ボンジリ",
-     "ぼんちり"
+     "ぼんちり",
+     "ぼんぼち"
     ],
     "en": [
      "Bonjiri"
@@ -17838,7 +17851,9 @@
    "aliases": {
     "ja": [
      "とん平焼き",
-     "豚平焼き"
+     "豚平焼き",
+     "豚ぺい焼き",
+     "とんぺい"
     ],
     "en": [
      "Tonpei-yaki"
@@ -26572,7 +26587,9 @@
    "aliases": {
     "ja": [
      "鰻たま丼",
-     "うなたま丼"
+     "うなたま丼",
+     "うなたま重",
+     "うな玉重"
     ],
     "en": [],
     "zh-TW": [],
@@ -30072,6 +30089,1705 @@
     "zh-CN": [],
     "ko": []
    }
+  },
+  "dish_variant:kuzukiri": {
+   "labels": {
+    "ja": "葛きり",
+    "en": "Kudzu noodles with brown sugar syrup",
+    "zh-TW": "葛粉條",
+    "zh-CN": "葛粉条",
+    "ko": "구즈키리"
+   },
+   "aliases": {
+    "ja": [
+     "葛切り"
+    ],
+    "en": [
+     "Kuzukiri"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tai_chiri": {
+   "labels": {
+    "ja": "鯛ちり",
+    "en": "Sea bream hot pot",
+    "zh-TW": "鯛魚清湯鍋",
+    "zh-CN": "鲷鱼清汤锅",
+    "ko": "도미 지리"
+   },
+   "aliases": {
+    "ja": [
+     "鯛ちり鍋"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ninjin_shirishiri": {
+   "labels": {
+    "ja": "にんじんしりしり",
+    "en": "Okinawan stir-fried carrot and egg",
+    "zh-TW": "沖繩紅蘿蔔炒蛋",
+    "zh-CN": "冲绳红萝卜炒蛋",
+    "ko": "당근 시리시리"
+   },
+   "aliases": {
+    "ja": [
+     "人参しりしり",
+     "しりしり"
+    ],
+    "en": [
+     "Ninjin shirishiri"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ika_menchi": {
+   "labels": {
+    "ja": "いかめんち",
+    "en": "Tsugaru minced squid patties",
+    "zh-TW": "津輕炸花枝餅",
+    "zh-CN": "津轻炸鱿鱼饼",
+    "ko": "오징어 멘치"
+   },
+   "aliases": {
+    "ja": [
+     "イカメンチ"
+    ],
+    "en": [
+     "Ika menchi"
+    ],
+    "zh-TW": [],
+    "zh-CN": [
+     "津轻炸花枝饼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:butsugiri": {
+   "labels": {
+    "ja": "ぶつ切り",
+    "en": "Chunky-cut sashimi",
+    "zh-TW": "切塊生魚片",
+    "zh-CN": "切块刺身",
+    "ko": "깍둑썬 회"
+   },
+   "aliases": {
+    "ja": [
+     "ブツ切り",
+     "ぶつ切"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "切块生鱼片"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:agedama": {
+   "labels": {
+    "ja": "揚げ玉",
+    "en": "Crispy tempura bits",
+    "zh-TW": "炸麵衣碎",
+    "zh-CN": "炸面衣碎",
+    "ko": "튀김 부스러기"
+   },
+   "aliases": {
+    "ja": [
+     "天かす",
+     "あげ玉"
+    ],
+    "en": [
+     "Tenkasu"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:oyako_ju": {
+   "labels": {
+    "ja": "親子重",
+    "en": "Chicken and egg over rice in a box",
+    "zh-TW": "親子盒飯",
+    "zh-CN": "亲子盒饭",
+    "ko": "오야코주"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Oyako-ju"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:piri_konnyaku": {
+   "labels": {
+    "ja": "ピリ辛こんにゃく",
+    "en": "Spicy konnyaku",
+    "zh-TW": "辣炒蒟蒻",
+    "zh-CN": "辣炒蒟蒻",
+    "ko": "매콤 곤약볶음"
+   },
+   "aliases": {
+    "ja": [
+     "こんにゃくピリ辛炒め",
+     "雷こんにゃく"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kyabetsu_miso": {
+   "labels": {
+    "ja": "キャベツ味噌",
+    "en": "Raw cabbage with miso",
+    "zh-TW": "高麗菜佐味噌",
+    "zh-CN": "卷心菜佐味噌",
+    "ko": "양배추와 된장"
+   },
+   "aliases": {
+    "ja": [
+     "味噌キャベツ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "高丽菜佐味噌"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:anchovy_cabbage": {
+   "labels": {
+    "ja": "アンチョビキャベツ",
+    "en": "Cabbage sauteed with anchovy",
+    "zh-TW": "鯷魚炒高麗菜",
+    "zh-CN": "鳀鱼炒卷心菜",
+    "ko": "앤초비 양배추볶음"
+   },
+   "aliases": {
+    "ja": [
+     "キャベツのアンチョビ炒め"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "鳀鱼炒高丽菜"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:herb_grill": {
+   "labels": {
+    "ja": "香草焼き",
+    "en": "Herb grill",
+    "zh-TW": "香草燒",
+    "zh-CN": "香草烧",
+    "ko": "허브구이"
+   },
+   "aliases": {
+    "ja": [
+     "ハーブ焼き"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:haiboshi": {
+   "labels": {
+    "ja": "灰干し",
+    "en": "Ash-dried fish",
+    "zh-TW": "灰乾魚",
+    "zh-CN": "灰干鱼",
+    "ko": "재 건조생선"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:suboshi": {
+   "labels": {
+    "ja": "素干し",
+    "en": "Plain dried seafood",
+    "zh-TW": "素曬海鮮乾",
+    "zh-CN": "素晒海鲜干",
+    "ko": "무염 건어물"
+   },
+   "aliases": {
+    "ja": [
+     "ほたるいか素干し",
+     "ホタルイカの素干し"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:sakura_boshi": {
+   "labels": {
+    "ja": "桜干し",
+    "en": "Sweet soy dried fish",
+    "zh-TW": "櫻花魚乾",
+    "zh-CN": "樱花鱼干",
+    "ko": "사쿠라보시"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nukazuke_fish": {
+   "labels": {
+    "ja": "糠漬け",
+    "en": "Rice-bran pickles",
+    "zh-TW": "米糠漬",
+    "zh-CN": "米糠渍",
+    "ko": "쌀겨 절임"
+   },
+   "aliases": {
+    "ja": [
+     "ぬか漬"
+    ],
+    "en": [
+     "Nukazuke"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nametake_oroshi": {
+   "labels": {
+    "ja": "なめたけおろし",
+    "en": "Grated daikon with enoki sauce",
+    "zh-TW": "金針菇蘿蔔泥",
+    "zh-CN": "金针菇萝卜泥",
+    "ko": "나메타케 무즙"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kujira_tatsuta": {
+   "labels": {
+    "ja": "鯨竜田揚げ",
+    "en": "Fried marinated whale",
+    "zh-TW": "炸鯨魚",
+    "zh-CN": "炸鲸鱼",
+    "ko": "고래고기 튀김"
+   },
+   "aliases": {
+    "ja": [
+     "鯨竜田"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:obake": {
+   "labels": {
+    "ja": "おばけ",
+    "en": "Whale tail with vinegar miso",
+    "zh-TW": "白切鯨魚尾",
+    "zh-CN": "白切鲸鱼尾",
+    "ko": "고래 꼬리 초된장"
+   },
+   "aliases": {
+    "ja": [
+     "さらしくじら",
+     "おばいけ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gyutoro_don": {
+   "labels": {
+    "ja": "牛とろ丼",
+    "en": "Frozen raw beef flake rice bowl",
+    "zh-TW": "北海道牛肉鬆丼",
+    "zh-CN": "北海道牛肉松盖饭",
+    "ko": "규토로동"
+   },
+   "aliases": {
+    "ja": [
+     "牛トロ丼"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "北海道牛肉松丼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:sukini": {
+   "labels": {
+    "ja": "すき煮",
+    "en": "Beef simmered sukiyaki style",
+    "zh-TW": "壽喜燒風燉牛肉",
+    "zh-CN": "寿喜烧风炖牛肉",
+    "ko": "스키야키풍 조림"
+   },
+   "aliases": {
+    "ja": [
+     "牛すき煮",
+     "牛肉のすき煮"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:gyuzara": {
+   "labels": {
+    "ja": "牛皿",
+    "en": "Simmered beef without rice",
+    "zh-TW": "牛肉盤",
+    "zh-CN": "牛肉盘",
+    "ko": "규자라"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gyuzara"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nikusui": {
+   "labels": {
+    "ja": "肉吸い",
+    "en": "Osaka beef soup",
+    "zh-TW": "大阪牛肉湯",
+    "zh-CN": "大坂牛肉汤",
+    "ko": "니쿠스이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Nikusui"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kamo_jiru": {
+   "labels": {
+    "ja": "鴨汁",
+    "en": "Hot duck dipping broth",
+    "zh-TW": "鴨肉沾湯",
+    "zh-CN": "鸭肉蘸汤",
+    "ko": "오리 육수"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "鸭肉沾汤"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kuma_nabe": {
+   "labels": {
+    "ja": "熊鍋",
+    "en": "Bear hot pot",
+    "zh-TW": "熊肉鍋",
+    "zh-CN": "熊肉锅",
+    "ko": "곰고기 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kiji_nabe": {
+   "labels": {
+    "ja": "きじ鍋",
+    "en": "Pheasant hot pot",
+    "zh-TW": "雉雞鍋",
+    "zh-CN": "雉鸡锅",
+    "ko": "꿩 전골"
+   },
+   "aliases": {
+    "ja": [
+     "雉鍋"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:dobu_jiru": {
+   "labels": {
+    "ja": "どぶ汁",
+    "en": "Rich monkfish liver hot pot",
+    "zh-TW": "濃厚鮟鱇魚肝鍋",
+    "zh-CN": "浓厚𩽾𩾌鱼肝锅",
+    "ko": "도부지루"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:sake_nabe": {
+   "labels": {
+    "ja": "鮭鍋",
+    "en": "Salmon hot pot",
+    "zh-TW": "鮭魚鍋",
+    "zh-CN": "三文鱼锅",
+    "ko": "연어 전골"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "鲑鱼锅"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:yaki_gani": {
+   "labels": {
+    "ja": "焼きがに",
+    "en": "Grilled crab",
+    "zh-TW": "烤螃蟹",
+    "zh-CN": "烤螃蟹",
+    "ko": "게구이"
+   },
+   "aliases": {
+    "ja": [
+     "焼き蟹",
+     "焼きガニ",
+     "焼蟹"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:awabi_odori": {
+   "labels": {
+    "ja": "あわび踊り焼き",
+    "en": "Live grilled abalone",
+    "zh-TW": "活烤鮑魚",
+    "zh-CN": "活烤鲍鱼",
+    "ko": "활전복구이"
+   },
+   "aliases": {
+    "ja": [
+     "鮑の踊り焼き",
+     "アワビの踊り焼き"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ni_awabi": {
+   "labels": {
+    "ja": "煮あわび",
+    "en": "Simmered abalone",
+    "zh-TW": "滷鮑魚",
+    "zh-CN": "卤鲍鱼",
+    "ko": "전복조림"
+   },
+   "aliases": {
+    "ja": [
+     "煮鮑"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ni_dako": {
+   "labels": {
+    "ja": "煮蛸",
+    "en": "Simmered octopus",
+    "zh-TW": "滷章魚",
+    "zh-CN": "卤章鱼",
+    "ko": "문어조림"
+   },
+   "aliases": {
+    "ja": [
+     "煮だこ",
+     "煮ダコ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:geso_yaki": {
+   "labels": {
+    "ja": "げそ焼き",
+    "en": "Grilled squid legs",
+    "zh-TW": "烤魷魚腳",
+    "zh-CN": "烤鱿鱼脚",
+    "ko": "오징어다리구이"
+   },
+   "aliases": {
+    "ja": [
+     "ゲソ焼き",
+     "げそ",
+     "ゲソ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:maguro_kama": {
+   "labels": {
+    "ja": "まぐろかま焼き",
+    "en": "Grilled tuna collar",
+    "zh-TW": "烤鮪魚下巴",
+    "zh-CN": "烤金枪鱼下巴",
+    "ko": "참치 가마구이"
+   },
+   "aliases": {
+    "ja": [
+     "まぐろかま",
+     "マグロカマ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "烤鲔鱼下巴"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:hoshi_karei": {
+   "labels": {
+    "ja": "干しかれい",
+    "en": "Dried flounder",
+    "zh-TW": "鰈魚乾",
+    "zh-CN": "鲽鱼干",
+    "ko": "말린 가자미"
+   },
+   "aliases": {
+    "ja": [
+     "干しガレイ",
+     "一夜干しカレイ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:chirimen_sansho": {
+   "labels": {
+    "ja": "ちりめん山椒",
+    "en": "Baby sardines with sansho",
+    "zh-TW": "山椒小魚乾",
+    "zh-CN": "山椒小鱼干",
+    "ko": "산초 멸치조림"
+   },
+   "aliases": {
+    "ja": [
+     "じゃこ山椒",
+     "ちりめんじゃこ山椒"
+    ],
+    "en": [
+     "Chirimen sansho"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hikizuri": {
+   "labels": {
+    "ja": "ひきずり",
+    "en": "Nagoya chicken sukiyaki",
+    "zh-TW": "名古屋雞肉壽喜燒",
+    "zh-CN": "名古屋鸡肉寿喜烧",
+    "ko": "히키즈리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:abutte_kamo": {
+   "labels": {
+    "ja": "あぶってかも",
+    "en": "Hakata grilled damselfish",
+    "zh-TW": "博多烤雀鯛",
+    "zh-CN": "博多烤雀鲷",
+    "ko": "아붓테카모"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:okyuto": {
+   "labels": {
+    "ja": "おきゅうと",
+    "en": "Hakata seaweed jelly",
+    "zh-TW": "博多海藻凍",
+    "zh-CN": "博多海藻冻",
+    "ko": "오큐토"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Okyuto"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:karashi_takana": {
+   "labels": {
+    "ja": "辛子高菜",
+    "en": "Spicy mustard greens",
+    "zh-TW": "辣高菜",
+    "zh-CN": "辣高菜",
+    "ko": "매운 갓볶음"
+   },
+   "aliases": {
+    "ja": [
+     "からし高菜"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:buta_miso": {
+   "labels": {
+    "ja": "豚味噌",
+    "en": "Pork miso paste",
+    "zh-TW": "豬肉味噌",
+    "zh-CN": "猪肉味噌",
+    "ko": "돼지고기 된장"
+   },
+   "aliases": {
+    "ja": [
+     "アンダンスー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:jushi": {
+   "labels": {
+    "ja": "じゅーしー",
+    "en": "Okinawan mixed rice",
+    "zh-TW": "沖繩炊飯",
+    "zh-CN": "冲绳炊饭",
+    "ko": "주시"
+   },
+   "aliases": {
+    "ja": [
+     "ジューシー飯",
+     "じゅうしい"
+    ],
+    "en": [
+     "Jushi"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nakami_jiru": {
+   "labels": {
+    "ja": "中身汁",
+    "en": "Okinawan offal soup",
+    "zh-TW": "沖繩豬雜湯",
+    "zh-CN": "冲绳猪杂汤",
+    "ko": "나카미지루"
+   },
+   "aliases": {
+    "ja": [
+     "中味汁"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ika_ninjin": {
+   "labels": {
+    "ja": "いかにんじん",
+    "en": "Fukushima squid and carrot",
+    "zh-TW": "福島魷魚紅蘿蔔絲",
+    "zh-CN": "福岛鱿鱼红萝卜丝",
+    "ko": "이카닌진"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hikiage_yuba": {
+   "labels": {
+    "ja": "引き上げ湯葉",
+    "en": "Fresh-lifted yuba",
+    "zh-TW": "現撈豆皮",
+    "zh-CN": "现捞豆皮",
+    "ko": "갓 건진 유바"
+   },
+   "aliases": {
+    "ja": [
+     "くみあげ湯葉"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:yuzukiri_soba": {
+   "labels": {
+    "ja": "ゆず切りそば",
+    "en": "Yuzu soba",
+    "zh-TW": "柚子蕎麥麵",
+    "zh-CN": "柚子荞麦面",
+    "ko": "유자 소바"
+   },
+   "aliases": {
+    "ja": [
+     "柚子切り",
+     "ゆず切り"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ayu_meshi": {
+   "labels": {
+    "ja": "鮎飯",
+    "en": "Sweetfish rice",
+    "zh-TW": "香魚飯",
+    "zh-CN": "香鱼饭",
+    "ko": "은어밥"
+   },
+   "aliases": {
+    "ja": [
+     "鮎めし",
+     "鮎ご飯"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:komochi_ayu": {
+   "labels": {
+    "ja": "子持ち鮎",
+    "en": "Sweetfish with roe",
+    "zh-TW": "帶卵香魚",
+    "zh-CN": "带卵香鱼",
+    "ko": "알배기 은어"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hachinoko": {
+   "labels": {
+    "ja": "蜂の子",
+    "en": "Bee larvae",
+    "zh-TW": "蜂蛹",
+    "zh-CN": "蜂蛹",
+    "ko": "벌 유충"
+   },
+   "aliases": {
+    "ja": [
+     "はちのこ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:fuki_miso": {
+   "labels": {
+    "ja": "ふき味噌",
+    "en": "Butterbur bud miso",
+    "zh-TW": "蜂斗菜味噌",
+    "zh-CN": "蜂斗菜味噌",
+    "ko": "머위 된장"
+   },
+   "aliases": {
+    "ja": [
+     "ふきのとう味噌"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:moromi_miso": {
+   "labels": {
+    "ja": "もろみ味噌",
+    "en": "Moromi miso",
+    "zh-TW": "醪味噌",
+    "zh-CN": "醪味噌",
+    "ko": "모로미 된장"
+   },
+   "aliases": {
+    "ja": [
+     "もろみ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:natto_kinchaku": {
+   "labels": {
+    "ja": "納豆巾着",
+    "en": "Natto in fried tofu pouch",
+    "zh-TW": "納豆福袋",
+    "zh-CN": "纳豆福袋",
+    "ko": "낫토 유부주머니"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:inari_ten": {
+   "labels": {
+    "ja": "いなり天",
+    "en": "Fried inari sushi",
+    "zh-TW": "炸豆皮壽司",
+    "zh-CN": "炸豆皮寿司",
+    "ko": "유부초밥 튀김"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:karami_mochi": {
+   "labels": {
+    "ja": "からみ餅",
+    "en": "Mochi with spicy radish",
+    "zh-TW": "蘿蔔泥麻糬",
+    "zh-CN": "萝卜泥麻糬",
+    "ko": "무즙 떡"
+   },
+   "aliases": {
+    "ja": [
+     "辛味餅",
+     "おろし餅"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kurumi_mochi": {
+   "labels": {
+    "ja": "くるみ餅",
+    "en": "Walnut mochi",
+    "zh-TW": "核桃麻糬",
+    "zh-CN": "核桃麻糬",
+    "ko": "호두떡"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:imo_kenpi": {
+   "labels": {
+    "ja": "芋けんぴ",
+    "en": "Candied sweet potato sticks",
+    "zh-TW": "蜜地瓜條",
+    "zh-CN": "蜜地瓜条",
+    "ko": "고구마 스틱과자"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Imo kenpi"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hoshigaki": {
+   "labels": {
+    "ja": "干し柿",
+    "en": "Dried persimmon",
+    "zh-TW": "柿餅",
+    "zh-CN": "柿饼",
+    "ko": "곶감"
+   },
+   "aliases": {
+    "ja": [
+     "あんぽ柿"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:bunka_saba": {
+   "labels": {
+    "ja": "文化サバ",
+    "en": "Lightly salted dried mackerel",
+    "zh-TW": "文化鯖魚乾",
+    "zh-CN": "文化鲭鱼干",
+    "ko": "간고등어"
+   },
+   "aliases": {
+    "ja": [
+     "文化鯖",
+     "さば文化干し",
+     "サバの文化干し"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:oyako_soba": {
+   "labels": {
+    "ja": "親子そば",
+    "en": "Chicken and egg soba",
+    "zh-TW": "親子蕎麥麵",
+    "zh-CN": "亲子荞麦面",
+    "ko": "오야코 소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:yamakake_soba": {
+   "labels": {
+    "ja": "山かけそば",
+    "en": "Soba with grated yam",
+    "zh-TW": "山藥泥澆蕎麥麵",
+    "zh-CN": "山药泥浇荞麦面",
+    "ko": "참마 소바"
+   },
+   "aliases": {
+    "ja": [
+     "山掛けそば"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ume_oroshi_soba": {
+   "labels": {
+    "ja": "梅おろしそば",
+    "en": "Soba with plum and grated radish",
+    "zh-TW": "梅子蘿蔔泥蕎麥麵",
+    "zh-CN": "梅子萝卜泥荞麦面",
+    "ko": "매실 무즙 소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:maruten_udon": {
+   "labels": {
+    "ja": "丸天うどん",
+    "en": "Hakata udon with round fish cake",
+    "zh-TW": "博多圓天婦羅烏龍麵",
+    "zh-CN": "博多圆天妇罗乌冬面",
+    "ko": "마루텐 우동"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "博多圆天妇罗乌龙面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:kasu_udon": {
+   "labels": {
+    "ja": "かすうどん",
+    "en": "Osaka fried-offal udon",
+    "zh-TW": "大阪油渣烏龍麵",
+    "zh-CN": "大坂油渣乌冬面",
+    "ko": "가스 우동"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "大坂油渣乌龙面"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:hiyashi_kitsune": {
+   "labels": {
+    "ja": "冷やしきつね",
+    "en": "Chilled noodles with fried tofu",
+    "zh-TW": "豆皮冷麵",
+    "zh-CN": "豆皮冷面",
+    "ko": "냉 유부국수"
+   },
+   "aliases": {
+    "ja": [
+     "冷やしきつねそば",
+     "冷やしきつねうどん"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kamo_zaru": {
+   "labels": {
+    "ja": "鴨ざる",
+    "en": "Cold soba with duck broth",
+    "zh-TW": "鴨肉沾湯冷蕎麥",
+    "zh-CN": "鸭肉蘸汤冷荞麦",
+    "ko": "오리 자루소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "鸭肉沾汤冷荞麦"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:anago_ten_zaru": {
+   "labels": {
+    "ja": "穴子天ざる",
+    "en": "Cold soba with conger tempura",
+    "zh-TW": "星鰻天婦羅冷蕎麥",
+    "zh-CN": "星鳗天妇罗冷荞麦",
+    "ko": "붕장어튀김 자루소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:anago_tendon": {
+   "labels": {
+    "ja": "穴子天丼",
+    "en": "Conger tempura rice bowl",
+    "zh-TW": "星鰻天丼",
+    "zh-CN": "星鳗天盖饭",
+    "ko": "붕장어 튀김덮밥"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "星鳗天丼"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:yamame": {
+   "labels": {
+    "ja": "山女魚塩焼き",
+    "en": "Salt-grilled landlocked salmon",
+    "zh-TW": "鹽烤山女鱒",
+    "zh-CN": "盐烤山女鳟",
+    "ko": "산천어 소금구이"
+   },
+   "aliases": {
+    "ja": [
+     "ヤマメの塩焼き",
+     "山女魚の塩焼き"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:iwana": {
+   "labels": {
+    "ja": "岩魚塩焼き",
+    "en": "Salt-grilled char",
+    "zh-TW": "鹽烤岩魚",
+    "zh-CN": "盐烤岩鱼",
+    "ko": "곤들매기 소금구이"
+   },
+   "aliases": {
+    "ja": [
+     "イワナの塩焼き",
+     "岩魚の塩焼き"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:namazu_ten": {
+   "labels": {
+    "ja": "なまず天ぷら",
+    "en": "Catfish tempura",
+    "zh-TW": "炸鯰魚",
+    "zh-CN": "炸鲶鱼",
+    "ko": "메기튀김"
+   },
+   "aliases": {
+    "ja": [
+     "ナマズの天ぷら",
+     "なまずの唐揚げ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:enban_gyoza": {
+   "labels": {
+    "ja": "円盤餃子",
+    "en": "Fukushima disc-shaped gyoza",
+    "zh-TW": "福島圓盤煎餃",
+    "zh-CN": "福岛圆盘煎饺",
+    "ko": "원반 교자"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:miso_potato": {
+   "labels": {
+    "ja": "みそポテト",
+    "en": "Chichibu miso potato",
+    "zh-TW": "秩父味噌馬鈴薯",
+    "zh-CN": "秩父味噌土豆",
+    "ko": "미소 감자튀김"
+   },
+   "aliases": {
+    "ja": [
+     "味噌ポテト"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "秩父味噌马铃薯"
+    ],
+    "ko": []
+   }
+  },
+  "dish_variant:yude_rakkasei": {
+   "labels": {
+    "ja": "落花生塩茹で",
+    "en": "Salt-boiled peanuts",
+    "zh-TW": "鹽水花生",
+    "zh-CN": "盐水花生",
+    "ko": "소금물 땅콩"
+   },
+   "aliases": {
+    "ja": [
+     "落花生の塩茹で"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nameshi": {
+   "labels": {
+    "ja": "菜飯",
+    "en": "Rice with chopped greens",
+    "zh-TW": "菜飯",
+    "zh-CN": "菜饭",
+    "ko": "나물밥"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Nameshi"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:baigai": {
+   "labels": {
+    "ja": "ばい貝",
+    "en": "Japanese whelk",
+    "zh-TW": "鳳螺",
+    "zh-CN": "凤螺",
+    "ko": "물레고둥"
+   },
+   "aliases": {
+    "ja": [
+     "バイ貝"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:kani_tsume": {
+   "labels": {
+    "ja": "蟹爪",
+    "en": "Crab claw",
+    "zh-TW": "蟹鉗",
+    "zh-CN": "蟹钳",
+    "ko": "게 집게발"
+   },
+   "aliases": {
+    "ja": [
+     "カニ爪",
+     "かに爪"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:kue": {
+   "labels": {
+    "ja": "くえ",
+    "en": "Longtooth grouper",
+    "zh-TW": "九繪魚",
+    "zh-CN": "九绘鱼",
+    "ko": "자바리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Kue"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:nijimasu": {
+   "labels": {
+    "ja": "虹鱒",
+    "en": "Rainbow trout",
+    "zh-TW": "虹鱒",
+    "zh-CN": "虹鳟",
+    "ko": "무지개송어"
+   },
+   "aliases": {
+    "ja": [
+     "ニジマス"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:kinki": {
+   "labels": {
+    "ja": "きんき",
+    "en": "Thornyhead rockfish",
+    "zh-TW": "喜知次",
+    "zh-CN": "喜知次",
+    "ko": "홍살치"
+   },
+   "aliases": {
+    "ja": [
+     "キンキ",
+     "吉次"
+    ],
+    "en": [
+     "Kinki"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:harami_chicken": {
+   "labels": {
+    "ja": "鶏はらみ",
+    "en": "Chicken skirt",
+    "zh-TW": "雞橫膈膜",
+    "zh-CN": "鸡横膈膜",
+    "ko": "닭 안창살"
+   },
+   "aliases": {
+    "ja": [
+     "鶏ハラミ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:tebamoto": {
+   "labels": {
+    "ja": "鶏手羽",
+    "en": "Chicken wing",
+    "zh-TW": "雞翅膀",
+    "zh-CN": "鸡翅膀",
+    "ko": "닭날개"
+   },
+   "aliases": {
+    "ja": [
+     "手羽",
+     "手羽中"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:gyoja_ninniku": {
+   "labels": {
+    "ja": "行者にんにく",
+    "en": "Alpine leek",
+    "zh-TW": "行者大蒜",
+    "zh-CN": "行者大蒜",
+    "ko": "산마늘"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:young_corn": {
+   "labels": {
+    "ja": "ヤングコーン",
+    "en": "Baby corn",
+    "zh-TW": "玉米筍",
+    "zh-CN": "玉米笋",
+    "ko": "영콘"
+   },
+   "aliases": {
+    "ja": [
+     "ベビーコーン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:fruit_tomato": {
+   "labels": {
+    "ja": "フルーツトマト",
+    "en": "Fruit tomato",
+    "zh-TW": "水果番茄",
+    "zh-CN": "水果番茄",
+    "ko": "과일 토마토"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "ingredient:ostrich": {
+   "labels": {
+    "ja": "ダチョウ",
+    "en": "Ostrich",
+    "zh-TW": "鴕鳥肉",
+    "zh-CN": "鸵鸟肉",
+    "ko": "타조고기"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:tako_su": {
+   "labels": {
+    "ja": "たこ酢",
+    "en": "Vinegared octopus",
+    "zh-TW": "醋漬章魚",
+    "zh-CN": "醋渍章鱼",
+    "ko": "문어 초무침"
+   },
+   "aliases": {
+    "ja": [
+     "蛸酢",
+     "タコ酢",
+     "たこの酢の物"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:sankaku_age": {
+   "labels": {
+    "ja": "三角油揚げ",
+    "en": "Triangle fried tofu",
+    "zh-TW": "三角油豆腐",
+    "zh-CN": "三角油豆腐",
+    "ko": "삼각 유부"
+   },
+   "aliases": {
+    "ja": [
+     "三角揚げ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kombu_tsukudani": {
+   "labels": {
+    "ja": "昆布山椒炊き",
+    "en": "Kombu simmered with sansho",
+    "zh-TW": "山椒燉昆布",
+    "zh-CN": "山椒炖昆布",
+    "ko": "산초 다시마조림"
+   },
+   "aliases": {
+    "ja": [
+     "山椒昆布"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hakusai_zuke": {
+   "labels": {
+    "ja": "白菜漬け",
+    "en": "Pickled napa cabbage",
+    "zh-TW": "醃白菜",
+    "zh-CN": "腌白菜",
+    "ko": "배추절임"
+   },
+   "aliases": {
+    "ja": [
+     "白菜新香",
+     "白菜の漬物",
+     "白菜漬"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:kimo_ni": {
+   "labels": {
+    "ja": "鰻肝煮",
+    "en": "Simmered eel liver",
+    "zh-TW": "滷鰻魚肝",
+    "zh-CN": "卤鳗鱼肝",
+    "ko": "장어 간조림"
+   },
+   "aliases": {
+    "ja": [
+     "うなぎの肝煮",
+     "肝煮"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:ita_wakame": {
+   "labels": {
+    "ja": "板わかめ",
+    "en": "Dried wakame sheet",
+    "zh-TW": "海帶芽片",
+    "zh-CN": "海带芽片",
+    "ko": "판미역"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:mizore_soba": {
+   "labels": {
+    "ja": "みぞれそば",
+    "en": "Hot soba in grated daikon broth",
+    "zh-TW": "蘿蔔泥蕎麥湯麵",
+    "zh-CN": "萝卜泥荞麦汤面",
+    "ko": "무즙 온소바"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nasu_miso": {
+   "labels": {
+    "ja": "茄子味噌",
+    "en": "Eggplant stir-fried with miso",
+    "zh-TW": "味噌炒茄子",
+    "zh-CN": "味噌炒茄子",
+    "ko": "가지 된장볶음"
+   },
+   "aliases": {
+    "ja": [
+     "なす味噌",
+     "なすみそ",
+     "茄子の味噌炒め",
+     "なす味噌炒め"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:nori_cheese": {
+   "labels": {
+    "ja": "海苔チーズ",
+    "en": "Cheese wrapped in nori",
+    "zh-TW": "海苔起司",
+    "zh-CN": "海苔芝士",
+    "ko": "김 치즈말이"
+   },
+   "aliases": {
+    "ja": [
+     "チーズの海苔巻き"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
   }
  },
  "extra_names": {
@@ -30158,7 +31874,9 @@
   "dish_variant:nigiri": {
    "ja": [
     "にぎり",
-    "にぎり寿司"
+    "にぎり寿司",
+    "握り",
+    "お任せ握り"
    ],
    "en": [
     "Nigiri"
@@ -30555,7 +32273,8 @@
     "上うな重",
     "特上うな重",
     "うなぎ丼",
-    "鰻丼"
+    "鰻丼",
+    "うな玉丼"
    ],
    "zh-TW": [
     "鰻魚重箱飯"
@@ -30772,6 +32491,51 @@
     "Assorted sake snacks"
    ]
   },
+  "dish_variant:sukiyaki_ju": {
+   "ja": [
+    "すきやき丼",
+    "牛すき丼"
+   ],
+   "en": [
+    "Sukiyaki rice bowl"
+   ]
+  },
+  "dish_variant:goma_saba": {
+   "ja": [
+    "ごま鯖",
+    "ゴマサバ",
+    "胡麻鯖"
+   ],
+   "zh-TW": [
+    "博多芝麻鯖魚"
+   ],
+   "en": [
+    "Hakata mackerel in sesame sauce",
+    "Goma saba"
+   ]
+  },
+  "dish_variant:fresh_tofu": {
+   "ja": [
+    "汲み豆腐"
+   ],
+   "zh-TW": [
+    "朧豆腐"
+   ],
+   "en": [
+    "Soft scooped tofu",
+    "Oboro tofu"
+   ]
+  },
+  "ingredient:takenoko": {
+   "ja": [
+    "たけのこ",
+    "タケノコ",
+    "竹の子"
+   ],
+   "en": [
+    "Bamboo shoot"
+   ]
+  },
   "dish_family:kiritanpo": {
    "ja": [
     "きりたんぽ"
@@ -30815,7 +32579,8 @@
     "造り",
     "刺盛",
     "お刺身盛り",
-    "造り盛り"
+    "造り盛り",
+    "造里"
    ],
    "zh-TW": [
     "生魚片拼盤"
@@ -31000,7 +32765,8 @@
     "厚焼き玉子",
     "厚焼玉子",
     "だし巻",
-    "出汁巻玉子"
+    "出汁巻玉子",
+    "出し汁巻き玉子"
    ]
   },
   "ingredient:abalone": {
@@ -31067,14 +32833,14 @@
     "漬け物",
     "おしんこ",
     "ぬか漬け",
-    "ぬか漬",
     "浅漬け",
     "一本漬け"
    ]
   },
   "dish_variant:kaki_dotenabe": {
    "ja": [
-    "カキの土手鍋"
+    "カキの土手鍋",
+    "土手鍋"
    ]
   },
   "dish_family:katsuo_tataki": {
@@ -31248,11 +33014,6 @@
     "ちらし"
    ]
   },
-  "dish_variant:kuzumochi": {
-   "ja": [
-    "葛切り"
-   ]
-  },
   "dish_variant:hokke": {
    "ja": [
     "ほっけ",
@@ -31419,6 +33180,52 @@
   "dish_variant:tokoroten": {
    "ja": [
     "ところ天"
+   ]
+  },
+  "dish_family:senbei": {
+   "ja": [
+    "煎餅",
+    "お煎餅"
+   ]
+  },
+  "dish_variant:sasakama": {
+   "ja": [
+    "笹かま",
+    "笹蒲鉾"
+   ]
+  },
+  "ingredient:hotaru_ika": {
+   "ja": [
+    "ほたるいか",
+    "ほたるイカ",
+    "蛍烏賊"
+   ]
+  },
+  "dish_family:ochazuke": {
+   "ja": [
+    "茶漬け",
+    "だし茶漬け",
+    "茶づけ"
+   ]
+  },
+  "dish_family:gyutan": {
+   "ja": [
+    "タン焼き"
+   ]
+  },
+  "dish_family:tkg": {
+   "ja": [
+    "卵かけごはん"
+   ]
+  },
+  "dish_variant:niboshi_ramen": {
+   "ja": [
+    "煮干そば"
+   ]
+  },
+  "dish_family:tori_paitan": {
+   "ja": [
+    "鶏白湯"
    ]
   }
  },

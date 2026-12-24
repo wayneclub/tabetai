@@ -252,7 +252,7 @@ keywords; adding a keyword requires implementing/testing it first.
 
 The legacy import yields 202 entities and 680 claims from 756 edges, with 76
 duplicate occurrences and 37 quarantined rule claims. The 12 draft
-topics add 2,063 entities and 2,525 claims. None of it is publishable: evidence,
+topics add 2,156 entities and 2,525 claims. None of it is publishable: evidence,
 rights and culinary review are outstanding.
 
 Run focused authoring tests first, then the required suite:

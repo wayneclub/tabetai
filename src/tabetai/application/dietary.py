@@ -112,7 +112,7 @@ _NOT_A_DISH = {"スライス", "きつね色", "肉汁"}
 _SPELLINGS = ((("焼き", "焼"), ("揚げ", "揚"), ("盛り", "盛"), ("漬け", "漬"), ("巻き", "巻"), ("煮付け", "煮付"), ("合わせ", "合せ")),
               (("鍋", "なべ"),), (("卵", "玉子"),), (("玉子", "たまご"),), (("卵", "たまご"),), (("玉子", "卵"),),
               (("味噌", "みそ"), ("茶碗", "茶わん"), ("蒸し", "むし"), ("揚げ", "あげ")), (("豆腐", "とうふ"), ("揚げ", "あげ")),
-              (("豆腐", "豆富"),), (("鳥", "とり"),), (("鶏", "とり"),), (("山芋", "やまいも"),), (("漬け", "づけ"),), (("海老", "えび"),))
+              (("盛り合わせ", "盛合わせ"), ("ご飯", "御飯"), ("茶漬け", "茶づけ")), (("豆腐", "豆富"),), (("鳥", "とり"),), (("鶏", "とり"),), (("山芋", "やまいも"),), (("漬け", "づけ"),), (("海老", "えび"),))
 
 
 @lru_cache(maxsize=1)
@@ -137,10 +137,10 @@ _BOWL = "[A-Za-zＡ-Ｚァ-ヶー一-鿿0-9０-９]{1,10}丼"
 
 # Menus build most names from an ingredient and a way to cook it, in either order: メカジキのソテー,
 # 牛肉とナスの炒め物, 焼き帆立, 骨付きラム.
-_COOKED_FIRST = "焼き|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
+_COOKED_FIRST = "焼き|煮|干し|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
 _COOKED = ("炒めもの|炒め物?|丼|どんぶり|握り|にぎり|軍艦|巻き?|刺身|刺し|お造り|造り|たたき|ソテー|グリル|ロースト|ポワレ|フライ|カツ|"
            "天ぷら|天|唐揚げ?|から揚げ?|揚げ出し|揚げ?|あんかけ|おろし|焼き?|煮込み|煮付け?|煮|蒸し|炙り|盛り?合わ?せ|しゃぶ|"
-           "鍋|なべ|和え物?|ぬた|漬け?|串|卵とじ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|ごはん|めし|飯|汁|麺|ラーメン|そば|うどん|肉詰め|チップス|定食")
+           "鍋|なべ|和え物?|ぬた|漬け?|串|卵とじ|バター|タルタル|干し|椀|雑炊|ぞうすい|せんべい|田楽|ステーキ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|御飯|ごはん|めし|飯|重(?![一-鿿いくさね])|汁|麺|ラーメン|そば|うどん|肉詰め|チップス|定食")
 
 
 # What a menu calls its meat or fish when it needs no full ingredient name: 豚の角煮, 鴨ロースト.
@@ -151,7 +151,8 @@ _PLAIN_FOODS = {"豚", "牛", "鶏", "鳥", "鴨", "馬", "羊", "魚", "貝", "
 def _composed():
     foods = "|".join(sorted(map(re.escape, ingredient_names() | _PLAIN_FOODS), key=len, reverse=True))
     seasoning = "(?:[ァ-ヶー一-鿿]|しそ|みそ|たれ|おろし){0,8}?"
-    return re.compile(rf"(?:{foods})(?:\s?[と・]\s?(?:{foods}|[ァ-ヶー一-鿿]{{1,6}}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
+    # 岩魚塩焼き is char, not just any fish.
+    return re.compile(rf"(?:(?<![一-鿿])(?=[魚貝鳥])|(?![魚貝鳥]))(?:{foods})(?:\s?[と・]\s?(?:{foods}|[ァ-ヶー一-鿿]{{1,6}}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
                       rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])|{_BOWL}")
 
 
@@ -159,14 +160,14 @@ def _mentioned(texts):
     """Dishes named in reviews. A longer name hides the shorter ones inside it."""
     found = []
     for text in texts:
-        folded = text.translate(_ONE_KANA)
+        whole, folded = text, text.translate(_ONE_KANA)
         # A sentence without kana is Chinese, where 豚骨拉麵和天婦羅 or 推薦丼飯 would read as one name.
         built = (sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
                  if re.search("[ぁ-ヶ]", text) or _composed().fullmatch(text) else [])
         for name, key in _dish_keys():
             while built and built[0][1] - built[0][0] > len(name):
                 start, end = built.pop(0)
-                if " " * 2 not in text[start:end]:
+                if text[start:end] == whole[start:end]:
                     found.append(text[start:end])
                     text, folded = (value[:start] + " " * (end - start) + value[end:] for value in (text, folded))
             if key is not None:
@@ -185,6 +186,20 @@ def _mentioned(texts):
     return [name for name in dict.fromkeys(found) if name not in _NOT_A_DISH]
 
 
+@lru_cache(maxsize=1)
+def _food_words():
+    # Names of plain kana or one character are too easily part of ordinary words.
+    names = [name for name in ingredient_names() if len(name) > 1 and re.search("[ァ-ヶ一-鿿]", name)]
+    kana = "|".join(sorted((name for name in names if re.fullmatch("[ァ-ヶー]+", name)), key=len, reverse=True))
+    other = "|".join(sorted((name for name in names if not re.fullmatch("[ァ-ヶー]+", name)), key=len, reverse=True))
+    return re.compile(f"{other}|(?<![ァ-ヶー])(?:{kana})(?![ァ-ヶー])")
+
+
+def _ingredients(texts):
+    """Ingredients named in reviews, in a known dish or not."""
+    return list(dict.fromkeys(word for text in texts for word in _food_words().findall(text)))
+
+
 def dishes(info, args, most=12):
     """What the place serves, split by the words that conflict with the user's needs.
 
@@ -197,7 +212,9 @@ def dishes(info, args, most=12):
         listed.setdefault(item.get("name"), []).extend(filter(None, (item.get("summary"), item.get("summary_original"))))
     reviews = (info.get("reviews_recent") or [])[:3]
     titles = [r["title"] for r in reviews if r.get("title")]
-    names += _mentioned(titles + [r["excerpt"] for r in reviews if r.get("excerpt")])
+    texts = titles + [r["excerpt"] for r in reviews if r.get("excerpt")]
+    named = _mentioned(texts)
+    names += named
     words = {key: _ALLERGENS[key][2] if key in _ALLERGENS else (key,) for key in _allergy_list(args)}
     words.update({key: _avoid_words(key)[1] for key in _avoid_list(args)})
     if _no_raw(args):
@@ -209,6 +226,11 @@ def dishes(info, args, most=12):
             conflict[name] = hits
         else:
             other.append(name)
+    # An ingredient outside every known dish only matters when the user must not eat it.
+    for name in _ingredients(texts):
+        hits = [key for key, known in words.items() if _word_hit([name], known)]
+        if hits and not any(name in dish for dish in named):
+            conflict[name] = hits
     found = {"no_conflict_found": other[:most], "conflict": dict(list(conflict.items())[:most]),
              "totals": [len(other), len(conflict)], "review_titles": titles}
     return {key: value for key, value in found.items() if value}
