@@ -342,6 +342,24 @@ def _times_shown(page: str) -> bool:
     return 'reservation[start_at_epoch]' in page or not re.search(r'"booking_page_mode":\s*"v2"', page)
 
 
+def _parse_service_category_ids(page: str) -> list[str]:
+    """Extract service_category IDs embedded in a TableCheck v2 /reserve page."""
+    m = re.search(r'"service_categories"\s*:\s*(?=\[)', page)
+    if not m:
+        return []
+    try:
+        cats, _ = json.JSONDecoder().raw_decode(page, m.end())
+    except (ValueError, TypeError):
+        return []
+    if not isinstance(cats, list):
+        return []
+    return list(dict.fromkeys(
+        str(c["id"]).strip()
+        for c in cats
+        if isinstance(c, dict) and c.get("id")
+    ))
+
+
 def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") -> list[dict]:
     """Parse courses / menu items from TableCheck /reserve HTML."""
     items: list[dict] = []
@@ -1211,6 +1229,7 @@ class TableCheckCatalog:
         *,
         time: str | None = None,
         menu_item_id: str | None = None,
+        service_category_ids: list[str] | None = None,
     ) -> list[str] | None:
         if not self._grid or not slug or not day:
             return None
@@ -1222,7 +1241,7 @@ class TableCheckCatalog:
         found: set[str] = set()
         any_ok = False
         for probe in probes:
-            body = {
+            body: dict = {
                 "shop_id": slug,
                 "start_at": f"{day}T{probe}:00+09:00",
                 "pax_adult": int(people or 2),
@@ -1231,6 +1250,8 @@ class TableCheckCatalog:
                 "pax_baby": 0,
                 "orders": orders,
             }
+            if service_category_ids:
+                body["service_category_ids"] = service_category_ids
             try:
                 payload = self._grid(body, timeout=self._timeout)
             except (OSError, ValueError, RuntimeError) as error:
@@ -1251,7 +1272,10 @@ class TableCheckCatalog:
             url = booking_url(slug, locale, date=day, people=people or 2)
             page = self._web_fetch(url, timeout=self._timeout)
             if not _times_shown(page):
-                grid_slots = self._fetch_grid_slots(slug, day, people or 2, time=time)
+                grid_slots = self._fetch_grid_slots(
+                    slug, day, people or 2, time=time,
+                    service_category_ids=_parse_service_category_ids(page),
+                )
                 if grid_slots:
                     return grid_slots
                 raise UnsupportedLookupError("This TableCheck page does not list its times; check them on booking_url.",
@@ -1387,8 +1411,11 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     shown = _times_shown(page)
     times_source = "reserve_html" if shown else None
     if not shown:
-        grid_slots = cat._fetch_grid_slots(slug, args.date, people, time=wanted, menu_item_id=plan_id)
-        if grid_slots or (grid_slots == [] and plan_id):
+        grid_slots = cat._fetch_grid_slots(
+            slug, args.date, people, time=wanted, menu_item_id=plan_id,
+            service_category_ids=_parse_service_category_ids(page),
+        )
+        if grid_slots:
             times = grid_slots
             shown = True
             times_source = "availability_v5_grid"

@@ -152,6 +152,7 @@ _CALENDAR_MARKS = {
     "◎": ("instant_plenty", "有空位（餘位充足，可即時預約）"),
     "○": ("instant_available", "有空位（可即時預約）"),
     "△": ("limited_seats", "剩少量空位（部分方案或時段需確認）"),
+    "□": ("request_only", "可送出預約申請（需店家確認）"),
     "×": ("full", "已滿席"),
     "TEL": ("phone_only", "僅限電話預約"),
 }
@@ -272,12 +273,46 @@ def parse_calendar(page: str) -> dict[str, str]:
     """Parse /CSP/psi060/ajaxCalendar HTML into {YYYYMMDD: mark}."""
     marks: dict[str, str] = {}
     for m in re.finditer(
-        r'RDT=(\d{8})["\'][^>]*>.*?<p class=["\']cellMark["\']>(.*?)</p>',
+        r'RDT=(\d{8})(?:&amp;|&|["\'])[^>]*>.*?<p class=["\']cellMark["\']>(.*?)</p>',
         page,
         re.S | re.I,
     ):
         marks[m.group(1)] = _clean(m.group(2))
     return marks
+
+
+def _course_code(plan_id: str | None) -> str | None:
+    """Normalize a Hot Pepper course identifier (e.g. 'course_cnod01', 'cnod01', or 'd01') to CN."""
+    if not plan_id:
+        return None
+    raw = str(plan_id).strip().strip("/")
+    m = re.search(r"course_cno([A-Za-z0-9]+)", raw)
+    if m:
+        return m.group(1)
+    if raw.startswith("cno") and len(raw) > 3:
+        return raw[3:]
+    return raw if re.fullmatch(r"[A-Za-z0-9]+", raw) else None
+
+
+def parse_course_stock(page: str) -> dict:
+    """Parse /CSP/imrCourseCalendar/ajaxCourseFullDateStock HTML for one date, time, and course."""
+    instant = 'class="reservationBtn"' in page or "class='reservationBtn'" in page
+    request = 'class="requestBtn"' in page or "class='requestBtn'" in page
+    seats = [
+        _clean(s) for s in re.findall(r'class=["\']seatTypeName["\'][^>]*>(.*?)</span>', page, re.S | re.I)
+        if _clean(s)
+    ]
+    link_m = re.search(
+        r'href=["\'](https://www\.hotpepper\.jp/strJ[0-9A-Za-z]{6,}/yoyaku/reserve/[^"\']+)["\'][^>]*class=["\']reservationBtn["\']',
+        page,
+        re.S | re.I,
+    )
+    return {
+        "instant_available": instant,
+        "request_available": request,
+        "seats": list(dict.fromkeys(seats)),
+        "reserve_url": link_m.group(1) if link_m else None,
+    }
 
 
 def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
@@ -428,6 +463,11 @@ def parse_web_detail(page: str, url: str) -> dict:
         info["reviews_recent"] = recent
         break
 
+    if not info["telephone"]:
+        # Many pages keep the number only in the data of the phone button.
+        button = re.search(r"SHOW_MODAL\.init\([^{]*\{[^}]*?\btel\s*:\s*'(0[\d-]{9,12})'", page)
+        info["telephone"] = button.group(1) if button else None
+
     table: dict[str, str] = {}
     for tm in re.finditer(r"<tr[^>]*>\s*<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", page, re.S | re.I):
         k, v = _clean(tm.group(1)), _clean(tm.group(2))
@@ -574,6 +614,9 @@ class HotPepperCatalog:
 
     lists_times = False  # the calendar marks days only
 
+    # Lists add slogans to a name (… イカ活造りと個室). The page has the plain one.
+    list_names_inexact = True
+
     def __init__(
         self,
         *,
@@ -696,21 +739,60 @@ class HotPepperCatalog:
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
         return {"menu": parse_menus(html)}
 
-    def calendar_marks(self, venue: dict, day: str, people=2) -> dict[str, str]:
-        """Fetch {YYYYMMDD: mark} map for the month from ajaxCalendar."""
+    def calendar_marks(
+        self,
+        venue: dict,
+        day: str,
+        people=2,
+        *,
+        target_time: str | None = None,
+    ) -> dict[str, str]:
+        """Fetch {YYYYMMDD: mark} map for the month from ajaxCalendar (optionally filtered by RTM)."""
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid:
             return {}
         cdt = day.replace("-", "")[:6]
-        params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": "", "SP": sid})
+        rtm = (
+            target_time.replace(":", "")[:4]
+            if target_time and re.fullmatch(r"\d{2}:\d{2}", target_time)
+            else ""
+        )
+        params = urllib.parse.urlencode({"CDT": cdt, "RPN": str(int(people or 2)), "RTM": rtm, "SP": sid})
         cal_url = f"{WEB_BASE}/CSP/psi060/ajaxCalendar?{params}"
         html = self._web_xhr(f"{WEB_BASE}/str{sid}/yoyaku/", cal_url)
         return parse_calendar(html)
 
-    def calendar_mark(self, venue: dict, day: str, people=2) -> str | None:
-        """Fetch date-level availability mark (◎/○/△/×/TEL) from ajaxCalendar."""
+    def calendar_mark(
+        self,
+        venue: dict,
+        day: str,
+        people=2,
+        *,
+        target_time: str | None = None,
+    ) -> str | None:
+        """Fetch date-level (or time-filtered via RTM) availability mark from ajaxCalendar."""
         rdt = day.replace("-", "")[:8]
-        return self.calendar_marks(venue, day, people).get(rdt)
+        return self.calendar_marks(venue, day, people, target_time=target_time).get(rdt)
+
+    def course_time_stock(
+        self,
+        venue: dict,
+        day: str,
+        target_time: str,
+        people=2,
+        course_code: str | None = None,
+    ) -> dict | None:
+        """Check exact date+time+course seat availability via ajaxCourseFullDateStock."""
+        sid = venue.get("id") or hotpepper_id(venue.get("url"))
+        cn = _course_code(course_code)
+        if not sid or not cn or not re.fullmatch(r"\d{2}:\d{2}", target_time or ""):
+            return None
+        rdt = day.replace("-", "")[:8]
+        rtm = target_time.replace(":", "")[:4]
+        origin = f"{WEB_BASE}/str{sid}/course_cno{cn}/rpn{int(people or 2)}/?RDT={rdt}&RTM={rtm}"
+        params = urllib.parse.urlencode({"SP": sid, "RDT": rdt, "CN": cn, "RTM": rtm, "RPN": str(int(people or 2))})
+        html = self._web_xhr(origin, f"{WEB_BASE}/CSP/imrCourseCalendar/ajaxCourseFullDateStock?{params}")
+        return parse_course_stock(html)
 
     def availability_slots(
         self,
@@ -816,25 +898,62 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     wanted = getattr(args, "time", None)
     plan_id = getattr(args, "plan_id", None)
     rdt = args.date.replace("-", "")[:8]
-    marks, calendar_read = optional(lambda: cat.calendar_marks({"id": sid}, args.date, people), {})
+    marks, calendar_read = optional(
+        lambda: cat.calendar_marks({"id": sid}, args.date, people, target_time=wanted),
+        {},
+    )
     mark = marks.get(rdt)
     mark_code, mark_meaning = describe_calendar_mark(mark)
-    date_available = None if mark_code == "unknown" else mark in ("◎", "○", "△")
+    date_available = True if mark in ("◎", "○", "△") else (False if mark in ("×", "TEL") else None)
     course_list, courses_read = optional(lambda: cat.courses({"id": sid}, locale), [])
+    rtm = wanted.replace(":", "")[:4] if wanted and re.fullmatch(r"\d{2}:\d{2}", wanted) else None
     form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
+    if rtm:
+        form_url += f"&RTM={rtm}"
     if plan_id:
         form_url += f"&{urllib.parse.urlencode({'CN': plan_id})}"
-    feedback = large_party_feedback(people, [])
+    slots: list[dict] = []
+    slot_available: bool | None = False if date_available is False else None
+    availability_status = {
+        True: "date_only",
+        False: "unavailable",
+        None: "unknown" if calendar_read else "failed",
+    }[date_available]
+    stock = None
+    if wanted and plan_id and date_available is not False:
+        stock, _ = optional(
+            lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, plan_id),
+            None,
+        )
+        if isinstance(stock, dict):
+            if stock.get("instant_available"):
+                slot_available = True
+                availability_status = "available"
+                if stock.get("reserve_url"):
+                    form_url = stock["reserve_url"]
+                slots = [{"time": wanted, "seats": stock.get("seats") or [], "form_url": form_url}]
+            elif stock.get("request_available"):
+                slot_available = None
+                availability_status = "request_only"
+            else:
+                slot_available = False
+                availability_status = "unavailable"
+    feedback = large_party_feedback(people, slots)
     nearby = [
         {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
         for d, m in sorted(marks.items())
         if d > rdt and m in ("◎", "○", "△")
     ][:7] if date_available is False else []
-    note = (
-        f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
-        if date_available
-        else f"當天{mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
-    )
+    if availability_status == "available":
+        note = f"指定時段 {wanted} 有可即時預約座位。Pre-check only: nothing was booked."
+    elif availability_status == "request_only":
+        note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。Pre-check only: nothing was booked."
+    elif availability_status == "unavailable" and stock is not None:
+        note = f"指定時段 {wanted} 此方案目前無可預約座位。Pre-check only: nothing was booked."
+    elif date_available:
+        note = f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
+    else:
+        note = f"當天{mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
     return {
         "provider": "hotpepper",
         "id": sid,
@@ -846,13 +965,9 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "calendar_mark_code": mark_code,
         "calendar_mark_meaning": mark_meaning,
         "date_available": date_available,
-        "slots": [],
-        "slot_available": False if date_available is False else None,
-        "availability_status": {
-            True: "date_only",
-            False: "unavailable",
-            None: "unknown" if calendar_read else "failed",
-        }[date_available],
+        "slots": slots,
+        "slot_available": slot_available,
+        "availability_status": availability_status,
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
         **(

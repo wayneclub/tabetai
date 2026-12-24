@@ -381,3 +381,53 @@ class HotPepperCliTest(unittest.TestCase):
         self.assertEqual(info["access"], "新宿駅徒歩3分")
         self.assertEqual(info["seats"], "40席")
         self.assertEqual(len(info["reviews_recent"]), 1)
+
+    def test_calendar_parses_rtm_links_and_course_stock_by_time(self):
+        # ajaxCalendar appends &RTM=1900 after RDT=YYYYMMDD when filtered by time.
+        cal_html = (
+            '<a href="/strJ000000001/course/rpn2/?RDT=20270115&RTM=1900">'
+            '<p class="cellMark">◎</p></a>'
+            '<a href="/strJ000000001/course/rpn2/?RDT=20270116&amp;RTM=1900">'
+            '<p class="cellMark">□</p></a>'
+        )
+        self.assertEqual(hotpepper.parse_calendar(cal_html), {"20270115": "◎", "20270116": "□"})
+        self.assertEqual(hotpepper.describe_calendar_mark("□")[0], "request_only")
+
+        seen_xhr = []
+        stock_html = (
+            '<span class="seatTypeName">カップルシート</span>'
+            '<a href="https://www.hotpepper.jp/strJ000000001/yoyaku/reserve/20270115_1900_rpn2_cnod01_rsi1/" '
+            'class="reservationBtn">予約する</a>'
+        )
+
+        def fake_xhr(origin, url):
+            seen_xhr.append(url)
+            if "ajaxCourseFullDateStock" in url:
+                return stock_html
+            return cal_html
+
+        cat = hotpepper.HotPepperCatalog(
+            web_fetch_fn=lambda url, locale="tw": WEB_COURSE_HTML,
+            web_xhr_fn=fake_xhr,
+        )
+        args = argparse.Namespace(
+            url="https://www.hotpepper.jp/strJ000000001/",
+            id=None,
+            date="2027-01-15",
+            time="19:00",
+            people=2,
+            locale="tw",
+            plan_id="cnod01",
+        )
+        out = hotpepper.booking_check(args, catalog=cat)
+        self.assertTrue(any("RTM=1900" in u for u in seen_xhr if "ajaxCalendar" in u))
+        self.assertTrue(any("CN=d01" in u and "RTM=1900" in u for u in seen_xhr if "ajaxCourseFullDateStock" in u))
+        self.assertEqual((out["availability_status"], out["slot_available"]), ("available", True))
+        self.assertEqual(out["slots"][0]["seats"], ["カップルシート"])
+        self.assertIn("/yoyaku/reserve/20270115_1900_rpn2_cnod01_rsi1/", out["form_url"])
+
+        # □ (request_only) is not falsely reported as unavailable/full.
+        req_args = argparse.Namespace(**{**vars(args), "date": "2027-01-16", "plan_id": None})
+        req_out = hotpepper.booking_check(req_args, catalog=cat)
+        self.assertEqual((req_out["calendar_mark"], req_out["date_available"], req_out["availability_status"]),
+                         ("□", None, "unknown"))

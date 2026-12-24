@@ -139,7 +139,7 @@ class ShopPageTest(unittest.TestCase):
                          (True, "shown", "availability_v5_grid"))
         self.assertEqual([s["time"] for s in check["slots"]], ["18:30", "19:00"])
 
-        # Empty grid without a plan_id stays unconfirmed instead of claiming sold out.
+        # Empty grid stays unconfirmed even when plan_id is set (never falsely report sold out).
         empty_cat = tablecheck.TableCheckCatalog(
             api_key="",
             web_fetch_fn=lambda url, timeout=25.0: NEW_BOOKING_PAGE,
@@ -147,6 +147,29 @@ class ShopPageTest(unittest.TestCase):
         )
         empty_check = tablecheck.booking_check(asked, catalog=empty_cat)
         self.assertEqual((empty_check["slot_available"], empty_check["times_status"]), (None, "times_not_shown"))
+        with_plan = argparse.Namespace(**{**vars(asked), "plan_id": "m1"})
+        empty_plan_check = tablecheck.booking_check(with_plan, catalog=empty_cat)
+        self.assertEqual((empty_plan_check["slot_available"], empty_plan_check["times_status"]), (None, "times_not_shown"))
+
+        # service_category_ids embedded in v2 reserve HTML are forwarded to the grid request.
+        v2_with_sc = (
+            '<title>Sample - TableCheck</title><script>'
+            '{"booking_page_mode":"v2","service_categories":['
+            '{"id":"sc1","name_translations":[{"translation":"Counter","locale":"en"}]},'
+            '{"id":"sc2","name_translations":[{"translation":"Table","locale":"en"}]}'
+            ']}</script>'
+        )
+        sc_sent = []
+        sc_cat = tablecheck.TableCheckCatalog(
+            api_key="",
+            web_fetch_fn=lambda url, timeout=25.0: v2_with_sc,
+            grid_fn=lambda payload, timeout=25.0: sc_sent.append(payload) or {
+                "availability_grid": {"code": "success", "data": [{"t": "2099-01-05T10:00:00Z", "a": True, "sc": "sc1"}]}
+            },
+        )
+        sc_check = tablecheck.booking_check(asked, catalog=sc_cat)
+        self.assertEqual(sc_sent[0]["service_category_ids"], ["sc1", "sc2"])
+        self.assertEqual((sc_check["slot_available"], sc_check["times_status"]), (True, "shown"))
 
         # HTTP 403/429 refusal from grid propagates instead of being swallowed.
         def refused(payload, timeout=25.0):
