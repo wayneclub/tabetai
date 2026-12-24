@@ -56,20 +56,25 @@ class CuisineNameTest(unittest.TestCase):
     def test_everyday_japanese_and_yoshoku_dishes_are_known(self):
         known = dish_names()
         for name in """こづゆ しもつかれ 冷汁うどん くさや ぶり大根 へしこ おやき 栗きんとん てこね寿司 ふなずし 岩国寿司
-                いきなり団子 ごまだしうどん 筑前煮 きんぴら 南蛮漬け 赤だし 茶碗蒸し 若竹煮 桜鍋 柳川鍋 うざく 白焼き 八寸 向付
+                いきなり団子 ごまだしうどん 筑前煮 きんぴら 南蛮漬け 赤だし 玉子豆腐 田作り 幽庵焼き 酒蒸し 松皮造り 野沢菜 茶碗蒸し 若竹煮 桜鍋 柳川鍋 うざく 白焼き 八寸 向付
                 ポークソテー チキンカツ カニクリームコロッケ ピラフ チキンライス ミックスフライ ビーフストロガノフ ハムカツ""".split():
             self.assertIn(name, known)
 
     def test_a_menu_spelling_finds_the_same_dish(self):
-        for text in ("カツオのタタキ", "鯖の塩焼", "鶏から揚", "寄せなべ", "だし巻たまご"):
+        for text in ("カツオのタタキ", "鯖の塩焼", "鶏から揚", "寄せなべ", "だし巻たまご", "みそ汁", "茶わんむし", "焼きとり", "カツ力レー"):
             self.assertEqual(_mentioned([text])[0], text)
 
     def test_an_ingredient_and_a_way_to_cook_it_make_a_dish(self):
-        for text in ("メカジキのソテー", "牛肉とナスの炒め物", "海老と明太子の丼", "いわしの梅しそ焼き", "焼き帆立", "骨付きラム", "オニオンスライス"):
+        for text in ("メカジキのソテー", "牛肉とナスの炒め物", "海老と明太子の丼", "いわしの梅しそ焼き", "豚の角煮", "函館丼", "焼き帆立", "骨付きラム", "オニオンスライス"):
             self.assertEqual(_mentioned([f"人気は{text}です"]), [text])
 
+    def test_a_chinese_review_keeps_its_dishes_apart(self):
+        self.assertEqual(set(_mentioned(["豚骨拉麵和天婦羅都好吃"])), {"豚骨拉麵", "天婦羅"})
+        self.assertEqual(set(_mentioned(["推薦牛丼與味噌湯"])), {"牛丼", "味噌湯"})
+        self.assertEqual(_mentioned(["這碗丼的份量很大"]), [])
+
     def test_ordinary_prose_names_no_dish(self):
-        for text in ("おもしろい店でもちろん満足", "薄くスライスした", "丁寧かつ繊細", "鶏の専門店で天気もよい", "こんがりきつね色", "マグロは新鮮で焼きも良い"):
+        for text in ("おもしろい店でもちろん満足", "薄くスライスした", "丁寧かつ繊細", "鶏の専門店で天気もよい", "こんがりきつね色", "肉汁があふれる", "魅力ある店", "とりあえず乾杯", "おいしい丼", "肉の専門店", "鳥居の先", "マグロは新鮮で焼きも良い"):
             self.assertEqual(_mentioned([text]), [], text)
 
     def test_unknown_words_are_kept_for_the_caller(self):

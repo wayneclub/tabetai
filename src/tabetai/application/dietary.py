@@ -93,8 +93,8 @@ def _known_dishes():
     return sorted(names - _NOT_FOOD, key=len, reverse=True)
 
 
-# Menus write one dish in either kana or either 麺: カツオのたたき, かつおのタタキ, つけ麵.
-_ONE_KANA = {code: code - 96 for code in range(ord("ァ"), ord("ヶ") + 1)} | {ord("麵"): "麺"}
+# Menus write one dish in either kana or either 麺: カツオのたたき, かつおのタタキ, つけ麵. Some type 力 for カ.
+_ONE_KANA = {code: code - 96 for code in range(ord("ァ"), ord("ヶ") + 1)} | {ord("麵"): "麺", ord("力"): "か"}
 
 
 def _whole_word(name, text):
@@ -105,12 +105,14 @@ def _whole_word(name, text):
     return re.search(before + re.escape(name) + after, text)
 
 
-# Ordinary words that hide the dish name inside them, ライス and きつね, as any longer name does.
-_NOT_A_DISH = {"スライス", "きつね色"}
+# Ordinary words that hide a dish name inside them (ライス, きつね), as any longer name does.
+_NOT_A_DISH = {"スライス", "きつね色", "肉汁"}
 
 # Endings a menu often drops (塩焼き → 塩焼), and words it writes in more than one way.
 _SPELLINGS = ((("焼き", "焼"), ("揚げ", "揚"), ("盛り", "盛"), ("漬け", "漬"), ("巻き", "巻"), ("煮付け", "煮付"), ("合わせ", "合せ")),
-              (("鍋", "なべ"),), (("卵", "玉子"),), (("玉子", "たまご"),), (("卵", "たまご"),), (("玉子", "卵"),))
+              (("鍋", "なべ"),), (("卵", "玉子"),), (("玉子", "たまご"),), (("卵", "たまご"),), (("玉子", "卵"),),
+              (("味噌", "みそ"), ("茶碗", "茶わん"), ("蒸し", "むし"), ("揚げ", "あげ")), (("豆腐", "とうふ"), ("揚げ", "あげ")),
+              (("豆腐", "豆富"),), (("鳥", "とり"),), (("鶏", "とり"),), (("山芋", "やまいも"),), (("漬け", "づけ"),), (("海老", "えび"),))
 
 
 @lru_cache(maxsize=1)
@@ -130,6 +132,9 @@ def _dish_keys():
              else name.translate(_ONE_KANA)) for name in sorted(names, key=lambda name: (-len(name), name))]
 
 
+# A bowl is named after a place, a size or a letter as often as after its topping: 函館丼, G上丼.
+_BOWL = "[A-Za-zＡ-Ｚァ-ヶー一-鿿0-9０-９]{1,10}丼"
+
 # Menus build most names from an ingredient and a way to cook it, in either order: メカジキのソテー,
 # 牛肉とナスの炒め物, 焼き帆立, 骨付きラム.
 _COOKED_FIRST = "焼き|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
@@ -138,12 +143,16 @@ _COOKED = ("炒めもの|炒め物?|丼|どんぶり|握り|にぎり|軍艦|巻
            "鍋|なべ|和え物?|ぬた|漬け?|串|卵とじ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|ごはん|めし|飯|汁|麺|ラーメン|そば|うどん|肉詰め|チップス|定食")
 
 
+# What a menu calls its meat or fish when it needs no full ingredient name: 豚の角煮, 鴨ロースト.
+_PLAIN_FOODS = {"豚", "牛", "鶏", "鳥", "鴨", "馬", "羊", "魚", "貝", "肉", "卵", "玉子", "野菜", "ねぎ", "ネギ", "きのこ", "海鮮", "地鶏", "若鶏", "黒豚", "和牛"}
+
+
 @lru_cache(maxsize=1)
 def _composed():
-    foods = "|".join(sorted(map(re.escape, ingredient_names()), key=len, reverse=True))
+    foods = "|".join(sorted(map(re.escape, ingredient_names() | _PLAIN_FOODS), key=len, reverse=True))
     seasoning = "(?:[ァ-ヶー一-鿿]|しそ|みそ|たれ|おろし){0,8}?"
-    return re.compile(rf"(?:{foods})(?:\s?[と・]\s?(?:{foods}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
-                      rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])")
+    return re.compile(rf"(?:{foods})(?:\s?[と・]\s?(?:{foods}|[ァ-ヶー一-鿿]{{1,6}}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
+                      rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])|{_BOWL}")
 
 
 def _mentioned(texts):
@@ -151,7 +160,9 @@ def _mentioned(texts):
     found = []
     for text in texts:
         folded = text.translate(_ONE_KANA)
-        built = sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
+        # A sentence without kana is Chinese, where 豚骨拉麵和天婦羅 or 推薦丼飯 would read as one name.
+        built = (sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
+                 if re.search("[ぁ-ヶ]", text) or _composed().fullmatch(text) else [])
         for name, key in _dish_keys():
             while built and built[0][1] - built[0][0] > len(name):
                 start, end = built.pop(0)
