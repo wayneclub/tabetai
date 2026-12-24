@@ -82,9 +82,13 @@ def parse_list(page):
         out.append(item)
     return out
 
-GENRE_KEYWORDS = {"teppanyaki": "鉄板焼", "korean": "韓国料理", "gyutan": "牛タン", "churrasco": "シュラスコ", "nabe": "鍋", "crab": "かに", "dessert": "スイーツ",
-    "kaiseki": "懐石料理", "kappo": "割烹", "obanzai": "おばんざい", "kyoto_cuisine": "京料理", "tsukemen": "つけ麺", "cantonese": "広東料理",
-    "shanghai": "上海料理", "beijing": "北京料理", "pancakes": "パンケーキ", "afternoon_tea": "アフタヌーンティー", "sashimi": "刺身"}
+# Kinds without a category of their own. The search reads mostly shop names, so the word is the
+# short one shops use, and the parent category keeps 北京料理 out of 京料理.
+GENRE_KEYWORDS = {
+    "kaiseki": ("japanese", "懐石"), "kappo": ("japanese", "割烹"), "obanzai": (None, "おばんざい"), "kyoto_cuisine": ("japanese", "京料理"),
+    "cantonese": ("chinese", "広東"), "shanghai": ("chinese", "上海"), "beijing": ("chinese", "北京"), "churrasco": (None, "シュラスコ"),
+    "tsukemen": (None, "つけ麺"), "pancakes": (None, "パンケーキ"), "afternoon_tea": (None, "アフタヌーンティー"), "sashimi": (None, "刺身"),
+}
 # Its own category names, from https://tabelog.com/cat_lst/. An id that is already the name is not listed.
 _GENRES = {
     "shabu": "RC0121", "sukiyaki": "RC010701", "buffet": "viking", "gyoza": "gyouza", "monjayaki": "monjya", "motsunabe": "motsu",
@@ -94,7 +98,8 @@ _GENRES = {
     "omurice": "RC020912", "spanish": "spain", "german": "RC021903", "russian": "RC021904", "hawaiian": "RC022003", "mexican": "RC041101",
     "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
     "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
-    "karaage": "RC012504", "beer_garden": "RC210401",
+    "karaage": "RC012504", "beer_garden": "RC210401", "teppanyaki": "RC020103", "korean": "korea", "gyutan": "RC019907", "crab": "RC011213",
+    "dessert": "sweets",
 }
 
 
@@ -111,12 +116,11 @@ def _search_filters(args):
     if words:
         params["sw"] = " ".join(words)
     if getattr(args, "genre", None):
-        # Tabelog has no teppanyaki slug (genre_name=teppanyaki does not filter); narrow by keyword instead
-        kw = GENRE_KEYWORDS.get(args.genre)
-        if kw:
-            words.append(kw); params["sw"] = " ".join(words)
-        else:
-            params["genre_name"] = _GENRES.get(args.genre, args.genre)
+        parent, word = GENRE_KEYWORDS.get(args.genre) or (_GENRES.get(args.genre, args.genre), None)
+        if word:
+            words.append(word); params["sw"] = " ".join(words)
+        if parent:
+            params["genre_name"] = parent
     if getattr(args, "vacancy_date", None):
         params["svd"] = args.vacancy_date.replace("-", "")
         params["vac_net"] = "1"

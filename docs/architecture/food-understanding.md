@@ -18,7 +18,7 @@ through `tools/tabetai_cli.py food` and the Muse bundle launcher.
 
 The first four commands require a published corpus by default. With no installed
 release, add `--allow-draft` to each step for a temporary local import. It includes
-12 draft topics with 804 entities and 2,525 draft claims alongside the older
+12 draft topics with 1,940 entities and 2,525 draft claims alongside the older
 graph. Its status is `quarantine`. Claims remain unverified. Never use the import
 to assure allergy safety. `--no-memory` isolates a retrieval, plan or evaluation
 from saved preferences. Use the same corpus through planning and evaluation.

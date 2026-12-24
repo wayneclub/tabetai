@@ -41,8 +41,18 @@ def food_catalog():
     return features, aliases, read("place_evidence.json")
 
 
+def _names(*kinds, languages=None):
+    entities = json.loads((ROOT / "food_names.json").read_text(encoding="utf-8"))["entities"]
+    return {name for key, item in entities.items() if key.split(":")[0] in kinds
+            for language in languages or item["labels"]
+            for name in [item["labels"].get(language), *item["aliases"].get(language, ())] if name}
+
+
 def dish_names():
     """Every packaged dish name and alias, without beverages or ingredients."""
-    entities = json.loads((ROOT / "food_names.json").read_text(encoding="utf-8"))["entities"]
-    return {name for key, item in entities.items() if key.split(":")[0] in ("dish_family", "dish_variant")
-            for name in [*item["labels"].values(), *(a for group in item["aliases"].values() for a in group)] if name}
+    return _names("dish_family", "dish_variant")
+
+
+def ingredient_names():
+    """Japanese names of the packaged ingredients."""
+    return _names("ingredient", languages=("ja",))

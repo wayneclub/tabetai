@@ -8,7 +8,7 @@ from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _alle
                                     _avoid_info, _avoid_list, _avoid_words, _no_raw, _pref_list, _pref_matches,
                                     _raw_info, _word_hit)
 from tabetai.localization.i18n import GLOSSARY
-from tabetai.storage.food_catalog import dish_names
+from tabetai.storage.food_catalog import dish_names, ingredient_names
 
 SELF = {"", "self", "user", "me", "本人", "自己", "我"}
 SHOWN = ("type", "ingredient", "scope", "person", "severity", "stated_at")
@@ -77,7 +77,11 @@ def evidence(row, info, course, args):
 
 # The glossary's dish group also holds dining words that are not food.
 _NOT_FOOD = set("""食券 餐券 店內 午餐 晚餐 排隊 預約 特製 限定 濃郁 濃厚 清爽 氛圍 服務 性價比 份量 大份 中份
-    小份 普通份 配料 鮮味 套餐 和食""".split())
+    小份 普通份 配料 鮮味 套餐 和食
+    あっさり こってり コスパ コース セット ディナー ランチ ドリンク ボリューム満点 ボリューム満点の たべごろ 食べ頃
+    並ぶ 行列 予約 接客 店内 雰囲気 売り切れ 現金のみ 食券 限定 特製 特選 単品 具材 旬 全部のせ 全部乗せ 並盛り 中盛 中盛り
+    大盛 大盛り 小盛 小盛り 盛り 盛り付け 替え玉無料 麺の硬さ 脂の量 濃さ 濃厚 辛さ 辛い 旨味 塩味 厚切り 自家製 焼き 炙り
+    食べ放題 飲み放題 食べ飲み放題 ビール ワイン かつ""".split())
 
 
 @lru_cache(maxsize=1)
@@ -89,20 +93,85 @@ def _known_dishes():
     return sorted(names - _NOT_FOOD, key=len, reverse=True)
 
 
+# Menus write one dish in either kana or either 麺: カツオのたたき, かつおのタタキ, つけ麵.
+_ONE_KANA = {code: code - 96 for code in range(ord("ァ"), ord("ヶ") + 1)} | {ord("麵"): "麺"}
+
+
 def _whole_word(name, text):
-    """A short or Latin name must stand alone: スパイス is no パイ, and "piece" is no pie."""
-    return re.search(rf"(?<![A-Za-zァ-ー]){re.escape(name)}(?![A-Za-zァ-ー])", text)
+    """A short or Latin name must stand alone: スパイス is no パイ, "piece" no pie, もちろん no もち."""
+    letter = "[ぁ-ー]" if re.fullmatch("[ぁ-ん]+", name) else "[A-Za-zァ-ー]"
+    before = f"(?<!{letter})" if re.match(letter, name[0]) else ""
+    after = f"(?!{letter})" if re.match(letter, name[-1]) else ""
+    return re.search(before + re.escape(name) + after, text)
+
+
+# Ordinary words that hide the dish name inside them, ライス and きつね, as any longer name does.
+_NOT_A_DISH = {"スライス", "きつね色"}
+
+# Endings a menu often drops (塩焼き → 塩焼), and words it writes in more than one way.
+_SPELLINGS = ((("焼き", "焼"), ("揚げ", "揚"), ("盛り", "盛"), ("漬け", "漬"), ("巻き", "巻"), ("煮付け", "煮付"), ("合わせ", "合せ")),
+              (("鍋", "なべ"),), (("卵", "玉子"),), (("玉子", "たまご"),), (("卵", "たまご"),), (("玉子", "卵"),))
+
+
+@lru_cache(maxsize=1)
+def _dish_keys():
+    """(name, kana-folded name), longest first; None keeps the exact spelling.
+
+    A name of three kana or fewer is too easily part of ordinary hiragana prose.
+    """
+    names = set(_known_dishes()) | _NOT_A_DISH
+    for group in _SPELLINGS:
+        for name in _known_dishes():
+            for full, short in group:
+                name = name.replace(full, short)
+            if len(name) > 2:
+                names.add(name)
+    return [(name, None if len(name) < 3 or name.isascii() or re.fullmatch("[ぁ-ー]{3}", name)
+             else name.translate(_ONE_KANA)) for name in sorted(names, key=lambda name: (-len(name), name))]
+
+
+# Menus build most names from an ingredient and a way to cook it, in either order: メカジキのソテー,
+# 牛肉とナスの炒め物, 焼き帆立, 骨付きラム.
+_COOKED_FIRST = "焼き|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
+_COOKED = ("炒めもの|炒め物?|丼|どんぶり|握り|にぎり|軍艦|巻き?|刺身|刺し|お造り|造り|たたき|ソテー|グリル|ロースト|ポワレ|フライ|カツ|"
+           "天ぷら|天|唐揚げ?|から揚げ?|揚げ出し|揚げ?|あんかけ|おろし|焼き?|煮込み|煮付け?|煮|蒸し|炙り|盛り?合わ?せ|しゃぶ|"
+           "鍋|なべ|和え物?|ぬた|漬け?|串|卵とじ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|ごはん|めし|飯|汁|麺|ラーメン|そば|うどん|肉詰め|チップス|定食")
+
+
+@lru_cache(maxsize=1)
+def _composed():
+    foods = "|".join(sorted(map(re.escape, ingredient_names()), key=len, reverse=True))
+    seasoning = "(?:[ァ-ヶー一-鿿]|しそ|みそ|たれ|おろし){0,8}?"
+    return re.compile(rf"(?:{foods})(?:\s?[と・]\s?(?:{foods}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
+                      rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])")
 
 
 def _mentioned(texts):
-    """Known dishes named in reviews. A longer name hides the shorter ones inside it."""
+    """Dishes named in reviews. A longer name hides the shorter ones inside it."""
     found = []
     for text in texts:
-        for name in _known_dishes():
-            if name in text and (len(name) > 2 and not name.isascii() or _whole_word(name, text)):
-                found.append(name)
-                text = text.replace(name, " ")
-    return list(dict.fromkeys(found))
+        folded = text.translate(_ONE_KANA)
+        built = sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
+        for name, key in _dish_keys():
+            while built and built[0][1] - built[0][0] > len(name):
+                start, end = built.pop(0)
+                if " " * 2 not in text[start:end]:
+                    found.append(text[start:end])
+                    text, folded = (value[:start] + " " * (end - start) + value[end:] for value in (text, folded))
+            if key is not None:
+                hit = key in folded
+            else:
+                hit = name in text and (len(name) > 2 and not name.isascii() or _whole_word(name, text))
+            if not hit:
+                continue
+            at = folded.find(key or name.translate(_ONE_KANA))
+            found.append(text[at:at + len(name)] if key else name)
+            # Same-length blanks keep both spellings aligned.
+            blank = " " * len(name)
+            while at >= 0:
+                text, folded = (value[:at] + blank + value[at + len(name):] for value in (text, folded))
+                at = folded.find(key or name.translate(_ONE_KANA))
+    return [name for name in dict.fromkeys(found) if name not in _NOT_A_DISH]
 
 
 def dishes(info, args, most=12):

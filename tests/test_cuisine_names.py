@@ -37,7 +37,10 @@ class CuisineNameTest(unittest.TestCase):
         for word, name in {"關東煮": "RC0108", "おでん": "RC0108", "法式料理": "french", "西班牙料理": "spain",
                            "越南菜": "RC040202", "章魚燒": "RC010911", "迴轉壽司": "RC010202"}.items():
             self.assertEqual(params(word)["genre_name"], name, word)
-        self.assertEqual(params("懷石料理")["sw"], "懐石料理")  # it has no such category, so by keyword
+        # No such category: the search reads shop names, so the short word inside the parent category.
+        self.assertEqual((params("懷石料理")["sw"], params("懷石料理")["genre_name"]), ("懐石", "japanese"))
+        self.assertEqual(params("韓國料理")["genre_name"], "korea")
+        self.assertNotIn("sw", params("韓國料理"))
 
     def test_every_platform_code_belongs_to_a_known_cuisine(self):
         for table in (hotpepper._GENRE_PAGES, ikyu._GENRE_FEATURES, tablecheck._CUISINES, tabelog._GENRES, tabelog.GENRE_KEYWORDS):
@@ -49,6 +52,25 @@ class CuisineNameTest(unittest.TestCase):
             self.assertIn(name, known)
         self.assertEqual(_mentioned(["スパイスが効いた一皿"]), [])
         self.assertEqual(_mentioned(["名物のパイ"]), ["パイ"])
+
+    def test_everyday_japanese_and_yoshoku_dishes_are_known(self):
+        known = dish_names()
+        for name in """こづゆ しもつかれ 冷汁うどん くさや ぶり大根 へしこ おやき 栗きんとん てこね寿司 ふなずし 岩国寿司
+                いきなり団子 ごまだしうどん 筑前煮 きんぴら 南蛮漬け 赤だし 茶碗蒸し 若竹煮 桜鍋 柳川鍋 うざく 白焼き 八寸 向付
+                ポークソテー チキンカツ カニクリームコロッケ ピラフ チキンライス ミックスフライ ビーフストロガノフ ハムカツ""".split():
+            self.assertIn(name, known)
+
+    def test_a_menu_spelling_finds_the_same_dish(self):
+        for text in ("カツオのタタキ", "鯖の塩焼", "鶏から揚", "寄せなべ", "だし巻たまご"):
+            self.assertEqual(_mentioned([text])[0], text)
+
+    def test_an_ingredient_and_a_way_to_cook_it_make_a_dish(self):
+        for text in ("メカジキのソテー", "牛肉とナスの炒め物", "海老と明太子の丼", "いわしの梅しそ焼き", "焼き帆立", "骨付きラム", "オニオンスライス"):
+            self.assertEqual(_mentioned([f"人気は{text}です"]), [text])
+
+    def test_ordinary_prose_names_no_dish(self):
+        for text in ("おもしろい店でもちろん満足", "薄くスライスした", "丁寧かつ繊細", "鶏の専門店で天気もよい", "こんがりきつね色", "マグロは新鮮で焼きも良い"):
+            self.assertEqual(_mentioned([text]), [], text)
 
     def test_unknown_words_are_kept_for_the_caller(self):
         self.assertEqual(cuisine_id("ethiopian"), "ethiopian")
