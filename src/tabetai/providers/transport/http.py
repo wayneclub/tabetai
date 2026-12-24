@@ -153,14 +153,40 @@ class PublicHTTP:
             raise status_error(url, 429, "Waiting after a recent request limit", None)
 
     # ---- pacing: reserve a start slot, then sleep outside the lock ----
+    def _pace_file(self, host):
+        safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
+        return os.path.join(self._cache_dir, f"pace-{safe}.json")
+
     def _pace(self, url=""):
         # The official vacancy JSON API returns a few hundred bytes; a
         # shorter gate for it keeps 7-day probes from dominating the run.
         interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
+        persist = interval > 0 and self._clock is time.monotonic
+        host = urlsplit(url).hostname if (persist and url) else ""
         with self._pace_lock:
             now = self._clock()
-            start = max(now, self._next_start)
+            now_wall = time.time() if persist else 0.0
+            next_t = self._next_start
+            if persist and host:
+                try:
+                    with open(self._pace_file(host), encoding="utf-8") as f:
+                        disk_next = float(f.read().strip())
+                    if now_wall < disk_next <= now_wall + max(5.0, interval * 4):
+                        next_t = max(next_t, now + (disk_next - now_wall))
+                except (OSError, ValueError):
+                    pass
+            start = max(now, next_t)
             self._next_start = start + interval
+            if persist and host:
+                try:
+                    path = self._pace_file(host)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+                    with open(tmp, "w", encoding="utf-8") as f:
+                        f.write(f"{now_wall + (self._next_start - now):.6f}")
+                    os.replace(tmp, path)
+                except OSError:
+                    pass
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)

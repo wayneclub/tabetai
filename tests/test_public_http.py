@@ -183,3 +183,16 @@ class TransportTest(unittest.TestCase):
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/"), 12 * 3600.0)
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/13001234/party/"), 12 * 3600.0)
         self.assertEqual(_ttl_for("https://tabelog.com/tw/tokyo/A1301/A130101/?svd=20261223&vac_net=1"), 90.0)
+
+    def test_pacing_persists_across_processes(self):
+        from tempfile import TemporaryDirectory
+        slept = []
+        with TemporaryDirectory() as tmp:
+            first = PublicHTTP(interval=0.5, cache_dir=tmp, sleep=slept.append)
+            first._pace(URL)
+            self.assertEqual(slept, [])
+            # A second client simulates a fresh process with empty in-memory _next_start.
+            second = PublicHTTP(interval=0.5, cache_dir=tmp, sleep=slept.append)
+            second._pace(URL)
+        self.assertEqual(len(slept), 1)
+        self.assertGreater(slept[0], 0.0)

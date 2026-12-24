@@ -48,3 +48,21 @@ class DiscoveryRankTest(TestCase):
         reputation(rows,"a")
         result=diversify(rows,lambda r:r,lambda r:70,lambda r:0,3)
         self.assertIs(result[1],rows[2])
+
+    def test_unrated_cheap_place_cannot_win_value_bonus_without_budget(self):
+        from argparse import Namespace
+        from tabetai.domain.ranking import _score_parts
+
+        cheap_unrated = dict(provider="unrated_src", unrated=True, budget_lunch="JPY 1,000", budget_lunch_low=1000)
+        cheap_rated = dict(provider="rated_src", rating=4.0, reviews=100, budget_lunch="JPY 1,000", budget_lunch_low=1000)
+        rows = [cheap_unrated, cheap_rated] + [dict(provider="rated_src", rating=3.8, reviews=100, budget_lunch_low=5000)] * 8
+        reputation(rows, "rated_src")
+        ctx = {"prices": [1000, 1000] + [5000] * 8, "price_median": 5000, "mean_rating": 3.8}
+        args = Namespace(meal="lunch", time="12:00", budget=None, genre=None)
+        unrated_parts = _score_parts(cheap_unrated, args, ctx=ctx)
+        rated_parts = _score_parts(cheap_rated, args, ctx=ctx)
+        self.assertAlmostEqual(unrated_parts["price_value"], 0.7 * 0.5 + 0.3 * 0.4, places=6)
+        self.assertGreater(rated_parts["price_value"], unrated_parts["price_value"])
+        # Explicit budget still scores budget fit normally.
+        budget_parts = _score_parts(cheap_unrated, Namespace(meal="lunch", time="12:00", budget=2000, genre=None), ctx=ctx)
+        self.assertGreater(budget_parts["price_value"], unrated_parts["price_value"])
