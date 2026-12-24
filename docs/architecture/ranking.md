@@ -15,7 +15,7 @@ the result with these and never change it.
 | Meal match | 5% | Match 1.0, unknown 0.7, other meal only 0 |
 | Cuisine match | 5% | Cuisine words in name and category |
 | Distance | 5% | `exp(-minutes/10)`; unknown 0.5 |
-| Badges | 5% | Hyakumeiten or Tabelog Award 1.0, none 0.3 |
+| Awards | 5% | The best current one counts once: gold or three stars 1.0, silver or two stars 0.9, bronze or one star 0.8, Hyakumeiten, Bib Gourmand or Michelin Selected 0.7, none 0.3, platform does not say 0.5 |
 
 Adjustments after the sum:
 
@@ -27,6 +27,14 @@ Adjustments after the sum:
 
 With a budget, places within it come first, then unknown prices and up to double,
 then the rest by how far over they are. None are removed.
+
+## Awards
+
+`domain/awards.py` holds the levels. A provider passes what it read to `latest` as `honours`; an
+empty list means none, and None means the platform does not say. Tabelog shows badges in its list
+and page header. TableCheck lists Michelin and Tabelog editions, and those over two years old are
+dropped. Ikyu and Hot Pepper mention awards only in advertising text, such as "sister shop of a
+starred restaurant", so they are not read.
 
 ## Several platforms
 
@@ -41,7 +49,9 @@ and the user set no minimum rating or review count.
    by lists with fewer than eight ratings. Review counts are measured against the median of the same
    platform's list, because a usual place has hundreds on one platform and a few on another. The
    median, within 20 to 100, is also how many reviews make half of a rating count. A platform without a scale uses the percentile
-   alone. No rating is 0.4 (`UNRATED`), slightly below the middle. Sampled reviews are neutral, since only one platform
+   alone. No rating is 0.4 (`UNRATED`), slightly below the middle, unless the place holds an award.
+   An award then stands in for the rating, at the quality rated places with the same level usually have
+   (`domain/awards.py`). A rated place gets nothing extra here, since its rating already reflects it. Sampled reviews are neutral, since only one platform
    supplies them. Distance counts only when the user named a station that has its own position
    (`exact_point`). It is then measured from there with the position on each platform's page, for the
    places whose pages were read. For a district it is neutral for all. The other parts keep

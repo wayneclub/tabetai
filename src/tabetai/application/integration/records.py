@@ -1,6 +1,7 @@
 """Build short-lived source records from existing reads and project safe card fields."""
 
 from tabetai.application.dietary import evidence, needs
+from tabetai.domain.awards import held, joined
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
 from tabetai.domain.values import utc_now_iso
@@ -104,6 +105,7 @@ def card_data(row, info, matched, args, primary, availability):
     for key in ("address", "telephone", "access", "geo"):
         if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
             display[key] = data["facts"][key]["value"]
+    display["honours"] = joined(held(row, info), *(held(m) for m in matched))
     return {**row, "also_on": links, "venue": data}, display
 
 

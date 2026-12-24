@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport.http import client
+from tabetai.domain.awards import latest
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _online_booking
@@ -48,6 +49,19 @@ def booking_url(url, locale="tw"):
 # Keys are accepted input aliases in several languages.
 # ---------- search ----------
 
+def _honours(html, where):
+    """The awards shown as badges in one part of a page. The badge class is the same in every language."""
+    badges = re.findall(rf'class="[^"]*{where}[^"]*"(?:(?!</a>).){{0,900}}?c-badge-(award|hyakumeiten)--(\d{{4}})([a-z]*)',
+                        html, re.S)
+    return latest([("tabelog_award", name, int(year)) if kind == "award" else (kind, None, int(year))
+                   for kind, year, name in badges])
+
+
+def page_honours(page):
+    """A restaurant page's current awards, from its header. A window further down lists past ones."""
+    return _honours(page, "rdheader-badge-(?:award|hyakumeiten)__target")
+
+
 def parse_list(page):
     """Parse an rstLst list page into a list of restaurant dicts."""
     out = []
@@ -77,6 +91,7 @@ def parse_list(page):
                           or re.search(r'(https://tblg\.k-img\.com/[^"]+\.jpg)', b) or [None, None])[1],
             "available_times": sorted(set(
                 f"{t[:2]}:{t[2:]}" for t in re.findall(r"visit_time=(\d{4})", b))),
+            "honours": _honours(b, "list-rst__award"),
         }
         if award:
             item["award"] = award
@@ -282,8 +297,7 @@ def detail(args):
     heroes = parse_photos(page, 8)
     info["hero_photo_urls"] = heroes[:8]
     info["hero_photo_url"] = heroes[0] if heroes else None
-    info["awards"] = [a for a in ("百名店", "食べログアワード", "Tabelog Award", "BRONZE", "SILVER", "GOLD")
-                      if a in page]
+    info["honours"] = page_honours(page)
     # official-site link: external link in the detail table homepage row (for menu extraction / linking)
     info["official_url"] = None
     for m in re.finditer(r"<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", page, re.S):

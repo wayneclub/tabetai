@@ -10,6 +10,7 @@ import zlib
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
@@ -463,6 +464,24 @@ def _resolve_coords(area: str | None) -> tuple[tuple[float, float], dict]:
     return place.point, {"name": place.near or place.name, "wider_than_asked": bool(place.near)}
 
 
+def _honours(awards, checked_at):
+    """The list gives every past edition, from Michelin and Tabelog. Most places have no such field."""
+    if not isinstance(awards, list):
+        return None
+    found = []
+    for item in awards:
+        if not isinstance(item, dict):
+            continue
+        source, name, year = item.get("provider"), item.get("award"), item.get("year")
+        if source == "michelin":
+            found.append(("michelin", name, year))
+        elif source == "tabelog" and name == "the_tabelog_award":
+            found.append(("tabelog_award", item.get("distinction"), year))
+        elif source == "tabelog" and name == "tabelog_top_100":
+            found.append(("hyakumeiten", None, year))
+    return latest(found, int(checked_at[:4]))
+
+
 def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> dict:
     slug = str(fields.get("slug") or "").strip()
     tc_loc = _tc_locale(locale)
@@ -488,7 +507,10 @@ def _normalize_search_v4_hit(fields: dict, *, locale: str, checked_at: str) -> d
     address = (fields.get("address") or {}).get("ja") if isinstance(fields.get("address"), dict) else None
     seats = [o.get("key") for o in fields.get("seating_options") or [] if isinstance(o, dict)]
     photos = _photo_list([fields.get("image"), *(fields.get("photos") or [])], 8)
+    honours = _honours(fields.get("awards"), checked_at)
     return {
+        "honours": honours,
+        **({"award": " · ".join(labels(honours))} if honours else {}),
         "provider": "tablecheck",
         "id": slug,
         "provider_id": f"tablecheck:{slug}" if slug else None,

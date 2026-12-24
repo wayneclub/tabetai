@@ -7,6 +7,7 @@ import time
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
+from tabetai.domain.awards import held, labels
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
     _bayes_rating,
@@ -148,7 +149,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                     ).items()
                 },
                 "score_weights": SCORE_WEIGHTS,
-                "awards": info.get("awards") or [],
+                "awards": labels(held(r, info)),
                 "reason": reason,
                 "url": r["url"],
                 "booking_url": info.get("booking_url"),

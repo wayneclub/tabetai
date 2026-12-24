@@ -5,6 +5,7 @@ import unicodedata
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 
+from tabetai.domain.awards import implied_quality
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, _token_category
 
@@ -46,7 +47,7 @@ def reputation(rows, primary, scales=None):
             # Very small result sets cannot establish a reliable percentile.
             quality = 0.5 + (rank - 0.5) * confidence * min(1, len(ratings) / 8)
             if not value:
-                quality = UNRATED
+                quality = implied_quality(r.get("honours")) or UNRATED
             elif source in scales:
                 low, high = scales[source]
                 standing = min(1, max(0, (value - low) / (high - low)))

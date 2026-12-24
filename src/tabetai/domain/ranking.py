@@ -2,6 +2,7 @@
 
 import re
 
+from tabetai.domain.awards import held, points
 from tabetai.domain.values import budget_low
 from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _avoid_course_hit
 
@@ -242,8 +243,7 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
         parts["genre_match"] = 1.0 if gc["category"] == args.genre else (0.8 if gc["strict_ok"] else 0.0)
     else:
         parts["genre_match"] = 0.5
-    awards = info.get("awards") or []
-    parts["awards"] = 1.0 if awards else 0.3
+    parts["awards"] = points(held(r, info))
     return parts
 
 

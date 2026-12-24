@@ -26,6 +26,7 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
 )
+from tabetai.domain.awards import held, labels
 from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
 from tabetai.domain.ranking import _meal_service
 from tabetai.domain.signals import (
@@ -259,7 +260,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              # an otherwise empty Recommended box.
                              _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
-                             (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None] if b]
+                             (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
+                             _esc(" · ".join(labels(held(r, info)))) or None] if b]
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
