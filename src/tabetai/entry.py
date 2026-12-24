@@ -1,5 +1,6 @@
 """Command entry. Host handoff commands skip loading the application."""
 import json
+import os
 import sys
 
 
@@ -69,6 +70,11 @@ def main():
         from tabetai.providers.transport.cooldown import failure
         print(json.dumps(failure(error), ensure_ascii=False))
         sys.exit(1)
+    if os.environ.get("TABETAI_WORKER") == "1":
+        from tabetai.worker import try_run
+        rc = try_run(sys.argv[1:])
+        if rc is not None:
+            sys.exit(rc)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
         # Handshakes for the first request overlap loading the application.
