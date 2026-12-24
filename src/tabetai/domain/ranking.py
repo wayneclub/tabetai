@@ -28,17 +28,17 @@ GENRE_WORDS = {"sushi":["壽司","寿司","鮨"],"ramen":["拉麵","ラーメン
 # strict pool cannot fill the list (then relaxed with a note).
 GENRE_CATEGORIES = {
   "yakiniku": ("燒肉", "焼肉", "焼き肉", "yakiniku"),
-  "yakitori": ("燒鳥", "焼鳥", "烤雞肉串", "串燒", "串焼", "yakitori"),
+  "yakitori": ("燒鳥", "焼鳥", "焼き鳥", "烤雞肉串", "串燒", "串焼", "yakitori"),
   "korean": ("韓國料理", "韓国料理", "韓式烤肉", "韓國", "韓国", "サムギョプサル", "korean"),
   "gyutan": ("牛舌", "牛タン", "gyutan"),
   "churrasco": ("巴西烤肉", "巴西燒肉", "シュラスコ", "churrasco"),
   "jingisukan": ("蒙古烤肉", "ジンギスカン", "成吉思汗"),
-  "buffet": ("西式自助餐", "自助餐", "ビュッフェ", "buffet"),
+  "buffet": ("西式自助餐", "自助餐", "ビュッフェ", "ブッフェ", "buffet"),
   "steak": ("牛排", "ステーキ", "steak"),
   "sushi": ("壽司", "寿司", "鮨", "sushi"),
   "ramen": ("拉麵", "ラーメン", "ramen"),
   "teppanyaki": ("鐵板燒", "鉄板焼", "teppanyaki"),
-  "italian": ("義大利", "イタリアン", "italian"),
+  "italian": ("義大利", "イタリア", "italian"),
   "cafe": ("咖啡", "カフェ", "cafe"),
   "seafood": ("海鮮", "魚介", "seafood"),
   "shabu": ("涮涮鍋", "しゃぶしゃぶ", "shabu"),
@@ -55,7 +55,7 @@ def _genre_tokens(r, info=None):
     tokens = []
     ag = (r or {}).get("area_genre") or ""
     if "/" in ag:
-        tokens += [t.strip() for t in re.split(r"[,、]", ag.split("/", 1)[1]) if t.strip()]
+        tokens += [t.strip() for t in re.split(r"[,、]|\s/\s", ag.split("/", 1)[1]) if t.strip()]
     cuisine = (info or {}).get("cuisine") or ""
     if cuisine:
         tokens += [t.strip() for t in re.split(r"[,、/]", cuisine) if t.strip()]
@@ -107,9 +107,10 @@ def _genre_class(r, genre, info=None):
     if sibling:
         return {"primary": primary, "tokens": tokens, "category": primary_cat,
                 "sibling": sibling, "strict_ok": False}
-    # asked cuisine absent from genre tokens: check the name before excluding
+    # asked cuisine absent from genre tokens: check the name before excluding.
+    # A row from the platform's own list of that cuisine needs no word for it (yakitori filed as 和食).
     name = ((r or {}).get("name") or "").lower()
-    if any(w.lower() in name for w in GENRE_CATEGORIES[genre]):
+    if (r or {}).get("genre_listed") or any(w.lower() in name for w in GENRE_CATEGORIES[genre]):
         return {"primary": primary, "tokens": tokens, "category": primary_cat,
                 "sibling": None, "strict_ok": True}
     return {"primary": primary, "tokens": tokens, "category": primary_cat,

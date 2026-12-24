@@ -6,7 +6,7 @@ import urllib.parse
 from dataclasses import replace
 from datetime import date, timedelta
 
-from tabetai.domain.cuisines import japanese_word
+from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -833,15 +833,33 @@ def _fmt_price_range(r: dict | None) -> str | None:
     return None
 
 
+# Ikyu's own cuisine numbers, as in https://restaurant.ikyu.com/keyword/genre/. The list API ignores
+# free text, so a cuisine without a number has to be found in the rows themselves.
+_GENRE_FEATURES = {
+    "izakaya": 1, "ramen": 2, "yakiniku": 3, "cafe": 4, "sushi": 7, "yakitori": 8, "chinese": 9, "italian": 11,
+    "soba": 13, "washoku": 14, "unagi": 16, "udon": 18, "okonomiyaki": 23, "curry": 25, "dessert": 27,
+    "tonkatsu": 31, "steak": 32, "tempura": 35, "seafood": 36, "nabe": 41, "korean": 42, "teppanyaki": 43,
+    "motsunabe": 44, "hamburg_steak": 47, "gyoza": 52, "shabu": 54, "sukiyaki": 60, "kushiage": 68,
+    "hamburger": 72, "jingisukan": 74, "bistro": 79, "churrasco": 104, "buffet": 3032,
+}
+
+
+def _serves(row: dict, genre: str | None) -> bool:
+    """Whether a row Ikyu did not filter names the cuisine itself."""
+    label = f"{row['name']} {row.get('area_genre') or ''}".lower()
+    return any(word.lower() in label for word in CUISINES.get(cuisine_id(genre), (genre or "",)))
+
+
 def _build_restaurants_input(query: SearchQuery) -> dict:
     """Build strict SearchRestaurants input payload for /api/v2/restaurants."""
+    feature = _GENRE_FEATURES.get(cuisine_id(query.genre))
     inp: dict = {
         "childUses": ["PRE_SCHOOLERS"] if query.kid_friendly else [],
         "drinkTagIds": [],
         "excludeRestaurantIds": [],
         "foodTagIds": [],
         "genreCodes": [],
-        "genreFeatureIds": [],
+        "genreFeatureIds": [str(feature)] if feature else [],
         "genreTagIds": [],
         "includeRestaurantIds": [],
         "isLastMinutePromotion": False,
@@ -860,7 +878,7 @@ def _build_restaurants_input(query: SearchQuery) -> dict:
     if place and place.point:
         inp["coordinate"] = {"latitude": place.point[0], "longitude": place.point[1]}
         inp["radius"] = 3
-    kw_parts = [t for t in (query.keyword, japanese_word(query.genre)) if t]
+    kw_parts = [t for t in (query.keyword, None if feature else japanese_word(query.genre)) if t]
     if kw_parts:
         inp["keyword"] = " ".join(kw_parts)
         inp["keywordSearchMode"] = "FREE"
@@ -981,14 +999,15 @@ class IkyuCatalog:
             return self.search(query)
         params = _build_restaurants_input(query)
         params["radius"] = 1
+        listed = bool(params["genreFeatureIds"])
         response = self._restaurants(params, start=0, end=20)
         checked = _utc_now_iso()
         rows = []
         for edge in ((response or {}).get("searchRestaurants") or {}).get("edges") or []:
             row = _normalize_restaurant_edge(edge, query, checked)
-            if row:
+            if row and (listed or not query.genre or _serves(row, query.genre)):
                 row.pop("_desc", None)
-                rows.append(row)
+                rows.append({**row, "genre_listed": True} if listed else row)
         return rows[:query.limit]
 
     def _suggested_rows(self, term, query, limit):
@@ -1083,7 +1102,7 @@ class IkyuCatalog:
                 if not row:
                     continue
                 hay = f"{row['name']} {row.get('area_genre') or ''} {row.get('_desc') or ''}".lower()
-                if genre_ja and genre_ja.lower() not in hay:
+                if genre_ja and not inp["genreFeatureIds"] and genre_ja.lower() not in hay:
                     continue
                 if kw and kw not in hay:
                     continue

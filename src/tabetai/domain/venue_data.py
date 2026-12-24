@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from tabetai.domain.values import restaurant_photos
-from tabetai.domain.venue import names, same_fact, same_place
+from tabetai.domain.venue import related_names, same_fact, same_place
 
 CONTACT = ("tabelog", "ikyu", "hotpepper", "tablecheck")
 BUDGET = ("tabelog", "tablecheck", "ikyu")
@@ -196,7 +196,7 @@ def combine(main, others):
     for key in ("name", "branch"):
         variants = [_fact(r, r[key]) for r in usable if r.get(key)]
         if len({v["value"] for v in variants}) > 1 and not (
-            key == "name" and all(set(names(main)) & set(names(r)) for r in usable)  # a translated label
+            key == "name" and all(r is main or related_names(main, r) for r in usable)  # another spelling
         ):
             conflicts.append({"fact": key, "values": variants})
     if len(evidence) > 1 and any(

@@ -46,18 +46,23 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
     }
 
 
-def _keywords(target):
-    """The name, then its Japanese part when a page joins two spellings: no list has both together."""
+def _keywords(target, area=None):
+    """The name, then its Japanese part when a page joins two spellings: no list has both together.
+
+    Last the brand without its district and branch: a list may know 博多かんべえ 祇園邸 only as かんべえ."""
     name = next(iter(names(target)), target["name"])
     words = name.split()
     japanese = " ".join(w for w in words if re.search(r"[぀-ヿ㐀-鿿]", w))
     joined = japanese and re.search(r"[A-Za-z]{2}", name) and japanese != name
-    return [name, japanese] if joined else [name]
+    brand = (japanese if joined else name).split()[0]
+    brand = brand.removeprefix(area or "") or brand
+    found = [name, japanese] if joined else [name]
+    return found + [brand] if len(brand) >= 3 and brand not in found else found
 
 
 def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None:
     lookup = getattr(cat, "venue_candidates", None)
-    for keyword in _keywords(target):
+    for keyword in _keywords(target, area):
         query = SearchQuery(area=area, keyword=keyword, locale=locale, limit=5)
         rows = lookup(target, query) if callable(lookup) else cat.search(query)
         match = confirmed_match(target, rows, cat, locale, identity_limit=5)

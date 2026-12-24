@@ -8,8 +8,26 @@ from unicodedata import normalize
 from tabetai.domain.food_hours import japan_holiday
 from tabetai.domain.ranking import course_meal
 
-# A Christmas course whose page gives no period. Shops sell it from November.
-_CHRISTMAS = re.compile(r"クリスマス|christmas|x'?mas|natale|聖誕|圣诞", re.I)
+# When a course names its season but no dates. Each has a month to spare: shops start early and end late.
+_SEASONS = {"春": (2, 3, 4, 5, 6), "夏": (5, 6, 7, 8, 9), "秋": (8, 9, 10, 11, 12), "冬": (11, 12, 1, 2, 3)}
+_SEASON = re.compile(r"([春夏秋冬][春夏秋冬・/]*)(?:季節|季|期|天|の)?限定")
+_OCCASIONS = tuple(
+    (re.compile(words, re.I), months)
+    for words, months in (
+        (r"クリスマス|christmas|x'?mas|natale|聖誕|圣诞", (11, 12)),
+        (r"バレンタイン|valentine|情人節|情人节", (1, 2, 3)),
+        (r"ハロウィ[ンー]|halloween|萬聖節|万圣节", (9, 10, 11)),
+        (r"(?:お?花見|桜)(?:の)?(?:季節|時期)?限定", (2, 3, 4, 5)),
+    )
+)
+
+
+def _usual_months(name):
+    """The months a stated season or occasion can mean, or None when the name says nothing."""
+    name = normalize("NFKC", name or "").replace("’", "'")
+    found = [months for words, months in _OCCASIONS if words.search(name)]
+    found += [_SEASONS[c] for m in _SEASON.finditer(name) for c in m[1] if c in _SEASONS]
+    return {month for months in found for month in months} or None
 
 
 def exclusion(plan, day, clock, people):
@@ -28,9 +46,8 @@ def exclusion(plan, day, clock, people):
             (not start or start <= day) and (not end or day <= end) for start, end in ranges
         ):
             return "date"
-        if plan.get("months") and when.month not in plan["months"]:
-            return "date"
-        if not ranges and when.month < 11 and _CHRISTMAS.search(normalize("NFKC", plan.get("name") or "").replace("’", "'")):
+        months = plan.get("months") or (None if ranges else _usual_months(plan.get("name")))
+        if months and when.month not in months:
             return "date"
     if clock:
         meal = plan.get("meal") or course_meal(plan.get("name") or "")

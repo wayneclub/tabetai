@@ -119,7 +119,9 @@ def discover(run: Run):
 
     def cuisine_match(row):
         if args.genre in ("shabu", "sukiyaki", "steak", "seafood"):
-            return args.genre in {_token_category(token) for token in _genre_tokens(row)}
+            return bool(row.get("genre_listed")) or args.genre in {
+                _token_category(token) for token in _genre_tokens(row)
+            }
         return not args.genre or _genre_class(row, args.genre)["strict_ok"]
 
     def qualified(rows, rating=base_rating, reviews=base_reviews):

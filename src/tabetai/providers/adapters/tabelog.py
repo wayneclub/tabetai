@@ -609,7 +609,7 @@ class TabelogCatalog:
     """Translate the discovery interface to the existing provider commands."""
 
     # Lists show a translated name only (博多站前通店). The page adds the original one.
-    list_names_translated = True
+    list_names_inexact = True
 
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):
         self._search = search_fn

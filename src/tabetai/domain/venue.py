@@ -8,6 +8,7 @@ import math
 import re
 import unicodedata
 from functools import lru_cache
+from os.path import commonprefix
 
 from tabetai.domain.venue_aliases import BRANCHES, BRANDS
 
@@ -49,6 +50,24 @@ def _names(a, b):
         return "equal"
     short, long = sorted((left, right), key=len)
     return "similar" if len(short) >= 2 and short in long else "different"
+
+
+_KANA = re.compile(r"[぀-ヿ]+")
+_KANJI = re.compile(r"[㐀-鿿]+")
+_SHARED_DESK = re.compile(r"ホテル|hotel|旅館|飯店|酒店", re.I)
+
+
+def _one_reading(a, b):
+    """One name with its middle in kana on one page and in kanji on the other: かんべえ, 官兵衛."""
+    x, y = (_label(unicodedata.normalize("NFKC", name).casefold()) for name in (a, b))
+    head = len(commonprefix([x, y]))
+    tail = len(commonprefix([x[head:][::-1], y[head:][::-1]]))
+    if head < 2 or tail < 2:
+        return False
+    x, y = x[head : len(x) - tail], y[head : len(y) - tail]
+    if _KANJI.fullmatch(x):
+        x, y = y, x
+    return bool(_KANA.fullmatch(x) and _KANJI.fullmatch(y)) and len(y) <= len(x) <= 4 * len(y)
 
 
 def similar_name(a, b):
@@ -109,7 +128,7 @@ def same_fact(key, a, b):
 
 
 def related_names(a, b):
-    return any(similar_name(x, y) for x in names(a) for y in names(b))
+    return any(similar_name(x, y) or _one_reading(x, y) for x in names(a) for y in names(b))
 
 
 _LEVEL = r"(B|地下)?([0-9]{1,2})"
@@ -169,7 +188,8 @@ def same_place(a, b):
     if apart is not None and apart > SAME_BLOCK_M:
         return False
     pairs = [(_names(x, y), x, y) for x in _forms(a) for y in _forms(b)]
-    if pairs and all(n == "different" for n, _, _ in pairs):
+    reading = bool(pairs) and all(n == "different" for n, _, _ in pairs)
+    if reading and not any(_one_reading(x, y) for _, x, y in pairs):
         return False
     parts = [(_parts(x), _parts(y)) for x in names(a) for y in names(b)]
     # One name shared down to the branch settles it: another label may be a translation of it.
@@ -183,6 +203,11 @@ def same_place(a, b):
     phone, other_phone = _digits(a.get("telephone")), _digits(b.get("telephone"))
     same_phone = bool(phone and phone == other_phone)
     same_street = bool(left[2] and left[2] == right[2])
+    if reading:
+        # Everything else has to agree. Restaurants in one hotel share its phone, door and pin.
+        hotel = any(_SHARED_DESK.search(f"{names(row)} {row.get('address')}") for row in (a, b))
+        door = same_street and left[3] == right[3] and apart is not None and apart <= SAME_SPOT_M
+        return True if same_phone and door and not hotel else None
     if same_street and left[3] != right[3]:
         # Listings misprint the last number. The same full name on the same spot is one shop.
         misprint = (

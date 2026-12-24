@@ -29,18 +29,28 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - Hot Pepper cuisines use its cuisine page, a kind within it, or its page of places serving a dish
   (`_GENRE_PAGES`). Such a place may be an izakaya, so the host still judges by dishes. Buffet and
   deep-fried skewers have no exact page.
+- Ikyu's list API ignores free text. A cuisine is sent as its number in `genreFeatureIds`
+  (`_GENRE_FEATURES`); without one, only rows that name the cuisine are kept.
+- A row from a platform's own cuisine list carries `genre_listed`: it may be filed under a broad
+  label, such as yakitori under 和食, and still counts as that cuisine. A label naming another cuisine
+  still excludes it.
+- Hot Pepper confirms a time per course. Without a chosen course, a seat-only course is checked. If
+  that one is full, other courses may still be sold, so the answer stays `date_only`.
 - Hot Pepper fills a short result page with other places. Only the block of real results is read.
   Each row carries its position, so most matches need no shop page.
 - TableCheck details come from its public shop page (`/<locale>/<slug>`), in one request: phone,
   address, tags, photos, and courses with their dishes and terms. About half of its shops use a
   new booking page that loads its times later. Those seats are `times_not_shown`, never "none".
-- Tabelog lists show translated names only (博多站前通店). A different name there proves nothing, so
+- Tabelog lists show translated names only (博多站前通店), and Hot Pepper lists add slogans. A different name there proves nothing, so
   a comparison reads up to two such pages, which carry the original name, phone and position.
 - Ikyu plans name no period. `booking-check` asks for the visit date, time and party, so Ikyu itself
   leaves out plans it does not sell then. A chosen plan it leaves out is `plan_not_sold`.
 - Hot Pepper courses state their months, weekdays and hours only in words. `hotpepper_terms.py`
   reads an explicit 限定 and the party size, and ignores a weekday that only earns an extra.
-- A Christmas plan without a stated period is not offered from January to October, on any platform.
+- A plan that names only a season (冬季限定) or an occasion such as Christmas is offered in its usual
+  months, with a month to spare, on any platform (`course_rules.py`). Stated dates come first.
+- One name in kana and in kanji (かんべえ, 官兵衛) is one place only when the rest of the name, phone,
+  door and pin agree, and never in a hotel, where restaurants share all of these.
 - TableCheck searches 1.2 km around one point: a station, else the town centre or sight. A
   prefecture spelled out (静岡県) is too wide for that and is `no_area`; the name alone means the city.
 - Hot Pepper districts are read from its own area pages (`_DISTRICTS`). A prefecture by name uses the
@@ -167,8 +177,7 @@ numbers from the stage 0 count.
 
 Consequences:
 
-- Ikyu and Hot Pepper rows cannot be matched or filtered by cuisine without a
-  detail read. Before Muse chooses they carry a name and little else.
+- Ikyu and Hot Pepper rows cannot be matched without a detail read. Before Muse chooses they carry a name and little else.
 - TableCheck gives phone and address only through the partner API or a signed-in
   session. On the public route, match with the search row's position and name.
 

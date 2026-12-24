@@ -38,8 +38,8 @@ what to say about them, and how to book a place there.
   whether it is the right one before booking.
 - Keep the answers apart: full on one platform and free on another are both true.
 - TableCheck lists times, except where `times_status` is `times_not_shown`: say the time is
-  unconfirmed and give `form_url`. Hot Pepper only shows whether the day is open, so say that the time
-  is unconfirmed.
+  unconfirmed and give `form_url`. Hot Pepper confirms a time only for a chosen
+  course or a seat-only booking. When the status is `date_only`, say that the time is unconfirmed.
 - Price, course and cancellation terms belong to the platform that sells them. Never mix them.
 - `reason: plan_not_sold`: the chosen plan is not sold for that visit. Offer the listed `plans` instead.
 - No `also_on` means no proven match. Offer no page that only has a similar name.
@@ -53,4 +53,4 @@ what to say about them, and how to book a place there.
 - Until the user says it is booked, say that nothing is booked. Then ask for date, time and booking
   number, save the record, and offer the reminder as usual.
 - Changing or cancelling happens on the same platform: TableCheck via its confirmation email link, Ikyu via `https://restaurant.ikyu.com/me/reservations` (logged in), and Hot Pepper via `https://www.hotpepper.jp/CSP/yoyaku/` (logged in). Always check `cancel_policy` / `reserve_limits` from `booking-check` first, then run `bookings update` after completion.
-- Waiting for seats works for Tabelog, TableCheck, Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper shows no times, so do not offer time-slot watches there alone.
+- Waiting for seats works for Tabelog, TableCheck, Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper often confirms only the day, so do not offer time-slot watches there alone.

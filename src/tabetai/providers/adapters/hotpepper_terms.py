@@ -10,10 +10,12 @@ import unicodedata
 _DAYS = "月火水木金土日"
 _BREAKS = re.compile(r"[\[\]【】()<>≪≫《》「」『』★☆♪●◎■◆|]|\s{2,}")
 _MONTHS = re.compile(r"(?<![\d/.])(\d{1,2})月?(?:[~-](\d{1,2}))?月(?!\d)")
+_PERIOD = re.compile(r"(?<![\d/.])(\d{1,2})[月/]\d{1,2}日?~(\d{1,2})[月/](?:\d{1,2}日?|末)")
+_UNTIL = re.compile(r"\d{1,2}月(?:\d{1,2}日|末)?まで")
 _DATES = re.compile(r"(\d{1,2})月[\d.・,]+日限定")
 _SPAN = re.compile(rf"([{_DAYS}])曜?日?[~-]([{_DAYS}])(?![{_DAYS}])")
 _LIST = re.compile(rf"(?<![\d{_DAYS}])([{_DAYS}](?:[・,/]?[{_DAYS}])+)(?:曜日?)?(?=[・,/]?祝|限定)")
-_HOURS = re.compile(r"(\d{1,2})(?::(\d\d)|時)[~-](\d{1,2})(?::(\d\d)|時)限定")
+_HOURS = re.compile(r"(\d{1,2})(?::(\d\d)|時)[~-]翌?(\d{1,2})(?::(\d\d)|時)[^\d~]{0,6}限定")
 _FROM = re.compile(r"(\d{1,2})(?::(\d\d)|時)以降.{0,6}限定")
 _PARTY = re.compile(r"利用人数[::](\d+)(?:~(\d+))?名(~)?")
 
@@ -29,7 +31,9 @@ def _weekdays(part):
         return sorted(_run(_DAYS.index(span[1]), _DAYS.index(span[2]), 7))
     if listed := _LIST.search(part):
         return sorted({_DAYS.index(c) for c in listed[1] if c in _DAYS})
-    return []
+    if re.search(rf"[{_DAYS}]{{2}}", part):  # a mix of forms: unknown is better than half of it
+        return []
+    return sorted({_DAYS.index(c) for c in re.findall(rf"([{_DAYS}])曜", part)})
 
 
 def terms(name, summary=None):
@@ -43,8 +47,12 @@ def terms(name, summary=None):
     parts = _BREAKS.split(title)
     for part in parts:
         # A bracket that opens with a month span is a season label: 【11~12月/120分飲放題付】.
-        season = _MONTHS.match(part)
-        if not (season and season[2]) and "限定" in part:
+        if _UNTIL.search(part):  # an end says nothing about the start
+            season = None
+        else:
+            season = _PERIOD.search(part) if "限定" in part else None
+            season = season or _MONTHS.match(part)
+        if not (season and season[2]) and "限定" in part and not _UNTIL.search(part):
             season = _MONTHS.search(part)
         if season and (season[2] or "限定" in part):
             first, last = int(season[1]), int(season[2] or season[1])
@@ -52,7 +60,7 @@ def terms(name, summary=None):
                 rules["months"] = sorted(m + 1 for m in _run(first - 1, last - 1, 12))
         if "限定" not in part:
             continue
-        if (dated := _DATES.search(part)) and 1 <= int(dated[1]) <= 12:
+        if "months" not in rules and (dated := _DATES.search(part)) and 1 <= int(dated[1]) <= 12:
             rules["months"] = [int(dated[1])]
         if days := _weekdays(part):
             rules["weekdays"] = days

@@ -4,11 +4,13 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from tabetai.application.integration.booking_compare import _keywords
 from tabetai.application.integration.venue_lookup import TRANSLATED_READS, confirmed_match
 from tabetai.domain.course_rules import exclusion
 from tabetai.domain.venue import same_place
 from tabetai.domain.venue_data import combine
 from tabetai.providers.adapters import ikyu
+from tabetai.providers.adapters.hotpepper import parse_web_detail
 from tabetai.providers.adapters.hotpepper_terms import terms
 
 FRIDAY, WEDNESDAY, HOLIDAY = "2027-01-15", "2027-01-13", "2027-01-01"  # all in January
@@ -49,6 +51,23 @@ class HotPepperTermsTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertIsNone(verdict(name))
 
+    def test_periods_and_single_weekdays_are_read_whole(self):
+        cases = {
+            "5月1日～8月31日限定": {"months": [5, 6, 7, 8]},
+            "【12/20～1/10限定】": {"months": [1, 12]},
+            "【２月末まで限定】": {},
+            "≪12月24.25日限定≫": {"months": [12]},
+            "【月曜日限定】": {"weekdays": [0]},
+            "【金曜・土曜限定】": {"weekdays": [4, 5]},
+            "【土日・金曜限定】": {"weekdays": [4, 5, 6]},
+            "【平日・日曜限定】": {},
+            "【17:00～18:00来店限定】": {"start_time": "17:00", "end_time": "18:00"},
+            "【22時～翌5時限定】": {"start_time": "22:00", "end_time": "05:00"},
+        }
+        for name, expected in cases.items():
+            with self.subTest(name):
+                self.assertEqual(terms(name), expected)
+
     def test_party_size_comes_from_its_own_field(self):
         self.assertEqual(terms("a", "コース品数：8品／利用人数：4～50名"), {"min_people": 4, "max_people": 50})
         self.assertEqual(terms("a", "利用人数：2名～"), {"min_people": 2})
@@ -66,6 +85,26 @@ class ChristmasTest(unittest.TestCase):
                 self.assertIsNone(exclusion({"name": name}, "2026-12-24", None, 2))
         stated = {"name": "Christmas in July", "date_ranges": [("2027-01-10", "2027-01-20")]}
         self.assertIsNone(exclusion(stated, FRIDAY, None, 2))
+
+
+class SeasonTest(unittest.TestCase):
+    def test_a_named_season_is_offered_in_its_usual_months(self):
+        cases = {
+            "冬季限定【3時間飲み放題付】冬暁": (["2026-12-23", "2027-03-01"], ["2027-06-01", "2027-10-01"]),
+            "【冬限定】海鮮ちゃんこ鍋": ([FRIDAY], ["2027-08-01"]),
+            "【春夏限定】テラスコース": (["2027-07-01"], [FRIDAY]),
+            "【VALENTINES 2027】AFTERNOON TEA": (["2027-02-14"], ["2027-07-01"]),
+        }
+        for name, (sold, gone) in cases.items():
+            for day in sold:
+                self.assertIsNone(exclusion({"name": name}, day, None, 2), (name, day))
+            for day in gone:
+                self.assertEqual(exclusion({"name": name}, day, None, 2), "date", (name, day))
+
+    def test_a_season_that_is_no_limit_or_has_dates_keeps_the_plan(self):
+        for plan in ({"name": "冬の味覚コース"}, {"name": "季節限定コース"}, {"name": "春巻き食べ放題 数量限定"},
+                     {"name": "冬季限定", "months": [7]}, {"name": "冬季限定", "date_ranges": [("2027-07-01", None)]}):
+            self.assertIsNone(exclusion(plan, "2027-07-15", None, 2), plan)
 
 
 class IkyuVisitTest(unittest.TestCase):
@@ -108,13 +147,37 @@ class TranslatedListTest(unittest.TestCase):
     def test_a_translated_branch_is_checked_on_its_page(self):
         row = {"name": "海鮮農場 博多站前通店", "url": "u"}
         page = {**self.TARGET, "name": row["name"], "venue_alias": self.TARGET["name"]}
-        self.assertEqual(self.match([row], page, list_names_translated=True)[0]["url"], "u")
+        self.assertEqual(self.match([row], page, list_names_inexact=True)[0]["url"], "u")
         self.assertEqual(self.match([row], page), (None, 0))
+
+    def test_a_ranking_reads_no_page_for_a_row_that_has_a_position(self):
+        row = {"name": "海鮮農場 個室と活造り", "url": "u", "geo": self.TARGET["geo"]}
+        catalog = Mock(spec=["identity", "list_names_inexact"], list_names_inexact=True)
+        confirmed_match({**self.TARGET, "name": "別の店"}, [row], catalog, "tw", identity_limit=1, missing_geo_only=True)
+        catalog.identity.assert_not_called()
 
     def test_unrelated_translated_rows_cost_few_reads_and_never_match(self):
         rows = [{"name": f"別的店{n}", "url": str(n)} for n in range(5)]
         page = {"name": "別の店", "telephone": "092-111-1111"}
-        self.assertEqual(self.match(rows, page, list_names_translated=True), (None, TRANSLATED_READS))
+        self.assertEqual(self.match(rows, page, list_names_inexact=True), (None, TRANSLATED_READS))
+
+    def test_kana_and_kanji_of_one_name_need_every_other_fact(self):
+        kana = {"name": "博多さんぷる 川辺邸", "telephone": "092-000-0000", "address": "福岡市博多区住吉１－６－１０",
+                "geo": {"lat": "33.5909075", "lng": "130.410087"}}
+        kanji = {**kana, "name": "博多見本  川辺邸", "telephone": "+81-92-000-0000", "address": "福岡市博多区住吉1-6-10 1F"}
+        self.assertIs(same_place(kana, kanji), True)
+        for change in ({"telephone": None}, {"telephone": "092-111-1111"}, {"address": "福岡市博多区住吉1-6-11"},
+                       {"address": "福岡市博多区住吉1-6-10 見本ホテル"}, {"geo": None}, {"name": "博多見本 駅前邸"},
+                       {"name": "博多うどん 川辺邸"}):
+            self.assertIsNot(same_place(kana, {**kanji, **change}), True, change)
+
+    def test_the_brand_alone_is_the_last_search(self):
+        self.assertEqual(_keywords({"name": "博多さんぷる 川辺邸"}, "博多"), ["博多さんぷる 川辺邸", "さんぷる"])
+        self.assertEqual(_keywords({"name": "見本"}, "博多"), ["見本"])
+
+    def test_hot_pepper_phone_is_read_from_the_phone_button(self):
+        page = "HPG.SHOW_MODAL.init(reserveModal, { name: 'a', tel : '092-000-0000', x: false });"
+        self.assertEqual(parse_web_detail(page, "https://www.hotpepper.jp/strJ000000001/")["telephone"], "092-000-0000")
 
     def test_a_joined_name_also_stands_for_its_other_half(self):
         joined = {"name": "SAMPLE / RISTORANTE サンプル / リストランテ", "name_ja": "SAMPLE / RISTORANTE",

@@ -1,6 +1,6 @@
 """Confirm a venue across catalogs without mixing offers or replacing source URLs."""
 
-from tabetai.domain.venue import related_names, same_place
+from tabetai.domain.venue import names, related_names, same_place
 
 _NAMES = ("name", "name_ja", "venue_alias", "branch")
 TRANSLATED_READS = 2
@@ -9,13 +9,13 @@ TRANSLATED_READS = 2
 def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_geo_only=False):
     """Use list evidence first. Each workflow sets its own detail-read budget."""
     possible, translated = [], []
-    # A translated name neither proves nor disproves a place: only its own page can.
-    by_page = getattr(catalog, "list_names_translated", False) is True
+    # A translated or decorated name neither proves nor disproves a place: only its own page can.
+    by_page = getattr(catalog, "list_names_inexact", False) is True
     for row in rows:
         match = same_place(target, row)
         if match is True:
             return row
-        if match is False and by_page:
+        if match is False and by_page and not (missing_geo_only and row.get("geo")):
             facts = {k: v for k, v in row.items() if k not in _NAMES}
             if same_place(target, facts) is not False:
                 translated.append(row)
@@ -28,6 +28,9 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
             possible.append(row)
         elif by_page:
             translated.append(row)
+    # Read the pages that share most of the name first.
+    wanted = set("".join(names(target)))
+    translated.sort(key=lambda row: -len(wanted & set("".join(names(row)))))
     possible += translated[:max(0, min(TRANSLATED_READS, identity_limit - len(possible)))]
 
     identity = getattr(catalog, "identity", None)

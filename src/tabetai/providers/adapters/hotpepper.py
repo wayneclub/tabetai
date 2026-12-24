@@ -222,6 +222,9 @@ def _yen(text: str | None) -> int | None:
     return (int(found.group().replace(",", "")) or None) if found else None
 
 
+_SEAT_ONLY = re.compile(r"席のみ|席だけ")
+
+
 def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
     """Parse courses from https://www.hotpepper.jp/strJ.../course/ HTML. Each starts at its title."""
     courses: list[dict] = []
@@ -238,10 +241,14 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
         photo = re.search(r'src=["\'](https://imgfp\.hotp\.jp/IMGH/[^"\']+)["\']', rest)
         lines = [_clean(line) for line in re.findall(r"<li[^>]*>\s*([^<]*)</li>", rest)]
         summary = " ".join(filter(None, lines))[:300] or None
+        cost = _yen(_clean(price.group(1))) if price else None
+        code = _course_code(link.group(1)) if link else None
         courses.append({
+            **({"plan_id": code} if code else {}),  # a time is checked per course
             "name": name,
             "meal": course_meal(name),
-            "price_jpy": _yen(_clean(price.group(1))) if price else None,
+            **({"seat_only": True} if _SEAT_ONLY.search(name) and not cost else {}),
+            "price_jpy": cost,
             "summary": summary,
             **terms(name, " ".join(filter(None, lines))),
             "reserve_limit": _clean(limit.group(1)) if limit else None,
@@ -701,7 +708,8 @@ class HotPepperCatalog:
             raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
         html = self._web_fetch(f"{WEB_BASE}/{code}/{genre}/" + (f"bgn{page}/" if page > 1 else ""), query.locale)
         count = re.search(r"\d+/(\d+)ページ", html)
-        return parse_web_search(html, limit=100), int(count.group(1)) if count else page
+        rows = [{**row, "genre_listed": True} for row in parse_web_search(html, limit=100)]
+        return rows, int(count.group(1)) if count else page
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Identity and reusable facts from the shop page alone, to prove a match."""
@@ -887,7 +895,7 @@ def detail(args, *, catalog: HotPepperCatalog | None = None) -> dict:
 
 
 def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
-    """Pre-check Hot Pepper date-level calendar availability and course deadlines (never submits)."""
+    """Pre-check the day, and the time of the chosen course or of a seat-only booking (never submits)."""
     cat = catalog or HotPepperCatalog()
     url = getattr(args, "url", None)
     sid = getattr(args, "id", None) or hotpepper_id(url)
@@ -920,9 +928,12 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         None: "unknown" if calendar_read else "failed",
     }[date_available]
     stock = None
-    if wanted and plan_id and date_available is not False:
+    # Without a chosen course, the seat-only one tells whether a table is free at that time.
+    seat_only = next((c["plan_id"] for c in course_list if c.get("plan_id") and c.get("seat_only")), None)
+    probe = plan_id or seat_only
+    if wanted and probe and date_available is not False:
         stock, _ = optional(
-            lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, plan_id),
+            lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, probe),
             None,
         )
         if isinstance(stock, dict):
@@ -935,9 +946,10 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
             elif stock.get("request_available"):
                 slot_available = None
                 availability_status = "request_only"
-            else:
+            elif plan_id:
                 slot_available = False
                 availability_status = "unavailable"
+            # Seats without a course can be full while a course is still sold: the day's mark stands.
     feedback = large_party_feedback(people, slots)
     nearby = [
         {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
@@ -945,7 +957,7 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         if d > rdt and m in ("◎", "○", "△")
     ][:7] if date_available is False else []
     if availability_status == "available":
-        note = f"指定時段 {wanted} 有可即時預約座位。Pre-check only: nothing was booked."
+        note = f"指定時段 {wanted} 有可即時預約座位{'' if plan_id else '（僅訂座位，不含套餐）'}。Pre-check only: nothing was booked."
     elif availability_status == "request_only":
         note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。Pre-check only: nothing was booked."
     elif availability_status == "unavailable" and stock is not None:
