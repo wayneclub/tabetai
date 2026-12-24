@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 import zlib
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
@@ -25,13 +25,15 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.tablecheck_terms import terms
 from tabetai.providers.geography.places import CAPITALS, PLACES, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
-from tabetai.providers.transport.cooldown import optional
+from tabetai.providers.transport.cooldown import optional, refusal
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"
 PUBLIC_SEARCH_BASE = "https://search-v4.production.ap-northeast-1.aws.tablecheck.net/search/"
 PUBLIC_SEARCH_KEY = "13ca76faf721de2afbfacd33f35adb8c7f37ac569259a76cd15da066739dedb4"
+PUBLIC_AVAILABILITY_GRID_URL = "https://production-booking.tablecheck.com/v2/booking/availability_v5/grid"
 ALLOWED_WEB_HOSTS = {"www.tablecheck.com", "tablecheck.com"}
+_JST = timezone(timedelta(hours=9))
 
 # TableCheck searches around a point. These cover a whole prefecture or city from its centre.
 _CENTRES = {
@@ -240,6 +242,65 @@ def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout:
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return _body(resp, 4 * 1024 * 1024).decode("utf-8", "replace")
+
+
+def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
+    req = urllib.request.Request(
+        PUBLIC_AVAILABILITY_GRID_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "User-Agent": "restaurant-lookup/1.0",
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "Content-Type": "application/json",
+            "Origin": WEB_BASE,
+            "Referer": f"{WEB_BASE}/",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = _body(resp, 2 * 1024 * 1024).decode("utf-8", "replace")
+            return json.loads(raw) if raw.strip() else {}
+    except urllib.error.HTTPError as err:
+        err.close()
+        retry_after = err.headers.get("Retry-After") if err.headers else None
+        raise TableCheckAPIError(
+            f"TableCheck availability grid HTTP {err.code}",
+            status=err.code,
+            retry_after=retry_after,
+        ) from err
+
+
+def _parse_availability_grid(payload: dict | None, day: str) -> list[str] | None:
+    """Extract sorted JST HH:MM available slots from POST /booking/availability_v5/grid.
+
+    Returns ``None`` when the response is not a successful grid payload so callers
+    can distinguish a failure from an explicitly empty slot list.
+    """
+    grid = (payload or {}).get("availability_grid")
+    if not isinstance(grid, dict) or grid.get("code") != "success":
+        return None
+    raw_slots = grid.get("data")
+    if not isinstance(raw_slots, list):
+        return None
+    times: set[str] = set()
+    for item in raw_slots:
+        if not isinstance(item, dict) or item.get("a") is not True:
+            continue
+        raw_t = item.get("t")
+        if not isinstance(raw_t, str) or not raw_t.strip():
+            continue
+        try:
+            dt = datetime.fromisoformat(raw_t.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        jst = dt.astimezone(_JST)
+        if not day or jst.date().isoformat() == day:
+            times.add(jst.strftime("%H:%M"))
+    return sorted(times)
 
 
 def _to_24h(label: str) -> str | None:
@@ -866,6 +927,7 @@ class TableCheckCatalog:
         request_fn=None,
         session=None,
         web_fetch_fn=None,
+        grid_fn=None,
         use_public_web: bool | None = None,
         search_key: str | None = None,
     ):
@@ -876,6 +938,7 @@ class TableCheckCatalog:
         self._timeout = timeout
         self._request = request_fn or _default_request
         self._web_fetch = web_fetch_fn or _default_web_fetch
+        self._grid = grid_fn if grid_fn is not None else (None if web_fetch_fn is not None else _default_availability_grid)
         self._use_public_web = (session is None) if use_public_web is None else bool(use_public_web)
         self._search_key = search_key or os.environ.get("TABETAI_TABLECHECK_SEARCH_KEY") or PUBLIC_SEARCH_KEY
 
@@ -1139,7 +1202,47 @@ class TableCheckCatalog:
             on_photos(info.get("hero_photo_urls") or [])
         return info
 
-    def availability_slots(self, venue: dict, day: str, people: int | None, locale: str = "tw") -> list[str]:
+    def _fetch_grid_slots(
+        self,
+        slug: str,
+        day: str,
+        people: int | None,
+        *,
+        time: str | None = None,
+        menu_item_id: str | None = None,
+    ) -> list[str] | None:
+        if not self._grid or not slug or not day:
+            return None
+        probes = [time] if (time and re.fullmatch(r"\d{2}:\d{2}", time)) else ["12:00", "19:00"]
+        orders = (
+            [{"menu_item_id": menu_item_id, "qty": int(people or 2), "is_group_order": True}]
+            if menu_item_id else []
+        )
+        found: set[str] = set()
+        any_ok = False
+        for probe in probes:
+            body = {
+                "shop_id": slug,
+                "start_at": f"{day}T{probe}:00+09:00",
+                "pax_adult": int(people or 2),
+                "pax_senior": 0,
+                "pax_child": 0,
+                "pax_baby": 0,
+                "orders": orders,
+            }
+            try:
+                payload = self._grid(body, timeout=self._timeout)
+            except (OSError, ValueError, RuntimeError) as error:
+                if refusal(error)[0]:
+                    raise
+                continue
+            parsed = _parse_availability_grid(payload, day)
+            if parsed is not None:
+                any_ok = True
+                found.update(parsed)
+        return sorted(found) if any_ok else None
+
+    def availability_slots(self, venue: dict, day: str, people: int | None, locale: str = "tw", *, time: str | None = None) -> list[str]:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         if not slug:
             raise ValueError("availability_slots needs a TableCheck shop slug or URL")
@@ -1147,6 +1250,9 @@ class TableCheckCatalog:
             url = booking_url(slug, locale, date=day, people=people or 2)
             page = self._web_fetch(url, timeout=self._timeout)
             if not _times_shown(page):
+                grid_slots = self._fetch_grid_slots(slug, day, people or 2, time=time)
+                if grid_slots:
+                    return grid_slots
                 raise UnsupportedLookupError("This TableCheck page does not list its times; check them on booking_url.",
                                              booking_url=url, slug=slug, reason="times_not_shown")
             return parse_reserve_slots(page)
@@ -1277,6 +1383,14 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     reserve_url = booking_url(slug, locale, date=args.date, people=people, menu_item_id=plan_id)
     page = cat._web_fetch(reserve_url, timeout=cat._timeout)
     times = parse_reserve_slots(page)
+    shown = _times_shown(page)
+    times_source = "reserve_html" if shown else None
+    if not shown:
+        grid_slots = cat._fetch_grid_slots(slug, args.date, people, time=wanted, menu_item_id=plan_id)
+        if grid_slots or (grid_slots == [] and plan_id):
+            times = grid_slots
+            shown = True
+            times_source = "availability_v5_grid"
     raw_menus = parse_reserve_menus(page, slug=slug, locale=locale)
     menus = eligible_plans(raw_menus, args.date, wanted, people)
     slots = [
@@ -1300,8 +1414,9 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": bool(matched) if wanted and _times_shown(page) else None,
-        "times_status": "shown" if _times_shown(page) else "times_not_shown",
+        "slot_available": bool(matched) if wanted and shown else None,
+        "times_status": "shown" if shown else "times_not_shown",
+        **({"times_source": times_source} if times_source else {}),
         **({"large_party": feedback} if feedback else {}),
         "form_url": (matched or {}).get("form_url")
         or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),

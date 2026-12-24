@@ -105,6 +105,61 @@ class ShopPageTest(unittest.TestCase):
         self.assertEqual((check["slot_available"], check["times_status"]), (None, "times_not_shown"))
         self.assertIn("/reserve", check["form_url"])
 
+    def test_v2_page_reads_slots_from_availability_v5_grid(self):
+        sent = []
+
+        def fake_grid(payload, timeout=25.0):
+            sent.append(payload)
+            return {
+                "availability_grid": {
+                    "code": "success",
+                    "data": [
+                        {"t": "2099-01-05T09:30:00Z", "a": True},
+                        {"t": "2099-01-05T10:00:00Z", "a": True},
+                        {"t": "2099-01-05T10:30:00Z", "a": False},
+                    ],
+                }
+            }
+
+        catalog = tablecheck.TableCheckCatalog(
+            api_key="",
+            web_fetch_fn=lambda url, timeout=25.0: NEW_BOOKING_PAGE,
+            grid_fn=fake_grid,
+        )
+        self.assertEqual(catalog.availability_slots({"id": "sample"}, "2099-01-05", 2), ["18:30", "19:00"])
+        self.assertEqual([p["start_at"] for p in sent], ["2099-01-05T12:00:00+09:00", "2099-01-05T19:00:00+09:00"])
+
+        sent.clear()
+        asked = argparse.Namespace(url=self.URL, id=None, name="Sample", area=None, date="2099-01-05", time="19:00",
+                                   people=2, days=1, locale="tw", plan_id=None)
+        check = tablecheck.booking_check(asked, catalog=catalog)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0]["start_at"], "2099-01-05T19:00:00+09:00")
+        self.assertEqual((check["slot_available"], check["times_status"], check["times_source"]),
+                         (True, "shown", "availability_v5_grid"))
+        self.assertEqual([s["time"] for s in check["slots"]], ["18:30", "19:00"])
+
+        # Empty grid without a plan_id stays unconfirmed instead of claiming sold out.
+        empty_cat = tablecheck.TableCheckCatalog(
+            api_key="",
+            web_fetch_fn=lambda url, timeout=25.0: NEW_BOOKING_PAGE,
+            grid_fn=lambda payload, timeout=25.0: {"availability_grid": {"code": "success", "data": []}},
+        )
+        empty_check = tablecheck.booking_check(asked, catalog=empty_cat)
+        self.assertEqual((empty_check["slot_available"], empty_check["times_status"]), (None, "times_not_shown"))
+
+        # HTTP 403/429 refusal from grid propagates instead of being swallowed.
+        def refused(payload, timeout=25.0):
+            raise tablecheck.TableCheckAPIError("refused", status=429)
+
+        refused_cat = tablecheck.TableCheckCatalog(
+            api_key="",
+            web_fetch_fn=lambda url, timeout=25.0: NEW_BOOKING_PAGE,
+            grid_fn=refused,
+        )
+        with self.assertRaises(tablecheck.TableCheckAPIError):
+            refused_cat.availability_slots({"id": "sample"}, "2099-01-05", 2)
+
 
 class CombinedListingTest(unittest.TestCase):
     def hit(self, slug, lat, ja):
