@@ -53,6 +53,11 @@ def dish_names():
     return _names("dish_family", "dish_variant")
 
 
+def drink_names():
+    """Every packaged beverage name and alias."""
+    return _names("beverage")
+
+
 def ingredient_names(*languages):
     """Names of the packaged ingredients, in Japanese unless told otherwise."""
     return _names("ingredient", languages=languages or ("ja",))

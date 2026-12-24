@@ -43,6 +43,17 @@ CUISINES = {
     "hamburger": ("ハンバーガー", "漢堡", "汉堡", "burger", "햄버거"),
     "bistro": ("ビストロ", "法式小酒館", "法式小酒馆"),
     "bar": ("バー", "酒吧", "바"),
+    "cocktail_bar": ("カクテルバー", "カクテル", "調酒", "调酒", "調酒吧", "调酒吧", "雞尾酒", "鸡尾酒", "雞尾酒吧", "鸡尾酒吧", "cocktail",
+                     "cocktails", "cocktail bar", "オーセンティックバー", "칵테일", "칵테일바"),
+    "whisky_bar": ("ウイスキーバー", "ウイスキー", "威士忌", "威士忌酒吧", "威士忌吧", "whisky", "whiskey", "whisky bar", "whiskey bar", "위스키", "위스키바"),
+    "wine_bar": ("ワインバー", "ワイン", "葡萄酒酒吧", "葡萄酒吧", "葡萄酒", "紅酒吧", "红酒吧", "wine", "wine bar", "와인", "와인바"),
+    "beer_bar": ("ビアバー", "クラフトビール", "ビアホール", "啤酒酒吧", "啤酒吧", "啤酒屋", "精釀啤酒", "精酿啤酒", "精釀", "精酿", "啤酒", "craft beer", "beer",
+                 "beer bar", "ビール", "수제맥주", "맥주집"),
+    "sake_bar": ("日本酒バー", "日本酒", "日本酒酒吧", "日本酒吧", "清酒", "清酒吧", "sake", "sake bar", "사케", "사케바"),
+    "shochu_bar": ("焼酎バー", "焼酎", "燒酎", "烧酎", "燒酎吧", "烧酎吧", "燒酒酒吧", "shochu", "shochu bar", "쇼추바"),
+    "pub": ("パブ", "英式酒吧", "英式酒館", "英式酒馆", "펍"),
+    "standing_bar": ("立ち飲み", "立飲", "立饮", "立飲酒吧", "立吞", "站著喝", "standing bar", "선술집"),
+    "dining_bar": ("ダイニングバー", "餐酒吧", "餐酒館", "餐酒馆", "dining bar", "다이닝바"),
     "oden": ("おでん", "關東煮", "关东煮", "黑輪", "오뎅", "어묵탕"),
     "robatayaki": ("炉端焼き", "ろばた焼き", "炉ばた焼き", "爐端燒", "炉端烧", "robata", "로바타야키"),
     "fugu": ("ふぐ", "河豚", "河豚料理", "てっちり", "てっさ", "blowfish", "복어"),
@@ -100,7 +111,31 @@ CUISINES = {
     "karaage": ("唐揚げ", "からあげ", "日式炸雞", "日式炸鸡", "가라아게"),
     "sashimi": ("刺身", "お刺身", "生魚片", "生鱼片", "사시미"),
     "beer_garden": ("ビアガーデン", "啤酒花園", "啤酒花园", "비어가든"),
+    "coffee": ("コーヒースタンド", "コーヒー", "珈琲", "咖啡攤", "咖啡", "手沖咖啡", "手冲咖啡", "精品咖啡", "スペシャルティコーヒー", "coffee shop", "coffee stand",
+               "specialty coffee", "커피"),
+    "bubble_tea": ("タピオカ", "タピオカミルクティー", "珍珠奶茶", "珍奶", "奶茶", "奶茶店", "手搖飲", "手摇饮", "手搖飲料", "手搖杯", "ミルクティー", "中国茶ミルクティー",
+                   "bubble tea", "boba", "milk tea", "버블티", "밀크티"),
+    "tea": ("ティースタンド", "茶攤", "茶館", "茶馆", "茶飲", "茶饮", "tea house", "tea stand", "찻집"),
+    "matcha": ("抹茶", "抹茶カフェ", "抹茶店", "抹茶咖啡廳", "抹茶咖啡厅", "말차"),
+    "japanese_tea": ("日本茶", "日本茶カフェ", "煎茶", "japanese tea", "green tea", "일본차"),
+    "black_tea": ("紅茶", "紅茶専門店", "紅茶專賣店", "红茶", "英式紅茶", "tea room", "홍차"),
+    "juice": ("ジューススタンド", "フルーツジュース", "果汁吧攤", "果汁", "鮮榨果汁", "鲜榨果汁", "juice bar", "주스"),
+    "kanmi": ("甘味処", "甘味處", "日式甜品店", "日式甜點店", "日式甜点店", "간미도코로"),
     "buffet": ("ビュッフェ", "バイキング", "自助餐", "西式自助餐", "viking", "뷔페"),
+}
+# Platforms often print only the wider kind: a whisky bar is a 酒吧, a matcha cafe a 咖啡店.
+_BARS = frozenset({"bar", "cocktail_bar", "whisky_bar", "wine_bar", "beer_bar", "sake_bar", "shochu_bar", "pub"})
+_CAFES = frozenset({"cafe", "kissaten", "coffee", "tea", "matcha", "japanese_tea", "black_tea", "kanmi"})
+LABELLED_AS = {
+    "bar": _BARS, "whisky_bar": _BARS, "cocktail_bar": frozenset({"bar"}), "cafe": _CAFES,
+    "pub": frozenset({"pub", "酒館"}),  # Tabelog's label, too vague as a search word
+    **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), _CAFES),
+}
+DRINK_PLACES = _BARS | _CAFES | {"standing_bar", "dining_bar", "bubble_tea", "juice"}
+# The drink itself, for a keyword: "wine" asks for the drink, not for shops called wine bar.
+_DRINKS = {
+    "cocktail_bar": "カクテル", "whisky_bar": "ウイスキー", "wine_bar": "ワイン", "beer_bar": "ビール", "sake_bar": "日本酒",
+    "shochu_bar": "焼酎", "coffee": "コーヒー", "bubble_tea": "タピオカ",
 }
 _IDS = {word: name for name, words in CUISINES.items() for word in (name, *words)}
 
@@ -116,3 +151,10 @@ def japanese_word(text):
     """What to type into a Japanese text search for this cuisine."""
     words = CUISINES.get(cuisine_id(text))
     return words[0] if words else text
+
+
+def japanese_keyword(text):
+    """The same for a free keyword. A Japanese word stays as typed."""
+    if text and any("\u3041" <= c <= "\u30ff" for c in text):
+        return text
+    return _DRINKS.get(cuisine_id(text)) or japanese_word(text)

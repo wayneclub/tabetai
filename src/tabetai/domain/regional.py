@@ -3,7 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 import unicodedata
 
-from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.cuisines import LABELLED_AS, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category
 
 # These are provider-searchable category IDs, never origin/destination pairs.
@@ -19,6 +19,8 @@ class FoodIntent:
     sources: dict
 
     def category(self, token):
+        if cuisine_id(token) in LABELLED_AS.get(self.requested, ()):
+            return self.requested
         known = self.aliases.get(" ".join(unicodedata.normalize("NFKC", token).casefold().split()))
         if known:
             return known

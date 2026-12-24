@@ -5,7 +5,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
 
-from tabetai.domain.cuisines import cuisine_id, japanese_word
+from tabetai.domain.cuisines import cuisine_id, japanese_keyword, japanese_word
 from tabetai.domain.ranking import course_meal
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import budget_low, large_party_feedback
@@ -589,7 +589,7 @@ _GENRE_PAGES = {
     "tempura": "G004/MT00071", "crab": "G004/MT00016", "curry": "G005/g052", "teppanyaki": "G005/g053",
     "steak": "G005/MT00086", "hamburg_steak": "G005/MT00087", "italian": "G006/g060", "bistro": "G006/g154",
     "chinese": "G007", "gyoza": "G007/MT00123", "yakiniku": "G008", "jingisukan": "G008/MT00139",
-    "churrasco": "G010/MT00174", "bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
+    "churrasco": "G010/MT00174", "bar": "G012", "cocktail_bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
     "hamburger": "G015/MT00184", "okonomiyaki": "G016/g150", "monjayaki": "G016/g161", "korean": "G017",
     "oden": "MT00073", "robatayaki": "MT00009", "fugu": "MT00036", "oyster": "MT00023", "kappo": "MT00035",
     "kaisendon": "MT00043", "horumon": "G008/g082", "mizutaki": "MT00057", "chanko": "MT00058", "okinawan": "MT00013",
@@ -723,7 +723,7 @@ class HotPepperCatalog:
     def search(self, query: SearchQuery) -> list[dict]:
         count = max(1, min(int(query.limit or 10), 100))
         code, place, self.area_searched = _resolve_area(query.area)
-        words = [t for t in (japanese_word(query.keyword), japanese_word(query.genre)) if t]
+        words = [t for t in (japanese_keyword(query.keyword), japanese_word(query.genre)) if t]
         extra = _hp_search_params(query)
         page = max(1, int(query.start_page or 1))
         rows = self._list(code, [place, *words] if place else words, query.locale, count, extra_params=extra, page=page)

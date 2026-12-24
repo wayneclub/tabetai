@@ -13,7 +13,7 @@
   "beverage:black_tea": {"labels": {"ja": "紅茶", "en": "Black tea", "zh-TW": "紅茶", "zh-CN": "红茶", "ko": "홍차"}, "aliases": {"ja": ["和紅茶"], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "beverage:chinese_tea": {"labels": {"ja": "中国茶", "en": "Chinese tea", "zh-TW": "中國茶", "zh-CN": "中国茶", "ko": "중국차"}, "aliases": {"ja": ["烏龍茶"], "en": ["oolong"], "zh-TW": ["烏龍茶"], "zh-CN": ["乌龙茶"], "ko": ["우롱차"]}},
   "beverage:espresso_drinks": {"labels": {"ja": "カフェラテ", "en": "Latte and cappuccino", "zh-TW": "拿鐵", "zh-CN": "拿铁", "ko": "카페라떼"}, "aliases": {"ja": ["カプチーノ"], "en": [], "zh-TW": ["卡布奇諾"], "zh-CN": ["卡布奇诺"], "ko": ["카푸치노"]}},
-  "beverage:drip_coffee": {"labels": {"ja": "ハンドドリップコーヒー", "en": "Pour-over specialty coffee", "zh-TW": "手沖咖啡", "zh-CN": "手沖咖啡", "ko": "핸드드립 커피"}, "aliases": {"ja": ["スペシャルティコーヒー"], "en": [], "zh-TW": ["精品咖啡"], "zh-CN": ["精品咖啡"], "ko": []}},
+  "beverage:drip_coffee": {"labels": {"ja": "ハンドドリップコーヒー", "en": "Pour-over specialty coffee", "zh-TW": "手沖咖啡", "zh-CN": "手沖咖啡", "ko": "핸드드립 커피"}, "aliases": {"ja": ["スペシャルティコーヒー", "ドリップコーヒー"], "en": [], "zh-TW": ["精品咖啡", "滴濾咖啡"], "zh-CN": ["精品咖啡"], "ko": []}},
   "beverage:decaf": {"labels": {"ja": "デカフェ", "en": "Decaf coffee", "zh-TW": "低咖啡因咖啡", "zh-CN": "低咖啡因咖啡", "ko": "디카페인 커피"}, "aliases": {"ja": [], "en": [], "zh-TW": ["無咖啡因咖啡"], "zh-CN": ["无咖啡因咖啡"], "ko": []}},
   "beverage:cream_soda": {"labels": {"ja": "クリームソーダ", "en": "Cream soda", "zh-TW": "冰淇淋蘇打", "zh-CN": "冰淇淋苏打", "ko": "크림소다"}, "aliases": {"ja": ["メロンソーダ"], "en": [], "zh-TW": ["哈密瓜蘇打"], "zh-CN": ["哈密瓜苏打"], "ko": ["멜론소다"]}},
   "beverage:cocoa": {"labels": {"ja": "ココア", "en": "Cocoa", "zh-TW": "熱可可", "zh-CN": "热可可", "ko": "코코아"}, "aliases": {"ja": ["ホットチョコレート"], "en": [], "zh-TW": ["熱巧克力"], "zh-CN": ["热巧克力"], "ko": []}},

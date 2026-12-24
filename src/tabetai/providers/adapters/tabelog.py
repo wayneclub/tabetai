@@ -9,7 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport.http import client
-from tabetai.domain.ranking import course_meal
+from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
+from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _online_booking
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
@@ -88,6 +89,8 @@ GENRE_KEYWORDS = {
     "kaiseki": ("japanese", "懐石"), "kappo": ("japanese", "割烹"), "obanzai": (None, "おばんざい"), "kyoto_cuisine": ("japanese", "京料理"),
     "cantonese": ("chinese", "広東"), "shanghai": ("chinese", "上海"), "beijing": ("chinese", "北京"), "churrasco": (None, "シュラスコ"),
     "tsukemen": (None, "つけ麺"), "pancakes": (None, "パンケーキ"), "afternoon_tea": (None, "アフタヌーンティー"), "sashimi": (None, "刺身"),
+    "whisky_bar": ("BC01", "ウイスキー"), "coffee": ("cafe", "コーヒー"), "matcha": ("cafe", "抹茶"),
+    "japanese_tea": ("cafe", "日本茶"), "black_tea": ("cafe", "紅茶"),
 }
 # Its own category names, from https://tabelog.com/cat_lst/. An id that is already the name is not listed.
 _GENRES = {
@@ -99,7 +102,9 @@ _GENRES = {
     "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
     "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
     "karaage": "RC012504", "beer_garden": "RC210401", "teppanyaki": "RC020103", "korean": "korea", "gyutan": "RC019907", "crab": "RC011213",
-    "dessert": "sweets",
+    "dessert": "sweets", "cocktail_bar": "BC0101", "wine_bar": "BC0103", "beer_bar": "BC0104", "sake_bar": "BC0106", "shochu_bar": "BC0107",
+    "pub": "BC0102", "standing_bar": "RC2105", "dining_bar": "RC2102", "tea": "SC1007", "juice": "SC1008",
+    "bubble_tea": "tapioca", "kanmi": "SC1003",
 }
 
 
@@ -184,6 +189,7 @@ def parse_menu_counts(page):
     labels = {"set menu": "courses", "コース": "courses", "套餐": "courses", "코스": "courses",
               "food": "food", "料理": "food", "菜餚": "food", "料理菜單": "food",
               "lunch": "lunch", "ランチ": "lunch", "午餐": "lunch", "점심": "lunch",
+              "drink": "drink", "ドリンク": "drink", "飲品": "drink", "음료": "drink",
               "photos": "photos", "写真": "photos", "照片": "photos", "사진": "photos"}
     counts = {}
     for item in re.findall(r'<li\b[^>]*>(.*?)</li>', nav[1], re.S):
@@ -759,11 +765,18 @@ class TabelogCatalog:
     def menus(self, venue: dict, locale: str, info: dict) -> dict:
         base = _rst_base(venue["url"], locale)
         counts = info.get("menu_counts") or {}
-        with ThreadPoolExecutor(max_workers=2) as ex:
+        # Drinks are the menu of a bar or cafe; elsewhere the page is not worth a request.
+        drinks = counts.get("drink") and any(
+            cuisine_id(token) in DRINK_PLACES for token in _genre_tokens(venue))
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            drink = ex.submit(_optional_menu_page, base + "dtlmenu/drink/", locale) if drinks else None
             lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", locale) if counts.get("lunch") != 0 else None
             menu = ex.submit(_optional_menu_page, base + "dtlmenu/", locale) if counts.get("food") != 0 else None
-            return _menu_material(info, lunch.result() if lunch else "", menu.result() if menu else "",
-                                  allow_external=not info.get("_directory_only"))
+            material = _menu_material(info, lunch.result() if lunch else "", menu.result() if menu else "",
+                                      allow_external=not info.get("_directory_only"))
+            if drink:
+                material["drink_menu"] = parse_menu(drink.result() or "")
+            return material
 
     def recommendation_photos(self, venue: dict, locale: str) -> dict:
         base = _rst_base(venue["url"], locale)

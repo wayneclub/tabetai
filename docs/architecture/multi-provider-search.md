@@ -54,7 +54,9 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - A Tabelog place with an empty calendar may take no online bookings. Its page then decides:
   `walk_in_only`, `online_booking_closed` (by phone), or really full.
 - `domain/cuisines.py` holds the words for each cuisine, and each adapter the platform's own code for
-  it. Codes come from the platforms' public category lists. Never guess one.
+  it. Codes come from the platforms' public category lists. Never guess one. A drink names the kind of
+  place that serves it (調酒 is a cocktail bar). Where a platform prints only 酒吧 or 咖啡店, that wider
+  label counts too (`LABELLED_AS`). A bar or cafe with a Tabelog drink menu gets that page read as well.
 - Hot Pepper fills a short result page with other places. Only the block of real results is read.
   Each row carries its position, so most matches need no shop page.
 - TableCheck details come from its public shop page (`/<locale>/<slug>`), in one request: phone,

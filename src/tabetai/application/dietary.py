@@ -9,7 +9,7 @@ from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _alle
                                     _avoid_info, _avoid_list, _avoid_words, _no_raw, _pref_list, _pref_matches,
                                     _raw_info, _word_hit)
 from tabetai.localization.i18n import GLOSSARY
-from tabetai.storage.food_catalog import dish_names, ingredient_names
+from tabetai.storage.food_catalog import dish_names, drink_names, ingredient_names
 
 SELF = {"", "self", "user", "me", "本人", "自己", "我"}
 SHOWN = ("type", "ingredient", "scope", "person", "severity", "stated_at")
@@ -118,7 +118,7 @@ def _whole_word(name, text):
 
 
 # Ordinary words that hide a dish name inside them (ライス, きつね), as any longer name does.
-_NOT_A_DISH = {"スライス", "きつね色", "肉汁", "スムース", "ラグーン", "コンポートメント", "サンドラ", "タブレット", "サブレット"}
+_NOT_A_DISH = {"スライス", "きつね色", "肉汁", "スムース", "ラグーン", "コンポートメント", "サンドラ", "タブレット", "サブレット", "薄茶色"}
 
 # Endings a menu often drops (塩焼き → 塩焼), and words it writes in more than one way.
 _SPELLINGS = ((("焼き", "焼"), ("揚げ", "揚"), ("盛り", "盛"), ("漬け", "漬"), ("巻き", "巻"), ("煮付け", "煮付"), ("合わせ", "合せ")),
@@ -143,8 +143,26 @@ def _dish_keys():
                 name = name.replace(full, short)
             if len(name) > 2:
                 names.add(name)
-    return [(name, len(name) < 3 or name.isascii() or bool(re.fullmatch("[ぁ-ー]{3}", name)), name.translate(_ONE_KANA))
-            for name in sorted(names, key=lambda name: (-len(name), name))]
+    drinks = _known_drinks()
+    return [(name, len(name) < 3 or name.isascii() or bool(re.fullmatch("[ぁ-ー]{3}", name)), name.translate(_ONE_KANA), name in drinks)
+            for name in sorted(names | drinks, key=lambda name: (-len(name), name))]
+
+
+@lru_cache(maxsize=1)
+def _known_drinks():
+    # The dish list also holds some drinks: 珍珠奶茶, ミルクシェイク.
+    listed = {name for name in dish_names() if re.search("(?:奶茶|奶昔|鮮奶|鲜奶|ミルクティー|シェイク|ラッシー|スムージー|밀크티)$", name)}
+    names = {unicodedata.normalize("NFKC", name) for name in drink_names() | listed}
+    return {name for name in names if len(name) > 1} - {"お水", "生水", "생수"}
+
+
+@lru_cache(maxsize=1)
+def _built_drink():
+    """A drink named after its flavour: 紅茶奶茶, 檸檬沙瓦, ゆずサワー."""
+    flavours = _known_drinks() | ingredient_names("ja", "zh-TW", "zh-CN")
+    flavours = "|".join(sorted((re.escape(name) for name in flavours if len(name) > 1 and not name.isascii()), key=len, reverse=True))
+    return re.compile(rf"(?:{flavours}){{1,2}}(?:鮮奶茶|鲜奶茶|奶茶|拿鐵|拿铁|沙瓦|冰沙|奶昔|氣泡水|气泡水|綠茶|绿茶|青茶|高球"
+                      r"|(?:ミルクティー|ティー|ラテ|サワー|ハイボール|ソーダ|スムージー|ジュース|シェイク|モヒート|カクテル|ラッシー|フロート)(?![ァ-ー]))")
 
 
 # A bowl or burger is named after a place, a size or a letter as often as after its topping: 函館丼, G上丼.
@@ -199,16 +217,26 @@ def _chinese_composed():
 
 
 def _mentioned(texts):
-    """Dishes named in reviews. A longer name hides the shorter ones inside it."""
-    found = []
+    """Dishes named in reviews."""
+    return _named(texts)[0]
+
+
+def _named(texts):
+    """(dishes, drinks) named in reviews. A longer name of either hides the shorter ones inside it."""
+    found, drinks = [], []
     for text in texts:
         text = unicodedata.normalize("NFKC", text)  # ﾎﾟﾃﾄｻﾗﾀﾞ, Ａ丼
+        if not re.search("[ぁ-ヶ]", text):
+            text = re.sub("和(?=[紅红]茶)", " ", text)  # 草莓和紅茶 is "strawberry and black tea"
         whole, folded = text, text.translate(_ONE_KANA)
         # A sentence without kana is Chinese, where 豚骨拉麵和天婦羅 or 推薦丼飯 would read as one name.
         built = (sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
                  if re.search("[ぁ-ヶ]", text) or _composed().fullmatch(text) else
                  sorted((match.span() for match in _chinese_composed().finditer(text)), key=lambda span: span[0] - span[1]))
-        for name, fixed, plain in _dish_keys():
+        for start, end in [match.span() for match in _built_drink().finditer(text)]:
+            drinks.append(text[start:end])
+            text, folded = (value[:start] + " " * (end - start) + value[end:] for value in (text, folded))
+        for name, fixed, plain, drink in _dish_keys():
             while built and built[0][1] - built[0][0] > len(name):
                 start, end = built.pop(0)
                 if text[start:end] == whole[start:end]:
@@ -226,7 +254,10 @@ def _mentioned(texts):
                 at = hit.start()
             else:
                 at = folded.find(plain)
-            found.append(name if fixed else text[at:at + len(name)])
+                # サワークリーム is no サワー, チャイナ no チャイ.
+                if drink and re.match("[ァ-ー]", name[-1]) and re.match("[ァ-ー]", text[at + len(name):]):
+                    continue
+            (drinks if drink else found).append(name if fixed else text[at:at + len(name)])
             # Same-length blanks keep both spellings aligned.
             blank = " " * len(name)
             while at >= 0:
@@ -234,7 +265,7 @@ def _mentioned(texts):
                 at = folded.find(plain)
         # What is left is shorter than every known name: 蟹丼.
         found.extend(text[start:end] for start, end in built if text[start:end] == whole[start:end])
-    return [name for name in dict.fromkeys(found) if name not in _NOT_A_DISH]
+    return [name for name in dict.fromkeys(found) if name not in _NOT_A_DISH], list(dict.fromkeys(drinks))
 
 
 @lru_cache(maxsize=1)
@@ -264,18 +295,20 @@ def dishes(info, args, most=12):
     reviews = (info.get("reviews_recent") or [])[:3]
     titles = [r["title"] for r in reviews if r.get("title")]
     texts = titles + [r["excerpt"] for r in reviews if r.get("excerpt")]
-    named = _mentioned(texts)
+    named, drinks = _named(texts)
+    drinks = [item["name"] for item in info.get("drink_menu") or []] + drinks
     names += named
     words = {key: _ALLERGENS[key][2] if key in _ALLERGENS else (key,) for key in _allergy_list(args)}
     words.update({key: _avoid_words(key)[1] for key in _avoid_list(args)})
     if _no_raw(args):
         words["raw"] = _RAW_WORDS
     conflict, other = {}, []
-    for name in dict.fromkeys(filter(None, names)):
+    drinks = list(dict.fromkeys(filter(None, drinks)))
+    for name in dict.fromkeys(filter(None, names + drinks)):
         hits = [key for key, known in words.items() if _word_hit([name, *listed.get(name, ())], known)]
         if hits:
             conflict[name] = hits
-        else:
+        elif name not in drinks:
             other.append(name)
     # An ingredient outside every known dish only matters when the user must not eat it.
     for name in _ingredients(texts):
@@ -283,7 +316,8 @@ def dishes(info, args, most=12):
         if hits and not any(name in dish for dish in named):
             conflict[name] = hits
     found = {"no_conflict_found": other[:most], "conflict": dict(list(conflict.items())[:most]),
-             "totals": [len(other), len(conflict)], "review_titles": titles}
+             "totals": [len(other), len(conflict)], "review_titles": titles,
+             "drinks": [name for name in drinks if name not in conflict][:most]}
     return {key: value for key, value in found.items() if value}
 
 

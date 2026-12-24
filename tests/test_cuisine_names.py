@@ -9,11 +9,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
-from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
+from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_keyword, japanese_word
 from tabetai.domain.regional import FoodIntent
-from tabetai.application.dietary import _mentioned
+from tabetai.application.dietary import _mentioned, _named, dishes
 from tabetai.providers.adapters import hotpepper, ikyu, tablecheck, tabelog
-from tabetai.providers.adapters.tabelog import _search_filters
+from tabetai.providers.adapters.tabelog import _search_filters, create_catalog
 from tabetai.storage.food_catalog import dish_names, food_catalog
 
 
@@ -82,8 +82,8 @@ class CuisineNameTest(unittest.TestCase):
     def test_chinese_french_italian_and_trending_dishes_are_known(self):
         for text in """烤鴨 小籠包 酸辣湯 三杯雞 紅燒肉 培根 歐姆蛋 生蠔 松露 火腿 橄欖 威靈頓牛排 紅酒燉雞 瑪格麗特 米蘭燉飯 可麗餅
                 ビスク クイニーアマン ミラノ風カツレツ ポルケッタ カンノーリ パッパルデッレ トリュフパスタ
-                麻油雞 薑母鴨 雞肉飯 焢肉飯 滷肉飯 大腸麵線 蛋餅 包子 饅頭 菜包 烤地瓜 珍珠奶茶 愛玉 鳳梨酥
-                麻油鶏 ルーローハン ルーロー飯 台湾麺線 ダンビン 中華まん 焼き芋 タピオカミルクティー オーギョーチ パイナップルケーキ
+                麻油雞 薑母鴨 雞肉飯 焢肉飯 滷肉飯 大腸麵線 蛋餅 包子 饅頭 菜包 烤地瓜 愛玉 鳳梨酥
+                麻油鶏 ルーローハン ルーロー飯 台湾麺線 ダンビン 中華まん 焼き芋 オーギョーチ パイナップルケーキ
                 蔥油餅 蔥油拌麵 炸醬麵 蒸餃 餡餅 酸辣粉 過橋米線 白切雞 ジャージャー麺 熱干麺 シャーピン 짜장면
                 ドバイチョコ ヨアジョン 明太フランス ビリヤニ 麻辣湯 アサイーボウル タオルケーキ""".split():
             self.assertEqual(_mentioned([text]), [text])
@@ -129,6 +129,55 @@ class CuisineNameTest(unittest.TestCase):
         self.assertEqual(japanese_word("yakiniku"), "焼肉")
         self.assertEqual(japanese_word("鰻魚"), "うなぎ")
         self.assertEqual(japanese_word("焼肉 食べ放題"), "焼肉 食べ放題")
+
+    def test_a_drink_names_the_kind_of_place_that_serves_it(self):
+        for word, kind in {"調酒": "cocktail_bar", "威士忌": "whisky_bar", "紅酒吧": "wine_bar", "精釀啤酒": "beer_bar", "清酒": "sake_bar",
+                           "立ち飲み": "standing_bar", "手沖咖啡": "coffee", "珍珠奶茶": "bubble_tea", "抹茶": "matcha"}.items():
+            self.assertEqual(cuisine_id(word), kind)
+        self.assertEqual(_search_filters(SimpleNamespace(area=None, genre="wine_bar"))[1]["genre_name"], "BC0103")
+        whisky = _search_filters(SimpleNamespace(area=None, genre="whisky_bar"))[1]
+        self.assertEqual((whisky["genre_name"], whisky["sw"]), ("BC01", "ウイスキー"))
+
+    def test_a_wider_label_counts_only_where_the_platform_has_no_narrower_one(self):
+        features, aliases, _ = food_catalog()
+        for genre, label, fits in (
+            ("whisky_bar", "酒吧", True), ("cocktail_bar", "酒吧", True), ("matcha", "咖啡店", True), ("coffee", "咖啡攤", True),
+            ("bar", "葡萄酒酒吧", True), ("shochu_bar", "燒酒酒吧", True), ("pub", "酒館", True),
+            ("wine_bar", "酒吧", False), ("cocktail_bar", "啤酒酒吧", False), ("bubble_tea", "咖啡店", False), ("bar", "漢堡", False),
+        ):
+            row = {"area_genre": "上野站 1m / " + label}
+            self.assertEqual(FoodIntent(genre, features, aliases, {}).matches(row), fits, (genre, label))
+
+    def test_a_keyword_asks_for_the_drink_and_not_the_bar(self):
+        for word, sent in {"ワイン": "ワイン", "葡萄酒": "ワイン", "日本酒": "日本酒", "抹茶": "抹茶", "燒肉": "焼肉"}.items():
+            self.assertEqual(japanese_keyword(word), sent)
+
+    def test_drinks_are_named_apart_from_dishes(self):
+        for text, drinks in {
+            "甘王草莓和紅茶奶茶搭配": {"紅茶奶茶"}, "琴通寧很好喝": {"琴通寧"}, "拿鐵和卡布奇諾": {"拿鐵", "卡布奇諾"},
+            "ハイボールとモヒートを頼んだ": {"ハイボール", "モヒート"}, "アイスコーヒー": {"アイスコーヒー"},
+            "Gin tonic and Negroni": {"Gin Tonic", "Negroni"}, "檸檬沙瓦": {"檸檬沙瓦"}, "珍珠奶茶": {"珍珠奶茶"}, "タピオカミルクティー": {"タピオカミルクティー"}, "莫吉托和康普茶": {"莫吉托", "康普茶"}, "草莓和紅茶": {"紅茶"},
+        }.items():
+            dish, drink = _named([text])
+            self.assertEqual((dish, {d.casefold() for d in drink}), ([], {d.casefold() for d in drinks}), text)
+        for text in ("サワークリーム", "チャイナタウンの店", "コーラスが響く", "お水がおいしい"):
+            self.assertEqual(_named([text])[1], [], text)
+
+    def test_a_drink_menu_never_counts_as_food_left(self):
+        found = dishes({"menu": [{"name": "起司拼盤"}], "drink_menu": [{"name": "山崎12年"}]}, SimpleNamespace())
+        self.assertEqual((found["no_conflict_found"], found["drinks"], found["totals"]), (["起司拼盤"], ["山崎12年"], [1, 0]))
+
+    def test_a_drink_with_a_refused_ingredient_is_a_conflict(self):
+        args = SimpleNamespace(allergy="milk", avoid=None, no_raw=False)
+        found = dishes({"drink_menu": [{"name": "ミルクティー"}, {"name": "緑茶"}]}, args)
+        self.assertEqual((list(found["conflict"]), found["drinks"]), (["ミルクティー"], ["緑茶"]))
+
+    def test_only_a_bar_or_cafe_with_a_drink_menu_costs_the_extra_page(self):
+        for label, count, read in (("酒吧", 82, True), ("咖啡店", 3, True), ("酒吧", 0, False), ("餐吧, 啤酒酒吧", 82, True), ("燒肉", 82, False)):
+            with patch("tabetai.providers.adapters.tabelog.fetch", return_value="") as fetch:
+                create_catalog().menus({"url": "https://tabelog.com/tw/tokyo/A1301/A130101/12345678/", "area_genre": "上野站 1m / " + label},
+                                       "tw", {"menu_counts": {"drink": count}, "_directory_only": True})
+            self.assertEqual(any("dtlmenu/drink/" in call.args[0] for call in fetch.call_args_list), read, (label, count))
 
     def test_no_word_names_two_cuisines(self):
         words = [word for name, group in CUISINES.items() for word in (name, *group)]

@@ -87,7 +87,7 @@ TASK_TEN = TASK.replace(
 AT_ONCE = " Enough places already fit. Do not think or speak first: send call 2 at once, in list order."
 BY_DISH = (
     "Judge by `dishes`, not by the name: one place sells many dishes. `no_conflict_found` are dishes without a "
-    "conflicting word, `conflict` are dishes with one, `totals` counts both, `review_titles` may name more. Keep a "
+    "conflicting word, `conflict` are dishes with one, `totals` counts both, `review_titles` may name more. `drinks` are drinks, not food choices. Keep a "
     "place with real choices left. Leave it out when its main food conflicts or almost nothing is left, and for an "
     "allergy also when the shared broth or sauce conflicts. Nothing found is not proof of safety.")
 TASK_NEEDS = (
