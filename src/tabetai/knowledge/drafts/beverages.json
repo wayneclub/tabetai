@@ -1,0 +1,6030 @@
+{
+ "schema_version": 1,
+ "status": "draft",
+ "title": "Machine-drafted notes: Hand-shaken tea, juices, coffee, beer, sake, spirits and cocktails",
+ "note": "Not sourced or reviewed. Every claim stays unverified until a reviewer attaches real evidence.",
+ "entities": {
+  "beverage:green_tea": {
+   "labels": {
+    "ja": "緑茶",
+    "en": "Green tea",
+    "zh-TW": "綠茶",
+    "zh-CN": "绿茶",
+    "ko": "녹차"
+   },
+   "aliases": {
+    "ja": [
+     "グリーンティー",
+     "抹茶グリーンティー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:oolong_tea": {
+   "labels": {
+    "ja": "ウーロン茶",
+    "en": "Oolong tea",
+    "zh-TW": "台灣烏龍茶",
+    "zh-CN": "台湾乌龙茶",
+    "ko": "대만 우롱차"
+   },
+   "aliases": {
+    "ja": [
+     "黒ウーロン茶",
+     "烏龍茶ホット"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:jasmine_tea": {
+   "labels": {
+    "ja": "ジャスミン茶",
+    "en": "Jasmine tea",
+    "zh-TW": "茉莉花茶",
+    "zh-CN": "茉莉花茶",
+    "ko": "재스민차"
+   },
+   "aliases": {
+    "ja": [
+     "さんぴん茶",
+     "ジャスミンティー"
+    ],
+    "en": [
+     "Jasmine green tea"
+    ],
+    "zh-TW": [
+     "茉莉綠茶",
+     "香片"
+    ],
+    "zh-CN": [
+     "茉莉绿茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:puer_tea": {
+   "labels": {
+    "ja": "プーアル茶",
+    "en": "Pu'er tea",
+    "zh-TW": "普洱茶",
+    "zh-CN": "普洱茶",
+    "ko": "보이차"
+   },
+   "aliases": {
+    "ja": [
+     "プーアール茶"
+    ],
+    "en": [
+     "Pu-erh tea"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:tieguanyin": {
+   "labels": {
+    "ja": "鉄観音茶",
+    "en": "Tieguanyin tea",
+    "zh-TW": "鐵觀音",
+    "zh-CN": "铁观音",
+    "ko": "철관음차"
+   },
+   "aliases": {
+    "ja": [
+     "鉄観音"
+    ],
+    "en": [],
+    "zh-TW": [
+     "鐵觀音茶"
+    ],
+    "zh-CN": [
+     "铁观音茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:oriental_beauty": {
+   "labels": {
+    "ja": "東方美人茶",
+    "en": "Oriental beauty tea",
+    "zh-TW": "東方美人茶",
+    "zh-CN": "东方美人茶",
+    "ko": "동방미인차"
+   },
+   "aliases": {
+    "ja": [
+     "東方美人"
+    ],
+    "en": [],
+    "zh-TW": [
+     "白毫烏龍"
+    ],
+    "zh-CN": [
+     "白毫乌龙"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:high_mountain_tea": {
+   "labels": {
+    "ja": "高山茶",
+    "en": "High mountain oolong",
+    "zh-TW": "高山茶",
+    "zh-CN": "高山茶",
+    "ko": "고산차"
+   },
+   "aliases": {
+    "ja": [
+     "阿里山茶",
+     "凍頂烏龍茶"
+    ],
+    "en": [],
+    "zh-TW": [
+     "凍頂烏龍",
+     "高山烏龍"
+    ],
+    "zh-CN": [
+     "冻顶乌龙",
+     "高山乌龙"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:jin_xuan": {
+   "labels": {
+    "ja": "金萱茶",
+    "en": "Jin Xuan tea",
+    "zh-TW": "金萱茶",
+    "zh-CN": "金萱茶",
+    "ko": "금훤차"
+   },
+   "aliases": {
+    "ja": [
+     "金萱烏龍"
+    ],
+    "en": [],
+    "zh-TW": [
+     "金萱"
+    ],
+    "zh-CN": [
+     "金萱乌龙"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:four_seasons_tea": {
+   "labels": {
+    "ja": "四季春茶",
+    "en": "Four Seasons oolong",
+    "zh-TW": "四季春",
+    "zh-CN": "四季春",
+    "ko": "사계춘차"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "四季春青茶",
+     "青茶"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:baozhong": {
+   "labels": {
+    "ja": "文山包種茶",
+    "en": "Baozhong tea",
+    "zh-TW": "包種茶",
+    "zh-CN": "包种茶",
+    "ko": "포종차"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "文山包種"
+    ],
+    "zh-CN": [
+     "文山包种"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:earl_grey": {
+   "labels": {
+    "ja": "アールグレイ",
+    "en": "Earl Grey tea",
+    "zh-TW": "伯爵茶",
+    "zh-CN": "伯爵茶",
+    "ko": "얼그레이"
+   },
+   "aliases": {
+    "ja": [
+     "アールグレイティー",
+     "アールグレイティ"
+    ],
+    "en": [
+     "Earl grey"
+    ],
+    "zh-TW": [
+     "伯爵紅茶"
+    ],
+    "zh-CN": [
+     "伯爵红茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:darjeeling": {
+   "labels": {
+    "ja": "ダージリン",
+    "en": "Darjeeling tea",
+    "zh-TW": "大吉嶺紅茶",
+    "zh-CN": "大吉岭红茶",
+    "ko": "다즐링"
+   },
+   "aliases": {
+    "ja": [
+     "ダージリンティー"
+    ],
+    "en": [
+     "Darjeeling"
+    ],
+    "zh-TW": [
+     "大吉嶺"
+    ],
+    "zh-CN": [
+     "大吉岭"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:assam_tea": {
+   "labels": {
+    "ja": "アッサムティー",
+    "en": "Assam tea",
+    "zh-TW": "阿薩姆紅茶",
+    "zh-CN": "阿萨姆红茶",
+    "ko": "아삼차"
+   },
+   "aliases": {
+    "ja": [
+     "アッサム"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:lemon_tea": {
+   "labels": {
+    "ja": "レモンティー",
+    "en": "Lemon tea",
+    "zh-TW": "檸檬紅茶",
+    "zh-CN": "柠檬红茶",
+    "ko": "레몬티"
+   },
+   "aliases": {
+    "ja": [
+     "レモン紅茶",
+     "ホットレモンティー",
+     "アイスレモンティー"
+    ],
+    "en": [
+     "Iced lemon tea"
+    ],
+    "zh-TW": [
+     "檸檬茶",
+     "凍檸茶"
+    ],
+    "zh-CN": [
+     "柠檬茶",
+     "冻柠茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:apple_tea": {
+   "labels": {
+    "ja": "アップルティー",
+    "en": "Apple tea",
+    "zh-TW": "蘋果紅茶",
+    "zh-CN": "苹果红茶",
+    "ko": "애플티"
+   },
+   "aliases": {
+    "ja": [
+     "りんご紅茶"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:foam_black_tea": {
+   "labels": {
+    "ja": "泡沫紅茶",
+    "en": "Shaken black tea",
+    "zh-TW": "泡沫紅茶",
+    "zh-CN": "泡沫红茶",
+    "ko": "거품 홍차"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "古早味紅茶",
+     "決明子紅茶"
+    ],
+    "zh-CN": [
+     "古早味红茶",
+     "决明子红茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:fruit_tea": {
+   "labels": {
+    "ja": "フルーツティー",
+    "en": "Fruit tea",
+    "zh-TW": "水果茶",
+    "zh-CN": "水果茶",
+    "ko": "과일차"
+   },
+   "aliases": {
+    "ja": [
+     "フルーツティ",
+     "パッションフルーツ紅茶",
+     "パッションフルーツ緑茶",
+     "マンゴー緑茶",
+     "レモン緑茶"
+    ],
+    "en": [],
+    "zh-TW": [
+     "百香綠茶",
+     "檸檬綠茶",
+     "葡萄柚綠茶",
+     "柳橙綠茶",
+     "金桔檸檬",
+     "甘蔗青茶",
+     "芒果綠茶"
+    ],
+    "zh-CN": [
+     "百香绿茶",
+     "柠檬绿茶",
+     "葡萄柚绿茶",
+     "柳橙绿茶",
+     "金桔柠檬",
+     "芒果绿茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:tea_drink": {
+   "labels": {
+    "ja": "ティードリンク",
+    "en": "Hand-shaken tea",
+    "zh-TW": "手搖飲",
+    "zh-CN": "手摇饮",
+    "ko": "티 드링크"
+   },
+   "aliases": {
+    "ja": [
+     "台湾ティー",
+     "タピオカドリンク"
+    ],
+    "en": [],
+    "zh-TW": [
+     "手搖飲料",
+     "手搖茶",
+     "茶飲"
+    ],
+    "zh-CN": [
+     "手摇饮料",
+     "手摇茶",
+     "茶饮"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:yakult_green_tea": {
+   "labels": {
+    "ja": "乳酸菌緑茶",
+    "en": "Yakult green tea",
+    "zh-TW": "多多綠茶",
+    "zh-CN": "多多绿茶",
+    "ko": "야쿠르트 녹차"
+   },
+   "aliases": {
+    "ja": [
+     "ヤクルト緑茶"
+    ],
+    "en": [],
+    "zh-TW": [
+     "養樂多綠茶"
+    ],
+    "zh-CN": [
+     "养乐多绿茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:cheese_foam_tea": {
+   "labels": {
+    "ja": "チーズティー",
+    "en": "Cheese foam tea",
+    "zh-TW": "奶蓋茶",
+    "zh-CN": "奶盖茶",
+    "ko": "치즈폼 티"
+   },
+   "aliases": {
+    "ja": [
+     "チーズフォームティー",
+     "塩クリームティー",
+     "塩クリーム",
+     "紅茶塩クリーム",
+     "緑茶塩クリーム"
+    ],
+    "en": [
+     "Cheese tea"
+    ],
+    "zh-TW": [
+     "奶蓋紅茶",
+     "奶蓋綠茶",
+     "芝士奶蓋",
+     "海鹽奶蓋"
+    ],
+    "zh-CN": [
+     "奶盖红茶",
+     "奶盖绿茶",
+     "芝士奶盖",
+     "海盐奶盖"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:milk_tea": {
+   "labels": {
+    "ja": "ミルクティー",
+    "en": "Milk tea",
+    "zh-TW": "奶茶",
+    "zh-CN": "奶茶",
+    "ko": "밀크티"
+   },
+   "aliases": {
+    "ja": [
+     "中国茶ミルクティー",
+     "ロイヤルミルクティー"
+    ],
+    "en": [
+     "Royal milk tea"
+    ],
+    "zh-TW": [
+     "冰奶茶",
+     "熱奶茶",
+     "布丁奶茶",
+     "椰果奶茶",
+     "仙草奶茶"
+    ],
+    "zh-CN": [
+     "热奶茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:oolong_milk_tea": {
+   "labels": {
+    "ja": "ウーロンミルクティー",
+    "en": "Oolong milk tea",
+    "zh-TW": "烏龍奶茶",
+    "zh-CN": "乌龙奶茶",
+    "ko": "우롱 밀크티"
+   },
+   "aliases": {
+    "ja": [
+     "烏龍ミルクティー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "四季奶青",
+     "鐵觀音奶茶",
+     "金萱奶茶"
+    ],
+    "zh-CN": [
+     "铁观音奶茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:jasmine_milk_tea": {
+   "labels": {
+    "ja": "ジャスミンミルクティー",
+    "en": "Jasmine milk tea",
+    "zh-TW": "茉莉奶茶",
+    "zh-CN": "茉莉奶茶",
+    "ko": "재스민 밀크티"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "茉香奶茶",
+     "奶綠",
+     "茉莉奶綠"
+    ],
+    "zh-CN": [
+     "奶绿",
+     "茉莉奶绿"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:fresh_milk_tea": {
+   "labels": {
+    "ja": "ティーラテ",
+    "en": "Fresh milk tea",
+    "zh-TW": "鮮奶茶",
+    "zh-CN": "鲜奶茶",
+    "ko": "티 라떼"
+   },
+   "aliases": {
+    "ja": [
+     "紅茶ラテ",
+     "台湾ティーラテ"
+    ],
+    "en": [
+     "Tea latte"
+    ],
+    "zh-TW": [
+     "紅茶拿鐵",
+     "紅茶鮮奶",
+     "烏龍拿鐵",
+     "烏龍鮮奶茶"
+    ],
+    "zh-CN": [
+     "红茶拿铁",
+     "红茶鲜奶",
+     "乌龙拿铁",
+     "乌龙鲜奶茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:hk_milk_tea": {
+   "labels": {
+    "ja": "香港式ミルクティー",
+    "en": "Hong Kong milk tea",
+    "zh-TW": "港式奶茶",
+    "zh-CN": "港式奶茶",
+    "ko": "홍콩식 밀크티"
+   },
+   "aliases": {
+    "ja": [
+     "香港ミルクティー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "絲襪奶茶",
+     "凍奶茶"
+    ],
+    "zh-CN": [
+     "丝袜奶茶",
+     "冻奶茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:yuenyeung": {
+   "labels": {
+    "ja": "鴛鴦茶",
+    "en": "Yuenyeung coffee milk tea",
+    "zh-TW": "鴛鴦奶茶",
+    "zh-CN": "鸳鸯奶茶",
+    "ko": "위안양차"
+   },
+   "aliases": {
+    "ja": [
+     "コーヒーミルクティー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:thai_milk_tea": {
+   "labels": {
+    "ja": "タイティー",
+    "en": "Thai milk tea",
+    "zh-TW": "泰式奶茶",
+    "zh-CN": "泰式奶茶",
+    "ko": "타이 밀크티"
+   },
+   "aliases": {
+    "ja": [
+     "タイミルクティー",
+     "チャーイェン"
+    ],
+    "en": [
+     "Thai iced tea"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chai": {
+   "labels": {
+    "ja": "チャイ",
+    "en": "Chai",
+    "zh-TW": "印度奶茶",
+    "zh-CN": "印度奶茶",
+    "ko": "차이"
+   },
+   "aliases": {
+    "ja": [
+     "マサラチャイ"
+    ],
+    "en": [
+     "Masala chai"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:taro_milk": {
+   "labels": {
+    "ja": "タロイモミルク",
+    "en": "Taro milk",
+    "zh-TW": "芋頭牛奶",
+    "zh-CN": "芋头牛奶",
+    "ko": "타로 밀크"
+   },
+   "aliases": {
+    "ja": [
+     "タロミルク"
+    ],
+    "en": [
+     "Taro milk tea"
+    ],
+    "zh-TW": [
+     "芋頭鮮奶",
+     "芋頭奶茶",
+     "芋泥鮮奶"
+    ],
+    "zh-CN": [
+     "芋头鲜奶",
+     "芋头奶茶",
+     "芋泥鲜奶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:brown_sugar_milk": {
+   "labels": {
+    "ja": "黒糖ミルク",
+    "en": "Brown sugar milk",
+    "zh-TW": "黑糖鮮奶",
+    "zh-CN": "黑糖鲜奶",
+    "ko": "흑당 우유"
+   },
+   "aliases": {
+    "ja": [
+     "黒糖ラテ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "黑糖牛奶"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:winter_melon_tea": {
+   "labels": {
+    "ja": "冬瓜茶",
+    "en": "Winter melon tea",
+    "zh-TW": "冬瓜茶",
+    "zh-CN": "冬瓜茶",
+    "ko": "동과차"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "冬瓜檸檬",
+     "冬瓜露"
+    ],
+    "zh-CN": [
+     "冬瓜柠檬"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:sour_plum_drink": {
+   "labels": {
+    "ja": "酸梅湯",
+    "en": "Sour plum drink",
+    "zh-TW": "酸梅湯",
+    "zh-CN": "酸梅汤",
+    "ko": "쏸메이탕"
+   },
+   "aliases": {
+    "ja": [
+     "サンメイタン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "烏梅汁",
+     "烏梅湯"
+    ],
+    "zh-CN": [
+     "乌梅汁",
+     "乌梅汤"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:honey_lemon": {
+   "labels": {
+    "ja": "はちみつレモン",
+    "en": "Honey lemon drink",
+    "zh-TW": "蜂蜜檸檬",
+    "zh-CN": "蜂蜜柠檬",
+    "ko": "꿀레몬차"
+   },
+   "aliases": {
+    "ja": [
+     "ハニーレモン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:sugarcane_juice": {
+   "labels": {
+    "ja": "サトウキビジュース",
+    "en": "Sugarcane juice",
+    "zh-TW": "甘蔗汁",
+    "zh-CN": "甘蔗汁",
+    "ko": "사탕수수 주스"
+   },
+   "aliases": {
+    "ja": [
+     "さとうきびジュース"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:starfruit_juice": {
+   "labels": {
+    "ja": "スターフルーツジュース",
+    "en": "Star fruit juice",
+    "zh-TW": "楊桃汁",
+    "zh-CN": "杨桃汁",
+    "ko": "스타프루트 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "楊桃湯"
+    ],
+    "zh-CN": [
+     "杨桃汤"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:papaya_milk": {
+   "labels": {
+    "ja": "パパイヤミルク",
+    "en": "Papaya milk",
+    "zh-TW": "木瓜牛奶",
+    "zh-CN": "木瓜牛奶",
+    "ko": "파파야 우유"
+   },
+   "aliases": {
+    "ja": [
+     "パパイヤ牛乳"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:mung_bean_smoothie": {
+   "labels": {
+    "ja": "緑豆スムージー",
+    "en": "Mung bean smoothie",
+    "zh-TW": "綠豆沙牛奶",
+    "zh-CN": "绿豆沙牛奶",
+    "ko": "녹두 스무디"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "綠豆沙"
+    ],
+    "zh-CN": [
+     "绿豆沙"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:rice_milk_tw": {
+   "labels": {
+    "ja": "米漿",
+    "en": "Roasted rice and peanut milk",
+    "zh-TW": "米漿",
+    "zh-CN": "米浆",
+    "ko": "미장"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:herbal_tea": {
+   "labels": {
+    "ja": "ハーブティー",
+    "en": "Herbal tea",
+    "zh-TW": "花草茶",
+    "zh-CN": "花草茶",
+    "ko": "허브티"
+   },
+   "aliases": {
+    "ja": [
+     "カモミールティー",
+     "カモミールティ",
+     "ミントティー",
+     "ローズヒップティー"
+    ],
+    "en": [
+     "Chamomile tea"
+    ],
+    "zh-TW": [
+     "洋甘菊茶",
+     "薄荷茶"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chrysanthemum_tea": {
+   "labels": {
+    "ja": "菊花茶",
+    "en": "Chrysanthemum tea",
+    "zh-TW": "杭菊茶",
+    "zh-CN": "杭菊茶",
+    "ko": "국화차"
+   },
+   "aliases": {
+    "ja": [
+     "菊茶"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:rooibos": {
+   "labels": {
+    "ja": "ルイボスティー",
+    "en": "Rooibos tea",
+    "zh-TW": "南非國寶茶",
+    "zh-CN": "南非国宝茶",
+    "ko": "루이보스차"
+   },
+   "aliases": {
+    "ja": [
+     "ルイボス"
+    ],
+    "en": [],
+    "zh-TW": [
+     "博士茶"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kombucha_jp": {
+   "labels": {
+    "ja": "昆布茶",
+    "en": "Kelp tea",
+    "zh-TW": "昆布茶",
+    "zh-CN": "昆布茶",
+    "ko": "다시마차"
+   },
+   "aliases": {
+    "ja": [
+     "梅昆布茶"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:corn_tea": {
+   "labels": {
+    "ja": "コーン茶",
+    "en": "Corn tea",
+    "zh-TW": "玉米鬚茶",
+    "zh-CN": "玉米须茶",
+    "ko": "옥수수차"
+   },
+   "aliases": {
+    "ja": [
+     "とうもろこし茶"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:orange_juice": {
+   "labels": {
+    "ja": "オレンジジュース",
+    "en": "Orange juice",
+    "zh-TW": "柳橙汁",
+    "zh-CN": "柳橙汁",
+    "ko": "오렌지 주스"
+   },
+   "aliases": {
+    "ja": [
+     "みかんジュース",
+     "100%オレンジジュース"
+    ],
+    "en": [],
+    "zh-TW": [
+     "橙汁",
+     "鮮榨柳橙汁"
+    ],
+    "zh-CN": [
+     "鲜榨柳橙汁"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:apple_juice": {
+   "labels": {
+    "ja": "りんごジュース",
+    "en": "Apple juice",
+    "zh-TW": "蘋果汁",
+    "zh-CN": "苹果汁",
+    "ko": "사과 주스"
+   },
+   "aliases": {
+    "ja": [
+     "アップルジュース"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:grapefruit_juice": {
+   "labels": {
+    "ja": "グレープフルーツジュース",
+    "en": "Grapefruit juice",
+    "zh-TW": "葡萄柚汁",
+    "zh-CN": "葡萄柚汁",
+    "ko": "자몽 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:grape_juice": {
+   "labels": {
+    "ja": "ぶどうジュース",
+    "en": "Grape juice",
+    "zh-TW": "葡萄汁",
+    "zh-CN": "葡萄汁",
+    "ko": "포도 주스"
+   },
+   "aliases": {
+    "ja": [
+     "グレープジュース"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:pineapple_juice": {
+   "labels": {
+    "ja": "パイナップルジュース",
+    "en": "Pineapple juice",
+    "zh-TW": "鳳梨汁",
+    "zh-CN": "凤梨汁",
+    "ko": "파인애플 주스"
+   },
+   "aliases": {
+    "ja": [
+     "パインジュース"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:mango_juice": {
+   "labels": {
+    "ja": "マンゴージュース",
+    "en": "Mango juice",
+    "zh-TW": "芒果汁",
+    "zh-CN": "芒果汁",
+    "ko": "망고 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:peach_juice": {
+   "labels": {
+    "ja": "桃ジュース",
+    "en": "Peach juice",
+    "zh-TW": "水蜜桃汁",
+    "zh-CN": "水蜜桃汁",
+    "ko": "복숭아 주스"
+   },
+   "aliases": {
+    "ja": [
+     "ピーチジュース",
+     "ピーチネクター"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:lemon_juice": {
+   "labels": {
+    "ja": "レモンジュース",
+    "en": "Lemon juice",
+    "zh-TW": "檸檬汁",
+    "zh-CN": "柠檬汁",
+    "ko": "레몬즙 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:watermelon_juice": {
+   "labels": {
+    "ja": "スイカジュース",
+    "en": "Watermelon juice",
+    "zh-TW": "西瓜汁",
+    "zh-CN": "西瓜汁",
+    "ko": "수박 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:banana_juice": {
+   "labels": {
+    "ja": "バナナジュース",
+    "en": "Banana juice",
+    "zh-TW": "香蕉牛奶",
+    "zh-CN": "香蕉牛奶",
+    "ko": "바나나 주스"
+   },
+   "aliases": {
+    "ja": [
+     "バナナミルク"
+    ],
+    "en": [
+     "Banana milk"
+    ],
+    "zh-TW": [
+     "香蕉汁"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:tomato_juice": {
+   "labels": {
+    "ja": "トマトジュース",
+    "en": "Tomato juice",
+    "zh-TW": "番茄汁",
+    "zh-CN": "番茄汁",
+    "ko": "토마토 주스"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:shikuwasa_juice": {
+   "labels": {
+    "ja": "シークワーサージュース",
+    "en": "Shikuwasa juice",
+    "zh-TW": "香檬汁",
+    "zh-CN": "香檬汁",
+    "ko": "시콰사 주스"
+   },
+   "aliases": {
+    "ja": [
+     "シークヮーサージュース"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:calpis": {
+   "labels": {
+    "ja": "カルピス",
+    "en": "Calpis",
+    "zh-TW": "可爾必思",
+    "zh-CN": "可尔必思",
+    "ko": "칼피스"
+   },
+   "aliases": {
+    "ja": [
+     "カルピスソーダ",
+     "カルピスウォーター"
+    ],
+    "en": [
+     "Calpico"
+    ],
+    "zh-TW": [
+     "可爾必思蘇打"
+    ],
+    "zh-CN": [
+     "可尔必思苏打"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:cola": {
+   "labels": {
+    "ja": "コーラ",
+    "en": "Cola",
+    "zh-TW": "可樂",
+    "zh-CN": "可乐",
+    "ko": "콜라"
+   },
+   "aliases": {
+    "ja": [
+     "コカコーラ",
+     "コカ・コーラ",
+     "コーク",
+     "ペプシ",
+     "ダイエットコーラ"
+    ],
+    "en": [
+     "Coke"
+    ],
+    "zh-TW": [
+     "可口可樂",
+     "百事可樂"
+    ],
+    "zh-CN": [
+     "可口可乐",
+     "百事可乐"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:cola_float": {
+   "labels": {
+    "ja": "コーラフロート",
+    "en": "Cola float",
+    "zh-TW": "漂浮可樂",
+    "zh-CN": "漂浮可乐",
+    "ko": "콜라 플로트"
+   },
+   "aliases": {
+    "ja": [
+     "フロート"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:craft_cola": {
+   "labels": {
+    "ja": "クラフトコーラ",
+    "en": "Craft cola",
+    "zh-TW": "手工可樂",
+    "zh-CN": "手工可乐",
+    "ko": "크래프트 콜라"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:ginger_ale": {
+   "labels": {
+    "ja": "ジンジャーエール",
+    "en": "Ginger ale",
+    "zh-TW": "薑汁汽水",
+    "zh-CN": "姜汁汽水",
+    "ko": "진저에일"
+   },
+   "aliases": {
+    "ja": [
+     "ジンジャエール",
+     "自家製ジンジャーエール",
+     "ジンジャービア"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:soft_drink": {
+   "labels": {
+    "ja": "ソフトドリンク",
+    "en": "Soft drinks",
+    "zh-TW": "軟性飲料",
+    "zh-CN": "软性饮料",
+    "ko": "소프트드링크"
+   },
+   "aliases": {
+    "ja": [
+     "清涼飲料水"
+    ],
+    "en": [
+     "Soft drink"
+    ],
+    "zh-TW": [
+     "汽水"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:soda_water": {
+   "labels": {
+    "ja": "炭酸水",
+    "en": "Sparkling water",
+    "zh-TW": "氣泡水",
+    "zh-CN": "气泡水",
+    "ko": "탄산수"
+   },
+   "aliases": {
+    "ja": [
+     "ソーダ水",
+     "ペリエ",
+     "スパークリングウォーター"
+    ],
+    "en": [
+     "Soda water"
+    ],
+    "zh-TW": [
+     "蘇打水"
+    ],
+    "zh-CN": [
+     "苏打水"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:mineral_water": {
+   "labels": {
+    "ja": "ミネラルウォーター",
+    "en": "Mineral water",
+    "zh-TW": "礦泉水",
+    "zh-CN": "矿泉水",
+    "ko": "생수"
+   },
+   "aliases": {
+    "ja": [
+     "お水"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:lemonade": {
+   "labels": {
+    "ja": "レモネード",
+    "en": "Lemonade",
+    "zh-TW": "檸檬水",
+    "zh-CN": "柠檬水",
+    "ko": "레모네이드"
+   },
+   "aliases": {
+    "ja": [
+     "レモンスカッシュ",
+     "自家製レモネード"
+    ],
+    "en": [
+     "Lemon squash"
+    ],
+    "zh-TW": [
+     "檸檬蘇打",
+     "檸檬氣泡飲"
+    ],
+    "zh-CN": [
+     "柠檬苏打",
+     "柠檬气泡饮"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:apple_sidra": {
+   "labels": {
+    "ja": "アップルソーダ",
+    "en": "Apple soda",
+    "zh-TW": "蘋果西打",
+    "zh-CN": "苹果西打",
+    "ko": "애플 소다"
+   },
+   "aliases": {
+    "ja": [
+     "アップルサイダー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:oronamin": {
+   "labels": {
+    "ja": "エナジードリンク",
+    "en": "Energy drink",
+    "zh-TW": "能量飲料",
+    "zh-CN": "能量饮料",
+    "ko": "에너지 음료"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:hot_milk": {
+   "labels": {
+    "ja": "ホットミルク",
+    "en": "Hot milk",
+    "zh-TW": "熱牛奶",
+    "zh-CN": "热牛奶",
+    "ko": "따뜻한 우유"
+   },
+   "aliases": {
+    "ja": [
+     "アイスミルク"
+    ],
+    "en": [],
+    "zh-TW": [
+     "鮮奶"
+    ],
+    "zh-CN": [
+     "鲜奶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:ginger_tea": {
+   "labels": {
+    "ja": "生姜湯",
+    "en": "Ginger tea",
+    "zh-TW": "薑茶",
+    "zh-CN": "姜茶",
+    "ko": "생강차"
+   },
+   "aliases": {
+    "ja": [
+     "ジンジャーティー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "黑糖薑茶",
+     "薑母茶"
+    ],
+    "zh-CN": [
+     "黑糖姜茶",
+     "姜母茶"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:americano": {
+   "labels": {
+    "ja": "アメリカーノ",
+    "en": "Americano",
+    "zh-TW": "美式咖啡",
+    "zh-CN": "美式咖啡",
+    "ko": "아메리카노"
+   },
+   "aliases": {
+    "ja": [
+     "アメリカンコーヒー",
+     "ブレンドコーヒー",
+     "ホットコーヒー",
+     "アイスコーヒー",
+     "ブラックコーヒー"
+    ],
+    "en": [
+     "Iced coffee"
+    ],
+    "zh-TW": [
+     "冰美式",
+     "熱美式",
+     "黑咖啡"
+    ],
+    "zh-CN": [
+     "热美式"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:espresso": {
+   "labels": {
+    "ja": "エスプレッソ",
+    "en": "Espresso",
+    "zh-TW": "義式濃縮咖啡",
+    "zh-CN": "意式浓缩咖啡",
+    "ko": "에스프레소"
+   },
+   "aliases": {
+    "ja": [
+     "エスプレッソコーヒー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "濃縮咖啡"
+    ],
+    "zh-CN": [
+     "浓缩咖啡"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:cafe_au_lait": {
+   "labels": {
+    "ja": "カフェオレ",
+    "en": "Cafe au lait",
+    "zh-TW": "咖啡歐蕾",
+    "zh-CN": "咖啡欧蕾",
+    "ko": "카페오레"
+   },
+   "aliases": {
+    "ja": [
+     "カフェ・オ・レ",
+     "ミルクコーヒー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:cold_brew": {
+   "labels": {
+    "ja": "水出しコーヒー",
+    "en": "Cold brew coffee",
+    "zh-TW": "冷萃咖啡",
+    "zh-CN": "冷萃咖啡",
+    "ko": "콜드브루"
+   },
+   "aliases": {
+    "ja": [
+     "コールドブリュー",
+     "ダッチコーヒー"
+    ],
+    "en": [
+     "Cold brew"
+    ],
+    "zh-TW": [
+     "冰滴咖啡",
+     "冷泡咖啡"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:mocha": {
+   "labels": {
+    "ja": "カフェモカ",
+    "en": "Caffe mocha",
+    "zh-TW": "摩卡咖啡",
+    "zh-CN": "摩卡咖啡",
+    "ko": "카페모카"
+   },
+   "aliases": {
+    "ja": [
+     "モカ",
+     "チョコモカラテ"
+    ],
+    "en": [
+     "Mocha"
+    ],
+    "zh-TW": [
+     "摩卡"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:caramel_macchiato": {
+   "labels": {
+    "ja": "キャラメルマキアート",
+    "en": "Caramel macchiato",
+    "zh-TW": "焦糖瑪奇朵",
+    "zh-CN": "焦糖玛奇朵",
+    "ko": "캐러멜 마키아토"
+   },
+   "aliases": {
+    "ja": [
+     "キャラメルラテ",
+     "塩キャラメルラテ"
+    ],
+    "en": [
+     "Caramel latte"
+    ],
+    "zh-TW": [
+     "焦糖拿鐵"
+    ],
+    "zh-CN": [
+     "焦糖拿铁"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:vienna_coffee": {
+   "labels": {
+    "ja": "ウインナーコーヒー",
+    "en": "Vienna coffee",
+    "zh-TW": "維也納咖啡",
+    "zh-CN": "维也纳咖啡",
+    "ko": "비엔나커피"
+   },
+   "aliases": {
+    "ja": [
+     "ウィンナーコーヒー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:flat_white": {
+   "labels": {
+    "ja": "フラットホワイト",
+    "en": "Flat white",
+    "zh-TW": "馥列白咖啡",
+    "zh-CN": "馥列白咖啡",
+    "ko": "플랫화이트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "小白咖啡"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:sicilian_coffee": {
+   "labels": {
+    "ja": "レモンコーヒー",
+    "en": "Lemon coffee",
+    "zh-TW": "西西里咖啡",
+    "zh-CN": "西西里咖啡",
+    "ko": "레몬 커피"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "西西里檸檬咖啡"
+    ],
+    "zh-CN": [
+     "西西里柠檬咖啡"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:vietnam_coffee": {
+   "labels": {
+    "ja": "ベトナムコーヒー",
+    "en": "Vietnamese coffee",
+    "zh-TW": "越南咖啡",
+    "zh-CN": "越南咖啡",
+    "ko": "베트남 커피"
+   },
+   "aliases": {
+    "ja": [
+     "エッグコーヒー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "越式咖啡"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:single_origin": {
+   "labels": {
+    "ja": "シングルオリジンコーヒー",
+    "en": "Single-origin coffee",
+    "zh-TW": "單品咖啡",
+    "zh-CN": "单品咖啡",
+    "ko": "싱글 오리진 커피"
+   },
+   "aliases": {
+    "ja": [
+     "マンデリン",
+     "キリマンジャロ",
+     "ブルーマウンテン",
+     "モカジャバ",
+     "グァテマラ",
+     "ゲイシャコーヒー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "曼特寧",
+     "藍山咖啡",
+     "耶加雪菲"
+    ],
+    "zh-CN": [
+     "曼特宁",
+     "蓝山咖啡"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:rose_wine": {
+   "labels": {
+    "ja": "ロゼワイン",
+    "en": "Rose wine",
+    "zh-TW": "粉紅酒",
+    "zh-CN": "粉红酒",
+    "ko": "로제 와인"
+   },
+   "aliases": {
+    "ja": [
+     "ロゼ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "玫瑰紅酒"
+    ],
+    "zh-CN": [
+     "玫瑰红酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:house_wine": {
+   "labels": {
+    "ja": "グラスワイン",
+    "en": "Wine by the glass",
+    "zh-TW": "單杯葡萄酒",
+    "zh-CN": "单杯葡萄酒",
+    "ko": "글라스 와인"
+   },
+   "aliases": {
+    "ja": [
+     "ハウスワイン",
+     "ボトルワイン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:prosecco": {
+   "labels": {
+    "ja": "プロセッコ",
+    "en": "Prosecco",
+    "zh-TW": "普羅賽克氣泡酒",
+    "zh-CN": "普罗赛克气泡酒",
+    "ko": "프로세코"
+   },
+   "aliases": {
+    "ja": [
+     "カヴァ",
+     "カバ・ワイン"
+    ],
+    "en": [
+     "Cava"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:orange_wine": {
+   "labels": {
+    "ja": "オレンジワイン",
+    "en": "Orange wine",
+    "zh-TW": "橘酒",
+    "zh-CN": "橘酒",
+    "ko": "오렌지 와인"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:natural_wine": {
+   "labels": {
+    "ja": "ナチュラルワイン",
+    "en": "Natural wine",
+    "zh-TW": "自然酒",
+    "zh-CN": "自然酒",
+    "ko": "내추럴 와인"
+   },
+   "aliases": {
+    "ja": [
+     "自然派ワイン",
+     "ヴァンナチュール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:port_wine": {
+   "labels": {
+    "ja": "ポートワイン",
+    "en": "Port wine",
+    "zh-TW": "波特酒",
+    "zh-CN": "波特酒",
+    "ko": "포트 와인"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:sherry": {
+   "labels": {
+    "ja": "シェリー酒",
+    "en": "Sherry",
+    "zh-TW": "雪莉酒",
+    "zh-CN": "雪莉酒",
+    "ko": "셰리주"
+   },
+   "aliases": {
+    "ja": [
+     "シェリー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:vermouth": {
+   "labels": {
+    "ja": "ベルモット",
+    "en": "Vermouth",
+    "zh-TW": "香艾酒",
+    "zh-CN": "香艾酒",
+    "ko": "베르무트"
+   },
+   "aliases": {
+    "ja": [
+     "ヴェルモット"
+    ],
+    "en": [],
+    "zh-TW": [
+     "苦艾酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:bottled_beer": {
+   "labels": {
+    "ja": "瓶ビール",
+    "en": "Bottled beer",
+    "zh-TW": "瓶裝啤酒",
+    "zh-CN": "瓶装啤酒",
+    "ko": "병맥주"
+   },
+   "aliases": {
+    "ja": [
+     "中瓶ビール",
+     "大瓶ビール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:dark_beer": {
+   "labels": {
+    "ja": "黒ビール",
+    "en": "Dark beer",
+    "zh-TW": "黑啤酒",
+    "zh-CN": "黑啤酒",
+    "ko": "흑맥주"
+   },
+   "aliases": {
+    "ja": [
+     "スタウト",
+     "ギネスビール",
+     "ギネス"
+    ],
+    "en": [
+     "Stout",
+     "Guinness"
+    ],
+    "zh-TW": [
+     "健力士"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:white_beer": {
+   "labels": {
+    "ja": "白ビール",
+    "en": "Wheat beer",
+    "zh-TW": "小麥啤酒",
+    "zh-CN": "小麦啤酒",
+    "ko": "밀맥주"
+   },
+   "aliases": {
+    "ja": [
+     "ヴァイツェン",
+     "ヒューガルデン"
+    ],
+    "en": [
+     "White beer"
+    ],
+    "zh-TW": [
+     "白啤酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:ipa": {
+   "labels": {
+    "ja": "IPAビール",
+    "en": "India pale ale",
+    "zh-TW": "印度淡色艾爾",
+    "zh-CN": "印度淡色艾尔",
+    "ko": "IPA 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "IPA",
+     "ペールエール"
+    ],
+    "en": [
+     "Pale ale"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:taiwan_beer": {
+   "labels": {
+    "ja": "台湾ビール",
+    "en": "Taiwan Beer",
+    "zh-TW": "台灣啤酒",
+    "zh-CN": "台湾啤酒",
+    "ko": "대만 맥주"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "台啤",
+     "金牌啤酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:world_beer": {
+   "labels": {
+    "ja": "世界のビール",
+    "en": "Imported beer",
+    "zh-TW": "進口啤酒",
+    "zh-CN": "进口啤酒",
+    "ko": "수입 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "ハイネケン",
+     "コロナビール",
+     "青島ビール",
+     "シンハービール",
+     "バドワイザー",
+     "カールスバーグ"
+    ],
+    "en": [
+     "Heineken"
+    ],
+    "zh-TW": [
+     "海尼根",
+     "可樂娜啤酒",
+     "青島啤酒"
+    ],
+    "zh-CN": [
+     "可乐娜啤酒",
+     "青岛啤酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:label_asahi": {
+   "labels": {
+    "ja": "アサヒスーパードライ",
+    "en": "Asahi Super Dry",
+    "zh-TW": "朝日啤酒",
+    "zh-CN": "朝日啤酒",
+    "ko": "아사히 슈퍼드라이"
+   },
+   "aliases": {
+    "ja": [
+     "スーパードライ",
+     "アサヒビール",
+     "アサヒプレミアム熟撰"
+    ],
+    "en": [],
+    "zh-TW": [
+     "朝日Super Dry"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_kirin": {
+   "labels": {
+    "ja": "キリン一番搾り",
+    "en": "Kirin Ichiban",
+    "zh-TW": "麒麟一番搾啤酒",
+    "zh-CN": "麒麟一番榨啤酒",
+    "ko": "기린 이치방"
+   },
+   "aliases": {
+    "ja": [
+     "一番搾り",
+     "キリンビール",
+     "キリンラガー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "麒麟啤酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_sapporo": {
+   "labels": {
+    "ja": "サッポロ黒ラベル",
+    "en": "Sapporo Black Label",
+    "zh-TW": "札幌啤酒",
+    "zh-CN": "札幌啤酒",
+    "ko": "삿포로 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "黒ラベル",
+     "サッポロビール",
+     "サッポロクラシック"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_yebisu": {
+   "labels": {
+    "ja": "ヱビスビール",
+    "en": "Yebisu beer",
+    "zh-TW": "惠比壽啤酒",
+    "zh-CN": "惠比寿啤酒",
+    "ko": "에비스 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "エビスビール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_malts": {
+   "labels": {
+    "ja": "ザ・プレミアムモルツ",
+    "en": "The Premium Malt's",
+    "zh-TW": "三得利頂級啤酒",
+    "zh-CN": "三得利顶级啤酒",
+    "ko": "프리미엄 몰츠"
+   },
+   "aliases": {
+    "ja": [
+     "プレミアムモルツ",
+     "プレモル"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_orion": {
+   "labels": {
+    "ja": "オリオンビール",
+    "en": "Orion beer",
+    "zh-TW": "奧利恩啤酒",
+    "zh-CN": "奥利恩啤酒",
+    "ko": "오리온 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "オリオン生"
+    ],
+    "en": [],
+    "zh-TW": [
+     "沖繩Orion啤酒"
+    ],
+    "zh-CN": [
+     "冲绳Orion啤酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:beer_cocktail": {
+   "labels": {
+    "ja": "ビアカクテル",
+    "en": "Beer cocktail",
+    "zh-TW": "啤酒調酒",
+    "zh-CN": "啤酒调酒",
+    "ko": "맥주 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "シャンディガフ",
+     "レッドアイ",
+     "パナシェ"
+    ],
+    "en": [
+     "Shandy"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:na_beer": {
+   "labels": {
+    "ja": "ノンアルコールビール",
+    "en": "Non-alcoholic beer",
+    "zh-TW": "無酒精啤酒",
+    "zh-CN": "无酒精啤酒",
+    "ko": "무알코올 맥주"
+   },
+   "aliases": {
+    "ja": [
+     "ノンアルビール",
+     "ドライゼロ",
+     "オールフリー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:hoppy": {
+   "labels": {
+    "ja": "ホッピー",
+    "en": "Hoppy",
+    "zh-TW": "霍比啤酒風味飲",
+    "zh-CN": "霍比啤酒风味饮",
+    "ko": "홉피"
+   },
+   "aliases": {
+    "ja": [
+     "黒ホッピー",
+     "白ホッピー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:junmaishu": {
+   "labels": {
+    "ja": "純米酒",
+    "en": "Junmai sake",
+    "zh-TW": "純米酒",
+    "zh-CN": "纯米酒",
+    "ko": "준마이슈"
+   },
+   "aliases": {
+    "ja": [
+     "特別純米酒"
+    ],
+    "en": [
+     "Junmai"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:junmai_ginjo": {
+   "labels": {
+    "ja": "純米吟醸",
+    "en": "Junmai ginjo",
+    "zh-TW": "純米吟釀",
+    "zh-CN": "纯米吟酿",
+    "ko": "준마이 긴조"
+   },
+   "aliases": {
+    "ja": [
+     "純米吟醸酒"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:daiginjo": {
+   "labels": {
+    "ja": "大吟醸",
+    "en": "Daiginjo sake",
+    "zh-TW": "大吟釀",
+    "zh-CN": "大吟酿",
+    "ko": "다이긴조"
+   },
+   "aliases": {
+    "ja": [
+     "大吟醸酒"
+    ],
+    "en": [
+     "Daiginjo"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:honjozo": {
+   "labels": {
+    "ja": "本醸造酒",
+    "en": "Honjozo sake",
+    "zh-TW": "本釀造酒",
+    "zh-CN": "本酿造酒",
+    "ko": "혼조조"
+   },
+   "aliases": {
+    "ja": [
+     "本醸造"
+    ],
+    "en": [
+     "Honjozo"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:namazake": {
+   "labels": {
+    "ja": "生酒",
+    "en": "Unpasteurized sake",
+    "zh-TW": "生清酒",
+    "zh-CN": "生清酒",
+    "ko": "나마자케"
+   },
+   "aliases": {
+    "ja": [
+     "生原酒",
+     "しぼりたて"
+    ],
+    "en": [
+     "Namazake"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:taruzake": {
+   "labels": {
+    "ja": "樽酒",
+    "en": "Cask sake",
+    "zh-TW": "樽酒",
+    "zh-CN": "樽酒",
+    "ko": "다루자케"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kijoshu": {
+   "labels": {
+    "ja": "貴醸酒",
+    "en": "Kijoshu dessert sake",
+    "zh-TW": "貴釀酒",
+    "zh-CN": "贵酿酒",
+    "ko": "기조슈"
+   },
+   "aliases": {
+    "ja": [
+     "古酒",
+     "長期熟成酒"
+    ],
+    "en": [],
+    "zh-TW": [
+     "熟成清酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:reishu": {
+   "labels": {
+    "ja": "冷酒",
+    "en": "Chilled sake",
+    "zh-TW": "冰清酒",
+    "zh-CN": "冰清酒",
+    "ko": "차가운 사케"
+   },
+   "aliases": {
+    "ja": [
+     "冷や酒"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_dassai": {
+   "labels": {
+    "ja": "獺祭",
+    "en": "Dassai",
+    "zh-TW": "獺祭",
+    "zh-CN": "獭祭",
+    "ko": "닷사이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_hakkaisan": {
+   "labels": {
+    "ja": "八海山",
+    "en": "Hakkaisan",
+    "zh-TW": "八海山",
+    "zh-CN": "八海山",
+    "ko": "핫카이산"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_kubota": {
+   "labels": {
+    "ja": "久保田千寿",
+    "en": "Kubota Senju",
+    "zh-TW": "久保田清酒",
+    "zh-CN": "久保田清酒",
+    "ko": "구보타 센주"
+   },
+   "aliases": {
+    "ja": [
+     "久保田萬寿",
+     "久保田万寿"
+    ],
+    "en": [],
+    "zh-TW": [
+     "久保田萬壽"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_juyondai": {
+   "labels": {
+    "ja": "十四代",
+    "en": "Juyondai",
+    "zh-TW": "十四代",
+    "zh-CN": "十四代",
+    "ko": "주욘다이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_kokuryu": {
+   "labels": {
+    "ja": "黒龍",
+    "en": "Kokuryu sake",
+    "zh-TW": "黑龍清酒",
+    "zh-CN": "黑龙清酒",
+    "ko": "고쿠류"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_denshu": {
+   "labels": {
+    "ja": "田酒",
+    "en": "Denshu",
+    "zh-TW": "田酒",
+    "zh-CN": "田酒",
+    "ko": "덴슈"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_hiroki": {
+   "labels": {
+    "ja": "飛露喜",
+    "en": "Hiroki sake",
+    "zh-TW": "飛露喜",
+    "zh-CN": "飞露喜",
+    "ko": "히로키 사케"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_shimeharitsuru": {
+   "labels": {
+    "ja": "〆張鶴",
+    "en": "Shimeharitsuru",
+    "zh-TW": "〆張鶴",
+    "zh-CN": "〆张鹤",
+    "ko": "시메하리쓰루"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_hououbiden": {
+   "labels": {
+    "ja": "鳳凰美田",
+    "en": "Houou Biden",
+    "zh-TW": "鳳凰美田",
+    "zh-CN": "凤凰美田",
+    "ko": "호오비덴"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_kuheiji": {
+   "labels": {
+    "ja": "醸し人九平次",
+    "en": "Kamoshibito Kuheiji",
+    "zh-TW": "釀人九平次",
+    "zh-CN": "酿人九平次",
+    "ko": "가모시비토 구헤이지"
+   },
+   "aliases": {
+    "ja": [
+     "醸し人 九平次"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_koshinokanbai": {
+   "labels": {
+    "ja": "越乃寒梅",
+    "en": "Koshi no Kanbai",
+    "zh-TW": "越乃寒梅",
+    "zh-CN": "越乃寒梅",
+    "ko": "고시노칸바이"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_kurokiri": {
+   "labels": {
+    "ja": "黒霧島",
+    "en": "Kuro Kirishima",
+    "zh-TW": "黑霧島",
+    "zh-CN": "黑雾岛",
+    "ko": "구로키리시마"
+   },
+   "aliases": {
+    "ja": [
+     "赤霧島",
+     "白霧島"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [
+     "赤雾岛"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:label_maou": {
+   "labels": {
+    "ja": "プレミアム芋焼酎",
+    "en": "Premium sweet potato shochu",
+    "zh-TW": "精選地瓜燒酎",
+    "zh-CN": "精选地瓜烧酎",
+    "ko": "프리미엄 고구마 소주"
+   },
+   "aliases": {
+    "ja": [
+     "魔王焼酎",
+     "森伊蔵",
+     "村尾",
+     "三岳",
+     "一刻者"
+    ],
+    "en": [],
+    "zh-TW": [
+     "森伊藏"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:label_iichiko": {
+   "labels": {
+    "ja": "銘柄麦焼酎",
+    "en": "Label barley shochu",
+    "zh-TW": "品牌麥燒酎",
+    "zh-CN": "品牌麦烧酎",
+    "ko": "브랜드 보리 소주"
+   },
+   "aliases": {
+    "ja": [
+     "いいちこ",
+     "二階堂",
+     "百年の孤独"
+    ],
+    "en": [
+     "Iichiko"
+    ],
+    "zh-TW": [
+     "百年孤獨燒酎"
+    ],
+    "zh-CN": [
+     "百年孤独烧酎"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:label_torikai": {
+   "labels": {
+    "ja": "鳥飼焼酎",
+    "en": "Torikai shochu",
+    "zh-TW": "鳥飼燒酎",
+    "zh-CN": "鸟饲烧酎",
+    "ko": "도리카이"
+   },
+   "aliases": {
+    "ja": [
+     "吟香鳥飼"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kokuto_shochu": {
+   "labels": {
+    "ja": "黒糖焼酎",
+    "en": "Brown sugar shochu",
+    "zh-TW": "黑糖燒酎",
+    "zh-CN": "黑糖烧酎",
+    "ko": "흑당 소주"
+   },
+   "aliases": {
+    "ja": [
+     "れんと"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chuhai_oolong": {
+   "labels": {
+    "ja": "ウーロンハイ",
+    "en": "Oolong tea highball",
+    "zh-TW": "烏龍茶燒酎",
+    "zh-CN": "乌龙茶烧酎",
+    "ko": "우롱하이"
+   },
+   "aliases": {
+    "ja": [
+     "ウーロン茶割り",
+     "お茶割り",
+     "緑茶ハイ",
+     "緑茶割り",
+     "ジャスミンハイ",
+     "ジャスミン茶ハイ",
+     "抹茶ハイ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "烏龍沙瓦"
+    ],
+    "zh-CN": [
+     "乌龙沙瓦"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:fruit_sour": {
+   "labels": {
+    "ja": "フルーツサワー",
+    "en": "Fruit sour",
+    "zh-TW": "水果沙瓦",
+    "zh-CN": "水果沙瓦",
+    "ko": "과일 사워"
+   },
+   "aliases": {
+    "ja": [
+     "グレープフルーツサワー",
+     "梅サワー",
+     "ライムサワー",
+     "巨峰サワー",
+     "シークワーサーサワー",
+     "カルピスサワー",
+     "トマトハイ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "葡萄柚沙瓦",
+     "梅子沙瓦"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:plain_chuhai": {
+   "labels": {
+    "ja": "酎ハイ",
+    "en": "Plain chuhai",
+    "zh-TW": "原味沙瓦",
+    "zh-CN": "原味沙瓦",
+    "ko": "플레인 추하이"
+   },
+   "aliases": {
+    "ja": [
+     "チュウハイ",
+     "プレーンサワー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kaku_highball": {
+   "labels": {
+    "ja": "角ハイボール",
+    "en": "Kaku highball",
+    "zh-TW": "角瓶威士忌蘇打",
+    "zh-CN": "角瓶威士忌苏打",
+    "ko": "가쿠 하이볼"
+   },
+   "aliases": {
+    "ja": [
+     "角ハイ",
+     "ジンジャーハイボール",
+     "コークハイ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:japanese_whisky": {
+   "labels": {
+    "ja": "国産ウイスキー",
+    "en": "Japanese whisky label",
+    "zh-TW": "日本品牌威士忌",
+    "zh-CN": "日本品牌威士忌",
+    "ko": "일본산 위스키"
+   },
+   "aliases": {
+    "ja": [
+     "山崎ウイスキー",
+     "白州ウイスキー",
+     "響ウイスキー",
+     "竹鶴",
+     "角瓶",
+     "知多ウイスキー",
+     "余市ウイスキー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "山崎威士忌",
+     "白州威士忌",
+     "響威士忌"
+    ],
+    "zh-CN": [
+     "响威士忌"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:bourbon": {
+   "labels": {
+    "ja": "バーボン",
+    "en": "Bourbon",
+    "zh-TW": "波本威士忌",
+    "zh-CN": "波本威士忌",
+    "ko": "버번"
+   },
+   "aliases": {
+    "ja": [
+     "バーボンウイスキー",
+     "ジャックダニエル"
+    ],
+    "en": [],
+    "zh-TW": [
+     "傑克丹尼"
+    ],
+    "zh-CN": [
+     "杰克丹尼"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:scotch": {
+   "labels": {
+    "ja": "スコッチ",
+    "en": "Scotch whisky",
+    "zh-TW": "蘇格蘭威士忌",
+    "zh-CN": "苏格兰威士忌",
+    "ko": "스카치 위스키"
+   },
+   "aliases": {
+    "ja": [
+     "スコッチウイスキー",
+     "シングルモルト",
+     "マッカラン"
+    ],
+    "en": [
+     "Scotch",
+     "Single malt"
+    ],
+    "zh-TW": [
+     "單一麥芽威士忌",
+     "麥卡倫"
+    ],
+    "zh-CN": [
+     "单一麦芽威士忌",
+     "麦卡伦"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:brandy": {
+   "labels": {
+    "ja": "ブランデー",
+    "en": "Brandy",
+    "zh-TW": "白蘭地",
+    "zh-CN": "白兰地",
+    "ko": "브랜디"
+   },
+   "aliases": {
+    "ja": [
+     "カルヴァドス",
+     "グラッパ"
+    ],
+    "en": [
+     "Grappa"
+    ],
+    "zh-TW": [
+     "蘋果白蘭地"
+    ],
+    "zh-CN": [
+     "苹果白兰地"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:cognac": {
+   "labels": {
+    "ja": "コニャック",
+    "en": "Cognac",
+    "zh-TW": "干邑",
+    "zh-CN": "干邑",
+    "ko": "코냑"
+   },
+   "aliases": {
+    "ja": [
+     "ヘネシー"
+    ],
+    "en": [],
+    "zh-TW": [
+     "軒尼詩"
+    ],
+    "zh-CN": [
+     "轩尼诗"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:gin": {
+   "labels": {
+    "ja": "ジン",
+    "en": "Gin",
+    "zh-TW": "琴酒",
+    "zh-CN": "琴酒",
+    "ko": "진"
+   },
+   "aliases": {
+    "ja": [
+     "クラフトジン",
+     "ドライジン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "金酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:vodka": {
+   "labels": {
+    "ja": "ウォッカ",
+    "en": "Vodka",
+    "zh-TW": "伏特加",
+    "zh-CN": "伏特加",
+    "ko": "보드카"
+   },
+   "aliases": {
+    "ja": [
+     "ウオッカ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:rum": {
+   "labels": {
+    "ja": "ラム酒",
+    "en": "Rum",
+    "zh-TW": "蘭姆酒",
+    "zh-CN": "兰姆酒",
+    "ko": "럼"
+   },
+   "aliases": {
+    "ja": [
+     "ダークラム",
+     "ホワイトラム"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:tequila": {
+   "labels": {
+    "ja": "テキーラ",
+    "en": "Tequila",
+    "zh-TW": "龍舌蘭酒",
+    "zh-CN": "龙舌兰酒",
+    "ko": "테킬라"
+   },
+   "aliases": {
+    "ja": [
+     "メスカル"
+    ],
+    "en": [
+     "Mezcal"
+    ],
+    "zh-TW": [
+     "龍舌蘭"
+    ],
+    "zh-CN": [
+     "龙舌兰"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:liqueur": {
+   "labels": {
+    "ja": "リキュール",
+    "en": "Liqueur",
+    "zh-TW": "利口酒",
+    "zh-CN": "利口酒",
+    "ko": "리큐어"
+   },
+   "aliases": {
+    "ja": [
+     "杏露酒",
+     "アマレット",
+     "グランマルニエ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "香甜酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:absinthe": {
+   "labels": {
+    "ja": "アブサン",
+    "en": "Absinthe",
+    "zh-TW": "艾碧斯",
+    "zh-CN": "艾碧斯",
+    "ko": "압생트"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:gin_tonic": {
+   "labels": {
+    "ja": "ジントニック",
+    "en": "Gin and tonic",
+    "zh-TW": "琴通寧",
+    "zh-CN": "琴通宁",
+    "ko": "진토닉"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Gin tonic"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:gin_cocktail": {
+   "labels": {
+    "ja": "ジンカクテル",
+    "en": "Gin cocktail",
+    "zh-TW": "琴酒調酒",
+    "zh-CN": "琴酒调酒",
+    "ko": "진 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "ジンバック",
+     "ジンフィズ",
+     "ジンライム",
+     "ジンリッキー",
+     "ギムレット",
+     "ジンソーダ"
+    ],
+    "en": [
+     "Gimlet"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:cassis_oolong": {
+   "labels": {
+    "ja": "カシスウーロン",
+    "en": "Cassis oolong",
+    "zh-TW": "黑醋栗烏龍",
+    "zh-CN": "黑醋栗乌龙",
+    "ko": "카시스 우롱"
+   },
+   "aliases": {
+    "ja": [
+     "カシスグレープフルーツ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:campari_drink": {
+   "labels": {
+    "ja": "カンパリカクテル",
+    "en": "Campari cocktail",
+    "zh-TW": "金巴利調酒",
+    "zh-CN": "金巴利调酒",
+    "ko": "캄파리 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "カンパリソーダ",
+     "カンパリオレンジ",
+     "カンパリトニック",
+     "カンパリパイン",
+     "スプモーニ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "金巴利"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:peach_cocktail": {
+   "labels": {
+    "ja": "ピーチカクテル",
+    "en": "Peach cocktail",
+    "zh-TW": "水蜜桃調酒",
+    "zh-CN": "水蜜桃调酒",
+    "ko": "피치 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "ファジーネーブル",
+     "ピーチフィズ",
+     "ピーチウーロン",
+     "ベリーニ"
+    ],
+    "en": [
+     "Fuzzy navel",
+     "Bellini"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kahlua_milk": {
+   "labels": {
+    "ja": "カルアミルク",
+    "en": "Kahlua milk",
+    "zh-TW": "卡魯哇牛奶",
+    "zh-CN": "卡鲁哇牛奶",
+    "ko": "깔루아 밀크"
+   },
+   "aliases": {
+    "ja": [
+     "カルーアミルク"
+    ],
+    "en": [],
+    "zh-TW": [
+     "奶酒調酒"
+    ],
+    "zh-CN": [
+     "奶酒调酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:moscow_mule": {
+   "labels": {
+    "ja": "モスコミュール",
+    "en": "Moscow mule",
+    "zh-TW": "莫斯科騾子",
+    "zh-CN": "莫斯科骡子",
+    "ko": "모스코 뮬"
+   },
+   "aliases": {
+    "ja": [
+     "モスコーミュール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:rum_coke": {
+   "labels": {
+    "ja": "ラムコーク",
+    "en": "Rum and coke",
+    "zh-TW": "蘭姆可樂",
+    "zh-CN": "兰姆可乐",
+    "ko": "럼코크"
+   },
+   "aliases": {
+    "ja": [
+     "キューバリブレ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "自由古巴"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:mojito": {
+   "labels": {
+    "ja": "モヒート",
+    "en": "Mojito",
+    "zh-TW": "莫希托",
+    "zh-CN": "莫希托",
+    "ko": "모히토"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:daiquiri": {
+   "labels": {
+    "ja": "ダイキリ",
+    "en": "Daiquiri",
+    "zh-TW": "黛綺莉",
+    "zh-CN": "黛绮莉",
+    "ko": "다이키리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:margarita_drink": {
+   "labels": {
+    "ja": "マルガリータ",
+    "en": "Margarita cocktail",
+    "zh-TW": "瑪格麗特調酒",
+    "zh-CN": "玛格丽特调酒",
+    "ko": "마가리타"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:martini": {
+   "labels": {
+    "ja": "マティーニ",
+    "en": "Martini",
+    "zh-TW": "馬丁尼",
+    "zh-CN": "马丁尼",
+    "ko": "마티니"
+   },
+   "aliases": {
+    "ja": [
+     "マティニ"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:manhattan": {
+   "labels": {
+    "ja": "マンハッタンカクテル",
+    "en": "Manhattan cocktail",
+    "zh-TW": "曼哈頓調酒",
+    "zh-CN": "曼哈顿调酒",
+    "ko": "맨해튼 칵테일"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:old_fashioned": {
+   "labels": {
+    "ja": "オールドファッションド",
+    "en": "Old fashioned cocktail",
+    "zh-TW": "古典雞尾酒",
+    "zh-CN": "古典鸡尾酒",
+    "ko": "올드 패션드"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:negroni": {
+   "labels": {
+    "ja": "ネグローニ",
+    "en": "Negroni",
+    "zh-TW": "內格羅尼",
+    "zh-CN": "内格罗尼",
+    "ko": "네그로니"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:spritz": {
+   "labels": {
+    "ja": "アペロールスプリッツ",
+    "en": "Aperol spritz",
+    "zh-TW": "艾普羅香甜調酒",
+    "zh-CN": "艾普罗香甜调酒",
+    "ko": "아페롤 스프리츠"
+   },
+   "aliases": {
+    "ja": [
+     "スプリッツァー",
+     "アペロール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:kir": {
+   "labels": {
+    "ja": "キール",
+    "en": "Kir",
+    "zh-TW": "基爾酒",
+    "zh-CN": "基尔酒",
+    "ko": "키르"
+   },
+   "aliases": {
+    "ja": [
+     "キールロワイヤル",
+     "キールロワイアル"
+    ],
+    "en": [
+     "Kir royale"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:bloody_mary": {
+   "labels": {
+    "ja": "ブラッディマリー",
+    "en": "Bloody Mary",
+    "zh-TW": "血腥瑪麗",
+    "zh-CN": "血腥玛丽",
+    "ko": "블러디 메리"
+   },
+   "aliases": {
+    "ja": [
+     "ブラッディメアリー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:mimosa": {
+   "labels": {
+    "ja": "ミモザカクテル",
+    "en": "Mimosa cocktail",
+    "zh-TW": "含羞草調酒",
+    "zh-CN": "含羞草调酒",
+    "ko": "미모사 칵테일"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:whisky_sour": {
+   "labels": {
+    "ja": "ウイスキーサワー",
+    "en": "Whisky sour",
+    "zh-TW": "威士忌酸酒",
+    "zh-CN": "威士忌酸酒",
+    "ko": "위스키 사워"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [
+     "Whiskey sour"
+    ],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:pina_colada": {
+   "labels": {
+    "ja": "ピニャコラーダ",
+    "en": "Pina colada",
+    "zh-TW": "鳳梨可樂達",
+    "zh-CN": "凤梨可乐达",
+    "ko": "피냐 콜라다"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:long_island": {
+   "labels": {
+    "ja": "ロングアイランドアイスティー",
+    "en": "Long Island iced tea",
+    "zh-TW": "長島冰茶",
+    "zh-CN": "长岛冰茶",
+    "ko": "롱아일랜드 아이스티"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:espresso_martini": {
+   "labels": {
+    "ja": "エスプレッソマティーニ",
+    "en": "Espresso martini",
+    "zh-TW": "咖啡馬丁尼",
+    "zh-CN": "咖啡马丁尼",
+    "ko": "에스프레소 마티니"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:lychee_cocktail": {
+   "labels": {
+    "ja": "ディタグレープフルーツ",
+    "en": "Lychee cocktail",
+    "zh-TW": "荔枝調酒",
+    "zh-CN": "荔枝调酒",
+    "ko": "리치 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "ライチオレンジ",
+     "チャイナブルー"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:original_cocktail": {
+   "labels": {
+    "ja": "オリジナルカクテル",
+    "en": "Signature cocktail",
+    "zh-TW": "特調雞尾酒",
+    "zh-CN": "特调鸡尾酒",
+    "ko": "시그니처 칵테일"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [
+     "特調調酒",
+     "經典調酒"
+    ],
+    "zh-CN": [
+     "特调调酒",
+     "经典调酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:shirley_temple": {
+   "labels": {
+    "ja": "シャーリーテンプル",
+    "en": "Shirley Temple",
+    "zh-TW": "雪莉登波",
+    "zh-CN": "雪莉登波",
+    "ko": "셜리 템플"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:shaoxing": {
+   "labels": {
+    "ja": "紹興酒",
+    "en": "Shaoxing wine",
+    "zh-TW": "紹興酒",
+    "zh-CN": "绍兴酒",
+    "ko": "사오싱주"
+   },
+   "aliases": {
+    "ja": [
+     "老酒"
+    ],
+    "en": [],
+    "zh-TW": [
+     "花雕酒"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:baijiu": {
+   "labels": {
+    "ja": "パイチュウ",
+    "en": "Baijiu",
+    "zh-TW": "高粱酒",
+    "zh-CN": "高粱酒",
+    "ko": "바이주"
+   },
+   "aliases": {
+    "ja": [
+     "茅台酒",
+     "金門高粱酒",
+     "白乾児"
+    ],
+    "en": [],
+    "zh-TW": [
+     "金門高粱"
+    ],
+    "zh-CN": [
+     "金门高粱"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:makgeolli": {
+   "labels": {
+    "ja": "マッコリ",
+    "en": "Makgeolli",
+    "zh-TW": "馬格利酒",
+    "zh-CN": "马格利酒",
+    "ko": "막걸리"
+   },
+   "aliases": {
+    "ja": [
+     "マッコルリ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "韓國米酒"
+    ],
+    "zh-CN": [
+     "韩国米酒"
+    ],
+    "ko": []
+   }
+  },
+  "beverage:soju": {
+   "labels": {
+    "ja": "ソジュ",
+    "en": "Soju",
+    "zh-TW": "韓國燒酒",
+    "zh-CN": "韩国烧酒",
+    "ko": "소주"
+   },
+   "aliases": {
+    "ja": [
+     "チャミスル",
+     "韓国焼酎",
+     "ジンロ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "真露"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:habushu": {
+   "labels": {
+    "ja": "ハブ酒",
+    "en": "Habu snake sake",
+    "zh-TW": "沖繩蛇酒",
+    "zh-CN": "冲绳蛇酒",
+    "ko": "하부슈"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:cabernet": {
+   "labels": {
+    "ja": "カベルネ・ソーヴィニヨン",
+    "en": "Cabernet Sauvignon",
+    "zh-TW": "卡本內蘇維濃",
+    "zh-CN": "卡本内苏维浓",
+    "ko": "카베르네 소비뇽"
+   },
+   "aliases": {
+    "ja": [
+     "カベルネソーヴィニヨン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:merlot": {
+   "labels": {
+    "ja": "メルロー",
+    "en": "Merlot",
+    "zh-TW": "梅洛",
+    "zh-CN": "梅洛",
+    "ko": "메를로"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:pinot_noir": {
+   "labels": {
+    "ja": "ピノ・ノワール",
+    "en": "Pinot noir",
+    "zh-TW": "黑皮諾",
+    "zh-CN": "黑皮诺",
+    "ko": "피노 누아"
+   },
+   "aliases": {
+    "ja": [
+     "ピノノワール"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chardonnay": {
+   "labels": {
+    "ja": "シャルドネ",
+    "en": "Chardonnay",
+    "zh-TW": "夏多內",
+    "zh-CN": "夏多内",
+    "ko": "샤르도네"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:sauvignon_blanc": {
+   "labels": {
+    "ja": "ソーヴィニヨン・ブラン",
+    "en": "Sauvignon blanc",
+    "zh-TW": "白蘇維濃",
+    "zh-CN": "白苏维浓",
+    "ko": "소비뇽 블랑"
+   },
+   "aliases": {
+    "ja": [
+     "ソーヴィニヨンブラン"
+    ],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:riesling": {
+   "labels": {
+    "ja": "リースリング",
+    "en": "Riesling",
+    "zh-TW": "麗絲玲",
+    "zh-CN": "丽丝玲",
+    "ko": "리슬링"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chablis": {
+   "labels": {
+    "ja": "シャブリ",
+    "en": "Chablis",
+    "zh-TW": "夏布利",
+    "zh-CN": "夏布利",
+    "ko": "샤블리"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:bordeaux": {
+   "labels": {
+    "ja": "ボルドーワイン",
+    "en": "Bordeaux wine",
+    "zh-TW": "波爾多葡萄酒",
+    "zh-CN": "波尔多葡萄酒",
+    "ko": "보르도 와인"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:chianti": {
+   "labels": {
+    "ja": "キャンティ",
+    "en": "Chianti",
+    "zh-TW": "奇揚地",
+    "zh-CN": "奇扬地",
+    "ko": "키안티"
+   },
+   "aliases": {
+    "ja": [],
+    "en": [],
+    "zh-TW": [],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "beverage:vodka_cocktail": {
+   "labels": {
+    "ja": "ウォッカカクテル",
+    "en": "Vodka cocktail",
+    "zh-TW": "伏特加調酒",
+    "zh-CN": "伏特加调酒",
+    "ko": "보드카 칵테일"
+   },
+   "aliases": {
+    "ja": [
+     "ウォッカトニック",
+     "ソルティードッグ",
+     "ソルティドッグ",
+     "スクリュードライバー",
+     "ブルドッグ",
+     "カミカゼ"
+    ],
+    "en": [
+     "Screwdriver"
+    ],
+    "zh-TW": [
+     "螺絲起子"
+    ],
+    "zh-CN": [
+     "螺丝起子"
+    ],
+    "ko": []
+   }
+  }
+ },
+ "claims": [
+  {
+   "subject": "beverage:oolong_tea",
+   "predicate": "variant_of",
+   "object": "beverage:chinese_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jasmine_tea",
+   "predicate": "variant_of",
+   "object": "beverage:green_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:puer_tea",
+   "predicate": "variant_of",
+   "object": "beverage:chinese_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:tieguanyin",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oriental_beauty",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:high_mountain_tea",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jin_xuan",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:four_seasons_tea",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:baozhong",
+   "predicate": "variant_of",
+   "object": "beverage:oolong_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:earl_grey",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:darjeeling",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:assam_tea",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lemon_tea",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:apple_tea",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:foam_black_tea",
+   "predicate": "variant_of",
+   "object": "beverage:black_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fruit_tea",
+   "predicate": "variant_of",
+   "object": "beverage:tea_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yakult_green_tea",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cheese_foam_tea",
+   "predicate": "variant_of",
+   "object": "beverage:tea_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:tea_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oolong_milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jasmine_milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fresh_milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hk_milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yuenyeung",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:thai_milk_tea",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chai",
+   "predicate": "variant_of",
+   "object": "beverage:milk_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sugarcane_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:starfruit_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chrysanthemum_tea",
+   "predicate": "variant_of",
+   "object": "beverage:herbal_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rooibos",
+   "predicate": "variant_of",
+   "object": "beverage:herbal_tea",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:orange_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:apple_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:grapefruit_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:grape_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pineapple_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mango_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:peach_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lemon_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:watermelon_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:shikuwasa_juice",
+   "predicate": "variant_of",
+   "object": "beverage:fruit_juice",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cola_float",
+   "predicate": "variant_of",
+   "object": "beverage:cola",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:craft_cola",
+   "predicate": "variant_of",
+   "object": "beverage:cola",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:ginger_ale",
+   "predicate": "variant_of",
+   "object": "beverage:soft_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lemonade",
+   "predicate": "variant_of",
+   "object": "beverage:soft_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:apple_sidra",
+   "predicate": "variant_of",
+   "object": "beverage:soft_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:americano",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:espresso",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cafe_au_lait",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cold_brew",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mocha",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:caramel_macchiato",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vienna_coffee",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:flat_white",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sicilian_coffee",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vietnam_coffee",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:single_origin",
+   "predicate": "variant_of",
+   "object": "beverage:coffee",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rose_wine",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:house_wine",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:prosecco",
+   "predicate": "variant_of",
+   "object": "beverage:sparkling_wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:orange_wine",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:natural_wine",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:port_wine",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sherry",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vermouth",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bottled_beer",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:dark_beer",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:white_beer",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:ipa",
+   "predicate": "variant_of",
+   "object": "beverage:craft_beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taiwan_beer",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:world_beer",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_asahi",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kirin",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_sapporo",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_yebisu",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_malts",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_orion",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:beer_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:beer",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hoppy",
+   "predicate": "variant_of",
+   "object": "beverage:shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmaishu",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmai_ginjo",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:daiginjo",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:honjozo",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:namazake",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taruzake",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kijoshu",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:reishu",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_dassai",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hakkaisan",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kubota",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_juyondai",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kokuryu",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_denshu",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hiroki",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_shimeharitsuru",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hououbiden",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kuheiji",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_koshinokanbai",
+   "predicate": "variant_of",
+   "object": "beverage:nihonshu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kurokiri",
+   "predicate": "variant_of",
+   "object": "beverage:imo_shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_maou",
+   "predicate": "variant_of",
+   "object": "beverage:imo_shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_iichiko",
+   "predicate": "variant_of",
+   "object": "beverage:mugi_shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_torikai",
+   "predicate": "variant_of",
+   "object": "beverage:kome_shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kokuto_shochu",
+   "predicate": "variant_of",
+   "object": "beverage:shochu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chuhai_oolong",
+   "predicate": "variant_of",
+   "object": "beverage:chuhai",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fruit_sour",
+   "predicate": "variant_of",
+   "object": "beverage:chuhai",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:plain_chuhai",
+   "predicate": "variant_of",
+   "object": "beverage:chuhai",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kaku_highball",
+   "predicate": "variant_of",
+   "object": "beverage:highball",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:japanese_whisky",
+   "predicate": "variant_of",
+   "object": "beverage:whisky",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bourbon",
+   "predicate": "variant_of",
+   "object": "beverage:whisky",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:scotch",
+   "predicate": "variant_of",
+   "object": "beverage:whisky",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cognac",
+   "predicate": "variant_of",
+   "object": "beverage:brandy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:absinthe",
+   "predicate": "variant_of",
+   "object": "beverage:liqueur",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:gin_tonic",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:gin_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cassis_oolong",
+   "predicate": "variant_of",
+   "object": "beverage:cassis_drink",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:campari_drink",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:peach_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kahlua_milk",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:moscow_mule",
+   "predicate": "variant_of",
+   "object": "beverage:vodka_cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rum_coke",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mojito",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:daiquiri",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:margarita_drink",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:martini",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:manhattan",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:old_fashioned",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:negroni",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:spritz",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kir",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bloody_mary",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mimosa",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:whisky_sour",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pina_colada",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:long_island",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:espresso_martini",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lychee_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:original_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:shirley_temple",
+   "predicate": "variant_of",
+   "object": "beverage:mocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:habushu",
+   "predicate": "variant_of",
+   "object": "beverage:awamori",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cabernet",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:merlot",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pinot_noir",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chardonnay",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sauvignon_blanc",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:riesling",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chablis",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bordeaux",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chianti",
+   "predicate": "variant_of",
+   "object": "beverage:wine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vodka_cocktail",
+   "predicate": "variant_of",
+   "object": "beverage:cocktail",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:green_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oolong_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jasmine_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:puer_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:tieguanyin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oriental_beauty",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:high_mountain_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jin_xuan",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:four_seasons_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:baozhong",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:earl_grey",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:darjeeling",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:assam_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lemon_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:apple_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:foam_black_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fruit_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yakult_green_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yakult_green_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cheese_foam_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cheese_foam_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oolong_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oolong_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jasmine_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:jasmine_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fresh_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fresh_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hk_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hk_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yuenyeung",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:yuenyeung",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:thai_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:thai_milk_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taro_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:brown_sugar_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:winter_melon_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:togan",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sour_plum_drink",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:ume",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:papaya_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mung_bean_smoothie",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rice_milk_tw",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:peanut",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kombucha_jp",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:kombu",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:apple_juice",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:apple",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:grape_juice",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mango_juice",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:mango",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:banana_juice",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:tomato_juice",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:tomato",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:calpis",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cola",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cola_float",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cola_float",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:craft_cola",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:oronamin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hot_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:ginger_tea",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:ginger",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:americano",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:espresso",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cafe_au_lait",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cafe_au_lait",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cold_brew",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mocha",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mocha",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:caramel_macchiato",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:caramel_macchiato",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vienna_coffee",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vienna_coffee",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:flat_white",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:flat_white",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sicilian_coffee",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vietnam_coffee",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vietnam_coffee",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:single_origin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rose_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rose_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:house_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:house_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:prosecco",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:prosecco",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:orange_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:orange_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:natural_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:natural_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:port_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:port_wine",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sherry",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sherry",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vermouth",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vermouth",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bottled_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bottled_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:dark_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:dark_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:white_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:white_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:ipa",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:ipa",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taiwan_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taiwan_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:world_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:world_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_asahi",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_asahi",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kirin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kirin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_sapporo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_sapporo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_yebisu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_yebisu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_malts",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_malts",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_orion",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_orion",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:beer_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:beer_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:na_beer",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:hoppy",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmaishu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmaishu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmai_ginjo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:junmai_ginjo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:daiginjo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:daiginjo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:honjozo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:honjozo",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:namazake",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:namazake",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taruzake",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:taruzake",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kijoshu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kijoshu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:reishu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:reishu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_dassai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_dassai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hakkaisan",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hakkaisan",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kubota",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kubota",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_juyondai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_juyondai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kokuryu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kokuryu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_denshu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_denshu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hiroki",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hiroki",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_shimeharitsuru",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_shimeharitsuru",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hououbiden",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_hououbiden",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kuheiji",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kuheiji",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_koshinokanbai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_koshinokanbai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:wheat",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kurokiri",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_kurokiri",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:sweet_potato",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_maou",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_maou",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:sweet_potato",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_iichiko",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:label_torikai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kokuto_shochu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chuhai_oolong",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:fruit_sour",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:plain_chuhai",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kaku_highball",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:japanese_whisky",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bourbon",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:scotch",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:brandy",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cognac",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:gin",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vodka",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rum",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:tequila",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:liqueur",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:absinthe",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:gin_tonic",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:gin_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cassis_oolong",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:campari_drink",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:peach_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kahlua_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kahlua_milk",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:dairy",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:moscow_mule",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:rum_coke",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mojito",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:daiquiri",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:margarita_drink",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:martini",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:manhattan",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:old_fashioned",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:negroni",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:spritz",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kir",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:kir",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bloody_mary",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bloody_mary",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:tomato",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mimosa",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:mimosa",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:whisky_sour",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pina_colada",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:long_island",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:espresso_martini",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:espresso_martini",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:caffeine",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:lychee_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:original_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:shaoxing",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:baijiu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:makgeolli",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:soju",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:habushu",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cabernet",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:cabernet",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:merlot",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:merlot",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pinot_noir",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:pinot_noir",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chardonnay",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chardonnay",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sauvignon_blanc",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:sauvignon_blanc",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:riesling",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:riesling",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chablis",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chablis",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bordeaux",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:bordeaux",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chianti",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:chianti",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:grapes",
+   "assertion": "typical"
+  },
+  {
+   "subject": "beverage:vodka_cocktail",
+   "predicate": "uses_ingredient",
+   "object": "ingredient:alcohol",
+   "assertion": "typical"
+  }
+ ]
+}

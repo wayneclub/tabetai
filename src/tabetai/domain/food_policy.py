@@ -112,9 +112,9 @@ _DRINKS = (
 _ALCOHOL = ("飲み放題", "酒蒸し", *_DRINKS)
 # Only the named drink is cleared; the rest of the text is still checked.
 _ALCOHOL_FREE = re.compile(
-    r"(?:ノンアルコール|ノンアル|無酒精|无酒精|non-?alcoholic|alcohol-free)\s*の?\s*(?:"
+    r"(?:ノンアルコール|ノンアル|無酒精|无酒精|non-?alcoholic|alcohol-free|무알코올|アルコールフリー)\s*の?\s*(?:"
     + "|".join(_DRINKS)
-    + r")?",
+    + r"|モヒート|香[檳槟]|ハイボール|맥주|와인|하이볼|サングリア|シャンパン|mojito|gin)?",
     re.I,
 )
 _ANIMAL = (*_ALLERGENS["egg"][2], *_ALLERGENS["milk"][2])
@@ -234,13 +234,53 @@ _LOOKALIKES = {
     "nuts": re.compile(r"ココナッツ"),
     "milk": re.compile(r"ココナッツミルク|アーモンドミルク|オーツミルク"),
 }
-_NOT_ALCOHOL = re.compile(r"サワー(?:クリーム|ドウ)|(?:シュリンプ|フルーツ)カクテル")
+_NOT_ALCOHOL = re.compile(r"サワー(?:クリーム|ドウ)|(?:シュリンプ|フルーツ)カクテル|사케동|スコッチエッグ")
+
+
+# Most drinks are named by a pattern (杏子酒, 緑茶割り); the rest are drinks no pattern covers.
+# Left out on purpose, because menus use the word for food too: マルガリータ (pizza), 黒龍, 山崎 (names).
+_ALCOHOL_NAME = re.compile(
+    r"(?:のお|(?<![甘居禁飲饮料お御])(?<=[一-鿿ぁ-ヶー]))酒"
+    r"(?![粕精店家楼樓場场館馆屋蔵藏吧席肴種饅蒸鬼]|まん|に合|の肴|のつま|のあて|のお供|が進|がすす)"
+    r"|吟[醸釀酿]|本[醸釀酿]造|[焼燒烧]酎|[焼燒烧]酒|(?:チュー|チュウ|酎|茶|ジャスミン|コーク|トマト|ウーロン)ハイ|茶割|角ハイ|沙瓦"
+    r"|熱燗|ぬる燗|泡盛|どぶろく|ひやおろし|ホッピー|マッコル?リ|ソジュ|チャミスル|パイチュウ|茅台|金門高粱"
+    r"|(?<![ァ-ヶー])(?:ジン(?=$|[^ァ-ヶー]|トニック|バック|フィズ|ライム|リッキー|ソーダ|ベース)|キール|ロゼ(?![ァ-ヶー]))|クラフトジン|ドライジン"
+    r"|ウ[ォオ]ッカ|テキーラ|メスカル|ラム(?:酒|コーク)|ブランデー|コニャック|カルヴァドス|グラッパ|バーボン|スコッチ(?!エッグ)|シングルモルト"
+    r"|シャンパ|シャンペ|プロセッコ|カヴァ(?![ァ-ヶー])|シェリー(?!ビネガー)|(?:ベ|ヴェ)ルモット|シードル|サングリア|アブサン|リモンチェッロ|アマレット"
+    r"|シャルドネ|カベルネ|メルロー|ピノ・?ノワール|ソーヴィニヨン|リースリング|シャブリ|キャンティ|ヴァンナチュール"
+    r"|カシス(?:オレンジ|ソーダ|ウーロン|グレープ|ミルク)|カンパリ|スプモーニ|ファジーネーブル|ピーチ(?:フィズ|ウーロン)|カルーアミルク|カルアミルク"
+    r"|モスコー?ミュール|ソルティー?ドッグ|スクリュードライバー|キューバリブレ|モヒート|ダイキリ|マティー?ニ|ネグローニ|スプリッツ|アペロール"
+    r"|ギムレット|ブラッディ・?(?:マリー|メアリー)|ピニャコラーダ|ロングアイランド|オールドファッションド(?!ーナツ)|ディタ|チャイナブルー"
+    r"|シャンディ|パナシェ|レッドアイ|スーパードライ|一番搾り|黒ラベル|プレミアムモルツ|プレモル|ハイネケン|バドワイザー|カールスバーグ|海尼根|ギネス|スタウト|ヴァイツェン|ペールエール"
+    r"|竹鶴|角瓶|獺祭|獭祭|八海山|十四代|[飛飞]露喜|〆[張张][鶴鹤]|[鳳凤]凰美田|九平次|越乃寒梅|久保田[千萬万]寿|[黒赤白]霧島|黑霧島|黑雾岛|森伊蔵|一刻者|いいちこ|百年の孤独"
+    r"|香[檳槟]|威士忌|伏特加|[龍龙]舌[蘭兰]|白[蘭兰]地|干邑|蘇格[蘭兰]|馬丁尼|马丁尼|莫希托|[內内]格[羅罗]尼|黛[綺绮]莉|琴通[寧宁]|金巴利|血腥[瑪玛]"
+    r"|莫斯科[騾骡]|[長长][島岛]冰茶|[樂乐][達达]|姆可[樂乐]|黑醋栗(?:[調调]|柳橙|[烏乌])|卡[魯鲁]哇|夏多[內内]|[維维][濃浓]|[麗丽][絲丝]玲|夏布利|梅洛|黑皮[諾诺]|奇[揚扬]地"
+    r"|艾碧斯|淡色艾[爾尔]|香甜調酒"
+    r"|\b(?:gin|vodka|rum|tequila|mezcal|whiske?y|bourbon|scotch|single malt|brandy|grappa|cognac|sherry|vermouth|absinthe|champagne|prosecco"
+    r"|sangria|cider|chardonnay|cabernet|merlot|pinot noir|sauvignon blanc|riesling|chablis|chianti|port wine|kir|mojito|daiquiri|martini|negroni"
+    r"|aperol|gimlet|moscow mule|pina colada|bloody mary|screwdriver|long island|cassis (?:oolong|orange|soda)|campari|bellini|kahlua milk"
+    r"|shandy|stout|guinness|heineken|pale ale|super dry|kirin ichiban|(?:junmai )?(?:dai)?ginjo|junmai|honjozo|namazake|awamori|shochu|chuhai|sour cocktail"
+    r"|highball|makgeolli|soju|baijiu|shaoxing|hoppy|dassai|hakkaisan|limoncello)\b"
+    r"|맥주|와인|소주|막걸리|하이볼|사케(?!동)|위스키|샴페인|칵테일|보드카|데킬라|테킬라|브랜디|버번|코냑|리큐어|진토닉|모히토|마티니|네그로니"
+    r"|추하이|사와(?!디)|긴조|준마이|아와모리|쇼추|상그리아|고량주"
+    r"|(?:매실|과실|살구|딸기|레몬|망고|멜론|귤|복숭아|사과|파인애플|유자|리치|블루베리)주(?!스)"
+)
+
+
+def _alcohol_in(text):
+    """Snippet of the first drink named in `text`, or None. Non-alcoholic versions do not count."""
+    text = _ALCOHOL_FREE.sub("", _NOT_ALCOHOL.sub("", plain(text)))
+    hit, excluded = word_hit(text, _DRINKS)
+    if hit and not excluded:
+        return hit
+    for match in _ALCOHOL_NAME.finditer(text):
+        if not _NEGATED.match(text[match.end():]):
+            return text[max(0, match.start() - 20) : match.end() + 20].strip()
+    return None
 
 
 def contains_alcohol(text):
-    text = _NOT_ALCOHOL.sub("", plain(text))
-    hit, excluded = word_hit(_ALCOHOL_FREE.sub("", text), _DRINKS)
-    return bool(hit and not excluded)
+    return _alcohol_in(text) is not None
 
 
 def check_text(rule, item_text, venue_text=""):
@@ -254,6 +294,9 @@ def check_text(rule, item_text, venue_text=""):
     if rule["key"] in {"no_alcohol", "pregnancy_guidance", "halal"}:
         item_text = _ALCOHOL_FREE.sub("", _NOT_ALCOHOL.sub("", plain(item_text)))
     hit, excluded = word_hit(item_text, (*rule["words"], *rule["primary_words"]))
+    if (not hit or excluded) and rule["key"] in {"no_alcohol", "pregnancy_guidance", "halal"}:
+        named = _alcohol_in(item_text)
+        hit, excluded = (named, False) if named else (hit, excluded)
     base = {"type": rule["type"], "key": rule["key"], "person": rule["person"], "source": rule["source"]}
     if hit and not excluded:
         return {**base, "outcome": "conflict", "reason": "named_in_item", "evidence": hit}

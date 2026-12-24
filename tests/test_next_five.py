@@ -249,7 +249,7 @@ class DishesTest(TestCase):
 
     def test_a_review_warns_of_an_ingredient_it_names_in_no_known_dish(self):
         found = self.dishes(reviews_recent=[{"title": "桜エビの香りがすごい", "excerpt": "ラム肉も大根も新鮮。ドラムの音が響く"}])
-        self.assertEqual(found["conflict"], {"エビ": ["shrimp"], "ラム肉": ["lamb"]})
+        self.assertEqual(found["conflict"], {"桜エビ": ["shrimp"], "ラム肉": ["lamb"]})
         self.assertNotIn("大根", found.get("no_conflict_found", []))
 
     def test_reviews_name_dishes_when_the_menu_is_missing(self):
@@ -258,6 +258,12 @@ class DishesTest(TestCase):
         self.assertTrue(any("拉麵" in d for d in found["no_conflict_found"]))
         self.assertIn("天婦羅", found["no_conflict_found"])
         self.assertFalse({"排隊", "食券"} & set(found["no_conflict_found"]))
+
+    def test_a_chinese_review_warns_of_a_refused_ingredient(self):
+        from tabetai.application.dietary import dishes
+        found = dishes({"reviews_recent": [{"title": "蘑菇和抱子甘藍都很新鮮"}]},
+                       Namespace(allergy=None, avoid="蘑菇", no_raw=False, prefer=None))
+        self.assertEqual(found["conflict"], {"蘑菇": ["蘑菇"]})
 
     def test_only_places_built_around_refused_food_are_removed(self):
         from tabetai.application.dietary import built_around

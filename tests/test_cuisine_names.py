@@ -61,12 +61,47 @@ class CuisineNameTest(unittest.TestCase):
             self.assertIn(name, known)
 
     def test_a_menu_spelling_finds_the_same_dish(self):
-        for text in ("カツオのタタキ", "鯖の塩焼", "鶏から揚", "寄せなべ", "だし巻たまご", "みそ汁", "茶わんむし", "焼きとり", "カツ力レー"):
+        for text in ("カツオのタタキ", "鯖の塩焼", "鶏から揚", "寄せなべ", "だし巻たまご", "みそ汁", "茶わんむし", "焼きとり", "カツ力レー", "鴨南ばん", "つけもの", "出汁巻き"):
             self.assertEqual(_mentioned([text])[0], text)
 
     def test_an_ingredient_and_a_way_to_cook_it_make_a_dish(self):
-        for text in ("メカジキのソテー", "牛肉とナスの炒め物", "海老と明太子の丼", "いわしの梅しそ焼き", "豚の角煮", "函館丼", "親子重", "えのきバター", "岩魚塩焼き", "焼き帆立", "骨付きラム", "オニオンスライス"):
+        for text in ("メカジキのソテー", "牛肉とナスの炒め物", "海老と明太子の丼", "いわしの梅しそ焼き", "豚の角煮", "函館丼", "親子重", "えのきバター", "岩魚塩焼き", "焼き帆立", "骨付きラム", "オニオンスライス",
+                     "蟹丼", "牛レバ刺", "ホルモン4種盛り", "砂肝の串焼き", "牛ハラミのステーキ", "鶏だし豆腐", "上ホルモン", "落花生の塩ゆで", "かんぱちのカルパッチョ", "野菜盛り", "鴨のスモーク", "牡蠣玉", "牛の肩肉"):
             self.assertEqual(_mentioned([f"人気は{text}です"]), [text])
+
+    def test_an_english_review_names_dishes_in_any_case(self):
+        self.assertEqual(set(_mentioned(["Great pizza, two BURGERS and spicy tacos"])), {"Pizza", "Burger", "Tacos"})
+        self.assertEqual(_mentioned(["A small piece of heaven with great service"]), [])
+
+    def test_everyday_dishes_from_abroad_are_known_in_each_language(self):
+        for text in """義大利麵 披薩 漢堡 牛排 塔可 漢堡排 麻辣燙 火鍋 泡菜 布丁 蛋糕 意大利面 比萨 汉堡 汉堡肉 麻辣烫 火锅 泡菜
+                パスタ ピザ ハンバーガー ステーキ タコス ハンバーグ マーラータン キムチ プリン ケーキ
+                파스타 피자 햄버거 스테이크 타코 함박스테이크 마라탕 훠궈 김치 푸딩 케이크""".split():
+            self.assertEqual(_mentioned([text]), [text])
+
+    def test_chinese_french_italian_and_trending_dishes_are_known(self):
+        for text in """烤鴨 小籠包 酸辣湯 三杯雞 紅燒肉 培根 歐姆蛋 生蠔 松露 火腿 橄欖 威靈頓牛排 紅酒燉雞 瑪格麗特 米蘭燉飯 可麗餅
+                ビスク クイニーアマン ミラノ風カツレツ ポルケッタ カンノーリ パッパルデッレ トリュフパスタ
+                麻油雞 薑母鴨 雞肉飯 焢肉飯 滷肉飯 大腸麵線 蛋餅 包子 饅頭 菜包 烤地瓜 珍珠奶茶 愛玉 鳳梨酥
+                麻油鶏 ルーローハン ルーロー飯 台湾麺線 ダンビン 中華まん 焼き芋 タピオカミルクティー オーギョーチ パイナップルケーキ
+                蔥油餅 蔥油拌麵 炸醬麵 蒸餃 餡餅 酸辣粉 過橋米線 白切雞 ジャージャー麺 熱干麺 シャーピン 짜장면
+                ドバイチョコ ヨアジョン 明太フランス ビリヤニ 麻辣湯 アサイーボウル タオルケーキ""".split():
+            self.assertEqual(_mentioned([text]), [text])
+
+    def test_dishes_from_every_kind_of_restaurant_are_known(self):
+        for text in """タッカルビ テンジャンチゲ カオパット イエローカレー コムタム バインクオン チャナマサラ スリランカカレー エンパナーダ
+                プレッツェル グヤーシュ シャクシュカ ドネルケバブ ナシレマ ハワイアンパンケーキ 富山ブラック 汁なし担々麺 信玄餅 カンパーニュ
+                ブリオッシュ ザッハトルテ フルーツパフェ""".split():
+            self.assertEqual(_mentioned([text]), [text])
+
+    def test_chinese_soups_and_cooked_foods_need_no_entry_each(self):
+        for text in ("牛肉湯", "羊肉湯", "番茄排骨湯", "魚片粥", "香煎鮭魚", "炭烤章魚", "清蒸鱸魚", "紅燒牛肉麵"):
+            self.assertEqual(_mentioned([f"推薦{text}，很好吃"]), [text])
+        for text in ("喝得出是雞湯底", "白酒很貴", "清蒸過頭", "湯頭很好", "服務周到"):
+            self.assertEqual(_mentioned([text]), [], text)
+
+    def test_half_width_kana_reads_as_full_width(self):
+        self.assertEqual(_mentioned(["ﾎﾟﾃﾄｻﾗﾀﾞ"]), ["ポテトサラダ"])
 
     def test_a_chinese_review_keeps_its_dishes_apart(self):
         self.assertEqual(set(_mentioned(["豚骨拉麵和天婦羅都好吃"])), {"豚骨拉麵", "天婦羅"})
@@ -74,7 +109,9 @@ class CuisineNameTest(unittest.TestCase):
         self.assertEqual(_mentioned(["這碗丼的份量很大"]), [])
 
     def test_ordinary_prose_names_no_dish(self):
-        for text in ("おもしろい店でもちろん満足", "薄くスライスした", "丁寧かつ繊細", "鶏の専門店で天気もよい", "こんがりきつね色", "肉汁があふれる", "魅力ある店", "とりあえず乾杯", "鶏の量が重い", "干し草の香り", "おいしい丼", "肉の専門店", "鳥居の先", "マグロは新鮮で焼きも良い"):
+        for text in ("おもしろい店でもちろん満足", "薄くスライスした", "丁寧かつ繊細", "鶏の専門店で天気もよい", "こんがりきつね色", "肉汁があふれる", "魅力ある店", "とりあえず乾杯", "鶏の量が重い", "干し草の香り", "おいしい丼", "肉の専門店", "鳥居の先", "マグロは新鮮で焼きも良い",
+                     "高級豆腐店の隣", "鶏のやきもち", "肉の刺し方", "上品な味", "店の上に看板", "おもちゃがある", "マメな接客", "牛のお肉が美味しい", "店のすぐそば", "接客がスムース", "ブルーラグーンを飲んだ",
+                     "チェーン店です", "ロマンティックな店", "タブレットで注文", "プロフィール", "オペラを聴いた"):
             self.assertEqual(_mentioned([text]), [], text)
 
     def test_unknown_words_are_kept_for_the_caller(self):

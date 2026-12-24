@@ -485,6 +485,24 @@ class DraftTopicsTest(unittest.TestCase):
         _, _, result = self.find(craving_entity_ids=["beverage:hojicha"], preferences=no_caffeine)
         self.assertEqual(result["items"][0]["flags"][0]["code"], "requires_confirmation")  # less is not none
 
+    def test_every_drink_marked_as_alcohol_is_caught_by_its_name(self):
+        unclear = {"黒龍", "マルガリータ"}  # also a place name and a common spelling of the pizza
+        drafts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((fx.ROOT / "src/tabetai/knowledge/drafts").glob("*.json"))]
+        names = {key: item["labels"] for draft in drafts for key, item in draft["entities"].items() if key.startswith("beverage:")}
+        alcoholic = {claim["subject"] for draft in drafts for claim in draft["claims"]
+                     if claim["predicate"] == "uses_ingredient" and claim.get("object") == "ingredient:alcohol"}
+        missed = {(key, labels[language]) for key, labels in names.items() if key in alcoholic
+                  for language in ("ja", "zh-TW", "zh-CN") if labels[language] not in unclear and not policy.contains_alcohol(labels[language])}
+        self.assertEqual(missed, set())
+        wrong = {(key, name) for key, labels in names.items() if key not in alcoholic and key != "beverage:mocktail"
+                 for name in labels.values() if policy.contains_alcohol(name)}
+        self.assertEqual(wrong, set())
+
+    def test_hand_shaken_drinks_belong_to_their_family(self):
+        found = self.find(craving_entity_ids=["beverage:milk_tea"])[0]
+        self.assertLessEqual({"beverage:oolong_milk_tea", "beverage:hk_milk_tea"}, set(found))
+        self.assertEqual(self.find(craving_entity_ids=["beverage:milk_tea"], restriction_ids=["ingredient:dairy"])[0], [])
+
     def test_a_draft_cannot_redefine_an_existing_entity(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "d.json"
@@ -505,6 +523,14 @@ class DetectionTest(unittest.TestCase):
             self.assertEqual(policy.check_text(rules[name], text)["outcome"], expected, text)
         self.assertFalse(policy.contains_alcohol("サワークリームオニオン"))
         self.assertTrue(policy.contains_alcohol("レモンサワー"))
+        for drink in ("紹興酒", "紅酒燉牛肉", "琴酒", "香檳", "高粱酒", "ジントニック", "マッコリ", "熱燗", "泡盛", "Gin and tonic",
+                      "Whiskey sour", "Vodka", "막걸리", "맥주", "와인", "チューハイ", "カシスオレンジ", "緑茶割り", "純米大吟醸", "梨のお酒",
+                      "鸡尾酒", "杏子酒", "生酒"):
+            self.assertTrue(policy.contains_alcohol(drink), drink)
+        for other in ("甘酒", "ラムチョップ", "ジンギスカン", "ジンジャーエール", "original", "居酒屋", "사케동", "ノンアルコールモヒート",
+                      "무알코올 맥주", "無酒精香檳", "酒粕", "お酒に合う小皿", "鶏の酒蒸し", "酒店", "ピザ マルガリータ",
+                      "ミモザサラダ", "オールドファッションドーナツ", "ウーロン茶", "ジンジャーミルクティー", "사이다", "Ginger tea", "Virgin olive oil"):
+            self.assertFalse(policy.contains_alcohol(other), other)
 
     def test_alcohol_free_drinks_do_not_hide_real_ones(self):
         rule = policy.constraint("religious_ethical", "no_alcohol", source="context")
