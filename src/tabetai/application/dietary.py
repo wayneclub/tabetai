@@ -2,6 +2,7 @@
 from functools import lru_cache
 import json
 import re
+import unicodedata
 
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
@@ -81,43 +82,57 @@ _NOT_FOOD = set("""食券 餐券 店內 午餐 晚餐 排隊 預約 特製 限�
     あっさり こってり コスパ コース セット ディナー ランチ ドリンク ボリューム満点 ボリューム満点の たべごろ 食べ頃
     並ぶ 行列 予約 接客 店内 雰囲気 売り切れ 現金のみ 食券 限定 特製 特選 単品 具材 旬 全部のせ 全部乗せ 並盛り 中盛 中盛り
     大盛 大盛り 小盛 小盛り 盛り 盛り付け 替え玉無料 麺の硬さ 脂の量 濃さ 濃厚 辛さ 辛い 旨味 塩味 厚切り 自家製 焼き 炙り
-    食べ放題 飲み放題 食べ飲み放題 ビール ワイン かつ""".split())
+    食べ放題 飲み放題 食べ飲み放題 ビール ワイン かつ
+    african american arabic asian australian belgian british californian cantonese catalan chinese european french fujianese german greek
+    hunan hungarian international irish israeli italian japanese korean malaysian mediterranean mexican mongolian moroccan pakistani persian
+    portuguese russian scandinavian shanghainese sichuan sicilian spanish swiss szechuan thai tunisian tuscan ukrainian uzbek neapolitan
+    halal kosher vegan all-you-can-eat all-you-can-drink atmosphere beer course dinner drink grill grilled house-made kanto kappo large light
+    limited lunch medium nan osteria plating premium queue reservation rich richness roast roasts salt savory savoury seared seasonal service
+    small special spiciness spicy thick-cut toppings umami value wine""".split())
 
 
 @lru_cache(maxsize=1)
 def _known_dishes():
     """Dish names in the page languages, longest first."""
-    names = {name for name in dish_names() if len(name) > 1}
+    names = {unicodedata.normalize("NFKC", name) for name in dish_names() if len(name) > 1}
     names |= {entry[key] for entry in GLOSSARY if entry["category"] == "dish"
               for key in ("source", "zh-TW", "en") if len(entry.get(key) or "") > 1}
-    return sorted(names - _NOT_FOOD, key=len, reverse=True)
+    return sorted((name for name in names if name.lower() not in _NOT_FOOD), key=len, reverse=True)
 
 
 # Menus write one dish in either kana or either 麺: カツオのたたき, かつおのタタキ, つけ麵. Some type 力 for カ.
 _ONE_KANA = {code: code - 96 for code in range(ord("ァ"), ord("ヶ") + 1)} | {ord("麵"): "麺", ord("力"): "か"}
+_ONE_KANA |= {code: code + 32 for code in range(ord("A"), ord("Z") + 1)}  # English reviews write pizza, not Pizza.
+
+_KATAKANA = {code: code + 96 for code in range(ord("ぁ"), ord("ゖ") + 1)}
 
 
 def _whole_word(name, text):
-    """A short or Latin name must stand alone: スパイス is no パイ, "piece" no pie, もちろん no もち."""
+    """Where a short or Latin name stands alone: スパイス is no パイ, "piece" no pie, もちろん no もち."""
     letter = "[ぁ-ー]" if re.fullmatch("[ぁ-ん]+", name) else "[A-Za-zァ-ー]"
     before = f"(?<!{letter})" if re.match(letter, name[0]) else ""
     after = f"(?!{letter})" if re.match(letter, name[-1]) else ""
+    if name.isascii():
+        after = "(?:e?s)?" + after  # burgers, sandwiches
     return re.search(before + re.escape(name) + after, text)
 
 
 # Ordinary words that hide a dish name inside them (ライス, きつね), as any longer name does.
-_NOT_A_DISH = {"スライス", "きつね色", "肉汁"}
+_NOT_A_DISH = {"スライス", "きつね色", "肉汁", "スムース", "ラグーン", "コンポートメント", "サンドラ", "タブレット", "サブレット"}
 
 # Endings a menu often drops (塩焼き → 塩焼), and words it writes in more than one way.
 _SPELLINGS = ((("焼き", "焼"), ("揚げ", "揚"), ("盛り", "盛"), ("漬け", "漬"), ("巻き", "巻"), ("煮付け", "煮付"), ("合わせ", "合せ")),
               (("鍋", "なべ"),), (("卵", "玉子"),), (("玉子", "たまご"),), (("卵", "たまご"),), (("玉子", "卵"),),
               (("味噌", "みそ"), ("茶碗", "茶わん"), ("蒸し", "むし"), ("揚げ", "あげ")), (("豆腐", "とうふ"), ("揚げ", "あげ")),
-              (("盛り合わせ", "盛合わせ"), ("ご飯", "御飯"), ("茶漬け", "茶づけ")), (("豆腐", "豆富"),), (("鳥", "とり"),), (("鶏", "とり"),), (("山芋", "やまいも"),), (("漬け", "づけ"),), (("海老", "えび"),))
+              (("盛り合わせ", "盛合わせ"), ("ご飯", "御飯"), ("茶漬け", "茶づけ")), (("豆腐", "豆富"),), (("鳥", "とり"),), (("鶏", "とり"),), (("山芋", "やまいも"),), (("漬け", "づけ"),), (("海老", "えび"),),
+              (("南蛮", "南ばん"),), (("南蛮", "なんばん"),), (("漬物", "つけもの"),), (("漬物", "漬け物"),), (("雑煮", "ぞうに"),),
+              (("雑炊", "ぞうすい"),), (("炒め", "いため"),), (("だし", "出汁"),), (("出汁", "だし"),), (("寿司", "ずし"),), (("寿司", "すし"),),
+              (("寿司", "鮨"),), (("そば", "蕎麦"),), (("ねぎ", "葱"),), (("ネギ", "葱"),), (("にんにく", "ガーリック"),), (("軟骨", "なんこつ"),))
 
 
 @lru_cache(maxsize=1)
 def _dish_keys():
-    """(name, kana-folded name), longest first; None keeps the exact spelling.
+    """(name, whether only this spelling counts, kana-folded name), longest first.
 
     A name of three kana or fewer is too easily part of ordinary hiragana prose.
     """
@@ -128,68 +143,104 @@ def _dish_keys():
                 name = name.replace(full, short)
             if len(name) > 2:
                 names.add(name)
-    return [(name, None if len(name) < 3 or name.isascii() or re.fullmatch("[ぁ-ー]{3}", name)
-             else name.translate(_ONE_KANA)) for name in sorted(names, key=lambda name: (-len(name), name))]
+    return [(name, len(name) < 3 or name.isascii() or bool(re.fullmatch("[ぁ-ー]{3}", name)), name.translate(_ONE_KANA))
+            for name in sorted(names, key=lambda name: (-len(name), name))]
 
 
-# A bowl is named after a place, a size or a letter as often as after its topping: 函館丼, G上丼.
-_BOWL = "[A-Za-zＡ-Ｚァ-ヶー一-鿿0-9０-９]{1,10}丼"
+# A bowl or burger is named after a place, a size or a letter as often as after its topping: 函館丼, G上丼.
+_BOWL = "[A-Za-zＡ-Ｚァ-ヶー一-鿿0-9０-９]{1,10}(?:丼|バーガー)"
+# Tofu is named after what flavours it or how it is made: 鶏だし豆腐, 手作り豆腐.
+_TOFU = "(?!高級|毎日|今日|本日)(?:手作り|できたて|出来たて|[ァ-ヶー一-鿿]{1,8}(?:だし)?)(?:豆腐|豆富|とうふ)(?![一-鿿])"
+
+# Plain names for a cut: 牛の肩肉, 豚の胃腸.
+_CUT = "[牛豚鶏]の(?!お|新|良|美|上|生)[ぁ-ん一-鿿]{1,3}(?:肉|臓|腸)(?![一-鿿])"
 
 # Menus build most names from an ingredient and a way to cook it, in either order: メカジキのソテー,
 # 牛肉とナスの炒め物, 焼き帆立, 骨付きラム.
-_COOKED_FIRST = "焼き|煮|干し|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
-_COOKED = ("炒めもの|炒め物?|丼|どんぶり|握り|にぎり|軍艦|巻き?|刺身|刺し|お造り|造り|たたき|ソテー|グリル|ロースト|ポワレ|フライ|カツ|"
-           "天ぷら|天|唐揚げ?|から揚げ?|揚げ出し|揚げ?|あんかけ|おろし|焼き?|煮込み|煮付け?|煮|蒸し|炙り|盛り?合わ?せ|しゃぶ|"
-           "鍋|なべ|和え物?|ぬた|漬け?|串|卵とじ|バター|タルタル|干し|椀|雑炊|ぞうすい|せんべい|田楽|ステーキ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|御飯|ごはん|めし|飯|重(?![一-鿿いくさね])|汁|麺|ラーメン|そば|うどん|肉詰め|チップス|定食")
+_COOKED_FIRST = "生|活|(?<!の)上|特上|特選|極上|自家製|釜揚げ|焼き?|煮|干し|炙り|あぶり|蒸し|揚げ|茹で|ゆで|骨付き|スモーク|ロースト"
+_COOKED = ("串焼き?|串揚げ?|煮浸し|包み焼き?|炒めもの|炒め物?|丼|どんぶり|握り|にぎり|軍艦|巻き?|刺身|刺し(?![方てた])|お造り|造り|たたき|ソテー|グリル|ロースト|ポワレ|フライ|カツ|"
+           "天ぷら|天丼|天|唐揚げ?|から揚げ?|揚げ出し|揚げ?|あんかけ|おろし|焼き?(?!肉)|煮込み|煮付け?|煮こごり|煮|蒸し|炙り(?:焼き?)?|盛り?合わ?せ|盛り?(?![付上だつりる一-鿿])|スモーク|しゃぶしゃぶ|しゃぶ|"
+           "鍋|なべ|和え物?|ぬた|漬け?(?:焼き?)?|串|卵とじ|バター|タルタル|干し|椀|雑炊|ぞうすい|せんべい|田楽|ステーキ|パスタ|サラダ|スープ|リゾット|カレー|茶漬け|ポン酢|ご飯|御飯|ごはん|めし|飯|重(?![一-鿿いくさね])|汁|麺|ラーメン|そば|うどん|肉詰め|詰め|包み|チップス|定食|御膳|"
+           "タタキ|さらだ|やき(?!も)|にこみ|水炊き|水たき|寿司|すし|鮨|佃煮|南蛮|酢の物|お?浸し|おひたし|昆布締め|昆布〆|そぼろ|とろろ|しんじょう?|つみれ|"
+           "コロッケ|メンチ|春巻き?|餃子|しゅうまい|シュウマイ|焼売|グラタン|ピザ|フリット|アヒージョ|カルパッチョ|マリネ|ムニエル|コンフィ|テリーヌ|"
+           "ナムル|キムチ|チャーハン|炒飯|刺(?![一-鿿さしすせっ])|[0-9一二三四五六七八九十]+[種点品]の?盛り?(?:合わ?せ)?|塩ゆで|塩茹で|の開き|おつくり|玉(?![ねぎ一-鿿])|餅(?![つ屋一-鿿])|ぶつ(?![ぁ-ん])")
 
 
 # What a menu calls its meat or fish when it needs no full ingredient name: 豚の角煮, 鴨ロースト.
-_PLAIN_FOODS = {"豚", "牛", "鶏", "鳥", "鴨", "馬", "羊", "魚", "貝", "肉", "卵", "玉子", "野菜", "ねぎ", "ネギ", "きのこ", "海鮮", "地鶏", "若鶏", "黒豚", "和牛"}
+_PLAIN_FOODS = {"豚", "牛", "鶏", "鳥", "鴨", "馬", "羊", "魚", "貝", "肉", "卵", "玉子", "野菜", "ねぎ", "ネギ", "きのこ", "海鮮", "地鶏", "若鶏", "若どり", "大山どり", "黒豚", "和牛",
+                # Dishes in their own right that other dishes are made from: 砂肝の唐揚げ, 餅ピザ.
+                "あん肝", "うなぎ", "鰻", "かまぼこ", "からすみ", "ささみ", "さつま揚げ", "ししとう", "ししゃも", "せせり", "そら豆", "空豆", "たらこ",
+                "つくね", "つぶ貝", "とびっこ", "どじょう", "なまこ", "ほっき貝", "もずく", "もつ", "餅", "カルビ", "カンパチ", "サーロイン", "ズワイガニ",
+                "タラバガニ", "トリ貝", "ハツ", "ハマチ", "ハラミ", "ベーコン", "ホッケ", "ミノ", "レバー", "ソーセージ", "ウインナー", "フォアグラ",
+                "万願寺とうがらし", "厚揚げ", "手羽先", "手羽元", "数の子", "枝豆", "毛ガニ", "海老芋", "牛すじ", "牛タン", "甘海老", "生ハム", "平目",
+                "白魚", "真鯛", "砂肝", "胡瓜", "きゅうり", "自然薯", "豚トロ", "豚バラ", "豚足", "賀茂茄子", "赤貝", "車海老", "酒盗", "里芋", "銀杏",
+                "長芋", "高野豆腐", "鶏皮", "ひじき", "干物", "猪", "イノシシ"}
 
 
 @lru_cache(maxsize=1)
 def _composed():
-    foods = "|".join(sorted(map(re.escape, ingredient_names() | _PLAIN_FOODS), key=len, reverse=True))
-    seasoning = "(?:[ァ-ヶー一-鿿]|しそ|みそ|たれ|おろし){0,8}?"
+    names = ingredient_names() | _PLAIN_FOODS
+    # Either kana will do for a name long enough not to hide in ordinary words: ヒラメ, ひらめ.
+    names |= {name.translate(table) for name in names if re.fullmatch("[ぁ-ー]{3,}", name) for table in (_ONE_KANA, _KATAKANA)}
+    foods = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    seasoning = "(?:[ァ-ヶー一-鿿]|しそ|みそ|たれ|おろし|だし|ごま|ねぎ|ゆず|わさび|しょうが|にんにく|混ぜ|炊き込み|柔らか|やわらか|やわ|すり身|切り|X[.]?O){0,12}?"
     # 岩魚塩焼き is char, not just any fish.
-    return re.compile(rf"(?:(?<![一-鿿])(?=[魚貝鳥])|(?![魚貝鳥]))(?:{foods})(?:\s?[と・]\s?(?:{foods}|[ァ-ヶー一-鿿]{{1,6}}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
-                      rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])|{_BOWL}")
+    return re.compile(rf"(?:(?<![一-鿿])(?=[魚貝鳥])|(?![魚貝鳥]))(?:(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST}))?[牛豚鶏]?(?:{foods})(?:\s?[と・]\s?(?:{foods}|[ァ-ヶー一-鿿]{{1,6}}))*\s?の?{seasoning}(?:{_COOKED})(?![ァ-ヶー])"
+                      rf"|(?<![ァ-ヶー一-鿿])(?:{_COOKED_FIRST})(?:{foods})(?![ァ-ヶー])|{_BOWL}|{_TOFU}|{_CUT}")
+
+
+@lru_cache(maxsize=1)
+def _chinese_composed():
+    """Chinese names a soup or congee after what is in it, and a dish after how it is cooked: 牛肉湯, 魚片粥, 香煎鮭魚."""
+    names = {name for name in ingredient_names("zh-TW", "zh-CN") if re.fullmatch("[一-鿿]{2,}", name)}
+    foods = "|".join(sorted(names | set("雞 鸡 魚 鱼 鴨 鸭 排骨 蔬菜 番茄 魚片 鱼片 魚丸 鱼丸".split()), key=len, reverse=True))
+    return re.compile(rf"(?:清燉|清炖|紅燒|红烧|麻辣|酸辣)?(?:{foods}){{1,2}}(?:湯麵|汤面|湯|汤|粥)(?![包底頭头匙])"
+                      rf"|(?:香煎|乾煎|干煎|炭烤|鹽烤|盐烤|清蒸|酥炸|紅燒|红烧|白酒|奶油煎)(?:{foods})[麵面]?(?![麵面湯汤粥飯饭])")
 
 
 def _mentioned(texts):
     """Dishes named in reviews. A longer name hides the shorter ones inside it."""
     found = []
     for text in texts:
+        text = unicodedata.normalize("NFKC", text)  # ﾎﾟﾃﾄｻﾗﾀﾞ, Ａ丼
         whole, folded = text, text.translate(_ONE_KANA)
         # A sentence without kana is Chinese, where 豚骨拉麵和天婦羅 or 推薦丼飯 would read as one name.
         built = (sorted((match.span() for match in _composed().finditer(text)), key=lambda span: span[0] - span[1])
-                 if re.search("[ぁ-ヶ]", text) or _composed().fullmatch(text) else [])
-        for name, key in _dish_keys():
+                 if re.search("[ぁ-ヶ]", text) or _composed().fullmatch(text) else
+                 sorted((match.span() for match in _chinese_composed().finditer(text)), key=lambda span: span[0] - span[1]))
+        for name, fixed, plain in _dish_keys():
             while built and built[0][1] - built[0][0] > len(name):
                 start, end = built.pop(0)
                 if text[start:end] == whole[start:end]:
                     found.append(text[start:end])
                     text, folded = (value[:start] + " " * (end - start) + value[end:] for value in (text, folded))
-            if key is not None:
-                hit = key in folded
-            else:
-                hit = name in text and (len(name) > 2 and not name.isascii() or _whole_word(name, text))
-            if not hit:
+            if plain not in folded:
                 continue
-            at = folded.find(key or name.translate(_ONE_KANA))
-            found.append(text[at:at + len(name)] if key else name)
+            exact = fixed and not name.isascii()
+            if exact and name not in text:
+                continue
+            if name.isascii() or exact and len(name) < 3:
+                hit = _whole_word(plain, folded) if name.isascii() else _whole_word(name, text)
+                if not hit:
+                    continue
+                at = hit.start()
+            else:
+                at = folded.find(plain)
+            found.append(name if fixed else text[at:at + len(name)])
             # Same-length blanks keep both spellings aligned.
             blank = " " * len(name)
             while at >= 0:
                 text, folded = (value[:at] + blank + value[at + len(name):] for value in (text, folded))
-                at = folded.find(key or name.translate(_ONE_KANA))
+                at = folded.find(plain)
+        # What is left is shorter than every known name: 蟹丼.
+        found.extend(text[start:end] for start, end in built if text[start:end] == whole[start:end])
     return [name for name in dict.fromkeys(found) if name not in _NOT_A_DISH]
 
 
 @lru_cache(maxsize=1)
 def _food_words():
     # Names of plain kana or one character are too easily part of ordinary words.
-    names = [name for name in ingredient_names() if len(name) > 1 and re.search("[ァ-ヶ一-鿿]", name)]
+    names = [name for name in ingredient_names("ja", "zh-TW", "zh-CN") if len(name) > 1 and re.search("[ァ-ヶ一-鿿]", name)]
     kana = "|".join(sorted((name for name in names if re.fullmatch("[ァ-ヶー]+", name)), key=len, reverse=True))
     other = "|".join(sorted((name for name in names if not re.fullmatch("[ァ-ヶー]+", name)), key=len, reverse=True))
     return re.compile(f"{other}|(?<![ァ-ヶー])(?:{kana})(?![ァ-ヶー])")
