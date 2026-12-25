@@ -45,6 +45,20 @@ class AccessTemplateTest(unittest.TestCase):
                 self.assertEqual(tr.render_access(source, "zh-TW"), expected)
         self.assertEqual(tr.render_access("從澀谷站15號出口步行3分鐘", "en"), "澀谷 Station (Exit 15), 3 min walk")
 
+    def test_hot_pepper_access_keeps_each_station_to_its_own_walk(self):
+        for source, expected in {
+            "西中島南方駅1番出口より徒歩30秒阪急南方駅より３分新大阪駅より徒歩10分": "西中島南方站（1番出口）步行1分鐘；新大阪站步行10分鐘",
+            "泉の広場から1m/御堂筋線梅田駅 徒歩5分/東梅田駅から270m": "御堂筋線梅田站步行5分鐘",
+            "ＪＲ 大塚駅 徒歩3分／荒川線 大塚駅前駅 徒歩3分": "JR大塚站步行3分鐘；荒川線大塚駅前站步行3分鐘",
+            "ＪＲ常磐線各駅停車綾瀬駅東口より徒歩約2分": "JR常磐線各駅停車綾瀬站（東口）步行2分鐘",
+            "三田線白金高輪駅３出口より徒歩約0分": "三田線白金高輪站（3出口）步行1分鐘",
+            "京都駅〈八条口〉徒歩5分の好立地です♪": "京都站（八条口）步行5分鐘",
+            "京阪線｢祇園四条駅｣ 徒歩2分": "京阪線祇園四条站步行2分鐘",
+            "東京都新宿区新宿3-34-3 見本ビルB2 新宿駅 徒歩3分": "新宿站步行3分鐘",
+        }.items():
+            with self.subTest(source):
+                self.assertEqual(tr.render_access(source, "zh-TW"), expected)
+
     def test_a_distance_over_a_kilometre_keeps_its_thousands(self):
         self.assertEqual(tr.parse_access("從祇園四條站步行14分鐘 距离祇園四條 1,075 米")["distance_m"], 1075)
 

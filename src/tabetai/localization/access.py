@@ -37,10 +37,10 @@ _WALK_RE = re.compile(
     r"(?:\d+\s*[-~～〜到至]\s*)?(?P<min>\d+)\s*(?P<unit>分鐘|分钟|分|秒|min(?:utes?)?)", re.I | re.S)
 _DIST_RE = re.compile(r"(?:距离|距離|distance)[^。;；]*?(\d[\d,]*)\s*(?:米|メートル|m\b)", re.I)
 _EXIT_RE = re.compile(r"[（(]([^（）()]{1,12}?口)[）)]")
-_STATION_RE = re.compile(r"([^\s/／、,，・]+?)(?:(?<!電)車站|站|駅|Station\b)")
+_STATION_RE = re.compile(r"([^\s/／、,，・]+?)(?:(?<!電)車站|站|駅(?!前[駅站]|停車)|Station\b)")
 _GATE_RE = re.compile(r"\s*的?(?!出口)([^\s，,、（）()]{1,8}?口)")
 # Sentences, bullets and headings such as <使用電車的情況>. A heading that names a line or station stays.
-_BREAK_RE = re.compile(r"[。！!？■◼●○◯◆◇★☆※＊\ufe0f]|(?:^|\s)・|[<＜【](?![^>＞】]*(?:站|駅|線))[^>＞】]{1,30}[>＞】]")
+_BREAK_RE = re.compile(r"(?:より|から)\s*\d+\s*(?:分|m\b)|[。！!？■◼●○◯◆◇★☆※＊\ufe0f]|(?:^|\s)・|[<＜【](?![^>＞】]*(?:站|駅|線))[^>＞】]{1,30}[>＞】]")
 
 
 def _last_stop(body):
@@ -62,6 +62,7 @@ def parse_access(text):
         return {"segments": [s for p in found for s in p["segments"]],
                 "distance_m": next((p["distance_m"] for p in found if p["distance_m"]), None)} if found else None
     src = to_traditional(str(text)).strip()
+    src = re.sub("[０-９Ａ-Ｚａ-ｚ]", lambda m: chr(ord(m[0]) - 0xFEE0), src)
     distance = None
     m = _DIST_RE.search(src)
     if m:
@@ -79,7 +80,7 @@ def parse_access(text):
         if em:
             exit_ = em.group(1).strip()
             body = _EXIT_RE.sub("", body).strip()
-        for ch in "[]【】「」『』“”\"<>＜＞":
+        for ch in "[]【】「」『』“”\"<>＜＞〈〉｢｣":
             body = body.replace(ch, "")
         body = body.strip()
         stations = []
@@ -97,6 +98,8 @@ def parse_access(text):
             exit_ = gate.group(1)
         first = _STATION_RE.search(body)
         route = body[:first.start()].strip(" /／、,，") if first else ""
+        if re.search(r"\d+[-－]\d+", route):  # a street address, not a line
+            route = ""
         # strip broken fragments machine translation leaves in the route
         # (e.g. "；（、" before a station, stray brackets/commas)
         route = re.sub(r"[（(][、,，]?", "", route)
@@ -123,7 +126,7 @@ def parse_access(text):
             cleaned.append(name if whole else name.strip("（）()"))
         segments.append({"route": route or None,
                          "stations": cleaned,
-                         "exit": exit_, "walk_minutes": 1 if m.group("unit") == "秒" else int(m.group("min"))})
+                         "exit": exit_, "walk_minutes": 1 if m.group("unit") == "秒" else max(1, int(m.group("min")))})
     if not segments:
         return None
     return {"segments": segments, "distance_m": distance}
