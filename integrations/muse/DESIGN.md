@@ -153,6 +153,10 @@ Picker liquid-glass tokens, in `templates/picker.html`:
 | Edge | `rgba(255,255,255,.82)` | `rgba(255,255,255,.14)` |
 | Selected day | `linear-gradient(135deg,#ff8a3d,#ff6314)` | same |
 | Selected slot, today dot | `#ff6b1a` | same |
+| Text on orange | `#2a1003` | same |
+| Sunday | `#be123c` | `#fda4af` |
+| Saturday | `#0369a1` | `#7dd3fc` |
+| Rating | `#92400e` | `#fcd34d` |
 
 ## Multi-language layout QA
 
@@ -177,4 +181,3 @@ dark. Look for sideways overflow, squeezed columns and cut text.
 These are older than the rules above. Fix them when that part is next changed, and do not add more.
 
 - Under 36px: picker stepper buttons (28px), slot pills on the recommendation card.
-- Under 4.5:1: white on orange and the weekend labels in the picker.

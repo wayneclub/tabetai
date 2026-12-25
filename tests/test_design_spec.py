@@ -49,6 +49,21 @@ class DesignSpecTest(TestCase):
                     ratio = contrast(theme[f"--c-{text}"][0], theme[f"--c-{ground}"][0])
                     self.assertGreaterEqual(ratio, 4.5, f"{text} on {ground}")
 
+    def test_picker_text_is_readable(self):
+        # The glass panel as its warm glow tints it, the least favorable ground in both themes.
+        grounds = {"light": "#fef5ee", "dark": "#443b37"}
+        pills = {"light": "#fde8cc", "dark": "#5f4a30"}  # the rating pill on them
+        blocks = {"light": PICKER.split(".card.pk-card{", 1)[1], "dark": PICKER.split('"dark"] .card.pk-card{', 1)[1]}
+        for theme, ground in grounds.items():
+            color = dict(re.findall(r"--pk-(sun|sat|rating):(#\w+)", blocks[theme].split("}", 1)[0]))
+            for name, on in (("sun", ground), ("sat", ground), ("rating", pills[theme])):
+                self.assertGreaterEqual(contrast(color[name], on), 4.5, f"{name} in {theme}")
+        for rule in (".pk-day.sel{", ".pk-slot.sel{"):
+            body = PICKER.split(rule, 1)[1].split("}", 1)[0]
+            text = re.search(r"[;^]color:(#\w+)", body)[1]
+            for orange in re.findall(r"#ff\w{4}", body):
+                self.assertGreaterEqual(contrast(text, orange), 4.5, rule)
+
     def test_no_text_under_12px(self):
         for path in [*CARDS.glob("*.py"), *CARDS.glob("templates/*.html"), CARDS / "card.css"]:
             # The 8px bullet before a tag is a dot, not text.
