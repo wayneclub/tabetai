@@ -117,8 +117,8 @@ may read a fresh code from the user's connected email and fill it in.
   page. You see only the last four digits.
 - A card held for cancellation fees does not mean the restaurant accepts cards.
   Some places are cash only or refuse foreign cards. Prepaid refunds can take weeks.
-- For ramen, `payment.cash_warning` says cash only or possibly cash only. Repeat
-  it in the final confirmation.
+- `payment.cash_warning` says cash only, no credit cards or, for ramen, possibly
+  cash only. Repeat it in the final confirmation.
 
 ## V points
 

@@ -133,37 +133,48 @@ def _house_rules(info, course=None):
 # Payment: ramen shops in Japan are often cash-only (ticket machines).
 # Explicit cash-only wording wins; explicit card acceptance clears the
 # warning; unknown payment at a ramen shop still warns "may be cash only"
-# so the user brings cash instead of finding out at the door.
-_CASH_ONLY = ("現金のみ", "現金だけ", "現金払いのみ", "カード不可", "クレジットカード不可",
-              "カードは使え", "只收現金", "僅收現金", "只接受現金", "cash only", "현금만",
+# so the user brings cash instead of finding out at the door. A place that
+# refuses cards but takes e-money or QR payment is not cash only.
+_CASH_ONLY = ("現金のみ", "現金だけ", "現金払いのみ", "只收現金", "僅收現金", "只接受現金", "cash only", "현금만")
+_NO_CARDS = ("カード不可", "カードは使えません", "カードはご利用頂けません", "カードはご利用いただけません",
+              "カード: 利用不可",
               # Tabelog /tw wording: 不接受信用卡付款 contains 接受信用卡 as a
               # substring, so negations must be checked before _CARD_OK.
               "不接受信用卡", "不可刷卡", "無法使用信用卡", "不能刷卡")
-_CARD_OK = ("カード可", "クレジットカード可", "カード利用可", "可刷卡", "接受信用卡",
+_CARD_OK = ("カード可", "クレジットカード可", "カード利用可", "カード: 利用可", "可刷卡", "接受信用卡",
             "可信用卡付款", "可使用信用卡", "可以使用信用卡", "信用卡付款",
             "cards accepted", "credit cards accepted", "카드 가능")
+# In the payment field a brand is named only when it is taken.
+_CARD_BRANDS = re.compile(r"visa|master|jcb|amex|diners|マスター", re.I)
+_OTHER_CASHLESS = re.compile(r"(?<!不)接受(?:電子貨幣|二維碼支付)|(?:電子マネー|QRコード決済): 利用可"
+                             r"|suica|pasmo|icoca|quicpay|paypay|楽天ペイ|d払い|au pay", re.I)
 _RAMEN_WORDS = ("ramen", "ラーメン", "拉麵", "拉面", "中華そば", "中華蕎麦", "つけ麺", "沾麵")
 
 
 def _payment_info(info=None, genre=None, name=None):
     """Returns {cash_only:True/False/None, card_accepted, ramen, cash_warning, evidence}.
-    cash_warning: "cash_only" | "maybe_cash_only" | None."""
+    cash_warning: "cash_only" | "no_cards" | "maybe_cash_only" | None."""
     info = info or {}
     texts = [info.get(k) for k in ("payment_methods", "remarks", "budget", "reservation_policy")]
     texts = [t for t in texts if t]
     joined = " ".join(texts)
     low = joined.lower()
-    cash_only = True if any(w.lower() in low for w in _CASH_ONLY) else None
+    methods = info.get("payment_methods") or ""
+    no_cards = any(w.lower() in low for w in _NO_CARDS)
     # Strip negated phrases first so 不接受信用卡付款 does not match 接受信用卡.
     low_pos = low
-    for w in _CASH_ONLY:
+    for w in _NO_CARDS:
         low_pos = low_pos.replace(w.lower(), "")
-    card_ok = any(w.lower() in low_pos for w in _CARD_OK)
-    if card_ok and cash_only is None:
-        cash_only = False
+    card_ok = any(w.lower() in low_pos for w in _CARD_OK) or (not no_cards and bool(_CARD_BRANDS.search(methods)))
+    if any(w.lower() in low for w in _CASH_ONLY):
+        cash_only = True
+    elif no_cards:
+        cash_only = not _OTHER_CASHLESS.search(methods)
+    else:
+        cash_only = False if card_ok else None
     hay = " ".join(str(x) for x in (genre, name, info.get("cuisine"), info.get("name")) if x).lower()
     ramen = any(w.lower() in hay for w in _RAMEN_WORDS)
-    warning = ("cash_only" if cash_only else
+    warning = ("cash_only" if cash_only else "no_cards" if no_cards and not card_ok else
                "maybe_cash_only" if (ramen and cash_only is None) else None)
     return {"cash_only": cash_only, "card_accepted": card_ok, "ramen": ramen,
             "cash_warning": warning, "evidence": joined[:200] or None}
