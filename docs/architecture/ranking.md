@@ -52,7 +52,7 @@ and the user set no minimum rating or review count.
    alone. No rating is 0.4 (`UNRATED`), slightly below the middle, unless the place holds an award.
    An award then stands in for the rating, at the quality rated places with the same level usually have
    (`domain/awards.py`). A rated place gets nothing extra here, since its rating already reflects it. Sampled reviews are neutral, since only one platform
-   supplies them. Distance counts only when the user named a station that has its own position
+   supplies them. Distance counts only when the user named a station or a sight that has its own position
    (`exact_point`). It is then measured from there with the position on each platform's page, for the
    places whose pages were read. For a district it is neutral for all. The other parts keep
    their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.

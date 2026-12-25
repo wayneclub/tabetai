@@ -135,7 +135,7 @@ class FairEvidenceTest(TestCase):
     def test_a_point_is_exact_only_for_a_station_of_that_name(self):
         for area in ("京都駅", "名古屋駅", "新宿站"):
             self.assertIsNotNone(exact_point(area), area)
-        for area in ("銀座", "新宿", "祇園四条駅", "大阪城", "", None):
+        for area in ("銀座", "新宿", "祇園四条駅", "道頓堀", "", None):
             self.assertIsNone(exact_point(area), area)
 
 

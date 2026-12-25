@@ -8,7 +8,7 @@ Japanese text searches need the name itself: Hot Pepper finds nothing for 燒肉
 """
 from dataclasses import dataclass
 
-from tabetai.providers.geography.tabelog_areas import _STATION, AREA_NAMES, area_path
+from tabetai.providers.geography.tabelog_areas import _STATION, AREA_NAMES, LANDMARKS, area_path
 
 # Japanese name: (Tabelog area, latitude, longitude)
 PLACES = {
@@ -341,6 +341,18 @@ CAPITALS = {
 }
 
 
+# Sights that are one spot, from the GSI address search. Its spellings are those with the same entry in
+# `LANDMARKS`. Wide ones (道頓堀, 嵐山, 奈良公園) and those GSI does not list (築地場外市場) have none.
+SIGHTS = {
+    "大阪城": (34.6874, 135.5258), "通天閣": (34.6524, 135.5063),
+    "東京タワー": (35.658, 139.7454), "浅草寺": (35.7163, 139.797), "東京スカイツリー": (35.7095, 139.8107),
+    "明治神宮": (35.6785, 139.6993), "忠犬八公": (35.6589, 139.7012),  # beside Shibuya station
+    "清水寺": (34.9948, 135.7851), "伏見稲荷": (34.9672, 135.7735), "金閣寺": (35.0391, 135.7292),
+    "鎌倉大仏": (35.317, 139.5364), "名古屋城": (35.1877, 136.8992), "姫路城": (34.8375, 134.6909),
+    "厳島神社": (34.2958, 132.3199),
+}
+
+
 @dataclass(frozen=True)
 class Place:
     name: str
@@ -363,10 +375,14 @@ def _spelled(text, path):
 
 
 def exact_point(area):
-    """The position when the user named a station, or None. A district has no such point.
+    """The position when the user named a station or a sight, or None. A district has no such point.
 
     A station that only stands for its district (祇園四条駅 for 祇園) is not exact either."""
     text = (area or "").strip()
+    landmark = LANDMARKS.get(text) or LANDMARKS.get(text.lower())
+    if landmark:
+        point = next((point for name, point in SIGHTS.items() if LANDMARKS[name] == landmark), None)
+        return dict(zip(("lat", "lng"), point)) if point else None
     place = locate(text) if _STATION.search(text) else None
     if not place or place.near or not place.point or _STATION.sub("", text) != _STATION.sub("", place.name):
         return None
