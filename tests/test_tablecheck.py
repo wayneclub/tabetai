@@ -11,6 +11,7 @@ import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
+from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search import availability
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import tablecheck
@@ -63,6 +64,23 @@ class ShopPageTest(unittest.TestCase):
         self.asked = []
         return tablecheck.TableCheckCatalog(
             api_key="", web_fetch_fn=lambda url, timeout=25.0: self.asked.append(url) or page)
+
+    def test_the_shop_pages_phone_proves_a_similar_name(self):
+        row = {"name": "見本 本店", "url": self.URL, "geo": {"lat": 35.66, "lng": 139.72}}
+        target = {"name": "日本料理 見本", "geo": {"lat": 35.661, "lng": 139.72}, "telephone": "03-0000-0000"}
+        catalog = self.catalog(_shop_page())
+        found = confirmed_match(target, [row], catalog, "tw", identity_limit=5)
+        self.assertEqual((found["url"], found["telephone"]), (self.URL, "03-0000-0000"))
+        self.assertEqual(len(self.asked), 1)
+        other = {**target, "telephone": "03-1111-1111"}
+        self.assertIsNone(confirmed_match(other, [row], catalog, "tw", identity_limit=5))
+
+    def test_a_first_batch_reads_no_shop_page_to_prove_a_match(self):
+        row = {"name": "見本 本店", "url": self.URL, "geo": {"lat": 35.66, "lng": 139.72}}
+        target = {"name": "日本料理 見本", "geo": row["geo"], "telephone": "03-0000-0000"}
+        catalog = self.catalog(_shop_page())
+        self.assertIsNone(confirmed_match(target, [row], catalog, "tw", identity_limit=1, missing_geo_only=True))
+        self.assertEqual(self.asked, [])
 
     def test_detail_reads_the_shop_page_in_one_request(self):
         info = self.catalog(_shop_page()).detail(self.URL, "tw")

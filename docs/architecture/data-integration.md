@@ -104,6 +104,8 @@ and disagree. The Tabelog address is then shown (`MAINTAINED` in
   Similar names within 300 m need the same normalized Japanese phone number.
 - A hotel after `／` or a kind around a name in `「」` is not part of the name:
   `花暦／ホテル` equals `和食「花暦」`. Only the whole remaining name counts, never a part of it.
+- The TableCheck list has no phone. A picked restaurant comparison reads the shop page
+  of a similar name nearby to get it. The first batch does not.
 - With missing coordinates, require equal names, a shared phone and a matching
   Japanese street and three-part block. Unknown address formats supply no proof.
 - A floor range such as 1-2F includes each of its floors.

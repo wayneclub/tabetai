@@ -1206,6 +1206,10 @@ class TableCheckCatalog:
         shop = {"slug": slug, **shop}
         return _normalize_detail(shop, locale=locale, checked_at=checked_at)
 
+    def identity(self, row: dict, locale: str = "tw") -> dict:
+        """The list has no phone. The shop page does, which can prove a similar name."""
+        return self.detail(row["url"], locale)
+
     def courses(self, venue: dict, locale: str = "tw") -> list[dict]:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         if not slug or not self._use_public_web:
