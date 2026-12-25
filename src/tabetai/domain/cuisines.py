@@ -78,14 +78,14 @@ CUISINES = {
     "champon": ("ちゃんぽん", "強棒麵", "强棒面", "나가사키 짬뽕"),
     "tsukemen": ("つけ麺", "沾麵", "蘸面", "츠케멘"),
     "teishoku": ("定食", "日式定食", "定食屋", "정식"),
-    "yoshoku": ("洋食", "日式洋食", "경양식"),
+    "yoshoku": ("洋食", "日式洋食", "西式料理", "경양식"),
     "omurice": ("オムライス", "蛋包飯", "蛋包饭", "오므라이스"),
     "french": ("フレンチ", "フランス料理", "法國料理", "法国料理", "法式料理", "法國菜", "法国菜", "french food", "프랑스 요리"),
     "spanish": ("スペイン料理", "西班牙料理", "西班牙菜", "spain", "스페인 요리"),
     "pasta": ("パスタ", "義大利麵", "意大利面", "파스타"),
     "pizza": ("ピザ", "ピッツァ", "披薩", "比萨", "披萨", "피자"),
-    "german": ("ドイツ料理", "德國料理", "德国料理", "독일 요리"),
-    "russian": ("ロシア料理", "俄羅斯料理", "俄罗斯料理", "러시아 요리"),
+    "german": ("ドイツ料理", "德國料理", "德国料理", "德式料理", "독일 요리"),
+    "russian": ("ロシア料理", "俄羅斯料理", "俄罗斯料理", "俄式料理", "러시아 요리"),
     "hawaiian": ("ハワイ料理", "ハワイアン", "夏威夷料理", "하와이 요리"),
     "mexican": ("メキシコ料理", "墨西哥料理", "墨西哥菜", "멕시코 요리"),
     "taiwanese": ("台湾料理", "台灣料理", "臺灣料理", "台灣菜", "台湾菜", "대만 요리"),
@@ -108,7 +108,7 @@ CUISINES = {
     "pancakes": ("パンケーキ", "鬆餅", "松饼", "pancake", "팬케이크"),
     "bakery": ("パン", "パン屋", "麵包", "麵包店", "面包店", "bread", "빵집"),
     "afternoon_tea": ("アフタヌーンティー", "英式下午茶", "afternoon tea", "애프터눈 티"),
-    "karaage": ("唐揚げ", "からあげ", "日式炸雞", "日式炸鸡", "가라아게"),
+    "karaage": ("唐揚げ", "からあげ", "日式炸雞", "日式炸鸡", "日式炸雞塊", "가라아게"),
     "sashimi": ("刺身", "お刺身", "生魚片", "生鱼片", "사시미"),
     "beer_garden": ("ビアガーデン", "啤酒花園", "啤酒花园", "비어가든"),
     "coffee": ("コーヒースタンド", "コーヒー", "珈琲", "咖啡攤", "咖啡", "手沖咖啡", "手冲咖啡", "精品咖啡", "スペシャルティコーヒー", "coffee shop", "coffee stand",
@@ -130,7 +130,11 @@ _BARS = frozenset({"bar", "cocktail_bar", "whisky_bar", "wine_bar", "beer_bar", 
 _CAFES = frozenset({"cafe", "kissaten", "coffee", "tea", "matcha", "japanese_tea", "black_tea", "kanmi"})
 LABELLED_AS = {
     "bar": _BARS, "cocktail_bar": frozenset({"bar"}), "cafe": _CAFES,
-    "pub": frozenset({"pub", "酒館"}),  # Tabelog's label, too vague as a search word
+    # Tabelog's own labels, too vague as search words: a user's 咖啡館 is any cafe, and a 食堂 any place to eat.
+    "pub": frozenset({"pub", "酒館"}), "kissaten": frozenset({"咖啡館"}), "teishoku": frozenset({"食堂"}),
+    "beer_garden": frozenset({"啤酒屋"}), "horumon": frozenset({"內臟類"}), "mizutaki": frozenset({"雞肉鍋"}),
+    "dessert": frozenset({"cake", "kanmi", "pancakes", "甜食", "西式甜點", "日式點心", "日式甜點店", "水果聖代", "意式冰淇淋", "冰淇淋", "刨冰"}),
+    "yakisoba": frozenset({"炒麵"}), "champon": frozenset({"什錦麵"}),
 }
 # The kind a platform prints when it has no category for the cuisine: Tabelog files 懐石 under 日本料理.
 WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "washoku"),

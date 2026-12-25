@@ -65,6 +65,8 @@ def page_honours(page):
 def parse_list(page):
     """Parse an rstLst list page into a list of restaurant dicts."""
     out = []
+    # After a short list Tabelog adds places that drop a condition: grills after four Singaporean restaurants.
+    page = page.split('class="list-alleviate-suggest"', 1)[0]
     blocks = re.split(r'class="list-rst js-bookmark js-rst-cassette-wrap"', page)[1:]
     for b in blocks:
         m = re.search(r'data-detail-url="([^"]+)"', b)
@@ -117,7 +119,7 @@ _GENRES = {
     "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
     "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
     "karaage": "RC012504", "beer_garden": "RC210401", "teppanyaki": "RC020103", "korean": "korea", "gyutan": "RC019907", "crab": "RC011213",
-    "dessert": "sweets",
+    "dessert": "sweets", "jingisukan": "RC1302",
     "bar": "BC0101", "cocktail_bar": "BC0101",  # its name "bar" also holds every restaurant with a wine or sake bar label
     "wine_bar": "BC0103", "beer_bar": "BC0104", "sake_bar": "BC0106", "shochu_bar": "BC0107",
     "pub": "BC0102", "standing_bar": "RC2105", "dining_bar": "RC2102", "tea": "SC1007", "juice": "SC1008",

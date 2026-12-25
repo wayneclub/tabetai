@@ -1220,7 +1220,9 @@ def _of_cuisine(rows: list[dict], genre: str | None, *, serves: bool) -> list[di
     if not serves:
         return named
     broad = [row for row in rows if row not in named and _BROAD.search(label(row))]
-    return [{**row, "genre_listed": True} for row in named + broad[: max(0, _ENOUGH - len(named))]]
+    # Ikyu serves the dish there and the label names it in Ikyu's own words: イタリア料理 for pizza.
+    sure = [row if _BROAD.search(row.get("area_genre") or "") else {**row, "word_listed": True} for row in named]
+    return [{**row, "genre_listed": True} for row in sure + broad[: max(0, _ENOUGH - len(named))]]
 
 
 def _point(area):

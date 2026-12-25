@@ -563,6 +563,18 @@ def parse_web_detail(page: str, url: str) -> dict:
     return info
 
 
+# What it prints for each group. A kind (g042, sushi) is named by its page alone: the shop says only 和食.
+_GROUP_LABELS = {"G001": "居酒屋", "G004": "和食", "G005": "洋食", "G006": "イタリアン", "G007": "中華", "G008": "焼肉",
+                 "G009": "アジア", "G014": "カフェ", "G016": "お好み焼き"}
+
+
+def _of_kind(row, page):
+    """On the page of a kind, under the group it belongs to. A dish page (MT) says only that the dish is served."""
+    group, _, kind = page.partition("/")
+    label = (row.get("area_genre") or "").rsplit(" / ", 1)[-1]
+    return kind.startswith("g") and label.startswith(_GROUP_LABELS.get(group, "\0"))
+
+
 CITY_M = 2000  # how far a district may be from the centre of the city it stands for
 
 
@@ -790,7 +802,8 @@ class HotPepperCatalog:
             raise UnsupportedLookupError(f"Hot Pepper has no page for {query.genre!r}.", reason="no_cuisine")
         html = self._web_fetch(f"{WEB_BASE}/{code}/{genre}/" + (f"bgn{page}/" if page > 1 else ""), query.locale)
         count = re.search(r"\d+/(\d+)ページ", html)
-        rows = [{**row, "genre_listed": True} for row in parse_web_search(html, limit=100)]
+        rows = [{**row, "genre_listed": True, **({"word_listed": True} if _of_kind(row, genre) else {})}
+                for row in parse_web_search(html, limit=100)]
         return rows, int(count.group(1)) if count else page
 
     def dish_listing(self, query: SearchQuery) -> list[dict]:

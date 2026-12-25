@@ -48,6 +48,8 @@ _CENTRES = {
 _CUISINES = {"washoku": "japanese", "shabu": "shabu_shabu", "dessert": "sweets", "hamburger": "burgers",
              "jingisukan": "mongolian_bbq", "churrasco": "brazilian", "conveyor_sushi": "kaiten_zushi",
              "cocktail_bar": "bar", "coffee": "cafe"}
+# Its nearest code for a kind it has none for. Asked for only: a shop filed under it is not named after the kind.
+_NEAREST = {"beer_bar": "beer", "kanmi": "japanese_sweets", "whisky_bar": "bar"}
 LOCALE_MAP = {
     "tw": "zh-TW",
     "zh-tw": "zh-TW",
@@ -212,8 +214,8 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
     req = urllib.request.Request(url, headers={**headers, "Accept-Encoding": "gzip"}, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            # A busy area lists every line of every station: 4.4 MB for 20 shops in Ueno.
-            raw = _body(resp, 16 * 1024 * 1024).decode("utf-8")
+            # A busy area lists every line of every station: 18 MB for 50 shops around Tokyo station, 0.3 MB packed.
+            raw = _body(resp, 64 * 1024 * 1024).decode("utf-8")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
         err.close()
@@ -807,7 +809,8 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
 
 
 # TableCheck's own codes in the words the cards and checks know.
-_CUISINE_WORDS = {"kaiseki": "懐石料理", "vegetarian": "ベジタリアン", "french": "フレンチ", "modern_french": "フレンチ"}
+_CUISINE_WORDS = {"kaiseki": "懐石料理", "vegetarian": "ベジタリアン", "french": "フレンチ", "modern_french": "フレンチ",
+                  "japanese_sweets": "甘味処"}
 _TAG_WORDS = {"private": "個室", "private_room": "個室", "quiet": "静か", "dates": "デート", "business": "接待",
               "kids": "お子様可", "groups": "団体", "birthday": "誕生日", "smoking": "喫煙可", "non_smoking": "禁煙",
               "counter": "カウンター"}
@@ -1053,7 +1056,7 @@ class TableCheckCatalog:
             "lng": lng,
             "radius_km": 10 if kw else 5,
             "party_size": int(query.people or 2),
-            "cuisine": _CUISINES.get(cuisine_id(query.genre), cuisine_id(query.genre)) or "any",
+            "cuisine": {**_CUISINES, **_NEAREST}.get(cuisine_id(query.genre), cuisine_id(query.genre)) or "any",
             "sort": "distance",
             "hits": 50 if kw else max(20, min(int(query.limit or 10) * 4, 50)),
             "offset": max(0, int(query.start_page or 1) - 1) * int(query.limit or 10),

@@ -12,6 +12,7 @@ from tabetai import cli
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_keyword, japanese_word
 from tabetai.domain.regional import FoodIntent
 from tabetai.application.dietary import _mentioned, _named, dishes
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import hotpepper, ikyu, tablecheck, tabelog
 from tabetai.providers.adapters.tabelog import _search_filters, create_catalog
 from tabetai.storage.food_catalog import dish_names, food_catalog
@@ -157,6 +158,25 @@ class CuisineNameTest(unittest.TestCase):
         self.assertEqual(whisky.nearness(plain), 1)
         for labels in ("蕎麥麵, 日本酒酒吧", "漢堡排, 酒吧, 西式料理"):
             self.assertEqual(whisky.nearness({"area_genre": "池袋 / " + labels}), 2)
+
+    def test_every_label_that_tabelog_prints_for_a_cuisine_is_known(self):
+        features, aliases, _ = food_catalog()
+        for genre, label in {
+            "kaisendon": "海鮮蓋飯", "kushiyaki": "串燒", "horumon": "內臟類", "mizutaki": "雞肉鍋", "yakisoba": "炒麵", "champon": "什錦麵",
+            "teishoku": "食堂", "yoshoku": "西式料理", "german": "德式料理", "russian": "俄式料理", "kissaten": "咖啡館",
+            "karaage": "日式炸雞塊", "beer_garden": "啤酒屋", "dessert": "水果聖代", "jingisukan": "蒙古烤肉", "hoto": "餺飥",
+        }.items():
+            self.assertTrue(FoodIntent(genre, features, aliases, {}).matches({"area_genre": "梅田 / " + label}), genre)
+        self.assertEqual(cuisine_id("咖啡館"), "cafe")
+        self.assertEqual(_search_filters(SimpleNamespace(area=None, genre="jingisukan"))[1]["genre_name"], "RC1302")
+
+    def test_tablecheck_is_asked_for_its_nearest_code(self):
+        for genre, code in {"beer_bar": "beer", "kanmi": "japanese_sweets", "whisky_bar": "bar", "sushi": "sushi"}.items():
+            asked = []
+            catalog = tablecheck.TableCheckCatalog(request_fn=lambda url, *_: asked.append(url) or {}, use_public_web=True, api_key="", search_key="test")
+            catalog.search(SearchQuery(area="渋谷", genre=genre))
+            self.assertIn(f"cuisine={code}&", asked[0])
+        self.assertEqual(tablecheck._cuisine_words(["bar", "japanese_sweets"]), "バー / 甘味処")
 
     def test_a_restaurant_that_is_also_a_bar_comes_after_the_bars(self):
         features, aliases, _ = food_catalog()

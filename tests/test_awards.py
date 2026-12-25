@@ -37,6 +37,16 @@ class TabelogAwardTest(TestCase):
         self.assertEqual([labels(r["honours"]) for r in rows], [["Tabelog Award 2026 Gold"], []])
 
 
+class ShortListTest(TestCase):
+    def test_places_that_drop_a_condition_are_not_results(self):
+        def card(number):
+            return ('class="list-rst js-bookmark js-rst-cassette-wrap" data-detail-url="https://tabelog.com/tokyo/'
+                    f'A1301/A130101/1300000{number}/"><a class="cpy-rst-name">店{number}</a>')
+
+        rows = tabelog.parse_list(card(1) + '<div class="list-alleviate-suggest">' + card(2) + card(3))
+        self.assertEqual([r["name"] for r in rows], ["店1"])
+
+
 class TableCheckAwardTest(TestCase):
     def row(self, *awards):
         fields = {"slug": "shop", "names": {"ja": "店"}, "awards": list(awards)}

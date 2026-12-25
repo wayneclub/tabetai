@@ -28,6 +28,11 @@ class IkyuCuisine(unittest.TestCase):
         self.assertEqual((sent["genreFeatureIds"], "keyword" in sent), (["44"], False))
         self.assertTrue(rows[0]["genre_listed"])
 
+    def test_a_label_in_ikyus_own_words_settles_the_cuisine(self):
+        rows = self.listing("pizza", edge(100001, "見本亭", "イタリア料理"))[1]
+        self.assertTrue(rows[0]["word_listed"])
+        self.assertNotIn("word_listed", self.listing("motsunabe", edge(100001, "見本亭", "居酒屋"))[1][0])
+
     def test_a_cuisine_without_a_number_keeps_only_rows_that_name_it(self):
         sent, rows = self.listing("monjayaki", edge(100001, "見本亭", "もんじゃ焼き"), edge(100002, "見本軒", "居酒屋"))
         self.assertEqual((sent["genreFeatureIds"], [r["name"] for r in rows]), ([], ["見本亭"]))

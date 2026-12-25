@@ -22,13 +22,12 @@ class FoodIntent:
     fold: Callable = str.casefold  # one form for each character, so 懷石 is 懐石
 
     def category(self, token):
-        if cuisine_id(token) in LABELLED_AS.get(self.requested, ()):
+        # The asked cuisine's own names come before the food catalog, which files 海鮮蓋飯 under a wider dish.
+        if cuisine_id(token) == self.requested or {token, cuisine_id(token)} & LABELLED_AS.get(self.requested, frozenset()):
             return self.requested
         known = self.aliases.get(" ".join(unicodedata.normalize("NFKC", token).casefold().split()))
         if known:
             return known
-        if cuisine_id(token) == self.requested:
-            return self.requested
         if self.requested in self.aliases.values():
             return None
         # The food catalog has no entry for some offered cuisines, such as izakaya and gyutan.
@@ -64,13 +63,17 @@ class FoodIntent:
                     and not (row.get("dish_listed") or row.get("word_listed") or self.named(row)))
 
     def nearness(self, row):
-        """0 for the asked cuisine, 1 for a near one, 2 for anything else.
+        """0 for the asked cuisine, 1 for a near one, 2 for anything else. `word_listed`: a platform's own
+        search or category page settled the kind, whatever wide label it prints.
 
         Near is the wider kind it belongs to, or a restaurant that is also the asked bar or cafe."""
         if self.matches(row):
             return int(self.on_the_side(row))
         wider, tokens = WIDER.get(self.requested), _genre_tokens(row)
-        return 1 if wider and tokens and cuisine_id(tokens[0]) == wider else 2
+        main = cuisine_id(tokens[0]) if tokens else None
+        # The platform lists it under the asked dish. That says little of an izakaya, which serves everything.
+        serves = row.get("genre_listed") and main != "izakaya"
+        return 1 if serves or (wider and main == wider) else 2
 
     def probe(self, prefer_local=False):
         choices = []

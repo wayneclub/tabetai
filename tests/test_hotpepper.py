@@ -13,6 +13,7 @@ from tabetai import cli
 from tabetai.application.search import availability
 from tabetai.application.dietary import dishes
 from tabetai.domain.ranking import _pick_course
+from tabetai.domain.regional import FoodIntent
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import hotpepper
 
@@ -176,6 +177,19 @@ class CombinedListingTest(unittest.TestCase):
         rows, last = catalog.listing_page(SearchQuery(area="梅田"), 1)
         self.assertEqual([(r["name"], r["area_genre"]) for r in rows], [("架空亭", "お初天神 / 和食")])
         self.assertEqual((last, asked), (1, ["https://www.hotpepper.jp/SA23/Y300/net1/"]))
+
+    def test_the_page_of_a_kind_settles_it_and_the_page_of_a_dish_does_not(self):
+        def listed(genre, label):
+            page = f'<p class="parentGenreName">{label}｜お初天神</p><a href="/strJ000000001/">架空亭</a>'
+            catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: page)
+            return catalog.listing_page(SearchQuery(area="梅田", genre=genre), 1)[0][0]
+
+        self.assertTrue(listed("sushi", "和食")["word_listed"])
+        self.assertNotIn("word_listed", listed("sushi", "居酒屋"))
+        tempura = listed("tempura", "和食")  # a page of places that serve it
+        self.assertNotIn("word_listed", tempura)
+        intent = FoodIntent("tempura", {}, {}, {})
+        self.assertEqual([intent.nearness(r) for r in (tempura, listed("tempura", "居酒屋"))], [1, 2])
 
     def test_a_list_without_a_page_count_is_one_page(self):
         catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: WEB_SEARCH_HTML)
