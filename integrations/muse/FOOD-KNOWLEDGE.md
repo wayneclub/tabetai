@@ -81,7 +81,7 @@ Fruit is a real recommendation in Japan — department-store fruit, fruit parlor
 
 ## Weather / season / occasion recommendations
 
-**Weather:** use it only if the user or the chat already gave it, in one short phrase: cold (<10°C) → oden/shabu/sukiyaki/yakiniku/nabe/ramen; mild (10–20°C) → anything, seasonal picks; hot (>25°C) → cold soba/somen/sushi/kakigori; rain → close to the station, indoor. Otherwise go by the season. Never invent a temperature.
+**Weather:** cold (<10°C) → oden/shabu/sukiyaki/yakiniku/nabe/ramen; mild (10–20°C) → anything, seasonal picks; hot (>25°C) → cold soba/somen/sushi/kakigori; rain → close to the station, indoor. Without a forecast, go by the season.
 
 
 

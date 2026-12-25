@@ -59,7 +59,15 @@ Read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 - Its facts cover a whole region or month. Suggest only what fits the user's own place and date.
 - `tabelog.py food guide --topic light` prints one section, here for "too oily". Every answer lists the `topics`.
   More on time, weather and queues is in the topics `Meal-time`, `Humidity` and `Walk-in`.
-- Use the weather only if the user or this chat already gave it. Otherwise go by the month, and never invent a temperature.
+
+## Weather
+
+- Look it up once, for the place and date of the meal, when the user has no cuisine yet and the date is within a week.
+  Use a weather tool, or one web search if there is none. Send only the city and the date.
+- Do it at the same time as `food guide`. If it fails or is slow, go by the month. Do not try again.
+- Skip it when the cuisine is known, the date is later or missing, or the chat already gave the weather.
+- Let it choose the row under "Wishes", and mention it in a few words: 「明天札幌零下，先喝口熱湯」.
+  Never invent a temperature. For a later date say what the month is usually like, not a forecast.
 
 ## Theme parks
 

@@ -39,3 +39,8 @@ class WishTest(TestCase):
 
     def test_the_page_stays_short(self):
         self.assertLess(len(PAGE.encode()), 7_000)
+
+    def test_the_weather_is_one_quick_lookup(self):
+        weather = " ".join(section("Weather").split())
+        for limit in ("Look it up once", "no cuisine yet", "within a week", "Do not try again", "Skip it when the cuisine is known"):
+            self.assertIn(limit, weather)
