@@ -27,6 +27,9 @@ class AccessTemplateTest(unittest.TestCase):
         self.assertIn("mt_line_name", kinds)
         self.assertIn("simplified_chars", kinds)
 
+    def test_a_side_is_not_a_noodle(self):
+        self.assertEqual(tr.render_access("銀座方面出口正面", "zh-TW"), "銀座方面出口正面")
+
     def test_parse_structure(self):
         p = tr.parse_access(
             "・從東京地鐵丸之內線/銀座線/日比谷線「銀座」站（A5出口）步行6分鐘"

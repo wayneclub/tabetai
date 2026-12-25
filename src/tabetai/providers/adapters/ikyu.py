@@ -710,10 +710,25 @@ def _decode_turbo_stream(raw):
     return dec(0)
 
 
+_GATE_WALK = re.compile(r"「?([^\s「」（()）]{0,10}口)」?(?:改札)?\s*(?:より|から)?\s*徒歩\s*約?\s*(\d+)\s*分")
+
+
+def _station_access(line, station, note):
+    """One way in, with the 線 and 駅 that the site adds itself: JR 名古屋駅（広小路口）徒歩4分."""
+    station = re.sub(r"[（(][^）)]*[）)]$", "", station).removesuffix("駅") + "駅"
+    if line and not re.search(r"(?:線|JR|ＪＲ|新幹線|鉄道|メトロ|バス)$", line):
+        line += "線"
+    if gate := _GATE_WALK.fullmatch(note):
+        name = "" if gate[1] in ("口", "出口") else f"（{gate[1]}）"
+        return f"{line} {station}{name}徒歩{int(gate[2])}分".strip()
+    return " ".join(part for part in (line, station, note) if part)
+
+
 def _format_accesses(accesses) -> str | None:
+    """One line for each station. Driving directions stay only when no station is given."""
     if not isinstance(accesses, list):
         return None
-    parts = []
+    parts, stations = [], []
     for item in accesses:
         if not isinstance(item, dict):
             continue
@@ -722,10 +737,11 @@ def _format_accesses(accesses) -> str | None:
             _clean(item.get("station")),
             _clean(item.get("note")),
         ]
-        line = " ".join(s for s in segs if s)
-        if line:
+        if segs[1] and not re.search(r"[\s「」、。]", segs[1]):
+            stations.append(_station_access(*segs))
+        elif line := " ".join(s for s in segs if s):
             parts.append(line)
-    return " / ".join(parts) or None
+    return "\n".join(stations or parts) or None
 
 
 def _parse_route_menu(menus) -> list[dict]:

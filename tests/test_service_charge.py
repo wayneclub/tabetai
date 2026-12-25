@@ -4,7 +4,7 @@ from argparse import Namespace
 from unittest import TestCase
 
 from tabetai.domain.signals import _service_charge
-from tabetai.presentation.muse.common import _service_charge_text
+from tabetai.presentation.muse.common import _service_charge_note, _service_charge_text
 from tabetai.providers.adapters.ikyu import _charge_note
 
 
@@ -44,6 +44,13 @@ class ServiceChargeTest(TestCase):
     def test_the_card_says_when_a_charge_is_not_for_everyone(self):
         found = _service_charge({"service_charge_note": "サービス料：夜のみ：10％ チャージ：なし"})
         self.assertEqual(_service_charge_text(Namespace(lang="en"), found), "10% (in some cases)")
+
+    def test_a_note_names_each_charge_once(self):
+        for note, expected in (("サービス料：10％ チャージ：なし", "服務費 10%"),
+                               ("サービス料：なし チャージ：お通し代539円（税込）", "小菜費 ¥539"),
+                               ("サービス料：10％ チャージ：550円", "服務費 10%；席料 ¥550")):
+            found = _service_charge({"service_charge_note": note})
+            self.assertEqual(_service_charge_note(Namespace(lang="zh-TW"), found), expected)
 
     def test_both_ikyu_sources_give_the_same_note(self):
         self.assertEqual(_charge_note("10％", "なし"), "サービス料：10％ チャージ：なし")

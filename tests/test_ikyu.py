@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai import cli
 from tabetai.application.search import availability
 from tabetai.application.integration.combined import OtherSources
+from tabetai.localization.access import render_access
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import ikyu
 
@@ -112,6 +113,24 @@ class IkyuFullCatalogTest(unittest.TestCase):
         self.assertEqual(info["courses"][0]["name"], "季節の懐石コース")
         self.assertEqual(info["courses"][0]["price_num"], 15000)
         self.assertEqual(len(info["seat_only_plans"]), 1)
+
+    def test_access_names_the_line_and_station_as_the_site_does(self):
+        def read(lang, *items):
+            text = ikyu._format_accesses([dict(zip(("line", "station", "note"), item)) for item in items])
+            return render_access(text, lang)
+
+        gate, metro = ("JR", "名古屋", "広小路口 徒歩4分"), ("地下鉄東山", "伏見", "徒歩11分")
+        self.assertEqual(read("ja", gate, metro), "JR名古屋駅（広小路口）から徒歩4分；地下鉄東山線伏見駅から徒歩11分")
+        self.assertEqual(read("zh-TW", gate), "JR名古屋站（広小路口）步行4分鐘")
+        self.assertEqual(read("en", ("東京メトロ銀座", "京橋(東京都)", "出口７から徒歩5分")),
+                         "京橋 Station (東京メトロ銀座線), 5 min walk")
+        # A station without a walking time keeps its own words, and never joins the next one.
+        self.assertEqual(read("en", ("JR", "名古屋", "駅直結"), metro),
+                         "JR 名古屋駅 駅直結; 伏見 Station (地下鉄東山線), 11 min walk")
+        # Driving directions matter only when no station is given.
+        car = ("お車の場合 梅田から約15分", None, None)
+        self.assertEqual(read("en", metro, car), "伏見 Station (地下鉄東山線), 11 min walk")
+        self.assertEqual(read("ja", car), "お車の場合 梅田から約15分")
 
     def test_a_hotels_own_links_are_not_part_of_the_name_or_address(self):
         def read(name, address):

@@ -21,7 +21,7 @@ from tabetai.presentation.muse.common import (
     _esc,
     _markup_summary,
     _reviews_plus,
-    _service_charge_text,
+    _service_charge_note, _service_charge_text,
     _station_walk_html,
     _tel_html,
     _no_booking_text,
@@ -128,7 +128,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         elif _vw["level"] == "present": note_parts.append(_t(args, "avoid_present", food=_food_label(args, _vw["food"], _vw["label"])))
     _svc_charge = _service_charge(info, course)
     if _svc_charge["has_service_charge"]:
-        note_parts.append(_t(args, "service_charge") + " " + _service_charge_text(args, _svc_charge))
+        note_parts.append(_service_charge_note(args, _svc_charge))
     _pay = _payment_info(info, getattr(args, "genre", None), r.get("name"))
     # Cash warning lives in the red Payment info row + final confirmation,
     # never in the recommended-set note.

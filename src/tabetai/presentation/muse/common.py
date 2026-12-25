@@ -81,6 +81,14 @@ def _access_walk(args, access):
     return access.strip()
 
 
+def _service_charge_note(args, svc):
+    """The same text on its own, where no row label says what it is."""
+    text = _service_charge_text(args, svc)
+    label = _t(args, "service_charge")
+    named = any(it["type"] != "service" for it in svc["items"]) or len(svc["items"]) > 1
+    return text if named else f"{label} {text}"
+
+
 def _service_charge_text(args, svc):
     """Card info-row text: percent/amount note; explicit none shows "none";
     unobtainable shows confirm-at-booking."""

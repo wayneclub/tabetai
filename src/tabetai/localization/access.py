@@ -20,7 +20,7 @@ _S2T = str.maketrans({
     "风": "風", "气": "氣", "电": "電", "话": "話", "号": "號", "场": "場",
     "区": "區", "县": "縣", "岛": "島", "湾": "灣", "宫": "宮", "馆": "館",
     "厅": "廳", "楼": "樓", "层": "層", "间": "間", "点": "點", "钟": "鐘",
-    "饭": "飯", "面": "麵", "汤": "湯", "烧": "燒", "鸡": "雞", "鱼": "魚",
+    "饭": "飯", "汤": "湯", "烧": "燒", "鸡": "雞", "鱼": "魚",
     "虾": "蝦", "贝": "貝", "猪": "豬", "鸭": "鴨", "盐": "鹽", "酱": "醬",
     "价": "價", "万": "萬", "圆": "圓", "总": "總", "无": "無", "现": "現",
     "实": "實", "应": "應", "该": "該", "还": "還", "进": "進", "远": "遠",
@@ -46,6 +46,10 @@ def parse_access(text):
     are kept verbatim (only script conversion)."""
     if not text:
         return None
+    if "\n" in str(text):  # one way in per line, so a line without a walk cannot join the next
+        found = [p for p in map(parse_access, str(text).splitlines()) if p]
+        return {"segments": [s for p in found for s in p["segments"]],
+                "distance_m": next((p["distance_m"] for p in found if p["distance_m"]), None)} if found else None
     src = to_traditional(str(text)).strip()
     distance = None
     m = _DIST_RE.search(src)
@@ -121,6 +125,9 @@ def render_access(text, lang):
     safety net, applied after rendering."""
     if not text:
         return text
+    if "\n" in str(text):
+        return ("；" if lang in ("zh-TW", "zh-CN", "ja") else "; ").join(
+            render_access(line, lang) for line in str(text).splitlines())
     parsed = parse_access(text)
     if not parsed:
         out = to_traditional(str(text)) if lang == "zh-TW" else str(text)
