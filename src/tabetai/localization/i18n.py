@@ -145,6 +145,12 @@ def _translate_dish(name, lang):
     return out or name
 
 
+def _japanese_prose(text):
+    """Whole sentences in Japanese. Chinese reviews quote Japanese names, so a little hiragana is not enough."""
+    letters = len(re.findall(r"[^\W\d_]", text))
+    return len(re.findall(r"[ぁ-ゖ]", text)) * 4 >= letters > 0
+
+
 def _translate_text(text, lang):
     """Translate descriptive prose (review summary, compare reason, review
     excerpt) with the same fixed dictionary. Agent-written summaries and
@@ -152,8 +158,11 @@ def _translate_text(text, lang):
     Chinese text (煮干湯頭, 自家製細麵, 中華麵, 和え玉); those are not
     Chinese and must not reach the card — 煮干 becomes 小魚乾, 自家製
     becomes 自製. Prose-safe: no name-only trimming, **good** / !!caution!!
-    markup is preserved. Restaurant names are never passed through here."""
-    if not text or lang == "ja": return text
+    markup is preserved. Restaurant names are never passed through here.
+
+    Japanese sentences stay as written: swapping words inside them turns
+    丁寧かつ上質 into 丁寧Cutlet上質, which nobody can read."""
+    if not text or lang == "ja" or _japanese_prose(text): return text
     out = text
     for ja, tr in sorted(DISH_I18N.get(lang or DEFAULT_LANG, []),
                          key=lambda e: len(e[0]), reverse=True):

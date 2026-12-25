@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tabetai.localization import translate as tr
-from tabetai.localization.i18n import GLOSSARY, _translate_dish
+from tabetai.localization.i18n import GLOSSARY, _translate_dish, _translate_text
 
 
 class AccessTemplateTest(unittest.TestCase):
@@ -124,6 +124,17 @@ class GlossaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewTextTest(unittest.TestCase):
+    def test_a_japanese_review_is_shown_as_written(self):
+        for text in ("一品一品、丁寧かつ上質なお料理でした。", "自分たちで焼くスタイルでしたが、美味しかったです。"):
+            for lang in ("zh-TW", "zh-CN", "en", "ko"):
+                self.assertEqual(_translate_text(text, lang), text)
+
+    def test_japanese_words_left_in_a_chinese_review_are_still_translated(self):
+        self.assertEqual(_translate_text("煮干湯頭很香，名店「にくの匠」的自家製細麵也好吃", "zh-TW"),
+                         "小魚乾湯頭很香，名店「にくの匠」的自製細麵也好吃")
 
 
 class LabelFilterTest(unittest.TestCase):

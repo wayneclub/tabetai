@@ -78,7 +78,7 @@ In this order:
 3. **Meta**: station, walking icon with minutes (80m a minute, red over 20), reviews rounded
    down to hundreds with "+". A budget goes here when there is no menu item.
 4. **Summary** (摘要 / Summary / 要約 / 요약): one or two sentences, then pills with
-   strengths first and cautions last. Tap to open the original excerpts. A strength
+   strengths first and cautions last. Tap to open the original excerpts; Japanese ones stay as written. A strength
    has the yellow marker, a weakness is red.
 5. **Recommended** (推薦 / Recommended / おすすめ / 추천): course in green, price, a
    note and short tags. The course is reference only, because booking is seat-only by default.
