@@ -46,8 +46,8 @@ class SettleTest(TestCase):
         self.assertEqual(settle("izakaya", "親子丼")[0], "izakaya")
 
     def test_an_unlisted_dish_is_still_searched(self):
-        self.assertEqual(settle("鴨肉拉麵"), ("ramen", ("鴨肉拉麵",)))
-        self.assertEqual(settle("chinese", "怪味雞絲"), ("chinese", ("怪味雞絲",)))
+        self.assertEqual(settle("鴨肉拉麵"), ("ramen", ("鴨肉ラーメン", "鴨肉拉麵")))
+        self.assertEqual(settle("chinese", "怪味雞絲"), ("chinese", ("怪味鶏絲", "怪味雞絲")))
 
     def test_a_dish_without_a_known_cuisine_says_what_to_do(self):
         with self.assertRaises(ValueError) as caught:
@@ -153,6 +153,14 @@ class SpellingTest(TestCase):
         self.assertEqual(listed_as({"name": "壽限無 擔擔麵 上野店"}, ("担々麺",)), "name")
 
 
+    def test_a_place_before_a_cuisine_gives_the_japanese_name(self):
+        for typed, cuisine, japanese in (("鹿兒島拉麵", "ramen", "鹿児島ラーメン"), ("橫手炒麵", "yakisoba", "横手焼きそば"),
+                                         ("月島文字燒", "monjayaki", "月島もんじゃ焼き"), ("神戶牛", "yakiniku", "神戸牛"),
+                                         ("鰻魚飯三吃", "unagi", "ひつまぶし"), ("越前蟹", "crab", "越前蟹")):
+            found, names = dish.settle(None, typed)
+            self.assertEqual((found, names[0]), (cuisine, japanese))
+
+
 class PlatformDishTest(TestCase):
     def test_hot_pepper_reads_its_own_dish_page(self):
         asked = []
@@ -247,6 +255,25 @@ class PlatformDishTest(TestCase):
 
 
 class OrderTest(TestCase):
+    def test_a_better_rated_place_of_another_cuisine_only_fills_up(self):
+        case = test_combined.WholeRunTest()
+        self.addCleanup(case.doCleanups)
+        rows = [{**test_combined.row("tablecheck", f"とんかつ{i}", test_combined.HERE), "area_genre": "上野 / とんかつ"} for i in range(2)]
+        with TemporaryDirectory() as tmp:  # Tabelog's invented places are all ramen
+            _, _, root = case.go(tmp, "a", case.Other(rows), "--genre", "tonkatsu")
+            asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
+        self.assertEqual([c.get("provider") == "tablecheck" for c in asked[:3]], [True, True, False])
+
+    def test_a_specialist_leads_and_another_cuisine_waits(self):
+        case = test_combined.WholeRunTest()
+        self.addCleanup(case.doCleanups)
+        rows = [{**test_combined.row("tablecheck", name, test_combined.HERE), "area_genre": f"上野 / {label}", "dish_listed": True}
+                for name, label in (("居酒屋A", "居酒屋"), ("居酒屋B", "居酒屋"), ("焼鳥C", "焼鳥"))]
+        with TemporaryDirectory() as tmp:
+            _, _, root = case.go(tmp, "a", case.Other(rows), "--dish", "親子丼")
+            asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
+        self.assertEqual(asked[0]["name"], "焼鳥C")
+
     def test_a_cuisine_without_label_rules_still_puts_its_own_places_first(self):
         case = test_combined.WholeRunTest()
         self.addCleanup(case.doCleanups)

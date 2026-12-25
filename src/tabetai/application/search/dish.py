@@ -6,8 +6,8 @@ import unicodedata
 from tabetai.domain.cuisines import BROAD, CUISINES, cuisine_id
 from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
-from tabetai.storage.food_catalog import cuisine_endings, names_of
-from tabetai.storage.food_index import fold
+from tabetai.storage.food_catalog import cuisine_endings, food_catalog, names_of
+from tabetai.storage.food_index import fold, japanese_form
 
 _SITE_CODE = re.compile(r"[A-Z]{2}\d{2,6}")
 
@@ -30,12 +30,33 @@ def _served_as(names):
     return next((key for name in map(_plain, names) for ending, key in _endings() if name.endswith(ending)), None)
 
 
+@lru_cache(maxsize=1)
+def _cuisine_words():
+    words = {**food_catalog()[1], **{word: key for key, names in CUISINES.items() for word in names}}
+    words["炒麵"] = "yakisoba"  # alone it is also the Chinese dish
+    return {fold(name): key for name, key in words.items()
+            if len(name) > 1 and not name.isascii() and key in CUISINES and key not in BROAD}
+
+
+def _local_version(typed):
+    """(cuisine, Japanese name) of an unlisted dish that is a place and a cuisine: 鹿兒島拉麵 is 鹿児島ラーメン."""
+    text = fold(typed)
+    start = next((i for i in range(1, len(text) - 1) if text[i:] in _cuisine_words()), None)
+    if start is None or not re.fullmatch("[一-鿿]+", text[:start]):
+        return None, japanese_form(typed)
+    cuisine = _cuisine_words()[text[start:]]
+    return cuisine, japanese_form(text[:start]) + CUISINES[cuisine][0]
+
+
 def find_dish(term):
     """(cuisine or None, names) of a dish, the Japanese name first. An unlisted dish keeps its own word."""
     typed = term.strip()
     names, japanese = names_of(typed)
+    if not names:
+        cuisine, name = _local_version(typed)
+        return cuisine or _served_as([name]), list(dict.fromkeys((name, typed)))
     # Endings are Japanese. A translation can end the same way by chance: 瑞士薯餅 is no 餅.
-    return _served_as(names[:japanese] or [typed]), list(dict.fromkeys((*names, typed)))
+    return _served_as(names[:japanese]), list(dict.fromkeys((*names, typed)))
 
 
 def settle(genre, dish=None):

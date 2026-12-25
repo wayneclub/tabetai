@@ -45,6 +45,7 @@ from .reading import Reader
 
 
 DISH_FIRST = 3  # places of other platforms that lead because they serve the asked dish
+NO_DISH = 2  # below places that serve the asked dish: 0 of the asked cuisine, 1 of another
 SLOT_PROBES = 2  # places elsewhere whose requested time is checked before the final order
 
 
@@ -377,9 +378,10 @@ def discover(run: Run):
             return rows
 
         def tier(r):
-            # A cuisine without label rules matches every row. The host flow has settled each label by then.
-            other = not cuisine_match(r) or (combined and r.get("category_unclear", False))
-            return plan.budget_rank(r), not r.get("dish_first"), other, bool(args.date and not matches_slot(r))
+            # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
+            # its mark. The host flow has settled each label by then.
+            other = not cuisine_match(r) or bool(r.get("regional_dish")) or (combined and r.get("category_unclear", False))
+            return plan.budget_rank(r), r.get("dish_rank", NO_DISH), other, bool(args.date and not matches_slot(r))
 
         def gathered():
             """Everything that competes with the lists that have arrived, and the prices to compare."""
@@ -391,9 +393,12 @@ def discover(run: Run):
                 and (combined or not args.genre or cuisine_match(r))
             ]
             serving = [r for r in extra if listed_as(r, getattr(args, "dish", None) or ())]
-            # A site files many izakaya under a dish. A few lead, places of the asked cuisine before others.
-            for i, r in enumerate(sorted(serving, key=lambda r: not (direction and direction.matches({**r, "dish_listed": False})))):
-                r["dish_listed"], r["dish_first"] = True, i < DISH_FIRST
+            for r in serving:
+                r["dish_rank"] = 0 if direction and direction.matches({**r, "dish_listed": False}) else 1
+                r["dish_listed"] = True
+            # A site files many izakaya under a dish. A few lead, after places of the asked cuisine.
+            for r in sorted(serving, key=lambda r: r["dish_rank"])[DISH_FIRST:]:
+                r["dish_rank"] = NO_DISH
             if combined:
                 # The same label settles the cuisine on every platform.
                 for r in extra:
@@ -489,7 +494,7 @@ def discover(run: Run):
                     primary, options = (
                         [r for r in rows if not built_around(r, args)] for rows in (primary, options)
                     )
-                pool = sorted(likely_rows(primary, options), key=lambda r: (plan.budget_rank(r), not r.get("dish_first")))
+                pool = sorted(likely_rows(primary, options), key=lambda r: (plan.budget_rank(r), r.get("dish_rank", NO_DISH)))
                 for row in pool:
                     if plan.over_budget(row):
                         row["over_budget"] = True

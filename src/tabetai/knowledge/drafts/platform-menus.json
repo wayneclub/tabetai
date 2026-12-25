@@ -8631,7 +8631,10 @@
     "en": [
      "Kurobuta"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "黑豬肉",
+     "鹿兒島黑豬"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -10159,7 +10162,9 @@
     "en": [
      "Umeboshi"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "梅乾"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -12404,7 +12409,11 @@
     "en": [
      "Sobameshi"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "蕎飯",
+     "蕎麥飯",
+     "炒麵飯"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -13887,12 +13896,18 @@
    },
    "aliases": {
     "ja": [
-     "てこね寿し"
+     "てこね寿し",
+     "手こね寿司",
+     "てこねずし"
     ],
     "en": [
      "Tekone-zushi"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "手捏壽司",
+     "伊勢手捏壽司",
+     "手拌壽司"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -13915,7 +13930,8 @@
      "Funazushi"
     ],
     "zh-TW": [
-     "鮒壽司"
+     "鮒壽司",
+     "鯽魚壽司"
     ],
     "zh-CN": [
      "鲋寿司"
@@ -14324,7 +14340,11 @@
     ],
     "en": [],
     "zh-TW": [
-     "活墨魚生魚片"
+     "活墨魚生魚片",
+     "活花枝",
+     "呼子花枝",
+     "呼子烏賊",
+     "活烏賊"
     ],
     "zh-CN": [
      "活墨鱼刺身",
@@ -14463,7 +14483,10 @@
     ],
     "en": [],
     "zh-TW": [
-     "炭烤土雞"
+     "炭烤土雞",
+     "雞炭火燒",
+     "宮崎炭火烤雞",
+     "炭火地雞"
     ],
     "zh-CN": [
      "炭烤土鸡"
@@ -25916,7 +25939,10 @@
      "黒豚バラ"
     ],
     "en": [],
-    "zh-TW": [],
+    "zh-TW": [
+     "阿古豬",
+     "品牌豬"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -26833,7 +26859,9 @@
     "en": [
      "Shirokuma"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "白熊冰"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -29919,7 +29947,10 @@
      "角煮まん"
     ],
     "en": [],
-    "zh-TW": [],
+    "zh-TW": [
+     "角煮包",
+     "長崎角煮包"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -30602,7 +30633,10 @@
     "en": [
      "Nikusui"
     ],
-    "zh-TW": [],
+    "zh-TW": [
+     "肉吸",
+     "牛肉湯豆腐"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -42588,7 +42622,9 @@
      "富山ブラックラーメン"
     ],
     "en": [],
-    "zh-TW": [],
+    "zh-TW": [
+     "富山黑醬油拉麵"
+    ],
     "zh-CN": [],
     "ko": []
    }
@@ -43189,6 +43225,173 @@
     "zh-CN": [],
     "ko": []
    }
+  },
+  "dish_variant:ika_somen": {
+   "labels": {
+    "ja": "いかそうめん",
+    "en": "Squid somen",
+    "zh-TW": "花枝素麵",
+    "zh-CN": "墨鱼素面",
+    "ko": "오징어 소면"
+   },
+   "aliases": {
+    "ja": [
+     "イカそうめん",
+     "イカソーメン"
+    ],
+    "en": [],
+    "zh-TW": [
+     "烏賊素麵",
+     "透抽素麵"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:hinai_jidori": {
+   "labels": {
+    "ja": "比内地鶏",
+    "en": "Hinai jidori chicken",
+    "zh-TW": "比內地雞",
+    "zh-CN": "比内地鸡",
+    "ko": "히나이 토종닭"
+   },
+   "aliases": {
+    "ja": [
+     "比内地鶏料理"
+    ],
+    "en": [],
+    "zh-TW": [
+     "秋田比內地雞"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:akaushi_don": {
+   "labels": {
+    "ja": "あか牛丼",
+    "en": "Aso red beef bowl",
+    "zh-TW": "赤牛丼",
+    "zh-CN": "赤牛盖饭",
+    "ko": "아카우시동"
+   },
+   "aliases": {
+    "ja": [
+     "赤牛丼"
+    ],
+    "en": [],
+    "zh-TW": [
+     "阿蘇赤牛丼",
+     "赤牛蓋飯"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:akaushi": {
+   "labels": {
+    "ja": "あか牛",
+    "en": "Aso red beef",
+    "zh-TW": "阿蘇赤牛",
+    "zh-CN": "阿苏赤牛",
+    "ko": "아카우시"
+   },
+   "aliases": {
+    "ja": [
+     "赤牛",
+     "阿蘇あか牛"
+    ],
+    "en": [],
+    "zh-TW": [
+     "赤牛"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:seki_saba": {
+   "labels": {
+    "ja": "関さば",
+    "en": "Seki mackerel",
+    "zh-TW": "關鯖",
+    "zh-CN": "关鲭",
+    "ko": "세키 고등어"
+   },
+   "aliases": {
+    "ja": [
+     "関サバ"
+    ],
+    "en": [],
+    "zh-TW": [
+     "關鯖魚"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:jigoku_mushi": {
+   "labels": {
+    "ja": "地獄蒸し",
+    "en": "Hell-steamed dishes",
+    "zh-TW": "地獄蒸",
+    "zh-CN": "地狱蒸",
+    "ko": "지옥찜"
+   },
+   "aliases": {
+    "ja": [
+     "地獄蒸し料理"
+    ],
+    "en": [],
+    "zh-TW": [
+     "溫泉蒸料理",
+     "別府地獄蒸"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:karamen": {
+   "labels": {
+    "ja": "辛麺",
+    "en": "Miyazaki spicy noodles",
+    "zh-TW": "辣麵",
+    "zh-CN": "辣面",
+    "ko": "가라멘"
+   },
+   "aliases": {
+    "ja": [
+     "宮崎辛麺",
+     "元祖辛麺"
+    ],
+    "en": [],
+    "zh-TW": [
+     "宮崎辣麵"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
+  },
+  "dish_variant:beniimo_tart": {
+   "labels": {
+    "ja": "紅芋タルト",
+    "en": "Purple sweet potato tart",
+    "zh-TW": "紅芋塔",
+    "zh-CN": "红芋塔",
+    "ko": "자색고구마 타르트"
+   },
+   "aliases": {
+    "ja": [
+     "紅いもタルト"
+    ],
+    "en": [],
+    "zh-TW": [
+     "紫薯塔",
+     "沖繩紅芋塔"
+    ],
+    "zh-CN": [],
+    "ko": []
+   }
   }
  },
  "extra_names": {
@@ -43740,7 +43943,8 @@
     "からしれんこん"
    ],
    "zh-TW": [
-    "芥末蓮藕"
+    "芥末蓮藕",
+    "辣味蓮藕"
    ],
    "en": [
     "Karashi renkon"
@@ -44163,6 +44367,10 @@
   "dish_family:kiritanpo": {
    "ja": [
     "きりたんぽ"
+   ],
+   "zh-TW": [
+    "烤米棒鍋",
+    "米棒鍋"
    ]
   },
   "dish_family:champon": {
@@ -44171,6 +44379,10 @@
    ],
    "ko": [
     "짬뽕"
+   ],
+   "zh-TW": [
+    "長崎什錦麵",
+    "長崎強棒麵"
    ]
   },
   "dish_family:kushikatsu": {
@@ -44428,6 +44640,10 @@
     "広島焼き",
     "広島焼",
     "肉玉そば"
+   ],
+   "zh-TW": [
+    "廣島風大阪燒",
+    "廣島大阪燒"
    ]
   },
   "dish_family:kani_ryori": {
@@ -44483,6 +44699,9 @@
     "カツオのたたき",
     "カツオのタタキ",
     "鰹たたき"
+   ],
+   "zh-TW": [
+    "鰹魚半敲燒"
    ]
   },
   "dish_family:satsuma_age": {
@@ -44513,7 +44732,8 @@
     "若鶏の唐揚げ"
    ],
    "zh-TW": [
-    "唐揚雞"
+    "唐揚雞",
+    "炸雞塊"
    ]
   },
   "dish_variant:toriten": {
@@ -44522,6 +44742,10 @@
     "鳥天",
     "とりてん",
     "かしわ天"
+   ],
+   "zh-TW": [
+    "炸雞天",
+    "大分雞天"
    ]
   },
   "dish_family:monjayaki": {
@@ -44546,7 +44770,6 @@
   },
   "dish_family:ika_dish": {
    "ja": [
-    "イカそうめん",
     "いか刺身",
     "イカの刺身"
    ]
@@ -44765,6 +44988,11 @@
     "ゴーヤチャンプル",
     "ゴーヤチャンプルー",
     "ゴーヤーチャンプル"
+   ],
+   "zh-TW": [
+    "苦瓜炒蛋",
+    "山苦瓜炒什錦",
+    "沖繩炒苦瓜"
    ]
   },
   "ingredient:tai": {
@@ -44833,6 +45061,11 @@
    "ja": [
     "らふてぃ",
     "らふてぃー"
+   ],
+   "zh-TW": [
+    "沖繩東坡肉",
+    "沖繩滷肉",
+    "沖繩紅燒肉"
    ]
   },
   "dish_variant:tokoroten": {
@@ -44925,6 +45158,10 @@
   "ingredient:yuba": {
    "ja": [
     "ゆば"
+   ],
+   "zh-TW": [
+    "豆皮",
+    "京都豆皮"
    ]
   },
   "dish_family:chawanmushi": {
@@ -44935,6 +45172,10 @@
   "dish_variant:kishimen": {
    "ja": [
     "きし麺"
+   ],
+   "zh-TW": [
+    "扁麵",
+    "扁烏龍麵"
    ]
   },
   "dish_variant:nabeyaki_udon": {
@@ -45127,6 +45368,109 @@
   "dish_variant:ankake_spa": {
    "ja": [
     "あんかけスパゲッティ"
+   ],
+   "zh-TW": [
+    "餡掛義大利麵",
+    "勾芡義大利麵",
+    "名古屋義大利麵"
+   ]
+  },
+  "dish_variant:butadon": {
+   "zh-TW": [
+    "豬肉蓋飯",
+    "帶廣豬丼",
+    "帶廣豬肉蓋飯"
+   ]
+  },
+  "dish_family:wanko_soba": {
+   "zh-TW": [
+    "椀子蕎麥麵"
+   ]
+  },
+  "dish_variant:zunda_mochi": {
+   "zh-TW": [
+    "毛豆麻糬"
+   ]
+  },
+  "dish_variant:miso_nikomi_udon": {
+   "zh-TW": [
+    "味噌烏龍麵",
+    "味噌煮烏龍麵"
+   ]
+  },
+  "dish_variant:tenmusu": {
+   "zh-TW": [
+    "天婦羅飯糰",
+    "炸蝦飯糰"
+   ]
+  },
+  "dish_variant:sauce_katsudon": {
+   "zh-TW": [
+    "醬汁豬排飯"
+   ]
+  },
+  "dish_family:obanzai": {
+   "zh-TW": [
+    "京都家庭料理"
+   ]
+  },
+  "dish_variant:ikayaki": {
+   "zh-TW": [
+    "花枝燒",
+    "大阪花枝燒"
+   ]
+  },
+  "dish_variant:gyukotsu_ramen": {
+   "zh-TW": [
+    "鳥取牛骨拉麵"
+   ]
+  },
+  "dish_variant:honetsukidori": {
+   "zh-TW": [
+    "骨付雞",
+    "帶骨雞腿",
+    "香川帶骨雞"
+   ]
+  },
+  "dish_variant:hakata_ramen": {
+   "zh-TW": [
+    "長濱拉麵"
+   ]
+  },
+  "dish_variant:mizutaki": {
+   "zh-TW": [
+    "雞肉水炊鍋",
+    "博多水炊鍋"
+   ]
+  },
+  "dish_variant:sara_udon": {
+   "zh-TW": [
+    "皿烏龍麵",
+    "長崎炒麵",
+    "長崎脆麵"
+   ]
+  },
+  "dish_variant:toruko_rice": {
+   "zh-TW": [
+    "土耳其飯"
+   ]
+  },
+  "dish_family:basashi": {
+   "zh-TW": [
+    "馬肉生魚片",
+    "生馬肉"
+   ]
+  },
+  "dish_variant:sata_andagi": {
+   "zh-TW": [
+    "沙翁",
+    "開口笑"
+   ]
+  },
+  "dish_family:hitsumabushi": {
+   "zh-TW": [
+    "鰻魚飯三吃",
+    "三吃鰻魚飯"
    ]
   }
  },

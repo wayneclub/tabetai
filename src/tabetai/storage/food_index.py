@@ -31,8 +31,16 @@ def normalize(text):
 _FORMS = str.maketrans(dict((
     "焼燒 鶏雞 鷄雞 塩鹽 麺麵 麪麵 巻卷 黒黑 団團 鉄鐵 桜櫻 緑綠 醸釀 楽樂 鯵鰺 雑雜 沢澤 専專 広廣 醤醬 懐懷 薬藥 "
     "竜龍 産產 氷冰 実實 弁便 浜濱 縄繩 円圓 糸絲 変變 歯齒 様樣 殻殼 髪髮 児兒 蔵藏 発發 篭籠 仏佛 徳德 蛍螢 滝瀧 "
-    "栄榮 処處 芸藝 坦擔 担擔 臺台 温溫 国國 亀龜 豊豐 満滿 炉爐 黄黃 点點 条條 寿壽 伝傳 関關 恵惠 呉吳 抜拔 裏裡"
+    "栄榮 処處 芸藝 坦擔 担擔 臺台 温溫 国國 亀龜 豊豐 満滿 炉爐 黄黃 点點 条條 寿壽 伝傳 関關 恵惠 呉吳 抜拔 裏裡 横橫 戸戶"
 ).split()))
+
+
+_JAPANESE = {ord(new): old for old, new in ((chr(a), b) for a, b in reversed(_FORMS.items())) if old not in "弁坦臺鷄麪糸"}
+
+
+def japanese_form(text):
+    """The Japanese form of each character: 鹿兒島 is 鹿児島."""
+    return normalize(text).translate(_JAPANESE)
 
 
 def fold(text):

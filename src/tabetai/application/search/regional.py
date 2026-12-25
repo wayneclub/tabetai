@@ -83,7 +83,8 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
                 failures.append(label)
     for row in rows + local:
         if listed_as(row, query.dish):
-            row["dish_listed"] = row["dish_first"] = True
+            row["dish_rank"] = 0 if intent.matches(row) else 1
+            row["dish_listed"] = True
     # Keep direct matches found on any list. Preserve primary slot evidence.
     seen = {(r.get("provider"), r.get("id") or r["url"]) for r in rows}
     for row in local:
