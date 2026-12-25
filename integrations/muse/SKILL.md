@@ -22,11 +22,11 @@ Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿�
 
 ## Speed rules
 
-- Place and cuisine known and nothing to ask? After the waiting line, make call 1 your very next action,
-  with no thinking before it.
-- **The aim is a place the user wants to go to, not a done search.** Call 1 is fast and bookable, so
+- A plain place and cuisine? After the waiting line, make call 1 your very next action,
+  with no thinking before it. Think first when the user said more.
+- **The aim is a place the user wants to go to, not a search.** Call 1 is fast and bookable, so
   it goes first. If its answer would not meet the wish, use the web (`references/errors.md`).
-- Do not double-check ratings, re-rank, or rewrite card HTML.
+- Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
 
@@ -44,7 +44,7 @@ For "nearby" （附近, 近く）, read `references/place.md` first.
 
 **Asking anything else?** Send the question, then at once run
 `tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
-Never wait for or mention it.
+Never mention it.
 
 **Call 1** prints the candidates. Add only the options the user gave
 (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
@@ -61,6 +61,7 @@ For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
 Saved dietary memory is applied by itself. For this chat add
 `--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or
 `--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
+Anything else they said goes in word for word: `--wish "帶爸媽，不要觀光客店"`.
 Dates are Japan time.
 
 **Call 2** sends your decision and prints the finished cards. Follow `task` in the output:
@@ -71,7 +72,6 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-Follow the printed selection order and stopping rule. Use dish evidence when available.
 If `task` says to send at once, make call 2 your very next action, with no thinking or message before it.
 Do not choose again later.
 

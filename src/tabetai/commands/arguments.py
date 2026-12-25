@@ -329,6 +329,11 @@ def add_recommendation(sub):
         help="user preference conditions, comma-separated, order = importance (earlier weighs more): view/vegetarian/ayce/quiet/private_room/non_smoking/counter/date/celebration/child_friendly (aliases in several languages also accepted). Matched adds points, unmatched never subtracts, no hard filter; no-raw is a penalty condition",
     )
     rc.add_argument(
+        "--wish",
+        help="what else the user said that no other option holds, in their own words, e.g. 帶爸媽，不要觀光客店. "
+        "It stays on this machine and is shown with the candidates, so the host weighs it",
+    )
+    rc.add_argument(
         "--no-raw",
         action="store_true",
         help="only when the user does not eat raw food: raw-focused places (sushi/sashimi) are heavily penalized, cooked courses preferred, card flagged; also via --prefer no-raw. Not mentioned = off",

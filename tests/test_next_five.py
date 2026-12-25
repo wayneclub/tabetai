@@ -357,9 +357,23 @@ class SparesTest(PassCase):
         # Nine matches cannot fill ten places, so the host has to look at the rest.
         self.assertNotIn(card_assist.AT_ONCE, task(rows=[
             {**base.row(i), **({} if i < 10 else {"area_genre": "Ueno Station 100m / Dorayaki"})} for i in range(1, 21)]))
+        wished = task(wish="帶爸媽，不要觀光客店")
+        self.assertNotIn(card_assist.AT_ONCE, wished)
+        self.assertNotIn("Do not re-rank", wished)
+        self.assertIn("`wish` is what else the user said", wished)
         skill = (Path(__file__).resolve().parents[1] / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("If `task` says to send at once", skill)
+        self.assertIn("Think first when the user said more", skill)
+        self.assertIn("--wish", skill)
         self.assertIn("make call 1 your very next action", skill)
+
+    def test_the_words_of_the_user_reach_the_choice(self):
+        host = Host(lambda d: [9, *range(9)])
+        self.run_pass(host, wish=" 帶爸媽，\n不要觀光客店 ")
+        self.assertEqual(host.asked["decision"]["wish"], "帶爸媽， 不要觀光客店")
+        plain = Host(lambda d: list(range(d["count"])))
+        self.run_pass(plain)
+        self.assertNotIn("wish", plain.asked["decision"])
 
     def test_unclear_cuisine_is_settled_by_dishes(self):
         rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), name="阿吽", area_genre="湯島站 1m / 担担麵")]
