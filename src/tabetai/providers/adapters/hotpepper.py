@@ -321,6 +321,43 @@ def _course_code(plan_id: str | None) -> str | None:
     return raw if re.fullmatch(r"[A-Za-z0-9]+", raw) else None
 
 
+def parse_selectable_times(payload: str) -> list[str]:
+    """Parse /CSP/psi010/ajaxChangeCalendarDate JSON into selectable HH:MM strings."""
+    try:
+        data = json.loads(payload)
+    except (TypeError, ValueError):
+        return []
+    items = data.get("reserveTimeList") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return []
+    seen: list[str] = []
+    for item in items:
+        if not isinstance(item, dict) or not item.get("value"):
+            continue
+        label = _clean(str(item.get("label") or ""))
+        if re.fullmatch(r"\d{2}:\d{2}", label) and label not in seen:
+            seen.append(label)
+    return seen
+
+
+def _nearby_times(wanted: str, available: list[str], *, window_minutes: int = 60, limit: int = 4) -> list[str]:
+    """Pick up to `limit` valid times near `wanted`, preferring 30-min steps within `window_minutes`."""
+    if not re.fullmatch(r"\d{2}:\d{2}", wanted or ""):
+        return []
+    wh, wm = map(int, wanted.split(":"))
+    target = wh * 60 + wm
+    ranked: list[tuple[tuple[int, int, int], str]] = []
+    for cand in available:
+        if cand == wanted or not re.fullmatch(r"\d{2}:\d{2}", cand):
+            continue
+        ch, cm = map(int, cand.split(":"))
+        diff = (ch * 60 + cm) - target
+        if 0 < abs(diff) <= window_minutes:
+            ranked.append(((abs(diff) % 30 != 0, abs(diff), diff), cand))
+    ranked.sort(key=lambda item: item[0])
+    return sorted(cand for _, cand in ranked[:limit])
+
+
 def parse_course_stock(page: str) -> dict:
     """Parse /CSP/imrCourseCalendar/ajaxCourseFullDateStock HTML for one date, time, and course."""
     instant = 'class="reservationBtn"' in page or "class='reservationBtn'" in page
@@ -425,6 +462,24 @@ def parse_web_search(page: str, *, limit: int = 10) -> list[dict]:
     return rows
 
 
+def parse_reports(page: str) -> list[dict]:
+    """The five guest reviews on one page of a shop's review list, newest first."""
+    found = []
+    for block in page.split('<div class="reportCassette">')[1:]:
+        text = re.search(r'class="reportText">.*?<span class="text">(.*?)</span>', block, re.S)
+        score = re.search(r'class="starRatingValue">\s*([\d.]+)', block)
+        visit = re.search(r"来店日：\s*(20\d\d)/(\d{1,2})", block) or re.search(r'data-report-id="(20\d\d)(\d\d)', block)
+        author = re.search(r"/gourmetnotes/(\w+)/", block)
+        found.append({
+            "title": None,
+            "rating": float(score[1]) if score else None,
+            "visit": f"{visit[1]}/{visit[2]}" if visit else None,
+            "excerpt": _clean(text[1]) if text else "",
+            "author": author[1] if author else None,
+        })
+    return found
+
+
 def parse_web_detail(page: str, url: str) -> dict:
     """Parse restaurant detail from www.hotpepper.jp/strJ.../ HTML."""
     sid = hotpepper_id(url)
@@ -514,6 +569,7 @@ def parse_web_detail(page: str, url: str) -> dict:
             if len(recent) >= 5:
                 break
         info["reviews_recent"] = recent
+        info["reviews_read"] = [{**x, "title": None, "visit": x["date"]} for x in recent[:3]]
         break
 
     if not info["telephone"]:
@@ -821,6 +877,17 @@ class HotPepperCatalog:
         page = parse_web_detail(self._web_fetch(canonical_url(row["url"]), locale), row["url"])
         return page
 
+    # The shop page has the three newest reviews, and requests start 0.5 s apart, so one more page is enough.
+    review_list = 3, 2
+    reviews_on_page = True
+
+    def review_pages(self, venue: dict) -> int:
+        return 1
+
+    def reviews_on(self, venue: dict, locale: str, page: int) -> list[dict]:
+        place = f"list_{5 * (page - 1) + 1}/" if page > 1 else ""
+        return parse_reports(self._web_fetch(f"{canonical_url(venue['url']).rstrip('/')}/report/{place}", locale))
+
     def detail(self, url: str, locale: str = "tw", *, with_menu: bool = True) -> dict:
         sid = hotpepper_id(url)
         if not sid:
@@ -909,6 +976,28 @@ class HotPepperCatalog:
         rdt = day.replace("-", "")[:8]
         return self.calendar_marks(venue, day, people, target_time=target_time).get(rdt)
 
+    def selectable_times(
+        self,
+        venue: dict,
+        day: str,
+        course_code: str | None = None,
+    ) -> list[str]:
+        """Fetch selectable HH:MM times for a date (and optional course) via ajaxChangeCalendarDate."""
+        sid = venue.get("id") or hotpepper_id(venue.get("url"))
+        if not sid:
+            return []
+        rdt = day.replace("-", "")[:8]
+        cn = _course_code(course_code)
+        params_dict = {"SP": sid, "RDT": rdt}
+        if cn:
+            params_dict["CN"] = cn
+            origin = f"{WEB_BASE}/str{sid}/course_cno{cn}/?RDT={rdt}"
+        else:
+            origin = f"{WEB_BASE}/str{sid}/yoyaku/"
+        params = urllib.parse.urlencode(params_dict)
+        payload = self._web_xhr(origin, f"{WEB_BASE}/CSP/psi010/ajaxChangeCalendarDate?{params}")
+        return parse_selectable_times(payload)
+
     def course_time_stock(
         self,
         venue: dict,
@@ -938,7 +1027,7 @@ class HotPepperCatalog:
         *,
         target_time: str | None = None,
     ) -> list[str]:
-        """Hot Pepper ajaxCalendar only reports date-level marks, never per-hour slots."""
+        """Hot Pepper ajaxCalendar reports date-level marks only; use course_time_stock() for a single course/time."""
         self.calendar_mark(venue, day, people)
         return []
 
@@ -1109,24 +1198,44 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
                 slot_available = False
                 availability_status = "unavailable"
             # Seats without a course can be full while a course is still sold: the day's mark stands.
+        if not slots:
+            valid_times, _ = optional(lambda: cat.selectable_times({"id": sid}, args.date, probe), [])
+            if isinstance(valid_times, (list, tuple)):
+                for cand in _nearby_times(wanted, valid_times):
+                    cand_stock, _ = optional(
+                        lambda c=cand: cat.course_time_stock({"id": sid}, args.date, c, people, probe),
+                        None,
+                    )
+                    if isinstance(cand_stock, dict) and cand_stock.get("instant_available"):
+                        cand_rtm = cand.replace(":", "")[:4]
+                        cand_url = cand_stock.get("reserve_url") or (
+                            f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}&RTM={cand_rtm}"
+                            + (f"&{urllib.parse.urlencode({'CN': plan_id})}" if plan_id else "")
+                        )
+                        slots.append({"time": cand, "seats": cand_stock.get("seats") or [], "form_url": cand_url})
     feedback = large_party_feedback(people, slots)
     nearby = [
         {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
         for d, m in sorted(marks.items())
         if d > rdt and m in ("◎", "○", "△")
     ][:7] if date_available is False or mark == "TEL" else []
+    nearby_slot_text = (
+        f"附近可即時預約時段：{', '.join(s['time'] for s in slots)}。"
+        if slots and slot_available is not True
+        else ""
+    )
     if availability_status == "available":
         note = f"指定時段 {wanted} 有可即時預約座位{'' if plan_id else '（僅訂座位，不含套餐）'}。Pre-check only: nothing was booked."
     elif availability_status == "request_only":
-        note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。Pre-check only: nothing was booked."
+        note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。{nearby_slot_text}Pre-check only: nothing was booked."
     elif availability_status == "unavailable" and stock is not None:
-        note = f"指定時段 {wanted} 此方案目前無可預約座位。Pre-check only: nothing was booked."
+        note = f"指定時段 {wanted} 此方案目前無可預約座位。{nearby_slot_text}Pre-check only: nothing was booked."
     elif closed:
         note = "這家店目前不受理網路訂位，請打電話詢問。Pre-check only: nothing was booked."
     elif mark == "TEL":
         note = "這個日期或時段只能打電話向店家詢問。Pre-check only: nothing was booked."
     elif date_available:
-        note = f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。Pre-check only: nothing was booked."
+        note = f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。{nearby_slot_text}Pre-check only: nothing was booked."
     else:
         note = f"當天{mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
     return {

@@ -40,6 +40,8 @@ _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monot
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
+# After a pause these hosts take two requests together. The average rate stays the same.
+_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com"}
 _MAX_BODY = 8 * 1024 * 1024
 
 
@@ -151,7 +153,7 @@ def _pace_and_check_host(url: str) -> str:
             disk_next = _read_disk_next_start(host, now_wall)
             if disk_next > now_wall:
                 next_t = max(next_t, now + (disk_next - now_wall))
-        wait = next_t - now
+        wait = next_t - now - (_MIN_INTERVAL_S if host in _PAIRED_HOSTS else 0)
         scheduled = max(now, next_t) + _MIN_INTERVAL_S
         _HOST_NEXT_START[host] = scheduled
         if _MIN_INTERVAL_S > 0:

@@ -103,6 +103,7 @@ class MealPlanTest(unittest.TestCase):
                      "Weekday Special!! Order your favorite A la carte dishes♪ All you can drink plan【2 hours】",
                      "A la Carte All-You-Can-Drink Standard Course, 40 Varieties, 2 Hours JPY 1980",
                      "【当日OK】エビス生ビール付き2H飲み放題1,980円", "クラフトビール6種含む90分飲み放題",
+                     "【この日は飲みたい方へ！】飲み放題２時間　お料理はアラカルトからご注文ください！",
                      "僅預約座位（座位隨意安排）", "僅限於座位的預約"):
             self.assertTrue(_is_drink_or_seat_only(name), name)
 

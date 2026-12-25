@@ -504,3 +504,61 @@ class HotPepperCliTest(unittest.TestCase):
         req_out = hotpepper.booking_check(req_args, catalog=cat)
         self.assertEqual((req_out["calendar_mark"], req_out["date_available"], req_out["availability_status"]),
                          ("□", None, "unknown"))
+
+    def test_selectable_times_and_nearby_time_probing(self):
+        payload = json.dumps({
+            "reserveTimeList": [
+                {"label": "11:30", "value": "1130"},
+                {"label": "...", "value": ""},
+                {"label": "18:00", "value": "1800"},
+                {"label": "18:15", "value": "1815"},
+                {"label": "18:30", "value": "1830"},
+                {"label": "18:45", "value": "1845"},
+                {"label": "19:00", "value": "1900"},
+                {"label": "19:15", "value": "1915"},
+                {"label": "19:30", "value": "1930"},
+                {"label": "19:45", "value": "1945"},
+                {"label": "20:00", "value": "2000"},
+                {"label": "20:30", "value": "2030"},
+            ]
+        })
+        times = hotpepper.parse_selectable_times(payload)
+        self.assertNotIn("...", times)
+        self.assertEqual(hotpepper._nearby_times("19:00", times), ["18:00", "18:30", "19:30", "20:00"])
+
+        cal_html = '<a href="/strJ000000001/course/rpn2/?RDT=20270115"><p class="cellMark">◎</p></a>'
+        seen_rtm = []
+
+        def fake_xhr(origin, url):
+            if "ajaxChangeCalendarDate" in url:
+                return payload
+            if "ajaxCourseFullDateStock" in url:
+                rtm = url.split("RTM=")[1].split("&")[0]
+                seen_rtm.append(rtm)
+                if rtm == "1930":
+                    return (
+                        '<span class="seatTypeName">テーブル</span>'
+                        '<a href="https://www.hotpepper.jp/strJ000000001/yoyaku/reserve/20270115_1930_rpn2_cnod01_rsi1/" '
+                        'class="reservationBtn">予約する</a>'
+                    )
+                return '<div class="noSeat">満席</div>'
+            return cal_html
+
+        cat = hotpepper.HotPepperCatalog(
+            web_fetch_fn=lambda url, locale="tw": WEB_COURSE_HTML,
+            web_xhr_fn=fake_xhr,
+        )
+        args = argparse.Namespace(
+            url="https://www.hotpepper.jp/strJ000000001/",
+            id=None,
+            date="2027-01-15",
+            time="19:00",
+            people=2,
+            locale="tw",
+            plan_id="cnod01",
+        )
+        out = hotpepper.booking_check(args, catalog=cat)
+        self.assertEqual((out["availability_status"], out["slot_available"]), ("unavailable", False))
+        self.assertEqual(seen_rtm, ["1900", "1800", "1830", "1930", "2000"])
+        self.assertEqual([s["time"] for s in out["slots"]], ["19:30"])
+        self.assertIn("19:30", out["note"])

@@ -98,6 +98,7 @@ def _run_recommend(options):
                 keyword=options.keyword,
                 people=options.people,
                 locale=options.locale,
+                spend=options.budget,
             ),
             states=states,
             skip=getattr(options, "skip_urls", ()),
@@ -228,7 +229,7 @@ def _run_recommend(options):
             for r in rows
         ]
         for item, row in zip(delivery["restaurants"], rows):
-            item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only") if row.get(k)})
+            item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then") if row.get(k)})
         if others:
             from tabetai.application.integration.records import alerts
 
@@ -238,6 +239,9 @@ def _run_recommend(options):
                     item["diet_evidence"] = data["diet_evidence"]
                 if data and alerts(data):
                     item["conflicts"] = alerts(data)
+        if options.date:
+            delivery["visit"] = {"date": options.date, "time": options.time,
+                                 "closed_then": result["discovery"].get("closed_at_visit", 0)}
         delivery["pick"] = result.get("pick")
         delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
         delivery["options"] = pick_options(options, rows, delivery["more"], labels)

@@ -108,6 +108,39 @@ PROFILES = (
             "logged_out_markers": ("ログイン", "リクルートID", "新規会員登録"),
         },
     ),
+    Profile(
+        "omakase",
+        "OMAKASE",
+        frozenset({"omakase.in", "www.omakase.in"}),
+        commands=VENUE_COMMANDS,
+        images=("omakase.in",),
+        booking_module="omakase",
+        joins=True,
+        session={
+            "name": "OMAKASE",
+            "domain": "omakase.in",
+            "check_url": "https://omakase.in/users/upcoming_reservations",
+            "login_url": "https://omakase.in/users/sign_in",
+            "logged_in_markers": ("ログアウト", "予約一覧", "Sign Out", "Upcoming Reservations"),
+            "logged_out_markers": ("ログイン", "Sign In", "新規会員登録"),
+        },
+    ),
+    Profile(
+        "opentable",
+        "OpenTable",
+        frozenset({"www.opentable.jp", "opentable.jp", "www.opentable.com", "opentable.com"}),
+        commands=VENUE_COMMANDS,
+        booking_module="opentable",
+        joins=False,
+        session={
+            "name": "OpenTable",
+            "domain": "www.opentable.jp",
+            "check_url": "https://www.opentable.jp/",
+            "login_url": "https://www.opentable.jp/",
+            "logged_in_markers": ("ログアウト", "予約一覧", "Sign Out", "My Reservations"),
+            "logged_out_markers": ("ログイン", "Sign In"),
+        },
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

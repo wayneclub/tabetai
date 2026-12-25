@@ -782,7 +782,7 @@ def _parse_route_menu(menus) -> list[dict]:
     return items
 
 
-def _parse_route_reviews(decoded: dict, *, limit: int = 5) -> list[dict]:
+def _parse_route_reviews(decoded: dict, *, limit: int = 20) -> list[dict]:
     """Extract recent structured reviews from routes/$restaurantId.reviews."""
     route = decoded.get("routes/$restaurantId.reviews")
     data = route.get("data") if isinstance(route, dict) else None
@@ -822,6 +822,8 @@ def _parse_route_reviews(decoded: dict, *, limit: int = 5) -> list[dict]:
             meal = str(node.get("mealPeriod") or "").lower()
             if meal in ("lunch", "dinner"):
                 item["meal"] = meal
+            if node.get("memberHash"):
+                item["author"] = node["memberHash"]
             reviews.append(item)
             if len(reviews) >= limit:
                 return reviews
@@ -969,7 +971,8 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
         info["house_rules"] = [notes]
 
     if recent := _parse_route_reviews(decoded):
-        info["reviews_recent"] = recent
+        info["reviews_recent"] = [{k: v for k, v in x.items() if k != "author"} for x in recent[:5]]
+        info["reviews_read"] = recent  # the twenty newest, whole: the page brings them anyway
 
     if menu_items := _parse_route_menu(rest.get("menus")):
         info["menu"] = menu_items
@@ -1549,6 +1552,16 @@ class IkyuCatalog:
                 return vid, parsed
         page = self._fetch(canon, locale)
         return vid, parse_detail(page, canon, locale)
+
+    review_list = 20, 1  # reviews on a page, and the most pages worth a request
+    reviews_on_page = True
+
+    def review_pages(self, venue: dict) -> int:
+        """Asked only for a match found from another platform. An Ikyu place has them on its own page."""
+        return 1 if self._route_data else 0
+
+    def reviews_on(self, venue: dict, locale: str, page: int) -> list[dict]:
+        return self._detail_page(venue["url"], locale)[1].get("reviews_read") or []
 
     def detail(self, url: str, locale: str = "tw") -> dict:
         vid, info = self._detail_page(url, locale)

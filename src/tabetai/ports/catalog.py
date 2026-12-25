@@ -33,6 +33,7 @@ class SearchQuery:
     ayce_drink: bool = False
     card_accepted: bool = False
     scene: str | None = None
+    spend: int | None = None  # what the user will pay a person. A hint for `listing`, not a filter
 
     @classmethod
     def from_args(cls, args) -> "SearchQuery":

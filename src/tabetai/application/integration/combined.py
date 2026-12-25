@@ -302,6 +302,10 @@ class Routed:
     def __init__(self, main, others, sources=None):
         self._main, self._others, self._sources = main, others, sources
 
+    def of(self, provider):
+        """The catalog that reads the pages of this provider."""
+        return self._others.get(provider, self._main)
+
     def __getattr__(self, name):
         main = getattr(self._main, name)
         if name not in ROW_READS:

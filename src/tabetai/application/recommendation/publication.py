@@ -8,6 +8,7 @@ from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
+from tabetai.domain.food_hours import at_visit
 from tabetai.domain.awards import held, labels
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.ranking import (
@@ -126,6 +127,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 )
                 if args.date
                 else "not_checked",
+                **({"open_then": {k: v for k, v in visit.items() if v is not None}}
+                   if (visit := at_visit(info.get("hours"), args.date, args.time)) else {}),
                 "available_times": []
                 if _online_booking(info, r) is False
                 else (r.get("available_times") or []),
@@ -193,6 +196,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                     {"name": m.get("name"), "price_jpy": m.get("price_jpy")}
                     for m in (info.get("lunch_menu") or [])[:10]
                 ],
+                **({"review_basis": info["review_basis"]} if info.get("review_basis") else {}),
                 "review_excerpts": [
                     {
                         "title": x.get("title"),
@@ -200,7 +204,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                         "visit": x.get("visit"),
                         "excerpt": x.get("excerpt") or "",
                     }
-                    for x in (info.get("reviews_recent") or [])[:3]
+                    for x in (info.get("reviews_recent") or [])[:5]
                 ],
                 **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
                 **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),

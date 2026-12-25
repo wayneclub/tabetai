@@ -231,6 +231,15 @@ class OfficialCheckTest(TestCase):
             pair, _ = self.platform(name="別の店", phone="03-0000-7777")
             self.assertEqual(self.check({"sample": page}, platforms={"hotpepper": pair})["state"], "branch_not_proven", page)
 
+    def test_booking_sites_left_out_on_purpose_are_never_offered(self):
+        agent = '<a href="https://autoreserve.com/ja/restaurants/Ab12">予約</a> ' \
+                '<a href="https://res-reserve.com/ja/restaurants/mihon">予約</a> ' \
+                '<a href="https://r.gnavi.co.jp/a123456/">予約</a> TEL 03-0000-1111 '
+        found = self.check({"sample": agent})
+        self.assertEqual((found["state"], found["phone"], found["official_url"]), ("no_booking_page", PLACE["telephone"], HOME))
+        found = self.check({"sample": agent + '<a href="https://omakase.in/ja/r/ab123456">予約</a>'})
+        self.assertEqual((found["system"], "others" in found), ("omakase", False))
+
     def test_a_toreta_page_proves_its_branch_but_no_seats_are_read(self):
         page = '<meta property="restaurant:contact_info:phone_number" content="{}"><h3 class="name">見本亭 銀座</h3>'
         for phone, state in (("03-0000-1111", "seats_not_read"), ("03-0000-2222", "branch_not_proven")):

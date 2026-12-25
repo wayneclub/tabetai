@@ -120,7 +120,7 @@ _GENRES = {
     "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
     "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
     "karaage": "RC012504", "beer_garden": "RC210401", "teppanyaki": "RC020103", "korean": "korea", "gyutan": "RC019907", "crab": "RC011213",
-    "dessert": "sweets", "jingisukan": "RC1302",
+    "dessert": "sweets", "jingisukan": "RC1302", "omakase": "sushi",
     "bar": "BC0101", "cocktail_bar": "BC0101",  # its name "bar" also holds every restaurant with a wine or sake bar label
     "wine_bar": "BC0103", "beer_bar": "BC0104", "sake_bar": "BC0106", "shochu_bar": "BC0107",
     "pub": "BC0102", "standing_bar": "RC2105", "dining_bar": "RC2102", "tea": "SC1007", "juice": "SC1008",
@@ -448,6 +448,43 @@ def parse_overview_reviews(page, limit=3):
     return reviews
 
 
+def newest_reviews(url, locale, page=1):
+    """Address of a review list ordered by visit. The page has 20 reviews, each cut near 100 characters."""
+    paged = f"PG={page}&" if page > 1 else ""
+    return f"{_rst_base(url, locale)}dtlrvwlst/?{paged}srt=visit&sby=D&smp=1&lc=0&rvw_part=all&use_type=0"
+
+
+def parse_review_list(page):
+    """Every review on a list page, with the author facts that show how far to trust it."""
+    items = []
+    for block in page.split('class="rvw-item js-rvw-item-clickable-area"')[1:]:
+        comment = re.search(r'rvw-item__rvw-comment[^"]*"[^>]*>(.*?)</div>', block, re.S)
+        title = re.search(r'rvw-item__title-target"[^>]*>(.*?)</a>', block, re.S)
+        rating = re.search(r"c-rating-v3--val(\d+)", block)
+        visit = re.search(r"(20\d\d/\d{1,2})\s*[^<]{0,12}</span>", block)
+        author = re.search(r"/rvwr/(\w+)/", block)
+        count = re.search(r'rvw-item__rvwr-num"[^>]*>[^<\d]*([\d,]+)', block)
+        items.append({"title": clean(title[1]) if title else None,
+                      "rating": int(rating[1]) / 10 if rating and int(rating[1]) else None,
+                      "visit": visit[1] if visit else None,
+                      "excerpt": clean(comment[1]) if comment else "",
+                      "author": author[1] if author else None,
+                      "author_reviews": int(count[1].replace(",", "")) if count else None})
+    return items
+
+
+def review_sentences(page, words, limit=5):
+    """How many reviews a list page holds, and their sentences with one of these words."""
+    texts = re.findall(r'class="rvw-item__rvw-comment[^"]*">\s*<p>(.*?)</p>', page, re.S)
+    found = []
+    for text in texts:
+        for part in re.split(r"<br\s*/?>|(?<=[。！？!?…])", text):
+            line = clean(part)
+            if line and line not in found and any(word in line.casefold() for word in words):
+                found.append(line)
+    return {"read": len(texts), "said": [line[:90] for line in found[:limit]]}
+
+
 def parse_menu(page, limit=12):
     out = []
     for b in re.split(r'rstdtl-menu-lst__info-inner"', page)[1:]:
@@ -745,6 +782,23 @@ class TabelogCatalog:
                                              menu_mode=menu_mode))
 
     @staticmethod
+    def review_mentions(url: str, locale: str, words) -> dict:
+        """What the twenty newest reviews say with these words. One request, shared with `reviews_on`."""
+        return review_sentences(fetch(newest_reviews(url, locale), locale), words)
+
+    review_list = 20, 3  # reviews on a page, and the most pages worth a request
+
+    def review_pages(self, venue: dict) -> int:
+        """List pages to ask for at once. The dates on the first one decide about the others.
+
+        A place with many reviews nearly always needs two. None when its pages come from elsewhere."""
+        return 0 if self._detail is not detail else 2 if (venue.get("reviews") or 0) >= 400 else 1
+
+    @staticmethod
+    def reviews_on(venue: dict, locale: str, page: int) -> list:
+        return parse_review_list(fetch(newest_reviews(venue["url"], locale, page), locale))
+
+    @staticmethod
     def assisted_pacing():
         client.assisted_pacing()
 
@@ -762,6 +816,11 @@ class TabelogCatalog:
 
     def prefetch_detail(self, venue: dict, locale: str) -> dict:
         return self.detail(_rst_base(venue["url"], locale), locale)
+
+    @staticmethod
+    def forget_details(venues, locale: str) -> None:
+        """Free the request queue from early reads of places that were not chosen."""
+        client.forget([_rst_base(venue["url"], locale) for venue in venues])
 
     def enrich_shortlist(self, venue: dict, locale: str, *, on_photos=None, detail=None,
                          defer_courses=False) -> dict:

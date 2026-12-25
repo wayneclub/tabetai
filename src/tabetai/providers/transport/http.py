@@ -37,6 +37,7 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.cooldown import Cooldown
 from tabetai.providers.transport.keepalive import hung_up
+from tabetai.providers.transport.turnstile import Turnstile, Unneeded
 
 HOSTS = {"tabelog.com", "s.tabelog.com"}
 REDIRECTS = {301, 302, 303, 307, 308}
@@ -60,6 +61,8 @@ def _ttl_for(url):
         return 90.0            # availability: volatile
     if "/rstLst" in url:
         return 3600.0          # search list (legacy /rstLst/ path)
+    if "/dtlrvwlst/" in url:
+        return 72 * 3600.0     # reviews are weighed by month of visit
     path = urlsplit(url).path
     if path.startswith(("/tw/", "/en/", "/kr/", "/cn/", "/th/")) and not _DETAIL_PATH.search(path):
         return 3600.0          # canonical area search list (e.g. /tw/tokyo/A1301/A130101/)
@@ -101,6 +104,7 @@ class PublicHTTP:
         self._sem = threading.BoundedSemaphore(max(1, concurrency))
         self._pace_lock = threading.Lock()
         self._next_start = 0.0
+        self._turns = Turnstile()
         self._pools = {}                       # key -> queue.Queue of conns
         self._pools_lock = threading.Lock()
         self._blocked = None
@@ -158,12 +162,22 @@ class PublicHTTP:
         if self._cooldown and self._cooldown.remaining():
             raise status_error(url, 429, "Waiting after a recent request limit", None)
 
-    # ---- pacing: reserve a start slot, then sleep outside the lock ----
+    # ---- pacing: in turn, reserve a start slot and sleep until it ----
     def _pace_file(self, host):
         safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
         return os.path.join(self._cache_dir, f"pace-{safe}.json")
 
+    def forget(self, urls):
+        """Skip the queued requests for these pages. One already sent goes on."""
+        self._turns.forget(urls)
+
     def _pace(self, url=""):
+        # Restaurant pages settle a choice, and reviews only add to it.
+        with self._turns.turn(url, rank="/dtlrvwlst/" in url):
+            if self._blocked is None:
+                self._take_slot(url)
+
+    def _take_slot(self, url):
         # The official vacancy JSON API returns a few hundred bytes; a
         # shorter gate for it keeps 7-day probes from dominating the run.
         interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
@@ -292,6 +306,9 @@ class PublicHTTP:
                 self._check_allowed(url)
                 conn.request("GET", path, headers=headers)
                 response = conn.getresponse()
+            except Unneeded:
+                self._checkin(key, conn, conn.sock is not None)
+                raise
             except RemoteDisconnected:
                 self._checkin(key, conn, False)
                 if was_open and attempt == 0:
@@ -406,6 +423,7 @@ class PublicHTTP:
 
     def fetch(self, url, headers):
         _validate(url, self._hosts)
+        self._turns.want(url)
         headers = dict(headers or {})
         if not self._binary:
             headers.setdefault("Accept-Encoding", "gzip")

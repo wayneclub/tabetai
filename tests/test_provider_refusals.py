@@ -180,6 +180,17 @@ class CurlRefusalTest(Offline):
         self.assertEqual(len(slept), 1)
         self.assertGreater(slept[0], 0.0)
 
+    def test_two_requests_may_go_together_after_a_pause_at_the_same_average_rate(self):
+        for url, waits in (("https://www.hotpepper.jp/strJ001234567/", [0, 0, 0.5, 1.0]), (IKYU, [0, 0.5, 1.0, 1.5])):
+            slept = []
+            with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), patch.object(browser_http, "_HOST_NEXT_START", {}), \
+                    patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
+                    patch.object(browser_http, "_write_disk_next_start"), \
+                    patch.object(browser_http.time, "sleep", side_effect=slept.append):
+                for _ in waits:
+                    browser_http._pace_and_check_host(url)
+            self.assertEqual([round(x, 1) for x in slept], [x for x in waits if x])
+
     def test_ikyu_shortlist_defers_graphql_until_menus(self):
         from tabetai.providers.adapters import ikyu
 

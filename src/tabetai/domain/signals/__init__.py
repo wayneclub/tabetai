@@ -16,7 +16,11 @@ from .diet import _no_raw as _no_raw
 from .diet import _no_raw_booking_note_ja as _no_raw_booking_note_ja
 from .diet import _raw_info as _raw_info
 from .diet import _raw_penalty as _raw_penalty
+from .diet import meat_kitchen as meat_kitchen
+from .diet import names_meat as names_meat
 from .diet import plan_fit as plan_fit
+from .diet import says_vegetarian as says_vegetarian
+from .diet import sells_sweets as sells_sweets
 from .offers import _ayce_info as _ayce_info
 from .offers import _ayce_offer as _ayce_offer
 from .offers import _ayce_pill as _ayce_pill

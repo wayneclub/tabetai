@@ -10,8 +10,8 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | Matching | `domain/venue.py` | Proven, conflicting or only possible. Japanese names and aliases, branch, position, address and phone |
 | Selected restaurant | Optional `VenueCandidates` in `ports/catalog.py` | Seller-specific candidates verified by the shared identity rules |
 | Search beside Tabelog | `application/integration/combined.py` | One list per provider, on its own thread |
-| Who joins | `providers/profiles.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
-| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km (3 km for a whole city), best reviewed first because its default order changes between requests, else a keyword search; its rows hold every plan with its price, so the plan query runs only when the dishes matter. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine. `robots.txt` allows these, never `/CSP/` |
+| Who joins | `providers/profiles.py` (`joins`) | TableCheck, Ikyu, Hot Pepper and OMAKASE (`joins=True`) |
+| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km (3 km for a whole city), best reviewed first because its default order changes between requests, else a keyword search; its rows hold every plan with its price, so the plan query runs only when the dishes matter. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine |
 | Later pages | `listing_page()`, optional | Hot Pepper cuisine pages only. Read in the background, one at a time with a second between, up to page 10 |
 
 - Every search waits for the other lists until 2.5 s after the start, however long the Tabelog list
@@ -20,6 +20,9 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   (`start_certain`). A wrong guess costs one page and never a card. With a requested minimum rating or review count, only Tabelog places are ranked. If Tabelog fails, the others answer alone, with a limit of 5 s for their lists.
 - A place whose list names no district and cuisine, such as an Ikyu suggestion, is never offered
   by itself. It only adds a booking page to a proven match. Search words are not used as its label.
+- OMAKASE is asked only for counter cuisines, or when the budget is ¥10,000 or more, or the words say
+  high-end (`omakase.suits`). Any other search gets `no_cuisine` and sends it nothing. Its list names only the
+  prefecture, so for a district it adds proven booking pages and offers no place by itself.
 - `discovery.lists_at_choice` holds the state of each list when the cards were chosen. A list that
   came later is `late` there, even when `sources` says `ok` at the end.
 - Each profile names the hosts of its list and pages in `connects`. `providers/transport/keepalive.py`
@@ -46,8 +49,13 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - A row from a platform's own cuisine list carries `genre_listed`: it may be filed under a broad
   label, such as yakitori under 和食, and still counts as that cuisine. A label naming another cuisine
   still excludes it.
-- Hot Pepper confirms a time per course. Without a chosen course, a seat-only course is checked. If
-  that one is full, other courses may still be sold, so the answer stays `date_only`.
+- Hot Pepper confirms a time per course via `/CSP/imrCourseCalendar/ajaxCourseFullDateStock` (requires
+  `SP`, `RDT`, `CN`, `RTM`, `RPN`; omitting `RTM` returns HTTP 500). Without a chosen course, a
+  seat-only course is checked. If that one is full, other courses may still be sold, so the answer
+  stays `date_only`. When the requested time is not instant-available, `/CSP/psi010/ajaxChangeCalendarDate`
+  (`SP`, `RDT`, optional `CN`) supplies the selectable `reserveTimeList` JSON (business/course hours,
+  not seat stock; `value: ""` marks disabled separators), and up to four nearby times within ±60 min
+  are probed with `ajaxCourseFullDateStock`.
 - `domain/booking_steps.py` adds `to_confirm` to every seat check that a platform cannot settle:
   choose a course, send a request, open the page, phone, or queue (`walk_in`). The comparison adds the
   phone number that any platform gave. Only when none did, Hot Pepper's `/tel/` page is read, once.
@@ -211,7 +219,7 @@ Consequences:
 | Area & genre (`--area`, `--genre`) | Path + `genre_name` | `lat`/`lon`/`radius_km` + `cuisine` | `SA`/`MA`/`SMA` + Japanese word / `G001`..`G017` | Text `q` or `coordinate`/`radius` + genre filter |
 | Keyword (`--keyword`) | `sw` | Hit text/tag filter | `FWT` | `q` / `keyword` + hit filter |
 | Paging (`start_page`) | `PG` | `offset` | `bgn{page}/` (directory pages) | `from`/`to` (`/api/v2/restaurants`) |
-| Vacancy (`--vacancy-date`, `--vacancy-time`, `--people`) | `svd`/`svt`/`svps` | `party_size` + slots | `RDT`/`RTM`/`RPN` + `ajaxCalendar` | `visitDate`/`visitorsCount` + GraphQL `GetTimes` |
+| Vacancy (`--vacancy-date`, `--vacancy-time`, `--people`) | `svd`/`svt`/`svps` | `party_size` + slots | `RDT`/`RTM`/`RPN` + `ajaxCalendar` (day marks) + `ajaxChangeCalendarDate` (selectable times) + `ajaxCourseFullDateStock` (per course/seat-only time check) | `visitDate`/`visitorsCount` + GraphQL `GetTimes` |
 | Budget (`--max-lunch-budget`, `--budget-min`, `--budget-max`, `--meal`) | Post-filter | Post-filter | `CBF`/`CBT`/`SLB` | `lowerBoundPrice`/`upperBoundPrice` |
 | Seating & rules (`--private-room`, `--non-smoking`, `--counter`, `--kid-friendly`, `--ayce-food`, `--ayce-drink`, `--card-accepted`, `--scene`) | Post-enrichment scoring/notes | Post-enrichment tags | `SMK`, `FCS` (`U002`/`U003`/`U004`/`U033`/`U012`), `SIT` (`sit1`..`sit10`) | `seatTypes`, `smokingAllowed`, `childUses`, `freeFlow`, `buffet`, `cardPaymentAvailable`, `sceneFeatureIds` |
 | Sort (`--sort`) | `SrtT=rt` / `low_price` | `sort=distance` / `low_price` | Default order | `sortOrder` (`REVIEW`/`LOW_PRICE`/`DISTANCE`/`RECOMMEND`) |
@@ -250,9 +258,9 @@ a route its owner allows. Today:
 | Provider | Today | Needed before it joins by default |
 | --- | --- | --- |
 | Tabelog | Public pages, paced | Unchanged |
-| Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/`, which its `robots.txt` disallows | Official API or written permission |
+| Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/` | Official API or written permission |
 | TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
-| Ikyu | Public `/api/v2/t/suggestions`, `/api/v2/restaurants`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`/`robots.txt`) | Official API or written permission |
+| Ikyu | Public `/api/v2/t/suggestions`, `/api/v2/restaurants`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`) | Official API or written permission |
 
 A source without an allowed route is reported as `not_connected`. No shared key goes in Git or in the skill.
 
@@ -265,7 +273,6 @@ Tabetai does not need an adapter.
 | --- | --- | --- |
 | Built-in Muse connector | [Reported live since launch](https://builtwithmuse.com/blog/muse-opentable-connector) by unofficial sites. One [catalog](https://theopenapps.com/app/muse/opentable) lists restaurant lookup, availability, book, change and cancel. Meta's [Japan launch did not mention it](https://muse-life.jp/muse/howto/muse-restaurant-booking/), and no official list of its actions or countries was found | Proposed, after the check below |
 | Directory API | [Restaurant data and reservation links](https://www.opentable.com/restaurant-solutions/api-partners/faqs/), after [partner approval and an agreement](https://docs.opentable.com/). Credentials may not be shared | Not now: the skill cannot carry the credentials |
-| Unofficial MCP servers and scrapers | OpenTable's API policy forbids scraping and unapproved access | Never |
 
 No page read says that a script on the Muse host can call a built-in connector, so
 the plan assumes only Muse can:

@@ -6,10 +6,12 @@ from dataclasses import dataclass
 from typing import Callable
 
 from tabetai.application.dietary import needs
-from tabetai.application.host.card_assist import combined_choice, needs_check, screen
+from tabetai.application.host.card_assist import combined_choice, needs_check, screen, start_mentions, words_of
 from tabetai.application.integration.combined import distinct
+from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.discovery_rank import diversify
+from tabetai.domain.food_hours import at_visit
 from tabetai.domain.ranking import (
     _meal_budget_low,
     _pick_menu_fallback,
@@ -29,11 +31,12 @@ from tabetai.domain.signals import (
     _pref_list,
     _pref_matches,
     _raw_penalty,
+    _veg_info,
 )
 from tabetai.domain.values import budget_low, card_photos
 from tabetai.localization.i18n import _lang
 
-from .candidates import Candidates
+from .candidates import Candidates, group
 from .plan import Run
 
 
@@ -110,11 +113,17 @@ def enrich(run: Run, candidates: Candidates):
                 }
         return {**found, **catalog.menus(r, args.locale, {**info, **found})}
 
+    mentions = {}  # by url: what reviews say about the wish
+
     def _read_candidates(rows):
         """Load the candidates. A stalled backup may miss the decision, the leading rows never do."""
         executor = ThreadPoolExecutor(max_workers=8)
         try:
             reads = [executor.submit(_enrich, row) for row in rows]
+            if combined and not mentions and (words := words_of(args)) and hasattr(catalog, "review_mentions"):
+                listed = {row["url"]: row for row in [*pool, *unread]}
+                mentions.update(start_mentions(
+                    list(listed.values()), words, lambda url, words: catalog.review_mentions(url, args.locale, words)))
             if combined and not args.date and args.limit + 1 < len(rows) <= args.limit + 2:
                 wait(reads[: args.limit])
                 backups = reads[args.limit :]
@@ -159,7 +168,8 @@ def enrich(run: Run, candidates: Candidates):
             "vegetarian": "vegetarian" in prefs,
         }
         usual = budget_low(r.get(f"budget_{meal}"))
-        course = pick_course(_courses, meal, args.budget, *plan.visit, usual=usual, **eats)
+        course = pick_course(_courses, meal, args.budget, *plan.visit, usual=usual,
+                             dish=getattr(args, "dish", None) or dish_names(args.genre), **eats)
         if not course:  # no online course: menu-set fallback, handled for the user
             course = _pick_menu_fallback(
                 info,
@@ -191,7 +201,8 @@ def enrich(run: Run, candidates: Candidates):
         return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen)
 
     shown = getattr(args, "shown_places", None) or ()
-    links = {}
+    # A later batch asks again, because it also reads the courses there.
+    links = {} if chosen and getattr(args, "also_courses", False) else reader.links
 
     def _look_elsewhere(found):
         """Look for the likely winners' other booking pages while seats and menus load.
@@ -201,7 +212,18 @@ def enrich(run: Run, candidates: Candidates):
         if not run.others or chosen or "late" in run.others.report().values():
             return
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: plan.output_count]:
-            links[r["url"]] = background.submit(run.others.matches, r, info, args.locale)
+            if r["url"] not in links:
+                links[r["url"]] = background.submit(run.others.matches, r, info, args.locale)
+
+    shut = set()
+
+    def _shut(row, info):
+        """Listed as closed at the asked time. A confirmed seat or unclear hours keep the place."""
+        window = at_visit(info.get("hours"), args.date, args.time)
+        if not window or window["status"] != "closed" or matches_slot(row):
+            return False
+        shut.add(row["url"])
+        return True
 
     def _prefer(row):
         """Of one restaurant's pages: a confirmed seat first, then the main platform."""
@@ -216,7 +238,8 @@ def enrich(run: Run, candidates: Candidates):
     def _start_spares(items, tried, failed):
         """Begin the reads that will replace repeated or dearer places, while the seats load."""
         items = [x for x in items if not direction or meal_compatible(x[0], requested_meal, x[1])]
-        repeated = len(items) - len(distinct(items, prefer=_prefer, shown=shown))
+        kept = [x for x in items if not _shut(*x[:2])]
+        repeated = len(items) - len(distinct(kept, prefer=_prefer, shown=shown))
         spare = _spares(_over_budget(items) + repeated, tried, failed)
         read_slots(spare)
         for r in spare:
@@ -236,6 +259,8 @@ def enrich(run: Run, candidates: Candidates):
         if ayce_mode == "any":
             batch = batch + candidates.probes
         read = _read_candidates(batch)
+        if combined or chosen:
+            read = reader.with_reviews(read)
         failed, tried = set(), {r["url"] for r in batch}
         if not combined and not chosen and ayce_mode == "any":
             # A page that could not be read elsewhere must not take a card from the next place.
@@ -272,15 +297,15 @@ def enrich(run: Run, candidates: Candidates):
                          if not direction or meal_compatible(r, requested_meal, info)]
         if not chosen:
             found = len(enriched)
-            enriched = distinct(enriched, prefer=_prefer, shown=shown)
+            enriched = distinct([x for x in enriched if not _shut(*x[:2])], prefer=_prefer, shown=shown)
             if not combined and ayce_mode == "any" and len(enriched) < found:
-                # The next places fill the cards that a repeated restaurant would have taken.
+                # The next places fill the cards that a repeated or closed restaurant would have taken.
                 spare = _read_spares(found - len(enriched), tried, failed)
                 candidate_count += len(spare)
                 candidates.learn(spare)
                 enriched = distinct(
                     enriched + [_assess(r, info) for r, info in spare
-                     if not direction or meal_compatible(r, requested_meal, info)],
+                     if (not direction or meal_compatible(r, requested_meal, info)) and not _shut(r, info)],
                     prefer=_prefer,
                     shown=shown,
                 )
@@ -292,6 +317,9 @@ def enrich(run: Run, candidates: Candidates):
         enriched = [item for item in enriched if not item[1].get("_enrich_failed")]
         if not enriched:
             raise next(iter(causes.values()), OSError("Restaurant pages unavailable"))
+        enriched = [item for item in enriched if not _shut(*item[:2])]
+        if not enriched:
+            raise ValueError(f"The remaining places are closed at {args.time}")
         enriched = distinct(enriched, prefer=_prefer, shown=shown)
         if not enriched:
             raise ValueError("The remaining places were already shown")
@@ -309,6 +337,7 @@ def enrich(run: Run, candidates: Candidates):
             lambda x: (
                 bool(x[1].get("_enrich_failed")),
                 plan.budget_rank(x[0], x[2]),
+                "vegetarian" in prefs and not (x[0].get("vegetarian_listed") or _veg_info(x[1])["has_vegetarian"]),
                 not cuisine_match(x[0]),
                 bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
             ),
@@ -345,10 +374,17 @@ def enrich(run: Run, candidates: Candidates):
 
         def load_choices(rows):
             with ThreadPoolExecutor(max_workers=8) as executor:
-                items = [_assess(row, info) for row, info in zip(rows, executor.map(_enrich, rows))]
+                found = reader.with_reviews(list(zip(rows, executor.map(_enrich, rows))))
+            items = [_assess(row, info) for row, info in found]
+            items = [item for item in items if not _shut(*item[:2])]
             start_rest(item for item in items if not item[1].get("_enrich_failed"))
             return items
 
+        if getattr(args, "now", False):
+            # Known seats first, then places listed as open. Unclear hours come last of the asked cuisine.
+            enriched.sort(key=lambda x: (
+                group(x[0]), not matches_slot(x[0]),
+                at_visit(x[1].get("hours"), args.date, args.time)["status"] != "open"))
         start_rest(enriched)
         _look_elsewhere([item[:2] for item in enriched[: args.limit]])
         if early_photos is None and prepare_photos:
@@ -357,6 +393,9 @@ def enrich(run: Run, candidates: Candidates):
         # A backup that missed the decision is still a choice.
         read_urls = {row["url"] for row, _ in read}
         unread = [row for row in pool if row["url"] not in read_urls] + unread
+        if args.date:
+            # The host takes them in order, so places with a seat come first within each group.
+            unread.sort(key=lambda row: (group(row), not matches_slot(row)))
         enriched, combined_reply = combined_choice(
             enriched,
             args.limit,
@@ -364,6 +403,7 @@ def enrich(run: Run, candidates: Candidates):
             assist,
             args,
             _lang(args),
+            mentions=mentions,
             **({"listed": unread, "load": load_choices} if ranks_ten else {}),
         )
         regional["selection"] = "host_once"
@@ -372,6 +412,7 @@ def enrich(run: Run, candidates: Candidates):
     candidates.summary["discovery"].update(
         enriched_candidates=candidate_count,
         ranked_candidates=len(enriched),
+        closed_at_visit=len(shut),
         deferred_menus=sum(bool(item[1].get("_menus_deferred")) for item in enriched),
     )
     return Selection(

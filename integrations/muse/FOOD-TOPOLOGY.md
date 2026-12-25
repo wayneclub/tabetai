@@ -35,6 +35,7 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 | With children （帶小孩） | `conveyor_sushi`, `udon`, `yoshoku`, `okonomiyaki`, with `--prefer child_friendly` |
 | With older people （帶長輩） | `washoku`, `soba`, `shabu`, `tofu`, with `--prefer quiet` |
 | Date or celebration （約會、慶祝） | `kaiseki`, `sushi`, `teppanyaki`, `french`, with `--prefer date` or `celebration` |
+| High-end, a splurge （高檔、無菜單料理） | `omakase`, `kaiseki`, `sushi`, `teppanyaki`, `french`, with their `--budget` |
 | Alone （一個人） | `ramen`, `soba`, `conveyor_sushi`, `tempura`, with `--prefer counter` |
 | Cheap or quick （便宜、趕時間） | `teishoku`, `udon`, `ramen`, `conveyor_sushi` |
 | Late at night （宵夜） | `izakaya`, `ramen`, `yakitori`, `oden` |

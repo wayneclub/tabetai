@@ -217,7 +217,8 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     parts = {"bayes_rating": _clamp01((bayes - 3.0) / 0.8)}
     parts["reviews_log"] = _clamp01(math.log10(1 + (r.get("reviews") or 0)) / math.log10(1001))
     recent = [x["rating"] for x in (info.get("reviews_recent") or []) if x.get("rating")]
-    parts["recent_reviews"] = _clamp01((sum(recent)/len(recent) - 2.5) / 2) if recent else 0.5
+    average = (info.get("review_basis") or {}).get("mean") or (sum(recent) / len(recent) if recent else None)
+    parts["recent_reviews"] = _clamp01((average - 2.5) / 2) if average else 0.5
     if evidence := r.get("reputation"):
         parts.update(bayes_rating=evidence["quality"], reviews_log=evidence["volume"])
         parts["recent_reviews"] = 0.5  # sampled on one platform only, so it cannot compare them
@@ -273,7 +274,7 @@ _DRINK_ONLY_WORDS = ("飲み放題", "暢飲", "喝到飽", "ドリンクバー"
 _FOOD_COURSE = re.compile(
     r"套餐|コース|セット|燒肉|焼肉|料理|宴會|宴会|道菜|食べ放題|食べ飲み放題|飲み食べ放題|吃到飽|吃喝|おまかせ|壽司|寿司|\d+\s*(?:品|道)")
 # Food is ordered separately, unless the plan also names a number of dishes.
-_SINGLE_ITEMS = re.compile(r"単品|單品|单品|單點|a la carte", re.I)
+_SINGLE_ITEMS = re.compile(r"単品|單品|单品|單點|アラカルト|a la carte", re.I)
 _ENGLISH_DRINKS = re.compile(r"all[ -]you[ -]can[ -]drink", re.I)
 _DISHES = re.compile(r"食べ放題|吃到飽|吃喝|\d+\s*(?:品|道)|all[ -]you[ -]can[ -]eat|\d+ dishes", re.I)
 # "Beef hot pot with free drinks" names its food in words no list can hold.
@@ -308,7 +309,7 @@ def _plan_text(item):
     return " ".join(filter(None, (item.get(key) for key in ("name", "summary", "summary_original", "desc"))))
 
 
-def _pick_course(courses, meal, budget, usual=None, **needs):
+def _pick_course(courses, meal, budget, usual=None, dish=(), **needs):
     """The course to recommend: one the user can eat, near what a visit usually costs. None when no course suits.
 
     The cheapest one is often a short or side offer, so it says little about the place."""
@@ -320,6 +321,9 @@ def _pick_course(courses, meal, budget, usual=None, **needs):
         return None
     best = min(fit for fit, _ in fits)
     pool = [c for fit, c in fits if fit == best]
+    # The course with the asked dish, unless only a dearer one has it.
+    asked = [c for c in pool if any(name.casefold() in _plan_text(c).casefold() for name in dish or ())]
+    pool = [c for c in asked if not budget or c["price_jpy"] <= budget] or pool
     # Prefer set/course-like entries over a single dish listed as a course
     # (e.g. a ¥2,500 beef rice bowl beating the ¥5,000 yakiniku set on price
     # alone misstates what booking there costs).

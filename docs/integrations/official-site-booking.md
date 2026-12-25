@@ -75,11 +75,12 @@ most. 145 answered.
 | TableCheck | 22 | Seats, with the existing reader |
 | Hot Pepper | 14 | Seats, with the existing reader |
 | EBICA and its twin Resty | 6 | Seats. One data format; pages under `search`, `vacant` and `plan_search`. Only `search` fills in date and time from the link |
-| OMAKASE | 6 | Link only. `robots.txt` closes its booking pages |
-| Toreta | 4 | Proves the branch, then link only. Its new pages hold a table while the visitor chooses |
-| AutoReserve | 3 | Link only |
-| res-reserve | 3 | Link only. It refuses programs (403) |
-| Ikyu, Gurunavi, OpenTable | 1 or 2 each | Seats for Ikyu, link only for the others |
+| OMAKASE | 6 | Link only |
+| Toreta | 4 | Proves the branch, then link only |
+| AutoReserve | 3 | Never offered. It is a booking agent and can charge the diner a fee |
+| res-reserve | 3 | Never offered. It is Ikyu's system, and all 9 of its restaurants looked up on 2026-12-25 were on Ikyu |
+| Ikyu, OpenTable | 1 or 2 each | Seats for Ikyu, link only for OpenTable |
+| Gurunavi | 1 or 2 | Never offered. It adds little to Hot Pepper and Tabelog: few reviews, mostly from Tripadvisor |
 
 Tabelog itself was linked by 18. It was checked before this step. Most of the other sites had no booking link.
 
@@ -87,8 +88,8 @@ Tabelog itself was linked by 18. It was checked before this step. Most of the ot
 
 | Source | Rule found | Consequence |
 | --- | --- | --- |
-| `booking.resty.jp` | `robots.txt` allows `/webrsv/search/` and `/webrsv/vacant/`, with a delay of 1 s | Pages may be read, one at a time |
-| `ebicaapi-for-booking.ebica.jp` | `robots.txt` returns 403. No public API terms were found | Permission is unclear |
+| `booking.resty.jp` | `/webrsv/search/` and `/webrsv/vacant/`, with a delay of 1 s | Pages may be read, one at a time |
+| `ebicaapi-for-booking.ebica.jp` | No public API terms were found | Permission is unclear |
 | [EPARK member terms](https://terms.epark.jp/member/) | Article 5 forbids commercial use, letting third parties use the service, and using its information beyond private use. Resty is not named, and it is unclear whether visitors without an account are covered | Unclear for an agent that acts for the user |
 
 No official connector or public API was found for Resty, EPARK or EBICA. EBICA has partner APIs.

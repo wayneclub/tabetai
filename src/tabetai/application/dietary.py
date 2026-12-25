@@ -8,7 +8,7 @@ from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
                                     _avoid_info, _avoid_list, _avoid_words, _no_raw, _pref_list, _pref_matches,
-                                    _raw_info, _word_hit)
+                                    _raw_info, _word_hit, meat_kitchen, names_meat, says_vegetarian)
 from tabetai.domain.venue import names
 from tabetai.localization.i18n import GLOSSARY
 from tabetai.storage.food_catalog import dish_names, drink_names, ingredient_names
@@ -294,10 +294,13 @@ def dishes(info, args, most=12):
     words.update({key: _avoid_words(key)[1] for key in _avoid_list(args)})
     if _no_raw(args):
         words["raw"] = _RAW_WORDS
+    vegetarian = "vegetarian" in _pref_list(args)
     conflict, other = {}, []
     drinks = list(dict.fromkeys(filter(None, drinks)))
     for name in dict.fromkeys(filter(None, names + drinks)):
         hits = [key for key, known in words.items() if _word_hit([name, *listed.get(name, ())], known)]
+        if vegetarian and names_meat(" ".join([name, *listed.get(name, ())])):
+            hits.append("vegetarian")
         if hits:
             conflict[name] = hits
         elif name not in drinks:
@@ -320,6 +323,9 @@ _MIXED = ("焼肉", "燒肉", "焼き肉", "yakiniku", "しゃぶ", "涮涮")
 def built_around(row, args):
     """True when every label, or the name and the first label, is food the user cannot or will not eat."""
     labels = _genre_tokens(row)
+    if labels and not getattr(args, "genre", None) and "vegetarian" in _pref_list(args) and not says_vegetarian(row):
+        if meat_kitchen(labels[0]):  # the first label is the main one, and a cuisine the user named says otherwise
+            return True
     excluded = [_avoid_words(key)[0] for key in dict.fromkeys(_allergy_list(args) + _avoid_list(args))]
 
     def refused(text):

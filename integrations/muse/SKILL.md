@@ -40,11 +40,10 @@ or buffets, ask once about all-you-can-eat unless the user already said. "Either
   sold all over Japan, so the name is not the area: 仙台, 東京, 大阪 or another?
 
 Skip it if the chat already says where. Ask all-you-can-eat in the same message.
-For "nearby" （附近, 近く）, read `references/place.md` first.
+For "nearby" （附近, 近く） or "now", read `references/place.md` first.
 
 **Asking anything else?** Send the question, then at once run
 `tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
-Never mention it.
 
 **Call 1** prints the candidates. Add only the options the user gave
 (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
@@ -56,13 +55,14 @@ R=~/workspace/tabetai/run-$(date +%s); echo "$R"; python3 ~/workspace/custom-ski
   --muse-assist "$R/host" --out-dir "$R/cards" --detach
 ```
 
-`--lang` is the user's chat language: zh-TW, zh-CN, en, ja or ko.
+`--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
 For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
-Saved dietary memory is applied by itself. For this chat add
+Saved dietary memory applies itself. For this chat add
 `--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or
 `--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
-Anything else they said goes in word for word: `--wish "帶爸媽，不要觀光客店"`.
-Dates are Japan time.
+Anything else they said goes in word for word: `--wish "帶爸媽，不要觀光客店"`, with
+`--look-for 觀光客,外國,常客,長輩,樓梯`: words reviews would use, in Traditional Chinese.
+Dates use Japan time.
 
 **Call 2** sends your decision and prints the finished cards. Follow `task` in the output:
 
@@ -76,7 +76,7 @@ If `task` says to send at once, make call 2 your very next action, with no think
 Do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2
-again. The run waits. If the output has `stage: text`, a chosen place was not read yet:
+again. If the output has `stage: text`, a chosen place was not read yet:
 follow its `task` and send that JSON with the same command. Keys in `leave_out` are replaced by spares.
 
 **Then answer once**, in the user's language:
@@ -100,18 +100,17 @@ follow its `task` and send that JSON with the same command. Keys in `leave_out` 
 **Call 3, right after sending the cards**, when `more` is above 0. Run
 `tabelog.py next --dir "<the printed path>/host"`, follow its `task`, and send that JSON with
 the call 2 command. When they tap "See ranks 6-10", show those cards
-with their own `options` the same way. If you could not prepare them, do it on the tap after one waiting line.
-Running `next` again prints finished cards at once.
+with their own `options` the same way. If not ready, do it on the tap after one waiting line.
 
 If a card's `diet` in the output holds an allergy word, say which dish to avoid. Tell the user which places still need a dietary check with the restaurant.
 Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
-Restaurant names stay original. Card ratings and prices come only from the output.
+Restaurant names stay original. Ratings and prices come from the output.
 
 ## When to read more
 
 | Situation | Read |
 |---|---|
-| Nearby with no area, Mt. Fuji, an unknown area, or an error that lists `choices` | `references/place.md` |
+| Nearby with no area, going now, Mt. Fuji, an unknown area, or an error that lists `choices` | `references/place.md` |
 | User picks a place or "Pick for me" (date, time or party size may still be missing), or asks to book, change, cancel, wait for seats, see favorites, points or visit history | `FLOW.md` State 6 on, and `references/booking.md` |
 | The requested time is full and only bookable places will do | `references/recommendation.md`, ordinary command with `--available-only` |
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |

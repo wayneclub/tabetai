@@ -243,7 +243,7 @@ A calendar failure leaves independent course evidence intact when available.
 When the primary page explicitly rules out online booking, skip its default
 calendar read and report `unsupported`. A Tabelog calendar HTTP 400 is
 `failed` with reason `calendar_http_400`. Neither means sold out.
-Refusals still stop reads. A Hot Pepper day mark cannot confirm a time.
+Refusals still stop reads. A Hot Pepper day mark cannot confirm a time; only `ajaxCourseFullDateStock` confirms a time for a chosen course or seat-only plan.
 
 ## What is kept
 

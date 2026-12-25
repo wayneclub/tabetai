@@ -5,6 +5,7 @@ How to turn an unclear place into one name for `--area`.
 | Need | Section |
 |---|---|
 | "Nearby" with no area | Nearby |
+| They want to go now | Going now |
 | A sight, a landmark or Mt. Fuji | Sights |
 | The area is unknown, or the search covered more than asked | Unknown or wider areas |
 
@@ -24,6 +25,17 @@ always wins.
 5. Denied, no device, fix failed or area unknown: ask for the area once. Never guess or
    ask for permission again in the same request.
 6. Coordinates are used once and discarded, never saved anywhere. One fix per nearby request.
+
+## Going now
+
+- "現在", "馬上", "等一下": add `--now` instead of `--date` and `--time`. The program takes the
+  clock in Japan and the next half hour. "Tonight" needs a time, so pass that.
+- Places listed as closed then are already left out. `visit` holds the time used and how many were closed.
+- Say what is known about each card, in a few words. `requested_slot` available: a seat was open when
+  checked, so book before going. `open_then` open: open by its listed hours, seats unknown. `open_then`
+  unknown: neither is known, so phone first.
+- If they must be sure of a seat, name only the places with `requested_slot` available and say how many there are.
+- Listed hours do not show a sudden closing or a private party.
 
 ## Sights
 

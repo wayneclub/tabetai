@@ -14,6 +14,8 @@ MORE_PAGES = 2  # links followed on the same site when the first page has no boo
 MOST_READS = 3  # booking pages worth reading to find the branch
 
 # system: (its links, the page to open). The first four have seats we can read, in the order to ask them.
+# Left out on purpose: AutoReserve, an agent that can charge the diner for booking, ResReserve, whose restaurants
+# are on Ikyu, and Gurunavi, which adds little to Hot Pepper. The user then gets the official site and the phone.
 SYSTEMS = {
     "resty": (resty.LINK, None),
     "tablecheck": (re.compile(r"tablecheck\.com/(?:[a-z]{2}(?:-[A-Za-z]{2})?/)?(?:shops/)?([\w-]+)/reserve"),
@@ -24,10 +26,7 @@ SYSTEMS = {
     "toreta": (re.compile(r"yoyaku\.toreta\.in/([\w-]+)"), "https://yoyaku.toreta.in/{}/"),
     # Their rules or their own refusal keep programs off these booking pages. The user gets the link.
     "omakase": (re.compile(r"//omakase\.in/(?:[a-z]{2}/)?r/(\w+)"), "https://omakase.in/ja/r/{}"),
-    "autoreserve": (re.compile(r"//autoreserve\.com/(?:[\w-]+/)?restaurants/(\w+)"), "https://autoreserve.com/ja/restaurants/{}"),
-    "res-reserve": (re.compile(r"//res-reserve\.com/(?:[\w-]+/)?restaurants/([\w-]+)"), "https://res-reserve.com/ja/restaurants/{}"),
     "opentable": (re.compile(r"opentable\.(?:com|jp|co\.jp)/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)"), "https://www.opentable.com/r/{}"),
-    "gnavi": (re.compile(r"//r\.gnavi\.co\.jp/([a-z0-9]{6,})"), "https://r.gnavi.co.jp/{}/"),
 }
 READABLE = ("resty", "tablecheck", "ikyu", "hotpepper", "toreta")
 _PHONE = r"(?<!\d)0\d{1,4}[-(（ ]\d{1,4}[-)） ]\d{3,4}(?!\d)"

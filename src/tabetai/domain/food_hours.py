@@ -6,6 +6,7 @@ closing days, holiday rules and unrecognized text never become a verdict.
 
 from datetime import date, timedelta
 import re
+import unicodedata
 
 DAYS = "月火水木金土日"
 CHINESE_DAYS = {"一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6}
@@ -25,6 +26,8 @@ UNCERTAIN = (
     "irregular",
     "except",
 )
+# Irregular closing days can only close a place. They never open it outside its listed hours.
+ONLY_CLOSES = re.compile(r"不定(?:期)?休|不定期の?休業?|irregular(?:ly)? clos(?:ed|ings?|ing days?)", re.I)
 CLOSED = r"(?:定休日|店休日|公休日|休業日|定休|公休|closed)"
 SPAN = re.compile(r"(\d{1,2}):(\d{2})\s*[-–—~〜～]\s*(翌日?|隔日|次日)?\s*(\d{1,2}):(\d{2})")
 LAST_ORDER = re.compile(
@@ -129,7 +132,7 @@ def service_window(text, weekday, minute, day: date | None = None):
         return {**unknown, "reason": "year_end_hours_unconfirmed"}
     if day and japan_holiday(day):
         return {**unknown, "reason": "holiday_hours_unconfirmed"}
-    low = HOLIDAY.sub("", DISCLAIMER.sub("", text.lower()))
+    low = HOLIDAY.sub("", DISCLAIMER.sub("", unicodedata.normalize("NFKC", text).lower()))
     # Sections about specific dates say nothing about an ordinary week.
     low = "■".join(part for part in low.split("■") if not DATED.search(part))
     uncertain = any(w in low for w in UNCERTAIN)
@@ -181,6 +184,32 @@ def service_window(text, weekday, minute, day: date | None = None):
                     "reason": "listed_open",
                     "minutes_to_last_order": last - at if last is not None else None,
                 }
-    if uncertain:
+    if any(w in ONLY_CLOSES.sub("", low) for w in UNCERTAIN):
         return {**unknown, "reason": "hours_have_exceptions"}
     return {"status": "closed", "reason": "outside_listed_hours", "minutes_to_last_order": None}
+
+
+# Drinks are often served after the kitchen's last order, which a bar guest does not mind.
+DRINKS_UNTIL = re.compile(r"(?:飲品|飲料|ドリンク|drinks?)[^\d]{0,8}(\d{1,2}):(\d{2})", re.I)
+
+
+def at_visit(text, day, clock):
+    """Whether listed hours cover a visit on `day` (YYYY-MM-DD) at `clock` (HH:MM), or None without both."""
+    if not day or not clock:
+        return None
+    day, minute = date.fromisoformat(day), int(clock[:2]) * 60 + int(clock[3:])
+    text = text if isinstance(text, str) else None
+    window = service_window(text, day.weekday(), minute, day)
+    if window["reason"] == "after_last_order":
+        ends = [int(m[1]) * 60 + int(m[2]) for m in DRINKS_UNTIL.finditer(unicodedata.normalize("NFKC", text))]
+        late = lambda m: m + 1440 if m < 360 else m  # noqa: E731
+        if any(late(minute) <= late(end) for end in ends):
+            return {"status": "open", "reason": "drinks_only", "minutes_to_last_order": 0}
+    return window
+
+
+def next_visit(now):
+    """The next half hour a guest nearby can still reach, as (date, clock). Seat calendars use half hours."""
+    start = now + timedelta(minutes=10)
+    start += timedelta(minutes=-start.minute % 30)
+    return start.date().isoformat(), f"{start:%H:%M}"

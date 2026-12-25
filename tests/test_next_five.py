@@ -71,7 +71,23 @@ class PassCase(TestCase):
 
 
 class NextFiveTest(PassCase):
-    def test_every_eligible_restaurant_is_offered_but_only_seven_are_read_first(self):
+    def test_list_order_offers_what_it_can_reach_and_a_wish_offers_everything(self):
+        host = Host(lambda d: list(range(d["count"])))
+        self.run_pass(host, shops=30)
+        offered = host.asked["decision"]["candidates"]
+        self.assertEqual([c["id"] for c in offered], list(range(15)))
+        for left_out in ("reputation", "available_times"):
+            self.assertNotIn(left_out, offered[0])
+        host = Host(lambda d: list(range(d["count"])))
+        self.run_pass(host, shops=30, wish="quiet, with my parents")
+        self.assertEqual(len(host.asked["decision"]["candidates"]), 30)
+
+    def test_unsure_places_stay_as_gaps_when_few_surely_fit(self):
+        rows = [{"id": n, "category": "ramen" if n < 11 else "unclear"} for n in range(40)]
+        self.assertEqual(len(card_assist.in_reach(rows, 10, "ramen", 7)), 15)
+        self.assertEqual(len(card_assist.in_reach(rows, 2, "ramen", 9)), 9)
+
+    def test_every_reachable_restaurant_is_offered_but_only_seven_are_read_first(self):
         host = Host(lambda d: list(range(d["count"])))
         result, read = self.run_pass(host)
         decision = host.asked["decision"]
@@ -82,7 +98,7 @@ class NextFiveTest(PassCase):
         self.assertIn("A category equal to `genre` already fits: take it without checking", decision["task"])
         self.assertNotIn("check every place", decision["task"])
         self.assertIn("With `needs`, check every place", card_assist.TASK_NEEDS)
-        self.assertEqual((len(decision["candidates"]), decision["count"], decision["show"]), (20, 10, 5))
+        self.assertEqual((len(decision["candidates"]), decision["count"], decision["show"]), (15, 10, 5))
         self.assertEqual(sorted(read), list(range(1, 8)))
         self.assertNotIn("text", host.asked)
         self.assertEqual([r["rank"] for r in result["restaurants"]], [1, 2, 3, 4, 5])
@@ -95,12 +111,12 @@ class NextFiveTest(PassCase):
         self.assertEqual(result["next_rows"], [])
 
     def test_unread_choice_in_the_first_five_is_read_and_summarized(self):
-        host = Host(lambda d: [15, 0, 1, 2, 3, 4])
+        host = Host(lambda d: [14, 0, 1, 2, 3, 4])
         result, read = self.run_pass(host)
-        self.assertIn(16, read)
+        self.assertIn(15, read)
         self.assertEqual(list(host.asked["text"]["summaries"]), ["1"])
         self.assertEqual([(r["name"], r["review_summary"]) for r in result["restaurants"][:2]],
-                         [("Shop 16", "補寫 Shop 16"), ("Shop 1", "Shop 1 好吃")])
+                         [("Shop 15", "補寫 Shop 15"), ("Shop 1", "Shop 1 好吃")])
 
     def test_unreadable_choice_is_replaced_by_the_next_one(self):
         def detail(args):
@@ -216,7 +232,7 @@ class HostJudgesTest(PassCase):
         self.assertEqual(decision["least"], 1)
         first, second = decision["candidates"][:2]
         self.assertEqual(first["diet"]["allergy"][0]["level"], "direct")
-        self.assertEqual(first["dishes"]["conflict"], {"蝦仁拉麵": ["shrimp"]})
+        self.assertEqual(first["dishes"]["conflict"], {"蝦仁拉麵": ["shrimp", "vegetarian"]})
         self.assertNotIn("allergy", second["diet"])
         self.assertNotIn("diet", decision["candidates"][7])
         self.assertIn("not proof of safety", decision["task"])
@@ -374,6 +390,35 @@ class SparesTest(PassCase):
         plain = Host(lambda d: list(range(d["count"])))
         self.run_pass(plain)
         self.assertNotIn("wish", plain.asked["decision"])
+
+    def test_leading_places_get_what_their_reviews_say(self):
+        rows = [{"url": f"u{i}", **({"provider": "ikyu"} if i == 1 else {})} for i in range(20)]
+
+        def read(url, words):
+            if url == "u2":
+                raise OSError("slow")
+            return {"read": 20, "said": [f"{url} {words[0]}"]}
+
+        card_assist.add_mentions(rows, card_assist.start_mentions(rows, ["觀光客"], read))
+        self.assertEqual(rows[0]["said"], ["u0 觀光客"])
+        # Another platform and a failed page stay unread.
+        self.assertEqual([i for i, row in enumerate(rows) if "said" in row], [0, *range(3, 13)])
+
+    def test_the_reason_for_a_choice_reaches_its_card(self):
+        said = lambda self, url, locale, words: {"read": 20, "said": [f"{url[-3:]}當地人常去"]}  # noqa: E731
+        host = Host(lambda d: [8, *range(8)])  # the ninth place was not read before the choice
+        with patch.object(tabelog.TabelogCatalog, "review_mentions", said):
+            result, _ = self.run_pass(host, wish="不要觀光客店", look_for="當地")
+        decision = host.asked["decision"]
+        self.assertIn(card_assist.TASK_SAID, decision["task"])
+        self.assertEqual(sum("said" in c for c in decision["candidates"]), card_assist.MENTIONS)
+        self.assertIn("當地人常去", str(host.asked["text"]["summaries"]))
+        self.assertTrue(any(row.get("said") for row in result["next_rows"]))
+
+    def test_only_words_worth_searching_are_used(self):
+        words = card_assist.words_of(Namespace(look_for=" 觀光客，外國,x,Tourist,觀光客"))
+        self.assertEqual(words, ["觀光客", "外國", "tourist"])
+        self.assertEqual(card_assist.words_of(Namespace()), [])
 
     def test_unclear_cuisine_is_settled_by_dishes(self):
         rows = [base.row(i) for i in range(1, 9)] + [dict(base.row(9), name="阿吽", area_genre="湯島站 1m / 担担麵")]

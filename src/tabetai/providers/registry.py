@@ -48,7 +48,8 @@ class Provider:
 
     def detail(self, args):
         custom = getattr(self.module, "detail", None)
-        return custom(args) if custom else self.catalog().detail(args.url, getattr(args, "locale", "tw"))
+        info = custom(args) if custom else self.catalog().detail(args.url, getattr(args, "locale", "tw"))
+        return {key: value for key, value in info.items() if key != "reviews_read"}  # whole lists are for choosing samples
 
     def card(self, args):
         own = getattr(self.module, "card", None)

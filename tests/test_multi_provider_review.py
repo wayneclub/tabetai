@@ -206,7 +206,7 @@ class ComparableRatingsTest(TestCase):
         self.addCleanup(case.doCleanups)
         rows = [{**muse.row("tablecheck", f"川島{i}", muse.HERE), "area_genre": genre, "rating": 4.9, "reviews": 3000}
                 for i, genre in enumerate(["上野 / 拉麵"] * 3 + ["上野 / 日本料理"] * 3)]
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, patch("tabetai.application.host.card_assist.GAPS", 1000):
             _, _, root = case.go(tmp, "a", case.Other(rows))
             asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
         found = {c["area_genre"]: c["category"] for c in asked if c.get("provider") == "tablecheck"}

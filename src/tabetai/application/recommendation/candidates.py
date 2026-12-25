@@ -35,6 +35,8 @@ from tabetai.domain.signals import (
     _pref_list,
     _quality_tags,
     _raw_penalty,
+    says_vegetarian,
+    sells_sweets,
 )
 from tabetai.domain.venue import distance_m
 from tabetai.localization.i18n import _lang
@@ -76,6 +78,12 @@ class Candidates:
     selection_time: float
     discovery_elapsed: float
     summary: dict
+
+
+def group(row):
+    """What a confirmed seat never outweighs in the list for the host: cuisine, budget and the asked dish."""
+    return (bool(row.get("category_unclear")), bool(row.get("over_budget")), row.get("dish_rank", NO_DISH),
+            bool(row.get("regional_dish")))
 
 
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):
@@ -180,9 +188,23 @@ def discover(run: Run):
         for r in likely_rows(certain, [])[: args.limit + 2]:
             speculative[r["url"]] = background.submit(lookup, r, args.locale)
 
+    def drop_details(kept):
+        """Early reads of places that did not make the shortlist would hold up the others."""
+        lost = [{"url": url} for url in speculative.keys() - {r["url"] for r in kept}]
+        for row in lost:
+            speculative.pop(row["url"]).cancel()
+        if lost and (forget := getattr(catalog, "forget_details", None)):
+            forget(lost, args.locale)
+
     def instead(error):
         """Without the main list, the other providers answer alone."""
         return bool(others and rating_floor is None and others.fallback(primary_name, error))
+
+    vegetarian = None
+    if "vegetarian" in _pref_list(args) and args.area and not chosen:
+        # No platform has a filter for it, and few such places are rated high enough to be on the first pages.
+        vegetarian = background.submit(catalog.search, SearchQuery(
+            area=args.area, keyword="ヴィーガン", genre=args.genre, pages=1, limit=20, locale=args.locale))
 
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog,
@@ -195,6 +217,19 @@ def discover(run: Run):
         on_primary=start_details if combined and lookup else None,
         instead=instead if ranks_ten or chosen else None,
     )
+    if vegetarian:
+        try:
+            found = [{**r, "available_times": [], "vegetarian_listed": True, "dish_rank": 0}
+                     for r in vegetarian.result() if says_vegetarian(r) and meal_compatible(r, requested_meal)
+                     and not (requested_meal and sells_sweets(r))]
+        except (OSError, ValueError):
+            found = []
+        known = {r["url"]: r for r in pool_all}
+        for r in qualified(found, 3.0, 20):
+            if r["url"] in known:
+                known[r["url"]].update(vegetarian_listed=True, dish_rank=0)
+            else:
+                pool_all.append(r)
     if skipped:
         pool_all, regional_rows = unseen(pool_all), unseen(regional_rows)
         if not pool_all and not regional_rows and not (others and others.new_places([], skipped)):
@@ -317,6 +352,8 @@ def discover(run: Run):
     if not pool:
         threshold, reviews_threshold = base_rating, base_reviews
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
+    if rating_floor is None and reviews_floor is None:
+        pool += [r for r in pool_all if r.get("vegetarian_listed") and r not in pool]
     ctx = _score_ctx(pool_all, meal)
     compared = []  # every place that competed, for as long as this choice lasts
     lists_at_choice = {}  # a list that came after the choice reads "ok" later on, so it is noted here
@@ -388,7 +425,9 @@ def discover(run: Run):
             # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
             # its mark. The host flow has settled each label by then.
             other = not cuisine_match(r) or bool(r.get("regional_dish")) or (combined and r.get("category_unclear", False))
-            if direction and (other or direction.on_the_side(r)):
+            # Someone who goes now is better off with a cafe bar that has a seat than with a bar that may be full.
+            seated_now = getattr(args, "now", False) and matches_slot(r)
+            if direction and (other or direction.on_the_side(r) and not seated_now):
                 other = max(1, direction.nearness(r))
             budget = plan.budget_rank(r)
             # Another cuisine within the budget does not replace the asked one a little over it.
@@ -478,7 +517,7 @@ def discover(run: Run):
     if direction:
 
         def accepted(row):
-            return quality_band(row) != "local_alternative"
+            return quality_band(row) != "local_alternative" or bool(row.get("vegetarian_listed"))
 
         if selector:
 
@@ -531,9 +570,13 @@ def discover(run: Run):
                         )
                     ]
                     regional["unclear"] = len(unclear)
-                pool = mix(pool)
+                mixed = mix(pool)
+                if mixed is pool and args.date:
+                    pool.sort(key=lambda row: (group(row), not matches_slot(row)))
+                pool = mixed
                 if not getattr(args, "all_candidates", False):
                     unread, pool = pool[args.limit + 2 :] if ranks_ten else [], pool[: args.limit + 2]
+                    drop_details(pool)
                 regional["eligible_total"] = len(primary) + len(options)
             else:
                 start = time.monotonic()

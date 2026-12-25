@@ -260,6 +260,30 @@ def _avoid_course_hit(text, avoid):
 _MEATS = ("beef", "pork", "chicken", "lamb", "fish", "shrimp", "crab", "shellfish")
 
 
+def names_meat(text):
+    """Whether a dish or label names meat or fish, unless it says that it is vegetarian."""
+    return not _word_hit([text], _VEG_WORDS) and ("肉" in text or _avoid_course_hit(text, _MEATS))
+
+
+def meat_kitchen(label):
+    """A cuisine made of meat or fish, such as a grill or sushi."""
+    return bool(_word_hit([label], [word for key in _MEATS for word in _avoid_words(key)[0]]))
+
+
+_SWEETS = ("甜甜圈", "ドーナツ", "doughnut", "donut", "麵包", "パン", "bakery", "蛋糕", "ケーキ", "cake", "甜點", "スイーツ",
+           "冰淇淋", "アイス", "gelato", "巧克力", "チョコレート", "和菓子")
+
+
+def sells_sweets(row):
+    """The main label is bread or sweets, which make no lunch or dinner."""
+    return bool(_word_hit([(row.get("area_genre") or "").partition("/")[2].split(",")[0]], _SWEETS))
+
+
+def says_vegetarian(row):
+    """The place calls itself vegetarian. A text search also returns shops that do not."""
+    return bool(_word_hit([row.get("name") or "", row.get("area_genre") or ""], _VEG_WORDS))
+
+
 def plan_fit(text, allergy=(), avoid=(), no_raw=False, vegetarian=False):
     """How well a plan suits what the user eats: 0 best, None when its own text names refused food.
 
@@ -274,7 +298,7 @@ def plan_fit(text, allergy=(), avoid=(), no_raw=False, vegetarian=False):
             return None
         worse += 1
     if vegetarian and not _word_hit([text], _VEG_WORDS):
-        worse += 2 if _avoid_course_hit(text, _MEATS) or "肉" in text else 1
+        worse += 2 if names_meat(text) else 1
     return worse
 
 

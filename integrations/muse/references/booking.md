@@ -60,6 +60,8 @@ Japan time.
 - `branch_not_proven`, `no_booking_page`, `no_official_site`, `refused`, `paused` and `failed`: give
   `official_url` and `phone`. Say that its seats were not checked. Do not run it again.
 - `others` lists further booking pages of the same restaurant. Mention one only when it helps.
+- Never send the user to an agent that charges for making the booking, such as AutoReserve, TABLEALL or
+  byFood, even when the restaurant's site links to it. Give `phone` instead.
 - No V points. Changing or cancelling uses the link in the confirmation email. That link is a secret,
   so never ask for it, store it or repeat it.
 

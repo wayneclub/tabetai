@@ -7,7 +7,7 @@ only: leave out anything a cook could read two ways.
 import unicodedata
 
 CUISINES = {
-    "sushi": ("寿司", "鮨", "壽司", "寿司店", "스시", "초밥"),
+    "sushi": ("寿司", "鮨", "壽司", "板前壽司", "板前寿司", "寿司店", "스시", "초밥"),
     "ramen": ("ラーメン", "拉麵", "拉面", "拉麵/沾麵", "라멘"),
     "yakiniku": ("焼肉", "焼き肉", "燒肉", "烧肉", "日式燒肉", "야키니쿠"),
     "yakitori": ("焼鳥", "焼き鳥", "やきとり", "燒鳥", "烧鸟", "烤雞肉串", "烤鸡肉串", "야키토리"),
@@ -59,6 +59,8 @@ CUISINES = {
     "fugu": ("ふぐ", "河豚", "河豚料理", "てっちり", "てっさ", "blowfish", "복어"),
     "oyster": ("牡蠣", "かき", "カキ", "生蠔", "生蚝", "牡蛎", "oysters", "굴"),
     "kaiseki": ("懐石料理", "懐石", "会席料理", "会席", "懷石料理", "懷石", "怀石料理", "가이세키"),
+    # A set course by the chef, at a counter: sushi most often, but also kaiseki or tempura.
+    "omakase": ("おまかせ", "無菜單料理", "无菜单料理", "無菜單", "无菜单", "板前料理", "chef's choice", "오마카세"),
     "kappo": ("割烹", "割烹料理", "갓포"),
     "conveyor_sushi": ("回転寿司", "迴轉壽司", "回轉壽司", "回转寿司", "kaiten sushi", "회전초밥"),
     "kaisendon": ("海鮮丼", "海鮮蓋飯", "海鲜盖饭", "seafood bowl", "카이센동"),
@@ -129,6 +131,7 @@ BROAD = frozenset({"washoku", "seafood", "dessert", "izakaya", "cafe", "bar", "c
 _BARS = frozenset({"bar", "cocktail_bar", "whisky_bar", "wine_bar", "beer_bar", "sake_bar", "shochu_bar", "pub"})
 _CAFES = frozenset({"cafe", "kissaten", "coffee", "tea", "matcha", "japanese_tea", "black_tea", "kanmi"})
 LABELLED_AS = {
+    "omakase": frozenset({"sushi", "kaiseki", "kappo", "tempura"}),
     "bar": _BARS, "cocktail_bar": frozenset({"bar"}), "cafe": _CAFES,
     # Tabelog's own labels, too vague as search words: a user's 咖啡館 is any cafe, and a 食堂 any place to eat.
     "pub": frozenset({"pub", "酒館"}), "kissaten": frozenset({"咖啡館"}), "teishoku": frozenset({"食堂"}),
@@ -167,3 +170,14 @@ def japanese_keyword(text):
     if text and any("\u3041" <= c <= "\u30ff" for c in text):
         return text
     return _DRINKS.get(cuisine_id(text)) or japanese_word(text)
+
+
+# Cuisines that are one dish to order, so a course that names it is the one the user means.
+_ONE_DISH = set("""gyutan churrasco jingisukan nabe shabu sukiyaki crab teppanyaki tempura tonkatsu udon soba unagi curry gyoza
+    okonomiyaki monjayaki kushiage motsunabe hamburg_steak hamburger oden fugu oyster anago kamameshi horumon mizutaki chanko
+    hoto takoyaki yakisoba champon tsukemen omurice pizza soup_curry karaage sashimi kaisendon dimsum afternoon_tea""".split())
+
+
+def dish_names(cuisine):
+    """The names of a cuisine that is one dish, such as sukiyaki. Empty for the others."""
+    return tuple(w for w in CUISINES[cuisine] if not (w.isascii() and len(w) < 4)) if cuisine in _ONE_DISH else ()

@@ -107,7 +107,7 @@ def choose_batch(primary, alternatives, limit, intent, selector, show=None, leas
     With `show`, the host ranks up to `limit`, at least `least`, and the first
     `show` appear at once."""
     rows, seen, batch = [], set(), []
-    fields = ("name", "area_genre", "rating", "reviews", "provider", "reputation", "budget_lunch", "budget_dinner",
+    fields = ("name", "area_genre", "rating", "reviews", "provider", "budget_lunch", "budget_dinner",
               "available_times", "category_evidence", "over_budget", "award")
     for row in primary + alternatives:
         key = (row.get("provider"), row.get("id") or row["url"])
@@ -115,7 +115,7 @@ def choose_batch(primary, alternatives, limit, intent, selector, show=None, leas
             continue
         seen.add(key)
         dish = "unclear" if row.get("category_unclear") else row.get("regional_dish") or intent.requested
-        batch.append(dict({k: row[k] for k in fields if row.get(k) is not None},
+        batch.append(dict({k: row[k] for k in fields if row.get(k) not in (None, "", "-", [])},
                           id=len(rows), category=dish))
         rows.append(row)
     if not rows:

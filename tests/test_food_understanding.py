@@ -552,7 +552,7 @@ class HoursTest(unittest.TestCase):
     def test_only_clear_tables_close_a_venue(self):
         table = "星期一、二、四 11:30 - 15:00 L.O. 14:30 17:00 - 23:00 L.O. 22:00 星期五 17:00 - 隔日 02:00 星期三 店休日"
         cases = [(table, 0, 720, "open"), (table, 0, 960, "closed"), (table, 0, 1350, "closed"), (table, 2, 720, "closed"),
-                 (table, 5, 60, "open"), (table, 4, 1430, "open"), ("11:00-20:00 定休日 不定休", 1, 1260, "unknown"),
+                 (table, 5, 60, "open"), (table, 4, 1430, "open"), ("11:00-20:00 定休日 不定休", 1, 1260, "closed"),
                  ("11:00-20:00 定休日 第1月曜日", 0, 720, "open"), ("11:00-20:00 定休日 月曜日（祝日の場合は翌日）", 0, 720, "open"),
                  ("要予約", 1, 600, "unknown"), (None, 1, 600, "unknown")]
         for text, day, minute, expected in cases:

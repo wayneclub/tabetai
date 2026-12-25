@@ -1,0 +1,75 @@
+"""Going now: Japan's clock, listed hours and seats decide what is offered."""
+
+from datetime import datetime
+from unittest import TestCase
+from unittest.mock import patch
+
+import test_host_latency as base
+from tests.test_next_five import Host, PassCase
+from tabetai.commands.arguments import parse_args
+from tabetai.domain.food_hours import at_visit, next_visit
+
+FRIDAY = "2027-01-15"
+EVENING = "星期一，星期二，星期三，星期四，星期五 17:00 - 23:00"
+
+
+class ClockTest(TestCase):
+    def test_the_next_half_hour_a_guest_can_reach(self):
+        for now, expected in (("14:18", (FRIDAY, "14:30")), ("14:25", (FRIDAY, "15:00")),
+                              ("14:50", (FRIDAY, "15:00")), ("23:55", ("2027-01-16", "00:30"))):
+            self.assertEqual(next_visit(datetime.fromisoformat(f"{FRIDAY}T{now}")), expected)
+
+    def test_now_fills_date_and_time_and_excludes_both(self):
+        args = parse_args(["recommend", "--area", "Ueno", "--genre", "bar", "--now"])
+        self.assertRegex(args.date + args.time, r"^\d{4}-\d\d-\d\d\d\d:[03]0$")
+        with self.assertRaises(SystemExit), patch("sys.stderr"):
+            parse_args(["recommend", "--area", "Ueno", "--genre", "bar", "--now", "--time", "20:00"])
+
+
+class HoursTest(TestCase):
+    def status(self, text, clock, day=FRIDAY):
+        return at_visit(text, day, clock)["status"]
+
+    def test_irregular_closing_days_never_open_a_place(self):
+        text = EVENING + " ■店休日 不定休"
+        self.assertEqual((self.status(text, "15:00"), self.status(text, "20:00")), ("closed", "open"))
+
+    def test_full_width_hours_are_read(self):
+        self.assertEqual(self.status("17：00～23：00（L.O. 料理22:00 ドリンク22:20）", "20:00"), "open")
+
+    def test_a_bar_that_still_serves_drinks_is_open(self):
+        text = "17:00 - 02:00 L.O. 料理23:00 飲品01:30"
+        self.assertEqual(at_visit(text, FRIDAY, "23:30")["reason"], "drinks_only")
+        self.assertEqual(self.status("17:00 - 23:00 L.O. 料理22:00 飲品22:15", "22:30"), "closed")
+
+    def test_missing_hours_or_time_say_nothing(self):
+        self.assertEqual(self.status(None, "20:00"), "unknown")
+        self.assertIsNone(at_visit(EVENING, FRIDAY, None))
+
+
+class OfferTest(PassCase):
+    def visit(self, host, closed, seats=(), **options):
+        def detail(args):
+            number = int(args.url.rstrip("/").rsplit("/", 1)[1])
+            return {**base.OverlapTest.detail(args), "hours": EVENING if number in closed else "11:00 - 23:00"}
+
+        rows = [{**base.row(i), "available_times": ["15:00"] if i in seats else []} for i in range(1, 21)]
+        with patch("tabetai.providers.adapters.tabelog.TabelogCatalog.availability_slots", return_value=[]):
+            return self.run_pass(host, detail=detail, rows=rows, date=FRIDAY, time="15:00", now=True, **options)[0]
+
+    def test_closed_places_are_left_out_unless_a_seat_is_confirmed(self):
+        host = Host(lambda d: list(range(d["count"])))
+        result = self.visit(host, closed={1, 2, 9}, seats={2})
+        cards = [int(r["name"].split()[-1]) for r in result["restaurants"]]
+        self.assertNotIn(1, cards)
+        self.assertIn(2, cards)
+        self.assertEqual(len(cards), 5)
+        self.assertGreaterEqual(result["discovery"]["closed_at_visit"], 1)
+        self.assertTrue(all(r["open_then"]["status"] == "open" or r["requested_slot"] == "available"
+                            for r in result["restaurants"]))
+
+    def test_unread_places_with_a_seat_come_before_the_others(self):
+        host = Host(lambda d: list(range(d["count"])))
+        self.visit(host, closed=(), seats={18, 19})
+        rest = [bool(c.get("available_times")) for c in host.asked["decision"]["candidates"]]
+        self.assertEqual(rest, sorted(rest, reverse=True))

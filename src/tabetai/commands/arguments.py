@@ -47,6 +47,11 @@ def parse_args(argv=None):
     from zoneinfo import ZoneInfo as _ZI
 
     _now_jp = _dt.now(_ZI("Asia/Tokyo"))
+    if getattr(args, "now", False):
+        if args.date or args.time:
+            _bad("use --now or --date and --time, not both")
+        from tabetai.domain.food_hours import next_visit
+        args.date, args.time = next_visit(_now_jp)
     _parsed = {}
     for _f in ("date", "vacancy_date"):
         _v = getattr(args, _f, None)
@@ -180,6 +185,10 @@ def add_recommendation(sub):
     rc.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Its Japanese name is looked up")
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")
+    rc.add_argument(
+        "--now", action="store_true",
+        help="eat or drink now: takes today and the next half hour in Japan instead of --date and --time",
+    )
     rc.add_argument("--people", type=int, default=None)
     rc.add_argument(
         "--min-rating", type=float, help="explicit rating floor, disables automatic relaxation for ratings"
@@ -332,6 +341,11 @@ def add_recommendation(sub):
         "--wish",
         help="what else the user said that no other option holds, in their own words, e.g. 帶爸媽，不要觀光客店. "
         "It stays on this machine and is shown with the candidates, so the host weighs it",
+    )
+    rc.add_argument(
+        "--look-for",
+        help="with --wish: comma-separated words reviews would use about it, in the language of --locale, "
+        "e.g. 觀光客,外國,常客. Reviews of the leading places are read and the sentences are shown",
     )
     rc.add_argument(
         "--no-raw",

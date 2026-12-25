@@ -27,7 +27,7 @@ REVIEW_PILL_RULES = [
     ("Spacious private rooms", ["包廂也很寬敞", "包廂寬敞"]),
     ("Repeat visitors", ["再來的", "第二次來", "回訪", "半年來第一次"]),
     ("Crowded at peak", ["擁擠", "擠滿", "都滿了"]),
-    ("Many tourists", ["外國客人", "觀光客"]),
+    ("Many tourists", []),  # see _MANY_TOURISTS
     ("Service could improve", ["服務不夠周到", "服務待加強"]),
     ("View", ["夜景", "景觀", "景色", "眺望", "眺め", "view", "高樓", "高層"]),
     ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),
@@ -37,6 +37,13 @@ REVIEW_PILL_RULES = [
 
 # Caution pills: always rendered after the positive pills, never before.
 WARN_PILLS = {"Crowded at peak", "Many tourists", "Service could improve", "Pricey"}
+
+
+# One mention proves nothing: 不受觀光客影響 and 觀光客很少 say the opposite.
+_TOURISTS = r"(?:觀光客|外國客人|外國人|外國遊客|海外的?客人)"
+_MANY_TOURISTS = re.compile(
+    rf"(?<!沒有)(?<!不是)(?:很多|許多|不少|大多是|大部分是|幾乎都是|全是|都是|擠滿)(?:來自)?{_TOURISTS}"
+    rf"|{_TOURISTS}(?:也)?(?:很多|眾多|特別多|非常多|相當多)")
 
 
 _VIEW_WORDS = ("夜景", "風景優美", "景色", "眺望", "眺め", "夜景が見", "景色が見", "眺望が", "海が見", "庭園を望", "花園",
@@ -74,7 +81,7 @@ def _view_info(info, course=None):
 # rest 35%), total bonus capped at 8, then rank matches by the overall
 # value-first formula.
 _VEG_WORDS = ("ベジタリアン", "ヴィーガン", "ビーガン", "ベジ対応", "ヴィーガン対応",
-              "菜食", "精進料理", "素食", "蔬食", "野菜中心", "野菜料理",
+              "菜食", "精進料理", "素食", "蔬食", "純素", "全素", "野菜中心", "野菜料理",
               "vegetarian", "vegan", "plant-based")
 
 
@@ -162,7 +169,7 @@ def _review_pills(info, course=None, prefs=None, name=None):
     blob = " ".join(texts)
     scored = []
     for idx, (pill, keys) in enumerate(REVIEW_PILL_RULES):
-        hits = sum(blob.count(k) for k in keys)
+        hits = sum(blob.count(k) for k in keys) or (pill == "Many tourists" and len(_MANY_TOURISTS.findall(blob)))
         if hits:
             scored.append((-hits, idx, pill))
     scored.sort()
