@@ -64,6 +64,12 @@ class DesignSpecTest(TestCase):
             for orange in re.findall(r"#ff\w{4}", body):
                 self.assertGreaterEqual(contrast(text, orange), 4.5, rule)
 
+    def test_buttons_are_tall_enough_to_tap(self):
+        for source, rule in ((CSS, ".avchip{"), (PICKER, ".pk-slot{"), (PICKER, ".pk-step-btn{"), (PICKER, ".pk-nav{")):
+            body = source.split("\n" + rule, 1)[1].split("}", 1)[0]
+            height = re.search(r"(?:^|;)(?:min-)?height:(\d+)px", body)
+            self.assertTrue(height and int(height[1]) >= 36, rule)
+
     def test_no_text_under_12px(self):
         for path in [*CARDS.glob("*.py"), *CARDS.glob("templates/*.html"), CARDS / "card.css"]:
             # The 8px bullet before a tag is a dot, not text.

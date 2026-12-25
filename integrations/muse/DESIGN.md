@@ -175,9 +175,3 @@ dark. Look for sideways overflow, squeezed columns and cut text.
 2. Run the layout QA above, then the full test suite.
 3. Use invented data in tests and examples: `examples/booking-example.json`.
    Booking records are private, even with no name on them. Never commit one.
-
-## Known exceptions
-
-These are older than the rules above. Fix them when that part is next changed, and do not add more.
-
-- Under 36px: picker stepper buttons (28px), slot pills on the recommendation card.
