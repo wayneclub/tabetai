@@ -27,7 +27,7 @@ WITH_DETAIL = {
     "menus",
     "courses",
     "recommendation_photos",
-}  # other providers return these with the detail page, unless `menus_apart`
+}  # other providers return these with the detail page, unless `menus_apart` or `courses_apart`
 SHORT_LIST_S = 2.0
 ALONE_S = 5.0
 MOST_PAGES = 10  # of one provider's list, for one search
@@ -276,7 +276,7 @@ class Routed:
             other = self._others.get(row.get("provider"))
             if other is None:
                 return main(row, *args, **kwargs)
-            if name in WITH_DETAIL and not (name == "menus" and getattr(other, "menus_apart", False)):
+            if name in WITH_DETAIL and not getattr(other, f"{name}_apart", False):
                 return {}
             if name == "availability_slots" and not getattr(other, "lists_times", True):
                 raise ValueError("This provider shows open days, not times")

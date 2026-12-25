@@ -60,7 +60,34 @@ def prewarm(area, genre=None, keyword=None, locale="tw"):
     return {"prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
 
 
+def warm(argv):
+    """Open the connections this command will need. Handshakes overlap loading the application."""
+    beside = _value(argv, "--also") if argv[0] == "recommend" else None
+    provider = _value(argv, "--provider")
+    url = _value(argv, "--url") if not provider else None
+    if url and not provider:
+        from urllib.parse import urlsplit
+        from tabetai.providers.profiles import PROFILES
+        host = (urlsplit(url).hostname or "").lower()
+        provider = next((p.name for p in PROFILES if host in p.hosts), None)
+    provider = provider or "tabelog"
+    if provider == "tabelog":
+        from tabetai.providers.transport.http import client
+        client.warm("tabelog.com", 5)
+    else:
+        from tabetai.providers.transport.keepalive import warm_provider
+        warm_provider(provider)
+    if beside:
+        from tabetai.providers.transport.keepalive import warm_sellers
+        warm_sellers(provider)
+
+
 def main():
+    if os.environ.get("TABETAI_WORKER") == "1":
+        from tabetai.worker import try_run
+        rc = try_run(sys.argv[1:])
+        if rc is not None:
+            sys.exit(rc)
     try:
         handoff = _handoff(sys.argv[1:])
         if handoff:
@@ -70,32 +97,9 @@ def main():
         from tabetai.providers.transport.cooldown import failure
         print(json.dumps(failure(error), ensure_ascii=False))
         sys.exit(1)
-    if os.environ.get("TABETAI_WORKER") == "1":
-        from tabetai.worker import try_run
-        rc = try_run(sys.argv[1:])
-        if rc is not None:
-            sys.exit(rc)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
-        # Handshakes for the first request overlap loading the application.
-        beside = _value(sys.argv, "--also") if cmd == "recommend" else None
-        provider = _value(sys.argv, "--provider")
-        url = _value(sys.argv, "--url") if not provider else None
-        if url and not provider:
-            from urllib.parse import urlsplit
-            from tabetai.providers.profiles import PROFILES
-            host = (urlsplit(url).hostname or "").lower()
-            provider = next((p.name for p in PROFILES if host in p.hosts), None)
-        provider = provider or "tabelog"
-        if provider == "tabelog":
-            from tabetai.providers.transport.http import client
-            client.warm("tabelog.com", 5)
-        else:
-            from tabetai.providers.transport.keepalive import warm_provider
-            warm_provider(provider)
-        if beside:
-            from tabetai.providers.transport.keepalive import warm_sellers
-            warm_sellers(provider)
+        warm(sys.argv[1:])
     from tabetai.cli import main as full
     full()
 

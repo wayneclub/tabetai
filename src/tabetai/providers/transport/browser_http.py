@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+from contextlib import contextmanager, nullcontext
 from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.errors import status_error
@@ -37,6 +38,7 @@ _HOST_STATE_LOCK = threading.Lock()
 _HOST_NEXT_START: dict[str, float] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
+_READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
 _MAX_BODY = 8 * 1024 * 1024
 
@@ -127,6 +129,12 @@ def _cache_put(url: str, text: str) -> None:
         pass
 
 
+def resume() -> None:
+    """Forget a refusal between commands, as a new process would. Pauses on disk still count."""
+    with _HOST_STATE_LOCK:
+        _HOST_BLOCKED.clear()
+
+
 def _pace_and_check_host(url: str) -> str:
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
     now = time.monotonic()
@@ -182,13 +190,38 @@ def _raise_for_status(host: str, url: str, status: int, retry_after: str | None 
     raise error
 
 
+@contextmanager
+def _one_reader(url: str):
+    """Let one caller read a page while others that want the same page wait for its copy."""
+    with _HOST_STATE_LOCK:
+        entry = _READING.setdefault(url, [threading.Lock(), 0])
+        entry[1] += 1
+    try:
+        with entry[0]:
+            yield
+    finally:
+        with _HOST_STATE_LOCK:
+            entry[1] -= 1
+            if not entry[1]:
+                del _READING[url]
+
+
 def fetch_plain(url: str, *, headers: dict[str, str] | None = None, timeout: float = 25.0, cache: bool = True) -> str:
     """Read one public page as an ordinary client that does not pose as a browser."""
-    if cache:
+    if not cache:
+        return _read_plain(url, headers, timeout)
+    with _one_reader(url):
         with _HOST_STATE_LOCK:
             cached = _MEM_CACHE.get(url)
         if cached and cached[0] > time.monotonic():
             return cached[1]
+        text = _read_plain(url, headers, timeout)
+        with _HOST_STATE_LOCK:
+            _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
+        return text
+
+
+def _read_plain(url: str, headers: dict[str, str] | None, timeout: float) -> str:
     host = _pace_and_check_host(url)
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; restaurant-lookup/1.0)",
@@ -204,11 +237,7 @@ def fetch_plain(url: str, *, headers: dict[str, str] | None = None, timeout: flo
         error.close()
         _raise_for_status(host, url, error.code, error.headers.get("Retry-After") if error.headers else None)
         raise
-    text = body.decode("utf-8", "replace")
-    if cache:
-        with _HOST_STATE_LOCK:
-            _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
-    return text
+    return body.decode("utf-8", "replace")
 
 
 def _get_curl_session():
@@ -426,6 +455,10 @@ class BrowserSession:
 
     def navigate_html(self, url: str, *, wait_ms: int = 3000) -> str:
         """Fetch rendered/public HTML via curl_cffi (pure HTTP, cached & paced) or Chrome CDP fallback."""
+        with _one_reader(url):
+            return self._navigate_html(url, wait_ms)
+
+    def _navigate_html(self, url: str, wait_ms: int) -> str:
         cached = _cache_get(url)
         if cached is not None:
             return cached
@@ -473,6 +506,10 @@ class BrowserSession:
     ) -> tuple[int, str]:
         """Execute a same-origin request via curl_cffi (pure HTTP, paced) or Chrome CDP fallback."""
         cacheable = method.upper() == "GET" and body is None
+        with _one_reader(target_url) if cacheable else nullcontext():
+            return self._fetch_text(origin_url, target_url, method, headers, body, wait_ms, cacheable)
+
+    def _fetch_text(self, origin_url, target_url, method, headers, body, wait_ms, cacheable) -> tuple[int, str]:
         if cacheable:
             cached = _cache_get(target_url)
             if cached is not None:

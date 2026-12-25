@@ -9,7 +9,7 @@ from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
 
 
-def parse_args():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -19,7 +19,7 @@ def parse_args():
     from tabetai.commands.food_arguments import add_parsers
     add_parsers(sub)
     add_accounts(sub)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     # input validation: fail with a clear message, never silently misrun
     import re as _re
 

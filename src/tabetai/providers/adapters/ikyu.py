@@ -1501,6 +1501,7 @@ class IkyuCatalog:
             "menus": plans["courses"],
             "course_count": len(plans["courses"]),
             "_courses_deferred": False,
+            "_menus_deferred": False,
         }
         if not read:
             out["read_failed"] = ["courses"]
@@ -1531,7 +1532,7 @@ class IkyuCatalog:
             info["courses"] = []
             info["seat_only_plans"] = []
             info["course_count"] = 0
-            info["_courses_deferred"] = True
+            info["_courses_deferred"] = info["_menus_deferred"] = True  # `menus` returns the courses
         else:
             info = dict(detail)
         if on_photos:

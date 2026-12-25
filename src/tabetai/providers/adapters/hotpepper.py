@@ -671,6 +671,7 @@ class HotPepperCatalog:
     lists_times = False  # the calendar marks days only
 
     menus_apart = True  # the dishes have their own page, read only when the courses are not enough
+    courses_apart = True  # so do the courses, which can load while the host decides
 
     # Lists add slogans to a name (… イカ活造りと個室). The page has the plain one.
     list_names_inexact = True
@@ -804,7 +805,7 @@ class HotPepperCatalog:
         if not sid:
             return {"menu": []}
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
-        return {"menu": parse_menus(html)}
+        return {"menu": parse_menus(html), "_menus_deferred": False}
 
     def telephone(self, venue: dict, locale: str = "tw") -> str | None:
         """The number from the shop's own phone page, for shop pages that leave it out. One request."""

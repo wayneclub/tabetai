@@ -13,8 +13,8 @@ from tabetai.providers.geography.tabelog_areas import require_one_place
 from tabetai.providers.transport.cooldown import Cooldown, failure, wait
 
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     def _provider(options, command=None):
         provider = registry.resolve(getattr(options, "provider", None), getattr(options, "url", None))
         if command and not provider.supports(command):

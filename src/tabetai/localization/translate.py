@@ -83,12 +83,20 @@ def _load_seed():
 
 def _load_local():
     global _local_cache
-    if _local_cache is None:
+    known = _local_cache  # reload_local may clear it meanwhile
+    if known is None:
         try:
-            _local_cache = json.loads(cache_path().read_text(encoding="utf-8"))
+            known = json.loads(cache_path().read_text(encoding="utf-8"))
         except Exception:
-            _local_cache = {}
-    return _local_cache
+            known = {}
+        _local_cache = known
+    return known
+
+
+def reload_local():
+    """Read the local additions again. Another command may have added some."""
+    global _local_cache
+    _local_cache = None
 
 
 def _key(source, lang):

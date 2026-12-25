@@ -1,267 +1,343 @@
-"""Optional, fail-open Unix domain socket worker for multi-turn CLI sessions.
+"""Prototype: keep `prewarm` and `recommend` warm between commands. Off unless ``TABETAI_WORKER=1``.
 
-Opt-in with ``TABETAI_WORKER=1``. Only read-only lookup commands are routed to
-the worker. Call #1 spawns the worker in the background and runs directly (zero
-added latency); calls #2..N reuse the already-imported modules and warm HTTPS
-connections. The worker exits cleanly after an idle timeout and is never used
-for account or reservation mutations.
+One background process keeps open connections, pages already read and the loaded application, and
+paces every search that runs in it together. Only public, read-only searches use it. Dietary needs
+come with each command and are never kept.
+
+The socket name holds a hash of the code, the settings and the folder. Every command in one worker
+therefore agrees on them, so several can run at once, and new code starts a new worker while the old
+one finishes and leaves when idle.
+
+A command runs once. The worker says it is ready, the caller answers "go", and only then does it
+start. Before "go" the caller may run the command itself. After it, the caller waits: a second run
+would send every request to the provider again.
 """
 
-from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import socket
+import stat
 import subprocess
 import sys
 import threading
 import time
 
-READ_COMMANDS = frozenset({"recommend", "search", "detail", "vacancy", "booking-check", "gallery"})
-DEFAULT_IDLE_S = 120.0
-CONNECT_TIMEOUT_S = 0.2
-CALL_TIMEOUT_S = 60.0
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+
+COMMANDS = frozenset({"prewarm", "recommend"})
+# These read the caller's stdin or restart its own command line. argparse also takes shortened flags.
+_OWN_PROCESS = ("--sel", "--det")
+IDLE_S = 300.0
+MOST_MEMORY = 400 * 1024 * 1024
+CONNECT_S = 0.2
+READY_S = 0.5
+START_S = 3.0  # how long `prewarm` waits for a new worker. Nobody waits for `prewarm`.
 _MAX_LINE = 16 * 1024 * 1024
+_LONGEST_PATH = 100  # macOS allows 104 bytes for a socket path
 
 
 def enabled() -> bool:
-    return os.environ.get("TABETAI_WORKER") == "1" and hasattr(socket, "AF_UNIX")
+    return (os.environ.get("TABETAI_WORKER") == "1" and os.environ.get("TABETAI_NO_CACHE") != "1"
+            and hasattr(socket, "AF_UNIX") and fcntl is not None)
 
 
 def eligible(argv: list[str]) -> bool:
-    return bool(argv) and argv[0] in READ_COMMANDS and not ({"-h", "--help"} & set(argv))
+    return (bool(argv) and argv[0] in COMMANDS and not ({"-h", "--help"} & set(argv))
+            and not any(str(arg).startswith(_OWN_PROCESS) for arg in argv))
+
+
+def _identity() -> str:
+    """Everything two commands must share to run in one process."""
+    root = Path(__file__).resolve().parent
+    # Not sys.executable: one Python has several paths, and a detached run may be started by another.
+    digest = hashlib.sha256(f"{os.path.realpath(sys.prefix)}\n{sys.version}\n{root}\n{os.getcwd()}\n".encode())
+    for name in sorted(os.environ):
+        if name.startswith("TABETAI_") and not name.startswith("TABETAI_WORKER") or name.lower().endswith("_proxy"):
+            digest.update(f"{name}={os.environ[name]}\n".encode("utf-8", "surrogateescape"))
+    for path in sorted(path for kind in ("*.py", "*.json") for path in root.rglob(kind)):
+        try:
+            st = path.stat()
+        except OSError:
+            continue
+        digest.update(f"{path.relative_to(root)}:{st.st_mtime_ns}:{st.st_size}\n".encode())
+    return digest.hexdigest()[:8]
 
 
 def socket_path() -> Path:
-    base = Path(os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai"))
-    return base / "worker.sock"
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    base = Path(runtime) / "tabetai" if runtime else Path.home() / ".cache" / "tabetai" / "run"
+    return base / f"worker-{_identity()}.sock"
 
 
-def code_version() -> str:
-    """Fast fingerprint so code changes retire stale workers automatically."""
-    override = os.environ.get("TABETAI_WORKER_VERSION")
-    if override:
-        return override
-    root = Path(__file__).resolve().parent
-    digest = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
-        try:
-            st = path.stat()
-            digest.update(f"{path.relative_to(root)}:{st.st_mtime_ns}:{st.st_size}\n".encode())
-        except OSError:
-            continue
-    return digest.hexdigest()[:16]
+def _private(folder: Path) -> bool:
+    """Create the folder for this user alone. False when somebody else owns it."""
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    found = folder.lstat()
+    if not stat.S_ISDIR(found.st_mode) or found.st_uid != os.getuid():
+        return False
+    folder.chmod(0o700)
+    return True
 
 
-def _safe_env() -> dict[str, str]:
-    return {
-        k: v
-        for k, v in os.environ.items()
-        if k.startswith("TABETAI_") and not k.startswith("TABETAI_WORKER")
-    }
+def _send(sock: socket.socket, payload: dict) -> None:
+    sock.sendall((json.dumps(payload) + "\n").encode("utf-8"))
 
 
-def _send_line(sock: socket.socket, payload: dict) -> None:
-    sock.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
-
-
-def _recv_line(sock: socket.socket) -> dict | None:
-    chunks = []
-    total = 0
-    while total < _MAX_LINE:
-        chunk = sock.recv(65536)
-        if not chunk:
-            break
-        nl = chunk.find(b"\n")
-        if nl != -1:
-            chunks.append(chunk[:nl])
-            break
-        chunks.append(chunk)
-        total += len(chunk)
-    raw = b"".join(chunks).strip()
-    if not raw:
-        return None
+def _receive(lines) -> dict | None:
+    """The next message, or None when the other side is gone."""
+    raw = lines.readline(_MAX_LINE)
     try:
-        data = json.loads(raw.decode("utf-8"))
-        return data if isinstance(data, dict) else None
+        data = json.loads(raw) if raw.endswith(b"\n") else None
     except ValueError:
         return None
+    return data if isinstance(data, dict) else None
 
 
-def spawn_worker(sock_path: Path | None = None) -> None:
-    """Start the worker detached in the background without blocking the caller."""
-    path = sock_path or socket_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "TABETAI_WORKER": "0"}
+def spawn_worker(path: Path) -> bool:
+    """Start a worker in the background. A spare one leaves by itself."""
     src_root = str(Path(__file__).resolve().parent.parent)
-    existing = env.get("PYTHONPATH", "")
-    if src_root not in existing.split(os.pathsep):
-        env["PYTHONPATH"] = f"{src_root}{os.pathsep}{existing}" if existing else src_root
-    subprocess.Popen(
-        [sys.executable, "-m", "tabetai.worker", str(path)],
-        env=env,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    paths = [src_root, *filter(None, os.environ.get("PYTHONPATH", "").split(os.pathsep))]
+    try:
+        if not _private(path.parent):
+            return False
+        subprocess.Popen(
+            [sys.executable, "-m", "tabetai.worker", str(path)],
+            env={**os.environ, "TABETAI_WORKER": "0", "PYTHONPATH": os.pathsep.join(dict.fromkeys(paths))},
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return False  # the caller runs by itself
+    return True
 
 
-def try_run(argv: list[str], *, sock_path: Path | None = None) -> int | None:
-    """Run one eligible command through the warm worker.
+def _connect(sock, path, wait):
+    """Reach the worker, starting one when there is none."""
+    sock.settimeout(CONNECT_S)
+    if sock.connect_ex(str(path)) == 0:
+        return True
+    if not spawn_worker(path) or not wait:
+        return False
+    deadline = time.monotonic() + START_S
+    while time.monotonic() < deadline:
+        if sock.connect_ex(str(path)) == 0:
+            return True
+        time.sleep(0.02)
+    return False
 
-    Returns the integer exit code on success, or ``None`` if the caller should
-    fall back to running directly in-process."""
+
+def try_run(argv: list[str], *, path: Path | None = None, out=None, err=None) -> int | None:
+    """Run one eligible command in the worker.
+
+    Returns its exit code, or ``None`` when it has not run and the caller should run it."""
     if not enabled() or not eligible(argv):
         return None
-    path = sock_path or socket_path()
-    if not path.exists():
+    out, err = out or sys.stdout, err or sys.stderr
+    path = path or socket_path()
+    if len(os.fsencode(path)) > _LONGEST_PATH:
+        return None
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         try:
-            spawn_worker(path)
+            if not _connect(sock, path, wait=argv[0] == "prewarm"):
+                return None
+            with sock.makefile("rb") as lines:
+                sock.settimeout(READY_S)
+                _send(sock, {"argv": list(argv)})
+                if not (_receive(lines) or {}).get("ready"):
+                    return None
+                _send(sock, {"go": True})
+                return _follow(sock, lines, out, err)
         except OSError:
-            pass
-        return None
-    version = code_version()
-    req = {"version": version, "argv": list(argv), "cwd": os.getcwd(), "env": _safe_env()}
-    try:
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
-            sock.settimeout(CONNECT_TIMEOUT_S)
-            sock.connect(str(path))
-            sock.settimeout(CALL_TIMEOUT_S)
-            _send_line(sock, req)
-            reply = _recv_line(sock)
-    except OSError:
-        try:
-            spawn_worker(path)
-        except OSError:
-            pass
-        return None
-    if not reply or reply.get("busy"):
-        return None
-    if reply.get("stale"):
-        try:
-            spawn_worker(path)
-        except OSError:
-            pass
-        return None
-    out = reply.get("stdout") or ""
-    err = reply.get("stderr") or ""
-    if out:
-        sys.stdout.write(out)
-        sys.stdout.flush()
-    if err:
-        sys.stderr.write(err)
-        sys.stderr.flush()
-    code = reply.get("returncode")
-    return int(code) if isinstance(code, int) else 0
+            return None  # without "go" the worker drops the command
 
 
-def _execute(req: dict, run_cli) -> dict:
-    old_argv = sys.argv
-    old_cwd = os.getcwd()
-    old_env = {k: os.environ.get(k) for k in list(os.environ) if k.startswith("TABETAI_")}
-    req_env = req.get("env") if isinstance(req.get("env"), dict) else {}
-    out_buf, err_buf = io.StringIO(), io.StringIO()
+def _follow(sock, lines, out, err) -> int:
+    """Pass the output on until the command ends. A worker that dies closes the socket."""
+    sock.settimeout(None)
+    while True:
+        try:
+            part = _receive(lines)
+        except OSError:
+            part = None
+        if part is None:
+            err.write("The background search stopped before it finished. Run the command again.\n")
+            return 1
+        if "returncode" in part:
+            return part["returncode"]
+        for name, stream in (("out", out), ("err", err)):
+            if name in part:
+                stream.write(part[name])
+                stream.flush()
+
+
+class _Stream(io.TextIOBase):
+    """Pass complete lines and flushed text to the caller at once."""
+
+    def __init__(self, sock, name):
+        self._sock, self._name, self._text = sock, name, []
+
+    def writable(self):
+        return True
+
+    def write(self, text):
+        self._text.append(text)
+        if "\n" in text:
+            self.flush()
+        return len(text)
+
+    def flush(self):
+        text, self._text = "".join(self._text), []
+        if text:
+            _send(self._sock, {self._name: text})
+
+
+class _PerCommand(io.TextIOBase):
+    """`print` in a command's thread reaches its own caller. Other threads have no reader."""
+
+    def __init__(self, name):
+        self._name = name
+
+    def writable(self):
+        return True
+
+    def write(self, text):
+        stream = getattr(_own, self._name, None)
+        return stream.write(text) if stream else len(text)
+
+    def flush(self):
+        if stream := getattr(_own, self._name, None):
+            stream.flush()
+
+
+_own = threading.local()
+
+
+def _load():
+    """Import what a search needs, so the first one does not wait for it."""
+    import tabetai.application.host.card_assist  # noqa: F401
+    import tabetai.application.host.media  # noqa: F401
+    import tabetai.application.integration.combined  # noqa: F401
+    import tabetai.application.recommendation  # noqa: F401
+    import tabetai.presentation.muse.compare  # noqa: F401
+    import tabetai.presentation.muse.recommendation  # noqa: F401
+    from tabetai.cli import main
+    from tabetai.entry import warm
+    from tabetai.providers import registry
+    from tabetai.providers.transport.keepalive import warm_sellers
+    registry.resolve("tabelog").catalog()
+    registry.beside("tabelog")  # loads every other platform, sends nothing
+
+    def run(argv):
+        warm(argv)
+        if argv[0] == "prewarm":  # it cannot know whether the search will ask the others too
+            warm_sellers("tabelog")
+        main(argv)
+    return run
+
+
+def _forget_refusals():
+    """A new process may ask again after a refusal. Pauses on disk still count."""
+    from tabetai.localization.translate import reload_local
+    from tabetai.providers.transport import browser_http
+    from tabetai.providers.transport.http import client
+    from tabetai.providers.transport.images import image_client
+
+    client.resume()
+    image_client.resume()
+    browser_http.resume()
+    reload_local()
+
+
+def _memory() -> int:
+    """The most memory this process has used, in bytes."""
+    import resource
+    used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return used if sys.platform == "darwin" else used * 1024
+
+
+def _execute(argv, sock, run_cli) -> None:
+    _own.out, _own.err = out, err = _Stream(sock, "out"), _Stream(sock, "err")
     code = 0
-    try:
-        for k in list(os.environ):
-            if k.startswith("TABETAI_") and not k.startswith("TABETAI_WORKER"):
-                os.environ.pop(k, None)
-        for k, v in req_env.items():
-            if isinstance(k, str) and k.startswith("TABETAI_") and isinstance(v, str):
-                os.environ[k] = v
-        cwd = req.get("cwd")
-        if isinstance(cwd, str) and os.path.isdir(cwd):
-            os.chdir(cwd)
-        sys.argv = ["tabetai", *(str(a) for a in (req.get("argv") or []))]
-        with redirect_stdout(out_buf), redirect_stderr(err_buf):
+    with sock:
+        try:
             try:
-                run_cli()
+                run_cli([str(arg) for arg in argv])
             except SystemExit as exc:
                 code = exc.code if isinstance(exc.code, int) else (1 if exc.code else 0)
             except Exception as exc:
                 code = 1
-                err_buf.write(f"{type(exc).__name__}: {exc}\n")
-    finally:
-        sys.argv = old_argv
-        try:
-            os.chdir(old_cwd)
+                err.write(f"{type(exc).__name__}: {exc}\n")
+            out.flush()
+            err.flush()
+            _send(sock, {"returncode": code})
         except OSError:
-            pass
-        for k in list(os.environ):
-            if k.startswith("TABETAI_") and not k.startswith("TABETAI_WORKER"):
-                os.environ.pop(k, None)
-        for k, v in old_env.items():
-            if v is not None:
-                os.environ[k] = v
-    return {"returncode": code, "stdout": out_buf.getvalue(), "stderr": err_buf.getvalue()}
+            pass  # the caller is gone
 
 
-def serve(sock_path: Path, *, idle_s: float = DEFAULT_IDLE_S, run_cli=None, version: str | None = None) -> None:
-    """Serve read-only CLI invocations on a Unix socket until idle timeout or stale version."""
-    sock_path = Path(sock_path)
-    sock_path.parent.mkdir(parents=True, exist_ok=True)
-    if sock_path.exists():
+def serve(path: Path, *, idle_s: float = IDLE_S, run_cli=None, most_memory: int = MOST_MEMORY) -> None:
+    """Answer commands on this socket until idle or grown too large. One worker per socket."""
+    path = Path(path)
+    if not _private(path.parent):
+        return
+    with open(f"{path}.lock", "w") as owner:
         try:
-            sock_path.unlink()
+            fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            pass
-    my_version = version or code_version()
-    if run_cli is None:
-        from tabetai.cli import main as run_cli
-    exec_lock = threading.Lock()
-    stop_event = threading.Event()
-    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    server.bind(str(sock_path))
-    os.chmod(sock_path, 0o600)
-    server.listen(4)
-    server.settimeout(min(1.0, max(0.05, idle_s)))
-    last_active = time.monotonic()
-    try:
-        while not stop_event.is_set():
-            if time.monotonic() - last_active >= idle_s:
-                break
+            return  # another worker owns this socket
+        # Only the owner may remove the socket, so this one was left by a worker that crashed.
+        path.unlink(missing_ok=True)
+        run_cli = run_cli or _load()
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+            server.bind(str(path))
+            path.chmod(0o600)
+            server.listen(8)
             try:
-                conn, _ = server.accept()
-            except socket.timeout:
-                continue
-            except OSError:
-                break
-            with conn:
-                conn.settimeout(5.0)
-                req = _recv_line(conn)
-                if not req:
-                    continue
-                if req.get("version") != my_version:
-                    _send_line(conn, {"stale": True})
-                    stop_event.set()
-                    continue
-                if not eligible(req.get("argv") or []):
-                    _send_line(conn, {"busy": True})
-                    continue
-                if not exec_lock.acquire(blocking=False):
-                    _send_line(conn, {"busy": True})
-                    continue
-                try:
-                    last_active = time.monotonic()
-                    reply = _execute(req, run_cli)
-                    _send_line(conn, reply)
-                except OSError:
-                    pass
-                finally:
-                    last_active = time.monotonic()
-                    exec_lock.release()
-    finally:
-        server.close()
+                _accept(server, idle_s, run_cli, most_memory)
+            finally:
+                path.unlink(missing_ok=True)
+
+
+def _accept(server, idle_s, run_cli, most_memory) -> None:
+    server.settimeout(min(1.0, max(0.05, idle_s)))
+    last_active, running = time.monotonic(), []
+    while True:
+        if running:
+            running = [thread for thread in running if thread.is_alive()]
+            last_active = time.monotonic()
+        full = _memory() > most_memory
+        if not running and (full or time.monotonic() - last_active >= idle_s):
+            return
         try:
-            sock_path.unlink()
+            conn, _ = server.accept()
+        except TimeoutError:
+            continue
+        handed_over = False
+        try:
+            conn.settimeout(READY_S)
+            with conn.makefile("rb") as lines:
+                argv = (_receive(lines) or {}).get("argv")
+                if full or not isinstance(argv, list) or not eligible(argv):
+                    _send(conn, {"ready": False})
+                    continue
+                _send(conn, {"ready": True})
+                if not (_receive(lines) or {}).get("go"):
+                    continue
+            conn.settimeout(None)
+            _forget_refusals()
+            running.append(threading.Thread(target=_execute, args=(argv, conn, run_cli)))
+            running[-1].start()
+            handed_over = True
         except OSError:
-            pass
+            continue
+        finally:
+            if not handed_over:
+                conn.close()
 
 
 if __name__ == "__main__":
-    idle = float(os.environ.get("TABETAI_WORKER_IDLE_S", DEFAULT_IDLE_S))
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else socket_path()
-    serve(target, idle_s=idle)
+    sys.stdout, sys.stderr = _PerCommand("out"), _PerCommand("err")
+    serve(Path(sys.argv[1]), idle_s=float(os.environ.get("TABETAI_WORKER_IDLE_S", IDLE_S)))

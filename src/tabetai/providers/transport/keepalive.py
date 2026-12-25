@@ -7,6 +7,7 @@ a request that changes something must never be sent twice. Proxies keep urllib's
 
 import atexit
 import io
+import select
 import socket
 import ssl
 import threading
@@ -30,6 +31,14 @@ def _context():
     return ssl.create_default_context()
 
 
+def hung_up(conn):
+    """True when the server closed an idle connection. Nothing else makes one readable between requests."""
+    try:
+        return bool(conn.sock and select.select([conn.sock], [], [], 0)[0])
+    except (OSError, TypeError, ValueError):  # closed here, or a stand-in without a real socket
+        return False
+
+
 class Pool:
     """Idle connections by host. One still being opened counts, so its request does not open another."""
 
@@ -40,12 +49,16 @@ class Pool:
         return self._connect(host, timeout=timeout, context=_context())
 
     def take(self, host):
-        with self._lock:
-            waiting = self._idle[host].popleft() if self._idle[host] else None
-        try:
-            return waiting.result(HANDSHAKE_S) if waiting else None
-        except (OSError, TimeoutError):
-            return None  # the request opens its own and reports the error
+        while True:
+            with self._lock:
+                waiting = self._idle[host].popleft() if self._idle[host] else None
+            try:
+                connection = waiting.result(HANDSHAKE_S) if waiting else None
+            except (OSError, TimeoutError):
+                return None  # the request opens its own and reports the error
+            if connection is None or not hung_up(connection):
+                return connection
+            connection.close()
 
     def give(self, host, connection):
         ready = Future()
@@ -54,7 +67,11 @@ class Pool:
             self._idle[host].append(ready)
 
     def warm(self, host):
-        """Open one connection in the background. This sends no request."""
+        """Have one connection open, starting in the background. This sends no request."""
+        ready = self.take(host)
+        if ready:
+            self.give(host, ready)
+            return
         if urllib.request.getproxies().get("https") and not urllib.request.proxy_bypass(host):
             return
         ready = Future()

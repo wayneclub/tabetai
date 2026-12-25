@@ -26,7 +26,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.providers.geography.places import exact_point
-from tabetai.providers.adapters import hotpepper, tabelog
+from tabetai.providers.adapters import hotpepper, ikyu, tabelog
 from tabetai.providers.transport import keepalive
 
 
@@ -260,6 +260,76 @@ class ReadAheadTest(Search):
         self.assertEqual(len(found), 5)
         self.assertLess(time.monotonic() - started, 1.5)
         self.assertEqual(self.lists, {"quick": "ok", "stuck": "late"})  # at the choice, not afterwards
+
+
+class DeferredCoursesTest(TestCase):
+    """Courses on their own page load while the host decides, and still reach the card."""
+
+    LINK = '<a href="/strJ000000001/course_cnod01/">宴会コース</a>'
+    COURSES = f'<p class="courseCassetteTitle">{LINK}</p><span class="priceNumber">4,000円</span>'
+    PLANS = {"courses": [{"name": "宴会コース", "price_jpy": 4000, "meal": "both"}], "seat_only_plans": []}
+
+    class Host:
+        """Chooses the first five and tells when the decision went out."""
+
+        def __init__(self):
+            self.decided = Event()
+
+        def publish(self, name, data):
+            self.asked = data
+            self.decided.set()
+
+        def receive(self, name, limit):
+            ids = list(range(self.asked["count"]))
+            read = {c["id"] for c in self.asked["candidates"] if c.get("reviews_sample")}
+            return {"selection": ids, "summaries": {str(i): "好吃" for i in ids if i in read}, "translations": {}}
+
+    def cards(self, name, catalog, rows, host):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        args = Namespace(area="銀座", genre="izakaya", keyword=None, limit=5, lang="zh-TW", locale="tw", date=None,
+                         time=None, people=2, meal=None, budget=None, out_dir=tmp.name, regional_alternatives=True,
+                         muse_once=True, muse_assist=True)
+        main = tabelog.TabelogCatalog(search_fn=lambda q: {"results": [], "has_next": False})
+        with patch.object(catalog, "listing_page", return_value=(rows, 1), create=True):
+            others = OtherSources({name: catalog}, SearchQuery(area="銀座", genre="izakaya"))
+            others.arrived(3)
+            found = recommend(args, selector=lambda _: self.fail("extra call"), assist=host, others=others,
+                              catalog=Routed(main, {name: catalog}), render_card=_render_card, write_compare=_write_compare)
+        return found["restaurants"]
+
+    def test_hot_pepper_courses_wait_for_the_decision_and_reach_the_card(self):
+        host, early = self.Host(), []
+
+        def fetch(url, locale="tw"):
+            if url.endswith("/course/"):
+                early.append(not host.decided.wait(3))
+                return self.COURSES
+            return "<html></html>"
+
+        rows = hotpepper.parse_web_search(card(1, "店舗名", ("dinner", "4001～5000円")))
+        found = self.cards("hotpepper", hotpepper.HotPepperCatalog(web_fetch_fn=fetch), rows, host)
+        self.assertEqual(early, [False])  # read once, after the decision went out
+        self.assertEqual((found[0]["plan"], found[0]["price_jpy"]), ("宴会コース", 4000))
+
+    def test_a_course_page_that_fails_leaves_the_card_and_says_so(self):
+        def fetch(url, locale="tw"):
+            if url.endswith("/course/"):
+                raise OSError("broken")
+            return "<html></html>"
+
+        rows = hotpepper.parse_web_search(card(1, "店舗名", ("dinner", "4001～5000円")))
+        found = self.cards("hotpepper", hotpepper.HotPepperCatalog(web_fetch_fn=fetch), rows, self.Host())
+        self.assertEqual((found[0]["name"], found[0]["menu_status"]), ("店舗名", "unavailable"))
+
+    def test_ikyu_courses_reach_the_card(self):
+        catalog = ikyu.IkyuCatalog(fetch_fn=lambda url, locale="tw": "<html></html>", graphql_fn=lambda *_, **__: {})
+        rows = [{"id": "100001", "url": "https://restaurant.ikyu.com/100001/", "name": "店", "area_genre": "銀座 / 居酒屋"}]
+        page = lambda *_: (None, {"id": "100001", "name": "店", "online_booking": True})
+        with patch.object(catalog, "_detail_page", side_effect=page), \
+                patch.object(catalog, "_fetch_plans", return_value=self.PLANS) as plans:
+            found = self.cards("ikyu", catalog, rows, self.Host())
+        self.assertEqual((found[0]["plan"], plans.call_count), ("宴会コース", 1))
 
 
 class FakeReply:

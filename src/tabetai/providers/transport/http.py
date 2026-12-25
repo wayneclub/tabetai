@@ -36,6 +36,7 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers.transport.keepalive import hung_up
 
 HOSTS = {"tabelog.com", "s.tabelog.com"}
 REDIRECTS = {301, 302, 303, 307, 308}
@@ -122,6 +123,11 @@ class PublicHTTP:
                       "wire_bytes": 0, "decoded_bytes": 0, "gzip_responses": 0}
         self._stats_lock = threading.Lock()
 
+    def resume(self):
+        """Forget a refusal between commands, as a new process would. A pause on disk still counts."""
+        with self._blocked_lock:
+            self._blocked = None
+
     @staticmethod
     def _env_proxy(host):
         return None if proxy_bypass(host) else getproxies().get("https")
@@ -197,10 +203,14 @@ class PublicHTTP:
             return self._pools.setdefault(key, queue.Queue())
 
     def _checkout(self, key, host, via):
-        try:
-            return self._pool(key).get_nowait()
-        except queue.Empty:
-            pass
+        while True:
+            try:
+                conn = self._pool(key).get_nowait()
+            except queue.Empty:
+                break
+            if not hung_up(conn):
+                return conn
+            conn.close()
         with self._context_lock:
             if self._context is None:
                 self._context = ssl.create_default_context()

@@ -238,7 +238,8 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
 def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout: float = 25.0) -> str:
     from tabetai.providers.transport import browser_http
 
-    return browser_http.fetch_plain(url, headers=headers, timeout=timeout)
+    # A booking page lists the seats left right now, so it is never kept.
+    return browser_http.fetch_plain(url, headers=headers, timeout=timeout, cache="/reserve" not in url)
 
 
 def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
