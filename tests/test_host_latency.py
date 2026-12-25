@@ -374,7 +374,7 @@ class SkillSizeTest(TestCase):
     def test_recommendation_prompt_stays_small_and_directed(self):
         skill = (ROOT / "integrations/muse/SKILL.md").read_text(encoding="utf-8")
         self.assertLess(len(skill.encode()), 10_000)
-        self.assertIn("Restaurants, menus and ratings: call 1 first", skill)
+        self.assertIn("Call 1 is fast and bookable", skill)
         for command in ("--detach", "finish --dir"):
             self.assertIn(command, skill)
         for name in ("references/booking.md", "references/recommendation.md", "DESIGN.md"):

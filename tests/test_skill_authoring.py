@@ -73,10 +73,11 @@ class SkillAuthoringTest(TestCase):
             text = re.sub(r"```.*?```", "", body(name), flags=re.S)
             self.assertNotRegex(text, HISTORY, name)
 
-    def test_the_web_follows_the_program_and_never_goes_around_a_refusal(self):
-        self.assertIn("The web comes after it", body("SKILL.md"))
-        steps = " ".join(body("references/errors.md").split("## The program or the web")[1].split())
-        for rule in ("The program again, with that change", "Likes none of them", "Offer looser conditions with that answer",
-                     "Asks you to look on the web", "never open the site that refused", "Search at most three times",
-                     "as text and not cards", "not checked by us", "search --name"):
-            self.assertIn(rule, steps)
+    def test_the_web_is_a_judgement_with_a_few_hard_limits(self):
+        self.assertIn("The aim is a place the user wants to go to", body("SKILL.md"))
+        section = body("references/errors.md").split("## The program or the web")[1]
+        self.assertNotIn("|---", section)  # a table of cases misses whatever nobody thought of
+        text = " ".join(section.split())
+        for limit in ("not checked by us", "as text, not cards", "never say that seats are free",
+                      "Never open a site that refused", "search --name"):
+            self.assertIn(limit, text)

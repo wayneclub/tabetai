@@ -201,9 +201,9 @@ def discover(run: Run):
             error = ValueError("Every matching restaurant was already shown")
             error.payload = {
                 "error": str(error),
-                "next_step": "Tell the user that nothing new matches these conditions, and look on the web for the same "
-                "wish now (references/errors.md). With that answer offer another area, cuisine or budget as "
-                "options. Do not show the earlier places again as new.",
+                "next_step": "Nothing new matches these conditions. Judge from the chat what helps most: the web for "
+                "the same wish (references/errors.md), or another area, cuisine or budget. Do not show the earlier "
+                "places again as new.",
             }
             raise error
     if selector and not direction:

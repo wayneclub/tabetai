@@ -24,7 +24,8 @@ Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿�
 
 - Place and cuisine known and nothing to ask? After the waiting line, make call 1 your very next action,
   with no thinking before it.
-- **Restaurants, menus and ratings: call 1 first.** The web comes after it, as `references/errors.md` says.
+- **The aim is a place the user wants to go to, not a done search.** Call 1 is fast and bookable, so
+  it goes first. If its answer would not meet the wish, use the web (`references/errors.md`).
 - Do not double-check ratings, re-rank, or rewrite card HTML.
 
 ## Recommend
@@ -120,7 +121,7 @@ Restaurant names stay original. Card ratings and prices come only from the outpu
 | All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, use the ordinary `recommend` command |
 | The error mentions a known area or flexible discovery | `references/place.md`, then the ordinary `recommend` command in `references/recommendation.md` |
 | Detached runs do not survive between tool calls | `references/recommendation.md`, manual handoff |
-| An error has no `next_step`, nothing was found, the user likes none of the places, names a restaurant, or wants something new, on TV or from the web | `references/errors.md` |
+| An error has no `next_step`, or the program may miss the wish | `references/errors.md` |
 | Changing a card's design | `DESIGN.md` |
 
 ## Always

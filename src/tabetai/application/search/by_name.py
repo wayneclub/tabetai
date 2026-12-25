@@ -62,5 +62,5 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw"):
         result["next_step"] = (
             "Check `possible` first: a site may print the name in another language. " if possible else "") + (
             f"Not checked: {', '.join(silent)}. " if silent else "") + (
-            "Now look for it on the web.")
+            "The web may know it.")
     return result
