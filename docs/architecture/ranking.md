@@ -26,7 +26,9 @@ Adjustments after the sum:
 - An allergy adds a warning only.
 
 With a budget, places within it come first, then unknown prices and up to double,
-then the rest by how far over they are. None are removed.
+then the rest by how far over they are. None are removed. In a mixed search, a place whose page
+shows only courses over the budget ranks by its cheapest course, not by the usual spend in the list.
+Up to two more places are then read, so one that fits can take the card.
 
 ## Awards
 

@@ -36,6 +36,7 @@ from .candidates import Candidates
 from .plan import Run
 
 
+OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
 SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
 
 
@@ -218,6 +219,14 @@ def enrich(run: Run, candidates: Candidates):
             if ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
                 continue  # hard filter; unknown (enrich failed) is not compliant
             enriched.append(_assess(r, info))
+        if plan.budget and not combined and not chosen and ayce_mode == "any" and pool[0].get("reputation"):
+            # Only the page shows that a place has no course within the budget.
+            over = sum(plan.budget_rank(x[0], x[2]) > plan.budget_rank(x[0]) for x in enriched)
+            spare = _read_spares(min(over, OVER_BUDGET_SPARES), tried, failed)
+            candidate_count += len(spare)
+            candidates.learn(spare)
+            enriched += [_assess(r, info) for r, info in spare
+                         if not direction or meal_compatible(r, requested_meal, info)]
         if not chosen:
             found = len(enriched)
             enriched = distinct(enriched, prefer=_prefer, shown=shown)
@@ -256,7 +265,7 @@ def enrich(run: Run, candidates: Candidates):
             lambda x: x[4],
             lambda x: (
                 bool(x[1].get("_enrich_failed")),
-                plan.budget_rank(x[0]),
+                plan.budget_rank(x[0], x[2]),
                 not cuisine_match(x[0]),
                 bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
             ),

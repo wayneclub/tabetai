@@ -48,9 +48,13 @@ class RecommendationPlan:
             scene="date" if "date" in prefs else "anniversary" if "celebration" in prefs else None,
         )
 
-    def budget_rank(self, row):
-        """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them."""
+    def budget_rank(self, row, course=None):
+        """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them.
+
+        A course read on the page counts when it costs more than the usual spend in the list."""
         price = _meal_budget_low(row, self.meal)
+        if course and course.get("price_jpy") and course.get("source") != "menu_fallback":
+            price = max(price or 0, course["price_jpy"])
         if not self.budget or (price is not None and price <= self.budget):
             return 0
         return 1 if price is None or price <= self.budget * 2 else max(2, price // self.budget)
