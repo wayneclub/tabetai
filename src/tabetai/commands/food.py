@@ -1,17 +1,19 @@
 """Command wiring for food reasoning, personal memory and visit history."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import os
 from pathlib import Path
 
 from tabetai.application.food import (
     evaluation as food_evaluation,
+    guide as food_guide,
     memory as food_memory,
     retrieval as food_retrieval,
 )
 from tabetai.application.food.retrieval import FoodError
 from tabetai.domain.food import parse_instant
 from tabetai.providers.accounts import visits
+from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path, require_one_place
 from tabetai.storage import private_file
 from tabetai.storage.food_index import PACKAGED, CorpusError, FoodIndex, corpus_path
 from tabetai.storage.food_knowledge import decode
@@ -178,6 +180,25 @@ def _emit(result, out):
     } | {"out": str(out)}
 
 
+def _assets():
+    """The folder of the skill files: in the repository, or the installed skill itself."""
+    root = Path(__file__).resolve().parents[3]
+    return root / "integrations/muse" if (root / "integrations/muse").is_dir() else root
+
+
+def _guide(options):
+    text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
+    if options.topic:
+        return food_guide.topic(text, options.topic)
+    day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
+    require_one_place(options.area)
+    prefecture = (area_path(options.area) or "").split("/")[0] or None
+    # The file is in English: a prefecture is meant by its own name and by its towns.
+    places = {prefecture, *(name for path, names in AREA_NAMES.items() if path.split("/")[0] == prefecture
+                            for name in names if name.isascii())} - {None}
+    return food_guide.local(text, day.month, area=options.area, prefecture=prefecture, places=places)
+
+
 def _index(options, as_of):
     directory = corpus_path(options.corpus)
     if directory or not options.allow_draft or (PACKAGED / "manifest.json").exists():
@@ -187,14 +208,12 @@ def _index(options, as_of):
     from tempfile import TemporaryDirectory
     from tabetai.storage.food_import import import_topology
 
-    root = Path(__file__).resolve().parents[3]
-    assets = root / "integrations/muse" if (root / "integrations/muse").is_dir() else root
     knowledge = PACKAGED.parent
     with TemporaryDirectory(prefix="tabetai-food-") as temp:
         path = Path(temp) / "draft"
         # Pin the source snapshot clock so a later evaluation can verify the plan hash.
         import_topology(
-            assets / "FOOD-TOPOLOGY.json",
+            _assets() / "FOOD-TOPOLOGY.json",
             [],
             path,
             as_of="2026-12-22T13:40:53Z",
@@ -205,6 +224,8 @@ def _index(options, as_of):
 
 
 def run_food(options, *, catalog, area_known, render_card):
+    if options.food_cmd == "guide":
+        return _guide(options)
     if options.food_cmd == "preference":
         store = food_memory.Preferences(options.file)
         if options.action == "record":

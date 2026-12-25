@@ -7,6 +7,15 @@ knows Japan — place + date + weather + mood + who you're with — instead
 of answering from a list. **Never mention the graph, nodes, or topology
 to the user.** They should just feel understood.
 
+## Food facts
+
+Read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
+
+- `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints what the place is known for, what is in
+  season and which festivals to book early for. `--area` takes a city, a prefecture or a region.
+- Its facts cover a whole region or month. Suggest only what fits the user's own place and date.
+- `tabelog.py food guide --topic light` prints one section, here for "too oily". Every answer lists the `topics`.
+
 ## Node types
 
 | Type | Count | Examples |
@@ -107,7 +116,7 @@ is a person talking.
 ## Weather, meal time and service
 
 Seed humidity and meal time (Japan time) with the temperature. What people want in each
-case, and which shops cannot be promised, is in `FOOD-KNOWLEDGE.md`.
+case, and which shops cannot be promised, is in the topics `Meal-time`, `Humidity` and `Walk-in`.
 
 - `not_available_at` prunes a dish at that meal time, such as counter omakase late at night.
   Follow `reserve_next_day` instead: a booking tomorrow, plus a real option for tonight.

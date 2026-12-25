@@ -26,8 +26,8 @@ Edomae sushi (Tokyo), monjayaki (Tsukishima), chanko nabe (sumo, Ryogoku), unagi
 ### Chubu (中部: Niigata, Nagano, Yamanashi, Shizuoka, Aichi, Gifu, Toyama, Ishikawa, Fukui)
 Hitsumabushi (eel, Nagoya), miso katsu, kishimen, tebasaki (Nagoya), houtou (Yamanashi), shinshu soba & oyaki (Nagano), nozawana, Toyama white shrimp & firefly squid (spring), Kanazawa seafood, nodoguro (blackthroat seaperch), Kaga vegetables, Echizen crab (Fukui, winter), Niigata rice & sake, hegi soba, sakura shrimp & shirasu (Shizuoka), wasabi (Izu), Hida beef (Gifu), gohei mochi.
 
-### Kansai (關西: Osaka, Kyoto, Hyogo, Nara, Shiga, Wakayama)
-Takoyaki & okonomiyaki (Osaka), kushikatsu (Shinsekai), udon (Osaka/Kagawa is Shikoku), yudofu & kaiseki & matcha sweets (Kyoto), obanzai (Kyoto home cooking), Kobe beef (Hyogo), akashiyaki (Akashi), Omi beef (Shiga), funazushi (Shiga, fermented), kakinoha sushi (Nara), miwa somen (Nara), Wakayama ramen, umeboshi (Wakayama), tai (sea bream, Akashi).
+### Kansai (關西: Osaka, Kyoto, Hyogo, Nara, Shiga, Wakayama, Mie)
+Takoyaki & okonomiyaki (Osaka), kushikatsu (Shinsekai), udon (Osaka/Kagawa is Shikoku), yudofu & kaiseki & matcha sweets (Kyoto), obanzai (Kyoto home cooking), Kobe beef (Hyogo), akashiyaki (Akashi), Omi beef (Shiga), funazushi (Shiga, fermented), kakinoha sushi (Nara), miwa somen (Nara), Wakayama ramen, umeboshi (Wakayama), tai (sea bream, Akashi), Ise udon & Ise ebi spiny lobster & tekone-zushi (Ise/Shima), Matsusaka beef (Mie).
 
 ### Chugoku (中國: Hiroshima, Okayama, Yamaguchi, Shimane, Tottori)
 Hiroshima okonomiyaki (layered, noodles), oysters (Hiroshima, winter), anago (Miyajima), momiji manju, Okayama bara-zushi & white peach & muscat grapes, fugu (Shimonoseki, winter), kawara soba (Yamaguchi), izumo soba (Shimane), snow crab (Tottori, winter), nashi pear (Tottori).

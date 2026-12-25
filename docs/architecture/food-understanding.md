@@ -9,6 +9,7 @@ through `tools/tabetai_cli.py food` and the Muse bundle launcher.
 
 | Command | Current behavior |
 | --- | --- |
+| `food guide --area 福岡 --date 2027-01-05` | Print one region, month and its festivals from `FOOD-KNOWLEDGE.md`, or one section with `--topic`. |
 | `food resolve --allow-draft --term 抹茶` | Resolve a name offline. An explicit corpus or the environment overrides the bundled sources. |
 | `food retrieve --context context.json` | Return directions and evidence for a validated meal context. |
 | `food plan --context context.json --directions directions.json --area Ginza` | Check host directions and produce a bounded search plan. |
@@ -16,7 +17,7 @@ through `tools/tabetai_cli.py food` and the Muse bundle launcher.
 | `food preference`, `food feedback` | Manage local constraints, taste events and optional feedback. |
 | `history status`, `history consent`, `history fetch`, `history show` | Gate history reads and derived taste data on consent. Revocation removes the profile. |
 
-The first four commands require a published corpus by default. With no installed
+`resolve`, `retrieve`, `plan` and `evaluate` require a published corpus by default. With no installed
 release, add `--allow-draft` to each step for a temporary local import. It includes
 13 draft topics with 2,987 entities and 2,944 draft claims alongside the older
 graph. Its status is `quarantine`. Claims remain unverified. Never use the import

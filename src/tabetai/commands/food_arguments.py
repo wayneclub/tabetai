@@ -45,6 +45,10 @@ def add_parsers(sub):
         p.add_argument("--profile-file")
         p.add_argument("--consent-file")
 
+    p = actions.add_parser("guide", help="offline: what one place is known for, in season on that date, and festivals to book for")
+    p.add_argument("--area", help="city, prefecture or region, e.g. 福岡 or 九州; omit for the season alone")
+    p.add_argument("--date", help="YYYY-MM-DD of the meal (default: today in Japan)")
+    p.add_argument("--topic", help="one section instead, by a word of its heading, e.g. ramen, crab, light")
     p = knowledge("resolve", "find entity IDs for names in any supported language")
     p.add_argument("--term", action="append", required=True)
     p = knowledge("retrieve", "ranked food directions with evidence for a structured context")

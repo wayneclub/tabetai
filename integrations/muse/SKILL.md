@@ -115,7 +115,7 @@ Restaurant names stay original. Ratings and prices come only from the output.
 | The requested time is full and only bookable places will do | `references/recommendation.md`, ordinary command with `--available-only` |
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |
 | Tabelog is `limited` or `failed` in `sources`, or the user asks about another platform | `references/platforms.md` |
-| User is undecided, or rejects a cuisine | `FOOD-KNOWLEDGE.md`, then `FOOD-TOPOLOGY.md` |
+| User is undecided, rejects a cuisine, or asks what is famous | `FOOD-TOPOLOGY.md` and the output of `tabelog.py food guide --area 福岡` |
 | The user states an allergy, diet or disliked food | `references/recommendation.md`, dietary memory. Keep using the two calls |
 | All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, use the ordinary `recommend` command |
 | The error mentions a known area or flexible discovery | `references/place.md`, then the ordinary `recommend` command in `references/recommendation.md` |
@@ -126,7 +126,7 @@ Restaurant names stay original. Ratings and prices come only from the output.
 ## Always
 
 - An error is `{"error": "..."}`, after up to 3 tries. Explain it in the user's language with a next step.
-- **Never leave the user waiting in silence.** If the error has `next_step`, do it at once,
+- If the error has `next_step`, do it at once,
   starting with its message to the user. If you cannot keep working after a message, offer a
   try-again button. With `retry: user`, stop and let the user decide.
 - `limited` in finished cards means some data is missing. Say so, and hold other commands

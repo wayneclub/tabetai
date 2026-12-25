@@ -16,7 +16,7 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | What to say when a command fails | `references/errors.md` |
 | How cards and the picker look | `DESIGN.md` |
 | How to choose a dish for an undecided user | `FOOD-TOPOLOGY.*` |
-| Food facts | `FOOD-KNOWLEDGE.md` |
+| Food facts | `FOOD-KNOWLEDGE.md`, read in parts by `food guide`. Its headings are the topic names |
 | Command options | `--help`, never a copied list |
 | How the program works inside | Code and `docs/architecture/` |
 | Why something changed, tests on a device, measurements, dates | Git history or `docs/operations/` |
