@@ -175,6 +175,12 @@ class TranslatedListTest(unittest.TestCase):
         self.assertEqual(_keywords({"name": "博多さんぷる 川辺邸"}, "博多"), ["博多さんぷる 川辺邸", "さんぷる"])
         self.assertEqual(_keywords({"name": "見本"}, "博多"), ["見本"])
 
+    def test_a_hotel_is_not_searched_as_part_of_the_name(self):
+        for name, words in (("鉄板焼 見本望／ホテル京都", ["鉄板焼 見本望", "見本望"]),
+                            ("ブッフェ「ル・ミホン」／都ホテル 京都", ["ル・ミホン"]),
+                            ("見本坂／パーク 京都", ["見本坂"])):
+            self.assertEqual(_keywords({"name": name}, "京都"), words)
+
     def test_hot_pepper_phone_is_read_from_the_phone_button(self):
         page = "HPG.SHOW_MODAL.init(reserveModal, { name: 'a', tel : '092-000-0000', x: false });"
         self.assertEqual(parse_web_detail(page, "https://www.hotpepper.jp/strJ000000001/")["telephone"], "092-000-0000")

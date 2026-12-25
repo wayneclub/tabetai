@@ -51,6 +51,11 @@ def _keywords(target, area=None):
 
     Last the brand without its district and branch: a list may know 博多かんべえ 祇園邸 only as かんべえ."""
     name = next(iter(names(target)), target["name"])
+    if "／" in name:  # Ikyu adds the hotel, and often the kind before the name: 鉄板焼 五山望／ホテル
+        own = name.split("／")[0].strip()
+        quoted = re.findall(r"「([^」]+)」", own)
+        own = quoted[0] if len(quoted) == 1 else own
+        return list(dict.fromkeys(word for word in (own, own.split()[-1] if own else "") if len(word) >= 2)) or [name]
     words = name.split()
     japanese = " ".join(w for w in words if re.search(r"[぀-ヿ㐀-鿿]", w))
     joined = japanese and re.search(r"[A-Za-z]{2}", name) and japanese != name
