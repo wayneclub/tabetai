@@ -56,6 +56,20 @@ class SamePlaceTest(TestCase):
         self.check(False, place("鮨 青木", HERE, "03-1234-5678"), place("天ぷら 山川", NEAR, "03-1234-5678"))
         self.check(False, place("山田屋", HERE), place("山田屋", FAR))
 
+    def test_a_hotel_or_kind_around_the_name_does_not_hide_a_match(self):
+        self.check(True, place("鉄板焼 五山／ホテル京都", HERE), place("鉄板焼 五山", NEAR))
+        self.check(True, place("花暦／ホテル大阪", HERE), place("日本料理「花暦」 / ホテル大阪", NEAR))
+        self.check(True, place("ブッフェ「ル・プレ」／都ホテル", HERE), place("ル・プレ", NEAR))
+        self.check(None, place("鉄板焼 五山／ホテル京都", HERE), place("鉄板焼 五山", BLOCK))
+
+    def test_two_restaurants_in_one_hotel_stay_apart(self):
+        phone = "03-1234-5678"
+        for a, b in (("雲海／ホテル東京", "花梨／ホテル東京"), ("和食「雲海」／ホテル東京", "和食「花梨」／ホテル東京")):
+            self.assertIsNot(same_place(place(a, HERE, phone), place(b, HERE, phone)), True)
+        # Part of a name plus the hotel's own switchboard is not proof.
+        self.assertIsNot(same_place(place("雲海／ホテル東京", HERE, phone),
+                                    place("雲海 別館 / ホテル東京", HERE, phone)), True)
+
     def test_without_proof_it_is_only_possible(self):
         self.check(None, place("山田屋", HERE), place("山田屋"))
         self.check(None, place("山田屋", HERE), place("Yamadaya", NEAR))

@@ -102,6 +102,16 @@ def names(row):
     return tuple(sorted(labels, key=lambda label: not _JAPANESE.search(label)))
 
 
+def _own_names(row):
+    """Labels without the hotel or kind some listings add: 花暦／ホテル, 和食「花暦」."""
+    found = list(names(row))
+    for label in names(row):
+        head = re.split(r"\s*／\s*|\s+/\s+", label)[0]
+        quoted = re.findall(r"「([^」]+)」", head)
+        found += [head, *quoted] if len(quoted) == 1 else [head]
+    return dict.fromkeys(name for name in found if len(_label(name)) >= 2)
+
+
 def _forms(row):
     labels = list(names(row))
     # Some detail pages concatenate the two names in either order.
@@ -188,6 +198,8 @@ def same_place(a, b):
     if apart is not None and apart > SAME_BLOCK_M:
         return False
     pairs = [(_names(x, y), x, y) for x in _forms(a) for y in _forms(b)]
+    # Only a full match counts: part of a name plus a hotel's shared phone proves nothing.
+    pairs += [("equal", x, y) for x in _own_names(a) for y in _own_names(b) if _names(x, y) == "equal"]
     reading = bool(pairs) and all(n == "different" for n, _, _ in pairs)
     if reading and not any(_one_reading(x, y) for _, x, y in pairs):
         return False
