@@ -24,7 +24,7 @@ Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿�
 
 - Place and cuisine known and nothing to ask? After the waiting line, make call 1 your very next action,
   with no thinking before it.
-- **Never look for restaurants, menus or ratings on the web.** Call 1 has them.
+- **Restaurants, menus and ratings: call 1 first.** Web only if nothing was found.
 - Do not double-check ratings, re-rank, or rewrite card HTML.
 
 ## Recommend
@@ -104,7 +104,7 @@ Running `next` again prints finished cards at once.
 
 If a card's `diet` in the output holds an allergy word, say which dish to avoid. Tell the user which places still need a dietary check with the restaurant.
 Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
-Restaurant names stay original. Ratings and prices come only from the output.
+Restaurant names stay original. Card ratings and prices come only from the output.
 
 ## When to read more
 

@@ -72,3 +72,10 @@ class SkillAuthoringTest(TestCase):
             # Command examples may show a date.
             text = re.sub(r"```.*?```", "", body(name), flags=re.S)
             self.assertNotRegex(text, HISTORY, name)
+
+    def test_the_web_comes_after_the_program_and_never_around_a_refusal(self):
+        self.assertIn("Web only if nothing was found", body("SKILL.md"))
+        steps = " ".join(body("references/errors.md").split("## Not found by the program")[1].split())
+        for limit in ("The web is the second step", "Search at most twice", "Never use the web to reach a site that refused",
+                      "as text, not cards", "were not checked", "tabelog.py search"):
+            self.assertIn(limit, steps)
