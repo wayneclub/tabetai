@@ -374,15 +374,21 @@ def _spelled(text, path):
     return None
 
 
+def _sight(area):
+    """The position of a sight that is one spot, or None."""
+    text = area.strip()
+    landmark = LANDMARKS.get(text) or LANDMARKS.get(text.lower())
+    return next((point for name, point in SIGHTS.items() if LANDMARKS[name] == landmark), None)
+
+
 def exact_point(area):
     """The position when the user named a station or a sight, or None. A district has no such point.
 
     A station that only stands for its district (祇園四条駅 for 祇園) is not exact either."""
     text = (area or "").strip()
-    landmark = LANDMARKS.get(text) or LANDMARKS.get(text.lower())
-    if landmark:
-        point = next((point for name, point in SIGHTS.items() if LANDMARKS[name] == landmark), None)
-        return dict(zip(("lat", "lng"), point)) if point else None
+    sight = _sight(text)
+    if sight:
+        return dict(zip(("lat", "lng"), sight))
     place = locate(text) if _STATION.search(text) else None
     if not place or place.near or not place.point or _STATION.sub("", text) != _STATION.sub("", place.name):
         return None
@@ -400,8 +406,9 @@ def locate(area):
     # 東京站 is 東京, although its area lists 大手町 first.
     name = (station if station in here else None) or _spelled(text, path) or _spelled(station, path) \
         or next(iter(here), None)
-    if name and PLACES[name][1] is not None:
-        return Place(name, path, PLACES[name][1:])
+    point = _sight(area) or (PLACES[name][1:] if name and PLACES[name][1] is not None else None)
+    if name and point:
+        return Place(name, path, point)
     # No position of its own: use another place in the same district, and say so.
     district = "/".join(path.split("/")[:2])
     around = here + [n for n, p in PLACES.items() if p[0] == district] \
