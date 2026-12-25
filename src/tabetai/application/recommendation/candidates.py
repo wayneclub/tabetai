@@ -7,8 +7,9 @@ from typing import Callable
 
 from tabetai.application.dietary import built_around
 from tabetai.application.recommendation.plan import plan_recommendation
+from tabetai.application.search.dish import listed_as
 from tabetai.application.search.discovery import candidate_pool, classify_slot, preview
-from tabetai.application.integration.combined import SHORT_LIST_S
+from tabetai.application.integration.combined import DISH_LIST_S, SHORT_LIST_S
 from tabetai.application.search.regional import (
     discover_with_region,
     likely_rows,
@@ -43,6 +44,7 @@ from .plan import RecommendationPlan, Run
 from .reading import Reader
 
 
+DISH_FIRST = 3  # places of other platforms that lead because they serve the asked dish
 SLOT_PROBES = 2  # places elsewhere whose requested time is checked before the final order
 
 
@@ -122,6 +124,8 @@ def discover(run: Run):
     discovery_query = plan.discovery_query(args, catalog)
 
     def cuisine_match(row):
+        if row.get("dish_listed"):
+            return True
         if args.genre in ("shabu", "sukiyaki", "steak", "seafood"):
             return bool(row.get("genre_listed")) or args.genre in {
                 _token_category(token) for token in _genre_tokens(row)
@@ -373,7 +377,9 @@ def discover(run: Run):
             return rows
 
         def tier(r):
-            return plan.budget_rank(r), not cuisine_match(r), bool(args.date and not matches_slot(r))
+            # A cuisine without label rules matches every row. The host flow has settled each label by then.
+            other = not cuisine_match(r) or (combined and r.get("category_unclear", False))
+            return plan.budget_rank(r), not r.get("dish_first"), other, bool(args.date and not matches_slot(r))
 
         def gathered():
             """Everything that competes with the lists that have arrived, and the prices to compare."""
@@ -384,6 +390,10 @@ def discover(run: Run):
                 and meal_compatible(r, requested_meal)
                 and (combined or not args.genre or cuisine_match(r))
             ]
+            serving = [r for r in extra if listed_as(r, getattr(args, "dish", None) or ())]
+            # A site files many izakaya under a dish. A few lead, places of the asked cuisine before others.
+            for i, r in enumerate(sorted(serving, key=lambda r: not (direction and direction.matches({**r, "dish_listed": False})))):
+                r["dish_listed"], r["dish_first"] = True, i < DISH_FIRST
             if combined:
                 # The same label settles the cuisine on every platform.
                 for r in extra:
@@ -410,7 +420,7 @@ def discover(run: Run):
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -list_rank(r, shared),
-                lambda r: (0, False, False) if r.get("rival") else tier(r),
+                lambda r: (0, False, False, False) if r.get("rival") else tier(r),
                 args.limit,
             )
             for r in order[: args.limit]:
@@ -420,6 +430,7 @@ def discover(run: Run):
         # The host flow starts its own reads, and other orders are not settled by this score alone.
         guess = not combined and not selector and plan.shortlist and ayce_mode == "any"
         others.arrived(SHORT_LIST_S, meanwhile=start_certain if guess else None)
+        others.dish_arrived(DISH_LIST_S)
         lists_at_choice.update(others.report())
         places, extra, prices = gathered()
         if not extra:
@@ -478,7 +489,7 @@ def discover(run: Run):
                     primary, options = (
                         [r for r in rows if not built_around(r, args)] for rows in (primary, options)
                     )
-                pool = sorted(likely_rows(primary, options), key=plan.budget_rank)
+                pool = sorted(likely_rows(primary, options), key=lambda r: (plan.budget_rank(r), not r.get("dish_first")))
                 for row in pool:
                     if plan.over_budget(row):
                         row["over_budget"] = True
@@ -607,6 +618,7 @@ def discover(run: Run):
             "lang": _lang(args),
             "area": args.area,
             "genre": args.genre,
+            **({"dish": args.dish[0]} if getattr(args, "dish", None) else {}),
             "date": args.date,
             "time": args.time,
             "people": args.people,

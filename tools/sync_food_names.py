@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.storage.food_import import import_topology  # noqa: E402
+from tabetai.storage.food_index import FoodIndex, normalize  # noqa: E402
 
 FOOD_NODES = {"dish", "ingredient"}  # places, seasons and moods in the graph are no food
 
@@ -33,11 +34,37 @@ def compile_names(checkout):
     return {"schema_version": 1, "status": "names_only", "entities": entities}
 
 
+def compile_category_names(checkout, names):
+    """Every name that means one category. Compiled here because indexing all names took 160 ms per run."""
+    records = [{"id": key, "kind": key.split(":")[0], "review_status": "draft", **item}
+               for key, item in names["entities"].items()]
+    index = FoodIndex({"release": "lexical-v1", "status": "draft"}, {"entity": records})
+    aliases, categories = {}, {}
+    source = checkout / "src/tabetai/knowledge/categories.json"
+    for key, (labels, _) in json.loads(source.read_text(encoding="utf-8")).items():
+        for label in labels:
+            if aliases.setdefault(normalize(label), key) != key:
+                raise ValueError("Ambiguous category label")
+            for hit in index.resolve(label):
+                if hit["kind"] in {"dish_family", "dish_variant", "venue_format"}:
+                    categories.setdefault(hit["id"], set()).add(key)
+    # Bridge extra names only when the same food maps to one category.
+    for name in index.names:
+        hits = index.resolve(name)
+        if len(hits) == 1 and len(found := categories.get(hits[0]["id"], set())) == 1:
+            aliases.setdefault(name, next(iter(found)))
+    return aliases
+
+
+def write(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path, nargs="?", default=ROOT)
     args = parser.parse_args()
     names = compile_names(args.checkout)
-    out = ROOT / "src/tabetai/knowledge/food_names.json"
-    out.write_text(json.dumps(names, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    write(ROOT / "src/tabetai/knowledge/food_names.json", names)
+    write(ROOT / "src/tabetai/knowledge/category_names.json", compile_category_names(args.checkout, names))
     print(len(names["entities"]))

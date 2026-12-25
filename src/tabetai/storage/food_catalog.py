@@ -3,47 +3,55 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from tabetai.storage.food_index import FoodIndex, normalize
+from tabetai.storage.food_index import fold, normalize
 
 ROOT = Path(__file__).resolve().parents[1] / "knowledge"
+_FOOD = ("dish_variant", "dish_family", "beverage", "ingredient")
+
+
+def _read(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _entities():
+    names = _read("food_names.json")
+    if names["status"] != "names_only":
+        raise ValueError("Expected lexical food data")
+    return names["entities"]
 
 
 @lru_cache(maxsize=1)
 def food_catalog():
-    def read(name):
-        return json.loads((ROOT / name).read_text(encoding="utf-8"))
+    """(traits by category, category by normalized name, place evidence). Never loads the dish names."""
+    features = {key: frozenset(tags) for key, (_, tags) in _read("categories.json").items()}
+    return features, _read("category_names.json"), _read("place_evidence.json")
 
-    names = read("food_names.json")
-    if names["status"] != "names_only":
-        raise ValueError("Expected lexical food data")
-    records = [{"id": key, "kind": key.split(":")[0], "review_status": "draft",
-                "labels": item["labels"], "aliases": item["aliases"]}
-               for key, item in names["entities"].items()]
-    index = FoodIndex({"release": "lexical-v1", "status": "draft"}, {"entity": records})
-    features, aliases, entity_categories = {}, {}, {}
-    for key, (labels, tags) in read("categories.json").items():
-        features[key] = frozenset(tags)
-        for label in labels:
-            token = normalize(label)
-            if token in aliases and aliases[token] != key:
-                raise ValueError("Ambiguous category label")
-            aliases[token] = key
-            for hit in index.resolve(label):
-                if hit["kind"] in {"dish_family", "dish_variant", "venue_format"}:
-                    entity_categories.setdefault(hit["id"], set()).add(key)
-    # Bridge extra locale names only when the same entity maps unambiguously.
-    for name in index.names:
-        hits = index.resolve(name)
-        if len(hits) == 1:
-            found = entity_categories.get(hits[0]["id"], set())
-            if len(found) == 1:
-                aliases.setdefault(name, next(iter(found)))
-    return features, aliases, read("place_evidence.json")
+
+def _every_name(item):
+    return [name for language in item["labels"]
+            for name in (item["labels"][language], *item["aliases"].get(language, ())) if name]
+
+
+def cuisine_endings():
+    """Cuisine by what a Japanese dish name ends in."""
+    return {normalize(word): key for key, words in _read("dish_cuisines.json").items() for word in words}
+
+
+def names_of(term):
+    """Every name of the food, Japanese first, and how many of them are Japanese. Empty when it is not listed."""
+    foods = [(key, item) for key, item in _entities().items() if key.split(":")[0] in _FOOD]
+    hits = next((hits for form in (normalize, fold) if (wanted := form(term)) and
+                 (hits := [food for food in foods if any(form(name) == wanted for name in _every_name(food[1]))])), None)
+    if not hits:
+        return [], 0
+    _, item = min(hits, key=lambda hit: _FOOD.index(hit[0].split(":")[0]))
+    japanese = [name for name in (item["labels"].get("ja"), *item["aliases"].get("ja", ())) if name]
+    return list(dict.fromkeys((*japanese, *_every_name(item)))), len(japanese)
 
 
 def _names(*kinds, languages=None):
-    entities = json.loads((ROOT / "food_names.json").read_text(encoding="utf-8"))["entities"]
-    return {name for key, item in entities.items() if key.split(":")[0] in kinds
+    return {name for key, item in _entities().items() if key.split(":")[0] in kinds
             for language in languages or item["labels"]
             for name in [item["labels"].get(language), *item["aliases"].get(language, ())] if name}
 

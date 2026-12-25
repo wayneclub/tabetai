@@ -18,7 +18,7 @@
   "dish_variant:fruit_sando": {"labels": {"ja": "フルーツサンド", "en": "Fruit cream sandwich", "zh-TW": "水果三明治", "zh-CN": "水果三明治", "ko": "과일 샌드위치"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:ogura_toast": {"labels": {"ja": "小倉トースト", "en": "Ogura red bean toast", "zh-TW": "紅豆吐司", "zh-CN": "红豆吐司", "ko": "오구라 토스트"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:french_toast": {"labels": {"ja": "フレンチトースト", "en": "French toast", "zh-TW": "法式吐司", "zh-CN": "法式吐司", "ko": "프렌치토스트"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
-  "dish_family:pancake": {"labels": {"ja": "パンケーキ", "en": "Pancakes", "zh-TW": "鬆餅", "zh-CN": "松饼", "ko": "팬케이크"}, "aliases": {"ja": ["ホットケーキ"], "en": [], "zh-TW": ["舒芙蕾鬆餅"], "zh-CN": ["舒芙蕾松饼"], "ko": []}},
+  "dish_family:pancake": {"labels": {"ja": "パンケーキ", "en": "Pancakes", "zh-TW": "鬆餅", "zh-CN": "松饼", "ko": "팬케이크"}, "aliases": {"ja": ["ホットケーキ"], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:waffle": {"labels": {"ja": "ワッフル", "en": "Waffle", "zh-TW": "格子鬆餅", "zh-CN": "华夫饼", "ko": "와플"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:crepe": {"labels": {"ja": "クレープ", "en": "Crepe", "zh-TW": "可麗餅", "zh-CN": "可丽饼", "ko": "크레이프"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:donut": {"labels": {"ja": "ドーナツ", "en": "Doughnut", "zh-TW": "甜甜圈", "zh-CN": "甜甜圈", "ko": "도넛"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
@@ -62,7 +62,8 @@
   "dish_variant:shime_parfait": {"labels": {"ja": "シメパフェ", "en": "Late-night parfait", "zh-TW": "深夜聖代", "zh-CN": "深夜芭菲", "ko": "밤 파르페"}, "aliases": {"ja": ["夜パフェ"], "en": [], "zh-TW": ["收尾聖代"], "zh-CN": [], "ko": []}},
   "dish_variant:afternoon_tea_set": {"labels": {"ja": "アフタヌーンティー", "en": "Afternoon tea", "zh-TW": "英式下午茶", "zh-CN": "英式下午茶", "ko": "애프터눈티"}, "aliases": {"ja": [], "en": [], "zh-TW": ["下午茶套餐"], "zh-CN": ["下午茶套餐"], "ko": []}},
   "dish_family:tapioca": {"labels": {"ja": "タピオカミルクティー", "en": "Bubble tea", "zh-TW": "珍珠奶茶", "zh-CN": "珍珠奶茶", "ko": "버블티"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
-  "dish_family:acai_bowl": {"labels": {"ja": "アサイーボウル", "en": "Acai bowl", "zh-TW": "巴西莓果碗", "zh-CN": "阿萨伊碗", "ko": "아사이볼"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}}
+  "dish_family:acai_bowl": {"labels": {"ja": "アサイーボウル", "en": "Acai bowl", "zh-TW": "巴西莓果碗", "zh-CN": "阿萨伊碗", "ko": "아사이볼"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
+  "dish_variant:souffle_pancake": {"labels": {"ja": "スフレパンケーキ", "en": "Souffle pancakes", "zh-TW": "舒芙蕾鬆餅", "zh-CN": "舒芙蕾松饼", "ko": "수플레 팬케이크"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}}
  },
  "claims": [
   {"subject": "dish_family:bread", "predicate": "uses_ingredient", "object": "ingredient:wheat", "assertion": "typical"},
@@ -397,6 +398,10 @@
   {"subject": "dish_variant:mitsumame", "predicate": "may_use_ingredient", "object": "ingredient:dairy", "assertion": "possible"},
   {"subject": "dish_variant:strawberry_parfait", "predicate": "may_use_ingredient", "object": "ingredient:egg", "assertion": "possible"},
   {"subject": "dish_variant:shime_parfait", "predicate": "may_use_ingredient", "object": "ingredient:egg", "assertion": "possible"},
-  {"subject": "dish_variant:shime_parfait", "predicate": "may_use_ingredient", "object": "ingredient:wheat", "assertion": "possible"}
+  {"subject": "dish_variant:shime_parfait", "predicate": "may_use_ingredient", "object": "ingredient:wheat", "assertion": "possible"},
+  {"subject": "dish_variant:souffle_pancake", "predicate": "variant_of", "object": "dish_family:pancake", "assertion": "typical"},
+  {"subject": "dish_variant:souffle_pancake", "predicate": "uses_ingredient", "object": "ingredient:wheat", "assertion": "typical"},
+  {"subject": "dish_variant:souffle_pancake", "predicate": "uses_ingredient", "object": "ingredient:egg", "assertion": "typical"},
+  {"subject": "dish_variant:souffle_pancake", "predicate": "uses_ingredient", "object": "ingredient:dairy", "assertion": "typical"}
  ]
 }

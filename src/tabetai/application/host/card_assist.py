@@ -1,6 +1,7 @@
 """Compact text handoff for single-pass card rendering."""
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
+from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
@@ -95,6 +96,9 @@ TASK_NEEDS = (
     "them only if they apply now. With `needs`, check every place, also one whose category fits. " + BY_DISH + " Candidates without `dishes` are unread: never leave them out by name "
     "alone. For dietary needs, check read places first, then unread ones in list order. Their dishes are checked before they are shown, and the last ones "
     "are spares, so give as many as `count` when you can.")
+TASK_DISH = (
+    " The user asked for `dish`. Take candidates whose `dish_found` names a source first, in list order, then others "
+    "likely to serve it. An empty `dish_found` only means it was not seen.")
 TASK_CHECK = (
     " These places were chosen before their dishes were known. " + BY_DISH + " Also leave out a place whose dishes show "
     "it does not serve `genre`. Put those keys in leave_out. Write summaries only for the first `show` places left. "
@@ -163,6 +167,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     pending, _ = collect_pending(visible_items(eligible), lang)
     indexes = {entry["source"]: str(i) for i, entry in enumerate(pending, 1)}
     response, wanted = {}, needs(args) if load else {}
+    dish = getattr(args, "dish", None)
 
     def ask(batch):
         texts = text_request(eligible, pending, lang)
@@ -173,13 +178,18 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)
                 candidate["dishes"] = dishes(item[1], args)
+            if dish:
+                candidate["dish_found"] = found_in(item[0], item[1], dish)
             candidate["reviews_sample"] = samples.get("reviews", [])
             sources = dict.fromkeys((s or "").strip() for s, _ in visible_items([item]))
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         context = dict(lang=lang, area=args.area, genre=args.genre, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
-        hint = TASK_NEEDS if wanted else AT_ONCE if load and fits >= batch["count"] else ""
+        hint = TASK_NEEDS if wanted else AT_ONCE if load and not dish and fits >= batch["count"] else ""
+        if dish:
+            context["dish"] = dish[0]
+            hint = TASK_DISH + hint
         exchange.publish("decision", {"task": (TASK_TEN if load else TASK) + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},

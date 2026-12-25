@@ -26,6 +26,7 @@ class RecommendationPlan:
             area=args.area,
             keyword=args.keyword,
             genre=args.genre,
+            dish=getattr(args, "dish", None) or (),
             vacancy_date=args.date,
             vacancy_time=args.time,
             people=args.people,

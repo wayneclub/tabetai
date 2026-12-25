@@ -20,6 +20,9 @@ def run_recommendation(options):
 
         return detach(options.muse_assist, detached_command())
     try:
+        from tabetai.application.search.dish import require_cuisine
+
+        require_cuisine(options.genre, options.dish)
         with registry.resolve(options.provider).limits():
             return _run_recommend(options)
     except Exception as error:
@@ -91,6 +94,7 @@ def _run_recommend(options):
             SearchQuery(
                 area=options.area,
                 genre=options.genre,
+                dish=options.dish,
                 keyword=options.keyword,
                 people=options.people,
                 locale=options.locale,
@@ -217,8 +221,9 @@ def _run_recommend(options):
                     "provider",
                     "also_on",
                     "diet",
+                    "dish_found",
                 )
-                if k != "diet" or k in r
+                if k not in ("diet", "dish_found") or k in r
             }
             for r in rows
         ]

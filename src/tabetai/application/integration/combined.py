@@ -29,6 +29,7 @@ WITH_DETAIL = {
     "recommendation_photos",
 }  # other providers return these with the detail page, unless `menus_apart` or `courses_apart`
 SHORT_LIST_S = 2.0
+DISH_LIST_S = 3.0  # for the pages of the asked dish alone: they are the best proof of who serves it
 ALONE_S = 5.0
 MOST_PAGES = 10  # of one provider's list, for one search
 PAGE_GAP_S = 1.0  # leaves the provider free for the chosen restaurants
@@ -101,7 +102,7 @@ class OtherSources:
             set(skip),
             page_gap,
         )
-        self._rows, self._changed, self._started = {}, Condition(), time.monotonic()
+        self._rows, self._dished, self._changed, self._started = {}, {}, Condition(), time.monotonic()
         for name, catalog in catalogs.items():
             # A daemon thread cannot hold the finished cards back.
             Thread(target=self._read, args=(name, catalog, query), daemon=True).start()
@@ -113,15 +114,14 @@ class OtherSources:
         while page <= min(last, MOST_PAGES):
             if self.report().get(name) in ("refused", "paused"):
                 return
+            if page == 1 and getattr(query, "dish", ()) and hasattr(catalog, "dish_listing"):
+                with self._changed:
+                    self._dished[name] = None  # on its way
+                Thread(target=self._read_dish, args=(name, catalog, query), daemon=True).start()
             state = "ok"
             try:
                 rows, last = paged(query, page) if paged else (catalog.listing(query), 1)
-                for row in rows:
-                    if row.get("name") and row.get("url"):
-                        found.setdefault(
-                            row["url"],
-                            {**row, "provider": name, "checked_at": row.get("checked_at") or utc_now_iso()},
-                        )
+                self._add(name, found, rows)
             except Exception as error:
                 state, last = _state(error), page
                 if page > 1 and state not in ("refused", "paused"):
@@ -134,12 +134,42 @@ class OtherSources:
             ):  # with nothing new yet, the user is waiting
                 time.sleep(self._gap)
 
+    @staticmethod
+    def _add(name, found, rows):
+        for row in rows:
+            if row.get("name") and row.get("url"):
+                found.setdefault(
+                    row["url"],
+                    {**row, "provider": name, "checked_at": row.get("checked_at") or utc_now_iso()},
+                )
+
+    def _read_dish(self, name, catalog, query):
+        """Shops the provider files under the dish itself. Without them its cuisine list still stands."""
+        found = {}
+        try:
+            self._add(name, found, catalog.dish_listing(query))
+        except Exception as error:
+            self.note(name, error)
+        with self._changed:
+            self._dished[name] = found
+            self._changed.notify_all()
+
+    def _both(self, name):
+        """Both lists of a provider, each shop once with what either says about it, those of the dish first."""
+        rows, dished = {row["url"]: row for row in self._rows.get(name, ())}, self._dished.get(name) or {}
+        return [{**rows.get(url, {}), **row} for url, row in dished.items()] + [
+            row for url, row in rows.items() if url not in dished]
+
     def _publish(self, name, rows, state):
         with self._changed:
             self._rows[name] = rows
             if self._states.get(name) not in ("refused", "paused"):
                 self._states[name] = state
             self._changed.notify_all()
+
+    def _missing(self):
+        """Providers with a list still to come. One read by dish has two, and either can be used alone."""
+        return [name for name in self._catalogs if name not in self._rows or self._dished.get(name, {}) is None]
 
     def arrived(self, seconds, meanwhile=None):
         """Wait until `seconds` after the start for every provider. True when any place was found.
@@ -150,15 +180,20 @@ class OtherSources:
         while True:
             with self._changed:
                 self._changed.wait_for(
-                    lambda: len(self._rows) == len(self._catalogs)
-                    or meanwhile and len(self._rows) != answered,
+                    lambda: not (missing := self._missing()) or meanwhile and len(missing) != answered,
                     max(0, deadline - time.monotonic()),
                 )
-                missing = [name for name in self._catalogs if name not in self._rows]
+                missing = self._missing()
                 if not missing or not meanwhile or time.monotonic() >= deadline:
-                    return any(self._rows.values())
-                answered = len(self._rows)
+                    return any(map(self._both, self._catalogs))
+                answered = len(missing)
             meanwhile(missing)
+
+    def dish_arrived(self, seconds):
+        """Wait until `seconds` after the start for the pages of the asked dish, whatever else is slow."""
+        with self._changed:
+            self._changed.wait_for(lambda: None not in self._dished.values(),
+                                   max(0, self._started + seconds - time.monotonic()))
 
     def fallback(self, primary, error):
         """Give the other sources a longer deadline if the primary fails."""
@@ -181,7 +216,7 @@ class OtherSources:
 
     def _snapshot(self):
         with self._changed:  # Published lists are replaced, never extended in place.
-            return [(name, self._rows.get(name, ())) for name in self._catalogs]
+            return [(name, self._both(name)) for name in self._catalogs]
 
     def lists_times(self, name):
         """Whether this provider can confirm a requested time before booking."""

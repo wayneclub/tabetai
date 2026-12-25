@@ -24,7 +24,10 @@ def _handoff(argv):
         from pathlib import Path
         from tabetai.application.host.host_exchange import detach, detached_command
         from tabetai.providers.geography.tabelog_areas import require_one_place
-        require_one_place(_value(argv, "--area"))  # a background run could not report this
+        from tabetai.application.search.dish import require_cuisine, settle
+        # A background run could not report these.
+        require_one_place(_value(argv, "--area"))
+        require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
         return lambda: detach(Path(directory), detached_command())
     if argv[:1] == ["finish"] and _value(argv, "--dir"):
         from pathlib import Path
@@ -43,20 +46,21 @@ def _handoff(argv):
             raise ValueError("prewarm requires --area")
         from tabetai.providers.geography.tabelog_areas import require_one_place
         require_one_place(area)
-        return lambda: prewarm(area, _value(argv, "--genre"), _value(argv, "--keyword"), _value(argv, "--locale") or "tw")
+        from tabetai.application.search.dish import settle
+        genre, dish = settle(_value(argv, "--genre"), _value(argv, "--dish"))
+        return lambda: prewarm(area, genre, _value(argv, "--keyword"), _value(argv, "--locale") or "tw", dish)
     return None
 
 
-def prewarm(area, genre=None, keyword=None, locale="tw"):
+def prewarm(area, genre=None, keyword=None, locale="tw", dish=()):
     """Cache the lists `recommend` reads."""
     import time
     from tabetai.application.search.regional import prewarm_lists
-    from tabetai.domain.cuisines import cuisine_id
     from tabetai.ports.catalog import SearchQuery
     from tabetai.providers.adapters import tabelog
     started = time.monotonic()
     lists = prewarm_lists(tabelog.create_catalog(), SearchQuery(
-        area=area, genre=cuisine_id(genre), keyword=keyword, locale=locale, sort="rating"))
+        area=area, genre=genre, dish=dish, keyword=keyword, locale=locale, sort="rating"))
     return {"prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
 
 

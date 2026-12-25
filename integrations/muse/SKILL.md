@@ -43,10 +43,10 @@ For "nearby" （附近, 近く）, read `references/place.md` first.
 
 **Asking anything else?** Send the question, then at once run
 `tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
-Never wait for it or mention it.
+Never wait for or mention it.
 
-**Call 1** prints the candidates. Use a new directory name each time and add only the
-options the user gave (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
+**Call 1** prints the candidates. Add only the options the user gave
+(`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
 
 ```bash
 R=~/workspace/tabetai/run-$(date +%s); echo "$R"; python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend \
@@ -56,7 +56,8 @@ R=~/workspace/tabetai/run-$(date +%s); echo "$R"; python3 ~/workspace/custom-ski
 ```
 
 `--lang` is the user's chat language: zh-TW, zh-CN, en, ja or ko.
-Saved dietary memory is applied by itself. For something said in this chat add
+For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
+Saved dietary memory is applied by itself. For this chat add
 `--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or
 `--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
 Dates are Japan time.

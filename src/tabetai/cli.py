@@ -138,7 +138,7 @@ def main(argv=None):
 
     def _prewarm(options):
         from tabetai.entry import prewarm
-        return prewarm(options.area, options.genre, options.keyword, options.locale)
+        return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish)
 
     def _booking_check(options):
         if getattr(options, "also", None) == "all":

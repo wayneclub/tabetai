@@ -36356,8 +36356,8 @@
    "labels": {
     "ja": "ローストダック",
     "en": "Chinese roast duck",
-    "zh-TW": "烤鴨",
-    "zh-CN": "烤鸭",
+    "zh-TW": "燒鴨",
+    "zh-CN": "烧鸭",
     "ko": "오리구이"
    },
    "aliases": {
@@ -36365,14 +36365,8 @@
      "鴨の丸焼き"
     ],
     "en": [],
-    "zh-TW": [
-     "燒鴨",
-     "片皮鴨"
-    ],
-    "zh-CN": [
-     "烧鸭",
-     "片皮鸭"
-    ],
+    "zh-TW": [],
+    "zh-CN": [],
     "ko": []
    }
   },
@@ -43334,12 +43328,8 @@
    "zh-TW": [
     "北京菜"
    ],
-   "ja": [
-    "ペキンダック"
-   ],
-   "ko": [
-    "베이징덕"
-   ]
+   "ja": [],
+   "ko": []
   },
   "dish_family:vegan_food": {
    "ja": [
@@ -43659,18 +43649,9 @@
    ]
   },
   "dish_family:german_cuisine": {
-   "ja": [
-    "ウインナー",
-    "ソーセージ盛り合わせ",
-    "自家製ソーセージ",
-    "ウィンナー"
-   ],
-   "zh-TW": [
-    "德式香腸"
-   ],
+   "ja": [],
+   "zh-TW": [],
    "en": [
-    "Sausages",
-    "Sausage",
     "German"
    ]
   },
@@ -44998,9 +44979,7 @@
    ]
   },
   "dish_family:turkish": {
-   "zh-TW": [
-    "土耳其烤肉"
-   ]
+   "zh-TW": []
   },
   "dish_family:baumkuchen": {
    "ja": [
@@ -45064,14 +45043,8 @@
    ]
   },
   "dish_family:taiwanese": {
-   "ja": [
-    "魯肉飯",
-    "ルーロー飯",
-    "ルーロウファン"
-   ],
-   "ko": [
-    "루러우판"
-   ]
+   "ja": [],
+   "ko": []
   },
   "dish_family:tebasaki": {
    "ja": [
@@ -45117,9 +45090,7 @@
    ]
   },
   "dish_family:indian_cuisine": {
-   "ja": [
-    "ビリヤーニー"
-   ]
+   "ja": []
   },
   "dish_family:tapioca": {
    "zh-TW": [

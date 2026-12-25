@@ -53,14 +53,16 @@ class Reader:
             future = self.details.get(r["url"])
             detail = future.result() if future else None
             reuse = {"detail": detail} if detail is not None else {}
-            wait_for_menu = self.menus_can_wait and not r.get("category_unclear")
+            # Only a menu shows who serves the asked dish, unless the list already said so.
+            dish_open = bool(getattr(self._run.args, "dish", None)) and not r.get("dish_listed")
+            wait_for_menu = self.menus_can_wait and not r.get("category_unclear") and not dish_open
             if wait_for_menu:
                 reuse["defer_courses"] = True
             photos_now = self.on_photos if self.photos_for(r) else None
             info = catalog.enrich_shortlist(r, locale, on_photos=photos_now, **reuse)
             if r["url"] in self._dropped:
                 return info
-            if not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
+            if not dish_open and not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
                 # All online courses are already present. Do not request
                 # a separate a-la-carte menu just to decorate these cards.
                 info = {

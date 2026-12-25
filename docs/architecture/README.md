@@ -202,9 +202,16 @@ groups original choices before alternatives, then ranks within each group.
 
 ### Knowledge provenance
 
-Run `python3 tools/sync_food_names.py` to
-refresh the lexical projection. The original FoodIndex resolves draft
-names and aliases only. No draft relation is evidence. The 36 entries in
+Run `python3 tools/sync_food_names.py` after any change to a draft topic. It
+compiles `food_names.json` and `category_names.json`, so a run never indexes
+every name. Both hold draft names and aliases only.
+`application/search/dish.py` turns a dish the user names into a cuisine, its
+Japanese name and evidence. `dish_cuisines.json` maps name endings to cuisines:
+add an ending, not each dish. `--genre` from the host overrides that guess.
+A dish is a food of its own, never an alias of its cuisine.
+A provider with `dish_listing` also reads its own page for the dish. Hot Pepper's
+codes are in `hotpepper_dishes.json`. Its text search is closed to crawlers, and
+Ikyu's list API ignored the keyword when tested, so neither is used for dishes. No draft relation is evidence. The 36 entries in
 `knowledge/categories.json` encode approximate traits for retrieval.
 Never infer ingredients, allergies or a local tradition from similarity.
 `knowledge/place_evidence.json` stores geographic scope, category and

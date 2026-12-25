@@ -123,6 +123,8 @@ CUISINES = {
     "kanmi": ("甘味処", "甘味處", "日式甜品店", "日式甜點店", "日式甜点店", "간미도코로"),
     "buffet": ("ビュッフェ", "バイキング", "自助餐", "西式自助餐", "viking", "뷔페"),
 }
+# Too wide to say what a dish is: 日本料理 fits most of them.
+BROAD = frozenset({"washoku", "seafood", "dessert", "izakaya", "cafe", "bar", "creative", "buffet"})
 # Platforms often print only the wider kind: a whisky bar is a 酒吧, a matcha cafe a 咖啡店.
 _BARS = frozenset({"bar", "cocktail_bar", "whisky_bar", "wine_bar", "beer_bar", "sake_bar", "shochu_bar", "pub"})
 _CAFES = frozenset({"cafe", "kissaten", "coffee", "tea", "matcha", "japanese_tea", "black_tea", "kanmi"})

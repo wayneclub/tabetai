@@ -1,8 +1,11 @@
 """Read-only Hot Pepper Gourmet provider (public web/CDP)."""
 import json
 import re
+import unicodedata
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from pathlib import Path
 from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id, japanese_keyword, japanese_word
@@ -601,6 +604,17 @@ _GENRE_PAGES = {
     "gyutan": "MT00144",  # sold by grills, Japanese restaurants and izakaya alike
 }
 
+
+@lru_cache(maxsize=1)
+def _dish_pages():
+    """Its own dish categories by name, as linked from its cuisine pages: 親子丼 is MT00082."""
+    table = json.loads(Path(__file__).with_name("hotpepper_dishes.json").read_text(encoding="utf-8"))
+    # One page may cover two names, and a food may be filed as its cooking: カキ料理・オイスター.
+    parts = {part: code for name, code in table.items() for part in (name, *name.split("・"))}
+    foods = {part.removesuffix("料理"): code for part, code in parts.items() if re.fullmatch("[ァ-ー]+料理", part)}
+    return {unicodedata.normalize("NFKC", part).casefold(): code for part, code in {**foods, **parts}.items()}
+
+
 # Each block of results starts with this heading. A short list is followed by a second block of
 # other places, and every list by recommendations.
 _RESULTS = re.compile(r"<h\d[^>]*>(?:(?!</h\d>).)*グルメ・クーポン情報(?:(?!</h\d>).)*</h\d>", re.S)
@@ -762,6 +776,16 @@ class HotPepperCatalog:
         count = re.search(r"\d+/(\d+)ページ", html)
         rows = [{**row, "genre_listed": True} for row in parse_web_search(html, limit=100)]
         return rows, int(count.group(1)) if count else page
+
+    def dish_listing(self, query: SearchQuery) -> list[dict]:
+        """Shops of the area that Hot Pepper itself files under the dish. One page, and none without a category."""
+        pages = _dish_pages()
+        page = next((pages[key] for name in query.dish if (key := unicodedata.normalize("NFKC", name).casefold()) in pages), None)
+        code, place, _ = _resolve_area(query.area)
+        if not page or place or "/" not in code:
+            return []
+        html = self._web_fetch(f"{WEB_BASE}/{code}/{page}/", query.locale)
+        return [{**row, "dish_listed": True} for row in parse_web_search(html, limit=100)]
 
     def identity(self, row: dict, locale: str = "tw") -> dict:
         """Identity and reusable facts from the shop page alone, to prove a match."""

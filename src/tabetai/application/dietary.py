@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 
+from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
                                     _avoid_info, _avoid_list, _avoid_words, _no_raw, _pref_list, _pref_matches,
@@ -105,16 +106,6 @@ _ONE_KANA = {code: code - 96 for code in range(ord("ァ"), ord("ヶ") + 1)} | {o
 _ONE_KANA |= {code: code + 32 for code in range(ord("A"), ord("Z") + 1)}  # English reviews write pizza, not Pizza.
 
 _KATAKANA = {code: code + 96 for code in range(ord("ぁ"), ord("ゖ") + 1)}
-
-
-def _whole_word(name, text):
-    """Where a short or Latin name stands alone: スパイス is no パイ, "piece" no pie, もちろん no もち."""
-    letter = "[ぁ-ー]" if re.fullmatch("[ぁ-ん]+", name) else "[A-Za-zァ-ー]"
-    before = f"(?<!{letter})" if re.match(letter, name[0]) else ""
-    after = f"(?!{letter})" if re.match(letter, name[-1]) else ""
-    if name.isascii():
-        after = "(?:e?s)?" + after  # burgers, sandwiches
-    return re.search(before + re.escape(name) + after, text)
 
 
 # Ordinary words that hide a dish name inside them (ライス, きつね), as any longer name does.
@@ -248,7 +239,7 @@ def _named(texts):
             if exact and name not in text:
                 continue
             if name.isascii() or exact and len(name) < 3:
-                hit = _whole_word(plain, folded) if name.isascii() else _whole_word(name, text)
+                hit = whole_word(plain, folded) if name.isascii() else whole_word(name, text)
                 if not hit:
                     continue
                 at = hit.start()

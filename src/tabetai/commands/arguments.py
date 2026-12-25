@@ -20,6 +20,11 @@ def parse_args(argv=None):
     add_parsers(sub)
     add_accounts(sub)
     args = ap.parse_args(argv)
+    if args.cmd in ("search", "recommend", "prewarm"):
+        from tabetai.application.search.dish import settle
+        args.genre, args.dish = settle(args.genre, args.dish)
+        if args.cmd == "search" and args.dish:
+            args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))
     # input validation: fail with a clear message, never silently misrun
     import re as _re
 
@@ -87,6 +92,7 @@ def add_lookup(sub):
         type=cuisine_id,
         help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
+    s.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Its Japanese name is looked up")
     s.add_argument("--min-rating", type=float, default=3.6)
     s.add_argument("--vacancy-date", help="YYYY-MM-DD, enables the vacancy filter")
     s.add_argument("--vacancy-time", help="HH:MM")
@@ -170,6 +176,7 @@ def add_recommendation(sub):
         type=cuisine_id,
         help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
+    rc.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Its Japanese name is looked up")
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")
     rc.add_argument("--people", type=int, default=None)
@@ -518,6 +525,7 @@ def add_output(sub):
     )
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
     pw.add_argument("--genre", type=cuisine_id, help="same value as the coming `recommend`")
+    pw.add_argument("--dish", help="same value as the coming `recommend`")
     pw.add_argument("--keyword", help="same value as the coming `recommend`")
     pw.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 

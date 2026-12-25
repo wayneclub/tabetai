@@ -11,6 +11,7 @@ class SearchQuery:
     area: str | None = None
     keyword: str | None = None
     genre: str | None = None
+    dish: tuple[str, ...] = ()  # names of the dish asked for, the Japanese one first
     vacancy_date: str | None = None
     vacancy_time: str | None = None
     people: int | None = None

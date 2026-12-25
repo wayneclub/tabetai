@@ -145,6 +145,16 @@ def plain(text):
     return unicodedata.normalize("NFKC", str(text or "")).casefold()
 
 
+def whole_word(name, text):
+    """Where a short or Latin name stands alone: スパイス is no パイ, "piece" no pie, もちろん no もち."""
+    letter = "[ぁ-ー]" if re.fullmatch("[ぁ-ん]+", name) else "[A-Za-zァ-ー]"
+    before = f"(?<!{letter})" if re.match(letter, name[0]) else ""
+    after = f"(?!{letter})" if re.match(letter, name[-1]) else ""
+    if name.isascii():
+        after = "(?:e?s)?" + after  # burgers, sandwiches
+    return re.search(before + re.escape(name) + after, text)
+
+
 def word_hit(text, words):
     """Return (snippet, stated_exclusion) for the first affirmative mention."""
     value, excluded = plain(text), None

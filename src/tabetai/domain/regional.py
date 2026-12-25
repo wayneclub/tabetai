@@ -41,7 +41,7 @@ class FoodIntent:
         return weight(shared) / max(1, weight(left | right)), sorted(shared)
 
     def matches(self, row):
-        return any(self.category(token) == self.requested for token in _genre_tokens(row))
+        return bool(row.get("dish_listed")) or any(self.category(token) == self.requested for token in _genre_tokens(row))
 
     def probe(self, prefer_local=False):
         choices = []

@@ -5,6 +5,7 @@ import os
 import time
 
 from tabetai.application.dietary import evidence, needs
+from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.awards import held, labels
@@ -200,6 +201,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                     for x in (info.get("reviews_recent") or [])[:3]
                 ],
                 **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
+                **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),
                 "address": info.get("address"),
                 "station": place_label(r, _lang(args)),
                 "distance_m": _dist(r),

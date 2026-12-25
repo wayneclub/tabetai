@@ -27,6 +27,19 @@ def normalize(text):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text).casefold()).strip()
 
 
+# Japanese, Taiwanese and older forms of one character, each pair ending in the form compared.
+_FORMS = str.maketrans(dict((
+    "焼燒 鶏雞 鷄雞 塩鹽 麺麵 麪麵 巻卷 黒黑 団團 鉄鐵 桜櫻 緑綠 醸釀 楽樂 鯵鰺 雑雜 沢澤 専專 広廣 醤醬 懐懷 薬藥 "
+    "竜龍 産產 氷冰 実實 弁便 浜濱 縄繩 円圓 糸絲 変變 歯齒 様樣 殻殼 髪髮 児兒 蔵藏 発發 篭籠 仏佛 徳德 蛍螢 滝瀧 "
+    "栄榮 処處 芸藝 坦擔 担擔 臺台 温溫 国國 亀龜 豊豐 満滿 炉爐 黄黃 点點 条條 寿壽 伝傳 関關 恵惠 呉吳 抜拔 裏裡"
+).split()))
+
+
+def fold(text):
+    """`normalize`, with one form for each character: 担々麺 and 擔擔麵 are the same name."""
+    return re.sub("(.)々", r"\1\1", normalize(text)).translate(_FORMS)
+
+
 def tokens(text):
     """Words for alphabetic scripts, character bigrams for CJK."""
     text, found = normalize(text), set()

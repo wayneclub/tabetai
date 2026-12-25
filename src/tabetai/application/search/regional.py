@@ -5,12 +5,13 @@ from threading import Event, Lock
 from time import sleep
 
 from tabetai.application.search.discovery import discover_pages
+from tabetai.application.search.dish import listed_as
 from tabetai.domain.regional import FoodIntent
 from tabetai.storage.food_catalog import food_catalog
 
 
 def _other_lists(query, scope):
-    """The cuisine's food intent, and the genres read beside the requested one."""
+    """The cuisine's food intent, and what to change in the query for each list read beside the main one."""
     features, aliases, facts = food_catalog()
     sources = {f["category"]: f["source"] for f in facts
                if scope == f["scope"] or scope.startswith(f["scope"] + "/")}
@@ -18,25 +19,28 @@ def _other_lists(query, scope):
     # One broad sample for every scope, never a curated replacement lookup.
     # The third read can probe a high-affinity category or supply unrestricted
     # originals for a date. Keep each read on the exact same geographic path.
-    searches = [None]
-    if not query.vacancy_date:
+    searches = [{"genre": None}]
+    if query.dish:
+        # Shops named after the dish, whatever cuisine they are filed under.
+        searches.append({"genre": None, "keyword": query.dish[0]})
+    elif not query.vacancy_date:
         probe = intent.probe(prefer_local=True)
         if probe:
-            searches.append(probe)
+            searches.append({"genre": probe})
     return intent, searches
 
 
 def prewarm_lists(catalog, query):
     """Read every list an undated recommendation will need, so its cache is ready."""
     scope = getattr(catalog, "area_scope", lambda _: None)(query.area)
-    genres = [query.genre]
+    lists = [{}]
     if scope and query.genre and not query.keyword:
-        genres += _other_lists(query, scope)[1]
+        lists += _other_lists(query, scope)[1]
     with ThreadPoolExecutor(max_workers=3) as executor:
         # The requested cuisine must succeed. The other lists are read again if they fail.
-        futures = [executor.submit(catalog.search, replace(query, genre=genre)) for genre in genres]
+        futures = [executor.submit(catalog.search, replace(query, **change)) for change in lists]
         futures[0].result()
-    return len(genres)
+    return len(lists)
 
 
 def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None, instead=None):
@@ -57,13 +61,13 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
         # The requested cuisine goes first: its rows can start detail reads early.
         primary = executor.submit(discover_pages, catalog, query, plan if getattr(args, "skip_urls", None) else replace(plan, page_limit=1),
                                   strict_rows, buffer_rows=buffer_rows)
-        def later(genre):
+        def later(change):
             # The gate holds these anyway. Yield so the primary list takes its first slot.
             sleep(0.03)
-            return catalog.search(replace(query, genre=genre))
+            return catalog.search(replace(query, **change))
 
-        futures = [(genre, executor.submit(later, genre))
-                   for genre in searches]
+        futures = [(change.get("keyword") or change["genre"] or "area", executor.submit(later, change))
+                   for change in searches]
         try:
             rows, history = primary.result()
         except (OSError, ValueError) as error:
@@ -72,11 +76,14 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
             rows, history = [], [{"page": 1, "received": 0, "stop_reason": "failed"}]
         if on_primary:
             on_primary(intent, rows)
-        for genre, future in futures:
+        for label, future in futures:
             try:
                 local.extend(future.result())
             except (OSError, ValueError):
-                failures.append(genre or "area")
+                failures.append(label)
+    for row in rows + local:
+        if listed_as(row, query.dish):
+            row["dish_listed"] = row["dish_first"] = True
     # Keep direct matches found on any list. Preserve primary slot evidence.
     seen = {(r.get("provider"), r.get("id") or r["url"]) for r in rows}
     for row in local:
@@ -85,7 +92,7 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
             rows.append(row)
             seen.add(key)
     report = {"scope": scope, "suggestion_only": True, "requested": query.genre,
-              "queries": [genre or "area" for genre in searches], "unavailable": failures,
+              "queries": [label for label, _ in futures], "unavailable": failures,
               "received": len(local), "primary_page_limit": 1}
     return rows, history, intent, local, report
 
