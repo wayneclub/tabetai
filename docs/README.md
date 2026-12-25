@@ -14,6 +14,7 @@
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Muse acceptance](integrations/muse-acceptance.md): install and iPhone verification.
 - [TableCheck integration](integrations/tablecheck.md): current adapter and original handoff plan.
+- [OpenTable integration](integrations/opentable.md): host-mediated booking channel through Muse's built-in connector; verified check and implementation seam.
 - [Official-site booking plan](integrations/official-site-booking.md): proposed fallback to the restaurant's own booking page when the platforms are full.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.
