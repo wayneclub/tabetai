@@ -1,6 +1,8 @@
 """Restaurant evidence for diet."""
 import re
 
+from tabetai.domain.labels import in_traditional
+
 from .text import _info_blob, _word_hit
 
 # Allergy warnings: if the user is allergic to shrimp, a seafood restaurant
@@ -113,11 +115,18 @@ def _no_raw(args):
     return any(w in raw for w in ("不吃生食", "不吃生的", "no_raw", "no-raw", "no raw", "cooked_only", "熟食"))
 
 
+def _head(r, info):
+    """What the place calls itself, with its labels also in the language of the word lists."""
+    kinds = (r.get("area_genre") or "").partition("/")[2]
+    return " ".join(x for x in (r.get("name"), r.get("area_genre"), info.get("name"), info.get("cuisine"),
+                                in_traditional(kinds), in_traditional(info.get("cuisine"))) if x)
+
+
 def _raw_info(r, info=None, course=None):
     """Raw-food level: primary = sushi/sashimi-focused, present = menu/courses
     contain raw items, none = not detected."""
     r = r or {}; info = info or {}
-    head = " ".join(x for x in (r.get("name"), r.get("area_genre"), info.get("name"), info.get("cuisine")) if x)
+    head = _head(r, info)
     ev = _word_hit([head], _RAW_PRIMARY_WORDS) if head else None
     if ev: return {"level": "primary", "evidence": ev}
     ev = _word_hit(_info_blob(info, course), _RAW_WORDS)
@@ -185,9 +194,40 @@ def _avoid_list(args):
     return out
 
 
+# Foods people often leave out that are neither a meat above nor an allergen. The first word is the Japanese one.
+_DISLIKED = (
+    ("ホルモン", "モツ", "もつ鍋", "もつ煮", "もつ焼", "レバー", "內臟", "内臓", "内脏", "牛雜", "牛腸", "肥腸", "豬肝", "tripe", "offal", "내장", "곱창"),
+    ("パクチー", "コリアンダー", "香菜", "芫荽", "coriander", "cilantro", "고수"),
+    ("にんにく", "ニンニク", "ガーリック", "大蒜", "蒜頭", "garlic", "마늘"),
+    ("うなぎ", "ウナギ", "鰻", "鳗", "unagi", "장어"),
+    ("牡蠣", "牡蛎", "カキフライ", "オイスター", "生蠔", "生蚝", "蚵仔", "oyster"),
+    ("納豆", "纳豆", "natto", "낫토"),
+    ("チーズ", "起司", "芝士", "乳酪", "奶酪", "cheese", "치즈"),
+    ("きのこ", "キノコ", "椎茸", "しいたけ", "松茸", "香菇", "蘑菇", "菇類", "mushroom", "버섯"),
+    ("トマト", "番茄", "蕃茄", "tomato", "토마토"),
+)
+_DISLIKED_AS = {word.lower(): words for words in _DISLIKED for word in words}
+# Words that are safe to ask with but not to look for: "deliver" holds liver, and もつ is also a verb.
+_DISLIKED_AS.update({asked: _DISLIKED_AS[word] for word, others in {
+    "うなぎ": ("鰻魚", "鳗鱼", "eel"), "ホルモン": ("もつ", "liver"), "牡蠣": ("굴",)}.items() for asked in others})
+
+
+def _avoid_entry(key):
+    """(label, Japanese label, words that name the place, words on a menu). The label stays the user's own word."""
+    if key in _AVOID_FOODS:
+        return _AVOID_FOODS[key]
+    allergen = _ALLERGY_ALIASES.get(key.lower())
+    if allergen in _AVOID_FOODS:
+        return (key, *_AVOID_FOODS[allergen][1:])
+    if allergen:
+        _, label_ja, words, _ = _ALLERGENS[allergen]
+        return key, label_ja, words, words
+    words = _DISLIKED_AS.get(key.lower())
+    return (key, words[0], words, words) if words else (key, key, (key,), (key,))
+
+
 def _avoid_words(key):
-    if key in _AVOID_FOODS: return _AVOID_FOODS[key][2], _AVOID_FOODS[key][3]
-    return (key,), (key,)
+    return _avoid_entry(key)[2:]
 
 
 def _avoid_course_hit(text, avoid):
@@ -203,14 +243,11 @@ def _avoid_info(r, info, course, avoid):
     total is capped at 30."""
     if not avoid: return []
     r = r or {}; info = info or {}
-    head = " ".join(x for x in (r.get("name"), r.get("area_genre"), info.get("name"), info.get("cuisine")) if x)
+    head = _head(r, info)
     course_text = " ".join(x for x in ((course or {}).get("name"), (course or {}).get("summary")) if x)
     out, total = [], 0
     for key in avoid:
-        if key in _AVOID_FOODS:
-            label, label_ja, primary_words, present_words = _AVOID_FOODS[key]
-        else:
-            label, label_ja, primary_words, present_words = key, key, (key,), (key,)
+        label, label_ja, primary_words, present_words = _avoid_entry(key)
         ev = _word_hit([head], primary_words) if head else None
         level = "primary" if ev else None
         if not ev:
@@ -232,5 +269,5 @@ def _avoid_penalty(r, info, course, args):
 def _avoid_booking_note_ja(args):
     avoid = _avoid_list(args)
     if not avoid: return None
-    labels = [_AVOID_FOODS[k][1] if k in _AVOID_FOODS else k for k in avoid]
+    labels = [_avoid_entry(k)[1] for k in avoid]
     return "・".join(labels) + "は食べられません。ほかの食材の料理でお願いいたします。"

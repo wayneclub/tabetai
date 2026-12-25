@@ -3,6 +3,7 @@
 import re
 
 from tabetai.domain.awards import held, points
+from tabetai.domain.labels import traditional
 from tabetai.domain.values import budget_low
 from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _avoid_course_hit
 
@@ -53,6 +54,12 @@ _GENERIC_GENRES = ("居酒屋", "日本料理", "和食", "餐吧", "酒館", "�
 
 
 def _genre_tokens(r, info=None):
+    """The labels to judge by. Tabelog's are in Traditional Chinese whatever language its page was read in."""
+    return [traditional(label) for label in printed_labels(r, info)]
+
+
+def printed_labels(r, info=None):
+    """The labels to show, as the platform wrote them."""
     tokens = []
     ag = (r or {}).get("area_genre") or ""
     if "/" in ag:
@@ -78,7 +85,12 @@ def _genre_class(r, genre, info=None):
     strict_ok=False means a sibling cuisine (yakitori/Korean/churrasco/
     gyutan/buffet when yakiniku was asked, etc.) that must not enter the
     top 10 unless the strict pool runs short."""
-    tokens = _genre_tokens(r, info)
+    result = _genre_verdict(r, genre, _genre_tokens(r, info))
+    shown = printed_labels(r, info)
+    return {**result, "primary": shown[0] if shown else None, "tokens": shown}
+
+
+def _genre_verdict(r, genre, tokens):
     primary = tokens[0] if tokens else None
     cats = [_token_category(t) for t in tokens]
     primary_cat = cats[0] if cats else None

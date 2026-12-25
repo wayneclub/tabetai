@@ -1,7 +1,11 @@
 """Restaurant evidence for text."""
+from tabetai.domain.labels import in_traditional
+
+
 def _info_blob(info, course=None):
     info = info or {}
-    texts = [info.get(k) for k in ("name", "cuisine", "view_text", "remarks", "seats",
+    texts = [in_traditional(info.get("cuisine"))]  # 해물 must warn of seafood as 海鮮 does
+    texts += [info.get(k) for k in ("name", "cuisine", "view_text", "remarks", "seats",
              "hours", "access", "reservation_policy", "budget")]
     for c in (info.get("courses") or []):
         texts += [c.get("name"), c.get("summary"), c.get("summary_original"), c.get("rule")]

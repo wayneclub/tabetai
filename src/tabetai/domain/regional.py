@@ -6,7 +6,7 @@ import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, LABELLED_AS, WIDER, cuisine_id
 from tabetai.domain.food_policy import whole_word
-from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category
+from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category, printed_labels
 
 # These are provider-searchable category IDs, never origin/destination pairs.
 SEARCHABLE = {"sushi", "steak", "ramen", "udon", "soba", "hoto", "tofu",
@@ -98,7 +98,7 @@ def local_candidates(intent, rows, primary, eligible, meal, *, host=False):
         key = row.get("id") or row["url"]
         if key in seen or not eligible(row) or not meal_compatible(row, meal):
             continue
-        tokens = [(intent.category(t), t) for t in _genre_tokens(row)]
+        tokens = [(intent.category(t), shown) for t, shown in zip(_genre_tokens(row), printed_labels(row))]
         if any(k == intent.requested for k, _ in tokens):
             continue
         recognized = [(k, label) for k, label in tokens if k]
