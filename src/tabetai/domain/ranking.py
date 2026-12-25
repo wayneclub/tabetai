@@ -163,9 +163,14 @@ def _meal_budget_low(r, meal):
     return r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
 
 
+def _usual_price(r, meal):
+    """What eating there costs, for comparing places: the asked meal, else the only price shown."""
+    return _meal_budget_low(r, meal) or budget_low(r.get("budget_dinner"))
+
+
 def _score_ctx(pool, meal="lunch"):
     ratings = [r["rating"] for r in pool if r.get("rating")]
-    prices = sorted(p for p in (_meal_budget_low(r, meal) for r in pool) if p)
+    prices = sorted(p for p in (_usual_price(r, meal) for r in pool) if p)
     median = prices[len(prices)//2] if prices else None
     return {"mean_rating": sum(ratings)/len(ratings) if ratings else 3.4,
             "price_median": median, "prices": prices}
@@ -204,7 +209,7 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     if evidence := r.get("reputation"):
         parts.update(bayes_rating=evidence["quality"], reviews_log=evidence["volume"])
         parts["recent_reviews"] = 0.5  # sampled on one platform only, so it cannot compare them
-    p = price if price is not None else _meal_budget_low(r, _query_meal(args))
+    p = price if price is not None else _usual_price(r, _query_meal(args))
     prices = ctx.get("prices") or []
     if p and prices:
         pct = sum(1 for x in prices if x < p) / len(prices)  # price percentile (higher = pricier)
