@@ -11,7 +11,7 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 | Selected restaurant | Optional `VenueCandidates` in `ports/catalog.py` | Seller-specific candidates verified by the shared identity rules |
 | Search beside Tabelog | `application/integration/combined.py` | One list per provider, on its own thread |
 | Who joins | `providers/profiles.py` (`joins`) | TableCheck, Ikyu and Hot Pepper (`joins=True`) |
-| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km, else a keyword search; its rows hold every plan with its price, so the plan query runs only when the dishes matter. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine. `robots.txt` allows these, never `/CSP/` |
+| List request | `listing()` in each provider | TableCheck: public search within 1.2 km of a station. Ikyu: `/api/v2/restaurants` within 1 km, best reviewed first because its default order changes between requests, else a keyword search; its rows hold every plan with its price, so the plan query runs only when the dishes matter. Hot Pepper: its district and cuisine pages, or the district's online-booking list (`net1`) without a cuisine. `robots.txt` allows these, never `/CSP/` |
 | Later pages | `listing_page()`, optional | Hot Pepper cuisine pages only. Read in the background, one at a time with a second between, up to page 10 |
 
 - Every search waits for the other lists until 2 s after the start, however long the Tabelog list

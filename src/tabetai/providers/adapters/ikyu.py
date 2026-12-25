@@ -1375,6 +1375,7 @@ class IkyuCatalog:
             return self.search(query)
         params = _build_restaurants_input(query)
         params["radius"] = 1
+        params.setdefault("sortOrder", _IKYU_SORTS["rating"])  # the default order differs from request to request
         listed = bool(params["genreFeatureIds"])
         response = self._restaurants(params, start=0, end=20)
         checked = _utc_now_iso()
