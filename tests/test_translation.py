@@ -27,6 +27,27 @@ class AccessTemplateTest(unittest.TestCase):
         self.assertIn("mt_line_name", kinds)
         self.assertIn("simplified_chars", kinds)
 
+    def test_only_the_last_stop_is_a_walk_away(self):
+        for source, expected in {
+            "從JR長崎站乘坐電氣軌道1號係統10分鐘，從“思案橋”電車站步行1分鐘 距离思案橋 106 米": "思案橋電車站步行1分鐘",
+            "東京地鐵副都心線「池袋站」C6出口步行2分鐘。或是搭乘JR山手線、埼京線，從「池袋站」西口步行6分鐘。":
+                "東京地鐵副都心線池袋站（C6出口）步行2分鐘；池袋站（西口）步行6分鐘",
+            "＜ＪＲ＞ ・JR「札幌車站」步行5分鐘 ＜地下鐵＞ ■從地下鐵南北線「札幌車站」步行6分鐘":
+                "JR札幌站步行5分鐘；地下鐵南北線札幌站步行6分鐘",
+            "從地鐵銀座站B3出口步行5分鐘。從JR新橋站銀座口徒步5分鐘": "地鐵銀座站（B3出口）步行5分鐘；JR新橋站（銀座口）步行5分鐘",
+            "從新宿三丁目站步行5-8分鐘 從上野站步行30秒 從JR池袋站西口步行僅3分鐘":
+                "新宿三丁目站步行8分鐘；上野站步行1分鐘；JR池袋站（西口）步行3分鐘",
+            "從西鐵福岡（天神）站步行4分鐘 從京橋站出口步行5分鐘": "西鐵福岡（天神）站步行4分鐘；京橋站步行5分鐘",
+            "從上野站不忍口、禦徒町站北口徒步5分鐘": "上野、御徒町站步行5分鐘",
+            "○從各線澀穀站步行5分鐘 ○都營三田線禦成門站步行1分鐘": "各線澀谷站步行5分鐘；都營三田線御成門站步行1分鐘",
+        }.items():
+            with self.subTest(source):
+                self.assertEqual(tr.render_access(source, "zh-TW"), expected)
+        self.assertEqual(tr.render_access("從澀谷站15號出口步行3分鐘", "en"), "澀谷 Station (Exit 15), 3 min walk")
+
+    def test_a_distance_over_a_kilometre_keeps_its_thousands(self):
+        self.assertEqual(tr.parse_access("從祇園四條站步行14分鐘 距离祇園四條 1,075 米")["distance_m"], 1075)
+
     def test_a_side_is_not_a_noodle(self):
         self.assertEqual(tr.render_access("銀座方面出口正面", "zh-TW"), "銀座方面出口正面")
 

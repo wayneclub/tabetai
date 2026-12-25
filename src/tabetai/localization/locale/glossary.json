@@ -2380,6 +2380,36 @@
       "zh-TW": "日比谷"
     },
     {
+      "source": "澀穀",
+      "category": "place_mt_correction",
+      "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",
+      "zh-TW": "澀谷"
+    },
+    {
+      "source": "禦池",
+      "category": "place_mt_correction",
+      "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",
+      "zh-TW": "御池"
+    },
+    {
+      "source": "禦成門",
+      "category": "place_mt_correction",
+      "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",
+      "zh-TW": "御成門"
+    },
+    {
+      "source": "禦苑",
+      "category": "place_mt_correction",
+      "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",
+      "zh-TW": "御苑"
+    },
+    {
+      "source": "係統",
+      "category": "place_mt_correction",
+      "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",
+      "zh-TW": "系統"
+    },
+    {
       "source": "有乐町",
       "category": "place_mt_correction",
       "why": "Tabelog 中文站機器翻譯誤字/簡體外洩，地名應保留日文漢字原文",

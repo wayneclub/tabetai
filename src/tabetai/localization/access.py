@@ -33,11 +33,22 @@ def to_traditional(text):
 
 
 _WALK_RE = re.compile(
-    r"(?P<body>.*?)(?:步行|徒步|徒歩|walk(?:ing)?)\s*(?:約|约|about)?\s*"
-    r"(?P<min>\d+)\s*(?:分鐘|分钟|分|min(?:utes?)?)", re.I | re.S)
-_DIST_RE = re.compile(r"(?:距离|距離|distance)[^。;；]*?(\d+)\s*(?:米|メートル|m\b)", re.I)
+    r"(?P<body>.*?)(?:步行|徒步|徒歩|walk(?:ing)?)\s*(?:大?約|约|about|僅需?|只需)?\s*"
+    r"(?:\d+\s*[-~～〜到至]\s*)?(?P<min>\d+)\s*(?P<unit>分鐘|分钟|分|秒|min(?:utes?)?)", re.I | re.S)
+_DIST_RE = re.compile(r"(?:距离|距離|distance)[^。;；]*?(\d[\d,]*)\s*(?:米|メートル|m\b)", re.I)
 _EXIT_RE = re.compile(r"[（(]([^（）()]{1,12}?口)[）)]")
-_STATION_RE = re.compile(r"([^\s/／、,，・]+?)(?:車站|站|駅|Station\b)")
+_STATION_RE = re.compile(r"([^\s/／、,，・]+?)(?:(?<!電)車站|站|駅|Station\b)")
+_GATE_RE = re.compile(r"\s*的?(?!出口)([^\s，,、（）()]{1,8}?口)")
+# Sentences, bullets and headings such as <使用電車的情況>. A heading that names a line or station stays.
+_BREAK_RE = re.compile(r"[。！!？■◼●○◯◆◇★☆※＊\ufe0f]|(?:^|\s)・|[<＜【](?![^>＞】]*(?:站|駅|線))[^>＞】]{1,30}[>＞】]")
+
+
+def _last_stop(body):
+    """The part the walk belongs to: 從長崎站乘車10分鐘，從思案橋站 is a walk from 思案橋 only."""
+    pieces = [p for p in _BREAK_RE.split(body) if _STATION_RE.search(p)]
+    body = pieces[-1] if pieces else body
+    starts = [m.end() for m in re.finditer("從", body)]
+    return next((body[i:] for i in reversed(starts) if _STATION_RE.search(body[i:])), body)
 
 
 def parse_access(text):
@@ -54,21 +65,21 @@ def parse_access(text):
     distance = None
     m = _DIST_RE.search(src)
     if m:
-        distance = int(m.group(1))
+        distance = int(m.group(1).replace(",", ""))
         src = _DIST_RE.sub("", src).strip(" 。;；")
     # drop bare distance parentheticals "(460米)" / "(30m)" that machine
     # translation leaves between segments; they garble the route text
     src = re.sub(r"[（(]\s*\d+\s*(?:米|メートル|m)\s*[）)]", "", src)
     segments = []
     for m in _WALK_RE.finditer(src):
-        body = m.group("body").strip(" ・•·;；,，、")
-        body = re.sub(r"^(?:從|从|from)\s*", "", body, flags=re.I)
+        body = _last_stop(m.group("body")).strip(" ・•·;；,，、")
+        body = re.sub(r"^(?:從|from|距離|在)\s*", "", body, flags=re.I)
         exit_ = None
         em = _EXIT_RE.search(body)
         if em:
             exit_ = em.group(1).strip()
             body = _EXIT_RE.sub("", body).strip()
-        for ch in "[]【】「」『』":
+        for ch in "[]【】「」『』“”\"<>＜＞":
             body = body.replace(ch, "")
         body = body.strip()
         stations = []
@@ -81,6 +92,9 @@ def parse_access(text):
             stations.append((name, hint))
         if not stations:
             continue
+        gate = _GATE_RE.match(body, sm.end())
+        if not exit_ and gate and len(stations) == 1:
+            exit_ = gate.group(1)
         first = _STATION_RE.search(body)
         route = body[:first.start()].strip(" /／、,，") if first else ""
         # strip broken fragments machine translation leaves in the route
@@ -105,10 +119,11 @@ def parse_access(text):
                         route = op
                     name = name[len(op):]
                     break
-            cleaned.append(name)
+            whole = name.count("（") == name.count("）") and name.count("(") == name.count(")")
+            cleaned.append(name if whole else name.strip("（）()"))
         segments.append({"route": route or None,
                          "stations": cleaned,
-                         "exit": exit_, "walk_minutes": int(m.group("min"))})
+                         "exit": exit_, "walk_minutes": 1 if m.group("unit") == "秒" else int(m.group("min"))})
     if not segments:
         return None
     return {"segments": segments, "distance_m": distance}
@@ -146,6 +161,8 @@ def render_access(text, lang):
         if lang == "ja":
             route = route.replace("地鐵", "地下鉄").replace("線", "線")
         exit_part = ""
+        if seg["exit"] and lang in ("en", "ko"):
+            seg["exit"] = re.sub("號出口$", "出口", seg["exit"])
         if seg["exit"]:
             if seg["exit"].endswith("出口"):
                 exit_part = _template(lang, "access_exit", exit=seg["exit"][:-2])
