@@ -673,3 +673,113 @@ the package holds no tracing code. Keep recordings out of Git.
 ```sh
 python3 tools/benchmark_mixed.py --out <new-directory> --src before=<old-src> --src after=src --mode live
 ```
+
+## Muse wait trials: 2026-12-25
+
+Four changes were measured on this checkout with the Muse one-pass helper, cold
+and without cache. Areas were 渋谷, 新宿 and 銀座, genre yakiniku. Old and new
+alternated, three runs each, spaced about 25 s. Times are seconds from process
+start. These figures stop at the program. They are not a Muse end-to-end time,
+and the 40 common questions were not run.
+
+A1, A2 and A4 were reverted. A3 was kept.
+
+### A1. Muse early read during the Ikyu wait: reverted
+
+The trial let the Muse path call `start_certain()` and start those restaurants'
+reviews during the Ikyu wait. Ikyu stayed in the mix when its list arrived in time.
+
+| Area | Run | Old decision | New decision | Old delivery | New delivery | Old req | New req | Old Ikyu list | New Ikyu list | Ikyu in old top 5 | Ikyu in new top 5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 渋谷 | 1 | 3.17 | 3.14 | 3.74 | 4.11 | 26 | 24 | 0.39 | 0.55 | yes | yes |
+| 渋谷 | 2 | 3.22 | 2.86 | 3.95 | 3.46 | 25 | 23 | 0.57 | 0.43 | yes | yes |
+| 渋谷 | 3 | 2.81 | 2.78 | 3.39 | 3.47 | 23 | 23 | 0.46 | 0.37 | yes | yes |
+| 新宿 | 1 | 3.18 | 3.84 | 4.38 | 4.83 | 27 | 32 | 0.48 | 3.49 | yes | no |
+| 新宿 | 2 | 3.15 | 2.95 | 4.28 | 3.94 | 26 | 27 | 0.46 | 0.50 | yes | yes |
+| 新宿 | 3 | 3.31 | 3.36 | 4.09 | 4.42 | 25 | 29 | 0.56 | 0.47 | yes | yes |
+| 銀座 | 1 | 3.93 | 4.74 | 6.26 | 5.60 | 34 | 35 | 2.08 | 2.47 | yes | yes |
+| 銀座 | 2 | 4.55 | 3.72 | 5.13 | 4.58 | 28 | 31 | 0.46 | 0.42 | yes | yes |
+| 銀座 | 3 | 3.56 | 3.17 | 4.24 | 3.73 | 28 | 28 | 0.50 | 0.41 | yes | yes |
+
+Averages: decision 3.43 → 3.40, delivery 4.38 → 4.24, requests 26.9 → 28.0.
+Medians: decision 3.22 → 3.17, delivery 4.24 → 4.11.
+
+Most Ikyu lists arrived in about 0.4–0.6 s, so the wait was usually already gone.
+On 新宿 run 1 the new Ikyu list arrived at 3.49 s, after the 2.5 s deadline, and
+Ikyu left the top 5. Request count rose. No reliable improvement.
+
+### A2. Hot Pepper request order: reverted
+
+The trial started Hot Pepper shop, course and food pages before review pages and
+later list pages. The 0.5 s average start gap stayed.
+
+| Area | Run | Old decision | New decision | Old delivery | New delivery | Old req | New req | Old review wait | New review wait | Old Ikyu list | New Ikyu list | Top 5 same |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 渋谷 | 1 | 3.07 | 2.79 | 3.58 | 3.60 | 26 | 23 | 0.55 | 0.54 | 0.38 | 0.38 | yes |
+| 渋谷 | 2 | 3.14 | 3.17 | 3.76 | 3.72 | 23 | 24 | 0.54 | 0.54 | 0.49 | 0.40 | yes |
+| 渋谷 | 3 | 3.06 | 3.17 | 3.64 | 4.08 | 26 | 25 | 0.53 | 0.54 | 0.39 | 0.45 | no |
+| 新宿 | 1 | 2.94 | 3.17 | 4.42 | 4.54 | 26 | 30 | 0.41 | 0.46 | 0.43 | 0.48 | yes |
+| 新宿 | 2 | 3.27 | 2.85 | 4.41 | 4.57 | 29 | 26 | 0.49 | 0.27 | 0.39 | 0.58 | no |
+| 新宿 | 3 | 3.13 | 2.90 | 3.87 | 3.84 | 26 | 26 | 0.30 | 0.55 | 0.42 | 0.47 | yes |
+| 銀座 | 1 | 3.52 | 2.90 | 4.45 | 3.92 | 33 | 28 | 0.52 | 0.36 | 0.38 | 0.52 | yes |
+| 銀座 | 2 | 4.46 | 4.39 | 5.34 | 5.80 | 29 | 33 | 0.04 | 0.54 | 0.43 | 2.76 | yes |
+| 銀座 | 3 | 4.22 | 3.21 | 5.45 | 4.01 | 28 | 28 | 0.20 | 0.46 | 0.53 | 0.42 | yes |
+
+Averages: decision 3.42 → 3.17, delivery 4.32 → 4.23, requests 27.33 → 27.00,
+review wait 0.40 → 0.47.
+Medians: decision 3.14 → 3.17, delivery 4.41 → 4.01, requests 26 → 26.
+
+Paired delivery was faster twice, about the same three times, and slower four
+times. Request count rose in three pairs. No reliable improvement.
+
+### A3. Skip the Tabelog page-3 wait when page 1 is enough: kept
+
+When the first Tabelog review page already had at least 10 useful recent reviews,
+the choice did not wait for page 3. Page 3 was still requested when the date rule
+asked for it. Review wait is the `REVIEWS wait end` interval.
+
+| Area | Run | Old decision | New decision | Old delivery | New delivery | Old wait | New wait | Old req | New req | Top 5 same |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 渋谷 | 1 | 3.05 | 3.21 | 3.60 | 5.29 | 0.54 | 0.19 | 27 | 28 | no |
+| 渋谷 | 2 | 2.99 | 2.72 | 3.51 | 3.65 | 0.55 | 0.26 | 27 | 25 | yes |
+| 渋谷 | 3 | 3.29 | 2.94 | 4.15 | 3.53 | 0.27 | 0.49 | 24 | 23 | no |
+| 新宿 | 1 | 3.49 | 3.63 | 4.45 | 4.40 | 0.17 | 0.20 | 27 | 25 | yes |
+| 新宿 | 2 | 3.05 | 2.67 | 4.41 | 3.93 | 0.56 | 0.33 | 28 | 25 | yes |
+| 新宿 | 3 | 3.20 | 3.16 | 3.90 | 4.52 | 0.55 | 0.24 | 26 | 27 | yes |
+| 銀座 | 1 | 3.52 | 3.07 | 4.13 | 3.98 | 0.54 | 0.31 | 31 | 27 | yes |
+| 銀座 | 2 | 3.90 | 3.05 | 4.77 | 3.68 | 0.45 | 0.41 | 30 | 29 | yes |
+| 銀座 | 3 | 3.59 | 2.78 | 4.18 | 3.89 | 0.54 | 0.23 | 30 | 28 | yes |
+
+Averages: decision 3.34 → 3.03, delivery 4.12 → 4.10, review wait 0.46 → 0.30,
+requests 27.78 → 26.33.
+Medians: decision 3.29 → 3.05, delivery 4.15 → 3.93, review wait 0.54 → 0.26,
+requests 27 → 27.
+
+Review wait dropped on 6 of 9 pairs. Delivery was faster on 5, about the same on
+1, and slower on 3. 渋谷 run 1 new waited on a Hot Pepper course page that took
+2.01 s after `decision`. Average and median request counts did not rise. Ikyu
+stayed in every top 5. Kept.
+
+### A4. List-only cross-platform matching: reverted
+
+The trial proved a list match from equal names plus one local phone when
+coordinates were missing. No name search was added. `also_on` is the delivered
+top 5. A review merge is a delivered card whose review sources name more than
+one platform.
+
+| Area | Run | Old also_on | New also_on | Old merges | New merges | Old req | New req | Top 5 |
+| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 渋谷 | 1 | Araiya→TableCheck | Araiya→TableCheck | 0 | 0 | 28 | 23 | same shops; Hot Pepper 炭治郎 branch differed |
+| 渋谷 | 2 | Araiya→TableCheck | Araiya→TableCheck | 0 | 0 | 22 | 24 | yes |
+| 渋谷 | 3 | Araiya→TableCheck | Araiya→TableCheck | 0 | 0 | 23 | 27 | same shops; Hot Pepper 炭治郎 branch differed |
+| 新宿 | 1 | Ushigoro→Ikyu, TableCheck | same | 0 | 0 | 27 | 28 | yes |
+| 新宿 | 2 | Ushigoro→Ikyu, TableCheck | same | 0 | 0 | 28 | 30 | yes |
+| 新宿 | 3 | Ushigoro→Ikyu, TableCheck | same | 0 | 0 | 27 | 27 | yes |
+| 銀座 | 1 | TATSU→Hot Pepper; 巌流島→Ikyu | same | 0 | 1 | 31 | 31 | yes |
+| 銀座 | 2 | TATSU→Hot Pepper; 巌流島→Ikyu | same | 0 | 1 | 33 | 28 | yes |
+| 銀座 | 3 | TATSU→Hot Pepper; 巌流島→Ikyu | same | 0 | 1 | 25 | 33 | yes |
+
+Across 9 runs each, delivered `also_on` links were 15 old and 15 new. Review
+merges were 0 old and 3 new, all 銀座 にくTATSU with Hot Pepper, a pair the old
+matcher already linked. Average requests: 27.11 old, 27.89 new. Delivered
+matches did not increase. Reverted.

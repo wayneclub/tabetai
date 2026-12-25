@@ -26,24 +26,48 @@ def _child_warning(info, course=None):
 # charge (percent), cover charge (amount), and otoshi (amount); when it cannot
 # be obtained the card says confirm at booking; never invent a figure.
 _SVC_DEFS = (
- ("service", "service_charge", ("サービス料", "サービス料金", "服務費", "服务费", "service charge")),
- ("seat", "seat_charge", ("席料", "チャージ料", "チャージ", "cover charge", "座位費")),
+ ("service", "service_charge", ("サービス料", "サービス料金", "服務費", "服务费", "service charge", "servicecharge")),
+ ("seat", "seat_charge", ("席料", "チャージ料", "チャージ", "cover charge", "座位費",
+                          "音樂收費", "音乐收费", "music charge", "ミュージックチャージ")),
  ("otoshi", "otoshi", ("お通し", "突き出し", "小菜費", "お通し代")),
 )
 
 
 _SVC_INCLUDED = re.compile(r"含[稅税]?[及和與、]?服[務务][費费]|サービス料(?:・[^\s]{0,4})?込")
 _SVC_PARTS = re.compile(r"\s+(?=(?:サービス料|チャージ)[：:])")
-_SVC_CONDITION = re.compile(r"場合|のみ|個室|ランチ|ディナー|(?<!深)夜|昼|土日|平日|単品|アラカルト|含まれ")
+_SVC_CONDITION = re.compile(
+    r"場合|のみ|個室|ランチ|ディナー|(?<!深)夜|昼|土日|平日|単品|アラカルト|含まれ|"
+    r"僅限|仅限|酒吧時間|酒吧时间|BAR\s*TIME|バータイム",
+    re.I)
+_SVC_MINIMUM = re.compile(r"ミニマム|最低料金|最低消費|最低消费|minimum", re.I)
+_SVC_SEAT = re.compile(
+    r"チャージ|席料|座位費|座位费|音樂收費|音乐收费|ミュージック|music\s*charge|table\s*charge",
+    re.I)
+_SVC_SERVICE = re.compile(r"サービス料|服務費|服务费|service\s*charge", re.I)
+_MENU_CHARGE = re.compile(
+    r"^(?:※\s*)?(?:テーブルチャージ|チャージ料|席料|座位費|座位费|お通し|突き出し|小菜費|小菜费|チャージ)$")
+
+
+def _charge_kind(part):
+    """Charge type named by one page fragment, or None when it names no fee."""
+    if _SVC_MINIMUM.search(part) and not re.search(r"テーブルチャージ|席料|お通し", part):
+        return None, None
+    if "お通し" in part or "小菜費" in part or "小菜费" in part:
+        return "otoshi", "otoshi"
+    if _SVC_SEAT.search(part) or (
+            re.search(r"music|音樂|音乐|ミュージック", part, re.I)
+            and re.search(r"charge|收費|收费|チャージ", part, re.I)):
+        return "seat", "seat_charge"
+    if _SVC_SERVICE.search(part):
+        return "service", "service_charge"
+    return None, None
 
 
 def _noted_charges(note):
     """Read the charge field of a page: (items, whether it says there is no service charge)."""
     items, no_service = [], False
     for part in _SVC_PARTS.split(note or ""):
-        typ, label_key = (("otoshi", "otoshi") if "お通し" in part else
-                          ("service", "service_charge") if "サービス料" in part else
-                          ("seat", "seat_charge") if re.search("チャージ|席料", part) else (None, None))
+        typ, label_key = _charge_kind(part)
         if not typ:
             continue
         if re.search(r"[：:]\s*(?:なし|無し|無料)|ございません", part):
@@ -72,6 +96,11 @@ def _service_charge(info, course=None):
         texts += [c.get("name"), c.get("summary"), c.get("rule")]
     if course:
         texts += [course.get("name"), course.get("summary"), course.get("rule")]
+    # A bar food page can list the table charge as its own priced line.
+    for item in info.get("menu") or []:
+        name = (item.get("name") or "").strip()
+        if _MENU_CHARGE.match(name) and item.get("price_jpy"):
+            texts.append(f"{name} {item['price_jpy']}円")
     texts = [t for t in texts if t]
     items, explicit_none = _noted_charges(info.get("service_charge_note"))
     for typ, label_key, words in () if items else _SVC_DEFS:
@@ -81,6 +110,8 @@ def _service_charge(info, course=None):
             if not hit: continue
             i = low.find(hit.lower())
             seg = t[max(0, i-25):i+len(hit)+45]
+            if typ == "seat" and _SVC_MINIMUM.search(seg) and not re.search(r"テーブルチャージ|席料", seg):
+                continue
             if re.search(r"(なし|無し|無料|不收|免收|no service charge|no cover)", seg, re.I):
                 explicit_none = explicit_none or typ == "service"; continue
             if _SVC_INCLUDED.search(seg): continue

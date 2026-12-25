@@ -100,7 +100,7 @@ def enrich(run: Run, candidates: Candidates):
         found = {"menu_scope": "provider_menu"}
         if info.get("_courses_deferred"):
             found.update(
-                courses=catalog.courses(r, args.locale),
+                courses=reader.course_result(r),
                 _courses_deferred=False,
                 data_sources={**info.get("data_sources", {}), "courses": "course_list"},
             )
@@ -111,7 +111,7 @@ def enrich(run: Run, candidates: Candidates):
                     "menu_status": "loaded",
                     "menu_scope": "online_courses",
                 }
-        return {**found, **catalog.menus(r, args.locale, {**info, **found})}
+        return {**found, **reader.menu_result(r, {**info, **found})}
 
     mentions = {}  # by url: what reviews say about the wish
 
@@ -406,6 +406,9 @@ def enrich(run: Run, candidates: Candidates):
             mentions=mentions,
             **({"listed": unread, "load": load_choices} if ranks_ten else {}),
         )
+        kept = {item[0]["url"] for item in enriched}
+        kept.update(row["url"] for row in getattr(combined_reply, "later", ()) or ())
+        reader.keep_courses(kept)
         regional["selection"] = "host_once"
         selection_time = time.monotonic() - start
 

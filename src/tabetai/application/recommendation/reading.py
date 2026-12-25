@@ -1,11 +1,12 @@
 """Read the page of one candidate, once, whenever its place in the choice is clear enough."""
 
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import CancelledError, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
+from threading import Lock
 from time import monotonic, sleep
 
 from tabetai.application.integration.combined import Routed
-from tabetai.domain.reviews import digest, pages_wanted
+from tabetai.domain.reviews import ENOUGH, digest, pages_wanted
 from tabetai.domain.values import card_photos
 from tabetai.localization.i18n import _lang
 
@@ -32,6 +33,8 @@ class Reader:
         self.details = {} if details is None else details  # detail pages the host flow has started
         self.causes, self._started, self._dropped = {}, {}, set()
         self._reviews = {}  # url -> {(provider, list page): its read}
+        self._courses, self._course_dropped, self._course_lock = {}, set(), Lock()
+        self._menus = {}
         self.links = {}  # url -> the search for its other booking pages, started with its page
         self.on_photos = run.prepare_photos
         self.photos_for = lambda row: True
@@ -55,6 +58,94 @@ class Reader:
             if url not in urls:
                 self._dropped.add(url)
                 read.cancel()
+        self.keep_courses(urls)
+
+    def keep_courses(self, urls):
+        """Cancel unfinished course and menu reads for shops that lost the choice."""
+        urls = set(urls)
+        with self._course_lock:
+            for url, job in self._courses.items():
+                if url not in urls:
+                    self._course_dropped.add(url)
+                    job.cancel()
+            for url, job in self._menus.items():
+                if url not in urls:
+                    self._course_dropped.add(url)
+                    job.cancel()
+
+    def course_result(self, row):
+        """Courses already requested for this shop, or a fresh read if none was."""
+        job = self._courses.get(row["url"])
+        if job is not None:
+            try:
+                return job.result()
+            except CancelledError:
+                pass
+        return self._run.catalog.courses(row, self._run.args.locale)
+
+    def menu_result(self, row, info):
+        """The menu already requested for this shop, or a fresh read if none was."""
+        job = self._menus.get(row["url"])
+        if job is not None:
+            try:
+                return job.result()
+            except CancelledError:
+                pass
+        return self._run.catalog.menus(row, self._run.args.locale, info)
+
+    def _start_course(self, row, info):
+        """Ask for this shop's missing course page. The shop is already being read."""
+        if _provider(row) not in {"tabelog", "hotpepper"}:
+            return
+        catalog = self._catalog(_provider(row))
+        if not callable(getattr(catalog, "courses", None)):
+            return
+        url = row["url"]
+        with self._course_lock:
+            if url in self._dropped or url in self._course_dropped or url in self._courses:
+                return
+            try:
+                job = self._run.background.submit(self._read_course, row)
+            except RuntimeError:
+                return  # the search has ended
+            self._courses[url] = job
+        job.add_done_callback(lambda done, row=row, info=info: self._course_ready(row, info, done))
+
+    def _read_course(self, row):
+        url = row["url"]
+        if url in self._dropped or url in self._course_dropped:
+            return []
+        return self._run.catalog.courses(row, self._run.args.locale)
+
+    def _course_ready(self, row, info, job):
+        """Once the missing courses are in, start the menu only if the card still needs it."""
+        if job.cancelled() or job.exception() or row["url"] in self._dropped or row["url"] in self._course_dropped:
+            return
+        found = {**info, "courses": job.result() or [], "_courses_deferred": False}
+        if (_provider(row) in {"tabelog", "hotpepper"} and found.get("_menus_deferred")
+                and not self._plan.can_defer_menu(row, found)):
+            self._start_menu(row, found)
+
+    def _start_menu(self, row, info):
+        """Ask for the menu page the card needs. Courses that can fill the card skip it."""
+        if _provider(row) not in {"tabelog", "hotpepper"}:
+            return
+        if not callable(getattr(self._catalog(_provider(row)), "menus", None)):
+            return
+        url = row["url"]
+        with self._course_lock:
+            if url in self._dropped or url in self._course_dropped or url in self._menus:
+                return
+            try:
+                self._menus[url] = self._run.background.submit(self._read_menu, row, info)
+            except RuntimeError:
+                pass  # the search has ended
+
+    def _read_menu(self, row, info):
+        url = row["url"]
+        if url in self._dropped or url in self._course_dropped:
+            return {"_menus_deferred": False, "_menu_failed": True}
+        return self._run.catalog.menus(row, self._run.args.locale, info)
 
     def read(self, row):
         started = self._started.get(row["url"])
@@ -86,8 +177,18 @@ class Reader:
         jobs = [self._reviews.get(row["url"], {}) for row, _ in items]
         newest = [job for (row, _), pages in zip(items, jobs) if (job := pages.get((_provider(row), 1)))]
         wait(newest, timeout=OLDER_S)
-        older = [job for (row, info), pages in zip(items, jobs) for (name, _), job in list(pages.items())
-                 if name == _provider(row) and (name, 1) in pages or not info.get("reviews_recent")]
+        older = []
+        for (row, info), pages in zip(items, jobs):
+            own = _provider(row)
+            # Page 3 still loads when the dates ask for it. Once page 1 has enough
+            # useful reviews, the choice does not wait for that later page.
+            skip_third = self._enough_on_first(pages.get((own, 1)))
+            for (name, page), job in list(pages.items()):
+                if not (name == own and (own, 1) in pages or not info.get("reviews_recent")):
+                    continue
+                if skip_third and name == own and page >= 3:
+                    continue
+                older.append(job)
         wait(older, timeout=max(begun + OLDER_S - monotonic(), 0))
         wait([job for pages in jobs for job in list(pages.values())], timeout=max(begun + EXTRA_S - monotonic(), 0))
         wait(newest, timeout=REVIEWS_S - OLDER_S)
@@ -109,6 +210,12 @@ class Reader:
                  for (name, _), found in pages.items() for item in found]
         samples, basis = digest(items, today, own if len(names) > 1 else None)
         return {**info, "reviews_recent": samples, "review_basis": basis} if samples else info
+
+    def _enough_on_first(self, job):
+        """True when the newest list page already has enough useful recent reviews."""
+        if job is None or not job.done() or job.cancelled() or job.exception():
+            return False
+        return ((digest(job.result() or [], _today())[1] or {}).get("used") or 0) >= ENOUGH
 
     def _catalog(self, provider):
         catalog = self._run.catalog
@@ -198,6 +305,9 @@ class Reader:
             info = catalog.enrich_shortlist(r, locale, on_photos=photos_now, **reuse)
             if r["url"] in self._dropped:
                 return info
+            if wait_for_menu and info.get("_courses_deferred"):
+                # The card may still need these courses. Start them while reviews load.
+                self._start_course(r, info)
             if not dish_open and not info.get("_courses_deferred") and plan.can_defer_menu(r, info):
                 # All online courses are already present. Do not request
                 # a separate a-la-carte menu just to decorate these cards.
@@ -207,6 +317,10 @@ class Reader:
                     "menu_status": "loaded",
                     "menu_scope": "online_courses",
                 }
+            elif (wait_for_menu and info.get("_menus_deferred") and not info.get("_courses_deferred")
+                  and _provider(r) in {"tabelog", "hotpepper"}):
+                # The shop page already shows that courses cannot fill the card.
+                self._start_menu(r, info)
             elif not wait_for_menu:
                 info = {
                     **info,

@@ -10,7 +10,7 @@ the result with these and never change it.
 | Weighted rating | 35% | `v/(v+100)*R + 100/(v+100)*C`; v reviews, R rating, C pool mean. Few reviews move toward the mean |
 | Value | 20% | 70% price advantage, 30% rating quality. Not "cheapest wins". In a mixed search without a budget, a low price counts half for a place without a rating. A place that shows a price for the other meal only is compared by that one |
 | Review count | 10% | Log scale, so large places do not dominate |
-| Sampled reviews | 10% | Mean of sampled ratings; 0.5 when unavailable |
+| Sampled reviews | 10% | Mean of sampled ratings; 0.5 when unavailable. The choice waits at most 0.5 s for older review pages. When the first Tabelog list page already has 10 useful recent reviews, it does not wait for page 3. Page 3 is still read when the dates ask for it, and it is used if it has already arrived |
 | Bookable slot | 5% | Requested slot 1.0, other slots 0.4, unknown 0.5 |
 | Meal match | 5% | Match 1.0, unknown 0.7, other meal only 0 |
 | Cuisine match | 5% | Cuisine words in name and category |

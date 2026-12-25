@@ -32,6 +32,15 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   card that owns its label. Without one the price stays unknown.
 - Dishes come with the shop page, except where a catalog sets `menus_apart`. Hot Pepper keeps them on
   a separate page, which is read only when the courses are not enough.
+- A Hot Pepper course page is requested as soon as that shop's page has been read, when a finished
+  card may still need it. The shop page itself still leaves the courses for later. A shop that is
+  not being read does not get that request. A shop that loses the choice has its unfinished course
+  read cancelled. The card still waits for the course.
+- The same rule covers a Tabelog course list and a menu page. The course list starts when the shop
+  page shows that the courses on it are incomplete. The menu page starts when the shop page already
+  shows that those courses cannot fill the card, or as soon as the completed course list shows that.
+  A shop that is not being read does not get those requests. A shop that loses the choice has its
+  unfinished course or menu read cancelled. The card still waits for the page.
 - All places are ranked together, as in [Ranking](ranking.md#several-platforms). Those from elsewhere
   carry `unrated`, and the card shows that platform's own rating by name. The host checks their dishes.
 - Links to the same restaurant are added only when proven, from data that has already arrived or

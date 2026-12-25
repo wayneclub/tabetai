@@ -295,6 +295,10 @@ def detail(args):
     info["seats"] = pick("座位數", "席数", "Seats")
     info["view_text"] = pick("景觀", "眺望", "View")  # detail-table view field, e.g. a scenic / night-view note
     info["remarks"] = pick("備註", "備考", "Remarks")
+    # The charge row is separate from remarks. Chinese pages label it 服務費和附加費.
+    info["service_charge_note"] = pick(
+        "服務費和附加費", "服务费和附加费", "服務費", "服务费",
+        "サービス料", "Service charge", "Cover charge")
     info["payment_methods"] = pick("付款方式", "支払い方法", "支払方法", "お支払い", "Payment", "결제")
     info["closed"] = None
     if info["hours"]:

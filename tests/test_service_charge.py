@@ -25,6 +25,8 @@ class ServiceChargeTest(TestCase):
             "サービス料：10％ チャージ：個室利用料別途有り": [("service", 10, False), ("seat", None, True)],
             "お通し代：165円(税込)": [("otoshi", 165, False)],
             "チャージ料526円(税込)/22-翌5時まで深夜料金徴収（会計の10%）": [("seat", 526, False)],
+            "音樂收費 ¥700（僅限酒吧時間） 原文 MUSIC CHARGE ¥700（BAR TIMEのみ）": [("seat", 700, True)],
+            "MUSIC & SERVICECHARGE ￥700": [("seat", 700, False)],
         }.items():
             with self.subTest(note):
                 self.assertEqual(read(note), (True, expected))
@@ -51,6 +53,19 @@ class ServiceChargeTest(TestCase):
                                ("サービス料：10％ チャージ：550円", "服務費 10%；席料 ¥550")):
             found = _service_charge({"service_charge_note": note})
             self.assertEqual(_service_charge_note(Namespace(lang="zh-TW"), found), expected)
+
+    def test_a_minimum_spend_is_not_a_seat_fee(self):
+        found = _service_charge({"service_charge_note": "ミニマムチャージ有（ご利用最低料金）女性:1500円/男性:3000円"})
+        self.assertIsNone(found["has_service_charge"])
+        self.assertEqual(found["items"], [])
+
+    def test_a_table_charge_on_the_food_menu_is_a_seat_fee(self):
+        found = _service_charge({"menu": [
+            {"name": "シェアチャージ", "price_jpy": 1200},
+            {"name": "テーブルチャージ", "price_jpy": 550},
+        ]})
+        self.assertEqual([(i["type"], i["amount_jpy"]) for i in found["items"]], [("seat", 550)])
+        self.assertEqual(_service_charge_text(Namespace(lang="zh-TW"), found), "席料 ¥550")
 
     def test_both_ikyu_sources_give_the_same_note(self):
         self.assertEqual(_charge_note("10％", "なし"), "サービス料：10％ チャージ：なし")

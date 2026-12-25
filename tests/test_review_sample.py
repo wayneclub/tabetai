@@ -159,6 +159,40 @@ class ReadingTest(TestCase):
         self.assertTrue(self.read(catalog)["review_basis"]["older_than_a_year"])
         self.assertEqual(catalog.asked, ["place", 1])
 
+    def thin(self, usable, late=()):
+        class Thin(Catalog):
+            def reviews_on(self, venue, locale, page):
+                rows = super().reviews_on(venue, locale, page)
+                if page == 1:
+                    for row in rows[usable:]:
+                        row["author_reviews"] = 1
+                        row["rating"] = 5.0
+                return rows
+        return Thin(late=late)
+
+    def timed(self, catalog):
+        run = SimpleNamespace(catalog=catalog, args=SimpleNamespace(muse_assist="x", locale="tw"), prepare_photos=None, others=None)
+        reader = reading.Reader(run, SimpleNamespace(shortlist=False, menu_required=False), combined=False, requested_meal=None)
+        found = reader.read(self.ROW)
+        begun = monotonic()
+        with patch.object(reading, "REVIEWS_S", 2.0), patch.object(reading, "OLDER_S", 0.4):
+            info = reader.with_reviews([(self.ROW, found)])[0][1]
+        return info, monotonic() - begun, catalog
+
+    def test_enough_reviews_on_the_first_page_do_not_wait_for_the_third(self):
+        catalog = self.thin(12, late=(3,))
+        info, waited, catalog = self.timed(catalog)
+        self.assertLess(waited, 0.3)
+        self.assertEqual(info["review_basis"]["read"], 40)
+        self.assertIn(3, catalog.asked)
+
+    def test_a_thin_first_page_still_waits_for_the_third(self):
+        catalog = self.thin(8, late=(3,))
+        info, waited, catalog = self.timed(catalog)
+        self.assertGreaterEqual(waited, 0.35)
+        self.assertEqual(info["review_basis"]["read"], 40)
+        self.assertIn(3, catalog.asked)
+
 
 class PlatformsTest(TestCase):
     def many(self, source, scores, **more):

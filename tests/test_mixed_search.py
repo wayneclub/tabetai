@@ -265,7 +265,7 @@ class ReadAheadTest(Search):
 
 
 class DeferredCoursesTest(TestCase):
-    """Courses on their own page load while the host decides, and still reach the card."""
+    """Courses on their own page start once the shop page is read, and still reach the card."""
 
     LINK = '<a href="/strJ000000001/course_cnod01/">宴会コース</a>'
     COURSES = f'<p class="courseCassetteTitle">{LINK}</p><span class="priceNumber">4,000円</span>'
@@ -300,19 +300,48 @@ class DeferredCoursesTest(TestCase):
                               catalog=Routed(main, {name: catalog}), render_card=_render_card, write_compare=_write_compare)
         return found["restaurants"]
 
-    def test_hot_pepper_courses_wait_for_the_decision_and_reach_the_card(self):
-        host, early = self.Host(), []
+    def test_hot_pepper_courses_start_after_the_shop_page_and_reach_the_card(self):
+        host, seen, started = self.Host(), [], Event()
+        publish = host.publish
+
+        def mark(name, data):
+            if name == "decision":
+                host.course_before_decision = started.wait(2)
+            publish(name, data)
+
+        host.publish = mark
 
         def fetch(url, locale="tw"):
+            seen.append(url)
             if url.endswith("/course/"):
-                early.append(not host.decided.wait(3))
+                started.set()
                 return self.COURSES
             return "<html></html>"
 
         rows = hotpepper.parse_web_search(card(1, "店舗名", ("dinner", "4001～5000円")))
         found = self.cards("hotpepper", hotpepper.HotPepperCatalog(web_fetch_fn=fetch), rows, host)
-        self.assertEqual(early, [False])  # read once, after the decision went out
+        shop = "https://www.hotpepper.jp/strJ000000001/"
+        self.assertTrue(host.course_before_decision)
+        self.assertEqual(seen.count(shop + "course/"), 1)
+        self.assertLess(seen.index(shop), seen.index(shop + "course/"))
         self.assertEqual((found[0]["plan"], found[0]["price_jpy"]), ("宴会コース", 4000))
+
+    def test_a_hot_pepper_course_is_not_read_before_its_shop_page(self):
+        seen = []
+
+        def fetch(url, locale="tw"):
+            seen.append(url)
+            return self.COURSES if url.endswith("/course/") else "<html></html>"
+
+        rows = hotpepper.parse_web_search("".join(
+            card(n, f"店{n}", ("dinner", "4001～5000円")) for n in range(1, 10)))
+        self.cards("hotpepper", hotpepper.HotPepperCatalog(web_fetch_fn=fetch), rows, self.Host())
+        pages = {url for url in seen if url.endswith("/") and not url.endswith("/course/")}
+        for url in seen:
+            if url.endswith("/course/"):
+                shop = url[: -len("course/")]
+                self.assertIn(shop, pages)
+                self.assertLess(seen.index(shop), seen.index(url))
 
     def test_a_course_page_that_fails_leaves_the_card_and_says_so(self):
         def fetch(url, locale="tw"):
@@ -323,6 +352,61 @@ class DeferredCoursesTest(TestCase):
         rows = hotpepper.parse_web_search(card(1, "店舗名", ("dinner", "4001～5000円")))
         found = self.cards("hotpepper", hotpepper.HotPepperCatalog(web_fetch_fn=fetch), rows, self.Host())
         self.assertEqual((found[0]["name"], found[0]["menu_status"]), ("店舗名", "unavailable"))
+
+    def test_a_tabelog_course_list_starts_after_the_shop_page_and_reaches_the_card(self):
+        host, seen, started = self.Host(), [], Event()
+        publish = host.publish
+
+        def mark(name, data):
+            if name == "decision":
+                host.course_before_decision = started.wait(2)
+            publish(name, data)
+
+        host.publish = mark
+        url = "https://tabelog.com/tw/tokyo/A1301/A130101/12345678/"
+        page = (
+            '<html><head><script type="application/ld+json">'
+            '{"@type":"Restaurant","name":"店","aggregateRating":{"ratingValue":"4.2","reviewCount":"80"}}'
+            "</script></head><body>"
+            '<a href="' + url + 'party/">コース</a>'
+            '<p class="rstdtl-course-list-item">宴会コース 4,000円</p>'
+            '<a href="' + url + 'party/">もっと見る（1）</a>'
+            "</body></html>"
+        )
+        courses = (
+            '<div class="rstdtl-course-list js-rstdtl-course-list">'
+            '<a href="' + url + 'party/1/">'
+            '<span class="rstdtl-course-list__course-title-text">宴会コース</span></a>'
+            '<span data-real-price="4,000"></span>'
+            '<dl class="rstdtl-course-list__course-rule"><dd>1 - 6</dd></dl></div>'
+        )
+
+        def fetch(target, locale="tw"):
+            seen.append(target)
+            if target.endswith("/party/"):
+                started.set()
+                return courses
+            return page
+
+        rows = [{"id": "12345678", "url": url, "name": "店", "rating": 4.2, "reviews": 80,
+                 "area_genre": "銀座 / 居酒屋", "provider": "tabelog"}]
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        args = Namespace(area="銀座", genre="izakaya", keyword=None, limit=5, lang="zh-TW", locale="tw", date=None,
+                         time=None, people=2, meal=None, budget=None, out_dir=tmp.name, regional_alternatives=True,
+                         muse_once=True, muse_assist=True)
+        catalog = tabelog.TabelogCatalog(
+            search_fn=lambda q: {"results": rows, "has_next": False},
+            detail_fn=lambda ns: {"url": url, "name": "店", "courses": [], "course_count": 2,
+                                  "reviews_recent": [], "hours": None},
+        )
+        with patch.object(tabelog, "fetch", side_effect=fetch), \
+                patch.object(catalog, "search_page", return_value=(rows, False)):
+            found = recommend(args, selector=lambda _: self.fail("extra call"), assist=host, catalog=catalog,
+                              render_card=_render_card, write_compare=_write_compare)["restaurants"]
+        self.assertTrue(host.course_before_decision)
+        self.assertEqual(sum(target.endswith("/party/") for target in seen), 1)
+        self.assertEqual((found[0]["plan"], found[0]["price_jpy"]), ("宴会コース", 4000))
 
     def test_ikyu_courses_reach_the_card(self):
         catalog = ikyu.IkyuCatalog(fetch_fn=lambda url, locale="tw": "<html></html>", graphql_fn=lambda *_, **__: {})
