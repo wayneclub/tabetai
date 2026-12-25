@@ -223,7 +223,7 @@ overwrite (see `AGENTS.md`).
 6. Docs: update the OpenTable section of
    [multi-provider search](../architecture/multi-provider-search.md) from
    "check first" to this design, and link this page from
-   [docs/README.md](../README.md).
+   the documentation index.
 7. Tests with invented fixtures: proven match, possible match dropped,
    branch conflict, hotel shared-phone trap, delisted listing (lookup hit,
    empty availability), exact and nearby slots, `not_connected`, consent
