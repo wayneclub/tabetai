@@ -14,13 +14,13 @@ import test_host_latency as base
 from test_next_five import Host, PassCase
 from tabetai import entry
 from tabetai.application.integration.combined import OtherSources
-from tabetai.application.search import dish
+from tabetai.application.search import dish, regional
 from tabetai.application.search.dish import found_in, listed_as, require_cuisine, settle
 from tabetai.application.search.regional import prewarm_lists
 from tabetai.commands.arguments import parse_args
 from tabetai.domain.cuisines import CUISINES
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import hotpepper
+from tabetai.providers.adapters import hotpepper, ikyu, tabelog
 from tabetai.storage import food_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,18 +125,17 @@ class DecisionTest(PassCase):
         self.assertEqual(result["restaurants"][0]["dish_found"], "name")
 
     def test_only_places_not_known_to_serve_it_need_their_menu_first(self):
-        host, early = Host(lambda d: list(range(5))), []
+        host, waits, read = Host(lambda d: list(range(5))), {}, tabelog.TabelogCatalog.enrich_shortlist
         rows = [dict(base.row(i), name=f"親子丼 {i}" if i < 4 else f"Shop {i}") for i in range(1, 9)]
 
-        def menus(venue, locale, info):
-            if "decision" not in host.asked:
-                early.append(int(venue["id"]))
-            return {"menu": [], "lunch_menu": [], "_menus_deferred": False}
+        def noted(catalog, venue, locale, **options):
+            waits[int(venue["id"])] = options.get("defer_courses", False)
+            return read(catalog, venue, locale, **options)
 
-        with patch.object(base.OverlapTest, "menus", staticmethod(menus)):
+        with patch.object(tabelog.TabelogCatalog, "enrich_shortlist", noted):
             self.run_pass(host, rows=rows, dish=("親子丼",))
-        self.assertTrue(early)
-        self.assertFalse(set(early) & {1, 2, 3})
+        self.assertTrue(waits.keys() - {1, 2, 3})
+        self.assertEqual({i for i, waited in waits.items() if waited}, waits.keys() & {1, 2, 3})
 
     def test_a_request_without_a_dish_is_unchanged(self):
         host = Host(lambda d: list(range(5)))
@@ -252,6 +251,42 @@ class PlatformDishTest(TestCase):
             asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
         self.assertEqual([c.get("provider") == "tablecheck" for c in asked[:4]], [True, True, True, False])
         self.assertEqual({c["dish_found"] for c in asked[:3]}, {"platform"})
+
+
+class NearnessTest(TestCase):
+    def test_a_name_counts_when_the_label_is_only_a_wide_one(self):
+        def near(genre, name, label):
+            return regional._other_lists(SearchQuery(genre=genre), "")[0].nearness({"name": name, "area_genre": f"銀座 / {label}"})
+
+        self.assertEqual(near("kaiseki", "京懷石 吉泉", "日本料理"), 0)
+        self.assertEqual(near("sushi", "うまい鮨勘", "和食"), 0)
+        self.assertEqual(near("kaiseki", "祇園Yuyama", "日本料理"), 1)
+        self.assertEqual(near("kaiseki", "MOTOI", "法式料理"), 2)
+        self.assertEqual(near("sushi", "個室 肉寿司 焼き鳥", "居酒屋"), 2)
+
+    def test_the_asked_cuisine_a_little_over_the_budget_comes_before_another_within_it(self):
+        case = test_combined.WholeRunTest()
+        self.addCleanup(case.doCleanups)
+        rows = [{**test_combined.row("tablecheck", name, test_combined.HERE), "area_genre": f"上野 / {label}",
+                 "budget_dinner": price, "budget_lunch": price}
+                for name, label, price in (("寿司A", "寿司", "JPY 9,000"), ("酒場B", "海鮮", "JPY 3,000"), ("寿司C", "寿司", "JPY 5,000"))]
+        with TemporaryDirectory() as tmp:
+            _, _, root = case.go(tmp, "a", case.Other(rows), "--genre", "sushi", "--budget", "6000")
+            asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
+        self.assertEqual([c["name"] for c in asked if c.get("provider") == "tablecheck"], ["寿司C", "寿司A", "酒場B"])
+
+
+class CityTest(TestCase):
+    def test_a_capital_named_like_its_prefecture_is_searched_around_its_centre(self):
+        for name in ("京都", "大阪", "静岡", "高松", "松山", "別府"):
+            sent = ikyu._build_restaurants_input(SearchQuery(area=name, genre="sushi"))
+            self.assertEqual(sent["radius"], 3, name)
+        for name in ("静岡県", "愛知"):  # too wide for one point, or named unlike its capital
+            self.assertNotIn("coordinate", ikyu._build_restaurants_input(SearchQuery(area=name, genre="sushi")), name)
+
+    def test_a_kind_without_its_own_category_reads_its_wider_kind(self):
+        for genre, wider in (("kaiseki", "washoku"), ("whisky_bar", "bar"), ("sushi", None)):
+            self.assertEqual(regional._other_lists(SearchQuery(genre=genre), "")[1][0], {"genre": wider})
 
 
 class OrderTest(TestCase):

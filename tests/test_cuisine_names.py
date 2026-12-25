@@ -135,18 +135,38 @@ class CuisineNameTest(unittest.TestCase):
                            "立ち飲み": "standing_bar", "手沖咖啡": "coffee", "珍珠奶茶": "bubble_tea", "抹茶": "matcha"}.items():
             self.assertEqual(cuisine_id(word), kind)
         self.assertEqual(_search_filters(SimpleNamespace(area=None, genre="wine_bar"))[1]["genre_name"], "BC0103")
+        self.assertEqual(_search_filters(SimpleNamespace(area=None, genre="bar"))[1]["genre_name"], "BC0101")
         whisky = _search_filters(SimpleNamespace(area=None, genre="whisky_bar"))[1]
         self.assertEqual((whisky["genre_name"], whisky["sw"]), ("BC01", "ウイスキー"))
 
     def test_a_wider_label_counts_only_where_the_platform_has_no_narrower_one(self):
         features, aliases, _ = food_catalog()
         for genre, label, fits in (
-            ("whisky_bar", "酒吧", True), ("cocktail_bar", "酒吧", True), ("matcha", "咖啡店", True), ("coffee", "咖啡攤", True),
+            ("cocktail_bar", "酒吧", True), ("coffee", "咖啡攤", True), ("whisky_bar", "酒吧", False), ("whisky_bar", "日本酒酒吧", False),
+            ("matcha", "咖啡店", False),
             ("bar", "葡萄酒酒吧", True), ("shochu_bar", "燒酒酒吧", True), ("pub", "酒館", True),
             ("wine_bar", "酒吧", False), ("cocktail_bar", "啤酒酒吧", False), ("bubble_tea", "咖啡店", False), ("bar", "漢堡", False),
         ):
             row = {"area_genre": "上野站 1m / " + label}
             self.assertEqual(FoodIntent(genre, features, aliases, {}).matches(row), fits, (genre, label))
+
+    def test_a_shop_found_by_the_word_for_the_cuisine_is_that_cuisine(self):
+        features, aliases, _ = food_catalog()
+        whisky, plain = FoodIntent("whisky_bar", features, aliases, {}), {"area_genre": "池袋 / 酒吧"}
+        self.assertEqual(whisky.nearness({**plain, "word_listed": True}), 0)
+        self.assertEqual(whisky.nearness(plain), 1)
+        for labels in ("蕎麥麵, 日本酒酒吧", "漢堡排, 酒吧, 西式料理"):
+            self.assertEqual(whisky.nearness({"area_genre": "池袋 / " + labels}), 2)
+
+    def test_a_restaurant_that_is_also_a_bar_comes_after_the_bars(self):
+        features, aliases, _ = food_catalog()
+        for genre, labels, near in (
+            ("bar", "酒吧, 咖啡店", 0), ("bar", "啤酒酒吧", 0), ("bar", "漢堡, 咖啡店, 啤酒酒吧", 1), ("bar", "漢堡", 2),
+            ("wine_bar", "葡萄酒酒吧, 義大利料理", 0), ("wine_bar", "義大利料理, 葡萄酒酒吧", 1),
+            ("cafe", "咖啡館, 蛋糕", 0), ("cafe", "義大利料理, 咖啡店", 1), ("izakaya", "日本料理, 居酒屋 (酒館)", 0),
+        ):
+            row = {"area_genre": "新宿 / " + labels}
+            self.assertEqual(FoodIntent(genre, features, aliases, {}).nearness(row), near, (genre, labels))
 
     def test_a_keyword_asks_for_the_drink_and_not_the_bar(self):
         for word, sent in {"ワイン": "ワイン", "葡萄酒": "ワイン", "日本酒": "日本酒", "抹茶": "抹茶", "燒肉": "焼肉"}.items():

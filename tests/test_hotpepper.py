@@ -183,7 +183,10 @@ class CombinedListingTest(unittest.TestCase):
 
     def test_no_exact_page_means_no_request(self):
         self.assertEqual(self.listing("上野", "buffet"), ("no_cuisine", []))
-        self.assertEqual(self.listing("福岡", "ramen"), ("no_area", []))  # the city, and only a prefecture page
+        self.assertEqual(self.listing("高松", "ramen"), ("no_area", []))  # no district near it is known
+
+    def test_a_city_without_a_page_uses_the_district_at_its_centre(self):
+        self.assertEqual(self.listing("福岡", "ramen")[1], ["https://www.hotpepper.jp/SA91/Y706/G013/"])  # 天神
 
     def test_a_whole_prefecture_has_its_own_page(self):
         for area, code in (("京都", "SA22"), ("東京", "SA11")):

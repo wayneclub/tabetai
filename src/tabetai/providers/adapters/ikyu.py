@@ -11,7 +11,8 @@ from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
-from tabetai.providers.geography.places import locate
+from tabetai.providers.geography.places import city_point, locate
+from tabetai.providers.geography.tabelog_areas import area_path
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.errors import status_error
@@ -1222,6 +1223,11 @@ def _of_cuisine(rows: list[dict], genre: str | None, *, serves: bool) -> list[di
     return [{**row, "genre_listed": True} for row in named + broad[: max(0, _ENOUGH - len(named))]]
 
 
+def _point(area):
+    place = locate(area) if area else None
+    return place.point if place else city_point(area) if area else None
+
+
 def _build_restaurants_input(query: SearchQuery) -> dict:
     """Build strict SearchRestaurants input payload for /api/v2/restaurants."""
     feature = _GENRE_FEATURES.get(cuisine_id(query.genre))
@@ -1246,9 +1252,9 @@ def _build_restaurants_input(query: SearchQuery) -> dict:
         ],
         "smallAreaCodes": [],
     }
-    place = locate(query.area) if query.area else None
-    if place and place.point:
-        inp["coordinate"] = {"latitude": place.point[0], "longitude": place.point[1]}
+    point = _point(query.area)
+    if point:
+        inp["coordinate"] = {"latitude": point[0], "longitude": point[1]}
         inp["radius"] = 3
     kw_parts = [t for t in (query.keyword, None if feature else japanese_word(query.genre)) if t]
     if kw_parts:
@@ -1370,11 +1376,11 @@ class IkyuCatalog:
     def listing(self, query: SearchQuery) -> list[dict]:
         """Use local directory listings when available. Suggestions lack area evidence."""
         query = replace(query, vacancy_date=None, vacancy_time=None)
-        place = locate(query.area) if query.area else None
-        if not self._restaurants or not (place and place.point):
+        if not self._restaurants or not _point(query.area):
             return self.search(query)
         params = _build_restaurants_input(query)
-        params["radius"] = 1
+        if (area_path(query.area) or "").count("/") == 2:  # a station or district, not a whole city
+            params["radius"] = 1
         params.setdefault("sortOrder", _IKYU_SORTS["rating"])  # the default order differs from request to request
         listed = bool(params["genreFeatureIds"])
         response = self._restaurants(params, start=0, end=20)
@@ -1467,7 +1473,7 @@ class IkyuCatalog:
             query.sort is not None,
             (query.start_page or 1) > 1,
         ))
-        if has_filters and self._restaurants:
+        if has_filters and self._restaurants and (_point(query.area) or not query.area):
             inp = _build_restaurants_input(query)
             page_no = max(1, int(query.start_page or 1))
             payload = self._restaurants(inp, start=(page_no - 1) * 20, end=page_no * 20)

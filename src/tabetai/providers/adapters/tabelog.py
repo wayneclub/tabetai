@@ -117,7 +117,9 @@ _GENRES = {
     "taiwanese": "RC0306", "sichuan": "RC0305", "dimsum": "RC0307", "vietnamese": "RC040202", "indian": "RC040301", "indonesian": "RC040203",
     "singaporean": "RC040204", "turkish": "RC040401", "soup_curry": "RC1205", "gibier": "RC980505", "creative": "RC980201", "bakery": "pan",
     "karaage": "RC012504", "beer_garden": "RC210401", "teppanyaki": "RC020103", "korean": "korea", "gyutan": "RC019907", "crab": "RC011213",
-    "dessert": "sweets", "cocktail_bar": "BC0101", "wine_bar": "BC0103", "beer_bar": "BC0104", "sake_bar": "BC0106", "shochu_bar": "BC0107",
+    "dessert": "sweets",
+    "bar": "BC0101", "cocktail_bar": "BC0101",  # its name "bar" also holds every restaurant with a wine or sake bar label
+    "wine_bar": "BC0103", "beer_bar": "BC0104", "sake_bar": "BC0106", "shochu_bar": "BC0107",
     "pub": "BC0102", "standing_bar": "RC2105", "dining_bar": "RC2102", "tea": "SC1007", "juice": "SC1008",
     "bubble_tea": "tapioca", "kanmi": "SC1003",
 }
@@ -183,8 +185,11 @@ def search(args):
         budget_max=getattr(args, "budget_max", None),
         meal=getattr(args, "meal", None),
     )
+    by_word = getattr(args, "genre", None) in GENRE_KEYWORDS
     for r in results:
         r["budget_lunch_low"] = budget_low(r.get("budget_lunch"))
+        if by_word:  # the label says only 酒吧, but the search for ウイスキー found it
+            r["word_listed"] = True
     if getattr(args, "sort", None) == "low_price":
         results = sort_by_low_price(results)
     else:

@@ -129,10 +129,13 @@ BROAD = frozenset({"washoku", "seafood", "dessert", "izakaya", "cafe", "bar", "c
 _BARS = frozenset({"bar", "cocktail_bar", "whisky_bar", "wine_bar", "beer_bar", "sake_bar", "shochu_bar", "pub"})
 _CAFES = frozenset({"cafe", "kissaten", "coffee", "tea", "matcha", "japanese_tea", "black_tea", "kanmi"})
 LABELLED_AS = {
-    "bar": _BARS, "whisky_bar": _BARS, "cocktail_bar": frozenset({"bar"}), "cafe": _CAFES,
+    "bar": _BARS, "cocktail_bar": frozenset({"bar"}), "cafe": _CAFES,
     "pub": frozenset({"pub", "酒館"}),  # Tabelog's label, too vague as a search word
-    **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), _CAFES),
 }
+# The kind a platform prints when it has no category for the cuisine: Tabelog files 懐石 under 日本料理.
+WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "washoku"),
+         **dict.fromkeys(("cantonese", "shanghai", "beijing", "sichuan"), "chinese"),
+         "whisky_bar": "bar", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
 DRINK_PLACES = _BARS | _CAFES | {"standing_bar", "dining_bar", "bubble_tea", "juice"}
 # The drink itself, for a keyword: "wine" asks for the drink, not for shops called wine bar.
 _DRINKS = {

@@ -1,9 +1,11 @@
 """Infer affinity from shared category traits and real, same-scope supply."""
 from collections import Counter
 from dataclasses import dataclass
+from typing import Callable
 import unicodedata
 
-from tabetai.domain.cuisines import LABELLED_AS, cuisine_id
+from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, LABELLED_AS, WIDER, cuisine_id
+from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category
 
 # These are provider-searchable category IDs, never origin/destination pairs.
@@ -17,6 +19,7 @@ class FoodIntent:
     features: dict
     aliases: dict
     sources: dict
+    fold: Callable = str.casefold  # one form for each character, so 懷石 is 懐石
 
     def category(self, token):
         if cuisine_id(token) in LABELLED_AS.get(self.requested, ()):
@@ -41,7 +44,33 @@ class FoodIntent:
         return weight(shared) / max(1, weight(left | right)), sorted(shared)
 
     def matches(self, row):
-        return bool(row.get("dish_listed")) or any(self.category(token) == self.requested for token in _genre_tokens(row))
+        return (bool(row.get("dish_listed") or row.get("word_listed")) or any(self.category(token) == self.requested for token in _genre_tokens(row))
+                or self.named(row))
+
+    def named(self, row):
+        """The name says the cuisine and the label is only a wide one: 京懐石 吉泉 is filed under 日本料理.
+
+        An izakaya's name often lists everything it sells, so it proves nothing."""
+        tokens = _genre_tokens(row)
+        if not tokens or cuisine_id(tokens[0]) not in {"washoku", "seafood", "creative", WIDER.get(self.requested)}:
+            return False
+        name = self.fold(row.get("name") or "")
+        return any(whole_word(self.fold(word), name) for word in CUISINES.get(self.requested, ()) if not word.isascii())
+
+    def on_the_side(self, row):
+        """A burger shop labelled 漢堡, 啤酒酒吧 is not first of all a bar. The first label is the main one."""
+        tokens = _genre_tokens(row)
+        return bool(self.requested in DRINK_PLACES and tokens and self.category(tokens[0]) != self.requested
+                    and not (row.get("dish_listed") or row.get("word_listed") or self.named(row)))
+
+    def nearness(self, row):
+        """0 for the asked cuisine, 1 for a near one, 2 for anything else.
+
+        Near is the wider kind it belongs to, or a restaurant that is also the asked bar or cafe."""
+        if self.matches(row):
+            return int(self.on_the_side(row))
+        wider, tokens = WIDER.get(self.requested), _genre_tokens(row)
+        return 1 if wider and tokens and cuisine_id(tokens[0]) == wider else 2
 
     def probe(self, prefer_local=False):
         choices = []

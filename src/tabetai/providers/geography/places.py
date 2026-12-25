@@ -8,10 +8,18 @@ Japanese text searches need the name itself: Hot Pepper finds nothing for 燒肉
 """
 from dataclasses import dataclass
 
-from tabetai.providers.geography.tabelog_areas import _STATION, AREA_NAMES, LANDMARKS, area_path
+from tabetai.providers.geography.tabelog_areas import _STATION, AREA_NAMES, LANDMARKS, PREFECTURES, area_path
 
 # Japanese name: (Tabelog area, latitude, longitude)
 PLACES = {
+    "高松": ("kagawa/A3701/A370101", 34.3508, 134.0468),
+    "松山": ("ehime/A3801/A380101", 33.8411, 132.7699),  # 大街道, the centre. JR 松山 is west of it
+    "別府": ("oita/A4402/A440202", 33.2797, 131.5003),
+    "郡山": ("fukushima/A0702/A070201", 37.3982, 140.3894),
+    "津": ("mie/A2401/A240101", 34.7342, 136.5105),
+    "伊勢": ("mie/A2403/A240301", 34.4913, 136.7097),
+    "大津": ("shiga/A2501/A250101", 35.003, 135.8647),
+    "出雲": ("shimane/A3202/A320201", 35.3607, 132.7565),
     "名古屋": ("aichi/A2301", 35.1707, 136.8816),
     "栄": ("aichi/A2301/A230103", 35.17, 136.908),
     "金山": ("aichi/A2301/A230105", 35.1429, 136.9005),
@@ -379,6 +387,18 @@ def _sight(area):
     text = area.strip()
     landmark = LANDMARKS.get(text) or LANDMARKS.get(text.lower())
     return next((point for name, point in SIGHTS.items() if LANDMARKS[name] == landmark), None)
+
+
+def city_point(area):
+    """The centre of the capital when only its prefecture's name is given: 京都, 大阪, 静岡.
+
+    None for 静岡県, which is too wide for one point, and for a prefecture named unlike its capital."""
+    path = area_path(area)
+    if path not in PREFECTURES or area.strip().lower().endswith(("県", "縣", "县", "prefecture", "현")):
+        return None
+    name = PREFECTURES[path][0]
+    point = CAPITALS.get(name) or PLACES.get(name, (None, None))[1:]
+    return point if point[0] is not None else None
 
 
 def exact_point(area):

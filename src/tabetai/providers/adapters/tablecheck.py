@@ -24,7 +24,7 @@ from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.tablecheck_terms import terms
-from tabetai.providers.geography.places import CAPITALS, PLACES, locate
+from tabetai.providers.geography.places import city_point, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
 from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.cooldown import optional, refusal
@@ -453,11 +453,9 @@ def _resolve_coords(area: str | None) -> tuple[tuple[float, float], dict]:
     if path in _CENTRES:
         return _CENTRES[path], {"name": area.strip(), "wider_than_asked": False}
     place = locate(area)
-    if not place and path in PREFECTURES and not area.strip().lower().endswith(("県", "縣", "县", "prefecture", "현")):
-        name = PREFECTURES[path][0]  # 静岡 alone is the city; 静岡県 is too wide for one point
-        capital = CAPITALS.get(name) or PLACES.get(name, (None, None))[1:]
-        if capital[0] is not None:
-            return capital, {"name": name, "wider_than_asked": False}
+    capital = None if place else city_point(area)
+    if capital:
+        return capital, {"name": PREFECTURES[path][0], "wider_than_asked": False}
     if not place or not place.point:
         raise UnsupportedLookupError(
             f"TableCheck has no position for {area!r}; ask for a city or station." if area

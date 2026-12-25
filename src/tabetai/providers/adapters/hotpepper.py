@@ -13,6 +13,7 @@ from tabetai.domain.ranking import course_meal
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import budget_low, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
+from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.hotpepper_terms import terms
 from tabetai.providers.geography.places import locate
@@ -562,6 +563,19 @@ def parse_web_detail(page: str, url: str) -> dict:
     return info
 
 
+CITY_M = 2000  # how far a district may be from the centre of the city it stands for
+
+
+@lru_cache(maxsize=32)
+def _nearest_district(code, point):
+    """The district at the centre of a city that has no page of its own: 天神 for 福岡."""
+    centre = dict(zip(("lat", "lng"), point))
+    away = [(distance_m({"lat": at.point[0], "lng": at.point[1]}, centre), page) for name, page in _DISTRICTS.items()
+            if page.startswith(code + "/") and (at := locate(name)) and at.point and not at.near]
+    metres, page = min(away, default=(None, None))
+    return "/".join(page.split("/")[:2]) if page and metres <= CITY_M else None  # the whole district, not one block
+
+
 def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
     """(area code path, place name to add to the text, what that covers)."""
     path = area_path(area)
@@ -578,6 +592,8 @@ def _resolve_area(area: str | None) -> tuple[str, str | None, dict]:
         district = next((_DISTRICTS[n] for n in names if _DISTRICTS.get(n, "").startswith(code + "/")), None)
         if district:
             return district, None, {"name": place.name, "wider_than_asked": False}
+        if path.count("/") == 1 and place.point and (district := _nearest_district(code, place.point)):
+            return district, None, {"name": place.name, "wider_than_asked": False}
         if place.name != PREFECTURES[prefecture][0]:  # 福岡 as text would match the whole prefecture
             return code, place.name, {"name": place.name, "wider_than_asked": False}
     return code, None, {"name": PREFECTURES[prefecture][0], "wider_than_asked": path != prefecture}
@@ -592,7 +608,7 @@ _GENRE_PAGES = {
     "tempura": "G004/MT00071", "crab": "G004/MT00016", "curry": "G005/g052", "teppanyaki": "G005/g053",
     "steak": "G005/MT00086", "hamburg_steak": "G005/MT00087", "italian": "G006/g060", "bistro": "G006/g154",
     "chinese": "G007", "gyoza": "G007/MT00123", "yakiniku": "G008", "jingisukan": "G008/MT00139",
-    "churrasco": "G010/MT00174", "bar": "G012", "cocktail_bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
+    "churrasco": "G010/MT00174", "bar": "G012", "cocktail_bar": "G012", "whisky_bar": "G012", "ramen": "G013", "cafe": "G014/g140", "dessert": "G014/g141",
     "hamburger": "G015/MT00184", "okonomiyaki": "G016/g150", "monjayaki": "G016/g161", "korean": "G017",
     "oden": "MT00073", "robatayaki": "MT00009", "fugu": "MT00036", "oyster": "MT00023", "kappo": "MT00035",
     "kaisendon": "MT00043", "horumon": "G008/g082", "mizutaki": "MT00057", "chanko": "MT00058", "okinawan": "MT00013",

@@ -381,7 +381,11 @@ def discover(run: Run):
             # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
             # its mark. The host flow has settled each label by then.
             other = not cuisine_match(r) or bool(r.get("regional_dish")) or (combined and r.get("category_unclear", False))
-            return plan.budget_rank(r), r.get("dish_rank", NO_DISH), other, bool(args.date and not matches_slot(r))
+            if direction and (other or direction.on_the_side(r)):
+                other = max(1, direction.nearness(r))
+            budget = plan.budget_rank(r)
+            # Another cuisine within the budget does not replace the asked one a little over it.
+            return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, bool(args.date and not matches_slot(r))
 
         def gathered():
             """Everything that competes with the lists that have arrived, and the prices to compare."""
@@ -425,7 +429,7 @@ def discover(run: Run):
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -list_rank(r, shared),
-                lambda r: (0, False, False, False) if r.get("rival") else tier(r),
+                lambda r: (1, 0, 0, 0, False) if r.get("rival") else tier(r),
                 args.limit,
             )
             for r in order[: args.limit]:
