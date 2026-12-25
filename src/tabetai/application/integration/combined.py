@@ -28,7 +28,7 @@ WITH_DETAIL = {
     "courses",
     "recommendation_photos",
 }  # other providers return these with the detail page, unless `menus_apart` or `courses_apart`
-SHORT_LIST_S = 2.0
+SHORT_LIST_S = 2.5  # Ikyu needs up to 2.4 s to sort an area that nobody asked for lately
 DISH_LIST_S = 3.0  # for the pages of the asked dish alone: they are the best proof of who serves it
 ALONE_S = 5.0
 MOST_PAGES = 10  # of one provider's list, for one search

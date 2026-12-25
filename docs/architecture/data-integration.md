@@ -76,7 +76,7 @@ does not list those.
    standing on its own platform. See [Ranking](ranking.md#several-platforms).
 7. **Silence is not proof.** No course seen is not "no courses". No allergen named is
    not "safe".
-8. **The wait is bounded.** Lists have until 2 s after the start. Later ones are left out.
+8. **The wait is bounded.** Lists have until 2.5 s after the start. Later ones are left out.
 
 ## Discovery and identity
 

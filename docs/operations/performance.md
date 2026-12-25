@@ -660,6 +660,10 @@ of Hot Pepper winners. Four pages were read ahead for nothing.
 A replay of recorded pages for all ten areas compared list limits. At 2 s no list was late. At
 1.75 s one was, at 1.5 s four and at 1.25 s ten, each time with places lost, so the limit stayed.
 
+The limit is 2.5 s since 2026-12-24. Ikyu is asked for its best reviewed places, and an area that nobody
+asked for lately then took 0.9 to 2.4 s, over 2 s in two of seven. In 65 recorded searches ten lists of
+three platforms came after 2 s, six of them within 2.5 s. A search still goes on as soon as all lists are in.
+
 ### Reproduce
 
 `tools/benchmark_mixed.py` runs two source trees in turn and stops at a refusal. `--mode record`
