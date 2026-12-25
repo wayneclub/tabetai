@@ -120,7 +120,8 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     later = bool(chosen and getattr(args, "also_courses", False))
     if others:  # overlaps the text and photos below
         links = {
-            r["url"]: background.submit(others.matches, r, info, args.locale, courses=later)
+            r["url"]: selection.links.get(r["url"])
+            or background.submit(others.matches, r, info, args.locale, courses=later)
             for r, info, *_ in emitted
         }
     menus_started = time.monotonic()

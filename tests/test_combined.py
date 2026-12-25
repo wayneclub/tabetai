@@ -16,6 +16,7 @@ import test_pick_options as whole
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.application.integration.combined import OtherSources, Routed
+from tabetai.application.recommendation import enrichment
 from tabetai.domain.venue import same_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
@@ -335,6 +336,26 @@ class WholeRunTest(TestCase):
                 self.assertEqual(item["venue"]["offers"][1].get("courses"),
                                  None if item in front else [{"name":"店家特別套餐","price_jpy":3200}])
                 self.assertNotIn("店家特別套餐",str(item["courses"]))
+
+    def test_other_booking_pages_are_looked_for_before_the_final_order(self):
+        # A shop page can take longer than the short wait at the end.
+        started, asked, early = Event(), [], []
+        matches, choice = OtherSources.matches, enrichment.combined_choice
+
+        def looked(sources, row, *args, **kwargs):
+            asked.append(row["name"])
+            started.set()
+            return matches(sources, row, *args, **kwargs)
+
+        def chosen(*args, **kwargs):
+            early.append(started.wait(2))
+            return choice(*args, **kwargs)
+        with TemporaryDirectory() as tmp, patch.object(OtherSources, "matches", looked), \
+                patch.object(enrichment, "combined_choice", chosen):
+            first, _, _ = self.go(tmp, "a", self.Other([row("tablecheck", "川島", HERE)]))
+        self.assertTrue(early[0])
+        self.assertEqual(len(asked), len(set(asked)))
+        self.assertLessEqual({r["name"] for r in first["restaurants"]}, set(asked))
 
     def test_a_full_list_keeps_its_ten_and_names_the_rest(self):
         with TemporaryDirectory() as tmp:

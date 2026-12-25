@@ -125,7 +125,7 @@ def parse_access(text):
             whole = name.count("（") == name.count("）") and name.count("(") == name.count(")")
             cleaned.append(name if whole else name.strip("（）()"))
         segments.append({"route": route or None,
-                         "stations": cleaned,
+                         "stations": list(dict.fromkeys(cleaned)),
                          "exit": exit_, "walk_minutes": 1 if m.group("unit") == "秒" else max(1, int(m.group("min")))})
     if not segments:
         return None

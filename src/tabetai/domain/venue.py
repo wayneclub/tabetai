@@ -188,6 +188,13 @@ def _address_parts(address):
     )
 
 
+def phone_would_prove(a, b):
+    """Equal names near each other, where one side has not given its phone yet."""
+    if bool(_digits(a.get("telephone"))) == bool(_digits(b.get("telephone"))):
+        return False
+    return any(_names(x, y) == "equal" for x in _own_names(a) for y in _own_names(b))
+
+
 def same_place(a, b):
     """True when proven, False for conflicts, None when only possible."""
     for key in ("branch", "floor", "ward"):

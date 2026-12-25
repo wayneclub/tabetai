@@ -49,6 +49,7 @@ class Selection:
     combined_reply: object
     selection_time: float
     enrichment_elapsed: float
+    links: dict
 
 
 def enrich(run: Run, candidates: Candidates):
@@ -178,6 +179,17 @@ def enrich(run: Run, candidates: Candidates):
         return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen)
 
     shown = getattr(args, "shown_places", None) or ()
+    links = {}
+
+    def _look_elsewhere(found):
+        """Look for the likely winners' other booking pages while seats and menus load.
+
+        A shop page can take longer than the short wait at the end. A list that has
+        not arrived yet could still hold a match, so then the search waits for the end."""
+        if not run.others or chosen or "late" in run.others.report().values():
+            return
+        for r, info in [x for x in found if not x[1].get("_enrich_failed")][: plan.output_count]:
+            links[r["url"]] = background.submit(run.others.matches, r, info, args.locale)
 
     def _prefer(row):
         """Of one restaurant's pages: a confirmed seat first, then the main platform."""
@@ -203,6 +215,9 @@ def enrich(run: Run, candidates: Candidates):
             failed = {r["provider"] for r, info in read if r.get("unrated") and info.get("_enrich_failed")}
             lost = sum(r.get("unrated", False) and bool(info.get("_enrich_failed")) for r, info in read)
             read += _read_spares(lost, tried, failed)
+        if not combined and not chosen and ayce_mode == "any":
+            # By score: a page often lifts a place above the ones listed before it.
+            _look_elsewhere(sorted(read, key=lambda x: -_assess(*x)[4]))
         if args.date and not combined and not chosen:
             # Order by the seat calendars. One that is still loading counts as unconfirmed.
             deadline = time.monotonic() + SLOT_WAIT_S
@@ -307,6 +322,7 @@ def enrich(run: Run, candidates: Candidates):
             return items
 
         start_rest(enriched)
+        _look_elsewhere([item[:2] for item in enriched[: args.limit]])
         if early_photos is None and prepare_photos:
             for row, info, *_ in enriched[: args.limit]:
                 prepare_photos(card_photos(info, row.get("photo_url")))
@@ -331,5 +347,5 @@ def enrich(run: Run, candidates: Candidates):
         deferred_menus=sum(bool(item[1].get("_menus_deferred")) for item in enriched),
     )
     return Selection(
-        enriched, checked, _assess, menu_reads, combined_reply, selection_time, enrichment_elapsed
+        enriched, checked, _assess, menu_reads, combined_reply, selection_time, enrichment_elapsed, links
     )

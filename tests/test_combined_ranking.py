@@ -11,7 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tabetai.application.integration.combined import OtherSources, Routed
-from tabetai.application.recommendation import recommend
+from tabetai.application.recommendation import enrichment, recommend
 from tabetai.ports.catalog import SearchQuery
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
@@ -99,6 +99,25 @@ class CombinedRankingTest(TestCase):
             self.assertEqual(len(found), 5)
             self.assertEqual("seller" in {r["provider"] for r in found}, shown, times)
             self.assertLessEqual(seller.slot_reads, 2)
+
+    def test_a_place_read_last_is_looked_for_elsewhere_before_the_final_order(self):
+        asked, before = [], []
+        matches, distinct = OtherSources.matches, enrichment.distinct
+
+        def looked(sources, row, *args, **kwargs):
+            asked.append(row["name"])
+            return matches(sources, row, *args, **kwargs)
+
+        def ordered(items, **kwargs):
+            time.sleep(0.1)  # the searches start in other threads
+            before.append(list(asked))
+            return distinct(items, **kwargs)
+
+        rows = [main_row(i, ["19:00"]) for i in range(10)]
+        with patch.object(OtherSources, "matches", looked), patch.object(enrichment, "distinct", ordered):
+            found = self.run_with(Seller(8, ["19:00"]), rows, date=DAY, time="19:00")
+        self.assertIn(next(r["name"] for r in found if r["provider"] == "seller"), before[0])
+        self.assertEqual((len(before[0]), len(asked)), (5, len(set(asked))))
 
     def test_a_slow_calendar_does_not_hold_the_cards(self):
         rows = [main_row(i, ["19:00"]) for i in range(10)]

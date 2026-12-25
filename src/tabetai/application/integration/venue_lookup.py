@@ -1,6 +1,6 @@
 """Confirm a venue across catalogs without mixing offers or replacing source URLs."""
 
-from tabetai.domain.venue import names, related_names, same_place
+from tabetai.domain.venue import names, phone_would_prove, related_names, same_place
 
 _NAMES = ("name", "name_ja", "venue_alias", "branch")
 TRANSLATED_READS = 2
@@ -22,7 +22,7 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
             continue
         if match is False or len(possible) >= identity_limit:
             continue
-        if missing_geo_only and row.get("geo"):
+        if missing_geo_only and row.get("geo") and not (target.get("telephone") and phone_would_prove(target, row)):
             continue
         if related_names(row, target):
             possible.append(row)

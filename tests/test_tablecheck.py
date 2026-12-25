@@ -82,6 +82,19 @@ class ShopPageTest(unittest.TestCase):
         self.assertIsNone(confirmed_match(target, [row], catalog, "tw", identity_limit=1, missing_geo_only=True))
         self.assertEqual(self.asked, [])
 
+    def test_a_first_batch_reads_one_page_when_only_the_phone_can_settle_an_equal_name(self):
+        row = {"name": "見本", "url": self.URL, "geo": {"lat": 35.66, "lng": 139.72}}
+        target = {"name": "見本／ホテル東京", "geo": {"lat": 35.6607, "lng": 139.72}, "telephone": "03-0000-0000"}
+
+        def match(target, *rows):
+            catalog = self.catalog(_shop_page())
+            return confirmed_match(target, rows, catalog, "tw", identity_limit=1, missing_geo_only=True), len(self.asked)
+        found, reads = match(target, row, {**row, "url": self.URL + "2"})
+        self.assertEqual((found["url"], reads), (self.URL, 1))
+        self.assertEqual(match({**target, "telephone": "03-1111-1111"}, row), (None, 1))
+        self.assertEqual(match({**target, "telephone": None}, row), (None, 0))
+        self.assertEqual(match({**target, "geo": {"lat": 35.67, "lng": 139.72}}, row), (None, 0))
+
     def test_detail_reads_the_shop_page_in_one_request(self):
         info = self.catalog(_shop_page()).detail(self.URL, "tw")
         self.assertEqual(self.asked, ["https://www.tablecheck.com/zh-TW/sample"])
