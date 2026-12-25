@@ -27,6 +27,7 @@ from tabetai.presentation.muse.common import (
     _no_booking_text,
 )
 from tabetai.domain.awards import held, labels
+from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
 from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
 from tabetai.domain.signals import (
@@ -201,7 +202,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     # photo strip: prefer 640px images (swipe, tap for original), fill with small ones
     thumbs = _dedup_photos(restaurant_photos(info), exclude=[hero])
     _rec_name = course["name"] if course else None
-    menu_items = [(c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), None) for c in (info.get("courses") or [])[:10]]
+    _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")))
+    menu_items = [(c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), None) for c in _courses[:10]]
     menu_items += [(m["name"], m.get("price_jpy"), m.get("photo_url"), m.get("desc"), m.get("source")) for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]]
     if course and all(n != _rec_name for n, *_ in menu_items):
         _csrc = "official_menu" if any(m.get("name") == _rec_name and m.get("source") == "official_menu" for m in (info.get("menu") or [])) else None

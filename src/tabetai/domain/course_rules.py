@@ -6,7 +6,7 @@ from datetime import date
 from unicodedata import normalize
 
 from tabetai.domain.food_hours import japan_holiday
-from tabetai.domain.ranking import course_meal
+from tabetai.domain.ranking import _pick_course, course_meal
 
 # When a course names its season but no dates. Each has a month to spare: shops start early and end late.
 _SEASONS = {"春": (2, 3, 4, 5, 6), "夏": (5, 6, 7, 8, 9), "秋": (8, 9, 10, 11, 12), "冬": (11, 12, 1, 2, 3)}
@@ -60,6 +60,17 @@ def exclusion(plan, day, clock, people):
         if meal in ("lunch", "dinner") and meal != ("lunch" if clock < "16:00" else "dinner"):
             return "meal"
     return None
+
+
+def pick_course(courses, meal, budget, day, clock, people, **avoiding):
+    """The course that says what this visit costs. A course sold for other visits says nothing about it."""
+    open_to_us = [c for c in courses if not exclusion(c, day, clock, people)]
+    return _pick_course(open_to_us, meal, budget, **avoiding)
+
+
+def shown_courses(courses, day, clock, people):
+    """The courses this visit can book, or all of them when none fits."""
+    return [c for c in courses if not exclusion(c, day, clock, people)] or list(courses)
 
 
 def eligible_plans(plans, day, clock, people):

@@ -9,6 +9,7 @@ from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
                                     _avoid_info, _avoid_list, _avoid_words, _no_raw, _pref_list, _pref_matches,
                                     _raw_info, _word_hit)
+from tabetai.domain.venue import names
 from tabetai.localization.i18n import GLOSSARY
 from tabetai.storage.food_catalog import dish_names, drink_names, ingredient_names
 
@@ -317,8 +318,13 @@ _MIXED = ("焼肉", "燒肉", "焼き肉", "yakiniku", "しゃぶ", "涮涮")
 
 
 def built_around(row, args):
-    """True only when every label names food the user cannot or will not eat."""
+    """True when every label, or the name and the first label, is food the user cannot or will not eat."""
     labels = _genre_tokens(row)
     excluded = [_avoid_words(key)[0] for key in dict.fromkeys(_allergy_list(args) + _avoid_list(args))]
-    return bool(labels and excluded) and all(
-        not _word_hit([label], _MIXED) and any(_word_hit([label], words) for words in excluded) for label in labels)
+
+    def refused(text):
+        return not _word_hit([text], _MIXED) and any(_word_hit([text], words) for words in excluded)
+
+    if not labels or not excluded:
+        return False
+    return all(map(refused, labels)) or refused(labels[0]) and any(map(refused, names(row)))

@@ -1,6 +1,7 @@
 """Restaurant evidence for diet."""
 import re
 
+from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
 from .text import _info_blob, _word_hit
@@ -161,7 +162,8 @@ def _no_raw_booking_note_ja(args):
 # key: (English label, Japanese label, focus words (name/cuisine), contains words (menu/courses))
 _AVOID_FOODS = {
  "beef": ("beef", "牛肉", ("焼肉", "燒肉", "焼き肉", "yakiniku", "ステーキ", "牛排", "牛タン", "牛舌", "和牛", "すき焼", "壽喜燒", "しゃぶしゃぶ"),
-          ("牛肉", "和牛", "牛タン", "牛舌", "牛排", "ステーキ", "beef", "wagyu", "牛丼", "ローストビーフ", "牛すじ", "牛雜")),
+          ("牛肉", "和牛", "牛タン", "牛たん", "牛舌", "牛排", "ステーキ", "beef", "wagyu", "牛丼", "ローストビーフ", "牛すじ",
+           "牛筋", "牛雜", "牛雑", "牛腸", "牛もつ", "もつ鍋", "牛カツ", "牛かつ", "すき焼", "壽喜燒", "ハンバーグ", "漢堡排")),
  "lamb": ("lamb", "羊肉", ("ジンギスカン", "成吉思汗", "羊肉", "ラム", "羊排", "lamb", "mutton"),
           ("羊肉", "ラム", "羊排", "ジンギスカン", "成吉思汗", "lamb", "mutton", "マトン")),
  "pork": ("pork", "豚肉", ("豚骨", "とんかつ", "豬排", "豚しゃぶ", "豚肉", "チャーシュー", "叉燒", "pork"),
@@ -173,6 +175,24 @@ _AVOID_FOODS = {
  "shrimp": ("shrimp", "えび", ("海老", "えび", "エビ", "蝦", "shrimp"),
             ("海老", "えび", "エビ", "蝦", "shrimp", "prawn", "車海老", "甘えび", "桜えび", "伊勢海老")),
 }
+
+# Cuisines built around the food, so every name a provider prints for them counts.
+_BUILT_AROUND = {
+    "beef": ("yakiniku", "gyutan", "churrasco", "steak", "shabu", "sukiyaki", "motsunabe", "horumon", "hamburg_steak", "hamburger"),
+    "lamb": ("jingisukan",),
+    "pork": ("tonkatsu", "gyoza"),
+    "fish": ("sushi", "conveyor_sushi", "seafood", "sashimi", "kaisendon", "unagi", "anago", "fugu"),
+    "chicken": ("yakitori", "karaage", "mizutaki"),
+}
+_ALSO_NAMED = {"beef": ("牛雜", "牛雑", "牛腸", "牛カツ", "牛かつ", "牛丼", "牛肉", "內臟"), "chicken": ("雞翅", "手羽先", "雞肉"), "fish": ("鰻魚",)}
+for _food, _cuisines in _BUILT_AROUND.items():
+    _label, _label_ja, _focus, _contains = _AVOID_FOODS[_food]
+    # A short Latin word hides inside others: "eel" in "feel".
+    _names = [w for c in _cuisines for w in CUISINES[c] if not (w.isascii() and len(w) < 5)]
+    _AVOID_FOODS[_food] = (_label, _label_ja, tuple(dict.fromkeys((*_focus, *_ALSO_NAMED.get(_food, ()), *_names))), _contains)
+    if _food in _ALLERGENS:  # the same kitchens are a risk to someone allergic to it
+        *_known, _kitchens = _ALLERGENS[_food]
+        _ALLERGENS[_food] = (*_known, tuple(dict.fromkeys((*(_kitchens or ()), *_AVOID_FOODS[_food][2]))))
 
 
 _AVOID_ALIASES = {"牛": "beef", "牛肉": "beef", "beef": "beef", "wagyu": "beef",

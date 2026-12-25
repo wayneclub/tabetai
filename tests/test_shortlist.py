@@ -31,6 +31,8 @@ def overview_review(number):
 
 class ShortlistTest(unittest.TestCase):
     def run_pipeline(self, *, sparse=False, prefer=None, filtered=False, dated=False, local=False, minimum=None):
+        meal = "dinner" if dated else "lunch"
+
         class Catalog:
             def __init__(self):
                 self.queries, self.short_calls, self.full_calls = [], [], []
@@ -57,7 +59,7 @@ class ShortlistTest(unittest.TestCase):
                 return self.search(query), query.start_page < 3
 
             def material(self):
-                return {"courses": [{"name": "vegetarian Lunch course", "meal": "lunch", "price_jpy": 5000}],
+                return {"courses": [{"name": f"vegetarian {meal.title()} course", "meal": meal, "price_jpy": 5000}],
                         "reviews_recent": [{"rating": 4.0, "excerpt": "Sample review"}] * 3,
                         "hero_photo_url": "https://tblg.k-img.com/0.jpg",
                         "hero_photo_urls": [f"https://tblg.k-img.com/{i}.jpg" for i in range(6)],

@@ -15,7 +15,7 @@ from tabetai.domain.values import budget_low, join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
-from tabetai.providers.adapters.hotpepper_terms import terms
+from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.places import locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
 from tabetai.providers.transport import browser_http

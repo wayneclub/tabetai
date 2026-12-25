@@ -9,6 +9,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.awards import held, labels
+from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
     _bayes_rating,
@@ -185,7 +186,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                         "all_you_can_eat": _is_ayce(c.get("name"), c.get("summary")),
                         "ayce": _ayce_info(c.get("name"), c.get("summary")),
                     }
-                    for c in (info.get("courses") or [])[:10]
+                    for c in shown_courses(
+                        info.get("courses") or [], args.date, getattr(args, "time", None), args.people)[:10]
                 ],
                 "lunch_menu": [
                     {"name": m.get("name"), "price_jpy": m.get("price_jpy")}

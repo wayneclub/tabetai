@@ -8,10 +8,10 @@ from typing import Callable
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import combined_choice, needs_check, screen
 from tabetai.application.integration.combined import distinct
+from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.discovery_rank import diversify
 from tabetai.domain.ranking import (
     _meal_budget_low,
-    _pick_course,
     _pick_menu_fallback,
     _score,
 )
@@ -142,6 +142,8 @@ def enrich(run: Run, candidates: Candidates):
         return _read_candidates(spare)
 
     def _assess(r, info):
+        if info.get("courses"):  # what this visit can book comes first, wherever the list is cut
+            info["courses"] = sorted(info["courses"], key=lambda c: bool(exclusion(c, *plan.visit)))
         _courses = info.get("courses") or []
         if ayce_mode == "only":
             _ac = [c for c in _courses if _ayce_info(c.get("name"), c.get("summary"))["food"]]
@@ -149,7 +151,9 @@ def enrich(run: Run, candidates: Candidates):
         elif ayce_mode == "exclude":
             _nc = [c for c in _courses if not _ayce_info(c.get("name"), c.get("summary"))["food"]]
             _courses = _nc or _courses
-        course = _pick_course(_courses, meal, args.budget, no_raw=_no_raw(args), avoid=_avoid_list(args))
+        course = pick_course(
+            _courses, meal, args.budget, *plan.visit, no_raw=_no_raw(args), avoid=_avoid_list(args)
+        )
         if not course:  # no online course: menu-set fallback, handled for the user
             course = _pick_menu_fallback(
                 info,
@@ -213,7 +217,7 @@ def enrich(run: Run, candidates: Candidates):
         for r in spare:
             reader.start(r)
 
-    _want = plan.target_count
+    _want = plan.output_count  # the pool is in list order, so later pages seldom win a card
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
     for _bs in _batch_starts:

@@ -206,6 +206,9 @@ def discover(run: Run):
                 "places again as new.",
             }
             raise error
+    if not args.genre and not getattr(args, "dish", None):
+        # Other platforms leave these out as well. A cuisine the user named, or an empty list, says otherwise.
+        pool_all = [r for r in pool_all if not built_around(r, args)] or pool_all
     if selector and not direction:
         raise ValueError(
             "Host selection requires flexible discovery in a known area without menu constraints or backups"
@@ -229,6 +232,7 @@ def discover(run: Run):
                     pages=search_pages,
                     limit=20 * search_pages,
                     locale=args.locale,
+                    ayce_food=ayce_mode == "only",
                 ),
                 args.limit,
             )
@@ -242,7 +246,9 @@ def discover(run: Run):
                 seen.add(key)
         if extra:
             _landmark = {**_landmark, "widened_to": parent}
-    if ayce_mode == "only":
+    if ayce_mode == "only" and getattr(catalog, "filters_ayce", False):
+        pool_all = [{**row, "_ayce_candidate": True} for row in pool_all]
+    if ayce_mode == "only" and sum(bool(r.get("_ayce_candidate")) and cuisine_match(r) for r in pool_all) < target_count:
         # food-AYCE places are a minority: widen with a 食べ放題 keyword
         # search in the same area/genre so the hard filter can fill ranks
         try:

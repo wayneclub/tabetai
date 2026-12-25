@@ -4,7 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
 
-from tabetai.domain.ranking import _meal_service, _pick_course, _usual_price
+from tabetai.domain.course_rules import pick_course
+from tabetai.domain.ranking import _meal_service, _usual_price
 from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_list
 from tabetai.ports.catalog import Catalog, SearchQuery
 
@@ -19,6 +20,7 @@ class RecommendationPlan:
     output_count: int
     target_count: int
     candidate_count: int
+    visit: tuple = (None, None, None)  # day, time and party size
 
     def discovery_query(self, args, catalog):
         """Keep broad discovery for catalogs that apply preferences during ranking."""
@@ -32,6 +34,7 @@ class RecommendationPlan:
             people=args.people,
             locale=args.locale,
             sort="rating" if self.shortlist else None,
+            ayce_food=getattr(args, "ayce", None) == "only",  # a condition, so every provider gets it
         )
         if not getattr(catalog, "accepts_preferences", False):
             return query
@@ -44,7 +47,6 @@ class RecommendationPlan:
             non_smoking=True if "non_smoking" in prefs else None,
             counter="counter" in prefs,
             kid_friendly="child_friendly" in prefs,
-            ayce_food=getattr(args, "ayce", None) == "only",
             scene="date" if "date" in prefs else "anniversary" if "celebration" in prefs else None,
         )
 
@@ -72,7 +74,7 @@ class RecommendationPlan:
         return (
             not self.menu_required
             and _meal_service(row, info) in ("only_lunch", "both")
-            and bool(_pick_course(info.get("courses") or [], self.meal, self.budget))
+            and bool(pick_course(info.get("courses") or [], self.meal, self.budget, *self.visit))
         )
 
 
@@ -107,6 +109,7 @@ def plan_recommendation(args, catalog):
         else output
         if shortlist
         else args.limit + 5,
+        visit=tuple(getattr(args, key, None) for key in ("date", "time", "people")),
     )
 
 

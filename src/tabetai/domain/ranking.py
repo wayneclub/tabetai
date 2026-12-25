@@ -269,10 +269,16 @@ def _score(r, args, price=None, ctx=None, info=None):
     return round(100 * sum(SCORE_WEIGHTS[k] * parts[k] for k in SCORE_WEIGHTS), 1)
 
 
-_DRINK_ONLY_WORDS = ("飲み放題", "無限暢飲", "飲料暢飲", "ドリンクバー", "drink bar")
-_FOOD_COURSE_WORDS = ("套餐", "コース", "セット", "燒肉", "焼肉", "料理", "宴會", "宴会",
-                      "品", "道菜", "食べ放題", "吃到飽", "おまかせ", "壽司", "寿司")
-_SEAT_ONLY_WORDS = ("僅訂位", "僅限座位", "席のみ", "座席のみ", "seat only")
+_DRINK_ONLY_WORDS = ("飲み放題", "暢飲", "喝到飽", "ドリンクバー", "drink bar")
+_FOOD_COURSE = re.compile(
+    r"套餐|コース|セット|燒肉|焼肉|料理|宴會|宴会|道菜|食べ放題|食べ飲み放題|飲み食べ放題|吃到飽|吃喝|おまかせ|壽司|寿司|\d+\s*(?:品|道)")
+# Food is ordered separately, unless the plan also names a number of dishes.
+_SINGLE_ITEMS = re.compile(r"単品|單品|单品|單點|a la carte", re.I)
+_ENGLISH_DRINKS = re.compile(r"all[ -]you[ -]can[ -]drink", re.I)
+_DISHES = re.compile(r"食べ放題|吃到飽|吃喝|\d+\s*(?:品|道)|all[ -]you[ -]can[ -]eat|\d+ dishes", re.I)
+# "Beef hot pot with free drinks" names its food in words no list can hold.
+_WITH_DRINKS = re.compile(r"(?:附|含(?!む)|[+＋]).{0,14}(?:暢飲|飲み放題|喝到飽)|(?:暢飲|飲み放題)(?:付|附)")
+_SEAT_ONLY = re.compile(r"僅訂位|席のみ|seat only|僅限?(?:於)?(?:預約|預訂)?座位", re.I)
 
 
 def _is_drink_or_seat_only(name):
@@ -280,13 +286,14 @@ def _is_drink_or_seat_only(name):
     not a recommended course: picking the cheapest one (e.g. ¥1,470 drink
     plan) misstates the price and inflates the value score."""
     n = name or ""
-    if any(w in n for w in _SEAT_ONLY_WORDS):
+    if _SEAT_ONLY.search(n):
         return True
-    if not any(w in n for w in _DRINK_ONLY_WORDS):
+    single = _SINGLE_ITEMS.search(n)
+    if not any(w in n for w in _DRINK_ONLY_WORDS) and not (single and _ENGLISH_DRINKS.search(n)):
         return False
-    if "単品" in n:  # food is ordered separately, unless the plan names it
-        return not re.search(r"食べ放題|吃到飽|\d+\s*品", n)
-    return not any(w in n for w in _FOOD_COURSE_WORDS)
+    if single:
+        return not _DISHES.search(n)
+    return not _FOOD_COURSE.search(n) and not _WITH_DRINKS.search(n)
 
 
 def course_meal(name):
@@ -299,14 +306,11 @@ def course_meal(name):
 
 def _pick_course(courses, meal, budget, no_raw=False, avoid=()):
     pool = [c for c in courses if (c.get("price_jpy") or 0) >= 1000]  # under 1000 is usually a deposit/placeholder course
-    food_pool = [c for c in pool if not _is_drink_or_seat_only(c.get("name"))]
-    if food_pool:
-        pool = food_pool
+    pool = [c for c in pool if not _is_drink_or_seat_only(c.get("name"))]
     # Prefer set/course-like entries over a single dish listed as a course
     # (e.g. a ¥2,500 beef rice bowl beating the ¥5,000 yakiniku set on price
     # alone misstates what booking there costs).
-    set_pool = [c for c in pool if any(w in (c.get("name") or "")
-                                       for w in _FOOD_COURSE_WORDS)]
+    set_pool = [c for c in pool if _FOOD_COURSE.search(c.get("name") or "")]
     if set_pool:
         pool = set_pool
     meal_pool = [c for c in pool if c.get("meal") in (meal, None)] or pool

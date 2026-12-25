@@ -13,6 +13,7 @@ from tabetai.domain.awards import latest
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _online_booking
+from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
 
@@ -152,6 +153,8 @@ def _search_filters(args):
             params["svt"] = args.vacancy_time.replace(":", "")
         if getattr(args, "people", None):
             params["svps"] = str(args.people)
+    if getattr(args, "ayce_food", False):
+        params["ChkTabehoudai"] = "1"
     return apath, params
 
 
@@ -339,6 +342,19 @@ def _rst_base(url, locale):
         url = url.replace("tabelog.com/", f"tabelog.com/{locale}/", 1)
     return url.rstrip("/") + "/"
 
+def _course_limits(name, rule):
+    """The limits in a title, then the page's own "人數 2 - 10 可利用時間段 17:00 - 22:00", which wins."""
+    limits, rule = terms(name), rule or ""
+    if hours := re.search(r"(\d{1,2}:\d\d)\s*-\s*(\d{1,2}:\d\d)", rule):
+        limits.update(start_time=hours[1].zfill(5), end_time=hours[2].zfill(5))
+        rule = rule[: hours.start()]
+    if party := re.search(r"(\d+)\s*(?:-\s*(\d+))?", rule):
+        limits["min_people"] = int(party[1])
+        if party[2]:
+            limits["max_people"] = int(party[2])
+    return limits
+
+
 def parse_courses(page):
     out = []
     # Text-only courses have no image block. Split on the course container,
@@ -356,6 +372,7 @@ def parse_courses(page):
         if not title:
             continue
         t = clean(title.group(1))
+        rule = clean(rule.group(1))[:300] if rule else None
         out.append({
             "name": t,
             "meal": course_meal(t),
@@ -363,7 +380,8 @@ def parse_courses(page):
             "url": link.group(1) if link else None,
             "photo_url": img.group(1) if img else None,
             "summary": clean(summary.group(1))[:300] if summary else None,
-            "rule": clean(rule.group(1))[:300] if rule else None,
+            "rule": rule,
+            **_course_limits(t, rule),
         })
     return out
 
@@ -676,6 +694,7 @@ class TabelogCatalog:
 
     # Lists show a translated name only (博多站前通店). The page adds the original one.
     list_names_inexact = True
+    filters_ayce = True  # `ayce_food` lists only places marked 食べ放題
     search_matches_names = True  # only shops whose name or text has the word
 
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):

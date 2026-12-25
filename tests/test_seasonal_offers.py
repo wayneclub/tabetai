@@ -11,7 +11,7 @@ from tabetai.domain.venue import same_place
 from tabetai.domain.venue_data import combine
 from tabetai.providers.adapters import ikyu
 from tabetai.providers.adapters.hotpepper import parse_web_detail
-from tabetai.providers.adapters.hotpepper_terms import terms
+from tabetai.providers.adapters.course_terms import terms
 
 FRIDAY, WEDNESDAY, HOLIDAY = "2027-01-15", "2027-01-13", "2027-01-01"  # all in January
 
