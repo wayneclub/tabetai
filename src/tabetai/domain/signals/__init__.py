@@ -16,6 +16,7 @@ from .diet import _no_raw as _no_raw
 from .diet import _no_raw_booking_note_ja as _no_raw_booking_note_ja
 from .diet import _raw_info as _raw_info
 from .diet import _raw_penalty as _raw_penalty
+from .diet import plan_fit as plan_fit
 from .offers import _ayce_info as _ayce_info
 from .offers import _ayce_offer as _ayce_offer
 from .offers import _ayce_pill as _ayce_pill

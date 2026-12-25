@@ -17,6 +17,7 @@ from tabetai.domain.ranking import (
 )
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.signals import (
+    _allergy_list,
     _avoid_info,
     _avoid_list,
     _ayce_info,
@@ -29,7 +30,7 @@ from tabetai.domain.signals import (
     _pref_matches,
     _raw_penalty,
 )
-from tabetai.domain.values import card_photos
+from tabetai.domain.values import budget_low, card_photos
 from tabetai.localization.i18n import _lang
 
 from .candidates import Candidates
@@ -151,17 +152,21 @@ def enrich(run: Run, candidates: Candidates):
         elif ayce_mode == "exclude":
             _nc = [c for c in _courses if not _ayce_info(c.get("name"), c.get("summary"))["food"]]
             _courses = _nc or _courses
-        course = pick_course(
-            _courses, meal, args.budget, *plan.visit, no_raw=_no_raw(args), avoid=_avoid_list(args)
-        )
+        eats = {
+            "allergy": _allergy_list(args),
+            "avoid": _avoid_list(args),
+            "no_raw": _no_raw(args),
+            "vegetarian": "vegetarian" in prefs,
+        }
+        usual = budget_low(r.get(f"budget_{meal}"))
+        course = pick_course(_courses, meal, args.budget, *plan.visit, usual=usual, **eats)
         if not course:  # no online course: menu-set fallback, handled for the user
             course = _pick_menu_fallback(
                 info,
                 meal,
                 args.budget,
                 _meal_budget_low(r, meal),
-                no_raw=_no_raw(args),
-                avoid=_avoid_list(args),
+                **eats,
             )
         price = (course.get("price_jpy") if course else None) or _meal_budget_low(r, meal)
         # a menu-fallback price is an a-la-carte price (e.g. sirloin at 14,300 yen)

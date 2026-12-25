@@ -35,6 +35,7 @@ from tabetai.domain.signals import (
     _allergy_list,
     _allergy_warnings,
     _avoid_info,
+    plan_fit,
     _avoid_list,
     _child_warning,
     _house_rules,
@@ -118,16 +119,25 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _rules = _house_rules(info, course)
     _allergies = _allergy_list(args)
     _allergy_warns = _allergy_warnings(info, course, _allergies)
+    # A warning about the place reads as one about the plan above it, so say when the plan itself names none.
+    _plan_text = " ".join(filter(None, ((course or {}).get(k) for k in ("name", "summary", "summary_original"))))
+    _unlisted = lambda label: _t(args, "plan_unlisted", food=label)  # noqa: E731
     for _aw in _allergy_warns:
-        note_parts.append(_t(args, "allergy_seafood" if _aw["level"] == "category" else "allergy_warn", food=_food_label(args, _aw["allergen"], _aw["label"])))
+        _label = _food_label(args, _aw["allergen"], _aw["label"])
+        note_parts.append(_t(args, "allergy_seafood" if _aw["level"] == "category" else "allergy_warn", food=_label))
+        if _plan_text and plan_fit(_plan_text, allergy=[_aw["allergen"]]) is not None:
+            note_parts.append(_unlisted(_label))
     if _no_raw(args):
         _ri = _raw_info(r, info, course)
         if _ri["level"] == "primary": note_parts.append(_t(args, "raw_warn"))
         elif _ri["level"] == "present": note_parts.append(_t(args, "raw_present"))
     _avoid_warns = _avoid_info(r, info, course, _avoid_list(args))
     for _vw in _avoid_warns:
-        if _vw["level"] == "primary": note_parts.append(_t(args, "avoid_warn", food=_food_label(args, _vw["food"], _vw["label"])))
-        elif _vw["level"] == "present": note_parts.append(_t(args, "avoid_present", food=_food_label(args, _vw["food"], _vw["label"])))
+        if _vw["level"] == "none": continue
+        _label = _food_label(args, _vw["food"], _vw["label"])
+        if _vw["level"] == "primary": note_parts.append(_t(args, "avoid_warn", food=_label))
+        if _plan_text and plan_fit(_plan_text, avoid=[_vw["food"]]) is not None: note_parts.append(_unlisted(_label))
+        elif _vw["level"] == "present": note_parts.append(_t(args, "avoid_present", food=_label))
     _svc_charge = _service_charge(info, course)
     if _svc_charge["has_service_charge"]:
         note_parts.append(_service_charge_note(args, _svc_charge))

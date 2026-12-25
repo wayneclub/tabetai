@@ -5,7 +5,7 @@ import re
 from tabetai.domain.awards import held, points
 from tabetai.domain.labels import traditional
 from tabetai.domain.values import budget_low
-from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _avoid_course_hit
+from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, plan_fit
 
 
 # ---------- recommend (fixed pipeline: search -> rank -> cards, saves agent tokens) ----------
@@ -304,31 +304,38 @@ def course_meal(name):
     return None if bool(lunch) == bool(dinner) else "lunch" if lunch else "dinner"
 
 
-def _pick_course(courses, meal, budget, no_raw=False, avoid=()):
+def _plan_text(item):
+    return " ".join(filter(None, (item.get(key) for key in ("name", "summary", "summary_original", "desc"))))
+
+
+def _pick_course(courses, meal, budget, usual=None, **needs):
+    """The course to recommend: one the user can eat, near what a visit usually costs. None when no course suits.
+
+    The cheapest one is often a short or side offer, so it says little about the place."""
     pool = [c for c in courses if (c.get("price_jpy") or 0) >= 1000]  # under 1000 is usually a deposit/placeholder course
     pool = [c for c in pool if not _is_drink_or_seat_only(c.get("name"))]
+    pool = [c for c in pool if c.get("meal") in (meal, None)] or pool
+    fits = [(fit, c) for c in pool if (fit := plan_fit(_plan_text(c), **needs)) is not None]
+    if not fits:
+        return None
+    best = min(fit for fit, _ in fits)
+    pool = [c for fit, c in fits if fit == best]
     # Prefer set/course-like entries over a single dish listed as a course
     # (e.g. a ¥2,500 beef rice bowl beating the ¥5,000 yakiniku set on price
     # alone misstates what booking there costs).
-    set_pool = [c for c in pool if _FOOD_COURSE.search(c.get("name") or "")]
-    if set_pool:
-        pool = set_pool
-    meal_pool = [c for c in pool if c.get("meal") in (meal, None)] or pool
-    if not meal_pool: return None
-    within = [c for c in meal_pool if budget and c["price_jpy"] <= budget]
-    cand = within or meal_pool
-    if no_raw or avoid:  # cooked / avoided-ingredient-free courses first: raw or avoided courses rank last
-        def _raw_key(c):
-            t = (c.get("name") or "") + (c.get("summary") or "")
-            raw = any(w in t for w in _RAW_WORDS + _RAW_PRIMARY_WORDS)
-            cooked = any(w in t for w in _COOKED_WORDS)
-            av = _avoid_course_hit(t, avoid)
-            return (1 if av else 0, 1 if no_raw and raw and not cooked else 0, c["price_jpy"])
-        return min(cand, key=_raw_key)
-    return min(cand, key=lambda c: c["price_jpy"])
+    pool = [c for c in pool if _FOOD_COURSE.search(c.get("name") or "")] or pool
+    within = [c for c in pool if budget and c["price_jpy"] <= budget]
+    if budget and not within:
+        return min(pool, key=lambda c: c["price_jpy"])
+    pool = sorted(within or pool, key=lambda c: c["price_jpy"])
+    target = usual or pool[(len(pool) - 1) // 2]["price_jpy"]
+    return min(pool, key=lambda c: abs(c["price_jpy"] - target))
 
 
-def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, avoid=()):
+_SHARED_PLATE = re.compile(r"拼盤|拼盘|盛り?合|盛合|platter|assort|(?:每|per |/)\s*100\s*(?:g|克|公克)|100\s*(?:g|克|グラム)(?:あたり|当たり)", re.I)
+
+
+def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, **needs):
     """Menu fallback when there are no online courses: pick the set-like item
     closest to the budget/meal, tag source=menu_fallback, and label the card
     "menu set, confirm at booking". Never show a "check the original page"
@@ -340,15 +347,18 @@ def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, avoid=
             n = (m.get("name") or "").strip()
             if not n or n in seen or any(j in n for j in junk): continue
             seen.add(n); cands.append((src, m))
+    cands = [(src, m) for src, m in cands if plan_fit(_plan_text(m), no_raw=no_raw, **needs) is not None]
     if not cands: return None
     priced = [(src, m) for src, m in cands if (m.get("price_jpy") or 0) >= 1000]
     # No set-like item at a course-like price (e.g. a yakitori menu of ¥300
     # skewers): return None so the Recommended box is omitted (empty-section
     # rule) instead of presenting a single skewer as the plan and inflating
     # the value score with its price.
-    if not priced: return None
-    pool = priced
     set_words = ("套餐", "コース", "セット", "course", "set", "ランチ", "午餐", "ディナー", "晚餐", "おまかせ", "廚師推薦")
+    # One dish stands for the meal only when it is no shared plate and costs a fair part of the usual spend.
+    pool = [(src, m) for src, m in priced if any(w in m["name"].lower() for w in (*set_words, "定食", "御膳"))
+            or not _SHARED_PLATE.search(m["name"]) and m["price_jpy"] >= (ref_price or 0) / 2]
+    if not pool: return None
     meal_words = {"lunch": ("午餐", "ランチ", "lunch"), "dinner": ("晚餐", "ディナー", "dinner")}
     other = "dinner" if meal == "lunch" else "lunch"
     target = budget or ref_price
@@ -363,8 +373,6 @@ def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, avoid=
         if no_raw:  # cooked first: raw items heavily penalized, cooked items bonused
             if any(w in n for w in _RAW_WORDS + _RAW_PRIMARY_WORDS): score += 60
             if any(w in n for w in _COOKED_WORDS): score -= 20
-        if avoid and _avoid_course_hit(m["name"] + " " + (m.get("desc") or ""), avoid):
-            score += 80  # avoided-ingredient items heavily penalized; pick a set without it
         if src == "lunch" and meal == "lunch": score -= 10
         if target and price:
             score += abs(price - target) / target * 50

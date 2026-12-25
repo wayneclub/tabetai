@@ -87,6 +87,7 @@ class MuseContractTest(unittest.TestCase):
             for expected in (False, True):
                 with patch.object(tabelog, "search", return_value={"results": rows}), \
                         patch.object(sys, "argv", [str(CLI), "waitlist", "--file", state, "check"]), \
+                        patch("tabetai.providers.adapters.booking._get", side_effect=OSError), \
                         patch("builtins.print") as printed:
                     cli.main()
                 payload = json.loads(printed.call_args.args[0])
@@ -101,7 +102,8 @@ class MuseContractTest(unittest.TestCase):
                 self.assertNotIn("never booked automatically", payload["note"])
                 rows[1]["available_times"] = ["19:00"]
 
-    def test_vacancy_matches_restaurant_by_id(self):
+    @patch.object(tabelog.TabelogCatalog, "availability_slots", return_value=[])
+    def test_vacancy_matches_restaurant_by_id(self, _):
         from argparse import Namespace
         args = Namespace(name="Sample", url="https://tabelog.com/en/tokyo/A1301/A130101/12345678/",
                          id=None, area=None, date="2027-01-05", time="12:00", people=2, locale="en")

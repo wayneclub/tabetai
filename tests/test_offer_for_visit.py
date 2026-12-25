@@ -122,7 +122,7 @@ class MealPlanTest(unittest.TestCase):
         ]
         self.assertEqual(pick_course(courses, "dinner", None, THURSDAY, "18:30", 4)["price_jpy"], 3300)
         self.assertEqual(pick_course(courses, "dinner", None, THURSDAY, "18:30", 12)["price_jpy"], 2750)
-        self.assertEqual(pick_course(courses, "dinner", None, None, None, None)["price_jpy"], 2000)
+        self.assertEqual(pick_course(courses, "dinner", None, None, None, None, usual=2000)["price_jpy"], 2000)
 
     def test_the_card_lists_what_this_visit_can_book(self):
         late, dinner = {"name": "21時～限定", "start_time": "21:00"}, {"name": "套餐"}

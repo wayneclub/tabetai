@@ -86,10 +86,11 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 - The program warns about an allergy but does not remove the restaurant. Tell the user about
   every `direct` warning before the options. If `pick` has one, pick the next
   place without one. Book it only if the user insists after the warning.
+- The recommended plan never names refused food.
 - `category` means a likely risk, such as a seafood place and a shrimp allergy.
 - "Not detected" never means safe. Stocks, sauces and shared kitchens are invisible.
-- The options combine. If the user insists on a place anyway, respect it and point out alternatives.
-- Vegetarian: `--prefer-vegetarian`. No match does not mean there is none.
+- The options combine. If the user insists on a place, respect it and point out alternatives.
+- Vegetarian: `--prefer-vegetarian`. No match is not proof.
 
 ### Dietary memory
 

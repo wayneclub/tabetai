@@ -4,6 +4,7 @@ import re
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
+from .preferences import _VEG_WORDS
 from .text import _info_blob, _word_hit
 
 # Allergy warnings: if the user is allergic to shrimp, a seafood restaurant
@@ -254,6 +255,27 @@ def _avoid_course_hit(text, avoid):
     """Whether course/menu text contains an avoided ingredient (course picking)."""
     t = (text or "").lower()
     return any(w.lower() in t for key in (avoid or ()) for w in _avoid_words(key)[1])
+
+
+_MEATS = ("beef", "pork", "chicken", "lamb", "fish", "shrimp", "crab", "shellfish")
+
+
+def plan_fit(text, allergy=(), avoid=(), no_raw=False, vegetarian=False):
+    """How well a plan suits what the user eats: 0 best, None when its own text names refused food.
+
+    Text that names nothing refused proves nothing, so the card still asks the user to check."""
+    if _avoid_course_hit(text, avoid) or _avoid_course_hit(text, allergy):
+        return None
+    if any(key in _ALLERGENS and _word_hit([text], _ALLERGENS[key][2]) for key in allergy):
+        return None
+    worse = 0
+    if no_raw and _word_hit([text], _RAW_WORDS + _RAW_PRIMARY_WORDS):
+        if not _word_hit([text], _COOKED_WORDS):
+            return None
+        worse += 1
+    if vegetarian and not _word_hit([text], _VEG_WORDS):
+        worse += 2 if _avoid_course_hit(text, _MEATS) or "肉" in text else 1
+    return worse
 
 
 def _avoid_info(r, info, course, avoid):

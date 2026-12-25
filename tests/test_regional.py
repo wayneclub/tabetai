@@ -133,7 +133,8 @@ class RegionalTest(TestCase):
                                  lambda r: r["reviews"] >= 80), rows[:3] + [small, extra])
 
     def test_dated_request_keeps_three_query_budget(self):
-        self.pipeline(date="2027-01-08", time="12:00")
+        with patch.object(tabelog.TabelogCatalog, "availability_slots", return_value=[]):
+            self.pipeline(date="2027-01-08", time="12:00")
         self.assertCountEqual([(q.genre, q.vacancy_date) for q in self.queries],
                               [("yakiniku", "2027-01-08"), ("yakiniku", None), (None, "2027-01-08")])
 
