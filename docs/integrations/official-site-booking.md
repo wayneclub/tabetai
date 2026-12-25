@@ -1,7 +1,8 @@
 # Official-site booking plan
 
-Status: proposal. Nothing here is built. Facts under "What was checked" were read on
-2026-12-23 with Jojoen (叙々苑) as the example. No form was filled in or submitted.
+Status: stages 1 to 3 are built as `official-check`, for the systems below. The user submits the form;
+stages 4 and 5 are not built. Facts under "What was checked" were read on 2026-12-23 with Jojoen
+(叙々苑) as the example. No form was submitted.
 
 ## Need
 
@@ -64,6 +65,24 @@ Two traps:
 - Whether Tabelog's official link is present for each Jojoen branch, and where it points.
 - Whether the Muse browser can open and complete the page.
 
+## Which systems restaurants use
+
+On 2026-12-24, 160 of the 477 official sites on saved Tabelog pages were read, three pages each at
+most. 145 answered.
+
+| System | Sites | What `official-check` does |
+| --- | --- | --- |
+| TableCheck | 22 | Seats, with the existing reader |
+| Hot Pepper | 14 | Seats, with the existing reader |
+| EBICA and its twin Resty | 6 | Seats. One data format; pages under `search`, `vacant` and `plan_search`. Only `search` fills in date and time from the link |
+| OMAKASE | 6 | Link only. `robots.txt` closes its booking pages |
+| Toreta | 4 | Proves the branch, then link only. Its new pages hold a table while the visitor chooses |
+| AutoReserve | 3 | Link only |
+| res-reserve | 3 | Link only. It refuses programs (403) |
+| Ikyu, Gurunavi, OpenTable | 1 or 2 each | Seats for Ikyu, link only for the others |
+
+Tabelog itself was linked by 18. It was checked before this step. Most of the other sites had no booking link.
+
 ## Access
 
 | Source | Rule found | Consequence |
@@ -74,7 +93,7 @@ Two traps:
 
 No official connector or public API was found for Resty, EPARK or EBICA. EBICA has partner APIs.
 
-Until the owner decides otherwise:
+The owner accepted this risk on 2026-12-24, within these limits:
 
 - Read seats only for a restaurant the user picked. Never for a list, in `prewarm`, or as a
   source in combined search.
@@ -109,13 +128,18 @@ another platform only has a different time, show both and let the user choose.
 
 Input: `official_url` from the Tabelog detail page, which is already parsed.
 
-1. Read that page and look for links to a known booking system.
+1. Read that page and look for links to a known booking system, in script text too.
 2. None found: follow at most two links on the same site that look like reservations
    (予約, reserve, reservation).
-3. Several branches: keep the rows whose name fits the picked restaurant.
-4. Read the booking page of the best row and prove the branch.
+3. Several branches: rank the links by the phone, address or name beside them. A chain of more than
+   three without such a clue is not tried one by one.
+4. Read at most three booking pages, and prove the branch on each.
+5. A platform without the seat does not end the check: the next system on the site is asked.
 
-At most four page reads. Reuse the existing limits for external pages: size, redirects, and no
+A system that is only linked counts when its phone is the only one on the site and the site lists no
+other branch.
+
+At most six page reads. Reuse the existing limits for external pages: size, redirects, and no
 private addresses.
 
 ### 2. Prove the branch
@@ -126,6 +150,9 @@ private addresses.
 | --- | --- |
 | Same phone and similar names, no conflicting branch | Same place |
 | Same full address with floor, and similar names | Same place |
+| Same phone and same full address with floor, outside hotels | Same place, whatever script the name is in |
+| Same address and similar names, and a second page of that site fits as well | Not proven |
+| Same address and similar names, but two different ordinary phone numbers | Not proven: 横浜ハマボール has two Jojoen shops on one floor. Only a 050 number may differ |
 | Same phone only, or similar name only | Not proven: link and phone only |
 
 Names differ between pages: the site says 「游玄亭 銀座」 and the booking page 「叙々苑游玄亭　銀座」.
@@ -138,13 +165,17 @@ Branches without 店 are not recognised as a branch today, so a name alone must 
 | `sets` above 0 at the time | `exact_available` |
 | 0 at the time, above 0 at others | `nearby_available`, with those times |
 | 0 at every time | `unavailable` |
-| Party size not listed | `unsupported`: phone the restaurant |
-| No times for the day | Not bookable online that day. Do not say "full" |
+| Party size outside the page's limits | `unsupported_party`: phone the restaurant |
+| No times for the day, or a day outside the page's limits | `not_bookable_that_day`. Do not say "full" |
 | Error, or an unknown format | `failed`: link and phone |
+
+Without a time, free seats are `day_available`. Without a proven page the state is
+`no_official_site`, `no_booking_page` or `branch_not_proven`. A site that stopped us is `refused` or
+`paused`, and the next check asks Resty nothing until that ends.
 
 An answer is valid for 90 s and is read again right before submission.
 
-### 4. Confirm and submit
+### 4. Confirm and submit (not built)
 
 - The final confirmation comes **before** 「予約内容を確認する」, because that button sends the
   user's details.
@@ -169,19 +200,21 @@ An answer is valid for 90 s and is read again right before submission.
 
 | Part | Change |
 | --- | --- |
-| `providers/adapters/resty.py` | New. Reads a booking page and its sets, builds the prefilled link. `booking_check` returns the same shape as TableCheck |
-| `providers/adapters/official_site.py` | New. From an official URL to candidate booking pages. Holds the list of known systems |
-| `domain/venue.py` | Phone or address proof when there is no position |
-| `providers/profiles.py` | One `resty` profile with its hosts, `commands=frozenset()`, `booking_module="resty"` and `joins=False` |
+| `providers/transport/plain.py` | Reads one public page: plain client name, size and redirect limits, no private addresses |
+| `providers/adapters/resty.py` | Reads a booking page and its sets, builds the prefilled link, keeps its own pause |
+| `providers/adapters/official_site.py` | The list of known systems, and from an official URL to its likely booking pages |
+| `domain/venue.py` | `proven_by_contact`: phone or address proof when there is no position |
+| `application/integration/official_check.py` | Turns those reads into one state |
 | `cli.py` | `official-check --url <tabelog url> --date --time --people`: finds, proves and checks in one call |
 | `FLOW.md` State 6 | The official site after `also_on`, in "No online booking" and "Slot not available" |
-| `references/platforms.md` | Owns the new section "Book on the official site", with an exception to "You do not log in, fill in or submit" |
+| `references/booking.md` | "The restaurant's own site": what each state means and what to say |
 
-`official-check` returns `state`, `slots`, `form_url`, `phone`, `match`, `requirements` and
-`official_url`. No existing output changes.
+The readers of TableCheck, Ikyu and Hot Pepper are the ones other commands use, with their limits.
+Resty has no provider profile. A profile would list it as a source in every search, where it must
+never be used. No existing output changes.
 
-A site that uses TableCheck, Ikyu or Hot Pepper goes to that provider. Other systems get
-the link only, and are added by how often users meet them.
+A new system is one row in `SYSTEMS`. It gets a reader only when its seats can be read without
+holding one, and when nothing forbids it.
 
 ## Stages
 
@@ -208,13 +241,23 @@ submission. Tests never submit, change or cancel a real reservation.
 | Double booking | One submission, no retry, and a look at existing bookings first |
 | Personal details go to a new company | Name EPARK in the privacy note before collecting |
 
-## Decisions for the owner
+## Decisions
 
-1. **Reading seats while permission is unclear.** Proposed: ask EPARK or EBICA now, build stages 1
-   and 2 on fixtures meanwhile, and turn on live reads only with an answer or your explicit
-   acceptance of the risk.
-2. **Who presses submit.** Proposed: Muse, after the one final confirmation. The alternative is
-   today's rule for other platforms: Muse opens the prefilled page and the user submits.
-3. **When to check.** Proposed: only after a pick. Checking all five cards finds more seats but
-   sends many more requests to a source without clear permission.
-4. **First system.** Proposed: Resty only, then count which systems picked restaurants use.
+Answered by the owner on 2026-12-24.
+
+1. **Reading seats while permission is unclear.** Accepted at the owner's risk, for a picked
+   restaurant only. It can end in a block, or go against terms that were not found.
+2. **Who presses submit.** The user, on the prefilled page. Stage 4 would need a new decision.
+3. **When to check.** Only after a pick, when no platform has the seat.
+4. **First system.** Resty. Extended the same day to the systems restaurants were found to use.
+
+## Results
+
+- On Jojoen's list page of 2026-12-24, a phone number found the right page for all 69 branches. With
+  only a 050 number, the address found 43 and the other 26 were left unproven. None was wrong.
+- Of the 145 sites, 36 led to a booking page that can be read, and 6 to a link only.
+- 25 of them were checked live for 2 people on 2027-01-14 at 19:00, in 1 to 4 s each once the site was
+  read. 17 gave an answer about seats, 4 a link, and 4 were not proven. The proven names were compared
+  by hand and none was another restaurant.
+- The prefilled link of a `search` page showed the right date, time and adults.
+- Not tested: a real booking, and a run in Muse.

@@ -92,6 +92,15 @@ def _digits(phone):
     return number if re.fullmatch(r"0[1-9]\d{8,9}", number) else ""
 
 
+def phone_number(phone):
+    """Digits of a Japanese number in its domestic form, or empty."""
+    return _digits(phone)
+
+
+def same_phone(a, b):
+    return bool(_digits(a)) and _digits(a) == _digits(b)
+
+
 def names(row):
     """Prefer the original Japanese label while keeping explicit alternate spellings."""
     labels = dict.fromkeys(
@@ -186,6 +195,33 @@ def _address_parts(address):
         street,
         block[2] if block else "",
     )
+
+
+def same_address(a, b):
+    """The same floor, street and number. A page that leaves one out proves nothing."""
+    left, right = _address_parts(str(a or "")), _address_parts(str(b or ""))
+    return all(left) and left == right
+
+
+def proven_by_contact(a, b):
+    """"phone", "address" or None, for a page without a position.
+
+    A similar name still has to agree, because a shared building or number can hold several restaurants.
+    Outside hotels, one number on one floor is one shop, whatever script each page writes its name in."""
+    hotel = any(_SHARED_DESK.search(f"{names(row)} {row.get('address')}") for row in (a, b))
+    if (not hotel and same_phone(a.get("telephone"), b.get("telephone"))
+            and not phone_number(a.get("telephone")).startswith("050")
+            and same_address(a.get("address"), b.get("address"))):
+        return "phone"
+    if same_place(a, b) is False or not any(similar_name(x, y) for x in names(a) for y in names(b)):
+        return None
+    if same_phone(a.get("telephone"), b.get("telephone")):
+        return "phone"
+    # Two shops of one brand can share a floor. Only a platform's own 050 number may differ.
+    lines = [_digits(row.get("telephone")) for row in (a, b)]
+    if all(line and not line.startswith("050") for line in lines):
+        return None
+    return "address" if same_address(a.get("address"), b.get("address")) else None
 
 
 def phone_would_prove(a, b):

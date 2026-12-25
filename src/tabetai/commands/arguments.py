@@ -686,6 +686,17 @@ def add_accounts(sub):
         help="host-mediated session handoff via stdin, in memory only, never stored",
     )
 
+    oc = sub.add_parser(
+        "official-check",
+        help="after a pick, when no platform has a seat: seats on the restaurant's own booking page, with the branch "
+        "proven by phone or address and a prefilled link (reads only, never submits)",
+    )
+    oc.add_argument("--url", required=True, help="Tabelog page of the picked restaurant")
+    oc.add_argument("--date", required=True, help="YYYY-MM-DD")
+    oc.add_argument("--time", help="HH:MM")
+    oc.add_argument("--people", type=int, default=2)
+    oc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
+
     ss = sub.add_parser(
         "session-sync",
         help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)",

@@ -8,7 +8,7 @@ Japan time.
 
 | Task | Section |
 |---|---|
-| Check a picked place, its seats or its menu | Check the place and the slot, Dietary check of the menu, Seat-only by default |
+| Check a picked place, its seats or its menu | Check the place and the slot, The restaurant's own site, Dietary check of the menu, Seat-only by default |
 | Collect details, log in, use points, confirm | Missing date, Details to collect, Guest or member, Card and payment, V points, The final confirmation |
 | Submit, success card, reminders | Submit, Success card, Record and reminders |
 | Wait for seats | Waiting list |
@@ -42,6 +42,26 @@ Japan time.
   ahead. Offer to wait for the opening.
 - Weekly closing days, irregular holidays, New Year and Golden Week can close a
   day that looks open. The vacancy result and the form decide.
+
+## The restaurant's own site
+
+- `official-check --url <Tabelog url> --date <date> --time <time> --people <n>` finds the picked
+  branch on the booking pages its own site links to, and reads the seats. Run it for one picked place
+  only, after the platforms had no seat. Never run it for a list.
+- With a `system` of `tablecheck`, `ikyu` or `hotpepper`, continue as for any place booked there, with its `url`.
+- `exact_available`: name the branch and address in `match`, translate `house_rules`, and give `form_url`.
+  `prefilled` says what is already filled in there, so name the date, time and party to choose otherwise.
+  The user adds the contact details, agrees to the rules and submits. Say that nothing is booked yet.
+  You do not fill in or submit that form.
+- `nearby_available` or `day_available`: offer the times in `slots`. Without any, follow `to_confirm`.
+- `unavailable`: online seats are gone. The restaurant may still have one by phone.
+- `not_bookable_that_day` and `unsupported_party`: do not say "full". Give `phone`, and `dates` or `party`.
+- `seats_not_read`: the right booking page, but no seats were read. Give `form_url` and say so.
+- `branch_not_proven`, `no_booking_page`, `no_official_site`, `refused`, `paused` and `failed`: give
+  `official_url` and `phone`. Say that its seats were not checked. Do not run it again.
+- `others` lists further booking pages of the same restaurant. Mention one only when it helps.
+- No V points. Changing or cancelling uses the link in the confirmation email. That link is a secret,
+  so never ask for it, store it or repeat it.
 
 ## Dietary check of the menu
 

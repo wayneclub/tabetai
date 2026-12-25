@@ -168,6 +168,14 @@ def main(argv=None):
             return compare_booking(options, providers=registry.booking_sources(primary), primary=primary, link_lookup=lookup)
         return _provider(options).booking_check(options)
 
+    def _official_check(options):
+        from tabetai.application.integration.official_check import official_check, platform_reader
+        from tabetai.providers.adapters import official_site, resty
+        readers = {name: platform_reader(provider.catalog, provider.booking_check)
+                   for name in ("tablecheck", "ikyu", "hotpepper") for provider in (registry.resolve(name),)}
+        return official_check(options, place=_lookup("detail")(options), find=official_site.booking_links,
+                              readers={**readers, "resty": resty.check, "toreta": official_site.toreta})
+
     def _bug_report(options):
         from tabetai.application.bug_report import build_bug_report
         return build_bug_report(options)
@@ -190,7 +198,7 @@ def main(argv=None):
         "favorite": _favorite,
         "waitlist": _waitlist,
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _food, "food": _food,
-        "booking-check": _booking_check,
+        "booking-check": _booking_check, "official-check": _official_check,
         "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
         "bug-report": _bug_report,
     }[args.cmd]

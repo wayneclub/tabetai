@@ -54,7 +54,7 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
     return None
 
 
-def linked_match(target, catalog, url, locale):
+def linked_match(target, catalog, url, locale, proven=lambda a, b: same_place(a, b) is True):
     """A directory link is a candidate. Validate the seller's own page before checking seats."""
     expected = catalog.restaurant_id(url)
     if not expected:
@@ -62,7 +62,7 @@ def linked_match(target, catalog, url, locale):
     identity = getattr(catalog, "identity", None)
     row = {"url": url, "id": expected}
     info = identity(row, locale) if callable(identity) else catalog.detail(url, locale)
-    if not info or same_place(target, info) is not True:
+    if not info or not proven(target, info):
         return None
     if info.get("id") and str(info["id"]) != str(expected):
         return None
