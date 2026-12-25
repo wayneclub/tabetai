@@ -86,7 +86,7 @@ def _rec_degree(args, r):
     fg = _rec_tier(tier_score)
     return (f'<div style="display:flex;flex-direction:column;align-items:flex-end;'
             f'flex:0 0 auto;text-align:right;line-height:1.15;box-sizing:border-box">'
-            f'<span style="font-size:10px;font-weight:700;color:var(--c-muted);'
+            f'<span style="font-size:12px;font-weight:700;color:var(--c-muted);'
             f'white-space:nowrap">{_esc(label)}</span>'
             f'<span style="font-size:20px;font-weight:800;color:{fg};'
             f'white-space:nowrap">{num}</span></div>')
@@ -121,6 +121,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         far = walk_min and walk_min > 20
         walk = (f'<span style="white-space:nowrap;{"color:var(--c-bad);font-weight:700" if far else ""}">'
                 f'{_t(args, "walk_short", n=walk_min)}</span>') if walk_min else ""
+        count = r.get("reviews") or r.get("source_reviews")
+        reviews = (f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(count))}</span>'
+                   if count else "")
         # All pills fully inline + flex-centered: class-only pills lose their
         # background/centering when widget CSS overrides them.
         def pill(text, warn=False, outline=False, colors=None):
@@ -131,7 +134,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             return (f'<span style="display:inline-flex;align-items:center;justify-content:center;'
                     f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:22px;'
                     f'padding:3px 9px;border-radius:999px;background:{bg};color:{fg};'
-                    f'border:1px solid {bd};font-size:11px;font-weight:800;line-height:1.2;'
+                    f'border:1px solid {bd};font-size:12px;font-weight:800;line-height:1.2;'
                     f'box-sizing:border-box">{_esc(text)}</span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
@@ -174,7 +177,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         # not a pill floating inset on the narrow 64px image)
         rank_tag = (f'<span style="position:absolute;top:0;left:0;display:inline-flex;align-items:center;'
                     f'justify-content:center;min-width:30px;padding:2px 7px;border-radius:0 0 8px 0;'
-                    f'background:rgba(17,17,17,.78);color:#fff;font-size:11px;font-weight:800;'
+                    f'background:rgba(17,17,17,.78);color:#fff;font-size:12px;font-weight:800;'
                     f'line-height:1.35;box-sizing:border-box">#{r["rank"]}</span>')
         thumb_box = ('flex:0 0 auto;align-self:stretch;width:64px;min-height:72px;'
                      'position:relative;border-radius:8px;overflow:hidden')
@@ -192,9 +195,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
             f'{_rec_degree(args, r)}</div>'
             f'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--c-muted);line-height:1.5">'
-            f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">{_esc(rating_label(r, provider_names) or "★ -")}</span>'
-            f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(r.get("reviews") or r.get("source_reviews") or 0))}</span>'
-            f'{walk}</div>'
+            f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">{_esc(rating_label(r, provider_names) or _t(args, "no_rating"))}</span>'
+            f'{reviews}{walk}</div>'
             + (f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
             + f'<div style="margin-top:5px;font-size:12px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')

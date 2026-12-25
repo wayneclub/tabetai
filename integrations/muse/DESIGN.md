@@ -46,7 +46,7 @@ This file covers looks only, not when a card is shown or which options follow it
 
 - **Color**: black, white and gray with one green accent. Yellow is only the text marker,
   so best markers are neutral outlines. Orange belongs to the picker and the flame badge.
-- **Text**: title 20, plan 16, body 14, small 12, price 24. Nothing new under 11px.
+- **Text**: title 20, plan 16, body 14, small 12, price 24. Nothing under 12px.
 - **Space**: 16, 12, 8. **Radius**: card 16, box and button 12, pill 999.
 - **Contrast**: text is at least 4.5:1 on its background in both themes.
 - **Touch**: a new control is at least 36px high, with a visible pressed or selected state.
@@ -176,6 +176,5 @@ dark. Look for sideways overflow, squeezed columns and cut text.
 
 These are older than the rules above. Fix them when that part is next changed, and do not add more.
 
-- Under 11px: "Score" label on the compare card (10px), two picker labels (10.5px).
 - Under 36px: picker stepper buttons (28px), slot pills on the recommendation card.
 - Under 4.5:1: white on orange and the weekend labels in the picker.

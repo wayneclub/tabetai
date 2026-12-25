@@ -88,7 +88,7 @@ and the test together. Its token tables must match `card.css` and the picker tem
 - `tests/test_doc_structure.py`: layers, no circles, named sections exist, every file is reachable.
 - `tests/test_skill_authoring.py`: file size, one rule per bullet, no rule written twice, named
   files and sections exist, no history. If a size limit is reached, move or cut text before raising it.
-- `tests/test_design_spec.py`: token values match the code, text contrast, no new text under 11px.
+- `tests/test_design_spec.py`: token values match the code, text contrast, no text under 12px.
 - `tests/test_flow_contract.py`: the agreed behavior. Pin a rule in its owner only.
 
 If a real run deviates from a rule, fix the run or change the rule on purpose.

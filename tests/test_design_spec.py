@@ -8,8 +8,6 @@ CARDS = ROOT / "src/tabetai/presentation/muse"
 CSS = (CARDS / "card.css").read_text(encoding="utf-8")
 PICKER = (CARDS / "templates/picker.html").read_text(encoding="utf-8")
 DESIGN = (ROOT / "integrations/muse/DESIGN.md").read_text(encoding="utf-8")
-# Text under 11px that predates the rule. Lower these, never raise them.
-SMALL_TEXT_ALLOWED = {"compare.py": 1, "picker.html": 2}
 
 
 def tokens(selector):
@@ -51,9 +49,9 @@ class DesignSpecTest(TestCase):
                     ratio = contrast(theme[f"--c-{text}"][0], theme[f"--c-{ground}"][0])
                     self.assertGreaterEqual(ratio, 4.5, f"{text} on {ground}")
 
-    def test_no_new_text_under_11px(self):
+    def test_no_text_under_12px(self):
         for path in [*CARDS.glob("*.py"), *CARDS.glob("templates/*.html"), CARDS / "card.css"]:
             # The 8px bullet before a tag is a dot, not text.
             source = path.read_text(encoding="utf-8").replace("content:'● ';font-size:8px", "")
-            small = [size for size in re.findall(r"font-size:([\d.]+)px", source) if float(size) < 11]
-            self.assertLessEqual(len(small), SMALL_TEXT_ALLOWED.get(path.name, 0), path.name)
+            small = [size for size in re.findall(r"font-size:([\d.]+)px", source) if float(size) < 12]
+            self.assertEqual(small, [], path.name)

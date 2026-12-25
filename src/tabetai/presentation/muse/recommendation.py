@@ -313,7 +313,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     # Empty-section rule: a block with no real information is omitted
     # entirely -- no lone title, empty box, or placeholder on the card.
     _notes_html = f'<div class="note">{_esc(" · ".join(note_parts))}</div>' if note_parts else ''
-    _time_html = f'<div style="margin-top:4px;font-size:11px;color:var(--c-muted,#777)">{_esc(time_note)}</div>' if time_note else ''
+    _time_html = f'<div style="margin-top:4px;font-size:12px;color:var(--c-muted,#777)">{_esc(time_note)}</div>' if time_note else ''
     _tags_html = f'<div class="tags">{"".join(f'<span class="tag">{_esc(t)}</span>' for t in tags)}</div>' if tags else ''
     if _course_name:
         plan_block = (f'<div class="planbox"><div class="planbox-t">{_t(args, "plan")}</div>'

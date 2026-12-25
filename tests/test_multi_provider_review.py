@@ -199,7 +199,7 @@ class ComparableRatingsTest(TestCase):
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, args, provider_names=labels)
             shown = re.findall(r"(?:一休\.com )?★ [\d.\-]+", Path(path).read_text(encoding="utf-8"))
-        self.assertEqual(shown, ["一休.com ★ 4.7", "★ 3.7", "★ -"])
+        self.assertEqual(shown, ["一休.com ★ 4.7", "★ 3.7"])
 
     def test_the_same_label_settles_the_cuisine_on_every_platform(self):
         case = muse.WholeRunTest()
