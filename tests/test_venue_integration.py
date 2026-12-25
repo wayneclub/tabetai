@@ -71,9 +71,9 @@ class VenueIdentityTest(TestCase):
             dict(OTHER, name=f"店舗{i}号亭", geo=HERE, address=f"中央区銀座7-{i}-5 {i % 9 + 1}F")
             for i in range(200)
         ]
-        started = time.perf_counter()
+        started = time.process_time()  # a busy machine must not fail this
         self.assertFalse(any(same_place(a, b) for a in rows for b in rows if a is not b))
-        self.assertLess(time.perf_counter() - started, 2)
+        self.assertLess(time.process_time() - started, 2)
 
     def test_bilingual_detail(self):
         for label in ("架空亭 Example", "Example 架空亭", "Example"):
