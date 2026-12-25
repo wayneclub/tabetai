@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
 
-from tabetai.domain.ranking import _meal_budget_low, _meal_service, _pick_course
+from tabetai.domain.ranking import _meal_service, _pick_course, _usual_price
 from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_list
 from tabetai.ports.catalog import Catalog, SearchQuery
 
@@ -52,7 +52,7 @@ class RecommendationPlan:
         """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them.
 
         A course read on the page counts when it costs more than the usual spend in the list."""
-        price = _meal_budget_low(row, self.meal)
+        price = _usual_price(row, self.meal)
         if course and course.get("price_jpy") and course.get("source") != "menu_fallback":
             price = max(price or 0, course["price_jpy"])
         if not self.budget or (price is not None and price <= self.budget):
@@ -60,12 +60,12 @@ class RecommendationPlan:
         return 1 if price is None or price <= self.budget * 2 else max(2, price // self.budget)
 
     def over_budget(self, row):
-        price = _meal_budget_low(row, self.meal)
+        price = _usual_price(row, self.meal)
         return bool(self.budget and price is not None and price > self.budget)
 
     def near_budget(self, row):
         """Enough plausible prices to stop paging. Not a filter for restaurants."""
-        price = _meal_budget_low(row, self.meal)
+        price = _usual_price(row, self.meal)
         return not self.budget or (price is not None and price <= self.budget * 2)
 
     def can_defer_menu(self, row, info):

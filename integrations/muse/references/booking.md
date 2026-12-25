@@ -20,8 +20,9 @@ Japan time.
 
 ## Check the place and the slot
 
-- For a named restaurant, find its exact branch with `detail` or `search`
-  before checking seats. Same-named places exist across Japan.
+- For a named restaurant, find its exact branch with `search --name <name> --area <area>`
+  before checking seats. Same-named places exist across Japan: with `outside_area` or
+  `area_unchecked`, or more than one branch, ask which one.
 - Read `reservation_policy`. Some places refuse agent reservations or require
   the diner's own mobile number. Tell the user before collecting anything.
 - `booking-check --url <url> --date <date> --time <time> --people <n>` takes 1-2

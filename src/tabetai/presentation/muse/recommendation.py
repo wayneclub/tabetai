@@ -28,7 +28,7 @@ from tabetai.presentation.muse.common import (
 )
 from tabetai.domain.awards import held, labels
 from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
-from tabetai.domain.ranking import _meal_service
+from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
 from tabetai.domain.signals import (
     WARN_PILLS,
     _allergy_list,
@@ -98,8 +98,9 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _online_booking_val = _online_booking(info, r)
     # No-online-booking shows exactly once on the card: red bold in the
     # booking info row below. Never in the set note / availability / warning.
-    if args.budget and price and price > args.budget:
-        note_parts.append(_t(args, "over_budget", n=f"{price-args.budget:,}"))
+    cost = course["price_jpy"] if course else _usual_price(r, _query_meal(args))
+    if args.budget and cost and cost > args.budget:
+        note_parts.append(_t(args, "over_budget", n=f"{cost-args.budget:,}"))
     time_note = None
     if args.time and args.time not in times:
         if times: note_parts.append(_t(args, "no_time", t=args.time))

@@ -86,7 +86,8 @@ def add_lookup(sub):
         "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
-    s.add_argument("--keyword", help="keyword, e.g. a restaurant name or cuisine word")
+    s.add_argument("--name", help="one restaurant by name, on every platform and with any rating")
+    s.add_argument("--keyword", help="word to search for. For a restaurant use --name, which has no rating floor")
     s.add_argument(
         "--genre",
         type=cuisine_id,

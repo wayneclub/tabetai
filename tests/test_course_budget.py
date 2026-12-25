@@ -52,3 +52,10 @@ class CourseBudgetTest(Search):
         self.assertEqual(rank(row, {"price_jpy": 40000}), 5)
         self.assertEqual(rank(row, {"price_jpy": 13200, "source": "menu_fallback"}), 0)
         self.assertEqual(rank({}, {"price_jpy": 6000}), 0)
+
+    def test_a_dinner_only_place_is_judged_by_its_dinner_price(self):
+        plan = SimpleNamespace(budget=3000, meal="lunch")  # the default when the user names no meal
+        row = {"budget_lunch": "-", "budget_dinner": "JPY 60,000 - JPY 79,999"}
+        self.assertEqual(RecommendationPlan.budget_rank(plan, row), 20)
+        self.assertTrue(RecommendationPlan.over_budget(plan, row))
+        self.assertFalse(RecommendationPlan.over_budget(plan, {}))

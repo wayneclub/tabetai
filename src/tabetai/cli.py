@@ -39,7 +39,18 @@ def main(argv=None):
             result["limited"] = failure(catalog.refused)
         return result
 
+    def _search_name(options):
+        from tabetai.application.search.by_name import find
+        from tabetai.providers.geography.tabelog_areas import area_path
+        catalogs, states = registry.beside(registry.DEFAULT)
+        catalogs = {registry.DEFAULT: registry.resolve(registry.DEFAULT).catalog(), **catalogs}
+        path = area_path(options.area) or ""
+        return find(options.name, options.area, catalogs, states=states, locale=options.locale,
+                    wider=path.split("/")[0] if "/" in path else None)
+
     def _search(options):
+        if options.name:
+            return _search_name(options)
         provider = _provider(options)
         if provider.profile.snapshots:
             from tabetai.application.search.snapshot import run_search

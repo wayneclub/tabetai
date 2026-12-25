@@ -956,6 +956,7 @@ class TableCheckCatalog:
     """
 
     accepts_preferences = True
+    search_matches_names = True  # its lists print 人形町今半 as Ningyocho Imahan
 
     def __init__(
         self,

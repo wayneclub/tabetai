@@ -24,7 +24,7 @@ Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿�
 
 - Place and cuisine known and nothing to ask? After the waiting line, make call 1 your very next action,
   with no thinking before it.
-- **Restaurants, menus and ratings: call 1 first.** Web only if nothing was found.
+- **Restaurants, menus and ratings: call 1 first.** The web comes after it, as `references/errors.md` says.
 - Do not double-check ratings, re-rank, or rewrite card HTML.
 
 ## Recommend
@@ -98,7 +98,7 @@ follow its `task` and send that JSON with the same command. Keys in `leave_out` 
 
 **Call 3, right after sending the cards**, when `more` is above 0. Run
 `tabelog.py next --dir "<the printed path>/host"`, follow its `task`, and send that JSON with
-the call 2 command. Say nothing. When they tap "See ranks 6-10", show those cards
+the call 2 command. When they tap "See ranks 6-10", show those cards
 with their own `options` the same way. If you could not prepare them, do it on the tap after one waiting line.
 Running `next` again prints finished cards at once.
 
@@ -120,13 +120,12 @@ Restaurant names stay original. Card ratings and prices come only from the outpu
 | All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, use the ordinary `recommend` command |
 | The error mentions a known area or flexible discovery | `references/place.md`, then the ordinary `recommend` command in `references/recommendation.md` |
 | Detached runs do not survive between tool calls | `references/recommendation.md`, manual handoff |
-| An error has no `next_step`, or nothing was found | `references/errors.md` |
+| An error has no `next_step`, nothing was found, the user likes none of the places, names a restaurant, or wants something new, on TV or from the web | `references/errors.md` |
 | Changing a card's design | `DESIGN.md` |
 
 ## Always
 
-- An error is `{"error": "..."}`, after up to 3 tries. Explain it in the user's language with a next step.
-- If the error has `next_step`, do it at once,
+- If an error has `next_step`, do it at once,
   starting with its message to the user. If you cannot keep working after a message, offer a
   try-again button. With `retry: user`, stop and let the user decide.
 - `limited` in finished cards means some data is missing. Say so, and hold other commands

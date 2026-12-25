@@ -1354,6 +1354,8 @@ def _normalize_restaurant_edge(edge: dict, query: SearchQuery, checked_at: str) 
 class IkyuCatalog:
     """Read-only Ikyu adapter implementing VenueCatalog."""
 
+    names_anywhere = True  # a name is searched in all of Japan, whatever the area
+
     accepts_preferences = True
 
     supports_direct_lookup = True

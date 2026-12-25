@@ -271,6 +271,9 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     # The comparison is generated when the user asks for it. The pick is needed at once.
     summary["pick"] = pick_for_me(summary["restaurants"])
     summary["compare_html"] = None
+    if not summary["restaurants"]:
+        summary["next_step"] = ("Nothing was found for this request. Say so, and look on the web for the same wish now "
+                                "(references/errors.md).")
     summary["compare_deferred"] = not getattr(args, "with_compare", False)
     if summary["restaurants"] and not summary["compare_deferred"]:
         summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)

@@ -676,6 +676,7 @@ class TabelogCatalog:
 
     # Lists show a translated name only (博多站前通店). The page adds the original one.
     list_names_inexact = True
+    search_matches_names = True  # only shops whose name or text has the word
 
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):
         self._search = search_fn
