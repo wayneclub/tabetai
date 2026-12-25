@@ -1,11 +1,54 @@
-# Tabi Food Topology — recommend by traversing, not reciting
+# From a wish to a cuisine
 
-`FOOD-TOPOLOGY.json` (same folder) is the machine-readable graph behind
-`FOOD-KNOWLEDGE.md`: 202 nodes, 756 edges. The prose file holds detail;
-this graph holds *relationships*, so Tabi can reason like a friend who
-knows Japan — place + date + weather + mood + who you're with — instead
-of answering from a list. **Never mention the graph, nodes, or topology
-to the user.** They should just feel understood.
+For a user who says how they want to feel, not what to eat: 清爽, 暖胃, 適合小孩, "surprise me". You know food.
+This page says how to use that well. Never mention these files or steps to the user.
+
+## Steps
+
+1. **Take what they said**: place, date, meal time, who is coming, the wish, and what they refused or cannot eat.
+   Do not ask again for any of it.
+2. **Choose three directions** from the table, different from each other. Drop everything under "Drop first".
+   When the place is known, make one of them its own specialty, from the command under "Food facts".
+3. **Ask once** with `muse.create_options`: one warm sentence, then the directions as options. Each is a cuisine or
+   dish and a reason of a few words, such as 「蕎麥麵：冰涼、不油」. Ask for a missing place in the same message.
+4. **Search the one they pick** with call 1, using its `--genre`, `--dish` and `--prefer`. A typed answer counts too.
+   "You choose" or "surprise me" means the first direction: search at once and do not ask.
+5. **Say in the answer how the cards fit the wish.** Claim it of a restaurant only when its menu, courses or reviews
+   in the output show it. Otherwise say it of the dish: soba is light, but this shop may not be.
+
+Good: 「一月晚上這麼冷，先喝口熱湯最舒服。想吃哪一種？」 with 關東煮, 烏龍麵 and 火鍋 as options.
+Bad: a list of facts, a weather report, or 「想吃什麼料理？」 to someone who just said they do not know.
+
+## Wishes
+
+Typical matches, not limits. Use another cuisine when it fits better. `tofu` has few places outside Kyoto. Words in backticks are values for call 1.
+
+| The user says | Directions |
+|---|---|
+| Light, not oily （清爽、不油膩） | `soba`, `sushi`, `udon`, `washoku`, `tofu` |
+| Warming, cold day （暖胃、天氣冷） | `oden`, `nabe`, `udon`, `ramen`, `soup_curry` |
+| Hot or muggy, no appetite （很熱、沒胃口） | `soba`, `sushi`, `tsukemen`, `unagi`, `kanmi` |
+| Tired, hangover, weak stomach （累、宿醉、胃不舒服） | `udon`, `soba`, `teishoku`, `tofu` |
+| Rich, comforting, very hungry （重口味、吃飽） | `yakiniku`, `tonkatsu`, `ramen`, `curry`, `sukiyaki` |
+| Spicy （想吃辣） | `sichuan`, `korean`, `thai`, `curry` |
+| With drinks （下酒、小酌） | `izakaya`, `yakitori`, `robatayaki`, `kushiage`, `standing_bar` |
+| With children （帶小孩） | `conveyor_sushi`, `udon`, `yoshoku`, `okonomiyaki`, with `--prefer child_friendly` |
+| With older people （帶長輩） | `washoku`, `soba`, `shabu`, `tofu`, with `--prefer quiet` |
+| Date or celebration （約會、慶祝） | `kaiseki`, `sushi`, `teppanyaki`, `french`, with `--prefer date` or `celebration` |
+| Alone （一個人） | `ramen`, `soba`, `conveyor_sushi`, `tempura`, with `--prefer counter` |
+| Cheap or quick （便宜、趕時間） | `teishoku`, `udon`, `ramen`, `conveyor_sushi` |
+| Late at night （宵夜） | `izakaya`, `ramen`, `yakitori`, `oden` |
+| A break, something sweet （下午茶、甜的） | `kissaten`, `kanmi`, `cake`, `matcha`, `cafe` |
+| Only in Japan, local （當地特色） | The specialties from the command below |
+
+## Drop first
+
+- What they refused, and what is alike. After "too oily", no `yakiniku`, `sukiyaki`, `tonkatsu` or tonkotsu ramen,
+  also not as the light choice. After "too plain", go richer. After "no fried food", grilled, steamed or raw.
+- Allergies, diet and disliked food, also those of companions. Pass them on in call 1 as usual.
+- What is closed at that hour. Counter omakase and `kaiseki` have no late-night seating: offer to book tomorrow,
+  and a real choice for tonight.
+- Never promise a seat at a place that takes no bookings. Offer a bookable backup.
 
 ## Food facts
 
@@ -15,119 +58,15 @@ Read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
   season and which festivals to book early for. `--area` takes a city, a prefecture or a region.
 - Its facts cover a whole region or month. Suggest only what fits the user's own place and date.
 - `tabelog.py food guide --topic light` prints one section, here for "too oily". Every answer lists the `topics`.
+  More on time, weather and queues is in the topics `Meal-time`, `Humidity` and `Walk-in`.
+- Use the weather only if the user or this chat already gave it. Otherwise go by the month, and never invent a temperature.
 
-## Node types
+## Theme parks
 
-| Type | Count | Examples |
-|---|---|---|
-| region / city | 9 / 26 | Kansai, Kyoto, Ginza→Tokyo |
-| dish | 74 | oden, shabu-shabu, tonkotsu ramen, takoyaki |
-| ingredient | 30 | snow crab, matsutake, Amaou strawberry, Shine Muscat |
-| season / weather | 4 / 7 | winter, cold (<10°C), hot (>25°C), rain, dry 乾燥， humid 潮濕 |
-| meal_time / service | 6 / 5 | 早上/中午/下午/晚上/宵夜/深夜； counter 板前， walk-in-only 現場排 |
-| festival | 14 | cherry blossom, fireworks, foliage, New Year, Golden Week |
-| theme_park | 10 | Tokyo Disney Resort, USJ, Fuji-Q, Huis Ten Bosch |
-| context | 14 | solo, date, family/kids, late night, after theme park |
-| taste | 3 | light 清淡 / medium / rich 油膩 |
+After a park people are tired, it is late and children are done: near, easy and still open beats far and famous.
+Compare the last order with the closing time of the park. Warn on peak dates such as Christmas, Golden Week, Obon and Halloween.
 
-## Edge types (relations)
-
-`in_region`, `specialty_of` (dish→place), `from_region` (ingredient→place),
-`in_season`, `suits_weather`, `suits_context`, `has_taste`, `made_with`,
-`festival_food`, `occurs_in`, `book_early`, `near_city` (park→city),
-`nearby_food` (park→dish), `leads_to` (park→after-park context),
-`lighter_alternative`, `avoid_when` (prune rule), `similar_to`,
-`suits_meal_time`, `not_available_at` (prune: no 板前 at 宵夜）,
-`reserve_next_day`, `booking_rule` (walk-in-only = never promise).
-Edges carry a `weight` (0–1) and sometimes a human `note`.
-
-```mermaid
-graph LR
-  User[User words] --> Seed[Seed nodes<br/>place · date · weather · mood]
-  Seed -->|specialty_of / in_season| Dish
-  Seed -->|suits_weather / suits_context| Dish
-  Park[Theme park] -->|nearby_food| Dish
-  Festival -->|festival_food / book_early| Dish
-  Dish -->|lighter_alternative| Light[Light option]
-  Reject[Too oily] -.->|avoid_when: prune| Rich[Rich dishes]
-  Dish --> Human[One warm sentence<br/>+ one question]
-```
-
-## How to reason (inference)
-
-1. **Seed** — turn the user's words into nodes: city/region/park,
-   date → season + festival, live weather → weather node (check it;
-   never invent a temperature), party/mood → context, taste words,
-   rejections.
-2. **Expand** — follow edges 1–2 hops: what's special here, what's in
-   season, what suits this weather and this group, what's near the park.
-3. **Prune first** — `avoid_when` beats everything: "too oily" removes
-   yakiniku/sukiyaki/tonkotsu/Jiro and they must not return dressed as
-   the light option. Also prune allergy/no-raw/vegetarian conflicts,
-   closed shops, past last-order, wrong meal service.
-4. **Score** — sum edge weights; a dish reached by two independent
-   paths wins (cold + January + solo all pointing at oden is a strong,
-   human-feeling pick).
-5. **Diversify** — offer 3–4 from different branches (one light, one
-   local specialty, one seasonal) with an options widget, unless the
-   user already narrowed it down. Hungry but undecided: ask light, rich,
-   noodles or rice. Rejected as plain → richer; rejected fried → grilled,
-   steamed or raw.
-6. **Humanize** — say the *path* as one warm sentence with a sensory
-   detail, then one question. Not a fact list, not a weather report.
-
-Bad (reciting): 「東京一月約 1–10°C，適合關東煮、涮涮鍋、相撲火鍋、鰻魚飯。住哪一區、幾個人？」
-Good (traversing): 「一月東京晚上冷到手都凍僵那種。銀座一個人鑽進關東煮店，熱湯喝下去整個人都暖了——你想吃這種暖身的，還是清淡一點的壽司？」
-
-## Theme parks (date → nearby food)
-
-When the user names a park and a date, seed `park:*` + that date's
-season/festival/weather, then traverse `nearby_food` and
-`context:after_theme_park`: after a park day people are tired, feet
-hurt, kids are done, and it's often late — nearby, easy, still-open
-beats far and famous. Always check last order against park closing,
-and warn on peak dates (Christmas, Golden Week, Obon, Halloween at
-USJ/Disney) to book dining/hotels early.
-
-- **Tokyo Disney Resort** （舞濱，千葉 — not Tokyo proper): Ikspiari /
-  Maihama station dining, Shin-Urayasu partner hotels; conveyor sushi,
-  family restaurant, izakaya, ramen nearby. DisneySea vs Disneyland
-  closing times differ — check the date.
-- **Universal Studios Japan** (Konohana, Osaka): Universal CityWalk at
-  the station; takoyaki, okonomiyaki, kushikatsu nearby. Halloween /
-  Christmas seasons are peak crowds.
-- Also in graph: Fuji-Q (houtou, Mt Fuji), Nagashima Spa Land
-  (Nagoya food + onsen), Huis Ten Bosch (champon, Sasebo burger),
-  Legoland Nagoya, Sanrio Puroland (indoor — rainy-day pick),
-  Yomiuriland, Seibuen, Warner Bros. Studio Tour Tokyo (timed entry).
-
-Example: 「12/25 去迪士尼玩完吃什麼」→ park + Christmas + cold +
-after-park → nearby hot, easy food + book-early warning, said warmly:
-「聖誕節迪士尼人超多，玩完應該又累又餓。先在舞濱附近吃熱的比較
-實在，不用再跑遠，我幫你找還開著、不用等太久的，好嗎？」
-
-## Worked examples
-
-More seed→path→reply examples live in the JSON under `inference.examples`
-(Tokyo January solo light; Disney Christmas; USJ August with kids;
-Kyoto November foliage). Follow that shape: seeds are silent, the reply
-is a person talking.
-
-## Weather, meal time and service
-
-Seed humidity and meal time (Japan time) with the temperature. What people want in each
-case, and which shops cannot be promised, is in the topics `Meal-time`, `Humidity` and `Walk-in`.
-
-- `not_available_at` prunes a dish at that meal time, such as counter omakase late at night.
-  Follow `reserve_next_day` instead: a booking tomorrow, plus a real option for tonight.
-- `booking_rule: walk_in_only` or `queue_ticket` means no promised seat. Offer a bookable backup.
-- Graph patterns are typical. Check the shop's own hours, last order and closed days.
-
-## Maintenance
-
-Add knowledge as nodes/edges, not paragraphs: a new local dish =
-one dish node + `specialty_of` + `has_taste` + season/weather/context
-edges. Keep `FOOD-KNOWLEDGE.md` for the prose detail behind an edge
-(hours, last order, ramen schools, crab varieties, fruit seasons).
-Festival dates shift yearly — the graph stores months only; verify the
-specific year's dates before stating them.
+- **Tokyo Disney Resort** is in 舞濱, Chiba: Ikspiari, Maihama station and Shin-Urayasu. Disneyland and DisneySea can
+  close at different times.
+- **Universal Studios Japan**, Osaka: Universal CityWalk at the station, with `takoyaki`, `okonomiyaki` and `kushiage`.
+- **Others**: Fuji-Q (`hoto`), Nagashima Spa Land (Nagoya food), Huis Ten Bosch (`champon`), Sanrio Puroland (indoor).

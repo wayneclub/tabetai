@@ -266,3 +266,43 @@ git diff --check
 Next: source and review P0 records, have native speakers check the drafted
 names, and author the 120 cases. Never describe the imported or drafted corpus
 as verified knowledge.
+
+## The food graph
+
+`integrations/muse/FOOD-TOPOLOGY.json` is a source for the import above and for a draft run of
+`food retrieve`. The host does not read it: at 139 KB it is too large for a chat, and weights are for the program.
+The host follows `FOOD-TOPOLOGY.md`, which maps a wish to supported cuisines.
+
+### Node types
+
+| Type | Count | Examples |
+|---|---|---|
+| region / city | 9 / 26 | Kansai, Kyoto, Ginza→Tokyo |
+| dish | 74 | oden, shabu-shabu, tonkotsu ramen, takoyaki |
+| ingredient | 30 | snow crab, matsutake, Amaou strawberry, Shine Muscat |
+| season / weather | 4 / 7 | winter, cold (<10°C), hot (>25°C), rain, dry 乾燥， humid 潮濕 |
+| meal_time / service | 6 / 5 | 早上/中午/下午/晚上/宵夜/深夜； counter 板前， walk-in-only 現場排 |
+| festival | 14 | cherry blossom, fireworks, foliage, New Year, Golden Week |
+| theme_park | 10 | Tokyo Disney Resort, USJ, Fuji-Q, Huis Ten Bosch |
+| context | 14 | solo, date, family/kids, late night, after theme park |
+| taste | 3 | light 清淡 / medium / rich 油膩 |
+
+### Edge types (relations)
+
+`in_region`, `specialty_of` (dish→place), `from_region` (ingredient→place),
+`in_season`, `suits_weather`, `suits_context`, `has_taste`, `made_with`,
+`festival_food`, `occurs_in`, `book_early`, `near_city` (park→city),
+`nearby_food` (park→dish), `leads_to` (park→after-park context),
+`lighter_alternative`, `avoid_when` (prune rule), `similar_to`,
+`suits_meal_time`, `not_available_at` (prune: no 板前 at 宵夜）,
+`reserve_next_day`, `booking_rule` (walk-in-only = never promise).
+Edges carry a `weight` (0–1) and sometimes a human `note`.
+
+### Adding to it
+
+Add knowledge as nodes/edges, not paragraphs: a new local dish =
+one dish node + `specialty_of` + `has_taste` + season/weather/context
+edges. Keep `FOOD-KNOWLEDGE.md` for the prose detail behind an edge
+(hours, last order, ramen schools, crab varieties, fruit seasons).
+Festival dates shift yearly — the graph stores months only; verify the
+specific year's dates before stating them.
