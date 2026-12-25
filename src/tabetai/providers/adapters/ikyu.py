@@ -804,6 +804,12 @@ def _parse_route_reviews(decoded: dict, *, limit: int = 5) -> list[dict]:
     return reviews
 
 
+def _charge_note(service, table) -> str | None:
+    """The two charges, worded as the public page words them."""
+    stated = (("サービス料", _clean(service)), ("チャージ", _clean(table)))
+    return " ".join(f"{label}：{text}" for label, text in stated if text) or None
+
+
 def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
     """Parse structured routes/$restaurantId turbo-stream data into the detail schema."""
     vid = ikyu_id(url)
@@ -901,8 +907,7 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
     if payment := " / ".join(b for b in payment_bits if b):
         info["payment_methods"] = payment
 
-    svc_bits = [_clean(rest.get("serviceFeeText")), _clean(rest.get("tableChargeText"))]
-    if svc := " / ".join(b for b in svc_bits if b):
+    if svc := _charge_note(rest.get("serviceFeeText"), rest.get("tableChargeText")):
         info["service_charge_note"] = svc
 
     if seats := _clean(rest.get("seatsText")):

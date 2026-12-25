@@ -95,5 +95,7 @@ def _service_charge_text(args, svc):
             v = f"¥{it['amount_jpy']:,}" + (_t(args, "per_person") if it["per_person"] else "")
         else:
             v = _t(args, "avail_tbc")
+        if it["conditional"]:
+            v += _t(args, "svc_conditional")
         parts.append(f"{label} {v}" if it["type"] != "service" or len(svc["items"]) > 1 else v)
     return "；".join(parts)

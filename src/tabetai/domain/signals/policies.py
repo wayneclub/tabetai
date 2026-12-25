@@ -32,9 +32,38 @@ _SVC_DEFS = (
 )
 
 
+_SVC_INCLUDED = re.compile(r"含[稅税]?[及和與、]?服[務务][費费]|サービス料(?:・[^\s]{0,4})?込")
+_SVC_PARTS = re.compile(r"\s+(?=(?:サービス料|チャージ)[：:])")
+_SVC_CONDITION = re.compile(r"場合|のみ|個室|ランチ|ディナー|(?<!深)夜|昼|土日|平日|単品|アラカルト|含まれ")
+
+
+def _noted_charges(note):
+    """Read the charge field of a page: (items, whether it says there is no service charge)."""
+    items, no_service = [], False
+    for part in _SVC_PARTS.split(note or ""):
+        typ, label_key = (("otoshi", "otoshi") if "お通し" in part else
+                          ("service", "service_charge") if "サービス料" in part else
+                          ("seat", "seat_charge") if re.search("チャージ|席料", part) else (None, None))
+        if not typ:
+            continue
+        if re.search(r"[：:]\s*(?:なし|無し|無料)|ございません", part):
+            no_service = no_service or typ == "service"
+            continue
+        # A part may go on to other charges; its first figure is its own.
+        figure = re.search(r"(\d+(?:\.\d+)?)\s*[%％]|[¥￥]\s*([\d,]+)|([\d,]+)\s*円", part)
+        percent, *yen = figure.groups() if figure else (None,)
+        yen = next(filter(None, yen), None)
+        items.append({"type": typ, "label_key": label_key, "percent": float(percent) if percent else None,
+                      "amount_jpy": int(yen.replace(",", "")) if yen else None,
+                      "per_person": bool(re.search(r"[1１一]名|[1１一]人|おひとり様|/人", part)),
+                      "conditional": bool(_SVC_CONDITION.search(part)) and "共に" not in part,
+                      "evidence": part.strip()})
+    return items, no_service
+
+
 def _service_charge(info, course=None):
     """Returns {has_service_charge:True/False/None, percent, amount_jpy,
-    per_person, items:[{type,label_key,percent,amount_jpy,per_person,evidence}],
+    per_person, items:[{type,label_key,percent,amount_jpy,per_person,conditional,evidence}],
     evidence}. None = not obtainable over plain HTTP, confirm at booking;
     False = the page explicitly says none/free."""
     info = info or {}
@@ -44,8 +73,8 @@ def _service_charge(info, course=None):
     if course:
         texts += [course.get("name"), course.get("summary"), course.get("rule")]
     texts = [t for t in texts if t]
-    items, explicit_none = [], False
-    for typ, label_key, words in _SVC_DEFS:
+    items, explicit_none = _noted_charges(info.get("service_charge_note"))
+    for typ, label_key, words in () if items else _SVC_DEFS:
         for t in texts:
             low = t.lower()
             hit = next((w for w in words if w.lower() in low), None)
@@ -53,7 +82,8 @@ def _service_charge(info, course=None):
             i = low.find(hit.lower())
             seg = t[max(0, i-25):i+len(hit)+45]
             if re.search(r"(なし|無し|無料|不收|免收|no service charge|no cover)", seg, re.I):
-                explicit_none = True; continue
+                explicit_none = explicit_none or typ == "service"; continue
+            if _SVC_INCLUDED.search(seg): continue
             after = t[i+len(hit):i+len(hit)+45]
             pct = re.search(r"(\d+(?:\.\d+)?)\s*[%％]", after) or re.search(r"(\d+(?:\.\d+)?)\s*[%％](?:の|として)?\s*$", t[max(0,i-12):i])
             amt = re.search(r"(?:¥|￥|JPY\s*)([\d,]+)|([\d,]+)\s*円", after)
@@ -62,6 +92,7 @@ def _service_charge(info, course=None):
                           "percent": float(pct.group(1)) if pct else None,
                           "amount_jpy": amount,
                           "per_person": bool(re.search(r"(1名|一人|お一人|per person|/人)", after)),
+                          "conditional": False,
                           "evidence": seg.strip()})
             break
     if items:
