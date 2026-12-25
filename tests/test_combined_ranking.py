@@ -63,7 +63,7 @@ class Seller:
 
 
 class CombinedRankingTest(TestCase):
-    def run_with(self, seller, rows, calendar=lambda venue: ["19:00"], **overrides):
+    def run_with(self, seller, rows, calendar=lambda venue: ["19:00"], page=lambda row: {}, **overrides):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         args = Namespace(
@@ -78,7 +78,8 @@ class CombinedRankingTest(TestCase):
         catalogs = {"seller": seller}
         others = OtherSources(catalogs, SearchQuery())
         with (
-            patch.object(main, "enrich_shortlist", return_value={"online_booking": True}),
+            patch.object(main, "enrich_shortlist",
+                         side_effect=lambda row, *_, **__: {"online_booking": True, **page(row)}),
             patch.object(main, "menus", return_value={}),
             patch.object(main, "recommendation_photos", return_value={}),
             patch.object(main, "availability_slots", side_effect=lambda venue, *_: calendar(venue)),
@@ -116,8 +117,33 @@ class CombinedRankingTest(TestCase):
         rows = [main_row(i, ["19:00"]) for i in range(10)]
         with patch.object(OtherSources, "matches", looked), patch.object(enrichment, "distinct", ordered):
             found = self.run_with(Seller(8, ["19:00"]), rows, date=DAY, time="19:00")
-        self.assertIn(next(r["name"] for r in found if r["provider"] == "seller"), before[0])
-        self.assertEqual((len(before[0]), len(asked)), (5, len(set(asked))))
+        self.assertIn(next(r["name"] for r in found if r["provider"] == "seller"), before[-1])
+        self.assertEqual((len(before[-1]), len(asked)), (5, len(set(asked))))
+
+    def test_the_place_that_replaces_a_repeated_one_is_read_while_seats_load(self):
+        door = {"venue_alias": "本店舗9", "geo": {"lat": 35.67, "lng": 139.76}, "telephone": "03-0000-0000"}
+        read, seats = [], []
+
+        class Twin(Seller):
+            def enrich_shortlist(self, row, locale, **_):
+                return {**super().enrich_shortlist(row, locale), **door}
+
+        def page(row):
+            read.append((row["name"], time.monotonic()))
+            return door if row["name"] == door["venue_alias"] else {}
+
+        def calendar(venue):
+            time.sleep(0.4)
+            seats.append(time.monotonic())
+            return ["19:00"]
+
+        rows = [main_row(i, ["19:00"]) for i in range(10)]
+        found = self.run_with(Twin(1, ["19:00"]), rows, calendar, page, date=DAY, time="19:00")
+        self.assertEqual(len(found), 5)
+        names = [name for name, _ in read]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(names[5:], ["本店舗4"])
+        self.assertLess(read[5][1], min(seats))
 
     def test_a_slow_calendar_does_not_hold_the_cards(self):
         rows = [main_row(i, ["19:00"]) for i in range(10)]

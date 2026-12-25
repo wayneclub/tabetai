@@ -129,9 +129,12 @@ def enrich(run: Run, candidates: Candidates):
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 
+    def _spares(count, tried, failed):
+        """The next `count` places that no earlier batch tried."""
+        return [r for r in pool if r["url"] not in tried and r.get("provider") not in failed][:count]
+
     def _read_spares(count, tried, failed):
-        """Read the next `count` places that no earlier batch tried."""
-        spare = [r for r in pool if r["url"] not in tried and r.get("provider") not in failed][:count]
+        spare = _spares(count, tried, failed)
         if not spare:
             return []
         tried.update(r["url"] for r in spare)
@@ -195,6 +198,21 @@ def enrich(run: Run, candidates: Candidates):
         """Of one restaurant's pages: a confirmed seat first, then the main platform."""
         return bool(args.date and matches_slot(row)), not row.get("unrated")
 
+    def _over_budget(items):
+        """Only the page shows that a place has no course within the budget."""
+        if not plan.budget or not pool[0].get("reputation"):
+            return 0
+        return min(OVER_BUDGET_SPARES, sum(plan.budget_rank(x[0], x[2]) > plan.budget_rank(x[0]) for x in items))
+
+    def _start_spares(items, tried, failed):
+        """Begin the reads that will replace repeated or dearer places, while the seats load."""
+        items = [x for x in items if not direction or meal_compatible(x[0], requested_meal, x[1])]
+        repeated = len(items) - len(distinct(items, prefer=_prefer, shown=shown))
+        spare = _spares(_over_budget(items) + repeated, tried, failed)
+        read_slots(spare)
+        for r in spare:
+            reader.start(r)
+
     _want = plan.target_count
     _batch_starts = [0] if ayce_mode == "any" else list(range(0, min(len(pool), 48), 12))
     _kept = 0
@@ -216,8 +234,11 @@ def enrich(run: Run, candidates: Candidates):
             lost = sum(r.get("unrated", False) and bool(info.get("_enrich_failed")) for r, info in read)
             read += _read_spares(lost, tried, failed)
         if not combined and not chosen and ayce_mode == "any":
+            assessed = [_assess(r, info) for r, info in read]
+            if args.date:
+                _start_spares(assessed, tried, failed)
             # By score: a page often lifts a place above the ones listed before it.
-            _look_elsewhere(sorted(read, key=lambda x: -_assess(*x)[4]))
+            _look_elsewhere(x[:2] for x in sorted(assessed, key=lambda x: -x[4]))
         if args.date and not combined and not chosen:
             # Order by the seat calendars. One that is still loading counts as unconfirmed.
             deadline = time.monotonic() + SLOT_WAIT_S
@@ -234,10 +255,8 @@ def enrich(run: Run, candidates: Candidates):
             if ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
                 continue  # hard filter; unknown (enrich failed) is not compliant
             enriched.append(_assess(r, info))
-        if plan.budget and not combined and not chosen and ayce_mode == "any" and pool[0].get("reputation"):
-            # Only the page shows that a place has no course within the budget.
-            over = sum(plan.budget_rank(x[0], x[2]) > plan.budget_rank(x[0]) for x in enriched)
-            spare = _read_spares(min(over, OVER_BUDGET_SPARES), tried, failed)
+        if not combined and not chosen and ayce_mode == "any":
+            spare = _read_spares(_over_budget(enriched), tried, failed)
             candidate_count += len(spare)
             candidates.learn(spare)
             enriched += [_assess(r, info) for r, info in spare
