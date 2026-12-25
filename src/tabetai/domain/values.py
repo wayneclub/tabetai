@@ -14,6 +14,18 @@ def clean_html(text: str | None) -> str:
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
+_PREFECTURE = re.compile(r"(?:東京都|北海道|京都府|大阪府|[一-龥]{2,3}県)")
+
+
+def join_address(region, city, street) -> str | None:
+    """One Japanese address. Some pages repeat the prefecture and city inside the later parts."""
+    region, city, street = (re.sub(r"\s+", " ", str(part or "")).strip() for part in (region, city, street))
+    region = {"京都": "京都府", "大阪": "大阪府", "東京": "東京都"}.get(region, region)
+    if _PREFECTURE.match(street):
+        return street
+    return (city if _PREFECTURE.match(city) else region + city) + street or None
+
+
 def budget_low(b):
     """The first price in a budget text. Platforms write JPY 6,000, ¥6,000 or 6,000円.
 

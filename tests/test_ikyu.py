@@ -113,6 +113,22 @@ class IkyuFullCatalogTest(unittest.TestCase):
         self.assertEqual(info["courses"][0]["price_num"], 15000)
         self.assertEqual(len(info["seat_only_plans"]), 1)
 
+    def test_a_hotels_own_links_are_not_part_of_the_name_or_address(self):
+        def read(name, address):
+            page = "".join(f"<section><h3>{k}</h3><div>{v}</div></section>" for k, v in (("名前", name), ("住所", address)))
+            info = ikyu.parse_detail(page, "https://restaurant.ikyu.com/156969/")
+            return info["name"], info["address"]
+
+        self.assertEqual(
+            read("見本／都ホテル 京都 <a>都ホテル 京都内レストランはこちら</a>",
+                 "京都府 京都市南区見本町17 都ホテル 京都1F <a>都ホテル 京都の宿泊予約はこちら</a>"),
+            ("見本／都ホテル 京都", "京都府 京都市南区見本町17 都ホテル 京都1F"))
+        # The link can be the only place that names the building.
+        self.assertEqual(read("見本", "京都府 京都市下京区見本町466 <a>見本ホテルの宿泊予約はこちら</a>"),
+                         ("見本", "京都府 京都市下京区見本町466 見本ホテル"))
+        self.assertEqual(read("見本", "京都府 京都市東山区見本町7 見本ツリー 京都の宿泊予約はこちら")[1],
+                         "京都府 京都市東山区見本町7 見本ツリー 京都")
+
     def test_detail_extracts_photos_without_json_ld(self):
         html = (
             '<html><head><title>焼肉かなう 新宿店 - 一休.comレストラン</title>'

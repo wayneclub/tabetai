@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from tabetai.domain.cuisines import cuisine_id, japanese_keyword, japanese_word
 from tabetai.domain.ranking import course_meal
 from tabetai.domain.values import clean_html as _clean
-from tabetai.domain.values import budget_low, large_party_feedback
+from tabetai.domain.values import budget_low, join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
@@ -473,7 +473,7 @@ def parse_web_detail(page: str, url: str) -> dict:
         info["budget_dinner"] = info["budget"]
         addr = data.get("address")
         if isinstance(addr, dict):
-            info["address"] = "".join(str(addr.get(k) or "").strip() for k in ("addressRegion", "addressLocality", "streetAddress")) or None
+            info["address"] = join_address(*map(addr.get, ("addressRegion", "addressLocality", "streetAddress")))
         elif isinstance(addr, str):
             info["address"] = _clean(addr) or None
         geo = data.get("geo") or {}

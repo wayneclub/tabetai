@@ -221,6 +221,21 @@ class CombinedListingTest(unittest.TestCase):
         self.assertEqual(self.listing("kyoto/A2601", "ramen"), ("no_area", []))  # the city, not its station
 
 
+class AddressTest(unittest.TestCase):
+    def test_a_street_that_holds_the_whole_address_is_not_added_to_the_city(self):
+        def read(region, city, street):
+            page = WEB_DETAIL_HTML
+            for old, new in (("東京都", region), ("中央区", city), ("銀座1-1-1", street)):
+                page = page.replace(old, new)
+            return hotpepper.parse_web_detail(page, "https://www.hotpepper.jp/strJ000000001/")["address"]
+
+        whole = "京都府京都市東山区見本町1-2"
+        self.assertEqual(read("京都", "京都市東山区", whole), whole)
+        self.assertEqual(read("京都", "京都市東山区", "見本町1-2"), whole)
+        self.assertEqual(read("東京都", "東京都中央区", "銀座1-1-1"), "東京都中央区銀座1-1-1")
+        self.assertEqual(read("東京都", "中央区", "銀座1-1-1"), "東京都中央区銀座1-1-1")
+
+
 class HotPepperUrlTest(unittest.TestCase):
     def test_extracts_id_and_builds_official_handoff(self):
         url = "https://www.hotpepper.jp/strJ000000001/coupon/"

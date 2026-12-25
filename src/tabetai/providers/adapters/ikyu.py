@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.values import clean_html as _clean
-from tabetai.domain.values import large_party_feedback
+from tabetai.domain.values import join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.geography.places import city_point, locate
@@ -457,14 +457,21 @@ def _format_address(addr) -> str | None:
     if isinstance(addr, str):
         return _clean(addr) or None
     if isinstance(addr, dict):
-        parts = [
-            addr.get("addressRegion"),
-            addr.get("addressLocality"),
-            addr.get("streetAddress"),
-        ]
-        joined = "".join(str(p).strip() for p in parts if p)
-        return joined or None
+        return join_address(*map(addr.get, ("addressRegion", "addressLocality", "streetAddress")))
     return None
+
+
+def _without_hotel_link(text):
+    """A hotel restaurant's name and address end in a link to the hotel: ホテルの宿泊予約はこちら."""
+    kept = re.sub(r"(?:の宿泊予約|内レストラン)はこちら$", "", text)
+    if kept == text:
+        return text
+    words = kept.split(" ")
+    for i in range(1, len(words)):  # the longest hotel name already said, not just its city
+        before, hotel = " ".join(words[:i]), " ".join(words[i:])
+        if len(hotel) >= 5 and hotel in before:
+            return before
+    return kept
 
 
 def _extract_photos(data: dict, page: str, vid: str | None = None) -> list[str]:
@@ -609,9 +616,9 @@ def parse_detail(page: str, url: str, locale: str = "tw") -> dict:
             sections[k] = v
 
     if not info["name"] and sections.get("名前"):
-        info["name"] = sections["名前"]
+        info["name"] = _without_hotel_link(sections["名前"])
     if not info["address"] and sections.get("住所"):
-        info["address"] = sections["住所"]
+        info["address"] = _without_hotel_link(sections["住所"])
     if not info["telephone"] and sections.get("電話番号"):
         pm = re.search(r"0\d{1,4}-\d{1,4}-\d{3,4}", sections["電話番号"])
         info["telephone"] = pm.group(0) if pm else sections["電話番号"]
