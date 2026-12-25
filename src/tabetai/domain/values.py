@@ -15,8 +15,11 @@ def clean_html(text: str | None) -> str:
 
 
 def budget_low(b):
-    m = re.search(r"JPY\s*([\d,]+)", b or "")
-    return int(m.group(1).replace(",", "")) if m else None
+    """The first price in a budget text. Platforms write JPY 6,000, ¥6,000 or 6,000円.
+
+    A range from zero gives its upper end, as Tabelog writes it."""
+    m = re.search(r"(?:JPY\s*|[¥￥])([1-9][\d,]*)|(?<![\d,])([1-9][\d,]*)\s*円", b or "")
+    return int((m.group(1) or m.group(2)).replace(",", "")) if m else None
 
 
 def filter_budget_range(rows: list[dict], *, budget_min: int | None = None,
