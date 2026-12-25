@@ -1026,6 +1026,40 @@ def parse_plans(payload: dict, restaurant_id: str) -> dict:
     return {"courses": courses, "seat_only_plans": seat_only}
 
 
+def _listed_plans(plans, restaurant_id: str) -> dict | None:
+    """The plans a list row holds: the same ones and prices as the plan query, without the dishes.
+
+    One course is sold as several plans. Each meal keeps its lowest price."""
+    if not isinstance(plans, list):
+        return None
+    courses, seat_only = {}, []
+    for item in plans:
+        plan = (item.get("plan") if isinstance(item, dict) else None) or {}
+        pid, meal = str(plan.get("planId") or "").strip(), plan.get("mealPeriod")
+        if not pid:
+            continue
+        name, amount = _clean((plan.get("course") or {}).get("name")), (item.get("quote") or {}).get("amount")
+        shared = {
+            "plan_id": pid,
+            "meal_period": meal,
+            "request_reservation": bool(plan.get("isRequestReservation")),
+            "url": f"{BASE}/{restaurant_id}/plans/{pid}/",
+        }
+        if plan.get("isSeatOnly"):
+            seat_only.append({**shared, "seat_only": True, "name": "席のみ予約"})
+        elif name and isinstance(amount, (int, float)):
+            course = {**shared, "name": name, "price": f"{amount:,}円", "price_num": amount, "price_jpy": amount,
+                      "meal": str(meal or "").lower() or None}
+            kept = courses.get((name, meal))
+            ids = [*(kept or {}).get("ids", ()), pid]
+            best = course if not kept or amount < kept["course"]["price_jpy"] else kept["course"]
+            courses[name, meal] = {"course": best, "ids": ids}
+    return {
+        "courses": [{**c["course"], **({"plan_ids": c["ids"]} if len(c["ids"]) > 1 else {})} for c in courses.values()],
+        "seat_only_plans": seat_only,
+    }
+
+
 def parse_search(page: str, *, limit: int = 10, locale: str = "tw") -> list[dict]:
     """Parse restaurant cards from rendered restaurant.ikyu.com/search HTML."""
     checked_at = _utc_now_iso()
@@ -1277,6 +1311,7 @@ def _normalize_restaurant_edge(edge: dict, query: SearchQuery, checked_at: str) 
         "hero_photo_url": photos[0] if photos else None,
         "hero_photo_urls": photos,
         "_desc": _clean(node.get("description")),
+        "_plans": _listed_plans(edge.get("plans"), vid),
     }
 
 
@@ -1440,6 +1475,7 @@ class IkyuCatalog:
                 if kw and kw not in hay:
                     continue
                 row.pop("_desc", None)
+                row.pop("_plans", None)  # only `listing` rows go on to a page read
                 rows.append(row)
             rows = _of_cuisine(rows, query.genre, serves=bool(inp["genreFeatureIds"]))[:limit]
         if not rows and not has_filters and terms and self._suggestions:
@@ -1529,10 +1565,12 @@ class IkyuCatalog:
     ) -> dict:
         if detail is None:
             _, info = self._detail_page(venue["url"], locale)
-            info["courses"] = []
-            info["seat_only_plans"] = []
-            info["course_count"] = 0
-            info["_courses_deferred"] = info["_menus_deferred"] = True  # `menus` returns the courses
+            listed = venue.get("_plans") or {}
+            info["courses"] = listed.get("courses", [])
+            info["seat_only_plans"] = listed.get("seat_only_plans", [])
+            info["course_count"] = len(info["courses"])
+            info["_courses_deferred"] = not info["courses"]  # `menus` returns them, with their dishes
+            info["_menus_deferred"] = True
         else:
             info = dict(detail)
         if on_photos:
