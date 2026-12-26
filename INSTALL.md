@@ -35,7 +35,9 @@ cp -R /tmp/tabetai-src/integrations/muse/references \
 rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
 cp -R /tmp/tabetai-src/src/tabetai \
    ~/workspace/custom-skills/tabelog-booking/lib/
-cp /tmp/tabetai-src/LICENSE ~/workspace/custom-skills/tabelog-booking/
+cp /tmp/tabetai-src/LICENSE \
+   /tmp/tabetai-src/requirements.txt \
+   ~/workspace/custom-skills/tabelog-booking/
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
 cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
@@ -53,19 +55,100 @@ That is the whole install:
 - `assets/tabi/` holds Tabi mascot assets for the website/brand and
   Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
   Tabi images or animations in chat (mobile gray-bubble rendering).
-- Nothing is executed, compiled, or downloaded beyond the clone, and no
-  third-party packages are needed (Python 3.12+, standard library only).
-  No MCP server is needed.
+- Nothing is executed or compiled by the copy itself, and no MCP server is
+  needed. Python 3.12+ is required. See Dependencies below: one third-party
+  package is needed for the full multi-platform search.
 - Copying only these paths preserves existing favorites, waitlist, and
   booking data in your Muse. Updating is the same copy again.
+
+## Dependencies
+
+The core search (Tabelog, TableCheck, Hot Pepper, OMAKASE) runs on the
+Python 3.12+ standard library alone. The browser-backed providers — **Ikyu**,
+the OpenTable adapter, and the Google Maps fallback — fetch through
+[`curl_cffi`](https://pypi.org/project/curl-cffi/) (Chrome impersonation),
+listed in `requirements.txt` at the repo root and copied into the skill
+folder above. Install it into the skill's own `lib/` (the launcher already
+puts `lib/` on `sys.path`, and updating the skill only replaces
+`lib/tabetai/`, so the package survives updates):
+
+```sh
+python3 -m pip install --break-system-packages \
+  --target ~/workspace/custom-skills/tabelog-booking/lib \
+  -r ~/workspace/custom-skills/tabelog-booking/requirements.txt
+```
+
+The `--target` form matters on Muse machines: the system Python is
+externally managed (PEP 668) and the user site-packages directory is not
+on `sys.path`, so a plain `pip install` or `pip install --user` leaves the
+package unimportable. On a machine with a normal Python environment,
+installing `requirements.txt` into that environment works too.
+
+Without `curl_cffi`, those providers cannot fetch: Ikyu reports `failed` in
+the search `sources` and its restaurants are simply missing, while the other
+platforms keep working. The only alternative is a local Chrome/Chromium
+with `TABETAI_ALLOW_CHROME=1` set (headless-Chrome fallback, off by
+default). Installing the package is a separate step from the copy-only
+skill install; ask the user before installing anything on their machine.
+
+`requirements.txt` is the complete list — it is checked against the code by
+`tools/check_requirements.py`, which fails when runtime code imports a
+third-party package that is not listed, or a listed package is no longer
+imported. Run it after adding or removing an import so this section cannot
+drift from the code again.
 
 Then start a **new conversation** (so the skill loads) and say e.g.
 "Recommend good sushi in Ginza" in your language — no date, party size,
 or budget required; if people/time are assumed, the summary says so.
 
+## First search: Muse network permission prompts
+
+Installing does not grant network access. Tabetai searches by connecting
+directly to the restaurant platforms below, and Muse asks the user to
+approve each new host the first time it is reached — installing the skill
+is not treated as that approval, and Tabetai cannot approve on the user's
+behalf or turn the prompts off.
+
+So on the first search, one or more approval cards may appear and the
+search waits until they are answered. **Choose "always allow" for the
+site/host** (not allow-once), so each host is asked about only once.
+Denying a host does not break the install; that platform's results will
+simply be missing. Grants can be reviewed or revoked later under
+Settings > Permissions > Websites.
+
+If you are installing Tabetai for someone, tell them this before their
+first search, in their language, so the cards are not a surprise.
+
+Hosts a search may connect to:
+
+- Tabelog: `tabelog.com`, `s.tabelog.com`, `tblg.k-img.com` (photos)
+- TableCheck: `www.tablecheck.com`, `tablecheck.com`,
+  `search-v4.production.ap-northeast-1.aws.tablecheck.net`,
+  `api.tablecheck.com`, `production-booking.tablecheck.com`, and its
+  photo CDNs (`1`–`4.image.cdn.tablecheck.com`, `cdn0`–`cdn3.tablecheck.com`)
+- Ikyu: `restaurant.ikyu.com`, `restaurant.img-ikyu.com`, `img-ikyu.com`,
+  `www.img-ikyu.com` (photos)
+- Hot Pepper: `www.hotpepper.jp`, `hotpepper.jp`, `imgfp.hotp.jp` (photos)
+- OMAKASE (counter seats / high budgets only): `omakase.in`,
+  `www.omakase.in`
+
+After a pick, booking and official-site checks may also reach
+`yoyaku.tabelog.com`, `production.tablecheck.com`, `yoyaku.toreta.in`,
+`api.toreta.in`, `ebicaapi-for-booking.ebica.jp`, `booking.` / `reserve.`
+subdomains of `resty.jp`, `resebook.jp` and `ebica.jp`, and
+`www.opentable.jp` / `www.opentable.com`. Sending a bug report (only when
+the user asks) reaches
+`tabetai-bug-report.throbbing-morning-8c2b.workers.dev`.
+
+Hosts Muse already allows will not prompt, so how many cards appear
+varies by account. The list above is what Tabetai may connect to; it is
+not a request to pre-approve anything in settings.
+
 ## Source checkout (developers)
 
 ```sh
+python3 -m pip install -r requirements.txt
+python3 tools/check_requirements.py
 python3 tools/tabetai_cli.py --help
 python3 -m unittest discover -s tests -v
 ```

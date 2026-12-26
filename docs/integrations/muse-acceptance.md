@@ -18,7 +18,9 @@ python3 /tmp/tabetai-muse-acceptance/bin/tabelog.py --help
 ```
 
 The builder refuses existing paths. Pick a new directory for each run.
-Python 3.12+, standard library only.
+Python 3.12+. Core providers use the standard library only; Ikyu and the
+other browser-backed providers need `curl_cffi` from `requirements.txt`
+(see INSTALL.md, Dependencies).
 
 ## Verify in Muse (no live reservation writes)
 
