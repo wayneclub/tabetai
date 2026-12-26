@@ -117,14 +117,54 @@ def vacancy_dates(rst_id, locale="tw", plan_id=None, seat_only=True):
     return out
 
 
-def _text(page):
-    page = re.sub(r"(?is)<(script|style).*?</\1>", " ", page)
-    page = re.sub(r"(?s)<[^>]+>", "\n", page)
-    return [html.unescape(ln).strip() for ln in page.splitlines() if ln.strip()]
+_FREE_TEXT = re.compile(r'<[^>]+class="[^"]*cancel-free__(title|text)\b[^"]*"[^>]*>(.*?)</', re.S)
+_SAME_DAY = re.compile(r"即使當天|即使当天|same[- ]day|당일에도|ในวันเดียวกัน", re.I)
+_SEAT_LABEL = re.compile(r"座位|seat|좌석|ที่นั่ง", re.I)
+_MONTHS = {name: n % 12 + 1 for n, name in enumerate((
+    "january february march april may june july august september october november december "
+    "มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม").split())}
 
 
-def parse_form_course(page):
-    """Course choices + free-cancellation deadline from form_course/new."""
+def _deadline(text):
+    """`2027-01-12 05:59 JST` from the way each language of the site writes it, or None."""
+    clock = re.search(r"(\d{1,2}):(\d{2})", text)
+    found = re.search(r"(\d{4})[-./](\d{1,2})[-./](\d{1,2})", text)
+    if found:
+        year, month, day = map(int, found.groups())
+    else:
+        named = re.search(r"([^\W\d]+) (\d{1,2}), (\d{4})", text)
+        thai = re.search(r"(\d{1,2}) (\S+) (\d{4})", text)
+        name, day, year = named.groups() if named else (thai[2], thai[1], thai[3]) if thai else ("", 0, 0)
+        month, day, year = _MONTHS.get(name.lower()), int(day), int(year)
+    if not clock or not month:
+        return None
+    hour = int(clock[1])
+    if re.search(r"下午|오후|\bPM\b", text) and hour < 12:
+        hour += 12
+    elif re.search(r"上午|오전|\bAM\b", text) and hour == 12:
+        hour = 0
+    return f"{year:04d}-{month:02d}-{day:02d} {hour:02d}:{clock[2]} JST"
+
+
+def free_cancellation(page, plans):
+    """Until when seats alone and courses can be cancelled for free. They often differ.
+
+    None when the form says nothing: the time may have passed, or the shop left it out."""
+    found = {}
+    for part, text in _FREE_TEXT.findall(page):
+        text = html.unescape(re.sub(r"<[^>]+>", " ", text)).strip()
+        until = "no_fee_even_same_day" if _SAME_DAY.search(text) else _deadline(text)
+        if not until:
+            continue
+        if part == "text":
+            found["seat_only" if _SEAT_LABEL.search(text.partition(":")[0]) else "course"] = until
+        else:  # one time for everything on this form
+            found.update({"seat_only" if plan["seat_only"] else "course": until for plan in plans})
+    return found or None
+
+
+def parse_form_course(page, course=False):
+    """Course choices + free-cancellation deadlines from form_course/new. `course`: one is being booked."""
     plans = []
     for m in re.finditer(r'form_mail_auth_entries/new\?([^"\']+)', page):
         q = dict(urllib.parse.parse_qsl(html.unescape(m.group(1))))
@@ -132,19 +172,14 @@ def parse_form_course(page):
         if plan_id and plan_id not in {p["plan_id"] for p in plans}:
             plans.append({"plan_id": plan_id,
                           "seat_only": plan_id == "SEAT_ONLY"})
-    lines = _text(page)
-    deadline = None
-    for i, ln in enumerate(lines):
-        m = re.search(r"(\d{4}-\d{2}-\d{2}).{0,12}?(\d{1,2}:\d{2})", ln)
-        if m and any("取消" in x or "キャンセル" in x or "cancel" in x.lower()
-                     for x in lines[max(0, i - 2):i + 1]):
-            deadline = f"{m.group(1)} {m.group(2)} JST"
-            break
-    return {"plans": plans, "free_cancellation_deadline": deadline,
-            "seat_only_offered": any(p["seat_only"] for p in plans)}
+    free = free_cancellation(page, plans)
+    seat_only = any(p["seat_only"] for p in plans)
+    return {"plans": plans, "free_cancellation": free,
+            "free_cancellation_deadline": (free or {}).get("course" if course or not seat_only else "seat_only"),
+            "seat_only_offered": seat_only}
 
 
-def form_precheck(form_url, cookie=None):
+def form_precheck(form_url, cookie=None, course=False):
     """GET the slot's form page; report plans/deadline/auth state.
 
     Never submits anything. With the user's own session cookie it also
@@ -154,7 +189,7 @@ def form_precheck(form_url, cookie=None):
     if status in (301, 302, 303, 307, 308):
         return {"form_status": status, "redirect": location,
                 "login_required": bool(location and "/account/login" in location)}
-    result = parse_form_course(page)
+    result = parse_form_course(page, course)
     result["form_status"] = status
     # The auth step: mail-auth forms mean no usable logged-in session.
     auth_url = None
@@ -255,7 +290,8 @@ def booking_check(args):
         cookie = _cookie_header(
             getattr(args, "cookie_file", None), cookie_stdin=getattr(args, "cookie_stdin", False)
         )
-        result["form"] = form_precheck(slot["form_url"], cookie or None)
+        result["form"] = form_precheck(slot["form_url"], cookie or None,
+                                       course=course_required or bool(plan_id and plan_id != "SEAT_ONLY"))
     elif wanted:
         try:
             result["nearby_dates"] = [d for d in vacancy_dates(rst_id, locale, plan_id) if d["available"]][:7]

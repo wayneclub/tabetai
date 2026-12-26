@@ -6,7 +6,7 @@ from unittest import TestCase
 from tabetai.application.recommendation.plan import plan_recommendation
 from tabetai.application.recommendation.reading import Reader
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters.ikyu import IkyuCatalog
+from tabetai.providers.adapters.ikyu import IkyuCatalog, _format_cancel_policy, booking_check
 
 
 def plan(number, name, price, meal="LUNCH", seat=False):
@@ -64,3 +64,29 @@ class ListedPlansTest(TestCase):
     def test_a_list_without_plans_works_as_before(self):
         self.assertEqual(self.read(self.catalog(plans=None))["courses"][0]["price_jpy"], 6000)
         self.assertEqual(self.asked, ["page", "plans"])
+
+    def test_a_cancellation_policy_is_only_given_for_what_it_covers(self):
+        def sold(number, rate, seat=False):
+            plan = {"planId": number, "cancelPolicy": {"policies": [{"days": 1, "charge": {"rate": rate}}]}}
+            return {"plan": plan} if seat else {"course": {"name": f"C{number}"}, "plans": [{"plan": plan}]}
+
+        def policy(plan_id=None, *, seat_rate=0):
+            def graphql(query, variables, restaurant_id=None):
+                if "reservableTimes" in query:
+                    return {"data": {"restaurant": {"reservableTimes": ["19:00"]}}}
+                return {"data": {"restaurant": {"searchPlans": {
+                    "courses": [sold("1", 50)], "seatOnlyPlans": [sold("4", seat_rate, seat=True)]}}}}
+            asked = Namespace(id="100001", url=None, date="2099-01-05", time="19:00", people=2, locale="tw", plan_id=plan_id)
+            return booking_check(asked, catalog=IkyuCatalog(graphql_fn=graphql))["form"]["cancel_policy"]
+
+        self.assertIsNone(policy())  # the two differ, and each plan carries its own
+        self.assertEqual((policy("1"), policy("4")), ("1日前: 50%", "1日前: 0%"))
+        self.assertEqual(policy(seat_rate=50), "1日前: 50%")
+
+    def test_the_fees_keep_their_note_and_a_no_show_is_named(self):
+        full = {"rate": 100}
+        self.assertEqual(_format_cancel_policy({"note": "人数変更も対象", "policies": [
+            {"__typename": "CancelPolicyItemDaysBefore", "days": 1, "charge": {"fee": 3000}},
+            {"__typename": "CancelPolicyItemOnTheDay", "charge": full},
+            {"__typename": "CancelPolicyItemNoShow", "charge": full}]}),
+            "1日前: 3000円 / 当日: 100% / 連絡なし: 100% / 人数変更も対象")
