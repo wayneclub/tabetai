@@ -214,6 +214,9 @@ may read a fresh code from the user's connected email and fill it in.
   reads availability and never books. Do what `action` says.
 - `ask_user_to_choose_course`: seats are open only with a course. Show the courses and prices
   and ask, since the watch agreed to seats only.
+- `wait_for_opening`: the day is not on sale yet. `open_until` is the last day on sale now. Check once a day until it
+  opens, and never promise when that is.
+- `ask_user_to_send_request`: only a request is possible, and the restaurant decides. Ask once, then go on watching.
 - `availability_status: unknown` is not full: `unchecked_providers` gave no answer. With
   `ask_user_to_confirm_place`, show the place found and ask before booking.
 - `waitlist remove --index <n>` ends a watch. Stop its schedule too. Expired watches are

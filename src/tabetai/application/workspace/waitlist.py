@@ -3,6 +3,8 @@
 import argparse
 
 from tabetai.application.integration.combined import IDENTITY
+from tabetai.domain.values import utc_now_iso
+from tabetai.domain.venue_data import seats
 from tabetai.storage.workspace import data_file, load_json, save_json
 
 from .selection import _remove_unique
@@ -27,13 +29,16 @@ def _compared(compared, entry):
             unchecked[name] = result.get("state") or "failed"
         elif state in ("unavailable", "nearby_available"):
             answered = True
-        elif result.get("status") == "ok" and name not in available:
+        elif result.get("status") == "ok" and name not in available and state != "not_open_yet":
             unchecked[name] = state or "not_checked"
     found = {
         "available": False,
         "booking_url": entry.get("url"),
         **({"unchecked_providers": unchecked} if unchecked else {}),
     }
+    waiting = {name: day for name, day in (compared.get("not_open_yet") or {}).items() if day}
+    if waiting:
+        found.update(not_open_yet=waiting, open_until=max(waiting.values()))
     if available:
         # Seats alone are what the user agreed to, so a seller with them comes first.
         available = sorted(available, key=lambda name: bool((providers.get(name) or {}).get("course_required")))
@@ -46,14 +51,37 @@ def _compared(compared, entry):
         if (compared.get("identity") or {}).get("confirmed", True):
             return {**found, "available": True, "availability_status": "available", "availability_reason": None}
         return {**found, "availability_status": "unknown", "availability_reason": "place_not_confirmed"}
+    request = next((c for c in compared.get("choices") or [] if c.get("request")), None)
+    if request:  # the restaurant decides, which a watch for open seats did not agree to
+        found.update(request=True, booking_url=request.get("form_url") or entry.get("url"))
     if answered:
         return {**found, "availability_status": "unavailable", "availability_reason": "slots_not_listed"}
     failed = any(result.get("status") == "error" for result in providers.values())
+    if waiting and not failed and not unchecked:
+        return {**found, "availability_status": "not_open_yet", "availability_reason": "after_the_last_day_on_sale"}
     return {
         **found,
         "availability_status": "unknown",
         "availability_reason": "provider_error" if failed else "seats_not_confirmed",
     }
+
+
+def one_platform(name, checked, entry):
+    """The answer of a single platform's booking check, read like a comparison of one."""
+    started = utc_now_iso()
+    seen = seats({"checked_at": started, **checked}, date=entry.date, people=entry.people, time=entry.time, as_of=utc_now_iso())
+    free = seen["state"] in (("exact_available",) if entry.time else ("exact_available", "day_available"))
+    request = "send_request" in (checked.get("to_confirm") or ())
+    return _compared(
+        {
+            "providers": {name: {"status": "ok", "seats": seen, "form_url": checked.get("form_url"),
+                                 "course_required": checked.get("course_required")}},
+            "available_providers": [name] if free else [],
+            "not_open_yet": {name: checked.get("open_until")},
+            "choices": [{"provider": name, "request": True, "form_url": checked.get("form_url")}] if request else [],
+        },
+        {"url": entry.url},
+    )
 
 
 def waitlist(
@@ -157,7 +185,7 @@ def waitlist(
                             locale=args.locale,
                         )
                     )
-            except (OSError, ValueError) as error:  # one provider's failure must not stop the other watches
+            except (OSError, RuntimeError, ValueError) as error:  # one provider's failure must not stop the other watches
                 r = {
                     "available": False,
                     "availability_status": "unknown",
@@ -174,7 +202,7 @@ def waitlist(
                     "time": x.get("time"),
                     "people": x.get("people"),
                     "provider": x.get("provider"),
-                    **{k: r[k] for k in ("available_providers", "unchecked_providers") if r.get(k)},
+                    **{k: r[k] for k in ("available_providers", "unchecked_providers", "not_open_yet", "open_until") if r.get(k)},
                     "available": r["available"],
                     "availability_status": r["availability_status"],
                     "availability_reason": r["availability_reason"],
@@ -185,6 +213,10 @@ def waitlist(
                     if r["available"]
                     else "ask_user_to_confirm_place"
                     if r["availability_reason"] == "place_not_confirmed"
+                    else "ask_user_to_send_request"
+                    if r.get("request")
+                    else "wait_for_opening"
+                    if r["availability_status"] == "not_open_yet"
                     else "keep_watching",
                 }
             )

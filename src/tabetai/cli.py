@@ -11,7 +11,7 @@ from tabetai.commands.recommendation import run_recommendation
 from tabetai.providers import registry
 from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
-from tabetai.providers.transport.cooldown import Cooldown, failure, wait
+from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
 def main(argv=None):
@@ -107,6 +107,7 @@ def main(argv=None):
     def _waitlist(options):
         from tabetai.application.integration.booking_compare import compare_booking
         from tabetai.application.workspace import waitlist
+        from tabetai.application.workspace.waitlist import one_platform
 
         def _check_also(entry, locale):
             primary = registry.resolve(entry.get("provider"), entry.get("url")).name
@@ -123,15 +124,20 @@ def main(argv=None):
             return compare_booking(sub, providers=registry.booking_sources(primary), primary=primary)
 
         def _check(entry):
-            """Seats that need a course are not what a seat-only watch agreed to."""
-            result = check_availability(entry)
+            """The booking check knows the time, a course-only seat and a day not on sale yet.
+
+            A list knows less, so it answers only when that check could not be read."""
             provider = _provider(entry)
-            if result.get("available") and entry.url and provider.supports("booking-check"):
+            if entry.url and provider.supports("booking-check"):
                 try:
-                    result["course_required"] = provider.booking_check(entry).get("course_required", False)
-                except OSError:
-                    pass  # The booking step checks the plan again.
-            return result
+                    checked = provider.booking_check(entry)
+                except OSError as error:
+                    if refusal(error)[0]:
+                        raise
+                    checked = {"availability_status": "failed"}
+                if checked.get("availability_status") != "failed":
+                    return one_platform(provider.name, checked, entry)
+            return check_availability(entry)
 
         return waitlist(options, check_availability=_check,
                         check_also=_check_also, describe_failure=failure)
