@@ -20,7 +20,7 @@ OMAKASE are searched beside it.
 | `venue` | Facts, offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
 | `sources` | One state per platform |
 
-- States: `ok`, `late` (slower than Tabelog), `no_area` and `no_cuisine` (no such list there),
+- States: `ok`, `late` (no answer in time), `no_area` and `no_cuisine` (no such list there),
   `paused`, `limited` or `refused` (it stopped us), `failed`, `not_connected`.
 - Mention a state only when it changes the answer: Tabelog `limited` or `failed`, so these
   places have no Tabelog rating.

@@ -219,7 +219,9 @@ are stored and not shown.
 | `booking-check --url URL --area AREA --also all --date YYYY-MM-DD --people 2 --time 19:00` | Resolve the target, prove other pages and run read-only checks. | Compare `venue.offers`. Only fresh exact slots count toward `available_providers` when a time was requested. `choices` adds login, points and the free-cancellation time of each platform that can take the visit, `not_open_yet` the ones whose calendar ends earlier, and `--card` draws them. With `--summary`, known `also_on` pages are proven again without a search. |
 
 The initial matching wait is bounded to 0.3 seconds. These are wait settings, not
-measured latency. Four sellers can each run a check. Lookup, identity and adapter
+measured latency. In `booking-check --also all` every seller starts at once. Once a seat is found,
+the others have until 6 seconds after the start, and 15 without one. The picked seller is always
+waited for. One out of time is `late`, which says nothing about its seats. Lookup, identity and adapter
 requests mean this is not a four-HTTP-request ceiling. Recheck the selected seller
 before proceeding. A paused or refused source supplies no new availability evidence.
 

@@ -2,7 +2,7 @@
 
 import re
 from argparse import Namespace
-from concurrent.futures import ThreadPoolExecutor
+from threading import Condition, Thread
 from time import monotonic
 
 from tabetai.application.integration.records import (
@@ -17,6 +17,39 @@ from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import names, similar_name
 from tabetai.domain.venue_data import combine
 from tabetai.ports.catalog import SearchQuery
+
+
+# Seconds from the start: with a seat found the others get the first, without one the second.
+PATIENCE_S = (6, 15)
+
+
+def _gather(names, check, patience, required=()):
+    """Answers in the order of `names`. A platform out of time is `late`, which says nothing about its seats.
+
+    `required` platforms are always waited for: the user asked about them, or they say which place this is."""
+    answers, changed, started = {}, Condition(), monotonic()
+
+    def run(name):
+        answer = check(name)
+        with changed:
+            answers[name] = answer
+            changed.notify_all()
+
+    for name in names:
+        # A daemon thread cannot hold the finished answer back.
+        Thread(target=run, args=(name,), daemon=True).start()
+    with changed:
+        while len(answers) < len(names):
+            left = None
+            if all(name in answers for name in required):
+                seat = any(result.get("slot_available") for _, result, _, _ in answers.values())
+                left = started + patience[0 if seat else 1] - monotonic()
+                if left <= 0:
+                    break
+            changed.wait(left)
+        return [answers.get(name) or (name, {"status": "error", "provider": name, "state": "late",
+                                             "error": "No answer in time", "slots": [], "plans": []}, None, None)
+                for name in names]
 
 
 def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
@@ -112,7 +145,7 @@ def _ask_phone(catalog, venue, locale):
         return None  # the user still gets the link to that page
 
 
-def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
+def _retry_missing(reads, lookup, target, area, providers, primary_url, check, patience):
     """Retry a clean miss only. Retain refusals, partial failures and all direct matches."""
     main, *others = reads
     if not lookup or not others or main[1]["status"] != "ok":
@@ -126,8 +159,7 @@ def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
         status, links = "failed", {}
     candidates = [p for p, *_ in others if p in links]
     if candidates:
-        with ThreadPoolExecutor(max_workers=min(4, len(candidates))) as pool:
-            retries = dict(zip(candidates, pool.map(check, candidates, [links[p] for p in candidates])))
+        retries = {row[0]: row for row in _gather(candidates, lambda name: check(name, links[name]), patience)}
         reads = [retries.get(row[0], row) for row in reads]
     return reads, {"status": status, "candidates": candidates, "elapsed_s": round(monotonic() - started, 3)}
 
@@ -150,7 +182,8 @@ def _choice(name, result, checked, args):
     }
 
 
-def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None, links=None) -> dict:
+def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None, links=None,
+                    patience=PATIENCE_S) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers.
 
     `links` are pages that an earlier search matched, by provider. They are proven again, without a new search."""
@@ -272,9 +305,8 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
             )
 
     ordered = [primary, *(p for p in providers if p != primary)]
-    with ThreadPoolExecutor(max_workers=min(len(ordered), 4)) as ex:
-        reads = list(ex.map(_run_one, ordered))
-    reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one)
+    reads = _gather(ordered, _run_one, patience, required={primary, lead})
+    reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one, patience)
     results, records, choices = {}, {}, []
     now = utc_now_iso()
     # One restaurant, so any platform's number will do. Only without one is another page read.
