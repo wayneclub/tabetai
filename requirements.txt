@@ -1,0 +1,14 @@
+# Tabetai runtime dependencies.
+#
+# The core (Tabelog, TableCheck, Hot Pepper, OMAKASE) runs on the Python
+# 3.12+ standard library alone. The package below is required for the
+# browser-backed providers -- Ikyu, the OpenTable adapter, and the Google
+# Maps fallback -- which fetch through curl_cffi's Chrome impersonation.
+# Without it (and without the TABETAI_ALLOW_CHROME=1 headless-Chrome
+# fallback), those providers report "failed" and their results are missing;
+# everything else keeps working.
+#
+# Keep this file complete: tools/check_requirements.py scans the runtime
+# code for third-party imports and fails when one is not listed here (or a
+# listed package is no longer imported). Run it after adding an import.
+curl_cffi[cffi]

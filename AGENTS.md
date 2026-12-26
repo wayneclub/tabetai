@@ -21,6 +21,13 @@ the CLI boundary. Do not duplicate the core in host folders. Run
 `python3 -m unittest discover -s tests -v` and `git diff --check`.
 Stage a new skill bundle if any paths or assets changed.
 
+Dependencies: `requirements.txt` is the complete third-party list for the
+runtime code. Adding or removing a third-party import means updating
+`requirements.txt` and INSTALL.md in the same change, then running
+`python3 tools/check_requirements.py` (also covered by
+`tests/test_requirements.py`). Never claim standard-library-only while a
+provider needs a package — that is how Ikyu silently failed for installers.
+
 Developer docs and comments are in English. Use sanitized fixtures and
 never submit, change, or cancel real reservations during automated unit tests.
 Live end-to-end reservation, change, or cancellation verification is permitted

@@ -35,7 +35,9 @@ cp -R /tmp/tabetai-src/integrations/muse/references \
 rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
 cp -R /tmp/tabetai-src/src/tabetai \
    ~/workspace/custom-skills/tabelog-booking/lib/
-cp /tmp/tabetai-src/LICENSE ~/workspace/custom-skills/tabelog-booking/
+cp /tmp/tabetai-src/LICENSE \
+   /tmp/tabetai-src/requirements.txt \
+   ~/workspace/custom-skills/tabelog-booking/
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
 cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
@@ -53,11 +55,37 @@ That is the whole install:
 - `assets/tabi/` holds Tabi mascot assets for the website/brand and
   Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
   Tabi images or animations in chat (mobile gray-bubble rendering).
-- Nothing is executed, compiled, or downloaded beyond the clone, and no
-  third-party packages are needed (Python 3.12+, standard library only).
-  No MCP server is needed.
+- Nothing is executed or compiled by the copy itself, and no MCP server is
+  needed. Python 3.12+ is required. See Dependencies below: one third-party
+  package is needed for the full multi-platform search.
 - Copying only these paths preserves existing favorites, waitlist, and
   booking data in your Muse. Updating is the same copy again.
+
+## Dependencies
+
+The core search (Tabelog, TableCheck, Hot Pepper, OMAKASE) runs on the
+Python 3.12+ standard library alone. The browser-backed providers — **Ikyu**,
+the OpenTable adapter, and the Google Maps fallback — fetch through
+[`curl_cffi`](https://pypi.org/project/curl-cffi/) (Chrome impersonation),
+listed in `requirements.txt` at the repo root and copied into the skill
+folder above. Install it into the Python that runs the skill:
+
+```sh
+python3 -m pip install -r ~/workspace/custom-skills/tabelog-booking/requirements.txt
+```
+
+Without `curl_cffi`, those providers cannot fetch: Ikyu reports `failed` in
+the search `sources` and its restaurants are simply missing, while the other
+platforms keep working. The only alternative is a local Chrome/Chromium
+with `TABETAI_ALLOW_CHROME=1` set (headless-Chrome fallback, off by
+default). Installing the package is a separate step from the copy-only
+skill install; ask the user before installing anything on their machine.
+
+`requirements.txt` is the complete list — it is checked against the code by
+`tools/check_requirements.py`, which fails when runtime code imports a
+third-party package that is not listed, or a listed package is no longer
+imported. Run it after adding or removing an import so this section cannot
+drift from the code again.
 
 Then start a **new conversation** (so the skill loads) and say e.g.
 "Recommend good sushi in Ginza" in your language — no date, party size,
@@ -109,6 +137,8 @@ not a request to pre-approve anything in settings.
 ## Source checkout (developers)
 
 ```sh
+python3 -m pip install -r requirements.txt
+python3 tools/check_requirements.py
 python3 tools/tabetai_cli.py --help
 python3 -m unittest discover -s tests -v
 ```
