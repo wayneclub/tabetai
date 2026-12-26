@@ -159,14 +159,19 @@ class Reader:
             return {"_enrich_failed": True}
 
     def _load(self, r):
-        self._start_reviews(r)
-        info = self._load_page(r)
         try:
-            self._start_second(r, info.get("reviews_read"))
-            self._start_elsewhere(r, info)
-        except RuntimeError:
-            pass  # the search has ended, and the page itself is still good
-        return info
+            self._start_reviews(r)
+            info = self._load_page(r)
+            try:
+                self._start_second(r, info.get("reviews_read"))
+                self._start_elsewhere(r, info)
+            except RuntimeError:
+                pass  # the search has ended, and the page itself is still good
+            return info
+        finally:
+            done = getattr(self._catalog(_provider(r)), "finish_shop_read", None)
+            if callable(done):
+                done(r)
 
     def with_reviews(self, items):
         """Add the samples to (row, info) pairs, from the review lists that arrived in time.

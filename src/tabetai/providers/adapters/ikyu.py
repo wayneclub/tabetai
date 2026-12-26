@@ -3,6 +3,7 @@ import html as htmlmod
 import json
 import re
 import urllib.parse
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -336,7 +337,9 @@ class UnsupportedLookupError(ValueError):
 def fetch(url: str, locale: str = "tw") -> str:
     """Fetch a public Ikyu page via headless transport."""
     sess = browser_http.get_session(headless=True)
-    return sess.navigate_html(url, wait_ms=3500)
+    vid = ikyu_id(url)
+    with browser_http.ikyu_shop_page(vid) if vid else nullcontext():
+        return sess.navigate_html(url, wait_ms=3500)
 
 
 def fetch_graphql(query: str, variables: dict, *, restaurant_id: str | None = None) -> dict:
@@ -385,11 +388,12 @@ def fetch_route_data(restaurant_id: str) -> str:
     sess = browser_http.get_session(headless=True)
     route = urllib.parse.quote("routes/$restaurantId,routes/$restaurantId.reviews", safe=",")
     url = f"{BASE}/{restaurant_id}/reviews.data?_routes={route}"
-    status, text = sess.fetch_text(
-        canonical_url(restaurant_id),
-        url,
-        headers={"Accept": "*/*"},
-    )
+    with browser_http.ikyu_shop_page(restaurant_id):
+        status, text = sess.fetch_text(
+            canonical_url(restaurant_id),
+            url,
+            headers={"Accept": "*/*"},
+        )
     if status >= 400:
         raise status_error(url, status, "Ikyu route data failed")
     return text
@@ -1602,6 +1606,14 @@ class IkyuCatalog:
     @staticmethod
     def http_stats() -> dict:
         return {}
+
+    def order_shop_reads(self, rows):
+        """Mixed Ikyu shop pages take the curl lock in this list's order."""
+        browser_http.order_ikyu_shop_reads(ikyu_id(row.get("url")) for row in rows)
+
+    def finish_shop_read(self, row):
+        """Unblock later mixed shops when this page will not be fetched."""
+        browser_http.finish_ikyu_shop_read(ikyu_id(row.get("url")))
 
     def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
         return self.detail(venue["url"], locale)

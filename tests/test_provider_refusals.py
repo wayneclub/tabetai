@@ -191,6 +191,78 @@ class CurlRefusalTest(Offline):
                     browser_http._pace_and_check_host(url)
             self.assertEqual([round(x, 1) for x in slept], [x for x in waits if x])
 
+    def test_ikyu_shop_pages_take_the_curl_lock_in_mix_rank_order(self):
+        import threading
+        import time
+
+        browser_http.order_ikyu_shop_reads(["11", "22", "33"])
+        seen = []
+        ready = threading.Barrier(3)
+
+        def read(vid, delay):
+            ready.wait()
+            time.sleep(delay)
+            with browser_http.ikyu_shop_page(vid):
+                seen.append(vid)
+                time.sleep(0.02)
+            browser_http.finish_ikyu_shop_read(vid)
+
+        threads = [
+            threading.Thread(target=read, args=("33", 0.0)),
+            threading.Thread(target=read, args=("11", 0.01)),
+            threading.Thread(target=read, args=("22", 0.02)),
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(2)
+        self.assertEqual(seen, ["11", "22", "33"])
+        with browser_http.ikyu_shop_page("99"):
+            seen.append("99")
+        self.assertEqual(seen[-1], "99")
+
+    def test_an_ikyu_shop_that_never_finishes_does_not_hold_the_next_one_forever(self):
+        import threading
+
+        browser_http.order_ikyu_shop_reads(["11", "22"])
+        self.addCleanup(browser_http.order_ikyu_shop_reads, [])
+        read = threading.Event()
+
+        def second():
+            with browser_http.ikyu_shop_page("22"):
+                read.set()
+
+        with patch.object(browser_http, "_IKYU_SHOP_WAIT_S", 0.05):
+            threading.Thread(target=second, daemon=True).start()
+            self.assertTrue(read.wait(2))
+
+    def test_an_ikyu_shop_lets_the_next_one_go_once_its_answer_is_in(self):
+        browser_http.order_ikyu_shop_reads(["11", "22"])
+        self.addCleanup(browser_http.order_ikyu_shop_reads, [])
+        with self.assertRaises(OSError), browser_http.ikyu_shop_page("11"):
+            raise OSError("the ordinary page is still to be tried")
+        self.assertNotIn("11", browser_http._IKYU_SHOP_DONE)
+        with browser_http.ikyu_shop_page("11"):
+            pass
+        self.assertIn("11", browser_http._IKYU_SHOP_DONE)
+
+    def test_a_failed_ikyu_shop_lets_the_next_one_read(self):
+        from types import SimpleNamespace
+
+        from tabetai.application.recommendation.reading import Reader
+        from tabetai.providers.adapters import ikyu
+
+        rows = [{"provider": "ikyu", "url": f"https://restaurant.ikyu.com/{n}", "name": n} for n in ("100011", "100022")]
+        catalog = ikyu.IkyuCatalog()
+        catalog.order_shop_reads(rows)
+        self.addCleanup(browser_http.order_ikyu_shop_reads, [])
+        reader = object.__new__(Reader)
+        reader._run, reader.causes = SimpleNamespace(catalog=catalog), {}
+        reader._start_reviews = lambda row: None
+        with patch.object(Reader, "_load_page", side_effect=OSError("down")):
+            self.assertEqual(reader._read(rows[0]), {"_enrich_failed": True})
+        self.assertIn("100011", browser_http._IKYU_SHOP_DONE)
+
     def test_ikyu_shortlist_defers_graphql_until_menus(self):
         from tabetai.providers.adapters import ikyu
 

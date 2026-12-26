@@ -115,10 +115,21 @@ def enrich(run: Run, candidates: Candidates):
 
     mentions = {}  # by url: what reviews say about the wish
 
+    def _order_shops(rows):
+        """Keep the same mixed shops, and let Ikyu take those pages in mix-rank order."""
+        if combined and callable(order := getattr(catalog, "order_shop_reads", None)):
+            order(rows)
+
+    def _finish_shops(rows):
+        if combined and callable(done := getattr(catalog, "finish_shop_reads", None)):
+            done(rows)
+
     def _read_candidates(rows):
         """Load the candidates. A stalled backup may miss the decision, the leading rows never do."""
         executor = ThreadPoolExecutor(max_workers=8)
+        reads = []
         try:
+            _order_shops(rows)
             reads = [executor.submit(_enrich, row) for row in rows]
             if combined and not mentions and (words := words_of(args)) and hasattr(catalog, "review_mentions"):
                 listed = {row["url"]: row for row in [*pool, *unread]}
@@ -138,6 +149,7 @@ def enrich(run: Run, candidates: Candidates):
             return [(row, read.result()) for row, read in zip(rows, reads)]
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
+            _finish_shops([row for row, read in zip(rows, reads) if read.cancelled()])
 
     def _spares(count, tried, failed):
         """The next `count` places that no earlier batch tried."""
@@ -383,6 +395,7 @@ def enrich(run: Run, candidates: Candidates):
                     menu_reads[row["url"]] = background.submit(_remaining, row, info)
 
         def load_choices(rows):
+            _order_shops(rows)
             with ThreadPoolExecutor(max_workers=8) as executor:
                 found = reader.with_reviews(list(zip(rows, executor.map(_enrich, rows))))
             items = [_assess(row, info) for row, info in found]

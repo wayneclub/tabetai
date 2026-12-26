@@ -34,6 +34,12 @@ keepalive.install()  # the pages of one restaurant follow each other on one conn
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()
 _CURL_CALL_LOCK = threading.Lock()
+_IKYU_SHOP_ORDER = threading.Condition()
+_IKYU_SHOP_IDS: list[str] = []
+_IKYU_SHOP_DONE: set[str] = set()
+_IKYU_SHOP_GEN = 0
+_IKYU_SHOP_LOCAL = threading.local()
+_IKYU_SHOP_WAIT_S = 3.0  # after this a shop gives up its place in the order, never its page
 _HOST_STATE_LOCK = threading.Lock()
 _HOST_NEXT_START: dict[str, float] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
@@ -240,6 +246,52 @@ def _read_plain(url: str, headers: dict[str, str] | None, timeout: float) -> str
         _raise_for_status(host, url, error.code, error.headers.get("Retry-After") if error.headers else None)
         raise
     return body.decode("utf-8", "replace")
+
+
+def order_ikyu_shop_reads(ids):
+    """Give later Ikyu shop pages the curl lock only after earlier mixed shops have taken theirs."""
+    global _IKYU_SHOP_GEN
+    wanted = [str(vid) for vid in ids if vid]
+    with _IKYU_SHOP_ORDER:
+        _IKYU_SHOP_GEN += 1
+        _IKYU_SHOP_IDS[:] = wanted
+        _IKYU_SHOP_DONE.clear()
+        _IKYU_SHOP_ORDER.notify_all()
+
+
+def finish_ikyu_shop_read(restaurant_id):
+    """A mixed Ikyu shop that will not fetch, or has finished, must not hold later shops."""
+    vid = str(restaurant_id or "")
+    if not vid:
+        return
+    with _IKYU_SHOP_ORDER:
+        if vid in _IKYU_SHOP_IDS:
+            _IKYU_SHOP_DONE.add(vid)
+            _IKYU_SHOP_ORDER.notify_all()
+
+
+@contextmanager
+def ikyu_shop_page(restaurant_id):
+    """Let better-ranked mixed Ikyu shops finish their pages first, for a limited time."""
+    vid = str(restaurant_id or "")
+    held = getattr(_IKYU_SHOP_LOCAL, "vid", None)
+    if not vid or held == vid:
+        yield
+        return
+    with _IKYU_SHOP_ORDER:
+        gen = _IKYU_SHOP_GEN
+        if vid in _IKYU_SHOP_IDS:
+            earlier = _IKYU_SHOP_IDS[: _IKYU_SHOP_IDS.index(vid)]
+            _IKYU_SHOP_ORDER.wait_for(
+                lambda: _IKYU_SHOP_GEN != gen or all(other in _IKYU_SHOP_DONE for other in earlier),
+                timeout=_IKYU_SHOP_WAIT_S,
+            )
+    _IKYU_SHOP_LOCAL.vid = vid
+    try:
+        yield
+        finish_ikyu_shop_read(vid)  # the answer is in, so the next shop need not wait for its parsing
+    finally:
+        _IKYU_SHOP_LOCAL.vid = None
 
 
 def _get_curl_session():

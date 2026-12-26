@@ -306,6 +306,19 @@ class Routed:
         """The catalog that reads the pages of this provider."""
         return self._others.get(provider, self._main)
 
+    def order_shop_reads(self, rows):
+        """Ask Ikyu to take mixed shop pages in this list's order."""
+        order = getattr(self._others.get("ikyu"), "order_shop_reads", None)
+        if callable(order):
+            order(rows)
+
+    def finish_shop_reads(self, rows):
+        """Release any mixed Ikyu shop that did not finish its own page."""
+        done = getattr(self._others.get("ikyu"), "finish_shop_read", None)
+        if callable(done):
+            for row in rows:
+                done(row)
+
     def __getattr__(self, name):
         main = getattr(self._main, name)
         if name not in ROW_READS:
