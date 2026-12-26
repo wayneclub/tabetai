@@ -989,8 +989,6 @@ def _format_cancel_policy(cp) -> str | None:
         return None
     if cp.get("text"):
         return _clean(cp["text"]) or None
-    if cp.get("note"):
-        return _clean(cp["note"]) or None
     policies = cp.get("policies") or []
     parts: list[str] = []
     for p in policies:
@@ -1005,8 +1003,11 @@ def _format_cancel_policy(cp) -> str | None:
             charge_s = f"{ch['fee']}円"
         else:
             continue
-        when = f"{days}日前{tm or ''}".strip() if days is not None else "当日"
+        when = f"{days}日前{tm or ''}".strip() if days is not None else (
+            "連絡なし" if p.get("__typename") == "CancelPolicyItemNoShow" else "当日")
         parts.append(f"{when}: {charge_s}")
+    if note := _clean(cp.get("note") or ""):  # it explains the fees and does not replace them
+        parts.append(note)
     return " / ".join(parts) if parts else None
 
 
@@ -1713,7 +1714,10 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     unsold = bool(plan_id and plans_read and cat._graphql and str(plan_id) not in sold)
     if unsold:
         slots, matched = [], None
-    cancel_policies = [p["cancel_policy"] for p in (*plans["courses"], *plans["seat_only_plans"]) if p.get("cancel_policy")]
+    offered = [*plans["courses"], *plans["seat_only_plans"]]
+    if plan_id:
+        offered = [p for p in offered if str(p["plan_id"]) == str(plan_id)]
+    policies = {p.get("cancel_policy") for p in offered}  # plans differ, so only one shared by all is the answer
     feedback = large_party_feedback(people, slots)
     nearby: list[dict] = []
     if wanted and not matched and not unsold and cat._graphql:
@@ -1742,7 +1746,7 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "form": {
             "plans": plans["courses"] + plans["seat_only_plans"],
             "seat_only_offered": bool(plans["seat_only_plans"]),
-            "cancel_policy": cancel_policies[0] if cancel_policies else None,
+            "cancel_policy": policies.pop() if len(policies) == 1 else None,
             "login_required": True,
             "guest_booking_supported": False,
             "manage_booking": {

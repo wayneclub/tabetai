@@ -136,6 +136,28 @@ class ShopPageTest(unittest.TestCase):
         self.assertEqual((check["slot_available"], check["times_status"]), (None, "times_not_shown"))
         self.assertIn("/reserve", check["form_url"])
 
+    def test_the_shops_own_rules_reach_the_final_confirmation(self):
+        asked = argparse.Namespace(url=self.URL, id=None, name="Sample", area=None, date="2099-01-05", time="19:00",
+                                   people=2, days=1, locale="tw", plan_id=None)
+        notice = ('<div class="reserveform-bookingpolicy-text">▶24小時內取消，每位收取10,000日元。\n<br/>'
+                  '<br/>▶請見<a href="https://example.com">官網</a> &amp; 電話</div>')
+        block = ('<div class="menu-item-data" data-id="m2" data-name="Dinner"></div><div class="menu-item-small-block '
+                 'menu-item-fine-print"><div class="label menu-item-small-label">利用条件</div> ※2名様から\n<br/>※前日まで</div>')
+        form = tablecheck.booking_check(
+            asked, catalog=self.catalog(TableCheckPublicWebTest.RESERVE_HTML + notice + block))["form"]
+        self.assertEqual(form["house_rules"], "▶24小時內取消，每位收取10,000日元。\n▶請見官網 & 電話")
+        self.assertIsNone(form["cancel_policy"])
+        self.assertEqual([p["rule"] for p in form["plans"]], ["※2名様から ※前日まで"])  # the lunch course is not for 19:00
+
+        page = NEW_BOOKING_PAGE + json.dumps({
+            "voucher_cancel_policy_translations": [{"locale": "ja", "translation": "券"}],
+            "booking_policy_translations": [{"locale": "en", "translation": "Rules"}, {"locale": "ja", "translation": "<b>規約</b>"}],
+            "cancel_policy_translations": [{"locale": "ja", "translation": "前日50％\r\n当日100％"}]})
+        form = tablecheck.booking_check(asked, catalog=self.catalog(page))["form"]
+        self.assertEqual((form["house_rules"], form["cancel_policy"]), ("規約", "前日50％\n当日100％"))
+        form = tablecheck.booking_check(asked, catalog=self.catalog(NEW_BOOKING_PAGE))["form"]
+        self.assertEqual((form["house_rules"], form["cancel_policy"]), (None, None))
+
     def test_v2_page_reads_slots_from_availability_v5_grid(self):
         sent = []
 

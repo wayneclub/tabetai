@@ -80,8 +80,11 @@ dish or restaurant and submit only after the user accepts it.
   The course on the recommendation card is reference only.
 - If the restaurant takes course bookings only, say in the final confirmation
   that there is no seat-only option.
-- Check the seat-only （席のみ） policy for cancellation. It can differ from the
-  course terms.
+- Check the seat-only （席のみ） policy for cancellation in `booking-check`. It often differs from the course terms:
+  Tabelog's `free_cancellation` has `seat_only` and `course`, elsewhere the chosen plan's own `rule` or
+  `cancel_policy` comes before the shop's. TableCheck fees are often only in `house_rules`, so read all of it.
+- No deadline there, or null, means that the page does not say. A fee may already apply. Say so before the
+  approval, and never call it free.
 - When the user switches to a course, check its total, card requirement and
   cancellation terms again before the final confirmation.
 - The same default covers pick-for-me auto-booking, waitlist auto-booking and changes.
@@ -225,7 +228,7 @@ may read a fresh code from the user's connected email and fill it in.
   opens with booking number, email link and phone number, without an account.
 - On TableCheck open the confirmation email's reservation link to view, change, or cancel (no account needed).
 - On Ikyu open `https://restaurant.ikyu.com/me/reservations` (logged in) to view, change, or cancel; check `cancel_policy` from `booking-check`.
-- On Hot Pepper log in with Recruit ID at `https://www.hotpepper.jp/CSP/yoyaku/` to view, change, or cancel; check `reserve_limits` from `booking-check`.
+- On Hot Pepper log in with Recruit ID at `https://www.hotpepper.jp/CSP/yoyaku/` to view, change, or cancel; its terms are not in `booking-check`, so read them there.
 - With a change entry, edit in one pass. Without one, verify the number of the new booking
   before cancelling the old one, and verify the cancellation too.
 - If the new booking fails, the old one stands. If only the cancellation fails,

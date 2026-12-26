@@ -37,6 +37,7 @@ PUBLIC_SEARCH_BASE = "https://search-v4.production.ap-northeast-1.aws.tablecheck
 PUBLIC_SEARCH_KEY = "13ca76faf721de2afbfacd33f35adb8c7f37ac569259a76cd15da066739dedb4"
 PUBLIC_AVAILABILITY_GRID_URL = "https://production-booking.tablecheck.com/v2/booking/availability_v5/grid"
 ALLOWED_WEB_HOSTS = {"www.tablecheck.com", "tablecheck.com"}
+_TERMS_CHARS = 1500  # of a shop's own rules; the longest seen are about 900
 _JST = timezone(timedelta(hours=9))
 
 # TableCheck searches around a point. These cover a whole prefecture or city from its centre.
@@ -360,6 +361,32 @@ def _parse_service_category_ids(page: str) -> list[str]:
     ))
 
 
+def _page_text(page: str, key: str, locale: str) -> str | None:
+    """A text the new booking page keeps in its data, in the user's language when the shop wrote it."""
+    for m in re.finditer(rf'"{key}"\s*:\s*(?=\[)', page):
+        try:
+            entries, _ = json.JSONDecoder().raw_decode(page, m.end())
+        except ValueError:
+            continue
+        if text := _translated(entries, _tc_locale(locale), "ja", "en"):
+            return text
+    return None
+
+
+def parse_shop_terms(page: str, locale: str = "tw") -> dict:
+    """What the restaurant asks guests to accept before booking. Cancellation fees are often only here."""
+    notice = re.search(r'class="reserveform-bookingpolicy-text"[^>]*>(.*?)</div>', page, re.S)
+    rules = notice[1] if notice else _page_text(page, "booking_policy_translations", locale)
+    policy = _page_text(page, "cancel_policy_translations", locale)
+
+    def plain(text):
+        text = re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>\s*", "\n", text or ""))
+        lines = (line.strip() for line in htmlmod.unescape(text).splitlines())
+        return "\n".join(line for line in lines if line)[:_TERMS_CHARS] or None
+
+    return {"house_rules": plain(rules), "cancel_policy": plain(policy)}
+
+
 def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") -> list[dict]:
     """Parse courses / menu items from TableCheck /reserve HTML."""
     items: list[dict] = []
@@ -388,6 +415,7 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
                     pass
         mid = id_m.group(1) if id_m else None
         pay_type = pay_m.group(1) if pay_m else None
+        fine = re.search(r'class="[^"]*menu-item-small-block[^"]*"[^>]*>(.*?)</div>\s*(?:</div>|<div|$)', block, re.S)
         rules = terms(block, name)
         items.append({
             "id": mid,
@@ -399,6 +427,7 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
             "meal": rules.get("meal") or course_meal(name),
             "price_jpy": price_num or None,
             "summary": _clean(desc_m.group(1)) if desc_m else None,
+            "rule": _clean(re.sub(r'<div class="label.*?</div>', "", fine[1], flags=re.S)) or None if fine else None,
             "photo_url": img_m.group(1) if img_m else None,
             "url": booking_url(slug, locale, menu_item_id=mid) if slug else None,
         })
@@ -1457,7 +1486,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     ]
     matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
     requires_card = any(m.get("requires_card") for m in menus)
-    cancel_rules = [m["rule"] for m in menus if m.get("rule")]
+    terms_said = parse_shop_terms(page, locale)
     feedback = large_party_feedback(people, slots)
     return {
         "provider": "tablecheck",
@@ -1477,7 +1506,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
             "plans": menus,
             "raw_plan_count": len(raw_menus),
             "requires_card": requires_card,
-            "cancel_policy": cancel_rules[0] if cancel_rules else None,
+            **terms_said,  # a plan's own `rule` comes before these
             "login_required": False,
             "guest_booking_supported": True,
             "guest_fields": ["first_name", "last_name", "email", "phone"],

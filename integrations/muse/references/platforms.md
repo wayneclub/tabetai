@@ -47,5 +47,5 @@ OMAKASE are searched beside it.
 - If a price, rule or time on the page differs from the confirmation, stop and ask.
 - OMAKASE needs a saved card even to view its form. Say its ~¥390/seat fee is non-refundable. Its listing badge is paid-member only; unread seats are not full.
 - Only a completion page or booking number proves a booking.
-- Changes/cancellations stay on that platform: TableCheck (email link), Ikyu (`https://restaurant.ikyu.com/me/reservations`), Hot Pepper (`https://www.hotpepper.jp/CSP/yoyaku/`). Check `cancel_policy` / `reserve_limits` first; run `bookings update` after.
+- Changes/cancellations stay on that platform: TableCheck (email link), Ikyu (`https://restaurant.ikyu.com/me/reservations`), Hot Pepper (`https://www.hotpepper.jp/CSP/yoyaku/`). Read their terms first; run `bookings update` after.
 - Waitlists work on Tabelog, TableCheck and Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper needs `--plan-id` or a seat-only plan for time watches.
