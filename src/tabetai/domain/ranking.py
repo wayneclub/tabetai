@@ -5,7 +5,7 @@ import re
 from tabetai.domain.awards import held, points
 from tabetai.domain.labels import traditional
 from tabetai.domain.values import budget_low
-from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, plan_fit
+from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _ayce_info, plan_fit
 
 
 # ---------- recommend (fixed pipeline: search -> rank -> cards, saves agent tokens) ----------
@@ -309,7 +309,7 @@ def _plan_text(item):
     return " ".join(filter(None, (item.get(key) for key in ("name", "summary", "summary_original", "desc"))))
 
 
-def _pick_course(courses, meal, budget, usual=None, dish=(), **needs):
+def _pick_course(courses, meal, budget, usual=None, dish=(), drinks=False, **needs):
     """The course to recommend: one the user can eat, near what a visit usually costs. None when no course suits.
 
     The cheapest one is often a short or side offer, so it says little about the place."""
@@ -324,6 +324,8 @@ def _pick_course(courses, meal, budget, usual=None, dish=(), **needs):
     # The course with the asked dish, unless only a dearer one has it.
     asked = [c for c in pool if any(name.casefold() in _plan_text(c).casefold() for name in dish or ())]
     pool = [c for c in asked if not budget or c["price_jpy"] <= budget] or pool
+    if drinks:  # the same for a course with all-you-can-drink
+        pool = [c for c in pool if _ayce_info(_plan_text(c))["drink"] and (not budget or c["price_jpy"] <= budget)] or pool
     # Prefer set/course-like entries over a single dish listed as a course
     # (e.g. a ¥2,500 beef rice bowl beating the ¥5,000 yakiniku set on price
     # alone misstates what booking there costs).

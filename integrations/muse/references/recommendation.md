@@ -117,13 +117,13 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 - `--ayce only` shows only such places, even if fewer than five. `exclude` removes
   them. `any` mixes and labels them.
 - 食べ放題 is food (吃到飽), 飲み放題 is drinks (喝到飽), 食べ飲み放題 is both
-  (吃喝到飽). 放題 alone is unclear and counts as neither. Drinks only never meets a food request.
+  (吃喝到飽). 放題 alone is unclear and counts as neither. Drinks only is not food.
 
 ## Preferences
 
 - `--prefer vegetarian,view,quiet` in order of importance. Values: view, vegetarian,
-  halal, ayce, quiet, private_room, non_smoking, counter, date, celebration, child_friendly.
-- A match adds points. A miss takes nothing away. Add only what the user said.
+  halal, ayce, ayce_drink (飲み放題), quiet, private_room, non_smoking, counter, date, celebration, child_friendly.
+- A match adds points, a miss costs none. Add only what the user said.
 - Say which preferences each place meets (`preferences_matched`) and which it does not.
 
 ## Local alternatives

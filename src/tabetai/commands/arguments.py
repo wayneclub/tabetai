@@ -335,7 +335,7 @@ def add_recommendation(sub):
     )
     rc.add_argument(
         "--prefer",
-        help="user preference conditions, comma-separated, order = importance (earlier weighs more): view/vegetarian/halal/ayce/quiet/private_room/non_smoking/counter/date/celebration/child_friendly (aliases in several languages also accepted). Matched adds points, unmatched never subtracts, no hard filter; no-raw is a penalty condition",
+        help="user preference conditions, comma-separated, order = importance (earlier weighs more): view/vegetarian/halal/ayce/ayce_drink/quiet/private_room/non_smoking/counter/date/celebration/child_friendly (aliases in several languages also accepted). Matched adds points, unmatched never subtracts, no hard filter; no-raw is a penalty condition",
     )
     rc.add_argument(
         "--wish",

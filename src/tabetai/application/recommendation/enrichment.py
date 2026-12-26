@@ -181,7 +181,8 @@ def enrich(run: Run, candidates: Candidates):
         }
         usual = budget_low(r.get(f"budget_{meal}"))
         course = pick_course(_courses, meal, args.budget, *plan.visit, usual=usual,
-                             dish=getattr(args, "dish", None) or dish_names(args.genre), **eats)
+                             dish=getattr(args, "dish", None) or dish_names(args.genre),
+                             drinks="ayce_drink" in prefs, **eats)
         if not course:  # no online course: menu-set fallback, handled for the user
             course = _pick_menu_fallback(
                 info,

@@ -592,6 +592,8 @@ def parse_web_detail(page: str, url: str) -> dict:
         info["budget_dinner"] = info["budget"]
     info["seats"] = table.get("総席数")
     info["private_room"] = table.get("個室")
+    drinks = table.get("飲み放題")
+    info["drink_plans"] = f"飲み放題 {drinks}" if drinks and not drinks.startswith("なし") else drinks
     info["non_smoking"] = table.get("禁煙・喫煙")
     info["counter"] = table.get("カウンター")
     info["children"] = table.get("お子様連れ")

@@ -32,6 +32,7 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 | Rich, comforting, very hungry （重口味、吃飽） | `yakiniku`, `tonkatsu`, `ramen`, `curry`, `sukiyaki` |
 | Spicy （想吃辣） | `sichuan`, `korean`, `thai`, `curry` |
 | With drinks （下酒、小酌） | `izakaya`, `yakitori`, `robatayaki`, `kushiage`, `standing_bar` |
+| Group dinner, party （聚餐、忘年會） | `izakaya`, `nabe`, `yakiniku`, `yakitori`, with `--prefer ayce_drink` or `private_room` if they said so |
 | With children （帶小孩） | `conveyor_sushi`, `udon`, `yoshoku`, `okonomiyaki`, with `--prefer child_friendly` |
 | With older people （帶長輩） | `washoku`, `soba`, `shabu`, `tofu`, with `--prefer quiet` |
 | Date or celebration （約會、慶祝） | `kaiseki`, `sushi`, `teppanyaki`, `french`, with `--prefer date` or `celebration` |

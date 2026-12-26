@@ -18,7 +18,7 @@ def basis_of(info):
 
 
 FACTS = {"charge": "service_charge_note", "payment": "payment_methods", "smoking": "non_smoking",
-         "private_room": "private_room", "children": "children", "seats": "seats", "max_party": "max_party",
+         "private_room": "private_room", "drinks": "drink_plans", "children": "children", "seats": "seats", "max_party": "max_party",
          "facilities": "facilities", "services": "services", "occasions": "occasions", "dress_code": "dress_code",
          "booking": "reservation_policy", "hours": "hours", "remarks": "remarks"}
 

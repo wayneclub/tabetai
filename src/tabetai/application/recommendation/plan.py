@@ -55,6 +55,7 @@ class RecommendationPlan:
             budget_max=self.budget,
             meal=self.meal,
             private_room="private_room" in prefs,
+            ayce_drink="ayce_drink" in prefs,
             non_smoking=True if "non_smoking" in prefs else None,
             counter="counter" in prefs,
             kid_friendly="child_friendly" in prefs,

@@ -12,7 +12,7 @@ from tabetai.providers.transport.http import client
 from tabetai.domain.awards import latest
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
-from tabetai.domain.signals import _online_booking
+from tabetai.domain.signals import _ayce_info, _online_booking
 from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
@@ -309,6 +309,9 @@ def detail(args):
         "服務費和附加費", "服务费和附加费", "服務費", "服务费",
         "サービス料", "Service charge", "Cover charge"))
     info["private_room"] = pick("包廂", "包厢", "個室", "Private rooms")
+    # The row lists what is sold, so a row without drinks is no "no".
+    plans = next((table[k] for k in ("套餐", "コース", "Course") if k in table), None)
+    info["drink_plans"] = plans if _ayce_info(plans)["drink"] else None
     info["non_smoking"] = pick("禁煙", "禁烟", "Non-smoking")
     info["children"] = pick("關於兒童", "关于儿童", "お子様連れ", "Family friendly")
     info["facilities"] = pick("空間、設備", "空间、设备", "空間・設備", "Space/facilities")
