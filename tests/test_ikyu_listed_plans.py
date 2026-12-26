@@ -1,11 +1,14 @@
 """Ikyu's list already holds every plan, so a plain search needs one page per place, not two."""
 
 from argparse import Namespace
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from unittest import TestCase
 
 from tabetai.application.recommendation.plan import plan_recommendation
 from tabetai.application.recommendation.reading import Reader
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.hotpepper import HotPepperCatalog
 from tabetai.providers.adapters.ikyu import IkyuCatalog, _format_cancel_policy, booking_check
 
 
@@ -56,6 +59,32 @@ class ListedPlansTest(TestCase):
         info = self.read(self.catalog(), avoid="shrimp")
         self.assertEqual(self.asked, ["page", "plans"])
         self.assertEqual(info["courses"][0]["description"], "前菜")
+
+    def test_hot_pepper_dishes_are_asked_for_beside_the_shop_page_when_a_diet_needs_them(self):
+        food, asked = Event(), []
+
+        def fetch(url, locale="tw"):
+            asked.append(url)
+            if url.endswith("/food/"):
+                food.set()
+            elif avoid and url.endswith("/course/"):
+                self.assertTrue(food.wait(2), "the dishes waited for the courses")
+            return "<html></html>"
+
+        for avoid in ("beef", None):
+            asked.clear()
+            catalog = HotPepperCatalog(web_fetch_fn=fetch)
+            args = Namespace(area="難波", keyword=None, genre="izakaya", date=None, time=None, people=2, meal=None,
+                             budget=None, limit=5, lang="zh-TW", locale="tw", backup_limit=0, avoid=avoid, next_batch=True)
+            with ThreadPoolExecutor(4) as pool:
+                run = Namespace(catalog=catalog, args=args, prepare_photos=None, background=pool, others=None)
+                reader = Reader(run, plan_recommendation(args, catalog), combined=True, requested_meal=None)
+                row = {"url": "https://www.hotpepper.jp/strJ000000001/", "name": "見本", "provider": "hotpepper"}
+                info = reader.read(row)
+                self.assertEqual(reader.causes, {})
+            if avoid:
+                self.assertEqual(sum(url.endswith("/food/") for url in asked), 1)
+                self.assertFalse(info["_menus_deferred"])
 
     def test_search_output_does_not_carry_them(self):
         found = self.catalog().search(SearchQuery(area="銀座", budget_max=9000))

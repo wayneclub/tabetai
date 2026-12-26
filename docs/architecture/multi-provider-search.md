@@ -36,6 +36,10 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
   card may still need it. The shop page itself still leaves the courses for later. A shop that is
   not being read does not get that request. A shop that loses the choice has its unfinished course
   read cancelled. The card still waits for the course.
+- When a diet or a preference needs the dishes, Hot Pepper's dish page is requested together with the
+  shop and course pages.
+- Requests to one browser-paced site wait in one queue. Shop, course and dish pages go first, then
+  reviews, then the next list page. The interval between requests does not change.
 - The same rule covers a Tabelog course list and a menu page. The course list starts when the shop
   page shows that the courses on it are incomplete. The menu page starts when the shop page already
   shows that those courses cannot fill the card, or as soon as the completed course list shows that.

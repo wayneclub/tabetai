@@ -311,6 +311,8 @@ class Reader:
             wait_for_menu = self.menus_can_wait and not r.get("category_unclear") and not dish_open
             if wait_for_menu:
                 reuse["defer_courses"] = True
+            elif plan.menu_required and _provider(r) == "hotpepper":
+                self._start_menu(r, {})  # its dishes have a page of their own, needed whatever the others say
             photos_now = self.on_photos if self.photos_for(r) else None
             info = catalog.enrich_shortlist(r, locale, on_photos=photos_now, **reuse)
             if r["url"] in self._dropped:
@@ -340,7 +342,7 @@ class Reader:
             elif not wait_for_menu:
                 info = {
                     **info,
-                    **catalog.menus(r, locale, info),
+                    **self.menu_result(r, info),
                     "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu",
                 }
             if photos_now:

@@ -23,6 +23,7 @@ from contextlib import contextmanager, nullcontext
 from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.turnstile import Turnstile
 
 try:
     from curl_cffi import requests as _curl_requests
@@ -42,6 +43,7 @@ _IKYU_SHOP_LOCAL = threading.local()
 _IKYU_SHOP_WAIT_S = 3.0  # after this a shop gives up its place in the order, never its page
 _HOST_STATE_LOCK = threading.Lock()
 _HOST_NEXT_START: dict[str, float] = {}
+_HOST_TURNS: dict[str, Turnstile] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _READING: dict[str, list] = {}  # url -> [lock, callers]
@@ -143,8 +145,23 @@ def resume() -> None:
         _HOST_BLOCKED.clear()
 
 
+def _rank(url: str) -> int:
+    """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
+    path = urllib.parse.urlsplit(url).path
+    return 2 if re.search(r"/bgn\d+/$", path) else 1 if "/report/" in path else 0
+
+
 def _pace_and_check_host(url: str) -> str:
+    """Wait for this request's turn. A refusal meanwhile stops it."""
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    with _HOST_STATE_LOCK:
+        turns = _HOST_TURNS.setdefault(host, Turnstile())
+    with turns.turn(url, rank=_rank(url)):
+        _wait_for_start(host, url)
+    return host
+
+
+def _wait_for_start(host: str, url: str) -> None:
     now = time.monotonic()
     now_wall = time.time()
     with _HOST_STATE_LOCK:
@@ -170,7 +187,6 @@ def _pace_and_check_host(url: str) -> str:
             blocked = _HOST_BLOCKED.get(host)
         if blocked:
             raise status_error(url, blocked[0], f"{host} refused earlier requests", None)
-    return host
 
 
 def _record_host_error(host: str, status: int, retry_after: str | None = None) -> None:
