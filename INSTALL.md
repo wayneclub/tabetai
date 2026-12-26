@@ -68,11 +68,21 @@ Python 3.12+ standard library alone. The browser-backed providers — **Ikyu**,
 the OpenTable adapter, and the Google Maps fallback — fetch through
 [`curl_cffi`](https://pypi.org/project/curl-cffi/) (Chrome impersonation),
 listed in `requirements.txt` at the repo root and copied into the skill
-folder above. Install it into the Python that runs the skill:
+folder above. Install it into the skill's own `lib/` (the launcher already
+puts `lib/` on `sys.path`, and updating the skill only replaces
+`lib/tabetai/`, so the package survives updates):
 
 ```sh
-python3 -m pip install -r ~/workspace/custom-skills/tabelog-booking/requirements.txt
+python3 -m pip install --break-system-packages \
+  --target ~/workspace/custom-skills/tabelog-booking/lib \
+  -r ~/workspace/custom-skills/tabelog-booking/requirements.txt
 ```
+
+The `--target` form matters on Muse machines: the system Python is
+externally managed (PEP 668) and the user site-packages directory is not
+on `sys.path`, so a plain `pip install` or `pip install --user` leaves the
+package unimportable. On a machine with a normal Python environment,
+installing `requirements.txt` into that environment works too.
 
 Without `curl_cffi`, those providers cannot fetch: Ikyu reports `failed` in
 the search `sources` and its restaurants are simply missing, while the other
