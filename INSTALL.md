@@ -63,6 +63,49 @@ Then start a **new conversation** (so the skill loads) and say e.g.
 "Recommend good sushi in Ginza" in your language — no date, party size,
 or budget required; if people/time are assumed, the summary says so.
 
+## First search: Muse network permission prompts
+
+Installing does not grant network access. Tabetai searches by connecting
+directly to the restaurant platforms below, and Muse asks the user to
+approve each new host the first time it is reached — installing the skill
+is not treated as that approval, and Tabetai cannot approve on the user's
+behalf or turn the prompts off.
+
+So on the first search, one or more approval cards may appear and the
+search waits until they are answered. **Choose "always allow" for the
+site/host** (not allow-once), so each host is asked about only once.
+Denying a host does not break the install; that platform's results will
+simply be missing. Grants can be reviewed or revoked later under
+Settings > Permissions > Websites.
+
+If you are installing Tabetai for someone, tell them this before their
+first search, in their language, so the cards are not a surprise.
+
+Hosts a search may connect to:
+
+- Tabelog: `tabelog.com`, `s.tabelog.com`, `tblg.k-img.com` (photos)
+- TableCheck: `www.tablecheck.com`, `tablecheck.com`,
+  `search-v4.production.ap-northeast-1.aws.tablecheck.net`,
+  `api.tablecheck.com`, `production-booking.tablecheck.com`, and its
+  photo CDNs (`1`–`4.image.cdn.tablecheck.com`, `cdn0`–`cdn3.tablecheck.com`)
+- Ikyu: `restaurant.ikyu.com`, `restaurant.img-ikyu.com`, `img-ikyu.com`,
+  `www.img-ikyu.com` (photos)
+- Hot Pepper: `www.hotpepper.jp`, `hotpepper.jp`, `imgfp.hotp.jp` (photos)
+- OMAKASE (counter seats / high budgets only): `omakase.in`,
+  `www.omakase.in`
+
+After a pick, booking and official-site checks may also reach
+`yoyaku.tabelog.com`, `production.tablecheck.com`, `yoyaku.toreta.in`,
+`api.toreta.in`, `ebicaapi-for-booking.ebica.jp`, `booking.` / `reserve.`
+subdomains of `resty.jp`, `resebook.jp` and `ebica.jp`, and
+`www.opentable.jp` / `www.opentable.com`. Sending a bug report (only when
+the user asks) reaches
+`tabetai-bug-report.throbbing-morning-8c2b.workers.dev`.
+
+Hosts Muse already allows will not prompt, so how many cards appear
+varies by account. The list above is what Tabetai may connect to; it is
+not a request to pre-approve anything in settings.
+
 ## Source checkout (developers)
 
 ```sh
