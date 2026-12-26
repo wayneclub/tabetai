@@ -598,8 +598,14 @@ the run keeps waiting. A run without a reply ends after 15 minutes.
 - Text for the host fell from 37–55 strings to 2–12 in Kawaguchiko, Kyoto
   Station and Ueno. A `/tw` label with distinctly Chinese forms is kept.
   Plain Han, kana, known machine artifacts and other scripts still go to the host.
-- When the page is already in the UI language and no meal is requested, menus
-  load while the host decides. Their unclear labels show provider text and
+- When the page is already in the UI language, menus load while the host
+  decides. A diet, a dish or all-you-can-eat reads them first, because only
+  dishes prove those. So does a requested meal when nothing but the lunch menu
+  could show whether the place serves it. A preference about the room or the
+  visit (quiet, private room, celebration) does not.
+- The Tabelog seat overview for a date is read in the background. Each shop's
+  own seat read waits for it, the decision does not. A refusal still stops the run.
+- Unclear labels in those late menus show provider text and
   are counted in `translation.source_labels`. Some stay awkward (塔拉巴蟹, 鴨う哪).
 - Detail reads for well-reviewed originals start when the requested cuisine
   list arrives, without waiting for the other lists.

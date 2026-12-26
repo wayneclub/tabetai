@@ -6,6 +6,7 @@ from threading import Lock
 from time import monotonic, sleep
 
 from tabetai.application.integration.combined import Routed
+from tabetai.domain.regional import meal_compatible
 from tabetai.domain.reviews import ENOUGH, digest, pages_wanted
 from tabetai.domain.values import card_photos
 from tabetai.localization.i18n import _lang
@@ -39,12 +40,11 @@ class Reader:
         self.on_photos = run.prepare_photos
         self.photos_for = lambda row: True
         # Menus on a page already in the user's language need no host translation,
-        # so they load while the host decides. A meal filter needs them up front.
-        # Diet evidence also comes from the menu.
+        # so they load while the host decides. Dietary needs and all-you-can-eat are proven by them.
+        self._meal = requested_meal
         self.menus_can_wait = (
             combined
-            and not requested_meal
-            and not plan.menu_required
+            and not plan.dishes_decide
             and _lang(run.args) in {"tw": ("zh-TW", "zh-CN"), "en": ("en",)}.get(run.args.locale, ())
         )
 
@@ -295,6 +295,11 @@ class Reader:
                     self._start_reviews(match, match["provider"], of=row)
         found.add_done_callback(read)
 
+    def _settles_the_meal(self, r, info, *unread):
+        """True when one of these unread pages could change whether this place serves the asked meal."""
+        now = meal_compatible(r, self._meal, info)
+        return any(meal_compatible(r, self._meal, {**info, **page}) != now for page in unread)
+
     def _load_page(self, r):
         catalog, locale, plan = self._run.catalog, self._run.args.locale, self._plan
         if plan.shortlist:
@@ -310,6 +315,12 @@ class Reader:
             info = catalog.enrich_shortlist(r, locale, on_photos=photos_now, **reuse)
             if r["url"] in self._dropped:
                 return info
+            if (wait_for_menu and info.get("_courses_deferred")
+                    and self._settles_the_meal(r, info, *({"courses": [{"meal": m}]} for m in ("lunch", "dinner")))):
+                info = {**info, "courses": catalog.courses(r, locale), "_courses_deferred": False}
+            if (wait_for_menu and (info.get("menu_counts") or {}).get("lunch") != 0
+                    and self._settles_the_meal(r, info, {"lunch_menu": [{}]})):
+                wait_for_menu = False
             if wait_for_menu and info.get("_courses_deferred"):
                 # The card may still need these courses. Start them while reviews load.
                 self._start_course(r, info)

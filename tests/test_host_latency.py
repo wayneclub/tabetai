@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from tabetai.domain.ranking import _meal_service
 from tabetai.providers.transport.errors import status_error
 from tabetai.application.host import card_assist
 from tabetai.application.host.card_assist import Exchange, check_reply
@@ -90,7 +91,7 @@ class Host:
 
     def receive(self, name, limit):
         ids = list(range(self.decision["count"]))
-        return {"selection": ids, "summaries": {str(i): "好吃" for i in ids}}
+        return {"selection": ids, "summaries": {str(i): "好吃" for i in ids[:self.decision.get("show")]}}
 
 
 class OverlapTest(TestCase):
@@ -129,6 +130,56 @@ class OverlapTest(TestCase):
         result = self.run_once(Host(published.set), menus=menus)
         self.assertEqual(result["restaurants"][0]["plan"], "招牌拉麵")
         self.assertEqual(result["restaurants"][0]["price_jpy"], 1100)
+
+    def when_menus_load(self, detail=None, **options):
+        """The shops whose menu the decision waited for."""
+        published, early = Event(), []
+
+        def menus(venue, *args):
+            if not published.wait(0.3):
+                early.append(venue["id"])
+            return self.menus(venue, *args)
+
+        self.run_once(Host(published.set), menus=menus, detail=detail, next_batch=True, **options)
+        return sorted(early)
+
+    def test_a_time_or_a_wish_about_the_room_does_not_wait_for_menus(self):
+        from tabetai.providers.adapters import booking
+        with patch.object(booking, "_calendar", return_value={"selection": {}, "list": []}), \
+                patch.object(tabelog, "batch_availability_status", return_value={}):
+            self.assertEqual(self.when_menus_load(meal="dinner"), [])
+            self.assertEqual(self.when_menus_load(prefer="quiet,private_room,date"), [])
+
+    def test_a_need_that_only_dishes_can_prove_still_reads_menus_first(self):
+        for need in ({"allergy": "shrimp"}, {"avoid": "beef"}, {"no_raw": True}, {"prefer": "quiet,halal"},
+                     {"prefer": "ayce_drink"}):
+            self.assertTrue(self.when_menus_load(**need), need)
+
+    def test_a_menu_is_read_first_when_only_it_could_show_which_meals_are_served(self):
+        def search(query):
+            return {"results": [{**row(i), "budget_dinner": None} for i in range(1, 9)], "has_next": False}
+
+        def counted(**counts):
+            return lambda args: dict(self.detail(args), menu_counts=counts)
+
+        self.assertEqual(self.when_menus_load(counted(lunch=0), search=search, meal="dinner"), [])
+        self.assertTrue(self.when_menus_load(counted(), search=search, meal="dinner"))
+        self.assertEqual(_meal_service({}, {"menu_counts": {"lunch": 3}}), "only_lunch")  # counted, so not read
+
+    def test_a_place_is_kept_when_only_its_course_page_shows_the_asked_meal(self):
+        def search(query):
+            return {"results": [{**row(i), "budget_dinner": None} for i in range(1, 9)], "has_next": False}
+
+        lunch = {"name": "午間套餐", "price_jpy": 2000, "meal": "lunch"}
+        dinner = {"name": "主廚套餐", "price_jpy": 5000, "meal": "dinner"}
+
+        def detail(args):  # the page shows one of its two courses
+            return dict(self.detail(args), courses=[lunch], course_count=2, menu_counts={"lunch": 0, "food": 0})
+
+        with patch.object(tabelog.TabelogCatalog, "courses", return_value=[lunch, dinner]):
+            result = self.run_once(Host(), search=search, detail=detail, meal="dinner")
+        self.assertEqual(len(result["restaurants"]), 5)
+        self.assertEqual(result["restaurants"][0]["plan"], "主廚套餐")
 
     def test_foreign_ui_still_sends_menus_for_translation(self):
         host = Host()
@@ -258,6 +309,32 @@ class OverlapTest(TestCase):
         first = rows[row(1)["name"]]
         self.assertEqual((first["requested_slot"], first["available_times"]), ("available", ["19:00"]))
         self.assertEqual(rows[row(2)["name"]]["requested_slot"], "unknown")
+
+    def test_the_seat_overview_loads_while_the_host_decides(self):
+        published, known = Event(), []
+
+        def overview(catalog, ids, locale="tw"):
+            self.assertTrue(published.wait(2), "seat overview delayed the decision")
+            return {"1": {"20990105": 2}}
+
+        def seats(venue, *args, **kwargs):
+            known.append((venue["id"], venue.get("_day_statuses")))
+            return []
+
+        with patch.object(tabelog.TabelogCatalog, "batch_availability_status", overview), \
+                patch.object(tabelog.TabelogCatalog, "availability_slots", side_effect=seats):
+            self.run_once(Host(published.set), date="2099-01-05", time="19:00", availability_days=1)
+        self.assertIn(("1", {"20990105": 2}), known)  # each shop's own read waits for the overview
+
+    def test_a_refused_seat_overview_still_stops_the_run(self):
+        def overview(catalog, ids, locale="tw"):
+            raise status_error("https://tabelog.com/", 403, "refused", None)
+
+        with patch.object(tabelog.TabelogCatalog, "batch_availability_status", overview), \
+                patch.object(tabelog.TabelogCatalog, "availability_slots", return_value=[]):
+            with self.assertRaises(HTTPError) as error:
+                self.run_once(Host(), date="2099-01-05", time="19:00", availability_days=1)
+        self.assertEqual(error.exception.code, 403)
 
     def test_vacancy_api_overrides_truncated_list_times(self):
         # The rstLst list shows only a window around the queried time; the

@@ -143,7 +143,8 @@ def _meal_service(r, info=None):
     info = info or {}
     courses = info.get("courses") or []
     lunch = bool(r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
-                 or info.get("lunch_menu") or any(c.get("meal") == "lunch" for c in courses))
+                 or info.get("lunch_menu") or (info.get("menu_counts") or {}).get("lunch")
+                 or any(c.get("meal") == "lunch" for c in courses))
     dinner = bool(budget_low(r.get("budget_dinner"))
                   or any(c.get("meal") == "dinner" for c in courses))
     if lunch and not dinner: return "only_lunch"

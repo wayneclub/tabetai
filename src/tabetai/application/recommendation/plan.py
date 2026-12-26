@@ -32,6 +32,7 @@ class RecommendationPlan:
     target_count: int
     candidate_count: int
     visit: tuple = (None, None, None)  # day, time and party size
+    dishes_decide: bool = False  # only a menu can prove what was asked for
 
     def discovery_query(self, args, catalog):
         """Keep broad discovery for catalogs that apply preferences during ranking."""
@@ -90,14 +91,18 @@ class RecommendationPlan:
         )
 
 
+DISH_WISHES = {"vegetarian", "halal", "ayce", "ayce_drink"}  # the others are about the room or the visit
+
+
 def plan_recommendation(args, catalog):
-    menu_required = bool(
-        _pref_list(args)
-        or _no_raw(args)
+    prefs = set(_pref_list(args))
+    needs = bool(
+        _no_raw(args)
         or _avoid_list(args)
         or _allergy_list(args)
         or (getattr(args, "ayce", None) or "any") != "any"
     )
+    menu_required = needs or bool(prefs)
     supported = all(callable(getattr(catalog, name, None)) for name in ("enrich_shortlist", "menus"))
     # The host weighs diet itself, so the list flow stays available with menus loaded early.
     judged = (getattr(args, "next_batch", False) or getattr(args, "continues", False)) and (
@@ -112,6 +117,7 @@ def plan_recommendation(args, catalog):
         meal=args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner"),
         budget=args.budget,
         menu_required=menu_required,
+        dishes_decide=needs or bool(prefs & DISH_WISHES),
         page_limit=getattr(args, "search_pages", None) or 3,
         output_count=output,
         target_count=output if shortlist else args.limit + 5,

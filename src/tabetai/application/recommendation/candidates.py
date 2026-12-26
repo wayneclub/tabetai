@@ -642,19 +642,25 @@ def discover(run: Run):
         if args.date and getattr(catalog, "availability_slots", None):
             pending = [row for row in rows if row.get("id") and row["url"] not in slot_reads]
             batch = getattr(catalog, "batch_availability_status", None)
-            if callable(batch) and len(pending) >= 2:
+
+            def overview():
                 try:
-                    status_map = batch([row["id"] for row in pending], args.locale) or {}
+                    return batch([row["id"] for row in pending], args.locale) or {}
                 except (OSError, ValueError) as error:
                     if getattr(error, "code", None) in (401, 403, 429):
-                        raise
-                    status_map = {}
-                for row in pending:
-                    rid = str(row["id"])
-                    if rid in status_map and status_map[rid]:
-                        row["_day_statuses"] = status_map[rid]
+                        raise  # reaches whoever reads the seats, and stops the run
+                    return {}
+
+            # Queued before the reads that wait for it, so they cannot take every worker first.
+            days = background.submit(overview) if callable(batch) and len(pending) >= 2 else None
+
+            def seats(row):
+                if known := days and days.result().get(str(row["id"])):
+                    row["_day_statuses"] = known
+                return availability(row, args, catalog)
+
             for row in pending:
-                slot_reads[row["url"]] = background.submit(availability, row, args, catalog)
+                slot_reads[row["url"]] = background.submit(seats, row)
 
     def confirmed_days(row, wait=None):
         """Return the vacancy reads, at most `wait` seconds from now, and record the target-day slots."""
