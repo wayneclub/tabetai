@@ -87,7 +87,9 @@ How: "Missing date, time or party size", "Details to collect", "Guest or member"
    - Save the booking record and schedule the reminders.
    - Put "Cancel booking" and "Change booking" options under the card, never in it.
    - Leave calendar handling to Muse. Report a calendar result separately only if Muse confirms it.
-3. **Booking failed**: say why at once, with a next step: nearest slots, another restaurant
+3. **The restaurant still has to accept**: it is a request, not a booking. Say so, and until it is accepted never
+   say "booked". Check for the answer in the background, then report it.
+4. **Booking failed**: say why at once, with a next step: nearest slots, another restaurant
    or a wait. Never claim a booking without evidence.
 
 Gate: the card is shown and the record and reminders are saved, or the failure was reported

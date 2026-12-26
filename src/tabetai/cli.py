@@ -9,6 +9,7 @@ from functools import partial
 from tabetai.commands.arguments import parse_args
 from tabetai.commands.recommendation import run_recommendation
 from tabetai.providers import registry
+from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
 from tabetai.providers.transport.cooldown import Cooldown, failure, wait
 
@@ -137,7 +138,7 @@ def main(argv=None):
 
     def _success_card(options):
         from tabetai.presentation.muse.receipt import success_card
-        return success_card(options)
+        return success_card(options, registry.owner, LABELS)
 
     def _picker(options):
         from tabetai.presentation.muse.picker import write_picker
@@ -145,7 +146,7 @@ def main(argv=None):
 
     def _bookings(options):
         from tabetai.application.workspace import bookings
-        return bookings(options)
+        return bookings(options, owner=registry.owner)
 
     def _prewarm(options):
         from tabetai.entry import prewarm

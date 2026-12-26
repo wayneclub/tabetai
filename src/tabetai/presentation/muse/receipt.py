@@ -68,6 +68,8 @@ def v_points_earned(b):
     compute only when eligibility, party size, and visit time are
     all known -- never invent points for ineligible restaurants.
     """
+    if b.get("provider") not in (None, "tabelog"):
+        return None
     explicit = b.get("v_points_earned")
     if isinstance(explicit, (int, float)) and explicit > 0:
         return int(explicit)
@@ -85,13 +87,22 @@ def v_points_earned(b):
     return per_person * int(party)
 
 
-def render_success_card(args, b):
+def _booked_on(args, b, labels):
+    """The platform that holds the booking, because a change or cancellation happens there."""
+    if b.get("provider") == "official_site":
+        return _t(args, "official_site")
+    return (labels or {}).get(b.get("provider"))
+
+
+def render_success_card(args, b, labels=None):
     """b = booking dict (values already localized by the agent):
     name, name_gloss, rating, datetime, party_seat, course, total, deposit,
     booking_number, booker_name, cancellation, change_policy,
     service_charge,
     house_rules (list of localized strings), dining_duration, address,
     phone, maps_url and notes (list; !!text!! = red bold).
+    provider names the platform in `labels`. status "requested" means that the
+    restaurant has not accepted yet, so the card does not say "booked".
     """
     _check_translated(args, b)
     row = ('display:flex;justify-content:space-between;align-items:flex-start;'
@@ -119,12 +130,13 @@ def render_success_card(args, b):
     rows = "".join([
         info_row(_t(args, "date_time"), _esc(b.get("datetime"))),
         info_row(_t(args, "party_seat"), _esc(b.get("party_seat"))),
+        info_row(_t(args, "booked_on"), _esc(_booked_on(args, b, labels))),
         info_row(_t(args, "booker"), _esc(b.get("booker_name"))),
         info_row(_t(args, "course"), _esc(b.get("course"))),
         info_row(_t(args, "total"), _esc(b.get("total"))),
         info_row(_t(args, "deposit"), _esc(b.get("deposit"))),
         info_row(_t(args, "v_points_earned"),
-                 _esc(_t(args, "v_points_earned_value").format(points=v_points_earned(b)))
+                 _esc(_t(args, "v_points_earned_value", points=v_points_earned(b)))
                  if v_points_earned(b) else ""),
         info_row(_t(args, "cancellation_policy"),
                  red(b["cancellation"]) if b.get("cancellation") else ""),
@@ -166,7 +178,7 @@ def render_success_card(args, b):
     return render_template("receipt.html",
         card_css=CARD_CSS,
         booking_badge=badge,
-        status_label=_t(args, 'booked'),
+        status_label=_t(args, 'requested' if b.get('status') == 'requested' else 'booked'),
         venue_name=_esc(b.get('name')),
         venue_gloss=f'<div style="font-size:14px;margin-top:6px;opacity:.92">{_esc(gloss)}</div>' if gloss else '',
         details=rows,
@@ -176,12 +188,13 @@ def render_success_card(args, b):
     )
 
 
-def success_card(args):
+def success_card(args, owner=None, labels=None):
     """Write booking-success-card.html from a booking JSON file (see
     render_success_card for fields). The agent fills values only; the
     template/CSS is fixed here and in integrations/muse/DESIGN.md."""
     with open(args.booking_json, encoding="utf-8") as f: b = json.load(f)
     b.setdefault("_booking_json_dir", os.path.dirname(os.path.abspath(args.booking_json)))
-    html = render_success_card(args, b)
+    b["provider"] = b.get("provider") or (owner(b.get("url")) if owner else None)
+    html = render_success_card(args, b, labels)
     with open(args.out, "w", encoding="utf-8") as f: f.write(html)
     return {"success_html": args.out, "booking_number": b.get("booking_number")}

@@ -117,10 +117,10 @@ It scrolls sideways with the label column fixed on the left. Cells wrap. A row w
 
 ## Booking-success card
 
-1. **Header**: green gradient `--c-receipt-head`, "Booking confirmed", name, gloss and rating. Booking number
+1. **Header**: green gradient `--c-receipt-head`, "Booking confirmed" or "Request sent", name, gloss and rating. Booking number
    top right, number only, no label text, never cut off, and not repeated below.
 2. **Rows**: every row aligns identically, label left (84px) and value right. Long values wrap
-   in the right column. Order: date and time, party and seating, booker, course, total, deposit, points to earn,
+   in the right column. Order: date and time, party and seating, platform, booker, course, total, deposit, points to earn,
    cancellation, change policy, service charge, house rules, dining time, address, phone.
    - Cancellation, change policy, service charge and house rules are red, short phrases only.
      A new line in the value starts a new line on the card.

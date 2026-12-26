@@ -180,6 +180,9 @@ may read a fresh code from the user's connected email and fill it in.
 - Translate every value: course by meaning (たべごろコース is "at its best"), policy,
   notes and dining time. The generator rejects leftover kana and Japanese
   counters. Restaurant name and address stay original.
+- `provider` is the platform that took the booking, `official_site` for the restaurant's own. It is shown, because
+  changes happen there. `rating` is Tabelog's only.
+- Request sent, not yet accepted: `status: "requested"`. The card and the record then say so.
 - `total` is the full amount with tax, service and a conversion. `deposit` is its own line.
 - `cancellation` and `change_policy` are short phrases. The full terms belong in
   the final confirmation.
@@ -198,6 +201,8 @@ may read a fresh code from the user's connected email and fill it in.
 - The reminder has restaurant, date, weekday, party, cancellation deadline, arrive
   10 minutes early, watch for messages from the restaurant, and call if late.
 - `bookings reminders --within-days 1` lists what is due. Add `--mark` after reminding.
+- `waiting` there lists requests without an answer. Look on the platform or in the confirmation email. Accepted: show a new
+  card and `bookings update --status confirmed`. Declined: `--status cancelled`. Without a number, use `--index`.
 - `reminder_day_before: false` in the booking JSON turns it off, only when the user asks.
 - Limited points expire on the 28th, six months after the visit. Schedule a reminder
   30 days before that date.

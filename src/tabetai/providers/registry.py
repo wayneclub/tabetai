@@ -183,13 +183,16 @@ def beside(name):
     return catalogs, states
 
 
-def resolve(name=None, url=None):
-    """The named provider, else the one that owns the URL, else the default."""
-    if name:
-        return _PROVIDERS[name]
+def owner(url):
+    """Name of the platform that owns this page, or None."""
     try:
         parts = urlsplit(url or "")
         host = parts.hostname if parts.scheme == "https" and parts.username is None else None
     except ValueError:
         host = None
-    return next((p for p in _PROVIDERS.values() if host in p.profile.hosts), _PROVIDERS[DEFAULT])
+    return next((p.name for p in _PROVIDERS.values() if host in p.profile.hosts), None)
+
+
+def resolve(name=None, url=None):
+    """The named provider, else the one that owns the URL, else the default."""
+    return _PROVIDERS[name or owner(url) or DEFAULT]

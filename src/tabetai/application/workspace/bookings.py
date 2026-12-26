@@ -7,7 +7,7 @@ from tabetai.storage.workspace import data_file, load_json, save_json
 from .selection import _remove_unique
 
 BOOKINGS_DEFAULT = data_file("tabetai-bookings.json", "tabemasu-bookings.json")
-BOOKING_STATUSES = ("confirmed", "cancelled", "completed", "no_show")
+BOOKING_STATUSES = ("requested", "confirmed", "cancelled", "completed", "no_show")
 
 
 def _bookings_load(path):
@@ -77,6 +77,15 @@ def _booking_entry(source, overrides=None):
     return entry
 
 
+def _same_booking(new, old):
+    """One number, or one place and time, on one platform. Two platforms can hold two bookings."""
+    if new.get("provider") and old.get("provider") and new["provider"] != old["provider"]:
+        return False
+    if new["booking_number"] and old.get("booking_number") == new["booking_number"]:
+        return True
+    return all(old.get(key) == new[key] for key in ("name", "date", "time"))
+
+
 def _annotate_booking(entry, index, today):
     from datetime import date as _date
     from datetime import timedelta
@@ -122,7 +131,7 @@ def _find_booking(items, index, booking_number, name=None):
     raise ValueError("needs --index or --booking-number")
 
 
-def bookings(args, today=None):
+def bookings(args, today=None, owner=None):
     """Local booking records: add/list/reminders/update/remove.
 
     `reminders` returns confirmed bookings whose day-before reminder is
@@ -148,6 +157,8 @@ def bookings(args, today=None):
         if getattr(args, "booking_json", None):
             with open(args.booking_json, encoding="utf-8") as f:
                 source = json.load(f)
+        if owner and not source.get("provider"):
+            source["provider"] = owner(getattr(args, "url", None) or source.get("url"))
         entry = _booking_entry(
             source,
             {
@@ -163,16 +174,7 @@ def bookings(args, today=None):
         # Same booking number (or same restaurant/date/time) updates in
         # place instead of duplicating the local record.
         pos = next(
-            (
-                i
-                for i, x in enumerate(items)
-                if (entry["booking_number"] and x.get("booking_number") == entry["booking_number"])
-                or (
-                    x.get("name") == entry["name"]
-                    and x.get("date") == entry["date"]
-                    and x.get("time") == entry["time"]
-                )
-            ),
+            (i for i, x in enumerate(items) if _same_booking(entry, x)),
             None,
         )
         if pos is None:
@@ -196,14 +198,16 @@ def bookings(args, today=None):
     if args.bookings_cmd == "list":
         rows = [_annotate_booking(x, i + 1, today) for i, x in enumerate(items)]
         if getattr(args, "upcoming", False):
-            rows = [r for r in rows if r["days_until"] >= 0 and r["status"] == "confirmed"]
+            rows = [r for r in rows if r["days_until"] >= 0 and r["status"] in ("requested", "confirmed")]
         return {"count": len(rows), "bookings": rows, "file": path, "note": note}
     if args.bookings_cmd == "reminders":
         within = getattr(args, "within_days", 0) or 0
-        due = []
+        due, waiting = [], []
         for i, x in enumerate(items):
             row = _annotate_booking(x, i + 1, today)
             remind_on = today.fromisoformat(row["reminder"]["remind_on_jst"])
+            if x.get("status") == "requested" and row["days_until"] >= 0:
+                waiting.append(row)
             if (
                 x.get("status") == "confirmed"
                 and x.get("reminder_day_before", True)
@@ -222,6 +226,7 @@ def bookings(args, today=None):
         return {
             "count": len(due),
             "reminders": due,
+            "waiting": waiting,
             "today_jst": today.isoformat(),
             "note": "Remind proactively (restaurant, Japan date/time, "
             "party, cancellation deadline, arrive 10 minutes "
@@ -233,7 +238,10 @@ def bookings(args, today=None):
         source = dict(items[pos])
         if getattr(args, "booking_json", None):
             with open(args.booking_json, encoding="utf-8") as f:
-                source.update(json.load(f))
+                new = json.load(f)
+            if new.get("url") and not new.get("provider"):  # the old platform does not hold the new booking
+                new = {"provider_id": None, **new, "provider": owner(new["url"]) if owner else None}
+            source.update(new)
         entry = _booking_entry(
             source,
             {
