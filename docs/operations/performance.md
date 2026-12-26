@@ -680,7 +680,7 @@ Four changes were measured on this checkout with the Muse one-pass helper, cold
 and without cache. Areas were 渋谷, 新宿 and 銀座, genre yakiniku. Old and new
 alternated, three runs each, spaced about 25 s. Times are seconds from process
 start. These figures stop at the program. They are not a Muse end-to-end time,
-and the 40 common questions were not run.
+and most of the 40 common questions were run afterwards, with a script choosing the places.
 
 A1, A2 and A4 were reverted. A3 was kept.
 

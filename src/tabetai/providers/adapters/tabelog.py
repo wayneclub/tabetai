@@ -226,6 +226,15 @@ def parse_menu_counts(page):
     return counts
 
 
+def as_written(note):
+    """The shop's own words from a machine-translated field.
+
+    The translation is not safe to read: a bare なし comes back as a polite note that a charge applies."""
+    parts = re.split(r"\s*(?:原文|Original text)\s+", note or "", maxsplit=1)
+    own = re.split(r"\s*(?:此部分內容|此部分内容|This section has been)", parts[-1])[0].strip()
+    return own or None
+
+
 def detail(args):
     url = args.url
     if not url.startswith("http"):
@@ -296,9 +305,18 @@ def detail(args):
     info["view_text"] = pick("景觀", "眺望", "View")  # detail-table view field, e.g. a scenic / night-view note
     info["remarks"] = pick("備註", "備考", "Remarks")
     # The charge row is separate from remarks. Chinese pages label it 服務費和附加費.
-    info["service_charge_note"] = pick(
+    info["service_charge_note"] = as_written(pick(
         "服務費和附加費", "服务费和附加费", "服務費", "服务费",
-        "サービス料", "Service charge", "Cover charge")
+        "サービス料", "Service charge", "Cover charge"))
+    info["private_room"] = pick("包廂", "包厢", "個室", "Private rooms")
+    info["non_smoking"] = pick("禁煙", "禁烟", "Non-smoking")
+    info["children"] = pick("關於兒童", "关于儿童", "お子様連れ", "Family friendly")
+    info["facilities"] = pick("空間、設備", "空间、设备", "空間・設備", "Space/facilities")
+    info["services"] = next((table[k] for k in ("服務", "服务", "サービス", "Service") if k in table), None)
+    info["occasions"] = re.sub(r"\s*(?:許多人推薦的用途|许多人推荐的用途|This occasion is recommended by many people)[。.]?",
+                               "", pick("使用場景", "使用场景", "利用シーン", "Occasion") or "").strip() or None
+    info["max_party"] = pick("最大宴席", "宴会最大", "Maximum party")
+    info["dress_code"] = pick("服裝規定", "服装规定", "ドレスコード", "Dress code")
     info["payment_methods"] = pick("付款方式", "支払い方法", "支払方法", "お支払い", "Payment", "결제")
     info["closed"] = None
     if info["hours"]:

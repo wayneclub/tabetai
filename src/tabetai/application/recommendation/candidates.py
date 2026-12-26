@@ -35,7 +35,8 @@ from tabetai.domain.signals import (
     _pref_list,
     _quality_tags,
     _raw_penalty,
-    says_vegetarian,
+    DIET_SEARCHES,
+    says_diet,
     sells_sweets,
 )
 from tabetai.domain.venue import distance_m
@@ -73,6 +74,7 @@ class Candidates:
     cuisine_match: Callable
     quality_band: Callable
     matches_slot: Callable
+    slot_rank: Callable
     read_slots: Callable
     confirmed_days: Callable
     selection_time: float
@@ -84,6 +86,19 @@ def group(row):
     """What a confirmed seat never outweighs in the list for the host: cuisine, budget and the asked dish."""
     return (bool(row.get("category_unclear")), bool(row.get("over_budget")), row.get("dish_rank", NO_DISH),
             bool(row.get("regional_dish")))
+
+
+FAINT, GOOD = 3.3, 3.5  # Tabelog ratings: hardly known below the first, liked by many from the second
+
+
+def seat_rank(row, seat):
+    """A confirmed seat comes first, but it does not lift a hardly known place above a good one.
+
+    An unread seat is not a full house: many of the best bars take no bookings online."""
+    rating = None if row.get("unrated") else row.get("rating")
+    if seat:
+        return 0 if rating is None or rating >= FAINT else 2
+    return 1 if rating and rating >= GOOD else 3
 
 
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):
@@ -200,11 +215,12 @@ def discover(run: Run):
         """Without the main list, the other providers answer alone."""
         return bool(others and rating_floor is None and others.fallback(primary_name, error))
 
-    vegetarian = None
-    if "vegetarian" in _pref_list(args) and args.area and not chosen:
-        # No platform has a filter for it, and few such places are rated high enough to be on the first pages.
-        vegetarian = background.submit(catalog.search, SearchQuery(
-            area=args.area, keyword="ヴィーガン", genre=args.genre, pages=1, limit=20, locale=args.locale))
+    diet_searches = []
+    if args.area and not chosen:
+        # Few such places are rated high enough to be on the first pages.
+        diet_searches = [(diet, background.submit(catalog.search, SearchQuery(
+            area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale)))
+            for diet in _pref_list(args) for word in DIET_SEARCHES.get(diet, ())]
 
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog,
@@ -217,19 +233,19 @@ def discover(run: Run):
         on_primary=start_details if combined and lookup else None,
         instead=instead if ranks_ten or chosen else None,
     )
-    if vegetarian:
+    known = {r["url"]: r for r in pool_all}
+    for diet, search in diet_searches:
         try:
-            found = [{**r, "available_times": [], "vegetarian_listed": True, "dish_rank": 0}
-                     for r in vegetarian.result() if says_vegetarian(r) and meal_compatible(r, requested_meal)
+            found = [r for r in search.result() if says_diet(r, diet) and meal_compatible(r, requested_meal)
                      and not (requested_meal and sells_sweets(r))]
         except (OSError, ValueError):
             found = []
-        known = {r["url"]: r for r in pool_all}
-        for r in qualified(found, 3.0, 20):
-            if r["url"] in known:
-                known[r["url"]].update(vegetarian_listed=True, dish_rank=0)
-            else:
-                pool_all.append(r)
+        # Most halal places have no rating yet. Many vegetarian ones do.
+        for r in found if diet == "halal" else qualified(found, 3.0, 20):
+            if r["url"] not in known:
+                known[r["url"]] = {**r, "available_times": []}
+                pool_all.append(known[r["url"]])
+            known[r["url"]].update(diet_listed=diet, dish_rank=0)
     if skipped:
         pool_all, regional_rows = unseen(pool_all), unseen(regional_rows)
         if not pool_all and not regional_rows and not (others and others.new_places([], skipped)):
@@ -353,7 +369,7 @@ def discover(run: Run):
         threshold, reviews_threshold = base_rating, base_reviews
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
     if rating_floor is None and reviews_floor is None:
-        pool += [r for r in pool_all if r.get("vegetarian_listed") and r not in pool]
+        pool += [r for r in pool_all if r.get("diet_listed") and r not in pool]
     ctx = _score_ctx(pool_all, meal)
     compared = []  # every place that competed, for as long as this choice lasts
     lists_at_choice = {}  # a list that came after the choice reads "ok" later on, so it is noted here
@@ -387,6 +403,9 @@ def discover(run: Run):
     def matches_slot(row):
         return classify_slot([row], args.time)[0] == "available"
 
+    def slot_rank(row):
+        return seat_rank(row, matches_slot(row)) if not getattr(args, "now", False) else int(not matches_slot(row))
+
     watch_pool = []
     if args.date:
         watch_pool = sorted(
@@ -403,7 +422,7 @@ def discover(run: Run):
             ),
             None,
         )
-        pool.sort(key=lambda row: not matches_slot(row))
+        pool.sort(key=slot_rank)
         if (
             standout
             and args.limit > 1
@@ -431,7 +450,7 @@ def discover(run: Run):
                 other = max(1, direction.nearness(r))
             budget = plan.budget_rank(r)
             # Another cuisine within the budget does not replace the asked one a little over it.
-            return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, bool(args.date and not matches_slot(r))
+            return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0
 
         def gathered():
             """Everything that competes with the lists that have arrived, and the prices to compare."""
@@ -517,7 +536,7 @@ def discover(run: Run):
     if direction:
 
         def accepted(row):
-            return quality_band(row) != "local_alternative" or bool(row.get("vegetarian_listed"))
+            return quality_band(row) != "local_alternative" or bool(row.get("diet_listed"))
 
         if selector:
 
@@ -549,7 +568,7 @@ def discover(run: Run):
                     if plan.over_budget(row):
                         row["over_budget"] = True
                 if ranks_ten and rating_floor is None:
-                    rated = [r for r in pool if r["rating"] >= 3.0]
+                    rated = [r for r in pool if (r.get("rating") or 0) >= 3.0 or r.get("diet_listed")]
                     pool = rated if len(rated) >= args.limit else pool
                 if ranks_ten:
                     # Labels alone cannot settle what a place serves. The host decides.
@@ -561,18 +580,18 @@ def discover(run: Run):
                         and not built_around(r, args)
                         and accepted(r)
                         and meal_compatible(r, requested_meal)
-                        and (rating_floor is not None or r["rating"] >= 3.0)
+                        and (rating_floor is not None or (r.get("rating") or 0) >= 3.0 or r.get("diet_listed"))
                     }
                     pool += [
                         {**r, "category_unclear": True}
                         for r in sorted(
-                            unclear.values(), key=lambda r: (plan.budget_rank(r), -r["rating"], -r["reviews"])
+                            unclear.values(), key=lambda r: (plan.budget_rank(r), -(r.get("rating") or 0), -(r.get("reviews") or 0))
                         )
                     ]
                     regional["unclear"] = len(unclear)
                 mixed = mix(pool)
                 if mixed is pool and args.date:
-                    pool.sort(key=lambda row: (group(row), not matches_slot(row)))
+                    pool.sort(key=lambda row: (group(row), slot_rank(row)))
                 pool = mixed
                 if not getattr(args, "all_candidates", False):
                     unread, pool = pool[args.limit + 2 :] if ranks_ten else [], pool[: args.limit + 2]
@@ -601,6 +620,8 @@ def discover(run: Run):
     available_only = bool(getattr(args, "available_only", False))
     if not selector and not available_only:
         pool = mix(pool)
+    if not selector and not chosen:
+        pool.sort(key=lambda r: not r.get("diet_listed"))
     probes = []
     if args.date and others and not selector and not chosen and not available_only:
         # Their lists carry no seats, so an unchecked time would always lose to a listed one.
@@ -789,6 +810,7 @@ def discover(run: Run):
         cuisine_match=cuisine_match,
         quality_band=quality_band,
         matches_slot=matches_slot,
+        slot_rank=slot_rank,
         read_slots=read_slots,
         confirmed_days=confirmed_days,
         selection_time=selection_time,

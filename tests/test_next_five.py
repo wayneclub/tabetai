@@ -415,6 +415,22 @@ class SparesTest(PassCase):
         self.assertIn("當地人常去", str(host.asked["text"]["summaries"]))
         self.assertTrue(any(row.get("said") for row in result["next_rows"]))
 
+    def test_what_the_shop_states_reaches_the_choice_only_when_asked(self):
+        stated = {"service_charge_note": "お通し代 500円", "services": "有多語言服務人員（英語）", "remarks": ""}
+        self.assertEqual(card_assist.facts_of(stated), {"charge": "お通し代 500円", "services": "有多語言服務人員（英語）"})
+        self.assertLessEqual(len(card_assist.facts_of({"hours": "字" * 900})["hours"]), 140)
+        read = tabelog.TabelogCatalog.detail
+        with patch.object(tabelog.TabelogCatalog, "detail", lambda *a, **k: {**read(*a, **k), **stated}):
+            for options, asked in (({"wish": "想知道小菜費"}, True), ({"prefer": "private_room"}, True), ({}, False)):
+                host = Host(lambda d: [8, *range(8)])  # the ninth place was not read before the choice
+                self.run_pass(host, **options)
+                decision = host.asked["decision"]
+                with self.subTest(options):
+                    self.assertEqual(card_assist.TASK_FACTS in decision["task"], asked)
+                    self.assertEqual("お通し代 500円" in str(decision["candidates"]), asked)
+                    self.assertEqual("お通し代 500円" in str(host.asked["text"]["summaries"]), asked)
+                    self.assertEqual(card_assist.TASK_FACTS in host.asked["text"]["task"], asked)
+
     def test_only_words_worth_searching_are_used(self):
         words = card_assist.words_of(Namespace(look_for=" 觀光客，外國,x,Tourist,觀光客"))
         self.assertEqual(words, ["觀光客", "外國", "tourist"])

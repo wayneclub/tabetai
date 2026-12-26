@@ -51,6 +51,10 @@ def apply_memory(args, path):
             args.allergy = ",".join(filter(None, (args.allergy, ingredient)))
         elif own and _PREF_ALIASES.get(ingredient.lower()) == "vegetarian":
             args.prefer_vegetarian = True
+        elif own and _PREF_ALIASES.get(ingredient.lower()) == "halal":
+            # It is food to look for. As a refused food it would remove the halal places.
+            args.prefer = ",".join(filter(None, (getattr(args, "prefer", None), "halal")))
+            args.avoid = ",".join(filter(None, (args.avoid, "pork")))
         elif own and ingredient and kind in ("dislike", "religious_ethical"):
             args.avoid = ",".join(filter(None, (args.avoid, ingredient)))
         else:

@@ -59,3 +59,9 @@ class CourseBudgetTest(Search):
         self.assertEqual(RecommendationPlan.budget_rank(plan, row), 20)
         self.assertTrue(RecommendationPlan.over_budget(plan, row))
         self.assertFalse(RecommendationPlan.over_budget(plan, {}))
+
+    def test_a_band_that_starts_at_the_budget_is_over_it(self):
+        plan = SimpleNamespace(budget=5000, meal="dinner")
+        for band, over in (("JPY 4,000 - JPY 4,999", False), ("JPY 5,000 - JPY 5,999", True), ("JPY 5,000", False)):
+            self.assertEqual(RecommendationPlan.over_budget(plan, {"budget_dinner": band}), over, band)
+            self.assertEqual(RecommendationPlan.budget_rank(plan, {"budget_dinner": band}), int(over), band)

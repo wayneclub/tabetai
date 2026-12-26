@@ -29,14 +29,14 @@ from tabetai.domain.signals import (
     _online_booking,
     _pref_bonus,
     _pref_list,
+    DIET_SEARCHES,
     _pref_matches,
     _raw_penalty,
-    _veg_info,
 )
 from tabetai.domain.values import budget_low, card_photos
 from tabetai.localization.i18n import _lang
 
-from .candidates import Candidates, group
+from .candidates import Candidates, group, seat_rank
 from .plan import Run
 
 
@@ -225,6 +225,15 @@ def enrich(run: Run, candidates: Candidates):
         shut.add(row["url"])
         return True
 
+    def misses_diet(item):
+        """Nothing says that it serves the vegetarian or halal food asked for."""
+        return any(key in prefs and not (item[0].get("diet_listed") == key or _pref_matches(item[1], None, [key]))
+                   for key in DIET_SEARCHES)
+
+    def seat_order(item):
+        row, info = item[:2]
+        return seat_rank(row, matches_slot(row) and _online_booking(info, row) is not False) if args.date else 0
+
     def _prefer(row):
         """Of one restaurant's pages: a confirmed seat first, then the main platform."""
         return bool(args.date and matches_slot(row)), not row.get("unrated")
@@ -337,9 +346,9 @@ def enrich(run: Run, candidates: Candidates):
             lambda x: (
                 bool(x[1].get("_enrich_failed")),
                 plan.budget_rank(x[0], x[2]),
-                "vegetarian" in prefs and not (x[0].get("vegetarian_listed") or _veg_info(x[1])["has_vegetarian"]),
+                misses_diet(x),
                 not cuisine_match(x[0]),
-                bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
+                seat_order(x),
             ),
             plan.output_count,
         )
@@ -348,8 +357,9 @@ def enrich(run: Run, candidates: Candidates):
             key=lambda x: (
                 bool(x[0].get("regional_dish")),
                 0 if cuisine_match(x[0]) else 1,
+                misses_diet(x),
                 quality_band(x[0]) == "local_alternative",
-                bool(args.date and (not matches_slot(x[0]) or _online_booking(x[1], x[0]) is False)),
+                seat_order(x),
                 -x[4],
             )
         )
@@ -395,7 +405,7 @@ def enrich(run: Run, candidates: Candidates):
         unread = [row for row in pool if row["url"] not in read_urls] + unread
         if args.date:
             # The host takes them in order, so places with a seat come first within each group.
-            unread.sort(key=lambda row: (group(row), not matches_slot(row)))
+            unread.sort(key=lambda row: (group(row), candidates.slot_rank(row)))
         enriched, combined_reply = combined_choice(
             enriched,
             args.limit,

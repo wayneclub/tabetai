@@ -85,6 +85,11 @@ _VEG_WORDS = ("ベジタリアン", "ヴィーガン", "ビーガン", "ベジ�
               "vegetarian", "vegan", "plant-based")
 
 
+_HALAL_WORDS = ("halal", "ハラル", "ハラール", "清真", "muslim friendly", "muslim-friendly", "ムスリムフレンドリー", "할랄")
+# No platform has a filter for these diets, so a text search finds the places that call themselves so.
+DIET_SEARCHES = {"vegetarian": ("ヴィーガン",), "halal": ("ハラール", "ハラル")}
+
+
 def _veg_info(info, course=None):
     """Detect vegetarian options from detail/course/menu/review text.
     Returns {has_vegetarian, evidence}."""
@@ -96,13 +101,14 @@ def _veg_info(info, course=None):
 # score higher than vibe preferences
 _PREF_DEFS = {
  "vegetarian": ("Vegetarian", 4, _VEG_WORDS),
+ "halal": ("Halal", 4, _HALAL_WORDS),
  "private_room": ("Private room", 3, ("完全個室", "個室", "包廂", "包厢", "private room")),
  "ayce": ("All-you-can-eat", 3, ("食べ放題", "吃到飽", "無限暢吃", "all you can eat", "all-you-can-eat")),
- "child_friendly": ("Kid-friendly", 3, ("子連れ可", "お子様可", "お子様歓迎", "兒童可", "親子", "kid-friendly", "children welcome")),
+ "child_friendly": ("Kid-friendly", 3, ("子連れ可", "お子様可", "お子様歓迎", "兒童可", "歡迎兒童", "欢迎儿童", "親子", "kid-friendly", "children welcome")),
  "view": ("View", 2, _VIEW_WORDS),
- "quiet": ("Quiet", 2, ("寧靜", "安靜", "静か", "落ち着いた", "quiet")),
- "non_smoking": ("Non-smoking", 2, ("禁煙", "禁菸", "禁烟", "non-smoking", "no smoking")),
- "counter": ("Counter", 2, ("カウンター", "吧台", "counter seat")),
+ "quiet": ("Quiet", 2, ("寧靜", "安靜", "平靜的環境", "平静的环境", "静か", "落ち着いた", "quiet")),
+ "non_smoking": ("Non-smoking", 2, ("禁煙", "禁菸", "禁烟", "禁止吸煙", "禁止吸烟", "non-smoking", "non smoking", "no smoking")),
+ "counter": ("Counter", 2, ("カウンター", "吧台", "吧檯", "吧臺", "counter seat")),
  "date": ("Good for dates", 2, ("約會", "デート", "date night")),
  "celebration": ("Good for celebrations", 2, ("紀念日", "記念日", "生日", "誕生日", "慶祝", "anniversary", "birthday")),
 }
@@ -110,6 +116,7 @@ _PREF_DEFS = {
 
 _PREF_ALIASES = {"景觀": "view", "夜景": "view", "view": "view",
  "素食": "vegetarian", "蔬食": "vegetarian", "vegetarian": "vegetarian", "vegan": "vegetarian", "veg": "vegetarian",
+ "halal": "halal", "muslim": "halal", "清真": "halal", "穆斯林": "halal", "ハラール": "halal", "ハラル": "halal",
  "放題": "ayce", "吃到飽": "ayce", "ayce": "ayce",
  "安靜": "quiet", "quiet": "quiet",
  "包廂": "private_room", "包厢": "private_room", "private": "private_room", "private_room": "private_room",
@@ -142,16 +149,26 @@ def _pref_list(args):
     return out
 
 
+# A field of the shop's page settles these. Reviews and names speak only when it is silent.
+_PREF_FIELDS = {"private_room": "private_room", "non_smoking": "non_smoking"}
+_NOT_OFFERED = re.compile(r"^(?:不可|無|なし|unavailable)|席なし|席はない|個室(?:は)?(?:なし|無)|喫煙可|可以吸煙|可吸煙|可以吸烟|可吸烟", re.I)
+
+
 def _pref_matches(info, course, prefs):
     """Matched preferences [{key,pill,bonus,evidence}]; unmatched ones neither
     subtract points nor filter anything out."""
     if not prefs: return []
-    texts = _info_blob(info, course)
+    texts = [t for t in ((info or {}).get(k) for k in ("facilities", "services", "occasions", "children"))
+             if isinstance(t, str)] + _info_blob(info, course)
     out = []
     for i, key in enumerate(prefs):
         pill, base, words = _PREF_DEFS[key]
-        ev = (_view_info(info, course)["evidence"] if key == "view" and _view_info(info, course)["has_view"]
-              else _word_hit(texts, words))
+        stated = (info or {}).get(_PREF_FIELDS.get(key))
+        if isinstance(stated, str) and stated.strip():
+            ev = None if _NOT_OFFERED.search(stated.strip()) else stated.strip()[:60]
+        else:
+            ev = (_view_info(info, course)["evidence"] if key == "view" and _view_info(info, course)["has_view"]
+                  else _word_hit(texts, words))
         if ev:
             scale = _PREF_SCALE[i] if i < len(_PREF_SCALE) else 0.35
             out.append({"key": key, "pill": pill, "bonus": round(base * scale, 2), "evidence": ev})

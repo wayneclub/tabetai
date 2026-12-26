@@ -90,7 +90,7 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 - `category` means a likely risk, such as a seafood place and a shrimp allergy.
 - "Not detected" never means safe. Stocks, sauces and shared kitchens are invisible.
 - The options combine. If the user insists on a place, respect it and point out alternatives.
-- Vegetarian: `--prefer-vegetarian`. No match is not proof.
+- Vegetarian: `--prefer-vegetarian`. Halal: `--prefer halal --avoid pork`. Neither is proof.
 
 ### Dietary memory
 
@@ -102,8 +102,8 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 - "I don't eat lamb" is long term. "Today" is this meal. "This trip" is the trip. Refusing
   one dish is this meal only, with its reason.
 - Record whose restriction it is. A companion's allergy is not the user's.
-- Acknowledge once: 「記下來了，以後幫你避開羊肉」. When it is applied later, one short
-  line is enough: 「已避開羊肉」.
+- Acknowledge once: 「記下來了，以後幫你避開羊肉」. Later, one short line:
+  「已避開羊肉」.
 - The user can ask what is saved, correct it or delete it. Do it at once and confirm.
 - Before every search and booking, apply active entries. `--dietary-memory` passes the
   user's own standing entries as options. Entries for one meal or another person arrive in
@@ -113,7 +113,7 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 
 ## All-you-can-eat
 
-- Ask with three buttons in the user's language: 吃到飽 / 不要吃到飽 / 都可以. Do not ask again once answered.
+- Ask with three buttons in the user's language: 吃到飽 / 不要吃到飽 / 都可以. Ask only once.
 - `--ayce only` shows only such places, even if fewer than five. `exclude` removes
   them. `any` mixes and labels them.
 - 食べ放題 is food (吃到飽), 飲み放題 is drinks (喝到飽), 食べ飲み放題 is both
@@ -122,7 +122,7 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 ## Preferences
 
 - `--prefer vegetarian,view,quiet` in order of importance. Values: view, vegetarian,
-  ayce, quiet, private_room, non_smoking, counter, date, celebration, child_friendly.
+  halal, ayce, quiet, private_room, non_smoking, counter, date, celebration, child_friendly.
 - A match adds points. A miss takes nothing away. Add only what the user said.
 - Say which preferences each place meets (`preferences_matched`) and which it does not.
 

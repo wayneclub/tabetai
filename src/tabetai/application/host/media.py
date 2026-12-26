@@ -131,11 +131,12 @@ def inline_files(root, paths, *, fetch_image, store=None):
     started = time.monotonic()
     paths = list(dict.fromkeys(paths))
     documents = {p: p.read_text(encoding="utf-8") for p in paths}
-    requested = []
-    for document in documents.values():
+    requested, wanted, missing = [], {}, set()
+    for path, document in documents.items():
         sources = [source for match in PICTURE.finditer(document)
                    if (source := picture_source(match[0])) and not source.startswith("data:")]
-        requested.extend(list(dict.fromkeys(sources))[:5])
+        wanted[path] = list(dict.fromkeys(sources))[:5]
+        requested.extend(wanted[path])
     requested = list(dict.fromkeys(requested))
     requested = requested[:MAX_IMAGES]
     owned_store = store is None
@@ -145,6 +146,8 @@ def inline_files(root, paths, *, fetch_image, store=None):
         store.prefetch(requested)
         for url in requested:
             data = store.load(url)
+            if data is None:
+                missing.add(url)
             if data is not None and raw_bytes + len(data) <= MAX_TOTAL_BYTES:
                 assets[url] = f"data:{image_mime(data)};base64," + base64.b64encode(data).decode("ascii")
                 raw_bytes += len(data)
@@ -187,7 +190,7 @@ def inline_files(root, paths, *, fetch_image, store=None):
         if updated != document:
             path.write_text(updated, encoding="utf-8")
         reports.append({"card_html": str(path), "embedded": len(used), "omitted": omitted[0],
-                        "inline_bytes": size})
+                        "failed": len(set(wanted[path]) & missing), "inline_bytes": size})
     result = {"mode": "inline", "unique_images": len(assets), "source_bytes": raw_bytes,
               "failed_images": len(requested) - len(assets), "cards": reports,
               "elapsed_s": round(time.monotonic() - started, 3), "host_verified": False}

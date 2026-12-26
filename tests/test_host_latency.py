@@ -210,6 +210,17 @@ class OverlapTest(TestCase):
     def test_stalled_leading_restaurant_is_always_offered(self):
         self.assertIn(row(1)["name"], self.stalled(1))
 
+    def test_a_card_is_finished_when_it_has_all_the_shop_offers(self):
+        from tabetai.commands.recommendation import finished
+
+        row = {"enrich_failed": False, "quality_band": "standard", "review_summary": "好"}
+        two = {"embedded": 2, "failed": 0}
+        self.assertTrue(finished(row, two))
+        self.assertFalse(finished(row, {"embedded": 4, "failed": 1}))
+        self.assertFalse(finished({**row, "enrich_failed": True}, two))
+        self.assertTrue(finished({**row, "review_summary": None, "review_excerpts": []}, two))
+        self.assertFalse(finished({**row, "review_summary": None, "review_excerpts": [{"title": "x"}]}, two))
+
     def test_incomplete_courses_load_while_the_host_decides(self):
         published = Event()
 

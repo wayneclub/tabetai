@@ -12,6 +12,12 @@ from tabetai.providers.geography.places import exact_point
 from tabetai.providers.transport.cooldown import failure
 
 
+def finished(row, media):
+    """Nothing went missing. A shop with two photos or no review is complete, and so is a card with no room for more."""
+    return bool(not media["failed"] and not row["enrich_failed"]
+                and (row.get("review_summary") or row["quality_band"] == "unrated" or not row.get("review_excerpts")))
+
+
 def run_recommendation(options):
     if options.detach:
         if options.muse_assist is None:
@@ -189,14 +195,7 @@ def _run_recommend(options):
             return result, result
         rows = result["restaurants"] + result["more_restaurants"]
         photos = [item["embedded"] for item in result["media"]["cards"]]
-        complete = (
-            len(result["restaurants"]) == result["expected"]
-            and photos[: len(rows)] == [5] * len(rows)
-            and all(
-                (r.get("review_summary") or r["quality_band"] == "unrated") and not r["enrich_failed"]
-                for r in rows
-            )
-        )
+        complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, result["media"]["cards"]))
         delivery = {
             "stage": "ready" if complete else "incomplete",
             "cards": [r["card_html"] for r in rows],

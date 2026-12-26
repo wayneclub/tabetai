@@ -9,11 +9,12 @@ from dataclasses import dataclass
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import (
     TEXT_SHAPE,
-    TEXT_TASK,
     apply_text,
+    asks_for_facts,
     fill_translations,
     known_text,
     text_request,
+    text_task,
     visible_items,
 )
 from tabetai.application.integration.records import card_data
@@ -212,12 +213,12 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if assist:
         # Labels from late menus were never offered to the host. Show provider text.
         offered = [p for p in _pending if not combined or p["source"] in combined_reply.sources]
-        request = text_request(emitted, offered, _lang(args), first_rank)
+        request = text_request(emitted, offered, _lang(args), first_rank, asks_for_facts(args))
         if not combined and not checked:
             text_started = time.monotonic()
             if not chosen or request["translations"] or request["summaries"]:
                 assist.publish(
-                    "text", {"stage": "text", "task": TEXT_TASK, "reply_shape": TEXT_SHAPE, **request}
+                    "text", {"stage": "text", "task": text_task(request), "reply_shape": TEXT_SHAPE, **request}
                 )
     photos_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:

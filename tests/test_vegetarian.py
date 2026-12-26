@@ -1,9 +1,12 @@
 """A vegetarian is shown places with vegetarian food, not the best rated grill."""
 
+import json
+import tempfile
 import unittest
 from argparse import Namespace
+from pathlib import Path
 
-from tabetai.application.dietary import built_around, dishes
+from tabetai.application.dietary import apply_memory, built_around, dishes
 from tabetai.domain.course_rules import pick_course
 from tabetai.domain.cuisines import dish_names
 from tabetai.providers.adapters import tabelog
@@ -70,6 +73,39 @@ class SearchTest(Search):
         found = self.names()
         self.assertNotIn("ヴィーガン", self.keywords)
         self.assertNotIn("純素居酒屋", found)
+
+
+class HalalTest(Search):
+    HALAL = listed(30, None, None, "拉麵", name="HALAL RAMEN TOKYO")
+    LOOSE = listed(31, 3.2, 40, "拉麵", name="香香麻辣湯")
+
+    def test_places_that_call_themselves_halal_lead_even_unrated(self):
+        def search(_, query):
+            others = [listed(i, 3.8, 500, f"料理{i}") for i in range(3, 9)]
+            return [dict(r) for r in ([self.HALAL, self.LOOSE] if query.keyword in ("ハラール", "ハラル") else others)]
+
+        with patch.object(tabelog.TabelogCatalog, "search", search):
+            found = [r["name"] for r in self.search([], Seller("fifth", {}), prefer="halal")]
+        self.assertEqual(found[0], "HALAL RAMEN TOKYO")
+        self.assertNotIn("香香麻辣湯", found)
+
+    def test_one_platform_alone_leads_with_them_too(self):
+        def search(_, query):
+            others = [listed(i, 3.8, 500, f"料理{i}") for i in range(3, 9)]
+            return [dict(r) for r in ([self.HALAL] if query.keyword in ("ハラール", "ハラル") else others)]
+
+        with patch.object(tabelog.TabelogCatalog, "search", search):
+            found = [r["name"] for r in self.search([], prefer="halal")]
+        self.assertEqual(found[0], "HALAL RAMEN TOKYO")
+
+    def test_a_saved_need_looks_for_halal_and_refuses_pork(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "saved.json")
+            path.write_text(json.dumps([{"type": "religious_ethical", "ingredient": "halal", "person": "user"}]))
+            args = asked(prefer_vegetarian=False)
+            apply_memory(args, path)
+        self.assertEqual((args.prefer, args.avoid), ("halal", "pork"))
+        self.assertFalse(built_around(place("Halal", "HALAL DINING"), args))
 
 
 class AskedDishTest(unittest.TestCase):

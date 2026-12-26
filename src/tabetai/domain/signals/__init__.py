@@ -19,6 +19,7 @@ from .diet import _raw_penalty as _raw_penalty
 from .diet import meat_kitchen as meat_kitchen
 from .diet import names_meat as names_meat
 from .diet import plan_fit as plan_fit
+from .diet import says_diet as says_diet
 from .diet import says_vegetarian as says_vegetarian
 from .diet import sells_sweets as sells_sweets
 from .offers import _ayce_info as _ayce_info
@@ -35,6 +36,7 @@ from .policies import _payment_info as _payment_info
 from .policies import _service_charge as _service_charge
 from .preferences import _PREF_ALIASES as _PREF_ALIASES
 from .preferences import PREF_BONUS_CAP as PREF_BONUS_CAP
+from .preferences import DIET_SEARCHES as DIET_SEARCHES
 from .preferences import WARN_PILLS as WARN_PILLS
 from .preferences import _pref_bonus as _pref_bonus
 from .preferences import _pref_list as _pref_list

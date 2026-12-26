@@ -14,6 +14,17 @@ def level(food, name="X", cuisine="", menu=()):
 
 
 class BuiltAroundTest(unittest.TestCase):
+    def test_a_shop_that_says_it_uses_none_does_not_have_it(self):
+        from tabetai.domain.signals import _avoid_info
+
+        def level(text):
+            return _avoid_info({}, {"reviews_recent": [{"title": "", "excerpt": text}]}, None, ["pork"])[0]["level"]
+
+        for text in ("這家店完全不使用豬肉和酒精，僅提供牛肉", "豚肉は一切使用していません。", "豚肉不使用", "No pork, all beef"):
+            self.assertEqual(level(text), "none", text)
+        for text in ("不使用化學調味料，豬肉很好吃", "豚肉がおいしい。化学調味料不使用", "不吃豬肉的朋友點了雞，我點了豬肉"):
+            self.assertEqual(level(text), "present", text)
+
     def test_every_name_of_a_cuisine_counts(self):
         cases = {
             "beef": ("もつ鍋", "大腸火鍋", "ホルモン", "內臟類", "ハンバーグ", "漢堡排", "ハンバーガー", "涮涮鍋", "牛たん", "シュラスコ", "牛肉料理"),

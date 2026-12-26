@@ -2148,6 +2148,16 @@
       "key": "Vegetarian"
     },
     {
+      "source": "Halal",
+      "category": "pill_label",
+      "why": "評論關鍵詞 pill 固定譯法",
+      "zh-TW": "清真",
+      "en": "Halal",
+      "ja": "ハラール",
+      "ko": "할랄",
+      "key": "Halal"
+    },
+    {
       "source": "View",
       "category": "pill_label",
       "why": "評論關鍵詞 pill 固定譯法",

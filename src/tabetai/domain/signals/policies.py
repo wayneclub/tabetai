@@ -34,18 +34,30 @@ _SVC_DEFS = (
 
 
 _SVC_INCLUDED = re.compile(r"含[稅税]?[及和與、]?服[務务][費费]|サービス料(?:・[^\s]{0,4})?込")
-_SVC_PARTS = re.compile(r"\s+(?=(?:サービス料|チャージ)[：:])")
+_SVC_PARTS = re.compile(r"\s+(?=(?:サービス料|チャージ)[：:\d])")
 _SVC_CONDITION = re.compile(
     r"場合|のみ|個室|ランチ|ディナー|(?<!深)夜|昼|土日|平日|単品|アラカルト|含まれ|"
-    r"僅限|仅限|酒吧時間|酒吧时间|BAR\s*TIME|バータイム",
+    r"僅限|仅限|酒吧時間|酒吧时间|BAR\s*TIME|バータイム|\d\s*[月/]\s*\d|不要|利用時|かかりません",
     re.I)
 _SVC_MINIMUM = re.compile(r"ミニマム|最低料金|最低消費|最低消费|minimum", re.I)
 _SVC_SEAT = re.compile(
-    r"チャージ|席料|座位費|座位费|音樂收費|音乐收费|ミュージック|music\s*charge|table\s*charge",
+    r"チャージ|席料|席代|座位費|座位费|音樂收費|音乐收费|ミュージック|music\s*charge|table\s*charge",
     re.I)
 _SVC_SERVICE = re.compile(r"サービス料|服務費|服务费|service\s*charge", re.I)
 _MENU_CHARGE = re.compile(
     r"^(?:※\s*)?(?:テーブルチャージ|チャージ料|席料|座位費|座位费|お通し|突き出し|小菜費|小菜费|チャージ)$")
+
+
+_SVC_NONE = re.compile(
+    r"なし|無し|無料|ノーチャージ|ございません|かかりません|(?:頂戴|いただ|頂)[^、。]{0,8}(?:ません|おりません)")
+_SVC_NAME = re.compile(r"サービス料|チャージ|席料|席代|お通し|service\s*charge|music\s*charge|table\s*charge", re.I)
+_SVC_FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*[%％]|[¥￥]\s*([\d,]+)|([\d,]+)\s*円")
+
+
+def _own_figure(part):
+    """The figure of a charge follows its name: in "tax 10%, starter 500 yen" it is the 500."""
+    name = _SVC_NAME.search(part)
+    return name and _SVC_FIGURE.search(part, name.start()) or _SVC_FIGURE.search(part)
 
 
 def _charge_kind(part):
@@ -65,16 +77,24 @@ def _charge_kind(part):
 
 def _noted_charges(note):
     """Read the charge field of a page: (items, whether it says there is no service charge)."""
+    note = (note or "").strip()
+    if re.fullmatch(r"(?:特に)?(?:なし|無し|無)[。.]?|(?:一切)?(?:頂|いただ|頂戴)[^、。]{0,8}ません[。.]?", note):
+        return [], True
     items, no_service = [], False
-    for part in _SVC_PARTS.split(note or ""):
-        typ, label_key = _charge_kind(part)
+    parts = [clause for part in _SVC_PARTS.split(note) for clause in (
+        # "No service charge, starter 500 yen" states two things.
+        re.split(r"[、。]", part) if _SVC_NONE.search(part) and _SVC_FIGURE.search(part) and "：" not in part else [part])]
+    for part in parts:
+        figure = _own_figure(part)
+        # What comes with the charge, such as "(two starters included)", does not name it.
+        head = part[:figure.start()] if figure else ""
+        typ, label_key = _charge_kind(head if _SVC_NAME.search(head) else part)
         if not typ:
             continue
-        if re.search(r"[：:]\s*(?:なし|無し|無料)|ございません", part):
-            no_service = no_service or typ == "service"
+        if re.search(r"[：:]\s*(?:なし|無し|無料)|ございません", part) or (
+                _SVC_NONE.search(part) and not _SVC_FIGURE.search(part)):
+            no_service = no_service or typ == "service" or "サービス料" in part
             continue
-        # A part may go on to other charges; its first figure is its own.
-        figure = re.search(r"(\d+(?:\.\d+)?)\s*[%％]|[¥￥]\s*([\d,]+)|([\d,]+)\s*円", part)
         percent, *yen = figure.groups() if figure else (None,)
         yen = next(filter(None, yen), None)
         items.append({"type": typ, "label_key": label_key, "percent": float(percent) if percent else None,

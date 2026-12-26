@@ -4,7 +4,7 @@ import re
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
-from .preferences import _VEG_WORDS
+from .preferences import _HALAL_WORDS, _VEG_WORDS
 from .text import _info_blob, _word_hit
 
 # Allergy warnings: if the user is allergic to shrimp, a seafood restaurant
@@ -284,6 +284,13 @@ def says_vegetarian(row):
     return bool(_word_hit([row.get("name") or "", row.get("area_genre") or ""], _VEG_WORDS))
 
 
+def says_diet(row, diet):
+    """The place calls itself vegetarian or halal."""
+    if diet == "vegetarian":
+        return says_vegetarian(row)
+    return bool(_word_hit([row.get("name") or "", row.get("area_genre") or ""], _HALAL_WORDS))
+
+
 def plan_fit(text, allergy=(), avoid=(), no_raw=False, vegetarian=False):
     """How well a plan suits what the user eats: 0 best, None when its own text names refused food.
 
@@ -302,6 +309,13 @@ def plan_fit(text, allergy=(), avoid=(), no_raw=False, vegetarian=False):
     return worse
 
 
+# "This shop uses no pork" names pork and says the opposite. Only a plain denial counts, and only for a dislike or a
+# diet: an allergy warning keeps every mention.
+_DENIED = re.compile(r"(?:完全|絕對|绝对|一律|都)?(?:不使用|沒有使用|没有使用|不含|未使用)(?:任何)?[^、，,。.!！\s]{1,12}"
+                     r"|[^、，,。.!！\s]{1,10}(?:は|を)?(?:一切|全く)?(?:不使用(?=[、。.!！\s]|$)|使用してい?(?:ません|ない)|使っていない|使っていません)"
+                     r"|\b(?:no|without) \w+|\b\w+[- ]free\b", re.I)
+
+
 def _avoid_info(r, info, course, avoid):
     """Per-ingredient level: primary = built around it, present = menu/courses
     contain it, none = not detected. Returns [{food,label,label_ja,level,
@@ -317,7 +331,7 @@ def _avoid_info(r, info, course, avoid):
         ev = _word_hit([head], primary_words) if head else None
         level = "primary" if ev else None
         if not ev:
-            ev = _word_hit(_info_blob(info, course), present_words)
+            ev = _word_hit([_DENIED.sub(" ", t) for t in _info_blob(info, course)], present_words)
             level = "present" if ev else "none"
         # a recommended course that avoids the ingredient softens it (primary -12, present -2)
         course_avoids = bool(course_text) and not _avoid_course_hit(course_text, [key])

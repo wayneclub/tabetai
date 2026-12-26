@@ -26,7 +26,8 @@ Adjustments after the sum:
 - An allergy adds a warning only.
 
 With a budget, places within it come first, then unknown prices and up to double,
-then the rest by how far over they are. None are removed. In a mixed search, a place whose page
+then the rest by how far over they are. A band that only starts at the budget, 5,000 to 5,999 for 5,000, is over it.
+None are removed. In a mixed search, a place whose page
 shows only courses over the budget ranks by its cheapest course, not by the usual spend in the list.
 Up to two more places are then read, so one that fits can take the card.
 
@@ -59,6 +60,12 @@ and the user set no minimum rating or review count.
    places whose pages were read. For a district it is neutral for all. The other parts keep
    their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.
 2. Budget, cuisine and the requested time come first, as tiers. Score never crosses a tier.
+   Within the time tier (`seat_rank`), a confirmed seat leads, but a place rated under 3.3 with a seat
+   stays behind one rated 3.5 or more whose seats are unread. Many of the best bars take no bookings
+   online. A search for right now keeps confirmed seats first.
+   For a vegetarian or halal wish, places that call themselves so come from one more text search
+   (`DIET_SEARCHES`) and lead. A search hit whose name and labels do not say so is not used: half of them
+   do not mention it on their page either.
 3. `diversify` fills the cards one at a time. Each card already taken costs the next one from
    the same platform 6 points (at most 18) and from the same cuisine 4 (at most 8). A clearly
    better place still wins, so five cards may all come from one platform. The words of each

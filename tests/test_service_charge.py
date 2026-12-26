@@ -26,6 +26,12 @@ class ServiceChargeTest(TestCase):
             "お通し代：165円(税込)": [("otoshi", 165, False)],
             "チャージ料526円(税込)/22-翌5時まで深夜料金徴収（会計の10%）": [("seat", 526, False)],
             "音樂收費 ¥700（僅限酒吧時間） 原文 MUSIC CHARGE ¥700（BAR TIMEのみ）": [("seat", 700, True)],
+            "サービス料10％ チャージ1,650円(税込 お通し2品付)": [("service", 10, False), ("seat", 1650, False)],
+            "お席代としてお一人様660円（税込）いただいております。": [("seat", 660, False)],
+            "消費税10%、お通し500円": [("otoshi", 500, False)],
+            "夜・サービス料としてお通し550円": [("otoshi", 550, True)],
+            "お通し700円(コース利用時はなし)": [("otoshi", 700, True)],
+            "※お一人様ドリンク1杯以上でテーブルチャージ（300円）不要。お通し無し": [("seat", 300, True)],
             "MUSIC & SERVICECHARGE ￥700": [("seat", 700, False)],
         }.items():
             with self.subTest(note):
@@ -53,6 +59,15 @@ class ServiceChargeTest(TestCase):
                                ("サービス料：10％ チャージ：550円", "服務費 10%；席料 ¥550")):
             found = _service_charge({"service_charge_note": note})
             self.assertEqual(_service_charge_note(Namespace(lang="zh-TW"), found), expected)
+
+    def test_a_field_that_says_there_is_no_charge_adds_none(self):
+        for note, verdict in {"なし": False, "サービス料、チャージ料無し": False, "サービス料は頂戴致しません。": False,
+                              "サービス料はいただいておりません": False, "チャージ料なし": None, "頂いておりません。": False,
+                              "ノーチャージ ノータックス": None, "サービス料・チャージなし": False}.items():
+            with self.subTest(note):
+                self.assertEqual(read(note), (verdict, []))
+        self.assertEqual(read("サービス料なし、お通し代 500円"), (True, [("otoshi", 500, False)]))
+        self.assertEqual(read("※1月2日・3日はサービス料10％を頂戴いたします。"), (True, [("service", 10, True)]))
 
     def test_a_minimum_spend_is_not_a_seat_fee(self):
         found = _service_charge({"service_charge_note": "ミニマムチャージ有（ご利用最低料金）女性:1500円/男性:3000円"})

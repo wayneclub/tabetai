@@ -1,5 +1,6 @@
 """Resolve recommendation cost and evidence requirements once per query."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
@@ -8,6 +9,16 @@ from tabetai.domain.course_rules import pick_course
 from tabetai.domain.ranking import _meal_service, _usual_price
 from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_list
 from tabetai.ports.catalog import Catalog, SearchQuery
+
+
+def _likely_price(row, meal, budget):
+    """The usual price. A band that only starts at the budget, 5,000 to 5,999 for 5,000, costs more than it."""
+    price = _usual_price(row, meal)
+    if price and price == budget:
+        band = row.get(f"budget_{meal}") or row.get("budget_dinner") or ""
+        top = max((int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", band)), default=0)
+        return price + 1 if top > price else price
+    return price
 
 
 @dataclass(frozen=True)
@@ -54,7 +65,7 @@ class RecommendationPlan:
         """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them.
 
         A course read on the page counts when it costs more than the usual spend in the list."""
-        price = _usual_price(row, self.meal)
+        price = _likely_price(row, self.meal, self.budget)
         if course and course.get("price_jpy") and course.get("source") != "menu_fallback":
             price = max(price or 0, course["price_jpy"])
         if not self.budget or (price is not None and price <= self.budget):
@@ -62,7 +73,7 @@ class RecommendationPlan:
         return 1 if price is None or price <= self.budget * 2 else max(2, price // self.budget)
 
     def over_budget(self, row):
-        price = _usual_price(row, self.meal)
+        price = _likely_price(row, self.meal, self.budget)
         return bool(self.budget and price is not None and price > self.budget)
 
     def near_budget(self, row):

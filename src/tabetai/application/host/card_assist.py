@@ -17,7 +17,19 @@ def basis_of(info):
     return {key: found[key] for key in ("used", "since", "median", "low", "sources", "older_than_a_year") if key in found}
 
 
-def text_request(emitted, pending, lang, first_rank=1):
+FACTS = {"charge": "service_charge_note", "payment": "payment_methods", "smoking": "non_smoking",
+         "private_room": "private_room", "children": "children", "seats": "seats", "max_party": "max_party",
+         "facilities": "facilities", "services": "services", "occasions": "occasions", "dress_code": "dress_code",
+         "booking": "reservation_policy", "hours": "hours", "remarks": "remarks"}
+
+
+def facts_of(info):
+    """What the shop's own page states, in its words, so the host can answer a wish no list field covers."""
+    return {name: " ".join(value.split())[:140] for name, key in FACTS.items()
+            if isinstance(value := info.get(key), str) and re.search(r"\w", value)}
+
+
+def text_request(emitted, pending, lang, first_rank=1, facts=False):
     """Only send rated context and source text. Keep media and markup local."""
     cards = {}
     for rank, (row, info, *_) in enumerate(emitted, first_rank):
@@ -27,7 +39,8 @@ def text_request(emitted, pending, lang, first_rank=1):
         if samples:
             cards[str(rank)] = {"name": row["name"], "reviews": samples,
                                 **({"basis": basis} if (basis := basis_of(info)) else {}),
-                                **({"said": row["said"]} if row.get("said") else {})}
+                                **({"said": row["said"]} if row.get("said") else {}),
+                                **({"facts": stated} if facts and (stated := facts_of(info)) else {})}
     return {"lang": lang, "summaries": cards,
             "translations": {str(i): [entry["context"], entry["source"]]
                              for i, entry in enumerate(pending, 1)}}
@@ -116,6 +129,10 @@ TASK_BASIS = (
     "compare a score only within its platform, and trust most what guests of several say. Write what most guests would "
     "agree with and one concrete "
     "detail. Add a drawback only if it could change the choice. Do not present one guest's word as everyone's.")
+TASK_FACTS = (
+    " `facts` is what the shop's own page states. For what it covers, trust it over names and reviews. A missing field is "
+    "not stated, which is not a no. A place whose facts go against the wish comes after the others. When the wish asks "
+    "about something, let the summary answer it from `facts`, with the figure, or say it is not stated.")
 # On Muse, thinking before the reply took about five of seven seconds.
 AT_ONCE = " Enough places already fit. Do not think or speak first: send call 2 at once, in list order."
 BY_DISH = (
@@ -152,9 +169,15 @@ def in_reach(candidates, count, genre, read):
     return candidates[:max(fitting[-1] + 1 + unsure if fitting else len(candidates), read)]
 
 
+def text_task(request):
+    """The task for text alone, which mentions facts only when the request holds some."""
+    stated = any("facts" in place for place in request["summaries"].values())
+    return TEXT_TASK + (TASK_FACTS if stated else "")
+
+
 def ask_for_text(exchange, name, answer, request):
     """Request summaries and labels for cards whose order is already decided."""
-    exchange.publish(name, {"stage": "text", "task": TEXT_TASK, "reply_shape": TEXT_SHAPE, **request})
+    exchange.publish(name, {"stage": "text", "task": text_task(request), "reply_shape": TEXT_SHAPE, **request})
     return fill_translations(request, exchange.receive(answer, 262144))
 
 
@@ -167,14 +190,16 @@ def screen(items, show, exchange, args, lang, name, answer, first_rank=1):
     """One reply writes the text and leaves out places whose dishes do not fit."""
     pending, _ = collect_pending(visible_items(items), lang)
     request = text_request(items, pending, lang, first_rank)
+    asks = asks_for_facts(args)
     places = {}
     for key, (row, info, course, *_) in enumerate(items, first_rank):
         places[str(key)] = {"name": row["name"], "labels": row.get("area_genre"), "dishes": dishes(info, args),
                             **({"diet": found} if (found := evidence(row, info, course, args)) else {}),
                             **({"said": row["said"]} if row.get("said") else {}),
+                            **({"facts": facts_of(info)} if asks else {}),
                             "reviews": request["summaries"].get(str(key), {}).get("reviews", [])}
     request["summaries"] = places
-    exchange.publish(name, {"stage": "text", "task": TEXT_TASK + TASK_CHECK,
+    exchange.publish(name, {"stage": "text", "task": TEXT_TASK + TASK_CHECK + (TASK_FACTS if asks else ""),
                             "reply_shape": {**TEXT_SHAPE, "leave_out": []}, "genre": args.genre, "show": show,
                             **({"needs": wanted} if (wanted := needs(args)) else {}), **request})
     reply = exchange.receive(answer, 262144)
@@ -186,6 +211,11 @@ def screen(items, show, exchange, args, lang, name, answer, first_rank=1):
             {"summaries": {by_key[key][0]["url"]: text for key, text in (reply.get("summaries") or {}).items()},
              "translations": {request["translations"][key][1]: text
                               for key, text in (reply.get("translations") or {}).items()}})
+
+
+def asks_for_facts(args):
+    """A wish or a preference is judged by what the shop states. Other requests stay short."""
+    return bool((getattr(args, "wish", None) or "").strip() or needs(args).get("preferences"))
 
 
 def words_of(args):
@@ -248,6 +278,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             if dish:
                 candidate["dish_found"] = found_in(item[0], item[1], dish)
             candidate["reviews_sample"] = samples.get("reviews", [])
+            if asks_for_facts(args) and (stated := facts_of(item[1])):
+                candidate["facts"] = stated
             if "basis" in samples:
                 candidate["reviews_basis"] = samples["basis"]
             sources = dict.fromkeys((s or "").strip() for s, _ in visible_items([item]))
@@ -277,6 +309,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             hint += TASK_BASIS
         if any("read" in candidate for candidate in batch["candidates"]):
             hint += TASK_SAID
+        if any("facts" in candidate for candidate in batch["candidates"]):
+            hint += TASK_FACTS
         exchange.publish("decision", {"task": task + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},

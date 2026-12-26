@@ -1,7 +1,7 @@
 """Sentences from reviews answer a wish that no field holds. Fictional reviews."""
 import unittest
 
-from tabetai.domain.signals import _review_pills
+from tabetai.domain.signals import _pref_matches, _review_pills
 from tabetai.providers.adapters.tabelog import review_sentences
 
 
@@ -19,6 +19,26 @@ class ReviewSentencesTest(unittest.TestCase):
     def test_nothing_said_still_tells_how_much_was_read(self):
         self.assertEqual(review_sentences(self.PAGE, ["樓梯"]), {"read": 3, "said": []})
         self.assertEqual(len(review_sentences("".join(review(f"第{i}位常客。") for i in range(9)), ["常客"])["said"]), 5)
+
+
+class StatedPreferenceTest(unittest.TestCase):
+    def matched(self, key, **info):
+        return bool(_pref_matches(info, None, [key]))
+
+    def test_a_field_of_the_page_decides_before_a_review(self):
+        review = [{"excerpt": "包廂很寬敞，而且禁菸。"}]
+        self.assertTrue(self.matched("private_room", private_room="可 可容納4人"))
+        self.assertFalse(self.matched("private_room", private_room="不可", reviews_recent=review))
+        self.assertTrue(self.matched("private_room", reviews_recent=review))
+        self.assertTrue(self.matched("non_smoking", non_smoking="禁止吸煙"))
+        self.assertFalse(self.matched("non_smoking", non_smoking="可以吸煙", reviews_recent=review))
+
+    def test_facilities_and_family_fields_count(self):
+        self.assertTrue(self.matched("quiet", facilities="時尚的環境, 平靜的環境"))
+        self.assertTrue(self.matched("counter", facilities="有吧檯座位"))
+        self.assertTrue(self.matched("child_friendly", children="歡迎兒童(歡迎嬰兒)"))
+        self.assertTrue(self.matched("celebration", services="可提供慶祝・驚喜的服務"))
+        self.assertFalse(self.matched("child_friendly", children="只有兒童才能享受與成人相同的套餐。"))
 
 
 class TouristLabelTest(unittest.TestCase):
