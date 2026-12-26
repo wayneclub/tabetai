@@ -89,6 +89,14 @@ class FlowContractTest(unittest.TestCase):
             self.assertNotRegex(text, r"[Tt]he user [^.]*\bsubmits\b|You do not fill in")
         self.assertIn("It is not a low rating", rules)
 
+    def test_the_user_chooses_the_platform_when_there_is_a_choice(self):
+        flow = " ".join(self.flow.split())
+        for phrase in ("on every platform in one call", "let the user choose", "Only one can", "Not open yet is not full"):
+            self.assertIn(phrase, flow)
+        rules = " ".join(read(MUSE / "references" / "platforms.md").split())
+        for phrase in ("`choices`", "--card", "never a guess", "`not_open_yet`"):
+            self.assertIn(phrase, rules)
+
     def test_opentable_goes_through_the_connector_after_the_pick(self):
         flow = " ".join(self.flow.split())
         self.assertIn("`references/opentable.md`", flow)

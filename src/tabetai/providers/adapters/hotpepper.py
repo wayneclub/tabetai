@@ -1134,6 +1134,22 @@ def detail(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     return cat.detail(url, locale)
 
 
+def _marks_until(cat, sid: str, day: str, people: int, wanted: str | None) -> dict[str, str]:
+    """Calendar marks up to the day, or to the last day on sale.
+
+    The page shows two months from the asked one, but answers a month near the end with the current one.
+    Then the later days are only on the calendar of the month before."""
+    marks, rdt = cat.calendar_marks({"id": sid}, day, people, target_time=wanted), day.replace("-", "")
+    for _ in range(3):
+        end = max(marks, default=rdt)
+        if rdt <= end:
+            break
+        marks = {**marks, **cat.calendar_marks({"id": sid}, end, people, target_time=wanted)}
+        if max(marks) == end:
+            break
+    return marks
+
+
 def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     """Pre-check the day, and the time of the chosen course or of a seat-only booking (never submits)."""
     cat = catalog or HotPepperCatalog()
@@ -1149,7 +1165,7 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
 
     def read_marks():
         try:
-            return cat.calendar_marks({"id": sid}, args.date, people, target_time=wanted)
+            return _marks_until(cat, sid, args.date, people, wanted)
         except OnlineBookingClosed:
             return None
 
@@ -1177,11 +1193,16 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         availability_status = "unsupported"
     elif mark == "TEL":  # not full: the shop answers by phone
         availability_status = "phone_only"
+    # Its calendar has open days and ends earlier: these seats are not on sale yet, which is not full.
+    open_until = max(marks) if set(marks.values()) & set("◎○△□") and rdt > max(marks) else None
+    if open_until:
+        availability_status = "not_open_yet"
+        open_until = f"{open_until[:4]}-{open_until[4:6]}-{open_until[6:8]}"
     stock = None
     # Without a chosen course, the seat-only one tells whether a table is free at that time.
     seat_only = next((c["plan_id"] for c in course_list if c.get("plan_id") and c.get("seat_only")), None)
     probe = plan_id or seat_only
-    if wanted and probe and not closed and mark != "TEL" and date_available is not False:
+    if wanted and probe and not closed and not open_until and mark != "TEL" and date_available is not False:
         stock, _ = optional(
             lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, probe),
             None,
@@ -1234,6 +1255,8 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         note = f"指定時段 {wanted} 此方案目前無可預約座位。{nearby_slot_text}Pre-check only: nothing was booked."
     elif closed:
         note = "這家店目前不受理網路訂位，請打電話詢問。Pre-check only: nothing was booked."
+    elif open_until:
+        note = f"目前只開放訂到 {open_until}，這天還沒開放，不是客滿。Pre-check only: nothing was booked."
     elif mark == "TEL":
         note = "這個日期或時段只能打電話向店家詢問。Pre-check only: nothing was booked."
     elif date_available:
@@ -1248,6 +1271,7 @@ def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         **({"reason": "online_booking_closed"} if closed else {}),
+        **({"open_until": open_until} if open_until else {}),
         "telephone_url": f"{WEB_BASE}/str{sid}/tel/",  # shows the number that some shop pages leave out
         "calendar_mark": mark,
         "calendar_mark_code": mark_code,

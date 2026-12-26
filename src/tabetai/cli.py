@@ -155,18 +155,24 @@ def main(argv=None):
     def _booking_check(options):
         if getattr(options, "also", None) == "all":
             from tabetai.application.integration.booking_compare import compare_booking
-            primary = _provider(options).name
+            from tabetai.presentation.muse.sellers import write_sellers
+            primary, links = _provider(options).name, {}
             if options.summary and options.url:
                 rows = json.loads(options.summary.read_text(encoding="utf-8"))
                 rows = rows["restaurants"] + rows["more_restaurants"]
-                options.place = next((r.get("place") for r in rows if r["url"] == options.url), None)
+                picked = next((r for r in rows if r["url"] == options.url), {})
+                options.place = picked.get("place")
+                links = {link["provider"]: link["url"] for link in picked.get("also_on") or []}
 
             lookup = None
             if os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":
                 from tabetai.providers.google_maps import booking_links
 
                 lookup = booking_links
-            return compare_booking(options, providers=registry.booking_sources(primary), primary=primary, link_lookup=lookup)
+            found = compare_booking(options, providers=registry.booking_sources(primary), primary=primary,
+                                    link_lookup=lookup, links=links)
+            card = write_sellers(options, found, LABELS, options.card) if options.card else None
+            return {**found, "card": card} if card else found
         return _provider(options).booking_check(options)
 
     def _official_check(options):

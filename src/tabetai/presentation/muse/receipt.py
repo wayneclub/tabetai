@@ -5,6 +5,7 @@ import os
 import re
 import urllib.parse
 
+from tabetai.domain.booking_points import points
 from tabetai.localization.i18n import _t
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _tel_html
@@ -82,9 +83,7 @@ def v_points_earned(b):
     m = re.search(r"(\d{1,2}):(\d{2})", when)
     if not m:
         return None
-    hour = int(m.group(1))
-    per_person = 10 if 6 <= hour < 16 else 50
-    return per_person * int(party)
+    return points("tabelog", party, m.group(0))["amount"]
 
 
 def _booked_on(args, b, labels):

@@ -38,9 +38,12 @@ fields and edge cases.
 3. **Pick for me**: take the highest-ranked place with online booking, give one sentence of
    reason, then continue into booking in the same turn.
 4. Date, time or party size missing: do State 7 step 1 first, then come back.
-5. Check the exact slot in the background. The plan is seat-only by default.
+5. Check the exact slot in the background, on every platform in one call. The plan is seat-only by default.
+   - Two or more can take it: show the platform card with one option per platform, and let the user choose.
+   - Only one can, the user already named a platform, or "Pick for me": go on without asking, and name the platform.
+   - Not open yet is not full: say until when it is open, and offer another platform or a wait (State 9).
 6. Check the menu against every active dietary entry. Raise a hit now, with an alternative.
-7. **Slot not available**, in this order: check the same slot on the `also_on` pages. Offer the
+7. **Slot not available**, in this order: check the same slot on the `also_on` pages if step 5 did not. Offer the
    nearest open slots as options, and check the restaurant's own site, then OpenTable, without being asked. If the user cannot move, offer to wait (State 9). If they cannot wait, run
    `recommend --available-only` and show the places that have the slot, even if fewer than five.
 
@@ -48,7 +51,7 @@ Gate: the slot is confirmed or a step of 7 was chosen, and the dietary check pas
 the user accepted the risk.
 
 How: "Check the place and the slot", "Dietary check of the menu", "Seat-only by default", "The restaurant's own site", and
-`references/platforms.md` for `also_on`, `references/opentable.md` for OpenTable, also when booking, changing or cancelling there
+`references/platforms.md` for the platform card and `also_on`, `references/opentable.md` for OpenTable, also when booking, changing or cancelling there
 
 ## State 7: Collect once, then exactly one final confirmation
 

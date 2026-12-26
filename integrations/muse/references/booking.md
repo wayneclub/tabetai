@@ -38,8 +38,8 @@ Japan time.
   unknown: the page has no booking entry, or accepts bookings by phone only.
 - Check that the restaurant serves that meal. A lunch-only place cannot take a
   dinner booking. Offer another time or place.
-- "Not open yet" is not "full". Some places open bookings a fixed number of days
-  ahead. Offer to wait for the opening.
+- `availability_status: not_open_yet` is not "full": the calendar ends at `open_until`. A place may also open its own days
+  later than that and look full, so do not say why a far day has no seat.
 - Weekly closing days, irregular holidays, New Year and Golden Week can close a
   day that looks open. The vacancy result and the form decide.
 

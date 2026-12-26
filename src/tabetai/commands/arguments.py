@@ -678,6 +678,10 @@ def add_accounts(sub):
     bc.add_argument(
         "--also", choices=["all"], help="compare slots and plans across all providers for this restaurant"
     )
+    bc.add_argument(
+        "--card", type=Path, help="with --also all: write a card of the platforms here when two or more can take the visit"
+    )
+    bc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card language")
     bc.add_argument("--date", required=True, help="YYYY-MM-DD")
     bc.add_argument("--time", help="HH:MM")
     bc.add_argument("--people", type=int, default=2)

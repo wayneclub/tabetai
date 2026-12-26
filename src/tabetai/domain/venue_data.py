@@ -84,7 +84,7 @@ def seats(check, *, date, people, time, as_of):
     times = [v.get("time") if isinstance(v, dict) else v for v in check.get("slots") or []]
     times = sorted({t for t in times if isinstance(t, str) and t})
     status = check.get("availability_status")
-    if status in ("failed", "unsupported", "not_checked"):
+    if status in ("failed", "unsupported", "not_checked", "not_open_yet"):
         state = status
     elif check.get("times_status") == "times_not_shown":
         state = "not_checked"

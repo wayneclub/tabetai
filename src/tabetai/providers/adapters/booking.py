@@ -292,9 +292,16 @@ def booking_check(args):
         )
         result["form"] = form_precheck(slot["form_url"], cookie or None,
                                        course=course_required or bool(plan_id and plan_id != "SEAT_ONLY"))
-    elif wanted:
+    elif wanted or not slots:
         try:
-            result["nearby_dates"] = [d for d in vacancy_dates(rst_id, locale, plan_id) if d["available"]][:7]
+            days = vacancy_dates(rst_id, locale, plan_id)
+            open_days = [d for d in days if d["available"]]
+            if open_days and args.date > max(d["date"] for d in days):
+                # Its calendar ends earlier: these seats are not on sale yet, which is not full.
+                return {**result, "slot_available": None, "availability_status": "not_open_yet",
+                        "open_until": max(d["date"] for d in days), "nearby_dates": open_days[-7:]}
+            if wanted:
+                result["nearby_dates"] = open_days[:7]
         except HTTPError as error:
             if error.code != 400:
                 raise

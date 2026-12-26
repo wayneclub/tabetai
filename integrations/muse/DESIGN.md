@@ -129,6 +129,11 @@ It scrolls sideways with the label column fixed on the left. Cells wrap. A row w
 
 There are no Cancel or Change buttons on the card. They did not work there, so they are chat options.
 
+## Platform card
+
+Name, visit, then one block per platform: name left, seat state right (`--c-warn` for a request), and below in 13px
+course, points, login and free-cancellation time. Platforms not open yet come last in 12px. No controls: the choice is a chat option.
+
 ## Picker
 
 Orange liquid glass. It only selects.

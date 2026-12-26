@@ -11,6 +11,7 @@ from tabetai.application.integration.records import (
     record,
 )
 from tabetai.application.integration.venue_lookup import confirmed_match, linked_match
+from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import names, similar_name
@@ -24,7 +25,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "read_failed", "course_required", "to_confirm") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "read_failed", "course_required", "to_confirm", "open_until") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -131,8 +132,28 @@ def _retry_missing(reads, lookup, target, area, providers, primary_url, check):
     return reads, {"status": status, "candidates": candidates, "elapsed_s": round(monotonic() - started, 3)}
 
 
-def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None) -> dict:
-    """Compare availability slots and exclusive plans for one restaurant across providers."""
+def _choice(name, result, checked, args):
+    """What differs between platforms for the same seat, or None when this one cannot take it."""
+    time, state = getattr(args, "time", None), result["seats"]["state"]
+    request = "send_request" in (result.get("to_confirm") or ())
+    if not request and state not in (("exact_available",) if time else ("day_available", "exact_available")):
+        return None
+    form = checked.get("form") or {}
+    return {
+        "provider": name,
+        "request": request,
+        "form_url": result["form_url"],
+        "login_required": form.get("login_required"),
+        "points": points(name, args.people, time),
+        **({"course_required": True} if result.get("course_required") else {}),
+        **({"free_until": form["free_cancellation_deadline"]} if form.get("free_cancellation_deadline") else {}),
+    }
+
+
+def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None, links=None) -> dict:
+    """Compare availability slots and exclusive plans for one restaurant across providers.
+
+    `links` are pages that an earlier search matched, by provider. They are proven again, without a new search."""
     if primary not in providers:
         raise ValueError(f"Unknown provider: {primary}")
     primary_cat, _ = providers[primary]
@@ -206,11 +227,10 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                     cookie_stdin=getattr(args, "cookie_stdin", False) if own else False,
                 )
             else:
-                matched = (
-                    linked_match(target, cat, link, locale)
-                    if link
-                    else _find_match(target, cat, area, locale)
-                )
+                known = (links or {}).get(pname)
+                matched = linked_match(target, cat, link or known, locale) if link or known else None
+                if not matched and not link:
+                    matched = _find_match(target, cat, area, locale)
                 if not matched:
                     return (
                         pname,
@@ -255,7 +275,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
     with ThreadPoolExecutor(max_workers=min(len(ordered), 4)) as ex:
         reads = list(ex.map(_run_one, ordered))
     reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one)
-    results, records = {}, {}
+    results, records, choices = {}, {}, []
     now = utc_now_iso()
     # One restaurant, so any platform's number will do. Only without one is another page read.
     phone = next((m["telephone"] for _, _, m, _ in reads if m and m.get("telephone")), target.get("telephone"))
@@ -283,6 +303,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                 result.update(
                     slots=[], slot_available=None, date_available=None, availability_status=observed["state"]
                 )
+            choices.append(_choice(name, result, checked, args))
         records[name] = source
     if lead is None:
         lead = next(iter(records), None)
@@ -292,6 +313,9 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
     data = combine(main, records.values())
     for name in records.keys() - data["sources"].keys():
         results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
+    # A seat for sure comes before a request, and one without a course before one that needs it.
+    choices = sorted((c for c in choices if c and results[c["provider"]]["status"] == "ok"),
+                     key=lambda c: (c["request"], c.get("course_required", False)))
     eligible = {"exact_available"} if getattr(args, "time", None) else {"day_available", "exact_available"}
     available = {offer["provider"] for offer in data["offers"] if offer["seats"]["state"] in eligible}
     return {
@@ -320,5 +344,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
         "time": getattr(args, "time", None),
         "people": args.people,
         "available_providers": [name for name in ordered if name in available],
+        "choices": choices,
+        "not_open_yet": {n: r["open_until"] for n, r in results.items() if r.get("open_until")},
         "providers": results,
     }

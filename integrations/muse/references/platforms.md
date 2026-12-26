@@ -6,7 +6,7 @@ OMAKASE are searched beside it.
 | Need | Section |
 |---|---|
 | Read `sources`, `elsewhere`, `also_on` or `unrated` | What the output means |
-| Tabelog has no online booking, or the slot is full | The same place elsewhere |
+| Check a pick, and let the user choose where to book | The same place elsewhere |
 | The picked place is not from Tabelog | Book on another platform |
 
 ## What the output means
@@ -14,7 +14,7 @@ OMAKASE are searched beside it.
 | Field | Meaning |
 |---|---|
 | `provider` | Where this place was found |
-| `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. `source_rating` is the other platform's own rating: name that platform |
+| `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. `source_rating` is the other platform's own: name it |
 | `also_on` | Pages of the same restaurant on other platforms, already matched, with that platform's own `rating` and `reviews` when known. Name the platform and never average them |
 | `elsewhere` | Up to three places found only on another platform |
 | `venue` | Facts, offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
@@ -26,22 +26,22 @@ OMAKASE are searched beside it.
   places have no Tabelog rating.
 - A platform that is not `ok` says nothing about seats: never "full".
 - For a place in `elsewhere`, use `detail --url <url>`, then treat it as a pick.
-- Never compare or average ratings of different platforms.
 
 ## The same place elsewhere
 
-- Compare once: `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n>`. Add `--summary <summary>` (or `--name <name>`) so others answer if Tabelog is limited. Use proven pages only; recheck the chosen seller before booking.
+- Compare once: `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n> --summary <summary> --card platforms.html --lang <lang>`. Recheck the chosen platform before booking.
+- `choices` can take the visit; `card` is there for two or more. Show it as a widget and recommend one in a short reason.
+- `points` need a login there: state only `amount`, never a guess. `request: true` still needs the restaurant's yes.
+- `not_open_yet`: the last day on sale per platform. When later days open is unknown.
 - `identity.confirmed: false`: matched by name alone. Show its address and confirm before booking.
-- Full on one platform and free on another are both true.
 - `to_confirm`: time is unconfirmed; offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (look up the times at `form_url` yourself), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
-- Prices, courses and cancellation terms belong to the selling platform.
 - `reason: plan_not_sold`: offer the listed `plans` instead.
 - No `also_on`: no proven match. Never offer a page with only a similar name.
 
 ## Book on another platform
 
 - After the final confirmation, open `form_url` in Muse's background browser, fill in the form and submit it yourself. Never hand the user a link to finish.
-- TableCheck books as a guest. Ikyu, Hot Pepper and OMAKASE need the user's login there. No V points.
+- TableCheck books as a guest, or logged in for TC Points if the user wants them. Ikyu, Hot Pepper and OMAKASE need the user's login there. V points are Tabelog's only.
 - The user does only the login, card, 3D Secure, passkey or bot check. Show a tappable card for it, never a bare link; it opens in Muse's browser, which Safari and Chrome logins never reach. Then recheck the seat and go on to submit without asking again.
 - Never ask for passwords, codes or cards in chat.
 - If a price, rule or time on the page differs from the confirmation, stop and ask.
