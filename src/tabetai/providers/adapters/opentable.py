@@ -163,7 +163,7 @@ def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
                     continue
                 dt = slot.get("dateTime") or slot.get("time")
                 if dt:
-                    slots.append({"time": str(dt), "type": slot.get("type"), "points": slot.get("points")})
+                    slots.append({"time": str(dt).partition("T")[2][:5] or str(dt), "type": slot.get("type"), "points": slot.get("points")})
     return slots
 
 

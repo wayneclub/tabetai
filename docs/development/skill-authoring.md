@@ -13,6 +13,7 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | The ordinary `recommend`, diet, preferences, manual handoff | `references/recommendation.md` |
 | Commands, fields and edge cases for booking, waiting, changes, points, favorites | `references/booking.md` |
 | Other platforms: what their fields mean, booking there | `references/platforms.md` |
+| OpenTable through the host's connector: when, matching, booking, changes | `references/opentable.md` |
 | What to say when a command fails | `references/errors.md` |
 | How cards and the picker look | `DESIGN.md` |
 | From a wish to a cuisine, for an undecided user | `FOOD-TOPOLOGY.md`. Its values must be ones the program supports |
@@ -34,7 +35,7 @@ never forces a change above.
 ```text
 1  SKILL.md                               always read
 2  FLOW.md                                read after a pick
-3  references/ place, recommendation, platforms, booking, errors
+3  references/ place, recommendation, platforms, booking, opentable, errors
 4  FOOD-TOPOLOGY.md, DESIGN.md
 5  FOOD-KNOWLEDGE.md
 ```

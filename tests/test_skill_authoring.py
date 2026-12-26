@@ -8,7 +8,8 @@ MUSE = ROOT / "integrations/muse"
 SECTIONS = ["Scope", "Speed rules", "Recommend", "When to read more", "Always", "Service area"]
 MAX_BYTES = {"SKILL.md": 10_000, "FLOW.md": 12_000, "DESIGN.md": 14_000,
              "references/booking.md": 22_000, "references/recommendation.md": 13_000,
-             "references/place.md": 4_000, "references/platforms.md": 4_000, "references/errors.md": 3_000}
+             "references/place.md": 4_000, "references/platforms.md": 4_000, "references/errors.md": 3_000,
+             "references/opentable.md": 3_000}
 FILES = {name: MUSE / name for name in MAX_BYTES}
 HISTORY = r"\b20\d\d-\d\d-\d\d\b|Wayne|verified live|real-device|researched"
 

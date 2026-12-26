@@ -275,12 +275,13 @@ A source without an allowed route is reported as `not_connected`. No shared key 
 
 ## OpenTable
 
-OpenTable is different from the four providers: Muse can hold the connection, so
-Tabetai does not need an adapter.
+OpenTable is different from the four providers: Muse holds the connection and Tabetai
+reads its answers. The working design is [OpenTable integration](../integrations/opentable.md).
+This section keeps the research behind it.
 
 | Route | What was found | Use |
 | --- | --- | --- |
-| Built-in Muse connector | [Reported live since launch](https://builtwithmuse.com/blog/muse-opentable-connector) by unofficial sites. One [catalog](https://theopenapps.com/app/muse/opentable) lists restaurant lookup, availability, book, change and cancel. Meta's [Japan launch did not mention it](https://muse-life.jp/muse/howto/muse-restaurant-booking/), and no official list of its actions or countries was found | Proposed, after the check below |
+| Built-in Muse connector | [Reported live since launch](https://builtwithmuse.com/blog/muse-opentable-connector) by unofficial sites. One [catalog](https://theopenapps.com/app/muse/opentable) lists restaurant lookup, availability, book, change and cancel. Meta's [Japan launch did not mention it](https://muse-life.jp/muse/howto/muse-restaurant-booking/), and no official list of its actions or countries was found | In use after a pick |
 | Directory API | [Restaurant data and reservation links](https://www.opentable.com/restaurant-solutions/api-partners/faqs/), after [partner approval and an agreement](https://docs.opentable.com/). Credentials may not be shared | Not now: the skill cannot carry the credentials |
 
 No page read says that a script on the Muse host can call a built-in connector, so
@@ -299,11 +300,10 @@ the plan assumes only Muse can:
 A missing or unconnected connector is `not_connected`, never "no seats". An
 OpenTable rating is shown under its own name and does not affect ranking.
 
-**Check first, on a real Muse account, without booking:** whether the connector is
-offered, whether Muse can pass its answer on to a Tabetai command as JSON, whether it finds three Tokyo restaurants that list OpenTable booking, and which fields
-it returns. Coverage is probably small: [one guide](https://real-japan-guide.com/?p=182)
+The connector was checked on a real Muse account without booking; the integration page
+has the results. Coverage is probably small: [one guide](https://real-japan-guide.com/?p=182)
 describes mostly hotel restaurants and Western chains (seen only as a search
-summary; the page did not open). If the check fails, stop here.
+summary; the page did not open).
 
 ## Venue format
 
@@ -465,8 +465,8 @@ Stages 0 to 3 are offline and need no decision about access.
 ## Decisions for the owner
 
 1. **First added source.** Hot Pepper uses public district and cuisine pages
-   without a key. For seats, TableCheck needs approval, and OpenTable needs the
-   connector check.
+   without a key. For seats, TableCheck needs approval, and OpenTable
+   goes through the host connector.
 2. **Venues without a Tabelog rating in the first five.** Proposed: allowed when
    Muse chooses them, with the label.
 3. **Ikyu.** Proposed: link only.

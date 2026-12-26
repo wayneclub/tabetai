@@ -89,6 +89,14 @@ class FlowContractTest(unittest.TestCase):
             self.assertNotRegex(text, r"[Tt]he user [^.]*\bsubmits\b|You do not fill in")
         self.assertIn("It is not a low rating", rules)
 
+    def test_opentable_goes_through_the_connector_after_the_pick(self):
+        flow = " ".join(self.flow.split())
+        self.assertIn("`references/opentable.md`", flow)
+        rules = " ".join(read(MUSE / "references" / "opentable.md").split())
+        for phrase in ("built-in OpenTable connector", "opentable-match", "opentable-offer", "Only `proven`",
+                       "never repeat the call", "Not during a search", "terms line"):
+            self.assertIn(phrase, rules)
+
     def test_a_new_search_takes_taps_and_typed_answers(self):
         text = " ".join(read(MUSE / "references" / "recommendation.md").split())
         rule = text[text.index("## Search again"):text.index("## Manual handoff")]

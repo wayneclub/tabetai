@@ -1,8 +1,9 @@
 # OpenTable integration: host-mediated booking channel
 
-Status: design ready to implement. The connector check that
-[multi-provider search](../architecture/multi-provider-search.md#opentable)
-asked for was done on a real Muse account on 2026-12-25 (read-only, no
+Status: the Tabetai side is built and tested with invented records. No real
+booking, change or cancellation has been made through the connector, so the
+first one is an acceptance test with the owner. The connector check that
+`docs/architecture/multi-provider-search.md` asked for was done on a real Muse account on 2026-12-25 (read-only, no
 booking submitted). This page records what was verified and the exact seam
 between Tabetai and the connector, so an implementer does not have to
 rediscover it. Where this page and the connector's own documentation
@@ -11,9 +12,11 @@ contract, this page is Tabetai's side of it.
 
 ## Decision in one paragraph
 
-OpenTable is **not** a Tabetai provider. There is no
-`providers/opentable.py`, no HTTP adapter, no scraping, and no Directory API
-credentials in the skill. Muse holds an official OpenTable connector; the
+OpenTable is **not** a source of seats or restaurants for Tabetai, and the
+skill holds no Directory API credentials. `providers/adapters/opentable.py`
+recognizes its links and can read its public pages when a command names
+OpenTable, but its profile has `joins=False` and `compares=False`, so neither
+a combined search nor `booking-check --also all` calls it. Muse holds an official OpenTable connector; the
 host agent calls it and hands Tabetai plain JSON records. Tabetai owns
 identity matching, seat-state normalization, presentation, and the local
 booking record. OpenTable joins at the pick (FLOW State 6) as an alternate
@@ -200,7 +203,24 @@ if absent, they are unknown, not free.
   the host may use them and must pass the same attribute through booking;
   the offer records what was actually booked.
 
+## What is built
+
+| Part | Where |
+| --- | --- |
+| Match and seat state | `application/integration/opentable.py` |
+| Commands | `opentable-match`, `opentable-offer`, both read stdin |
+| Rules for Muse | `integrations/muse/references/opentable.md`, opened from FLOW State 6 |
+| Record | `provider` and `provider_id` in `bookings`; the confirmation id is `booking_number` |
+| Tests | `tests/test_opentable_connector.py` |
+
+An empty answer without a reason is `not_checked`, because delisted places are
+still in the index. Two proven records are `possible`. The default is
+rescue-only, and there is no waitlist watch. A listing that gives only an
+English name and address is usually `possible`, so that channel is lost.
+
 ## Implementation checklist
+
+Kept as the design record. Items 1 to 7 are done.
 
 For the implementing AI, in order. Pull `main` first; reconcile, never
 overwrite (see `AGENTS.md`).
@@ -221,7 +241,7 @@ overwrite (see `AGENTS.md`).
 5. Local record: `provider: "opentable"` in the existing booking list,
    reminder and change/cancel wiring.
 6. Docs: update the OpenTable section of
-   [multi-provider search](../architecture/multi-provider-search.md) from
+   `docs/architecture/multi-provider-search.md` from
    "check first" to this design, and link this page from
    the documentation index.
 7. Tests with invented fixtures: proven match, possible match dropped,

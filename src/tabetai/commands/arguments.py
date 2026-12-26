@@ -711,6 +711,25 @@ def add_accounts(sub):
     oc.add_argument("--people", type=int, default=2)
     oc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
+    om = sub.add_parser(
+        "opentable-match",
+        help="which record of the host's OpenTable connector is the picked restaurant. Reads "
+        '{"candidates": [{provider_id: "opentable:<rid>", name, name_ja, address, phone, lat, lng, profile_url}]} on stdin',
+    )
+    om.add_argument("--url", required=True, help="page of the picked restaurant")
+    om.add_argument("--people", type=int, default=2)
+    om.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
+
+    oo = sub.add_parser(
+        "opentable-offer",
+        help="seat state of the connector's availability answer. Reads "
+        '{provider_id, requested: {date, time, party}, times: ["YYYY-MM-DDTHH:MM"], no_availability_reasons, cancellation, '
+        'checked_at}, or {"status": "not_connected|declined|rate_limited|error"}, on stdin',
+    )
+    oo.add_argument("--date", required=True, help="YYYY-MM-DD")
+    oo.add_argument("--time", help="HH:MM")
+    oo.add_argument("--people", type=int, default=2)
+
     ss = sub.add_parser(
         "session-sync",
         help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)",

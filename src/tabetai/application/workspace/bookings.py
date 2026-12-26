@@ -46,6 +46,8 @@ def _booking_entry(source, overrides=None):
         "booking_number": b.get("booking_number"),
         "name": b.get("name"),
         "url": b.get("url"),
+        "provider": b.get("provider"),
+        "provider_id": b.get("provider_id"),
         "date": visit_date,
         "time": visit_time,
         "people": int(people) if people else None,

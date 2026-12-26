@@ -176,6 +176,15 @@ def main(argv=None):
         return official_check(options, place=_lookup("detail")(options), find=official_site.booking_links,
                               readers={**readers, "resty": resty.check, "toreta": toreta.check})
 
+    def _opentable_match(options):
+        from tabetai.application.integration.opentable import match
+        answer = json.loads(sys.stdin.read(262144))
+        return match(_lookup("detail")(options), answer.get("candidates") if isinstance(answer, dict) else None, options.people)
+
+    def _opentable_offer(options):
+        from tabetai.application.integration.opentable import offer
+        return offer(json.loads(sys.stdin.read(262144)), date=options.date, time=options.time, people=options.people)
+
     def _bug_report(options):
         from tabetai.application.bug_report import build_bug_report
         return build_bug_report(options)
@@ -199,6 +208,7 @@ def main(argv=None):
         "waitlist": _waitlist,
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _food, "food": _food,
         "booking-check": _booking_check, "official-check": _official_check,
+        "opentable-match": _opentable_match, "opentable-offer": _opentable_offer,
         "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
         "bug-report": _bug_report,
     }[args.cmd]

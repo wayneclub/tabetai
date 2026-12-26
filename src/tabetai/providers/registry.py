@@ -150,7 +150,7 @@ def booking_sources(primary=None):
     With `primary`, the others are only extras: one that refused us lately is not asked again."""
     sources = {}
     for p in _PROVIDERS.values():
-        if p.supports("booking-check") and {"search", "detail"} <= p.profile.commands:
+        if p.profile.compares and p.supports("booking-check") and {"search", "detail"} <= p.profile.commands:
             catalog = p.catalog()
             if primary and p.name != primary and isinstance(catalog, _Watched) and Cooldown(p.name).refused():
                 catalog.refused = p._named(status_error("", 403, "Refused access recently", None))

@@ -117,11 +117,12 @@ Restaurant names stay original. Ratings and prices come from the output.
 | Tabelog is `limited` or `failed` in `sources`, or the user asks about another platform | `references/platforms.md` |
 | A wish but no cuisine (清爽, 暖胃), undecided, rejects a cuisine, or asks what is famous | `FOOD-TOPOLOGY.md` and the output of `tabelog.py food guide --area 福岡` |
 | The user states an allergy, diet or disliked food | `references/recommendation.md`, dietary memory. Keep using the two calls |
-| All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, use the ordinary `recommend` command |
-| The error mentions a known area or flexible discovery | `references/place.md`, then the ordinary `recommend` command in `references/recommendation.md` |
-| Detached runs do not survive between tool calls | `references/recommendation.md`, manual handoff |
+| All-you-can-eat only or excluded, or only the exact cuisine | `references/recommendation.md`, ordinary `recommend` command |
+| An error mentions a known area or flexible discovery | `references/place.md`, then `recommend` in `references/recommendation.md` |
+| OpenTable is named | `references/opentable.md` |
+| Detached runs die between tool calls | `references/recommendation.md`, manual handoff |
 | An error has no `next_step`, or the program may miss the wish | `references/errors.md` |
-| Changing a card's design | `DESIGN.md` |
+| Card design | `DESIGN.md` |
 
 ## Always
 

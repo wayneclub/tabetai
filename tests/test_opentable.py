@@ -99,4 +99,4 @@ class OpenTableTest(TestCase):
         self.assertEqual(checked["status"], "ok")
         self.assertEqual(checked["availability_status"], "checked")
         self.assertEqual(len(checked["slots"]), 1)
-        self.assertEqual(checked["slots"][0]["time"], "2027-01-19T18:00:00")
+        self.assertEqual(checked["slots"][0]["time"], "18:00")

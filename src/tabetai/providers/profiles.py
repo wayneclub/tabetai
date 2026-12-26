@@ -14,6 +14,7 @@ class Profile:
     images: tuple[str, ...] = ()
     card_label: str | None = None
     joins: bool = False
+    compares: bool = True  # asked for seats beside the others. False: its seats come from the host
     booking_module: str | None = None
     snapshots: bool = False
     own_limits: bool = False
@@ -132,6 +133,7 @@ PROFILES = (
         commands=VENUE_COMMANDS,
         booking_module="opentable",
         joins=False,
+        compares=False,
         session={
             "name": "OpenTable",
             "domain": "www.opentable.jp",
