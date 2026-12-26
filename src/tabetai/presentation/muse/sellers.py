@@ -18,11 +18,11 @@ def _row(args, found, choice, label):
         state = _t(args, "seller_request")
     else:
         state = _t(args, "bookable", t=found["time"]) if found.get("time") else _t(args, "seller_day")
-    free = choice.get("free_until")
+    free, login = choice.get("free_until"), choice.get("login_required")
     facts = [
         _t(args, "seller_course") if choice.get("course_required") else None,
         _points(args, choice.get("points")),
-        _t(args, "seller_login" if choice.get("login_required") else "seller_guest"),
+        None if login is None else _t(args, "seller_login" if login else "seller_guest"),
         _t(args, "seller_free", when=free) if free else _t(args, "seller_terms"),
     ]
     lines = "".join(f'<div style="font-size:13px;line-height:1.6;color:var(--c-muted);overflow-wrap:anywhere">{_esc(fact)}</div>'

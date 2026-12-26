@@ -143,7 +143,7 @@ def _choice(name, result, checked, args):
         "provider": name,
         "request": request,
         "form_url": result["form_url"],
-        "login_required": form.get("login_required"),
+        "login_required": False if form.get("guest_booking_supported") else form.get("login_required"),
         "points": points(name, args.people, time),
         **({"course_required": True} if result.get("course_required") else {}),
         **({"free_until": form["free_cancellation_deadline"]} if form.get("free_cancellation_deadline") else {}),

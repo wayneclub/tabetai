@@ -83,7 +83,7 @@ dish or restaurant and submit only after the user accepts it.
 - Check the seat-only （席のみ） policy for cancellation in `booking-check`. It often differs from the course terms:
   Tabelog's `free_cancellation` has `seat_only` and `course`, elsewhere the chosen plan's own `rule` or
   `cancel_policy` comes before the shop's. TableCheck fees are often only in `house_rules`, so read all of it.
-- No deadline there, or null, means that the page does not say. A fee may already apply. Say so before the
+- No deadline there, null, or `form` in `read_failed`: not known. A fee may already apply. Say so before the
   approval, and never call it free.
 - When the user switches to a course, check its total, card requirement and
   cancellation terms again before the final confirmation.

@@ -41,7 +41,7 @@ from tabetai.domain.signals.offers import _online_booking, walk_in_only
 from tabetai.domain.values import large_party_feedback  # re-exported
 from tabetai.ports.catalog import SUPPORTED_LOCALES as LOCALES
 from tabetai.providers.accounts.points import _cookie_header
-from tabetai.providers.transport.cooldown import optional
+from tabetai.providers.transport.cooldown import optional, refusal
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -290,8 +290,13 @@ def booking_check(args):
         cookie = _cookie_header(
             getattr(args, "cookie_file", None), cookie_stdin=getattr(args, "cookie_stdin", False)
         )
-        result["form"] = form_precheck(slot["form_url"], cookie or None,
-                                       course=course_required or bool(plan_id and plan_id != "SEAT_ONLY"))
+        try:
+            form = form_precheck(slot["form_url"], cookie or None,
+                                 course=course_required or bool(plan_id and plan_id != "SEAT_ONLY"))
+        except (OSError, ValueError):  # the last request, so even a refusal cannot undo the seat already read
+            form = {}
+            result["read_failed"] = ["form"]
+        result["form"] = {**form, "guest_booking_supported": True}  # on the Japanese site
     elif wanted or not slots:
         try:
             days = vacancy_dates(rst_id, locale, plan_id)
@@ -302,8 +307,8 @@ def booking_check(args):
                         "open_until": max(d["date"] for d in days), "nearby_dates": open_days[-7:]}
             if wanted:
                 result["nearby_dates"] = open_days[:7]
-        except HTTPError as error:
-            if error.code != 400:
+        except (OSError, ValueError) as error:
+            if refusal(error)[0]:
                 raise
             result["read_failed"] = ["nearby_dates"]
     if not slots and not result.get("nearby_dates"):
