@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from tabetai.application.dietary import needs
-from tabetai.application.host.card_assist import combined_choice, needs_check, screen, start_mentions, words_of
+from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen, start_mentions, words_of
 from tabetai.application.integration.combined import distinct
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
@@ -282,7 +282,10 @@ def enrich(run: Run, candidates: Candidates):
             batch = batch + candidates.probes
         read = _read_candidates(batch)
         if combined or chosen:
-            read = reader.with_reviews(read)
+            # The choice waits for what reviews say about a wish, so every review page that arrives meanwhile counts.
+            begun = time.monotonic()
+            wait(mentions.values(), timeout=MENTIONS_S)
+            read = reader.with_reviews(read, begun)
         failed, tried = set(), {r["url"] for r in batch}
         if not combined and not chosen and ayce_mode == "any":
             # A page that could not be read elsewhere must not take a card from the next place.

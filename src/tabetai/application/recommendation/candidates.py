@@ -5,6 +5,7 @@ from concurrent.futures import TimeoutError as NotReady
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.application import dietary
 from tabetai.application.dietary import built_around
 from tabetai.application.recommendation.plan import plan_recommendation
 from tabetai.application.search.dish import listed_as
@@ -183,6 +184,8 @@ def discover(run: Run):
 
     combined = getattr(args, "muse_once", False)
     ranks_ten = combined and getattr(args, "next_batch", False)
+    if combined and dietary.needs(args):
+        background.submit(dietary.load_names)
     unread = []
     requested_meal = meal if args.meal or args.time else None
     speculative = {}

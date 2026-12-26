@@ -173,15 +173,16 @@ class Reader:
             if callable(done):
                 done(r)
 
-    def with_reviews(self, items):
+    def with_reviews(self, items, begun=None):
         """Add the samples to (row, info) pairs, from the review lists that arrived in time.
 
         One restaurant may have reviews on several platforms. Without its own newest list or any
-        other, it keeps the few reviews of its restaurant page."""
-        begun = monotonic()
+        other, it keeps the few reviews of its restaurant page. `begun` is when the wait for them
+        started, if the caller has already waited for something else since."""
+        begun = begun or monotonic()
         jobs = [self._reviews.get(row["url"], {}) for row, _ in items]
         newest = [job for (row, _), pages in zip(items, jobs) if (job := pages.get((_provider(row), 1)))]
-        wait(newest, timeout=OLDER_S)
+        wait(newest, timeout=max(begun + OLDER_S - monotonic(), 0))
         older = []
         for (row, info), pages in zip(items, jobs):
             own = _provider(row)
@@ -196,7 +197,7 @@ class Reader:
                 older.append(job)
         wait(older, timeout=max(begun + OLDER_S - monotonic(), 0))
         wait([job for pages in jobs for job in list(pages.values())], timeout=max(begun + EXTRA_S - monotonic(), 0))
-        wait(newest, timeout=REVIEWS_S - OLDER_S)
+        wait(newest, timeout=max(begun + REVIEWS_S - monotonic(), 0))
         today = _today()
         return [(row, info if info.get("_enrich_failed") else self._sampled(row, info, today)) for row, info in items]
 
@@ -323,6 +324,8 @@ class Reader:
             if (wait_for_menu and (info.get("menu_counts") or {}).get("lunch") != 0
                     and self._settles_the_meal(r, info, {"lunch_menu": [{}]})):
                 wait_for_menu = False
+            if wait_for_menu and callable(put_off := getattr(self._catalog(_provider(r)), "put_off_menus", None)):
+                put_off(r, locale)
             if wait_for_menu and info.get("_courses_deferred"):
                 # The card may still need these courses. Start them while reviews load.
                 self._start_course(r, info)

@@ -159,6 +159,23 @@ class TransportTest(unittest.TestCase):
         _, order, _, starts = self.queued(lambda client: None, reviews, one, two)
         self.assertEqual((order, len(starts)), ([one, two, reviews], 3))
 
+    def test_a_page_that_only_the_card_needs_goes_after_reviews(self):
+        menu, reviews, shop = f"{URL}1/dtlmenu/", f"{URL}1/dtlrvwlst/", f"{URL}2/"
+        client, starts, _ = self.transport([Response()] * 4)
+        order, plain = [], client._take_slot
+        client._take_slot = lambda url: (order.append(url), plain(url))
+        client.put_off([f"{URL}1/dtlmenu/"])
+        threads = [threading.Thread(target=client.fetch, args=(url, {})) for url in (menu, reviews, shop)]
+        with client._turns.turn("first"):
+            for n, thread in enumerate(threads, 1):
+                thread.start()
+                deadline = time.monotonic() + 2
+                while len(client._turns._waiting) < n and time.monotonic() < deadline:
+                    time.sleep(0.002)
+        for thread in threads:
+            thread.join(2)
+        self.assertEqual(order, [shop, reviews, menu])
+
     def test_forgotten_page_leaves_the_queue_until_it_is_asked_for_again(self):
         lost, kept = f"{URL}1/", f"{URL}2/"
         client, order, errors, starts = self.queued(lambda client: client.forget([lost]), lost, kept)

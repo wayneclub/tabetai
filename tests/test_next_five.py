@@ -3,6 +3,7 @@ from argparse import Namespace
 from pathlib import Path
 import json
 import sys
+import time
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
@@ -41,6 +42,11 @@ class Host:
         keep = [k for k in asked["summaries"] if k not in out][:asked.get("show")]
         return {"summaries": {k: f"補寫 {asked['summaries'][k]['name']}" for k in keep}, "translations": {},
                 **({"leave_out": out} if "show" in asked else {})}
+
+
+def shops(*numbers):
+    """Choose by name: a spare that loads first is listed before the others, so ids can change."""
+    return lambda d: [next(c["id"] for c in d["candidates"] if c["name"] == f"Shop {n}") for n in numbers]
 
 
 class PassCase(TestCase):
@@ -139,7 +145,7 @@ class NextFiveTest(PassCase):
         self.assertEqual(len(host.asked["decision"]["candidates"]), 3)
 
     def test_second_pass_keeps_the_choice_and_only_asks_for_text(self):
-        first, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4, 9, 7, 8, 5, 6]))
+        first, _ = self.run_pass(Host(shops(1, 2, 3, 4, 5, 10, 8, 9, 6, 7)))
         host = Host(None)
         result, read = self.run_pass(host, chosen=first["next_rows"], first_rank=6)
         self.assertEqual(sorted(read), [6, 7, 8, 9, 10])
@@ -360,7 +366,7 @@ class SparesTest(PassCase):
             return {int(url.rsplit("/", 2)[1]) for urls in prepared for url in urls}
 
         self.assertEqual(photographed(lambda d: list(range(10))), {1, 2, 3, 4, 5})
-        self.assertEqual(photographed(lambda d: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10]), {1, 2, 3, 4, 5, 6})
+        self.assertEqual(photographed(shops(1, 2, 3, 4, 6, 7, 8, 9, 10, 11)), {1, 2, 3, 4, 5, 6})
 
     def test_host_answers_at_once_only_when_nothing_needs_judging(self):
         def task(**options):
@@ -414,6 +420,22 @@ class SparesTest(PassCase):
         self.assertEqual(sum("said" in c for c in decision["candidates"]), card_assist.MENTIONS)
         self.assertIn("當地人常去", str(host.asked["text"]["summaries"]))
         self.assertTrue(any(row.get("said") for row in result["next_rows"]))
+
+    def test_reviews_that_arrive_while_a_wish_is_looked_up_are_used(self):
+        def said(self, url, locale, words):
+            time.sleep(2.0)
+            return {"read": 20, "said": []}
+
+        def reviews(venue, locale, page):  # later than a choice without a wish would wait
+            time.sleep(1.7)
+            return [{"rating": 4, "excerpt": f"餐點很好吃{n}", "author": str(n), "visited": "2099/01"} for n in range(20)]
+
+        host = Host(lambda d: list(range(d["count"])))
+        with patch.object(tabelog.TabelogCatalog, "review_mentions", said), \
+                patch.object(tabelog.TabelogCatalog, "review_pages", lambda self, venue: 1), \
+                patch.object(tabelog.TabelogCatalog, "reviews_on", staticmethod(reviews)):
+            self.run_pass(host, wish="不要觀光客店", look_for="當地")
+        self.assertIn("reviews_basis", host.asked["decision"]["candidates"][0])
 
     def test_what_the_shop_states_reaches_the_choice_only_when_asked(self):
         stated = {"service_charge_note": "お通し代 500円", "services": "有多語言服務人員（英語）", "remarks": ""}

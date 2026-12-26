@@ -273,6 +273,12 @@ def _food_words():
     return re.compile(f"{other}|(?<![ァ-ヶー])(?:{kana})(?![ァ-ヶー])")
 
 
+def load_names():
+    """Build what `dishes` compares with. It takes up to a second, so it can start while pages load."""
+    for load in (_dish_keys, _built_drink, _composed, _chinese_composed, _food_words):
+        load()
+
+
 def _ingredients(texts):
     """Ingredients named in reviews, in a known dish or not."""
     return list(dict.fromkeys(word for text in texts for word in _food_words().findall(text)))

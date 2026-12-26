@@ -605,6 +605,15 @@ the run keeps waiting. A run without a reply ends after 15 minutes.
   visit (quiet, private room, celebration) does not.
 - The Tabelog seat overview for a date is read in the background. Each shop's
   own seat read waits for it, the decision does not. A refusal still stops the run.
+- Tabelog course and menu pages that only the card needs go after reviews in
+  the request queue.
+- With `--look-for`, the choice waits for twelve review pages. Reviews are
+  sampled after that wait, so every page that arrived meanwhile counts.
+- With a diet or a preference, the dish names load at the start, beside the
+  lists. The first dish check took up to a second of computing before.
+- To time a first use, give each run an empty `TABETAI_CACHE_DIR`.
+  `TABETAI_NO_CACHE=1` also stops requests for the same page from being shared,
+  so runs with `--look-for` look slower than they are.
 - Unclear labels in those late menus show provider text and
   are counted in `translation.source_labels`. Some stay awkward (塔拉巴蟹, 鴨う哪).
 - Detail reads for well-reviewed originals start when the requested cuisine

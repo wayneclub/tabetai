@@ -105,6 +105,7 @@ class PublicHTTP:
         self._pace_lock = threading.Lock()
         self._next_start = 0.0
         self._turns = Turnstile()
+        self._last = set()  # addresses whose pages can wait for all others
         self._pools = {}                       # key -> queue.Queue of conns
         self._pools_lock = threading.Lock()
         self._blocked = None
@@ -171,9 +172,16 @@ class PublicHTTP:
         """Skip the queued requests for these pages. One already sent goes on."""
         self._turns.forget(urls)
 
+    def put_off(self, urls):
+        """Let the pages under these addresses go last. Only a finished card needs them."""
+        self._last.update(urls)
+
+    def _rank(self, url):
+        """Restaurant pages settle a choice, and reviews only add to it."""
+        return 2 if url.startswith(tuple(self._last)) else 1 if "/dtlrvwlst/" in url else 0
+
     def _pace(self, url=""):
-        # Restaurant pages settle a choice, and reviews only add to it.
-        with self._turns.turn(url, rank="/dtlrvwlst/" in url):
+        with self._turns.turn(url, rank=self._rank(url)):
             if self._blocked is None:
                 self._take_slot(url)
 

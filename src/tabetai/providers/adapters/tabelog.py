@@ -847,6 +847,12 @@ class TabelogCatalog:
         """Free the request queue from early reads of places that were not chosen."""
         client.forget([_rst_base(venue["url"], locale) for venue in venues])
 
+    @staticmethod
+    def put_off_menus(venue, locale: str) -> None:
+        """The course and dish pages of this place are for its card alone, so all other pages go first."""
+        base = _rst_base(venue["url"], locale)
+        client.put_off([base + "party/", base + "dtlmenu/"])
+
     def enrich_shortlist(self, venue: dict, locale: str, *, on_photos=None, detail=None,
                          defer_courses=False) -> dict:
         """Reuse three complete rated excerpts. Fetch missing evidence concurrently."""

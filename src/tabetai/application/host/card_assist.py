@@ -232,9 +232,9 @@ def start_mentions(rows, words, read):
     return jobs
 
 
-def add_mentions(rows, jobs):
+def add_mentions(rows, jobs, timeout=MENTIONS_S):
     """Keep the sentences with the place, so its card can use them too. A slow or failed page adds nothing."""
-    wait(jobs.values(), timeout=MENTIONS_S)
+    wait(jobs.values(), timeout=timeout)
     for row in rows:
         job = jobs.get(row["url"])
         if job and job.done() and job.exception() is None:
@@ -288,7 +288,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             places = {}
             for row in rows + list(listed):  # the batch holds each place once
                 places.setdefault((row.get("provider"), row.get("id") or row["url"]), row)
-            add_mentions(places.values(), mentions)
+            add_mentions(places.values(), mentions, timeout=0)  # the caller has waited for them
             for candidate, row in zip(batch["candidates"], places.values()):
                 candidate.update({key: row[key] for key in ("read", "said") if key in row})
         context = dict(lang=lang, area=args.area, genre=args.genre, budget=args.budget, meal=args.meal,

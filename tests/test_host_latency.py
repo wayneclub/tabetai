@@ -155,6 +155,26 @@ class OverlapTest(TestCase):
                      {"prefer": "ayce_drink"}):
             self.assertTrue(self.when_menus_load(**need), need)
 
+    def test_dish_names_load_while_the_lists_do_when_dishes_will_be_checked(self):
+        from tabetai.application import dietary
+
+        def search(query):
+            if need:
+                self.assertTrue(loaded.wait(2), "the dish names waited for the lists")
+            return {"results": [row(i) for i in range(1, 9)], "has_next": False}
+
+        for need in ({"avoid": "beef"}, {}):
+            loaded = Event()
+            with patch.object(dietary, "load_names", loaded.set):
+                self.run_once(Host(), search=search, next_batch=True, **need)
+            self.assertEqual(loaded.is_set(), bool(need))
+
+    def test_card_pages_let_reviews_pass_unless_the_choice_needs_them(self):
+        for need, expected in (({}, True), ({"allergy": "shrimp"}, False)):
+            with patch.object(tabelog.TabelogCatalog, "put_off_menus") as put_off:
+                self.when_menus_load(**need)
+            self.assertEqual(put_off.called, expected, need)
+
     def test_a_menu_is_read_first_when_only_it_could_show_which_meals_are_served(self):
         def search(query):
             return {"results": [{**row(i), "budget_dinner": None} for i in range(1, 9)], "has_next": False}
