@@ -65,6 +65,11 @@ def table_categories(key: str, year: int, month: int, day: int, seats: int, star
     return get_json(f"{API_BASE}/web_reservations/{urllib.parse.quote(key)}/table_categories.json?{qs}", cache=False)
 
 
+def _count(value) -> int | None:
+    """A party limit. The site sends it as text."""
+    return int(value) if str(value or "").isdigit() else None
+
+
 def _format_start_time(seconds: int | None) -> str | None:
     if not isinstance(seconds, int) or seconds < 0:
         return None
@@ -92,7 +97,7 @@ def check(link: dict, place: dict, args, *, get_json=_get_json) -> dict | None:
         "state": "seats_not_read",
         "form_url": f"{WEB_BASE}/{slug}/",
         "phone": shop["telephone"],
-        "party": [info.get("restaurant_min_seats"), info.get("restaurant_max_seats")],
+        "party": [_count(info.get("restaurant_min_seats")), _count(info.get("restaurant_max_seats"))],
         "deposit_enabled": bool(info.get("deposit_enabled")),
         "match": {"by": by, "name": shop["name"], "address": shop["address"], "phone": shop["telephone"]},
         "checked_at": _utc_now_iso(),
@@ -106,16 +111,12 @@ def check(link: dict, place: dict, args, *, get_json=_get_json) -> dict | None:
     least, most = answer["party"]
     if (least and people < least) or (most and people > most):
         return {**answer, "state": "unsupported_party"}
-    try:
-        year, month, day = (int(part) for part in date_str.split("-"))
-    except ValueError:
-        return answer
-    result = days(key, year, month, people, get_json=get_json)
-    buckets = result.get("days") or []
-    # `days` lists each bookable day bucket (usually indexed day-1 or flat list of slot arrays).
-    day_slots = buckets[day - 1] if len(buckets) >= day and isinstance(buckets[day - 1], list) else (
-        buckets[0] if len(buckets) == 1 and isinstance(buckets[0], list) else []
-    )
+    year, month, day = (int(part) for part in date_str.split("-"))
+    buckets = days(key, year, month, people, get_json=get_json).get("days")
+    # One list per day from the 1st, and one more at the end. Another shape says nothing about the day.
+    if not isinstance(buckets, list) or len(buckets) < 28 or len(buckets) < day or not isinstance(buckets[day - 1], list):
+        raise ValueError("Toreta sent its days in an unknown format")
+    day_slots = buckets[day - 1]
     free: list[dict] = []
     for slot in day_slots:
         if not isinstance(slot, dict):
@@ -125,7 +126,7 @@ def check(link: dict, place: dict, args, *, get_json=_get_json) -> dict | None:
             free.append({"time": t, "label": slot.get("label"), "start_time": slot.get("start_time"),
                          "deposit_accepted": bool(slot.get("deposit_accepted")), "form_url": answer["form_url"]})
     if not free:
-        return {**answer, "state": "unavailable", "slots": []}
+        return {**answer, "state": "not_bookable_that_day", "slots": []}  # closed and full look the same
     times = {s["time"] for s in free}
     state = "exact_available" if wanted in times else ("nearby_available" if wanted else "day_available")
     return {**answer, "state": state, "slots": free}

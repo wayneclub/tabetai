@@ -5,7 +5,7 @@ from html import unescape
 from urllib.parse import urljoin, urlsplit
 
 from tabetai.domain.values import clean_html
-from tabetai.domain.venue import names, phone_number, proven_by_contact, same_address, same_phone, similar_name
+from tabetai.domain.venue import names, phone_number, same_address, same_phone, similar_name
 from tabetai.providers.adapters import resty
 from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.transport.plain import fetch as plain_fetch
@@ -13,7 +13,7 @@ from tabetai.providers.transport.plain import fetch as plain_fetch
 MORE_PAGES = 2  # links followed on the same site when the first page has no booking link
 MOST_READS = 3  # booking pages worth reading to find the branch
 
-# system: (its links, the page to open). The first four have seats we can read, in the order to ask them.
+# system: (its links, the page to open). The first five have seats we can read, in the order to ask them.
 # Left out on purpose: AutoReserve, an agent that can charge the diner for booking, ResReserve, whose restaurants
 # are on Ikyu, and Gurunavi, which adds little to Hot Pepper. The user then gets the official site and the phone.
 SYSTEMS = {
@@ -22,7 +22,7 @@ SYSTEMS = {
                    "https://www.tablecheck.com/en/shops/{}"),
     "ikyu": (re.compile(r"restaurant\.ikyu\.com/(\d{4,})"), "https://restaurant.ikyu.com/{}/"),
     "hotpepper": (re.compile(r"hotpepper\.jp/(strJ\w+)"), "https://www.hotpepper.jp/{}/"),
-    # Its new pages hold a table while the visitor chooses, so its seats are not read.
+    # Choosing a time on its page holds a table. The seats are read from its month list, which holds nothing.
     "toreta": (re.compile(r"yoyaku\.toreta\.in/([\w-]+)"), "https://yoyaku.toreta.in/{}/"),
     # Their rules or their own refusal keep programs off these booking pages. The user gets the link.
     "omakase": (re.compile(r"//omakase\.in/(?:[a-z]{2}/)?r/(\w+)"), "https://omakase.in/ja/r/{}"),
@@ -120,18 +120,3 @@ def booking_links(url, venue, fetch=plain_fetch):
                         and (re.search(r"reserv|booking|yoyaku", href, re.I) or "予約" in label)):
                     urls.append(target)
     return {"read": [], "open": _only_links(pages, venue), "seen": seen}
-
-
-def toreta(link, place, args, fetch=plain_fetch):
-    """The branch of a Toreta page. None when it is another one."""
-    page = fetch(link["url"])
-
-    def said(name):
-        found = re.search(rf'<(?:h3|p) class="{name}">(.*?)</', page, re.S)
-        return clean_html(found[1]) if found else None
-
-    phone = re.search(r'contact_info:phone_number"\s+content="([^"]+)"', page)
-    shop = {"name": said("name"), "address": said("address"), "telephone": phone[1] if phone else said("tel")}
-    by = proven_by_contact(place, shop)
-    return by and {"state": "seats_not_read", "form_url": link["url"], "phone": shop["telephone"],
-                   "match": {"by": by, "name": shop["name"], "address": shop["address"], "phone": shop["telephone"]}}

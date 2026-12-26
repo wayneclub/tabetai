@@ -1,7 +1,8 @@
 # Official-site booking plan
 
-Status: stages 1 to 3 are built as `official-check`, for the systems below. The user submits the form;
-stages 4 and 5 are not built. Facts under "What was checked" were read on 2026-12-23 with Jojoen
+Status: stages 1 to 3 are built as `official-check`, for the systems below. Stage 4 is
+written as skill rules: Muse fills in and submits the form after one final confirmation. It has not been
+tried on a real form, and stage 5 has not been done. Facts under "What was checked" were read on 2026-12-23 with Jojoen
 (叙々苑) as the example. No form was submitted.
 
 ## Need
@@ -76,7 +77,7 @@ most. 145 answered.
 | Hot Pepper | 14 | Seats, with the existing reader |
 | EBICA and its twin Resty | 6 | Seats. One data format; pages under `search`, `vacant` and `plan_search`. Only `search` fills in date and time from the link |
 | OMAKASE | 6 | Link only |
-| Toreta | 4 | Proves the branch, then link only |
+| Toreta | 4 | Seats, from the month list its page reads. That list holds no table; choosing a time on the page does. Checked on one shop on 2026-12-26 |
 | AutoReserve | 3 | Never offered. It is a booking agent and can charge the diner a fee |
 | res-reserve | 3 | Never offered. It is Ikyu's system, and all 9 of its restaurants looked up on 2026-12-25 were on Ikyu |
 | Ikyu, OpenTable | 1 or 2 each | Seats for Ikyu, link only for OpenTable |
@@ -176,7 +177,7 @@ Without a time, free seats are `day_available`. Without a proven page the state 
 
 An answer is valid for 90 s and is read again right before submission.
 
-### 4. Confirm and submit (not built)
+### 4. Confirm and submit (skill rules, not tried live)
 
 - The final confirmation comes **before** 「予約内容を確認する」, because that button sends the
   user's details.

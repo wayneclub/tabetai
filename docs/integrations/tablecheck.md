@@ -1,7 +1,7 @@
 # TableCheck integration plan
 
 The current adapter in `providers/adapters/tablecheck.py` supports discovery,
-lookup and read-only booking checks. The user completes a booking on the seller's
+lookup and read-only booking checks. After one final confirmation, Muse completes a booking on the seller's
 site. The sections below record the original integration plan.
 
 ## Start with the official handoff

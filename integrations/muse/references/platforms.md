@@ -33,19 +33,19 @@ OMAKASE are searched beside it.
 - Compare once: `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n>`. Add `--summary <summary>` (or `--name <name>`) so others answer if Tabelog is limited. Use proven pages only; recheck the chosen seller before booking.
 - `identity.confirmed: false`: matched by name alone. Show its address and confirm before booking.
 - Full on one platform and free on another are both true.
-- `to_confirm`: time is unconfirmed; offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (`form_url`), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
+- `to_confirm`: time is unconfirmed; offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (look up the times at `form_url` yourself), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
 - Prices, courses and cancellation terms belong to the selling platform.
 - `reason: plan_not_sold`: offer the listed `plans` instead.
 - No `also_on`: no proven match. Never offer a page with only a similar name.
 
 ## Book on another platform
 
-- `booking-check` returns the prefilled URL when supported. Open it in Muse's browser, never as a bare link in chat.
-- Show restaurant, Japan date, time and party with it. The user reads the terms and submits there.
-- No Tabelog login, guest booking or V points.
-- If login, a card, 3D Secure, a passkey or a bot check is needed, show a tappable card (never a bare link) to open the official page in Muse's browser; Safari or Chrome logins never reach Muse.
-- Never ask for passwords, codes or cards in chat. After the user completes them on the official page, keep checking live seats without re-asking consent.
-- OMAKASE has no guest path and needs login plus a saved card even to view `/r/<slug>/reservations/new` (else redirects to `/users/profile/credit_card/edit`). Say its ~¥390/seat fee is non-refundable. Its listing badge is paid-member only; unread seats are not full.
-- Nothing is booked until the user confirms. Then collect date, time and booking number, save the record, and offer a reminder.
+- After the final confirmation, open `form_url` in Muse's background browser, fill in the form and submit it yourself. Never hand the user a link to finish.
+- TableCheck books as a guest. Ikyu, Hot Pepper and OMAKASE need the user's login there. No V points.
+- The user does only the login, card, 3D Secure, passkey or bot check. Show a tappable card for it, never a bare link; it opens in Muse's browser, which Safari and Chrome logins never reach. Then recheck the seat and go on to submit without asking again.
+- Never ask for passwords, codes or cards in chat.
+- If a price, rule or time on the page differs from the confirmation, stop and ask.
+- OMAKASE needs a saved card even to view its form. Say its ~¥390/seat fee is non-refundable. Its listing badge is paid-member only; unread seats are not full.
+- Only a completion page or booking number proves a booking.
 - Changes/cancellations stay on that platform: TableCheck (email link), Ikyu (`https://restaurant.ikyu.com/me/reservations`), Hot Pepper (`https://www.hotpepper.jp/CSP/yoyaku/`). Check `cancel_policy` / `reserve_limits` first; run `bookings update` after.
 - Waitlists work on Tabelog, TableCheck and Ikyu (`waitlist add --provider ...` or `--also all`). Hot Pepper needs `--plan-id` or a seat-only plan for time watches.

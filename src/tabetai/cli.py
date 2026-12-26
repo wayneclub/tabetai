@@ -170,11 +170,11 @@ def main(argv=None):
 
     def _official_check(options):
         from tabetai.application.integration.official_check import official_check, platform_reader
-        from tabetai.providers.adapters import official_site, resty
+        from tabetai.providers.adapters import official_site, resty, toreta
         readers = {name: platform_reader(provider.catalog, provider.booking_check)
                    for name in ("tablecheck", "ikyu", "hotpepper") for provider in (registry.resolve(name),)}
         return official_check(options, place=_lookup("detail")(options), find=official_site.booking_links,
-                              readers={**readers, "resty": resty.check, "toreta": official_site.toreta})
+                              readers={**readers, "resty": resty.check, "toreta": toreta.check})
 
     def _bug_report(options):
         from tabetai.application.bug_report import build_bug_report

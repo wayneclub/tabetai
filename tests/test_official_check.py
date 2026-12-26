@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.integration.official_check import official_check, platform_reader
 from tabetai.cli import main
 from tabetai.domain.venue import proven_by_contact
-from tabetai.providers.adapters import official_site, resty
+from tabetai.providers.adapters import official_site, resty, toreta
 from tabetai.providers.transport import plain
 from tabetai.providers.transport.cooldown import Cooldown
 from tabetai.providers.transport.errors import status_error
@@ -72,7 +72,7 @@ class OfficialCheckTest(TestCase):
                 raise status_error(url, 404, "missing")
             return page
         args = Namespace(**{**dict(url=place["url"], date=DAY, time="18:00", people=2, locale="tw"), **options})
-        readers = {"resty": lambda *a: resty.check(*a, fetch=fetch), "toreta": lambda *a: official_site.toreta(*a, fetch=fetch),
+        readers = {"resty": lambda *a: resty.check(*a, fetch=fetch), "toreta": lambda *a: toreta.check(*a, get_json=lambda url, cache=True: json.loads(fetch(url))),
                    **{name: platform_reader(*pair) for name, pair in (platforms or {}).items()}}
         return official_check(args, place=place, find=lambda url, venue: official_site.booking_links(url, venue, fetch),
                               readers=readers)
@@ -88,6 +88,7 @@ class OfficialCheckTest(TestCase):
         self.assertEqual((found["match"]["by"], found["match"]["phone"]), ("phone", "03-0000-1111"))
         self.assertEqual(found["house_rules"], "別途５％のサービス料\nコースはお電話で")
         self.assertIn("nothing was booked", found["note"])
+        self.assertNotIn("The user opens", found["note"])
         self.assertEqual(len(self.asked), 3)
         self.assertFalse([url for url in self.asked if "/times" in url or "pre-book" in url or "/entry" in url])
 
@@ -240,12 +241,16 @@ class OfficialCheckTest(TestCase):
         found = self.check({"sample": agent + '<a href="https://omakase.in/ja/r/ab123456">予約</a>'})
         self.assertEqual((found["system"], "others" in found), ("omakase", False))
 
-    def test_a_toreta_page_proves_its_branch_but_no_seats_are_read(self):
-        page = '<meta property="restaurant:contact_info:phone_number" content="{}"><h3 class="name">見本亭 銀座</h3>'
-        for phone, state in (("03-0000-1111", "seats_not_read"), ("03-0000-2222", "branch_not_proven")):
-            found = self.check({"toreta.in": page.format(phone), "sample": '<a href="https://yoyaku.toreta.in/mihon/#/">予約</a>'})
-            self.assertEqual(found["state"], state)
-            self.assertEqual(self.asked, [HOME, "https://yoyaku.toreta.in/mihon/"])
+    def test_a_toreta_page_proves_its_branch_and_then_gives_its_seats(self):
+        home = '<a href="https://yoyaku.toreta.in/mihon/#/">予約</a>'
+        days = [[{"start_time": 64800}] if n == int(DAY[-2:]) else [] for n in range(1, 33)]
+        for phone, state, reads in (("03-0000-1111", "exact_available", 2), ("03-0000-2222", "branch_not_proven", 1)):
+            shop = {"key": "k1", "restaurant_name": "見本亭 銀座", "restaurant_tel": phone,
+                    "restaurant_min_seats": "1", "restaurant_max_seats": "6"}
+            found = self.check({"contents.json": json.dumps({"restaurant": shop}),
+                                "days.json": json.dumps({"result": {"days": days}}), "sample": home})
+            self.assertEqual((found["state"], len(self.asked)), (state, 1 + reads))
+            self.assertFalse([url for url in self.asked if "temporary" in url])
 
     def test_a_missing_second_page_does_not_end_the_search(self):
         home = '<a href="/reserve/">予約</a><a href="/yoyaku/">予約</a>'
@@ -267,6 +272,12 @@ class CommandTest(TestCase):
             main(["official-check", "--url", PLACE["url"], "--date", DAY, "--time", "18:00"])
         found = json.loads(out.getvalue())
         self.assertEqual((found["state"], found["phone"], found["people"]), ("no_official_site", PLACE["telephone"], 2))
+
+    def test_the_command_reads_toreta_seats(self):
+        with patch("tabetai.application.integration.official_check.official_check", return_value={}) as check, \
+                patch("tabetai.providers.adapters.tabelog.detail", return_value=PLACE), redirect_stdout(StringIO()):
+            main(["official-check", "--url", PLACE["url"], "--date", DAY])
+        self.assertIs(check.call_args.kwargs["readers"]["toreta"], toreta.check)
 
 
 class ProofTest(TestCase):

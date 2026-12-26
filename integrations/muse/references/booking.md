@@ -49,14 +49,16 @@ Japan time.
   branch on the booking pages its own site links to, and reads the seats. Run it for one picked place
   only, after the platforms had no seat. Never run it for a list.
 - With a `system` of `tablecheck`, `ikyu` or `hotpepper`, continue as for any place booked there, with its `url`.
-- `exact_available`: name the branch and address in `match`, translate `house_rules`, and give `form_url`.
-  `prefilled` says what is already filled in there, so name the date, time and party to choose otherwise.
-  The user adds the contact details, agrees to the rules and submits. Say that nothing is booked yet.
-  You do not fill in or submit that form.
+- `exact_available`: put the branch and address in `match` and the translated `house_rules` in the final
+  confirmation. After the approval open `form_url`, choose what `prefilled` lacks, add the contact details,
+  accept those rules and submit. Ask the user about a required field you do not understand.
+- Open a Toreta form only after the approval: choosing a time there already holds the table. On Resty,
+  「予約内容を確認する」 already sends the user's details, so it needs the approval too.
+- After a timeout there, say that the result is unknown and ask the user to look for the confirmation email.
 - `nearby_available` or `day_available`: offer the times in `slots`. Without any, follow `to_confirm`.
 - `unavailable`: online seats are gone. The restaurant may still have one by phone.
 - `not_bookable_that_day` and `unsupported_party`: do not say "full". Give `phone`, and `dates` or `party`.
-- `seats_not_read`: the right booking page, but no seats were read. Give `form_url` and say so.
+- `seats_not_read`: the right booking page, but no seats were read. Say so, and offer to look and book there.
 - `branch_not_proven`, `no_booking_page`, `no_official_site`, `refused`, `paused` and `failed`: give
   `official_url` and `phone`. Say that its seats were not checked. Do not run it again.
 - `others` lists further booking pages of the same restaurant. Mention one only when it helps.

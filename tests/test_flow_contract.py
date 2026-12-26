@@ -76,10 +76,17 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("check the same slot on the `also_on` pages", flow)
         self.assertIn("A new request replaces the one still running", " ".join(self.muse_skill.split()))
 
-    def test_other_platforms_are_searched_and_the_user_submits_there(self):
+    def test_other_platforms_are_searched_and_muse_books_there_too(self):
         self.assertIn("--also all", self.muse_skill)
         rules = " ".join(read(MUSE / "references" / "platforms.md").split())
-        self.assertIn("The user reads the terms and submits there", rules)
+        self.assertIn("fill in the form and submit it yourself", rules)
+        for step in ("login", "card", "3D Secure", "passkey", "bot check"):
+            self.assertIn(step, rules[rules.index("The user does only"):])
+        flow = " ".join(self.flow.split())
+        self.assertIn("On every platform and on the restaurant's own site, you fill in the form and submit it", flow)
+        self.assertNotIn("instead of States 7 and 8", flow)
+        for text in (rules, self.booking):
+            self.assertNotRegex(text, r"[Tt]he user [^.]*\bsubmits\b|You do not fill in")
         self.assertIn("It is not a low rating", rules)
 
     def test_a_new_search_takes_taps_and_typed_answers(self):

@@ -17,7 +17,33 @@ PLACE = {
 }
 
 
+def month(free):
+    """The site's month: one list per day from the 1st, and one more at the end. Only free times are listed."""
+    return [[{"label": f"{t}入店", "start_time": int(t[:2]) * 3600 + int(t[3:]) * 60, "deposit_accepted": False}
+             for t in free.get(day, [])] for day in range(1, 33)]
+
+
 class ToretaTest(TestCase):
+    def answer(self, days, **options):
+        shop = {"key": "demo_key", "restaurant_name": "見本グリル 銀座", "restaurant_tel": "03-0000-1234",
+                "restaurant_min_seats": "1", "restaurant_max_seats": "8"}
+        args = Namespace(**{"date": "2027-01-19", "time": "19:00", "people": 2, **options})
+        return toreta.check({"url": "https://yoyaku.toreta.in/sample-ginza/"}, PLACE, args, get_json=lambda url, cache=True: (
+            {"restaurant": shop} if "contents.json" in url else {"result": {"days": days}}))
+
+    def test_a_day_without_times_is_closed_or_full_so_it_is_not_called_full(self):
+        found = self.answer(month({20: ["19:00"]}))
+        self.assertEqual((found["state"], found["slots"]), ("not_bookable_that_day", []))
+
+    def test_other_times_and_no_time_have_their_own_state(self):
+        self.assertEqual(self.answer(month({19: ["18:00"]}))["state"], "nearby_available")
+        self.assertEqual(self.answer(month({19: ["18:00"]}), time=None)["state"], "day_available")
+
+    def test_a_month_of_another_shape_is_never_read_as_the_asked_day(self):
+        for days in ([month({1: ["19:00"]})[0]], [], None):
+            with self.assertRaises(ValueError):
+                self.answer(days)
+
     def test_check_reads_contents_and_days_without_holding_a_table(self):
         called = []
 
@@ -30,20 +56,15 @@ class ToretaTest(TestCase):
                         "restaurant_name": "見本グリル 銀座",
                         "restaurant_address": "東京都中央区銀座3-13-6 見本ビル B1F",
                         "restaurant_tel": "03-0000-1234",
-                        "restaurant_min_seats": 1,
-                        "restaurant_max_seats": 8,
+                        "restaurant_min_seats": "1",
+                        "restaurant_max_seats": "8",
                         "deposit_enabled": False,
                     }
                 }
             if "days.json" in url:
                 return {
                     "result": {
-                        "days": [
-                            [
-                                {"label": "18:30入店", "start_time": 66600, "deposit_accepted": False},
-                                {"label": "19:00入店", "start_time": 68400, "deposit_accepted": False},
-                            ]
-                        ]
+                        "days": month({19: ["18:30", "19:00"], 20: ["18:00"]})
                     }
                 }
             raise AssertionError(f"Unexpected URL: {url}")
@@ -79,8 +100,8 @@ class ToretaTest(TestCase):
                     "restaurant_name": "見本グリル 銀座",
                     "restaurant_address": "東京都中央区銀座3-13-6 見本ビル B1F",
                     "restaurant_tel": "03-0000-1234",
-                    "restaurant_min_seats": 2,
-                    "restaurant_max_seats": 4,
+                    "restaurant_min_seats": "2",
+                    "restaurant_max_seats": "4",
                 }
             }
 

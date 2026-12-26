@@ -26,7 +26,7 @@ Verified 2026-12-22 against the live inbound (tw/en) flow:
   pre-check report whether that session is still logged in.
 
 So: everything up to the final confirmation is plain HTTP and fast;
-auth, card/3D, and the final submit stay in the user's browser, opened
+the form is filled in and submitted in Muse's browser after the final confirmation; login and card/3D stay with the user, opened
 directly at the prefilled form URL instead of clicking through modals.
 """
 import html
@@ -246,7 +246,7 @@ def booking_check(args):
         "form_url": (slot or {}).get("form_url"),
         "note": ("Plain-HTTP pre-check only: nothing was booked. Auth "
                  "(SSO/email code), card/3D Secure and the final submit "
-                 "happen in the user's browser at form_url."),
+                 "happen in the browser at form_url, after the one final confirmation. The user does only login and card."),
     }
     feedback = large_party_feedback(people, slots)
     if feedback:

@@ -7,7 +7,8 @@ from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import proven_by_contact, same_place
 from tabetai.domain.venue_data import seats
 
-NOTE = ("Pre-check only: nothing was booked. The user opens form_url, reads the house rules, and submits there. "
+NOTE = ("Pre-check only: nothing was booked. Show the house rules in the one final confirmation. After the user "
+        "approves it, open form_url, fill it in and submit once. "
         "Seats are valid for 90 seconds.")
 FREE = ("exact_available", "nearby_available", "day_available")
 # A page of the right branch that says less than another one.

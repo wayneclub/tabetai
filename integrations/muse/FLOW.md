@@ -24,10 +24,10 @@ fields and edge cases.
 - **The user changes their mind** before a submission: another place or slot goes back to
   State 6 and keeps the details already given. If they stop, say that nothing was booked and
   offer the options of the last cards again.
-- A place whose `provider` is not Tabelog follows "Book on another platform" in
-  `references/platforms.md` instead of States 7 and 8.
+- On every platform and on the restaurant's own site, you fill in the form and submit it after the final
+  confirmation. Outside Tabelog, "Book on another platform" in `references/platforms.md` replaces State 7 step 4.
 - Search, checks, forms, changes and cancellation run in the background. The user's browser
-  opens only for the first login, card entry, 3D Secure or a passkey.
+  opens only for the first login, card entry, 3D Secure, a passkey or a bot check.
 
 ## State 6: Pick, and verify the slot before collecting anything
 
@@ -62,7 +62,7 @@ How: "Check the place and the slot", "Dietary check of the menu", "Seat-only by 
    - Typed details are equally accepted. Do not show the picker again.
 2. **Details**: ask in one pass for only what submission requires, with the privacy note.
 3. Look for a booking at the same time. Never hold several restaurants for one meal.
-4. **Login**: check in the background first.
+4. **Login on Tabelog**: check in the background first.
    - Logged in: book as a member. Do not offer guest booking, which loses V points.
    - Not logged in: offer guest booking or member login, and state the differences before
      the user chooses.
@@ -115,7 +115,7 @@ How: "Waiting list"
 1. Identify the exact booking. If several match, ask with options.
 2. **Change**: ask in one pass what changes. Check the new slot, the price difference and the
    fees before touching the old booking. Show old → new and get one approval.
-3. Use Tabelog's change entry when there is one. Otherwise secure the new booking first, and
+3. Use the platform's change entry when there is one. Otherwise secure the new booking first, and
    only then cancel the old one.
 4. **Cancel**: confirm restaurant, date and fee, then submit once. If the result is
    uncertain, check the record. Never cancel twice.

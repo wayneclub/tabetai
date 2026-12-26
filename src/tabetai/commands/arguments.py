@@ -661,7 +661,7 @@ def add_accounts(sub):
 
     bc = sub.add_parser(
         "booking-check",
-        help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; auth/card/final submit stay in the user's browser)",
+        help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; the agent submits only after the final confirmation; login and card entry stay with the user)",
     )
     bc.add_argument("--url", help="restaurant URL (id is extracted)")
     bc.add_argument("--id", help="restaurant id")
