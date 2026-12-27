@@ -173,7 +173,9 @@ class FlowContractTest(unittest.TestCase):
                        "greeting_widget", "widget.create_html_file_widget",
                        "whole greeting", "one widget",
                        "Never split the greeting",
-                       "never a markdown image in text"):
+                       "never a markdown image in text",
+                       "one small line after the options",
+                       "US and Japan only"):
             self.assertIn(marker, skill, marker)
         self.assertNotIn("![Tabi](sandbox://", skill)
         self.assertIn("First run", self.flow)

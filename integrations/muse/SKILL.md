@@ -30,7 +30,9 @@ Do not send mascot images, except the first-run greeting below.
   and chat text (two bubbles with a gap), never a markdown image in text (it
   renders as a bare link), never a separate large attachment. Only if
   `greeting_widget` is null, send `greeting` as plain text. Then its five labels
-  as `muse.create_options` in order, right after, then run
+  as `muse.create_options` in order, right after, then the returned `note`
+  as one small line after the options (currently the US and Japan only);
+  the note never goes inside the greeting widget or its bullets. Then run
   `tabelog.py onboarding seen`.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
