@@ -1,6 +1,7 @@
 """Find one restaurant the user names on every platform, however it is rated."""
-from concurrent.futures import ThreadPoolExecutor
+import time
 from dataclasses import replace
+from threading import Condition, Thread
 
 from tabetai.application.integration.combined import _state
 from tabetai.domain.venue import similar_name
@@ -9,6 +10,13 @@ from tabetai.storage.food_index import japanese_form
 
 SHOWN = 5  # of one platform
 POSSIBLE = 3
+# A named shop is answered by the first platform that proves it; the rest are
+# other booking pages for the same shop, not worth holding the answer for.
+# Measured cold: Tabelog ~1.0-1.4 s, Hot Pepper/TableCheck ~1.5-2.0 s, Ikyu
+# 3-4.7 s returning unrelated rows. So once a name is proven, give the others
+# until PROVEN_S, and never wait past LATE_S; stragglers report as "late".
+PROVEN_S = 1.2  # minimum wait for the other booking pages once Tabelog proves it
+LATE_S = 3.0
 _FIELDS = ("name", "url", "area_genre", "rating", "reviews", "source_rating", "address", "budget_lunch", "budget_dinner")
 
 
@@ -22,19 +30,96 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw"):
     if wider and wider != area and "tabelog" in catalogs:
         asks.append(("tabelog", catalogs["tabelog"], replace(query, area=wider)))
 
-    def ask(job):
+    def sure_row(catalog, rows):
+        return any(similar_name(row.get("name"), text)
+                   for row in rows for text in (name, query.keyword))
+
+    def candidate_rows(catalog, rows):
+        # A translated list name only its own page can prove. Start reading
+        # those pages as soon as the list lands, beside the other platforms,
+        # instead of after every platform has answered.
+        if not (getattr(catalog, "search_matches_names", False)
+                and callable(getattr(catalog, "identity", None))):
+            return []
+        wanted_chars = set(name) | set(query.keyword or "")
+        rows = [row for row in rows if not sure_row(catalog, [row])]
+        rows.sort(key=lambda row: -len(wanted_chars & set(row.get("name") or "")))
+        return rows[:POSSIBLE]
+
+    answers = [None] * len(asks)
+    proofs = {}  # url -> proven original name, read early in parallel
+    proving = set()  # urls already being read (area and wider lists overlap)
+    changed = Condition()
+    started = time.monotonic()
+
+    def prove(catalog, row):
+        try:
+            evidence = catalog.identity(row, locale) or {}
+        except Exception:
+            return
+        for key in ("venue_alias", "name_ja", "name"):
+            # similar_name cannot compare AFURI with AFURI 恵比寿 (one side has
+            # Japanese, the other does not); a page whose name carries the
+            # whole name the user gave still proves it.
+            if evidence.get(key) and any(
+                    similar_name(evidence[key], text)
+                    or (len(text or "") >= 3 and text.casefold() in evidence[key].casefold())
+                    for text in (name, query.keyword)):
+                with changed:
+                    proofs[row["url"]] = evidence[key]
+                    changed.notify_all()
+                return
+
+    def ask(index, job):
         _, catalog, wanted = job
         try:
-            return catalog.search(wanted), "ok"
+            answer = catalog.search(wanted), "ok"
         except (OSError, RuntimeError, ValueError) as error:
             state = _state(error)
-            return [], "needs_area" if state == "no_area" and not area else state
+            answer = [], "needs_area" if state == "no_area" and not area else state
+        for row in candidate_rows(catalog, answer[0]):
+            with changed:
+                if row["url"] in proving:
+                    continue
+                proving.add(row["url"])
+            Thread(target=prove, args=(catalog, row), daemon=True).start()
+        with changed:
+            answers[index] = answer
+            changed.notify_all()
 
-    with ThreadPoolExecutor(max_workers=max(1, len(asks))) as pool:
-        answers = list(pool.map(ask, asks))
+    for index, job in enumerate(asks):
+        # Daemon: a late platform cannot hold the answer (or the process) back.
+        Thread(target=ask, args=(index, job), daemon=True).start()
+    with changed:
+        while True:
+            done = [answer for answer in answers if answer is not None]
+            elapsed = time.monotonic() - started
+            # A keyword-matched translated name counts for the deadline: its
+            # page is already being read, and waiting for Ikyu adds nothing.
+            proven = bool(proofs) or any(
+                sure_row(job[1], answer[0]) or candidate_rows(job[1], answer[0])
+                for job, answer in zip(asks, answers) if answer)
+            # Tabelog is the primary: once it has answered and a name is
+            # proven, the other platforms are only extra booking pages.
+            primary_done = any(job[0] == "tabelog" and answer
+                               for job, answer in zip(asks, answers))
+            # Fully proven (a sure Tabelog row, or a translated row whose
+            # page already confirmed it): return at once, no minimum wait.
+            # On a warm cache this is the whole answer in ~0.2 s.
+            fully_proven = bool(proofs) or any(
+                job[0] == "tabelog" and answer and sure_row(job[1], answer[0])
+                for job, answer in zip(asks, answers))
+            if (len(done) == len(asks) or elapsed >= LATE_S
+                    or (fully_proven and primary_done)
+                    or (proven and primary_done and elapsed >= PROVEN_S)):
+                break
+            wait = (PROVEN_S if proven and primary_done else LATE_S) - elapsed
+            changed.wait(timeout=max(0.01, wait))
+    answers = [answer if answer is not None else ([], "late") for answer in answers]
     places, possible, seen, sources = [], [], set(), dict(states or {})
+    candidates = []  # (place, catalog): a translated list name only its own page can prove
     for (provider, catalog, wanted), (rows, state) in zip(asks, answers):
-        if sources.get(provider, "ok") == "ok":
+        if state == "ok" or provider not in sources:
             sources[provider] = state
         shown = 0
         for row in rows:
@@ -52,8 +137,28 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw"):
                 place["area_unchecked"] = True
             if not sure:
                 possible.append(place)
+                candidates.append((place, catalog))
             elif shown < SHOWN:
                 shown += 1
+                places.append(place)
+    # A named shop must come back proven, not "possible": promote the rows
+    # whose own page carries the name the user gave (Tabelog lists 銀座甕烤地瓜,
+    # its page says 銀座つぼやきいも). Those pages started reading when their
+    # list landed; give them a short grace past the platform deadline, then
+    # unproven rows stay possible and a slow page proves nothing.
+    if candidates:
+        with changed:
+            # With nothing proven yet, the page read is the answer, so it
+            # gets the full late budget; otherwise it is only a bonus page.
+            grace = LATE_S + 0.5 if not places else PROVEN_S + 1.0
+            changed.wait_for(
+                lambda: any(place["url"] in proofs for place, _ in candidates),
+                timeout=max(0.01, started + grace - time.monotonic()))
+        for place, _catalog in list(candidates):
+            proven_name = proofs.get(place["url"])
+            if proven_name:
+                place["name_ja"] = proven_name
+                possible.remove(place)
                 places.append(place)
     result = {"name": name, "area": area, "found": bool(places), "places": places,
               "possible": possible[:POSSIBLE], "sources": sources}

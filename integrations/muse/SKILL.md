@@ -5,11 +5,12 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 # Tabelog Search & Booking
 
-Goal: five cards in two calls. Rank up to ten once and summarize the first five.
+Goal: five finished cards from **two tool calls**. You rank up to ten once and write one short line for the first
+five.
 
 ## Scope
 
-`FLOW.md` takes over from a pick.
+Use this page for recommendations. `FLOW.md` takes over from a pick. Open other files only as listed below.
 For low data replace `--photos 1` with `--photos 0`. Skip widgets. List and compare in text.
 
 **Never leave the user waiting in silence.** Before call 1 send one short line
@@ -19,12 +20,16 @@ If it runs long, send one update. Never show preview or partial cards.
 If the user calls "Tabi", "タビ" or "Tabetai", answer as Tabi and start at once.
 Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿燒肉，2個人，明天晚上。」 Do not send mascot images.
 
+## One named shop
+
+The user names one shop (or shows its photo): do not recommend.
 For identity only use `search --name NAME --area AREA`. Add `--live` for ratings or all sources.
 
 ## Speed rules
 
-- For area and cuisine make call 1 your very next action. Think first when the user said more.
-- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it falls short, use the web (`references/errors.md`).
+- A plain place and cuisine? After the waiting line, make call 1 your very next action,
+  with no thinking before it. Think first when the user said more.
+- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it cannot meet the wish, use the web (`references/errors.md`).
 - Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
@@ -44,14 +49,13 @@ For "nearby" （附近, 近く） or "now", read `references/place.md` first.
 **Asking anything else?** Send the question, then at once run
 `tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
 
-**Call 1** prints the candidates. Add only the options the user gave
+Any cuisine explicitly welcome? Omit `--genre`. Use the same two calls. Load `widget` via `tool_search.load_tool_namespace` alongside call 1 if needed.
+
+**Call 1** prints run and the candidates. Add only the options the user gave
 (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
 
 ```bash
-R=~/workspace/tabetai/run-$(date +%s); echo "$R"; python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend \
-  --photos 1 --area 上野 --genre ramen --lang zh-TW --regional-alternatives --also all \
-  --dietary-memory ~/workspace/tabetai-preferences.json \
-  --muse-assist "$R/host" --out-dir "$R/cards" --detach
+python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 1 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW
 ```
 
 `--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
@@ -66,7 +70,7 @@ Dates use Japan time.
 **Call 2** sends your decision and prints the finished cards. Follow `task` in the output:
 
 ```bash
-python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<the printed path>/host" <<'JSON'
+python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<run>/host" --brief <<'JSON'
 {"selection":[3,0,1,5,2,9,4,12,7,20],"summaries":{"3":"…","0":"…"},"translations":{}}
 JSON
 ```
@@ -95,11 +99,13 @@ If a reply is rejected, fix what the error names and send call 2
 again. If the output has `stage: text`, a chosen place was not read yet:
 follow its `task` and send that JSON with the same command. Keys in `leave_out` are replaced by spares.
 
+Create widgets and options in one parallel batch. Embed in rank order, never completion order. Keep the note short.
+
 **Then answer once**, in the user's language:
 
 1. Show cards as in-chat widgets, never files: per path in `cards`, call
    `widget.create_html_file_widget` (`path` + short `fallback_text`: name +
-   ★rating; load `widget` via `tool_search.load_tool_namespace` if needed),
+   ★rating),
    embed each `[[hatch_widget:...]]` token unchanged, own line, rank order,
    one message. Never attach/link card HTML (`sandbox://...html`), paste raw
    HTML, show paths, or say open/download. Widget fails: retry once, report;
@@ -114,7 +120,7 @@ follow its `task` and send that JSON with the same command. Keys in `leave_out` 
    present that card as a widget the same way, then repeat the same options.
 
 **Call 3, right after sending the cards**, when `more` is above 0. Run
-`tabelog.py next --dir "<the printed path>/host"`, follow its `task`, and send that JSON with
+`tabelog.py next --dir "<run>/host"`, follow its `task`, and send that JSON with
 the call 2 command. When they tap "See ranks 6-10", show those cards
 with their own `options` the same way. If not ready, do it on the tap after one waiting line.
 

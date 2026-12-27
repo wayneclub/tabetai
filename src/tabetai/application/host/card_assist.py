@@ -291,7 +291,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             add_mentions(places.values(), mentions)
             for candidate, row in zip(batch["candidates"], places.values()):
                 candidate.update({key: row[key] for key in ("read", "said") if key in row})
-        context = dict(lang=lang, area=args.area, genre=args.genre, budget=args.budget, meal=args.meal,
+        context = dict(lang=lang, area=args.area, genre=intent.requested, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
         wish = " ".join((getattr(args, "wish", None) or "").split())

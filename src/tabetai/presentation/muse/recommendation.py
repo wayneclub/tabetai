@@ -313,7 +313,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             f'border-radius:999px;font-size:13px;font-weight:700">'
             f'{_esc(x["name"])}'
             f'<span style="color:var(--c-muted);font-size:11px;font-weight:600">'
-            f'{x.get("mentions", 1)} 篇提到</span></span>'
+            f'{_esc(_t(args, "dish_mentions", n=x.get("mentions", 1)))}</span></span>'
             for x in items) + '</div>')
     _dish_html = ""
     for _title_key, _items in (
@@ -363,7 +363,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range = (str(_range_raw).replace("JPY ", "¥").replace(",000", "k").replace(" - ", "–").replace("～", "–")
               if _range_raw else None)
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
-    _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
+    _price_sub = f"{_t(args, 'avg_short')} ¥{_avg:,}" if (_range and _avg) else None
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")

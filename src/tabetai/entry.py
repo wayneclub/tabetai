@@ -28,11 +28,31 @@ def _handoff(argv):
         # A background run could not report these.
         require_one_place(_value(argv, "--area"))
         require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
+        if directory == "auto":
+            def start():
+                from tempfile import mkdtemp
+                workspace = Path.home() / "workspace"
+                parent = workspace / "tabetai"
+                parent.mkdir(parents=True, exist_ok=True)
+                run = Path(mkdtemp(prefix="run-", dir=parent))
+                command = detached_command()
+                key = "--muse-assist"
+                if key in command:
+                    command[command.index(key) + 1] = str(run / "host")
+                else:
+                    command[command.index(key + "=auto")] = key + "=" + str(run / "host")
+                command.append("--regional-alternatives")
+                if not _value(argv, "--out-dir"):
+                    command.extend(["--out-dir", str(run / "cards")])
+                if not _value(argv, "--dietary-memory"):
+                    command.extend(["--dietary-memory", str(workspace / "tabetai-preferences.json")])
+                return {"run": str(run), **detach(run / "host", command)}
+            return start
         return lambda: detach(Path(directory), detached_command())
     if argv[:1] == ["finish"] and _value(argv, "--dir"):
         from pathlib import Path
         from tabetai.application.host.host_exchange import finish
-        return lambda: finish(Path(_value(argv, "--dir")), json.loads(sys.stdin.read(262144)))
+        return lambda: finish(Path(_value(argv, "--dir")), json.loads(sys.stdin.read(262144)), brief="--brief" in argv)
     if argv == ["wait"]:
         from tabetai.providers.transport.cooldown import Cooldown, wait
         return lambda: wait(Cooldown())
