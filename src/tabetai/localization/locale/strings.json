@@ -176,7 +176,9 @@
       "basement": "地下室",
       "few_seats": "座位少",
       "pros": "優點",
-      "cons": "缺點"
+      "cons": "缺點",
+      "wifi": "有Wi-Fi",
+      "no_wifi": "無Wi-Fi"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -354,7 +356,9 @@
       "basement": "Basement",
       "few_seats": "Few seats",
       "pros": "Pros",
-      "cons": "Cons"
+      "cons": "Cons",
+      "wifi": "Wi-Fi",
+      "no_wifi": "No Wi-Fi"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -532,7 +536,9 @@
       "basement": "地下",
       "few_seats": "席数少",
       "pros": "良い点",
-      "cons": "注意点"
+      "cons": "注意点",
+      "wifi": "Wi-Fiあり",
+      "no_wifi": "Wi-Fiなし"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -710,7 +716,9 @@
       "basement": "지하",
       "few_seats": "좌석 적음",
       "pros": "장점",
-      "cons": "단점"
+      "cons": "단점",
+      "wifi": "Wi-Fi 있음",
+      "no_wifi": "Wi-Fi 없음"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -888,7 +896,9 @@
       "basement": "地下室",
       "few_seats": "座位少",
       "pros": "优点",
-      "cons": "缺点"
+      "cons": "缺点",
+      "wifi": "有Wi-Fi",
+      "no_wifi": "无Wi-Fi"
     }
   },
   "WEEKDAYS": {
