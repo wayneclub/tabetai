@@ -196,7 +196,15 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if len(revs) >= 3: break
     pills = _review_pills(info, course, _pref_list(args), r.get("name"))
     # Positive pills first, cautions last (already sorted in _review_pills).
-    pills_html = (f'<div class="pills">{"".join(f'<span class="pill{" warn" if t in WARN_PILLS else ""}">{_esc(_pill_text(args, t))}</span>' for t in pills)}</div>' if pills else "")
+    from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
+    def _feat_pill(t):
+        icon = _PILL_ICONS.get(t) or _PILL_ICONS.get("feature")
+        variant = _PILL_VARIANTS.get(t, "tag")
+        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px;'
+                f'border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
+                f'background:var(--c-pill-bg);border:.5px solid var(--c-pill-line);color:var(--c-text)">'
+                f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
+    pills_html = (f'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">{"".join(_feat_pill(t) for t in pills)}</div>' if pills else "")
     revsum_html = ""
     if revs or pills_html or review_summary:
         # No placeholder text on a card: without an agent summary the block
