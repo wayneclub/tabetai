@@ -46,6 +46,8 @@ _PILL_ICONS = {
     "crown": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 18 2-9 5 4 2-7 2 7 5-4 2 9z"/></svg>',
     "coin": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.5"/></svg>',
     "view": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l5-7 4 5 3-4 6 6z"/><circle cx="17.5" cy="6.5" r="2"/></svg>',
+    "cigarette": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 17h13M3 20h13M19 17v3M17 13c1.5-1.5 1.5-3 0-4.5M20.5 13c1.5-1.5 1.5-3 0-4.5"/></svg>',
+    "no_smoking": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 18 18 6M8 15h6"/></svg>',
     "leaf": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15zm0 0c3-6 7-10 12-12"/></svg>',
     "calendar_x": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></svg>',
     "cash": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -354,9 +356,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         ordered = honours + ([marks] if marks else [])
         if cp_pill and not cp_is_caution: ordered.append(cp_pill)
         if r.get("smoking") == "non":
-            ordered.append(pill(_t(args, "smoking_non"), "veg", "leaf"))
+            ordered.append(pill(_t(args, "smoking_non"), "veg", "no_smoking"))
         elif r.get("smoking") in ("allowed", "separated"):
-            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "camera"))
+            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette"))
         if r.get("basement"):
             ordered.append(pill(_t(args, "basement"), "caution", "pin"))
         if r.get("seats") is not None and r["seats"] <= 20:
