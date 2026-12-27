@@ -339,10 +339,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range_raw = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
     _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
     def _stat(label, val, sub=None):
-        return (f'<div style="text-align:center;padding:6px 2px;border-radius:8px;'
+        return (f'<div style="text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
                 f'{_esc(label)}</div><div style="font-size:12px;font-weight:800;'
-                f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
+                f'font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{_esc(val)}</div>'
                 + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
     _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
