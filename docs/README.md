@@ -6,6 +6,7 @@
 - [Japanese food understanding](architecture/food-understanding.md): lexical discovery, optional reasoning workflows and remaining rollout targets.
 - [Food knowledge authoring](development/food-knowledge-authoring.md) covers draft import, validation and release checks.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
+- [Destination markets and public indexes](architecture/market-routing.md) covers source selection, rollout and local lookup.
 - [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
 - [Data integration plan](architecture/data-integration.md): runtime facts, seller offers and rollout checks.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.

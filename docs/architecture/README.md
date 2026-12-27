@@ -28,6 +28,8 @@ normalize responses; they do not render. The default CLI intentionally still
 wires Tabelog and the existing Muse output to preserve the public command and
 HTML contracts.
 
+See [destination markets and public venue indexes](market-routing.md) for routing, rollout and index updates.
+
 ## Runtime map
 
 Follow a recommendation from `entry.py` through `cli.py` to `commands/`.

@@ -9,10 +9,11 @@ from urllib.parse import urlsplit
 from tabetai.providers.transport.errors import status_error
 from tabetai.domain.booking_steps import to_confirm
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.markets import route
 from tabetai.providers.profiles import PROFILES, Profile
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 
-DEFAULT = "tabelog"
+DEFAULT = route("JP", "discover").direct[0]
 
 
 @dataclass(frozen=True)
@@ -144,12 +145,15 @@ def rating_scales():
     return {p.name: p.rating_scale for p in PROFILES if p.rating_scale}
 
 
-def booking_sources(primary=None):
+def booking_sources(primary=None, *, market="JP"):
     """Both waitlist monitoring and direct comparisons use the same readers.
 
     With `primary`, the others are only extras: one that refused us lately is not asked again."""
     sources = {}
-    for p in _PROVIDERS.values():
+    for name in route(market, "compare").direct:
+        if name not in _PROVIDERS:
+            continue
+        p = _PROVIDERS[name]
         if p.profile.compares and p.supports("booking-check") and {"search", "detail"} <= p.profile.commands:
             catalog = p.catalog()
             if primary and p.name != primary and isinstance(catalog, _Watched) and Cooldown(p.name).refused():
@@ -162,13 +166,14 @@ def names(command=None):
     return [p.name for p in _PROVIDERS.values() if command is None or p.supports(command)]
 
 
-def beside(name):
+def beside(name, *, market="JP", task="discover"):
     """Catalogs to search beside this provider, and why the rest are left out."""
+    allowed = route(market, task).direct
     catalogs, states = {}, {}
     for other in _PROVIDERS.values():
         if other.name == name:
             continue
-        if not other.profile.joins:
+        if other.name not in allowed or not other.profile.joins:
             states[other.name] = "not_connected"
         elif Cooldown(other.name).remaining():
             states[other.name] = "paused"

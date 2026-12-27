@@ -173,6 +173,13 @@ def _run_recommend(options):
     def cards(options, exchange, **chosen):
         """Render one batch with embedded photos and deliver it."""
         with ImageStore(Path(options.out_dir) / "_media", fetch_image=fetch_image, workers=6) as store:
+            photos = getattr(options, "photos", 5)
+
+            def prefetch(urls):
+                from tabetai.domain.values import small_photo
+                if photos:
+                    store.prefetch([small_photo(u) for u in urls[:1]] if photos == 1 else urls)
+
             result = attempt(
                 lambda: recommend(
                     options,
@@ -181,12 +188,12 @@ def _run_recommend(options):
                     others=others,
                     render_card=render_card,
                     write_compare=write_compare,
-                    prepare_photos=store.prefetch,
+                    prepare_photos=prefetch,
                     selector=None if chosen else selector,
                     **chosen,
                 )
             )
-            result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store)
+            result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store, photos=photos)
         if not exchange:
             backups = result["more_restaurants"]
             result["options"] = pick_options(options, result["restaurants"], len(backups), labels)

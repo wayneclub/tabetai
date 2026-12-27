@@ -161,7 +161,16 @@ def detach(directory, command):
 QUESTIONS = (("decision", "reply"), ("text", "text-reply"), ("next/text", "next/reply"))
 
 
-def finish(directory, reply):
+def brief_delivery(data):
+    """Keep the picked card actionable without sending its entire source record twice."""
+    pick = data.get("pick")
+    if not isinstance(pick, dict) or not data.get("summary") or not data.get("cards"):
+        return data
+    fields = ("rank", "name", "provider", "reason", "card_html", "url", "booking_url")
+    return {**data, "pick": {k: pick[k] for k in fields if k in pick}}
+
+
+def finish(directory, reply, *, brief=False):
     """Check and send one host reply, then return what the run says next."""
     for question, answer in QUESTIONS:
         asked = directory / (question + ".json")
@@ -175,8 +184,10 @@ def finish(directory, reply):
     temporary.write_text(json.dumps(reply, ensure_ascii=False), encoding="utf-8")
     temporary.replace(directory / (answer + ".json"))
     if question == "decision":
-        return await_file(directory, "delivery", "text")
-    return await_file(asked.parent, "delivery")
+        result = await_file(directory, "delivery", "text")
+    else:
+        result = await_file(asked.parent, "delivery")
+    return brief_delivery(result) if brief else result
 
 
 def shown_before(directories):

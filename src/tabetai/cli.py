@@ -41,9 +41,16 @@ def main(argv=None):
         return result
 
     def _search_name(options):
+        if (not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
+                and not options.vacancy_time and not options.people):
+            from tabetai.providers.venue_index import lookup
+            hit = lookup(options.name, options.area)
+            if hit:
+                return {"name": options.name, "area": options.area, "found": True, "places": [hit],
+                        "possible": [], "sources": {hit["provider"]: "snapshot"}, "identity_only": True}
         from tabetai.application.search.by_name import find
         from tabetai.providers.geography.tabelog_areas import area_path
-        catalogs, states = registry.beside(registry.DEFAULT)
+        catalogs, states = registry.beside(registry.DEFAULT, task="name")
         catalogs = {registry.DEFAULT: registry.resolve(registry.DEFAULT).catalog(), **catalogs}
         path = area_path(options.area) or ""
         return find(options.name, options.area, catalogs, states=states, locale=options.locale,
@@ -88,7 +95,7 @@ def main(argv=None):
 
     def _finish(options):
         from tabetai.application.host.host_exchange import finish
-        return finish(options.dir, json.loads(sys.stdin.read(262144)))
+        return finish(options.dir, json.loads(sys.stdin.read(262144)), brief=options.brief)
 
     def _next(options):
         from tabetai.application.host.host_exchange import next_cards

@@ -91,6 +91,7 @@ def add_lookup(sub):
         "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
+    s.add_argument("--live", action="store_true", help="skip the shared name index and check live sources")
     s.add_argument("--name", help="one restaurant by name, on every platform and with any rating")
     s.add_argument("--keyword", help="word to search for. For a restaurant use --name, which has no rating floor")
     s.add_argument(
@@ -211,6 +212,7 @@ def add_recommendation(sub):
         action="store_true",
         help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5",
     )
+    rc.add_argument("--photos", type=int, choices=(0, 1, 5), default=5, help="embedded photos per card")
     rc.add_argument(
         "--with-gallery",
         action="store_true",
@@ -303,7 +305,7 @@ def add_recommendation(sub):
         "--muse-assist",
         type=Path,
         metavar="NEW_DIR",
-        help="one text batch and automatic inline cards, host selection with --regional-alternatives",
+        help="one text batch and automatic inline cards, host selection with --regional-alternatives. With --detach, auto creates a private Muse run with regional selection and saved dietary preferences",
     )
     selection.add_argument(
         "--muse-exchange",
@@ -532,6 +534,7 @@ def add_output(sub):
     fi = sub.add_parser(
         "finish", help="send one JSON reply on stdin to a --detach run and print the finished cards"
     )
+    fi.add_argument("--brief", action="store_true", help="keep only the picked card reference and reason in stdout")
     fi.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
 
     nx = sub.add_parser(

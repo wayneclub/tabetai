@@ -798,3 +798,35 @@ Across 9 runs each, delivered `also_on` links were 15 old and 15 new. Review
 merges were 0 old and 3 new, all 銀座 にくTATSU with Hot Pepper, a pair the old
 matcher already linked. Average requests: 27.11 old, 27.89 new. Delivered
 matches did not increase. Reverted.
+
+## Muse desktop, Ginza without a cuisine (2026-12-26)
+
+An explicit request for any cuisine in a known area can use the assisted decision
+and finish flow. It reads the area list without extra cuisine probes. Omit
+`--genre` in `tools/benchmark_muse_assist.py --area 銀座 --also all --out DIR`
+to exercise it with a scripted reply. This excludes inference and widgets.
+
+The desktop request specified two people with no date or budget and asked for
+source and timing diagnostics. Muse reported these relative times from file
+modification and widget creation records. The message clock has second resolution.
+
+| Event | Earlier run (s) | Assisted rerun (s) |
+| --- | ---: | ---: |
+| Initial failure | 8.6 | none |
+| Decision / reply | absent | 9.8 / 13.7 |
+| Last card rewrite or delivery | 37.5 | 14.9 |
+| Last widget created | 40.4 | 19.7 |
+
+The old 5.725 s covered only the ordinary recommendation after the failed
+assisted attempt. The last photo write preceded the second render by 15.7 s.
+The rerun used a single decision with no second render. It also had Ikyu available.
+The five cards were present in the desktop accessibility tree by 31.4 s.
+Widget creation, message delivery and visible images are separate events.
+These observations are individual runs, not a latency distribution. The first
+widget needed a retry, so the skill now requests tool loading alongside call 1.
+
+A shorter follow-up asking for five fresh recommendations without diagnostics
+produced a new delivery at 10.6 s and the last widget at 13.4 s. All five
+HTML cards and picker options were observable by 19.0 s. A one-time Ikyu
+permission prompt was resolved later. Its effect on background work is unknown.
+This repeated query could benefit from caching and a shorter reply.

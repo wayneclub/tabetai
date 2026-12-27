@@ -469,6 +469,40 @@ class DetachedCommandTest(TestCase):
 
 
 class HostEntryTest(TestCase):
+    def test_brief_delivery_keeps_cards_options_and_alerts_without_copying_the_venue(self):
+        from tabetai.application.host.host_exchange import brief_delivery
+
+        record = {"rank": 2, "name": "B", "card_html": "2.html", "reason": "near"}
+        full = dict(record, venue={"offers": ["menu"]})
+        data = dict(cards=["1.html", "2.html"], restaurants=[{"diet": "check"}],
+                    summary="summary.json", options=["A", "B"], warnings=["check"], pick=full)
+        self.assertEqual(brief_delivery(data), dict(data, pick=record))
+        self.assertIn("venue", data["pick"])
+        self.assertIs(brief_delivery(data)["cards"], data["cards"])
+        text = {"stage": "text", "translations": {}}
+        self.assertIs(brief_delivery(text), text)
+
+    def test_auto_run_is_private_and_preserves_mixed_search_and_preferences(self):
+        from tabetai.entry import _handoff
+
+        argv = ["recommend", "--detach", "--muse-assist", "auto", "--also", "all", "--area", "銀座"]
+        with TemporaryDirectory() as tmp, patch.object(Path, "home", return_value=Path(tmp)), \
+                patch.object(sys, "orig_argv", ["python3", "tabelog.py", *argv]), \
+                patch("tabetai.application.host.host_exchange.detach", return_value={"count": 5}) as launch:
+            runs = [_handoff(argv)() for _ in range(2)]
+            self.assertNotEqual(runs[0]["run"], runs[1]["run"])
+            run = Path(runs[1]["run"])
+            self.assertEqual(run.stat().st_mode & 0o077, 0)
+            root, command = launch.call_args.args
+            self.assertEqual(root, run / "host")
+            self.assertEqual(command[command.index("--muse-assist") + 1], str(root))
+            self.assertEqual(command[command.index("--also") + 1], "all")
+            self.assertEqual(command[command.index("--out-dir") + 1], str(run / "cards"))
+            self.assertIn(str(Path(tmp) / "workspace/tabetai-preferences.json"), command)
+            self.assertIn("--next-batch", command)
+            self.assertIn("--regional-alternatives", command)
+            self.assertEqual(runs[1]["count"], 5)
+
     def test_handoff_commands_do_not_load_the_application(self):
         code = ("import sys; sys.path.insert(0, 'src'); sys.argv = ['x', 'finish', '--dir', '/nonexistent']\n"
                 "from tabetai import entry\n"

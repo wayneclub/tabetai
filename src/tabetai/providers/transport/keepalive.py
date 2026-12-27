@@ -19,6 +19,7 @@ from http.client import HTTPSConnection
 from urllib.error import URLError
 from urllib.response import addinfourl
 
+from tabetai.providers.markets import route
 from tabetai.providers.profiles import PROFILES
 from tabetai.providers.transport.cooldown import Cooldown
 
@@ -168,10 +169,11 @@ def warm_provider(name, pool=_pool):
             _warm_dns(host)
 
 
-def warm_sellers(primary, pool=_pool):
+def warm_sellers(primary, pool=_pool, *, market="JP"):
     """Open the connections that the lists beside `primary` use, except to a provider that asked us to stop."""
+    allowed = route(market, "discover").direct
     for profile in PROFILES:
-        if profile.joins and profile.name != primary:
+        if profile.name in allowed and profile.joins and profile.name != primary:
             pause = Cooldown(profile.name)
             if not pause.remaining() and not pause.refused():
                 if profile.connects:

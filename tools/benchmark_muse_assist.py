@@ -49,7 +49,7 @@ def host_flow(command, env, args, root):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--area", required=True)
-    parser.add_argument("--genre", required=True)
+    parser.add_argument("--genre", help="omit for an unrestricted area search")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--lang", default="zh-TW", choices=("zh-TW", "zh-CN", "ja", "ko", "en"))
     parser.add_argument("--locale", default="tw", choices=("tw", "en"))
@@ -71,7 +71,7 @@ def main():
                TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
     env.pop("TABETAI_NO_CACHE", None)
     cli = "import sys;sys.path.insert(0, 'src');from tabetai.cli import main;main()"
-    command = [sys.executable, "-c", cli, "recommend", "--provider", args.provider, "--area", args.area, "--genre", args.genre,
+    command = [sys.executable, "-c", cli, "recommend", "--provider", args.provider, "--area", args.area, *(["--genre", args.genre] if args.genre else []),
                "--regional-alternatives", "--people", "2", "--lang", args.lang, "--locale", args.locale,
                "--muse-assist", str(exchange), "--out-dir", str(root / "cards"),
                "--prefetch-limit", str(args.prefetch)]

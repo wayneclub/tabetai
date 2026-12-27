@@ -269,6 +269,25 @@ class RegionalTest(TestCase):
                 rows, [], 2, intent, lambda _: [7, 0], lookup, limit)
             self.assertEqual((futures, count), ({}, 0))
 
+    def test_muse_any_cuisine_uses_one_area_list_and_one_decision(self):
+        class Host:
+            def publish(self, name, request):
+                self.calls.append(name)
+                self.request = request
+
+            def receive(self, name, limit):
+                ids = list(range(self.request["count"]))
+                return {"selection": ids, "summaries": {str(i): "Good" for i in ids[:5]}, "translations": {}}
+
+        host = Host()
+        host.calls = []
+        result = self.pipeline(assist=host, selector=lambda _: self.fail("extra call"),
+                               genre=None, muse_once=True, next_batch=True)
+        self.assertEqual(host.calls, ["decision"])
+        self.assertEqual([q.genre for q in self.queries], [None])
+        self.assertEqual(len(result["restaurants"]), 5)
+        self.assertTrue(all(c["category"] == "any" for c in host.request["candidates"]))
+
     def test_one_reply_maps_venue_ids_to_ranks_and_keeps_low_volume_choices(self):
         class Host:
             def publish(self, name, request):

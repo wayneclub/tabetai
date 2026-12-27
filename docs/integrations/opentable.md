@@ -10,9 +10,9 @@ rediscover it. Where this page and the connector's own documentation
 disagree at runtime, the connector documentation wins: it is the live
 contract, this page is Tabetai's side of it.
 
-## Decision in one paragraph
+## Current Japan policy
 
-OpenTable is **not** a source of seats or restaurants for Tabetai, and the
+In Japan, OpenTable is **not** a direct source of seats or restaurants for Tabetai, and the
 skill holds no Directory API credentials. `providers/adapters/opentable.py`
 recognizes its links and can read its public pages when a command names
 OpenTable, but its profile has `joins=False` and `compares=False`, so neither

@@ -12,6 +12,14 @@ it goes out.
 
 Third parties:
 
+- For Japanese name and area searches the public Cloudflare Worker looks up
+  a SHA-256 digest of the normalized market, area and restaurant name in D1.
+  A digest is guessable. Cloudflare sees IP and request metadata. No party size,
+  dates, credentials or booking records are sent. Use `--live` to bypass it.
+  Only an exact, unique identity is returned. Misses and errors use live search.
+  The index has no public write endpoint. A result never proves availability.
+- Muse requests one embedded photo per recommendation by default. Low-data
+  requests use text. Image transfers by the host differ from mobile traffic.
 - Card photos are downloaded directly from Tabelog image hosts. The final media
   step embeds raster bytes in the host's HTML, so image display does not
   require a second source request. No image proxy is used and no booking data

@@ -48,15 +48,18 @@ def prewarm_lists(catalog, query):
 
 def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, ayce, on_primary=None, instead=None):
     """`instead(error)` says whether other sources can answer when the requested list fails."""
+    # An unrestricted Muse request already has its area sample. No cuisine probes.
+    broad = (getattr(args, "muse_once", False) and not query.genre and not query.dish
+             and ayce == "any" and not plan.menu_required)
     enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
-               and query.genre and query.area and not query.keyword and plan.output_count == args.limit)
+               and (query.genre or broad) and query.area and not query.keyword and plan.output_count == args.limit)
     scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
     if not scope:
         rows, history = discover_pages(catalog, query, plan, strict_rows,
                                        require_menu_filter=ayce != "any", buffer_rows=buffer_rows)
         return rows, history, None, [], None
 
-    intent, searches = _other_lists(query, scope)
+    intent, searches = (FoodIntent("any", {}, {}, {}), []) if broad else _other_lists(query, scope)
     # Read all lists together. The others end while detail pages are still loading, so
     # waiting for them costs little, and only they hold alternatives and unclear labels.
     local, failures = [], []
@@ -77,7 +80,7 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
             if not (instead and instead(error)):
                 raise
             rows, history = [], [{"page": 1, "received": 0, "stop_reason": "failed"}]
-        if on_primary:
+        if on_primary and not broad:
             on_primary(intent, rows)
         for label, future in futures:
             try:
