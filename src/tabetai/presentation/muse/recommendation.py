@@ -308,13 +308,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _dishes = (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
     def _dish_rows(items):
-        return "".join(
-            f'<div style="display:flex;justify-content:space-between;gap:8px;'
-            f'padding:8px 12px;border-radius:12px;background:var(--c-soft);'
-            f'font-size:13px"><span style="font-weight:700">{_esc(x["name"])}</span>'
-            f'<span style="color:var(--c-muted);font-size:11px;white-space:nowrap">'
-            f'{"★" * x.get("strength", 1)} ({x.get("mentions", 1)})</span></div>'
-            for x in items)
+        return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(
+            f'<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;'
+            f'border-radius:999px;background:var(--c-soft);font-size:13px;font-weight:700">'
+            f'{_esc(x["name"])}'
+            f'<span style="color:var(--c-muted);font-size:11px;font-weight:600">'
+            f'{x.get("mentions", 1)} 篇提到</span></span>'
+            for x in items) + '</div>')
     _dish_html = ""
     for _title_key, _items in (
             ("recommended_drinks", [x for x in _dishes if any(w in x["name"] for w in _drink_words)]),
