@@ -42,6 +42,32 @@ def budget_midpoint(b):
         return None
     return round((min(nums) + max(nums)) / 2) if len(nums) > 1 else nums[0]
 
+def smoking_status(info=None, r=None):
+    """'non' / 'separated' / 'allowed' / None from the shop's smoking
+    field and remarks. Never guess from absence."""
+    info, r = info or {}, r or {}
+    text = " ".join(str(x) for x in (info.get("non_smoking"), info.get("remarks"),
+                                     r.get("non_smoking")) if x)
+    if re.search(r"分煙|分烟|吸煙區|吸烟区|喫煙スペース|smoking area", text, re.I):
+        return "separated"
+    if re.search(r"喫煙可|吸煙可|可吸煙|可以吸煙|吸烟可|可吸烟|smoking allowed", text, re.I):
+        return "allowed"
+    if re.search(r"全席禁煙|全面禁煙|全店禁煙|全店禁菸|禁煙|禁菸|禁烟|non-?smoking|no smoking", text, re.I):
+        return "non"
+    return None
+
+
+def is_basement(address):
+    """Basement floor from an address: B1F, Ｂ２Ｆ, 地下1階."""
+    return bool(re.search(r"[BＢ]\s*\d+\s*[FＦ階]|地下\s*\d+\s*[階FＦ]", address or ""))
+
+def seat_count(info=None, r=None):
+    """Total seats from the shop's seats field (e.g. 8席, 席数 20)."""
+    info, r = info or {}, r or {}
+    text = " ".join(str(x) for x in (info.get("seats"), r.get("seats")) if x)
+    nums = [int(n) for n in re.findall(r"(\d+)\s*(?:席|seats?)", text, re.I)]
+    return sum(nums) if len(nums) > 1 else (nums[0] if nums else None)
+
 
 def filter_budget_range(rows: list[dict], *, budget_min: int | None = None,
                         budget_max: int | None = None, meal: str | None = None) -> list[dict]:

@@ -4,7 +4,7 @@ import re
 
 from tabetai.domain.awards import held, points
 from tabetai.domain.labels import traditional
-from tabetai.domain.values import budget_low
+from tabetai.domain.values import budget_low, is_basement, seat_count, smoking_status
 from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _ayce_info, plan_fit
 
 
@@ -271,7 +271,19 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
 
 def _score(r, args, price=None, ctx=None, info=None):
     parts = _score_parts(r, args, price, ctx, info)
-    return round(100 * sum(SCORE_WEIGHTS[k] * parts[k] for k in SCORE_WEIGHTS), 1)
+    score = 100 * sum(SCORE_WEIGHTS[k] * parts[k] for k in SCORE_WEIGHTS)
+    # Ambience deductions (Wayne): smoking allowed -3, separated -1.5,
+    # basement floor -2. Unknown smoking status deducts nothing.
+    status = smoking_status(info, r)
+    score -= {"allowed": 3.0, "separated": 1.5}.get(status, 0.0)
+    if is_basement((info or {}).get("address") or r.get("address")):
+        score -= 2.0
+    seats = seat_count(info, r)  # few seats: harder to get in
+    if seats is not None and seats <= 10:
+        score -= 2.0
+    elif seats is not None and seats <= 20:
+        score -= 1.0
+    return round(score, 1)
 
 
 _DRINK_ONLY_WORDS = ("飲み放題", "暢飲", "喝到飽", "ドリンクバー", "drink bar")

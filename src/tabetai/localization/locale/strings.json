@@ -169,7 +169,12 @@
       "stat_reviews": "評論",
       "stat_walk": "車站步行",
       "stat_avg": "平均消費",
-      "verdict": "結論"
+      "verdict": "結論",
+      "smoking_non": "全店禁菸",
+      "smoking_allowed": "可吸菸",
+      "smoking_separated": "吸菸分區",
+      "basement": "地下室",
+      "few_seats": "座位少"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -340,7 +345,12 @@
       "stat_reviews": "Reviews",
       "stat_walk": "Station walk",
       "stat_avg": "Avg. spend",
-      "verdict": "Verdict"
+      "verdict": "Verdict",
+      "smoking_non": "Non-smoking",
+      "smoking_allowed": "Smoking allowed",
+      "smoking_separated": "Smoking area",
+      "basement": "Basement",
+      "few_seats": "Few seats"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -511,7 +521,12 @@
       "stat_reviews": "口コミ",
       "stat_walk": "駅から徒歩",
       "stat_avg": "平均予算",
-      "verdict": "結論"
+      "verdict": "結論",
+      "smoking_non": "全席禁煙",
+      "smoking_allowed": "喫煙可",
+      "smoking_separated": "分煙",
+      "basement": "地下",
+      "few_seats": "席数少"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -682,7 +697,12 @@
       "stat_reviews": "리뷰",
       "stat_walk": "역에서 도보",
       "stat_avg": "평균 소비",
-      "verdict": "결론"
+      "verdict": "결론",
+      "smoking_non": "금연",
+      "smoking_allowed": "흡연 가능",
+      "smoking_separated": "흡연 구역",
+      "basement": "지하",
+      "few_seats": "좌석 적음"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -853,7 +873,12 @@
       "stat_reviews": "评论",
       "stat_walk": "车站步行",
       "stat_avg": "平均消费",
-      "verdict": "结论"
+      "verdict": "结论",
+      "smoking_non": "全店禁烟",
+      "smoking_allowed": "可吸烟",
+      "smoking_separated": "吸烟分区",
+      "basement": "地下室",
+      "few_seats": "座位少"
     }
   },
   "WEEKDAYS": {

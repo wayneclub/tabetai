@@ -353,16 +353,24 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                        for a in (r.get("awards") or [])[:2]]
         ordered = honours + ([marks] if marks else [])
         if cp_pill and not cp_is_caution: ordered.append(cp_pill)
+        if r.get("smoking") == "non":
+            ordered.append(pill(_t(args, "smoking_non"), "veg", "leaf"))
+        elif r.get("smoking") in ("allowed", "separated"):
+            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "camera"))
+        if r.get("basement"):
+            ordered.append(pill(_t(args, "basement"), "caution", "pin"))
+        if r.get("seats") is not None and r["seats"] <= 20:
+            ordered.append(pill(f'{_t(args, "few_seats")} · {r["seats"]}', "caution", "pin"))
         ordered += feature
         if cp_pill and cp_is_caution: ordered.append(cp_pill)
         ordered += caution
         if warn: ordered.append(warn)
-        if len(ordered) > 4:  # warning always kept, middle trimmed
-            ordered = ordered[:3] + ordered[-1:]
+        if len(ordered) > 5:  # warning always kept, middle trimmed
+            ordered = ordered[:4] + ordered[-1:]
         if r.get("regional_dish"):
             ordered.insert(len(honours), pill(food_alternative_label(args, r)))
-            if len(ordered) > 4:
-                ordered = ordered[:3] + ordered[-1:]
+            if len(ordered) > 5:
+                ordered = ordered[:4] + ordered[-1:]
         tags = "".join(ordered)
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
