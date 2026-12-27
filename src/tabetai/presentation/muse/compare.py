@@ -82,7 +82,7 @@ def _honour_pill(args, h, pill):
     if kind == "michelin":
         stars = {"three_stars": " ★★★", "two_stars": " ★★", "one_star": " ★"}.get(name)
         text = f"Michelin{stars}" if stars else (
-            "Bib Gourmand" if name == "bib_gourmand" else "Michelin Selected")
+            "Bib Gourmand" if name == "bib_gourmand" else _t(args, "michelin_selected"))
         return pill(text, "michelin", "michelin")  # one Michelin style, stars in the text
     if kind == "best_bars":
         text = (_t(args, f"best_bars_{name}", rank=h["rank"]) if h.get("rank")

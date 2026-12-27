@@ -62,7 +62,7 @@
       "plan_unlisted": "推薦方案未標示{food}，訂位時請確認",
       "avoid_present": "含{food}，訂位時確認替代",
       "service_charge": "服務費",
-      "seat_charge": "席料",
+      "seat_charge": "席位費",
       "otoshi": "小菜費",
       "per_person": "/人",
       "svc_none": "無",
@@ -186,7 +186,8 @@
       "recommended_dishes_title": "推薦菜單",
       "recommended_drinks": "推薦酒",
       "recommended_food": "推薦菜",
-      "official_menu_title": "官方菜單"
+      "official_menu_title": "官方菜單",
+      "michelin_selected": "米其林精選"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -250,7 +251,7 @@
       "plan_unlisted": "No {food} listed in this plan, confirm at booking",
       "avoid_present": "Contains {food}, confirm alternatives at booking",
       "service_charge": "Service charge",
-      "seat_charge": "Cover charge",
+      "seat_charge": "Seat charge",
       "otoshi": "Otoshi",
       "per_person": "/person",
       "svc_none": "None",
@@ -374,7 +375,8 @@
       "recommended_dishes_title": "Recommended",
       "recommended_drinks": "Recommended drinks",
       "recommended_food": "Recommended dishes",
-      "official_menu_title": "Official menu"
+      "official_menu_title": "Official menu",
+      "michelin_selected": "Michelin Selected"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -562,7 +564,8 @@
       "recommended_dishes_title": "おすすめ",
       "recommended_drinks": "おすすめドリンク",
       "recommended_food": "おすすめ料理",
-      "official_menu_title": "公式メニュー"
+      "official_menu_title": "公式メニュー",
+      "michelin_selected": "ミシュラン セレクテッド"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -626,7 +629,7 @@
       "plan_unlisted": "추천 메뉴에 {food} 표기 없음, 예약 시 확인",
       "avoid_present": "{food} 포함, 예약 시 대체 메뉴 확인",
       "service_charge": "서비스료",
-      "seat_charge": "자리료",
+      "seat_charge": "좌석료",
       "otoshi": "오토시",
       "per_person": "/인",
       "svc_none": "없음",
@@ -750,7 +753,8 @@
       "recommended_dishes_title": "추천 메뉴",
       "recommended_drinks": "추천 음료",
       "recommended_food": "추천 요리",
-      "official_menu_title": "공식 메뉴"
+      "official_menu_title": "공식 메뉴",
+      "michelin_selected": "미쉐린 셀렉티드"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -814,7 +818,7 @@
       "plan_unlisted": "推荐方案未标示{food}，预订时请确认",
       "avoid_present": "含{food}，预订时确认替代",
       "service_charge": "服务费",
-      "seat_charge": "席料",
+      "seat_charge": "席位费",
       "otoshi": "小菜费",
       "per_person": "/人",
       "svc_none": "无",
@@ -938,7 +942,8 @@
       "recommended_dishes_title": "推荐菜单",
       "recommended_drinks": "推荐酒",
       "recommended_food": "推荐菜",
-      "official_menu_title": "官方菜单"
+      "official_menu_title": "官方菜单",
+      "michelin_selected": "米其林入选"
     }
   },
   "WEEKDAYS": {
