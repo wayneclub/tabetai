@@ -314,6 +314,31 @@ may read a fresh code from the user's connected email and fill it in.
   `favorite compare --out-dir <dir> --lang <lang>`, shown like other cards.
 - Remove with `favorite remove --index <n>`. A name that matches several is refused.
 - Favorites are snapshots. Check `detail` and `vacancy` again before booking one.
+- Taste profile: `favorite profile` only after the user agrees Tabi may learn
+  from favorites. It returns cuisine/area/price-band/tag counts from code;
+  use it to sharpen recommendations, local only.
+- Nearby favorites: get device coordinates once, run
+  `favorite nearby --lat <lat> --lng <lng> --within-km 1`, then discard the
+  coordinates. Report distance from code, never estimate it.
+- Share: `favorite share` (names/links/Maps links) or
+  `favorite export-kml --out <file>` for Google My Maps import.
+- Save into Google Maps list (phone-simple, batch HTTP inside the browser):
+  1. Confirm target list name. Run `favorite maps`; use its `save_plan`.
+  2. Open Google Maps in the built-in browser signed in as the user. Save one
+     place through the UI into the target list while capturing that single
+     `entitylist/createitem` request URL as the session template.
+  3. For each remaining place, resolve its Maps feature id (`0x...:0x...`
+     from its place URL) and coordinates; build its createitem URL by changing
+     only coordinates, feature-id decimal pair and name
+     (`tabetai.domain.favorites.createitem_url` is the reference logic).
+     Keep list id and session tail untouched.
+  4. Fetch those URLs serially from inside the signed-in Maps tab with
+     credentials included, ~60-100 ms apart. HTTP 200 with the XSSI prefix is
+     success; on 400, re-harvest the template once, then fall back to UI
+     saving or KML and say which places failed.
+  5. Verify names/count in the target list before reporting success.
+  Never log, save, send or reuse the template/session tail outside that tab,
+  and never extract Google cookies for an external pure-HTTP client.
 
 ## Special cases
 
