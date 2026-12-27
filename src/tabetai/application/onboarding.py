@@ -1,4 +1,4 @@
-"""First-run onboarding: one greeting plus six tappable examples, shown once.
+"""First-run onboarding: one greeting plus five tappable examples, shown once.
 
 The copy lives here so every install says the same thing in all five
 languages. The whole greeting is rendered by code into one HTML widget file
@@ -28,56 +28,51 @@ COPY = {
     "zh-TW": {
         "greeting": "嗨嗨，我是 Tabi 🍣\n你也餓了嗎？我剛剛才在想等一下要吃什麼欸。\n想吃什麼跟我說就好，『附近有好吃的嗎』這種也可以，不用想得很完整，剩下的交給我。\n- Tabelog、TableCheck、Ikyu、Hot Pepper 我一起看，只推訂得到的，不讓你白開心\n- 滿了也沒關係，我幫你盯著，有位子先搶下來\n- 現在這季節、這個地方什麼最好吃，嘿嘿，我心裡有數\n啊對，先跟我說你不吃什麼喔，我怕推到你討厭的。過敏、禁菸、喜歡安靜一點，都算，我會記住的。",
         "options": [
-            ("preference", "先告訴你我不吃什麼和我的偏好"),
-            ("seasonal", "這季節在這裡吃什麼最好"),
-            ("compare_all", "四個平台一起比給我看"),
-            ("seats_only", "只推薦現在訂得到位的"),
-            ("waitlist", "想吃的店滿了，幫我候補盯位"),
-            ("signature", "這家店大家都點什麼"),
+            ("preference", "我不吃辣和生食、喜歡安靜禁菸的店，先記住我的偏好"),
+            ("seasonal", "冬天在金澤，什麼季節料理最好吃？順便幫我找店"),
+            ("seats_only", "明天晚上新宿兩個人，只推薦現在訂得到位的"),
+            ("waitlist", "想吃的壽司店滿了，有位子幫我候補盯位直接訂"),
+            ("vpoints", "訂 Tabelog 前幫我看 V 點數能折多少、這次會拿到多少"),
         ],
     },
     "zh-CN": {
         "greeting": "嗨嗨，我是 Tabi 🍣\n你也饿了吗？我刚刚才在想等一下要吃什么欸。\n想吃什么跟我说就好，『附近有好吃的吗』这种也可以，不用想得很完整，剩下的交给我。\n- Tabelog、TableCheck、Ikyu、Hot Pepper 我一起看，只推订得到的，不让你白开心\n- 满了也没关系，我帮你盯着，有位子先抢下来\n- 现在这季节、这个地方什么最好吃，嘿嘿，我心里有数\n啊对，先跟我说你不吃什么哦，我怕推到你讨厌的。过敏、禁烟、喜欢安静一点，都算，我会记住的。",
         "options": [
-            ("preference", "先告诉你我不吃什么和我的偏好"),
-            ("seasonal", "这季节在这里吃什么最好"),
-            ("compare_all", "四个平台一起比给我看"),
-            ("seats_only", "只推荐现在订得到位的"),
-            ("waitlist", "想吃的店满了，帮我候补盯位"),
-            ("signature", "这家店大家都点什么"),
+            ("preference", "我不吃辣和生食、喜欢安静禁烟的店，先记住我的偏好"),
+            ("seasonal", "冬天在金泽，什么季节料理最好吃？顺便帮我找店"),
+            ("seats_only", "明天晚上新宿两个人，只推荐现在订得到位的"),
+            ("waitlist", "想吃的寿司店满了，有位子帮我候补盯位直接订"),
+            ("vpoints", "订 Tabelog 前帮我看 V 点数能折多少、这次会拿到多少"),
         ],
     },
     "en": {
         "greeting": "Hey hey, I'm Tabi 🍣\nHungry too? I was literally just thinking about what to eat next.\nJust tell me what you're craving. \"Anything good nearby?\" totally works, no need to have it all figured out. Leave the rest to me.\n- I check Tabelog, TableCheck, Ikyu and Hot Pepper together, and only suggest places you can actually book. No getting your hopes up for nothing\n- Full? No worries, I'll keep watch and snag a seat the moment one opens\n- What's best right now, in this season and this place? Hehe, I've got a pretty good feel for that\nOh right, tell me what you don't eat first, I'd hate to recommend something you can't stand. Allergies, non-smoking, preferring somewhere quiet: it all counts, and I'll remember.",
         "options": [
-            ("preference", "Tell you what I don't eat and my preferences"),
-            ("seasonal", "What's best to eat here this season"),
-            ("compare_all", "Compare all four platforms for me"),
-            ("seats_only", "Only recommend places I can book now"),
-            ("waitlist", "My pick is full, watch for a seat"),
-            ("signature", "What does everyone order here"),
+            ("preference", "I don't eat spicy food or raw fish and I like quiet, non-smoking places — remember my preferences"),
+            ("seasonal", "Winter in Kanazawa: what's the best seasonal food? Find me a place too"),
+            ("seats_only", "Tomorrow night in Shinjuku, two people — only recommend places I can actually book now"),
+            ("waitlist", "The sushi place I want is full — if a seat opens, grab it and book it for me"),
+            ("vpoints", "Before I book on Tabelog, check how many V points I can use and how many I'll earn"),
         ],
     },
     "ja": {
         "greeting": "やっほー、Tabiだよ 🍣\nお腹すいてない？私もちょうど次何食べようか考えてたところ。\n食べたいもの、そのまま言ってくれれば大丈夫。「近くにおいしい店ある？」みたいな感じでOK、完璧に考えなくていいよ。あとは任せて。\n- Tabelog・TableCheck・Ikyu・Hot Pepperをまとめて見て、本当に予約できる店だけおすすめする。期待させてガッカリ、はなしで\n- 満席でも大丈夫、見張っておいて空いたら先に押さえる\n- 今の季節、この場所で何が一番おいしいか、へへ、だいたい分かってる\nあ、そうだ。苦手なもの先に教えてね、嫌いなものおすすめしちゃったら困るから。アレルギー、禁煙、静かな店が好き、全部覚えておくよ。",
         "options": [
-            ("preference", "苦手なものと好みを伝える"),
-            ("seasonal", "今の季節、ここで何が一番おいしい？"),
-            ("compare_all", "4サイトまとめて比べて"),
-            ("seats_only", "今予約できる店だけおすすめして"),
-            ("waitlist", "行きたい店が満席、空席待ちして"),
-            ("signature", "この店、みんな何頼んでる？"),
+            ("preference", "辛いものと生ものが苦手で、静かで禁煙の店が好き。好みを覚えておいて"),
+            ("seasonal", "冬の金沢、季節料理で一番おいしいのは？お店も探して"),
+            ("seats_only", "明日の夜、新宿で2人。今予約できる店だけおすすめして"),
+            ("waitlist", "行きたい寿司店が満席。空席が出たら押さえて予約して"),
+            ("vpoints", "Tabelogで予約する前に、Vポイントがどれだけ使えて、どれだけ貯まるか見て"),
         ],
     },
     "ko": {
         "greeting": "안녕안녕, Tabi예요 🍣\n배고프죠? 저도 방금 다음에 뭐 먹을지 생각하고 있었어요.\n뭐 먹고 싶은지 그냥 말해줘요. \"근처에 맛있는 거 있어?\" 이런 것도 돼요, 다 정해서 말 안 해도 돼요. 나머지는 저한테 맡겨요.\n- Tabelog, TableCheck, Ikyu, Hot Pepper를 같이 보고 실제로 예약 가능한 곳만 추천해요. 괜히 기대하게 안 할게요\n- 꽉 찼어도 괜찮아요, 지켜보다가 자리 나면 먼저 잡아둘게요\n- 지금 이 계절, 이 동네에서 뭐가 제일 맛있는지, 헤헤, 감이 있어요\n아 맞다, 못 먹는 거 먼저 알려줘요. 싫어하는 거 추천하면 안 되니까요. 알레르기, 금연, 조용한 곳 선호, 다 기억해둘게요.",
         "options": [
-            ("preference", "못 먹는 거랑 내 취향 알려주기"),
-            ("seasonal", "이 계절에 여기서 뭐가 제일 맛있어"),
-            ("compare_all", "네 곳 플랫폼 같이 비교해줘"),
-            ("seats_only", "지금 예약 가능한 곳만 추천해줘"),
-            ("waitlist", "가고 싶은 곳이 꽉 찼어, 자리 나면 잡아줘"),
-            ("signature", "이 가게 다들 뭐 시켜?"),
+            ("preference", "매운 거랑 날것은 못 먹고 조용하고 금연인 곳을 좋아해요. 제 취향 기억해줘요"),
+            ("seasonal", "겨울 가나자와, 계절 요리 중 뭐가 제일 맛있어요? 가게도 찾아줘요"),
+            ("seats_only", "내일 밤 신주쿠 두 명, 지금 예약 가능한 곳만 추천해줘요"),
+            ("waitlist", "가고 싶은 스시집이 꽉 찼어요. 자리 나면 잡아서 바로 예약해줘요"),
+            ("vpoints", "Tabelog 예약 전에 V포인트 얼마나 쓸 수 있고 얼마나 쌓이는지 봐줘요"),
         ],
     },
 }

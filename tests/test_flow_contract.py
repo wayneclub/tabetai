@@ -147,8 +147,13 @@ class FlowContractTest(unittest.TestCase):
     def test_first_run_guide_contract(self):
         skill = " ".join(self.muse_skill.split())
         for marker in ("## First run", "onboarding check", "onboarding seen",
-                       "先告訴你我不吃什麼和我的偏好", "這季節在這裡吃什麼最好", "四個平台一起比給我看", "只推薦現在訂得到位的", "想吃的店滿了，幫我候補盯位",
-                       "這家店大家都點什麼", "skip the guide",
+                       "我不吃辣和生食、喜歡安靜禁菸的店，先記住我的偏好",
+                       "冬天在金澤，什麼季節料理最好吃？順便幫我找店",
+                       "明天晚上新宿兩個人，只推薦現在訂得到位的",
+                       "想吃的壽司店滿了，有位子幫我候補盯位直接訂",
+                       "訂 Tabelog 前幫我看 V 點數能折多少、這次會拿到多少",
+                       "V points are Tabelog-only", "example scenario",
+                       "Never save the", "skip the guide",
                        "greeting_widget", "widget.create_html_file_widget",
                        "whole greeting", "one widget",
                        "Never split the greeting",

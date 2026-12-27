@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.application.onboarding import COPY, onboarding
 
-INTENTS = ["preference", "seasonal", "compare_all", "seats_only", "waitlist", "signature"]
+INTENTS = ["preference", "seasonal", "seats_only", "waitlist", "vpoints"]
 
 
 def run(directory, cmd, lang="zh-TW"):
@@ -48,6 +48,8 @@ class OnboardingTest(unittest.TestCase):
         for lang, copy in COPY.items():
             self.assertEqual([i for i, _ in copy["options"]], INTENTS, lang)
             self.assertTrue(all(label.strip() for _, label in copy["options"]), lang)
+            vpoints = dict(copy["options"])["vpoints"]
+            self.assertIn("Tabelog", vpoints, lang)  # V points are Tabelog-only, label says so
             self.assertIn("Tabi", copy["greeting"], lang)
             for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
                 self.assertIn(name, copy["greeting"], f"{lang}: {name}")
