@@ -324,7 +324,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              # the budget figure moves to the meta line as an
                              # approximate budget instead of sitting alone in
                              # an otherwise empty Recommended box.
-                             _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
+                             None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
                              (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
                              None] if b]
@@ -334,7 +334,9 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if not _walk_min:
         _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
         _walk_min = int(_m.group(1)) if _m else None
-    _avg = r.get("avg_price_jpy")
+    from tabetai.domain.values import budget_midpoint
+    _range_raw = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
+    _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
     def _stat(label, val, sub=None):
         return (f'<div style="text-align:center;padding:6px 2px;border-radius:8px;'
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
@@ -342,7 +344,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
                 + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
-    _range = str(r["budget_range"]).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if r.get("budget_range") else None
+    _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
