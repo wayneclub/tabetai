@@ -22,7 +22,7 @@ EXISTING_DATA = (
 # intent -> what the label starts; SKILL.md owns the follow-up question.
 COPY = {
     "zh-TW": {
-        "greeting": "嗨，我是 Tabi。\n肚子餓了嗎？想吃什麼、在哪裡，跟我說一聲就好。\n我會同時幫你看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的訂得到的；滿了也能幫你盯位子，有空位就先訂下來。哪裡現在什麼最好吃、什麼是當季的，我也知道喔。\n對了，你有什麼不吃的嗎？過敏、禁菸、喜歡安靜一點還是熱鬧一點，都可以先告訴我，我會記住，下次不用再說。",
+        "greeting": "嗨，我是 Tabi。\n肚子餓了嗎？想吃什麼、在哪裡，跟我說一聲就好。\n我能幫你的：\n- 同時看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的訂得到的\n- 滿了幫你候補盯位，有空位就先訂下來\n- 知道哪裡現在什麼最好吃、什麼是當季的\n- 記住你的偏好：不吃什麼、過敏、禁菸、喜歡安靜還是熱鬧，下次不用再說\n點一個試試，或直接打字像『新宿燒肉，2個人，明天晚上』。",
         "options": [
             ("preference", "先告訴你我的偏好"),
             ("seasonal", "這季節吃什麼好"),
@@ -33,7 +33,7 @@ COPY = {
         ],
     },
     "zh-CN": {
-        "greeting": "嗨，我是 Tabi。\n肚子饿了吗？想吃什么、在哪里，跟我说一声就好。\n我会同时帮你看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的订得到的；满了也能帮你盯位子，有空位就先订下来。哪里现在什么最好吃、什么是当季的，我也知道哦。\n对了，你有什么不吃的吗？过敏、禁烟、喜欢安静一点还是热闹一点，都可以先告诉我，我会记住，下次不用再说。",
+        "greeting": "嗨，我是 Tabi。\n肚子饿了吗？想吃什么、在哪里，跟我说一声就好。\n我能帮你的：\n- 同时看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的订得到的\n- 满了帮你候补盯位，有空位就先订下来\n- 知道哪里现在什么最好吃、什么是当季的\n- 记住你的偏好：不吃什么、过敏、禁烟、喜欢安静还是热闹，下次不用再说\n点一个试试，或直接打字像『新宿烧肉，2个人，明天晚上』。",
         "options": [
             ("preference", "先告诉你我的偏好"),
             ("seasonal", "这季节吃什么好"),
@@ -44,7 +44,7 @@ COPY = {
         ],
     },
     "en": {
-        "greeting": "Hi, I'm Tabi.\nHungry? Tell me what you're craving and where, that's all I need.\nI'll check Tabelog, TableCheck, Ikyu and Hot Pepper all at once and only pick places you can actually get into. If your pick is full, I'll watch for a seat and grab it when one opens. I also know what's best where, and what's in season right now.\nOh, and anything you don't eat? Allergies, non-smoking, quiet or lively: tell me once and I'll remember, so you never have to repeat yourself.",
+        "greeting": "Hi, I'm Tabi.\nHungry? Tell me what you're craving and where, that's all I need.\nHere's what I can do:\n- Check Tabelog, TableCheck, Ikyu and Hot Pepper all at once, and only pick places you can actually book\n- If your pick is full, watch for a seat and grab it when one opens\n- Know what's best where, and what's in season right now\n- Remember your preferences: what you don't eat, allergies, non-smoking, quiet or lively, so you never repeat yourself\nTap one to try, or type something like \"Shinjuku yakiniku, 2 people, tomorrow night.\"",
         "options": [
             ("preference", "Tell you my preferences"),
             ("seasonal", "What's good this season"),
@@ -55,7 +55,7 @@ COPY = {
         ],
     },
     "ja": {
-        "greeting": "やっほー、Tabiです。\nお腹すいてますか？食べたいものと場所を一言くれれば大丈夫。\nTabelog・TableCheck・Ikyu・Hot Pepperを同時にチェックして、本当に予約できる店だけ選びます。満席なら空席を見張って、出たら先に押さえます。今どこで何が一番おいしいか、旬のものも知ってますよ。\nあと、苦手なものはありますか？アレルギー、禁煙、静かな店か賑やかな店か、先に教えてくれれば覚えておくので、次から言わなくて大丈夫です。",
+        "greeting": "やっほー、Tabiです。\nお腹すいてますか？食べたいものと場所を一言くれれば大丈夫。\nできることは：\n- Tabelog・TableCheck・Ikyu・Hot Pepperを同時にチェックして、本当に予約できる店だけ選ぶ\n- 満席なら空席を見張って、出たら先に押さえる\n- 今どこで何が一番おいしいか、旬のものを知ってる\n- 好みを覚える：苦手なもの、アレルギー、禁煙、静かな店か賑やかな店か。次から言わなくて大丈夫\nタップして試すか、「新宿で焼肉、2人、明日の夜」みたいに打ってください。",
         "options": [
             ("preference", "好みを伝える"),
             ("seasonal", "今の季節のおすすめ"),
@@ -66,7 +66,7 @@ COPY = {
         ],
     },
     "ko": {
-        "greeting": "안녕, Tabi예요.\n배고프죠? 뭐 먹고 싶은지, 어디인지 한마디만 해주세요.\nTabelog, TableCheck, Ikyu, Hot Pepper를 한 번에 확인해서 실제로 예약 가능한 곳만 골라요. 자리가 꽉 찼으면 지켜보다가 빈자리 나면 먼저 잡아둘게요. 지금 어디서 뭐가 제일 맛있는지, 제철 음식이 뭔지도 알아요.\n그리고 못 먹는 거 있어요? 알레르기, 금연, 조용한 곳이 좋은지 시끌벅적한 곳이 좋은지 미리 알려주면 기억해둘게요. 다음엔 또 말 안 해도 돼요.",
+        "greeting": "안녕, Tabi예요.\n배고프죠? 뭐 먹고 싶은지, 어디인지 한마디만 해주세요.\n제가 할 수 있는 건요:\n- Tabelog, TableCheck, Ikyu, Hot Pepper를 한 번에 확인해서 실제로 예약 가능한 곳만 골라요\n- 자리가 꽉 찼으면 지켜보다가 빈자리 나면 먼저 잡아둘게요\n- 지금 어디서 뭐가 제일 맛있는지, 제철 음식이 뭔지 알아요\n- 취향을 기억해요: 못 먹는 것, 알레르기, 금연, 조용한 곳이 좋은지 시끌벅적한 곳이 좋은지. 다음엔 또 말 안 해도 돼요\n눌러서 해보거나 \"신주쿠 야키니쿠, 2명, 내일 밤\"처럼 입력해 보세요.",
         "options": [
             ("preference", "내 취향 알려주기"),
             ("seasonal", "이 계절엔 뭐가 맛있어"),
@@ -77,7 +77,6 @@ COPY = {
         ],
     },
 }
-
 
 def _seen(path):
     if os.path.exists(path):
