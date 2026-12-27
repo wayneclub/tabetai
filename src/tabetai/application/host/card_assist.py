@@ -37,6 +37,7 @@ def google_union_of(info):
                 "within_6m",
                 "within_6m_usable",
                 "browser_rescue_needed",
+                "script_counts",
                 "ordinary_option_count",
                 "subratings_avg",
                 "dish_mentions",

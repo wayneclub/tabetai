@@ -22,7 +22,9 @@ _PRAISED = [
     re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:受好評|大受好評|好評|人気|大人気)"),
 ]
 _STOP = ("氛圍", "氣氛", "服務", "店內", "這間", "這家", "世界", "冠軍", "調酒師",
-         "老字號", "隱藏", "正宗", "新鮮", "季節", "當季", "特別", "非常")
+         "老字號", "隱藏", "正宗", "新鮮", "季節", "當季", "特別", "非常",
+         "ここ", "そこ", "あそこ", "こちら", "これ", "それ", "あれ", "みんな",
+         "場所", "お店", "店内", "料理", "メニュー", "サービス", "値段", "価格", "コスパ")
 # Portion, spice, and option words that machine translation often flattens to
 # "普通" (looking like a lukewarm/negative verdict when it only names a size
 # or default option such as 普通盛り / 並盛り).
@@ -48,6 +50,7 @@ def count_disambiguated_ordinary(texts):
 
 def _clean(dish):
     dish = re.sub(r"(特別|非常|十分|很)$", "", dish.strip(" 、，。・"))
+    dish = re.sub(r"[がはもをのにで]$", "", dish)
     return dish
 
 

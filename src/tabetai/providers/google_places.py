@@ -30,9 +30,10 @@ REVIEW_SORTS = {"relevant": 1, "newest": 2, "highest": 3, "lowest": 4}
 # therefore reads 30-40 full-text reviews in about a second. The sample is
 # extreme sorts and language subsets, never a rating sample: rating
 # distribution comes from the histogram only.
-UNION_TARGET = 35
-UNION_MAX_CALLS = 10
+UNION_TARGET = 40
+UNION_MAX_CALLS = 12
 UNION_EXTRA_LANGS = ("zh-TW", "en", "ko", "ja", "es")
+UNION_EXTREME_EXTRA_LANGS = ("zh-TW", "en")
 _GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr"}
 _ASPECT_KEYS = {
     "GUIDED_DINING_FOOD_ASPECT": "food",
@@ -395,7 +396,13 @@ def reviews_union(
         raise ValueError("not a Google Maps feature id")
     batches = [
         [(sort, lang) for sort in ("relevant", "newest", "highest", "lowest")],
-        [("relevant", extra) for extra in extra_langs if extra != lang],
+        [("relevant", extra) for extra in extra_langs if extra != lang]
+        + [
+            (sort, extra)
+            for extra in UNION_EXTREME_EXTRA_LANGS
+            if extra != lang and extra in extra_langs
+            for sort in ("highest", "lowest")
+        ],
     ]
     seen, items, variants, calls = set(), [], [], 0
     for batch in batches:

@@ -326,6 +326,21 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
     }
 
 
+def _script_bucket(text):
+    """Coarse language/script guess from review text only (no PII or storage)."""
+    if not text:
+        return "none"
+    if re.search(r"[\u3040-\u30ff]", text):
+        return "ja"
+    if re.search(r"[\uac00-\ud7af]", text):
+        return "ko"
+    if re.search(r"[\u4e00-\u9fff]", text):
+        return "zh"
+    if re.search(r"[A-Za-z]", text):
+        return "latin"
+    return "other"
+
+
 def aggregate_union(items, *, today=None):
     """Aggregate signed-out union items into counts only; raw text never leaves.
 
@@ -340,6 +355,7 @@ def aggregate_union(items, *, today=None):
     buckets = {"1m": 0, "3m": 0, "6m": 0, "1y": 0, "older": 0, "unknown": 0}
     usable = within_6m = within_6m_usable = low_signal = 0
     original_text_count = translated_only_count = 0
+    script_counts = {}
     sub_sums = {key: 0 for key in SUBRATING_KEYS}
     sub_counts = {key: 0 for key in SUBRATING_KEYS}
     dish_texts = []
@@ -380,6 +396,8 @@ def aggregate_union(items, *, today=None):
         else:
             usable += 1
             dish_texts.append(text)
+            script = _script_bucket(text)
+            script_counts[script] = script_counts.get(script, 0) + 1
             if recent:
                 within_6m_usable += 1
         aspects = item.get("aspects") if isinstance(item.get("aspects"), dict) else {}
@@ -402,6 +420,7 @@ def aggregate_union(items, *, today=None):
         "within_6m": within_6m,
         "within_6m_usable": within_6m_usable,
         "browser_rescue_needed": within_6m_usable < 10,
+        **({"script_counts": script_counts} if script_counts else {}),
         **({"ordinary_option_count": ordinary_option_count} if ordinary_option_count else {}),
         **({"subratings_avg": subratings_avg} if subratings_avg else {}),
         **({"dish_mentions": (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10]}

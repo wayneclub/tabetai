@@ -243,6 +243,7 @@ class UnionAggregation(unittest.TestCase):
         from datetime import date
         from tabetai.domain.dishes import extract_dishes
         self.assertEqual([d["name"] for d in extract_dishes(["おすすめ：普通盛り、人気メニュー：塩ラーメン"])], ["塩ラーメン"])
+        self.assertEqual(extract_dishes(["ここが人気、それがおすすめ"]), [])
         items = [
             {"rating": 4, "published_at": "2026-12-10T00:00:00+00:00",
              "original_text": "架空ラーメンは普通盛りでも量が多く、麺は硬めにしてスープも濃厚だった。"},
@@ -253,6 +254,7 @@ class UnionAggregation(unittest.TestCase):
         self.assertEqual(out["ordinary_option_count"], 1)
         self.assertEqual(out["original_text_count"], 1)
         self.assertEqual(out["translated_only_count"], 1)
+        self.assertEqual(out["script_counts"], {"ja": 1, "latin": 1})
         self.assertNotIn("普通盛り", json.dumps(out.get("dish_mentions") or [], ensure_ascii=False))
 
     def test_google_facts_settle_union_only_for_selected_urls(self):
