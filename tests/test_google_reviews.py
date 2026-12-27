@@ -236,6 +236,118 @@ class UnionAggregation(unittest.TestCase):
         self.assertTrue(out["browser_rescue_needed"])
         self.assertNotIn("mean", json.dumps(out))
         self.assertEqual(out["subratings_avg"]["food"], {"avg": 3.5, "count": 2})
+        self.assertEqual(out["original_text_count"], 3)
+        self.assertEqual(out["translated_only_count"], 0)
+
+    def test_disambiguates_ordinary_portion_and_tracks_translated_only(self):
+        from datetime import date
+        from tabetai.domain.dishes import extract_dishes
+        self.assertEqual([d["name"] for d in extract_dishes(["おすすめ：普通盛り、人気メニュー：塩ラーメン"])], ["塩ラーメン"])
+        items = [
+            {"rating": 4, "published_at": "2026-12-10T00:00:00+00:00",
+             "original_text": "架空ラーメンは普通盛りでも量が多く、麺は硬めにしてスープも濃厚だった。"},
+            {"rating": 5, "published_at": "2026-12-08T00:00:00+00:00",
+             "text": "Translated only review about a counter bar with seasonal fruit cocktails and ice carving."},
+        ]
+        out = aggregate_union(items, today=date(2026, 12, 27))
+        self.assertEqual(out["ordinary_option_count"], 1)
+        self.assertEqual(out["original_text_count"], 1)
+        self.assertEqual(out["translated_only_count"], 1)
+        self.assertNotIn("普通盛り", json.dumps(out.get("dish_mentions") or [], ensure_ascii=False))
+
+    def test_google_facts_settle_union_only_for_selected_urls(self):
+        from tabetai.application.integration.google_facts import GoogleFacts
+        called = []
+
+        def fake_search(query, around=None):
+            return [{"name": "架空バー", "address": "架空市1-2-3", "telephone": "03-0000-0000",
+                     "lat": 35.67, "lng": 139.76, "feature": "0x1:0x2",
+                     "place_id": "p1", "url": "https://www.google.com/maps/search/?api=1&query=x",
+                     "rating": 4.4, "reviews": 100}]
+
+        def fake_union(feature):
+            called.append(feature)
+            return {
+                "rating": 4.4,
+                "reviews": 100,
+                "histogram": {"5": 60, "4": 25, "3": 10, "2": 3, "1": 2},
+                "union": {"calls": 8, "unique": 1, "target": 35, "rating_basis": "histogram_only"},
+                "items": [{"rating": 5, "published_at": "2026-12-01T00:00:00+00:00",
+                           "original_text": "架空バーの西瓜カクテルが印象的で氷も丁寧だった。",
+                           "aspects": {"atmosphere": 5}}],
+            }
+
+        facts = GoogleFacts(fake_search, lambda f: [], union=fake_union)
+        try:
+            row = {"name": "架空バー", "url": "https://example.invalid/bar"}
+            facts.start(row, {"address": "架空市1-2-3", "telephone": "03-0000-0000", "geo": {"lat": 35.67, "lng": 139.76}})
+            facts.settle([row["url"]], 2.0)
+            self.assertEqual(called, [])  # candidate phase never calls union
+            facts.settle_union([row["url"]], 2.0)
+            self.assertEqual(called, ["0x1:0x2"])
+            found = facts.of(row["url"])
+            self.assertIn("review_union", found)
+            self.assertFalse(found["review_union"]["raw_reviews_stored"])
+            self.assertTrue(found["review_union"]["aggregates"]["browser_rescue_needed"])
+            self.assertNotIn("印象的で", json.dumps(found, ensure_ascii=False))
+        finally:
+            facts.stop()
+
+    def test_text_request_and_task_include_tabelog_mentions_and_google_union(self):
+        from datetime import date
+        from tabetai.application.host.card_assist import text_request, text_task
+        from tabetai.domain.reviews import digest
+        notes = [
+            "カウンターで一人でも入りやすいし、券売機の操作も分かりやすかった。",
+            "平日の昼時に伺ったが回転が早く、提供までの待ち時間は短かった。",
+            "スープは透き通っていて塩角がなく、最後まで飽きずに飲める味だった。",
+            "チャーシューは低温調理で柔らかく、メンマの食感もアクセントになる。",
+            "麺は細麺ストレートで喉越しがよく、柚子の香りがふわっと広がる。",
+            "味玉の半熟具合がちょうどよく、海苔の風味もよく合っていた。",
+            "卓上の胡椒を途中で少し足すと、全体の輪郭がさらに引き締まる。",
+            "店員さんの挨拶が明るく、席の案内もとても丁寧で気持ちよかった。",
+            "女性客やカップルも多く、落ち着いた照明で清潔感のある店内だった。",
+            "駅出口から徒歩三分ほどで迷わず着けて、雨の日でも行きやすい。",
+            "並盛りでも満足感があり、次回は夜限定のつけ麺も試してみたい。",
+            "開店直後は空いていたが、帰る頃には外に数人の列ができていた。",
+        ]
+        items = [
+            {"visit": "2026/12", "rating": 4.0, "title": "看板",
+             "excerpt": f"塩ラーメンが看板メニュー。{note}"}
+            for note in notes
+        ]
+        samples, basis = digest(items, date(2026, 12, 27))
+        self.assertEqual(basis["mentions_of"], 12)
+        self.assertTrue(basis["mentions"])
+        row = {"name": "架空亭", "url": "https://example.invalid/1"}
+        info = {
+            "reviews_recent": samples,
+            "review_basis": basis,
+            "google": {
+                "rating": 4.5,
+                "histogram": {"5": 80, "4": 10, "3": 5, "2": 3, "1": 2},
+                "review_union": {
+                    "union": {"rating_basis": "histogram_only"},
+                    "aggregates": {
+                        "collected": 32,
+                        "usable_text_count": 28,
+                        "within_6m": 8,
+                        "within_6m_usable": 5,
+                        "browser_rescue_needed": True,
+                        "dish_mentions": [{"name": "西瓜調酒", "mentions": 11, "strength": 1, "score": 7.47}],
+                    },
+                },
+            },
+        }
+        req = text_request([(row, info, None)], [], "zh-TW")
+        place = req["summaries"]["1"]
+        self.assertEqual(place["basis"]["mentions_of"], 12)
+        self.assertEqual(place["google_union"]["usable_text_count"], 28)
+        self.assertTrue(place["google_union"]["browser_rescue_needed"])
+        task = text_task(req)
+        self.assertIn("google_union", task)
+        self.assertIn("mentions_of", task)
+        self.assertIn("普通盛り", task)
 
 
 class CliAndStrings(unittest.TestCase):

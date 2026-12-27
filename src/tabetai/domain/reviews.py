@@ -9,6 +9,8 @@ import unicodedata
 from math import ceil
 from statistics import mean, median
 
+from tabetai.domain.dishes import extract_dishes, fruit_signals
+
 RECENT, YEAR = 6, 12  # months
 ENOUGH = 10  # reviews within half a year that make older ones unnecessary
 SAMPLES, EXCERPT = 5, 160  # reviews passed on, and characters of each
@@ -112,12 +114,19 @@ def digest(items, today, main=None):
     ages = [x["age"] for x in window if x["age"] is not None]
     since = now - max(ages) if ages else None
     rated = [x for x in rated if _plain(x.get("excerpt"))]
+    mention_texts = [
+        f"{x.get('title') or ''} {x.get('excerpt') or ''}".strip()
+        for x in window
+        if (x.get("title") or x.get("excerpt"))
+    ]
+    mentions = (extract_dishes(mention_texts) + fruit_signals(mention_texts))[:10] if mention_texts else []
     basis = {"read": len(items), "used": len(window),
              "since": f"{since // 12}/{since % 12 + 1:02d}" if since is not None else None,
              **({"mean": round(mean(scores), 2)} if scores else {}),
              **({"sources": {name: {"used": len(rows), **_median(rows)} for name, rows in sources.items()}}
                 if len(sources) > 1 else _median(window)),
              **({"older_than_a_year": True} if ages and max(ages) >= YEAR else {}),
+             **({"mentions_of": len(mention_texts), "mentions": mentions} if mentions else {}),
              "dropped": {key: n for key, n in dropped.items() if n}}
     return _spread(rated or [x for x in window if _plain(x.get("excerpt"))]), {key: value for key, value in basis.items() if value not in (None, {})}
 

@@ -40,6 +40,7 @@ from .plan import Run
 
 
 GOOGLE_S = 2.0  # for Google's ratings and review lines, which started long before the cards
+GOOGLE_UNION_S = 6.0  # for signed-out review union on already-selected places
 
 
 @dataclass
@@ -216,6 +217,15 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             ]
         return info, gallery_status, avail7
 
+    if run.google:
+        selected_urls = [row["url"] for row, *_ in emitted]
+        run.google.settle(selected_urls, GOOGLE_S)
+        if hasattr(run.google, "settle_union"):
+            run.google.settle_union(selected_urls, GOOGLE_UNION_S)
+        emitted = [
+            (r, {**info, "google": found}, *rest) if (found := run.google.of(r["url"])) else (r, info, *rest)
+            for r, info, *rest in emitted
+        ]
     if assist:
         # Labels from late menus were never offered to the host. Show provider text.
         offered = [p for p in _pending if not combined or p["source"] in combined_reply.sources]
@@ -266,7 +276,6 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if selector:
         summary["timings_s"]["host_selection"] = round(selection_time, 3)
     if run.google:
-        run.google.settle([row["url"] for row, *_ in emitted], GOOGLE_S)
         for idx, (row, *_) in enumerate(emitted):
             if found := run.google.of(row["url"]):
                 info, *rest = prefetched[idx]

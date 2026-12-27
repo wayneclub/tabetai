@@ -11,7 +11,7 @@ import re
 from datetime import date, datetime
 from urllib.parse import urlparse
 
-from tabetai.domain.dishes import extract_dishes, fruit_signals
+from tabetai.domain.dishes import count_disambiguated_ordinary, extract_dishes, fruit_signals
 from tabetai.domain.reviews import SPECIFIC, _pairs, _plain, specific
 
 ALLOWED_HOSTS = ("www.google.com", "google.com", "maps.google.com")
@@ -339,6 +339,7 @@ def aggregate_union(items, *, today=None):
     seen_pairs, duplicates = [], 0
     buckets = {"1m": 0, "3m": 0, "6m": 0, "1y": 0, "older": 0, "unknown": 0}
     usable = within_6m = within_6m_usable = low_signal = 0
+    original_text_count = translated_only_count = 0
     sub_sums = {key: 0 for key in SUBRATING_KEYS}
     sub_counts = {key: 0 for key in SUBRATING_KEYS}
     dish_texts = []
@@ -346,7 +347,8 @@ def aggregate_union(items, *, today=None):
     for item in items or []:
         if not isinstance(item, dict):
             continue
-        text = _clean_text(item.get("original_text") or item.get("text"))
+        raw_original = _clean_text(item.get("original_text"))
+        text = raw_original or _clean_text(item.get("text"))
         pairs = _pairs(_plain(text))
         if pairs and any(other and len(pairs & other) >= 0.8 * max(len(pairs), len(other))
                          for other in seen_pairs):
@@ -355,6 +357,10 @@ def aggregate_union(items, *, today=None):
         if pairs:
             seen_pairs.append(pairs)
         collected += 1
+        if raw_original:
+            original_text_count += 1
+        elif item.get("text"):
+            translated_only_count += 1
         bucket = "unknown"
         published = item.get("published_at")
         if isinstance(published, str) and not item.get("published_at_relative"):
@@ -384,15 +390,19 @@ def aggregate_union(items, *, today=None):
         key: {"avg": round(sub_sums[key] / sub_counts[key], 2), "count": sub_counts[key]}
         for key in SUBRATING_KEYS if sub_counts[key] > 0
     }
+    ordinary_option_count = count_disambiguated_ordinary(dish_texts)
     return {
         "collected": collected,
         "duplicates_removed": duplicates,
         "usable_text_count": usable,
         "low_signal_count": low_signal,
+        "original_text_count": original_text_count,
+        "translated_only_count": translated_only_count,
         "recency_buckets": buckets,
         "within_6m": within_6m,
         "within_6m_usable": within_6m_usable,
         "browser_rescue_needed": within_6m_usable < 10,
+        **({"ordinary_option_count": ordinary_option_count} if ordinary_option_count else {}),
         **({"subratings_avg": subratings_avg} if subratings_avg else {}),
         **({"dish_mentions": (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10]}
            if dish_texts else {}),

@@ -14,7 +14,38 @@ from tabetai.localization.translate import collect_pending, lint_text, save_tran
 def basis_of(info):
     """What the review samples stand for, without the numbers only a developer needs."""
     found = info.get("review_basis") or {}
-    return {key: found[key] for key in ("used", "since", "median", "low", "sources", "older_than_a_year") if key in found}
+    return {
+        key: found[key]
+        for key in ("used", "since", "median", "low", "sources", "older_than_a_year", "mentions_of", "mentions")
+        if key in found
+    }
+
+
+def google_union_of(info):
+    """Compact counts-only Google union summary for host summary writing."""
+    google = info.get("google") or {}
+    union = google.get("review_union") or {}
+    agg = union.get("aggregates") or {}
+    if not agg:
+        return None
+    return {
+        **{
+            key: agg[key]
+            for key in (
+                "collected",
+                "usable_text_count",
+                "within_6m",
+                "within_6m_usable",
+                "browser_rescue_needed",
+                "ordinary_option_count",
+                "subratings_avg",
+                "dish_mentions",
+            )
+            if key in agg
+        },
+        **{key: google[key] for key in ("histogram", "topics") if key in google},
+        "rating_basis": (union.get("union") or {}).get("rating_basis") or "histogram_only",
+    }
 
 
 FACTS = {"charge": "service_charge_note", "payment": "payment_methods", "smoking": "non_smoking",
@@ -36,9 +67,12 @@ def text_request(emitted, pending, lang, first_rank=1, facts=False):
         samples = [[r.get("rating"), r.get("excerpt") or r.get("title"), *([r["source"]] if r.get("source") else [])]
                    for r in (info.get("reviews_recent") or [])[:5]
                    if r.get("excerpt") or r.get("title")]
-        if samples:
-            cards[str(rank)] = {"name": row["name"], "reviews": samples,
+        union = google_union_of(info)
+        if samples or union:
+            cards[str(rank)] = {"name": row["name"],
+                                **({"reviews": samples} if samples else {}),
                                 **({"basis": basis} if (basis := basis_of(info)) else {}),
+                                **({"google_union": union} if union else {}),
                                 **({"said": row["said"]} if row.get("said") else {}),
                                 **({"facts": stated} if facts and (stated := facts_of(info)) else {})}
     return {"lang": lang, "summaries": cards,
@@ -104,7 +138,9 @@ SUMMARY_STYLE = (
     "user decide: signature item, who it suits, price feel, booking reality. No rating or review count, the card shows "
     "them. No generic praise without a concrete detail (氛圍好, 值得一去), no decorative filler, no stacked statistics, "
     "no analyst tone. Smoking allowed is a drawback for most people and a plus for a user who wants to smoke. "
-    "Non-smoking is the reverse.")
+    "Non-smoking is the reverse. "
+    "Prefer original wording when disambiguating terms: never treat translated `普通` (often `普通盛り` / regular portion, "
+    "firmness or spice level) as a negative verdict.")
 TASK = ("Decide now from this file alone. No web search, no other files or tools, no written analysis. "
         + BEST_FIRST +
         "summaries: for each selected id that has reviews_sample, a short text in `lang`, "
@@ -130,6 +166,12 @@ BY_WISH = (
 TASK_GOOGLE = (
     " `google` is what Google Maps guests say, on its own scale. Never compare its score with `rating` or average them. "
     "Its few `lines` are picked by Google, not a sample: use them as one more voice. A missing `google` says nothing about a place.")
+TASK_GOOGLE_UNION = (
+    " `google_union` holds counts-only aggregates from a signed-out sort/language union (`collected`, `usable_text_count`, "
+    "`within_6m_usable`, `dish_mentions`, `subratings_avg`, `histogram`, `topics`). Never compute a mean rating from it; "
+    "use `histogram` for distribution. Weight repeated `dish_mentions` with their denominator (`usable_text_count` or "
+    "`collected`) over the 5 excerpts alone. When `browser_rescue_needed` is false, write the summary directly from these "
+    "aggregates; when true, recent coverage is thin (<10 usable within 6m) and only the signed-in browser envelope adds a recent window.")
 MENTIONS = 12  # places whose review lists are read for the words of a wish
 MENTIONS_S = 4.0
 TASK_SAID = (
@@ -139,7 +181,8 @@ TASK_SAID = (
 TASK_BASIS = (
     " Samples run from the middle score to the lowest, the highest and between. `reviews_basis` says how many recent "
     "visits they stand for and how many scored 3.0 or less. `sources` tells platforms apart: each has its own scale, so "
-    "compare a score only within its platform, and trust most what guests of several say. Write what most guests would "
+    "compare a score only within its platform, and trust most what guests of several say. When `mentions` and `mentions_of` "
+    "are present, use those mention counts over `mentions_of` reviews instead of relying only on the 5 excerpts. Write what most guests would "
     "agree with and one concrete "
     "detail. Add a drawback only if it could change the choice. Do not present one guest's word as everyone's.")
 TASK_FACTS = (
@@ -184,9 +227,16 @@ def in_reach(candidates, count, genre, read):
 
 
 def text_task(request):
-    """The task for text alone, which mentions facts only when the request holds some."""
+    """The task for text alone, which mentions facts/aggregates only when the request holds some."""
     stated = any("facts" in place for place in request["summaries"].values())
-    return TEXT_TASK + (TASK_FACTS if stated else "")
+    has_mentions = any("mentions" in (place.get("basis") or {}) for place in request["summaries"].values())
+    has_union = any("google_union" in place for place in request["summaries"].values())
+    return (
+        TEXT_TASK
+        + (TASK_BASIS if has_mentions else "")
+        + (TASK_GOOGLE_UNION if has_union else "")
+        + (TASK_FACTS if stated else "")
+    )
 
 
 def ask_for_text(exchange, name, answer, request):

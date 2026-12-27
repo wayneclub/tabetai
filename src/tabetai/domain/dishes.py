@@ -23,6 +23,27 @@ _PRAISED = [
 ]
 _STOP = ("氛圍", "氣氛", "服務", "店內", "這間", "這家", "世界", "冠軍", "調酒師",
          "老字號", "隱藏", "正宗", "新鮮", "季節", "當季", "特別", "非常")
+# Portion, spice, and option words that machine translation often flattens to
+# "普通" (looking like a lukewarm/negative verdict when it only names a size
+# or default option such as 普通盛り / 並盛り).
+_PORTION_TERMS = re.compile(
+    r"^(?:普通盛[り]?|並盛[り]?|大盛[り]?|特盛[り]?|小盛[り]?|"
+    r"普通サイズ|普通量|普通份|普通版|普通|一般|通常)$"
+)
+_DISAMBIG_CONTEXT = re.compile(
+    r"(?:普通|並|通常)\s*(?:盛[り]?|サイズ|量|份|碗|杯|皿|プレート|麺|硬さ|固さ|辛さ|濃さ|油|脂|甘さ|氷|冰|糖|辣|鹹|甜)"
+    r"|(?:麺|硬さ|固さ|辛さ|濃さ|油|脂|甘さ|氷|冰|糖|量|サイズ|份|辣度|甜度|冰塊|飯)\s*[はがをに：:\s]*(?:普通|並|通常)"
+)
+
+
+def is_neutral_option_term(text):
+    """True when a captured phrase is a portion/option word, not a dish or verdict."""
+    return bool(_PORTION_TERMS.match((text or "").strip(" 、，。・")))
+
+
+def count_disambiguated_ordinary(texts):
+    """Count occurrences of 普通/並 that refer to portion/option specs, not sentiment."""
+    return sum(1 for text in texts or [] if text and _DISAMBIG_CONTEXT.search(str(text)))
 
 
 def _clean(dish):
@@ -41,7 +62,7 @@ def extract_dishes(texts):
             for pat in patterns:
                 for m in pat.finditer(str(text)):
                     dish = _clean(m.group(1))
-                    if len(dish) < 2:
+                    if len(dish) < 2 or is_neutral_option_term(dish):
                         continue
                     if any(dish.startswith(s) and len(dish) <= len(s) + 2 for s in _STOP):
                         continue
