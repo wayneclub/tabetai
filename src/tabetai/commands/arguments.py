@@ -431,7 +431,7 @@ def add_output(sub):
     )
 
     fv = sub.add_parser(
-        "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/export-kml"
+        "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"
     )
     fv.add_argument("--file", help="favorites file path (default ~/workspace/tabetai-favorites.json)")
     fsub = fv.add_subparsers(dest="fav_cmd", required=True)
@@ -458,6 +458,11 @@ def add_output(sub):
     fn.add_argument("--within-km", type=float, default=1.0)
     fsub.add_parser("share")
     fsub.add_parser("maps")
+    fm = fsub.add_parser("maps-save", help="save favorites into a Google Maps list through the signed-in browser tab")
+    fm.add_argument("--list", required=True, help="exact name of the user's existing Google Maps list")
+    fm.add_argument("--index", type=int, action="append", help="favorite to save, repeatable (default: all)")
+    fm.add_argument("--result", help="answer of the last script: a file, or - for stdin")
+    fm.add_argument("--pick", action="append", metavar="INDEX=CHOICE", help="the place the user chose for an unsure one")
     fe = fsub.add_parser("export-kml")
     fe.add_argument("--out", required=True)
     fe.add_argument("--title", default="tabetai favorites")

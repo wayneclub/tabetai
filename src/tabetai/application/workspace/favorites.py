@@ -3,9 +3,10 @@
 import json
 import os
 
-from tabetai.domain.favorites import kml, maps_list_links, maps_save_plan, nearby, share_payload, taste_profile
+from tabetai.domain.favorites import kml, maps_list_links, nearby, share_payload, taste_profile
 from tabetai.storage.workspace import data_file, load_json, save_json
 
+from .maps_save import maps_save
 from .selection import _remove_unique
 
 FAV_DEFAULT = data_file("tabetai-favorites.json", "tabemasu-favorites.json")
@@ -83,7 +84,9 @@ def favorite(args, *, render_favorites):
     if args.fav_cmd == "share":
         return {"count": len(favs), "favorites": share_payload(favs)}
     if args.fav_cmd == "maps":
-        return {"count": len(favs), "links": maps_list_links(favs), "save_plan": maps_save_plan(favs)}
+        return {"count": len(favs), "links": maps_list_links(favs)}
+    if args.fav_cmd == "maps-save":
+        return maps_save(args, favs)
     if args.fav_cmd == "export-kml":
         parent = os.path.dirname(os.path.abspath(args.out))
         os.makedirs(parent, exist_ok=True)
@@ -106,4 +109,4 @@ def favorite(args, *, render_favorites):
                 for x in favs
             ],
         }
-    raise ValueError("favorite needs add/list/remove/compare/profile/nearby/share/maps/export-kml")
+    raise ValueError("favorite needs add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml")

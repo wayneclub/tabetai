@@ -20,6 +20,7 @@
 - [TableCheck integration](integrations/tablecheck.md): current adapter and original handoff plan.
 - [OpenTable integration](integrations/opentable.md): host-mediated booking channel through Muse's built-in connector; verified check and implementation seam.
 - [Official-site booking](integrations/official-site-booking.md): seats on the restaurant's own booking page when the platforms are full.
+- [Google Maps favorites](integrations/google-maps-favorites.md): batch save into a named list from the signed-in tab, and what is verified.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.

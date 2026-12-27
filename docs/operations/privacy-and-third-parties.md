@@ -29,6 +29,8 @@ Third parties:
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
 - Google Maps links send the restaurant to Google only when the user taps them.
+- `favorite maps-save` runs in the user's signed-in Google Maps tab, once the user names a list. It sends
+  the name, address and phone of the chosen favorites to Google, and saves only after a yes. Session values stay in that tab.
 - Muse handles personal calendars. Tabetai creates no events and stores no device calendar identifiers in new records.
 
 ## Food preferences and visit history

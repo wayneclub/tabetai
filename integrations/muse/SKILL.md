@@ -115,22 +115,24 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-Write each summary like a friend who has been there, two to three
-lines on the card (about 60–90 CJK characters, never under two lines),
-never a spec sheet. Lead with the place's character and what
-makes it itself （文豪常去的老店、藏在地下室的八席小吧、世界冠軍親自搖酒）,
-weave in the actual dish/drink/fruit diners praise （西瓜調酒、草莓調酒 —
-never just 當季水果調酒 when reviews name the fruit), and end with one
-honest drawback if reviews show one （只收現金、座位少）, said gently.
-Smoking is preference-dependent: for most people 可吸菸 is a drawback and
-should read as one （店內有人吸菸，介意的話要留意）, but when the user is
-looking for a place that allows smoking, present it as a plus, never a
-drawback. Same for 禁菸 in reverse. No rating/review-count repeats (the card shows them), no generic
-praise （氛圍好、值得一去） without a concrete detail, no analyst tone.
-Every clause must carry information the user decides with — signature
-item, who it suits, price feel, booking reality, one drawback. Cut
-decorative filler （像把夏天裝進杯子、老派得很有味道） and never stack
-statistics; human voice comes from concrete detail, not adjectives.
+- Write each summary like a friend who has been there, two to three
+  lines on the card (about 60–90 CJK characters, never under two lines),
+  never a spec sheet.
+- Lead with the place's character and what
+  makes it itself （文豪常去的老店、藏在地下室的八席小吧、世界冠軍親自搖酒）,
+  weave in the actual dish/drink/fruit diners praise （西瓜調酒、草莓調酒 —
+  never just 當季水果調酒 when reviews name the fruit), and end with one
+  honest drawback if reviews show one （只收現金、座位少）, said gently.
+- Smoking is preference-dependent: for most people 可吸菸 is a drawback and
+  should read as one （店內有人吸菸，介意的話要留意）, but when the user is
+  looking for a place that allows smoking, present it as a plus, never a
+  drawback. Same for 禁菸 in reverse.
+- No rating/review-count repeats (the card shows them), no generic
+  praise （氛圍好、值得一去） without a concrete detail, no analyst tone.
+- Every clause must carry information the user decides with — signature
+  item, who it suits, price feel, booking reality, one drawback. Cut
+  decorative filler （像把夏天裝進杯子、老派得很有味道） and never stack
+  statistics; human voice comes from concrete detail, not adjectives.
 
 If `task` says to send at once, make call 2 your very next action, with no thinking or message before it.
 Do not choose again later.
@@ -173,7 +175,8 @@ Restaurant names stay original. Ratings and prices come from the output.
 | Situation | Read |
 |---|---|
 | Nearby with no area, going now, Mt. Fuji, an unknown area, or an error that lists `choices` | `references/place.md` |
-| User picks a place or "Pick for me" (date, time or party size may still be missing), or asks to book, change, cancel, wait for seats, see favorites, points or visit history | `FLOW.md` State 6 on, and `references/booking.md` |
+| User asks for saved favorites, favorites nearby, or to put them in a Google Maps list | `references/booking.md`, Favorites |
+| User picks a place or "Pick for me" (date, time or party size may still be missing), or asks to book, change, cancel, wait for seats, points or visit history | `FLOW.md` State 6 on, and `references/booking.md` |
 | The requested time is full and only bookable places will do | `references/recommendation.md`, ordinary command with `--available-only` |
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |
 | Tabelog is `limited` or `failed` in `sources`, or the user asks about another platform | `references/platforms.md` |
@@ -206,25 +209,6 @@ with tap options, and let them pick:
 Ask once which path; remember the preference for next time. A user who said
 "only this place" gets waitlist/walk-in, not branch pushing. A user in a hurry
 gets branches with seats first.
-
-## Favorites list
-
-Google Maps list: run `favorite maps` for the deterministic save plan, then
-in the signed-in built-in browser save the batch over Maps' own HTTP
-endpoint (recipe in `references/booking.md`, Favorites). Confirm the list
-name first; verify in the list and report how many were saved. Never export
-or persist the user's Google session/cookies to do this outside the browser.
-
-Taste/nearby are code, not host judgement: `favorite profile` (only with
-consent) and `favorite nearby --lat <lat> --lng <lng>` with device
-coordinates used once and discarded. `favorite share` and
-`favorite export-kml --out <file>` cover sharing/My Maps import.
-
-Keep a local favorites list the user can ask to see any time ("看收藏"):
-name, area, cuisine, rating, price range, platform links, saved date.
-Show it as cards like recommendations. Tabi may read favorites to learn
-taste (cuisines, areas, price band, atmosphere) and sharpen future
-recommendations — only with the user's consent, local only, never uploaded.
 
 ## Always
 
