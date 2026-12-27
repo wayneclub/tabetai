@@ -389,15 +389,18 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             pros.append(pill(_t(args, "smoking_non"), "veg", "no_smoking", tone="pro"))
         pros += feature
         _fac = r.get("facilities") or {}
-        if _fac.get("wifi") is True:
+        _wish = getattr(args, "wish", "") or ""
+        def _asked(*words):
+            return any(w in _wish for w in words)
+        if _fac.get("wifi") is True and _asked("wifi", "Wi-Fi", "網路", "網絡", "上網"):
             pros.append(pill(_t(args, "wifi"), "tag", "wifi", tone="pro"))
-        if _fac.get("pets_ok") is True:
+        if _fac.get("pets_ok") is True and _asked("寵物", "宠物", "狗", "貓", "猫", "ペット", "pet"):
             pros.append(pill(_t(args, "pets_ok"), "tag", "paw", tone="pro"))
-        if _fac.get("kids_ok") is True:
+        if _fac.get("kids_ok") is True and _asked("親子", "亲子", "小孩", "孩子", "兒童", "儿童", "寶寶", "宝宝", "kid", "子供"):
             pros.append(pill(_t(args, "kids_ok"), "tag", "baby", tone="pro"))
-        if _fac.get("private_room") is True:
+        if _fac.get("private_room") is True and _asked("包廂", "包厢", "個室", "私密", "private"):
             pros.append(pill(_t(args, "private_room"), "tag", "door", tone="pro"))
-        if _fac.get("parking") is True:
+        if _fac.get("parking") is True and _asked("停車", "停车", "開車", "开车", "自駕", "自驾", "parking", "駐車"):
             pros.append(pill(_t(args, "parking"), "tag", "car", tone="pro"))
         if r.get("regional_dish"):
             pros.insert(0, pill(food_alternative_label(args, r)))
@@ -410,7 +413,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             cons.append(pill(_t(args, "few_seats"), "caution", "chair", tone="con"))
         if cp_pill and cp_is_caution: cons.append(cp_pill)
         cons += caution
-        if _fac.get("wifi") is False:
+        if _fac.get("wifi") is False and _asked("wifi", "Wi-Fi", "網路", "網絡", "上網"):
             cons.append(pill(_t(args, "no_wifi"), "caution", "wifi", tone="con"))
         if warn: cons.append(warn)
         while len(honours) + len(pros) + len(cons) > 9 and len(pros) > 1:
