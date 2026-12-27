@@ -40,6 +40,8 @@ def _cmp_reason(args, r):
 # colour + a 13px line icon per kind. Order: honours, best, CP, feature,
 # caution, warning; at most four pills, warning always kept.
 _PILL_ICONS = {
+    "paw": '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="10" r="2"/><circle cx="10.5" cy="6.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="19" cy="10.5" r="2"/><path d="M12.5 12c3 0 5.5 2.4 5.5 5 0 1.7-1.3 3-3 3-1 0-1.6-.4-2.5-.4S10.9 20 10 20c-1.7 0-3-1.3-3-3 0-2.6 2.5-5 5.5-5Z"/></svg>',
+    "baby": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 6c0-1.5 1-2.5 2.5-2.5M9.5 12.5h.01M14.5 12.5h.01M10 16c.6.7 1.3 1 2 1s1.4-.3 2-1"/></svg>', 
     "wifi": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></svg>',
     "michelin": '<svg width="15" height="15" style="flex:0 0 auto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1.2 2.8 1.2 5.2 0 8-1.2-2.8-1.2-5.2 0-8zm7.8 3.2c-.4 3-1.6 5.1-3.9 6.8.4-3 1.6-5.1 3.9-6.8zM23 12c-2.8 1.2-5.2 1.2-8 0 2.8-1.2 5.2-1.2 8 0zm-3.2 7.8c-3-.4-5.1-1.6-6.8-3.9 3 .4 5.1 1.6 6.8 3.9zM12 23c-1.2-2.8-1.2-5.2 0-8 1.2 2.8 1.2 5.2 0 8zm-7.8-3.2c.4-3 1.6-5.1 3.9-6.8-.4 3-1.6 5.1-3.9 6.8zM1 12c2.8-1.2 5.2-1.2 8 0-2.8 1.2-5.2 1.2-8 0zm3.2-7.8c3 .4 5.1 1.6 6.8 3.9-3-.4-5.1-1.6-6.8-3.9z"/></svg>',
     "trophy": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
@@ -336,7 +338,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                        "coin": "#c9a86a", "no_smoking": "#6fbfae", "leaf": "#7fbf8f",
                        "sparkle": "#d4c26a", "camera": "#d48fb0", "cigarette": "#a89f91",
                        "stairs_down": "#a58fd4", "chair": "#8f9ad4", "cash": "#9fbf8f",
-                       "clock": "#9aa5b1", "calendar_x": "#d47f7f", "wifi": "#7fb3d5", "tag_price": "#8fbf6f",
+                       "clock": "#9aa5b1", "calendar_x": "#d47f7f", "wifi": "#7fb3d5", "paw": "#d4a373", "baby": "#e8b4b8", "tag_price": "#8fbf6f",
                        "pin": "#7fb3d5", "crown": "#d4c26a"}.get(
                            icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
                 icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
@@ -387,6 +389,10 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         _fac = r.get("facilities") or {}
         if _fac.get("wifi") is True:
             pros.append(pill(_t(args, "wifi"), "tag", "wifi", tone="pro"))
+        if _fac.get("pets_ok") is True:
+            pros.append(pill(_t(args, "pets_ok"), "tag", "paw", tone="pro"))
+        if _fac.get("kids_ok") is True:
+            pros.append(pill(_t(args, "kids_ok"), "tag", "baby", tone="pro"))
         if r.get("regional_dish"):
             pros.insert(0, pill(food_alternative_label(args, r)))
         cons = []
@@ -401,7 +407,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         if _fac.get("wifi") is False:
             cons.append(pill(_t(args, "no_wifi"), "caution", "wifi", tone="con"))
         if warn: cons.append(warn)
-        while len(honours) + len(pros) + len(cons) > 6 and len(pros) > 1:
+        while len(honours) + len(pros) + len(cons) > 9 and len(pros) > 1:
             pros.pop()
         _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
         def _face(colour, mouth):

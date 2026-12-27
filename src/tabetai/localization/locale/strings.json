@@ -178,7 +178,9 @@
       "pros": "優點",
       "cons": "缺點",
       "wifi": "Wi-Fi",
-      "no_wifi": "無Wi-Fi"
+      "no_wifi": "無Wi-Fi",
+      "pets_ok": "寵物友善",
+      "kids_ok": "親子友善"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -358,7 +360,9 @@
       "pros": "Pros",
       "cons": "Cons",
       "wifi": "Wi-Fi",
-      "no_wifi": "No Wi-Fi"
+      "no_wifi": "No Wi-Fi",
+      "pets_ok": "Pet-friendly",
+      "kids_ok": "Kid-friendly"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -538,7 +542,9 @@
       "pros": "良い点",
       "cons": "注意点",
       "wifi": "Wi-Fi",
-      "no_wifi": "Wi-Fiなし"
+      "no_wifi": "Wi-Fiなし",
+      "pets_ok": "ペット可",
+      "kids_ok": "お子様歓迎"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -718,7 +724,9 @@
       "pros": "장점",
       "cons": "단점",
       "wifi": "Wi-Fi",
-      "no_wifi": "Wi-Fi 없음"
+      "no_wifi": "Wi-Fi 없음",
+      "pets_ok": "반려동물 가능",
+      "kids_ok": "아이 동반 가능"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -898,7 +906,9 @@
       "pros": "优点",
       "cons": "缺点",
       "wifi": "Wi-Fi",
-      "no_wifi": "无Wi-Fi"
+      "no_wifi": "无Wi-Fi",
+      "pets_ok": "宠物友好",
+      "kids_ok": "亲子友好"
     }
   },
   "WEEKDAYS": {
