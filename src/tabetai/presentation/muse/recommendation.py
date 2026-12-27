@@ -264,16 +264,22 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
                               for x in (info.get("reviews_recent") or [])]
     _dishes = (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
+    def _dish_rows(items):
+        return "".join(
+            f'<div style="display:flex;justify-content:space-between;gap:8px;'
+            f'padding:8px 12px;border-radius:10px;background:var(--c-soft);'
+            f'font-size:13px"><span style="font-weight:700">{_esc(x["name"])}</span>'
+            f'<span style="color:var(--c-muted);font-size:11px;white-space:nowrap">'
+            f'{"★" * x.get("strength", 1)} ({x.get("mentions", 1)})</span></div>'
+            for x in items)
     _dish_html = ""
-    if _dishes:
-        _dish_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
-                      f'{_t(args, "recommended_dishes_title")}</div>'
-                      + "".join(
-                          f'<div style="display:flex;justify-content:space-between;gap:8px;'
-                          f'padding:8px 12px;border-radius:10px;background:var(--c-soft);'
-                          f'font-size:13px"><span style="font-weight:700">{_esc(x["name"])}</span>'
-                          f'<span style="color:var(--c-muted);font-size:11px;white-space:nowrap">{"★" * x.get("strength", 1)} ({x.get("mentions", 1)})</span></div>'
-                          for x in _dishes))
+    for _title_key, _items in (
+            ("recommended_drinks", [x for x in _dishes if any(w in x["name"] for w in _drink_words)]),
+            ("recommended_food", [x for x in _dishes if not any(w in x["name"] for w in _drink_words)])):
+        if _items:
+            _dish_html += (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
+                           f'{_t(args, _title_key)}</div>' + _dish_rows(_items))
     menu_html = _dish_html + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
     source_rating = r.get("source_rating")

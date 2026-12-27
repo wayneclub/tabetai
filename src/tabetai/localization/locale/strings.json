@@ -183,7 +183,9 @@
       "kids_ok": "親子友善",
       "private_room": "包廂",
       "parking": "停車",
-      "recommended_dishes_title": "推薦菜單"
+      "recommended_dishes_title": "推薦菜單",
+      "recommended_drinks": "推薦酒",
+      "recommended_food": "推薦菜"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -368,7 +370,9 @@
       "kids_ok": "Kid-friendly",
       "private_room": "Private room",
       "parking": "Parking",
-      "recommended_dishes_title": "Recommended"
+      "recommended_dishes_title": "Recommended",
+      "recommended_drinks": "Recommended drinks",
+      "recommended_food": "Recommended dishes"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -553,7 +557,9 @@
       "kids_ok": "お子様歓迎",
       "private_room": "個室あり",
       "parking": "駐車場",
-      "recommended_dishes_title": "おすすめ"
+      "recommended_dishes_title": "おすすめ",
+      "recommended_drinks": "おすすめドリンク",
+      "recommended_food": "おすすめ料理"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -738,7 +744,9 @@
       "kids_ok": "아이 동반 가능",
       "private_room": "룸 있음",
       "parking": "주차 가능",
-      "recommended_dishes_title": "추천 메뉴"
+      "recommended_dishes_title": "추천 메뉴",
+      "recommended_drinks": "추천 음료",
+      "recommended_food": "추천 요리"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -923,7 +931,9 @@
       "kids_ok": "亲子友好",
       "private_room": "包厢",
       "parking": "停车",
-      "recommended_dishes_title": "推荐菜单"
+      "recommended_dishes_title": "推荐菜单",
+      "recommended_drinks": "推荐酒",
+      "recommended_food": "推荐菜"
     }
   },
   "WEEKDAYS": {
