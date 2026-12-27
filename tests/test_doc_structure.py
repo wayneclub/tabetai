@@ -10,7 +10,7 @@ LAYERS = [
     ["SKILL.md"],
     ["FLOW.md"],
     ["references/place.md", "references/recommendation.md", "references/platforms.md", "references/booking.md", "references/opentable.md",
-     "references/errors.md"],
+     "references/itinerary.md", "references/errors.md"],
     ["FOOD-TOPOLOGY.md", "DESIGN.md"],
     ["FOOD-KNOWLEDGE.md"],
 ]

@@ -1,0 +1,155 @@
+"""One card per day of a trip, the sentences beside them and the option labels."""
+from pathlib import Path
+
+from tabetai.localization.i18n import _food_label, _t, _weekday
+from tabetai.localization.translate import place_label
+from tabetai.presentation.muse.assets import CARD_CSS, render_template
+from tabetai.presentation.muse.common import _esc
+
+_SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
+_SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking"}
+_NOT_CHECKED = ("search_late", "search_failed")
+MEAL_OPTIONS = 7
+
+
+def _day_label(args, iso):
+    return f"{int(iso[5:7])}/{int(iso[8:])} ({_weekday(args, iso)})"
+
+
+def _meal_label(args, meal):
+    """`meal` is an id such as 2030-03-04/dinner."""
+    day, slot = meal.split("/")
+    return f"{_day_label(args, day)} {_t(args, _SLOTS[slot])}"
+
+
+def _leg(args, leg):
+    if not leg:
+        return ""
+    return f'<div class="tleg">{_esc(_t(args, "trip_leg_" + leg["mode"], n=leg["minutes"]))}</div>'
+
+
+def _link(shop):
+    name = _esc(shop["name"])
+    return f'<a href="{_esc(shop["url"])}" target="_blank">{name}</a>' if shop.get("url") else name
+
+
+def _meta(args, shop):
+    parts = [f"★ {shop['rating']}" if shop.get("rating") else "", place_label(shop, args.lang) if shop.get("area_genre") else "",
+             f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else ""]
+    return _esc(" · ".join(part for part in parts if part))
+
+
+def _pill(text, warn=False):
+    return f'<span class="pill{" warn" if warn else ""}">{_esc(text)}</span>'
+
+
+def _meal(args, stop):
+    pills = [_t(args, {"fixed": "trip_fixed", "wish": "trip_wish"}.get(stop["source"], "recommended"))]
+    if stop["seat"] in _SEATS:
+        pills.append(_t(args, _SEATS[stop["seat"]]))
+    marks = "".join(_pill(text) for text in pills)
+    if stop["hours"] == "unknown":
+        marks += _pill(_t(args, "trip_hours_unknown"), warn=True)
+    if stop.get("over_budget_jpy"):
+        marks += _pill(_t(args, "over_budget", n=f"{stop['over_budget_jpy']:,}"), warn=True)
+    if stop.get("diet_found"):
+        marks += _pill(_found(args, stop["diet_found"]), warn=True)
+    meta = _meta(args, stop)
+    backups = "".join(f'<li>{_link(b)} <span>{_esc(" · ".join(filter(None, (f"★ {b["rating"]}" if b.get("rating") else "", b["time"]))))}</span></li>'
+                      for b in stop["backups"])
+    return (f'<div class="tstop tmeal"><div class="ttime">{_esc(stop["time"])}</div><div class="twhat">'
+            f'<div class="tslot">{_esc(_t(args, _SLOTS[stop["slot"]]))}</div><div class="tname">{_link(stop)}</div>'
+            + (f'<div class="meta">{meta}</div>' if meta else "") + f'<div class="pills">{marks}</div>'
+            + (f'<details class="tback"><summary>{_esc(_t(args, "trip_backup"))} {len(stop["backups"])}</summary><ul>{backups}</ul></details>'
+               if backups else "") + "</div></div>")
+
+
+def render_day(args, number, day):
+    rows, first = [], True
+    for stop in day["stops"]:
+        rows.append(_leg(args, stop.get("travel")))
+        if stop["kind"] == "meal":
+            rows.append(_meal(args, stop))
+        else:
+            name = stop["name"]
+            if stop["kind"] == "base":
+                name = _t(args, "trip_from" if first else "trip_back", name=name)
+            rows.append(f'<div class="tstop"><div class="ttime">{_esc(stop.get("time"))}</div><div class="twhat tplace">{_esc(name)}</div></div>')
+        first = False
+    for meal in day["empty_meals"]:
+        rows.append(f'<div class="tstop"><div class="ttime"></div><div class="twhat"><div class="tslot">{_esc(_t(args, _SLOTS[meal["slot"]]))}'
+                    f'</div><div class="tnone">{_esc(_t(args, "trip_empty"))}</div></div></div>')
+    total = _t(args, "trip_total", n=day["travel_minutes"]) if day["travel_minutes"] else ""
+    return render_template("itinerary.html", card_css=CARD_CSS, day=_esc(_day_label(args, day["date"])),
+                           meta=_esc(" · ".join(filter(None, (_t(args, "trip_day", n=number), total)))), rows="".join(rows))
+
+
+def _found(args, words):
+    return "・".join(_t(args, "trip_raw") if word == "raw" else _food_label(args, word) for word in words)
+
+
+def _problem(args, conflict):
+    """(sentence, option labels) of one conflict."""
+    code, shop = conflict["code"], conflict.get("shop")
+    meal = _meal_label(args, conflict["meal"]) if conflict.get("meal") else ""
+    other = [_meal_label(args, f"{t['date']}/{t['slot']}") for t in conflict.get("other_times", ())][:4]
+    if code == "fixed_closed":
+        return _t(args, "trip_fixed_closed", shop=shop, meal=meal), other
+    if code == "fixed_clash":
+        return _t(args, "trip_fixed_clash", shop=shop, meal=meal, other=conflict["with"]), []
+    if code == "meal_empty":
+        reason = "failed" if conflict["reason"] in _NOT_CHECKED else conflict["reason"]
+        return _t(args, "trip_empty_" + reason, meal=meal), []
+    if code == "no_seat_listed":
+        times = conflict["times"][:5]
+        text = _t(args, "trip_no_seat_times" if times else "trip_no_seat", shop=shop, meal=meal, times="・".join(times))
+        return text, [*times, _t(args, "trip_wait", shop=shop), *conflict.get("backups", ())]
+    if code == "wish_not_placed":
+        key = {"no_meal_free": "trip_wish_no_meal", "closed": "trip_wish_closed"}.get(conflict["reason"], "trip_wish_others")
+        return _t(args, key, shop=shop), other
+    if code == "shop_not_found":
+        return _t(args, "trip_not_found", shop=shop), [place["name"] for place in conflict["possible"]]
+    if code == "several_branches":
+        return _t(args, "trip_branches", shop=shop, used=conflict["used"]), [place["name"] for place in conflict["choices"]]
+    if code == "diet_risk":
+        return _t(args, "trip_diet", shop=shop, found=_found(args, conflict["found"])), []
+    return _t(args, "trip_not_checked", shop=shop), []
+
+
+def _brief(args, found, meals):
+    seats = sum(meal["seat"] == "open" for meal in meals)
+    lines = [_t(args, "trip_sum", days=len(found["days"]), filled=len(meals), seats=seats)]
+    lines += [_t(args, "trip_moved_" + c["reason"], shop=c["shop"], before=_meal_label(args, c["from"]), after=_meal_label(args, c["to"]))
+              for c in found["changes"]]
+    if "party" in found["assumed"]:
+        lines.append(_t(args, "trip_assumed_party"))
+    if any(path.endswith(".time") for path in found["assumed"]):
+        lines.append(_t(args, "trip_assumed_time"))
+    if found["no_position"]:
+        lines.append(_t(args, "trip_no_position", names="、".join(found["no_position"])))
+    return [*lines, _t(args, "trip_estimate")]
+
+
+def render_itinerary(args, found):
+    """Write the cards and return what the host needs to show and to act on a tap."""
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    cards = []
+    for number, day in enumerate(found["days"], 1):
+        path = out / f"itinerary-day-{number}.html"
+        path.write_text(render_day(args, number, day), encoding="utf-8")
+        cards.append(str(path))
+    meals = [stop for day in found["days"] for stop in day["stops"] if stop["kind"] == "meal"]
+    names = {meal["id"]: [b["name"] for b in meal["backups"]] for meal in meals}
+    problems = []
+    for conflict in found["conflicts"]:
+        text, options = _problem(args, {**conflict, "backups": names.get(conflict.get("meal"), [])})
+        problems.append({"code": conflict["code"], **{k: conflict[k] for k in ("meal", "shop") if conflict.get(k)}, "text": text,
+                         **({"options": list(dict.fromkeys(options))} if options else {})})
+    bookable = [meal for meal in meals if meal.get("booking") and meal["source"] != "fixed" and meal["seat"] in ("open", "not_checked")]
+    bookable = sorted(sorted(bookable, key=lambda meal: meal["seat"] != "open")[:MEAL_OPTIONS], key=lambda meal: meal["id"][:10] + meal["time"])
+    options = [{"label": _t(args, "trip_book", meal=_meal_label(args, meal["id"]), shop=meal["name"]), "booking": meal["booking"]}
+               for meal in bookable]
+    return {"status": found["status"], "cards": cards, "brief": _brief(args, found, meals), "conflicts": problems,
+            "options": [*options, {"label": _t(args, "trip_change")}] if meals else options,
+            **({"saved_needs": found["saved_needs"]} if found.get("saved_needs") else {}), "timings_s": found["timings_s"]}

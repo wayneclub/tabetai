@@ -40,6 +40,8 @@ conversation and ask for restaurants in your language.
 - Guided booking on Tabelog's Japanese site after you confirm, with
   seat only as the default, non smoking seats, and cancellation and
   change terms stated before you agree.
+- Trip itineraries: paste your plan, and it finds the shops you named, fills the
+  open meals, orders each day, and says what does not fit.
 - Change, cancel, waitlist, and favorites, handled in chat.
 - A local list of your bookings (only in your own Muse, never
   uploaded), a reminder the day before each visit, and a heads-up

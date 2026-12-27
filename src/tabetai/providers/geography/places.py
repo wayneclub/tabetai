@@ -7,6 +7,7 @@ use, else the town centre or sight from the GSI address search (msearch.gsi.go.j
 Japanese text searches need the name itself: Hot Pepper finds nothing for 燒肉.
 """
 from dataclasses import dataclass
+import re
 
 from tabetai.providers.geography.tabelog_areas import _STATION, AREA_NAMES, LANDMARKS, PREFECTURES, area_path
 
@@ -360,6 +361,27 @@ SIGHTS = {
     "厳島神社": (34.2958, 132.3199),
 }
 
+# Airports by the name before 空港. A trip starts and ends there, but nobody searches for food by it.
+AIRPORTS = {
+    "羽田": (35.5494, 139.7798), "成田": (35.772, 140.3929), "関西": (34.432, 135.2304), "伊丹": (34.7855, 135.4382),
+    "神戸": (34.6328, 135.2239), "中部": (34.8584, 136.8054), "新千歳": (42.7752, 141.6923), "函館": (41.77, 140.8219),
+    "旭川": (43.6708, 142.4475), "青森": (40.7347, 140.6908), "仙台": (38.1397, 140.917), "新潟": (37.9559, 139.1113),
+    "富山": (36.6483, 137.1875), "小松": (36.3946, 136.4065), "静岡": (34.7961, 138.1894), "茨城": (36.1811, 140.4156),
+    "岡山": (34.7569, 133.8553), "広島": (34.4361, 132.9194), "高松": (34.2142, 134.0156), "松山": (33.8272, 132.6997),
+    "福岡": (33.5859, 130.4507), "大分": (33.4794, 131.7372), "長崎": (32.9169, 129.9136), "熊本": (32.8373, 130.855),
+    "宮崎": (31.8772, 131.4486), "鹿児島": (31.8034, 130.7195), "那覇": (26.1958, 127.6459),
+}
+_AIRPORT = re.compile(r"(?:国際|國際|国际)?(?:空港|機場|机场)$| (?:international )?airport$|공항$", re.I)
+_AIRPORT_SPELLINGS = {
+    "東京": "羽田", "東京羽田": "羽田", "haneda": "羽田", "하네다": "羽田", "東京成田": "成田", "narita": "成田", "나리타": "成田",
+    "關西": "関西", "关西": "関西", "大阪關西": "関西", "大阪関西": "関西", "kansai": "関西", "간사이": "関西",
+    "大阪伊丹": "伊丹", "itami": "伊丹", "名古屋": "中部", "セントレア": "中部", "chubu centrair": "中部", "주부": "中部",
+    "新千歲": "新千歳", "札幌新千歲": "新千歳", "札幌": "新千歳", "new chitose": "新千歳", "신치토세": "新千歳",
+    "福冈": "福岡", "fukuoka": "福岡", "후쿠오카": "福岡", "那霸": "那覇", "沖繩那霸": "那覇", "naha": "那覇", "나하": "那覇",
+    "神户": "神戸", "神戶": "神戸", "kobe": "神戸", "廣島": "広島", "广岛": "広島", "hiroshima": "広島", "sendai": "仙台", "靜岡": "静岡", "静冈": "静岡",
+    "富士山靜岡": "静岡", "富士山静岡": "静岡", "鹿兒島": "鹿児島", "鹿儿岛": "鹿児島", "冈山": "岡山",
+}
+
 
 @dataclass(frozen=True)
 class Place:
@@ -399,6 +421,16 @@ def city_point(area):
     name = PREFECTURES[path][0]
     point = CAPITALS.get(name) or PLACES.get(name, (None, None))[1:]
     return point if point[0] is not None else None
+
+
+def airport_point(text):
+    """The position of an airport the user named as one, or None."""
+    text = (text or "").strip()
+    name = _AIRPORT.sub("", text).strip().lower()
+    if name == text.lower():
+        return None
+    point = AIRPORTS.get(_AIRPORT_SPELLINGS.get(name, name))
+    return dict(zip(("lat", "lng"), point)) if point else None
 
 
 def exact_point(area):

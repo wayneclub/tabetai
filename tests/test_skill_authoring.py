@@ -9,7 +9,7 @@ SECTIONS = ["Scope", "Speed rules", "Recommend", "When to read more", "Always", 
 MAX_BYTES = {"SKILL.md": 10_000, "FLOW.md": 12_000, "DESIGN.md": 14_000,
              "references/booking.md": 22_000, "references/recommendation.md": 13_000,
              "references/place.md": 4_000, "references/platforms.md": 4_000, "references/errors.md": 3_000,
-             "references/opentable.md": 3_000}
+             "references/opentable.md": 3_000, "references/itinerary.md": 6_000}
 FILES = {name: MUSE / name for name in MAX_BYTES}
 HISTORY = r"\b20\d\d-\d\d-\d\d\b|Wayne|verified live|real-device|researched"
 
@@ -55,7 +55,8 @@ class SkillAuthoringTest(TestCase):
                 self.assertTrue((MUSE / target).is_file(), f"{name}: {target}")
 
     def test_sections_named_in_the_references_exist(self):
-        for name in ("references/booking.md", "references/recommendation.md", "references/place.md", "references/platforms.md"):
+        for name in ("references/booking.md", "references/recommendation.md", "references/place.md", "references/platforms.md",
+                     "references/itinerary.md"):
             text = body(name)
             headings = re.findall(r"^#{2,3} (.+)$", text, re.M)
             table = text.split("\n## ", 1)[0]

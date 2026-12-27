@@ -25,6 +25,7 @@ This file covers looks only, not when a card is shown or which options follow it
 | Favorites table | `favorite compare` | `favorites-compare.html` |
 | Booking success | `success-card` | `booking-success-card.html` |
 | Date, time and party picker | `picker` | `picker.html` |
+| Itinerary, one per day | `itinerary plan`, `itinerary show` | `itinerary-day-N.html` |
 
 ## Tokens
 
@@ -153,6 +154,14 @@ There are no Cancel or Change buttons on the card. They did not work there, so t
 
 Name, visit, then one block per platform: name left, seat state right (`--c-warn` for a request), and below in 13px
 course, points, login and free-cancellation time. Platforms not open yet come last in 12px. No controls: the choice is a chat option.
+
+## Itinerary card
+
+- **Header**: date with weekday, then the day number and the estimated travel time of the day.
+- **Timeline**: time on the left (44px), what happens on the right. Sights and the hotel are muted text. The way between two stops is one small muted line.
+- **Meal**: pale box with the meal in green, name (link), one meta line (rating, station, price) and pills: who chose it, seats, then cautions.
+- **Backups** open on tap, 36px high. An open meal is one muted line at the end.
+- Conflicts and reasons belong in chat, not on the card.
 
 ## Picker
 

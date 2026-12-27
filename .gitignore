@@ -4,6 +4,7 @@ __pycache__/
 .env
 # user data / run outputs: never commit
 recommend-*/
+itinerary-out*/
 benchmark-*/
 scenario-*
 verify-new/

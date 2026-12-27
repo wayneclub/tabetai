@@ -12,6 +12,7 @@ fields and edge cases.
 | Wait for seats | State 9 |
 | Change or cancel | State 10 |
 | See points or visit history | State 11 |
+| Arrange the meals of a trip, or paste an itinerary | State 13 |
 | See or compare favorites | No state: "Favorites" in `references/booking.md` |
 
 ## How to execute
@@ -156,3 +157,21 @@ How: "Session sync", "Points", "Visit history"
 2. Save the answer locally. One bad night adjusts a weight and is never a permanent ban.
 
 How: "Feedback"
+
+## State 13: Trip itinerary
+
+1. Write down what the user's text says as a draft. Names, seats, recommendations and the order of the day come from
+   the program, never from you.
+2. Ask only what the program reports as missing, in one spoken message. No form and no field names.
+3. Run the plan after one waiting line. Show one card per day as widgets, in order.
+4. Say the `brief` first in your own words, the result before the details. Then say each conflict with its way out.
+   Never drop a meal or replace a shop the user decided without saying so.
+5. Give the printed `options` as tap options. If a conflict needs a decision, ask about the most important one first,
+   with its own `options`.
+6. **A meal is tapped**: its shop, date, time and party are known, so enter State 6 with them. Each booking gets its own final confirmation.
+7. **A wait is tapped**: enter State 9. Its advance authorization is the only booking without a final confirmation.
+8. **A change**: edit the draft, run the plan again and say what else moved.
+
+Gate: every meal is on a card or named as open, and nothing was booked without its State 7 confirmation or State 9 authorization.
+
+How: `references/itinerary.md`

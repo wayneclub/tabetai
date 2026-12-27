@@ -29,9 +29,10 @@ class FlowContractTest(unittest.TestCase):
         self.assertIn("Submit, change or cancel a booking only through `FLOW.md`", self.muse_skill)
 
     def test_flow_states_and_gates_present(self):
-        for state in self.flow.split("\n## State ")[1:-1]:
-            self.assertIn("\nGate: ", state)
-        self.assertEqual(re.findall(r"^## State (\d+):", self.flow, re.M), [str(n) for n in range(6, 13)])
+        for state in self.flow.split("\n## State ")[1:]:
+            if not state.startswith("12:"):  # one question after the visit has nothing to hold back
+                self.assertIn("\nGate: ", state)
+        self.assertEqual(re.findall(r"^## State (\d+):", self.flow, re.M), [str(n) for n in range(6, 14)])
 
     def test_core_rules_pinned(self):
         owners = {

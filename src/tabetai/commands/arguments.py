@@ -430,6 +430,18 @@ def add_output(sub):
         help="card UI language; defaults to the language recorded in the summary",
     )
 
+    it = sub.add_parser("itinerary", help="plan the meals of a trip from a draft, or show the saved plan again")
+    isub = it.add_subparsers(dest="itinerary_cmd", required=True)
+    ip = isub.add_parser("plan", help="resolve shops, fill the open meals, schedule, save, and write one card per day")
+    ip.add_argument("--draft", required=True, help="draft JSON written from the user's own text")
+    ip.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
+    ip.add_argument("--dietary-memory", metavar="FILE", help="default ~/workspace/tabetai-preferences.json. A missing file is fine")
+    for command in (ip, isub.add_parser("show", help="write the cards of the saved plan again. Sends no request")):
+        command.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
+        command.add_argument("--out-dir", default="itinerary-out", help="output directory for the day cards")
+        command.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+                             help="card UI language; set from the user's chat language")
+
     fv = sub.add_parser(
         "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"
     )

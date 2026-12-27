@@ -43,6 +43,7 @@ lives in `commands/recommendation.py`. Keep search independent of the number of 
 | `application/integration/` | Multi-source matching, source records, venue lookup and booking comparison |
 | `application/host/` | Host exchange, card assistance, media and updates |
 | `application/workspace/` | Selection, favorites, waitlist and bookings. Muse owns calendar actions. |
+| `application/itinerary.py` | A trip draft to a plan. Lookups are injected by `commands/itinerary.py`. The draft rules and the scheduler are pure functions in `domain/itinerary_draft.py` and `domain/itinerary.py`. |
 | `providers/` | Profiles and registry select adapters. Transport, accounts and geography own shared HTTP, sessions and area resolution respectively. |
 | `domain/signals/` | Diet, preferences, text, offers and policies. Ranking consumes these signals. |
 | `knowledge/`, `storage/` | Curated inputs and persistence. Workspace writes use `storage/workspace.py`. Hold `locked(path)` from read to save. |

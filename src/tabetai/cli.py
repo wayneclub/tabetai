@@ -218,7 +218,12 @@ def main(argv=None):
         from tabetai.commands.food import execute, run_history
         return run_history(options) if options.cmd == "history" else execute(options)
 
+    def _itinerary(options):
+        from tabetai.commands.itinerary import run_itinerary
+        return run_itinerary(options)
+
     fn = {
+        "itinerary": _itinerary,
         "prewarm": _prewarm,
         "search": _search,
         "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),
