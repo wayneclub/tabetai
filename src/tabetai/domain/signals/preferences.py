@@ -28,6 +28,8 @@ REVIEW_PILL_RULES = [
     ("Repeat visitors", ["再來的", "第二次來", "回訪", "半年來第一次"]),
     ("Crowded at peak", ["擁擠", "擠滿", "都滿了"]),
     ("Many tourists", []),  # see _MANY_TOURISTS
+    ("Local favourite", ["在地人", "本地人愛去", "日本人愛去", "常連客", "地元客",
+                          "觀光客很少", "觀光客不多", "很少觀光客", "地元の常連"]),
     ("Service could improve", ["服務不夠周到", "服務待加強"]),
     ("View", ["夜景", "景觀", "景色", "眺望", "眺め", "view", "高樓", "高層"]),
     ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),

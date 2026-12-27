@@ -138,6 +138,9 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     if (pick.get("view") or {}).get("has_view"):
         strengths.append(L("景觀也好", "景观也好", "a lovely view",
                            "眺めも良く", "전망도 좋고"))
+    if "Local favourite" in (pick.get("pills") or []):
+        strengths.append(L("比較多在地人去", "比较多本地人去", "more of a local crowd",
+                           "地元客が多く", "현지인이 많이 찾고"))
     if pick.get("online_booking"):
         strengths.append(L("訂位也不麻煩", "订位也方便", "easy to book",
                            "予約も楽", "예약도 편해"))
