@@ -90,27 +90,28 @@ def _house_rules_html(args, rules):
 
 
 _PLATFORM_STYLE = {
-    "tabelog": ("Tabelog", "#f39800", "#fff"),
-    "tablecheck": ("TableCheck", "#00a0a0", "#fff"),
-    "ikyu": ("一休", "#c9a227", "#fff"),
-    "hotpepper": ("Hot Pepper", "#e60012", "#fff"),
-    "omakase": ("OMAKASE", "#111827", "#fcd34d"),
-    "opentable": ("OpenTable", "#da3743", "#fff"),
+    "tabelog": ("Tabelog", "#fff", "#111", "https://tabelog.com/favicon.ico"),
+    "tablecheck": ("TableCheck", "#fff", "#111", "https://www.tablecheck.com/favicon.ico"),
+    "ikyu": ("一休", "#fff", "#111", "https://restaurant.ikyu.com/favicon.ico"),
+    "hotpepper": ("Hot Pepper", "#fff", "#111", "https://www.hotpepper.jp/favicon.ico"),
+    "omakase": ("OMAKASE", "#111827", "#fcd34d", "https://omakase.in/favicon.ico"),
+    "opentable": ("OpenTable", "#fff", "#111", "https://www.opentable.com/favicon.ico"),
 }
 
 def _platform_badges(r, provider_names):
     """Other-platform links as brand-colour logo badges, not text links."""
     out = []
     for x in r.get("also_on") or []:
-        name, bg, fg = _PLATFORM_STYLE.get(
+        name, bg, fg, icon = _PLATFORM_STYLE.get(
             x["provider"], (provider_names.get(x["provider"], x["provider"]),
-                            "var(--c-soft)", "var(--c-ink)"))
+                            "var(--c-soft)", "var(--c-ink)", ""))
         rating = f' ★{x["rating"]}' if x.get("rating") else ""
         out.append(
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
             f'style="display:inline-flex;align-items:center;gap:4px;height:22px;'
             f'padding:0 10px;border-radius:6px;background:{bg};color:{fg};'
             f'font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap">'
+            f'{(f"<img src=\"{icon}\" width=\"14\" height=\"14\" style=\"border-radius:3px\" alt=\"\">" if icon else "")}'
             f'{_esc(name)}{_esc(rating)}</a>')
     return ('<span style="display:inline-flex;flex-wrap:wrap;gap:6px">'
             + "".join(out) + "</span>") if out else ""
