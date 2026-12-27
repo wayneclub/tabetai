@@ -109,8 +109,8 @@ def _platform_badges(r, provider_names):
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
             f'title="{_esc(name)}{_esc(rating)}" aria-label="{_esc(name)}{_esc(rating)}" '
             f'style="display:inline-flex;align-items:center;justify-content:center;'
-            f'width:48px;height:48px;flex:0 0 auto;border-radius:10px;text-decoration:none">'
-            f'<span style="display:block;width:32px;height:32px;'
+            f'width:48px;height:48px;flex:0 0 auto;border-radius:12px;text-decoration:none">'
+            f'<span style="display:block;width:32px;height:32px;border-radius:8px;overflow:hidden;'
             f'background-image:url({icon});background-size:contain;'
             f'background-repeat:no-repeat;background-position:center"></span></a>')
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
@@ -294,7 +294,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     def _dish_rows(items):
         return "".join(
             f'<div style="display:flex;justify-content:space-between;gap:8px;'
-            f'padding:8px 12px;border-radius:10px;background:var(--c-soft);'
+            f'padding:8px 12px;border-radius:12px;background:var(--c-soft);'
             f'font-size:13px"><span style="font-weight:700">{_esc(x["name"])}</span>'
             f'<span style="color:var(--c-muted);font-size:11px;white-space:nowrap">'
             f'{"★" * x.get("strength", 1)} ({x.get("mentions", 1)})</span></div>'
@@ -375,7 +375,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
-        (_t(args, "also_on"), _platform_badges(r, provider_names) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
         (_t(args, "rules"), _house_rules_html(args, _rules)),
