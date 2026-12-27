@@ -267,14 +267,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # the same width with the same right edge.
         _mi_style = ("display:flex;align-items:flex-start;gap:12px;width:100%;max-width:100%;"
                      "box-sizing:border-box;padding:12px;border-radius:12px;font-size:14px;"
-                     + ("border:1.5px solid var(--c-ink,#111);background:var(--c-accent-bg,#eef2ef)" if rec
-                        else "border:1px solid var(--c-line,#e3e3e3);background:var(--c-surface,#fff)"))
+                     + "border-bottom:.5px solid var(--c-line,#e3e3e3)")
         return (f'<div class="mi{" rec" if rec else ""}" style="{_mi_style}">'
                 + (f'<div role="img" style="flex:0 0 auto;width:56px;height:56px;border-radius:8px;background-image:url(\'{_esc(img)}\');background-size:cover;background-position:center"></div>' if img else "")
                 + f'<div class="mb" style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
                 + f'<div class="mn" title="{_esc(n)}" style="overflow-wrap:anywhere;line-height:1.45;font-weight:600">{_esc(n)}</div>' + reference
                  + ((f'<div class="mrow" style="display:flex;align-items:flex-end;column-gap:12px;row-gap:6px;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px">'
-                    + (f'<div class="mp" style="flex:0 0 auto;white-space:nowrap;font-weight:800;color:var(--c-accent,#235c43);text-align:left">¥{p:,}</div>' if p else "")
+                    + (f'<div class="mp" style="flex:0 0 auto;white-space:nowrap;font-weight:800;color:var(--c-ink);text-align:left">¥{p:,}</div>' if p else "")
                     + f'<div class="mflags" style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right">{flags}</div></div>')
                    if (flags or p) else "") + "</div></div>")
     _menu_links = []
@@ -307,7 +306,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if _items:
             _dish_html += (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
                            f'{_t(args, _title_key)}</div>' + _dish_rows(_items))
-    menu_html = _dish_html + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
+    _official_html = ""
+    if menu_items:
+        _official_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink);margin-top:6px">'
+                          f'{_t(args, "official_menu_title")}</div>'
+                          + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
+    menu_html = _dish_html + _official_html + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
     source_rating = r.get("source_rating")
     source_count = r.get("source_reviews")
@@ -443,5 +447,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         availability=avail_html,
         information=info_html,
         source_url=_esc(r['url']),
-        source_label=provider_names.get(r.get("provider")) or _t(args, 'orig_page'),
+        source_label=_platform_badges({"also_on": [{"provider": r.get("provider") or "tabelog", "url": r["url"]}] + (r.get("also_on") or [])}, provider_names),
     )

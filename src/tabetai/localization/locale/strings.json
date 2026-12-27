@@ -185,7 +185,8 @@
       "parking": "停車",
       "recommended_dishes_title": "推薦菜單",
       "recommended_drinks": "推薦酒",
-      "recommended_food": "推薦菜"
+      "recommended_food": "推薦菜",
+      "official_menu_title": "官方菜單"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -372,7 +373,8 @@
       "parking": "Parking",
       "recommended_dishes_title": "Recommended",
       "recommended_drinks": "Recommended drinks",
-      "recommended_food": "Recommended dishes"
+      "recommended_food": "Recommended dishes",
+      "official_menu_title": "Official menu"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -559,7 +561,8 @@
       "parking": "駐車場",
       "recommended_dishes_title": "おすすめ",
       "recommended_drinks": "おすすめドリンク",
-      "recommended_food": "おすすめ料理"
+      "recommended_food": "おすすめ料理",
+      "official_menu_title": "公式メニュー"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -746,7 +749,8 @@
       "parking": "주차 가능",
       "recommended_dishes_title": "추천 메뉴",
       "recommended_drinks": "추천 음료",
-      "recommended_food": "추천 요리"
+      "recommended_food": "추천 요리",
+      "official_menu_title": "공식 메뉴"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -933,7 +937,8 @@
       "parking": "停车",
       "recommended_dishes_title": "推荐菜单",
       "recommended_drinks": "推荐酒",
-      "recommended_food": "推荐菜"
+      "recommended_food": "推荐菜",
+      "official_menu_title": "官方菜单"
     }
   },
   "WEEKDAYS": {
