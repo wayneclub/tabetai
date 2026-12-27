@@ -109,8 +109,8 @@ def _platform_badges(r, provider_names):
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
             f'title="{_esc(name)}{_esc(rating)}" aria-label="{_esc(name)}{_esc(rating)}" '
             f'style="display:inline-flex;align-items:center;justify-content:center;'
-            f'width:40px;height:40px;flex:0 0 auto;border-radius:10px;text-decoration:none">'
-            f'<span style="display:block;width:24px;height:24px;'
+            f'width:48px;height:48px;flex:0 0 auto;border-radius:10px;text-decoration:none">'
+            f'<span style="display:block;width:32px;height:32px;'
             f'background-image:url({icon});background-size:contain;'
             f'background-repeat:no-repeat;background-position:center"></span></a>')
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
