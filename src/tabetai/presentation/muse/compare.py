@@ -323,7 +323,14 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             icon_html = _PILL_ICONS.get(icon, "")
             if tone:
                 fg = "var(--c-pill-tag-fg)"
-                _ic = {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone]
+                # Each pill type keeps its own icon colour: view blue,
+                # food amber, quiet indigo, money green, cautions orange.
+                _ic = {"view": "#38bdf8", "utensils": "#fb923c", "moon": "#a5b4fc",
+                       "coin": "#22c55e", "no_smoking": "#22c55e", "leaf": "#4ade80",
+                       "sparkle": "#facc15", "camera": "#f59e0b", "cigarette": "#f59e0b",
+                       "stairs_down": "#f59e0b", "chair": "#f59e0b", "cash": "#f59e0b",
+                       "clock": "#f59e0b", "calendar_x": "#ef4444"}.get(
+                           icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
                 icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
                     f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
