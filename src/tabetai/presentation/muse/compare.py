@@ -362,7 +362,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             _cp_fg = "var(--c-pill-veg-fg)" if not cp_is_caution else "var(--c-pill-caution-fg)"
             cp_colors = (("var(--c-pill-tag-bg)", _cp_fg, "var(--c-pill-tag-bd)") if not cp_is_caution
                          else ("var(--c-pill-caution-bg)", _cp_fg, "var(--c-pill-caution-bd)"))
-            cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors, tone="con" if cp_is_caution else "pro")
+            cp_pill = pill(f'{_t(args, "cp")}{" " if _lang(args) == "en" else ""}{_t(args, cp_tier)}', icon="coin", colors=cp_colors, tone="con" if cp_is_caution else "pro")
         warn = pill(_no_booking_text(args, r), "warn", "calendar_x", tone="warn") if r.get("online_booking") is False else ""
         cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
         feature = [pill(t, v, ic, tone="pro") for t, w, v, ic in cmp_tags if not w][:1]
