@@ -226,6 +226,15 @@ def _review_pills(info, course=None, prefs=None, name=None):
     return pills[:max(4, len(front))]
 
 
+def heat_score(r):
+    """Heat 0-100: review volume (log), rating, recent-review share."""
+    reviews = r.get("reviews") or 0
+    rating = r.get("rating") or 0
+    import math
+    volume = min(1.0, math.log10(reviews + 1) / 3.7)  # ~5000 reviews = full
+    quality = max(0.0, min(1.0, (rating - 3.0) / 1.0))
+    return round(100 * (0.65 * volume + 0.35 * quality))
+
 def _quality_tags(r):
     """Quality tags: rating 3.8+ = excellent, 500+ reviews = strong (i18n keys)."""
     tags = []

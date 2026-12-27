@@ -47,6 +47,7 @@ from tabetai.domain.signals import (
     _payment_info,
     _pref_list,
     _quality_tags,
+    heat_score,
     _raw_info,
     _review_pills,
     _service_charge,
@@ -347,10 +348,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
-    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
+    _cols = "repeat(5,1fr)" if _price_val else "repeat(4,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
+                   + _stat(_t(args, "stat_heat"), heat_score(r))
                    + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=_walk_min) if _walk_min else "—")
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>")
     _honours = sorted(held(r, info) or [], key=_honour_rank)
@@ -435,7 +437,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
-                      + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">{_rating_badge}</span></span>'
                       + (f'<span class="qbadges"><span class="qbadge excellent">{_t(args, "excellent")}</span></span>' if 'excellent' in _quality_tags(r) else '')
                       + '</div>')
