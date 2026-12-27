@@ -310,7 +310,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     def _dish_rows(items):
         return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(
             f'<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;'
-            f'border-radius:999px;background:var(--c-soft);font-size:13px;font-weight:700">'
+            f'border-radius:999px;font-size:13px;font-weight:700">'
             f'{_esc(x["name"])}'
             f'<span style="color:var(--c-muted);font-size:11px;font-weight:600">'
             f'{x.get("mentions", 1)} 篇提到</span></span>'

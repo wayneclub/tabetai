@@ -92,7 +92,7 @@ details.menuwrap{margin-top:var(--sp-lg)}
 .ilabel{flex:0 0 72px;overflow-wrap:anywhere;color:var(--c-muted);font-weight:600}
 .ival{min-width:0;overflow-wrap:anywhere;color:var(--c-muted)}
 .ival a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.orig{margin-top:8px;padding-top:8px;border-top:.5px solid var(--c-line);display:flex;justify-content:center}
+.orig{margin-top:2px;padding-top:4px;border-top:.5px solid var(--c-line);display:flex;justify-content:center}
 .card button,.card a.orig{user-select:none;-webkit-user-select:none}
 
 /* Dark: adjusted palette (not inverted) — every text/bg pair >= AA 4.5:1
