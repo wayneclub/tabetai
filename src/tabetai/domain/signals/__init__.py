@@ -44,4 +44,5 @@ from .preferences import _quality_tags as _quality_tags
 from .preferences import _review_pills as _review_pills
 from .preferences import _veg_info as _veg_info
 from .preferences import _view_info as _view_info
+from .preferences import heat_score as heat_score
 from .text import _word_hit as _word_hit
