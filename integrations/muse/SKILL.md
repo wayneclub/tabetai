@@ -71,6 +71,23 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
+Write each summary like a friend who has been there, two to three
+lines on the card (about 60–90 CJK characters, never under two lines),
+never a spec sheet. Lead with the place's character and what
+makes it itself （文豪常去的老店、藏在地下室的八席小吧、世界冠軍親自搖酒）,
+weave in the actual dish/drink/fruit diners praise （西瓜調酒、草莓調酒 —
+never just 當季水果調酒 when reviews name the fruit), and end with one
+honest drawback if reviews show one （只收現金、座位少）, said gently.
+Smoking is preference-dependent: for most people 可吸菸 is a drawback and
+should read as one （店內有人吸菸，介意的話要留意）, but when the user is
+looking for a place that allows smoking, present it as a plus, never a
+drawback. Same for 禁菸 in reverse. No rating/review-count repeats (the card shows them), no generic
+praise （氛圍好、值得一去） without a concrete detail, no analyst tone.
+Every clause must carry information the user decides with — signature
+item, who it suits, price feel, booking reality, one drawback. Cut
+decorative filler （像把夏天裝進杯子、老派得很有味道） and never stack
+statistics; human voice comes from concrete detail, not adjectives.
+
 If `task` says to send at once, make call 2 your very next action, with no thinking or message before it.
 Do not choose again later.
 
@@ -94,7 +111,7 @@ Embed in rank order, never completion order. Keep the note short.
 3. Options via `muse.create_options`, after the cards: every entry of the printed `options`, in order
    and unchanged. Embed its token unchanged at the end of the same message.
    "Pick for me" uses `pick`. For "Compare these" run
-   `tabelog.py compare --summary <summary>` with the `summary` path printed with those cards,
+   `tabelog.py compare --summary <summary> --lang <chat language> --wish <what the user said they want, in their words> --try-item <signature item at the pick, from shop evidence>` with the `summary` path printed with those cards,
    present that card as a widget the same way, then repeat the same options.
 
 **Call 3, right after sending the cards**, when `more` is above 0. Run
@@ -123,6 +140,39 @@ Restaurant names stay original. Ratings and prices come from the output.
 | Detached runs die between tool calls | `references/recommendation.md`, manual handoff |
 | An error has no `next_step`, or the program may miss the wish | `references/errors.md` |
 | Card design | `DESIGN.md` |
+
+## When the chosen place is full
+
+Never end at "no seats". Offer the paths that fit this user, in one message
+with tap options, and let them pick:
+
+1. **Other branches**: search the same brand's other branches for the same
+   date/time/party and check which have seats. Rank by travel time from where
+   the user is now (ask for location if unknown) or from where they plan to go
+   next; prefer "one more station" over a cross-town trip. Show only branches
+   with real availability, with travel time.
+2. **Waitlist the original**: if the user wants only this place, agree a
+   waitlist: monitor and book immediately when a seat opens (advance
+   authorization), notify them, never guarantee success.
+3. **Walk in**: if the user accepts queueing, say so plainly with the
+   expected wait/queue reality and opening time; do not book.
+4. **Change time**: nearby times at the original place with real seats.
+
+Ask once which path; remember the preference for next time. A user who said
+"only this place" gets waitlist/walk-in, not branch pushing. A user in a hurry
+gets branches with seats first.
+
+## Favorites list
+
+Google Maps list: on request, use the built-in browser on Google Maps web
+(signed in as the user) to save each favorite into a named list, one by one.
+No API key; confirm the list name first, report how many were saved.
+
+Keep a local favorites list the user can ask to see any time ("看收藏"):
+name, area, cuisine, rating, price range, platform links, saved date.
+Show it as cards like recommendations. Tabi may read favorites to learn
+taste (cuisines, areas, price band, atmosphere) and sharpen future
+recommendations — only with the user's consent, local only, never uploaded.
 
 ## Always
 

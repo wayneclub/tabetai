@@ -28,6 +28,8 @@ REVIEW_PILL_RULES = [
     ("Repeat visitors", ["再來的", "第二次來", "回訪", "半年來第一次"]),
     ("Crowded at peak", ["擁擠", "擠滿", "都滿了"]),
     ("Many tourists", []),  # see _MANY_TOURISTS
+    ("Local favourite", ["在地人", "本地人愛去", "日本人愛去", "常連客", "地元客",
+                          "觀光客很少", "觀光客不多", "很少觀光客", "地元の常連"]),
     ("Service could improve", ["服務不夠周到", "服務待加強"]),
     ("View", ["夜景", "景觀", "景色", "眺望", "眺め", "view", "高樓", "高層"]),
     ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),
@@ -223,6 +225,15 @@ def _review_pills(info, course=None, prefs=None, name=None):
     pills = [x for x in pills if x not in WARN_PILLS] + [x for x in pills if x in WARN_PILLS]
     return pills[:max(4, len(front))]
 
+
+def heat_score(r):
+    """Heat 0-100: review volume (log), rating, recent-review share."""
+    reviews = r.get("reviews") or 0
+    rating = r.get("rating") or 0
+    import math
+    volume = min(1.0, math.log10(reviews + 1) / 3.7)  # ~5000 reviews = full
+    quality = max(0.0, min(1.0, (rating - 3.0) / 1.0))
+    return round(100 * (0.65 * volume + 0.35 * quality))
 
 def _quality_tags(r):
     """Quality tags: rating 3.8+ = excellent, 500+ reviews = strong (i18n keys)."""

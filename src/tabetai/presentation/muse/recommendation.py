@@ -17,6 +17,7 @@ from tabetai.localization.i18n import (
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import (
     _FIRE_SVG,
+    _MEDAL_SVG,
     _access_walk,
     _esc,
     _markup_summary,
@@ -46,6 +47,7 @@ from tabetai.domain.signals import (
     _payment_info,
     _pref_list,
     _quality_tags,
+    heat_score,
     _raw_info,
     _review_pills,
     _service_charge,
@@ -87,6 +89,33 @@ def _house_rules_html(args, rules):
             parts.append(label)
     return "；".join(parts)
 
+
+_PLATFORM_STYLE = {
+    "tabelog": ("Tabelog", "#fff", "#111", "https://tabelog.com/favicon.ico"),
+    "tablecheck": ("TableCheck", "#fff", "#111", "https://www.tablecheck.com/favicon.ico"),
+    "ikyu": ("一休", "#fff", "#111", "https://restaurant.ikyu.com/favicon.ico"),
+    "hotpepper": ("Hot Pepper", "#fff", "#111", "https://www.hotpepper.jp/favicon.ico"),
+    "omakase": ("OMAKASE", "#111827", "#fcd34d", "https://omakase.in/favicon.ico"),
+    "opentable": ("OpenTable", "#fff", "#111", "https://www.opentable.com/favicon.ico"),
+}
+
+def _platform_badges(r, provider_names):
+    """Other-platform links as pure icon buttons (official logo, no text)."""
+    out = []
+    for x in r.get("also_on") or []:
+        name, icon = _PLATFORM_STYLE.get(
+            x["provider"], (provider_names.get(x["provider"], x["provider"]), ""))[:1] + _PLATFORM_STYLE.get(x["provider"], (None,None,None,""))[3:]
+        rating = f' ★{x["rating"]}' if x.get("rating") else ""
+        out.append(
+            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
+            f'title="{_esc(name)}{_esc(rating)}" aria-label="{_esc(name)}{_esc(rating)}" '
+            f'style="display:inline-flex;align-items:center;justify-content:center;'
+            f'width:48px;height:48px;flex:0 0 auto;border-radius:12px;text-decoration:none">'
+            f'<span style="display:block;width:32px;height:32px;border-radius:8px;overflow:hidden;'
+            f'background-image:url({icon});background-size:contain;'
+            f'background-repeat:no-repeat;background-position:center"></span></a>')
+    return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
+            + "".join(out) + "</span>") if out else ""
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
@@ -167,7 +196,22 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if len(revs) >= 3: break
     pills = _review_pills(info, course, _pref_list(args), r.get("name"))
     # Positive pills first, cautions last (already sorted in _review_pills).
-    pills_html = (f'<div class="pills">{"".join(f'<span class="pill{" warn" if t in WARN_PILLS else ""}">{_esc(_pill_text(args, t))}</span>' for t in pills)}</div>' if pills else "")
+    from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
+    def _feat_pill(t):
+        _icon_map = {"view": "view", "fresh": "sparkle", "delicious": "utensils", "quiet": "moon",
+                     "lively": "sparkle", "returning": "sparkle", "tourists": "camera", "local": "sparkle"}
+        icon = _PILL_ICONS.get(_icon_map.get(t, t), "")
+        variant = _PILL_VARIANTS.get(t, "tag")
+        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px;'
+                f'border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
+                f'background:var(--c-pill-tag-bg);border:.5px solid var(--c-pill-tag-bd);color:var(--c-ink)">'
+                f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
+    _pros = [t for t in pills if t not in WARN_PILLS]
+    _cons = [t for t in pills if t in WARN_PILLS]
+    def _row(face, items):
+        return (f'<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px">{face}'
+                f'{"".join(_feat_pill(t) for t in items)}</div>') if items else ""
+    pills_html = _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _pros) + _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _cons)
     revsum_html = ""
     if revs or pills_html or review_summary:
         # No placeholder text on a card: without an agent summary the block
@@ -226,7 +270,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         reference = ""
         if getattr(args, "muse_assist", None) and n != source:
             reference = (f'<small data-source-label style="display:block;overflow-wrap:anywhere">'
-                         f'{_esc(_t(args, "source_label"))} · {_esc(source)}</small>')
+                         f'{_esc(source)}</small>')
         flags = (f'<span class="mflag" style="flex:0 0 auto;white-space:nowrap">{_t(args, "recommended")}</span>' if rec else "")
         flags += (f'<span class="mflag within" style="flex:0 0 auto;white-space:nowrap">{_t(args, "within")}</span>'
                   if p and p >= 1000 and args.budget and p <= args.budget else "")
@@ -238,15 +282,14 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # right-aligned pills scatter. Inline width:100%+flex:1 keeps every row
         # the same width with the same right edge.
         _mi_style = ("display:flex;align-items:flex-start;gap:12px;width:100%;max-width:100%;"
-                     "box-sizing:border-box;padding:12px;border-radius:12px;font-size:14px;"
-                     + ("border:1.5px solid var(--c-ink,#111);background:var(--c-accent-bg,#eef2ef)" if rec
-                        else "border:1px solid var(--c-line,#e3e3e3);background:var(--c-surface,#fff)"))
+                     "box-sizing:border-box;padding:10px 0;font-size:14px;"
+                     + "border-bottom:.5px solid var(--c-line,#e3e3e3)")
         return (f'<div class="mi{" rec" if rec else ""}" style="{_mi_style}">'
                 + (f'<div role="img" style="flex:0 0 auto;width:56px;height:56px;border-radius:8px;background-image:url(\'{_esc(img)}\');background-size:cover;background-position:center"></div>' if img else "")
                 + f'<div class="mb" style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
                 + f'<div class="mn" title="{_esc(n)}" style="overflow-wrap:anywhere;line-height:1.45;font-weight:600">{_esc(n)}</div>' + reference
                  + ((f'<div class="mrow" style="display:flex;align-items:flex-end;column-gap:12px;row-gap:6px;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px">'
-                    + (f'<div class="mp" style="flex:0 0 auto;white-space:nowrap;font-weight:800;color:var(--c-accent,#235c43);text-align:left">¥{p:,}</div>' if p else "")
+                    + (f'<div class="mp" style="flex:0 0 auto;white-space:nowrap;font-weight:800;color:var(--c-ink);text-align:left">¥{p:,}</div>' if p else "")
                     + f'<div class="mflags" style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right">{flags}</div></div>')
                    if (flags or p) else "") + "</div></div>")
     _menu_links = []
@@ -255,31 +298,99 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if info.get("official_menu_url") or info.get("official_url"):
         _menu_links.append((info.get("official_menu_url") or info["official_url"], _t(args, "official_menu")))
     _links_html = ('<div style="display:flex;gap:8px;width:100%;box-sizing:border-box">' + "".join(
-        f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{_esc(label)} ↗</a>'
+        f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap">{_esc(label)} ↗</a>'
         for u, label in _menu_links) + '</div>') if _menu_links else ""
-    menu_html = "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
+    # Recommended dishes/drinks from review evidence, own section at
+    # the top of the menu page.
+    from tabetai.domain.dishes import extract_dishes, fruit_signals
+    _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
+                              for x in (info.get("reviews_recent") or [])]
+    _dishes = (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
+    def _dish_rows(items):
+        return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(
+            f'<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;'
+            f'border-radius:999px;font-size:13px;font-weight:700">'
+            f'{_esc(x["name"])}'
+            f'<span style="color:var(--c-muted);font-size:11px;font-weight:600">'
+            f'{x.get("mentions", 1)} 篇提到</span></span>'
+            for x in items) + '</div>')
+    _dish_html = ""
+    for _title_key, _items in (
+            ("recommended_drinks", [x for x in _dishes if any(w in x["name"] for w in _drink_words)]),
+            ("recommended_food", [x for x in _dishes if not any(w in x["name"] for w in _drink_words)])):
+        if _items:
+            _dish_html += (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
+                           f'{_t(args, _title_key)}</div>' + _dish_rows(_items))
+    _official_html = ""
+    if menu_items:
+        _official_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink);margin-top:6px">'
+                          f'{_t(args, "official_menu_title")}</div>'
+                          + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
+    menu_html = _official_html + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
     source_rating = r.get("source_rating")
     source_count = r.get("source_reviews")
     label = provider_names.get(r.get("provider")) or r.get("provider") or ""
-    source_badge = _esc(f"{label} ★ {source_rating}") if source_rating else None
+    source_badge = _esc(f"★ {source_rating}") if source_rating else None
     if source_badge and source_count is not None:
         source_badge += _esc(f" ({source_count:,})")
-    meta_bits = [b for b in [_station_walk_html(args, r),
-                             _esc(_t(args, "reviews", n=_reviews_plus(r['reviews']))) if r.get("reviews") else None,
+    meta_bits = [b for b in [None,
                              # No course/menu item fetched (Tabelog "No Menu"):
                              # the budget figure moves to the meta line as an
                              # approximate budget instead of sitting alone in
                              # an otherwise empty Recommended box.
-                             _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
+                             None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
                              (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
-                             _esc(" · ".join(labels(held(r, info)))) or None] if b]
+                             None] if b]
+    # Same stat strip + honour pills as the compare card.
+    from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
+    _walk_min = ((r.get("access_info") or {}).get("segments") or [{}])[0].get("walk_minutes")
+    if not _walk_min:
+        _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
+        _walk_min = int(_m.group(1)) if _m else None
+    from tabetai.domain.values import budget_midpoint
+    _range_raw = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
+    _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
+    def _stat(label, val, sub=None):
+        return (f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
+                f'"><div style="font-size:10px;color:var(--c-muted)">'
+                f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
+                f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
+                + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
+                + '</div>')
+    _range = (str(_range_raw).replace("JPY ", "¥").replace(",000", "k").replace(" - ", "–").replace("～", "–")
+              if _range_raw else None)
+    _price_val = _range or (f"¥{_avg:,}" if _avg else None)
+    _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
+    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
+    _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
+                   + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
+                   + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
+                   + _stat(_t(args, "stat_heat"), heat_score(r))
+                   + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>")
+    _honours = sorted(held(r, info) or [], key=_honour_rank)
+    from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
+    def _pill(text, variant="tag", icon=None):
+        bg, fg, bd = _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
+        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;'
+                f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
+                f'border:.5px solid {bd};font-size:11px;font-weight:700;'
+                f'white-space:nowrap;flex:0 0 auto">{_PILL_ICONS.get(icon, "")}'
+                f'<span>{_esc(text)}</span></span>')
+    _honour_html = ""
+    if _honours:
+        _honour_html = ('<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">'
+                        + "".join(_honour_pill(args, h, _pill) for h in _honours) + "</div>")
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
-    if alias and alias != r["name"]:
-        meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>')
+    if _walk_min and not (alias and alias != r["name"]):
+        meta_bits.insert(0, _station_walk_html(args, r))
+    if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
+        meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>'
+                        + (f' · {_station_walk_html(args, r)}' if _walk_min else ""))
     _addr = info.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
@@ -291,11 +402,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
-        (_t(args, "also_on"), " · ".join(
-            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(provider_names.get(x["provider"], x["provider"]))}</a>'
-            + (f' ★ {_esc(x["rating"])}' if x.get("rating") else "")
-            + (f' ({_esc(x["reviews"])})' if x.get("rating") and x.get("reviews") else "")
-            for x in r.get("also_on") or []) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
         (_t(args, "rules"), _house_rules_html(args, _rules)),
@@ -343,13 +449,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _has_official_link = bool(info.get("official_menu_url") or info.get("official_url"))
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
-                  if (menu_items or _has_official_link) else "")
+                  if (menu_items or _dishes or _has_official_link) else "")
     _rating_badge = (source_badge or _esc(_t(args, "no_rating"))) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
     hero_block = ""
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
-                      + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">{_rating_badge}</span></span>'
                       + (f'<span class="qbadges"><span class="qbadge excellent">{_t(args, "excellent")}</span></span>' if 'excellent' in _quality_tags(r) else '')
                       + '</div>')
@@ -358,7 +463,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         hero_block=hero_block,
         venue_name=_esc(r['name']),
         favorite_control=fav_html,
-        meta_block=f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '',
+        meta_block=(f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '') + _stats_html + _honour_html + (f'<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">{_dish_html}</div>' if _dish_html else ''),
         review_summary=revsum_html,
         plan_block=plan_block,
         photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(small_photo(u))}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
@@ -366,5 +471,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         availability=avail_html,
         information=info_html,
         source_url=_esc(r['url']),
-        source_label=provider_names.get(r.get("provider")) or _t(args, 'orig_page'),
+        source_label=_platform_badges({"also_on": [{"provider": r.get("provider") or "tabelog", "url": r["url"]}] + (r.get("also_on") or [])}, provider_names),
     )

@@ -17,6 +17,7 @@ from tabetai.domain.ranking import (
     _pick_menu_fallback,
     _score,
 )
+from tabetai.domain.awards import held, with_text_honours
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.signals import (
     _allergy_list,
@@ -24,7 +25,6 @@ from tabetai.domain.signals import (
     _avoid_list,
     _ayce_info,
     _ayce_offer,
-    _no_booking_penalty,
     _no_raw,
     _online_booking,
     _pref_bonus,
@@ -201,17 +201,29 @@ def enrich(run: Run, candidates: Candidates):
             if (course and course.get("source") == "menu_fallback")
             else price
         )
+        _texts = " ".join(str(x) for x in [
+            info.get("remarks"),
+            *((rev.get("title"), rev.get("excerpt")) for rev in info.get("overview_reviews") or ()),
+            *(c.get("name") for c in _courses),
+        ] if x)
+        info["honours"] = with_text_honours(held(r, info), _texts)
+        _champion = any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())
+        info["champion_counted"] = _champion
         _sc = _score(r, args, _score_price, ctx, info)
         _matches = _pref_matches(info, course, prefs)
         _bonus = _pref_bonus(_matches)  # matched adds, unmatched never subtracts; no hard filter
         _raw_pen, _raw_ri = _raw_penalty(r, info, course, args)
         _avoid_infos = _avoid_info(r, info, course, _avoid_list(args))
         _avoid_pen = sum(x["penalty"] for x in _avoid_infos)
-        _nb_pen = _no_booking_penalty(info, r)
-        _sc = round(
-            _sc + _bonus - _raw_pen - _avoid_pen - _nb_pen, 1
-        )  # raw/avoided/no-online-booking penalties
-        return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos, _nb_pen)
+        # No-online-booking is not a score penalty: quality ranking stays
+        # honest, the card warns, and pick-for-me already prefers a
+        # bookable place. Demoting the score to keep it off the top
+        # conflates how good a place is with how it takes reservations.
+        # A competition title also adds a flat bonus: the awards component
+        # alone (5% weight) would move it by about a point, invisible next
+        # to the honour it represents.
+        _sc = round(_sc + _bonus + (2.0 if _champion else 0) - _raw_pen - _avoid_pen, 1)
+        return (r, info, course, price, _sc, _matches, _bonus, _raw_pen, _raw_ri, _avoid_infos)
 
     shown = getattr(args, "shown_places", None) or ()
     # A later batch asks again, because it also reads the courses there.

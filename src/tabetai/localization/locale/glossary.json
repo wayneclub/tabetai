@@ -2101,7 +2101,7 @@
       "source": "Quiet vibe",
       "category": "pill_label",
       "why": "評論關鍵詞 pill 固定譯法",
-      "zh-TW": "氛圍寧靜",
+      "zh-TW": "寧靜",
       "en": "Quiet vibe",
       "ja": "静かな雰囲気",
       "ko": "조용한 분위기",
@@ -2700,6 +2700,17 @@
       "zh-TW": "位",
       "en": "guests",
       "ko": "분"
+    },
+    {
+      "source": "Local favourite",
+      "category": "pill_label",
+      "why": "評論關鍵詞 pill 固定譯法",
+      "zh-TW": "在地人愛去",
+      "zh-CN": "本地人爱去",
+      "en": "Local favourite",
+      "ja": "地元客に人気",
+      "ko": "현지인 단골",
+      "key": "Local favourite"
     }
   ]
 }

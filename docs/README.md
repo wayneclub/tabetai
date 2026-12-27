@@ -1,5 +1,7 @@
 # Tabetai documentation
 
+- [V2 agent handoff](development/v2-handoff.md) starts the proposed [work plan](development/v2-plan.md) with a read-only assessment.
+- V2 review covers [design](architecture/v2-design.md), [API](architecture/v2-api.md), [markets](integrations/v2-markets.md) and [validation](operations/v2-validation.md).
 - [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.
 - [Flow after a pick](../integrations/muse/FLOW.md): order and gates from a pick to the visit.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.

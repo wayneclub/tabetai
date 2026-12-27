@@ -80,11 +80,6 @@ def _online_booking(info, r=None):
     return None
 
 
-def _no_booking_penalty(info, r=None):
-    """Penalty for no online booking: it must not be the top pick when the user
-    wants to book; unknown is not penalized."""
-    return 12 if _online_booking(info, r) is False else 0
-
 
 def _is_ayce(*texts):
     """Food AYCE only (食べ放題); drink-only 飲み放題 is not AYCE food."""
@@ -128,12 +123,13 @@ def _ayce_pill(info=None, course=None, name=None):
 
 
 def pick_for_me(restaurants):
-    """Pick-for-me must be bookable: highest-ranked online-bookable first,
-    then unknown (confirm on Japanese site); never a no-online-booking
-    place while a bookable alternative exists."""
+    """Pick-for-me follows the ranking: the top place wins unless it
+    cannot be booked online at all. Unknown booking status does not
+    demote it below a lower-ranked confirmed-bookable place — a tiny
+    price gap or confirmed booking never outweighs rank, view and
+    honours the ranking already weighed."""
     rests = restaurants or []
     if not rests:
         return None
-    return (next((r for r in rests if r.get("online_booking") is True), None)
-            or next((r for r in rests if r.get("online_booking") is not False), None)
+    return (next((r for r in rests if r.get("online_booking") is not False), None)
             or rests[0])

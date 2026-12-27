@@ -53,6 +53,10 @@ _WALK_SVG = ('<svg width="14" height="14" style="width:14px;height:14px;flex:0 0
 
 
 _FIRE_SVG = ('<svg width="14" height="14" style="width:14px;height:14px;flex:0 0 auto;display:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>')
+_MEDAL_SVG = ('<svg width="18" height="18" style="width:18px;height:18px;flex:0 0 auto;display:block" viewBox="0 0 24 24" aria-hidden="true">'
+              '<path fill="#c2410c" d="M8.2 2h3.1L12 7.4 10.4 9zM15.8 2h-3.1L12 7.4 13.6 9z"/>'
+              '<circle cx="12" cy="15" r="6.4" fill="#f5b301" stroke="#b45309" stroke-width="1.4"/>'
+              '<path fill="#fff7e0" d="m12 11.2 1.16 2.35 2.6.38-1.88 1.83.44 2.59L12 17.13l-2.32 1.22.44-2.59-1.88-1.83 2.6-.38z"/></svg>')
 
 
 def _reviews_plus(n):

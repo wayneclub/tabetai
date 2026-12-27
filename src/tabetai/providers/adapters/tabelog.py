@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport.http import client
-from tabetai.domain.awards import latest
+from tabetai.domain.awards import latest, with_text_honours
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _ayce_info, _online_booking
@@ -332,7 +332,7 @@ def detail(args):
     heroes = parse_photos(page, 8)
     info["hero_photo_urls"] = heroes[:8]
     info["hero_photo_url"] = heroes[0] if heroes else None
-    info["honours"] = page_honours(page)
+    info["honours"] = with_text_honours(page_honours(page), clean(page))
     # official-site link: external link in the detail table homepage row (for menu extraction / linking)
     info["official_url"] = None
     for m in re.finditer(r"<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", page, re.S):
