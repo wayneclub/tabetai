@@ -1,0 +1,16 @@
+from datetime import datetime
+import zoneinfo
+from unittest.mock import patch
+import contextlib,io
+from tabetai.commands.arguments import parse_args
+class Time(datetime):
+ @classmethod
+ def now(cls,tz=None):
+  return cls.fromisoformat("2027-01-15T02:00:00+00:00").astimezone(tz)
+with patch('datetime.datetime',Time):
+ for day,clock in [('2027-01-14','19:00'),('2027-03-14','02:30'),('2027-11-07','01:30')]:
+  err=io.StringIO()
+  with contextlib.redirect_stderr(err):
+   try:parse_args(['recommend','--provider','opentable','--area','Los Angeles','--genre','sushi','--date',day,'--time',clock])
+   except SystemExit: print(day,clock,err.getvalue().splitlines()[-1]);continue
+   print(day,clock,'accepted')

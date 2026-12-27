@@ -1,0 +1,142 @@
+"""Offline contract checks. No network, deployment or persistent database."""
+import json
+from pathlib import Path
+import re
+import sqlite3
+import unicodedata
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding='utf-8')
+
+
+class Data(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(':memory:', isolation_level=None)
+        self.addCleanup(self.db.close)
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.executescript(read('schema.sql') + read('publication.sql'))
+        self.sql = [s for s in read('reads.sql').split(';') if s.strip()] + [read('publish.sql')]
+        self.params = dict(market='JP',area=None, pool='p', now=50, until=80, size=1, policy=1,
+                           previous=0, epoch=1, norm='긴자 본점', version=1, count=30)
+        for m in ('JP', 'US'):
+            self.add('markets',m,'JPY' if m=='JP' else 'USD',1,1)
+            self.add('areas',m,'a','district',None,'Asia/Tokyo' if m=='JP' else 'America/New_York',1)
+        self.add('grants','JP','g','demo','["alias","membership"]',None,300,None)
+        self.add('evidence','JP','e','g','demo',1,150,210,None)
+        for i in ('1','2'):
+            self.add('venues','JP',i,'a','active',1,None)
+            self.add('venue_aliases','JP',i,i,'ko','Hang',self.params['norm'],self.params['norm'],1,'transliterated',.5,None,'e')
+        self.add('candidate_pools','JP','p','a','sushi','dinner','s1',0,0)
+        self.stage(1)
+        self.assertEqual(self.query(2),[(1,)])
+
+    def add(self,table,*values):
+        self.db.execute('INSERT INTO v2_'+table+' VALUES ('+','.join('?'*len(values))+')',values)
+
+    def stage(self,generation):
+        self.add('pool_versions','JP','p',generation,'staging',1,'{}',1,120,200)
+        self.add('pool_members','JP','p',generation,'1',1,'demo','e')
+
+    def query(self,index,**kwargs):
+        return self.db.execute(self.sql[index],self.params | kwargs).fetchall()
+
+    def test_korean_and_market(self):
+        norm=self.params['norm']
+        split=unicodedata.normalize('NFD',norm)
+        self.assertEqual(len(self.query(0,norm=unicodedata.normalize('NFKC',split))),2)
+        self.assertFalse(self.query(0,market='US'))
+        self.assertFalse(self.query(0,version=2))
+
+    def test_listing_cannot_verify_two_branches(self):
+        self.add('provider_listings','JP','demo','x','https://example.invalid','e')
+        self.add('identity_proofs','JP','p1','1','demo','x','official','verified',20,'e')
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.add('identity_proofs','JP','p2','2','demo','x','official','verified',20,'e')
+
+    def test_cross_market_member(self):
+        self.add('venues','US','ny','a','active',1,None)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.add('pool_members','JP','p',1,'ny',2,'demo','e')
+
+    def test_late_writer(self):
+        self.assertFalse(self.query(2))
+        self.assertFalse(self.query(3,now=80))
+        self.assertEqual(self.query(2,now=81,until=100),[(2,)])
+        self.stage(2)
+        self.assertFalse(self.query(3,now=82))
+        self.assertEqual(self.query(3,now=82,epoch=2),[(2,)])
+
+    def test_guard_and_replace(self):
+        self.assertFalse(self.query(3,size=2))
+        self.assertFalse(self.query(3,policy=2))
+        self.assertEqual(self.query(3),[(1,)])
+        self.assertFalse(self.query(3))
+        self.query(2)
+        self.stage(2)
+        self.assertFalse(self.query(3,epoch=2,previous=0))
+        self.assertEqual(self.query(3,epoch=2,previous=1),[(2,)])
+        self.assertEqual(self.query(1),[('1',1,2,120)])
+
+    def test_rollback(self):
+        self.query(3)
+        self.query(2)
+        self.stage(2)
+        self.db.execute("""CREATE TRIGGER break_test AFTER UPDATE OF state ON v2_pool_versions
+                         WHEN NEW.generation=2 BEGIN SELECT RAISE(ABORT,'test only'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.query(3,epoch=2,previous=1)
+        self.assertEqual(self.query(1),[('1',1,1,120)])
+
+    def test_revoke(self):
+        self.query(3)
+        self.assertFalse(self.query(1,now=200))
+        self.assertFalse(self.query(0,now=210))
+        self.db.execute('UPDATE v2_grants SET revoked_at=50')
+        self.assertFalse(self.query(0))
+        self.assertFalse(self.query(1))
+
+    def test_scope(self):
+        self.db.execute("""UPDATE v2_grants SET field_scope='["alias"]'""")
+        self.assertFalse(self.query(3))
+        self.assertEqual(len(self.query(0)),2)
+
+    def test_closed_and_disabled(self):
+        self.query(3)
+        self.db.execute("UPDATE v2_venues SET state='closed'")
+        self.assertFalse(self.query(1))
+        self.db.execute("UPDATE v2_markets SET enabled=0")
+        self.assertFalse(self.query(2))
+
+
+class Contract(unittest.TestCase):
+    def test_links(self):
+        for p in ROOT.glob('*.md'):
+            for target in re.findall(r'\]\(([^)]+)\)',read(p.name)):
+                if '://' not in target:
+                    self.assertTrue((ROOT / target.split('#')[0]).exists(),target)
+
+    def test_spec(self):
+        try:
+            from openapi_spec_validator import validate
+            from jsonschema import Draft202012Validator
+        except ImportError:
+            self.skipTest('Optional openapi-spec-validator and jsonschema required')
+        spec=json.loads(read('openapi.json'))
+        validate(spec)
+        def validator(name):
+            return Draft202012Validator({'components':spec['components'],'$ref':'#/components/schemas/'+name})
+        examples=re.findall(r'~~~json\n(.*?)\n~~~',read('api.md'),re.S)
+        self.assertEqual(len(examples),4)
+        for name,s in zip(('Resolve','Resolution','Venue','Pool'),examples):
+            validator(name).validate(json.loads(s))
+        self.assertFalse(validator('Resolve').is_valid(dict(json.loads(examples[0]),people=2)))
+        self.assertFalse(validator('Resolution').is_valid(dict(json.loads(examples[1]),status='verified')))
+        self.assertFalse(validator('Batch').is_valid({'ids':['x']*51,'fields':['price']}))
+
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)
