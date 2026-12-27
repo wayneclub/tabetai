@@ -283,7 +283,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if info.get("official_menu_url") or info.get("official_url"):
         _menu_links.append((info.get("official_menu_url") or info["official_url"], _t(args, "official_menu")))
     _links_html = ('<div style="display:flex;gap:8px;width:100%;box-sizing:border-box">' + "".join(
-        f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{_esc(label)} ↗</a>'
+        f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap">{_esc(label)} ↗</a>'
         for u, label in _menu_links) + '</div>') if _menu_links else ""
     # Recommended dishes/drinks from review evidence, own section at
     # the top of the menu page.
@@ -341,8 +341,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     def _stat(label, val, sub=None):
         return (f'<div style="text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
-                f'{_esc(label)}</div><div style="font-size:12px;font-weight:800;'
-                f'font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{_esc(val)}</div>'
+                f'{_esc(label)}</div><div style="font-size:11px;font-weight:800;'
+                f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
                 + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
     _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
