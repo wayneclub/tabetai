@@ -52,6 +52,8 @@ _PILL_ICONS = {
     "tag_price": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg>',
     "pin": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     "chat": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',
+    "moon": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>',
+    "sparkle": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
     "camera": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>',
     "clock": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     "hundred": '<svg width="14" height="14" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="m8.5 15-2 7 5.5-3 5.5 3-2-7"/></svg>', 
@@ -100,7 +102,9 @@ def _cmp_tags(args, r):
     for pill in (r.get("pills") or []):
         t = _pill_text(args, pill)
         if t not in [x[0] for x in tags]:
-            icon = ("camera" if "觀光客" in pill or "tourist" in pill.lower()
+            icon = ("moon" if pill in ("Quiet vibe", "Quiet") or "寧靜" in pill
+                    else "sparkle" if pill in ("Delicious", "Fresh ingredients", "Lively vibe", "Repeat visitors")
+                    else "camera" if "觀光客" in pill or "tourist" in pill.lower()
                     else "cash" if "現金" in pill or "cash" in pill.lower()
                     else "clock" if "限時" in pill or "時間" in pill else None)
             tags.append((t, pill in WARN_PILLS, "caution" if pill in WARN_PILLS else "tag", icon))
@@ -183,7 +187,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                 if v == top: best.setdefault(r["rank"], []).append(key)
     # No best-rating mark: rank, rating and score already say it.
     mark("cheapest", lambda r: r.get("price_jpy"), reverse=False)
-    mark("nearest", lambda r: r.get("distance_m"), reverse=False)
+    # distance_m is metres from the nearest station, not from the user:
+    # only a real shared place (from_place_m) may earn a "nearest" mark.
+    mark("nearest", lambda r: r.get("from_place_m"), reverse=False)
     # No most-reviews mark either: the review count is already shown.
     mark("best_cp", cp)
     pick = pick_for_me(rests)
