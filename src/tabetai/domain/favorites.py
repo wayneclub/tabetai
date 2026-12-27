@@ -93,3 +93,20 @@ def maps_link(place):
 
 def maps_list_links(items):
     return [{"name": x.get("name"), "maps": maps_link(x)} for x in items]
+
+
+def kml(items, title="tabetai favorites"):
+    """KML for Google My Maps import: one pin per favorite with coordinates."""
+    import xml.sax.saxutils as sx
+    pins = []
+    for x in items:
+        geo = x.get("geo") or {}
+        if geo.get("lat") is None or geo.get("lon") is None:
+            continue
+        pins.append(
+            "<Placemark><name>" + sx.escape(str(x.get("name") or "")) + "</name>"
+            "<description>" + sx.escape(str(x.get("url") or "")) + "</description>"
+            f"<Point><coordinates>{geo['lon']},{geo['lat']},0</coordinates></Point></Placemark>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'
+            + sx.escape(title) + "</name>" + "".join(pins) + "</Document></kml>")
