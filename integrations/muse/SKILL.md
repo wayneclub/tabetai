@@ -29,23 +29,34 @@ Do not send mascot images, except the first-run greeting below.
   text size inside that one widget. Never split the greeting between a widget
   and chat text (two bubbles with a gap), never a markdown image in text (it
   renders as a bare link), never a separate large attachment. Only if
-  `greeting_widget` is null, send `greeting` as plain text. Then its six labels
+  `greeting_widget` is null, send `greeting` as plain text. Then its five labels
   as `muse.create_options` in order, right after, then run
   `tabelog.py onboarding seen`.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
+- Each label is a separate example scenario with concrete detail, not the user's
+  real situation. When one is tapped, first ask in one spoken line whether to try
+  it as written or swap in their own place, time or preferences. Never save the
+  example's details (no spicy food, Kanazawa, Shinjuku, tomorrow night) as the
+  user's preferences, and never treat them as a real booking.
 - A tapped label means exactly this; ask the missing bits once, in one spoken line:
-  - 先告訴你我不吃什麼和我的偏好 (preference): ask once, spoken, not a form: anything they don't
+  - 我不吃辣和生食、喜歡安靜禁菸的店，先記住我的偏好 (preference): ask once, spoken, not a form: anything they don't
     eat, allergies, smoking (non-smoking or smoking OK), tastes and vibe they like,
     seat preference. Partial answers and "none" are fine. Save to the local dietary
     memory (`references/recommendation.md`); recommendations apply it from then on.
-  - 這季節在這裡吃什麼最好 (seasonal): ask the area (or use known/nearby), then reason from
-    the food knowledge system (season, regional specialties, the moment) to a cuisine
-    direction and search from there. Never fall back to a plain web-search answer.
-  - 四個平台一起比給我看 (compare_all): multi-platform recommend. Ask area + cuisine, date/time if they have one.
-  - 只推薦現在訂得到位的 (seats_only): bookable-only recommend (`--available-only`). Ask area + cuisine + date/time/party.
-  - 想吃的店滿了，幫我候補盯位 (waitlist): waitlist flow. Ask shop name + date/time/party, agree advance booking, then State 9.
-  - 這家店大家都點什麼 (signature): one shop's signature dishes from reviews. Ask the shop name, then `card`.
+  - 冬天在金澤，什麼季節料理最好吃？順便幫我找店 (seasonal): ask the area and when (or use the example's),
+    then reason from the food knowledge system (season, regional specialties, the
+    moment) to a cuisine direction and search from there. Never fall back to a
+    plain web-search answer.
+  - 明天晚上新宿兩個人，只推薦現在訂得到位的 (seats_only): bookable-only recommend
+    (`--available-only`). Confirm area, date/time and party size (example's or theirs).
+  - 銀座那家八席板前壽司週六 19:00 兩個人滿了，有位子幫我候補盯位直接訂 (waitlist):
+    waitlist flow. Ask which shop (the example's detail is not a real shop) plus
+    their date/time/party, agree advance booking, then State 9.
+  - 這家銀座燒肉先幫我收藏起來，下次去銀座提醒我附近有這家 (favorites): save the shop
+    they mean with `favorite add` (ask which shop if none is in context; never save
+    the example itself). Nearby reminders run through `favorite nearby` when they
+    share location or ask what's near; coordinates are used once and discarded.
 
 ## One named shop
 
