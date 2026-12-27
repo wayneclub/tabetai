@@ -398,8 +398,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                     f'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
                     f'<path d="M8.5 10h.01M15.5 10h.01{mouth}"/></svg>')
         _rows = [(None, honours),
-                 (_face("#22c55e", "M8 14.5c1 1.2 2.4 1.8 4 1.8s3-.6 4-1.8"), pros),
-                 (_face("#f59e0b", "M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"), cons)]
+                 (_face("var(--c-muted)", "M8 14.5c1 1.2 2.4 1.8 4 1.8s3-.6 4-1.8"), pros),
+                 (_face("var(--c-muted)", "M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"), cons)]
         tags = "".join(
             f'<div style="{_row}{";margin-top:6px" if i else ""}">'
             f'{lbl or ""}{"".join(row)}</div>'
