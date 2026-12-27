@@ -51,8 +51,10 @@ class OnboardingTest(unittest.TestCase):
             labels = dict(copy["options"])
             self.assertIn("19:00", labels["waitlist"], lang)  # concrete detail, not general
             self.assertIn("Tabi", copy["greeting"], lang)
+            # Platforms differ by country (Tabelog and friends are Japan),
+            # so the greeting names none and never fixes a count.
             for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
-                self.assertIn(name, copy["greeting"], f"{lang}: {name}")
+                self.assertNotIn(name, copy["greeting"], f"{lang}: {name}")
 
     def test_greeting_does_not_repeat_the_options(self):
         # Bullets cover automatic behavior only; the five scenarios below
@@ -83,7 +85,7 @@ class OnboardingTest(unittest.TestCase):
                 self.assertIn("vertical-align:-8px", page, lang)
                 self.assertNotIn("![Tabi]", page, lang)
                 for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
-                    self.assertIn(name, page, f"{lang}: {name}")
+                    self.assertNotIn(name, page, f"{lang}: {name}")
                 lines = [ln.strip() for ln in COPY[lang]["greeting"].split("\n")
                          if ln.strip()]
                 self.assertIn(html.escape(lines[-1]), page, lang)  # closing stays inside
