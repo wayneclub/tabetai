@@ -298,6 +298,34 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
                              (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
                              _esc(" · ".join(labels(held(r, info)))) or None] if b]
+    # Same stat strip + honour pills as the compare card.
+    from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
+    _walk_min = ((r.get("access_info") or {}).get("segments") or [{}])[0].get("walk_minutes")
+    _avg = r.get("avg_price_jpy")
+    def _stat(label, val):
+        return (f'<div style="text-align:center;padding:6px 2px;border-radius:8px;'
+                f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
+                f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
+                f'font-variant-numeric:tabular-nums">{_esc(val)}</div></div>')
+    _cols = "repeat(4,1fr)" if _avg else "repeat(3,1fr)"
+    _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
+                   + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
+                   + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
+                   + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=_walk_min) if _walk_min else "—")
+                   + (_stat(_t(args, "stat_avg"), f"¥{_avg:,}") if _avg else "") + "</div>")
+    _honours = sorted(held(r, info) or [], key=_honour_rank)
+    from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
+    def _pill(text, variant="tag", icon=None):
+        bg, fg, bd = _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
+        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;'
+                f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
+                f'border:.5px solid {bd};font-size:11px;font-weight:700;'
+                f'white-space:nowrap;flex:0 0 auto">{_PILL_ICONS.get(icon, "")}'
+                f'<span>{_esc(text)}</span></span>')
+    _honour_html = ""
+    if _honours:
+        _honour_html = ('<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">'
+                        + "".join(_honour_pill(args, h, _pill) for h in _honours) + "</div>")
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
@@ -382,7 +410,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         hero_block=hero_block,
         venue_name=_esc(r['name']),
         favorite_control=fav_html,
-        meta_block=f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '',
+        meta_block=(f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '') + _stats_html + _honour_html,
         review_summary=revsum_html,
         plan_block=plan_block,
         photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(small_photo(u))}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
