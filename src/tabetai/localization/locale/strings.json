@@ -174,7 +174,9 @@
       "smoking_allowed": "可吸菸",
       "smoking_separated": "吸菸分區",
       "basement": "地下室",
-      "few_seats": "座位少"
+      "few_seats": "座位少",
+      "pros": "優點",
+      "cons": "缺點"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -350,7 +352,9 @@
       "smoking_allowed": "Smoking allowed",
       "smoking_separated": "Smoking area",
       "basement": "Basement",
-      "few_seats": "Few seats"
+      "few_seats": "Few seats",
+      "pros": "Pros",
+      "cons": "Cons"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -526,7 +530,9 @@
       "smoking_allowed": "喫煙可",
       "smoking_separated": "分煙",
       "basement": "地下",
-      "few_seats": "席数少"
+      "few_seats": "席数少",
+      "pros": "良い点",
+      "cons": "注意点"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -702,7 +708,9 @@
       "smoking_allowed": "흡연 가능",
       "smoking_separated": "흡연 구역",
       "basement": "지하",
-      "few_seats": "좌석 적음"
+      "few_seats": "좌석 적음",
+      "pros": "장점",
+      "cons": "단점"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -878,7 +886,9 @@
       "smoking_allowed": "可吸烟",
       "smoking_separated": "吸烟分区",
       "basement": "地下室",
-      "few_seats": "座位少"
+      "few_seats": "座位少",
+      "pros": "优点",
+      "cons": "缺点"
     }
   },
   "WEEKDAYS": {

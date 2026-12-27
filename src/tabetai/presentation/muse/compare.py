@@ -321,9 +321,6 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
             dot = ""
             if tone:
-                dot_c = {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone]
-                dot = (f'<span style="flex:0 0 auto;width:6px;height:6px;border-radius:50%;'
-                       f'background:{dot_c}"></span>')
                 fg = "var(--c-pill-tag-fg)"
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
                     f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
@@ -363,33 +360,34 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         if not honours:  # summaries written before structured honours
             honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
                        for a in (r.get("awards") or [])[:2]]
-        # Positives first, drawbacks after, booking warning last.
-        ordered = honours + ([marks] if marks else [])
-        if cp_pill and not cp_is_caution: ordered.append(cp_pill)
+        # Three rows: honours / positives / drawbacks (+warning last).
+        pros = ([marks] if marks else [])
+        if cp_pill and not cp_is_caution: pros.append(cp_pill)
         if r.get("smoking") == "non":
-            ordered.append(pill(_t(args, "smoking_non"), "veg", "no_smoking", tone="pro"))
-        ordered += feature
-        if r.get("smoking") in ("allowed", "separated"):
-            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette", tone="con"))
-        if r.get("basement"):
-            ordered.append(pill(_t(args, "basement"), "caution", "stairs_down", tone="con"))
-        if r.get("seats") is not None and r["seats"] <= 20:
-            ordered.append(pill(_t(args, "few_seats"), "caution", "chair", tone="con"))
-        if cp_pill and cp_is_caution: ordered.append(cp_pill)
-        ordered += caution
-        if warn: ordered.append(warn)
-        if len(ordered) > 5:  # warning always kept, middle trimmed
-            ordered = ordered[:4] + ordered[-1:]
+            pros.append(pill(_t(args, "smoking_non"), "veg", "no_smoking", tone="pro"))
+        pros += feature
         if r.get("regional_dish"):
-            ordered.insert(len(honours), pill(food_alternative_label(args, r)))
-            if len(ordered) > 5:
-                ordered = ordered[:4] + ordered[-1:]
-        # Two tiers: honours get their own first row, everything else below.
+            pros.insert(0, pill(food_alternative_label(args, r)))
+        cons = []
+        if r.get("smoking") in ("allowed", "separated"):
+            cons.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette", tone="con"))
+        if r.get("basement"):
+            cons.append(pill(_t(args, "basement"), "caution", "stairs_down", tone="con"))
+        if r.get("seats") is not None and r["seats"] <= 20:
+            cons.append(pill(_t(args, "few_seats"), "caution", "chair", tone="con"))
+        if cp_pill and cp_is_caution: cons.append(cp_pill)
+        cons += caution
+        if warn: cons.append(warn)
+        while len(honours) + len(pros) + len(cons) > 6 and len(pros) > 1:
+            pros.pop()
         _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
-        _hon = "".join(ordered[:len(honours)])
-        _rest = "".join(ordered[len(honours):])
-        tags = ((f'<div style="{_row}">{_hon}</div>' if _hon else "")
-                + (f'<div style="{_row};margin-top:5px">{_rest}</div>' if _rest else ""))
+        _lbl = ('<span style="flex:0 0 auto;font-size:10px;font-weight:700;'
+                'color:var(--c-muted);letter-spacing:.05em">{}</span>')
+        _rows = [(None, honours), (_t(args, "pros"), pros), (_t(args, "cons"), cons)]
+        tags = "".join(
+            f'<div style="{_row}{";margin-top:5px" if i else ""}">'
+            f'{_lbl.format(lbl) if lbl else ""}{"".join(row)}</div>'
+            for i, (lbl, row) in enumerate([(l, r_) for l, r_ in _rows if r_]))
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
         # not a pill floating inset on the narrow 64px image)
