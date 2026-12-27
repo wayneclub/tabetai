@@ -22,7 +22,7 @@ EXISTING_DATA = (
 # intent -> what the label starts; SKILL.md owns the follow-up question.
 COPY = {
     "zh-TW": {
-        "greeting": "嗨，我是 Tabi。\n肚子餓了嗎？想吃什麼、在哪裡，跟我說一聲就好。\n我會幫你比好幾家平台，只挑真的訂得到的；哪裡現在什麼最好吃、什麼是當季的，我也知道喔。滿了也能幫你盯位子，有空位就先訂下來。\n對了，你有什麼不吃的嗎？過敏、禁菸、喜歡安靜一點還是熱鬧一點，都可以先告訴我，我會記住，下次不用再說。",
+        "greeting": "嗨，我是 Tabi。\n肚子餓了嗎？想吃什麼、在哪裡，跟我說一聲就好。\n我會同時幫你看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的訂得到的；滿了也能幫你盯位子，有空位就先訂下來。哪裡現在什麼最好吃、什麼是當季的，我也知道喔。\n對了，你有什麼不吃的嗎？過敏、禁菸、喜歡安靜一點還是熱鬧一點，都可以先告訴我，我會記住，下次不用再說。",
         "options": [
             ("preference", "先告訴你我的偏好"),
             ("seasonal", "這季節吃什麼好"),
@@ -33,7 +33,7 @@ COPY = {
         ],
     },
     "zh-CN": {
-        "greeting": "嗨，我是 Tabi。\n肚子饿了吗？想吃什么、在哪里，跟我说一声就好。\n我会帮你比好几家平台，只挑真的订得到的；哪里现在什么最好吃、什么是当季的，我也知道哦。满了也能帮你盯位子，有空位就先订下来。\n对了，你有什么不吃的吗？过敏、禁烟、喜欢安静一点还是热闹一点，都可以先告诉我，我会记住，下次不用再说。",
+        "greeting": "嗨，我是 Tabi。\n肚子饿了吗？想吃什么、在哪里，跟我说一声就好。\n我会同时帮你看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的订得到的；满了也能帮你盯位子，有空位就先订下来。哪里现在什么最好吃、什么是当季的，我也知道哦。\n对了，你有什么不吃的吗？过敏、禁烟、喜欢安静一点还是热闹一点，都可以先告诉我，我会记住，下次不用再说。",
         "options": [
             ("preference", "先告诉你我的偏好"),
             ("seasonal", "这季节吃什么好"),
@@ -44,7 +44,7 @@ COPY = {
         ],
     },
     "en": {
-        "greeting": "Hi, I'm Tabi.\nHungry? Tell me what you're craving and where, that's all I need.\nI'll compare a few booking sites for you and only pick places you can actually get into. I also know what's best where, and what's in season right now. If your pick is full, I'll watch for a seat and grab it when one opens.\nOh, and anything you don't eat? Allergies, non-smoking, quiet or lively: tell me once and I'll remember, so you never have to repeat yourself.",
+        "greeting": "Hi, I'm Tabi.\nHungry? Tell me what you're craving and where, that's all I need.\nI'll check Tabelog, TableCheck, Ikyu and Hot Pepper all at once and only pick places you can actually get into. If your pick is full, I'll watch for a seat and grab it when one opens. I also know what's best where, and what's in season right now.\nOh, and anything you don't eat? Allergies, non-smoking, quiet or lively: tell me once and I'll remember, so you never have to repeat yourself.",
         "options": [
             ("preference", "Tell you my preferences"),
             ("seasonal", "What's good this season"),
@@ -55,7 +55,7 @@ COPY = {
         ],
     },
     "ja": {
-        "greeting": "やっほー、Tabiです。\nお腹すいてますか？食べたいものと場所を一言くれれば大丈夫。\nいくつかの予約サイトを比べて、本当に予約できる店だけ選びます。今どこで何が一番おいしいか、旬のものも知ってますよ。満席なら空席を見張って、出たら先に押さえます。\nあと、苦手なものはありますか？アレルギー、禁煙、静かな店か賑やかな店か、先に教えてくれれば覚えておくので、次から言わなくて大丈夫です。",
+        "greeting": "やっほー、Tabiです。\nお腹すいてますか？食べたいものと場所を一言くれれば大丈夫。\nTabelog・TableCheck・Ikyu・Hot Pepperを同時にチェックして、本当に予約できる店だけ選びます。満席なら空席を見張って、出たら先に押さえます。今どこで何が一番おいしいか、旬のものも知ってますよ。\nあと、苦手なものはありますか？アレルギー、禁煙、静かな店か賑やかな店か、先に教えてくれれば覚えておくので、次から言わなくて大丈夫です。",
         "options": [
             ("preference", "好みを伝える"),
             ("seasonal", "今の季節のおすすめ"),
@@ -66,7 +66,7 @@ COPY = {
         ],
     },
     "ko": {
-        "greeting": "안녕, Tabi예요.\n배고프죠? 뭐 먹고 싶은지, 어디인지 한마디만 해주세요.\n예약 사이트 몇 곳을 비교해서 실제로 예약 가능한 곳만 골라요. 지금 어디서 뭐가 제일 맛있는지, 제철 음식이 뭔지도 알아요. 자리가 꽉 찼으면 지켜보다가 빈자리 나면 먼저 잡아둘게요.\n그리고 못 먹는 거 있어요? 알레르기, 금연, 조용한 곳이 좋은지 시끌벅적한 곳이 좋은지 미리 알려주면 기억해둘게요. 다음엔 또 말 안 해도 돼요.",
+        "greeting": "안녕, Tabi예요.\n배고프죠? 뭐 먹고 싶은지, 어디인지 한마디만 해주세요.\nTabelog, TableCheck, Ikyu, Hot Pepper를 한 번에 확인해서 실제로 예약 가능한 곳만 골라요. 자리가 꽉 찼으면 지켜보다가 빈자리 나면 먼저 잡아둘게요. 지금 어디서 뭐가 제일 맛있는지, 제철 음식이 뭔지도 알아요.\n그리고 못 먹는 거 있어요? 알레르기, 금연, 조용한 곳이 좋은지 시끌벅적한 곳이 좋은지 미리 알려주면 기억해둘게요. 다음엔 또 말 안 해도 돼요.",
         "options": [
             ("preference", "내 취향 알려주기"),
             ("seasonal", "이 계절엔 뭐가 맛있어"),

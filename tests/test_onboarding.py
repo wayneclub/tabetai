@@ -48,6 +48,8 @@ class OnboardingTest(unittest.TestCase):
             self.assertEqual([i for i, _ in copy["options"]], INTENTS, lang)
             self.assertTrue(all(label.strip() for _, label in copy["options"]), lang)
             self.assertIn("Tabi", copy["greeting"], lang)
+            for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
+                self.assertIn(name, copy["greeting"], f"{lang}: {name}")
 
     def test_state_file_holds_no_personal_data(self):
         with tempfile.TemporaryDirectory() as d:
