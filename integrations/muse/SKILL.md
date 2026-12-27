@@ -50,12 +50,13 @@ Do not send mascot images, except the first-run greeting below.
     plain web-search answer.
   - 明天晚上新宿兩個人，只推薦現在訂得到位的 (seats_only): bookable-only recommend
     (`--available-only`). Confirm area, date/time and party size (example's or theirs).
-  - 想吃的壽司店滿了，有位子幫我候補盯位直接訂 (waitlist): waitlist flow. Ask shop name +
-    date/time/party, agree advance booking, then State 9.
-  - 訂 Tabelog 前幫我看 V 點數能折多少、這次會拿到多少 (vpoints): V points are Tabelog-only;
-    say so. Check the user's Tabelog V point balance, how much can be applied to
-    this booking and how much it earns, plus expiry. Guest booking earns and uses
-    no points: say that first before booking as guest.
+  - 銀座那家八席板前壽司週六 19:00 兩個人滿了，有位子幫我候補盯位直接訂 (waitlist):
+    waitlist flow. Ask which shop (the example's detail is not a real shop) plus
+    their date/time/party, agree advance booking, then State 9.
+  - 這家銀座燒肉先幫我收藏起來，下次去銀座提醒我附近有這家 (favorites): save the shop
+    they mean with `favorite add` (ask which shop if none is in context; never save
+    the example itself). Nearby reminders run through `favorite nearby` when they
+    share location or ask what's near; coordinates are used once and discarded.
 
 ## One named shop
 
