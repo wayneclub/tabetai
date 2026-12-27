@@ -436,7 +436,8 @@ class FakeConnection:
         self.sock, self.sent, self.fails, self.closed = None, [], None, False
 
     def connect(self):
-        self.sock = socket.socket()
+        # A connected pair: Linux reports a socket that never connected as hung up.
+        self.sock, self.peer = socket.socketpair()
 
     def request(self, method, path, headers=None):
         self.sent.append((method, path))
@@ -450,6 +451,7 @@ class FakeConnection:
         self.closed = True
         if self.sock:
             self.sock.close()
+            self.peer.close()
 
 
 class KeepAliveTest(TestCase):
