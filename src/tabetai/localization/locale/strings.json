@@ -180,7 +180,9 @@
       "wifi": "Wi-Fi",
       "no_wifi": "無Wi-Fi",
       "pets_ok": "寵物友善",
-      "kids_ok": "親子友善"
+      "kids_ok": "親子友善",
+      "private_room": "包廂",
+      "parking": "停車"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -362,7 +364,9 @@
       "wifi": "Wi-Fi",
       "no_wifi": "No Wi-Fi",
       "pets_ok": "Pet-friendly",
-      "kids_ok": "Kid-friendly"
+      "kids_ok": "Kid-friendly",
+      "private_room": "Private room",
+      "parking": "Parking"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -544,7 +548,9 @@
       "wifi": "Wi-Fi",
       "no_wifi": "Wi-Fiなし",
       "pets_ok": "ペット可",
-      "kids_ok": "お子様歓迎"
+      "kids_ok": "お子様歓迎",
+      "private_room": "個室あり",
+      "parking": "駐車場"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -726,7 +732,9 @@
       "wifi": "Wi-Fi",
       "no_wifi": "Wi-Fi 없음",
       "pets_ok": "반려동물 가능",
-      "kids_ok": "아이 동반 가능"
+      "kids_ok": "아이 동반 가능",
+      "private_room": "룸 있음",
+      "parking": "주차 가능"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -908,7 +916,9 @@
       "wifi": "Wi-Fi",
       "no_wifi": "无Wi-Fi",
       "pets_ok": "宠物友好",
-      "kids_ok": "亲子友好"
+      "kids_ok": "亲子友好",
+      "private_room": "包厢",
+      "parking": "停车"
     }
   },
   "WEEKDAYS": {
