@@ -348,12 +348,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
-    _cols = "repeat(5,1fr)" if _price_val else "repeat(4,1fr)"
+    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
                    + _stat(_t(args, "stat_heat"), heat_score(r))
-                   + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=_walk_min) if _walk_min else "—")
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>")
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
@@ -372,7 +371,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
     if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
-        meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>')
+        meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>'
+                        + (f' <span style="color:var(--c-muted)">· {_t(args, "walk_short", n=_walk_min)}</span>' if _walk_min else ""))
     _addr = info.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
