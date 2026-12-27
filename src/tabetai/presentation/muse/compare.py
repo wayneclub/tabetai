@@ -329,7 +329,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                        "coin": "#22c55e", "no_smoking": "#22c55e", "leaf": "#4ade80",
                        "sparkle": "#facc15", "camera": "#f59e0b", "cigarette": "#f59e0b",
                        "stairs_down": "#f59e0b", "chair": "#f59e0b", "cash": "#f59e0b",
-                       "clock": "#f59e0b", "calendar_x": "#ef4444"}.get(
+                       "clock": "#f59e0b", "calendar_x": "#ef4444", "tag_price": "#22c55e",
+                       "pin": "#38bdf8", "crown": "#facc15"}.get(
                            icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
                 icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
@@ -343,7 +344,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         # 0-100 scale — 80+ very high, 60-79 high, 40-59 medium,
         # 20-39 low, below 20 very low.
         _mark_icons = {"cheapest": "tag_price", "nearest": "pin", "most_reviews": "chat"}
-        marks = "".join(pill(_t(args, k), "best", _mark_icons.get(k, "crown"))
+        marks = "".join(pill(_t(args, k), "tag", _mark_icons.get(k, "crown"), tone="pro")
                         for k in [k for k in best.get(r["rank"], []) if k != "best_cp"][:1])
         cp_val = cp(r)
         cp_pill, cp_is_caution = "", False
@@ -391,11 +392,14 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         while len(honours) + len(pros) + len(cons) > 6 and len(pros) > 1:
             pros.pop()
         _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
-        def _lbl(text, colour):
-            return (f'<span style="flex:0 0 auto;font-size:10px;font-weight:800;'
-                    f'color:{colour};letter-spacing:.08em">{text}</span>')
-        _rows = [(None, honours), (_lbl(_t(args, "pros"), "#22c55e"), pros),
-                 (_lbl(_t(args, "cons"), "#f59e0b"), cons)]
+        def _face(colour, mouth):
+            return (f'<svg width="15" height="15" style="flex:0 0 auto;color:{colour}" '
+                    f'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+                    f'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
+                    f'<path d="M8.5 10h.01M15.5 10h.01{mouth}"/></svg>')
+        _rows = [(None, honours),
+                 (_face("#22c55e", "M8 14.5c1 1.2 2.4 1.8 4 1.8s3-.6 4-1.8"), pros),
+                 (_face("#f59e0b", "M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"), cons)]
         tags = "".join(
             f'<div style="{_row}{";margin-top:6px" if i else ""}">'
             f'{lbl or ""}{"".join(row)}</div>'
