@@ -7,6 +7,7 @@ fields and edge cases.
 
 | The user wants to | Enter at |
 |---|---|
+| First call, name only, no request yet | SKILL.md "First run" (guide once, then its label's flow) |
 | Book a place, from a card or by name | State 6 |
 | Wait for seats | State 9 |
 | Change or cancel | State 10 |

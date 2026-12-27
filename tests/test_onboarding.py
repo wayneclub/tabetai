@@ -1,0 +1,60 @@
+"""First-run guide: shown once to new users, skipped for everyone else."""
+import argparse
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tabetai.application.onboarding import COPY, onboarding
+
+INTENTS = ["preference", "seasonal", "compare_all", "seats_only", "waitlist", "signature"]
+
+
+def run(directory, cmd, lang="zh-TW"):
+    args = argparse.Namespace(
+        onboarding_cmd=cmd, lang=lang,
+        file=os.path.join(directory, "tabetai-onboarding.json"))
+    return onboarding(args)
+
+
+class OnboardingTest(unittest.TestCase):
+    def test_new_user_sees_guide_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            first = run(d, "check")
+            self.assertTrue(first["show"])
+            self.assertEqual([o["intent"] for o in first["options"]], INTENTS)
+            self.assertIn("Tabi", first["greeting"])
+            run(d, "seen")
+            self.assertFalse(run(d, "check")["show"])
+
+    def test_existing_user_never_sees_guide(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "tabetai-favorites.json").write_text("{}", encoding="utf-8")
+            self.assertFalse(run(d, "check")["show"])
+
+    def test_corrupt_state_never_nags(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "tabetai-onboarding.json").write_text("not json", encoding="utf-8")
+            self.assertFalse(run(d, "check")["show"])
+
+    def test_five_languages_same_shape(self):
+        self.assertEqual(sorted(COPY), ["en", "ja", "ko", "zh-CN", "zh-TW"])
+        for lang, copy in COPY.items():
+            self.assertEqual([i for i, _ in copy["options"]], INTENTS, lang)
+            self.assertTrue(all(label.strip() for _, label in copy["options"]), lang)
+            self.assertIn("Tabi", copy["greeting"], lang)
+
+    def test_state_file_holds_no_personal_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(d, "seen")
+            data = json.loads(Path(d, "tabetai-onboarding.json").read_text(encoding="utf-8"))
+            self.assertEqual(sorted(data), ["seen", "seen_at"])
+
+
+if __name__ == "__main__":
+    unittest.main()

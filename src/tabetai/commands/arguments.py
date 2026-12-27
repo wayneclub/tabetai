@@ -580,6 +580,21 @@ def add_output(sub):
     )
     ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
 
+    ob = sub.add_parser(
+        "onboarding",
+        help="first-run guide: check whether to show it (with greeting and five example labels), seen marks it done (local file only)",
+    )
+    ob.add_argument("--file", help="onboarding state file path (default ~/workspace/tabetai-onboarding.json)")
+    obsub = ob.add_subparsers(dest="onboarding_cmd", required=True)
+    obc = obsub.add_parser("check")
+    obc.add_argument(
+        "--lang",
+        default=DEFAULT_LANG,
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        help="guide language; set from the user's chat language",
+    )
+    obsub.add_parser("seen")
+
     bk = sub.add_parser(
         "bookings",
         help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove; day-before reminder on by default",

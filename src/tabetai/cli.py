@@ -154,6 +154,10 @@ def main(argv=None):
         from tabetai.application.workspace import bookings
         return bookings(options)
 
+    def _onboarding(options):
+        from tabetai.application.onboarding import onboarding
+        return onboarding(options)
+
     def _prewarm(options):
         from tabetai.entry import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish)
@@ -206,7 +210,8 @@ def main(argv=None):
         "waitlist": _waitlist,
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _food, "food": _food,
         "booking-check": _booking_check, "official-check": _official_check,
-        "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
+        "bookings": _bookings, "onboarding": _onboarding,
+        "session-sync": _load("session_sync", "session_sync"),
         "bug-report": _bug_report,
     }[args.cmd]
     try:
