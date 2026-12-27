@@ -14,6 +14,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from tabetai.application.onboarding import COPY, onboarding
 
 INTENTS = ["preference", "seasonal", "seats_only", "waitlist", "favorites"]
+NOTE_MARKERS = {  # currently supporting the US and Japan, per language
+    "zh-TW": ("美國", "日本"), "zh-CN": ("美国", "日本"),
+    "en": ("US", "Japan"), "ja": ("アメリカ", "日本"),
+    "ko": ("미국", "일본"),
+}
 
 
 def run(directory, cmd, lang="zh-TW"):
@@ -30,6 +35,7 @@ class OnboardingTest(unittest.TestCase):
             self.assertTrue(first["show"])
             self.assertEqual([o["intent"] for o in first["options"]], INTENTS)
             self.assertIn("Tabi", first["greeting"])
+            self.assertEqual(first["note"], COPY["zh-TW"]["note"])
             run(d, "seen")
             self.assertFalse(run(d, "check")["show"])
 
@@ -55,6 +61,12 @@ class OnboardingTest(unittest.TestCase):
             # so the greeting names none and never fixes a count.
             for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
                 self.assertNotIn(name, copy["greeting"], f"{lang}: {name}")
+            # Supported-country note lives outside the greeting, in its
+            # own field the host shows as one small line after the options.
+            self.assertNotIn(copy["note"], copy["greeting"], lang)
+            for marker in NOTE_MARKERS[lang]:
+                self.assertIn(marker, copy["note"], f"{lang}: {marker}")
+                self.assertNotIn(marker, copy["greeting"], f"{lang}: {marker}")
 
     def test_greeting_does_not_repeat_the_options(self):
         # Bullets cover automatic behavior only; the five scenarios below
@@ -86,6 +98,7 @@ class OnboardingTest(unittest.TestCase):
                 self.assertNotIn("![Tabi]", page, lang)
                 for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
                     self.assertNotIn(name, page, f"{lang}: {name}")
+                self.assertNotIn(COPY[lang]["note"], page, lang)  # note stays out
                 lines = [ln.strip() for ln in COPY[lang]["greeting"].split("\n")
                          if ln.strip()]
                 self.assertIn(html.escape(lines[-1]), page, lang)  # closing stays inside
