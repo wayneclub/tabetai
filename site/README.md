@@ -9,6 +9,16 @@ them, so card design changes stay in one place.
 All restaurants, addresses, phone numbers, and photos shown here are
 fictional demo data.
 
+## Page weight and accessibility
+
+- `assets/cards.js` holds the demo card HTML, receipt template, and card
+  translations. `loadCards()` fetches it after the page is up; do not inline it.
+- Images are files under `assets/demo/`, `assets/mascot/`, and `assets/brand/`,
+  listed in `window.__TABETAI_IMGS__`. Do not embed them as base64.
+- `body.intro-playing` turns off blur and motion hidden behind the intro.
+- Keep in any page sync: the Google tag, the `msvalidate.01` meta tag, the
+  `--focus` ring, `inert` handling in dialogs, and `aria-pressed` on cards.
+
 ## Search and AI discovery
 
 - `about/` and `about/en/` hold the static product description and FAQ, readable

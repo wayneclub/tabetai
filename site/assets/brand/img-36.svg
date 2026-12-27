@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g transform="translate(-65 56) scale(0.758)">
+    <defs>
+      <clipPath id="salmon-clip">
+        <path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z"/>
+      </clipPath>
+    </defs>
+    <path d="M150 288 Q400 214 650 288 Q662 432 522 482 Q400 518 278 482 Q138 432 150 288 Z" fill="#FFFFFF" stroke="#7C5638" stroke-width="20" stroke-linejoin="round"/>
+    <path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z" fill="#FF7A1A"/>
+    <g clip-path="url(#salmon-clip)" fill="none" stroke="#E05E0B" stroke-width="24" opacity="0.52" stroke-linecap="round">
+      <path d="M250 130 Q205 220 215 325"/>
+      <path d="M390 108 Q345 210 355 300"/>
+      <path d="M525 112 Q485 205 500 292"/>
+    </g>
+    <path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z" fill="none" stroke="#B84A06" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse cx="300" cy="410" rx="42" ry="21" fill="#F6A55C"/>
+    <ellipse cx="500" cy="410" rx="42" ry="21" fill="#F6A55C"/>
+    <g fill="none" stroke="#2B2118" stroke-width="17" stroke-linecap="round">
+      <path d="M312 366 Q340 392 368 366"/>
+      <path d="M432 366 Q460 392 488 366"/>
+      <path d="M388 390 Q400 402 412 390"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#8A8178" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M346 90 H376 L348 118 H378" stroke-width="10"/>
+    <path d="M450 14 H492 L452 56 H494" stroke-width="12"/>
+  </g>
+</svg>
