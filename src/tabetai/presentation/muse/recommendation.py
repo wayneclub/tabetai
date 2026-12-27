@@ -91,30 +91,35 @@ def _house_rules_html(args, rules):
     return "；".join(parts)
 
 
-_PLATFORM_STYLE = {
-    "tabelog": ("Tabelog", "#fff", "#111", "https://tabelog.com/favicon.ico"),
-    "tablecheck": ("TableCheck", "#fff", "#111", "https://www.tablecheck.com/favicon.ico"),
-    "ikyu": ("一休", "#fff", "#111", "https://restaurant.ikyu.com/favicon.ico"),
-    "hotpepper": ("Hot Pepper", "#fff", "#111", "https://www.hotpepper.jp/favicon.ico"),
-    "omakase": ("OMAKASE", "#111827", "#fcd34d", "https://omakase.in/favicon.ico"),
-    "opentable": ("OpenTable", "#fff", "#111", "https://www.opentable.com/favicon.ico"),
+# Name and logo. Ikyu, OMAKASE and OpenTable refuse to serve their logo to another
+# site, which leaves an empty button, so they show their name instead.
+_PLATFORM_LOGO = {
+    "tabelog": ("Tabelog", "https://tabelog.com/favicon.ico"),
+    "tablecheck": ("TableCheck", "https://www.tablecheck.com/favicon.ico"),
+    "ikyu": ("一休", None),
+    "hotpepper": ("Hot Pepper", "https://www.hotpepper.jp/favicon.ico"),
+    "omakase": ("OMAKASE", None),
+    "opentable": ("OpenTable", None),
 }
 
 def _platform_badges(r, provider_names):
-    """Other-platform links as pure icon buttons (official logo, no text)."""
+    """Other-platform links: the logo alone, or the name when there is no logo to load."""
     out = []
     for x in r.get("also_on") or []:
-        name, icon = _PLATFORM_STYLE.get(
-            x["provider"], (provider_names.get(x["provider"], x["provider"]), ""))[:1] + _PLATFORM_STYLE.get(x["provider"], (None,None,None,""))[3:]
-        rating = f' ★{x["rating"]}' if x.get("rating") else ""
+        name, icon = _PLATFORM_LOGO.get(x["provider"], (provider_names.get(x["provider"], x["provider"]), None))
+        label = _esc(name) + (_esc(f' ★{x["rating"]}') if x.get("rating") else "")
+        if icon:
+            size, body = "width:48px", (
+                f'<span style="display:block;width:32px;height:32px;border-radius:8px;overflow:hidden;'
+                f'background-image:url({icon});background-size:contain;'
+                f'background-repeat:no-repeat;background-position:center"></span>')
+        else:
+            size, body = ("padding:0 12px;border:1px solid var(--c-line);color:var(--c-ink);"
+                          "font-size:12px;font-weight:700;white-space:nowrap"), _esc(name)
         out.append(
-            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
-            f'title="{_esc(name)}{_esc(rating)}" aria-label="{_esc(name)}{_esc(rating)}" '
-            f'style="display:inline-flex;align-items:center;justify-content:center;'
-            f'width:48px;height:48px;flex:0 0 auto;border-radius:12px;text-decoration:none">'
-            f'<span style="display:block;width:32px;height:32px;border-radius:8px;overflow:hidden;'
-            f'background-image:url({icon});background-size:contain;'
-            f'background-repeat:no-repeat;background-position:center"></span></a>')
+            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" title="{label}" aria-label="{label}" '
+            f'style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;'
+            f'height:48px;flex:0 0 auto;border-radius:12px;text-decoration:none;{size}">{body}</a>')
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
             + "".join(out) + "</span>") if out else ""
 
@@ -204,7 +209,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         icon = _PILL_ICONS.get(_icon_map.get(t, t), "")
         variant = _PILL_VARIANTS.get(t, "tag")
         return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px;'
-                f'border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
+                f'border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
                 f'background:var(--c-pill-tag-bg);border:.5px solid var(--c-pill-tag-bd);color:var(--c-ink)">'
                 f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
     _pros = [t for t in pills if t not in WARN_PILLS]
@@ -319,7 +324,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             f'<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;'
             f'border-radius:999px;font-size:13px;font-weight:700">'
             f'{_esc(x["name"])}'
-            f'<span style="color:var(--c-muted);font-size:11px;font-weight:600">'
+            f'<span style="color:var(--c-muted);font-size:12px;font-weight:600">'
             f'{_esc(_t(args, "dish_mentions", n=x.get("mentions", 1)))}</span></span>'
             for x in items) + '</div>')
     _dish_html = ""
@@ -339,11 +344,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     rated = ratings(r, provider_names)
     _rating_badge = _esc(rated[0]) if rated else _esc(_t(args, "no_rating"))
     meta_bits = [b for b in [None,
-                             # No course/menu item fetched (Tabelog "No Menu"):
-                             # the budget figure moves to the meta line as an
-                             # approximate budget instead of sitting alone in
-                             # an otherwise empty Recommended box.
-                             None,
                              _rating_badge if not hero else None,
                              None] if b]
     # Same stat strip + honour pills as the compare card.
@@ -357,14 +357,17 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
     def _stat(label, val, sub=None):
         return (f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
-                f'"><div style="font-size:10px;color:var(--c-muted)">'
+                f'"><div style="font-size:12px;color:var(--c-muted)">'
                 f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
                 f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
-                + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
+                + (f'<div style="font-size:12px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
     _range = (str(_range_raw).replace("JPY ", "¥").replace(",000", "k").replace(" - ", "–").replace("～", "–")
               if _range_raw else None)
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
+    if price and not _course_name and not _price_val:
+        # No course and no range: the lowest known budget goes on the meta line.
+        meta_bits.insert(0, _esc(_t(args, "budget_approx", n=f"{price:,}")))
     _price_sub = f"{_t(args, 'avg_short')} ¥{_avg:,}" if (_range and _avg) else None
     _count = rated[0].reviews if rated else r.get("reviews")
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
@@ -385,7 +388,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         bg, fg, bd = _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
         return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;'
                 f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
-                f'border:.5px solid {bd};font-size:11px;font-weight:700;'
+                f'border:.5px solid {bd};font-size:12px;font-weight:700;'
                 f'white-space:nowrap;flex:0 0 auto">{_PILL_ICONS.get(icon, "")}'
                 f'<span>{_esc(text)}</span></span>')
     _honour_html = ""

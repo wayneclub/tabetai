@@ -162,8 +162,9 @@ class FlowContractTest(unittest.TestCase):
             self.assertIn(marker, design.lower(), marker)
 
     def test_first_run_guide_contract(self):
-        skill = " ".join(self.muse_skill.split())
-        for marker in ("## First run", "onboarding check", "onboarding seen",
+        skill = " ".join(read(MUSE / "references/first-run.md").split())
+        self.assertIn("read `references/first-run.md`", self.muse_skill)
+        for marker in ("# First run", "onboarding check", "onboarding seen",
                        "我不吃辣和生食、喜歡安靜禁菸的店，先記住，之後推薦自動避開",
                        "冬天在金澤，什麼季節料理最好吃？順便幫我找店",
                        "明天晚上新宿兩個人，只推薦現在就能訂的，不要候補",
@@ -179,7 +180,7 @@ class FlowContractTest(unittest.TestCase):
                        "US and Japan only"):
             self.assertIn(marker, skill, marker)
         self.assertNotIn("![Tabi](sandbox://", skill)
-        self.assertIn("First run", self.flow)
+        self.assertIn("`references/first-run.md`", self.flow)
 
     def test_booking_details_contract(self):
         for marker in ("Katakana reading is never required", "Generate it from the name's pronunciation",

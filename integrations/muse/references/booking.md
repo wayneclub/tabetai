@@ -15,7 +15,6 @@ Japan time.
 | Change or cancel | Change a booking, Update everything else |
 | Points, visit history | Session sync, Points, Visit history |
 | Ask about a finished visit | Feedback |
-| Favorites | Favorites |
 | Children, 9+ people, late arrival, payment, accessibility | Special cases |
 
 ## Check the place and the slot
@@ -304,27 +303,6 @@ may read a fresh code from the user's connected email and fill it in.
 - If attendance is unknown, the question settles it. "Didn't go" closes it.
 - Save liked or disliked, standout dish, portion, value, mood and whether they would return.
   Say how it helps: 「記下來了，下次找湯頭清一點的」.
-
-## Favorites
-
-- The heart on a card saves to widget state
-  `{favorites: [names], selections: {...}}`. Keep both keys when writing.
-- After showing cards, save new hearts with `favorite add --summary <recommend-summary.json> --rank <n>`.
-- "Show favorites" is `favorite list`. "Compare favorites" is
-  `favorite compare --out-dir <dir> --lang <lang>`, shown like other cards.
-- Remove with `favorite remove --index <n>`. A name that matches several is refused.
-- Favorites are snapshots. Check `detail` and `vacancy` again before booking one.
-- Taste profile: `favorite profile` only after the user agrees Tabi may learn
-  from favorites. It returns cuisine/area/price-band/tag counts from code;
-  use it to sharpen recommendations, local only.
-- Nearby favorites: get device coordinates once, run
-  `favorite nearby --lat <lat> --lng <lng> --within-km 1`, then discard the
-  coordinates. Report distance from code, never estimate it.
-- Share: `favorite share` (names/links/Maps links) or
-  `favorite export-kml --out <file>` for Google My Maps import.
-- Google Maps list: `favorite maps` (`--index <n>`, repeatable, for some), then follow its `task`. The user opens
-  the link, presses Save (儲存) and picks a list. Only if they ask you to save: `favorite maps-save --list <name>`
-  in the signed-in Maps tab, following each `task`. Never read or send its cookies.
 
 ## Special cases
 

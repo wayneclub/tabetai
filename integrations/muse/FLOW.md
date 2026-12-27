@@ -7,13 +7,13 @@ fields and edge cases.
 
 | The user wants to | Enter at |
 |---|---|
-| First call, name only, no request yet | SKILL.md "First run" (guide once: whole greeting in one widget with the Tabi GIF inline, then its label's flow) |
+| First call, name only, no request yet | No state: `references/first-run.md` |
 | Book a place, from a card or by name | State 6 |
 | Wait for seats | State 9 |
 | Change or cancel | State 10 |
 | See points or visit history | State 11 |
 | Arrange the meals of a trip, or paste an itinerary | State 13 |
-| See or compare favorites | No state: "Favorites" in `references/booking.md` |
+| See or compare favorites | No state: `references/favorites.md` |
 
 ## How to execute
 

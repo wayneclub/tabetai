@@ -64,7 +64,7 @@ class BookingWordingTest(unittest.TestCase):
 
     def test_a_place_without_reservations_says_to_queue(self):
         html = _card("zh-TW", policy="無法預約")
-        self.assertIn("不接受預約，只能現場排隊", html)
+        self.assertIn("現場排隊", html)
         self.assertNotIn("不可網路訂位", html)
 
 

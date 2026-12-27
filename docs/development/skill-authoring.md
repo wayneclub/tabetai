@@ -11,7 +11,11 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | Order, gates and limits after a pick (States 6-13) | `FLOW.md` |
 | Where to search: nearby, sights, unknown or wider areas | `references/place.md` |
 | The ordinary `recommend`, diet, preferences, manual handoff | `references/recommendation.md` |
-| Commands, fields and edge cases for booking, waiting, changes, points, favorites | `references/booking.md` |
+| Commands, fields and edge cases for booking, waiting, changes, points | `references/booking.md` |
+| The greeting and its five examples, when only the name is called | `references/first-run.md` |
+| What to offer when the chosen place is full | `references/full.md` |
+| Favorites: saving, showing, sharing, taste, nearby, Google Maps | `references/favorites.md` |
+| How a summary reads | `SUMMARY_STYLE` in `application/host/card_assist.py`, sent with every task |
 | The itinerary draft, its command and its output | `references/itinerary.md` |
 | Other platforms: what their fields mean, booking there | `references/platforms.md` |
 | OpenTable through the host's connector: when, matching, booking, changes | `references/opentable.md` |
@@ -36,7 +40,8 @@ never forces a change above.
 ```text
 1  SKILL.md                               always read
 2  FLOW.md                                read after a pick
-3  references/ place, recommendation, platforms, booking, opentable, itinerary, errors
+3  references/ first-run, place, recommendation, full, favorites, platforms, booking, opentable,
+               itinerary, errors
 4  FOOD-TOPOLOGY.md, DESIGN.md
 5  FOOD-KNOWLEDGE.md
 ```

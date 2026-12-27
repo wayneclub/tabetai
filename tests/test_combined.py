@@ -381,7 +381,7 @@ class WholeRunTest(TestCase):
             self.assertEqual(first["restaurants"][0]["name"], "加藤")  # the listing with a photo leads
             card = Path(first["cards"][0]).read_text(encoding="utf-8")
             self.assertIn("Tabelog 評分未查到", card)
-            self.assertIn(">TableCheck</a>", card)
+            self.assertIn('aria-label="TableCheck', card)
             self.assertNotIn("★ -", card)
             self.assertNotIn("上野站", card)  # a district, not a station
             again, _, _ = self.go(tmp, "b", self.Other(rows), "--skip-shown", str(root / "host"),

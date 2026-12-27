@@ -350,9 +350,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                            icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
                 icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
-                    f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
+                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:20px;'
                     f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
-                    f'border:.5px solid {bd};font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
+                    f'border:.5px solid {bd};font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
                     f'box-sizing:border-box">{dot}{icon_html}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
@@ -456,7 +456,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
               if r["rank"] == pick["rank"] else
               'border:1px solid var(--c-row-line);background:var(--c-surface)')
         def _stat(label, value):
-            return (f'<div style="min-width:0;text-align:center"><div style="font-size:10px;color:var(--c-muted);'
+            return (f'<div style="min-width:0;text-align:center"><div style="font-size:12px;color:var(--c-muted);'
                     f'line-height:1.3;white-space:nowrap">{label}</div>'
                     f'<div style="font-size:12px;font-weight:800;color:var(--c-ink);line-height:1.35;'
                     f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{value}</div></div>')
@@ -473,7 +473,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px {"26px" if r["rank"] == pick["rank"] else "7px"};border-radius:12px;overflow:hidden;{hl}">'
             + (f'<span style="position:absolute;bottom:0;right:0;padding:2px 10px;'
                f'border-radius:10px 0 0 0;background:var(--c-accent);color:var(--c-on-accent);'
-               f'font-size:11px;font-weight:800;line-height:1.4">{_t(args, "recommended_pick")}</span>'
+               f'font-size:12px;font-weight:800;line-height:1.4">{_t(args, "recommended_pick")}</span>'
                if r["rank"] == pick["rank"] else "")
             + f'{thumb}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
@@ -488,7 +488,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     # change after the search; this card only compares the restaurants.
     verdict = (f'<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--c-soft);'
                f'border-left:3px solid var(--c-accent)">'
-               f'<div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--c-accent)">'
+               f'<div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--c-accent)">'
                f'{_t(args, "verdict")} · #{pick["rank"]} {_esc(pick.get("name"))}</div>'
                f'<div style="margin-top:3px;font-size:14px;line-height:1.7;color:var(--c-ink)">'
                f'{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>')

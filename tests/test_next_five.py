@@ -94,7 +94,7 @@ class NextFiveTest(PassCase):
         self.assertEqual(len(card_assist.in_reach(rows, 2, "ramen", 9)), 9)
 
     def test_every_reachable_restaurant_is_offered_but_only_seven_are_read_first(self):
-        host = Host(lambda d: list(range(d["count"])))
+        host = Host(shops(*range(1, 11)))
         result, read = self.run_pass(host)
         decision = host.asked["decision"]
         self.assertIn("scan in list order", decision["task"])
@@ -111,7 +111,7 @@ class NextFiveTest(PassCase):
         self.assertEqual([r["name"] for r in result["next_rows"]], [f"Shop {i}" for i in range(6, 11)])
 
     def test_host_may_leave_out_unsuitable_restaurants(self):
-        result, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4, 6]))
+        result, _ = self.run_pass(Host(shops(1, 2, 3, 4, 5, 7)))
         self.assertEqual([r["name"] for r in result["next_rows"]], ["Shop 7"])
         result, _ = self.run_pass(Host(lambda d: [0, 1, 2, 3, 4]))
         self.assertEqual(result["next_rows"], [])
@@ -130,7 +130,7 @@ class NextFiveTest(PassCase):
                 raise OSError("page unavailable")
             return base.OverlapTest.detail(args)
 
-        host = Host(lambda d: [15, 0, 1, 2, 3, 4, 5])
+        host = Host(lambda d: [15, *shops(1, 2, 3, 4, 5, 6)(d)])
         result, _ = self.run_pass(host, detail=detail)
         self.assertEqual([r["name"] for r in result["restaurants"]], [f"Shop {i}" for i in range(1, 6)])
         self.assertEqual(result["restaurants"][4]["review_summary"], "補寫 Shop 5")
