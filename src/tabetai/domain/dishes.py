@@ -104,3 +104,40 @@ def knowledge_boost(name, topology, season=None, city=None):
         elif rel == "avoid_when":
             boost -= 1.0 * w
     return round(boost, 2)
+
+_FRUITS = {
+    "西瓜": ("西瓜", "スイカ", "すいか"), "草莓": ("草莓", "いちご", "イチゴ"),
+    "番茄": ("番茄", "トマト"), "百香果": ("百香果", "パッションフルーツ"),
+    "芒果": ("芒果", "マンゴー"), "桃": ("水蜜桃", "桃", "もも", "モモ"),
+    "葡萄": ("葡萄", "ぶどう", "ブドウ", "マスカット"), "梨": ("梨", "なし", "ナシ", "洋梨"),
+    "蘋果": ("蘋果", "りんご", "リンゴ"), "柑橘": ("柑橘", "みかん", "ミカン", "橙", "オレンジ"),
+    "檸檬": ("檸檬", "レモン"), "柚子": ("柚子", "ゆず", "ユズ"),
+    "哈密瓜": ("哈密瓜", "メロン"), "鳳梨": ("鳳梨", "パイナップル", "パイン"),
+    "奇異果": ("奇異果", "キウイ"), "櫻桃": ("櫻桃", "さくらんぼ", "チェリー"),
+    "柿": ("柿子", "柿", "かき"), "無花果": ("無花果", "いちじく", "イチジク"),
+    "石榴": ("石榴", "ざくろ", "ザクロ"), "荔枝": ("荔枝", "ライチ"),
+    "椰子": ("椰子", "ココナッツ"), "香蕉": ("香蕉", "バナナ"),
+    "藍莓": ("藍莓", "ブルーベリー"), "覆盆子": ("覆盆子", "ラズベリー"),
+}
+
+
+def fruit_signals(texts):
+    """Which fruits diners actually mention drinking, counted per text.
+    Only counts a fruit near drink wording (調酒/雞尾酒/カクテル/酒)."""
+    counts = {}
+    for text in texts or []:
+        if not text:
+            continue
+        for fruit, aliases in _FRUITS.items():
+            for alias in aliases:
+                for m in re.finditer(re.escape(alias), str(text)):
+                    window = str(text)[max(0, m.start() - 12):m.end() + 12]
+                    if any(w in window for w in ("調酒", "雞尾酒", "カクテル", "酒", "ドリンク")):
+                        counts[fruit] = counts.get(fruit, 0) + 1
+                        break
+                else:
+                    continue
+                break
+    return [{"name": f"{fruit}調酒", "mentions": n, "strength": 1,
+             "score": round(3 + min(n, 5) ** 0.5 * 2, 2)}
+            for fruit, n in sorted(counts.items(), key=lambda kv: -kv[1])]
