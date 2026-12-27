@@ -313,7 +313,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         def pill(text, variant="tag", icon=None, colors=None):
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
-                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;height:20px;'
+                    f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
                     f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
                     f'border:.5px solid {bd};font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
                     f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
@@ -353,17 +353,18 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         if not honours:  # summaries written before structured honours
             honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
                        for a in (r.get("awards") or [])[:2]]
+        # Positives first, drawbacks after, booking warning last.
         ordered = honours + ([marks] if marks else [])
         if cp_pill and not cp_is_caution: ordered.append(cp_pill)
         if r.get("smoking") == "non":
             ordered.append(pill(_t(args, "smoking_non"), "veg", "no_smoking"))
-        elif r.get("smoking") in ("allowed", "separated"):
+        ordered += feature
+        if r.get("smoking") in ("allowed", "separated"):
             ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette"))
         if r.get("basement"):
             ordered.append(pill(_t(args, "basement"), "caution", "pin"))
         if r.get("seats") is not None and r["seats"] <= 20:
             ordered.append(pill(f'{_t(args, "few_seats")} · {r["seats"]}', "caution", "pin"))
-        ordered += feature
         if cp_pill and cp_is_caution: ordered.append(cp_pill)
         ordered += caution
         if warn: ordered.append(warn)
