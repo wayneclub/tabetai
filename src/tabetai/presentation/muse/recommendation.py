@@ -288,8 +288,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     source_badge = _esc(f"{label} ★ {source_rating}") if source_rating else None
     if source_badge and source_count is not None:
         source_badge += _esc(f" ({source_count:,})")
-    meta_bits = [b for b in [_station_walk_html(args, r),
-                             _esc(_t(args, "reviews", n=_reviews_plus(r['reviews']))) if r.get("reviews") else None,
+    meta_bits = [b for b in [None,
                              # No course/menu item fetched (Tabelog "No Menu"):
                              # the budget figure moves to the meta line as an
                              # approximate budget instead of sitting alone in
@@ -297,10 +296,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                              _esc(_t(args, "budget_approx", n=f"{price:,}")) if (not _course_name and price) else None,
                              _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
                              (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
-                             _esc(" · ".join(labels(held(r, info)))) or None] if b]
+                             None] if b]
     # Same stat strip + honour pills as the compare card.
     from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
     _walk_min = ((r.get("access_info") or {}).get("segments") or [{}])[0].get("walk_minutes")
+    if not _walk_min:
+        _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
+        _walk_min = int(_m.group(1)) if _m else None
     _avg = r.get("avg_price_jpy")
     def _stat(label, val):
         return (f'<div style="text-align:center;padding:6px 2px;border-radius:8px;'
