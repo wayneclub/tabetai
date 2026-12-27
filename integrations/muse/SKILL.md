@@ -160,6 +160,14 @@ Ask once which path; remember the preference for next time. A user who said
 "only this place" gets waitlist/walk-in, not branch pushing. A user in a hurry
 gets branches with seats first.
 
+## Favorites list
+
+Keep a local favorites list the user can ask to see any time ("看收藏"):
+name, area, cuisine, rating, price range, platform links, saved date.
+Show it as cards like recommendations. Tabi may read favorites to learn
+taste (cuisines, areas, price band, atmosphere) and sharpen future
+recommendations — only with the user's consent, local only, never uploaded.
+
 ## Always
 
 - If an error has `next_step`, do it at once,
