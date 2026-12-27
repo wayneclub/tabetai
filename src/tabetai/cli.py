@@ -40,7 +40,7 @@ def main(argv=None):
         return result
 
     def _search_name(options):
-        if (not options.live and options.provider == "tabelog" and not options.vacancy_date
+        if (not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
                 and not options.vacancy_time and not options.people):
             from tabetai.providers.venue_index import lookup
             hit = lookup(options.name, options.area)

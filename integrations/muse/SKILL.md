@@ -5,12 +5,12 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 # Tabelog Search & Booking
 
-Goal: five cards in two calls. Rank ten once and summarize the first five.
+Goal: five cards in two calls. Rank up to ten once and summarize the first five.
 
 ## Scope
 
-Use `FLOW.md` after selection. Open references as listed below.
-For low data use `--photos 0` and answer and compare in text without widgets.
+`FLOW.md` takes over from a pick.
+For low data replace `--photos 1` with `--photos 0`. Skip widgets. List and compare in text.
 
 **Never leave the user waiting in silence.** Before call 1 send one short line
 naming the request, such as 「好，淺草壽喜燒、2 位，我查一下，稍等。」
@@ -23,8 +23,8 @@ For identity only use `search --name NAME --area AREA`. Add `--live` for ratings
 
 ## Speed rules
 
-- For a plain area and cuisine run call 1 immediately after the waiting line.
-- The aim is a place the user wants to go to. If call 1 falls short, use the web (`references/errors.md`).
+- For area and cuisine make call 1 your very next action. Think first when the user said more.
+- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it falls short, use the web (`references/errors.md`).
 - Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
