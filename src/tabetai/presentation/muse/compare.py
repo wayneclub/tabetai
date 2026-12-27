@@ -331,12 +331,12 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                 fg = "var(--c-pill-tag-fg)"
                 # Each pill type keeps its own icon colour: view blue,
                 # food amber, quiet indigo, money green, cautions orange.
-                _ic = {"view": "#38bdf8", "utensils": "#fb923c", "moon": "#a5b4fc",
-                       "coin": "#a3e635", "no_smoking": "#2dd4bf", "leaf": "#4ade80",
-                       "sparkle": "#facc15", "camera": "#f472b6", "cigarette": "#d97706",
-                       "stairs_down": "#a78bfa", "chair": "#818cf8", "cash": "#eab308",
-                       "clock": "#94a3b8", "calendar_x": "#ef4444", "tag_price": "#22c55e",
-                       "pin": "#38bdf8", "crown": "#facc15"}.get(
+                _ic = {"view": "#7fb3d5", "utensils": "#d99a6c", "moon": "#9aa7d4",
+                       "coin": "#8fbf6f", "no_smoking": "#6fbfae", "leaf": "#7fbf8f",
+                       "sparkle": "#d4c26a", "camera": "#d48fb0", "cigarette": "#c98f5f",
+                       "stairs_down": "#a58fd4", "chair": "#8f9ad4", "cash": "#d4b86a",
+                       "clock": "#9aa5b1", "calendar_x": "#d47f7f", "tag_price": "#8fbf6f",
+                       "pin": "#7fb3d5", "crown": "#d4c26a"}.get(
                            icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
                 icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
