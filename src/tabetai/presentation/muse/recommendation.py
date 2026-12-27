@@ -258,7 +258,23 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _links_html = ('<div style="display:flex;gap:8px;width:100%;box-sizing:border-box">' + "".join(
         f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{_esc(label)} ↗</a>'
         for u, label in _menu_links) + '</div>') if _menu_links else ""
-    menu_html = "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
+    # Recommended dishes/drinks from review evidence, own section at
+    # the top of the menu page.
+    from tabetai.domain.dishes import extract_dishes, fruit_signals
+    _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
+                              for x in (info.get("reviews_recent") or [])]
+    _dishes = (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    _dish_html = ""
+    if _dishes:
+        _dish_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
+                      f'{_t(args, "recommended_dishes_title")}</div>'
+                      + "".join(
+                          f'<div style="display:flex;justify-content:space-between;gap:8px;'
+                          f'padding:8px 12px;border-radius:10px;background:var(--c-soft);'
+                          f'font-size:13px"><span style="font-weight:700">{_esc(x["name"])}</span>'
+                          f'<span style="color:var(--c-muted)">{"★" * x.get("strength", 1)}</span></div>'
+                          for x in _dishes))
+    menu_html = _dish_html + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items) + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
     source_rating = r.get("source_rating")
     source_count = r.get("source_reviews")
@@ -344,7 +360,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _has_official_link = bool(info.get("official_menu_url") or info.get("official_url"))
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
-                  if (menu_items or _has_official_link) else "")
+                  if (menu_items or _dishes or _has_official_link) else "")
     _rating_badge = (source_badge or _esc(_t(args, "no_rating"))) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
     hero_block = ""
     if hero:
