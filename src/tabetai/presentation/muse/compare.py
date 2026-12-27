@@ -274,7 +274,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                  f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')
         hl = 'border:1.5px solid var(--c-accent);background:var(--c-accent-bg)' if r["rank"] == pick["rank"] else 'border:1px solid var(--c-line);background:var(--c-surface)'
         rows.append(
-            f'<div style="display:flex;gap:10px;width:100%;max-width:100%;box-sizing:border-box;padding:9px;border-radius:12px;overflow:hidden;{hl}">'
+            f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px;border-radius:12px;overflow:hidden;{hl}">'
             f'{thumb}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
