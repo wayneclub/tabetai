@@ -348,7 +348,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
-    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
+    _cols = "1fr 1fr 1fr 1.6fr" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
@@ -370,6 +370,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
+    if _walk_min and not (alias and alias != r["name"]):
+        meta_bits.insert(0, f'<span style="color:var(--c-muted)">{_t(args, "walk_short", n=_walk_min)}</span>')
     if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
         meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>'
                         + (f' <span style="color:var(--c-muted)">· {_t(args, "walk_short", n=_walk_min)}</span>' if _walk_min else ""))
