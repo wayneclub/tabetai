@@ -50,6 +50,7 @@ _PILL_ICONS = {
     "no_smoking": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 18 18 6M8 15h6"/></svg>',
     "chair": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v9h11M7 13h11v3H7zM8 16v4M17 16v4"/></svg>',
     "stairs_down": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h5v5h5v5h6M17 12l3 3-3 3"/></svg>',
+    "utensils": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M17 3c-1.5 2-2 5-2 7h2v11"/></svg>',
     "leaf": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15zm0 0c3-6 7-10 12-12"/></svg>',
     "calendar_x": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></svg>',
     "cash": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -192,7 +193,8 @@ def _cmp_tags(args, r):
         t = _pill_text(args, pill)
         if t not in [x[0] for x in tags]:
             icon = ("moon" if pill in ("Quiet vibe", "Quiet") or "寧靜" in pill
-                    else "sparkle" if pill in ("Delicious", "Fresh ingredients", "Lively vibe", "Repeat visitors")
+                    else "utensils" if pill == "Delicious"
+                    else "sparkle" if pill in ("Fresh ingredients", "Lively vibe", "Repeat visitors")
                     else "camera" if "觀光客" in pill or "tourist" in pill.lower()
                     else "cash" if "現金" in pill or "cash" in pill.lower()
                     else "clock" if "限時" in pill or "時間" in pill else None)
