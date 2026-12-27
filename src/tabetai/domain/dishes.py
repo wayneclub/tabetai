@@ -62,7 +62,7 @@ def recommended_dishes(texts, limit=3):
     return [d["name"] for d in extract_dishes(texts)[:limit]]
 
 
-def match_dishes(dishes, wish=None, avoid=()):
+def match_dishes(dishes, wish=None, avoid=(), topology=None, season=None, city=None):
     """Rank extracted dishes for this user: wish keywords first,
     avoided ingredients removed. Returns names, best first."""
     avoid = [a for a in (avoid or ()) if a]
@@ -75,5 +75,32 @@ def match_dishes(dishes, wish=None, avoid=()):
         score = d.get("score", 1) if isinstance(d, dict) else 1
         if wish and any(w in name for w in re.split(r"[\s、,，]+", wish) if len(w) >= 2):
             score += 5
+        score += knowledge_boost(name, topology, season=season, city=city)
         scored.append((-score, name))
     return [name for _, name in sorted(scored)]
+
+
+def knowledge_boost(name, topology, season=None, city=None):
+    """Boost from Wayne's food topology: a praised dish that is also a
+    local specialty or in season ranks higher; avoid_when lowers it.
+    Matches dish/ingredient node labels in any language."""
+    if not topology:
+        return 0.0
+    labels = {}
+    for node in topology.get("nodes") or []:
+        if node.get("type") in ("dish", "ingredient"):
+            for label in (node.get("label") or {}).values():
+                if label and label in name:
+                    labels[node["id"]] = True
+    boost = 0.0
+    for edge in topology.get("edges") or []:
+        if edge.get("from") not in labels:
+            continue
+        rel, to, w = edge.get("rel"), edge.get("to", ""), edge.get("weight", 1.0)
+        if rel == "specialty_of" and city and city in to:
+            boost += 2.0 * w
+        elif rel == "in_season" and season and season in to:
+            boost += 1.5 * w
+        elif rel == "avoid_when":
+            boost -= 1.0 * w
+    return round(boost, 2)
