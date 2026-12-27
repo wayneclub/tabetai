@@ -1,0 +1,20 @@
+# Tabetai
+
+> Tabetai (タベタイ) is an open-source AI restaurant finder and booking assistant for Japan, built for Muse. It recommends, compares, and books Tabelog restaurants in the user's language.
+
+Tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean. Tabelog is the default provider; TableCheck, Ikyu, and Hot Pepper are also supported.
+
+It is an unofficial project, not affiliated with Tabelog or Kakaku.com. Restaurants shown in the website demo are fictional.
+
+## Pages
+
+- [About Tabetai (English)](https://tabetai.wayneclub.com/about/en/): features, installation, limits, and FAQ
+- [關於 Tabetai（繁體中文）](https://tabetai.wayneclub.com/about/): 功能、安裝方式、限制與常見問題
+- [Interactive demo](https://tabetai.wayneclub.com/): try the chat flow with fictional restaurants
+
+## Source and documentation
+
+- [GitHub repository](https://github.com/wayneclub/tabetai): source code, MIT License
+- [README](https://raw.githubusercontent.com/wayneclub/tabetai/main/README.md): overview in English
+- [Installation guide](https://raw.githubusercontent.com/wayneclub/tabetai/main/INSTALL.md): how a Muse installs Tabetai
+- [Privacy and third parties](https://raw.githubusercontent.com/wayneclub/tabetai/main/docs/operations/privacy-and-third-parties.md): what is sent where
