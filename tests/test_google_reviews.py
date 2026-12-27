@@ -18,6 +18,7 @@ from tabetai.domain.google_reviews import (
     MAX_ENVELOPE_BYTES,
     MAX_REVIEWS,
     ReviewEnvelopeError,
+    aggregate_union,
     parse_review_envelope,
     relative_time_bucket,
 )
@@ -213,6 +214,28 @@ class Aggregation(unittest.TestCase):
         for state in ("login_declined", "blocked", "layout_changed"):
             res = parse_review_envelope(json.dumps(make_envelope(stop_reason=state, reviews=[])))
             self.assertEqual(res["status"], state)
+
+
+class UnionAggregation(unittest.TestCase):
+    def test_counts_recency_and_usable_without_mean_rating(self):
+        from datetime import date
+        items = [
+            {"rating": 5, "published_at": "2026-12-01T00:00:00+00:00",
+             "original_text": "架空の店で西瓜のカクテルと桃のカクテルを飲んだ。氷の削り方が丁寧だった。",
+             "aspects": {"food": 5, "service": 4}},
+            {"rating": 1, "published_at": "2024-01-01T00:00:00+00:00",
+             "original_text": "架空の古い感想。席が狭くて落ち着かなかったし、会計も遅かった。",
+             "aspects": {"food": 2}},
+            {"rating": 5, "published_at": "2026-11-01T00:00:00+00:00",
+             "original_text": "とても美味しかったです"},
+        ]
+        out = aggregate_union(items, today=date(2026, 12, 27))
+        self.assertEqual(out["collected"], 3)
+        self.assertEqual(out["within_6m"], 2)
+        self.assertEqual(out["within_6m_usable"], 1)
+        self.assertTrue(out["browser_rescue_needed"])
+        self.assertNotIn("mean", json.dumps(out))
+        self.assertEqual(out["subratings_avg"]["food"], {"avg": 3.5, "count": 2})
 
 
 class CliAndStrings(unittest.TestCase):

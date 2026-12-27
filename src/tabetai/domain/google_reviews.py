@@ -8,6 +8,7 @@ in memory without persisting hashes or raw review text, and computes derived agg
 import hashlib
 import json
 import re
+from datetime import date, datetime
 from urllib.parse import urlparse
 
 from tabetai.domain.dishes import extract_dishes, fruit_signals
@@ -322,4 +323,77 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
             **({"dish_mentions": dish_mentions} if dish_mentions else {}),
         },
         "raw_envelope_stored": False,
+    }
+
+
+def aggregate_union(items, *, today=None):
+    """Aggregate signed-out union items into counts only; raw text never leaves.
+
+    The union sample is extreme sorts and language subsets, so this returns
+    mention counts, recency buckets and aspect averages — never a mean
+    rating. Rating distribution stays with the histogram from review_meta.
+    `within_6m_usable` is the rescue trigger: below 10, the signed-in
+    browser envelope is the way to a recent window.
+    """
+    today = today or date.today()
+    seen_pairs, duplicates = [], 0
+    buckets = {"1m": 0, "3m": 0, "6m": 0, "1y": 0, "older": 0, "unknown": 0}
+    usable = within_6m = within_6m_usable = low_signal = 0
+    sub_sums = {key: 0 for key in SUBRATING_KEYS}
+    sub_counts = {key: 0 for key in SUBRATING_KEYS}
+    dish_texts = []
+    collected = 0
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        text = _clean_text(item.get("original_text") or item.get("text"))
+        pairs = _pairs(_plain(text))
+        if pairs and any(other and len(pairs & other) >= 0.8 * max(len(pairs), len(other))
+                         for other in seen_pairs):
+            duplicates += 1
+            continue
+        if pairs:
+            seen_pairs.append(pairs)
+        collected += 1
+        bucket = "unknown"
+        published = item.get("published_at")
+        if isinstance(published, str) and not item.get("published_at_relative"):
+            try:
+                days = (today - datetime.fromisoformat(published).date()).days
+            except ValueError:
+                days = None
+            if days is not None:
+                bucket = ("1m" if days <= 31 else "3m" if days <= 92 else
+                          "6m" if days <= 183 else "1y" if days <= 366 else "older")
+        buckets[bucket] += 1
+        recent = bucket in ("1m", "3m", "6m")
+        if recent:
+            within_6m += 1
+        if not text or specific(text) < SPECIFIC:
+            low_signal += 1
+        else:
+            usable += 1
+            dish_texts.append(text)
+            if recent:
+                within_6m_usable += 1
+        aspects = item.get("aspects") if isinstance(item.get("aspects"), dict) else {}
+        for key, val in _clean_subratings(aspects).items():
+            sub_sums[key] += val
+            sub_counts[key] += 1
+    subratings_avg = {
+        key: {"avg": round(sub_sums[key] / sub_counts[key], 2), "count": sub_counts[key]}
+        for key in SUBRATING_KEYS if sub_counts[key] > 0
+    }
+    return {
+        "collected": collected,
+        "duplicates_removed": duplicates,
+        "usable_text_count": usable,
+        "low_signal_count": low_signal,
+        "recency_buckets": buckets,
+        "within_6m": within_6m,
+        "within_6m_usable": within_6m_usable,
+        "browser_rescue_needed": within_6m_usable < 10,
+        **({"subratings_avg": subratings_avg} if subratings_avg else {}),
+        **({"dish_mentions": (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10]}
+           if dish_texts else {}),
     }

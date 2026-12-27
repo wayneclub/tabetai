@@ -223,7 +223,23 @@ def main(argv=None):
         return run_itinerary(options)
 
     def _google_reviews(options):
-        from tabetai.domain.google_reviews import parse_review_envelope
+        from tabetai.domain.google_reviews import aggregate_union, parse_review_envelope
+        if options.union:
+            if not options.feature:
+                raise ValueError("google-reviews --union needs --feature")
+            from tabetai.providers.google_places import reviews_union
+            found = reviews_union(options.feature, lang=options.lang)
+            return {
+                "source": "google_maps",
+                "purpose": "reviews_union",
+                **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
+                   if key in found},
+                "union": found["union"],
+                "aggregates": aggregate_union(found["items"]),
+                "raw_reviews_stored": False,
+            }
+        if not options.envelope_stdin:
+            raise ValueError("google-reviews needs --envelope-stdin or --union --feature")
         return parse_review_envelope(sys.stdin.read(), target=options.target)
 
     fn = {

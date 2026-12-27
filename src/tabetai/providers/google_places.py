@@ -8,6 +8,7 @@ import gzip
 import json
 import re
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -23,6 +24,15 @@ _MAX_BODY = 8 * 1024 * 1024
 _USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 REVIEW_SORTS = {"relevant": 1, "newest": 2, "highest": 3, "lowest": 4}
+# Signed-out qv9Egd answers cap at 5 reviews with no page token, but the
+# relevant/highest/lowest subsets change with the request language while
+# newest does not (measured 2026-12-27). A union of sort/language variants
+# therefore reads 30-40 full-text reviews in about a second. The sample is
+# extreme sorts and language subsets, never a rating sample: rating
+# distribution comes from the histogram only.
+UNION_TARGET = 35
+UNION_MAX_CALLS = 10
+UNION_EXTRA_LANGS = ("zh-TW", "en", "ko", "ja", "es")
 _GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr"}
 _ASPECT_KEYS = {
     "GUIDED_DINING_FOOD_ASPECT": "food",
@@ -354,6 +364,86 @@ def reviews(
     if include_meta:
         try:
             meta = review_meta(feature, lang=lang, gl=gl, fetch=fetch)
+        except Exception as error:
+            if refusal(error)[0]:
+                raise
+            meta = {}
+        result = {**meta, **result}
+    return result
+
+
+def reviews_union(
+    feature,
+    *,
+    lang="ja",
+    extra_langs=UNION_EXTRA_LANGS,
+    target=UNION_TARGET,
+    max_calls=UNION_MAX_CALLS,
+    include_meta=True,
+    fetch=fetch_plain,
+    post=_post_plain,
+):
+    """Union of signed-out qv9Egd sort/language variants for one chosen place.
+
+    Batches run in parallel: the four sorts in the local language, then
+    `relevant` in each extra language. Stops once `target` unique reviews
+    are held, a batch adds fewer than 2, or `max_calls` is reached. Only
+    for a place the user already chose; candidate ranking stays one call
+    per place. Reviewer identity is dropped by `_parse_review` as usual.
+    """
+    if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
+        raise ValueError("not a Google Maps feature id")
+    batches = [
+        [(sort, lang) for sort in ("relevant", "newest", "highest", "lowest")],
+        [("relevant", extra) for extra in extra_langs if extra != lang],
+    ]
+    seen, items, variants, calls = set(), [], [], 0
+    for batch in batches:
+        batch = batch[: max(0, max_calls - calls)]
+        if not batch or len(items) >= target:
+            break
+        def one(variant):
+            sort, variant_lang = variant
+            return reviews(feature, lang=variant_lang, sort=sort,
+                           include_meta=False, fetch=fetch, post=post)
+        with ThreadPoolExecutor(max_workers=len(batch)) as pool:
+            futures = [pool.submit(one, variant) for variant in batch]
+            results = []
+            for future in futures:
+                try:
+                    results.append(future.result())
+                except Exception as error:
+                    if refusal(error)[0]:
+                        raise
+                    results.append(None)
+        calls += len(batch)
+        added = 0
+        for (sort, variant_lang), result in zip(batch, results):
+            new = 0
+            for item in (result or {}).get("items", []):
+                if item["review_id"] not in seen:
+                    seen.add(item["review_id"])
+                    items.append(item)
+                    new += 1
+            added += new
+            variants.append({"sort": sort, "language": variant_lang, "new": new,
+                             **({} if result is not None else {"failed": True})})
+        if added < 2:
+            break
+    result = {
+        "items": items,
+        "union": {
+            "calls": calls,
+            "unique": len(items),
+            "target": target,
+            "variants": variants,
+            "sample": "extreme_sorts_language_subsets",
+            "rating_basis": "histogram_only",
+        },
+    }
+    if include_meta:
+        try:
+            meta = review_meta(feature, lang=lang, fetch=fetch)
         except Exception as error:
             if refusal(error)[0]:
                 raise

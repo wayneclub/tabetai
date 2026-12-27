@@ -136,7 +136,14 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
   candidate signals, `providers/google_places.py` reads `/maps/_/MapsWizUi/data/batchexecute?rpcids=qv9Egd`
   (single-call, no cookies, no `sig`, no pagination loop) and `/maps/preview/place` with an expanded `pb`
   (rating `histogram` and `topics`). Reviewers' names, avatars, profile links and account IDs are never kept.
-- For deep reading of more than 5 reviews after a place is chosen, the browser keeps the Google session
+- Signed-out `qv9Egd` caps at 5 reviews with no page token, but the relevant/highest/lowest subsets
+  change with the request language while newest does not (measured 2026-12-27). For one chosen place,
+  `reviews_union` unions the four local-language sorts with `relevant` in extra languages (target 35
+  unique, cap 10 calls, about a second), and `google-reviews --union --feature <id>` returns counts
+  only: recency buckets, usable-within-6-months, dish mentions and aspect averages. The sample is
+  extreme sorts and language subsets, so it never yields a mean rating; distribution is histogram-only.
+  Candidate ranking stays one call per place.
+- When the union's usable-within-6-months count is under 10, the browser keeps the Google session
   and hands one JSON envelope to `google-reviews --envelope-stdin`, validated and aggregated in memory by
   `domain/google_reviews.py` (target 20, cap 30, raw text and hashes never stored, cookies/tokens dropped).
   In-page JS fetch, cookie handoff and connector POST to Maps internals are not used.

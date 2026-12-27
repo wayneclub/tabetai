@@ -220,6 +220,23 @@ class Client(unittest.TestCase):
                 google_places.reviews(FEATURE, include_meta=False, post=refuse)
         self.assertEqual(len(asked), 1)
 
+    def test_reviews_union_dedupes_sort_and_language_subsets(self):
+        # Fictional subsets: each sort/language pair answers its own five ids.
+        def fake_post(url, body, timeout):
+            hl = url.split("hl=")[1].split("&")[0]
+            payload = json.loads(json.loads(parse_qs(body.decode())["f.req"][0])[0][0][1])
+            sort = payload[12][0]
+            items = [self._review_node(rid=f"{hl}-{sort}-{n}", entries=[[f"架空の感想{n}"]])
+                     for n in range(5)]
+            return self._batch_answer(items)
+
+        result = google_places.reviews_union(FEATURE, lang="ja", include_meta=False, post=fake_post)
+        self.assertEqual(result["union"]["calls"], 8)
+        self.assertEqual(result["union"]["unique"], 40)
+        self.assertEqual(result["union"]["rating_basis"], "histogram_only")
+        self.assertEqual(len({item["review_id"] for item in result["items"]}), 40)
+        self.assertNotIn("SECRET_USER", json.dumps(result, ensure_ascii=False))
+
     def test_reviews_validates_sort_and_feature_id(self):
         with self.assertRaises(ValueError):
             google_places.reviews("not-a-feature", include_meta=False, post=lambda *a, **k: "")
