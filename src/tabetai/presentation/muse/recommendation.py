@@ -198,11 +198,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     # Positive pills first, cautions last (already sorted in _review_pills).
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _feat_pill(t):
-        icon = _PILL_ICONS.get(t) or _PILL_ICONS.get("feature")
+        _icon_map = {"view": "view", "fresh": "sparkle", "delicious": "utensils", "quiet": "moon",
+                     "lively": "sparkle", "returning": "sparkle", "tourists": "camera", "local": "sparkle"}
+        icon = _PILL_ICONS.get(_icon_map.get(t, t), "")
         variant = _PILL_VARIANTS.get(t, "tag")
         return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px;'
                 f'border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
-                f'background:var(--c-pill-bg);border:.5px solid var(--c-pill-line);color:var(--c-text)">'
+                f'background:var(--c-pill-tag-bg);border:.5px solid var(--c-pill-tag-bd);color:var(--c-ink)">'
                 f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
     _pros = [t for t in pills if t not in WARN_PILLS]
     _cons = [t for t in pills if t in WARN_PILLS]
