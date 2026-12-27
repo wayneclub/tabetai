@@ -160,7 +160,7 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
                  f"最高点にこだわるなら{top['name']}へ。",
                  f"{opening}1위와 {gap}점 차이지만 {s} 훨씬 편해요. "
                  f"최고 점수가 중요하면 {top['name']}로 가세요.")
-    return L(f"{opening}各方面都穩，又{s}，閉著眼睛選也不太會踩雷。",
+    return L(f"{opening}各方面都穩，又{s}，閉著眼睛選也不太會踩雷。{try_line}",
              f"{opening}各方面都站在前段，又{s}，是这几家里最不用担心的一家。",
              f"{opening}Strong across the board, and {s}. The worry-free choice here.",
              f"{opening}全体的に上位で、{s}ので一番安心です。",

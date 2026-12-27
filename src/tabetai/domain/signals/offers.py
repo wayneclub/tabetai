@@ -123,12 +123,13 @@ def _ayce_pill(info=None, course=None, name=None):
 
 
 def pick_for_me(restaurants):
-    """Pick-for-me must be bookable: highest-ranked online-bookable first,
-    then unknown (confirm on Japanese site); never a no-online-booking
-    place while a bookable alternative exists."""
+    """Pick-for-me follows the ranking: the top place wins unless it
+    cannot be booked online at all. Unknown booking status does not
+    demote it below a lower-ranked confirmed-bookable place — a tiny
+    price gap or confirmed booking never outweighs rank, view and
+    honours the ranking already weighed."""
     rests = restaurants or []
     if not rests:
         return None
-    return (next((r for r in rests if r.get("online_booking") is True), None)
-            or next((r for r in rests if r.get("online_booking") is not False), None)
+    return (next((r for r in rests if r.get("online_booking") is not False), None)
             or rests[0])
