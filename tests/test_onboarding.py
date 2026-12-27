@@ -1,5 +1,6 @@
 """First-run guide: shown once to new users, skipped for everyone else."""
 import argparse
+import html
 import json
 import os
 import sys
@@ -50,6 +51,28 @@ class OnboardingTest(unittest.TestCase):
             self.assertIn("Tabi", copy["greeting"], lang)
             for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
                 self.assertIn(name, copy["greeting"], f"{lang}: {name}")
+
+    def test_greeting_widget_holds_whole_greeting(self):
+        # One widget for the entire greeting: first line with the Tabi GIF
+        # inline at text size, paragraphs and bullets inside the same file.
+        # A markdown image in chat text renders as a bare link, and splitting
+        # widget from text makes two bubbles, so neither may come back.
+        for lang in COPY:
+            with tempfile.TemporaryDirectory() as d:
+                first = run(d, "check", lang)
+                widget = Path(first["greeting_widget"])
+                self.assertTrue(widget.exists(), lang)
+                page = widget.read_text(encoding="utf-8")
+                self.assertIn("data:image/gif;base64,", page, lang)
+                self.assertIn("height:30px", page, lang)
+                self.assertIn("vertical-align:-8px", page, lang)
+                self.assertNotIn("![Tabi]", page, lang)
+                for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
+                    self.assertIn(name, page, f"{lang}: {name}")
+                lines = [ln.strip() for ln in COPY[lang]["greeting"].split("\n")
+                         if ln.strip()]
+                self.assertIn(html.escape(lines[-1]), page, lang)  # closing stays inside
+                self.assertIn("<li>", page, lang)
 
     def test_state_file_holds_no_personal_data(self):
         with tempfile.TemporaryDirectory() as d:

@@ -23,11 +23,15 @@ Do not send mascot images, except the first-run greeting below.
 ## First run
 
 - Name only, no request yet: run `tabelog.py onboarding check --lang <chat language>`.
-  `show: true` → send its `greeting` as one chat message with the `gif`
-  embedded inline in the text flow, on the greeting's first line as a markdown
-  image (`![Tabi](sandbox://workspace/tabetai-tabi-inline-chat.gif)`), never as
-  a separate large attachment or in a widget; its six labels as
-  `muse.create_options` in order, then run `tabelog.py onboarding seen`.
+  `show: true` → the whole greeting is the `greeting_widget` HTML file: build it
+  with `widget.create_html_file_widget` (short `fallback_text`, e.g. "Tabi") and
+  embed the token as the message; the first line carries the Tabi GIF inline at
+  text size inside that one widget. Never split the greeting between a widget
+  and chat text (two bubbles with a gap), never a markdown image in text (it
+  renders as a bare link), never a separate large attachment. Only if
+  `greeting_widget` is null, send `greeting` as plain text. Then its six labels
+  as `muse.create_options` in order, right after, then run
+  `tabelog.py onboarding seen`.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
 - A tapped label means exactly this; ask the missing bits once, in one spoken line:
