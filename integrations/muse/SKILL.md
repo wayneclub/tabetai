@@ -76,8 +76,11 @@ sentences, never a spec sheet. Lead with the place's character and what
 makes it itself （文豪常去的老店、藏在地下室的八席小吧、世界冠軍親自搖酒）,
 weave in the actual dish/drink/fruit diners praise （西瓜調酒、草莓調酒 —
 never just 當季水果調酒 when reviews name the fruit), and end with one
-honest drawback if reviews show one （可吸菸、只收現金、座位少）, said
-gently. No rating/review-count repeats (the card shows them), no generic
+honest drawback if reviews show one （只收現金、座位少）, said gently.
+Smoking is preference-dependent: for most people 可吸菸 is a drawback and
+should read as one （店內有人吸菸，介意的話要留意）, but when the user is
+looking for a place that allows smoking, present it as a plus, never a
+drawback. Same for 禁菸 in reverse. No rating/review-count repeats (the card shows them), no generic
 praise （氛圍好、值得一去） without a concrete detail, no analyst tone.
 
 If `task` says to send at once, make call 2 your very next action, with no thinking or message before it.
