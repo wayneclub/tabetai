@@ -163,7 +163,13 @@
       "champion_competition": "大賽冠軍",
       "hyakumeiten": "百名店 {year}",
       "best_bars_asia": "Asia's 50 Best Bars #{rank}",
-      "best_bars_world": "World's 50 Best Bars #{rank}"
+      "best_bars_world": "World's 50 Best Bars #{rank}",
+      "recommended_pick": "推薦這間",
+      "stat_rating": "評分",
+      "stat_reviews": "評論",
+      "stat_walk": "車站步行",
+      "stat_avg": "平均消費",
+      "verdict": "結論"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -328,7 +334,13 @@
       "champion_competition": "Competition champion",
       "hyakumeiten": "Top 100 {year}",
       "best_bars_asia": "Asia's 50 Best Bars #{rank}",
-      "best_bars_world": "World's 50 Best Bars #{rank}"
+      "best_bars_world": "World's 50 Best Bars #{rank}",
+      "recommended_pick": "Recommended",
+      "stat_rating": "Rating",
+      "stat_reviews": "Reviews",
+      "stat_walk": "Station walk",
+      "stat_avg": "Avg. spend",
+      "verdict": "Verdict"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -493,7 +505,13 @@
       "champion_competition": "大会優勝",
       "hyakumeiten": "百名店 {year}",
       "best_bars_asia": "Asia's 50 Best Bars #{rank}",
-      "best_bars_world": "World's 50 Best Bars #{rank}"
+      "best_bars_world": "World's 50 Best Bars #{rank}",
+      "recommended_pick": "おすすめ",
+      "stat_rating": "評価",
+      "stat_reviews": "口コミ",
+      "stat_walk": "駅から徒歩",
+      "stat_avg": "平均予算",
+      "verdict": "結論"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -658,7 +676,13 @@
       "champion_competition": "대회 우승",
       "hyakumeiten": "백명점 {year}",
       "best_bars_asia": "Asia's 50 Best Bars #{rank}",
-      "best_bars_world": "World's 50 Best Bars #{rank}"
+      "best_bars_world": "World's 50 Best Bars #{rank}",
+      "recommended_pick": "추천",
+      "stat_rating": "평점",
+      "stat_reviews": "리뷰",
+      "stat_walk": "역에서 도보",
+      "stat_avg": "평균 소비",
+      "verdict": "결론"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -823,7 +847,13 @@
       "champion_competition": "大赛冠军",
       "hyakumeiten": "百名店 {year}",
       "best_bars_asia": "Asia's 50 Best Bars #{rank}",
-      "best_bars_world": "World's 50 Best Bars #{rank}"
+      "best_bars_world": "World's 50 Best Bars #{rank}",
+      "recommended_pick": "推荐这家",
+      "stat_rating": "评分",
+      "stat_reviews": "评论",
+      "stat_walk": "车站步行",
+      "stat_avg": "平均消费",
+      "verdict": "结论"
     }
   },
   "WEEKDAYS": {

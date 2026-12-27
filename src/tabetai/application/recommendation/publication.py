@@ -121,6 +121,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "reviews": r.get("reviews"),
                 **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
                 "price_jpy": price,
+                "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
                 "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
                                   or budget_midpoint(r.get("budget_lunch")) or price),
                 "plan": course["name"] if course else None,

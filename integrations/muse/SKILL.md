@@ -93,7 +93,7 @@ follow its `task` and send that JSON with the same command. Keys in `leave_out` 
 3. Options via `muse.create_options`, after the cards: every entry of the printed `options`, in order
    and unchanged. Embed its token unchanged at the end of the same message.
    "Pick for me" uses `pick`. For "Compare these" run
-   `tabelog.py compare --summary <summary> --lang <chat language>` with the `summary` path printed with those cards,
+   `tabelog.py compare --summary <summary> --lang <chat language> --wish <what the user said they want, in their words> --try-item <signature item at the pick, from shop evidence>` with the `summary` path printed with those cards,
    present that card as a widget the same way, then repeat the same options.
 
 **Call 3, right after sending the cards**, when `more` is above 0. Run

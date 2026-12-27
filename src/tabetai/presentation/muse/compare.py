@@ -103,6 +103,64 @@ def _honour_rank(h):
         return (4, -(h.get("year") or 0))
     return (5, 0)
 
+def _verdict_text(args, rests, pick, wish=None, try_item=None):
+    """A judgement, not a data dump: why this pick wins overall, what it
+    trades off against the top scorer, and who should choose otherwise."""
+    lang = _lang(args)
+    def L(zh, cn, en, ja, ko):
+        return {"zh-TW": zh, "zh-CN": cn, "en": en, "ja": ja, "ko": ko}.get(lang, en)
+    top = max(rests, key=lambda r: _display_score(r.get("score")) or 0)
+    strengths = []
+    avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
+    known = {k: v for k, v in avgs.items() if v}
+    if known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2:
+        strengths.append(L("花費最省", "花费最省", "the easiest on the wallet",
+                           "お財布に優しく", "지갑 부담이 가장 적고"))
+    walks = {r["rank"]: r["distance_m"] for r in rests if r.get("distance_m")}
+    if walks and walks.get(pick["rank"]) == min(walks.values()):
+        strengths.append(L("離車站也近", "离车站也近", "close to the station",
+                           "駅からも近く", "역에서도 가깝고"))
+    honours = sorted(pick.get("honours") or [], key=_honour_rank)
+    if honours:
+        h = honours[0]
+        name = ("Michelin" if h.get("kind") == "michelin" else
+                _t(args, f"champion_{h.get('name') or 'competition'}") if h.get("kind") == "champion" else
+                _t(args, "hyakumeiten", year=h.get("year") or "") if h.get("kind") == "hyakumeiten" else
+                h.get("label") or "")
+        if name:
+            strengths.append(L(f"還有{name}坐鎮", f"还有{name}坐镇", f"with {name} behind it",
+                               f"{name}の実績もあり", f"{name} 수상 경력도 있고"))
+    if pick.get("online_booking"):
+        strengths.append(L("訂位也方便", "订位也方便", "easy to book",
+                           "予約も楽", "예약도 편해"))
+    sep = "、" if lang.startswith(("zh", "ja")) else ", "
+    s = sep.join(strengths[:3])
+    opening = (L(f"你想找{wish}的話，我會選這間。", f"你想找{wish}的话，我会选这家。",
+                 f"For {wish}, I'd pick this one. ", f"{wish}なら、私はここを選びます。",
+                 f"{wish}이라면 저는 여기를 고를래요. ") if wish else
+               L("我會選這間。", "我会选这家。", "I'd pick this one. ",
+                 "私はここを選びます。", "저는 여기를 고를래요. "))
+    try_line = (L(f"去了可以先試{try_item}。", f"去了可以先试{try_item}。",
+                  f"Try the {try_item} first.", f"まずは{try_item}をどうぞ。",
+                  f"가면 {try_item}부터 드셔보세요.") if try_item else "")
+    if top["rank"] != pick["rank"]:
+        gap = (_display_score(top.get("score")) or 0) - (_display_score(pick.get("score")) or 0)
+        return L(f"{opening}跟第一名只差 {gap} 分，但{s}，省事很多。"
+                 f"{try_line}真的想拚最高分，再去 {top['name']} 就好。",
+                 f"{opening}跟第一名只差 {gap} 分，但{s}，省事很多。"
+                 f"{try_line}真的想拼最高分，再去 {top['name']} 就好。",
+                 f"{opening}Only {gap} points behind the top, but {s} — "
+                 f"much less hassle. Go {top['name']} only if the top score is the point.",
+                 f"{opening}1位とは{gap}点差ですが、{s}のでずっと楽です。"
+                 f"最高点にこだわるなら{top['name']}へ。",
+                 f"{opening}1위와 {gap}점 차이지만 {s} 훨씬 편해요. "
+                 f"최고 점수가 중요하면 {top['name']}로 가세요.")
+    return L(f"{opening}各方面都站在前段，又{s}，是這幾間裡最不用擔心的一間。",
+             f"{opening}各方面都站在前段，又{s}，是这几家里最不用担心的一家。",
+             f"{opening}Strong across the board, and {s}. The worry-free choice here.",
+             f"{opening}全体的に上位で、{s}ので一番安心です。",
+             f"{opening}전반적으로 상위권이고 {s} 가장 걱정 없는 선택이에요.")
+
 
 def _cmp_tags(args, r):
     """(localized text, is_caution) pairs, positive pills first and
@@ -193,7 +251,18 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     rests = summary.get("restaurants") or []
     if not rests: raise ValueError("no restaurants in summary")
     os.makedirs(out_dir, exist_ok=True)
-    def cp(r): return (r.get("score_breakdown") or {}).get("price_value")
+    _avgs = sorted(r.get("avg_price_jpy") or r.get("price_jpy") for r in rests
+                   if r.get("avg_price_jpy") or r.get("price_jpy"))
+    _median_avg = _avgs[len(_avgs) // 2] if _avgs else None
+    def cp(r):
+        """CP = quality per average yen, against the shown set's median
+        average spend. Unknown average -> no CP pill, never neutral."""
+        avg = r.get("avg_price_jpy") or r.get("price_jpy")
+        if not avg or not _median_avg:
+            return None
+        rating = r.get("rating") or 3.5
+        return max(0.0, min(1.0, 0.5 + 0.8 * (_median_avg - avg) / _median_avg
+                            + 0.5 * (rating - 3.5)))
     best = {}
     def mark(key, fn, reverse=True):
         vals = [(fn(r), r) for r in rests if fn(r) is not None]
@@ -218,6 +287,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         far = walk_min and walk_min > 20
         walk = (f'<span style="white-space:nowrap;{"color:var(--c-bad);font-weight:700" if far else ""}">'
                 f'{_t(args, "walk_short", n=walk_min)}</span>') if walk_min else ""
+        _avg = r.get("avg_price_jpy") or r.get("price_jpy")
+        price_range = (f'<span style="white-space:nowrap;font-size:12px;font-weight:700;color:var(--c-muted)">'
+                       f'{_esc(r["budget_range"])}</span>' if r.get("budget_range")
+                       else f'<span style="white-space:nowrap;font-size:12px;font-weight:700;color:var(--c-muted)">'
+                            f'¥{_avg:,}</span>' if _avg else "")
         count = r.get("reviews") or r.get("source_reviews")
         reviews = (f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(count))}</span>'
                    if count else "")
@@ -225,11 +299,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         # background/centering when widget CSS overrides them.
         def pill(text, variant="tag", icon=None, colors=None):
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
-            return (f'<span style="display:inline-flex;align-items:center;gap:5px;justify-content:center;'
+            return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
                     f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;height:20px;'
                     f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
-                    f'border:1px solid {bd};font-size:11px;font-weight:700;line-height:1.2;'
-                    f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}{_esc(text)}</span>')
+                    f'border:.5px solid {bd};font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
+                    f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
         # never a numeric score: price_value (0-1) maps to five bands on a
@@ -293,26 +367,50 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                  f'{rank_tag}</div>'
                  if r.get("hero_photo_url") else
                  f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')
-        hl = 'border:1.5px solid var(--c-accent);background:var(--c-accent-bg)' if r["rank"] == pick["rank"] else 'border:1px solid var(--c-row-line);background:var(--c-surface)'
+        # Selected row: same surface as others (pills stay readable),
+        # marked by a 2px accent ring + corner ribbon, not a tinted fill.
+        hl = ('border:2px solid var(--c-accent);background:var(--c-surface);position:relative'
+              if r["rank"] == pick["rank"] else
+              'border:1px solid var(--c-row-line);background:var(--c-surface)')
+        def _stat(label, value):
+            return (f'<div style="min-width:0;text-align:center"><div style="font-size:10px;color:var(--c-muted);'
+                    f'line-height:1.3;white-space:nowrap">{label}</div>'
+                    f'<div style="font-size:12px;font-weight:800;color:var(--c-ink);line-height:1.35;'
+                    f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{value}</div></div>')
+        _price_val = _esc(r["budget_range"]) if r.get("budget_range") else (f'¥{_avg:,}' if _avg else None)
+        _cols = '1fr 1fr 1.1fr 1.3fr' if _price_val else '1fr 1fr 1.1fr'
+        stats = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;'
+                 'margin-top:6px;padding:6px 4px;border-radius:8px;background:var(--c-soft);'
+                 'font-variant-numeric:tabular-nums">'
+                 + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
+                 + _stat(_t(args, "stat_reviews"), f'{_reviews_plus(count)}' if count else '—')
+                 + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=walk_min) if walk_min else '—')
+                 + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else '') + '</div>')
         rows.append(
             f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px;border-radius:12px;overflow:hidden;{hl}">'
-            f'{thumb}'
+            + (f'<span style="position:absolute;bottom:0;right:0;padding:2px 10px;'
+               f'border-radius:10px 0 0 0;background:var(--c-accent);color:var(--c-on-accent);'
+               f'font-size:11px;font-weight:800;line-height:1.4">{_t(args, "recommended_pick")}</span>'
+               if r["rank"] == pick["rank"] else "")
+            + f'{thumb}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
             f'{_rec_degree(args, r)}</div>'
-            f'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--c-muted);line-height:1.5">'
-            f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">{_esc(rating_label(r, provider_names) or _t(args, "no_rating"))}</span>'
-            f'{reviews}{walk}</div>'
+            f'{stats}'
             + (f'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
-            + f'<div style="margin-top:5px;font-size:12px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
+            + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')
     # Title only: no area/date/time/party-size subtitle. Conditions may
     # change after the search; this card only compares the restaurants.
+    verdict = (f'<div style="margin-top:10px;padding:9px 10px;border-radius:10px;'
+               f'background:var(--c-accent-bg);border:1px solid var(--c-accent);font-size:13px;line-height:1.55">'
+               f'<span style="font-weight:800">{_t(args, "verdict")}：#{pick["rank"]} {_esc(pick.get("name"))}</span>'
+               f'<div style="margin-top:2px;color:var(--c-muted)">{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>')
     html = render_template("compare.html",
         card_css=CARD_CSS,
         title=_t(args, 'cmp_title'),
-        rows=''.join(rows),
+        rows=''.join(rows) + verdict,
     )
     cpath = os.path.join(out_dir, "compare-card.html")
     with open(cpath, "w", encoding="utf-8") as f: f.write(html)

@@ -421,6 +421,8 @@ def add_output(sub):
         help="review-summaries JSON (optional, for reasons; defaults to review-summaries.json beside the summary)",
     )
     cp.add_argument("--out-dir", help="compare-card output directory (default: beside the summary)")
+    cp.add_argument("--wish", help="what the user said they want (e.g. fruit cocktails), in their words; the verdict speaks to it")
+    cp.add_argument("--try-item", help="signature item to suggest trying at the pick, from shop evidence")
     cp.add_argument(
         "--lang",
         default=None,
