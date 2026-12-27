@@ -327,7 +327,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         _official_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink);margin-top:6px">'
                           f'{_t(args, "official_menu_title")}</div>'
                           + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
-    menu_html = _dish_html + _official_html + _links_html
+    menu_html = _official_html + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
     source_rating = r.get("source_rating")
     source_count = r.get("source_reviews")
@@ -462,7 +462,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         hero_block=hero_block,
         venue_name=_esc(r['name']),
         favorite_control=fav_html,
-        meta_block=(f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '') + _stats_html + _honour_html,
+        meta_block=(f'<div class="meta">{" · ".join(meta_bits)}</div>' if meta_bits else '') + _stats_html + _honour_html + (f'<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">{_dish_html}</div>' if _dish_html else ''),
         review_summary=revsum_html,
         plan_block=plan_block,
         photos=f"""<div class="thumbs">{''.join((f'<a href="{_esc(u)}"><div role="img" style="width:118px;height:88px;border-radius:12px;background-image:url(\'{_esc(small_photo(u))}\');background-size:cover;background-position:center"></div></a>' for u in thumbs[:8]))}</div>""" if thumbs else '',
