@@ -1,36 +1,79 @@
-"""Recommended-dish extraction from review and shop text.
+"""Recommended dish/drink extraction — a first-class signal.
 
-Only explicit evidence counts: a dish named next to 招牌/名物/看板/
-人気/おすすめ/必點/受好評 wording. Never invent a signature dish.
+Design:
+- Sources, strongest first: review titles/excerpts (what diners actually
+  praise), the host review summary, shop intro/course text.
+- A dish counts only with explicit praise wording next to it
+  (招牌/名物/看板/人気/おすすめ/必點/受好評). Never invent a signature.
+- Each dish carries: name, mentions (how many separate texts praise it),
+  strength (2 = signature wording, 1 = praised), so conclusions and
+  preference matching can weigh evidence instead of guessing.
+- match_dishes() ranks a place's dishes against the user's wish and
+  dietary limits: wish keywords boost, avoided ingredients drop out.
 """
 import re
 
-_PATTERNS = [
-    # 當季水果調酒是招牌 / 百香果調酒受好評 / X必點
-    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:是|為)?(?:招牌|名物|看板メニュー|看板|必點|必吃|必点|必吃)"),
-    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:受好評|大受好評|好評|人気|大人気)"),
-    # 招牌是X / おすすめはX / 名物はX
+_SIGNATURE = [
+    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:是|為)?(?:招牌|名物|看板メニュー|看板|必點|必吃|必点)"),
     re.compile(r"(?:招牌|名物|看板|おすすめ|人気メニュー)(?:是|為|は|：|:)\s*([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16})"),
-    # 「X」が人気 / 『X』おすすめ
     re.compile(r"[「『]([^」』]{2,20})[」』](?:が|は)?(?:人気|おすすめ|名物|看板)"),
 ]
-_STOP = ("氛圍", "氣氛", "服務", "店內", "這間", "這家", "世界", "冠軍", "調酒師", "老字號", "隱藏", "正宗", "新鮮", "季節", "當季")
+_PRAISED = [
+    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:受好評|大受好評|好評|人気|大人気)"),
+]
+_STOP = ("氛圍", "氣氛", "服務", "店內", "這間", "這家", "世界", "冠軍", "調酒師",
+         "老字號", "隱藏", "正宗", "新鮮", "季節", "當季", "特別", "非常")
 
 
-def recommended_dishes(texts, limit=3):
-    """Dish names explicitly praised in the given texts, in order."""
-    found = []
+def _clean(dish):
+    dish = re.sub(r"(特別|非常|十分|很)$", "", dish.strip(" 、，。・"))
+    return dish
+
+
+def extract_dishes(texts):
+    """[{name, mentions, strength}] sorted by evidence, strongest first."""
+    found = {}
     for text in texts or []:
         if not text:
             continue
-        for pat in _PATTERNS:
-            for m in pat.finditer(str(text)):
-                dish = re.sub(r"(特別|非常|十分|很)$", "", m.group(1).strip(" 、，。・"))
-                if len(dish) < 2 or dish in found:
-                    continue
-                if any(dish.startswith(s) and len(dish) <= len(s) + 2 for s in _STOP):
-                    continue
-                found.append(dish)
-                if len(found) >= limit:
-                    return found
-    return found
+        seen_here = set()
+        for strength, patterns in ((2, _SIGNATURE), (1, _PRAISED)):
+            for pat in patterns:
+                for m in pat.finditer(str(text)):
+                    dish = _clean(m.group(1))
+                    if len(dish) < 2:
+                        continue
+                    if any(dish.startswith(s) and len(dish) <= len(s) + 2 for s in _STOP):
+                        continue
+                    row = found.setdefault(dish, {"name": dish, "mentions": 0, "strength": 0})
+                    row["strength"] = max(row["strength"], strength)
+                    if dish not in seen_here:
+                        row["mentions"] += 1
+                        seen_here.add(dish)
+    for d in found.values():
+        # Dish score: signature wording beats praise, repeated praise
+        # across separate reviews compounds (log-ish via sqrt cap).
+        d["score"] = round(d["strength"] * 3 + min(d["mentions"], 5) ** 0.5 * 2, 2)
+    return sorted(found.values(), key=lambda d: (-d["score"], d["name"]))
+
+
+def recommended_dishes(texts, limit=3):
+    """Names only, for summary fields and cards."""
+    return [d["name"] for d in extract_dishes(texts)[:limit]]
+
+
+def match_dishes(dishes, wish=None, avoid=()):
+    """Rank extracted dishes for this user: wish keywords first,
+    avoided ingredients removed. Returns names, best first."""
+    avoid = [a for a in (avoid or ()) if a]
+    wish = wish or ""
+    scored = []
+    for d in dishes or []:
+        name = d["name"] if isinstance(d, dict) else str(d)
+        if any(a in name for a in avoid):
+            continue
+        score = d.get("score", 1) if isinstance(d, dict) else 1
+        if wish and any(w in name for w in re.split(r"[\s、,，]+", wish) if len(w) >= 2):
+            score += 5
+        scored.append((-score, name))
+    return [name for _, name in sorted(scored)]

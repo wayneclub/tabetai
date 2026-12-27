@@ -10,7 +10,7 @@ from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.food_hours import at_visit
 from tabetai.domain.awards import held, labels, with_text_honours
-from tabetai.domain.dishes import recommended_dishes
+from tabetai.domain.dishes import extract_dishes, recommended_dishes
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
@@ -127,6 +127,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),
                 "recommended_dishes": recommended_dishes([_texts]),
+                "dish_signals": extract_dishes([_texts])[:3],
                 "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
                                   or budget_midpoint(r.get("budget_lunch")) or price),
                 "plan": course["name"] if course else None,

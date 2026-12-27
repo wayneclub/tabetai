@@ -109,8 +109,12 @@ def _honour_rank(h):
     return (5, 0)
 
 def _verdict_text(args, rests, pick, wish=None, try_item=None):
-    if not try_item and (pick.get("recommended_dishes") or []):
-        try_item = pick["recommended_dishes"][0]
+    if not try_item:
+        from tabetai.domain.dishes import match_dishes
+        matched = match_dishes(pick.get("dish_signals") or pick.get("recommended_dishes"),
+                               wish=wish)
+        if matched:
+            try_item = matched[0]
     """A judgement, not a data dump: why this pick wins overall, what it
     trades off against the top scorer, and who should choose otherwise."""
     lang = _lang(args)
