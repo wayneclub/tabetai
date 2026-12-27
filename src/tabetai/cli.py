@@ -161,6 +161,10 @@ def main(argv=None):
         from tabetai.application.workspace import bookings
         return bookings(options, owner=registry.owner)
 
+    def _onboarding(options):
+        from tabetai.application.onboarding import onboarding
+        return onboarding(options)
+
     def _prewarm(options):
         from tabetai.entry import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish)
@@ -229,7 +233,8 @@ def main(argv=None):
         "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _food, "food": _food,
         "booking-check": _booking_check, "official-check": _official_check,
         "opentable-match": _opentable_match, "opentable-offer": _opentable_offer,
-        "bookings": _bookings, "session-sync": _load("session_sync", "session_sync"),
+        "bookings": _bookings, "onboarding": _onboarding,
+        "session-sync": _load("session_sync", "session_sync"),
         "bug-report": _bug_report,
     }[args.cmd]
     try:

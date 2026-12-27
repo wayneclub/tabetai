@@ -203,7 +203,9 @@
       "recommended_food": "推薦菜",
       "official_menu_title": "官方菜單",
       "michelin_selected": "米其林精選",
-      "stat_heat": "熱度"
+      "stat_heat": "熱度",
+      "dish_mentions": "{n} 篇提到",
+      "avg_short": "平均"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -408,7 +410,9 @@
       "recommended_food": "Recommended dishes",
       "official_menu_title": "Official menu",
       "michelin_selected": "Michelin Selected",
-      "stat_heat": "Heat"
+      "stat_heat": "Heat",
+      "dish_mentions": "{n} mentions",
+      "avg_short": "Avg."
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -613,7 +617,9 @@
       "recommended_food": "おすすめ料理",
       "official_menu_title": "公式メニュー",
       "michelin_selected": "ミシュラン セレクテッド",
-      "stat_heat": "人気度"
+      "stat_heat": "人気度",
+      "dish_mentions": "{n}件で言及",
+      "avg_short": "平均"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -818,7 +824,9 @@
       "recommended_food": "추천 요리",
       "official_menu_title": "공식 메뉴",
       "michelin_selected": "미쉐린 셀렉티드",
-      "stat_heat": "인기도"
+      "stat_heat": "인기도",
+      "dish_mentions": "{n}개 언급",
+      "avg_short": "평균"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -1023,7 +1031,9 @@
       "recommended_food": "推荐菜",
       "official_menu_title": "官方菜单",
       "michelin_selected": "米其林入选",
-      "stat_heat": "热度"
+      "stat_heat": "热度",
+      "dish_mentions": "{n} 篇提到",
+      "avg_short": "平均"
     }
   },
   "WEEKDAYS": {

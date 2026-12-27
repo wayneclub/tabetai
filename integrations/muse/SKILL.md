@@ -5,11 +5,12 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 # Tabelog Search & Booking
 
-Goal: five cards in two calls. Rank up to ten once and summarize the first five.
+Goal: five finished cards from **two tool calls**. You rank up to ten once and write one short line for the first
+five.
 
 ## Scope
 
-`FLOW.md` takes over from a pick.
+Use this page for recommendations. `FLOW.md` takes over from a pick. Open other files only as listed below.
 For low data replace `--photos 1` with `--photos 0`. Skip widgets. List and compare in text.
 
 **Never leave the user waiting in silence.** Before call 1 send one short line
@@ -17,14 +18,41 @@ naming the request, such as 「好，淺草壽喜燒、2 位，我查一下，�
 If it runs long, send one update. Never show preview or partial cards.
 
 If the user calls "Tabi", "タビ" or "Tabetai", answer as Tabi and start at once.
-Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿燒肉，2個人，明天晚上。」 Do not send mascot images.
+Do not send mascot images, except the first-run greeting below.
 
+## First run
+
+- Name only, no request yet: run `tabelog.py onboarding check --lang <chat language>`.
+  `show: true` → send its `greeting` as one chat message with the `gif`
+  embedded inline in the text flow, on the greeting's first line as a markdown
+  image (`![Tabi](sandbox://workspace/tabetai-tabi-inline-chat.gif)`), never as
+  a separate large attachment or in a widget; its six labels as
+  `muse.create_options` in order, then run `tabelog.py onboarding seen`.
+- `show: false`, or the first message already has a request (place, cuisine, shop,
+  date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
+- A tapped label means exactly this; ask the missing bits once, in one spoken line:
+  - 先告訴你我的偏好 (preference): ask once, spoken, not a form: anything they don't
+    eat, allergies, smoking (non-smoking or smoking OK), tastes and vibe they like,
+    seat preference. Partial answers and "none" are fine. Save to the local dietary
+    memory (`references/recommendation.md`); recommendations apply it from then on.
+  - 這季節吃什麼好 (seasonal): ask the area (or use known/nearby), then reason from
+    the food knowledge system (season, regional specialties, the moment) to a cuisine
+    direction and search from there. Never fall back to a plain web-search answer.
+  - 四平台比一比 (compare_all): multi-platform recommend. Ask area + cuisine, date/time if they have one.
+  - 只看有位的 (seats_only): bookable-only recommend (`--available-only`). Ask area + cuisine + date/time/party.
+  - 候補盯位 (waitlist): waitlist flow. Ask shop name + date/time/party, agree advance booking, then State 9.
+  - 大家都點什麼 (signature): one shop's signature dishes from reviews. Ask the shop name, then `card`.
+
+## One named shop
+
+The user names one shop (or shows its photo): do not recommend.
 For identity only use `search --name NAME --area AREA`. Add `--live` for ratings or all sources.
 
 ## Speed rules
 
-- For area and cuisine make call 1 your very next action. Think first when the user said more.
-- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it falls short, use the web (`references/errors.md`).
+- A plain place and cuisine? After the waiting line, make call 1 your very next action,
+  with no thinking before it. Think first when the user said more.
+- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it cannot meet the wish, use the web (`references/errors.md`).
 - Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
@@ -44,14 +72,13 @@ For "nearby" （附近, 近く） or "now", read `references/place.md` first.
 **Asking anything else?** Send the question, then at once run
 `tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
 
-Any cuisine explicitly welcome? Omit `--genre`. Use the same two calls.
-Load `widget` via `tool_search.load_tool_namespace` alongside call 1 if needed.
+Any cuisine explicitly welcome? Omit `--genre`. Use the same two calls. Load `widget` via `tool_search.load_tool_namespace` alongside call 1 if needed.
 
-**Call 1** prints `run` and the candidates. Add only the options the user gave
+**Call 1** prints run and the candidates. Add only the options the user gave
 (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
 
 ```bash
-python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --muse-assist auto --also all --photos 1 --area 上野 --genre ramen --lang zh-TW
+python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 1 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW
 ```
 
 `--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
@@ -95,8 +122,9 @@ If a reply is rejected, fix what the error names and send call 2
 again. If the output has `stage: text`, a chosen place was not read yet:
 follow its `task` and send that JSON with the same command. Keys in `leave_out` are replaced by spares.
 
-**Then answer once** in the user's language. Create widgets and options in one parallel batch.
-Embed in rank order, never completion order. Keep the note short.
+Create widgets and options in one parallel batch. Embed in rank order, never completion order. Keep the note short.
+
+**Then answer once**, in the user's language:
 
 1. Show cards as in-chat widgets, never files: per path in `cards`, call
    `widget.create_html_file_widget` (`path` + short `fallback_text`: name +
