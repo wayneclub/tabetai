@@ -54,6 +54,19 @@ class OnboardingTest(unittest.TestCase):
             for name in ("Tabelog", "TableCheck", "Ikyu", "Hot Pepper"):
                 self.assertIn(name, copy["greeting"], f"{lang}: {name}")
 
+    def test_greeting_does_not_repeat_the_options(self):
+        # Bullets cover automatic behavior only; the five scenarios below
+        # must not be re-explained in the greeting (zh-TW pins the wording).
+        greeting = COPY["zh-TW"]["greeting"]
+        for repeated in ("幫你盯著", "這季節、這個地方什麼最好吃",
+                         "先跟我說你不吃什麼", "只推訂得到的"):
+            self.assertNotIn(repeated, greeting)
+        labels = dict(COPY["zh-TW"]["options"])
+        self.assertIn("不要候補", labels["seats_only"])   # book now, no waiting
+        self.assertIn("背景盯著", labels["waitlist"])      # full shop, watch it
+        self.assertIn("自動避開", labels["preference"])    # remembered limits
+        self.assertIn("收藏", labels["favorites"])          # saved shop, nearby
+
     def test_greeting_widget_holds_whole_greeting(self):
         # One widget for the entire greeting: first line with the Tabi GIF
         # inline at text size, paragraphs and bullets inside the same file.

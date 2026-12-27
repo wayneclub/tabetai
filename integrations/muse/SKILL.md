@@ -34,13 +34,15 @@ Do not send mascot images, except the first-run greeting below.
   `tabelog.py onboarding seen`.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
-- Each label is a separate example scenario with concrete detail, not the user's
+- The greeting's bullets are automatic behavior (four platforms compared at
+  once, cards with popular dishes and drinks, browse before login); do not
+  re-explain them as options. Each label is a separate example scenario with concrete detail, not the user's
   real situation. When one is tapped, first ask in one spoken line whether to try
   it as written or swap in their own place, time or preferences. Never save the
   example's details (no spicy food, Kanazawa, Shinjuku, tomorrow night) as the
   user's preferences, and never treat them as a real booking.
 - A tapped label means exactly this; ask the missing bits once, in one spoken line:
-  - 我不吃辣和生食、喜歡安靜禁菸的店，先記住我的偏好 (preference): ask once, spoken, not a form: anything they don't
+  - 我不吃辣和生食、喜歡安靜禁菸的店，先記住，之後推薦自動避開 (preference): ask once, spoken, not a form: anything they don't
     eat, allergies, smoking (non-smoking or smoking OK), tastes and vibe they like,
     seat preference. Partial answers and "none" are fine. Save to the local dietary
     memory (`references/recommendation.md`); recommendations apply it from then on.
@@ -48,9 +50,9 @@ Do not send mascot images, except the first-run greeting below.
     then reason from the food knowledge system (season, regional specialties, the
     moment) to a cuisine direction and search from there. Never fall back to a
     plain web-search answer.
-  - 明天晚上新宿兩個人，只推薦現在訂得到位的 (seats_only): bookable-only recommend
+  - 明天晚上新宿兩個人，只推薦現在就能訂的，不要候補 (seats_only): bookable-only recommend
     (`--available-only`). Confirm area, date/time and party size (example's or theirs).
-  - 銀座那家八席板前壽司週六 19:00 兩個人滿了，有位子幫我候補盯位直接訂 (waitlist):
+  - 銀座那家八席板前壽司週六 19:00 兩個人滿了，你在背景盯著，有位子直接幫我訂 (waitlist):
     waitlist flow. Ask which shop (the example's detail is not a real shop) plus
     their date/time/party, agree advance booking, then State 9.
   - 這家銀座燒肉先幫我收藏起來，下次去銀座提醒我附近有這家 (favorites): save the shop
