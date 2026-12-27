@@ -16,8 +16,20 @@ fictional demo data.
 - Images are files under `assets/demo/`, `assets/mascot/`, and `assets/brand/`,
   listed in `window.__TABETAI_IMGS__`. Do not embed them as base64.
 - `body.intro-playing` turns off blur and motion hidden behind the intro.
-- Keep in any page sync: the Google tag, the `msvalidate.01` meta tag, the
-  `--focus` ring, `inert` handling in dialogs, and `aria-pressed` on cards.
+
+## Syncing the page
+
+This folder is the source of truth. A design made elsewhere, such as in Muse, is
+an input: apply its changes to the current files here, never replace
+`index.html` with an exported page.
+
+1. Pull the latest `main` and start from its `site/` files.
+2. Port only the parts that changed. Put new images under `assets/` and card data
+   in `assets/cards.js`.
+3. Run `python3 tools/check_site.py` before pushing.
+
+The deploy runs the same check. If the Google tag, Bing verification, page weight,
+or accessibility support is lost, it stops and the previous site stays live.
 
 ## Search and AI discovery
 
