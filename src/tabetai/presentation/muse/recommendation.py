@@ -335,18 +335,22 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
         _walk_min = int(_m.group(1)) if _m else None
     _avg = r.get("avg_price_jpy")
-    def _stat(label, val):
+    def _stat(label, val, sub=None):
         return (f'<div style="text-align:center;padding:6px 2px;border-radius:8px;'
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
-                f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
-                f'font-variant-numeric:tabular-nums">{_esc(val)}</div></div>')
-    _price_val = r.get("budget_range") or (f"¥{_avg:,}" if _avg else None)
+                f'{_esc(label)}</div><div style="font-size:12px;font-weight:800;'
+                f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
+                + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
+                + '</div>')
+    _range = str(r["budget_range"]).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if r.get("budget_range") else None
+    _price_val = _range or (f"¥{_avg:,}" if _avg else None)
+    _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
                    + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=_walk_min) if _walk_min else "—")
-                   + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else "") + "</div>")
+                   + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>")
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):
