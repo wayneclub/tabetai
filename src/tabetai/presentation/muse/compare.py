@@ -341,13 +341,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             # Five bands, five colors (bg, fg, border), stepping from deep
             # green (best value) through pale green and neutral to amber
             # and soft red (worst), mirroring the recommendation tiers.
-            cp_colors = {
-                "cp_very_high": ("var(--c-cp-vh-bg)", "var(--c-cp-vh-fg)", "var(--c-cp-vh-bg)"),
-                "cp_high": ("var(--c-cp-h-bg)", "var(--c-cp-h-fg)", "var(--c-cp-h-bd)"),
-                "cp_medium": ("var(--c-cp-m-bg)", "var(--c-cp-m-fg)", "var(--c-cp-m-bd)"),
-                "cp_low": ("var(--c-cp-l-bg)", "var(--c-cp-l-fg)", "var(--c-cp-l-bd)"),
-                "cp_very_low": ("var(--c-cp-vl-bg)", "var(--c-cp-vl-fg)", "var(--c-cp-vl-bd)"),
-            }[cp_tier]
+            # Same neutral surface as every secondary pill; tier in text colour.
+            _cp_fg = {"cp_very_high": "var(--c-cp-vh-bg)", "cp_high": "var(--c-cp-h-fg)",
+                      "cp_medium": "var(--c-cp-m-fg)", "cp_low": "var(--c-cp-l-fg)",
+                      "cp_very_low": "var(--c-cp-vl-fg)"}[cp_tier]
+            cp_colors = ("var(--c-pill-tag-bg)", _cp_fg, "var(--c-pill-tag-bd)")
             cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors)
         warn = pill(_no_booking_text(args, r), "warn", "calendar_x") if r.get("online_booking") is False else ""
         cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
