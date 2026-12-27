@@ -354,16 +354,17 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _range_raw = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
     _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
     def _stat(label, val, sub=None):
-        return (f'<div style="text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
+        return (f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
                 f'{_esc(label)}</div><div style="font-size:11px;font-weight:800;'
                 f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
                 + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
-    _range = str(_range_raw).replace("JPY ", "¥").replace(" - ", "–").replace("～", "–") if _range_raw else None
+    _range = (str(_range_raw).replace("JPY ", "¥").replace(",000", "k").replace(" - ", "–").replace("～", "–")
+              if _range_raw else None)
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"平均 ¥{_avg:,}" if (_range and _avg) else None
-    _cols = "1fr 1fr 1fr 1.6fr" if _price_val else "repeat(3,1fr)"
+    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
