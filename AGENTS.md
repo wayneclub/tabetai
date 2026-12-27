@@ -59,3 +59,7 @@ a stale local copy, and never overwrite another contributor's work.**
 5. For snapshot-style pushes (no local Git history), compare each selected
    path against its last synced remote version and the current head;
    any divergence stops the push until reconciled.
+6. `site/` in this repository is the source of truth for the website. Never
+   replace `site/index.html` with a page exported from Muse or another tool:
+   port the change into the current file, then run
+   `python3 tools/check_site.py`. See `site/README.md`, "Syncing the page".
