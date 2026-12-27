@@ -386,10 +386,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
     if _walk_min and not (alias and alias != r["name"]):
-        meta_bits.insert(0, f'<span style="color:var(--c-muted)">{_t(args, "walk_short", n=_walk_min)}</span>')
+        meta_bits.insert(0, _station_walk_html(args, r))
     if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
         meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>'
-                        + (f' <span style="color:var(--c-muted)">· {_t(args, "walk_short", n=_walk_min)}</span>' if _walk_min else ""))
+                        + (f' · {_station_walk_html(args, r)}' if _walk_min else ""))
     _addr = info.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
