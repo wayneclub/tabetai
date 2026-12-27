@@ -332,9 +332,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                 # Each pill type keeps its own icon colour: view blue,
                 # food amber, quiet indigo, money green, cautions orange.
                 _ic = {"view": "#7fb3d5", "utensils": "#d99a6c", "moon": "#9aa7d4",
-                       "coin": "#8fbf6f", "no_smoking": "#6fbfae", "leaf": "#7fbf8f",
-                       "sparkle": "#d4c26a", "camera": "#d48fb0", "cigarette": "#c98f5f",
-                       "stairs_down": "#a58fd4", "chair": "#8f9ad4", "cash": "#d4b86a",
+                       "coin": "#c9a86a", "no_smoking": "#6fbfae", "leaf": "#7fbf8f",
+                       "sparkle": "#d4c26a", "camera": "#d48fb0", "cigarette": "#a89f91",
+                       "stairs_down": "#a58fd4", "chair": "#8f9ad4", "cash": "#9fbf8f",
                        "clock": "#9aa5b1", "calendar_x": "#d47f7f", "tag_price": "#8fbf6f",
                        "pin": "#7fb3d5", "crown": "#d4c26a"}.get(
                            icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
