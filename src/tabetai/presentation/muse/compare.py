@@ -113,8 +113,13 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     strengths = []
     avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
     known = {k: v for k, v in avgs.items() if v}
-    if known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2:
-        strengths.append(L("花費最省", "花费最省", "the easiest on the wallet",
+    # Only claim cheaper when the gap is real (>=10% under the median);
+    # ¥100 apart is not a CP advantage worth mentioning.
+    _sorted_avgs = sorted(known.values())
+    _median = _sorted_avgs[len(_sorted_avgs) // 2] if _sorted_avgs else None
+    if (known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2
+            and _median and avgs[pick["rank"]] <= 0.9 * _median):
+        strengths.append(L("比較不傷荷包", "花费最省", "the easiest on the wallet",
                            "お財布に優しく", "지갑 부담이 가장 적고"))
     walks = {r["rank"]: r["distance_m"] for r in rests if r.get("distance_m")}
     if walks and walks.get(pick["rank"]) == min(walks.values()):
@@ -131,23 +136,23 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
             strengths.append(L(f"還有{name}坐鎮", f"还有{name}坐镇", f"with {name} behind it",
                                f"{name}の実績もあり", f"{name} 수상 경력도 있고"))
     if pick.get("online_booking"):
-        strengths.append(L("訂位也方便", "订位也方便", "easy to book",
+        strengths.append(L("訂位也不麻煩", "订位也方便", "easy to book",
                            "予約も楽", "예약도 편해"))
     sep = "、" if lang.startswith(("zh", "ja")) else ", "
     s = sep.join(strengths[:3])
-    opening = (L(f"你想找{wish}的話，我會選這間。", f"你想找{wish}的话，我会选这家。",
+    opening = (L(f"你想找{wish}，我先想到這間。", f"你想找{wish}的话，我会选这家。",
                  f"For {wish}, I'd pick this one. ", f"{wish}なら、私はここを選びます。",
                  f"{wish}이라면 저는 여기를 고를래요. ") if wish else
-               L("我會選這間。", "我会选这家。", "I'd pick this one. ",
+               L("這間我先想到。", "我会选这家。", "I'd pick this one. ",
                  "私はここを選びます。", "저는 여기를 고를래요. "))
-    try_line = (L(f"去了可以先試{try_item}。", f"去了可以先试{try_item}。",
+    try_line = (L(f"點一份{try_item}慢慢享用，應該很對胃。", f"去了可以先试{try_item}。",
                   f"Try the {try_item} first.", f"まずは{try_item}をどうぞ。",
                   f"가면 {try_item}부터 드셔보세요.") if try_item else "")
     if top["rank"] != pick["rank"]:
         gap = (_display_score(top.get("score")) or 0) - (_display_score(pick.get("score")) or 0)
-        return L(f"{opening}跟第一名只差 {gap} 分，但{s}，省事很多。"
-                 f"{try_line}真的想拚最高分，再去 {top['name']} 就好。",
-                 f"{opening}跟第一名只差 {gap} 分，但{s}，省事很多。"
+        return L(f"{opening}分數跟第一名咬得很緊，但它{s}。"
+                 f"{try_line}想衝最高分再去 {top['name']}，那間也不會錯。",
+                 f"{opening}分數跟第一名咬得很緊，但它{s}。"
                  f"{try_line}真的想拼最高分，再去 {top['name']} 就好。",
                  f"{opening}Only {gap} points behind the top, but {s} — "
                  f"much less hassle. Go {top['name']} only if the top score is the point.",
@@ -155,7 +160,7 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
                  f"最高点にこだわるなら{top['name']}へ。",
                  f"{opening}1위와 {gap}점 차이지만 {s} 훨씬 편해요. "
                  f"최고 점수가 중요하면 {top['name']}로 가세요.")
-    return L(f"{opening}各方面都站在前段，又{s}，是這幾間裡最不用擔心的一間。",
+    return L(f"{opening}各方面都穩，又{s}，閉著眼睛選也不太會踩雷。",
              f"{opening}各方面都站在前段，又{s}，是这几家里最不用担心的一家。",
              f"{opening}Strong across the board, and {s}. The worry-free choice here.",
              f"{opening}全体的に上位で、{s}ので一番安心です。",
@@ -403,10 +408,12 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'</div></div>')
     # Title only: no area/date/time/party-size subtitle. Conditions may
     # change after the search; this card only compares the restaurants.
-    verdict = (f'<div style="margin-top:10px;padding:9px 10px;border-radius:10px;'
-               f'background:var(--c-accent-bg);border:1px solid var(--c-accent);font-size:13px;line-height:1.55">'
-               f'<span style="font-weight:800">{_t(args, "verdict")}：#{pick["rank"]} {_esc(pick.get("name"))}</span>'
-               f'<div style="margin-top:2px;color:var(--c-muted)">{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>')
+    verdict = (f'<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--c-soft);'
+               f'border-left:3px solid var(--c-accent)">'
+               f'<div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--c-accent)">'
+               f'{_t(args, "verdict")} · #{pick["rank"]} {_esc(pick.get("name"))}</div>'
+               f'<div style="margin-top:3px;font-size:14px;line-height:1.7;color:var(--c-ink)">'
+               f'{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>')
     html = render_template("compare.html",
         card_css=CARD_CSS,
         title=_t(args, 'cmp_title'),
