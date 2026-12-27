@@ -342,7 +342,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             # green (best value) through pale green and neutral to amber
             # and soft red (worst), mirroring the recommendation tiers.
             # Same neutral surface as every secondary pill; tier in text colour.
-            _cp_fg = "#fff"
+            _cp_fg = "var(--c-pill-veg-fg)" if not cp_is_caution else "var(--c-pill-caution-fg)"
             cp_colors = (("var(--c-pill-tag-bg)", _cp_fg, "var(--c-pill-tag-bd)") if not cp_is_caution
                          else ("var(--c-pill-caution-bg)", _cp_fg, "var(--c-pill-caution-bd)"))
             cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors)
