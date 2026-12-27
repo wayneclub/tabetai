@@ -71,8 +71,9 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-Write each summary like a friend who has been there, one or two warm
-sentences, never a spec sheet. Lead with the place's character and what
+Write each summary like a friend who has been there, two to three
+lines on the card (about 60–90 CJK characters, never under two lines),
+never a spec sheet. Lead with the place's character and what
 makes it itself （文豪常去的老店、藏在地下室的八席小吧、世界冠軍親自搖酒）,
 weave in the actual dish/drink/fruit diners praise （西瓜調酒、草莓調酒 —
 never just 當季水果調酒 when reviews name the fruit), and end with one
