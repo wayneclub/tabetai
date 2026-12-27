@@ -1,17 +1,58 @@
 """Local bookings workflow."""
 
+import hashlib
 import json
+import secrets
 
-from tabetai.storage.workspace import data_file, load_json, save_json
+from tabetai.domain.booking_record import (
+    cleared,
+    entry,
+    given,
+    identity,
+    maybe_same,
+    number,
+    repeated,
+    same_booking,
+    with_reminder,
+)
+from tabetai.storage.workspace import data_file, load_json, locked, save_json
 
 from .selection import _remove_unique
 
 BOOKINGS_DEFAULT = data_file("tabetai-bookings.json", "tabemasu-bookings.json")
-BOOKING_STATUSES = ("requested", "confirmed", "cancelled", "completed", "no_show")
 
 
 def _bookings_load(path):
-    return load_json(path, {"bookings": []})
+    """The records, each with an id, and how many had none. Without a save, the next read gives the same ids."""
+    data = load_json(path, {"bookings": []})
+    unnamed, seen = sum(not row.get("record_id") for row in data["bookings"]), {}
+    for row in data["bookings"]:
+        if not row.get("record_id"):
+            text = json.dumps(row, sort_keys=True, ensure_ascii=False)
+            seen[text] = seen.get(text, 0) + 1
+            row["record_id"] = "b-" + hashlib.sha256(f"{text}{seen[text]}".encode()).hexdigest()[:12]
+        row.setdefault("version", 1)
+    return data, unnamed
+
+
+def _known(row, owner):
+    """The record with the platform its page belongs to, for one saved before platforms were."""
+    return {**row, "provider": row.get("provider") or (owner(row.get("url")) if owner else None)}
+
+
+def _stored(row, old=None, replaced=None):
+    """The record to save. Its id never changes, and its version changes with its content."""
+    kept = {"record_id": old["record_id"], "version": old["version"]} if old else {
+        "record_id": "b-" + secrets.token_hex(6), "version": 1}
+    replaced = replaced if replaced is not None else (old or {}).get("replaced") or []
+    if old and any(old.get(key) != value for key, value in row.items() if key != "reminder_sent_on"):
+        kept["version"] += 1
+    return {**kept, **row, **({"replaced": replaced} if replaced else {})}
+
+
+def _save(path, data):
+    data["bookings"].sort(key=lambda x: (x["date"], x.get("time") or ""))
+    save_json(path, data)
 
 
 def _today_jp():
@@ -21,71 +62,6 @@ def _today_jp():
     return datetime.now(ZoneInfo("Asia/Tokyo")).date()
 
 
-def _booking_entry(source, overrides=None):
-    """Normalize a success-card booking dict (+ explicit overrides)."""
-    import re
-    from datetime import date as _date
-
-    b = dict(source or {})
-    for k, v in (overrides or {}).items():
-        if v is not None:
-            b[k] = v
-    when = str(b.get("datetime") or "")
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", when)
-    visit_date = b.get("date") or b.get("visit_date") or (m.group(1) if m else None)
-    m = re.search(r"(\d{1,2}:\d{2})", str(b.get("visit_time") or when))
-    visit_time = b.get("time") or (m.group(1) if m else None)
-    if visit_time:
-        hh, mm = visit_time.split(":")
-        visit_time = f"{int(hh):02d}:{mm}"
-    people = b.get("people") or b.get("party_size")
-    if people is None:
-        m = re.match(r"\s*(\d+)", str(b.get("party_seat") or ""))
-        people = int(m.group(1)) if m else None
-    entry = {
-        "booking_number": b.get("booking_number"),
-        "name": b.get("name"),
-        "url": b.get("url"),
-        "provider": b.get("provider"),
-        "provider_id": b.get("provider_id"),
-        "date": visit_date,
-        "time": visit_time,
-        "people": int(people) if people else None,
-        "plan": b.get("plan") or b.get("course") or "seat_only",
-        "total": b.get("total"),
-        "cancellation": b.get("cancellation"),
-        "cancellation_deadline": b.get("cancellation_deadline"),
-        "change_policy": b.get("change_policy"),
-        "phone": b.get("phone"),
-        "address": b.get("address"),
-        "guest": bool(b.get("guest")),
-        "v_points_redeemed": b.get("v_points_redeemed"),
-        "v_points_earned": b.get("v_points_earned"),
-        "status": b.get("status") or "confirmed",
-        # Day-before proactive reminder is on by default (Wayne, 2026-12-22);
-        # only an explicit opt-out turns it off.
-        "reminder_day_before": b.get("reminder_day_before") is not False,
-        "reminder_sent_on": b.get("reminder_sent_on"),
-    }
-    if not entry["name"] or not entry["date"]:
-        raise ValueError("booking record needs at least name and date (YYYY-MM-DD); nothing was saved")
-    _date.fromisoformat(entry["date"])  # raises on a non-calendar date
-    if entry["status"] not in BOOKING_STATUSES:
-        raise ValueError(f"status must be one of {BOOKING_STATUSES}")
-    if entry["people"] is not None and not 1 <= entry["people"] <= 100:
-        raise ValueError("people must be between 1 and 100")
-    return entry
-
-
-def _same_booking(new, old):
-    """One number, or one place and time, on one platform. Two platforms can hold two bookings."""
-    if new.get("provider") and old.get("provider") and new["provider"] != old["provider"]:
-        return False
-    if new["booking_number"] and old.get("booking_number") == new["booking_number"]:
-        return True
-    return all(old.get(key) == new[key] for key in ("name", "date", "time"))
-
-
 def _annotate_booking(entry, index, today):
     from datetime import date as _date
     from datetime import timedelta
@@ -93,7 +69,7 @@ def _annotate_booking(entry, index, today):
     visit = _date.fromisoformat(entry["date"])
     remind_on = visit - timedelta(days=1)
     out = {
-        k: v for k, v in entry.items() if not k.startswith("calendar_") and k not in ("event_id", "calendar")
+        k: v for k, v in entry.items() if not k.startswith("calendar_") and k not in ("event_id", "calendar", "replaced")
     }
     out.update(
         {
@@ -115,24 +91,51 @@ def _annotate_booking(entry, index, today):
     return out
 
 
-def _find_booking(items, index, booking_number, name=None):
-    if index:
+def _options(args, *names):
+    return {name: getattr(args, name) for name in names if getattr(args, name, None) is not None}
+
+
+def _position(items, row):
+    return next(i for i, x in enumerate(items) if x["record_id"] == row["record_id"])
+
+
+def _find_booking(items, args):
+    """The position of the one record meant. A record that changed since the user saw it is not that record."""
+    wanted, index = getattr(args, "id", None), getattr(args, "index", None)
+    booking_number, name = getattr(args, "booking_number", None), getattr(args, "name", None)
+    if wanted:
+        pos = _by_id(items, wanted)
+    elif index:
         if not 1 <= index <= len(items):
             raise ValueError(f"no booking at index {index} (have {len(items)})")
-        return index - 1
-    if booking_number:
-        hits = [i for i, x in enumerate(items) if x.get("booking_number") == booking_number]
+        row = items[index - 1]
+        raise ValueError(f"positions move when bookings change; index {index} is now {row['name']!r} on {row['date']}. "
+                         f"If that is the one, use --id {row['record_id']}; nothing changed")
+    elif booking_number:
+        hits = [i for i, x in enumerate(items) if number(x.get("booking_number")) == number(booking_number)]
         if len(hits) != 1:
-            raise ValueError(f"booking number matches {len(hits)} records; use --index; nothing changed")
-        return hits[0]
-    if name:
-        removed = _remove_unique(list(items), None, name, "booking")
-        return items.index(removed[0])
-    raise ValueError("needs --index or --booking-number")
+            raise ValueError(f"booking number matches {len(hits)} records; use --id; nothing changed")
+        pos = hits[0]
+    elif name and args.bookings_cmd == "remove":
+        pos = _position(items, _remove_unique(list(items), None, name, "booking")[0])
+    else:
+        raise ValueError("needs --id or --booking-number")
+    seen = getattr(args, "version", None)
+    if seen is not None and seen != items[pos]["version"]:
+        raise ValueError(f"this booking changed since it was shown (version {seen}, now {items[pos]['version']}); "
+                         "list it again and ask the user before repeating the change; nothing changed")
+    return pos
+
+
+def _by_id(items, wanted):
+    pos = next((i for i, x in enumerate(items) if x["record_id"] == wanted), None)
+    if pos is None:
+        raise ValueError(f"no booking with id {wanted}; nothing changed")
+    return pos
 
 
 def bookings(args, today=None, owner=None):
-    """Local booking records: add/list/reminders/update/remove.
+    """Local booking records: add/list/reminders/update/remove/check.
 
     `reminders` returns confirmed bookings whose day-before reminder is
     due (Japan time), including same-day bookings made after the
@@ -141,11 +144,19 @@ def bookings(args, today=None, owner=None):
     reminder was sent, so it is not repeated. Nothing here uploads,
     books, or contacts Tabelog.
     """
+    path = args.file or BOOKINGS_DEFAULT
+    if args.bookings_cmd in ("list", "check") or args.bookings_cmd == "reminders" and not getattr(args, "mark", False):
+        return _run(args, path, today, owner)
+    with locked(path):
+        return _run(args, path, today, owner)
+
+
+def _run(args, path, today, owner):
     from datetime import timedelta
 
-    path = args.file or BOOKINGS_DEFAULT
-    data = _bookings_load(path)
+    data, unnamed = _bookings_load(path)
     items = data["bookings"]
+    known = [_known(x, owner) for x in items]
     today = today or _today_jp()
     note = (
         "Local record only (user's own Muse, never uploaded). "
@@ -159,51 +170,60 @@ def bookings(args, today=None, owner=None):
                 source = json.load(f)
         if owner and not source.get("provider"):
             source["provider"] = owner(getattr(args, "url", None) or source.get("url"))
-        entry = _booking_entry(
-            source,
-            {
-                "name": getattr(args, "name", None),
-                "url": getattr(args, "url", None),
-                "date": getattr(args, "date", None),
-                "time": getattr(args, "time", None),
-                "people": getattr(args, "people", None),
-                "booking_number": getattr(args, "booking_number", None),
-                "status": getattr(args, "status", None),
-            },
-        )
-        # Same booking number (or same restaurant/date/time) updates in
-        # place instead of duplicating the local record.
-        pos = next(
-            (i for i, x in enumerate(items) if _same_booking(entry, x)),
-            None,
-        )
+        new = given({**source, **_options(args, "name", "url", "date", "time", "people", "booking_number", "status")})
+        row = entry(new)
+        pos = next((i for i, x in enumerate(known) if same_booking(row, x)), None)
+        past = next((i for i, x in enumerate(items) if identity(row) in map(identity, x.get("replaced") or [])), None)
+        if pos is None and past is not None:
+            return {
+                "unchanged": _annotate_booking(items[past], past + 1, today),
+                "count": len(items),
+                "file": path,
+                "note": "This number was replaced by the one shown. Nothing was saved.",
+            }
         if pos is None:
-            items.append(entry)
-            pos = len(items) - 1
-            action = "added"
+            differs, doubts = [], [x["record_id"] for x in known if any(maybe_same(row, y) for y in (x, *(x.get("replaced") or [])))]
+            saved, action = _stored(row), "added"
+            items.append(saved)
         else:
-            if items[pos].get("date") != entry["date"] or items[pos].get("time") != entry["time"]:
-                entry["reminder_sent_on"] = None
-            items[pos] = entry
-            action = "updated"
-        items.sort(key=lambda x: (x["date"], x.get("time") or ""))
-        save_json(path, data)
-        pos = items.index(entry)
+            doubts = []
+            row, differs = repeated(known[pos], new)
+            saved, action = _stored(row, items[pos]), "updated"
+            items[pos] = saved
+        _save(path, data)
         return {
-            action: _annotate_booking(entry, pos + 1, today),
+            action: _annotate_booking(saved, _position(items, saved) + 1, today),
+            **({"possible_duplicates": doubts} if doubts else {}),
+            **({"not_changed": differs, "next_step": "The saved record says otherwise. If the receipt is newer, use "
+                f"update --id {saved['record_id']}."} if differs else {}),
             "count": len(items),
             "file": path,
-            "note": note,
+            "note": f"{note} Ask the user whether possible_duplicates are this same booking; both were kept." if doubts else note,
         }
     if args.bookings_cmd == "list":
         rows = [_annotate_booking(x, i + 1, today) for i, x in enumerate(items)]
         if getattr(args, "upcoming", False):
             rows = [r for r in rows if r["days_until"] >= 0 and r["status"] in ("requested", "confirmed")]
         return {"count": len(rows), "bookings": rows, "file": path, "note": note}
+    if args.bookings_cmd == "check":
+        pairs = [[a["record_id"], b["record_id"]] for i, a in enumerate(known) for b in known[i + 1:]
+                 if maybe_same(a, b) or same_booking(a, b)]
+        return {
+            "count": len(items),
+            "without_id": unnamed,
+            "possible_duplicates": pairs,
+            "file": path,
+            "note": "Nothing was written. The next change saves the missing ids. Ask the user about each pair.",
+        }
     if args.bookings_cmd == "reminders":
         within = getattr(args, "within_days", 0) or 0
+        chosen = getattr(args, "ids", None)
+        for wanted in chosen or []:
+            _by_id(items, wanted)
         due, waiting = [], []
         for i, x in enumerate(items):
+            if chosen and x["record_id"] not in chosen:
+                continue
             row = _annotate_booking(x, i + 1, today)
             remind_on = today.fromisoformat(row["reminder"]["remind_on_jst"])
             if x.get("status") == "requested" and row["days_until"] >= 0:
@@ -234,44 +254,34 @@ def bookings(args, today=None, owner=None):
             "changes); then mark sent so it is not repeated.",
         }
     if args.bookings_cmd == "update":
-        pos = _find_booking(items, getattr(args, "index", None), getattr(args, "booking_number", None))
-        source = dict(items[pos])
+        pos = _find_booking(items, args)
+        old, source = known[pos], {}
         if getattr(args, "booking_json", None):
             with open(args.booking_json, encoding="utf-8") as f:
-                new = json.load(f)
-            if new.get("url") and not new.get("provider"):  # the old platform does not hold the new booking
-                new = {"provider_id": None, **new, "provider": owner(new["url"]) if owner else None}
-            source.update(new)
-        entry = _booking_entry(
-            source,
-            {
-                "date": getattr(args, "date", None),
-                "time": getattr(args, "time", None),
-                "people": getattr(args, "people", None),
-                "status": getattr(args, "status", None),
-            },
-        )
-        if entry["date"] != items[pos].get("date") or entry["time"] != items[pos].get("time"):
-            entry["reminder_sent_on"] = None  # new slot, new day-before reminder
-        else:
-            entry["reminder_sent_on"] = items[pos].get("reminder_sent_on")
-        items[pos] = entry
-        items.sort(key=lambda x: (x["date"], x.get("time") or ""))
-        save_json(path, data)
+                source = json.load(f)
+            if source.get("url") and not source.get("provider"):  # the old platform does not hold the new booking
+                source = {"provider_id": None, **source, "provider": owner(source["url"]) if owner else None}
+            if "provider" in source and source["provider"] != old["provider"]:
+                source.setdefault("account", None)
+        source.update(_options(args, "date", "time", "people", "status"))
+        row = with_reminder(old, entry(old, cleared(source), given(source)))
+        renamed = identity(old) != identity(row)
+        if renamed and identity(row) and any(identity(row) == identity(x) for i, x in enumerate(known) if i != pos):
+            raise ValueError("another record already has this booking number; nothing changed")
+        replaced = [x for x in old.get("replaced") or [] if identity(x) != identity(row)]
+        if renamed and identity(old):
+            replaced.append({key: old.get(key) for key in ("provider", "account", "booking_number", "name")})
+        saved = items[pos] = _stored(row, old, replaced)
+        _save(path, data)
         return {
-            "updated": _annotate_booking(entry, items.index(entry) + 1, today),
+            "updated": _annotate_booking(saved, _position(items, saved) + 1, today),
             "count": len(items),
             "file": path,
             "note": note,
         }
     if args.bookings_cmd == "remove":
-        pos = _find_booking(
-            items,
-            getattr(args, "index", None),
-            getattr(args, "booking_number", None),
-            getattr(args, "name", None),
-        )
+        pos = _find_booking(items, args)
         removed = items.pop(pos)
         save_json(path, data)
         return {"removed": removed, "count": len(items)}
-    raise ValueError("bookings needs add/list/reminders/update/remove")
+    raise ValueError("bookings needs add/list/reminders/update/remove/check")

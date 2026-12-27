@@ -45,7 +45,7 @@ lives in `commands/recommendation.py`. Keep search independent of the number of 
 | `application/workspace/` | Selection, favorites, waitlist and bookings. Muse owns calendar actions. |
 | `providers/` | Profiles and registry select adapters. Transport, accounts and geography own shared HTTP, sessions and area resolution respectively. |
 | `domain/signals/` | Diet, preferences, text, offers and policies. Ranking consumes these signals. |
-| `knowledge/`, `storage/` | Curated inputs and persistence. Workspace writes use `storage/workspace.py`. |
+| `knowledge/`, `storage/` | Curated inputs and persistence. Workspace writes use `storage/workspace.py`. Hold `locked(path)` from read to save. |
 | `localization/`, `presentation/muse/` | Language resources, translation access and linting, then host-specific HTML and images |
 
 For seller boundaries and verification see [cross-platform restaurant data](data-integration.md).

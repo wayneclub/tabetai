@@ -195,14 +195,15 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Record and reminders
 
-- `bookings add --booking-json <booking.json>` saves the booking in the user's Muse only.
+- `bookings add --booking-json <booking.json>` saves it in the user's Muse only.
+- Second account on one platform: add `account`, a short label, never an email.
 - Schedule a reminder for the day before the visit in Japan, in the user's
   morning. If the visit is today or tomorrow, remind in this conversation.
 - The reminder has restaurant, date, weekday, party, cancellation deadline, arrive
   10 minutes early, watch for messages from the restaurant, and call if late.
-- `bookings reminders --within-days 1` lists what is due. Add `--mark` after reminding.
+- `bookings reminders --within-days 1` lists what is due. Then add `--mark --id <record_id>`.
 - `waiting` there lists requests without an answer. Look on the platform or in the confirmation email. Accepted: show a new
-  card and `bookings update --status confirmed`. Declined: `--status cancelled`. Without a number, use `--index`.
+  card and `bookings update --id <id> --status confirmed`. Declined: `--status cancelled`.
 - `reminder_day_before: false` in the booking JSON turns it off, only when the user asks.
 - Limited points expire on the 28th, six months after the visit. Schedule a reminder
   30 days before that date.
@@ -245,9 +246,9 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Update everything else
 
-- Change: `bookings update --booking-number <n> --booking-json <new.json>` and reschedule
+- Change: `bookings update --id <id> --version <n> --booking-json <new.json>` and reschedule
   the reminder. Points are recalculated, so ask again before using them.
-- Cancel: `bookings update --booking-number <n> --status cancelled` and delete the reminder.
+- Cancel: the same with `--status cancelled` and delete the reminder.
 
 ## Session sync
 

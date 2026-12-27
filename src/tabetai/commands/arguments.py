@@ -570,7 +570,7 @@ def add_output(sub):
 
     bk = sub.add_parser(
         "bookings",
-        help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove; day-before reminder on by default",
+        help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove/check; day-before reminder on by default",
     )
     bk.add_argument("--file", help="bookings file path (default ~/workspace/tabetai-bookings.json)")
     bsub = bk.add_subparsers(dest="bookings_cmd", required=True)
@@ -596,8 +596,11 @@ def add_output(sub):
         "--mark", action="store_true", help="record due reminders as sent so they are not repeated"
     )
     br.add_argument("--include-sent", action="store_true")
+    br.add_argument("--id", dest="ids", action="append", help="only this record_id; may be repeated")
     bu = bsub.add_parser("update")
-    bu.add_argument("--index", type=int)
+    bu.add_argument("--id", help="record_id from add, list or reminders")
+    bu.add_argument("--version", type=int, help="the version shown with it; a record changed since is left alone")
+    bu.add_argument("--index", type=int, help="names the record at this position; changes nothing")
     bu.add_argument("--booking-number")
     bu.add_argument("--booking-json")
     bu.add_argument("--date")
@@ -605,9 +608,12 @@ def add_output(sub):
     bu.add_argument("--people", type=int)
     bu.add_argument("--status", choices=["requested", "confirmed", "cancelled", "completed", "no_show"])
     brm = bsub.add_parser("remove")
-    brm.add_argument("--index", type=int)
+    brm.add_argument("--id", help="record_id from add, list or reminders")
+    brm.add_argument("--version", type=int, help="the version shown with it; a record changed since is left alone")
+    brm.add_argument("--index", type=int, help="names the record at this position; changes nothing")
     brm.add_argument("--booking-number")
     brm.add_argument("--name")
+    bsub.add_parser("check", help="count records that may be one booking kept twice; writes nothing")
 
 
 def add_accounts(sub):
