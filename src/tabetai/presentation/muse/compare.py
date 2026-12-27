@@ -86,6 +86,22 @@ def _honour_pill(args, h, pill):
         return pill(_t(args, "hyakumeiten", year=h.get("year") or ""), "hyakumeiten", "hundred")
     return pill(h.get("label") or "", "gold", "medal")
 
+def _honour_rank(h):
+    """Canonical honour order: Michelin, 50 Best Bars, champion,
+    Tabelog Award, Hyakumeiten; higher level first within each kind."""
+    kind, name = h.get("kind"), h.get("name")
+    if kind == "michelin":
+        return (0, {"three_stars": 0, "two_stars": 1, "one_star": 2,
+                    "bib_gourmand": 3}.get(name, 4))
+    if kind == "best_bars":
+        return (1, 0 if name == "world" else 1, h.get("rank") or 999)
+    if kind == "champion":
+        return (2, {"world": 0, "national": 1}.get(name, 2))
+    if kind == "tabelog_award":
+        return (3, {"gold": 0, "silver": 1, "bronze": 2}.get(name, 3))
+    if kind == "hyakumeiten":
+        return (4, -(h.get("year") or 0))
+    return (5, 0)
 
 
 def _cmp_tags(args, r):
@@ -243,7 +259,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
         feature = [pill(t, v, ic) for t, w, v, ic in cmp_tags if not w][:1]
         caution = [pill(t, v, ic) for t, w, v, ic in cmp_tags if w][:1]
-        honours = [_honour_pill(args, h, pill) for h in (r.get("honours") or [])[:2]]
+        honours = [_honour_pill(args, h, pill) for h in sorted(r.get("honours") or [], key=_honour_rank)[:2]]
         if not honours:  # summaries written before structured honours
             honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
                        for a in (r.get("awards") or [])[:2]]
@@ -255,9 +271,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         if warn: ordered.append(warn)
         if len(ordered) > 4:  # warning always kept, middle trimmed
             ordered = ordered[:3] + ordered[-1:]
-        tags = "".join(ordered)
         if r.get("regional_dish"):
-            tags = pill(food_alternative_label(args, r)) + tags
+            ordered.insert(len(honours), pill(food_alternative_label(args, r)))
+            if len(ordered) > 4:
+                ordered = ordered[:3] + ordered[-1:]
+        tags = "".join(ordered)
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
         # not a pill floating inset on the narrow 64px image)
