@@ -33,8 +33,44 @@ REVIEW_SORTS = {"relevant": 1, "newest": 2, "highest": 3, "lowest": 4}
 UNION_TARGET = 40
 UNION_MAX_CALLS = 12
 UNION_EXTRA_LANGS = ("zh-TW", "en", "ko", "ja", "es")
-UNION_EXTREME_EXTRA_LANGS = ("zh-TW", "en")
-_GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr"}
+_GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr",
+               "es": "es", "th": "th", "vi": "vn", "fr": "fr", "de": "de",
+               "it": "it", "pt": "br"}
+# Languages reviews of a place are likeliest written in, by its country.
+# Relevant subsets follow the request language, so the union spends its
+# extra calls where new subsets actually exist instead of a fixed list.
+_COUNTRY_LANGS = {
+    "JP": ("ja", "en", "zh-TW", "ko", "zh-CN"),
+    "KR": ("ko", "en", "ja", "zh-TW", "zh-CN"),
+    "TW": ("zh-TW", "en", "ja", "ko", "zh-CN"),
+    "CN": ("zh-CN", "en", "ja", "ko", "zh-TW"),
+    "HK": ("zh-TW", "zh-CN", "en", "ja", "ko"),
+    "TH": ("th", "en", "zh-TW", "ja", "ko"),
+    "VN": ("vi", "en", "ko", "ja", "zh-TW"),
+    "US": ("en", "es", "zh-TW", "ko", "ja"),
+    "MX": ("es", "en", "zh-TW", "ko", "ja"),
+    "ES": ("es", "en", "fr", "de", "it"),
+    "FR": ("fr", "en", "es", "de", "it"),
+    "DE": ("de", "en", "fr", "it", "es"),
+    "IT": ("it", "en", "fr", "de", "es"),
+    "BR": ("pt", "es", "en", "ja", "ko"),
+}
+
+
+def union_langs(lang="ja", country=None):
+    """Extra union languages for a place: country first, then product langs.
+
+    The local language runs the four sorts; these five run `relevant`
+    (the first two also highest/lowest). Measured 2026-12-27: a language
+    with few reviews of the place adds about one review (es in Ginza),
+    a likely one adds four or five.
+    """
+    ordered = []
+    for candidate in (*_COUNTRY_LANGS.get((country or "").upper(), ()),
+                      lang, *UNION_EXTRA_LANGS, "zh-CN"):
+        if candidate != lang and candidate not in ordered:
+            ordered.append(candidate)
+    return tuple(ordered[:5])
 _ASPECT_KEYS = {
     "GUIDED_DINING_FOOD_ASPECT": "food",
     "GUIDED_DINING_SERVICE_ASPECT": "service",
@@ -377,7 +413,8 @@ def reviews_union(
     feature,
     *,
     lang="ja",
-    extra_langs=UNION_EXTRA_LANGS,
+    country=None,
+    extra_langs=None,
     target=UNION_TARGET,
     max_calls=UNION_MAX_CALLS,
     include_meta=True,
@@ -394,13 +431,15 @@ def reviews_union(
     """
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
+    if extra_langs is None:
+        extra_langs = union_langs(lang, country)
     batches = [
         [(sort, lang) for sort in ("relevant", "newest", "highest", "lowest")],
         [("relevant", extra) for extra in extra_langs if extra != lang]
         + [
             (sort, extra)
-            for extra in UNION_EXTREME_EXTRA_LANGS
-            if extra != lang and extra in extra_langs
+            for extra in extra_langs[:2]
+            if extra != lang
             for sort in ("highest", "lowest")
         ],
     ]

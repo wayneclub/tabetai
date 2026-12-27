@@ -228,7 +228,7 @@ def main(argv=None):
             if not options.feature:
                 raise ValueError("google-reviews --union needs --feature")
             from tabetai.providers.google_places import reviews_union
-            found = reviews_union(options.feature, lang=options.lang)
+            found = reviews_union(options.feature, lang=options.lang, country=options.country)
             return {
                 "source": "google_maps",
                 "purpose": "reviews_union",

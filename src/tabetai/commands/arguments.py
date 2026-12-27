@@ -871,6 +871,7 @@ def add_accounts(sub):
     )
     gr.add_argument("--feature", help="Google Maps feature id for --union")
     gr.add_argument("--lang", default="ja", help="local language for --union (default: ja)")
+    gr.add_argument("--country", help="place country code for --union language choice (e.g. JP, US, KR)")
     gr.add_argument(
         "--target",
         type=int,

@@ -138,8 +138,10 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
   (rating `histogram` and `topics`). Reviewers' names, avatars, profile links and account IDs are never kept.
 - Signed-out `qv9Egd` caps at 5 reviews with no page token, but the relevant/highest/lowest subsets
   change with the request language while newest does not (measured 2026-12-27). For one chosen place,
-  `reviews_union` unions the four local-language sorts with `relevant` in extra languages (target 35
-  unique, cap 10 calls, about a second), and `google-reviews --union --feature <id>` returns counts
+  `reviews_union` unions the four local-language sorts with `relevant` in extra languages chosen by
+  the place's country (`union_langs`: likely review languages first, then product languages; the first
+  two also run highest/lowest), target 40 unique, cap 12 calls, about a second.
+  `google-reviews --union --feature <id> --country JP` returns counts
   only: recency buckets, usable-within-6-months, dish mentions and aspect averages. The sample is
   extreme sorts and language subsets, so it never yields a mean rating; distribution is histogram-only.
   Candidate ranking stays one call per place.

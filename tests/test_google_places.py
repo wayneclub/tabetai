@@ -237,6 +237,17 @@ class Client(unittest.TestCase):
         self.assertEqual(len({item["review_id"] for item in result["items"]}), 60)
         self.assertNotIn("SECRET_USER", json.dumps(result, ensure_ascii=False))
 
+    def test_union_langs_follow_place_country(self):
+        self.assertEqual(google_places.union_langs("ja", "JP"),
+                         ("en", "zh-TW", "ko", "zh-CN", "es"))
+        self.assertEqual(google_places.union_langs("en", "US"),
+                         ("es", "zh-TW", "ko", "ja", "zh-CN"))
+        self.assertEqual(google_places.union_langs("ko", "KR"),
+                         ("en", "ja", "zh-TW", "zh-CN", "es"))
+        self.assertEqual(google_places.union_langs("th", "TH"),
+                         ("en", "zh-TW", "ja", "ko", "es"))
+        self.assertNotIn("ja", google_places.union_langs("ja"))
+
     def test_reviews_validates_sort_and_feature_id(self):
         with self.assertRaises(ValueError):
             google_places.reviews("not-a-feature", include_meta=False, post=lambda *a, **k: "")
