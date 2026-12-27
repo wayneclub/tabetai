@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>tabetai｜Tabi × Muse 日本餐廳訂位</title>
+<title>tabetai × Muse</title>
 <link rel="canonical" href="https://tabetai.wayneclub.com/">
-<meta name="description" content="餓了嗎？說一聲就好。tabetai 是裝進 Muse 的日本餐廳找店與訂位技能，跟 Tabi 說想吃什麼就好。">
+<meta name="description" content="餓了嗎？說一聲就好。tabetai × Muse 幫你找店、推薦、訂位。">
 <meta name="application-name" content="tabetai">
 <meta name="apple-mobile-web-app-title" content="tabetai">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f9">
@@ -21,18 +21,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tabetai">
 <meta property="og:url" content="https://tabetai.wayneclub.com/">
-<meta property="og:title" content="tabetai｜Tabi × Muse 日本餐廳訂位">
-<meta property="og:description" content="餓了嗎？說一聲就好。tabetai 是裝進 Muse 的日本餐廳找店與訂位技能，跟 Tabi 說想吃什麼就好。">
+<meta property="og:title" content="tabetai × Muse">
+<meta property="og:description" content="餓了嗎？說一聲就好。tabetai × Muse 幫你找店、推薦、訂位。">
 <meta property="og:image" content="https://tabetai.wayneclub.com/assets/brand/social-preview-1280x640.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="tabetai タベタイ">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tabetai｜Tabi × Muse 日本餐廳訂位">
-<meta name="twitter:description" content="餓了嗎？說一聲就好。tabetai 是裝進 Muse 的日本餐廳找店與訂位技能，跟 Tabi 說想吃什麼就好。">
+<meta name="twitter:title" content="tabetai × Muse">
+<meta name="twitter:description" content="餓了嗎？說一聲就好。tabetai × Muse 幫你找店、推薦、訂位。">
 <meta name="twitter:image" content="https://tabetai.wayneclub.com/assets/brand/social-preview-1280x640.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tabetai.wayneclub.com/#website", "url": "https://tabetai.wayneclub.com/", "name": "Tabetai", "alternateName": ["タベタイ", "tabetai.wayneclub.com"], "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"]}, {"@type": "SoftwareApplication", "@id": "https://tabetai.wayneclub.com/#app", "name": "Tabetai", "url": "https://tabetai.wayneclub.com/", "applicationCategory": "TravelApplication", "operatingSystem": "Muse", "description": "Tabetai is a Japanese restaurant finder and booking skill for Muse. Just say what you want to eat, and Tabi finds and books it for you.", "image": "https://tabetai.wayneclub.com/assets/brand/social-preview-1280x640.png", "license": "https://github.com/wayneclub/tabetai/blob/main/LICENSE", "sameAs": ["https://github.com/wayneclub/tabetai"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tabetai.wayneclub.com/#website", "url": "https://tabetai.wayneclub.com/", "name": "Tabetai", "alternateName": ["タベタイ", "tabetai.wayneclub.com"], "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"]}, {"@type": "SoftwareApplication", "@id": "https://tabetai.wayneclub.com/#app", "name": "Tabetai", "url": "https://tabetai.wayneclub.com/", "applicationCategory": "TravelApplication", "operatingSystem": "Muse", "description": "Hungry? Just say the word. tabetai × Muse finds, recommends, and books restaurants for you.", "image": "https://tabetai.wayneclub.com/assets/brand/social-preview-1280x640.png", "license": "https://github.com/wayneclub/tabetai/blob/main/LICENSE", "sameAs": ["https://github.com/wayneclub/tabetai"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]}</script>
 <style>
 :root{
   --bg:#f7f5f2; --panel:#fbfaf8; --card:#ffffff; --ink:#24211e; --sub:#76706a;
@@ -3090,7 +3090,8 @@ function initLangMenu(){
       var i=opts.indexOf(document.activeElement);
       i=(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts[i].focus()}});
   syncLangMenu()}
-function applyLang(){document.documentElement.lang=lang;
+const META_DESC={'zh-TW':'餓了嗎？說一聲就好。tabetai × Muse 幫你找店、推薦、訂位。','zh-CN':'饿了吗？说一声就好。tabetai × Muse 帮你找店、推荐、订位。','en':'Hungry? Just say the word. tabetai × Muse finds, recommends, and books restaurants for you.','ja':'お腹すいた？一言でOK。tabetai × Muse がお店探し・おすすめ・予約をお手伝い。','ko':'배고파요? 한마디면 돼요. tabetai × Muse가 맛집 찾기·추천·예약을 도와줘요。'};
+function applyLang(){document.documentElement.lang=lang;document.title='tabetai × Muse';var _md=document.querySelector('meta[name="description"]');if(_md&&META_DESC[lang])_md.setAttribute('content',META_DESC[lang]);
   var rb=document.getElementById('resetBtn');rb.setAttribute('aria-label',t().reset);rb.title=t().reset;
   var sb=document.getElementById('sendBtn');sb.setAttribute('aria-label',t().send);sb.title=t().send;
   document.getElementById('input').placeholder=t().placeholder;
