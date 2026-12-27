@@ -89,6 +89,33 @@ def _house_rules_html(args, rules):
     return "；".join(parts)
 
 
+_PLATFORM_STYLE = {
+    "tabelog": ("Tabelog", "#f39800", "#fff"),
+    "tablecheck": ("TableCheck", "#00a0a0", "#fff"),
+    "ikyu": ("一休", "#c9a227", "#fff"),
+    "hotpepper": ("Hot Pepper", "#e60012", "#fff"),
+    "omakase": ("OMAKASE", "#111827", "#fcd34d"),
+    "opentable": ("OpenTable", "#da3743", "#fff"),
+}
+
+def _platform_badges(r, provider_names):
+    """Other-platform links as brand-colour logo badges, not text links."""
+    out = []
+    for x in r.get("also_on") or []:
+        name, bg, fg = _PLATFORM_STYLE.get(
+            x["provider"], (provider_names.get(x["provider"], x["provider"]),
+                            "var(--c-soft)", "var(--c-ink)"))
+        rating = f' ★{x["rating"]}' if x.get("rating") else ""
+        out.append(
+            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
+            f'style="display:inline-flex;align-items:center;gap:4px;height:22px;'
+            f'padding:0 10px;border-radius:6px;background:{bg};color:{fg};'
+            f'font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap">'
+            f'{_esc(name)}{_esc(rating)}</a>')
+    return ('<span style="display:inline-flex;flex-wrap:wrap;gap:6px">'
+            + "".join(out) + "</span>") if out else ""
+
+
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
@@ -344,11 +371,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # requirement or deposit, and never red (red is for a known
         # cancellation policy/fee, e.g. on the booking-success card).
         (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
-        (_t(args, "also_on"), " · ".join(
-            f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener">{_esc(provider_names.get(x["provider"], x["provider"]))}</a>'
-            + (f' ★ {_esc(x["rating"])}' if x.get("rating") else "")
-            + (f' ({_esc(x["reviews"])})' if x.get("rating") and x.get("reviews") else "")
-            for x in r.get("also_on") or []) or None),
+        (_t(args, "also_on"), _platform_badges(r, provider_names) or None),
         (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
         (_t(args, "rules"), _house_rules_html(args, _rules)),
