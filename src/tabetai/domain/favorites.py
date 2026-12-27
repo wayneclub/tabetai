@@ -82,3 +82,14 @@ def share_payload(items):
     """Portable list a friend's Tabi can import: names and links only."""
     return [{"name": x.get("name"), "area": x.get("area"), "cuisine": x.get("cuisine"),
              "provider": x.get("provider"), "url": x.get("url")} for x in items]
+
+
+def maps_link(place):
+    """Google Maps search link for one favorite (name + area)."""
+    import urllib.parse
+    q = " ".join(str(place.get(k) or "") for k in ("name", "area", "address")).strip()
+    return "https://maps.google.com/?q=" + urllib.parse.quote_plus(q)
+
+
+def maps_list_links(items):
+    return [{"name": x.get("name"), "maps": maps_link(x)} for x in items]
