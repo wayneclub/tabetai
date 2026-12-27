@@ -314,13 +314,22 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                    if count else "")
         # All pills fully inline + flex-centered: class-only pills lose their
         # background/centering when widget CSS overrides them.
-        def pill(text, variant="tag", icon=None, colors=None):
+        def pill(text, variant="tag", icon=None, colors=None, tone=None):
+            # Secondary pills: neutral solid surface, pro/con shown by a
+            # small coloured dot (green/amber/red) + coloured icon, text
+            # stays neutral so honours keep the visual weight.
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
+            dot = ""
+            if tone:
+                dot_c = {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone]
+                dot = (f'<span style="flex:0 0 auto;width:6px;height:6px;border-radius:50%;'
+                       f'background:{dot_c}"></span>')
+                fg = "var(--c-pill-tag-fg)"
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
                     f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
                     f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
                     f'border:.5px solid {bd};font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
-                    f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
+                    f'box-sizing:border-box">{dot}{_PILL_ICONS.get(icon, "")}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
         # never a numeric score: price_value (0-1) maps to five bands on a
@@ -345,11 +354,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             _cp_fg = "var(--c-pill-veg-fg)" if not cp_is_caution else "var(--c-pill-caution-fg)"
             cp_colors = (("var(--c-pill-tag-bg)", _cp_fg, "var(--c-pill-tag-bd)") if not cp_is_caution
                          else ("var(--c-pill-caution-bg)", _cp_fg, "var(--c-pill-caution-bd)"))
-            cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors)
-        warn = pill(_no_booking_text(args, r), "warn", "calendar_x") if r.get("online_booking") is False else ""
+            cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors, tone="con" if cp_is_caution else "pro")
+        warn = pill(_no_booking_text(args, r), "warn", "calendar_x", tone="warn") if r.get("online_booking") is False else ""
         cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
-        feature = [pill(t, v, ic) for t, w, v, ic in cmp_tags if not w][:1]
-        caution = [pill(t, v, ic) for t, w, v, ic in cmp_tags if w][:1]
+        feature = [pill(t, v, ic, tone="pro") for t, w, v, ic in cmp_tags if not w][:1]
+        caution = [pill(t, v, ic, tone="con") for t, w, v, ic in cmp_tags if w][:1]
         honours = [_honour_pill(args, h, pill) for h in sorted(r.get("honours") or [], key=_honour_rank)[:2]]
         if not honours:  # summaries written before structured honours
             honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
@@ -358,14 +367,14 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         ordered = honours + ([marks] if marks else [])
         if cp_pill and not cp_is_caution: ordered.append(cp_pill)
         if r.get("smoking") == "non":
-            ordered.append(pill(_t(args, "smoking_non"), "veg", "no_smoking"))
+            ordered.append(pill(_t(args, "smoking_non"), "veg", "no_smoking", tone="pro"))
         ordered += feature
         if r.get("smoking") in ("allowed", "separated"):
-            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette"))
+            ordered.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette", tone="con"))
         if r.get("basement"):
-            ordered.append(pill(_t(args, "basement"), "caution", "stairs_down"))
+            ordered.append(pill(_t(args, "basement"), "caution", "stairs_down", tone="con"))
         if r.get("seats") is not None and r["seats"] <= 20:
-            ordered.append(pill(_t(args, "few_seats"), "caution", "chair"))
+            ordered.append(pill(_t(args, "few_seats"), "caution", "chair", tone="con"))
         if cp_pill and cp_is_caution: ordered.append(cp_pill)
         ordered += caution
         if warn: ordered.append(warn)
