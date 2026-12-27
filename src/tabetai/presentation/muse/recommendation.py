@@ -316,7 +316,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     source_rating = r.get("source_rating")
     source_count = r.get("source_reviews")
     label = provider_names.get(r.get("provider")) or r.get("provider") or ""
-    source_badge = _esc(f"{label} ★ {source_rating}") if source_rating else None
+    source_badge = _esc(f"★ {source_rating}") if source_rating else None
     if source_badge and source_count is not None:
         source_badge += _esc(f" ({source_count:,})")
     meta_bits = [b for b in [None,
