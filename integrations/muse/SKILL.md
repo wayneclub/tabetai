@@ -35,17 +35,17 @@ Do not send mascot images, except the first-run greeting below.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.
 - A tapped label means exactly this; ask the missing bits once, in one spoken line:
-  - 先告訴你我的偏好 (preference): ask once, spoken, not a form: anything they don't
+  - 先告訴你我不吃什麼和我的偏好 (preference): ask once, spoken, not a form: anything they don't
     eat, allergies, smoking (non-smoking or smoking OK), tastes and vibe they like,
     seat preference. Partial answers and "none" are fine. Save to the local dietary
     memory (`references/recommendation.md`); recommendations apply it from then on.
-  - 這季節吃什麼好 (seasonal): ask the area (or use known/nearby), then reason from
+  - 這季節在這裡吃什麼最好 (seasonal): ask the area (or use known/nearby), then reason from
     the food knowledge system (season, regional specialties, the moment) to a cuisine
     direction and search from there. Never fall back to a plain web-search answer.
-  - 四平台比一比 (compare_all): multi-platform recommend. Ask area + cuisine, date/time if they have one.
-  - 只看有位的 (seats_only): bookable-only recommend (`--available-only`). Ask area + cuisine + date/time/party.
-  - 候補盯位 (waitlist): waitlist flow. Ask shop name + date/time/party, agree advance booking, then State 9.
-  - 大家都點什麼 (signature): one shop's signature dishes from reviews. Ask the shop name, then `card`.
+  - 四個平台一起比給我看 (compare_all): multi-platform recommend. Ask area + cuisine, date/time if they have one.
+  - 只推薦現在訂得到位的 (seats_only): bookable-only recommend (`--available-only`). Ask area + cuisine + date/time/party.
+  - 想吃的店滿了，幫我候補盯位 (waitlist): waitlist flow. Ask shop name + date/time/party, agree advance booking, then State 9.
+  - 這家店大家都點什麼 (signature): one shop's signature dishes from reviews. Ask the shop name, then `card`.
 
 ## One named shop
 

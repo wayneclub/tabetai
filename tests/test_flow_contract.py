@@ -163,8 +163,8 @@ class FlowContractTest(unittest.TestCase):
     def test_first_run_guide_contract(self):
         skill = " ".join(self.muse_skill.split())
         for marker in ("## First run", "onboarding check", "onboarding seen",
-                       "先告訴你我的偏好", "這季節吃什麼好", "四平台比一比", "只看有位的", "候補盯位",
-                       "大家都點什麼", "skip the guide",
+                       "先告訴你我不吃什麼和我的偏好", "這季節在這裡吃什麼最好", "四個平台一起比給我看", "只推薦現在訂得到位的", "想吃的店滿了，幫我候補盯位",
+                       "這家店大家都點什麼", "skip the guide",
                        "greeting_widget", "widget.create_html_file_widget",
                        "whole greeting", "one widget",
                        "Never split the greeting",
