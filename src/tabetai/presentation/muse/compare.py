@@ -135,6 +135,9 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
         if name:
             strengths.append(L(f"還有{name}坐鎮", f"还有{name}坐镇", f"with {name} behind it",
                                f"{name}の実績もあり", f"{name} 수상 경력도 있고"))
+    if (pick.get("view") or {}).get("has_view"):
+        strengths.append(L("景觀也好", "景观也好", "a lovely view",
+                           "眺めも良く", "전망도 좋고"))
     if pick.get("online_booking"):
         strengths.append(L("訂位也不麻煩", "订位也方便", "easy to book",
                            "予約も楽", "예약도 편해"))
