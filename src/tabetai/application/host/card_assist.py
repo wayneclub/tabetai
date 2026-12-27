@@ -297,9 +297,17 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             if "basis" in samples:
                 candidate["reviews_basis"] = samples["basis"]
             if found := google and google.of(item[0]["url"]):
-                lines = [[x["rating"], x["excerpt"]] for x in found.get("highlights", ())]
-                candidate["google"] = {**{k: found[k] for k in ("rating", "reviews", "about") if k in found},
-                                       **({"lines": lines} if lines else {})}
+                lines = [
+                    [x.get("rating"), x["text"]]
+                    for x in (found.get("items") or ())
+                    if x.get("text")
+                ][:5] or [[x["rating"], x["excerpt"]] for x in found.get("highlights", ())]
+                topics = [[t["label"], t["count"]] for t in (found.get("topics") or ())[:8] if t.get("label")]
+                candidate["google"] = {
+                    **{k: found[k] for k in ("rating", "reviews", "about", "histogram") if k in found},
+                    **({"topics": topics} if topics else {}),
+                    **({"lines": lines} if lines else {}),
+                }
             sources = dict.fromkeys((s or "").strip() for s, _ in visible_items([item]))
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         if mentions:

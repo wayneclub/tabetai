@@ -91,7 +91,7 @@
       "cp": "CP值",
       "menu_link": "Tabelog 菜單",
       "official_menu": "官網菜單",
-      "official_site": "官網",
+      "official_site": "餐廳官網",
       "rules": "店家規範",
       "no_perfume": "請勿噴香水",
       "no_pets": "不可帶寵物",
@@ -105,7 +105,6 @@
       "booked": "訂位成功",
       "requested": "已送出申請，等店家確認",
       "booked_on": "訂位平台",
-      "official_site": "餐廳官網",
       "date_time": "日期時間",
       "party_seat": "人數／座位",
       "course": "方案",
@@ -250,7 +249,11 @@
       "trip_not_checked": "{shop} 這次沒查到，可以再試一次。",
       "trip_branches": "{shop} 有好幾家分店，我先用 {used}。",
       "trip_diet": "{shop} 有 {found}，和你的飲食限制衝突。",
-      "trip_no_position": "{names} 查不到位置，沒有算進交通。"
+      "trip_no_position": "{names} 查不到位置，沒有算進交通。",
+      "google_reviews_login_prompt": "這裡的餐廳評論主要在 Google。登入後我能多看一些最近的評論，幫你挑得更準；不登入也沒關係，一樣可以找，只是我能參考的評論會少一點。",
+      "google_reviews_login_yes": "登入 Google",
+      "google_reviews_login_no": "先不用，繼續推薦",
+      "google_reviews_read_note": "參考最近 {n} 則 Google 評論"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -343,7 +346,7 @@
       "cp": "Value",
       "menu_link": "Tabelog menu",
       "official_menu": "Official menu",
-      "official_site": "Official site",
+      "official_site": "Restaurant's own site",
       "rules": "House rules",
       "no_perfume": "No perfume",
       "no_pets": "No pets",
@@ -357,7 +360,6 @@
       "booked": "Booking confirmed",
       "requested": "Request sent, waiting for the restaurant",
       "booked_on": "Booked on",
-      "official_site": "Restaurant's own site",
       "date_time": "Date & time",
       "party_seat": "Party / seating",
       "course": "Course",
@@ -502,7 +504,11 @@
       "trip_not_checked": "{shop} could not be checked this time. I can try again.",
       "trip_branches": "{shop} has several branches. I used {used} for now.",
       "trip_diet": "{shop} has {found}, which conflicts with your diet.",
-      "trip_no_position": "No position found for {names}, so travel there is not counted."
+      "trip_no_position": "No position found for {names}, so travel there is not counted.",
+      "google_reviews_login_prompt": "Most reviews for places here are on Google. Signing in lets me read more recent reviews to help pick better; skipping is fine too, I will just have fewer reviews to go on.",
+      "google_reviews_login_yes": "Sign in to Google",
+      "google_reviews_login_no": "Skip for now",
+      "google_reviews_read_note": "Based on {n} recent Google reviews"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -595,7 +601,7 @@
       "cp": "コスパ",
       "menu_link": "食べログ メニュー",
       "official_menu": "公式メニュー",
-      "official_site": "公式サイト",
+      "official_site": "お店の公式サイト",
       "rules": "お店のルール",
       "no_perfume": "香水はご遠慮ください",
       "no_pets": "ペット不可",
@@ -609,7 +615,6 @@
       "booked": "予約完了",
       "requested": "リクエスト送信済み・お店の確認待ち",
       "booked_on": "予約サイト",
-      "official_site": "お店の公式サイト",
       "date_time": "日時",
       "party_seat": "人数／席",
       "course": "コース",
@@ -754,7 +759,11 @@
       "trip_not_checked": "{shop}は今回確認できませんでした。もう一度試せます。",
       "trip_branches": "{shop}は複数の店舗があります。ひとまず{used}にしました。",
       "trip_diet": "{shop}には{found}があり、食事の条件に合いません。",
-      "trip_no_position": "{names}の位置がわからず、移動に含めていません。"
+      "trip_no_position": "{names}の位置がわからず、移動に含めていません。",
+      "google_reviews_login_prompt": "この地域の口コミは主に Google にあります。ログインすると最近の口コミをもう少し確認して選びやすくなります。ログインしなくても探せますが、参考にできる口コミは少なめです。",
+      "google_reviews_login_yes": "Google にログイン",
+      "google_reviews_login_no": "今はスキップして続ける",
+      "google_reviews_read_note": "最近の Google 口コミ {n} 件を参考"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -847,7 +856,7 @@
       "cp": "가성비",
       "menu_link": "Tabelog 메뉴",
       "official_menu": "공식 메뉴",
-      "official_site": "공식 사이트",
+      "official_site": "매장 공식 사이트",
       "rules": "매장 규정",
       "no_perfume": "향수 자제",
       "no_pets": "반려동물 불가",
@@ -861,7 +870,6 @@
       "booked": "예약 완료",
       "requested": "요청 전송됨 · 매장 확인 대기",
       "booked_on": "예약 사이트",
-      "official_site": "매장 공식 사이트",
       "date_time": "날짜 시간",
       "party_seat": "인원／좌석",
       "course": "코스",
@@ -1006,7 +1014,11 @@
       "trip_not_checked": "{shop}을(를) 이번에는 확인하지 못했어요. 다시 해 볼 수 있어요.",
       "trip_branches": "{shop}은(는) 지점이 여러 곳이에요. 우선 {used}(으)로 했어요.",
       "trip_diet": "{shop}에 {found}이(가) 있어 식단 조건과 맞지 않아요.",
-      "trip_no_position": "{names}의 위치를 몰라 이동에 넣지 않았어요."
+      "trip_no_position": "{names}의 위치를 몰라 이동에 넣지 않았어요.",
+      "google_reviews_login_prompt": "이 지역 음식점 리뷰는 주로 Google에 있습니다. 로그인하면 최근 리뷰를 더 읽어 더 정확하게 고를 수 있어요. 로그인하지 않아도 찾을 수 있지만 참고할 리뷰는 조금 적습니다.",
+      "google_reviews_login_yes": "Google 로그인",
+      "google_reviews_login_no": "지금은 건너뛰기",
+      "google_reviews_read_note": "최근 Google 리뷰 {n}개 참고"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -1099,7 +1111,7 @@
       "cp": "CP值",
       "menu_link": "Tabelog 菜单",
       "official_menu": "官网菜单",
-      "official_site": "官网",
+      "official_site": "餐厅官网",
       "rules": "店家规范",
       "no_perfume": "请勿喷香水",
       "no_pets": "不可带宠物",
@@ -1113,7 +1125,6 @@
       "booked": "预订成功",
       "requested": "已提交申请，等店家确认",
       "booked_on": "预订平台",
-      "official_site": "餐厅官网",
       "date_time": "日期时间",
       "party_seat": "人数／座位",
       "course": "方案",
@@ -1258,7 +1269,11 @@
       "trip_not_checked": "{shop} 这次没查到，可以再试一次。",
       "trip_branches": "{shop} 有好几家分店，我先用 {used}。",
       "trip_diet": "{shop} 有 {found}，和你的饮食限制冲突。",
-      "trip_no_position": "{names} 查不到位置，没有算进交通。"
+      "trip_no_position": "{names} 查不到位置，没有算进交通。",
+      "google_reviews_login_prompt": "这里的餐厅评论主要在 Google。登录后我能多看一些最近的评论，帮你挑得更准；不登录也没关系，一样可以找，只是我能参考的评论会少一点。",
+      "google_reviews_login_yes": "登录 Google",
+      "google_reviews_login_no": "先不用，继续推荐",
+      "google_reviews_read_note": "参考最近 {n} 则 Google 评论"
     }
   },
   "WEEKDAYS": {

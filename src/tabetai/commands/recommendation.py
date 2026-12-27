@@ -120,10 +120,15 @@ def _run_recommend(options):
         """A fresh lookup for each batch. Its worker threads end with the batch."""
         if os.environ.get("TABETAI_GOOGLE") == "0":
             return None
+        from functools import partial
         from tabetai.application.integration.google_facts import GoogleFacts
         from tabetai.providers import google_places
 
-        return GoogleFacts(google_places.search, google_places.highlights)
+        return GoogleFacts(
+            google_places.search,
+            google_places.highlights,
+            partial(google_places.reviews, lang=options.lang or "ja", sort="newest"),
+        )
 
     assist = exchange if options.muse_assist else None
 

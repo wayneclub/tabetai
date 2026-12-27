@@ -222,8 +222,13 @@ def main(argv=None):
         from tabetai.commands.itinerary import run_itinerary
         return run_itinerary(options)
 
+    def _google_reviews(options):
+        from tabetai.domain.google_reviews import parse_review_envelope
+        return parse_review_envelope(sys.stdin.read(), target=options.target)
+
     fn = {
         "itinerary": _itinerary,
+        "google-reviews": _google_reviews,
         "prewarm": _prewarm,
         "search": _search,
         "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),

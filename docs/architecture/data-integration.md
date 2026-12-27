@@ -129,10 +129,17 @@ uses its district search. A district-only listing reads one page.
 browser, key or sign-in. `application/integration/google_facts.py` starts a lookup once a leading
 place's page is read, and `domain/google_place.py` accepts only a proven match. An unsure or late one leaves its line out.
 
-- The record's `google` field holds `place_id`, `url`, `rating`, `reviews`, and sometimes `about` and `highlights`.
+- The record's `google` field holds `place_id`, `url`, `rating`, `reviews`, and when available `about`,
+  `histogram`, `topics`, and `items` (plus `highlights` for legacy callers).
 - It is shown under its own name and scale. It never enters the ranking, the platform rating or the review sample.
-- `highlights` are the up to three lines Google puts on a place, not a sample. The full review
-  list answers signed-out clients with HTTP 403, and that refusal is respected.
+- The legacy `/maps/rpc/listugcposts` endpoint answers signed-out clients with HTTP 403. For unauthenticated
+  candidate signals, `providers/google_places.py` reads `/maps/_/MapsWizUi/data/batchexecute?rpcids=qv9Egd`
+  (single-call, no cookies, no `sig`, no pagination loop) and `/maps/preview/place` with an expanded `pb`
+  (rating `histogram` and `topics`). Reviewers' names, avatars, profile links and account IDs are never kept.
+- For deep reading of more than 5 reviews after a place is chosen, the browser keeps the Google session
+  and hands one JSON envelope to `google-reviews --envelope-stdin`, validated and aggregated in memory by
+  `domain/google_reviews.py` (target 20, cap 30, raw text and hashes never stored, cookies/tokens dropped).
+  In-page JS fetch, cookie handoff and connector POST to Maps internals are not used.
 - The cards wait at most 2 s for it. A 401, 403 or 429 pauses all Google lookups.
 - These addresses are not a published API. Google may limit them, change them or object to
   automated reads. A changed answer gives no place, never a guess.

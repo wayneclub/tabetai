@@ -854,3 +854,20 @@ def add_accounts(sub):
     br_rpt.add_argument(
         "--consent", action="store_true", help="explicit user consent to send the sanitized report"
     )
+
+    gr = sub.add_parser(
+        "google-reviews",
+        help="validate and aggregate a signed-in Google Maps review envelope piped on stdin (no cookies, nothing stored)",
+    )
+    gr.add_argument(
+        "--envelope-stdin",
+        action="store_true",
+        required=True,
+        help="read a structured Google Maps review JSON envelope from stdin (never stored or logged)",
+    )
+    gr.add_argument(
+        "--target",
+        type=int,
+        default=20,
+        help="target number of reviews for completeness check (default: 20, max: 30)",
+    )

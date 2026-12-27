@@ -114,6 +114,118 @@ class Client(unittest.TestCase):
                 google_places.search("x", fetch=refuse)
         self.assertEqual(len(asked), 1)
 
+    def _batch_answer(self, items, next_page=None, limited=True):
+        payload = [None, next_page, items, None, None, limited]
+        line = json.dumps([["wrb.fr", "qv9Egd", json.dumps(payload)]])
+        return ")]}'\n\n123\n" + line + "\n"
+
+    def _review_node(
+        self,
+        rid="rev-1",
+        rating=5,
+        created=1797894584398004,
+        updated=1797894584398004,
+        relative="5 日前",
+        lang_info=None,
+        entries=None,
+        aspects=None,
+        likes=0,
+        photos=None,
+        reply=None,
+    ):
+        # Reviewer identity slots are filled with dummy PII to verify nothing leaks.
+        meta = ["0x0:0x1", None, created, updated, [None, None, ["https://www.google.com/maps/contrib/999"], None, None,
+                ["SECRET_USER", "https://lh3.googleusercontent.com/avatar", ["https://www.google.com/maps/contrib/999"], "999"]],
+                None, relative, None]
+        body = [[rating], None, photos, None, None, None, aspects] + [None] * 7 + [lang_info, entries]
+        like_node = [None] * 6 + [[None, [[1, likes]]]]
+        return [[rid, meta, body, reply, like_node]]
+
+    def test_reviews_parses_full_text_translation_aspects_and_strips_pii(self):
+        aspects = [
+            [["GUIDED_DINING_FOOD_ASPECT"], "食事", None, None, None, None, None, None, None, None, None, [5]],
+            [["GUIDED_DINING_SERVICE_ASPECT"], "サービス", None, None, None, None, None, None, None, None, None, [4]],
+            [["GUIDED_DINING_PRICE_RANGE"], "費用", [[[["E:JPY_6000_TO_7000"], "￥6,000～7,000"]]]],
+        ]
+        photos = [["p1", ["p1", 10, 12, None, None, None, ["https://lh3.googleusercontent.com/photo-1"]]]]
+        reply = [None, 1797894600000000] + [None] * 12 + [[["ご来店ありがとうございます"]]]
+        raw_items = [
+            self._review_node(
+                rid="rev-trans",
+                rating=4,
+                lang_info=["ja", "zh-Hant", "日文", "中文", True],
+                entries=[["とても美味しい"], ["非常好吃"]],
+                aspects=aspects,
+                likes=7,
+                photos=photos,
+                reply=reply,
+            ),
+            self._review_node(rid="rev-trans", rating=4),  # duplicate id must be dropped
+        ]
+        meta_data = [None] * 6 + [record(f175=[None, None, None, [11, 9, 23, 94, 249]], f153=[[[None, "カクテル", None, [None, None, None, None, 86]]]])]
+        posted = []
+
+        def fake_post(url, body, timeout):
+            posted.append((url, body.decode("utf-8")))
+            return self._batch_answer(raw_items, next_page=None, limited=True)
+
+        result = google_places.reviews(
+            FEATURE,
+            lang="zh-TW",
+            sort="newest",
+            fetch=lambda url, timeout: ")]}'\n" + json.dumps(meta_data),
+            post=fake_post,
+        )
+        self.assertIn("rpcids=qv9Egd", posted[0][0])
+        self.assertIn("hl=zh-TW", posted[0][0])
+        self.assertEqual(result["histogram"], {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11})
+        self.assertEqual(result["topics"], [{"label": "カクテル", "count": 86}])
+        self.assertNotIn("next_page", result)
+        self.assertNotIn("limited", result)
+        self.assertEqual(len(result["items"]), 1)
+        item = result["items"][0]
+        self.assertEqual(item["review_id"], "rev-trans")
+        self.assertEqual(item["text"], "非常好吃")
+        self.assertEqual(item["original_text"], "とても美味しい")
+        self.assertEqual(item["language"], "ja")
+        self.assertTrue(item["translated"])
+        self.assertEqual(item["aspects"], {"food": 5, "service": 4})
+        self.assertEqual(item["dining"], {"price_range": "￥6,000～7,000"})
+        self.assertEqual(item["likes"], 7)
+        self.assertEqual(item["photos"], ["https://lh3.googleusercontent.com/photo-1"])
+        self.assertEqual(item["owner_reply"]["text"], "ご来店ありがとうございます")
+        dumped = json.dumps(result, ensure_ascii=False)
+        for forbidden in ("SECRET_USER", "contrib/999", "googleusercontent.com/avatar"):
+            self.assertNotIn(forbidden, dumped)
+
+    def test_reviews_keeps_relative_time_when_timestamp_missing(self):
+        raw_items = [self._review_node(rid="rev-rel", created=None, updated=None, relative="2 週間前", entries=[["良い"]])]
+        result = google_places.reviews(
+            FEATURE,
+            include_meta=False,
+            post=lambda url, body, timeout: self._batch_answer(raw_items),
+        )
+        self.assertEqual(result["items"][0]["published_at"], "2 週間前")
+        self.assertTrue(result["items"][0]["published_at_relative"])
+
+    def test_reviews_refusal_pauses_later_calls(self):
+        asked = []
+
+        def refuse(url, body, timeout):
+            asked.append(url)
+            raise HTTPError(url, 403, "forbidden", None, io.BytesIO())
+
+        for _ in range(2):
+            with self.assertRaises(HTTPError):
+                google_places.reviews(FEATURE, include_meta=False, post=refuse)
+        self.assertEqual(len(asked), 1)
+
+    def test_reviews_validates_sort_and_feature_id(self):
+        with self.assertRaises(ValueError):
+            google_places.reviews("not-a-feature", include_meta=False, post=lambda *a, **k: "")
+        with self.assertRaises(ValueError):
+            google_places.reviews(FEATURE, sort="random", include_meta=False, post=lambda *a, **k: "")
+
 
 class Match(unittest.TestCase):
     def test_the_phone_tells_sister_shops_apart(self):
@@ -200,8 +312,8 @@ class Favorites(unittest.TestCase):
 class Beside(unittest.TestCase):
     """Google's rating stands next to the platform's own."""
 
-    def facts(self, search, highlights=lambda feature: [{"rating": 5, "excerpt": "おいしい"}]):
-        google = GoogleFacts(search, highlights)
+    def facts(self, search, highlights=lambda feature: [{"rating": 5, "excerpt": "おいしい"}], reviews=None):
+        google = GoogleFacts(search, highlights, reviews)
         self.addCleanup(google.stop)
         row = {"url": "u", "name": MAIN["name"]}
         google.start(row, saved(MAIN)["place"])
@@ -211,6 +323,20 @@ class Beside(unittest.TestCase):
     def test_rating_and_lines_of_a_proven_place(self):
         found = self.facts(lambda q, near: [MAIN])
         self.assertEqual((found["rating"], found["reviews"], found["highlights"][0]["excerpt"]), (4.5, 386, "おいしい"))
+
+    def test_reviews_dict_is_merged_into_google_field(self):
+        payload = {
+            "histogram": {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11},
+            "topics": [{"label": "カクテル", "count": 86}],
+            "items": [{"review_id": "r1", "rating": 5, "text": "最高でした"}],
+            "next_page": None,
+            "limited": True,
+        }
+        found = self.facts(lambda q, near: [MAIN], reviews=lambda feature: payload)
+        self.assertEqual(found["histogram"]["5"], 249)
+        self.assertEqual(found["topics"], [{"label": "カクテル", "count": 86}])
+        self.assertEqual(found["items"][0]["text"], "最高でした")
+        self.assertTrue(found["limited"])
 
     def test_an_unsure_or_failed_lookup_leaves_it_out(self):
         def offline(query, near):
@@ -225,7 +351,7 @@ class Beside(unittest.TestCase):
 
     def test_the_card_names_google_beside_the_platform_rating(self):
         google = {**{k: MAIN[k] for k in ("place_id", "url", "rating", "reviews")},
-                  "highlights": [{"rating": 5, "excerpt": "おいしい<b>"}]}
+                  "items": [{"review_id": "r1", "rating": 5, "text": "おいしい<b>"}]}
         row = {"name": "架空亭", "url": "https://example.invalid/", "rating": 3.61, "reviews": 120}
         args = argparse.Namespace(lang="zh-TW", date=None, time=None, people=None, budget=None, meal="dinner")
         html = _render_card(1, row, {"google": google}, None, args, "", None, [])

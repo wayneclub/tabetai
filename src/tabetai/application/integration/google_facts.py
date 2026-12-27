@@ -11,8 +11,8 @@ SHOWN = ("place_id", "url", "rating", "reviews", "about")
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights):
-        self._search, self._highlights = search, highlights
+    def __init__(self, search, highlights, reviews=None):
+        self._search, self._highlights, self._reviews = search, highlights, reviews
         self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="google")
         self._places, self._lines = {}, {}
 
@@ -31,8 +31,9 @@ class GoogleFacts:
         state, found = find_place(place, self._search)
         if state != "found":
             return None
-        # Every rating comes before the first review lines.
-        self._lines[url] = self._submit(self._highlights, found[0]["feature"])
+        # Every rating comes before the first review lines / reviews.
+        reader = self._reviews or self._highlights
+        self._lines[url] = self._submit(reader, found[0]["feature"])
         return {key: found[0][key] for key in SHOWN if found[0].get(key) is not None}
 
     @staticmethod
@@ -42,8 +43,12 @@ class GoogleFacts:
     def of(self, url):
         """What has arrived for this place, or None."""
         found = self._done(self._places.get(url))
-        lines = self._done(self._lines.get(url))
-        return {**found, **({"highlights": lines} if lines else {})} if found else None
+        extra = self._done(self._lines.get(url))
+        if not found:
+            return None
+        if isinstance(extra, dict):
+            return {**found, **{k: v for k, v in extra.items() if v is not None}}
+        return {**found, **({"highlights": extra} if extra else {})}
 
     def settle(self, urls, timeout):
         """Wait for the ratings, then for the review lines, up to `timeout` seconds together."""

@@ -1,11 +1,15 @@
-"""Find places on Google Maps over plain HTTP: no browser, no key, no sign-in.
+"""Find places and reviews on Google Maps over plain HTTP: no browser, no key, no sign-in.
 
 Reads the same public answers the Maps page reads. They are not a published API, so a changed
 answer gives no place, never a guess. Field numbers are explained in
-docs/integrations/google-maps-favorites.md.
+docs/integrations/google-maps-favorites.md and docs/architecture/data-integration.md.
 """
+import gzip
 import json
 import re
+import urllib.request
+from datetime import datetime, timezone
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 
 from tabetai.domain.google_place import place_id, place_link
@@ -15,6 +19,26 @@ from tabetai.providers.transport.errors import status_error
 
 _HOST = "https://www.google.com"
 _FEATURE = re.compile(r"0x0*[1-9a-f][0-9a-f]*:0x[0-9a-f]+", re.I)  # 0x0:... is a short id that lists ignore
+_MAX_BODY = 8 * 1024 * 1024
+_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+REVIEW_SORTS = {"relevant": 1, "newest": 2, "highest": 3, "lowest": 4}
+_GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr"}
+_ASPECT_KEYS = {
+    "GUIDED_DINING_FOOD_ASPECT": "food",
+    "GUIDED_DINING_SERVICE_ASPECT": "service",
+    "GUIDED_DINING_ATMOSPHERE_ASPECT": "atmosphere",
+}
+_DINING_KEYS = {
+    "GUIDED_DINING_PRICE_RANGE": "price_range",
+    "GUIDED_DINING_MEAL_TYPE": "meal_type",
+    "GUIDED_DINING_GROUP_SIZE": "party_size",
+    "GUIDED_DINING_WAIT_TIME": "wait_time",
+    "GUIDED_DINING_RESERVATION": "reservation",
+    "GUIDED_DINING_NOISE_LEVEL": "noise_level",
+    "GUIDED_DINING_SEATING": "seating",
+    "GUIDED_DINING_RECOMMENDED_DISH": "recommended_dishes",
+}
 
 
 def _at(value, *path):
@@ -23,6 +47,10 @@ def _at(value, *path):
             return None
         value = value[step]
     return value
+
+
+def _gl_for(lang, gl):
+    return gl or _GL_BY_LANG.get(lang, "jp")
 
 
 def _read(path, fetch, **query):
@@ -38,6 +66,193 @@ def _read(path, fetch, **query):
     if not text.startswith(")]}'"):
         raise ValueError("Google Maps answered in an unknown form")
     return json.loads(text[4:])
+
+
+def _post_plain(url, body, *, timeout=8):
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            "User-Agent": _USER_AGENT,
+            "Accept-Encoding": "gzip",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as reply:
+            raw = reply.read(_MAX_BODY)
+            if reply.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+    except HTTPError as error:
+        error.close()
+        raise status_error(
+            url,
+            error.code,
+            "Google Maps request failed",
+            error.headers.get("Retry-After") if error.headers else None,
+        ) from error
+    return raw.decode("utf-8", "replace")
+
+
+def _read_batch(rpc_id, payload, post, **query):
+    cooldown = Cooldown("google_maps")
+    if cooldown.remaining():
+        raise status_error("", 429, "Google Maps is waiting after a recent request limit", None)
+    url = f"{_HOST}/maps/_/MapsWizUi/data/batchexecute?{urlencode({'rpcids': rpc_id, 'rt': 'c', **query})}"
+    freq = json.dumps([[[rpc_id, json.dumps(payload, separators=(",", ":")), None, "generic"]]], separators=(",", ":"))
+    body = urlencode({"f.req": freq}).encode("utf-8")
+    try:
+        text = post(url, body, timeout=8)
+    except Exception as error:
+        if (status := refusal(error)[0]):
+            cooldown.start(refusal(error)[1] if status == 429 else None)
+        raise
+    if not text.startswith(")]}'"):
+        raise ValueError("Google Maps answered in an unknown form")
+    for line in text[4:].splitlines():
+        if line.startswith('[["wrb.fr"'):
+            outer = json.loads(line)
+            inner = _at(outer, 0, 2)
+            if inner is None:
+                return None
+            return json.loads(inner)
+    raise ValueError("Google Maps batchexecute answer had no payload")
+
+
+def _place_pb(feature):
+    """Expanded preview/place protobuf selector that returns histogram and topics without `sig`."""
+    return (
+        f"!1m15!1s{feature}"
+        "!3m12!1m3!1d3000!2d139.7!3d35.6!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!9e0"
+        "!12m4!2m3!1i360!2i120!4i8"
+        "!13m57!2m2!1i203!2i100!3m2!2i4!5b1!6m6!1m2!1i86!2i86!1m2!1i408!2i240"
+        "!7m33!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3!1m3!1e8!2b0!3e3"
+        "!1m3!1e10!2b0!3e3!1m3!1e10!2b1!3e2!1m3!1e10!2b0!3e4!1m3!1e9!2b1!3e2!2b1!9b0"
+        "!15m8!1m7!1m2!1m1!1e2!2m2!1i195!2i195!3i20"
+        "!14m3!1s0!7e81!15i10112"
+        "!15m109!1m26!13m9!2b1!3b1!4b1!6i1!8b1!9b1!14b1!20b1!25b1"
+        "!18m15!3b1!4b1!5b1!6b1!13b1!14b1!17b1!21b1!22b1!30b1!32b1!33m1!1b1!34b1!36e2"
+        "!10m1!8e3!11m1!3e1!17b1!20m2!1e3!1e6!24b1!25b1!26b1!27b1!29b1!30m1!2b1"
+        "!36b1!37b1!39m3!2m2!2i1!3i1!43b1!52b1!54m1!1b1!55b1!56m1!1b1!61m2!1m1!1e1"
+        "!65m5!3m4!1m3!1m2!1i224!2i298"
+        "!72m22!1m8!2b1!5b1!7b1!12m4!1b1!2b1!4m1!1e1!4b1"
+        "!8m10!1m6!4m1!1e1!4m1!1e3!4m1!1e4!3sother_user_google_review_posts__and__hotel_and_vr_partner_review_posts!6m1!1e1!9b1"
+        "!89b1!90m2!1m1!1e2!98m4!1b1!2b1!3b1!6b1!103b1!113b1!114m3!1b1!2m1!1b1"
+        "!117b1!122m1!1b1!126b1!127b1!128m1!1b1!21m0!22m1!1e81"
+        "!30m8!3b1!6m2!1b1!2b1!7m2!1e3!2b1!9b1!34m3!7b1!10b1!14b1!37i807"
+    )
+
+
+def _iso_from_micros(value):
+    if not isinstance(value, int) or value <= 0:
+        return None
+    return datetime.fromtimestamp(value / 1_000_000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_histogram(raw):
+    if not (isinstance(raw, list) and len(raw) == 5 and all(isinstance(n, int) and n >= 0 for n in raw)):
+        return None
+    return {str(star): raw[star - 1] for star in (5, 4, 3, 2, 1)}
+
+
+def _parse_topics(raw):
+    topics = []
+    for row in raw or []:
+        label, count = _at(row, 1), _at(row, 3, 4)
+        if isinstance(label, str) and label.strip() and isinstance(count, int) and count >= 0:
+            topics.append({"label": label.strip(), "count": count})
+    return topics
+
+
+def _parse_aspects(raw_aspects):
+    aspects, dining = {}, {}
+    for entry in raw_aspects or []:
+        code = _at(entry, 0, 0)
+        if not isinstance(code, str):
+            continue
+        if code in _ASPECT_KEYS:
+            score = _at(entry, 11, 0)
+            if isinstance(score, int) and 1 <= score <= 5:
+                aspects[_ASPECT_KEYS[code]] = score
+        elif code in _DINING_KEYS:
+            options = _at(entry, 2, 0)
+            labels = [opt[1].strip() for opt in (options or []) if isinstance(_at(opt, 1), str) and opt[1].strip()]
+            if labels:
+                key = _DINING_KEYS[code]
+                dining[key] = labels if key == "recommended_dishes" else labels[0]
+    return aspects, dining
+
+
+def _parse_photos(raw_photos):
+    urls = []
+    for photo in raw_photos or []:
+        url = _at(photo, 1, 6, 0)
+        if isinstance(url, str) and url.startswith("https://") and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _parse_reply(raw_reply):
+    # Only keep text and time; ignore any business/admin links.
+    text = _at(raw_reply, 14, 0, 0)
+    if not isinstance(text, str) or not text.strip():
+        return None
+    published = _iso_from_micros(_at(raw_reply, 1)) or _iso_from_micros(_at(raw_reply, 2))
+    return {"text": text.strip(), **({"published_at": published} if published else {})}
+
+
+def _parse_review(item):
+    """Parse one review array from qv9Egd/preview/place without keeping reviewer identity."""
+    rv = _at(item, 0)
+    rid = _at(rv, 0)
+    rating = _at(rv, 2, 0, 0)
+    if not (isinstance(rid, str) and rid and isinstance(rating, int) and 1 <= rating <= 5):
+        return None
+    created = _iso_from_micros(_at(rv, 1, 2))
+    updated = _iso_from_micros(_at(rv, 1, 3))
+    relative = _at(rv, 1, 6)
+    lang_info = _at(rv, 2, 14)
+    language = _at(lang_info, 0) if isinstance(_at(lang_info, 0), str) else None
+    translated = bool(lang_info[4]) if isinstance(lang_info, list) and len(lang_info) > 4 else False
+    entries = _at(rv, 2, 15)
+    original_text = _at(entries, 0, 0) if isinstance(_at(entries, 0, 0), str) else None
+    translated_text = _at(entries, 1, 0) if isinstance(_at(entries, 1, 0), str) else None
+    text = translated_text if translated_text is not None else original_text
+    if translated_text is not None:
+        translated = True
+    aspects, dining = _parse_aspects(_at(rv, 2, 6))
+    likes = _at(rv, 4, 6, 1, 0, 1)
+    photos = _parse_photos(_at(rv, 2, 2))
+    reply = _parse_reply(_at(rv, 3))
+    out = {"review_id": rid, "rating": rating}
+    if text is not None:
+        out["text"] = text
+    if original_text is not None:
+        out["original_text"] = original_text
+    if language:
+        out["language"] = language
+    if text is not None:
+        out["translated"] = translated
+    if created:
+        out["published_at"] = created
+        if updated and updated != created:
+            out["updated_at"] = updated
+    elif isinstance(relative, str) and relative.strip():
+        out["published_at"] = relative.strip()
+        out["published_at_relative"] = True
+    if isinstance(relative, str) and relative.strip():
+        out["relative_time"] = relative.strip()
+    if aspects:
+        out["aspects"] = aspects
+    if dining:
+        out["dining"] = dining
+    if isinstance(likes, int) and likes > 0:
+        out["likes"] = likes
+    if photos:
+        out["photos"] = photos
+    if reply:
+        out["owner_reply"] = reply
+    return out
 
 
 def _place(record):
@@ -65,6 +280,86 @@ def search(query, near=None, *, fetch=fetch_plain):
     view = (f"!4m8!1m3!1d2000!2d{near['lng']}!3d{near['lat']}!3m2!1i1024!2i768!4f13.1!7i10!10b1",) if near else ()
     data = _read("/search", fetch, tbm="map", hl="ja", gl="jp", q=query, **({"pb": view[0]} if view else {}))
     return [place for row in _at(data, 0, 1) or [] if (place := _place(_at(row, 14)))]
+
+
+def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
+    """Rating, review total, 1–5 star histogram and review topics from preview/place (no `sig` needed)."""
+    if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
+        raise ValueError("not a Google Maps feature id")
+    data = _read("/maps/preview/place", fetch, authuser=0, hl=lang, gl=_gl_for(lang, gl), pb=_place_pb(feature))
+    record = _at(data, 6)
+    rating, total = _at(record, 4, 7), _at(record, 4, 8)
+    histogram = _parse_histogram(_at(record, 175, 3))
+    topics = _parse_topics(_at(record, 153, 0))
+    out = {}
+    if isinstance(rating, (int, float)) and 1 <= rating <= 5:
+        out["rating"] = rating
+    if isinstance(total, int) and total >= 0:
+        out["reviews"] = total
+    if histogram:
+        out["histogram"] = histogram
+    if topics:
+        out["topics"] = topics
+    return out
+
+
+def reviews(
+    feature,
+    *,
+    lang="ja",
+    gl=None,
+    sort="newest",
+    page_size=10,
+    include_meta=True,
+    fetch=fetch_plain,
+    post=_post_plain,
+):
+    """Fetch unauthenticated single-call review signals via `qv9Egd` (plain HTTP, no cookies, no `sig`).
+
+    Used for candidate discovery/ranking signals only. Deeper signed-in review reading uses the
+    browser envelope path in `domain/google_reviews.py` (no pagination loop or cookie handoff here).
+    Reviewers' names, avatars and account ids are dropped.
+    """
+    if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
+        raise ValueError("not a Google Maps feature id")
+    if sort not in REVIEW_SORTS:
+        raise ValueError(f"unknown review sort: {sort}")
+    payload = [
+        [[feature], None, None, None, None, [None, None, None, [[1], [3]]]],
+        [max(1, min(int(page_size), 20)), ""],
+        None,
+        None,
+        [None, None, None, None, None, None, 81],
+        None,
+        None,
+        [None, 1, 1, None, 1, None, 1, None, None, None, None, [1, 1, None, [[1]]]],
+        None,
+        None,
+        [3, 1, None, None, None, [2]],
+        None,
+        [REVIEW_SORTS[sort]],
+    ]
+    data = _read_batch("qv9Egd", payload, post, hl=lang, gl=_gl_for(lang, gl))
+    seen, items = set(), []
+    for raw in _at(data, 2) or []:
+        parsed = _parse_review(raw)
+        if parsed and parsed["review_id"] not in seen:
+            seen.add(parsed["review_id"])
+            items.append(parsed)
+    result = {
+        "items": items,
+        "sort": sort,
+        "language": lang,
+    }
+    if include_meta:
+        try:
+            meta = review_meta(feature, lang=lang, gl=gl, fetch=fetch)
+        except Exception as error:
+            if refusal(error)[0]:
+                raise
+            meta = {}
+        result = {**meta, **result}
+    return result
 
 
 def highlights(feature, *, fetch=fetch_plain):
