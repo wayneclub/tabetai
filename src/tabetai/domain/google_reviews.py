@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlparse
 
 from tabetai.domain.dishes import extract_dishes, fruit_signals
+from tabetai.domain.reviews import SPECIFIC, _pairs, _plain, specific
 
 ALLOWED_HOSTS = ("www.google.com", "google.com", "maps.google.com")
 DEFAULT_TARGET = 20
@@ -188,11 +189,14 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
         raise ReviewEnvelopeError("envelope_invalid_reviews")
 
     seen_hashes = set()
+    seen_pairs = []
     duplicates_removed = 0
     expanded_count = 0
     original_count = 0
     truncated_unexpanded_count = 0
     translated_without_original_count = 0
+    low_signal_count = 0
+    usable_text_count = 0
     rating_dist = {str(star): 0 for star in (5, 4, 3, 2, 1)}
     recency_counts = {bucket: 0 for bucket in RECENCY_BUCKETS}
     recent_ratings = []
@@ -217,12 +221,19 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
         truncated = bool(item.get("text_truncated", False))
         expanded = bool(item.get("expanded", False))
 
-        # In-memory deduplication only; hash is never persisted or returned.
+        # In-memory exact + near-duplicate filtering (same rule as domain/reviews.py); hashes are never stored.
         digest = hashlib.sha256(f"{rating}\n{rel_text}\n{text}".encode("utf-8", "ignore")).hexdigest()
-        if digest in seen_hashes:
+        pairs = _pairs(_plain(original_text or text))
+        is_near_dup = any(
+            pairs and other and len(pairs & other) >= 0.8 * max(len(pairs), len(other))
+            for other in seen_pairs
+        )
+        if digest in seen_hashes or is_near_dup:
             duplicates_removed += 1
             continue
         seen_hashes.add(digest)
+        if pairs:
+            seen_pairs.append(pairs)
 
         collected += 1
         rating_dist[str(rating)] += 1
@@ -246,12 +257,13 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
             sub_sums[key] += val
             sub_counts[key] += 1
 
-        # Prefer original text for dish/drink mention extraction; skip degraded translations.
-        if original_text:
-            if not degraded_truncated:
-                dish_texts.append(original_text)
-        elif not translated and text and not degraded_truncated:
-            dish_texts.append(text)
+        # Prefer original text for dish/drink mention extraction; skip degraded or low-signal/stock texts.
+        candidate_text = original_text if original_text else ("" if translated else text)
+        if not candidate_text or specific(candidate_text) < SPECIFIC:
+            low_signal_count += 1
+        elif not degraded_truncated:
+            usable_text_count += 1
+            dish_texts.append(candidate_text)
 
     if stop_reason in FAILURE_STATUSES:
         status = stop_reason
@@ -296,6 +308,8 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
             "original_count": original_count,
             "truncated_unexpanded_count": truncated_unexpanded_count,
             "translated_without_original_count": translated_without_original_count,
+            "low_signal_count": low_signal_count,
+            "usable_text_count": usable_text_count,
             "reached_end": reached_end,
             "scroll_rounds": scroll_rounds,
             "stop_reason": stop_reason,

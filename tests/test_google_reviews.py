@@ -41,6 +41,20 @@ def make_review(
     }
 
 
+_SAMPLE_TOPICS = (
+    "カウンター席で静かに過ごせた", "季節の苺カクテルが爽やかだった", "窓際の眺めが綺麗だった", "店員の案内が丁寧だった",
+    "特製カレーのスパイスが効いていた", "ウィスキーの種類が豊富だった", "照明が落ち着いていて心地よい", "二軒目にぴったりな空間だった",
+    "フルーツトマトの酸味が絶妙だった", "予約なしでスムーズに入れた", "氷の切り方が美しく見惚れた", "お通しのスープが温かかった",
+    "一人でも入りやすい雰囲気だった", "友達とゆっくり会話ができた", "グラスの質感が上品だった", "音楽の音量がちょうど良かった",
+    "席の間隔が広く快適だった", "抹茶系の一杯が印象的だった", "夜遅くまで営業していて助かる", "会計が明瞭で安心できた",
+    "ジンベースの風味が豊かだった", "旬の梨を使った杯が良かった", "ソファ席が柔らかくて寛げた", "香りが華やかで満足した",
+    "常連客とも距離感が良かった", "記念日の利用に喜ばれた", "メニューの説明が分かりやすい", "冷えたおしぼりが嬉しかった",
+    "柑橘系の爽快感が抜群だった", "看板が見つけやすくて迷わない", "煙草の匂いが気にならなかった", "紅茶系の一杯が繊細だった",
+    "落ち着いた木目の内装が素敵", "料理と酒の相性が良かった", "退店時の見送りが親切だった", "黒糖の甘みが上品だった",
+    "雨の日でも駅近で便利だった", "ノンアル対応も充実していた", "グラスの水滴まで丁寧だった", "また別の季節に試したいと思う",
+)
+
+
 def make_envelope(reviews=None, **more):
     base = {
         "source": "google_maps",
@@ -50,7 +64,7 @@ def make_envelope(reviews=None, **more):
         "captured_at": "2026-12-27T00:00:00Z",
         "login_state": "signed_in",
         "scroll_rounds": 2,
-        "reviews": reviews if reviews is not None else [make_review(text=f"架空の投稿 {i}") for i in range(20)],
+        "reviews": reviews if reviews is not None else [make_review(text=_SAMPLE_TOPICS[i]) for i in range(20)],
         "completeness": {"target": 20, "reached_end": False},
     }
     base.update(more)
@@ -106,7 +120,7 @@ class Validation(unittest.TestCase):
             token="SECRET_TOKEN=xyz",
             reviews=[
                 make_review(
-                    text=f"FICTIONAL_RAW_TEXT_{i}",
+                    text=f"FICTIONAL_RAW_TEXT_{i} {_SAMPLE_TOPICS[i]}",
                     author="SECRET_AUTHOR",
                     avatar_url="https://example.invalid/avatar.png",
                     profile_url="https://example.invalid/profile",
@@ -125,9 +139,27 @@ class Validation(unittest.TestCase):
 
 
 class Aggregation(unittest.TestCase):
+    def test_filters_low_signal_and_near_duplicate_reviews_like_other_platforms(self):
+        reviews = [
+            make_review(rating=5, text="好吃！非常推薦！"),  # stock praise
+            make_review(rating=4, text="とても美味しかったです。また来たいです。"),  # stock praise (ja)
+            make_review(rating=5, text=""),  # rating-only (score still counts)
+            make_review(rating=5, text="カウンター席で季節のフルーツカクテルと特製カレーを楽しみました。"),
+            make_review(rating=5, text="カウンター席で季節のフルーツカクテルと特製カレーを楽しみました！"),  # near-dup
+        ]
+        result = parse_review_envelope(json.dumps(make_envelope(reviews=reviews, completeness={"target": 4, "reached_end": True})))
+        comp = result["completeness"]
+        self.assertEqual(comp["duplicates_removed"], 1)
+        self.assertEqual(comp["collected"], 4)
+        self.assertEqual(comp["low_signal_count"], 3)
+        self.assertEqual(comp["usable_text_count"], 1)
+        # Rating-only and stock praise still count toward rating distribution.
+        self.assertEqual(result["aggregates"]["rating_distribution"]["5"], 3)
+        self.assertEqual(result["aggregates"]["rating_distribution"]["4"], 1)
+
     def test_deduplicates_and_caps_at_thirty(self):
         dup = make_review(rating=4, relative_time_text="1 週間前", text="同じ架空レビュー")
-        reviews = [dup, dup] + [make_review(text=f"別レビュー {i}") for i in range(40)]
+        reviews = [dup, dup] + [make_review(text=_SAMPLE_TOPICS[i]) for i in range(40)]
         result = parse_review_envelope(json.dumps(make_envelope(reviews=reviews)))
         self.assertEqual(result["completeness"]["duplicates_removed"], 1)
         self.assertEqual(result["completeness"]["collected"], MAX_REVIEWS)
@@ -143,7 +175,7 @@ class Aggregation(unittest.TestCase):
                 original_text="フルーツカクテルとカレーが美味しい",
                 subratings={"food": 5, "service": 3, "atmosphere": 4},
             ),
-        ] + [make_review(text=f"普通評論 {i}", relative_time_text="1 週間前") for i in range(17)]
+        ] + [make_review(text=_SAMPLE_TOPICS[i], relative_time_text="1 週間前") for i in range(17)]
         result = parse_review_envelope(json.dumps(make_envelope(reviews=reviews)))
         comp = result["completeness"]
         self.assertEqual(comp["truncated_unexpanded_count"], 1)
@@ -156,14 +188,14 @@ class Aggregation(unittest.TestCase):
     def test_failure_and_partial_states(self):
         signed_out = make_envelope(
             login_state="signed_out",
-            reviews=[make_review(text=f"short {i}") for i in range(5)],
+            reviews=[make_review(text=_SAMPLE_TOPICS[i]) for i in range(5)],
         )
         r_out = parse_review_envelope(json.dumps(signed_out))
         self.assertEqual(r_out["status"], "login_required")
         self.assertFalse(r_out["deep_read_complete"])
 
         partial = make_envelope(
-            reviews=[make_review(text=f"p {i}") for i in range(10)],
+            reviews=[make_review(text=_SAMPLE_TOPICS[i]) for i in range(10)],
             completeness={"target": 20, "reached_end": False},
         )
         r_partial = parse_review_envelope(json.dumps(partial))
@@ -171,7 +203,7 @@ class Aggregation(unittest.TestCase):
         self.assertFalse(r_partial["deep_read_complete"])
 
         small_end = make_envelope(
-            reviews=[make_review(text=f"s {i}") for i in range(8)],
+            reviews=[make_review(text=_SAMPLE_TOPICS[i]) for i in range(8)],
             completeness={"target": 20, "reached_end": True},
         )
         r_end = parse_review_envelope(json.dumps(small_end))
