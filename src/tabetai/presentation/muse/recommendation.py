@@ -369,7 +369,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if r.get("regional_dish"):
         meta_bits.insert(0, _esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
-    if alias and alias != r["name"]:
+    if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
         meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>')
     _addr = info.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
