@@ -184,7 +184,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     # No best-rating mark: rank, rating and score already say it.
     mark("cheapest", lambda r: r.get("price_jpy"), reverse=False)
     mark("nearest", lambda r: r.get("distance_m"), reverse=False)
-    mark("most_reviews", lambda r: r.get("reviews"))
+    # No most-reviews mark either: the review count is already shown.
     mark("best_cp", cp)
     pick = pick_for_me(rests)
     rows = []
