@@ -3,6 +3,7 @@
 import json
 import os
 
+from tabetai.domain.favorites import kml, maps_list_links, maps_save_plan, nearby, share_payload, taste_profile
 from tabetai.storage.workspace import data_file, load_json, save_json
 
 from .selection import _remove_unique
@@ -48,8 +49,10 @@ def favorite(args, *, render_favorites):
                 {
                     "index": i + 1,
                     "name": x.get("name"),
+                    "area": x.get("area") or (x.get("query") or {}).get("area"),
+                    "cuisine": x.get("cuisine") or x.get("genre_primary"),
                     "rating": x.get("rating"),
-                    "price_jpy": x.get("price_jpy"),
+                    "price_jpy": x.get("avg_price_jpy") or x.get("price_jpy"),
                     "url": x.get("url"),
                 }
                 for i, x in enumerate(favs)
@@ -63,6 +66,30 @@ def favorite(args, *, render_favorites):
             "removed_names": [x.get("name") for x in removed],
             "count": len(favs),
         }
+    if args.fav_cmd == "profile":
+        profile = taste_profile(favs)
+        return {
+            "count": profile["count"],
+            "cuisines": [{"name": k, "count": v} for k, v in profile["cuisines"]],
+            "areas": [{"name": k, "count": v} for k, v in profile["areas"]],
+            "price_band_jpy": list(profile["price_band"]) if profile["price_band"] else None,
+            "tags": [{"name": k, "count": v} for k, v in profile["tags"]],
+        }
+    if args.fav_cmd == "nearby":
+        found = nearby(favs, args.lat, args.lng, within_km=args.within_km)
+        return {"count": len(found), "within_km": args.within_km, "favorites": [
+            {"name": x.get("name"), "distance_km": x["distance_km"], "rating": x.get("rating"),
+             "url": x.get("url")} for x in found]}
+    if args.fav_cmd == "share":
+        return {"count": len(favs), "favorites": share_payload(favs)}
+    if args.fav_cmd == "maps":
+        return {"count": len(favs), "links": maps_list_links(favs), "save_plan": maps_save_plan(favs)}
+    if args.fav_cmd == "export-kml":
+        parent = os.path.dirname(os.path.abspath(args.out))
+        os.makedirs(parent, exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(kml(favs, title=args.title))
+        return {"count": len(favs), "kml": os.path.abspath(args.out)}
     if args.fav_cmd == "compare":
         if not favs:
             raise ValueError("no favorites yet")
@@ -79,4 +106,4 @@ def favorite(args, *, render_favorites):
                 for x in favs
             ],
         }
-    raise ValueError("favorite needs add/list/remove/compare")
+    raise ValueError("favorite needs add/list/remove/compare/profile/nearby/share/maps/export-kml")

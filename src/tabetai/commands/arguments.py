@@ -431,7 +431,7 @@ def add_output(sub):
     )
 
     fv = sub.add_parser(
-        "favorite", help="favorite restaurants: add/list/remove/compare (user workspace only)"
+        "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/export-kml"
     )
     fv.add_argument("--file", help="favorites file path (default ~/workspace/tabetai-favorites.json)")
     fsub = fv.add_subparsers(dest="fav_cmd", required=True)
@@ -450,6 +450,17 @@ def add_output(sub):
         choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
         help="card UI language; set from the user's chat language",
     )
+
+    fsub.add_parser("profile")
+    fn = fsub.add_parser("nearby")
+    fn.add_argument("--lat", type=float, required=True)
+    fn.add_argument("--lng", type=float, required=True)
+    fn.add_argument("--within-km", type=float, default=1.0)
+    fsub.add_parser("share")
+    fsub.add_parser("maps")
+    fe = fsub.add_parser("export-kml")
+    fe.add_argument("--out", required=True)
+    fe.add_argument("--title", default="tabetai favorites")
 
     v = sub.add_parser("vacancy", help="check seats for a restaurant on a date/time/party size")
     v.add_argument("--name", help="restaurant name")

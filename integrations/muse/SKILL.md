@@ -162,9 +162,16 @@ gets branches with seats first.
 
 ## Favorites list
 
-Google Maps list: on request, use the built-in browser on Google Maps web
-(signed in as the user) to save each favorite into a named list, one by one.
-No API key; confirm the list name first, report how many were saved.
+Google Maps list: run `favorite maps` for the deterministic save plan, then
+in the signed-in built-in browser save the batch over Maps' own HTTP
+endpoint (recipe in `references/booking.md`, Favorites). Confirm the list
+name first; verify in the list and report how many were saved. Never export
+or persist the user's Google session/cookies to do this outside the browser.
+
+Taste/nearby are code, not host judgement: `favorite profile` (only with
+consent) and `favorite nearby --lat <lat> --lng <lng>` with device
+coordinates used once and discarded. `favorite share` and
+`favorite export-kml --out <file>` cover sharing/My Maps import.
 
 Keep a local favorites list the user can ask to see any time ("看收藏"):
 name, area, cuisine, rating, price range, platform links, saved date.
