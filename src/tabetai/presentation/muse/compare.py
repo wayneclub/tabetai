@@ -223,9 +223,9 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         def pill(text, variant="tag", icon=None, colors=None):
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
             return (f'<span style="display:inline-flex;align-items:center;gap:5px;justify-content:center;'
-                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;height:22px;'
-                    f'padding:0 9px;border-radius:999px;background:{bg};color:{fg};'
-                    f'border:1px solid {bd};font-size:11.5px;font-weight:800;line-height:1.2;'
+                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;height:20px;'
+                    f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
+                    f'border:1px solid {bd};font-size:11px;font-weight:700;line-height:1.2;'
                     f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}{_esc(text)}</span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
@@ -283,7 +283,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                     f'justify-content:center;min-width:30px;padding:2px 7px;border-radius:0 0 8px 0;'
                     f'background:rgba(17,17,17,.78);color:#fff;font-size:12px;font-weight:800;'
                     f'line-height:1.35;box-sizing:border-box">#{r["rank"]}</span>')
-        thumb_box = ('flex:0 0 auto;align-self:stretch;width:64px;min-height:72px;'
+        thumb_box = ('flex:0 0 auto;align-self:stretch;width:60px;min-height:72px;'
                      'position:relative;border-radius:8px;overflow:hidden')
         thumb = (f'<div style="{thumb_box}">'
                  f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(small_photo(r["hero_photo_url"]))}\');background-size:cover;background-position:center"></div>'
@@ -301,7 +301,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--c-muted);line-height:1.5">'
             f'<span style="white-space:nowrap;font-weight:800;color:var(--c-ink)">{_esc(rating_label(r, provider_names) or _t(args, "no_rating"))}</span>'
             f'{reviews}{walk}</div>'
-            + (f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
+            + (f'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
             + f'<div style="margin-top:5px;font-size:12px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')
     # Title only: no area/date/time/party-size subtitle. Conditions may
