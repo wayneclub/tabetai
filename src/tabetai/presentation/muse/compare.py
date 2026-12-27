@@ -378,7 +378,12 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             ordered.insert(len(honours), pill(food_alternative_label(args, r)))
             if len(ordered) > 5:
                 ordered = ordered[:4] + ordered[-1:]
-        tags = "".join(ordered)
+        # Two tiers: honours get their own first row, everything else below.
+        _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
+        _hon = "".join(ordered[:len(honours)])
+        _rest = "".join(ordered[len(honours):])
+        tags = ((f'<div style="{_row}">{_hon}</div>' if _hon else "")
+                + (f'<div style="{_row};margin-top:5px">{_rest}</div>' if _rest else ""))
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
         # not a pill floating inset on the narrow 64px image)
@@ -424,7 +429,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
             f'{_rec_degree(args, r)}</div>'
             f'{stats}'
-            + (f'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">{tags}</div>' if tags else "")
+            + (f'<div style="margin-top:6px">{tags}</div>' if tags else "")
             + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')
     # Title only: no area/date/time/party-size subtitle. Conditions may
