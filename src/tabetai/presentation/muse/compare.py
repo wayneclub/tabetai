@@ -109,6 +109,8 @@ def _honour_rank(h):
     return (5, 0)
 
 def _verdict_text(args, rests, pick, wish=None, try_item=None):
+    if not try_item and (pick.get("recommended_dishes") or []):
+        try_item = pick["recommended_dishes"][0]
     """A judgement, not a data dump: why this pick wins overall, what it
     trades off against the top scorer, and who should choose otherwise."""
     lang = _lang(args)
