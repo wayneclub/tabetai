@@ -177,7 +177,7 @@
       "few_seats": "座位少",
       "pros": "優點",
       "cons": "缺點",
-      "wifi": "有Wi-Fi",
+      "wifi": "Wi-Fi",
       "no_wifi": "無Wi-Fi"
     },
     "en": {
@@ -537,7 +537,7 @@
       "few_seats": "席数少",
       "pros": "良い点",
       "cons": "注意点",
-      "wifi": "Wi-Fiあり",
+      "wifi": "Wi-Fi",
       "no_wifi": "Wi-Fiなし"
     },
     "ko": {
@@ -717,7 +717,7 @@
       "few_seats": "좌석 적음",
       "pros": "장점",
       "cons": "단점",
-      "wifi": "Wi-Fi 있음",
+      "wifi": "Wi-Fi",
       "no_wifi": "Wi-Fi 없음"
     },
     "zh-CN": {
@@ -897,7 +897,7 @@
       "few_seats": "座位少",
       "pros": "优点",
       "cons": "缺点",
-      "wifi": "有Wi-Fi",
+      "wifi": "Wi-Fi",
       "no_wifi": "无Wi-Fi"
     }
   },
