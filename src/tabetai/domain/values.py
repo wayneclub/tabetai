@@ -33,6 +33,15 @@ def budget_low(b):
     m = re.search(r"(?:JPY\s*|[¥￥])([1-9][\d,]*)|(?<![\d,])([1-9][\d,]*)\s*円", b or "")
     return int((m.group(1) or m.group(2)).replace(",", "")) if m else None
 
+def budget_midpoint(b):
+    """Average-spend estimate from a budget text: midpoint of the range
+    (¥3,000～¥3,999 -> 3500), or the single price when only one is given."""
+    nums = [int((a or c).replace(",", "")) for a, c in
+            re.findall(r"(?:JPY\s*|[¥￥])([1-9][\d,]*)|(?<![\d,])([1-9][\d,]*)\s*円", b or "")]
+    if not nums:
+        return None
+    return round((min(nums) + max(nums)) / 2) if len(nums) > 1 else nums[0]
+
 
 def filter_budget_range(rows: list[dict], *, budget_min: int | None = None,
                         budget_max: int | None = None, meal: str | None = None) -> list[dict]:

@@ -43,7 +43,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import restaurant_photos
+from tabetai.domain.values import budget_midpoint, restaurant_photos
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -121,6 +121,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "reviews": r.get("reviews"),
                 **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
                 "price_jpy": price,
+                "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
+                                  or budget_midpoint(r.get("budget_lunch")) or price),
                 "plan": course["name"] if course else None,
                 "recommended_plan": course["name"] if course else None,
                 "booking_plan_default": "seat_only",

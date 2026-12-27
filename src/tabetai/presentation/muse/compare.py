@@ -202,7 +202,10 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             for v, r in vals:  # ties all get marked (e.g. two cheapest)
                 if v == top: best.setdefault(r["rank"], []).append(key)
     # No best-rating mark: rank, rating and score already say it.
-    mark("cheapest", lambda r: r.get("price_jpy"), reverse=False)
+    # Cheapest by average spend (budget midpoint), and only when at
+    # least three of the shown places have a known average.
+    if sum(1 for r in rests if r.get("avg_price_jpy") or r.get("price_jpy")) >= 3:
+        mark("cheapest", lambda r: r.get("avg_price_jpy") or r.get("price_jpy"), reverse=False)
     # distance_m is metres from the nearest station, not from the user:
     # only a real shared place (from_place_m) may earn a "nearest" mark.
     mark("nearest", lambda r: r.get("from_place_m"), reverse=False)
