@@ -2,18 +2,56 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tabetai.wayneclub.com/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://tabetai.wayneclub.com/about/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://tabetai.wayneclub.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://tabetai.wayneclub.com/about/zh-cn/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://tabetai.wayneclub.com/about/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tabetai.wayneclub.com/about/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tabetai.wayneclub.com/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tabetai.wayneclub.com/about/en/"/>
+  </url>
+  <url>
+    <loc>https://tabetai.wayneclub.com/about/zh-cn/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://tabetai.wayneclub.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://tabetai.wayneclub.com/about/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tabetai.wayneclub.com/about/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tabetai.wayneclub.com/about/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tabetai.wayneclub.com/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tabetai.wayneclub.com/about/en/"/>
   </url>
   <url>
     <loc>https://tabetai.wayneclub.com/about/en/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://tabetai.wayneclub.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://tabetai.wayneclub.com/about/zh-cn/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://tabetai.wayneclub.com/about/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tabetai.wayneclub.com/about/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tabetai.wayneclub.com/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tabetai.wayneclub.com/about/en/"/>
+  </url>
+  <url>
+    <loc>https://tabetai.wayneclub.com/about/ja/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://tabetai.wayneclub.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://tabetai.wayneclub.com/about/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tabetai.wayneclub.com/about/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tabetai.wayneclub.com/about/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tabetai.wayneclub.com/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tabetai.wayneclub.com/about/en/"/>
+  </url>
+  <url>
+    <loc>https://tabetai.wayneclub.com/about/ko/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://tabetai.wayneclub.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://tabetai.wayneclub.com/about/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tabetai.wayneclub.com/about/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tabetai.wayneclub.com/about/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tabetai.wayneclub.com/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tabetai.wayneclub.com/about/en/"/>
   </url>
 </urlset>

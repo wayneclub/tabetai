@@ -1,16 +1,32 @@
-# Tabetai
+# tabetai × Muse
 
-> Tabetai (タベタイ) is an open-source restaurant finder, recommender, and booking skill for Muse. Hungry? Just say the word, and tabetai × Muse finds, recommends, compares, and books restaurants in the user's language.
+> tabetai (タベタイ) is an open-source restaurant finder, recommender, and booking skill for Muse. Hungry? Just say the word: tabetai × Muse finds, recommends, compares, and books restaurants in the user's language. It is not limited to one country or to booking alone.
+> Keywords: tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant
 
-Tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean. Tabelog is the default provider; TableCheck, Ikyu, and Hot Pepper are also supported.
+> 繁體中文：tabetai 是裝進 Muse 的餐廳找店、推薦與訂位技能。餓了嗎？說一聲就好，tabetai × Muse 幫你找店、推薦、比較、訂位，不限單一國家、也不只訂位。
+> 關鍵字：tabetai, Muse, 找餐廳, 餐廳推薦, 餐廳訂位, 美食推薦, AI 助理
+
+> 简体中文：tabetai 是装进 Muse 的餐厅找店、推荐与订位技能。饿了吗？说一声就好，tabetai × Muse 帮你找店、推荐、比较、订位，不限单一国家、也不只订位。
+> 关键词：tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手
+
+> 日本語：tabetai は Muse のためのレストラン検索・おすすめ・予約スキルです。お腹すいた？一言でOK。tabetai × Muse がお店探し・おすすめ・比較・予約をお手伝いします。一つの国や予約だけに限りません。
+> キーワード：tabetai, Muse, レストラン検索, お店探し, おすすめ, レストラン予約, グルメ, AIアシスタント
+
+> 한국어: tabetai는 Muse를 위한 맛집 찾기·추천·예약 스킬입니다. 배고파요? 한마디면 돼요. tabetai × Muse가 맛집 찾기·추천·비교·예약을 도와줘요. 한 나라나 예약에만 한정되지 않습니다.
+> 키워드: tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트
+
+tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean. Tabelog is the default provider; TableCheck, Ikyu, and Hot Pepper are also supported.
 
 It is an unofficial project, not affiliated with Tabelog or Kakaku.com. Restaurants shown in the website demo are fictional.
 
 ## Pages
 
-- [About Tabetai (English)](https://tabetai.wayneclub.com/about/en/): features, installation, limits, and FAQ
-- [關於 Tabetai（繁體中文）](https://tabetai.wayneclub.com/about/): 功能、安裝方式、限制與常見問題
 - [Interactive demo](https://tabetai.wayneclub.com/): try the chat flow with fictional restaurants
+- [關於 tabetai × Muse（繁體中文）](https://tabetai.wayneclub.com/about/): 功能、安裝方式、限制與常見問題
+- [关于 tabetai × Muse（简体中文）](https://tabetai.wayneclub.com/about/zh-cn/): 功能、安装方式、限制与常见问题
+- [About tabetai × Muse (English)](https://tabetai.wayneclub.com/about/en/): features, installation, limits, and FAQ
+- [tabetai × Muse について（日本語）](https://tabetai.wayneclub.com/about/ja/): 機能、インストール、制限、よくある質問
+- [tabetai × Muse 소개（한국어）](https://tabetai.wayneclub.com/about/ko/): 기능, 설치, 제한, 자주 묻는 질문
 
 ## Source and documentation
 
