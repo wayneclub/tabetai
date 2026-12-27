@@ -355,8 +355,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _avg = r.get("avg_price_jpy") or budget_midpoint(_range_raw)
     def _stat(label, val, sub=None):
         return (f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 1px;border-radius:8px;min-width:0;'
-                f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
-                f'{_esc(label)}</div><div style="font-size:11px;font-weight:800;'
+                f'"><div style="font-size:10px;color:var(--c-muted)">'
+                f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
                 f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
                 + (f'<div style="font-size:10px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
