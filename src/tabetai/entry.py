@@ -103,7 +103,8 @@ def main():
         sys.exit(1)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
-        warm(sys.argv[1:])
+        if cmd != "search" or not _value(sys.argv, "--name") or "--live" in sys.argv:
+            warm(sys.argv[1:])
     from tabetai.cli import main as full
     full()
 

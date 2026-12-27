@@ -96,7 +96,7 @@ class ImageStore:
         self.close()
 
 
-def embed_images(summary_path, *, fetch_image, store=None):
+def embed_images(summary_path, *, fetch_image, store=None, photos=5):
     """Embed up to five pictures per card; failed/over-budget pictures are omitted.
 
     Original click-through links and compact summary URLs remain unchanged.
@@ -109,7 +109,7 @@ def embed_images(summary_path, *, fetch_image, store=None):
     compare = summary.get("compare_html", root / "compare-card.html" if not summary.get("stage") else None)
     if compare and Path(compare).exists():
         paths.append(card_path(root, compare))
-    result = inline_files(root, paths, fetch_image=fetch_image, store=store)
+    result = inline_files(root, paths, fetch_image=fetch_image, store=store, photos=photos)
     summary["media"] = result
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
@@ -126,16 +126,25 @@ def card_path(root, value):
     return path
 
 
-def inline_files(root, paths, *, fetch_image, store=None):
+def small_photo_tag(tag, resize):
+    url = picture_source(tag)
+    return tag.replace(html.escape(url, quote=True), html.escape(resize(url), quote=True)) if url else tag
+
+
+def inline_files(root, paths, *, fetch_image, store=None, photos=5):
     """Apply the same image policy to a full batch or a rebuilt comparison."""
     started = time.monotonic()
     paths = list(dict.fromkeys(paths))
     documents = {p: p.read_text(encoding="utf-8") for p in paths}
+    if photos == 1:
+        from tabetai.domain.values import small_photo
+        documents = {p: PICTURE.sub(lambda m: small_photo_tag(m[0], small_photo), doc)
+                     for p, doc in documents.items()}
     requested, wanted, missing = [], {}, set()
     for path, document in documents.items():
         sources = [source for match in PICTURE.finditer(document)
                    if (source := picture_source(match[0])) and not source.startswith("data:")]
-        wanted[path] = list(dict.fromkeys(sources))[:5]
+        wanted[path] = list(dict.fromkeys(sources))[:photos]
         requested.extend(wanted[path])
     requested = list(dict.fromkeys(requested))
     requested = requested[:MAX_IMAGES]
@@ -173,7 +182,7 @@ def inline_files(root, paths, *, fetch_image, store=None):
                         inline = source
                 except (ValueError, TypeError):
                     pass
-            if not inline or len(used) >= 5 or markup + size + len(inline) > MAX_CARD_BYTES:
+            if not inline or len(used) >= photos or markup + size + len(inline) > MAX_CARD_BYTES:
                 omitted[0] += 1
                 # The hero also holds badges, so only its picture goes.
                 keeps_content = painted and not tag.endswith("</div>")

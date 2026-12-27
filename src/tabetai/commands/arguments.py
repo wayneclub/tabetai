@@ -91,6 +91,7 @@ def add_lookup(sub):
         "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
+    s.add_argument("--live", action="store_true", help="skip the shared name index and check live sources")
     s.add_argument("--name", help="one restaurant by name, on every platform and with any rating")
     s.add_argument("--keyword", help="word to search for. For a restaurant use --name, which has no rating floor")
     s.add_argument(
@@ -211,6 +212,7 @@ def add_recommendation(sub):
         action="store_true",
         help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5",
     )
+    rc.add_argument("--photos", type=int, choices=(0, 1, 5), default=5, help="embedded photos per card")
     rc.add_argument(
         "--with-gallery",
         action="store_true",

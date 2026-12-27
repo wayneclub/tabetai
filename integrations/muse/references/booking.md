@@ -20,7 +20,7 @@ Japan time.
 
 ## Check the place and the slot
 
-- For a named restaurant, find its exact branch with `search --name <name> --area <area>`
+- For a named restaurant, find its exact branch with `search --name <name> --area <area> --live`
   before checking seats. Same-named places exist across Japan: with `outside_area` or
   `area_unchecked`, or more than one branch, ask which one.
 - Read `reservation_policy`. Some places refuse agent reservations or require

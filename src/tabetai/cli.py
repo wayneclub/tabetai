@@ -40,6 +40,13 @@ def main(argv=None):
         return result
 
     def _search_name(options):
+        if (not options.live and options.provider == "tabelog" and not options.vacancy_date
+                and not options.vacancy_time and not options.people):
+            from tabetai.providers.venue_index import lookup
+            hit = lookup(options.name, options.area)
+            if hit:
+                return {"name": options.name, "area": options.area, "found": True, "places": [hit],
+                        "possible": [], "sources": {hit["provider"]: "snapshot"}, "identity_only": True}
         from tabetai.application.search.by_name import find
         from tabetai.providers.geography.tabelog_areas import area_path
         catalogs, states = registry.beside(registry.DEFAULT)

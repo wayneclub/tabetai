@@ -37,7 +37,7 @@ Judge from the whole chat. These are facts to weigh, not cases to match.
 
 Whatever you choose:
 
-- `tabelog.py search --name <name> --area <area>` looks one name up on every site. Try it before saying a place is
+- `tabelog.py search --name <name> --area <area> --live` looks one name up on every site. Try it before saying a place is
   not listed, and for each place found on the web: a listed one gets cards and booking.
 - Show the others as text, not cards, with links. Say that they come from the web and were not checked by us.
   Name the site of a rating. Leave out what the page does not say, and never say that seats are free.

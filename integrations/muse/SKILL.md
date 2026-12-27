@@ -5,13 +5,12 @@ description: Find and book restaurants in Japan (Tabelog); service area is Japan
 
 # Tabelog Search & Booking
 
-Goal: five finished cards from **two tool calls**. You rank up to ten once and write one short line for the first
-five.
+Goal: five cards in two calls. Rank ten once and summarize the first five.
 
 ## Scope
 
-This page is the recommendation and the rules for every request. `FLOW.md` takes over
-from a pick. Open another file only when the table below says so.
+Use `FLOW.md` after selection. Open references as listed below.
+For low data use `--photos 0` and answer and compare in text without widgets.
 
 **Never leave the user waiting in silence.** Before call 1 send one short line
 naming the request, such as 「好，淺草壽喜燒、2 位，我查一下，稍等。」
@@ -20,12 +19,12 @@ If it runs long, send one update. Never show preview or partial cards.
 If the user calls "Tabi", "タビ" or "Tabetai", answer as Tabi and start at once.
 Name only: 「你好，我是 Tabi。想在日本吃什麼？像這樣：新宿燒肉，2個人，明天晚上。」 Do not send mascot images.
 
+For identity only use `search --name NAME --area AREA`. Add `--live` for ratings or all sources.
+
 ## Speed rules
 
-- A plain place and cuisine? After the waiting line, make call 1 your very next action,
-  with no thinking before it. Think first when the user said more.
-- **The aim is a place the user wants to go to, not a search.** Call 1 is fast and bookable, so
-  it goes first. If its answer would not meet the wish, use the web (`references/errors.md`).
+- For a plain area and cuisine run call 1 immediately after the waiting line.
+- The aim is a place the user wants to go to. If call 1 falls short, use the web (`references/errors.md`).
 - Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
@@ -50,7 +49,7 @@ For "nearby" （附近, 近く） or "now", read `references/place.md` first.
 
 ```bash
 R=~/workspace/tabetai/run-$(date +%s); echo "$R"; python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend \
-  --area 上野 --genre ramen --lang zh-TW --regional-alternatives --also all \
+  --photos 1 --area 上野 --genre ramen --lang zh-TW --regional-alternatives --also all \
   --dietary-memory ~/workspace/tabetai-preferences.json \
   --muse-assist "$R/host" --out-dir "$R/cards" --detach
 ```

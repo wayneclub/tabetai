@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "market": "JP",
+  "venues": [
+    {"name":"銀座つぼやきいも","area":"銀座","provider":"tabelog","url":"https://tabelog.com/tokyo/A1301/A130101/13222597/"},
+    {"name":"銀座 久兵衛 銀座本店","area":"銀座","provider":"tabelog","url":"https://tabelog.com/tokyo/A1301/A130103/13002611/"}
+  ]
+}
