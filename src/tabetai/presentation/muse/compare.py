@@ -170,6 +170,9 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     try_line = (L(f"點一份{try_item}慢慢享用，應該很對胃。", f"去了可以先试{try_item}。",
                   f"Try the {try_item} first.", f"まずは{try_item}をどうぞ。",
                   f"가면 {try_item}부터 드셔보세요.") if try_item else "")
+    if pick.get("score") is None:
+        # No score: do not claim a gap to the top or an all-round lead.
+        return f"{opening}{try_line}".strip()
     if top["rank"] != pick["rank"]:
         gap = (_display_score(top.get("score")) or 0) - (_display_score(pick.get("score")) or 0)
         return L(f"{opening}分數跟第一名咬得很緊，但它{s}。"
@@ -238,7 +241,10 @@ def _display_score(score):
     reads like a failing grade. This monotonic mapping keeps the order
     and relative gaps while putting typical shown places in a range
     readers understand: internal 62 -> 86, 53 -> 78, 37 -> 66,
-    68 -> 90. Ranking itself still uses the internal score."""
+    68 -> 90. Ranking itself still uses the internal score.
+    A place without a score stays without one (None)."""
+    if score is None:
+        return None
     return max(0, min(98, round(36 + 0.8 * float(score))))
 
 

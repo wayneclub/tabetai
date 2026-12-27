@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from tabetai.presentation.muse.compare import _write_compare
+from tabetai.presentation.muse.compare import _verdict_text, _write_compare
 
 
 class CompareUnratedTest(TestCase):
@@ -18,3 +18,8 @@ class CompareUnratedTest(TestCase):
         self.assertIn("Tabelog rating not found", unrated)
         self.assertNotIn("★ -", unrated)
         self.assertNotIn("reviews</span>", unrated)
+
+    def test_an_unscored_pick_claims_no_gap_and_no_lead(self):
+        top, pick = {"rank": 1, "name": "Scored", "score": 62}, {"rank": 2, "name": "Unscored"}
+        for rows in ([top, pick], [pick]):
+            self.assertEqual(_verdict_text(Namespace(lang="en"), rows, pick), "I'd pick this one.")
