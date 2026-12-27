@@ -111,7 +111,7 @@ def _platform_badges(r, provider_names):
             f'style="display:inline-flex;align-items:center;gap:4px;height:22px;'
             f'padding:0 10px;border-radius:6px;background:{bg};color:{fg};'
             f'font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap">'
-            f'{(f"<img src=\"{icon}\" width=\"14\" height=\"14\" style=\"border-radius:3px\" alt=\"\">" if icon else "")}'
+            f'{(f"<span style=\"display:inline-block;width:14px;height:14px;border-radius:3px;background-image:url({icon});background-size:contain;background-repeat:no-repeat\"></span>" if icon else "")}'
             f'{_esc(name)}{_esc(rating)}</a>')
     return ('<span style="display:inline-flex;flex-wrap:wrap;gap:6px">'
             + "".join(out) + "</span>") if out else ""
