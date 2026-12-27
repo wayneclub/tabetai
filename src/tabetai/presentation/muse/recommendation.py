@@ -254,7 +254,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         reference = ""
         if getattr(args, "muse_assist", None) and n != source:
             reference = (f'<small data-source-label style="display:block;overflow-wrap:anywhere">'
-                         f'{_esc(_t(args, "source_label"))} · {_esc(source)}</small>')
+                         f'{_esc(source)}</small>')
         flags = (f'<span class="mflag" style="flex:0 0 auto;white-space:nowrap">{_t(args, "recommended")}</span>' if rec else "")
         flags += (f'<span class="mflag within" style="flex:0 0 auto;white-space:nowrap">{_t(args, "within")}</span>'
                   if p and p >= 1000 and args.budget and p <= args.budget else "")
@@ -266,7 +266,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         # right-aligned pills scatter. Inline width:100%+flex:1 keeps every row
         # the same width with the same right edge.
         _mi_style = ("display:flex;align-items:flex-start;gap:12px;width:100%;max-width:100%;"
-                     "box-sizing:border-box;padding:12px;border-radius:12px;font-size:14px;"
+                     "box-sizing:border-box;padding:10px 0;font-size:14px;"
                      + "border-bottom:.5px solid var(--c-line,#e3e3e3)")
         return (f'<div class="mi{" rec" if rec else ""}" style="{_mi_style}">'
                 + (f'<div role="img" style="flex:0 0 auto;width:56px;height:56px;border-radius:8px;background-image:url(\'{_esc(img)}\');background-size:cover;background-position:center"></div>' if img else "")
