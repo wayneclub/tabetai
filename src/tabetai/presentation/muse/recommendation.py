@@ -204,7 +204,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 f'border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
                 f'background:var(--c-pill-bg);border:.5px solid var(--c-pill-line);color:var(--c-text)">'
                 f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
-    pills_html = (f'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">{"".join(_feat_pill(t) for t in pills)}</div>' if pills else "")
+    _pros = [t for t in pills if t not in WARN_PILLS]
+    _cons = [t for t in pills if t in WARN_PILLS]
+    def _row(face, items):
+        return (f'<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px">{face}'
+                f'{"".join(_feat_pill(t) for t in items)}</div>') if items else ""
+    pills_html = _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _pros) + _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _cons)
     revsum_html = ""
     if revs or pills_html or review_summary:
         # No placeholder text on a card: without an agent summary the block
