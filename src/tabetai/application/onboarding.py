@@ -1,13 +1,16 @@
-"""First-run onboarding: one greeting plus five tappable examples, shown once.
+"""First-run onboarding: one greeting plus six tappable examples, shown once.
 
 The copy lives here so every install says the same thing in all five
-languages; the host only sends the greeting and turns the labels into chat
-options. The seen flag is a local workspace file with no personal data.
-Anyone who already has tabetai data (favorites, bookings, waitlist or
-preferences) is an existing user and never sees the guide.
+languages. The whole greeting is rendered by code into one HTML widget file
+(first line carries the Tabi GIF inline at text size; a markdown image in
+chat text renders as a bare link, and splitting widget from text makes two
+bubbles with a gap). The host shows that widget, turns the labels into chat
+options, and marks the guide seen. The seen flag is a local workspace file
+with no personal data. Anyone who already has tabetai data (favorites,
+bookings, waitlist or preferences) is an existing user and never sees it.
 """
 
-import base64
+import html
 import json
 import os
 from datetime import datetime, timezone
@@ -99,29 +102,81 @@ def _mark(path):
     os.replace(tmp, path)
 
 
-def _gif(state_path):
-    """Decode the bundled Tabi GIF beside the state file; return its path.
+def _gif_data_uri():
+    """The bundled Tabi GIF as a data URI, or None if the asset is missing.
 
-    The repo stores it base64 (text) so every install carries it; the host
-    attaches the decoded file inline with the greeting.
+    The repo stores it base64 (text) so every install carries it. The
+    90x90 inline version is shown at 30px in the greeting widget.
     """
     here = os.path.dirname(os.path.abspath(__file__))
-    candidates = []
     for _ in range(5):
-        candidates.append(os.path.join(here, "assets", "tabi", "tabi-inline-chat.gif.b64"))
-        candidates.append(os.path.join(
-            here, "integrations", "muse", "assets", "tabi", "tabi-inline-chat.gif.b64"))
+        for name in ("tabi-inline-v3.gif.b64", "tabi-inline-chat.gif.b64"):
+            for candidate in (
+                    os.path.join(here, "assets", "tabi", name),
+                    os.path.join(here, "integrations", "muse", "assets",
+                                 "tabi", name)):
+                if os.path.exists(candidate):
+                    with open(candidate, encoding="utf-8") as f:
+                        return "data:image/gif;base64," + "".join(f.read().split())
         here = os.path.dirname(here)
-    for candidate in candidates:
-        if os.path.exists(candidate):
-            out = os.path.join(os.path.dirname(os.path.abspath(state_path)),
-                               "tabetai-tabi-inline-chat.gif")
-            with open(candidate, encoding="utf-8") as f:
-                data = base64.b64decode(f.read())
-            with open(out, "wb") as f:
-                f.write(data)
-            return out
     return None
+
+
+def _greeting_widget(state_path, greeting):
+    """Write the whole greeting as one HTML widget file; return its path.
+
+    First line: intro plus the Tabi GIF inline at 30px (the sushi emoji in
+    the plain-text copy is replaced by the GIF). Remaining paragraphs and
+    bullets stay in the same widget so the greeting is a single bubble.
+    Returns None when the GIF asset is missing; the host then sends the
+    plain greeting text instead.
+    """
+    uri = _gif_data_uri()
+    if uri is None:
+        return None
+    lines = [line.strip() for line in greeting.split("\n") if line.strip()]
+    intro = lines[0].replace("🍣", "").strip()
+    if len(lines) > 1 and not lines[1].startswith("- "):
+        intro = intro + " " + lines[1]
+        lines = lines[2:]
+    else:
+        lines = lines[1:]
+    img = ('<img src="%s" alt="Tabi" style="height:30px;width:30px;'
+           'vertical-align:-8px;display:inline-block">' % uri)
+    # GIF sits right after the name when the intro has one, else at the end
+    # of the first sentence.
+    if "Tabi" in intro:
+        head, _, tail = intro.partition("Tabi")
+        first = html.escape(head) + "Tabi " + img + html.escape(tail)
+    else:
+        first = html.escape(intro) + " " + img
+    parts = ['<div style="box-sizing:border-box;'
+             'color:var(--hatch-widget-text);font-size:16px;'
+             'line-height:1.65;padding:2px">',
+             "<div>%s</div>" % first]
+    bullets = []
+    for line in lines:
+        if line.startswith("- "):
+            bullets.append(line[2:])
+            continue
+        if bullets:
+            parts.append('<ul style="margin:8px 0 0;padding-left:20px">'
+                         + "".join("<li>%s</li>" % html.escape(b)
+                                   for b in bullets) + "</ul>")
+            bullets = []
+        parts.append('<div style="margin-top:10px">%s</div>'
+                     % html.escape(line))
+    if bullets:
+        parts.append('<ul style="margin:8px 0 0;padding-left:20px">'
+                     + "".join("<li>%s</li>" % html.escape(b)
+                               for b in bullets) + "</ul>")
+    parts.append("</div>")
+    out = os.path.join(os.path.dirname(os.path.abspath(state_path)),
+                       "tabetai-onboarding-greeting.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("\n".join(parts) + "\n")
+    return out
 
 
 def onboarding(args):
@@ -139,5 +194,5 @@ def onboarding(args):
         "lang": args.lang if args.lang in COPY else "zh-TW",
         "greeting": copy["greeting"],
         "options": [{"intent": intent, "label": label} for intent, label in copy["options"]],
-        "gif": _gif(path),
+        "greeting_widget": _greeting_widget(path, copy["greeting"]),
     }
