@@ -320,13 +320,16 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             # stays neutral so honours keep the visual weight.
             bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
             dot = ""
+            icon_html = _PILL_ICONS.get(icon, "")
             if tone:
                 fg = "var(--c-pill-tag-fg)"
+                _ic = {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone]
+                icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>' 
             return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
                     f'text-align:center;flex:0 0 auto;white-space:nowrap;height:20px;'
                     f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
                     f'border:.5px solid {bd};font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
-                    f'box-sizing:border-box">{dot}{_PILL_ICONS.get(icon, "")}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
+                    f'box-sizing:border-box">{dot}{icon_html}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
         # never a numeric score: price_value (0-1) maps to five bands on a
@@ -381,12 +384,14 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         while len(honours) + len(pros) + len(cons) > 6 and len(pros) > 1:
             pros.pop()
         _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
-        _lbl = ('<span style="flex:0 0 auto;font-size:10px;font-weight:700;'
-                'color:var(--c-muted);letter-spacing:.05em">{}</span>')
-        _rows = [(None, honours), (_t(args, "pros"), pros), (_t(args, "cons"), cons)]
+        def _lbl(text, colour):
+            return (f'<span style="flex:0 0 auto;font-size:10px;font-weight:800;'
+                    f'color:{colour};letter-spacing:.08em">{text}</span>')
+        _rows = [(None, honours), (_lbl(_t(args, "pros"), "#22c55e"), pros),
+                 (_lbl(_t(args, "cons"), "#f59e0b"), cons)]
         tags = "".join(
-            f'<div style="{_row}{";margin-top:5px" if i else ""}">'
-            f'{_lbl.format(lbl) if lbl else ""}{"".join(row)}</div>'
+            f'<div style="{_row}{";margin-top:6px" if i else ""}">'
+            f'{lbl or ""}{"".join(row)}</div>'
             for i, (lbl, row) in enumerate([(l, r_) for l, r_ in _rows if r_]))
         # left image fills the row height (align-self:stretch), no blank space below;
         # rank tag sits flush in the thumbnail's top-left corner (corner tab,
