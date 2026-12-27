@@ -444,7 +444,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                  + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=walk_min) if walk_min else '—')
                  + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else '') + '</div>')
         rows.append(
-            f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px;border-radius:12px;overflow:hidden;{hl}">'
+            f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px {"26px" if r["rank"] == pick["rank"] else "7px"};border-radius:12px;overflow:hidden;{hl}">'
             + (f'<span style="position:absolute;bottom:0;right:0;padding:2px 10px;'
                f'border-radius:10px 0 0 0;background:var(--c-accent);color:var(--c-on-accent);'
                f'font-size:11px;font-weight:800;line-height:1.4">{_t(args, "recommended_pick")}</span>'
