@@ -14,10 +14,10 @@ class CompareUnratedTest(TestCase):
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
             rated, unrated = Path(path).read_text(encoding="utf-8").split(">Unrated<")
-        self.assertIn("reviews", rated.split(">Rated<")[1])
+        self.assertIn("★3.60", rated.split(">Rated<")[1])
+        self.assertIn(">80<", rated.split(">Rated<")[1])
         self.assertIn("Tabelog rating not found", unrated)
-        self.assertNotIn("★ -", unrated)
-        self.assertNotIn("reviews</span>", unrated)
+        self.assertNotIn("★", unrated)
 
     def test_an_unscored_pick_claims_no_gap_and_no_lead(self):
         top, pick = {"rank": 1, "name": "Scored", "score": 62}, {"rank": 2, "name": "Unscored"}

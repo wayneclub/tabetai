@@ -1,15 +1,12 @@
 """The options shown under a batch of cards."""
 from tabetai.localization.i18n import _t
+from tabetai.presentation.muse.ratings import ratings
 
 
 def rating_label(row, provider_names=None):
     """The rating, naming the platform unless it is the main one. Scales differ."""
-    if row.get("rating"):
-        return f"★ {row['rating']}"
-    if not row.get("source_rating"):
-        return ""
-    name = row.get("provider") or ""
-    return f"{(provider_names or {}).get(name, name)} ★ {row['source_rating']}"
+    shown = ratings(row, provider_names)
+    return str(shown[0]) if shown else ""
 
 
 def pick_options(args, rows, more=0, provider_names=None):

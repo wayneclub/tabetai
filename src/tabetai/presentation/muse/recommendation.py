@@ -27,6 +27,7 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
 )
+from tabetai.presentation.muse.ratings import rating_note, ratings
 from tabetai.domain.awards import held, labels
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
@@ -329,20 +330,15 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                           + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
     menu_html = _official_html + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
-    source_rating = r.get("source_rating")
-    source_count = r.get("source_reviews")
-    label = provider_names.get(r.get("provider")) or r.get("provider") or ""
-    source_badge = _esc(f"★ {source_rating}") if source_rating else None
-    if source_badge and source_count is not None:
-        source_badge += _esc(f" ({source_count:,})")
+    rated = ratings(r, provider_names)
+    _rating_badge = _esc(rated[0]) if rated else _esc(_t(args, "no_rating"))
     meta_bits = [b for b in [None,
                              # No course/menu item fetched (Tabelog "No Menu"):
                              # the budget figure moves to the meta line as an
                              # approximate budget instead of sitting alone in
                              # an otherwise empty Recommended box.
                              None,
-                             _esc(f"★ {r['rating']}") if (not hero and r.get("rating")) else None,
-                             (source_badge or _esc(_t(args, "no_rating"))) if (not hero and r.get("unrated")) else None,
+                             _rating_badge if not hero else None,
                              None] if b]
     # Same stat strip + honour pills as the compare card.
     from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
@@ -364,12 +360,14 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
               if _range_raw else None)
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     _price_sub = f"{_t(args, 'avg_short')} ¥{_avg:,}" if (_range and _avg) else None
+    _count = rated[0].reviews if rated else r.get("reviews")
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
-                   + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
-                   + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
+                   + _stat(rated and rated[0].platform or _t(args, "stat_rating"), f'★{rated[0].value:.2f}' if rated else "—")
+                   + _stat(_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—")
                    + _stat(_t(args, "stat_heat"), heat_score(r))
-                   + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>")
+                   + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
+                   + (rating_note(args, rated) if rated else ""))  # without any, the badge says so
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):
@@ -450,7 +448,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
                   if (menu_items or _dishes or _has_official_link) else "")
-    _rating_badge = (source_badge or _esc(_t(args, "no_rating"))) if r.get("unrated") else f"★ {r.get('rating') or '-'}"
     hero_block = ""
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'

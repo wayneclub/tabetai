@@ -8,7 +8,7 @@ from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus
-from tabetai.presentation.muse.options import rating_label
+from tabetai.presentation.muse.ratings import rating_note, ratings
 
 
 # ---------- compare (one polished card for all five) ----------
@@ -326,9 +326,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                        f'{_esc(r["budget_range"])}</span>' if r.get("budget_range")
                        else f'<span style="white-space:nowrap;font-size:12px;font-weight:700;color:var(--c-muted)">'
                             f'¥{_avg:,}</span>' if _avg else "")
-        count = r.get("reviews") or r.get("source_reviews")
-        reviews = (f'<span style="white-space:nowrap">{_t(args, "reviews", n=_reviews_plus(count))}</span>'
-                   if count else "")
+        rated = ratings(r, provider_names)
+        count = rated[0].reviews if rated else r.get("reviews") or r.get("source_reviews")
         # All pills fully inline + flex-centered: class-only pills lose their
         # background/centering when widget CSS overrides them.
         def pill(text, variant="tag", icon=None, colors=None, tone=None):
@@ -466,7 +465,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         stats = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;'
                  'margin-top:6px;padding:6px 4px;border-radius:8px;background:var(--c-soft);'
                  'font-variant-numeric:tabular-nums">'
-                 + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
+                 + _stat(_esc(rated and rated[0].platform or _t(args, "stat_rating")), f'★{rated[0].value:.2f}' if rated else "—")
                  + _stat(_t(args, "stat_reviews"), f'{_reviews_plus(count)}' if count else '—')
                  + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=walk_min) if walk_min else '—')
                  + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else '') + '</div>')
@@ -481,7 +480,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
             f'{_rec_degree(args, r)}</div>'
-            f'{stats}'
+            f'{stats}{rating_note(args, rated)}'
             + (f'<div style="margin-top:6px">{tags}</div>' if tags else "")
             + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')

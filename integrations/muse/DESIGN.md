@@ -114,6 +114,8 @@ In this order:
   one hue per decade (emerald, cyan-blue, amber, orange, red), darkened on light and brightened
   on dark so tiers never differ by shade alone. Missing is a muted dash.
 - One meta line: rating, reviews, walk. Prices stay on the recommendation cards.
+- Ratings, on this card and the recommendation card: Tabelog leads. Without it another platform fills the
+  cell under its own name. The line below lists the other platforms and says when Tabelog has no rating.
 - Pill system: one shape for every pill (24px high, full radius, 12px/800, 1px border,
   13px line icon), identity colour per kind, labels localized to the chat language.
   Order: honours (at most two), best marker (one), value, feature (one), cautions,
