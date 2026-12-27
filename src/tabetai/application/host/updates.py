@@ -94,6 +94,9 @@ def compare(args, *, write_compare, fetch_image):
     more = getattr(args, "more", False)
     output = Path(args.out_dir).resolve() if args.out_dir else root / "more" if more else root
     summary = json.loads(manifest.read_text(encoding="utf-8"))
+    # The summary records the chat language; an omitted --lang must not
+    # fall back to English for a non-English conversation.
+    args.lang = getattr(args, "lang", None) or (summary.get("query") or {}).get("lang") or DEFAULT_LANG
     if more:
         summary["restaurants"] = summary.get("more_restaurants")
     reviews = _load_summaries(args.summaries)

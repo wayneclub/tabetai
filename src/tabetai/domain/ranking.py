@@ -250,7 +250,11 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     parts["availability"] = (1.0 if args.time and args.time in times else
                              0.4 if times else 0.5)
     svc = _meal_service(r, info)
-    parts["meal_match"] = (0.0 if svc in ("only_lunch", "only_dinner")
+    # No meal or time asked for: either service fits. Defaulting to lunch
+    # here scored every dinner-only bar 0 on this component.
+    meal_asked = getattr(args, "meal", None) or getattr(args, "time", None)
+    parts["meal_match"] = (1.0 if not meal_asked else
+                           0.0 if svc in ("only_lunch", "only_dinner")
                            and svc != "only_" + _query_meal(args) else
                            0.7 if svc == "unknown" else 1.0)
     # strict cuisine match from Tabelog genre tokens (primary genre):

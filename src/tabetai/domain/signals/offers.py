@@ -80,11 +80,6 @@ def _online_booking(info, r=None):
     return None
 
 
-def _no_booking_penalty(info, r=None):
-    """Penalty for no online booking: it must not be the top pick when the user
-    wants to book; unknown is not penalized."""
-    return 12 if _online_booking(info, r) is False else 0
-
 
 def _is_ayce(*texts):
     """Food AYCE only (食べ放題); drink-only 飲み放題 is not AYCE food."""

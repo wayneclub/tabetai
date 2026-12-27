@@ -9,7 +9,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.food_hours import at_visit
-from tabetai.domain.awards import held, labels
+from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.ranking import (
     SCORE_WEIGHTS,
@@ -84,7 +84,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     ranks_ten, combined_reply = candidates.ranks_ten, selection.combined_reply
     pool_all, regional_rows = candidates.pool_all, candidates.regional_rows
     for i, (
-        (r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos, nb_pen),
+        (r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos),
         (info, gallery_status, avail7),
     ) in enumerate(zip(emitted, prefetched), first_rank):
         reasons = []
@@ -98,6 +98,17 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         path = os.path.join(args.out_dir, f"recommend-card-{i}.html")
         online_booking = _online_booking(info, r)
         review = summaries.get(str(i)) or summaries.get(r["name"])
+        # Deeper review samples arrive after scoring; a competition title
+        # found only there still earns its bonus and honour here, once.
+        _texts = " ".join(str(x) for x in [
+            review,
+            *((rev.get("title"), rev.get("excerpt")) for rev in info.get("reviews_recent") or ()),
+        ] if x)
+        info["honours"] = with_text_honours(held(r, info), _texts)
+        if (not info.get("champion_counted")
+                and any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())):
+            score = round(score + 3.0, 1)  # flat bonus + awards component
+            info["champion_counted"] = True
         with preserve_labels(preserved if assist else ()), open(path, "w", encoding="utf-8") as f:
             f.write(render_card(i, r, info, course, args, reason, review, avail7))
         (summary["restaurants"] if i < first_rank + args.limit else summary["more_restaurants"]).append(
@@ -137,7 +148,6 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "enrich_failed": bool(info.get("_enrich_failed")),
                 "online_booking": _online_booking(info, r),
                 **({"walk_in_only": True} if walk_in_only(info) else {}),
-                "online_booking_penalty": nb_pen,
                 "quality_tags": _quality_tags(r),
                 "weighted_rating": None if r.get("reputation") else round(_bayes_rating(r, ctx["mean_rating"]), 3),
                 **({"reputation": r["reputation"]} if r.get("reputation") else {}),
@@ -155,6 +165,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 },
                 "score_weights": SCORE_WEIGHTS,
                 "awards": labels(held(r, info)),
+                "honours": held(r, info) or [],
                 "reason": reason,
                 "url": r["url"],
                 "booking_url": info.get("booking_url"),

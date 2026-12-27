@@ -17,6 +17,7 @@ from tabetai.localization.i18n import (
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import (
     _FIRE_SVG,
+    _MEDAL_SVG,
     _access_walk,
     _esc,
     _markup_summary,
@@ -349,6 +350,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
                       f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span>'
+                      + (f'<span class="badge-medal" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_esc(" · ".join(labels(held(r, info))))}" aria-label="{_esc(" · ".join(labels(held(r, info))))}">{_MEDAL_SVG}</span>' if labels(held(r, info)) else '')
                       + (f'<span class="badge-fire" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px" title="{_t(args, 'strong')}" aria-label="{_t(args, 'strong')}">{_FIRE_SVG}</span>' if 'strong' in _quality_tags(r) else '')
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">{_rating_badge}</span></span>'
                       + (f'<span class="qbadges"><span class="qbadge excellent">{_t(args, "excellent")}</span></span>' if 'excellent' in _quality_tags(r) else '')

@@ -423,9 +423,9 @@ def add_output(sub):
     cp.add_argument("--out-dir", help="compare-card output directory (default: beside the summary)")
     cp.add_argument(
         "--lang",
-        default=DEFAULT_LANG,
+        default=None,
         choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
-        help="card UI language; set from the user's chat language",
+        help="card UI language; defaults to the language recorded in the summary",
     )
 
     fv = sub.add_parser(

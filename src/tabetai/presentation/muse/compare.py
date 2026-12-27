@@ -36,21 +36,74 @@ def _cmp_reason(args, r):
     sep = "、" if _lang(args) in ("zh-TW", "ja") else ", "
     return sep.join(dict.fromkeys(b for b in bits if b)) or (r.get("reason") or _t(args, "closest"))
 
+# Pill system: one shape (24px, full radius, 12px/800, 1px border), identity
+# colour + a 13px line icon per kind. Order: honours, best, CP, feature,
+# caution, warning; at most four pills, warning always kept.
+_PILL_ICONS = {
+    "michelin": '<svg width="15" height="15" style="flex:0 0 auto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1.2 2.8 1.2 5.2 0 8-1.2-2.8-1.2-5.2 0-8zm7.8 3.2c-.4 3-1.6 5.1-3.9 6.8.4-3 1.6-5.1 3.9-6.8zM23 12c-2.8 1.2-5.2 1.2-8 0 2.8-1.2 5.2-1.2 8 0zm-3.2 7.8c-3-.4-5.1-1.6-6.8-3.9 3 .4 5.1 1.6 6.8 3.9zM12 23c-1.2-2.8-1.2-5.2 0-8 1.2 2.8 1.2 5.2 0 8zm-7.8-3.2c.4-3 1.6-5.1 3.9-6.8-.4 3-1.6 5.1-3.9 6.8zM1 12c2.8-1.2 5.2-1.2 8 0-2.8 1.2-5.2 1.2-8 0zm3.2-7.8c3 .4 5.1 1.6 6.8 3.9-3-.4-5.1-1.6-6.8-3.9z"/></svg>',
+    "trophy": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
+    "medal": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="5"/><path d="m9 10-2-7h4l1 4 1-4h4l-2 7"/></svg>',
+    "crown": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 18 2-9 5 4 2-7 2 7 5-4 2 9z"/></svg>',
+    "coin": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.5"/></svg>',
+    "view": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l5-7 4 5 3-4 6 6z"/><circle cx="17.5" cy="6.5" r="2"/></svg>',
+    "leaf": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15zm0 0c3-6 7-10 12-12"/></svg>',
+    "calendar_x": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></svg>',
+    "cash": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
+    "tag_price": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg>',
+    "pin": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    "chat": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',
+    "camera": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>',
+    "clock": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "hundred": '<svg width="14" height="14" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="m8.5 15-2 7 5.5-3 5.5 3-2-7"/></svg>', 
+}
+_PILL_VARIANTS = {
+    v: (f"var(--c-pill-{v}-bg)", f"var(--c-pill-{v}-fg)", f"var(--c-pill-{v}-bd, var(--c-pill-{v}-bg))")
+    for v in ("michelin", "michelin-soft", "bestbars", "champion", "gold", "silver",
+              "bronze", "hyakumeiten", "best", "view", "veg", "warn", "caution")
+}
+_PILL_VARIANTS["tag"] = ("var(--c-pill-tag-bg)", "var(--c-pill-tag-fg)", "var(--c-pill-tag-bd)")
+
+
+def _honour_pill(args, h, pill):
+    """One honour as a localized pill in its source's identity colour."""
+    kind, name = h.get("kind"), h.get("name")
+    if kind == "michelin":
+        stars = {"three_stars": " ★★★", "two_stars": " ★★", "one_star": " ★"}.get(name)
+        text = f"Michelin{stars}" if stars else (
+            "Bib Gourmand" if name == "bib_gourmand" else "Michelin Selected")
+        return pill(text, "michelin", "michelin")  # one Michelin style, stars in the text
+    if kind == "best_bars":
+        text = (_t(args, f"best_bars_{name}", rank=h["rank"]) if h.get("rank")
+                else h.get("label"))
+        return pill(text, "bestbars", "trophy")
+    if kind == "champion":
+        return pill(_t(args, f"champion_{name or 'competition'}"), "champion", "medal")
+    if kind == "tabelog_award":
+        return pill(f"Tabelog {str(name).title()}", name or "gold", "medal")
+    if kind == "hyakumeiten":
+        return pill(_t(args, "hyakumeiten", year=h.get("year") or ""), "hyakumeiten", "hundred")
+    return pill(h.get("label") or "", "gold", "medal")
+
 
 
 def _cmp_tags(args, r):
     """(localized text, is_caution) pairs, positive pills first and
     cautions/weaknesses last."""
+    # (localized text, is_caution, variant, icon)
     tags = []
-    if (r.get("view") or {}).get("has_view"): tags.append((_t(args, "view"), False))
-    if (r.get("vegetarian") or {}).get("has_vegetarian"): tags.append((_t(args, "vegetarian"), False))
+    if (r.get("view") or {}).get("has_view"): tags.append((_t(args, "view"), False, "view", "view"))
+    if (r.get("vegetarian") or {}).get("has_vegetarian"): tags.append((_t(args, "vegetarian"), False, "veg", "leaf"))
     _ay = r.get("ayce") or {}
-    if _ay.get("food") and _ay.get("drink"): tags.append((_t(args, "ayce_both"), False))
-    elif _ay.get("food") or r.get("all_you_can_eat"): tags.append((_t(args, "ayce_food"), False))
-    elif _ay.get("drink"): tags.append((_t(args, "ayce_drink"), False))
+    if _ay.get("food") and _ay.get("drink"): tags.append((_t(args, "ayce_both"), False, "tag", None))
+    elif _ay.get("food") or r.get("all_you_can_eat"): tags.append((_t(args, "ayce_food"), False, "tag", None))
+    elif _ay.get("drink"): tags.append((_t(args, "ayce_drink"), False, "tag", None))
     for pill in (r.get("pills") or []):
         t = _pill_text(args, pill)
-        if t not in [x for x, _ in tags]: tags.append((t, pill in WARN_PILLS))
+        if t not in [x[0] for x in tags]:
+            icon = ("camera" if "觀光客" in pill or "tourist" in pill.lower()
+                    else "cash" if "現金" in pill or "cash" in pill.lower()
+                    else "clock" if "限時" in pill or "時間" in pill else None)
+            tags.append((t, pill in WARN_PILLS, "caution" if pill in WARN_PILLS else "tag", icon))
     return [x for x in tags if not x[1]] + [x for x in tags if x[1]]
 
 
@@ -63,31 +116,50 @@ def _rec_tier(score):
     score band colors the number itself instead — deep green at the top,
     stepping down through green and warm amber to neutral gray."""
     if score is None: return "var(--c-muted)"
-    if score >= 85: return "var(--c-score-1)"
-    if score >= 75: return "var(--c-score-2)"
-    if score >= 65: return "var(--c-score-3)"
-    if score >= 55: return "var(--c-score-4)"
+    if score >= 90: return "var(--c-score-1)"
+    if score >= 80: return "var(--c-score-2)"
+    if score >= 70: return "var(--c-score-3)"
+    if score >= 60: return "var(--c-score-4)"
     return "var(--c-score-5)"
 
 
+def _display_score(score):
+    """Calibrate the internal composite for display (0-100).
+
+    The internal score centers several components on a neutral 0.5
+    (unknown recent reviews / distance / availability, percentile-based
+    rating quality), so shown places land around 35-80 and a good pick
+    reads like a failing grade. This monotonic mapping keeps the order
+    and relative gaps while putting typical shown places in a range
+    readers understand: internal 62 -> 86, 53 -> 78, 37 -> 66,
+    68 -> 90. Ranking itself still uses the internal score."""
+    return max(0, min(98, round(36 + 0.8 * float(score))))
+
+
 def _rec_degree(args, r):
-    """Recommendation degree: composite score (0-100) as a right-aligned
-    stacked metric (small muted label over a large tier-colored number,
-    no background/border/radius), shown where the price used to be.
-    Deliberately not a pill, so it cannot be confused with the tag pills
-    below. Missing score shows a muted dash."""
+    """Recommendation degree: calibrated composite score (out of 100) as
+    a right-aligned metric (small muted sparkle icon beside a large
+    tier-colored number on one row, no background/border/radius), shown where the
+    price used to be. The icon replaces the word label; the localized
+    label stays as its accessible name. Deliberately not a pill, so it
+    cannot be confused with the tag pills below. Missing score shows a
+    muted dash."""
     score = r.get("score")
     label = _t(args, "rec_degree")
     if score is None:
         num, tier_score = "-", None
     else:
-        tier_score = max(0, min(100, round(float(score))))
+        tier_score = _display_score(score)
         num = str(tier_score)
     fg = _rec_tier(tier_score)
-    return (f'<div style="display:flex;flex-direction:column;align-items:flex-end;'
+    icon = (f'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="2" stroke-linejoin="round" '
+            f'role="img" aria-label="{_esc(label)}"><title>{_esc(label)}</title>'
+            f'<path d="M11 3l1.7 4.8L17.5 9.5l-4.8 1.7L11 16l-1.7-4.8L4.5 9.5l4.8-1.7z"/>'
+            f'<path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>')
+    return (f'<div style="display:flex;flex-direction:row;align-items:center;gap:4px;'
             f'flex:0 0 auto;text-align:right;line-height:1.15;box-sizing:border-box">'
-            f'<span style="font-size:12px;font-weight:700;color:var(--c-muted);'
-            f'white-space:nowrap">{_esc(label)}</span>'
+            f'<span style="color:var(--c-muted);line-height:0">{icon}</span>'
             f'<span style="font-size:20px;font-weight:800;color:{fg};'
             f'white-space:nowrap">{num}</span></div>')
 
@@ -109,7 +181,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             top = max(v for v, _ in vals) if reverse else min(v for v, _ in vals)
             for v, r in vals:  # ties all get marked (e.g. two cheapest)
                 if v == top: best.setdefault(r["rank"], []).append(key)
-    mark("best_rating", lambda r: r.get("rating"))
+    # No best-rating mark: rank, rating and score already say it.
     mark("cheapest", lambda r: r.get("price_jpy"), reverse=False)
     mark("nearest", lambda r: r.get("distance_m"), reverse=False)
     mark("most_reviews", lambda r: r.get("reviews"))
@@ -126,22 +198,20 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                    if count else "")
         # All pills fully inline + flex-centered: class-only pills lose their
         # background/centering when widget CSS overrides them.
-        def pill(text, warn=False, outline=False, colors=None):
-            bg, fg, bd = colors or (
-                "var(--c-warn-bg)" if warn else ("transparent" if outline else "var(--c-soft)"),
-                "var(--c-warn)" if warn else "var(--c-ink)",
-                "var(--c-ink)" if outline else "var(--c-line)")
-            return (f'<span style="display:inline-flex;align-items:center;justify-content:center;'
-                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:22px;'
-                    f'padding:3px 9px;border-radius:999px;background:{bg};color:{fg};'
-                    f'border:1px solid {bd};font-size:12px;font-weight:800;line-height:1.2;'
-                    f'box-sizing:border-box">{_esc(text)}</span>')
+        def pill(text, variant="tag", icon=None, colors=None):
+            bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
+            return (f'<span style="display:inline-flex;align-items:center;gap:5px;justify-content:center;'
+                    f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;height:22px;'
+                    f'padding:0 9px;border-radius:999px;background:{bg};color:{fg};'
+                    f'border:1px solid {bd};font-size:11.5px;font-weight:800;line-height:1.2;'
+                    f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}{_esc(text)}</span>')
         # Keep it scannable: at most one best marker + one tag (+ warn pill).
         # CP/value lives in this pill row (not the meta line) as a word tier,
         # never a numeric score: price_value (0-1) maps to five bands on a
         # 0-100 scale — 80+ very high, 60-79 high, 40-59 medium,
         # 20-39 low, below 20 very low.
-        marks = "".join(pill(_t(args, k), outline=True)
+        _mark_icons = {"cheapest": "tag_price", "nearest": "pin", "most_reviews": "chat"}
+        marks = "".join(pill(_t(args, k), "best", _mark_icons.get(k, "crown"))
                         for k in [k for k in best.get(r["rank"], []) if k != "best_cp"][:1])
         cp_val = cp(r)
         cp_pill, cp_is_caution = "", False
@@ -162,14 +232,24 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                 "cp_low": ("var(--c-cp-l-bg)", "var(--c-cp-l-fg)", "var(--c-cp-l-bd)"),
                 "cp_very_low": ("var(--c-cp-vl-bg)", "var(--c-cp-vl-fg)", "var(--c-cp-vl-bd)"),
             }[cp_tier]
-            cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', colors=cp_colors)
-        warn = pill(_no_booking_text(args, r), warn=True) if r.get("online_booking") is False else ""
-        cmp_tags = [(t, w) for t, w in _cmp_tags(args, r) if t != _t(args, "no_online_booking")][:1]
-        # Pill order: positives first (best marker, good CP, positive tag),
-        # then drawbacks/cautions (low CP, caution tag, no-online-booking).
-        pros = marks + ("" if cp_is_caution else cp_pill) + "".join(pill(t) for t, w in cmp_tags if not w)
-        cons = (cp_pill if cp_is_caution else "") + "".join(pill(t, warn=True) for t, w in cmp_tags if w) + warn
-        tags = pros + cons
+            cp_pill = pill(f'{_t(args, "cp")} {_t(args, cp_tier)}', icon="coin", colors=cp_colors)
+        warn = pill(_no_booking_text(args, r), "warn", "calendar_x") if r.get("online_booking") is False else ""
+        cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
+        feature = [pill(t, v, ic) for t, w, v, ic in cmp_tags if not w][:1]
+        caution = [pill(t, v, ic) for t, w, v, ic in cmp_tags if w][:1]
+        honours = [_honour_pill(args, h, pill) for h in (r.get("honours") or [])[:2]]
+        if not honours:  # summaries written before structured honours
+            honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
+                       for a in (r.get("awards") or [])[:2]]
+        ordered = honours + ([marks] if marks else [])
+        if cp_pill and not cp_is_caution: ordered.append(cp_pill)
+        ordered += feature
+        if cp_pill and cp_is_caution: ordered.append(cp_pill)
+        ordered += caution
+        if warn: ordered.append(warn)
+        if len(ordered) > 4:  # warning always kept, middle trimmed
+            ordered = ordered[:3] + ordered[-1:]
+        tags = "".join(ordered)
         if r.get("regional_dish"):
             tags = pill(food_alternative_label(args, r)) + tags
         # left image fills the row height (align-self:stretch), no blank space below;

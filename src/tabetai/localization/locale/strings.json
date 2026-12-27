@@ -157,7 +157,13 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "減少人數",
-      "picker_people_plus": "增加人數"
+      "picker_people_plus": "增加人數",
+      "champion_world": "世界冠軍",
+      "champion_national": "全國冠軍",
+      "champion_competition": "大賽冠軍",
+      "hyakumeiten": "百名店 {year}",
+      "best_bars_asia": "Asia's 50 Best Bars #{rank}",
+      "best_bars_world": "World's 50 Best Bars #{rank}"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -316,7 +322,13 @@
       "picker_people_format": "{n} guests",
       "picker_people_one": "1 guest",
       "picker_people_minus": "Fewer people",
-      "picker_people_plus": "More people"
+      "picker_people_plus": "More people",
+      "champion_world": "World champion",
+      "champion_national": "National champion",
+      "champion_competition": "Competition champion",
+      "hyakumeiten": "Top 100 {year}",
+      "best_bars_asia": "Asia's 50 Best Bars #{rank}",
+      "best_bars_world": "World's 50 Best Bars #{rank}"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -475,7 +487,13 @@
       "picker_people_format": "{n}名",
       "picker_people_one": "1名",
       "picker_people_minus": "人数を減らす",
-      "picker_people_plus": "人数を増やす"
+      "picker_people_plus": "人数を増やす",
+      "champion_world": "世界チャンピオン",
+      "champion_national": "全国優勝",
+      "champion_competition": "大会優勝",
+      "hyakumeiten": "百名店 {year}",
+      "best_bars_asia": "Asia's 50 Best Bars #{rank}",
+      "best_bars_world": "World's 50 Best Bars #{rank}"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -634,7 +652,13 @@
       "picker_people_format": "{n}명",
       "picker_people_one": "1명",
       "picker_people_minus": "인원 줄이기",
-      "picker_people_plus": "인원 늘리기"
+      "picker_people_plus": "인원 늘리기",
+      "champion_world": "세계 챔피언",
+      "champion_national": "전국 우승",
+      "champion_competition": "대회 우승",
+      "hyakumeiten": "백명점 {year}",
+      "best_bars_asia": "Asia's 50 Best Bars #{rank}",
+      "best_bars_world": "World's 50 Best Bars #{rank}"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -793,7 +817,13 @@
       "picker_people_format": "{n} 位",
       "picker_people_one": "1 位",
       "picker_people_minus": "减少人数",
-      "picker_people_plus": "增加人数"
+      "picker_people_plus": "增加人数",
+      "champion_world": "世界冠军",
+      "champion_national": "全国冠军",
+      "champion_competition": "大赛冠军",
+      "hyakumeiten": "百名店 {year}",
+      "best_bars_asia": "Asia's 50 Best Bars #{rank}",
+      "best_bars_world": "World's 50 Best Bars #{rank}"
     }
   },
   "WEEKDAYS": {

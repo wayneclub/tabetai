@@ -72,3 +72,80 @@ def points(honours):
 def implied_quality(honours):
     """The quality an award implies when a place has no rating, or None."""
     return _STANDS_FOR[max((h["level"] for h in honours or ()), default=0)]
+
+
+# A competition title the place itself holds (a champion cocktail, a
+# world-champion bartender, a grand-prix dish) is an honour too, even
+# though no platform badges it. It is read from the shop's own page and
+# reviews, so the patterns require a competition context, not a bare
+# mention of winning.
+import re as _re
+
+_CHAMPION = (
+    ("世界冠軍", _re.compile(
+        r"世界(大賽|大会|比賽|競賽|コンテスト|チャンピオン|冠軍|冠军|優勝|一|第一)|世界[^。]{0,14}(大賽|大会|コンテスト)[^。]{0,14}(奪冠|冠軍|優勝)"
+        r"|world champion|world'?s best (cocktail|bartender|chef)", _re.I)),
+    ("全國冠軍", _re.compile(
+        r"(全國|全国|日本)(調酒師|バーテンダー|大賽|大会|比賽|競賽|コンテスト)?[^。]{0,16}(總冠軍|冠軍|冠军|優勝|一|第一|奪冠)"
+        r"|national champion", _re.I)),
+    ("大賽冠軍", _re.compile(
+        r"(総合優勝|總冠軍|グランプリ|最優秀賞|金賞|championship winner|grand prix)"
+        r"|(大賽冠軍|比賽冠軍|奪冠)[^。]{0,16}(調酒|カクテル|料理|シェフ|バーテンダー|cocktail|chef|bartender)"
+        r"|(調酒|カクテル|バーテンダー|シェフ|料理)[^。]{0,24}(総合優勝|總冠軍|冠軍|冠军|優勝|グランプリ|最優秀|奪冠)",
+        _re.I)),
+)
+
+
+def champion(text):
+    """The competition honour named in `text`, or None."""
+    if not text:
+        return None
+    for label, pattern in _CHAMPION:
+        if pattern.search(text):
+            scope = {"世界冠軍": "world", "全國冠軍": "national"}.get(label, "competition")
+            return {"kind": "champion", "name": scope, "year": None, "level": 3, "label": label}
+    return None
+
+
+def with_champion(honours, text):
+    """`honours` plus a competition title found in `text`, if any."""
+    found = champion(text)
+    if not found:
+        return honours
+    rest = [h for h in honours or () if h["kind"] != "champion"]
+    return _ordered(rest + [found])
+
+
+_BEST_BARS = _re.compile(
+    r"(Asia'?s|World'?s|アジア|世界|亞洲|亚洲)[^。]{0,14}(?:50\s*Best\s*Bars?|ベストバー\s*50|50\s*ベストバー)"
+    r"(?:[^。#]{0,20}?(?:#|第|No\.?\s*)\s*(\d{1,2})\s*(?:名|位)?)?"
+    r"|50\s*Best\s*Bars?[^。]{0,16}(Asia|World|アジア|亞洲)"
+    r"(?:[^。#]{0,16}?(?:#|第|No\.?\s*)\s*(\d{1,2})\s*(?:名|位)?)?",
+    _re.I)
+
+
+def best_bars(text):
+    """A World's / Asia's 50 Best Bars ranking named in `text`, or None."""
+    if not text:
+        return None
+    m = _BEST_BARS.search(text)
+    if not m:
+        return None
+    scope_word = (m.group(1) or m.group(3) or "").lower()
+    scope = "asia" if scope_word.startswith(("asia", "アジア", "亞", "亚")) else "world"
+    rank = m.group(2) or m.group(4)
+    label = ("Asia's 50 Best Bars" if scope == "asia" else "World's 50 Best Bars")
+    if rank:
+        label += f" #{rank}"
+    return {"kind": "best_bars", "name": scope, "rank": int(rank) if rank else None,
+            "year": None, "level": 4 if scope == "world" else 3, "label": label}
+
+
+def with_text_honours(honours, text):
+    """`honours` plus competition / 50 Best titles found in `text`."""
+    out = with_champion(honours, text)
+    found = best_bars(text)
+    if found:
+        rest = [h for h in out or () if h["kind"] != "best_bars"]
+        out = _ordered(rest + [found])
+    return out

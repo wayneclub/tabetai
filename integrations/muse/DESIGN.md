@@ -104,10 +104,27 @@ In this order:
 - Title and up to five rows. No date line, banner or note at the bottom.
 - The pick has a green outline and pale background, nothing else.
 - Photo fills the row height. Rank is a tab in its corner, radius `0 0 8px 0`.
-- Score is a number with a small label, without a pill, so it is not mistaken for a tag.
-  Colors: 85+, 75+, 65+, 55+ and lower use `--c-score-1` to `--c-score-5`. Missing is a muted dash.
+- Score is a small sparkle icon and the number on one row, without a pill, so it is not mistaken for a tag.
+  The icon replaces the word label (the localized label remains its accessible name).
+  Out of 100, with no `/100` suffix: a 100-point scale needs no denominator.
+  It is the internal composite calibrated for display (`36 + 0.8 × internal`, capped at 98):
+  neutral-0.5 components center the internal score near 35–80, which read like a failing grade.
+  Calibration is monotonic and display-only; ranking uses the internal score.
+  Colors by decade: 90–100, 80–89, 70–79, 60–69 and under 60 use `--c-score-1` to `--c-score-5`,
+  one hue per decade (emerald, cyan-blue, amber, orange, red), darkened on light and brightened
+  on dark so tiers never differ by shade alone. Missing is a muted dash.
 - One meta line: rating, reviews, walk. Prices stay on the recommendation cards.
-- Pills in order: best marker (one), value, tag (one), then cautions and "No online booking".
+- Pill system: one shape for every pill (24px high, full radius, 12px/800, 1px border,
+  13px line icon), identity colour per kind, labels localized to the chat language.
+  Order: honours (at most two), best marker (one), value, feature (one), cautions,
+  "No online booking"; at most four pills, the warning always kept.
+  Honours keep their source's identity: Michelin one solid red style with the star-flower
+  mark (stars in the text), World's/Asia's 50 Best Bars black-gold with a trophy,
+  competition champion solid gold with a medal, Tabelog Award metallic gold/silver/bronze
+  gradients, 百名店 solid Tabelog orange with a rosette. A champion or 50 Best title found
+  in the shop page or reviews also adds to the score; no-online-booking never deducts.
+  Features that can decide a visit (view, vegetarian) get their own colour and icon,
+  never the neutral tag grey. Best marker is ink-filled with a crown; value carries a coin.
 - Value is a word, from `price_value`: 80+ 極高, 60+ 高, 40+ 中, 20+ 低, lower 極低. Each has its own `--c-cp-*` colors.
 - The reason wraps in full. It does not repeat "No online booking" or mention cash.
 
