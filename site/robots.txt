@@ -1,0 +1,5 @@
+# All public pages are crawlable, including by AI search bots.
+User-agent: *
+Allow: /
+
+Sitemap: https://tabetai.wayneclub.com/sitemap.xml
