@@ -7,6 +7,7 @@ Anyone who already has tabetai data (favorites, bookings, waitlist or
 preferences) is an existing user and never sees the guide.
 """
 
+import base64
 import json
 import os
 from datetime import datetime, timezone
@@ -98,6 +99,31 @@ def _mark(path):
     os.replace(tmp, path)
 
 
+def _gif(state_path):
+    """Decode the bundled Tabi GIF beside the state file; return its path.
+
+    The repo stores it base64 (text) so every install carries it; the host
+    attaches the decoded file inline with the greeting.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = []
+    for _ in range(5):
+        candidates.append(os.path.join(here, "assets", "tabi", "tabi-inline-chat.gif.b64"))
+        candidates.append(os.path.join(
+            here, "integrations", "muse", "assets", "tabi", "tabi-inline-chat.gif.b64"))
+        here = os.path.dirname(here)
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            out = os.path.join(os.path.dirname(os.path.abspath(state_path)),
+                               "tabetai-tabi-inline-chat.gif")
+            with open(candidate, encoding="utf-8") as f:
+                data = base64.b64decode(f.read())
+            with open(out, "wb") as f:
+                f.write(data)
+            return out
+    return None
+
+
 def onboarding(args):
     """check: should the guide show, with its copy. seen: mark it done."""
     path = args.file or DEFAULT_FILE
@@ -113,4 +139,5 @@ def onboarding(args):
         "lang": args.lang if args.lang in COPY else "zh-TW",
         "greeting": copy["greeting"],
         "options": [{"intent": intent, "label": label} for intent, label in copy["options"]],
+        "gif": _gif(path),
     }
