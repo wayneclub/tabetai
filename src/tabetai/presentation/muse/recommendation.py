@@ -99,23 +99,22 @@ _PLATFORM_STYLE = {
 }
 
 def _platform_badges(r, provider_names):
-    """Other-platform links as brand-colour logo badges, not text links."""
+    """Other-platform links as pure icon buttons (official logo, no text)."""
     out = []
     for x in r.get("also_on") or []:
-        name, bg, fg, icon = _PLATFORM_STYLE.get(
-            x["provider"], (provider_names.get(x["provider"], x["provider"]),
-                            "var(--c-soft)", "var(--c-ink)", ""))
+        name, icon = _PLATFORM_STYLE.get(
+            x["provider"], (provider_names.get(x["provider"], x["provider"]), ""))[:1] + _PLATFORM_STYLE.get(x["provider"], (None,None,None,""))[3:]
         rating = f' ★{x["rating"]}' if x.get("rating") else ""
         out.append(
             f'<a href="{_esc(x["url"])}" target="_blank" rel="noopener" '
-            f'style="display:inline-flex;align-items:center;gap:4px;height:22px;'
-            f'padding:0 10px;border-radius:6px;background:{bg};color:{fg};'
-            f'font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap">'
-            f'{(f"<span style=\"display:inline-block;width:14px;height:14px;border-radius:3px;background-image:url({icon});background-size:contain;background-repeat:no-repeat\"></span>" if icon else "")}'
-            f'{_esc(name)}{_esc(rating)}</a>')
-    return ('<span style="display:inline-flex;flex-wrap:wrap;gap:6px">'
+            f'title="{_esc(name)}{_esc(rating)}" aria-label="{_esc(name)}{_esc(rating)}" '
+            f'style="display:inline-flex;align-items:center;justify-content:center;'
+            f'width:40px;height:40px;flex:0 0 auto;border-radius:10px;text-decoration:none">'
+            f'<span style="display:block;width:24px;height:24px;'
+            f'background-image:url({icon});background-size:contain;'
+            f'background-repeat:no-repeat;background-position:center"></span></a>')
+    return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
             + "".join(out) + "</span>") if out else ""
-
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
