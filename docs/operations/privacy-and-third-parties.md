@@ -28,7 +28,11 @@ Third parties:
   Resty (EPARK), Toreta or a platform. They see the shop, the date, the party size and an ordinary page visit, but no name or
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
-- Google Maps links send the restaurant to Google only when the user taps them.
+- Google Maps links tell Google who opens them only when the user taps them.
+- `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
+  without cookies. Google sees the restaurant's name, address or phone, its coordinates and an ordinary request, but
+  nothing about the user or the visit. `TABETAI_GOOGLE=0` turns this off for `recommend`. Review writers' names and
+  photos are never kept.
 - `favorite maps-save` runs in the user's signed-in Google Maps tab, once the user names a list. It sends
   the name, address and phone of the chosen favorites to Google, and saves only after a yes. Session values stay in that tab.
 - Muse handles personal calendars. Tabetai creates no events and stores no device calendar identifiers in new records.

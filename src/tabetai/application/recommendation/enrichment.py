@@ -234,6 +234,10 @@ def enrich(run: Run, candidates: Candidates):
 
         A shop page can take longer than the short wait at the end. A list that has
         not arrived yet could still hold a match, so then the search waits for the end."""
+        found = list(found)
+        if run.google and not chosen:
+            for r, info in found[: args.limit if combined else plan.output_count]:
+                run.google.start(r, info)
         if not run.others or chosen or "late" in run.others.report().values():
             return
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: plan.output_count]:
@@ -443,6 +447,7 @@ def enrich(run: Run, candidates: Candidates):
             args,
             _lang(args),
             mentions=mentions,
+            google=run.google,
             **({"listed": unread, "load": load_choices} if ranks_ten else {}),
         )
         kept = {item[0]["url"] for item in enriched}

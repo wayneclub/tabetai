@@ -214,7 +214,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 f'{"".join(_feat_pill(t) for t in items)}</div>') if items else ""
     pills_html = _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _pros) + _row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2"/><circle cx="9" cy="10" r=".5" fill="var(--c-muted)"/><circle cx="15" cy="10" r=".5" fill="var(--c-muted)"/></svg>', _cons)
     revsum_html = ""
-    if revs or pills_html or review_summary:
+    google = info.get("google") or {}
+    if revs or pills_html or review_summary or google.get("highlights"):
         # No placeholder text on a card: without an agent summary the block
         # shows pills/excerpts only; with nothing at all it is omitted.
         body = _strip_no_online(review_summary) if _online_booking_val is False else review_summary
@@ -227,6 +228,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             + (f'<span class="revitem-t">{_esc(translate_title_cached(x.get("title"), _lang(args)))}</span>' if x.get("title") else "")
             + f'</div><div class="revitem-b">{_esc(_translate_text(x.get("excerpt") or "", _lang(args)))}</div></div>'
             for x in (info.get("reviews_recent") or [])[:3] if (x.get("excerpt") or x.get("title")))
+        _items += "".join(
+            '<div class="revitem"><div class="revitem-h"><span class="revitem-r">'
+            + (f'★ {_esc(x["rating"])}' if x.get("rating") else "") + '</span><span class="revitem-t">Google Maps</span></div>'
+            + f'<div class="revitem-b">{_esc(_translate_text(x["excerpt"], _lang(args)))}</div></div>'
+            for x in (google.get("highlights") or [])[:2])
         revsum_html = (f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0"><div class="revsum-t">{_t(args, "revsum")}</div>'
             f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>")
@@ -368,6 +374,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                    + _stat(_t(args, "stat_heat"), heat_score(r))
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
                    + (rating_note(args, rated) if rated else ""))  # without any, the badge says so
+    if google.get("rating"):
+        # Its own line: Google's scale is not the one in the strip above.
+        _count = f' · {_esc(_t(args, "stat_reviews"))} {google["reviews"]:,}' if google.get("reviews") else ""
+        _stats_html += (f'<div class="meta" style="margin-top:6px"><a href="{_esc(google["url"])}" style="color:inherit" target="_blank" rel="noopener">'
+                        f'Google Maps ★{google["rating"]:.1f}{_count}</a></div>')
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

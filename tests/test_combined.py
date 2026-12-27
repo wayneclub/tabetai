@@ -1,6 +1,7 @@
 """Several providers, one list: each restaurant once, and Tabelog's speed kept."""
 from pathlib import Path
 import json
+import os
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -21,6 +22,8 @@ from tabetai.domain.venue import same_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import tabelog
+
+os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 HERE = {"lat": 35.7000, "lng": 139.7700}
 NEAR = {"lat": 35.7002, "lng": 139.7701}       # about 25 m

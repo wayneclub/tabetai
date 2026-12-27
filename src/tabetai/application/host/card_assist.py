@@ -117,6 +117,9 @@ BY_WISH = (
     "selection: `count` ids, best first. `wish` is what else the user said. Read what they mean by it, then weigh it "
     "against the list order: names, labels, prices, awards and reviews show who suits it. A lower place that suits it "
     "goes before a higher one that does not. If nothing shows it, choose the likeliest, and claim only what is shown. ")
+TASK_GOOGLE = (
+    " `google` is what Google Maps guests say, on its own scale. Never compare its score with `rating` or average them. "
+    "Its few `lines` are picked by Google, not a sample: use them as one more voice. A missing `google` says nothing about a place.")
 MENTIONS = 12  # places whose review lists are read for the words of a wish
 MENTIONS_S = 4.0
 TASK_SAID = (
@@ -249,7 +252,7 @@ def known_text(texts, request, items, first_rank=1):
                              for key, (_, source) in request["translations"].items()}}
 
 
-def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(), load=None, mentions=None):
+def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(), load=None, mentions=None, google=None):
     """Map one decision and text response to the renderer's rank-based input.
 
     With `load`, the host also ranks the unread `listed` rows and names up to
@@ -282,6 +285,10 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 candidate["facts"] = stated
             if "basis" in samples:
                 candidate["reviews_basis"] = samples["basis"]
+            if found := google and google.of(item[0]["url"]):
+                lines = [[x["rating"], x["excerpt"]] for x in found.get("highlights", ())]
+                candidate["google"] = {**{k: found[k] for k in ("rating", "reviews", "about") if k in found},
+                                       **({"lines": lines} if lines else {})}
             sources = dict.fromkeys((s or "").strip() for s, _ in visible_items([item]))
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         if mentions:
@@ -311,6 +318,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             hint += TASK_SAID
         if any("facts" in candidate for candidate in batch["candidates"]):
             hint += TASK_FACTS
+        if any("google" in candidate for candidate in batch["candidates"]):
+            hint += TASK_GOOGLE
         exchange.publish("decision", {"task": task + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},

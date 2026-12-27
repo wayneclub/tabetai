@@ -1,6 +1,7 @@
 """A dish the user names becomes a cuisine, a Japanese search word and evidence."""
 import io
 import json
+import os
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -26,6 +27,8 @@ from tabetai.storage import food_catalog
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import sync_food_names  # noqa: E402
+
+os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 
 class SettleTest(TestCase):

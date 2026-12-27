@@ -1,10 +1,31 @@
 # Google Maps favorites
 
+## Default: a link
+
+`favorite maps` prints official [shortlist links](https://developers.google.com/maps/documentation/urls/get-started#create-a-shortlist).
+The user opens one in Google Maps, presses Save and picks a list. We need no sign-in, browser or cookie.
+
+- Google allows 20 places in a link, so more favorites give more links. Each needs its own Save.
+- A link needs place ids. `recommend` and `favorite add` store them in the favorite's `google` field,
+  and `favorite maps` looks up the missing ones.
+- A favorite without a proven match is never put in a link. It is listed under `unsure` with choices
+  (`--pick INDEX=PLACE_ID`), `not_found`, or `failed` when Google could not be read.
+- Only the user sees whether the places were saved, so the program never claims it.
+
+### Where the ids come from
+
+`providers/google_places.py` calls `/search?tbm=map` and reads each place record by position: 10 feature id,
+11 name, 9 coordinates, 39 address, 178 phone, 4 rating and review count, 32 description, 78 place id.
+`/maps/preview/place` adds 31, the review lines. A place id is the feature id's two numbers in
+base64. The program computes it and drops a place whose own id differs, since the positions have then moved.
+
+## Advanced: save it for the user
+
 `favorite maps-save --list NAME` saves local favorites into one existing Google
-Maps list. The program decides everything that can be decided by code. The host
+Maps list, when the user asks for that. The program decides everything that can be decided by code. The host
 runs two scripts in the user's signed-in Maps tab and asks one question.
 
-## Flow
+### Flow
 
 1. **Check** (reads only). The script finds the list by name, reads its count and
    searches Maps for each favorite. The program then matches the candidates with
@@ -20,7 +41,7 @@ runs two scripts in the user's signed-in Maps tab and asks one question.
 `application/workspace/maps_save.py` runs the steps and `domain/maps_save.py`
 holds matching and the report.
 
-## Why it is built this way
+### Why it is built this way
 
 - **No first save by hand.** The page the user is signed in to already holds the
   session id and action tokens that a save needs. The script reads them, uses them
@@ -42,6 +63,8 @@ learned from [miros/dotfiles](https://github.com/miros/dotfiles),
 
 ## Verified
 
+- 2026-12-27, real Google, signed out: `favorite maps` found three Tokyo favorites in 2.6 s. The link
+  opened those places on the desktop and phone pages, with a Save button on the phone page.
 - 2026-12-27, real Google, signed out, phone page: the desktop page state is
   readable, sign-out is recognised, and three Tokyo favorites were found in 2.7 s
   and matched, including a shop with sister shops at the same address.
@@ -51,6 +74,8 @@ learned from [miros/dotfiles](https://github.com/miros/dotfiles),
   Google: refusals, a moved token, late reads, a human check, wrong list names.
 
 ## Not verified
+
+The shortlist link inside the Google Maps app, and the list after pressing Save there.
 
 On a real signed-in account: reading the lists, `createitem` for several places,
 reading the list back, opening it on a phone, and running the scripts in Muse's

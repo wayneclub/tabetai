@@ -122,6 +122,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "rating": r.get("rating"),
                 "reviews": r.get("reviews"),
                 **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
+                **({"google": info["google"]} if info.get("google") else {}),
                 "price_jpy": price,
                 "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
                 "smoking": smoking_status(info, r),

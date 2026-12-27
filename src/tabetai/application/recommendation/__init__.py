@@ -27,6 +27,7 @@ def recommend(
     chosen=None,
     first_rank=1,
     others=None,
+    google=None,
 ):
     """Fixed pipeline: search -> rating and review filters (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
@@ -36,7 +37,8 @@ def recommend(
     `chosen` continues an earlier run: those rows, in that order, become the
     cards from `first_rank` on. The searches then come from the cache.
 
-    `others` is a combined search: more places for a short list, and their booking pages."""
+    `others` is a combined search: more places for a short list, and their booking pages.
+    `google` adds what Google Maps says about the cards."""
     _t0 = time.monotonic()
     if (args.area or "").strip().casefold() in {"富士山", "富士山口", "mt fuji", "mt. fuji", "mount fuji"}:
         raise ValueError(
@@ -56,6 +58,7 @@ def recommend(
             selector=selector,
             assist=assist,
             others=others,
+            google=google,
             prepare_photos=prepare_photos,
         )
         candidates = discover(run)
@@ -64,3 +67,5 @@ def recommend(
         return publish(run, candidates, selection, cards, render_card, write_compare)
     finally:
         background.shutdown(wait=False, cancel_futures=True)
+        if google:
+            google.stop()

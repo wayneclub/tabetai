@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -114,6 +115,16 @@ def _run_recommend(options):
         )
         catalog = Routed(catalog, catalogs, others)
     exchange = Exchange(directory) if directory else None
+
+    def google():
+        """A fresh lookup for each batch. Its worker threads end with the batch."""
+        if os.environ.get("TABETAI_GOOGLE") == "0":
+            return None
+        from tabetai.application.integration.google_facts import GoogleFacts
+        from tabetai.providers import google_places
+
+        return GoogleFacts(google_places.search, google_places.highlights)
+
     assist = exchange if options.muse_assist else None
 
     def select_batch(batch):
@@ -165,6 +176,7 @@ def _run_recommend(options):
                 selector=selector,
                 catalog=catalog,
                 others=others,
+                google=google(),
                 render_card=render_card,
                 write_compare=write_compare,
             )
@@ -186,6 +198,7 @@ def _run_recommend(options):
                     assist=exchange,
                     catalog=catalog,
                     others=others,
+                    google=google(),
                     render_card=render_card,
                     write_compare=write_compare,
                     prepare_photos=prefetch,

@@ -49,7 +49,7 @@ _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
 # After a pause these hosts take two requests together. The average rate stays the same.
-_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com"}
+_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com"}
 _MAX_BODY = 8 * 1024 * 1024
 
 

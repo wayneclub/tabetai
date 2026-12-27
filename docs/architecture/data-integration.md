@@ -123,6 +123,20 @@ TableCheck centers a public lookup on the chosen coordinates. Ikyu tries
 at most two names through suggestions without an area prefix. Hot Pepper
 uses its district search. A district-only listing reads one page.
 
+## Google Maps ratings
+
+`providers/google_places.py` reads the public answers behind the Maps page over plain HTTP, without a
+browser, key or sign-in. `application/integration/google_facts.py` starts a lookup once a leading
+place's page is read, and `domain/google_place.py` accepts only a proven match. An unsure or late one leaves its line out.
+
+- The record's `google` field holds `place_id`, `url`, `rating`, `reviews`, and sometimes `about` and `highlights`.
+- It is shown under its own name and scale. It never enters the ranking, the platform rating or the review sample.
+- `highlights` are the up to three lines Google puts on a place, not a sample. The full review
+  list answers signed-out clients with HTTP 403, and that refusal is respected.
+- The cards wait at most 2 s for it. A 401, 403 or 429 pauses all Google lookups.
+- These addresses are not a published API. Google may limit them, change them or object to
+  automated reads. A changed answer gives no place, never a guess.
+
 ## Optional Google Maps fallback
 
 For an interactive comparison, enable the existing Chrome permission.
@@ -135,7 +149,7 @@ TABETAI_ALLOW_CHROME=1 python3 tools/tabetai_cli.py booking-check \
 Set `TABETAI_MAPS_FALLBACK=0` to retain Chrome for other providers while
 skipping Maps. The CLI injects the lookup only for `booking-check --also all`.
 Recommendation, pagination, single-seller checks and background waitlist checks
-never start Maps. A successful primary check and a clean `not_found` from
+never start this browser lookup. A successful primary check and a clean `not_found` from
 every secondary seller are required. Any direct match, provider error or
 refusal skips the extra lookup.
 

@@ -5,7 +5,7 @@ Pure code. The signed-in tab only searches, saves and reads the list back.
 import unicodedata
 
 from tabetai.domain.favorites import _area, _geo
-from tabetai.domain.venue import proven_by_contact, same_phone, same_place
+from tabetai.domain.google_place import match_place
 
 WANT_TO_GO = ("想去的地點", "想去的地方", "Want to go", "行ってみたい", "가고 싶은 장소")
 STARRED = ("已加星號的地點", "已加星标的地点", "Starred places", "スター付きの場所", "별표 표시된 장소")
@@ -61,17 +61,7 @@ def search_plan(index, favorite):
 
 
 def match(favorite, candidates):
-    """("found", [one]), ("unsure", [several]) or ("not_found", [])."""
-    row = target(favorite)
-    rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]}} for c in candidates]
-    proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)]
-    if len(proven) > 1:
-        # Sister shops share a door. Only the phone tells them apart.
-        proven = [c for c in proven if same_phone(row["telephone"], c.get("telephone"))] or proven
-    if len(proven) == 1:
-        return "found", proven
-    possible = proven or [c for c, r in zip(candidates, rows) if same_place(row, r) is not False]
-    return ("unsure", possible[:3]) if possible else ("not_found", [])
+    return match_place(target(favorite), candidates)
 
 
 def report(result):

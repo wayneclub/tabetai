@@ -2,10 +2,12 @@
 
 import json
 import os
+from operator import itemgetter
 
-from tabetai.domain.favorites import kml, maps_list_links, nearby, share_payload, taste_profile
+from tabetai.domain.favorites import kml, nearby, share_payload, taste_profile
 from tabetai.storage.workspace import data_file, load_json, save_json
 
+from .maps_links import choices_of, known_id, look_up, maps_links, remember
 from .maps_save import maps_save
 from .selection import _remove_unique
 
@@ -16,10 +18,23 @@ def _fav_load(path):
     return load_json(path, {"favorites": []})
 
 
-def favorite(args, *, render_favorites):
+def _keep_google(path, found):
+    """Add the ids to the file as it is now. Another command may have changed it during the lookup."""
+    key = itemgetter("url", "name")
+    ids = {key({"url": None, **x}): x["google"] for x in found if known_id(x)}
+    data = _fav_load(path)
+    changed = [(x, new) for x in data["favorites"]
+               if (new := ids.get(key({"url": None, **x}))) and x.get("google") != new]
+    for x, new in changed:
+        x["google"] = new
+    if changed:
+        save_json(path, data)
+
+
+def favorite(args, *, render_favorites, find_google=None):
     """Favorites: add by rank from a recommend summary; list; remove by name or
     index; compare builds a fixed-template comparison card HTML + compact JSON.
-    Data lives only in the user's workspace."""
+    Data lives only in the user's workspace. `find_google` searches Google Maps for a place."""
     path = args.file or FAV_DEFAULT
     data = _fav_load(path)
     favs = data["favorites"]
@@ -41,8 +56,17 @@ def favorite(args, *, render_favorites):
         entry = dict(r)  # shared restaurant-record schema, stored whole, never rewritten
         entry["query"] = summary.get("query")
         favs[:] = [x for x in favs if x.get("url") != entry["url"]] + [entry]
-        save_json(path, data)
-        return {"added": entry["name"], "count": len(favs), "file": path}
+        save_json(path, data)  # before the lookup, so a slow Google never loses it
+        out = {"added": entry["name"], "count": len(favs), "file": path}
+        if known_id(entry):
+            return {**out, "google_maps": "found"}
+        if not find_google:
+            return out
+        state, found = look_up(entry, find_google)
+        if state == "found":
+            remember(entry, found[0])
+            _keep_google(path, [entry])
+        return {**out, "google_maps": state, **({"index": len(favs), "choices": choices_of(found)} if state == "unsure" else {})}
     if args.fav_cmd == "list":
         return {
             "count": len(favs),
@@ -84,7 +108,9 @@ def favorite(args, *, render_favorites):
     if args.fav_cmd == "share":
         return {"count": len(favs), "favorites": share_payload(favs)}
     if args.fav_cmd == "maps":
-        return {"count": len(favs), "links": maps_list_links(favs)}
+        out = maps_links(args, favs, find_google)
+        _keep_google(path, favs)
+        return out
     if args.fav_cmd == "maps-save":
         return maps_save(args, favs)
     if args.fav_cmd == "export-kml":

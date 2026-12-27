@@ -1,5 +1,6 @@
 """Characterization tests for the existing Muse entry points. No live requests."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,8 @@ from tabetai.application.search import availability
 from tabetai.providers.adapters import tabelog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
+
+os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 
 def run_cli(*args):

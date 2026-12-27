@@ -3,6 +3,7 @@ from argparse import Namespace
 from contextlib import redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -21,6 +22,8 @@ from tabetai.localization.i18n import I18N
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.options import pick_options
 from tabetai.providers.adapters import tabelog
+
+os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 ROOT = Path(__file__).resolve().parents[1]
 

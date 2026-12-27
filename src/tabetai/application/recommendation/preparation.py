@@ -39,6 +39,9 @@ from .enrichment import Selection
 from .plan import Run
 
 
+GOOGLE_S = 2.0  # for Google's ratings and review lines, which started long before the cards
+
+
 @dataclass
 class Cards:
     emitted: list
@@ -125,6 +128,9 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             or background.submit(others.matches, r, info, args.locale, courses=later)
             for r, info, *_ in emitted
         }
+    if run.google:
+        for r, info, *_ in emitted:
+            run.google.start(r, info)
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         emitted = list(ex.map(_finish_menus, emitted))
@@ -259,6 +265,12 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         )
     if selector:
         summary["timings_s"]["host_selection"] = round(selection_time, 3)
+    if run.google:
+        run.google.settle([row["url"] for row, *_ in emitted], GOOGLE_S)
+        for idx, (row, *_) in enumerate(emitted):
+            if found := run.google.of(row["url"]):
+                info, *rest = prefetched[idx]
+                prefetched[idx] = ({**info, "google": found}, *rest)
     if others:
         if links and not later:
             wait(links.values(), timeout=0.3)

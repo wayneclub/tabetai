@@ -214,11 +214,10 @@ gets branches with seats first.
 
 ## Favorites list
 
-Google Maps list: run `favorite maps` for the deterministic save plan, then
-in the signed-in built-in browser save the batch over Maps' own HTTP
-endpoint (recipe in `references/booking.md`, Favorites). Confirm the list
-name first; verify in the list and report how many were saved. Never export
-or persist the user's Google session/cookies to do this outside the browser.
+Google Maps list: run `favorite maps` and follow its `task`. It gives official
+links that open the favorites in Google Maps, where the user presses Save (儲存)
+and picks a list. No sign-in on our side. `favorite maps-save` through a
+signed-in tab is only for a user who asks for it (`references/booking.md`, Favorites).
 
 Taste/nearby are code, not host judgement: `favorite profile` (only with
 consent) and `favorite nearby --lat <lat> --lng <lng>` with device

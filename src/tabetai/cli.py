@@ -109,7 +109,8 @@ def main(argv=None):
     def _favorite(options):
         from tabetai.application.workspace import favorite
         from tabetai.presentation.muse.favorites import render_favorites
-        return favorite(options, render_favorites=render_favorites)
+        from tabetai.providers.google_places import search
+        return favorite(options, render_favorites=render_favorites, find_google=search)
 
     def _waitlist(options):
         from tabetai.application.integration.booking_compare import compare_booking

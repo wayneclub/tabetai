@@ -146,3 +146,4 @@ class Run:
     assist: object | None
     others: object | None
     prepare_photos: Callable | None
+    google: object | None = None

@@ -76,7 +76,8 @@ In this order:
    reviews. Rating top right. "Excellent" bottom left from 3.8. Without a photo, the rating moves to the meta line.
 2. **Name** with the favorite heart on the right.
 3. **Meta**: station, walking icon with minutes (80m a minute, red over 20), reviews rounded
-   down to hundreds with "+". A budget goes here when there is no menu item.
+   down to hundreds with "+". A budget goes here when there is no menu item. Google's rating and
+   review count have a line of their own under the figures, linked to Google Maps.
 4. **Summary** (摘要 / Summary / 要約 / 요약): one or two sentences, then pills with
    strengths first and cautions last. Tap to open the original excerpts; Japanese ones stay as written. A strength
    has the yellow marker, a weakness is red.

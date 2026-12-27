@@ -120,10 +120,6 @@ def maps_link(place):
     return "https://maps.google.com/?q=" + urllib.parse.quote_plus(q)
 
 
-def maps_list_links(items):
-    return [{"name": x.get("name"), "maps": maps_link(x)} for x in items]
-
-
 def kml(items, title="tabetai favorites"):
     """KML for Google My Maps import: one pin per favorite with coordinates."""
     import xml.sax.saxutils as sx

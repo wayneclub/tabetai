@@ -1,0 +1,239 @@
+"""Google Maps over plain HTTP: ids, shortlist links, proven matches and ratings beside the platforms' own.
+
+Nothing here reaches the network. The records are made up but have the real shape.
+"""
+import argparse
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tabetai.application.integration.google_facts import GoogleFacts
+from tabetai.application.workspace.favorites import favorite
+from tabetai.domain.google_place import find_place, place_id, shortlist_links
+from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.providers import google_places
+
+FEATURE = "0x60188bef15f63c2f:0x8256cf183245f561"
+PLACE_ID = "ChIJLzz2Fe-LGGARYfVFMhjPVoI"
+
+
+def record(name="架空亭 本店", feature=FEATURE, phone="03-1234-5678", address="東京都中央区銀座6丁目3−7", lat=35.67143,
+           lng=139.7611, rating=4.5, reviews=386, **more):
+    row = [None] * 204
+    row[4] = [None] * 7 + [rating, reviews]
+    row[9], row[10], row[11], row[39] = [None, None, lat, lng], feature, name, address
+    row[78], row[178] = place_id(feature), [[phone]]
+    row[32] = [[None, "短い紹介"], [None, "長い紹介"]]
+    for key, value in more.items():
+        row[int(key[1:])] = value
+    return row
+
+
+def answer(*records):
+    return ")]}'\n" + json.dumps([["q", [[None] * 14 + [r] for r in records]]])
+
+
+def saved(place, **more):
+    return {"name": place["name"], "url": "https://example.com/" + place["name"], "place": {
+        "name": place["name"], "address": place["address"], "telephone": place["telephone"],
+        "geo": {"lat": place["lat"], "lng": place["lng"]}}, **more}
+
+
+def places(*records):
+    with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, TABETAI_CACHE_DIR=folder):
+        return google_places.search("x", fetch=lambda url, timeout: answer(*records))
+
+
+MAIN = places(record())[0]
+SISTER = places(record("架空亭 No.9", "0x60188bcbd7f8359d:0x93994974166e8d6", "03-1234-9999"))[0]
+
+
+class Ids(unittest.TestCase):
+    def test_feature_id_gives_the_public_place_id(self):
+        self.assertEqual(place_id(FEATURE), PLACE_ID)
+
+    def test_links_hold_at_most_twenty_places_and_stay_short(self):
+        ids = [place_id(f"0x60188bef15f63c2f:0x{n:x}") for n in range(1, 42)]
+        links = shortlist_links(ids + ids[:3])
+        self.assertEqual([len(part) for _, part in links], [20, 20, 1])
+        for url, part in links:
+            query = parse_qs(urlsplit(url).query)
+            self.assertEqual((query["api"], query["map_action"]), (["1"], ["shortlist"]))
+            self.assertEqual(query["place_ids"][0].split(","), part)
+            self.assertLess(len(url), 2048)
+
+    def test_a_link_never_takes_another_text_as_an_id(self):
+        with self.assertRaises(ValueError):
+            shortlist_links(["ChIJ&evil=1"])
+
+
+class Client(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        env = patch.dict(os.environ, TABETAI_CACHE_DIR=folder.name)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_reads_the_facts_of_a_place(self):
+        self.assertEqual({k: MAIN[k] for k in ("place_id", "rating", "reviews", "telephone", "about")}, {
+            "place_id": PLACE_ID, "rating": 4.5, "reviews": 386, "telephone": "03-1234-5678", "about": "長い紹介"})
+
+    def test_drops_records_it_cannot_trust(self):
+        self.assertEqual(places(record(feature="0x0:0x8256cf183245f561"), record(f78="ChIJsomethingelse"), record(f9=None)), [])
+
+    def test_no_result_is_empty_and_another_page_is_an_error(self):
+        self.assertEqual(google_places.search("x", fetch=lambda url, timeout: ")]}'\n[[\"x\"]]"), [])
+        with self.assertRaises(ValueError):
+            google_places.search("x", fetch=lambda url, timeout: "<html>")
+
+    def test_review_lines_hold_no_writer(self):
+        lines = [None, [[["https://maps/contrib/1", None, "photo"], '"おいしい"', *[None] * 5, None, "1083424", 5]]]
+        data = [None] * 6 + [record(f31=lines)]
+        found = google_places.highlights(FEATURE, fetch=lambda url, timeout: ")]}'\n" + json.dumps(data))
+        self.assertEqual(found, [{"rating": 5, "excerpt": "おいしい"}])
+
+    def test_a_refusal_pauses_every_later_lookup(self):
+        asked = []
+
+        def refuse(url, timeout):
+            asked.append(url)
+            raise HTTPError(url, 429, "slow down", None, io.BytesIO())
+        for _ in range(2):
+            with self.assertRaises(HTTPError):
+                google_places.search("x", fetch=refuse)
+        self.assertEqual(len(asked), 1)
+
+
+class Match(unittest.TestCase):
+    def test_the_phone_tells_sister_shops_apart(self):
+        self.assertEqual(find_place(saved(MAIN)["place"], lambda q, near: [SISTER, MAIN]), ("found", [MAIN]))
+
+    def test_an_empty_first_search_tries_the_phone(self):
+        asked = []
+
+        def search(query, near):
+            asked.append(query)
+            return [MAIN] if query == MAIN["telephone"] else []
+        self.assertEqual(find_place(saved(MAIN)["place"], search)[0], "found")
+        self.assertEqual(asked, [MAIN["name"], MAIN["telephone"]])
+
+    def test_another_shop_is_not_taken(self):
+        other = {**MAIN, "name": "別の店", "telephone": "03-0000-1111", "lat": 35.70, "address": "東京都新宿区新宿1丁目1−1"}
+        self.assertEqual(find_place(saved(MAIN)["place"], lambda q, near: [other]), ("not_found", []))
+
+
+class Favorites(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.file = Path(folder.name) / "favorites.json"
+
+    def run_command(self, command, favorites=None, search=lambda q, near: [], **options):
+        if favorites is not None:
+            self.file.write_text(json.dumps({"favorites": favorites}))
+        args = argparse.Namespace(fav_cmd=command, file=str(self.file), **{"index": None, "pick": None, **options})
+        return favorite(args, render_favorites=None, find_google=search)
+
+    def stored(self):
+        return json.loads(self.file.read_text())["favorites"]
+
+    def test_maps_links_the_proven_places_and_names_the_rest(self):
+        def search(query, near):
+            if query == "壊れた店":
+                raise OSError("offline")
+            return [MAIN] if query == MAIN["name"] else []
+        out = self.run_command("maps", [saved(MAIN), {"name": "無い店"}, {"name": "壊れた店"}], search)
+        self.assertEqual(out["count"], 1)
+        self.assertTrue(out["links"][0]["url"].endswith("place_ids=" + PLACE_ID))
+        self.assertEqual([x["name"] for x in out["not_found"]], ["無い店"])
+        self.assertEqual([x["name"] for x in out["failed"]], ["壊れた店"])
+        self.assertEqual([x.get("google", {}).get("place_id") for x in self.stored()], [PLACE_ID, None, None])
+
+    def test_a_stored_id_needs_no_lookup(self):
+        def search(query, near):
+            self.fail("looked up again")
+        out = self.run_command("maps", [saved(MAIN, google={"place_id": PLACE_ID})], search)
+        self.assertEqual(out["links"][0]["places"], [MAIN["name"]])
+
+    def test_an_unsure_place_waits_for_the_users_choice(self):
+        vague = {"name": "架空亭", "place": {"name": "架空亭"}}
+        out = self.run_command("maps", [vague], lambda q, near: [MAIN, SISTER])
+        self.assertEqual(out["links"], [])
+        choice = out["unsure"][0]["choices"][1]["place_id"]
+        out = self.run_command("maps", None, lambda q, near: [MAIN, SISTER], pick=[f"1={choice}"])
+        self.assertEqual(out["count"], 1)
+        self.assertEqual(self.stored()[0]["google"]["place_id"], choice)
+
+    def test_a_choice_that_google_does_not_offer_is_refused(self):
+        out = self.run_command("maps", [{"name": "架空亭"}], lambda q, near: [SISTER], pick=[f"1={PLACE_ID}"])
+        self.assertEqual((out["links"], out["unsure"][0]["index"]), ([], 1))
+
+    def add(self, search, **row):
+        summary = self.file.with_name("summary.json")
+        summary.write_text(json.dumps({"restaurants": [{**saved(MAIN), "rank": 1, **row}]}))
+        return self.run_command("add", None, search, summary=str(summary), rank=1)
+
+    def test_add_stores_the_id_and_says_when_it_could_not(self):
+        self.assertEqual(self.add(lambda q, near: [MAIN])["google_maps"], "found")
+        self.assertEqual(self.stored()[0]["google"]["place_id"], PLACE_ID)
+
+        def offline(query, near):
+            raise OSError("offline")
+        self.assertEqual(self.add(offline)["google_maps"], "failed")
+        self.assertEqual(len(self.stored()), 1)
+
+    def test_add_keeps_the_id_the_recommendation_found(self):
+        self.assertEqual(self.add(None, google={"place_id": PLACE_ID})["google_maps"], "found")
+
+
+class Beside(unittest.TestCase):
+    """Google's rating stands next to the platform's own."""
+
+    def facts(self, search, highlights=lambda feature: [{"rating": 5, "excerpt": "おいしい"}]):
+        google = GoogleFacts(search, highlights)
+        self.addCleanup(google.stop)
+        row = {"url": "u", "name": MAIN["name"]}
+        google.start(row, saved(MAIN)["place"])
+        google.settle(["u"], 5)
+        return google.of("u")
+
+    def test_rating_and_lines_of_a_proven_place(self):
+        found = self.facts(lambda q, near: [MAIN])
+        self.assertEqual((found["rating"], found["reviews"], found["highlights"][0]["excerpt"]), (4.5, 386, "おいしい"))
+
+    def test_an_unsure_or_failed_lookup_leaves_it_out(self):
+        def offline(query, near):
+            raise OSError("offline")
+        self.assertIsNone(self.facts(lambda q, near: []))
+        self.assertIsNone(self.facts(offline))
+
+    def test_failed_lines_keep_the_rating(self):
+        def offline(feature):
+            raise OSError("offline")
+        self.assertNotIn("highlights", self.facts(lambda q, near: [MAIN], offline))
+
+    def test_the_card_names_google_beside_the_platform_rating(self):
+        google = {**{k: MAIN[k] for k in ("place_id", "url", "rating", "reviews")},
+                  "highlights": [{"rating": 5, "excerpt": "おいしい<b>"}]}
+        row = {"name": "架空亭", "url": "https://example.invalid/", "rating": 3.61, "reviews": 120}
+        args = argparse.Namespace(lang="zh-TW", date=None, time=None, people=None, budget=None, meal="dinner")
+        html = _render_card(1, row, {"google": google}, None, args, "", None, [])
+        self.assertIn("Google Maps ★4.5 · 評論 386</a>", html)
+        self.assertIn("★3.61", html)
+        self.assertIn("おいしい&lt;b&gt;", html)
+        self.assertNotIn("Google Maps ★", _render_card(1, row, {}, None, args, "", None, []))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -322,9 +322,9 @@ may read a fresh code from the user's connected email and fill it in.
   coordinates. Report distance from code, never estimate it.
 - Share: `favorite share` (names/links/Maps links) or
   `favorite export-kml --out <file>` for Google My Maps import.
-- Google Maps list: agree the exact list name, open Google Maps in the built-in browser, then run
-  `favorite maps-save --list <name>` (`--index <n>`, repeatable, for some). Stay in that tab and follow
-  `task` in each output until `step` is `done`. Never read or send cookies or request addresses from it.
+- Google Maps list: `favorite maps` (`--index <n>`, repeatable, for some), then follow its `task`. The user opens
+  the link, presses Save (儲存) and picks a list. Only if they ask you to save: `favorite maps-save --list <name>`
+  in the signed-in Maps tab, following each `task`. Never read or send its cookies.
 
 ## Special cases
 

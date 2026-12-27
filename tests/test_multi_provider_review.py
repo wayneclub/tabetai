@@ -1,6 +1,7 @@
 """One restaurant, honest states and comparable ratings across platforms. Offline."""
 
 import json
+import os
 import re
 from argparse import Namespace
 from pathlib import Path
@@ -21,6 +22,8 @@ from tabetai.presentation.muse.options import pick_options
 from tabetai.providers import registry
 from tabetai.providers.transport.cooldown import Cooldown
 from tabetai.providers.transport.errors import status_error
+
+os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 PIN = {"lat": 35.67, "lng": 139.76}
 FACTS = {"geo": PIN, "telephone": "03-1111-2222", "address": "中央区銀座7-5-5", "venue_alias": "架空亭"}

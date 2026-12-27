@@ -285,6 +285,8 @@ class Reader:
 
         Only for the leading places: a spare is looked up when it is chosen."""
         run, url = self._run, row["url"]
+        if getattr(run, "google", None) and url not in self._dropped and self.photos_for(row):
+            run.google.start(row, info)
         if (not getattr(run.args, "muse_assist", None) or not getattr(run, "others", None) or url in self._dropped
                 or url in self.links or not self.photos_for(row) or "late" in run.others.report().values()):
             return
