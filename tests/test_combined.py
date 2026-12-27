@@ -367,6 +367,33 @@ class WholeRunTest(TestCase):
             self.assertEqual(first["sources"], {"tablecheck": "ok", "ikyu": "not_connected"})
             self.assertEqual([r["name"] for r in first["elsewhere"]], ["川島"])
 
+    def ranked_with(self, page, **listed):
+        """Card order when one Hot Pepper place of three is read before the choice and its page says `page`."""
+        class Paged(self.Other):
+            def enrich_shortlist(self, r, locale, **kwargs):
+                # Without courses, so that only the rating differs and not a price.
+                return {**super().enrich_shortlist(r, locale, **kwargs), "courses": [], **page}
+
+        rows = [{**row("hotpepper", "佐藤", HERE), "area_genre": "上野 / 拉麵", **listed}]
+        beside = ({"hotpepper": Paged(rows)}, {})
+        with TemporaryDirectory() as tmp, patch.object(registry, "beside", return_value=beside):
+            root = Path(tmp) / "a"
+            root.mkdir()
+            first, _ = self.run_command(root, "--also", "all")
+            asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
+        names = [r["name"] for r in first["restaurants"]]
+        self.assertEqual([c["name"] for c in asked][:5], names)
+        return names
+
+    def test_a_rating_that_only_the_page_shows_moves_the_place_up_before_the_choice(self):
+        plain = self.ranked_with({})
+        self.assertEqual(plain.index("佐藤"), 4)
+        self.assertLess(self.ranked_with({"rating": 4.5, "reviews": 1100}).index("佐藤"), 4)
+
+    def test_a_rating_on_the_page_does_not_lift_another_cuisine(self):
+        found = self.ranked_with({"rating": 4.5, "reviews": 1100}, area_genre="上野 / 日本料理")
+        self.assertNotIn("佐藤", found)
+
     def test_when_tabelog_is_down_the_others_answer(self):
         rows = [row("tablecheck", n, HERE) for n in ("川島", "木村", "佐藤", "高橋", "中村", "小林", "加藤")]
         rows[6]["hero_photo_url"] = "https://imgfp.hotp.jp/a.jpg"

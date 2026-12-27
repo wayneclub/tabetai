@@ -74,7 +74,9 @@ and the user set no minimum rating or review count.
    the name. Provider order, arrival order and list position never decide. A list may start with
    an advertisement.
 5. A rating or position that only the restaurant's page shows counts once the page is read. It is measured
-   against the places that were first compared, so the scale of the others stays the same.
+   against the places that were first compared, so the scale of the others stays the same. The host takes
+   the list in order, so the places whose pages were read are ordered again, within their tiers, before
+   it is asked. Places that were not read stay behind them.
 
 A matched page elsewhere adds its own rating and review count to `also_on` and the card. It is a second
 opinion under its own name, never averaged in. No platform has a reserved card, a turn or a bonus.

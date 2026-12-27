@@ -76,6 +76,7 @@ class Candidates:
     quality_band: Callable
     matches_slot: Callable
     slot_rank: Callable
+    tier: Callable
     read_slots: Callable
     confirmed_days: Callable
     selection_time: float
@@ -439,21 +440,21 @@ def discover(run: Run):
     if threshold_relaxed:
         pool.sort(key=lambda row: quality_band(row) == "local_alternative")
 
+    def tier(r):
+        # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
+        # its mark. The host flow has settled each label by then.
+        other = not cuisine_match(r) or bool(r.get("regional_dish")) or (combined and r.get("category_unclear", False))
+        # Someone who goes now is better off with a cafe bar that has a seat than with a bar that may be full.
+        seated_now = getattr(args, "now", False) and matches_slot(r)
+        if direction and (other or direction.on_the_side(r) and not seated_now):
+            other = max(1, direction.nearness(r))
+        budget = plan.budget_rank(r)
+        # Another cuisine within the budget does not replace the asked one a little over it.
+        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0
+
     def mix(rows):
         if not others or chosen or rating_floor is not None or reviews_floor is not None:
             return rows
-
-        def tier(r):
-            # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
-            # its mark. The host flow has settled each label by then.
-            other = not cuisine_match(r) or bool(r.get("regional_dish")) or (combined and r.get("category_unclear", False))
-            # Someone who goes now is better off with a cafe bar that has a seat than with a bar that may be full.
-            seated_now = getattr(args, "now", False) and matches_slot(r)
-            if direction and (other or direction.on_the_side(r) and not seated_now):
-                other = max(1, direction.nearness(r))
-            budget = plan.budget_rank(r)
-            # Another cuisine within the budget does not replace the asked one a little over it.
-            return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0
 
         def gathered():
             """Everything that competes with the lists that have arrived, and the prices to compare."""
@@ -820,6 +821,7 @@ def discover(run: Run):
         quality_band=quality_band,
         matches_slot=matches_slot,
         slot_rank=slot_rank,
+        tier=tier,
         read_slots=read_slots,
         confirmed_days=confirmed_days,
         selection_time=selection_time,

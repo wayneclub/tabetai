@@ -370,6 +370,9 @@ def enrich(run: Run, candidates: Candidates):
             )
             if not enriched:
                 raise ValueError("None of the remaining places fit what the user can eat")
+    elif combined and enriched and all(x[0].get("reputation") for x in enriched):
+        # The host takes the list in order, so what the pages showed has to count before it is asked.
+        enriched = diversify(enriched, lambda x: x[0], lambda x: x[4], lambda x: candidates.tier(x[0]), len(enriched))
     elif not selector and enriched and all(x[0].get("reputation") for x in enriched):
         enriched = diversify(
             enriched,
