@@ -340,12 +340,13 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 f'background:var(--c-soft)"><div style="font-size:10px;color:var(--c-muted)">'
                 f'{_esc(label)}</div><div style="font-size:13px;font-weight:800;'
                 f'font-variant-numeric:tabular-nums">{_esc(val)}</div></div>')
-    _cols = "repeat(4,1fr)" if _avg else "repeat(3,1fr)"
+    _price_val = r.get("budget_range") or (f"¥{_avg:,}" if _avg else None)
+    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(_t(args, "stat_rating"), f'★{r["rating"]:.2f}' if r.get("rating") else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(r["reviews"]) if r.get("reviews") else "—")
                    + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=_walk_min) if _walk_min else "—")
-                   + (_stat(_t(args, "stat_avg"), f"¥{_avg:,}") if _avg else "") + "</div>")
+                   + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else "") + "</div>")
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

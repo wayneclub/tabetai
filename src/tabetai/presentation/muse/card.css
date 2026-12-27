@@ -76,8 +76,8 @@ details.menuwrap{margin-top:var(--sp-lg)}
 .menuwrap>summary,.availwrap>summary{display:block;list-style:none;text-align:center;padding:var(--sp-md);border-radius:var(--r-box);background:var(--c-btn-bg);color:var(--c-btn-fg);font-size:var(--fs-body);font-weight:700;cursor:pointer}
 .menuwrap>summary::-webkit-details-marker,.availwrap>summary::-webkit-details-marker{display:none}
 .menu{display:flex;flex-direction:column;gap:var(--sp-sm);padding-top:var(--sp-md);width:100%;max-width:100%;box-sizing:border-box}
-.mi{display:flex;align-items:flex-start;gap:var(--sp-md);width:100%;max-width:100%;box-sizing:border-box;padding:var(--sp-md);border:1px solid var(--c-line);border-radius:var(--r-box);background:var(--c-surface);font-size:var(--fs-body)}
-.mi.rec{border:1.5px solid var(--c-ink);background:var(--c-accent-bg)}
+.mi{display:flex;align-items:flex-start;gap:var(--sp-md);width:100%;max-width:100%;box-sizing:border-box;padding:10px 0;border-bottom:.5px solid var(--c-line);font-size:var(--fs-body)}
+.mi.rec{background:transparent}
 .mi img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:8px}
 .mi .mb{flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box}
 .mi .mn{overflow-wrap:anywhere;line-height:1.45;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -86,7 +86,7 @@ details.menuwrap{margin-top:var(--sp-lg)}
 .mflag{flex:0 0 auto;white-space:nowrap;padding:2px 8px;border-radius:var(--r-pill);background:var(--c-ink);color:var(--c-surface);font-size:12px;font-weight:800;line-height:1.5}
 .mflag.ayce{background:transparent;color:var(--c-ink);border:1px solid var(--c-ink)}
 .mflag.within{background:var(--c-soft);color:var(--c-ink);border:1px solid var(--c-line);font-weight:700}
-.mi .mp{flex:0 0 auto;font-weight:800;white-space:nowrap;color:var(--c-accent);text-align:left}
+.mi .mp{flex:0 0 auto;font-weight:800;white-space:nowrap;color:var(--c-ink);text-align:left}
 .info{margin-top:var(--sp-lg);padding-top:var(--sp-lg);border-top:1px solid var(--c-line)}
 .irow{display:flex;gap:var(--sp-md);padding:4px 0;font-size:var(--fs-small);line-height:1.5}
 .ilabel{flex:0 0 72px;overflow-wrap:anywhere;color:var(--c-muted);font-weight:600}
