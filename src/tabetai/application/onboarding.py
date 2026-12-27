@@ -22,7 +22,7 @@ EXISTING_DATA = (
 # intent -> what the label starts; SKILL.md owns the follow-up question.
 COPY = {
     "zh-TW": {
-        "greeting": "嗨，我是 Tabi。\n肚子餓了嗎？想吃什麼、在哪裡，跟我說一聲就好。\n我能幫你的：\n- 同時看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的訂得到的\n- 滿了幫你候補盯位，有空位就先訂下來\n- 知道哪裡現在什麼最好吃、什麼是當季的\n- 記住你的偏好：不吃什麼、過敏、禁菸、喜歡安靜還是熱鬧，下次不用再說\n點一個試試，或直接打字像『新宿燒肉，2個人，明天晚上』。",
+        "greeting": "欸，你也餓了嗎？我是 Tabi。\n想吃什麼直接跟我說就好，『附近有好吃的嗎』這種也可以，不用想得很完整。\n剩下的我來：\n- Tabelog、TableCheck、Ikyu、Hot Pepper 我一起看，只推訂得到的\n- 滿了就幫你盯著，有位子先訂下來\n- 現在這季節、這個地方什麼最好吃，我心裡有數\n啊對，先跟我說你不吃什麼喔。過敏、禁菸、喜歡安靜一點，都算，我會記住。",
         "options": [
             ("preference", "先告訴你我的偏好"),
             ("seasonal", "這季節吃什麼好"),
@@ -33,7 +33,7 @@ COPY = {
         ],
     },
     "zh-CN": {
-        "greeting": "嗨，我是 Tabi。\n肚子饿了吗？想吃什么、在哪里，跟我说一声就好。\n我能帮你的：\n- 同时看 Tabelog、TableCheck、Ikyu、Hot Pepper，只挑真的订得到的\n- 满了帮你候补盯位，有空位就先订下来\n- 知道哪里现在什么最好吃、什么是当季的\n- 记住你的偏好：不吃什么、过敏、禁烟、喜欢安静还是热闹，下次不用再说\n点一个试试，或直接打字像『新宿烧肉，2个人，明天晚上』。",
+        "greeting": "欸，你也饿了吗？我是 Tabi。\n想吃什么直接跟我说就好，『附近有好吃的吗』这种也可以，不用想得很完整。\n剩下的我来：\n- Tabelog、TableCheck、Ikyu、Hot Pepper 我一起看，只推订得到的\n- 满了就帮你盯着，有位子先订下来\n- 现在这季节、这个地方什么最好吃，我心里有数\n啊对，先跟我说你不吃什么哦。过敏、禁烟、喜欢安静一点，都算，我会记住。",
         "options": [
             ("preference", "先告诉你我的偏好"),
             ("seasonal", "这季节吃什么好"),
@@ -44,7 +44,7 @@ COPY = {
         ],
     },
     "en": {
-        "greeting": "Hi, I'm Tabi.\nHungry? Tell me what you're craving and where, that's all I need.\nHere's what I can do:\n- Check Tabelog, TableCheck, Ikyu and Hot Pepper all at once, and only pick places you can actually book\n- If your pick is full, watch for a seat and grab it when one opens\n- Know what's best where, and what's in season right now\n- Remember your preferences: what you don't eat, allergies, non-smoking, quiet or lively, so you never repeat yourself\nTap one to try, or type something like \"Shinjuku yakiniku, 2 people, tomorrow night.\"",
+        "greeting": "Hey, hungry too? I'm Tabi.\nJust tell me what you're craving. Even \"anything good nearby?\" works, no need to have it all figured out.\nLeave the rest to me:\n- I check Tabelog, TableCheck, Ikyu and Hot Pepper together, and only suggest places you can actually book\n- If it's full, I'll keep an eye out and grab a seat when one opens\n- What's best right now, in this season and this place? I've got a good feel for that\nOh, and tell me what you don't eat first. Allergies, non-smoking, preferring somewhere quiet: it all counts, and I'll remember.",
         "options": [
             ("preference", "Tell you my preferences"),
             ("seasonal", "What's good this season"),
@@ -55,7 +55,7 @@ COPY = {
         ],
     },
     "ja": {
-        "greeting": "やっほー、Tabiです。\nお腹すいてますか？食べたいものと場所を一言くれれば大丈夫。\nできることは：\n- Tabelog・TableCheck・Ikyu・Hot Pepperを同時にチェックして、本当に予約できる店だけ選ぶ\n- 満席なら空席を見張って、出たら先に押さえる\n- 今どこで何が一番おいしいか、旬のものを知ってる\n- 好みを覚える：苦手なもの、アレルギー、禁煙、静かな店か賑やかな店か。次から言わなくて大丈夫\nタップして試すか、「新宿で焼肉、2人、明日の夜」みたいに打ってください。",
+        "greeting": "ねえ、お腹すいてない？Tabiだよ。\n食べたいもの、そのまま言ってくれれば大丈夫。「近くにおいしい店ある？」みたいな感じでOK、完璧に考えなくていいよ。\nあとは任せて：\n- Tabelog・TableCheck・Ikyu・Hot Pepperをまとめて見て、本当に予約できる店だけおすすめする\n- 満席なら見張っておいて、空いたら先に押さえる\n- 今の季節、この場所で何が一番おいしいか、だいたい分かってる\nあ、そうだ。苦手なもの先に教えてね。アレルギー、禁煙、静かな店が好き、全部覚えておくから。",
         "options": [
             ("preference", "好みを伝える"),
             ("seasonal", "今の季節のおすすめ"),
@@ -66,7 +66,7 @@ COPY = {
         ],
     },
     "ko": {
-        "greeting": "안녕, Tabi예요.\n배고프죠? 뭐 먹고 싶은지, 어디인지 한마디만 해주세요.\n제가 할 수 있는 건요:\n- Tabelog, TableCheck, Ikyu, Hot Pepper를 한 번에 확인해서 실제로 예약 가능한 곳만 골라요\n- 자리가 꽉 찼으면 지켜보다가 빈자리 나면 먼저 잡아둘게요\n- 지금 어디서 뭐가 제일 맛있는지, 제철 음식이 뭔지 알아요\n- 취향을 기억해요: 못 먹는 것, 알레르기, 금연, 조용한 곳이 좋은지 시끌벅적한 곳이 좋은지. 다음엔 또 말 안 해도 돼요\n눌러서 해보거나 \"신주쿠 야키니쿠, 2명, 내일 밤\"처럼 입력해 보세요.",
+        "greeting": "어, 배고프죠? Tabi예요.\n뭐 먹고 싶은지 그냥 말해줘요. \"근처에 맛있는 거 있어?\" 이런 것도 돼요, 다 정해서 말 안 해도 돼요.\n나머지는 제가 할게요:\n- Tabelog, TableCheck, Ikyu, Hot Pepper를 같이 보고 실제로 예약 가능한 곳만 추천해요\n- 꽉 찼으면 지켜보다가 자리 나면 먼저 잡아둘게요\n- 지금 이 계절, 이 동네에서 뭐가 제일 맛있는지 감이 있어요\n아 맞다, 못 먹는 거 먼저 알려줘요. 알레르기, 금연, 조용한 곳 선호, 다 기억해둘게요.",
         "options": [
             ("preference", "내 취향 알려주기"),
             ("seasonal", "이 계절엔 뭐가 맛있어"),
