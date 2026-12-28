@@ -188,7 +188,9 @@ class YelpCatalog:
         for hit in biz_hits:
             alias_norm = client.normalize_alias(hit["alias"]) or hit["alias"]
             if alias_norm in hydrated_by_alias:
-                results.append(hydrated_by_alias[alias_norm])
+                facts = hydrated_by_alias[alias_norm]
+                # The facts often lack an address. The suggestion's street still proves which shop it is.
+                results.append({**facts, "address": facts.get("address") or hit.get("subtitle")})
             else:
                 results.append(
                     {

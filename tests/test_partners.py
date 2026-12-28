@@ -102,6 +102,18 @@ class CounterpartTest(TestCase):
             with suggest("9 Broadway, New York"):
                 self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
 
+    def test_yelp_facts_without_an_address_keep_the_street_of_the_suggestion(self):
+        alias, number = "taste-of-japan-chicago", "abcdefghijABCDEFGHIJ12"
+        with (patch.object(yelp.client, "suggest", return_value=[
+                  {"type": "business", "alias": alias, "title": "Sample Grill", "subtitle": "205 E Houston St, New York"}]),
+              patch.object(yelp.client, "resolve_enc_biz_id", return_value=number),
+              patch.object(yelp.client, "business_list", return_value={"businesses": [], "map": []}) as listed,
+              patch.object(yelp, "_normalize_business", return_value={"provider": "yelp", "alias": alias, "name": "Sample Grill",
+                           "url": f"https://www.yelp.com/biz/{alias}", "rating": 4.1, "reviews": 157, "address": None})):
+            listed.return_value = {"businesses": [{"encid": number}], "map": []}
+            found = yelp.create_catalog().counterpart({k: PLACE[k] for k in ("name", "address")}, "US")
+        self.assertEqual((found["rating"], found["address"]), (4.1, "205 E Houston St, New York"))
+
     def test_resy_gives_its_link_without_a_key(self):
         place = {**PLACE, "official_url": "https://resy.com/cities/new-york-ny/venues/sample?date=2026-01-01"}
         with (
