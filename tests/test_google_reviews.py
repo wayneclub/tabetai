@@ -258,7 +258,12 @@ class UnionAggregation(unittest.TestCase):
         self.assertNotIn("普通盛り", json.dumps(out.get("dish_mentions") or [], ensure_ascii=False))
 
     def test_google_facts_settle_union_only_for_selected_urls(self):
+        import os
+        from unittest import mock
         from tabetai.application.integration.google_facts import GoogleFacts
+        patcher = mock.patch.dict(os.environ, {"TABETAI_NO_CACHE": "1"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         called = []
 
         def fake_search(query, around=None):
@@ -294,6 +299,37 @@ class UnionAggregation(unittest.TestCase):
             self.assertNotIn("印象的で", json.dumps(found, ensure_ascii=False))
         finally:
             facts.stop()
+
+    def test_union_aggregates_are_cached_without_raw_reviews(self):
+        import os
+        import tempfile
+        from unittest import mock
+        from tabetai.application.integration import google_facts
+
+        calls = []
+
+        def reader(feature, country=None):
+            calls.append(feature)
+            return {"union": {"calls": 9, "unique": 1,
+                              "variants": [{"sort": "relevant", "language": "en", "new": 5}]},
+                    "items": [{"rating": 5, "published_at": "2026-12-01T00:00:00+00:00",
+                               "original_text": "架空の店の感想で十分な長さがある文章です。"}]}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp, "TABETAI_NO_CACHE": "0"}):
+                facts = google_facts.GoogleFacts(None, None, union=reader)
+                try:
+                    first = facts._read_union("0x1:0x2", "JP")
+                    second = facts._read_union("0x1:0x2", "JP")
+                finally:
+                    facts.stop()
+                self.assertEqual(calls, ["0x1:0x2"])
+                self.assertEqual(first, second)
+                cached = open(os.path.join(
+                    tmp, "google-union",
+                    os.listdir(os.path.join(tmp, "google-union"))[0]), encoding="utf-8").read()
+                self.assertNotIn("架空の店の感想", cached)
+                self.assertTrue(os.path.exists(os.path.join(tmp, "google-union-yield.jsonl")))
 
     def test_text_request_and_task_include_tabelog_mentions_and_google_union(self):
         from datetime import date

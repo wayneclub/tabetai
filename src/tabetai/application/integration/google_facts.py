@@ -1,4 +1,7 @@
 """Google's own rating and reviews beside the platforms' ones. Never mixed into them or the ranking."""
+import hashlib
+import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
@@ -7,6 +10,56 @@ from tabetai.domain.google_place import find_place
 from tabetai.domain.google_reviews import aggregate_union
 
 SHOWN = ("place_id", "url", "rating", "reviews", "about")
+UNION_CACHE_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
+
+
+def _union_cache_dir():
+    return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
+
+
+def _union_cache_path(feature):
+    digest = hashlib.sha256(feature.encode()).hexdigest()
+    return os.path.join(_union_cache_dir(), "google-union", digest + ".json")
+
+
+def _union_cache_get(feature):
+    if os.environ.get("TABETAI_NO_CACHE") == "1":
+        return None
+    try:
+        with open(_union_cache_path(feature), encoding="utf-8") as handle:
+            entry = json.load(handle)
+        if time.time() - entry["saved_at"] <= UNION_CACHE_TTL:
+            return entry["result"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def _union_cache_put(feature, result):
+    if os.environ.get("TABETAI_NO_CACHE") == "1":
+        return
+    try:
+        path = _union_cache_path(feature)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"saved_at": time.time(), "result": result}, handle)
+    except OSError:
+        pass
+
+
+def _record_yield(country, union):
+    """Local per-variant yield, so language order can be tuned from data."""
+    if os.environ.get("TABETAI_NO_CACHE") == "1":
+        return
+    try:
+        os.makedirs(_union_cache_dir(), exist_ok=True)
+        with open(os.path.join(_union_cache_dir(), "google-union-yield.jsonl"),
+                  "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"country": country, "variants": [
+                {"sort": v.get("sort"), "language": v.get("language"), "new": v.get("new")}
+                for v in union.get("variants") or []]}) + "\n")
+    except OSError:
+        pass
 
 
 class GoogleFacts:
@@ -53,16 +106,22 @@ class GoogleFacts:
         self._unions[url] = self._submit(self._read_union, feature, self._countries.get(url))
 
     def _read_union(self, feature, country=None):
+        cached = _union_cache_get(feature)
+        if cached is not None:
+            return cached
         found = self._union_reader(feature, country=country)
         if not isinstance(found, dict):
             return None
-        return {
+        result = {
             **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
                if key in found},
             "union": found.get("union") or {},
             "aggregates": aggregate_union(found.get("items") or []),
             "raw_reviews_stored": False,
         }
+        _union_cache_put(feature, result)
+        _record_yield(country, result["union"])
+        return result
 
     def settle_union(self, urls, timeout):
         """Start union for selected places whose feature is ready and wait up to `timeout` s."""
