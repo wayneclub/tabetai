@@ -21,13 +21,16 @@ class RunFailed(Exception):
 class Exchange:
     """One private directory per run. Both sides publish by atomic rename."""
 
-    def __init__(self, directory, *, timeout=900):
+    def __init__(self, directory, *, timeout=900, destination=None):
+        self.destination = destination
         self.timeout = timeout
         directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         self.root = directory
         (directory / "run.pid").write_text(str(os.getpid()), encoding="utf-8")
 
     def publish(self, name, data):
+        if self.destination and isinstance(data, dict):
+            data = {**data, "destination": self.destination}
         tmp = self.root / (name + ".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.replace(self.root / (name + ".json"))
@@ -187,10 +190,12 @@ def finish(directory, reply, *, brief=False):
         result = await_file(directory, "delivery", "text")
     else:
         result = await_file(asked.parent, "delivery")
+    if request.get("destination") != result.get("destination"):
+        raise ValueError("The reply belongs to a different destination")
     return brief_delivery(result) if brief else result
 
 
-def shown_before(directories):
+def shown_before(directories, destination=None):
     """URLs of the places earlier runs delivered, and of those they had left out."""
     urls = []
     for directory in directories:
@@ -199,6 +204,10 @@ def shown_before(directories):
             summary = json.loads(Path(delivery["summary"]).read_text(encoding="utf-8"))
         except (OSError, KeyError) as error:
             raise ValueError(f"--skip-shown needs a finished run: {directory}") from error
+        prior = summary["query"].get("destination")
+        if destination and prior and any(prior.get(k) != destination.get(k)
+                                         for k in ("market", "subdivision", "city", "area")):
+            raise ValueError("Start a new search without --skip-shown when the destination changes")
         for r in summary["restaurants"]:  # the same place has another address on each provider
             urls += [r["url"], *(link["url"] for link in r.get("also_on") or [])]
         urls += summary["query"].get("skipped") or []
@@ -221,6 +230,10 @@ def next_cards(directory):
     delivery = directory / "delivery.json"
     if not delivery.exists():
         raise ValueError("Finish the first five cards before the next ones")
-    if not json.loads(delivery.read_text(encoding="utf-8")).get("more"):
+    first = json.loads(delivery.read_text(encoding="utf-8"))
+    if not first.get("more"):
         raise ValueError("No more restaurants were chosen in this search")
-    return await_file(directory / "next", "delivery", "text")
+    result = await_file(directory / "next", "delivery", "text")
+    if result.get("destination") != first.get("destination"):
+        raise ValueError("The next batch belongs to a different destination")
+    return result

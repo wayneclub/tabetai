@@ -5,7 +5,9 @@ import sys
 
 
 def _value(argv, name):
-    for index, item in enumerate(argv):
+    # Match argparse when a later option overrides an earlier one.
+    for index in reversed(range(len(argv))):
+        item = argv[index]
         if item == name and index + 1 < len(argv):
             return argv[index + 1]
         if item.startswith(name + "="):
@@ -31,7 +33,10 @@ def _handoff(argv):
         from tabetai.providers.markets import HOME, choose
         from tabetai.application.search.dish import require_cuisine, settle
         # A background run could not report these.
-        market, _ = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"))
+        market, _ = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"), command=argv[0])
+        if _value(argv, "--date") or "--now" in argv:
+            from tabetai.commands.arguments import parse_args
+            parse_args(argv)
         if market == HOME:
             require_one_place(_value(argv, "--area"))
             require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
@@ -72,8 +77,8 @@ def _handoff(argv):
         if not area:
             raise ValueError("prewarm requires --area")
         from tabetai.providers.geography.tabelog_areas import require_one_place
-        from tabetai.providers.markets import HOME, market_of
-        market = market_of(area, _market(argv))
+        from tabetai.providers.markets import HOME, choose
+        market, _ = choose(area, _market(argv), command="prewarm")
         if market == HOME:
             require_one_place(area)
         from tabetai.application.search.dish import settle
@@ -83,18 +88,20 @@ def _handoff(argv):
     return None
 
 
-def prewarm(area, genre=None, keyword=None, locale="tw", dish=(), market="JP"):
+def prewarm(area, genre=None, keyword=None, locale="tw", dish=(), market=None):
     """Cache the lists `recommend` reads."""
-    if market != "JP":
-        return {"prewarmed": False, "reason": "one fast list there; run `recommend` directly"}
+    from tabetai.providers.markets import resolve_destination
+    context = resolve_destination(area, market)
+    if context["market"] != "JP":
+        return {"destination": context, "prewarmed": False, "reason": "one fast list there; run `recommend` directly"}
     import time
     from tabetai.application.search.regional import prewarm_lists
     from tabetai.ports.catalog import SearchQuery
     from tabetai.providers.adapters import tabelog
     started = time.monotonic()
     lists = prewarm_lists(tabelog.create_catalog(), SearchQuery(
-        area=area, genre=genre, dish=dish, keyword=keyword, locale=locale, sort="rating"))
-    return {"prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
+        area=area, genre=genre, dish=dish, keyword=keyword, locale=locale, sort="rating", destination=context))
+    return {"destination": context, "prewarmed": True, "lists": lists, "elapsed_s": round(time.monotonic() - started, 3)}
 
 
 def warm(argv):
@@ -103,13 +110,18 @@ def warm(argv):
     Returns the country of the request, or None when it will be answered without one."""
     from tabetai.providers.markets import HOME, choose
     market, main = HOME, None
-    if argv[0] in ("search", "recommend", "prewarm"):
+    if argv[0] in ("search", "recommend", "prewarm", "vacancy"):
         try:
-            market, main = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"))
+            market, main = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"), command=argv[0])
         except ValueError:
             return None
+        if argv[0] == "vacancy" and _value(argv, "--url"):
+            main = None
         if argv[0] == "prewarm" and market != HOME:
             return market
+    # A dated request must pass clock validation before any handshake.
+    if any(_value(argv, flag) for flag in ("--date", "--vacancy-date", "--utc-offset")) or "--now" in argv:
+        return None
     beside = _value(argv, "--also") if argv[0] == "recommend" else None
     provider = _value(argv, "--provider") or main
     url = _value(argv, "--url") if not provider else None

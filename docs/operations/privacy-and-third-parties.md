@@ -1,8 +1,9 @@
 # Privacy and third parties
 
-All execution, credentials, preferences, and booking state run and stay
-locally in each user's own host environment (such as Muse AI or Gemini);
-Tabetai operates no central server and collects no user information.
+Credentials, preferences and booking state stay in the user's host environment.
+The optional public identity service receives the lookup described below.
+The R2 client accepts only non-storable responses and refuses redirects.
+Older releases may retain a previously served answer for up to one hour.
 
 Booking records are private even without a name on them (number,
 restaurant, date and time, party size, amounts, itinerary) and are

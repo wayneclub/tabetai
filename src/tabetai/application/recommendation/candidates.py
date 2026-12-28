@@ -106,6 +106,7 @@ def seat_rank(row, seat):
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):
     clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
     query = SearchQuery(
+        market=getattr(args, "market", None) or "JP", destination=getattr(args, "destination", None),
         area=args.area, vacancy_date=args.date, vacancy_time=clock, people=args.people, locale=args.locale
     )
     days = (getattr(args, "availability_days", None) or 2) if probe else 1
@@ -224,7 +225,8 @@ def discover(run: Run):
     if args.area and not chosen:
         # Few such places are rated high enough to be on the first pages.
         diet_searches = [(diet, background.submit(catalog.search, SearchQuery(
-            area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale, market=market)))
+            area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale, market=market,
+            destination=getattr(args, "destination", None))))
             for diet in _pref_list(args) if diet in DIET_SEARCHES
             for word in (DIET_SEARCHES[diet] if market == "JP" else (f"{diet} {args.genre or 'restaurant'}",))]
 
@@ -280,7 +282,7 @@ def discover(run: Run):
             extra = candidate_pool(
                 catalog,
                 SearchQuery(
-                    area=parent,
+                    area=parent, market=market, destination=getattr(args, "destination", None),
                     keyword=args.keyword,
                     genre=args.genre,
                     vacancy_date=args.date,
@@ -314,7 +316,7 @@ def discover(run: Run):
                     area=args.area,
                     keyword="食べ放題" if market == "JP" else f"all you can eat {args.genre or ''}".strip(),
                     genre=args.genre,
-                    market=market,
+                    market=market, destination=getattr(args, "destination", None),
                     pages=search_pages,
                     limit=20 * search_pages,
                     locale=args.locale,
@@ -712,6 +714,7 @@ def discover(run: Run):
         "query": {
             "lang": _lang(args),
             "area": args.area,
+            "destination": getattr(args, "destination", None),
             "genre": args.genre,
             **({"dish": args.dish[0]} if getattr(args, "dish", None) else {}),
             "date": args.date,

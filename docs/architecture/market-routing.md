@@ -3,8 +3,9 @@
 ## What ships today
 
 The country of the restaurant decides which platforms are asked. `choose` in `providers/markets.py` reads it from
-`--market` or from the place name (`domain/destination.py`). An unknown name counts as Japan, because any Japanese
-station can be typed. A user's language, location and login country say nothing about it.
+`--market` or from the place name (`domain/destination.py`). With no area or market the default is Japan. Supply
+an explicit market for an unrecognized locality. Conflicts and known ambiguous
+places require clarification before provider calls. A user's language, location and login country say nothing about it.
 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
@@ -24,7 +25,7 @@ that works. Yelp can be named in any country: it finds some shops by name, so it
 OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an
-unknown city never has a valid date refused. Budgets are in yen, so they are refused outside Japan.
+unknown zone requires clarification before a dated lookup. Budgets are in yen, so they are refused outside Japan.
 Google's rating is judged by its own scale (`rating_scale` in its profile), never by Tabelog's.
 
 ## Ownership
@@ -70,7 +71,17 @@ Google's rating is judged by its own scale (`rating_scale` in its profile), neve
 
 ## Read-only distribution
 
-The public Worker uses D1 and caches positive lookups for one hour.
-See the privacy guide for the client contract. Publish only reviewed identities
-using `infra/index/seed.py`. Review the SQL before applying it to D1. A renamed
-or withdrawn listing requires deleting its previous key and expiring the cache.
+R1 passes market, subdivision, city, original area, IANA timezone and currency
+through search, warmup and recommendation runs. Unresolved city or subdivision
+can be null. Dated searches require a known zone. For repeated local times use
+an explicit offset such as `--utc-offset=-08:00`. Skipped times are invalid.
+A change of destination requires a new run. Yen filters do not convert currencies.
+
+R2 changes the v1 Worker contract. Apply the additive schema emitted by
+`infra/index/seed.py` before switching the Worker, then verify it before
+upgrading clients. This script imports no historical venues or grants.
+See the [rights register](../integrations/v21-market-evidence.md#r2-channel-and-rights-register).
+Without reviewed grants expect live fallback. Each read checks D1, even for
+conditional requests. Positive responses are no-store. Purge old edge entries
+during transition and allow the previous one-hour TTL for older clients.
+Run `node infra/index/check.mjs` for the offline withdrawal probe.

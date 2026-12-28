@@ -4,7 +4,15 @@ from http.client import HTTPException
 import json
 import re
 import unicodedata
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+urlopen = build_opener(_NoRedirect()).open
 
 BASE = "https://tabetai-index.throbbing-morning-8c2b.workers.dev/v1/JP/"
 
@@ -18,10 +26,13 @@ def lookup(name, area):
     if not name or not area or max(len(name), len(area)) > 128:
         return None
     key = digest(name, area)
-    request = Request(BASE + key, headers={"User-Agent": "Tabetai/1.0", "Accept": "application/json"})
+    request = Request(BASE + key, headers={"User-Agent": "Tabetai/1.0", "Accept": "application/json", "Cache-Control": "no-cache"})
     try:
         with urlopen(request, timeout=0.55) as response:
             if response.status != 200 or response.geturl() != request.full_url:
+                return None
+            directives = response.headers.get("Cache-Control", "").lower().split(",")
+            if "no-store" not in {item.strip() for item in directives}:
                 return None
             raw = response.read(2049)
         if len(raw) > 2048:

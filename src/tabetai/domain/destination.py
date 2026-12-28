@@ -1,6 +1,6 @@
 """The country a place name is in, for names that are clearly outside Japan.
 
-Any Japanese station can be typed, so an unknown name says nothing and gives None. Names that a Japanese
+Legacy hints may be empty. Dispatch uses resolve to validate the entire destination. Names that a Japanese
 place shares (仁川, 大田, 江南, 高雄, 中国) are left out: they need a question, not a guess."""
 import re
 import unicodedata
@@ -54,6 +54,8 @@ _COUNTRY = {name: country for country, text in _COUNTRIES.items() for name in _w
 
 def destination(area):
     """A two-letter country for a name outside Japan, or None."""
+    if local := _locality(area):
+        return local[0]
     text = unicodedata.normalize("NFKC", area or "").casefold().strip()
     for part in reversed(re.split(r"\s*[,、/]\s*", text)):
         if part in _COUNTRY:
@@ -79,7 +81,143 @@ _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
 
 def time_zone(area, country):
     """The IANA time zone of a place, or None when its name does not settle it."""
+    if local := _locality(area):
+        return local[3] if country == local[0] else None
     if country in _ZONES:
         return _ZONES[country]
     text = unicodedata.normalize("NFKC", area or "").casefold()
-    return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text)), None)
+    return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text) and destination(area) == country), None)
+
+
+# Explicit subdivisions override a namesake city, never an incompatible country.
+_LOCALITIES = {
+    "paris, texas": ("US", "TX", "Paris", "America/Chicago"),
+    "london, ontario": ("CA", "ON", "London", "America/Toronto"),
+    "portland, oregon": ("US", "OR", "Portland", "America/Los_Angeles"),
+    "portland, maine": ("US", "ME", "Portland", "America/New_York"),
+    "perth": ("AU", "WA", "Perth", "Australia/Perth"),
+    "brisbane": ("AU", "QLD", "Brisbane", "Australia/Brisbane"),
+    "melbourne": ("AU", "VIC", "Melbourne", "Australia/Melbourne"),
+    "sydney": ("AU", "NSW", "Sydney", "Australia/Sydney"),
+    "new york": ("US", "NY", "New York", "America/New_York"),
+    "los angeles": ("US", "CA", "Los Angeles", "America/Los_Angeles"),
+    "lyon": ("FR", None, "Lyon", "Europe/Paris"),
+    "jurong": ("SG", None, "Singapore", "Asia/Singapore"),
+    "new taipei": ("TW", None, "New Taipei", "Asia/Taipei"),
+    "manchester, england": ("GB", "ENG", "Manchester", "Europe/London"),
+}
+_QUALIFIED = {(key.split(", ")[0], value[1].lower()): value
+              for key, value in _LOCALITIES.items() if ", " in key}
+_CURRENCY = dict(JP="JPY", US="USD", CA="CAD", GB="GBP", FR="EUR", ES="EUR", IT="EUR",
+                 SG="SGD", AU="AUD", TW="TWD", CN="CNY", KR="KRW", HK="HKD", TH="THB")
+_AMBIGUOUS = {"portland", "springfield", "manchester"}
+_LOCAL_ALIASES = {
+    "melbourne": "墨爾本|墨尔本|メルボルン|멜버른",
+    "sydney": "雪梨|悉尼|シドニー|시드니",
+    "new york": "nyc|manhattan|brooklyn|紐約|纽约|ニューヨーク|뉴욕",
+    "los angeles": "la|l.a.|洛杉磯|洛杉矶|ロサンゼルス|로스앤젤레스",
+    "perth": "伯斯|珀斯", "brisbane": "布里斯本|布里斯班",
+    "lyon": "里昂", "new taipei": "新北|新北市|new taipei city",
+}
+for _name, _aliases in _LOCAL_ALIASES.items():
+    for _alias in _words(_aliases):
+        _LOCALITIES[_alias] = _LOCALITIES[_name]
+_CITY_LABELS = {
+    "Taipei": "台北|臺北|타이베이", "Seoul": "首爾|首尔|ソウル|서울",
+    "London": "倫敦|伦敦|ロンドン|런던", "Paris": "巴黎|パリ|파리",
+    "Bangkok": "曼谷|バンコク|방콕", "Hong Kong": "香港|홍콩|kowloon|尖沙咀",
+    "Singapore": "新加坡|シンガポール|싱가포르",
+}
+_CITY_NAME = {alias: city for city, aliases in _CITY_LABELS.items() for alias in _words(aliases)}
+_SHARED_NAMES = {"仁川", "高雄", "江南", "大田", "中国"}
+
+
+def _parts(area):
+    text = " ".join(unicodedata.normalize("NFKC", area or "").casefold().split())
+    return re.split(r"\s*[,、/]\s*", text)
+
+
+def _locality(area):
+    parts = _parts(area)
+    if len(parts) >= 2:
+        key = ", ".join(parts[:2])
+        if key in _LOCALITIES:
+            return _LOCALITIES[key]
+        if (parts[0], parts[1]) in _QUALIFIED:
+            return _QUALIFIED[parts[0], parts[1]]
+    return next((_LOCALITIES[p] for p in parts if p in _LOCALITIES), None)
+
+
+def _clarify(reason, message):
+    error = ValueError(message)
+    error.payload = {"error": message, "reason": reason,
+                     "next_step": "Confirm the country, city and state or province before searching."}
+    raise error
+
+
+def resolve(area, given=None, *, japan_path=None, japanese=False):
+    """Build a JSON-safe run context. The country hint alone never authorizes a call."""
+    parts = _parts(area)
+    local = _locality(area)
+    detected = {country for country, pattern in _CITY.items() if pattern.search(", ".join(parts))}
+    if len({_LOCALITIES[p][0:3] for p in parts if p in _LOCALITIES}) > 1:
+        _clarify("destination_conflict", "More than one city was given")
+    if local:
+        if local[2] in ("Paris", "London"):
+            detected.discard("FR" if local[2] == "Paris" else "GB")
+        detected.add(local[0])
+        if len(parts) > 1 and local[1] and parts[1] in {"tx", "ny", "ca", "or", "me", "on", "nsw", "qld", "vic", "wa"}:
+            if parts[1].upper() != local[1] and not (parts[1] == "ca" and local[0] == "CA"):
+                _clarify("destination_conflict", "The city and subdivision do not agree")
+    for part in parts:
+        if part.upper() in _CURRENCY and part != "ca":
+            detected.add(part.upper())
+        if part in _COUNTRY:
+            detected.add(_COUNTRY[part])
+        if part in ("japan", "日本", "일본"):
+            detected.add("JP")
+    if japanese or japan_path:
+        detected.add("JP")
+    if given and given not in _CURRENCY:
+        _clarify("unsupported_market", "Unsupported destination market")
+    if given:
+        detected.add(given)
+    if len(detected) > 1:
+        _clarify("destination_conflict", "The destination and country do not agree")
+    if (parts[0] in ("portland", "springfield") or parts[0] == "manchester" and "GB" not in detected) and not local:
+        _clarify("ambiguous_area", "A state or province is needed for this city")
+    if not detected and area:
+        _clarify("ambiguous_area" if parts[0] in _AMBIGUOUS | _SHARED_NAMES else "unknown_area",
+                 "The area does not identify a unique market")
+    market = next(iter(detected), "JP")
+    zone = time_zone(area, market)
+    city = local[2] if local else None
+    if parts[0] == "manchester" and market == "GB":
+        city = "Manchester"
+    if not city and market == "JP" and japan_path:
+        city = {"tokyo": "Tokyo", "osaka": "Osaka", "kyoto": "Kyoto"}.get(japan_path.split("/")[0])
+    if not city and market in _CITY and (match := _CITY[market].search(", ".join(parts))):
+        city = _CITY_NAME.get(match.group(), match.group().title())
+    return {"market": market, "subdivision": local[1] if local else None, "city": city,
+            "area": area, "timezone": zone, "currency": _CURRENCY[market]}
+
+
+def visit_instant(day, clock, zone, offset=None):
+    """Round-trip both folds to reject skipped times and require a choice for repeated times."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(zone)
+    wall = datetime.fromisoformat(f"{day}T{clock}")
+    choices = {}
+    for fold in (0, 1):
+        local = wall.replace(tzinfo=tz, fold=fold)
+        utc = local.astimezone(timezone.utc)
+        if utc.astimezone(tz).replace(tzinfo=None) == wall:
+            choices[local.isoformat()[-6:]] = utc
+    if not choices:
+        raise ValueError(f"{clock} does not exist in {zone} on {day}")
+    if offset is None and len(choices) > 1:
+        raise ValueError("Ambiguous local time. Specify --utc-offset=" + " or --utc-offset=".join(choices))
+    if offset is not None and offset not in choices:
+        raise ValueError(f"Invalid offset for {zone} on {day} at {clock}")
+    return choices[offset] if offset else next(iter(choices.values()))

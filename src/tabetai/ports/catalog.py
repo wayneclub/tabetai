@@ -1,6 +1,6 @@
 """Provider interfaces and normalized search inputs."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, Required, TypedDict
 
 SUPPORTED_LOCALES = ("tw", "en", "kr", "cn", "th")
@@ -36,6 +36,8 @@ class SearchQuery:
     market: str = "JP"  # the country the area is in
     spend: int | None = None  # what the user will pay a person. A hint for `listing`, not a filter
 
+    destination: dict | None = field(default=None, hash=False)
+
     @classmethod
     def from_args(cls, args) -> "SearchQuery":
         """Build a normalized SearchQuery from CLI/handler argparse Namespace."""
@@ -64,6 +66,7 @@ class SearchQuery:
             scene=getattr(args, "scene", None),
             sort=getattr(args, "sort", None),
             market=getattr(args, "market", None) or "JP",
+            destination=getattr(args, "destination", None),
         )
 
 

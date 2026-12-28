@@ -39,6 +39,7 @@ class RecommendationPlan:
         query = SearchQuery(
             area=args.area,
             market=getattr(args, "market", None) or "JP",
+            destination=getattr(args, "destination", None),
             keyword=args.keyword,
             genre=args.genre,
             dish=getattr(args, "dish", None) or (),

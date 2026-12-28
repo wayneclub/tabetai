@@ -371,6 +371,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 candidate.update({key: row[key] for key in ("read", "said") if key in row})
         context = dict(lang=lang, area=args.area, genre=intent.requested, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
+        if getattr(args, "destination", None):
+            context["destination"] = args.destination
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
         wish = " ".join((getattr(args, "wish", None) or "").split())
         hint = TASK_NEEDS if wanted else AT_ONCE if load and not dish and not wish and fits >= batch["count"] else ""

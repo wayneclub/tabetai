@@ -11,7 +11,7 @@ from tabetai.commands.recommendation import run_recommendation
 from tabetai.providers import registry
 from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
-from tabetai.providers.markets import HOME, choose
+from tabetai.providers.markets import HOME, resolve_destination, select_provider
 from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
@@ -56,6 +56,7 @@ def main(argv=None):
         catalogs = {main: registry.resolve(main).catalog(), **catalogs}
         path = area_path(options.area) or ""
         return find(options.name, options.area, catalogs, states=states, locale=options.locale, market=options.market,
+                    destination=options.destination,
                     wider=path.split("/")[0] if "/" in path else None)
 
     def _search(options):
@@ -270,14 +271,22 @@ def main(argv=None):
     }[args.cmd]
     try:
         if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
-            args.market, chosen = choose(args.area, getattr(args, "market", None), command=args.cmd,
-                                         provider=getattr(args, "provider", None))
+            args.destination = resolve_destination(args.area, getattr(args, "market", None))
+            args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
+                                                  provider=getattr(args, "provider", None))
+            if not args.destination["timezone"] and (getattr(args, "date", None) or getattr(args, "vacancy_date", None)):
+                raise ValueError("A city with a known time zone is required for a dated search")
+            if getattr(args, "visit_utc", None):
+                args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):
                 args.provider = chosen
             if args.market == HOME:
                 require_one_place(args.area)
         compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)
-        print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
+        answer = fn(args)
+        if isinstance(answer, dict) and getattr(args, "destination", None):
+            answer.setdefault("destination", args.destination)
+        print(json.dumps(answer, ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))
     except Exception as e:
         print(json.dumps(failure(e), ensure_ascii=False)); sys.exit(1)

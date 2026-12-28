@@ -10,10 +10,10 @@ from tabetai.providers.transport.cooldown import optional
 
 
 _CITY_CODES = (
+    ("new taipei", "newTaipeiCity"),
     ("taipei", "taipeiCity"),
     ("台北", "taipeiCity"),
     ("臺北", "taipeiCity"),
-    ("new taipei", "newTaipeiCity"),
     ("新北", "newTaipeiCity"),
     ("taichung", "taichungCity"),
     ("台中", "taichungCity"),
@@ -38,6 +38,7 @@ def _city_code(area: str | None) -> str | None:
     if not area:
         return None
     low = area.strip().lower()
+    # New Taipei must take precedence over the shorter Taipei match.
     for token, code in _CITY_CODES:
         if token in low:
             return code

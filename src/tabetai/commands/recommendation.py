@@ -67,7 +67,7 @@ def _run_recommend(options):
     if options.skip_shown:
         from tabetai.application.host.host_exchange import shown_before, shown_places
 
-        options.skip_urls = shown_before(options.skip_shown)
+        options.skip_urls = shown_before(options.skip_shown, getattr(options, "destination", None))
         options.shown_places = shown_places(options.skip_shown)
     directory = options.muse_assist or options.muse_exchange
     if options.all_candidates and not options.muse_once:
@@ -105,6 +105,7 @@ def _run_recommend(options):
             SearchQuery(
                 area=options.area,
                 market=market,
+                destination=getattr(options, "destination", None),
                 genre=options.genre,
                 dish=options.dish,
                 keyword=options.keyword,
@@ -123,7 +124,7 @@ def _run_recommend(options):
             if options.lang and callable(speak := getattr(source, "speak", None)):
                 speak(options.lang)
         catalog = Routed(catalog, catalogs, others)
-    exchange = Exchange(directory) if directory else None
+    exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 
     def google():
         """A fresh lookup for each batch. Its worker threads end with the batch."""
@@ -242,6 +243,7 @@ def _run_recommend(options):
         complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, result["media"]["cards"]))
         delivery = {
             "stage": "ready" if complete else "incomplete",
+            "destination": getattr(options, "destination", None),
             "cards": [r["card_html"] for r in rows],
             "images": photos,
             "comparison": result.get("compare_html"),
@@ -327,7 +329,7 @@ def _next_cards(options, rows, cards, first_rank, shown=()):
             "with_compare": False,
         }
     )
-    exchange = Exchange(options.muse_assist / "next", timeout=1800)
+    exchange = Exchange(options.muse_assist / "next", timeout=1800, destination=getattr(options, "destination", None))
     try:
         cards(later, exchange, chosen=rows, first_rank=first_rank)
     except Exception as error:

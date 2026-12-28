@@ -43,3 +43,19 @@ Exclude [Quandoo](https://www.quandoo.com.au/important-update) from new routing 
 Use one translated instrument in each destination. Screen for usual residence and a recent in-destination restaurant visit. Separate residents, domestic visitors, cross-border visitors and unknown. For HK report mainland, Macau and overseas separately. Ask unprompted first discovery, prompted multiple use, first review, attempted booking, completed booking and actual operator for the same last meal within 30 days. Offer walk-in, phone, direct, other and unknown. Separate pre-trip and in-trip use. Recruit beyond platform customers.
 
 Seek 385 independent responses per cohort per market for roughly ±5 percentage points at 95% confidence under simple random sampling near 50%. Inflate for design effects and report nonresponse, achieved bases and intervals. Booking questions require their own eligible denominator. Never manufacture rates from traffic, translation language, click logs or a foreign-language review. Publish aggregate results only. Refresh evidence quarterly and immediately on closures or access changes.
+
+## R2 channel and rights register
+
+The study rows above are the pilot baseline. Keep discovery, review and completed booking denominators separate. If a study omits a task base or visitor cohort, record it as unknown. None of the ten comparisons licenses collection or sets production weights.
+
+| Scope | Channel state for shared use | License, expiry and attribution |
+|---|---|---|
+| JP Tabelog directory | Identity lookup implemented, historical rows quarantined without grants | Unverified for both seed entries |
+| JP Ikyu, TableCheck, Hot Pepper, OMAKASE and other adapters | Research only for shared use | Unknown |
+| Google Maps, OpenTable, inline and other cross-border channels | Review each market, API, web and host connector separately | Unknown for shared use |
+| Other local pilots in the table above | Pending, including platforms without adapters | Unknown |
+| Closed channels identified above | Excluded from discovery | No active grants |
+
+All five shared permissions default to denied for every row, including unlisted sources. Private interactive adapter support confers no rights on the shared service. A reviewer must record the license reference in evidence, scope, UTC validity window, attribution obligations and each independent decision. Discovery permits lookup, live mixing permits combining live results, retention permits storage, membership permits derived pool inclusion and display permits showing data. The v1 directory requires discovery, retention and display. It offers neither live mixing nor pool membership. It cannot render required credits, so only explicit none-required attribution qualifies. Never infer a missing permission or use this table to enable a provider.
+
+A grant activates at starts_at and expires at expires_at (exclusive), both Unix seconds. Suspend immediately on changed terms, channel exit or withdrawal by setting revoked_at on every affected grant. Remove restricted data under the applicable deletion rules, preserving only permitted audit evidence. Renewal requires a fresh review. Do not clear revocation through seed replay. Check misses and conditional requests after withdrawal. Re-evaluate before expiry and on any change of operator, market or interface.

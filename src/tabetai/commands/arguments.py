@@ -1,4 +1,4 @@
-"""Command arguments and Japan-time validation."""
+"""Command arguments and destination-time validation."""
 
 import argparse
 from pathlib import Path
@@ -31,7 +31,7 @@ def parse_args(argv=None):
     def _bad(msg):
         ap.error(msg)
 
-    for _f in ("people", "limit", "pages", "budget", "min_reviews", "max_lunch_budget", "reviews"):
+    for _f in ("people", "limit", "pages", "budget", "budget_min", "budget_max", "min_reviews", "max_lunch_budget", "reviews"):
         _v = getattr(args, _f, None)
         if _v is not None and _v < (0 if _f == "min_reviews" else 1):
             _bad(f"--{_f.replace('_', '-')} must be positive")
@@ -52,8 +52,9 @@ def parse_args(argv=None):
     _zone = time_zone(getattr(args, "area", None), _market)
     _there = "in Japan" if _market == HOME else "there"
     # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
-    _now_jp = _dt.now(_ZI(_zone or "Etc/GMT+12"))
-    if _market != HOME and (getattr(args, "budget", None) or getattr(args, "max_lunch_budget", None)):
+    _local_now = _dt.now(_ZI(_zone or "Etc/GMT+12"))
+    yen_filters = ("budget", "max_lunch_budget", "budget_min", "budget_max")
+    if _market != HOME and any(getattr(args, key, None) is not None for key in yen_filters):
         _bad("budgets are in yen, and no prices are known outside Japan; leave the budget out and say so")
     if getattr(args, "now", False):
         if args.date or args.time:
@@ -61,7 +62,11 @@ def parse_args(argv=None):
         if not _zone:
             _bad("--now needs a city whose local time is known; give --date and --time")
         from tabetai.domain.food_hours import next_visit
-        args.date, args.time = next_visit(_now_jp)
+        args.date, args.time = next_visit(_local_now)
+    offset = getattr(args, "utc_offset", None)
+    if offset and not ((getattr(args, "date", None) and getattr(args, "time", None)) or
+                       (getattr(args, "vacancy_date", None) and getattr(args, "vacancy_time", None))):
+        _bad("--utc-offset requires a date and time")
     _parsed = {}
     for _f in ("date", "vacancy_date"):
         _v = getattr(args, _f, None)
@@ -72,21 +77,33 @@ def parse_args(argv=None):
                 _parsed[_f] = _date.fromisoformat(_v)
             except ValueError:
                 _bad(f"--{_f.replace('_', '-')} {_v} is not a real calendar date")
-            if _parsed[_f] < _now_jp.date():
+            if _parsed[_f] < _local_now.date():
                 _bad(
                     f"--{_f.replace('_', '-')} {_v} is in the past {_there} "
-                    f"(today {_there} is {_now_jp.date().isoformat()}); confirm the date"
+                    f"(today {_there} is {_local_now.date().isoformat()}); confirm the date"
                 )
     for _f, _tf in (("date", "time"), ("vacancy_date", "vacancy_time")):
         _v = getattr(args, _tf, None)
         if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v):
             _bad(f"--{_tf.replace('_', '-')} must be HH:MM")
-        if _v and _parsed.get(_f) == _now_jp.date():
+        if _v and _parsed.get(_f) and args.cmd in ("recommend", "search", "vacancy") and _zone:
+            from tabetai.domain.destination import visit_instant
+            try:
+                instant = visit_instant(_parsed[_f], _v, _zone, offset)
+            except ValueError as error:
+                _bad(str(error))
+            args.visit_utc = instant.isoformat()
+            if instant <= _local_now:
+                _bad(f"--{_tf.replace('_', '-')} {_v} today has already passed {_there} "
+                     f"(now {_local_now:%H:%M}); confirm the date/time")
+        elif offset and _v and not _zone:
+            _bad("A known city time zone is required to validate --utc-offset")
+        elif _v and _parsed.get(_f) == _local_now.date():
             _hh, _mm = map(int, _v.split(":"))
-            if (_hh, _mm) <= (_now_jp.hour, _now_jp.minute):
+            if (_hh, _mm) <= (_local_now.hour, _local_now.minute):
                 _bad(
                     f"--{_tf.replace('_', '-')} {_v} today has already passed {_there} "
-                    f"(now {_now_jp:%H:%M}); confirm the date/time"
+                    f"(now {_local_now:%H:%M}); confirm the date/time"
                 )
     if args.cmd == "recommend":
         args.people_assumed = args.people is None
@@ -107,6 +124,7 @@ def add_lookup(sub):
         "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
+    s.add_argument("--utc-offset", help="choose a repeated local time, e.g. --utc-offset=-08:00")
     s.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
     s.add_argument("--live", action="store_true", help="skip the shared name index and check live sources")
     s.add_argument("--name", help="one restaurant by name, on every platform and with any rating")
@@ -194,6 +212,7 @@ def add_recommendation(sub):
         help="catalog provider (default: the main one of the area's country)",
     )
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
+    rc.add_argument("--utc-offset", help="choose a repeated local time, e.g. --utc-offset=-08:00")
     rc.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
     rc.add_argument("--keyword", help="keyword")
     rc.add_argument(
@@ -206,7 +225,7 @@ def add_recommendation(sub):
     rc.add_argument("--time", help="HH:MM")
     rc.add_argument(
         "--now", action="store_true",
-        help="eat or drink now: takes today and the next half hour in Japan instead of --date and --time",
+        help="eat or drink now: takes today and the next half hour at the destination instead of --date and --time",
     )
     rc.add_argument("--people", type=int, default=None)
     rc.add_argument(
@@ -504,6 +523,8 @@ def add_output(sub):
     v.add_argument("--url", help="restaurant URL (used to match the id)")
     v.add_argument("--id", help="restaurant id")
     v.add_argument("--area", help="area, to narrow same-named places")
+    v.add_argument("--utc-offset", help="choose a repeated local time, e.g. --utc-offset=-08:00")
+    v.add_argument("--market", type=_country)
     v.add_argument("--date", required=True, help="YYYY-MM-DD")
     v.add_argument("--time", help="HH:MM")
     v.add_argument("--people", type=int, default=2)

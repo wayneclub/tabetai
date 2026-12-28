@@ -40,7 +40,7 @@ def vacancy(args, *, catalog: VenueCatalog):
             name = info.get("name")
             if not name:
                 raise ValueError("restaurant name could not be resolved")
-        query = SearchQuery(area=args.area, keyword=name, vacancy_date=args.date,
+        query = SearchQuery(area=args.area, destination=getattr(args, "destination", None), keyword=name, vacancy_date=args.date,
                             vacancy_time=args.time, people=args.people, locale=args.locale)
         searched = True
         try:
@@ -116,6 +116,6 @@ def vacancy(args, *, catalog: VenueCatalog):
             tomorrow = (date.fromisoformat(args.date) + timedelta(days=1)).isoformat()
             result["availability_7d"] += preview(
                 catalog, {"name": name, "id": target_id},
-                SearchQuery(area=args.area, vacancy_date=tomorrow, vacancy_time=args.time,
+                SearchQuery(area=args.area, destination=getattr(args, "destination", None), vacancy_date=tomorrow, vacancy_time=args.time,
                             people=args.people, locale=args.locale), days - 1)
     return result

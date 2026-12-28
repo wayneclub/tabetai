@@ -53,6 +53,22 @@ def market_of(area, given=None):
     return HOME if area_path(area) else destination(area) or HOME
 
 
+def resolve_destination(area, given=None):
+    from tabetai.domain.destination import resolve
+    from tabetai.providers.geography.tabelog_areas import area_path, require_one_place
+    require_one_place(area)
+    path = area_path(area)
+    if area and not path:
+        # Recognize a JP locality even when followed by a contradictory country.
+        import re
+        path = area_path(re.split("[,、]", area, maxsplit=1)[0].strip())
+    japanese = area in ("富士山", "Mt Fuji", "Mount Fuji")
+    if area and not path and not japanese:
+        from tabetai.providers.geography.places import PLACES, exact_point
+        japanese = area in PLACES or bool(exact_point(area))
+    return resolve(area, given, japan_path=path, japanese=japanese)
+
+
 def covers(name, market):
     from tabetai.providers.profiles import PROFILES
     markets = next((p.markets for p in PROFILES if p.name == name), ())
@@ -63,7 +79,12 @@ def choose(area, given=None, *, provider=None, command="search"):
     """(market, platform) of a request, or an error before anything is sent.
 
     A platform that does not serve the country would answer "nothing found", which is not true."""
-    market = market_of(area, given)
+    market = resolve_destination(area, given)["market"]
+    return select_provider(market, area, provider=provider, command=command)
+
+
+def select_provider(market, area, *, provider=None, command="search"):
+    """Select a platform only after the caller validated the destination."""
     if command == "vacancy" and market != HOME:
         host = route(market, "after_pick").host
         reason, what = "no_seat_source", f"No platform that this program can ask has seats in {market}"

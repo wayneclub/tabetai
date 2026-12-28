@@ -17,7 +17,7 @@ class CloudLookup(TestCase):
     def setUp(self):
         self.row = dict(name="見本 亭", area="銀座", provider="tabelog",
                         url="https://tabelog.com/tokyo/A0000/A000000/00000001/")
-        self.response = MagicMock(status=200)
+        self.response = MagicMock(status=200, headers={"Cache-Control":"private, no-store"})
         self.response.geturl.return_value = index.BASE + index.digest("見本 亭", "銀座")
         self.response.__enter__.return_value = self.response
         self.open = self.enterContext(patch.object(index, "urlopen", return_value=self.response))
@@ -64,3 +64,8 @@ class CloudLookup(TestCase):
                 self.assertEqual(path.read_text().count("data:image/"), count)
                 if count == 1:
                     self.assertIn("320x320", fetch.call_args.args[0])
+
+    def test_no_reuse_of_legacy_cached_response(self):
+        self.reply()
+        self.response.headers = {"Cache-Control": "public, max-age=3600"}
+        self.assertIsNone(index.lookup("見本 亭", "銀座"))
