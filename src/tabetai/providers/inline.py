@@ -111,13 +111,59 @@ def api_language(locale: str | None) -> str:
     return "en-us" if low.startswith("en") else "zh-tw"
 
 
+def _csv(value: str | list[str] | tuple[str, ...] | None) -> str | None:
+    if not value:
+        return None
+    if isinstance(value, (list, tuple)):
+        parts = [str(v).strip() for v in value if str(v).strip()]
+        return ",".join(parts) if parts else None
+    text = str(value).strip()
+    return text or None
+
+
+def discover_filter_options(
+    *,
+    language: str = "zh-tw",
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch valid filter option values from ``dining.inline.app``."""
+    qs = urlencode({"language": api_language(language)})
+    raw = _fetch(
+        f"{DINING_API_BASE}/diner-network/discover-filter-options?{qs}",
+        accept="application/json",
+        referer=f"{DINING_WEB_BASE}/",
+        origin=DINING_WEB_BASE,
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    fo = data.get("filterOptions") if isinstance(data, dict) else None
+    return fo if isinstance(fo, dict) else {}
+
+
 def search(
     query: str,
     *,
     language: str = "zh-tw",
     page: int = 1,
     limit: int = 20,
-    cities: str | list[str] | None = None,
+    cities: str | list[str] | tuple[str, ...] | None = None,
+    districts: str | list[str] | tuple[str, ...] | None = None,
+    cuisine_types: str | list[str] | tuple[str, ...] | None = None,
+    dining_types: str | list[str] | tuple[str, ...] | None = None,
+    business_types: str | list[str] | tuple[str, ...] | None = None,
+    dining_purposes: str | list[str] | tuple[str, ...] | None = None,
+    price_range: str | None = None,
+    currency: str | None = None,
+    atmospheres: str | list[str] | tuple[str, ...] | None = None,
+    awards: str | list[str] | tuple[str, ...] | None = None,
+    others: str | list[str] | tuple[str, ...] | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    dining_start_time: str | None = None,
+    dining_end_time: str | None = None,
+    flexible_group_size: int | str | None = None,
     lat: float | None = None,
     lng: float | None = None,
     sort_by: str | None = None,
@@ -133,12 +179,30 @@ def search(
     text = (query or "").strip()
     if text:
         params["query"] = text
-    if cities:
-        params["cities"] = ",".join(cities) if isinstance(cities, (list, tuple)) else str(cities)
+    for key, val in (
+        ("cities", _csv(cities)),
+        ("districts", _csv(districts)),
+        ("cuisineTypes", _csv(cuisine_types)),
+        ("diningTypes", _csv(dining_types)),
+        ("businessTypes", _csv(business_types)),
+        ("diningPurposes", _csv(dining_purposes)),
+        ("atmospheres", _csv(atmospheres)),
+        ("awards", _csv(awards)),
+        ("others", _csv(others)),
+        ("priceRange", price_range),
+        ("currency", currency),
+        ("startTime", start_time),
+        ("endTime", end_time),
+        ("diningStartTime", dining_start_time),
+        ("diningEndTime", dining_end_time),
+        ("flexibleGroupSize", str(int(flexible_group_size)) if flexible_group_size is not None else None),
+    ):
+        if val:
+            params[key] = val
     if lat is not None and lng is not None:
         params["lat"] = str(lat)
         params["lng"] = str(lng)
-    if sort_by:
+    if sort_by in ("distance", "random"):
         params["sortBy"] = sort_by
     url = f"{DINING_API_BASE}/diner-network/search?{urlencode(params)}"
     raw = _fetch(

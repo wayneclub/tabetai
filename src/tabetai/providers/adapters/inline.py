@@ -9,6 +9,54 @@ from tabetai.providers import inline as client
 from tabetai.providers.transport.cooldown import optional
 
 
+_CITY_CODES = (
+    ("taipei", "taipeiCity"),
+    ("台北", "taipeiCity"),
+    ("臺北", "taipeiCity"),
+    ("new taipei", "newTaipeiCity"),
+    ("新北", "newTaipeiCity"),
+    ("taichung", "taichungCity"),
+    ("台中", "taichungCity"),
+    ("臺中", "taichungCity"),
+    ("tainan", "tainanCity"),
+    ("台南", "tainanCity"),
+    ("臺南", "tainanCity"),
+    ("kaohsiung", "kaohsiungCity"),
+    ("高雄", "kaohsiungCity"),
+    ("taoyuan", "taoyuanCity"),
+    ("桃園", "taoyuanCity"),
+    ("hsinchu", "hsinchuCity"),
+    ("新竹", "hsinchuCity"),
+    ("keelung", "keelungCity"),
+    ("基隆", "keelungCity"),
+    ("yilan", "yilanCounty"),
+    ("宜蘭", "yilanCounty"),
+)
+
+
+def _city_code(area: str | None) -> str | None:
+    if not area:
+        return None
+    low = area.strip().lower()
+    for token, code in _CITY_CODES:
+        if token in low:
+            return code
+    return None
+
+
+def _price_bounds(price_range: dict[str, Any] | None) -> tuple[int | None, int | None]:
+    if not isinstance(price_range, dict):
+        return None, None
+    def _num(node: Any) -> int | None:
+        if not isinstance(node, dict) or node.get("units") is None:
+            return None
+        try:
+            return int(float(str(node["units"]).strip()))
+        except ValueError:
+            return None
+    return _num(price_range.get("startPrice")), _num(price_range.get("endPrice"))
+
+
 def _format_price_range(price_range: dict[str, Any] | None) -> str | None:
     if not isinstance(price_range, dict):
         return None
@@ -114,6 +162,11 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
         "telephone": item.get("phoneNumber"),
         "geo": geo,
     }
+    price_lo, price_hi = _price_bounds(item.get("priceRange"))
+    if price_lo is not None:
+        row["price_min"] = price_lo
+    if price_hi is not None:
+        row["price_max"] = price_hi
     price_range = _format_price_range(item.get("priceRange"))
     if price_range:
         row["price_range"] = price_range
@@ -179,9 +232,10 @@ class InlineCatalog:
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
-        """Search restaurants via the public ``dining.inline.app`` search API."""
+        """Search restaurants via ``dining.inline.app`` with server-side filters and sorting."""
+        city = _city_code(query.area)
         parts: list[str] = []
-        for raw in (query.area, query.keyword, query.genre, query.dish[0] if query.dish else None):
+        for raw in (None if city else query.area, query.keyword, query.genre, query.dish[0] if query.dish else None):
             text = (raw or "").strip()
             if text and text not in parts:
                 parts.append(text)
@@ -190,11 +244,28 @@ class InlineCatalog:
         target = max(1, int(query.limit or 20))
         pages = max(1, int(query.pages or 1))
         start_page = max(1, int(query.start_page or 1))
+        sort_key = (query.sort or "").strip().lower()
+        server_sort = sort_key if sort_key in ("distance", "random") else None
+        others = ["familyWithKids"] if query.kid_friendly else None
+        has_client_filter = bool(query.min_rating or query.budget_min is not None or query.budget_max is not None)
+        fetch_limit = min(50, max(target * 2, 20)) if (has_client_filter or sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular", "price", "price_asc")) else min(target, 50)
 
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
         for page in range(start_page, start_page + pages):
-            data = client.search(term, language=lang, page=page, limit=min(target, 50), opener=self._opener)
+            data = client.search(
+                term,
+                language=lang,
+                page=page,
+                limit=fetch_limit,
+                cities=city,
+                others=others,
+                start_time=query.vacancy_date,
+                end_time=query.vacancy_date,
+                flexible_group_size=query.people if query.vacancy_date else None,
+                sort_by=server_sort,
+                opener=self._opener,
+            )
             items = data.get("result") or []
             if not items:
                 break
@@ -204,16 +275,28 @@ class InlineCatalog:
                 row = _normalize_venue(item, query.locale)
                 if not row.get("name"):
                     continue
+                if query.min_rating and row.get("rating") is not None and row["rating"] < query.min_rating:
+                    continue
+                pmin, pmax = row.get("price_min"), row.get("price_max")
+                if query.budget_min is not None and (pmax if pmax is not None else pmin) is not None and (pmax if pmax is not None else pmin) < query.budget_min:
+                    continue
+                if query.budget_max is not None and (pmin if pmin is not None else pmax) is not None and (pmin if pmin is not None else pmax) > query.budget_max:
+                    continue
                 key = row.get("id") or row.get("google_place_id") or row.get("url") or row["name"]
                 if key in seen:
                     continue
                 seen.add(key)
                 rows.append(row)
-                if len(rows) >= target:
-                    return rows
             if not data.get("hasMore"):
                 break
-        return rows
+
+        if sort_key in ("rating", "highest_rated", "score"):
+            rows.sort(key=lambda r: (r.get("rating") is not None, r.get("rating") or 0, r.get("reviews") or 0), reverse=True)
+        elif sort_key in ("reviews", "review_count", "popular"):
+            rows.sort(key=lambda r: (r.get("reviews") or 0, r.get("rating") or 0), reverse=True)
+        elif sort_key in ("price", "price_asc"):
+            rows.sort(key=lambda r: (r.get("price_min") is None, r.get("price_min") if r.get("price_min") is not None else 0))
+        return rows[:target]
 
     def detail(self, url: str, locale: str = "tw", *, place_id: str | None = None) -> dict[str, Any]:
         if place_id:

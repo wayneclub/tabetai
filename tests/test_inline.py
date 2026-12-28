@@ -227,6 +227,8 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(row["reviews"], 250)
         self.assertEqual(row["price_range"], "TWD 800-1600")
         self.assertEqual(row["geo"], {"lat": 25.047, "lng": 121.542})
+        self.assertEqual(row["price_min"], 800)
+        self.assertEqual(row["price_max"], 1600)
         self.assertEqual(
             row["menu_photos"],
             ["https://inline.imgix.net/menus/m1.jpg", "https://inline.imgix.net/menus/m2.jpg"],
@@ -236,6 +238,68 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(len(gal["menu_photos"]), 2)
         enriched = catalog.enrich(row)
         self.assertEqual(enriched["reviews_recent"][0]["excerpt"], "Solid value.")
+
+    def test_search_filters_and_sorting(self):
+        urls: list[str] = []
+        payload = json.dumps(
+            {
+                "total": 3,
+                "hasMore": False,
+                "result": [
+                    {
+                        "name": "Low Rated",
+                        "branchId": "-BranchLow001",
+                        "rating": 3.8,
+                        "ratingCount": 500,
+                        "priceRange": {"startPrice": {"units": "500"}, "endPrice": {"units": "800"}},
+                    },
+                    {
+                        "name": "High Priced",
+                        "branchId": "-BranchHigh02",
+                        "rating": 4.9,
+                        "ratingCount": 120,
+                        "priceRange": {"startPrice": {"units": "2500"}, "endPrice": {"units": "3500"}},
+                    },
+                    {
+                        "name": "Best Match",
+                        "branchId": "-BranchBest03",
+                        "rating": 4.6,
+                        "ratingCount": 800,
+                        "priceRange": {"startPrice": {"units": "600"}, "endPrice": {"units": "1000"}},
+                    },
+                ],
+            }
+        ).encode("utf-8")
+
+        def opener(req, timeout):
+            urls.append(req.full_url)
+            if "discover-filter-options" in req.full_url:
+                return json.dumps({"filterOptions": {"cities": [{"value": "taipeiCity"}]}}).encode("utf-8")
+            return payload
+
+        opts = inline.discover_filter_options(opener=opener)
+        self.assertEqual(opts["cities"][0]["value"], "taipeiCity")
+
+        catalog = inline_adapter.InlineCatalog(opener=opener)
+        rows = catalog.search(
+            SearchQuery(
+                area="台北",
+                keyword="燒肉",
+                kid_friendly=True,
+                vacancy_date="2026-12-30",
+                people=2,
+                min_rating=4.5,
+                budget_max=1500,
+                sort="reviews",
+                limit=5,
+            )
+        )
+        self.assertEqual([r["name"] for r in rows], ["Best Match"])
+        search_url = urls[-1]
+        self.assertIn("cities=taipeiCity", search_url)
+        self.assertIn("others=familyWithKids", search_url)
+        self.assertIn("startTime=2026-12-30", search_url)
+        self.assertIn("flexibleGroupSize=2", search_url)
 
     def test_adapter_detail_gallery_and_availability(self):
         html = (

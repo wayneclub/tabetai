@@ -444,6 +444,11 @@ class OpenTableCatalog(VenueCatalog):
     def search(self, query: SearchQuery) -> list[dict]:
         center = _area_center(query.area, query.market)
         rows = self._named(query.keyword or query.area or "", center, query.market)
+        sort_key = (query.sort or "").strip().lower()
+        if sort_key in ("distance", "nearest"):
+            rows.sort(key=lambda r: (r.get("geo") is None, distance_m(center, r["geo"]) if r.get("geo") else 0))
+        elif sort_key in ("name", "alpha"):
+            rows.sort(key=lambda r: (r.get("name") or "").casefold())
         return rows[: query.limit] if query.limit else rows
 
     def _named(self, term: str, center: dict, market: str) -> list[dict]:
