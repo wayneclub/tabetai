@@ -3,12 +3,13 @@ import html as htmlmod
 import json
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
-from tabetai.domain.seat_sale import seat_at, today_in_japan
+from tabetai.domain.seat_sale import seat_at, today_in_japan, unlisted_reason
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -1657,7 +1658,9 @@ class IkyuCatalog:
 
     def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         """`open`, why there is no seat, or None when unclear. Its calendar cannot be read, so other days tell."""
-        return seat_at(day, time, lambda near: self.availability_slots(venue, near, people, locale), today=today_in_japan())
+        with ThreadPoolExecutor(4) as pool:
+            return seat_at(day, time, lambda near: self.availability_slots(venue, near, people, locale),
+                           today=today_in_japan(), each=pool.map)
 
     def enrich(
         self,
@@ -1725,13 +1728,23 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     policies = {p.get("cancel_policy") for p in offered}  # plans differ, so only one shared by all is the answer
     feedback = large_party_feedback(people, slots)
     nearby: list[dict] = []
+    known = {}  # days already read, which are not asked again
     if wanted and not matched and not unsold and cat._graphql:
         base_day = date.fromisoformat(args.date)
         for offset in range(1, 4):
             cand = (base_day + timedelta(days=offset)).isoformat()
             cand_slots, ok = optional(lambda d=cand: cat.availability_slots({"id": vid}, d, people, locale), [])
+            if ok:
+                known[cand] = bool(cand_slots)
             if ok and cand_slots:
                 nearby.append({"date": cand, "available": True, "slots": cand_slots})
+    reason = None
+    if not times and not nearby and cat._graphql:
+        with ThreadPoolExecutor(4) as pool:
+            reason, _ = optional(lambda: unlisted_reason(
+                args.date, lambda near: known[near] if near in known else bool(cat.availability_slots({"id": vid}, near, people, locale)),
+                today=today_in_japan(), each=pool.map), None)
+    not_open = reason == "not_open_yet"
     return {
         "provider": "ikyu",
         "id": vid,
@@ -1740,8 +1753,9 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": False if unsold else bool(matched) if wanted else None,
-        **({"reason": "plan_not_sold"} if unsold else {}),
+        "slot_available": None if not_open else False if unsold else bool(matched) if wanted else None,
+        **({"availability_status": "not_open_yet"} if not_open else {}),
+        **({"reason": "plan_not_sold"} if unsold and not not_open else {}),
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
         **({"course_required": True} if slots and not plan_id and plans["courses"] and not plans["seat_only_plans"]

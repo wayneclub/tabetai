@@ -8,13 +8,14 @@ import urllib.parse
 import urllib.request
 import zlib
 from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.seat_sale import seat_at, today_in_japan
+from tabetai.domain.seat_sale import seat_at, today_in_japan, unlisted_reason
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import (
     filter_budget_range,
@@ -305,45 +306,6 @@ def _parse_availability_grid(payload: dict | None, day: str) -> list[str] | None
     return sorted(times)
 
 
-def _to_24h(label: str) -> str | None:
-    s = _clean(label)
-    m = re.match(r"^(\d{1,2}):(\d{2})\s*(AM|PM)?$", s, re.I)
-    if not m:
-        m2 = _TIME_RE.search(s)
-        return m2.group(0) if m2 else None
-    hh, mm = int(m.group(1)), int(m.group(2))
-    ampm = (m.group(3) or "").upper()
-    if ampm == "PM" and hh < 12:
-        hh += 12
-    elif ampm == "AM" and hh == 12:
-        hh = 0
-    return f"{hh:02d}:{mm:02d}"
-
-
-def parse_reserve_slots(page: str) -> list[str]:
-    """Parse available time slots from TableCheck /reserve HTML."""
-    sel_m = re.search(
-        r'<select[^>]*name=["\']reservation\[start_at_epoch\]["\'][^>]*>(.*?)</select>',
-        page,
-        re.S | re.I,
-    )
-    if not sel_m:
-        return []
-    times: set[str] = set()
-    for opt_m in re.finditer(r'<option[^>]*value=["\']([^"\']*)["\'][^>]*>(.*?)</option>', sel_m.group(1), re.S | re.I):
-        if not opt_m.group(1).strip():
-            continue
-        t = _to_24h(opt_m.group(2))
-        if t:
-            times.add(t)
-    return sorted(times)
-
-
-def _times_shown(page: str) -> bool:
-    """False for the new booking page, which loads its times later: an empty list would read as no seats."""
-    return 'reservation[start_at_epoch]' in page or not re.search(r'"booking_page_mode":\s*"v2"', page)
-
-
 def _parse_service_category_ids(page: str) -> list[str]:
     """Extract service_category IDs embedded in a TableCheck v2 /reserve page."""
     m = re.search(r'"service_categories"\s*:\s*(?=\[)', page)
@@ -472,7 +434,7 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
         "hero_photo_urls": photos[:8],
         "courses": menus,
         "course_count": len(menus),
-        "available_times": parse_reserve_slots(page),
+        "available_times": [],  # the page lists when the shop takes bookings, which is not a free seat
         "online_booking": True,
         "checked_at": checked_at,
         "_directory_only": True,
@@ -1324,14 +1286,18 @@ class TableCheckCatalog:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         # A shop with several kinds of seating answers "none" to a question that does not name them.
         page = self._web_fetch(booking_url(slug, locale, date=day, people=people), timeout=self._timeout)
-        kinds = _parse_service_category_ids(page)
+        times_on = self._times_on(slug, people, time=time, service_category_ids=_parse_service_category_ids(page))
+        with ThreadPoolExecutor(4) as pool:
+            return seat_at(day, time, times_on, today=today_in_japan(), each=pool.map)
 
-        def times_on(near):
-            times = self._fetch_grid_slots(slug, near, people, time=time, service_category_ids=kinds)
-            if times is None:  # not read is not empty
+    def _times_on(self, slug, people, **asked):
+        """Reads the times of a day. A day that was not read is an error, never an empty one."""
+        def read(day):
+            times = self._fetch_grid_slots(slug, day, people, **asked)
+            if times is None:
                 raise OSError("TableCheck did not answer")
             return times
-        return seat_at(day, time, times_on, today=today_in_japan())
+        return read
 
     def availability_slots(self, venue: dict, day: str, people: int | None, locale: str = "tw", *, time: str | None = None) -> list[str]:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
@@ -1340,16 +1306,14 @@ class TableCheckCatalog:
         if not self._api_key and self._use_public_web:
             url = booking_url(slug, locale, date=day, people=people or 2)
             page = self._web_fetch(url, timeout=self._timeout)
-            if not _times_shown(page):
-                grid_slots = self._fetch_grid_slots(
-                    slug, day, people or 2, time=time,
-                    service_category_ids=_parse_service_category_ids(page),
-                )
-                if grid_slots:
-                    return grid_slots
-                raise UnsupportedLookupError("This TableCheck page does not list its times; check them on booking_url.",
-                                             booking_url=url, slug=slug, reason="times_not_shown")
-            return parse_reserve_slots(page)
+            grid_slots = self._fetch_grid_slots(
+                slug, day, people or 2, time=time,
+                service_category_ids=_parse_service_category_ids(page),
+            )
+            if grid_slots:
+                return grid_slots
+            raise UnsupportedLookupError("This TableCheck page does not list its times; check them on booking_url.",
+                                         booking_url=url, slug=slug, reason="times_not_shown")
         if self._session is not None and not self._api_key:
             raise UnsupportedLookupError(
                 "TableCheck per-day availability is not available via the diner web session here; "
@@ -1476,18 +1440,18 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     plan_id = getattr(args, "plan_id", None)
     reserve_url = booking_url(slug, locale, date=args.date, people=people, menu_item_id=plan_id)
     page = cat._web_fetch(reserve_url, timeout=cat._timeout)
-    times = parse_reserve_slots(page)
-    shown = _times_shown(page)
-    times_source = "reserve_html" if shown else None
-    if not shown:
-        grid_slots = cat._fetch_grid_slots(
-            slug, args.date, people, time=wanted, menu_item_id=plan_id,
-            service_category_ids=_parse_service_category_ids(page),
-        )
-        if grid_slots:
-            times = grid_slots
-            shown = True
-            times_source = "availability_v5_grid"
+    # The older booking page lists every time the shop takes bookings, free or not. Only the grid knows the seats.
+    asked = {"time": wanted, "menu_item_id": plan_id, "service_category_ids": _parse_service_category_ids(page)}
+    grid_slots = cat._fetch_grid_slots(slug, args.date, people, **asked)
+    times, reason = grid_slots or [], None
+    if grid_slots == []:
+        # An empty answer alone may be a full day, a closed one or one not on sale. The days around tell.
+        times_on = cat._times_on(slug, people, **asked)
+        with ThreadPoolExecutor(4) as pool:
+            reason, _ = optional(lambda: unlisted_reason(args.date, lambda near: bool(times_on(near)),
+                                                         today=today_in_japan(), each=pool.map), None)
+    shown = bool(times) or reason == "sold_out"
+    not_open = reason == "not_open_yet"
     raw_menus = parse_reserve_menus(page, slug=slug, locale=locale)
     menus = eligible_plans(raw_menus, args.date, wanted, people)
     slots = [
@@ -1512,8 +1476,9 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         "plan_id": plan_id,
         "slots": slots,
         "slot_available": bool(matched) if wanted and shown else None,
+        **({"availability_status": "not_open_yet" if not_open else "unavailable"} if reason else {}),
         "times_status": "shown" if shown else "times_not_shown",
-        **({"times_source": times_source} if times_source else {}),
+        **({"times_source": "availability_v5_grid"} if times else {}),
         **({"large_party": feedback} if feedback else {}),
         "form_url": (matched or {}).get("form_url")
         or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
