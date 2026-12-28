@@ -42,7 +42,7 @@ class IkyuTest(unittest.TestCase):
     def state(self, day, times, time="19:00"):
         shop = ikyu.IkyuCatalog()
         with patch.object(shop, "availability_slots", lambda venue, near, people, locale="tw": times.get(near, [])), \
-                patch.object(ikyu, "today_in_japan", return_value=TODAY):
+                patch.object(shop, "why_unsold", return_value=None), patch.object(ikyu, "today_in_japan", return_value=TODAY):
             return shop.seat_state({"url": "https://restaurant.ikyu.com/100001/"}, day, 2, "tw", time)
 
     def test_states(self):
@@ -52,6 +52,26 @@ class IkyuTest(unittest.TestCase):
         self.assertEqual("not_open_yet", self.state("2030-06-10", {"2030-01-11": ["19:00"]}))
         # Seats at lunch say nothing about dinner.
         self.assertIsNone(self.state("2030-03-10", {"2030-03-11": ["12:00"], "2030-01-11": ["12:00"]}))
+
+
+    def test_a_shop_that_cannot_sell_to_the_party_is_told_before_other_days(self):
+        for why in ("shop_not_listed", "online_booking_closed", "party_size_not_sold", OSError("down")):
+            asked = []
+            shop = ikyu.IkyuCatalog()
+            with patch.object(shop, "availability_slots", lambda venue, day, people, locale="tw": asked.append(day) or []), \
+                    patch.object(shop, "why_unsold", side_effect=[why]), patch.object(ikyu, "today_in_japan", return_value=TODAY):
+                state = shop.seat_state({"id": "100001"}, "2030-03-10", 2, "tw", "19:00")
+            if isinstance(why, str):
+                self.assertEqual((why, ["2030-03-10"]), (state, asked))
+            else:  # unread, so the other days still tell
+                self.assertIsNone(state)
+                self.assertGreater(len(asked), 1)
+
+    def test_a_day_with_seats_asks_nothing_more(self):
+        shop = ikyu.IkyuCatalog()
+        with patch.object(shop, "availability_slots", return_value=["19:00"]) as slots, patch.object(shop, "why_unsold") as why:
+            self.assertEqual("open", shop.seat_state({"id": "100001"}, "2030-03-10", 2, "tw", "19:00"))
+        self.assertEqual((1, 0), (slots.call_count, why.call_count))
 
 
 class TableCheckTest(unittest.TestCase):

@@ -8,8 +8,11 @@ from tabetai.presentation.muse.common import _esc
 
 _SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
 _SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking",
-          "sold_out": "trip_seat_sold_out", "not_open_yet": "trip_seat_not_open", "no_booking_day": "trip_seat_no_day"}
-_NO_SEATS = {"sold_out": "trip_no_seat_sold_out", "not_open_yet": "trip_no_seat_not_open", "no_booking_day": "trip_no_seat_no_day"}
+          "sold_out": "trip_seat_sold_out", "not_open_yet": "trip_seat_not_open", "no_booking_day": "trip_seat_no_day",
+          "shop_not_listed": "trip_seat_not_listed", "online_booking_closed": "no_online_booking", "party_size_not_sold": "trip_seat_party"}
+_NO_SEATS = {"sold_out": "trip_no_seat_sold_out", "not_open_yet": "trip_no_seat_not_open", "no_booking_day": "trip_no_seat_no_day",
+             "shop_not_listed": "trip_no_seat_not_listed", "online_booking_closed": "trip_no_seat_closed", "party_size_not_sold": "trip_no_seat_party"}
+_NO_WAIT = ("no_booking_day", "shop_not_listed", "online_booking_closed", "party_size_not_sold")  # no seat will open up here
 _NOT_CHECKED = ("search_late", "search_failed")
 MEAL_OPTIONS = 7
 
@@ -106,7 +109,7 @@ def _problem(args, conflict):
         times = conflict["times"][:5]
         why = conflict.get("seat")
         text = _t(args, "trip_no_seat_times" if times else _NO_SEATS.get(why, "trip_no_seat"), shop=shop, meal=meal, times="・".join(times))
-        wait = [] if why == "no_booking_day" else [_t(args, "trip_wait", shop=shop)]
+        wait = [] if why in _NO_WAIT else [_t(args, "trip_wait", shop=shop)]
         return text, [*times, *wait, *conflict.get("backups", ())]
     if code == "wish_not_placed":
         key = {"no_meal_free": "trip_wish_no_meal", "closed": "trip_wish_closed"}.get(conflict["reason"], "trip_wish_others")

@@ -1403,7 +1403,9 @@ class IkyuCatalog:
 
     def why_unsold(self, vid: str, people) -> str | None:
         """Why this party can book no day at all here, or None when it can."""
-        payload = self._plans_payload(vid)
+        with ThreadPoolExecutor(2) as pool:
+            for_party = pool.submit(self._fetch_plans, vid, people=people)
+            payload = self._plans_payload(vid)
         data = payload.get("data")
         if payload.get("errors") or not isinstance(data, dict) or "restaurant" not in data:
             raise OSError("Ikyu did not answer")
@@ -1411,7 +1413,7 @@ class IkyuCatalog:
             return "shop_not_listed"
         if not any(parse_plans(payload, vid).values()):
             return "online_booking_closed"
-        return None if any(self._fetch_plans(vid, people=people).values()) else "party_size_not_sold"
+        return None if any(for_party.result().values()) else "party_size_not_sold"
 
     def _plans_payload(self, vid: str, *, day=None, clock=None, people=None) -> dict:
         return self._graphql(
@@ -1672,8 +1674,14 @@ class IkyuCatalog:
 
     def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         """`open`, why there is no seat, or None when unclear. Its calendar cannot be read, so other days tell."""
+        times = self.availability_slots(venue, day, people, locale)
+        vid = venue.get("id") or ikyu_id(venue.get("url"))
+        if not times and self._graphql:
+            closed, _ = optional(lambda: self.why_unsold(vid, people), None)
+            if closed:
+                return closed
         with ThreadPoolExecutor(4) as pool:
-            return seat_at(day, time, lambda near: self.availability_slots(venue, near, people, locale),
+            return seat_at(day, time, lambda near: times if near == day else self.availability_slots(venue, near, people, locale),
                            today=today_in_japan(), each=pool.map)
 
     def enrich(

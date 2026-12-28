@@ -76,7 +76,9 @@ class ItineraryCardTests(unittest.TestCase):
 
     def test_the_reason_for_no_seats_is_said_on_the_card_and_in_chat(self):
         for seat, pill, text, waits in (("sold_out", "線上已無空位", "線上已無空位", True), ("not_open_yet", "應該還沒開放訂位", "應該還沒開放訂位", True),
-                                        ("no_booking_day", "當天不收線上訂位", "這天不收線上訂位", False)):
+                                        ("no_booking_day", "當天不收線上訂位", "這天不收線上訂位", False),
+                                        ("shop_not_listed", "訂位平台上已找不到", "不是客滿", False), ("online_booking_closed", "不可網路訂位", "不是客滿", False),
+                                        ("party_size_not_sold", "這個人數不能線上訂", "不是客滿", False)):
             with self.subTest(seat):
                 plan = json.loads(json.dumps(PLAN))
                 plan["days"][0]["stops"][1]["seat"] = seat

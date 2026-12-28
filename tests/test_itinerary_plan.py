@@ -199,6 +199,7 @@ class PlanTests(unittest.TestCase):
 
     def test_no_seats_says_why_when_the_platform_knows(self):
         for why, seat in (("sold_out", "sold_out"), ("not_open_yet", "not_open_yet"), ("no_booking_day", "no_booking_day"),
+                          *((why, why) for why in ("shop_not_listed", "online_booking_closed", "party_size_not_sold")),
                           (None, "none_listed"), (OSError("down"), "none_listed")):
             with self.subTest(why):
                 full = Fake({"祇園": [shop("架空の人気店", available_times=[])]}, why=why)
@@ -215,7 +216,8 @@ class PlanTests(unittest.TestCase):
         class DaysOnly(Fake):
             def slots(self, row, day, people): raise ValueError("no times")
         wish = [{"shop_name": "架空の名店", "priority": "must"}]
-        for why, seat, told in (("open", "open", False), (None, "not_checked", False), ("sold_out", "sold_out", True), ("not_open_yet", "not_open_yet", True)):
+        for why, seat, told in (("open", "open", False), (None, "not_checked", False), ("sold_out", "sold_out", True), ("not_open_yet", "not_open_yet", True),
+                                ("online_booking_closed", "online_booking_closed", True)):
             with self.subTest(why):
                 fake = DaysOnly({"祇園": [shop("架空食堂一"), shop("架空食堂二")]}, {"架空の名店": [shop("架空の名店", available_times=[])]}, why=why)
                 found = run(trip([{"slot": "dinner", "status": "open"}], wishlist=wish), fake)

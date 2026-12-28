@@ -60,7 +60,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py itinerary plan 
 | `saved_needs` | Saved diet the program did not apply: another person's, or an `error` when the memory could not be read. Say so before any booking |
 
 - `status: partial` means that at least one conflict is open. The rest of the plan stands.
-- `text` tells full, not on sale yet and closed to online booking apart. Keep that difference. "No seats listed" means
+- `text` tells full, not on sale yet, closed to online booking and unsold for this party size apart. Keep that difference. "No seats listed" means
   that the reason is unknown, never a full house.
 - "Not confirmed" hours need a check before booking.
 - Travel times are estimates. Never present them as a route.
