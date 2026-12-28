@@ -1,8 +1,8 @@
 """Let ``urllib.request.urlopen`` reuse HTTPS connections in this process.
 
 urllib closes the connection after every answer, so each page of a restaurant paid for a new
-handshake. Pacing, refusals and caching stay with the callers. Only GET reuses a connection:
-a request that changes something must never be sent twice. Proxies keep urllib's own handling.
+handshake. Pacing, refusals and caching stay with the callers. Only GET, and a POST that its caller
+marks with ``read_only``, reuse a connection: a request that changes something must never be sent twice. Proxies keep urllib's own handling.
 """
 
 import atexit
@@ -98,13 +98,20 @@ class Pool:
                 ready.result().close()
 
 
+def read_only(request):
+    """Mark a POST that only asks a question, so it may reuse a connection and be sent again if that one had closed."""
+    request.read_only = True
+    return request
+
+
 class _Handler(urllib.request.HTTPSHandler):
     def __init__(self, pool):
         super().__init__()
         self._pool = pool
 
     def https_open(self, request):
-        if request.get_method() != "GET" or request._tunnel_host:
+        reads = request.get_method() == "GET" or getattr(request, "read_only", False)
+        if not reads or request._tunnel_host:
             return super().https_open(request)
         host = request.host
         connection = self._pool.take(host)
@@ -124,7 +131,8 @@ class _Handler(urllib.request.HTTPSHandler):
         try:
             if connection.sock:
                 connection.sock.settimeout(request.timeout)
-            connection.request("GET", request.selector, headers={**request.unredirected_hdrs, **request.headers})
+            connection.request(request.get_method(), request.selector, body=request.data,
+                               headers={**request.unredirected_hdrs, **request.headers})
             reply = connection.getresponse()
             body = reply.read(MOST_BYTES)
         except BaseException:
@@ -151,6 +159,13 @@ def _warm_dns(host):
         except OSError:
             pass
     threading.Thread(target=resolve, daemon=True).start()
+
+
+def warm_host(provider, host, pool=_pool):
+    """Open one connection in the background for a request that is sure to follow, unless the site asked us to stop."""
+    pause = Cooldown(provider)
+    if not pause.remaining() and not pause.refused():
+        pool.warm(host)
 
 
 def warm_provider(name, pool=_pool):

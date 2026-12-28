@@ -97,6 +97,27 @@ class TableCheckTest(unittest.TestCase):
         self.assertEqual("sold_out", self.state("2030-03-10", {"2030-03-11": ["19:00"]}))
         self.assertEqual("not_open_yet", self.state("2030-06-10", {"2030-01-11": ["19:00"]}))
 
+    def test_a_near_day_is_read_one_by_one_until_the_first_proof(self):
+        shop, asked = tablecheck.TableCheckCatalog(), []
+        with patch.object(shop, "_fetch_grid_slots", lambda slug, day, *a, **k: asked.append(day) or (
+                ["19:00"] if day > "2030-01-08" else [])), patch.object(shop, "_web_fetch", return_value=""), \
+                patch.object(tablecheck, "today_in_japan", return_value=TODAY):
+            self.assertEqual("sold_out", shop.seat_state({"id": "shop"}, "2030-01-08", 2, "tw", "19:00"))
+        self.assertEqual(["2030-01-08", "2030-01-09"], asked)
+
+    def test_one_shop_page_serves_every_day(self):
+        shop = tablecheck.TableCheckCatalog()
+        page = '"service_categories": [{"id": "a1"}]'
+        with patch.object(shop, "_fetch_grid_slots", return_value=["19:00"]) as grid, \
+                patch.object(shop, "_web_fetch", side_effect=[OSError("down"), page]) as web:
+            with self.assertRaises(OSError):  # a failed read is not remembered
+                shop.seat_state({"id": "shop"}, "2030-03-10", 2, "tw", "19:00")
+            for day in ("2030-03-10", "2030-03-11"):
+                self.assertEqual("open", shop.seat_state({"id": "shop"}, day, 2, "tw", "19:00"))
+            self.assertEqual(["19:00"], shop.availability_slots({"id": "shop"}, "2030-03-12", 4))
+        self.assertEqual(2, web.call_count)
+        self.assertTrue(all(call.kwargs["service_category_ids"] == ["a1"] for call in grid.call_args_list))
+
     def test_a_grid_that_failed_is_not_an_empty_one(self):
         with self.assertRaises(OSError):
             self.state("2030-03-10", None)

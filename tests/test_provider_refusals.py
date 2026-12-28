@@ -9,6 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -17,7 +18,7 @@ from tabetai import cli
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport import browser_http
 from tabetai.providers.adapters import hotpepper, tablecheck
-from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers.transport.cooldown import Cooldown, refusal
 
 HOTPEPPER = "https://www.hotpepper.jp/strJ000000001/"
 IKYU = "https://restaurant.ikyu.com/100001/"
@@ -214,6 +215,15 @@ class CurlRefusalTest(Offline):
             for thread in threads:
                 thread.join(5)
         self.assertEqual(sent, [*asked[:3], "/strJ001/food/", "/strJ001/report/", "/SA11/Y015/G013/bgn2/"])
+
+    def test_a_refused_request_that_the_caller_sends_holds_the_next_one(self):
+        url = "https://seats.example/ask"
+        self.addCleanup(browser_http._HOST_BLOCKED.pop, "seats.example", None)
+        with self.assertRaises(HTTPError), browser_http.paced(url):
+            raise HTTPError(url, 429, "Too Many Requests", {"Retry-After": "90"}, None)
+        with self.assertRaises(Exception) as held, browser_http.paced(url):
+            self.fail("sent although the site asked us to wait")
+        self.assertEqual(429, refusal(held.exception)[0])
 
     def test_google_ratings_go_before_the_newest_reviews(self):
         ratings = "https://www.google.com/maps/preview/place?pb=x"

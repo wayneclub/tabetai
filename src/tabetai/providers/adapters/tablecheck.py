@@ -3,19 +3,19 @@ import html as htmlmod
 import json
 import os
 import re
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
 from dataclasses import replace
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
-from tabetai.domain.seat_sale import seat_at, today_in_japan, unlisted_reason
+from tabetai.domain.seat_sale import days_reader, seat_at, today_in_japan, unlisted_reason
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import (
     filter_budget_range,
@@ -243,12 +243,17 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
 def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout: float = 25.0) -> str:
     from tabetai.providers.transport import browser_http
 
-    # A booking page lists the seats left right now, so it is never kept.
-    return browser_http.fetch_plain(url, headers=headers, timeout=timeout, cache="/reserve" not in url)
+    # A booking page lists the seats left right now, so it is never kept. Its seats are asked for next.
+    booking = "/reserve" in url
+    if booking:
+        keepalive.warm_host("tablecheck", urllib.parse.urlsplit(PUBLIC_AVAILABILITY_GRID_URL).hostname)
+    return browser_http.fetch_plain(url, headers=headers, timeout=timeout, cache=not booking)
 
 
 def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
-    req = urllib.request.Request(
+    from tabetai.providers.transport import browser_http
+
+    req = keepalive.read_only(urllib.request.Request(  # it lists seats and holds none
         PUBLIC_AVAILABILITY_GRID_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
@@ -260,9 +265,9 @@ def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
             "Referer": f"{WEB_BASE}/",
         },
         method="POST",
-    )
+    ))
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with browser_http.paced(PUBLIC_AVAILABILITY_GRID_URL), urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = _body(resp, 2 * 1024 * 1024).decode("utf-8", "replace")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
@@ -964,6 +969,7 @@ class TableCheckCatalog:
         search_key: str | None = None,
     ):
         self.area_searched = None  # set by a public search
+        self._seatings, self._seatings_lock = {}, threading.Lock()
         self._session = session
         self._api_key = (api_key if api_key is not None else _env_api_key()) or None
         self._base_url = _validate_api_base(base_url if base_url is not None else _env_api_base())
@@ -1285,10 +1291,20 @@ class TableCheckCatalog:
         """`open`, why there is no seat, or None when unclear."""
         slug = venue.get("id") or shop_slug(venue.get("url") or "")
         # A shop with several kinds of seating answers "none" to a question that does not name them.
-        page = self._web_fetch(booking_url(slug, locale, date=day, people=people), timeout=self._timeout)
-        times_on = self._times_on(slug, people, time=time, service_category_ids=_parse_service_category_ids(page))
-        with ThreadPoolExecutor(4) as pool:
-            return seat_at(day, time, times_on, today=today_in_japan(), each=pool.map)
+        times_on = self._times_on(slug, people, time=time, service_category_ids=self._seating_ids(slug, day, people, locale))
+        today = today_in_japan()
+        with days_reader(day, today) as each:
+            return seat_at(day, time, times_on, today=today, each=each)
+
+    def _seating_ids(self, slug, day, people, locale):
+        """The shop's kinds of seating. They are the same for every day and party, so its page is read once."""
+        with self._seatings_lock:
+            shop = self._seatings.setdefault(slug, {"reading": threading.Lock()})
+        with shop["reading"]:
+            if "ids" not in shop:
+                url = booking_url(slug, locale, date=day, people=people or 2)
+                shop["ids"] = _parse_service_category_ids(self._web_fetch(url, timeout=self._timeout))
+            return shop["ids"]
 
     def _times_on(self, slug, people, **asked):
         """Reads the times of a day. A day that was not read is an error, never an empty one."""
@@ -1305,10 +1321,9 @@ class TableCheckCatalog:
             raise ValueError("availability_slots needs a TableCheck shop slug or URL")
         if not self._api_key and self._use_public_web:
             url = booking_url(slug, locale, date=day, people=people or 2)
-            page = self._web_fetch(url, timeout=self._timeout)
             grid_slots = self._fetch_grid_slots(
                 slug, day, people or 2, time=time,
-                service_category_ids=_parse_service_category_ids(page),
+                service_category_ids=self._seating_ids(slug, day, people, locale),
             )
             if grid_slots:
                 return grid_slots
@@ -1447,9 +1462,9 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     if grid_slots == []:
         # An empty answer alone may be a full day, a closed one or one not on sale. The days around tell.
         times_on = cat._times_on(slug, people, **asked)
-        with ThreadPoolExecutor(4) as pool:
-            reason, _ = optional(lambda: unlisted_reason(args.date, lambda near: bool(times_on(near)),
-                                                         today=today_in_japan(), each=pool.map), None)
+        today = today_in_japan()
+        with days_reader(args.date, today) as each:
+            reason, _ = optional(lambda: unlisted_reason(args.date, lambda near: bool(times_on(near)), today=today, each=each), None)
     shown = bool(times) or reason == "sold_out"
     not_open = reason == "not_open_yet"
     raw_menus = parse_reserve_menus(page, slug=slug, locale=locale)

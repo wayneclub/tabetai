@@ -222,10 +222,13 @@ class ConnectionTest(TestCase):
         self.assertIs(http._checkout(key, "tabelog.com", None), made)
 
     def test_a_booking_page_is_never_kept(self):
-        with patch.object(browser_http, "fetch_plain", return_value="") as fetch:
-            tablecheck._default_web_fetch(tablecheck.booking_url("shop", "en", date="2027-01-05", people=2))
+        with patch.object(browser_http, "fetch_plain", return_value="") as fetch, \
+                patch.object(keepalive, "warm_host") as warm:
             tablecheck._default_web_fetch(tablecheck.shop_page_url("shop", "en"))
-        self.assertEqual([call.kwargs["cache"] for call in fetch.call_args_list], [False, True])
+            warm.assert_not_called()
+            tablecheck._default_web_fetch(tablecheck.booking_url("shop", "en", date="2027-01-05", people=2))
+            warm.assert_called_once_with("tablecheck", "production-booking.tablecheck.com")  # its seats come next
+        self.assertEqual([call.kwargs["cache"] for call in fetch.call_args_list], [True, False])
 
     def test_two_readers_of_one_page_send_one_request(self):
         url, sent = "https://pair.test/page", []

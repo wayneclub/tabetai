@@ -1,4 +1,6 @@
 """Why a platform lists no seats at a time, judged by the days around it. Pure code."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from itertools import islice
 from zoneinfo import ZoneInfo
@@ -43,6 +45,17 @@ def unlisted_reason(day, has_seats, *, today=None, selling=False, each=map):
 def may_not_be_on_sale(day, today):
     """A far day without a seat may be full or not on sale. A nearer one is on sale at any shop that sells."""
     return day > shifted(today, max(SOON))
+
+
+@contextmanager
+def days_reader(day, today):
+    """How to read several days. A far day usually needs them all, so they go two at a time. A nearer day is often
+    settled by the first, so they go one by one."""
+    if may_not_be_on_sale(day, today):
+        with ThreadPoolExecutor(2) as pool:
+            yield pool.map
+    else:
+        yield map
 
 
 def seat_at(day, time, times_on, *, today, each=map):

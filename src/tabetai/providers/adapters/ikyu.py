@@ -3,14 +3,13 @@ import html as htmlmod
 import json
 import re
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.food_hours import closing_day
-from tabetai.domain.seat_sale import may_not_be_on_sale, seat_at, today_in_japan, unlisted_reason
+from tabetai.domain.seat_sale import days_reader, may_not_be_on_sale, seat_at, today_in_japan, unlisted_reason
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -1685,7 +1684,7 @@ class IkyuCatalog:
             if closed:
                 return closed
         today = today_in_japan()
-        with _reads(day, today) as each:
+        with days_reader(day, today) as each:
             return seat_at(day, time, lambda near: times if near == day else self.availability_slots(venue, near, people, locale),
                            today=today, each=each)
 
@@ -1710,17 +1709,6 @@ class IkyuCatalog:
 
 def create_catalog(**kwargs) -> VenueCatalog:
     return IkyuCatalog(**kwargs)
-
-
-@contextmanager
-def _reads(day, today):
-    """How to read several days. A far day usually needs them all, so they go two at a time. A nearer day is often
-    settled by the first, so they go one by one."""
-    if may_not_be_on_sale(day, today):
-        with ThreadPoolExecutor(2) as pool:
-            yield pool.map
-    else:
-        yield map
 
 
 def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
@@ -1772,7 +1760,7 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     closed = optional(lambda: cat.why_unsold(vid, people), None)[0] if unlisted and not any(plans.values()) else None
     if wanted and not matched and not unsold and not closed and cat._graphql:
         cands = [(date.fromisoformat(args.date) + timedelta(days=offset)).isoformat() for offset in range(1, 4)]
-        with _reads(args.date, today_in_japan()) as each:
+        with days_reader(args.date, today_in_japan()) as each:
             answers = list(each(lambda d: optional(lambda: cat.availability_slots({"id": vid}, d, people, locale), []), cands))
         for cand, (cand_slots, ok) in zip(cands, answers):
             if ok:
@@ -1792,7 +1780,7 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
             if near not in known:
                 known[near] = bool(cat.availability_slots({"id": vid}, near, people, locale))
             return known[near]
-        with _reads(args.date, today) as each:
+        with days_reader(args.date, today) as each:
             listed, _ = optional(lambda: unlisted_reason(args.date, has_seats, today=today, each=each), None)
         if listed == "not_open_yet":
             available, status, reason = None, listed, None

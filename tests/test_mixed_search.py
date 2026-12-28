@@ -1,6 +1,7 @@
 """Mixed searches: every seller competes on the same facts, and waiting time is used."""
 
 import itertools
+import os
 import socket
 import sys
 import time
@@ -464,7 +465,7 @@ class FakeConnection:
         # A connected pair: Linux reports a socket that never connected as hung up.
         self.sock, self.peer = socket.socketpair()
 
-    def request(self, method, path, headers=None):
+    def request(self, method, path, body=None, headers=None):
         self.sent.append((method, path))
         if self.fails:
             raise self.fails
@@ -514,7 +515,23 @@ class KeepAliveTest(TestCase):
         self.assertEqual(len(self.made), 2)
         self.assertTrue(self.made[0].closed)
 
-    def test_only_a_get_reuses_a_connection(self):
+    def test_a_site_that_asked_us_to_stop_gets_no_early_connection(self):
+        with TemporaryDirectory() as cache, patch.dict(os.environ, {"TABETAI_CACHE_DIR": cache}):
+            keepalive.Cooldown("tablecheck").start()
+            keepalive.warm_host("tablecheck", "shop.example", self.pool)
+            self.assertEqual([], self.made)
+            keepalive.warm_host("omakase", "shop.example", self.pool)
+            self.pool.take("shop.example")
+            self.assertEqual(1, len(self.made))
+
+    def test_a_post_that_only_reads_reuses_a_connection(self):
+        self.get("/a")
+        ask = keepalive.read_only(urllib.request.Request("https://shop.example/seats", data=b"x", method="POST"))
+        with self.opener.open(ask, timeout=1) as reply:
+            self.assertEqual(b"page", reply.read())
+        self.assertEqual([[("GET", "/a"), ("POST", "/seats")]], [c.sent for c in self.made])
+
+    def test_any_other_post_never_reuses_a_connection(self):
         self.get("/a")
         with patch.object(urllib.request.HTTPSHandler, "https_open", side_effect=OSError("own connection")):
             with self.assertRaises(OSError):

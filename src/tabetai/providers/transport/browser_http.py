@@ -53,9 +53,9 @@ _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
 # Measured without a refusal or slower answers: docs/operations/performance.md, "Request spacing".
 _MEASURED_INTERVAL_S = {"www.hotpepper.jp": 0.2, "www.tablecheck.com": 0.2, "restaurant.ikyu.com": 0.25,
-                        "www.google.com": 0.3}
+                        "www.google.com": 0.3, "production-booking.tablecheck.com": 0.3}
 # After a pause these hosts take two requests together. The average rate stays the same.
-_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com"}
+_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com", "production-booking.tablecheck.com"}
 _MAX_BODY = 8 * 1024 * 1024
 
 
@@ -167,6 +167,17 @@ def _pace_and_check_host(url: str) -> str:
     with turns.turn(url, rank=_rank(url)):
         _wait_for_start(host, url)
     return host
+
+
+@contextmanager
+def paced(url: str):
+    """The turn of a request that its caller sends with urllib. A refusal also holds later requests to the host."""
+    host = _pace_and_check_host(url)
+    try:
+        yield
+    except HTTPError as error:
+        _record_host_error(host, error.code, error.headers.get("Retry-After") if error.headers else None)
+        raise
 
 
 def _wait_for_start(host: str, url: str) -> None:

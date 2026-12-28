@@ -844,8 +844,23 @@ gap then ran longer, and every answer of the last run was checked for its real c
 | www.google.com (Maps) | 0.2 s | 40 at 0.3 s | 0.61 → 0.48 s | 0.5 → 0.3 s |
 
 A curl session answers one request at a time and all sites share it, so an Ikyu answer of about 0.4 s used to limit
-Ikyu more than the gap did. Ikyu now takes a second session while the first is busy. TableCheck answered six seat reads in 1.3 s with four threads and 3.9 s
-with one. Sites that were not measured keep 0.5 s. Tabelog has its own client and was not part of this.
+Ikyu more than the gap did. Ikyu now takes a second session while the first is busy. Sites that were not measured keep 0.5 s. Tabelog has its own client and was not part of this.
+
+TableCheck lists free seats on another host, production-booking.tablecheck.com, which had no gap at all. It answered
+429 after several dozen requests in about half a minute, sent by repeated test runs. It now takes one every 0.3 s, and
+a refusal stops the requests after it. That gap was used for only 17 requests, so its safe rate is not known.
+
+Opening a connection to that host takes 0.43 s of a 0.65 s answer. A seat request changes nothing, so it now reuses a
+connection. The kinds of seating are the same for every day and party, so a shop's booking page is read once.
+
+| TableCheck, one shop | Before (2 runs) | After (1 run, with the gap) |
+| --- | ---: | ---: |
+| Day with seats | 1.8 s | 3.0 s (0.9 s in 4 runs before the gap) |
+| Full day | 2.3 to 2.6 s | 2.0 s |
+| Day not on sale yet | 4.3 s | 3.7 s |
+| Three days in one itinerary | 5.1 to 5.8 s | 1.3 s |
+
+A day with seats sends one seat request, which the gap does not delay. The booking page alone took 0.8 to 2.1 s.
 
 These runs show no limit for a few minutes, not for a whole day. If a site starts to answer 403 or 429, raise its gap in
 `_MEASURED_INTERVAL_S` first.
