@@ -390,5 +390,24 @@ class Beside(unittest.TestCase):
         self.assertNotIn("Google Maps ★", _render_card(1, row, {}, None, args, "", None, []))
 
 
+class CountryTest(unittest.TestCase):
+    def test_the_edges_of_japan_are_not_its_neighbors(self):
+        from tabetai.domain.google_place import country_from_latlng
+        places = {
+            "JP": {"Tokyo": (35.68, 139.76), "Fukuoka": (33.59, 130.40), "Naha": (26.21, 127.68),
+                   "Ishigaki": (24.34, 124.16), "Yonaguni": (24.47, 122.99), "Amami": (28.38, 129.49),
+                   "Sasebo": (33.18, 129.72), "Goto": (32.70, 128.84), "Iki": (33.75, 129.69),
+                   "Tsushima": (34.20, 129.29), "Wakkanai": (45.42, 141.67)},
+            "KR": {"Seoul": (37.57, 126.98), "Busan": (35.16, 129.16), "Ulsan": (35.54, 129.31),
+                   "Jeju": (33.50, 126.53), "Yeosu": (34.76, 127.66), "Geoje": (34.88, 128.62)},
+            "TW": {"Taipei": (25.03, 121.57), "Hualien": (23.98, 121.61)},
+            "CN": {"Shanghai": (31.23, 121.47), "Ningbo": (29.87, 121.55), "Beijing": (39.90, 116.40)},
+        }
+        for country, cities in places.items():
+            for city, point in cities.items():
+                with self.subTest(city):
+                    self.assertEqual(country_from_latlng(*point), country)
+
+
 if __name__ == "__main__":
     unittest.main()
