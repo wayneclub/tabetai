@@ -148,7 +148,8 @@ def render_access(text, lang):
             render_access(line, lang) for line in str(text).splitlines())
     parsed = parse_access(text)
     if not parsed:
-        out = to_traditional(str(text)) if lang == "zh-TW" else str(text)
+        text = re.sub(r"^[\sー－―—–・-]+(?=\s)", "", str(text)).strip()  # an empty line's dash: ー 距離平尾411米
+        out = to_traditional(text) if lang == "zh-TW" else text
         if lang == "ja":
             out = (out.replace("步行", "徒歩").replace("徒步", "徒歩")
                    .replace("分鐘", "分").replace("車站", "駅")

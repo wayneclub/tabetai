@@ -383,6 +383,27 @@ class Match(unittest.TestCase):
                       {"lat": 35.6900}, {"telephone": "03-0000-1111"}):
             self.assertNotEqual(find_place(shop, lambda q, near: [{**found, **other}])[0], "found", other)
 
+    def test_a_numbered_shop_a_room_and_a_hotel_restaurant_are_proven(self):
+        spot, near = {"lat": 35.6660, "lng": 139.7700}, {"lat": 35.6661, "lng": 139.7700}
+        cases = [
+            ({"name": "見本 3號店", "venue_alias": "見本 3号店", "telephone": "03-0000-1112", "address": "東京都中央区築地4-99-1 見本ビル"},
+             {"name": "築地伝統握り 見本 3号店", "telephone": "050-0000-0503", "address": "〒104-0045 東京都中央区築地４丁目９９−１ 見本ビル"},
+             ({"name": "築地伝統握り 見本 2号店"}, {"telephone": "03-0000-9999"}, {"lat": 35.6700},
+              {"address": "東京都中央区築地4-98-1"}, {"name": "別の店 3号店"})),
+            ({"name": "燒鳥 Mihon", "venue_alias": "焼き鳥 みほん", "telephone": "090-0000-4890",
+              "address": "福岡県福岡市中央区平尾3-99-9 見本プレイス平尾 202"},
+             {"name": "焼鳥 みほん", "telephone": "090-0000-4890", "address": "〒810-0014 福岡県福岡市中央区平尾３丁目９９−９ 見本プレイス平尾２０２"},
+             ({"telephone": "090-0000-0000"}, {"address": "福岡県福岡市中央区平尾3-99-9 見本プレイス平尾 301"})),
+            ({"name": "Mihon Gallery／見本ホテル京都", "telephone": "075-000-7150", "address": "京都府京都市下京区見本町466"},
+             {"name": "Mihon Gallery - Mihon Hotel Kyoto", "telephone": "075-000-7150", "address": "京都府京都市下京区見本町４６６ ホーム1"},
+             ({"name": "Mihon Dining - Mihon Hotel Kyoto"}, {"lat": 35.6700})),
+        ]
+        for shop, google, others in cases:
+            found = {**MAIN, **near, **google}
+            self.assertEqual(find_place({**shop, "geo": spot}, lambda q, n: [found])[0], "found", shop["name"])
+            for other in others:
+                self.assertNotEqual(find_place({**shop, "geo": spot}, lambda q, n: [{**found, **other}])[0], "found", other)
+
     def test_another_shop_is_not_taken(self):
         other = {**MAIN, "name": "別の店", "telephone": "03-0000-1111", "lat": 35.70, "address": "東京都新宿区新宿1丁目1−1"}
         self.assertEqual(find_place(saved(MAIN)["place"], lambda q, near: [other]), ("not_found", []))

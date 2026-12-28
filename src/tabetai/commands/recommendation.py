@@ -119,6 +119,9 @@ def _run_recommend(options):
             near=exact_point(options.area),
             partners=registry.partners(market),
         )
+        for source in (catalog, *catalogs.values()):
+            if options.lang and callable(speak := getattr(source, "speak", None)):
+                speak(options.lang)
         catalog = Routed(catalog, catalogs, others)
     exchange = Exchange(directory) if directory else None
 

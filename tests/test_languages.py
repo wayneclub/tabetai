@@ -43,6 +43,7 @@ class LanguageTest(unittest.TestCase):
         self.assertTrue(tr.lint_text("從東京車站步行5分鐘", "ja"))
 
     def test_zh_cn_access_and_lint(self):
+        self.assertEqual(tr.render_access("ー 距離西鐵平尾 411 米", "zh-CN"), "距离西铁平尾 411 米")
         out = tr.render_access("從東京車站步行5分鐘", "zh-CN")
         self.assertIn("东京站", out)
         self.assertIn("步行5分钟", out)

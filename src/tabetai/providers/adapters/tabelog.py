@@ -242,7 +242,7 @@ def detail(args):
         raise ValueError("detail needs a full restaurant URL (from search results)")
     # normalize to the requested locale
     url = re.sub(r"tabelog\.com/(tw|en|kr|cn|th)/", f"tabelog.com/{args.locale}/", url)
-    if not re.search(r"tabelog\.com/(tw|en)/", url):
+    if not re.search(r"tabelog\.com/(tw|en|kr|cn|th)/", url):
         url = url.replace("tabelog.com/", f"tabelog.com/{args.locale}/", 1)
     page = fetch(url, args.locale)
 
@@ -364,7 +364,7 @@ def detail(args):
 
 def _rst_base(url, locale):
     url = re.sub(r"tabelog\.com/(tw|en|kr|cn|th)/", f"tabelog.com/{locale}/", url)
-    if not re.search(r"tabelog\.com/(tw|en)/", url):
+    if not re.search(r"tabelog\.com/(tw|en|kr|cn|th)/", url):
         url = url.replace("tabelog.com/", f"tabelog.com/{locale}/", 1)
     return url.rstrip("/") + "/"
 
@@ -845,6 +845,12 @@ class TabelogCatalog:
     @staticmethod
     def reviews_on(venue: dict, locale: str, page: int) -> list:
         return parse_review_list(fetch(newest_reviews(venue["url"], locale, page), locale))
+
+    @staticmethod
+    def reviews_in(venue: dict, lang: str) -> list:
+        """Reviews to show a guest who does not read the pages' Chinese. Tabelog has them in English and Korean."""
+        locale = {"en": "en", "ko": "kr"}.get(lang)
+        return parse_reviews(fetch(_rst_base(venue["url"], locale) + "dtlrvwlst/", locale), 3) if locale else []
 
     @staticmethod
     def assisted_pacing():

@@ -93,7 +93,43 @@ class IkyuBookingCheckTest(unittest.TestCase):
     def test_a_day_on_sale_keeps_its_answer(self):
         self.assertEqual((False, None), self.check("2030-03-10", {"2030-03-12": ["19:00"]}))
         self.assertEqual((False, None), self.check("2030-03-10", {"2030-03-10": ["12:00"], "2030-01-11": ["19:00"]}))
-        self.assertEqual((False, None), self.check("2030-06-10", {}))
+
+    def why(self, day, sold, *, people=2, times=None, plan_id=None):
+        """`sold(people)` lists the plans a party of that size can buy on any day, or None for a shop that is gone."""
+        def graphql(query, variables, **_):
+            asked = variables.get("searchInput")
+            if asked is None:
+                return {"data": {"restaurant": {"reservableTimes": (times or {}).get(variables["input"]["visitDate"], [])}}}
+            plans = [] if "visitDate" in asked else sold(asked.get("visitorsCount"))
+            if plans is None:
+                return {"data": {"restaurant": None}}
+            courses = [{"course": {"courseId": "1", "name": "Dinner"}, "plans": [{"plan": {"planId": pid}} for pid in plans]}]
+            return {"data": {"restaurant": {"searchPlans": {"courses": courses if plans else [], "seatOnlyPlans": []}}}}
+        with patch.object(ikyu, "today_in_japan", return_value=TODAY):
+            found = ikyu.booking_check(Namespace(id="100001", date=day, time="19:00", people=people, locale="tw", plan_id=plan_id),
+                                       catalog=ikyu.IkyuCatalog(graphql_fn=graphql))
+        return found["slot_available"], found.get("availability_status"), found.get("reason")
+
+    def test_a_shop_that_sells_nothing_is_not_full(self):
+        for plan in (None, "11"):
+            self.assertEqual((None, "unsupported", "online_booking_closed"), self.why("2030-01-10", lambda people: [], plan_id=plan))
+            self.assertEqual((None, "unsupported", "shop_not_listed"), self.why("2030-01-10", lambda people: None, plan_id=plan))
+
+    def test_a_party_no_plan_takes_is_told_so(self):
+        small = lambda people: ["11"] if (people or 0) <= 4 else []
+        self.assertEqual((None, "unsupported", "party_size_not_sold"), self.why("2030-01-10", small, people=8))
+
+    def test_a_shop_that_sells_but_lists_no_seat_around(self):
+        sells = lambda people: ["11"]
+        self.assertEqual((False, None, "no_seats_around"), self.why("2030-01-10", sells))
+        self.assertEqual((None, "not_checked", "no_seats_around"), self.why("2030-06-10", sells))  # may not be on sale
+        self.assertEqual((False, None, None), self.why("2030-03-10", sells, times={"2030-03-12": ["19:00"]}))
+        self.assertEqual((None, "not_checked", None), self.why("2030-03-31", sells, times={"2030-03-30": ["19:00"]}))
+
+    def test_an_answer_with_an_error_explains_nothing(self):
+        shop = ikyu.IkyuCatalog(graphql_fn=lambda *_a, **_k: {"errors": [{"message": "x"}], "data": {"restaurant": None}})
+        with self.assertRaises(OSError):
+            shop.why_unsold("100001", 2)
 
 
 class TableCheckBookingCheckTest(unittest.TestCase):

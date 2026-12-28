@@ -17,7 +17,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import completed
+from tabetai.application.integration.combined import Routed, completed
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -41,6 +41,7 @@ from .plan import Run
 
 
 PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
+REVIEWS_S = 1.5  # for the review page in the guest's language; it starts before the menus
 GOOGLE_S = 2.0  # ratings, review lines and review counts together
 
 
@@ -134,6 +135,12 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         for r, info, *_ in emitted:
             run.google.start(r, info)
             run.google.start_union(r["url"])  # may arrive while the host writes about a place chosen from further down
+    guest_reviews = {}
+    for r, info, *_ in emitted:
+        source = catalog.of(r.get("provider") or "tabelog") if isinstance(catalog, Routed) else catalog
+        read = getattr(source, "reviews_in", None)
+        if callable(read) and _lang(args) in ("en", "ko") and info.get("reviews_recent"):
+            guest_reviews[r["url"]] = background.submit(read, r, _lang(args))
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         emitted = list(ex.map(_finish_menus, emitted))
@@ -186,6 +193,10 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             if found.done() and not found.cancelled() and not found.exception():
                 pages = found.result()
         info = completed(info, pages)
+        if waiting := guest_reviews.get(r["url"]):
+            wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
+            if waiting.done() and not waiting.cancelled() and not waiting.exception() and waiting.result():
+                info = {**info, "reviews_shown": waiting.result()}
         gallery_status = "reused"
         with_gallery = bool(getattr(args, "with_gallery", False))
         photo_lookup = getattr(catalog, "recommendation_photos", None)

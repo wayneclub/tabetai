@@ -114,6 +114,12 @@ class GoogleListTest(TestCase):
         self.assertEqual(google_maps.GoogleMapsCatalog(reviews=reviews).enrich_shortlist(row, "tw")["reviews_recent"],
                          [{"rating": 5, "excerpt": "好吃", "date": "2026-12-01"}])
 
+        spoken = []
+        catalog = google_maps.GoogleMapsCatalog(reviews=lambda feature, **asked: spoken.append(asked["lang"]) or {})
+        catalog.speak("en")
+        catalog.enrich_shortlist(row, "tw")
+        self.assertEqual(spoken, ["en"])  # the guest's language, not the list's default one
+
         def broken(*_, **__):
             raise ValueError("changed answer")
         self.assertEqual(google_maps.GoogleMapsCatalog(reviews=broken).enrich_shortlist(row, "tw")["reviews_recent"], [])

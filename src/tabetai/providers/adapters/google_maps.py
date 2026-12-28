@@ -41,6 +41,11 @@ class GoogleMapsCatalog:
 
     def __init__(self, find=client.search, read=client.place, reviews=client.reviews):
         self._find, self._read, self._reviews = find, read, reviews
+        self._reader = None
+
+    def speak(self, lang):
+        """Read reviews in the guest's language. A list's `locale` is only tw or en, and tw by default."""
+        self._reader = lang
 
     def search(self, query: SearchQuery) -> list[dict]:
         if not query.area:
@@ -96,7 +101,7 @@ class GoogleMapsCatalog:
             # Only the page of one place has the price and the photo. A list has neither.
             page = pool.submit(optional, lambda: self._read(info["id"], lang="en", country="us"), None)
             found, _ = optional(lambda: self._reviews(
-                feature_id(info["id"]), lang=_READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+                feature_id(info["id"]), lang=self._reader or _READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
             facts = page.result()[0] or {}
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
