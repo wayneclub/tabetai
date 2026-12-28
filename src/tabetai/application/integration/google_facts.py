@@ -17,6 +17,7 @@ class GoogleFacts:
         self._union_reader = union
         self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="google")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
+        self._countries = {}
 
     def start(self, row, info):
         if row["url"] in self._places or info.get("_enrich_failed"):
@@ -35,6 +36,8 @@ class GoogleFacts:
             return None
         feature = found[0]["feature"]
         self._features[url] = feature
+        from tabetai.providers.google_places import country_from_latlng
+        self._countries[url] = country_from_latlng(found[0].get("lat"), found[0].get("lng"))
         # Every rating comes before the first review lines / reviews.
         reader = self._reviews or self._highlights
         self._lines[url] = self._submit(reader, feature)
@@ -47,10 +50,10 @@ class GoogleFacts:
         feature = self._features.get(url)
         if not feature:
             return
-        self._unions[url] = self._submit(self._read_union, feature)
+        self._unions[url] = self._submit(self._read_union, feature, self._countries.get(url))
 
-    def _read_union(self, feature):
-        found = self._union_reader(feature)
+    def _read_union(self, feature, country=None):
+        found = self._union_reader(feature, country=country)
         if not isinstance(found, dict):
             return None
         return {

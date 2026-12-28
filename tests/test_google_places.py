@@ -231,10 +231,11 @@ class Client(unittest.TestCase):
             return self._batch_answer(items)
 
         result = google_places.reviews_union(FEATURE, lang="ja", include_meta=False, post=fake_post)
-        self.assertEqual(result["union"]["calls"], 12)
-        self.assertEqual(result["union"]["unique"], 60)
+        # Relevant subsets reach the target, so extreme-sort calls are saved.
+        self.assertEqual(result["union"]["calls"], 9)
+        self.assertEqual(result["union"]["unique"], 45)
         self.assertEqual(result["union"]["rating_basis"], "histogram_only")
-        self.assertEqual(len({item["review_id"] for item in result["items"]}), 60)
+        self.assertEqual(len({item["review_id"] for item in result["items"]}), 45)
         self.assertNotIn("SECRET_USER", json.dumps(result, ensure_ascii=False))
 
     def test_union_langs_follow_place_country(self):

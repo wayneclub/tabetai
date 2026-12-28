@@ -267,8 +267,8 @@ class UnionAggregation(unittest.TestCase):
                      "place_id": "p1", "url": "https://www.google.com/maps/search/?api=1&query=x",
                      "rating": 4.4, "reviews": 100}]
 
-        def fake_union(feature):
-            called.append(feature)
+        def fake_union(feature, country=None):
+            called.append((feature, country))
             return {
                 "rating": 4.4,
                 "reviews": 100,
@@ -286,7 +286,7 @@ class UnionAggregation(unittest.TestCase):
             facts.settle([row["url"]], 2.0)
             self.assertEqual(called, [])  # candidate phase never calls union
             facts.settle_union([row["url"]], 2.0)
-            self.assertEqual(called, ["0x1:0x2"])
+            self.assertEqual(called, [("0x1:0x2", "JP")])
             found = facts.of(row["url"])
             self.assertIn("review_union", found)
             self.assertFalse(found["review_union"]["raw_reviews_stored"])
