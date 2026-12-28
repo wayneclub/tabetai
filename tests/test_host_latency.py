@@ -24,6 +24,7 @@ from tabetai.application.host.card_assist import Exchange, check_reply
 from tabetai.application.recommendation import recommend
 from tabetai.application.recommendation.plan import RecommendationPlan
 from tabetai.application.search.regional import discover_with_region
+from tabetai.localization import translate as _translate
 from tabetai.localization.translate import collect_pending
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
@@ -38,6 +39,19 @@ def pending(labels, lang="zh-TW", context="menu_item"):
 
 
 class LocalizedSourceTest(TestCase):
+    def setUp(self):
+        # The user's local translation overlay must not decide these cases:
+        # a label translated on this machine would vanish from pending.
+        self.tmp = TemporaryDirectory()
+        os.environ["TABETAI_TRANSLATION_CACHE"] = str(
+            Path(self.tmp.name) / "overlay.json")
+        _translate.reload_local()
+
+    def tearDown(self):
+        os.environ.pop("TABETAI_TRANSLATION_CACHE", None)
+        _translate.reload_local()
+        self.tmp.cleanup()
+
     def test_readable_chinese_page_text_is_not_sent_to_the_host(self):
         self.assertEqual(pending(["筍干拉麵", "無肉拉麵（大）", "學生優惠拉麵<至高中生為止>",
                                   "雞醬油拉麵", "【推薦】親子丼與手打蕎麥麵套餐"]), [])
