@@ -351,7 +351,8 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
             return {"alias": SAMPLE_ALIAS, "name": "Sample"}
 
         with mock.patch.object(yelp, "business_details", side_effect=details), mock.patch.object(
-                yelp, "all_reviews", side_effect=reviews):
+                yelp, "all_reviews", side_effect=reviews), mock.patch.object(
+                yelp, "restaurant_menu", return_value={"menu": [], "menu_status": "unavailable"}):
             self.assertEqual(yelp_adapter.create_catalog().detail(SAMPLE_ENC_ID)["encBizId"], SAMPLE_ENC_ID)
         with mock.patch.object(yelp, "business_details", return_value={"encBizId": SAMPLE_ENC_ID_2}), mock.patch.object(
                 yelp, "all_reviews", return_value={}):
