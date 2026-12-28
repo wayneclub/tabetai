@@ -96,6 +96,18 @@ class YelpGraphQLTest(unittest.TestCase):
             self.assertEqual(req.get_header("X-apollo-operation-name"), "GetBusinessHours")
             self.assertEqual(req.get_header("Origin"), yelp.ORIGIN)
             self.assertEqual(req.get_header("Referer"), yelp.REFERER)
+            self.assertEqual(req.get_header("Accept"), "*/*")
+            self.assertEqual(req.get_header("Accept-encoding"), "gzip, deflate")
+            self.assertEqual(req.get_header("Accept-language"), yelp._ACCEPT_LANGUAGE)
+            self.assertEqual(req.get_header("Sec-ch-ua"), yelp._SEC_CH_UA)
+            self.assertEqual(req.get_header("Sec-ch-ua-mobile"), "?0")
+            self.assertEqual(req.get_header("Sec-ch-ua-platform"), '"macOS"')
+            self.assertEqual(req.get_header("Sec-fetch-dest"), "empty")
+            self.assertEqual(req.get_header("Sec-fetch-mode"), "cors")
+            self.assertEqual(req.get_header("Sec-fetch-site"), "same-origin")
+            self.assertEqual(req.get_header("User-agent"), yelp._USER_AGENT)
+            self.assertRegex(req.get_header("X-yelp-page-trace-id"), r"^[0-9a-f]{32}$")
+            self.assertIsNone(req.get_header("Cookie"))
             self.assertEqual(timeout, 20.0)
 
             err_resp = [{"errors": [{"message": "PersistedQueryNotFound"}]}]
@@ -161,8 +173,17 @@ class YelpGraphQLTest(unittest.TestCase):
             self.assertEqual(len(listed["businesses"]), 1)
             self.assertEqual(listed["map"][0]["rating"], 4.5)
 
+            queue = [[{"data": {"business": {"encid": SAMPLE_ENC_ID}}}], detail_payload]
+
+            def opener(req, timeout):
+                return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
+
+            details = yelp.business_details("uncached-shop", opener=opener, pool=pool)
+            self.assertEqual(details["encBizId"], SAMPLE_ENC_ID)
+            self.assertEqual(pool.get("uncached-shop"), SAMPLE_ENC_ID)
+
             with self.assertRaises(KeyError):
-                yelp.business_details("unknown-shop", opener=_fake_opener(detail_payload), pool=pool)
+                yelp.business_details("unknown-shop", opener=_fake_opener([{"data": {"business": None}}]), pool=pool)
 
     def test_all_reviews_paginates_and_deduplicates(self):
         page_1 = [
@@ -222,6 +243,28 @@ class YelpGraphQLTest(unittest.TestCase):
         self.assertEqual([r["encid"] for r in out["reviews"]], ["r1", "r2"])
         self.assertEqual(calls, [yelp.encode_cursor(0), yelp.encode_cursor(1)])
 
+    def test_resolve_enc_biz_id_uses_alias_query_and_caches(self):
+        calls = []
+        payload = [{"data": {"business": {"encid": SAMPLE_ENC_ID, "internalLinksV2": {"sections": []}}}}]
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            enc_id = yelp.resolve_enc_biz_id(
+                f"https://www.yelp.com/biz/{SAMPLE_ALIAS}",
+                opener=_fake_opener(payload, calls),
+                pool=pool,
+            )
+            self.assertEqual(enc_id, SAMPLE_ENC_ID)
+            self.assertEqual(pool.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+            self.assertEqual(yelp.resolve_enc_biz_id(SAMPLE_ALIAS, opener=_fake_opener(payload), pool=pool), SAMPLE_ENC_ID)
+
+        req, _timeout = calls[0]
+        body = json.loads(req.data.decode("utf-8"))
+        self.assertEqual(body[0]["operationName"], "GetBizPageInternalLinksSdui")
+        self.assertEqual(body[0]["variables"], {"encBizId": SAMPLE_ALIAS})
+        self.assertEqual(body[0]["extensions"]["documentId"], yelp.DOCUMENTS["GetBizPageInternalLinksSdui"])
+        self.assertEqual(req.get_header("X-apollo-operation-name"), "GetBizPageInternalLinksSdui")
+        self.assertEqual(req.get_header("Referer"), f"https://www.yelp.com/biz/{SAMPLE_ALIAS}")
+
     def test_no_third_party_import_needed(self):
         with mock.patch.dict("sys.modules", {"curl_cffi": None}):
             self.assertTrue(yelp.is_enc_biz_id(SAMPLE_ENC_ID))
@@ -242,7 +285,7 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertIn("yelp", registry.names("search"))
         self.assertNotIn("yelp", registry.booking_sources("tabelog"))
 
-    def test_adapter_search_hydrates_cached_and_marks_uncached(self):
+    def test_adapter_search_resolves_uncached_aliases(self):
         suggest_resp = [
             {
                 "data": {
@@ -296,7 +339,20 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
                 }
             },
         ]
-        queue = [suggest_resp, list_resp]
+        resolve_resp = [{"data": {"business": {"encid": SAMPLE_ENC_ID_2}}}]
+        list_resp[0]["data"]["businesses"].append(
+            {
+                "encid": SAMPLE_ENC_ID_2,
+                "alias": SAMPLE_CJK_ALIAS,
+                "name": "範例拉麵",
+                "rating": 4.0,
+                "reviewCount": 40,
+            }
+        )
+        list_resp[1]["data"]["businesses"].append(
+            {"encid": SAMPLE_ENC_ID_2, "location": {"geoCoordinate": {"latitude": 25.05, "longitude": 121.52}}}
+        )
+        queue = [suggest_resp, resolve_resp, list_resp]
 
         def opener(req, timeout):
             return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
@@ -306,14 +362,16 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
             pool.put(SAMPLE_ALIAS, SAMPLE_ENC_ID)
             catalog = yelp_adapter.YelpCatalog(pool=pool, opener=opener)
             rows = catalog.search(SearchQuery(keyword="ramen", area="Tokyo", limit=5))
+            self.assertEqual(pool.get(SAMPLE_CJK_ALIAS), SAMPLE_ENC_ID_2)
 
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["provider_id"], f"yelp:{SAMPLE_ENC_ID}")
         self.assertEqual(rows[0]["rating"], 4.5)
         self.assertEqual(rows[0]["reviews"], 120)
         self.assertEqual(rows[0]["geo"], {"lat": 35.65, "lng": 139.70})
-        self.assertEqual(rows[1]["identity_status"], "needs_enc_biz_id")
-        self.assertIsNone(rows[1]["encBizId"])
+        self.assertEqual(rows[1]["provider_id"], f"yelp:{SAMPLE_ENC_ID_2}")
+        self.assertEqual(rows[1]["encBizId"], SAMPLE_ENC_ID_2)
+        self.assertEqual(rows[1]["rating"], 4.0)
 
     def test_adapter_detail_and_gallery_normalize_fields(self):
         detail_resp = [

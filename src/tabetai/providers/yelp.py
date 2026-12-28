@@ -2,12 +2,15 @@
 
 Yelp's HTML pages (/biz/..., /search, /biz/{id}/props) are gated by DataDome,
 whereas POST https://www.yelp.com/gql/batch accepts persisted queries without
-cookies or browser emulation when X-Apollo-Operation-Name is supplied.
+cookies when the request carries the same Apollo and browser fetch headers the
+site itself sends.
 
 Most business operations require Yelp's 22-character ``encBizId`` rather than
-the URL alias slug. ``EncBizIdPool`` keeps a local alias <-> encBizId cache
-(similar in purpose to ``venue_index.py`` for Tabelog URLs) and fills itself
-whenever a GraphQL response includes both ``alias`` and ``encid``.
+the URL alias slug. ``GetBizPageInternalLinksSdui`` resolves either form through
+``businessByEncidOrAlias``. ``EncBizIdPool`` keeps a local alias <-> encBizId
+cache (similar in purpose to ``venue_index.py`` for Tabelog URLs) and fills
+itself from that lookup and from any GraphQL response that includes both
+``alias`` and ``encid``.
 
 Persisted query ``documentId`` hashes come from Yelp's public web bundle and
 can rotate on frontend deployments; keep them centralized in ``DOCUMENTS`` and
@@ -17,13 +20,16 @@ raise ``YelpQueryError`` when Yelp rejects a hash or returns GraphQL errors.
 from __future__ import annotations
 
 import base64
+import gzip
 import json
 import os
 import re
+import secrets
 import threading
 import time
 import unicodedata
 import urllib.request
+import zlib
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError
@@ -38,13 +44,16 @@ _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
+_SEC_CH_UA = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"'
+_ACCEPT_LANGUAGE = "en-US,en;q=0.9"
 _MAX_BODY = 8 * 1024 * 1024
 _ENC_BIZ_ID_RE = re.compile(r"^[A-Za-z0-9_-]{22}$")
 _YELP_HOSTS = frozenset({"www.yelp.com", "yelp.com", "m.yelp.com"})
 
-# Verified against Yelp's web bundle on 2026-12-27 over plain urllib.request.
+# Verified against Yelp's web bundle on 2026-12-28 over plain urllib.request.
 DOCUMENTS: dict[str, str] = {
     "GetSuggestions": "8543686314472d18bee98d2ad20e165e9fb31ff695d513cfc48df5e4a5a6a422",
+    "GetBizPageInternalLinksSdui": "d82cd9d2becc908a7757a7ef0c669dda6e48b470cfa7aa3a2f9c86e05e1b7952",
     "GetBusinessReviewFeed": "dc826b1825d439ff8c6e55d1362cb1dd1222b829cc07e1cf866797fda9324723",
     "GetLocalBusinessJsonLinkedData": "37c2e99b45c5a984ecf6a1e1f1846af0553d8a793f90ee6c4051a11013c40378",
     "GetBusinessHours": "ac44e39e0b2650fdc5564317c47a6469cbc99ecb0ac53cc24ad9e2ec85c51a28",
@@ -302,9 +311,45 @@ def _make_operation(operation_name: str, variables: dict[str, Any], *, document_
     }
 
 
+def _page_trace_id() -> str:
+    """Return a 32-hex trace id in the same shape as Yelp's ``traceparent``."""
+    return secrets.token_hex(16)
+
+
+def _gql_headers(operation_names: str, *, referer: str | None = None) -> dict[str, str]:
+    """Return the GraphQL fetch headers observed on a signed-out Yelp page."""
+    return {
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip, deflate",
+        "Accept-Language": _ACCEPT_LANGUAGE,
+        "Content-Type": "application/json",
+        "Origin": ORIGIN,
+        "Referer": referer or REFERER,
+        "Sec-CH-UA": _SEC_CH_UA,
+        "Sec-CH-UA-Mobile": "?0",
+        "Sec-CH-UA-Platform": '"macOS"',
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin",
+        "User-Agent": _USER_AGENT,
+        "X-Apollo-Operation-Name": operation_names,
+        "X-Yelp-Page-Trace-Id": _page_trace_id(),
+    }
+
+
+def _decode_body(raw: bytes, encoding: str | None) -> bytes:
+    codec = (encoding or "").lower()
+    if codec == "gzip":
+        return gzip.decompress(raw)
+    if codec == "deflate":
+        return zlib.decompress(raw)
+    return raw
+
+
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read(_MAX_BODY + 1)
+        raw = response.read(_MAX_BODY + 1)
+        return _decode_body(raw, response.headers.get("Content-Encoding"))
 
 
 def gql_batch(
@@ -314,6 +359,7 @@ def gql_batch(
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
     pool: EncBizIdPool | None = None,
     raise_on_errors: bool = True,
+    referer: str | None = None,
 ) -> list[dict[str, Any]]:
     """Send a batch of persisted GraphQL queries to ``www.yelp.com/gql/batch``."""
     if not operations:
@@ -323,14 +369,7 @@ def gql_batch(
     request = urllib.request.Request(
         GQL_URL,
         data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Origin": ORIGIN,
-            "Referer": REFERER,
-            "X-Apollo-Operation-Name": op_names,
-            "User-Agent": _USER_AGENT,
-        },
+        headers=_gql_headers(op_names, referer=referer),
         method="POST",
     )
     fetch = opener or _default_open
@@ -353,14 +392,73 @@ def gql_batch(
     return results
 
 
-def _require_enc_biz_id(value: str, pool: EncBizIdPool | None = None) -> str:
+def _biz_referer(alias: str | None) -> str:
+    if alias:
+        return f"{ORIGIN}/biz/{alias}"
+    return REFERER
+
+
+def resolve_enc_biz_id(
+    value: str,
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> str:
+    """Return a 22-character ``encBizId`` for an id, alias, or Yelp business URL."""
+    resolved = resolve_enc_biz_ids([value], opener=opener, pool=pool, timeout=timeout)
+    return resolved[0]
+
+
+def resolve_enc_biz_ids(
+    values: list[str],
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> list[str]:
+    """Resolve each alias or URL to ``encBizId``, using the local pool first."""
     active_pool = pool if pool is not None else _DEFAULT_POOL
-    resolved = active_pool.resolve(value)
-    if not resolved:
-        raise KeyError(
-            f"No cached encBizId for {value!r}. Provide a 22-char encBizId or populate the EncBizIdPool first."
-        )
-    return resolved
+    resolved: list[str | None] = []
+    pending: list[tuple[int, str]] = []
+    for index, value in enumerate(values):
+        if is_enc_biz_id(value):
+            resolved.append(value)
+            continue
+        alias = normalize_alias(value)
+        cached = active_pool.get(value) if alias else None
+        if cached:
+            resolved.append(cached)
+            continue
+        if not alias:
+            raise KeyError(f"Cannot resolve Yelp encBizId from {value!r}")
+        resolved.append(None)
+        pending.append((index, alias))
+    if pending:
+        ops = [_make_operation("GetBizPageInternalLinksSdui", {"encBizId": alias}) for _, alias in pending]
+        referer = _biz_referer(pending[0][1] if len(pending) == 1 else None)
+        responses = gql_batch(ops, timeout=timeout, opener=opener, pool=active_pool, referer=referer)
+        for (index, alias), item in zip(pending, responses):
+            business = item.get("data", {}).get("business") if isinstance(item, dict) else None
+            enc_id = business.get("encid") if isinstance(business, dict) else None
+            if not is_enc_biz_id(enc_id):
+                raise KeyError(f"Yelp did not return an encBizId for alias {alias!r}")
+            active_pool.put(alias, enc_id)
+            resolved[index] = enc_id
+    missing = [values[i] for i, enc_id in enumerate(resolved) if not enc_id]
+    if missing:
+        raise KeyError(f"Yelp did not return an encBizId for {missing[0]!r}")
+    return [enc_id for enc_id in resolved if enc_id]
+
+
+def _require_enc_biz_id(
+    value: str,
+    pool: EncBizIdPool | None = None,
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    timeout: float = 20.0,
+) -> str:
+    return resolve_enc_biz_id(value, opener=opener, pool=pool, timeout=timeout)
 
 
 def suggest(
@@ -411,7 +509,7 @@ def business_details(
     timeout: float = 20.0,
 ) -> dict[str, Any]:
     """Fetch structured business details in a single batched GraphQL call."""
-    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool)
+    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool, opener=opener, timeout=timeout)
     ops: list[dict[str, Any]] = []
     keys: list[str] = []
     if include_jsonld:
@@ -462,7 +560,7 @@ def business_list(
     timeout: float = 20.0,
 ) -> dict[str, Any]:
     """Hydrate a batch of ``encBizId`` values into structured business cards."""
-    resolved = [_require_enc_biz_id(val, pool=pool) for val in enc_biz_ids]
+    resolved = resolve_enc_biz_ids(enc_biz_ids, opener=opener, pool=pool, timeout=timeout)
     if not resolved:
         return {"businesses": [], "map": []}
     ops = [
@@ -492,7 +590,7 @@ def scrollable_photos(
     timeout: float = 20.0,
 ) -> dict[str, list[dict[str, Any]]]:
     """Fetch scrollable business photos keyed by ``encBizId``."""
-    resolved = [_require_enc_biz_id(val, pool=pool) for val in enc_biz_ids]
+    resolved = resolve_enc_biz_ids(enc_biz_ids, opener=opener, pool=pool, timeout=timeout)
     if not resolved:
         return {}
     op = _make_operation(
@@ -533,7 +631,7 @@ def reviews(
         raise ValueError(f"Unsupported sort_by: {sort_by!r}")
     if per_page < 1 or per_page > 50:
         raise ValueError("per_page must be between 1 and 50")
-    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool)
+    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool, opener=opener, timeout=timeout)
     variables = {
         "eliteAllStarSourceFlow": "biz_page_review_feed",
         "fetchMediaReviewContent": False,

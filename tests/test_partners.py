@@ -96,10 +96,11 @@ class CounterpartTest(TestCase):
         def suggest(street):
             return patch.object(yelp.client, "suggest", return_value=[
                 {"type": "business", "alias": "taste-of-japan-chicago", "title": "Sample Grill", "subtitle": street}])
-        with suggest("205 E Houston St, New York"):
-            self.assertEqual(yelp.create_catalog().counterpart(PLACE, "US")["url"], "https://www.yelp.com/biz/taste-of-japan-chicago")
-        with suggest("9 Broadway, New York"):
-            self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
+        with patch.object(yelp.client, "resolve_enc_biz_id", side_effect=KeyError("offline")):
+            with suggest("205 E Houston St, New York"):
+                self.assertEqual(yelp.create_catalog().counterpart(PLACE, "US")["url"], "https://www.yelp.com/biz/taste-of-japan-chicago")
+            with suggest("9 Broadway, New York"):
+                self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
 
     def test_resy_gives_its_link_without_a_key(self):
         place = {**PLACE, "official_url": "https://resy.com/cities/new-york-ny/venues/sample?date=2026-01-01"}

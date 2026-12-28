@@ -4,9 +4,9 @@ This adapter exposes Yelp through Tabetai's ``VenueCatalog`` interface so
 ``--provider yelp`` and ``https://www.yelp.com/biz/...`` URLs resolve cleanly
 through ``providers.registry``. It never submits, edits, or cancels bookings.
 
-Operations beyond ``GetSuggestions`` require Yelp's 22-character ``encBizId``;
-``providers.yelp.EncBizIdPool`` caches resolved ``alias -> encBizId`` entries
-locally and harvests new pairs from every GraphQL response.
+Operations beyond ``GetSuggestions`` require Yelp's 22-character ``encBizId``.
+``providers.yelp.resolve_enc_biz_id`` turns an alias or URL into that id over
+the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 """
 
 from __future__ import annotations
@@ -161,16 +161,21 @@ class YelpCatalog:
         suggestions = client.suggest(prefix, location, opener=self._opener, pool=self._pool)
         limit = max(1, int(query.limit or 10))
         biz_hits = [row for row in suggestions if row.get("type") == "business" and row.get("alias")][:limit]
-        pool = self._pool if self._pool is not None else client._DEFAULT_POOL
-        cached_ids: list[str] = []
+        resolved_ids: list[str] = []
         for hit in biz_hits:
-            enc_id = pool.get(hit["alias"])
-            if enc_id and enc_id not in cached_ids:
-                cached_ids.append(enc_id)
+            try:
+                enc_id = client.resolve_enc_biz_id(hit["alias"], opener=self._opener, pool=self._pool)
+            except (KeyError, client.YelpQueryError, ValueError, OSError):
+                continue
+            if enc_id not in resolved_ids:
+                resolved_ids.append(enc_id)
 
         hydrated_by_alias: dict[str, dict[str, Any]] = {}
-        if cached_ids:
-            listed = client.business_list(cached_ids, include_map=True, opener=self._opener, pool=self._pool)
+        if resolved_ids:
+            try:
+                listed = client.business_list(resolved_ids, include_map=True, opener=self._opener, pool=self._pool)
+            except (KeyError, client.YelpQueryError, ValueError, OSError):
+                listed = {"businesses": [], "map": []}
             map_by_id = {b.get("encid"): b for b in listed.get("map") or [] if isinstance(b, dict)}
             for biz in listed.get("businesses") or []:
                 if not isinstance(biz, dict):
@@ -200,7 +205,7 @@ class YelpCatalog:
         return results
 
     def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
-        """Yelp's page of a known restaurant. It has a rating only when its id is already in the pool."""
+        """Yelp's page of a known restaurant, including its rating when the alias resolves."""
         city = ", ".join(part.strip() for part in (place.get("address") or "").split(",")[-2:])
         # Google adds the city to some names: "Sushi Nova - Chicago".
         names = dict.fromkeys((place["name"], place["name"].split(" - ")[0].strip()))
@@ -248,7 +253,7 @@ class YelpCatalog:
         target = venue.get("encBizId") or venue.get("url") or venue.get("alias")
         if not target:
             raise ValueError("venue must include encBizId, url, or alias")
-        enc_id = client._require_enc_biz_id(target, pool=self._pool)
+        enc_id = client._require_enc_biz_id(target, pool=self._pool, opener=self._opener)
         photo_map = client.scrollable_photos([enc_id], opener=self._opener, pool=self._pool)
         photos: list[str] = []
         for item in photo_map.get(enc_id, []):
