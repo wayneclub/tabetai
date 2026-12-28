@@ -137,6 +137,48 @@ class OpenTableTest(TestCase):
         self.assertEqual(gal["count"], 1)
         self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
+    def test_photo_gallery_menu_and_food_pure_http(self):
+        payload = {
+            "data": {
+                "restaurant": {
+                    "photos": {
+                        "galleryV3": {
+                            "photos": [
+                                {
+                                    "pid": 9001,
+                                    "url": "//resizer.otstatic.com/v3/photos/9001-1",
+                                    "category": "menu",
+                                    "source": "Diner",
+                                    "width": 3072,
+                                    "height": 4096,
+                                    "timestamp": "2026-01-01T00:00:00Z",
+                                    "title": None,
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            return json.dumps(payload).encode("utf-8")
+
+        catalog = opentable.OpenTableCatalog(opener=opener)
+        res = catalog.photo_gallery("https://www.opentable.com/restaurant/profile/10918", categories=["menu"], locale="en")
+        self.assertEqual(len(res["photos"]), 1)
+        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v3/photos/9001-1")
+        self.assertEqual(res["photos"][0]["category"], "menu")
+        sent = json.loads(calls[0].data.decode("utf-8"))
+        self.assertEqual(sent["operationName"], "photoGallery")
+        self.assertEqual(sent["variables"]["categories"], ["menu"])
+
+        gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/10918"}, categories=("menu",), locale="en")
+        self.assertEqual(gal["count"], 1)
+        self.assertEqual(gal["items"][0]["category"], "menu")
+
     def test_parse_profile_html_and_gallery_fallback(self):
         html = (
             '<script type="application/ld+json">'
