@@ -27,7 +27,7 @@ SPARES_FOR_SWEETS = 2  # an open meal's list also holds cake and coffee shops
 SEARCH_S = 25.0       # names and recommendations
 PAGES_S = 40.0        # restaurant pages and seats, from the start
 REASONS_S = 12.0      # why a scheduled shop lists no seats
-NO_SEAT = ("sold_out", "not_open_yet", "no_booking_day", "shop_not_listed", "online_booking_closed", "party_size_not_sold")
+NO_SEAT = ("sold_out", "not_open_yet", "no_booking_day", "shop_not_listed", "online_booking_closed", "party_size_not_sold", "no_seats_around")
 PLAN_FILE = "~/workspace/tabetai-itinerary.json"
 MEMORY_FILE = "~/workspace/tabetai-preferences.json"
 VERSION = 1
@@ -278,8 +278,10 @@ class _Planner:
             info = (read.get(("page", row["url"])) or (None, None))[0] or {}
             state, words = _diet(row, info, self.options)
             prices = {meal: budget_low(row.get(f"budget_{meal}")) for meal in ("lunch", "dinner")}
-            place = Place(row["url"], row.get("name_ja") or row["name"], info.get("geo") or row.get("geo"), info.get("hours"),
+            hours, closed = info.get("hours"), info.get("closed")
+            place = Place(row["url"], row.get("name_ja") or row["name"], info.get("geo") or row.get("geo"), hours,
                           self.lookups.kind(row), {k: v for k, v in prices.items() if v}, quality, caution=state == "caution",
+                          closed=None if closed and closed in (hours or "") else closed,  # read with the hours already
                           data={"row": row, "info": info, "diet": words})
             return place, state
 

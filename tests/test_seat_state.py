@@ -28,10 +28,16 @@ class UnlistedReasonTest(unittest.TestCase):
         self.assertEqual("not_open_yet", self.reason("2030-06-10", {"2030-01-18"}, today=TODAY))
 
     def test_a_shop_without_any_seat_may_be_full_closed_or_unsold(self):
-        self.assertIsNone(self.reason("2030-06-10", set(), today=TODAY))
+        self.assertEqual("no_seats_around", self.reason("2030-06-10", set(), today=TODAY))
 
     def test_a_near_day_is_never_called_unsold(self):
-        self.assertIsNone(self.reason("2030-01-09", set(), today=TODAY))
+        self.assertEqual("no_seats_around", self.reason("2030-01-09", set(), today=TODAY))
+
+    def test_reading_stops_at_the_first_proof(self):
+        self.reason("2030-03-10", {"2030-03-11"}, today=TODAY)
+        self.assertEqual(["2030-03-11"], self.asked)
+        self.reason("2030-06-10", {"2030-01-11"}, today=TODAY)
+        self.assertEqual(("2030-01-11", 7), (self.asked[-1], len(self.asked)))
 
     def test_a_calendar_that_proves_the_sale_saves_the_early_days(self):
         self.assertEqual("not_open_yet", self.reason("2030-06-10", set(), selling=True))
@@ -51,7 +57,7 @@ class IkyuTest(unittest.TestCase):
         self.assertEqual("sold_out", self.state("2030-03-10", {"2030-03-10": ["12:00"], "2030-03-11": ["18:00"]}))
         self.assertEqual("not_open_yet", self.state("2030-06-10", {"2030-01-11": ["19:00"]}))
         # Seats at lunch say nothing about dinner.
-        self.assertIsNone(self.state("2030-03-10", {"2030-03-11": ["12:00"], "2030-01-11": ["12:00"]}))
+        self.assertEqual("no_seats_around", self.state("2030-03-10", {"2030-03-11": ["12:00"], "2030-01-11": ["12:00"]}))
 
 
     def test_a_shop_that_cannot_sell_to_the_party_is_told_before_other_days(self):
@@ -64,7 +70,7 @@ class IkyuTest(unittest.TestCase):
             if isinstance(why, str):
                 self.assertEqual((why, ["2030-03-10"]), (state, asked))
             else:  # unread, so the other days still tell
-                self.assertIsNone(state)
+                self.assertEqual("no_seats_around", state)
                 self.assertGreater(len(asked), 1)
 
     def test_a_day_with_seats_asks_nothing_more(self):

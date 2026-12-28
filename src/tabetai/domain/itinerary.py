@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from time import monotonic
 
-from tabetai.domain.food_hours import at_visit
+from tabetai.domain.food_hours import at_visit, visit_window
 from tabetai.domain.itinerary_draft import SLOTS, TIME_HINTS, minutes
 from tabetai.domain.venue import distance_m
 
@@ -60,7 +60,11 @@ class Place:
     regional: bool = False
     wish: str | None = None           # "must", "nice" or None
     asked_for: str | None = None      # id of the meal the user named it for
+    closed: str | None = None         # closing days, when the page names them apart from its hours
     data: dict = field(default_factory=dict)
+
+    def window(self, day, clock):
+        return visit_window(self.hours, self.closed, day, clock)
 
 
 @dataclass(eq=False)
@@ -164,7 +168,7 @@ def options_for(meal, place, budget=None, stops=()):
     """The times this place can take this meal, best first, without known closed hours and trains."""
     usual, first, last = SLOTS[meal.slot]
     if meal.status == "fixed":
-        return [Option(place, meal.clock, 0.0, at_visit(place.hours, meal.day, meal.clock))]
+        return [Option(place, meal.clock, 0.0, place.window(meal.day, meal.clock))]
     clocks = [meal.clock] if meal.clock else [
         f"{m // 60:02d}:{m % 60:02d}" for m in range(minutes(first), minutes(last) + 1, 30)]
     seats = (place.seats.get(meal.id) or {}).get("times")
@@ -173,7 +177,8 @@ def options_for(meal, place, budget=None, stops=()):
     found = []
     for clock in clocks:
         state, free = _seat(place, meal, clock)
-        window = at_visit(place.hours, meal.day, clock)
+        # A seat on sale is better proof than the page's general rule.
+        window = at_visit(place.hours, meal.day, clock) if state == "open" and free else place.window(meal.day, clock)
         if window["status"] == "closed":
             continue
         score = WEIGHTS["filled"] + WEIGHTS["quality"] * place.quality
@@ -368,7 +373,7 @@ def _open_at(place, meals):
     found = []
     for meal in meals:
         usual = meal.clock or SLOTS[meal.slot][0]
-        if at_visit(place.hours, meal.day, usual)["status"] != "closed":
+        if place.window(meal.day, usual)["status"] != "closed":
             found.append({"date": meal.day, "slot": meal.slot, "time": usual})
     return found
 

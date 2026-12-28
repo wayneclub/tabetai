@@ -199,7 +199,7 @@ class PlanTests(unittest.TestCase):
 
     def test_no_seats_says_why_when_the_platform_knows(self):
         for why, seat in (("sold_out", "sold_out"), ("not_open_yet", "not_open_yet"), ("no_booking_day", "no_booking_day"),
-                          *((why, why) for why in ("shop_not_listed", "online_booking_closed", "party_size_not_sold")),
+                          *((why, why) for why in ("no_seats_around", "shop_not_listed", "online_booking_closed", "party_size_not_sold")),
                           (None, "none_listed"), (OSError("down"), "none_listed")):
             with self.subTest(why):
                 full = Fake({"祇園": [shop("架空の人気店", available_times=[])]}, why=why)

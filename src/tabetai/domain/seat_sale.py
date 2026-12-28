@@ -1,5 +1,6 @@
 """Why a platform lists no seats at a time, judged by the days around it. Pure code."""
 from datetime import date, datetime, timedelta
+from itertools import islice
 from zoneinfo import ZoneInfo
 
 AFTER = (1, 2, 4, 6)  # cover a weekly closing of two days and a full weekend
@@ -24,17 +25,19 @@ def near_time(times, time):
 
 
 def unlisted_reason(day, has_seats, *, today=None, selling=False, each=map):
-    """sold_out, not_open_yet or None (unclear) for a day without seats. `has_seats(day)` reads another day.
+    """sold_out, not_open_yet, no_seats_around or None (unclear) for a day without seats. `has_seats(day)` reads another day.
 
     `selling` is given when the shop is known to sell seats now. Otherwise a day soon after `today` must show
-    it, because a shop without any seat may be full, closed or not sold here at all. `each` reads several days,
-    such as the `map` of a thread pool."""
+    it, because a shop without any seat may be full, closed or not sold here at all. `each` reads several days:
+    `map` stops at the first proof, and the `map` of a thread pool suits a site that answers several at a time."""
     if any(each(has_seats, [shifted(day, offset) for offset in AFTER])):
         return "sold_out"
-    if any(each(has_seats, [shifted(day, offset) for offset in BEFORE])):
+    before = [shifted(day, offset) for offset in BEFORE]
+    soon = [near for near in (shifted(today, offset) for offset in SOON) if near < min(before)] if today and not selling else []
+    seats = iter(each(has_seats, before + soon))
+    if any(islice(seats, len(before))):
         return None  # the sale may end here, or this day may be full
-    soon = [near for near in (shifted(today, offset) for offset in SOON) if near < shifted(day, min(BEFORE))] if today else []
-    return "not_open_yet" if selling or any(each(has_seats, soon)) else None
+    return "not_open_yet" if selling or any(seats) else "no_seats_around"
 
 
 def may_not_be_on_sale(day, today):

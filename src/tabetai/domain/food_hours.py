@@ -208,6 +208,43 @@ def at_visit(text, day, clock):
     return window
 
 
+# What a closing-day field may say beside weekdays without opening the place on one of them.
+_OTHER_CLOSINGS = re.compile(r"第[\d一二三四五]+(?:[月火水木金土日](?:曜日?)?)?|年末年始|不定(?:期)?休(?:あり|有り)?")
+_REOPENS = re.compile(r"営業|場合|除|翌|無休|異な|振替|変更|貸切|open|except", re.I)
+
+
+def closing_day(text, day) -> bool:
+    """Whether a page's own closing-day field closes `day` (YYYY-MM-DD). Only a rule that is understood whole counts."""
+    if not isinstance(text, str) or not day:
+        return False
+    day = date.fromisoformat(day)
+    if (day.month, day.day) >= (12, 28) or (day.month, day.day) <= (1, 4):
+        return False
+    text = unicodedata.normalize("NFKC", text).strip()
+    rule, *notes = text.split("※")
+    if any(_REOPENS.search(note) or "休" not in note for note in notes):
+        return False
+    rule = re.sub(CLOSED + r"\s*:?", "", rule, count=1)
+    weekdays, holidays = set(), False
+    for token in filter(None, re.split(r"[・、,，/\s。]+", rule)):
+        if re.fullmatch(r"祝日?", token):
+            holidays = True
+        elif not _OTHER_CLOSINGS.fullmatch(token):
+            days = _days(token)
+            if not days:
+                return False
+            weekdays |= days
+    # Many places open on a holiday that falls on their closing day.
+    return holidays if japan_holiday(day) else day.weekday() in weekdays
+
+
+def visit_window(hours, closed, day, clock):
+    """`at_visit`, after the closing day that a page names apart from its hours."""
+    if closing_day(closed, day):
+        return {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
+    return at_visit(hours, day, clock)
+
+
 def next_visit(now):
     """The next half hour a guest nearby can still reach, as (date, clock). Seat calendars use half hours."""
     start = now + timedelta(minutes=10)
