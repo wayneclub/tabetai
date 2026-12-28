@@ -290,9 +290,10 @@ class UnionAggregation(unittest.TestCase):
         out = aggregate_union(items, today=date(2026, 12, 27),
                               histogram={"5": 900, "4": 50, "3": 25, "2": 15, "1": 10})
         self.assertEqual(out["rating_sample"], {"5": 5, "1": 5})
-        # Raw share would say 50% mention Michelin; weighted to the true
-        # 90% five-star population it is about 90%.
-        self.assertAlmostEqual(out["weighted"]["honor_share"]["michelin"], 0.9, places=2)
+        # Raw share would say 50% mention Michelin; weighted toward the
+        # 90% five-star population (only 5/1-star strata are represented)
+        # it is about 99%.
+        self.assertAlmostEqual(out["weighted"]["honor_share"]["michelin"], 0.99, places=2)
         self.assertLess(out["weighted"]["effective_sample_size"], 10)
 
     def test_google_facts_settle_union_only_for_selected_urls(self):
