@@ -27,6 +27,7 @@ SPARES_FOR_SWEETS = 2  # an open meal's list also holds cake and coffee shops
 SEARCH_S = 25.0       # names and recommendations
 PAGES_S = 40.0        # restaurant pages and seats, from the start
 REASONS_S = 8.0       # why a scheduled shop lists no seats
+NO_SEAT = ("sold_out", "not_open_yet", "no_booking_day")
 PLAN_FILE = "~/workspace/tabetai-itinerary.json"
 MEMORY_FILE = "~/workspace/tabetai-preferences.json"
 VERSION = 1
@@ -361,18 +362,30 @@ class _Planner:
                 "saved_needs": self.options.saved_needs, "no_position": self.unplaced_anchors, "pages_not_read": self.late_pages, "timings_s": self.timings}
 
     def explain_seats(self, picks, conflicts):
-        """Tell full from not on sale yet. Only scheduled shops are asked, because one answer may take several requests."""
+        """Tell full from not on sale yet, and ask shops that list no times about the one planned.
+
+        Only scheduled shops are asked, because one answer may take several requests."""
         unlisted = {c["meal"]: c for c in conflicts if c["code"] == "no_seat_listed"}
         jobs = {}
         for meal in self.meals:
-            if meal.id in unlisted and not unlisted[meal.id]["times"]:
-                row = picks[meal.id].place.data["row"]
-                jobs[meal.id] = lambda row=row, day=meal.day: self.lookups.seat_state(row, day, self.draft["party"])
+            pick = picks.get(meal.id)
+            if not pick or meal.status == "fixed" or meal.slot not in ("lunch", "dinner") or not pick.place.data:
+                continue
+            seat = pick.place.seats.get(meal.id) or {}
+            if not seat.get("times") and seat.get("state") in ("none_listed", "not_checked"):
+                jobs[meal.id] = lambda row=pick.place.data["row"], day=meal.day, clock=pick.clock: \
+                    self.lookups.seat_state(row, day, self.draft["party"], clock)
         answers = gather(jobs, time.monotonic() + REASONS_S)
+        for key in jobs:
+            seat, state = picks[key].place.seats[key], answers.get(key, (None, None))[0]
+            seat["state"] = state or seat["state"]
+            if key in unlisted and state == "open":
+                conflicts.remove(unlisted.pop(key))
+            elif key not in unlisted and state in NO_SEAT:
+                unlisted[key] = {"code": "no_seat_listed", "meal": key, "shop": picks[key].place.name, "times": []}
+                conflicts.append(unlisted[key])
         for key, conflict in unlisted.items():
-            conflict["seat"] = answers.get(key, (None, None))[0] or "none_listed"
-            if key in jobs:
-                picks[key].place.seats[key]["state"] = conflict["seat"]
+            conflict["seat"] = picks[key].place.seats[key]["state"] if key in jobs else "none_listed"
 
     def day(self, day, stops, picks, backups):
         visits = {}
