@@ -73,3 +73,18 @@ class ItineraryCardTests(unittest.TestCase):
         choices = next(c for c in result["conflicts"] if c["code"] == "no_seat_listed")["options"]
         self.assertEqual(["18:00", "幫我候補 架空<食堂>", "架空の控え"], choices)
         self.assertEqual(["換掉一餐"], [o["label"] for o in result["options"]])
+
+    def test_the_reason_for_no_seats_is_said_on_the_card_and_in_chat(self):
+        for seat, pill, text, waits in (("sold_out", "線上已無空位", "線上已無空位", True), ("not_open_yet", "應該還沒開放訂位", "應該還沒開放訂位", True),
+                                        ("no_booking_day", "當天不收線上訂位", "這天不收線上訂位", False)):
+            with self.subTest(seat):
+                plan = json.loads(json.dumps(PLAN))
+                plan["days"][0]["stops"][1]["seat"] = seat
+                conflict = next(c for c in plan["conflicts"] if c["code"] == "no_seat_listed")
+                conflict.update(seat=seat, times=[])
+                result, cards = self.render(plan=plan)
+                said = next(c for c in result["conflicts"] if c["code"] == "no_seat_listed")
+                self.assertIn(pill, cards[0])
+                self.assertIn(text, said["text"])
+                self.assertEqual(waits, "幫我候補 架空<食堂>" in said["options"])
+                self.assertEqual(["換掉一餐"], [o["label"] for o in result["options"]])

@@ -103,6 +103,11 @@ class Lookups:
             raise ValueError("Seats are read on the booking page")
         return read(row, day, people, self.locale)
 
+    def seat_state(self, row, day, people):
+        """Why that day lists no seats, or None when the platform does not tell."""
+        read = getattr(self.catalogs.get(row["provider"]), "seat_state", None)
+        return read(row, day, people, self.locale) if read else None
+
 
 def run_itinerary(options):
     from tabetai.presentation.muse.itinerary import render_itinerary

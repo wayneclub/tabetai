@@ -18,9 +18,9 @@ AREAS = {"祇園": GION, "嵐山": ARASHIYAMA}
 class Fake:
     """Shops by area. `rows[area]` is the ranked answer, `named` the answer of a name search."""
 
-    def __init__(self, rows=None, named=None, pages=None, seats=None):
+    def __init__(self, rows=None, named=None, pages=None, seats=None, why=None):
         self.rows, self.named, self.pages, self.seats = rows or {}, named or {}, pages or {}, seats or {}
-        self.requests, self.kinds = [], {}
+        self.requests, self.kinds, self.why, self.asked = [], {}, why, []
 
     def position(self, name): return AREAS.get(name)
     def searchable(self, name): return name in AREAS or name == "京都"
@@ -49,6 +49,12 @@ class Fake:
         return {"geo": row.get("geo"), "hours": OPEN, "online_booking": True, **self.pages.get(row["name"], {})}
 
     def slots(self, row, day, people): return self.seats.get(row["name"], [])
+
+    def seat_state(self, row, day, people):
+        self.asked.append(row["name"])
+        if isinstance(self.why, Exception):
+            raise self.why
+        return self.why
 
 
 def shop(name, kind=None, geo=GION, **more):
@@ -189,6 +195,20 @@ class PlanTests(unittest.TestCase):
         found = run(trip([{"slot": "lunch", "status": "open"}, {"slot": "dinner", "status": "open"}]), Fake({"祇園": full}))
         self.assertIn("no_seat_listed", codes(found))
         self.assertIn("meal_empty", codes(found))
+
+    def test_no_seats_says_why_when_the_platform_knows(self):
+        for why, seat in (("sold_out", "sold_out"), ("not_open_yet", "not_open_yet"), ("no_booking_day", "no_booking_day"),
+                          (None, "none_listed"), (OSError("down"), "none_listed")):
+            with self.subTest(why):
+                full = Fake({"祇園": [shop("架空の人気店", available_times=[])]}, why=why)
+                found = run(trip([{"slot": "dinner", "status": "open"}]), full)
+                conflict = next(c for c in found["conflicts"] if c["code"] == "no_seat_listed")
+                self.assertEqual((seat, seat), (conflict["seat"], meals(found)[conflict["meal"]]["seat"]))
+
+    def test_only_scheduled_shops_without_seats_are_asked_why(self):
+        fake = Fake({"祇園": [shop("架空食堂一"), shop("架空食堂二"), shop("架空食堂三", available_times=[])]}, why="sold_out")
+        run(trip([{"slot": "lunch", "status": "open"}, {"slot": "dinner", "status": "open"}]), fake)
+        self.assertEqual([], fake.asked)
 
     def test_two_branches_are_offered(self):
         branches = [shop("架空軒 祇園店"), shop("架空軒 嵐山店")]

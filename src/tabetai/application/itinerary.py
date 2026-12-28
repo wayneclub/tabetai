@@ -26,6 +26,7 @@ SPARES_FOR_DIET = 2   # read when some may be refused food
 SPARES_FOR_SWEETS = 2  # an open meal's list also holds cake and coffee shops
 SEARCH_S = 25.0       # names and recommendations
 PAGES_S = 40.0        # restaurant pages and seats, from the start
+REASONS_S = 8.0       # why a scheduled shop lists no seats
 PLAN_FILE = "~/workspace/tabetai-itinerary.json"
 MEMORY_FILE = "~/workspace/tabetai-preferences.json"
 VERSION = 1
@@ -348,6 +349,7 @@ class _Planner:
             facts = self.by_id.get(conflict.get("meal"), {})
             if conflict["code"] == "meal_empty" and facts.get("missing"):
                 conflict["reason"] = facts["missing"]
+        self.explain_seats(picks, conflicts)
         self.conflicts += conflicts
         self.mark("total")
         days = [self.day(day, stops[day["date"]], picks, backups) for day in self.draft["days"]]
@@ -357,6 +359,20 @@ class _Planner:
                 "travel_note": "Travel times are estimates from straight-line distance, not directions.",
                 # Someone else's diet, or a memory that could not be read. Silence would look like "no allergies".
                 "saved_needs": self.options.saved_needs, "no_position": self.unplaced_anchors, "pages_not_read": self.late_pages, "timings_s": self.timings}
+
+    def explain_seats(self, picks, conflicts):
+        """Tell full from not on sale yet. Only scheduled shops are asked, because one answer may take several requests."""
+        unlisted = {c["meal"]: c for c in conflicts if c["code"] == "no_seat_listed"}
+        jobs = {}
+        for meal in self.meals:
+            if meal.id in unlisted and not unlisted[meal.id]["times"]:
+                row = picks[meal.id].place.data["row"]
+                jobs[meal.id] = lambda row=row, day=meal.day: self.lookups.seat_state(row, day, self.draft["party"])
+        answers = gather(jobs, time.monotonic() + REASONS_S)
+        for key, conflict in unlisted.items():
+            conflict["seat"] = answers.get(key, (None, None))[0] or "none_listed"
+            if key in jobs:
+                picks[key].place.seats[key]["state"] = conflict["seat"]
 
     def day(self, day, stops, picks, backups):
         visits = {}
