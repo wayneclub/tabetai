@@ -1,0 +1,53 @@
+# Yelp integration
+
+Yelp is a worldwide catalog. `--provider yelp` and a Yelp business URL
+read public ratings, reviews and photos. In the United States it also joins
+default discovery and `recommend` beside Google Maps and OpenTable. It does
+not compare seats or book.
+
+## Signed-out HTTP
+
+Yelp's HTML pages (`/biz/...`, `/search`, `/search/snippet`) are gated by
+DataDome and answer plain HTTP with 403. The same signed-out visit can still
+query the site GraphQL gateway:
+
+| Request | Answer |
+| --- | --- |
+| `POST https://www.yelp.com/gql/batch` with the Apollo and browser fetch headers the site sends | 200 JSON. No login and no DataDome cookie |
+| The same POST with a raw GraphQL document instead of a persisted `documentId` | 403 |
+| Listing HTML, `/search/snippet`, business HTML | 403 DataDome |
+| Photo CDN `s3-media0.fl.yelpcdn.com` … `s3-media4.fl.yelpcdn.com` | 200 |
+
+Persisted query `documentId` hashes live in `providers/yelp.py` `DOCUMENTS`.
+They come from the public web bundles and can rotate on a frontend deploy.
+
+## What each query returns
+
+Checked over plain HTTP on 2026-12-28:
+
+| Need | Query | Result |
+| --- | --- | --- |
+| Keyword and name search | `GetCommunityAnswerBusinessSearch` | `genericBusinessSearch` lists name, `encBizId`, photo and street for a `find` + `near` pair. `first` returns up to 25 rows |
+| Name suggestions | `GetSuggestions` | Typeahead aliases. Cuisine words such as `sushi` return categories, so listing search does not use this as the first path |
+| Alias to id | `GetBizPageInternalLinksSdui` | Resolves a URL alias to the 22-character `encBizId`. A 22-character lowercase alias is not treated as an id |
+| Listing facts | `GetStructuredBusinessListData` and `GetMapData` | Alias, rating, review count, price, categories, photo, coordinates |
+| Restaurant facts | `GetLocalBusinessJsonLinkedData`, hours, services | Name, rating, address, phone, hours |
+| Reviews | `GetBusinessReviewFeed` | Text, rating, author, date |
+| Photos | `GetScrollablePhotosData` | CDN URLs |
+
+`--locale tw` sends `zh-TW` on `www.yelp.com.tw`. Other Tabetai locales map
+to the matching Yelp host and `Accept-Language`. Search rows keep the listing
+name so `--name` can match.
+
+A cuisine word is searched as typed: `sushi`, `ramen`, `steakhouse`, `brunch`.
+Place names such as `Chicago`, `New York` and `East Village, New York` go in
+`near`. `--name` uses the same listing query.
+
+`--sort rating` and `--sort reviews` reorder the fetched rows. `--min-rating`
+drops rows below the floor after the listing is hydrated.
+
+## Commands
+
+`search`, `detail`, `card`, `gallery` and `recommend` are enabled. Combined
+recommendation reads `listing`, which is the same GraphQL search with a
+wider page. There is no booking check.

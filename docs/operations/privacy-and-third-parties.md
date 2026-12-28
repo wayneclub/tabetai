@@ -29,6 +29,7 @@ Third parties:
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
 - Google Maps links tell Google who opens them only when the user taps them.
+- Search and recommend in the United States, and `search --provider yelp` anywhere, read Yelp's public GraphQL, signed out. Yelp sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `search --provider tripadvisor` reads Tripadvisor's public GraphQL and restaurant overview JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `search --provider ifoodie` reads iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - Search and recommend in Korea read Naver Place's public GraphQL, signed out. Naver sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.

@@ -9,7 +9,7 @@ station can be typed. A user's language, location and login country say nothing 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps, with OpenTable beside it | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| US | Google Maps, with OpenTable and Yelp beside it | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, in the names the shops use at home | None | inline seats on the card, else the restaurant's own page or phone |
 | KR | Naver Place | None | The restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
@@ -17,6 +17,10 @@ station can be typed. A user's language, location and login country say nothing 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
 on its own scale, and a place on both lists stays one Google row. In Japan `recommend --provider opentable` works the same
 way, but OpenTable is not in the default route there.
+
+Yelp's GraphQL listing brings places that Google and OpenTable did not name. They are ranked by Yelp's own rating
+on its own scale, and a place already on the Google list stays one Google row. In the United States Yelp joins
+default discovery and `recommend`. Elsewhere it answers only when it is named with `--provider yelp`.
 
 In Taiwan the partner is inline. It uses Google's place ids, so the match is exact. It adds the booking link, price band,
 photos and seats. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
@@ -29,7 +33,7 @@ searched by name. What guests on Google paid and photographed fills
 only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Partners never change the ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
-that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
+that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. In the United States it also joins the default route.
 Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
 iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
 Google Maps can still be named in Korea with `--provider google_maps`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.

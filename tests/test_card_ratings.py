@@ -71,6 +71,12 @@ class CardRatingsTest(TestCase):
             self.assertIn("Naver ★4.90", card)
             self.assertNotIn("Tabelog", card)
 
+    def test_a_place_from_yelp_shows_yelps_rating_and_never_names_tabelog(self):
+        yelp = {"provider": "yelp", "rating": 4.3, "reviews": 1297}
+        for card in self.cards(yelp):
+            self.assertIn("Yelp ★4.30", card)
+            self.assertNotIn("Tabelog", card)
+
     def test_a_translated_review_abroad_names_no_dish(self):
         page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "招牌叉燒很好吃"}]}
         row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "rating": 4.8, "reviews": 868}
@@ -78,6 +84,7 @@ class CardRatingsTest(TestCase):
             return words(_render_card(1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
         self.assertIn("mention", card("tabelog").lower())
         self.assertNotIn("mention", card("google_maps").lower())
+        self.assertNotIn("mention", card("yelp").lower())
 
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):

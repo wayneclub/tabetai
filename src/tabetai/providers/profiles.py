@@ -158,13 +158,15 @@ PROFILES = (
         "yelp",
         "Yelp",
         frozenset({"www.yelp.com", "yelp.com", "m.yelp.com"}),
-        commands=frozenset({"search", "detail", "card", "gallery"}),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="Yelp",
         images=tuple(f"s3-media{n}.fl.yelpcdn.com" for n in range(5)),
-        joins=False,
+        joins=True,  # where its country's route names it: the United States
         compares=False,
         own_limits=True,
         markets=None,
         rating_scale=(3.5, 4.7),
+        connects=("www.yelp.com",),
     ),
     Profile(
         "google_maps",
