@@ -1,0 +1,188 @@
+"""Read-only Resy adapter exposing handoff links and optional API reads.
+
+Follows ``docs/integrations/v2-markets.md``: verified handoff links work with
+zero credentials, while read-only metadata/calendar lookups require the user's
+``RESY_API_KEY`` environment variable. Automated booking is intentionally absent.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import resy as client
+
+
+def restaurant_id(value: str | None) -> str | None:
+    """Return ``"<location>/<slug>"`` or numeric Resy venue ID."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if text.isdigit():
+        return text
+    parsed = client.parse_venue_url(text)
+    if parsed:
+        return f"{parsed[0]}/{parsed[1]}"
+    return None
+
+
+def booking_link(value: str | None, locale: str = "tw") -> str | None:
+    """Return a canonical HTTPS Resy handoff URL without query secrets."""
+    parsed = client.parse_venue_url(value)
+    if not parsed:
+        return None
+    return client.canonical_url(parsed[0], parsed[1])
+
+
+def _format_address(location: dict[str, Any] | None) -> str | None:
+    if not isinstance(location, dict):
+        return None
+    parts = [
+        location.get("address_1"),
+        location.get("address_2"),
+        location.get("neighborhood"),
+        location.get("locality"),
+        location.get("region"),
+        location.get("postal_code"),
+        location.get("country"),
+    ]
+    text = ", ".join(p.strip() for p in parts if isinstance(p, str) and p.strip())
+    return text or None
+
+
+def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
+    ids = data.get("id") if isinstance(data.get("id"), dict) else {}
+    resy_id = ids.get("resy")
+    location = data.get("location") if isinstance(data.get("location"), dict) else {}
+    contact = data.get("contact") if isinstance(data.get("contact"), dict) else {}
+    locale_info = data.get("locale") if isinstance(data.get("locale"), dict) else {}
+    loc_slug = location.get("url_slug")
+    venue_slug = data.get("url_slug")
+    url = client.canonical_url(loc_slug, venue_slug) if isinstance(loc_slug, str) and isinstance(venue_slug, str) else None
+    geo = location.get("geo") if isinstance(location.get("geo"), dict) else {}
+    content = data.get("content") if isinstance(data.get("content"), list) else []
+    sections: dict[str, str] = {}
+    for item in content:
+        if isinstance(item, dict) and isinstance(item.get("name"), str) and isinstance(item.get("body"), str):
+            text = item["body"].strip()
+            if text:
+                sections[item["name"]] = text
+    body = sections.get("why_we_like_it") or sections.get("about") or next(iter(sections.values()), None)
+    raters = data.get("rater") if isinstance(data.get("rater"), list) else []
+    resy_rater = next(
+        (r for r in raters if isinstance(r, dict) and r.get("name") == "Resy"),
+        raters[0] if raters and isinstance(raters[0], dict) else {},
+    )
+    images = [u for u in (data.get("images") or []) if isinstance(u, str) and u]
+    return {
+        "provider": "resy",
+        "provider_id": f"resy:{resy_id}" if resy_id is not None else None,
+        "resy_id": resy_id,
+        "google_place_id": ids.get("google"),
+        "name": data.get("name"),
+        "cuisine": data.get("type"),
+        "price_range_id": data.get("price_range_id"),
+        "rating": resy_rater.get("score"),
+        "rating_scale": resy_rater.get("scale"),
+        "review_count": resy_rater.get("total"),
+        "url": url,
+        "address": _format_address(location),
+        "phone": contact.get("phone_number"),
+        "website": contact.get("url") or None,
+        "menu_url": contact.get("menu_url") or None,
+        "currency": locale_info.get("currency"),
+        "time_zone": locale_info.get("time_zone"),
+        "lat": geo.get("lat"),
+        "lng": geo.get("lon"),
+        "description": body,
+        "need_to_know": sections.get("need_to_know"),
+        "about": sections.get("about"),
+        "min_party_size": data.get("min_party_size"),
+        "max_party_size": data.get("max_party_size"),
+        "awards": data.get("award") or [],
+        "images": images,
+        "photo_url": images[0] if images else None,
+    }
+
+
+class ResyCatalog:
+    """Read-only ``VenueCatalog`` implementation for Resy."""
+
+    def __init__(self, *, api_key: str | None = None, opener=None):
+        self._api_key = api_key
+        self._opener = opener
+
+    def restaurant_id(self, url: str) -> str | None:
+        return restaurant_id(url)
+
+    def booking_link(self, url: str, locale: str = "tw") -> str | None:
+        return booking_link(url, locale)
+
+    def search(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """List Resy city collections when ``area`` matches a Resy ``location_id``."""
+        location_id = (query.area or "").strip().lower()
+        if not location_id:
+            return []
+        raw = client.collections(location_id, api_key=self._api_key, opener=self._opener)
+        rows = raw.get("collections") if isinstance(raw, dict) else []
+        if not isinstance(rows, list):
+            return []
+        limit = max(1, int(query.limit or 10))
+        keyword = (query.keyword or "").strip().lower()
+        results: list[dict[str, Any]] = []
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("name") or ""
+            if keyword and keyword not in name.lower():
+                continue
+            results.append(
+                {
+                    "provider": "resy",
+                    "id": item.get("id"),
+                    "name": name,
+                    "location_id": location_id,
+                    "type": "collection",
+                }
+            )
+            if len(results) >= limit:
+                break
+        return results
+
+    def detail(self, url: str, locale: str = "tw") -> dict[str, Any]:
+        parsed = client.parse_venue_url(url)
+        if not parsed:
+            raise ValueError(f"Not a valid Resy venue URL: {url!r}")
+        loc_slug, venue_slug = parsed
+        data = client.venue(venue_slug, loc_slug, api_key=self._api_key, opener=self._opener)
+        return _normalize_venue(data)
+
+    def enrich(
+        self,
+        venue: dict[str, Any],
+        locale: str = "tw",
+        *,
+        include_gallery: bool = True,
+        meal: str | None = None,
+        menu_mode: str = "always",
+    ) -> dict[str, Any]:
+        url = venue.get("url")
+        if not isinstance(url, str) or not url:
+            raise ValueError("venue must include a Resy url")
+        info = self.detail(url, locale)
+        if not include_gallery:
+            info.pop("images", None)
+        return info
+
+    def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
+        url = venue.get("url")
+        if not isinstance(url, str) or not url:
+            raise ValueError("venue must include a Resy url")
+        info = self.detail(url, locale)
+        photos = info.get("images") or []
+        return {"provider": "resy", "url": info.get("url") or url, "photos": photos, "count": len(photos)}
+
+
+def create_catalog() -> ResyCatalog:
+    """Factory called by ``providers.registry``."""
+    return ResyCatalog()

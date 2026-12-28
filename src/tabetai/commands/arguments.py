@@ -86,11 +86,18 @@ def parse_args(argv=None):
     return args
 
 
+def _country(text):
+    if len(text) != 2 or not (text.isascii() and text.isalpha()):
+        raise argparse.ArgumentTypeError("use a two-letter country code, e.g. JP")
+    return text.upper()
+
+
 def add_lookup(sub):
     s = sub.add_parser(
         "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
+    s.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
     s.add_argument("--live", action="store_true", help="skip the shared name index and check live sources")
     s.add_argument("--name", help="one restaurant by name, on every platform and with any rating")
     s.add_argument("--keyword", help="word to search for. For a restaurant use --name, which has no rating floor")
@@ -177,6 +184,7 @@ def add_recommendation(sub):
         help="catalog provider (default: tabelog)",
     )
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
+    rc.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
     rc.add_argument("--keyword", help="keyword")
     rc.add_argument(
         "--genre",
@@ -579,6 +587,7 @@ def add_output(sub):
         help="cache the list pages while the user answers a question, so the next `recommend` starts sooner",
     )
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
+    pw.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
     pw.add_argument("--genre", type=cuisine_id, help="same value as the coming `recommend`")
     pw.add_argument("--dish", help="same value as the coming `recommend`")
     pw.add_argument("--keyword", help="same value as the coming `recommend`")

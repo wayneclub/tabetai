@@ -11,6 +11,7 @@ with a next step. Do not paste them.
 | `retry_exhausted` | It failed after 3 attempts, and why (`failure_reason`). Try later or change the request. Do not run it again |
 | 429 | The site is limiting requests. Tell the user, run `wait`, repeat once, then stop |
 | 401 or 403 | The site refused access. Tell the user and stop |
+| `unsupported_destination` | The place is outside Japan and nothing was searched. Use general restaurant search |
 | No results | This is not "sold out". Judge what helps, as below |
 | Page cannot be read | The page may have changed. Offer the restaurant's link |
 | `login_required` | Offer guest booking or the official login |

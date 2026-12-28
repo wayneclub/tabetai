@@ -467,3 +467,16 @@ def locate(area):
         + [n for n, p in PLACES.items() if p[0].startswith(district + "/")]
     near = next((n for n in around if PLACES[n][1] is not None), None)
     return Place(name or near, path, near and PLACES[near][1:], near) if near or name else None
+
+
+def area_point(area):
+    """The position to search around: a station or sight, else a city's centre, else the district's. Or None."""
+    if not area:
+        return None
+    if point := exact_point(area):
+        return point
+    point = city_point(area)
+    if not point:
+        place = locate(area)
+        point = place.point if place else None
+    return dict(zip(("lat", "lng"), point)) if point else None

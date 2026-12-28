@@ -10,6 +10,7 @@ import urllib.parse
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
 
@@ -23,19 +24,6 @@ HASH_AUTOCOMPLETE = "fe1d118abd4c227750693027c2414d43014c2493f64f49bcef5a65274ce
 HASH_LOCATION_PICKER = "0874f3998d8c3bf2a59575a27850342d1326e071cfd1366957bd1caecb2a2fd8"
 HASH_RESTAURANTS_AVAILABILITY = "9d41be178447f0688ceebc509e9e1d8b68c48c02e37a6a5fe313a8231975a4a0"
 
-_AREA_CENTERS = {
-    "tokyo": (35.6719, 139.7650),
-    "ginza": (35.6719, 139.7650),
-    "shinjuku": (35.6909, 139.7003),
-    "shibuya": (35.6580, 139.7016),
-    "roppongi": (35.6628, 139.7314),
-    "osaka": (34.6937, 135.5023),
-    "kyoto": (35.0116, 135.7681),
-    "fukuoka": (33.5902, 130.4017),
-    "nagoya": (35.1709, 136.8815),
-    "sapporo": (43.0618, 141.3545),
-    "yokohama": (35.4437, 139.6380),
-}
 _PRIVILEGED_ACCESS = [
     "UberOneDiningProgram",
     "VisaDiningProgram",
@@ -79,23 +67,14 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 
 
 def _area_center(area: str | None) -> tuple[float, float]:
-    if not area:
-        return _AREA_CENTERS["tokyo"]
-    low = area.strip().lower()
-    for key, coords in _AREA_CENTERS.items():
-        if key in low:
-            return coords
-    for ja, key in (
-        ("東京", "tokyo"), ("銀座", "ginza"), ("新宿", "shinjuku"), ("渋谷", "shibuya"),
-        ("六本木", "roppongi"), ("大阪", "osaka"), ("京都", "kyoto"), ("福岡", "fukuoka"),
-        ("博多", "fukuoka"), ("名古屋", "nagoya"), ("札幌", "sapporo"), ("横浜", "yokohama"),
-    ):
-        if ja in area:
-            return _AREA_CENTERS[key]
-    return _AREA_CENTERS["tokyo"]
+    """The position of a Japanese area. An unknown one is an error, never Tokyo."""
+    point = area_point(area)
+    if not point:
+        raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station in Japan.")
+    return point["lat"], point["lng"]
 
 
-def _gql_query(operation: str, sha256_hash: str, variables: dict, *, cacheable: bool = True) -> dict:
+def _gql_query(operation: str, sha256_hash: str, variables: dict) -> dict:
     """Execute a persisted GraphQL query inside the shared Chrome BrowserSession."""
     url = f"{GQL_URL}?optype=query&opname={urllib.parse.quote(operation)}"
     body = json.dumps({
@@ -104,15 +83,14 @@ def _gql_query(operation: str, sha256_hash: str, variables: dict, *, cacheable: 
         "extensions": {"persistedQuery": {"version": 1, "sha256Hash": sha256_hash}},
     })
     headers = {"content-type": "application/json", "accept": "application/json"}
-    raw = browser_http.get_session().fetch_text(
+    _, text = browser_http.get_session().fetch_text(
         ORIGIN_URL,
         url,
         method="POST",
         headers=headers,
         body=body,
-        cacheable=cacheable,
     )
-    return json.loads(raw)
+    return json.loads(text)
 
 
 def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
@@ -136,8 +114,7 @@ def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
             "area": item.get("neighborhoodName") or item.get("macroName") or item.get("metroName"),
             "country": item.get("country"),
             "metro_id": item.get("metroId"),
-            "latitude": item.get("latitude"),
-            "longitude": item.get("longitude"),
+            "geo": {"lat": item["latitude"], "lng": item["longitude"]} if item.get("latitude") and item.get("longitude") else None,
         })
     return rows
 
@@ -244,7 +221,7 @@ class OpenTableCatalog(VenueCatalog):
             return []
         vars_ = _availability_variables([int(rid)], date, time, people)
         payload, ok = optional(
-            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, cacheable=False),
+            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_),
             None,
         )
         if not ok or not isinstance(payload, dict):

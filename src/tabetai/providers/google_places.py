@@ -431,10 +431,10 @@ def _place(record):
     }
 
 
-def search(query, near=None, *, fetch=fetch_plain):
+def search(query, near=None, *, lang="ja", country="jp", fetch=fetch_plain):
     """Places for one search, best first. `near` is {"lat", "lng"}: without it a short name often finds nothing."""
     view = (f"!4m8!1m3!1d2000!2d{near['lng']}!3d{near['lat']}!3m2!1i1024!2i768!4f13.1!7i10!10b1",) if near else ()
-    data = _read("/search", fetch, tbm="map", hl="ja", gl="jp", q=query, **({"pb": view[0]} if view else {}))
+    data = _read("/search", fetch, tbm="map", hl=lang, gl=country, q=query, **({"pb": view[0]} if view else {}))
     return [place for row in _at(data, 0, 1) or [] if (place := _place(_at(row, 14)))]
 
 

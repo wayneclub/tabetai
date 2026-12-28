@@ -27,6 +27,12 @@ class LookupTests(unittest.TestCase):
         self.assertTrue(self.lookups.choices("京橋"))
         self.assertFalse(self.lookups.searchable("京橋"))
 
+    def test_a_calendar_of_days_is_not_an_empty_list_of_times(self):
+        from tabetai.providers.adapters.hotpepper import HotPepperCatalog
+        self.lookups.catalogs["hotpepper"] = HotPepperCatalog()
+        with self.assertRaises(ValueError):
+            self.lookups.slots({"provider": "hotpepper", "url": "https://www.hotpepper.jp/strJ000000001/"}, "2030-03-04", 2)
+
     def test_cuisines_and_specialties(self):
         self.assertEqual("tofu", self.lookups.cuisine("湯豆腐", None)[0])
         self.assertIsNone(self.lookups.cuisine("謎の料理", None))

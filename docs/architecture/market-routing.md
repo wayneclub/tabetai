@@ -4,8 +4,11 @@
 
 Japan is the only active destination. The CLI still validates Japan dates and
 yen budgets. A US plan is available to offline tests via
-`route("US", task, preview=True)` only. An unsupported destination must stop
-before any provider request. A user's language, location and login country
+`route("US", task, preview=True)` only. `require_market` reads the country from
+`--market` or from the place name (`domain/destination.py`) and stops an
+unsupported destination before any connection opens, with the reason
+`unsupported_destination`. An unknown name counts as Japan, because any
+Japanese station can be typed. A user's language, location and login country
 are independent of the restaurant's destination.
 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
@@ -27,6 +30,8 @@ English-speaking market. See the [Japan OpenTable assessment](../integrations/op
   with implemented operations, refusal state and cooldowns. Preconnection
   uses the discovery policy. A user-supplied URL identifies an adapter, never
   grants permission to submit. An explicit provider cannot enable a new market.
+  One profiled as `worldwide` (Yelp, Google Maps) can be searched there by its own name with
+  `search --provider`, never through `recommend`.
 - The host owns connector availability and consent. A disconnected host source
   means unavailable coverage. A directory entry cannot prove live inventory.
 - Keep identity, discovery, availability, and transactions separate. Feed

@@ -1,4 +1,5 @@
 """Read-only Hot Pepper Gourmet provider (public web/CDP)."""
+import argparse
 import json
 import re
 import unicodedata
@@ -1032,6 +1033,15 @@ class HotPepperCatalog:
         """Hot Pepper ajaxCalendar reports date-level marks only; use course_time_stock() for a single course/time."""
         self.calendar_mark(venue, day, people)
         return []
+
+    def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
+        """What is known about a seat at that time, or None when only the shop's page can tell."""
+        found = booking_check(argparse.Namespace(url=venue["url"], date=day, time=time, people=people, locale=locale), catalog=self)
+        status = found["availability_status"]
+        if status == "unavailable":
+            return "sold_out" if found["calendar_mark"] == "×" else "no_booking_day"
+        # A shop that is closed here ("unsupported") may still sell on another platform.
+        return {"available": "open", "not_open_yet": "not_open_yet", "phone_only": "no_booking_day"}.get(status)
 
     def enrich(
         self,

@@ -232,8 +232,7 @@ def _load():
     registry.beside("tabelog")  # loads every other platform, sends nothing
 
     def run(argv):
-        warm(argv)
-        if argv[0] == "prewarm":  # it cannot know whether the search will ask the others too
+        if warm(argv) and argv[0] == "prewarm":  # it cannot know whether the search will ask the others too
             warm_sellers("tabelog")
         main(argv)
     return run
