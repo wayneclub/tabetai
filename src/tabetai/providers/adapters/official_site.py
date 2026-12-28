@@ -27,6 +27,7 @@ SYSTEMS = {
     # Their rules or their own refusal keep programs off these booking pages. The user gets the link.
     "omakase": (re.compile(r"//omakase\.in/(?:[a-z]{2}/)?r/(\w+)"), "https://omakase.in/ja/r/{}"),
     "opentable": (re.compile(r"opentable\.(?:com|jp|co\.jp)/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)"), "https://www.opentable.com/r/{}"),
+    "resy": (re.compile(r"resy\.com/(cities/[a-z0-9-]+/venues/[a-z0-9-]+)", re.IGNORECASE), "https://resy.com/{}"),
 }
 READABLE = ("resty", "tablecheck", "ikyu", "hotpepper", "toreta")
 _PHONE = r"(?<!\d)0\d{1,4}[-(（ ]\d{1,4}[-)） ]\d{3,4}(?!\d)"

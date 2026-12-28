@@ -1,0 +1,229 @@
+"""Read-only Resy HTTP client and verified handoff URL helpers.
+
+Resy's REST API (``https://api.resy.com``) requires a client key in the
+``Authorization: ResyAPI api_key="..."`` header. Supply it at runtime via the
+``RESY_API_KEY`` environment variable; never store keys in Git.
+
+Per ``docs/integrations/v2-markets.md``, this module is strictly read-only and
+never submits, changes, or cancels reservations or polls availability.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.request
+from typing import Any, Callable
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode, urlsplit
+
+from tabetai.providers.transport.errors import status_error
+
+WEB_BASE = "https://resy.com"
+API_BASE = "https://api.resy.com"
+BLOG_API_BASE = "https://blog-live.offload-resy.com/wp-json/wp/v2"
+_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+_MAX_BODY = 8 * 1024 * 1024
+_RESY_HOSTS = frozenset({"resy.com", "www.resy.com"})
+_VENUE_PATH_RE = re.compile(r"^/cities/([a-z0-9-]+)/venues/([a-z0-9-]+)/?$", re.IGNORECASE)
+_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,120}$", re.IGNORECASE)
+
+
+class ResyConfigError(RuntimeError):
+    """Raised when ``RESY_API_KEY`` is missing for an ``api.resy.com`` call."""
+
+
+def get_api_key(explicit: str | None = None) -> str:
+    """Return the Resy API key from ``explicit`` or ``RESY_API_KEY``."""
+    key = (explicit if explicit is not None else os.environ.get("RESY_API_KEY") or "").strip()
+    if not key:
+        raise ResyConfigError(
+            "RESY_API_KEY is not set. Set the RESY_API_KEY environment variable to call api.resy.com; "
+            "handoff links and blog_venue() work without a key."
+        )
+    return key
+
+
+def parse_venue_url(value: str | None) -> tuple[str, str] | None:
+    """Extract ``(location_slug, venue_slug)`` from a Resy venue URL."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    parts = urlsplit(text)
+    if parts.scheme not in ("https", "http") or parts.hostname not in _RESY_HOSTS or parts.username is not None:
+        return None
+    match = _VENUE_PATH_RE.match(parts.path)
+    if not match:
+        return None
+    return match.group(1).lower(), match.group(2).lower()
+
+
+def canonical_url(
+    location: str,
+    url_slug: str,
+    *,
+    date: str | None = None,
+    seats: int | None = None,
+) -> str | None:
+    """Build a canonical HTTPS Resy venue handoff URL."""
+    loc = (location or "").strip().lower()
+    slug = (url_slug or "").strip().lower()
+    if not _SLUG_RE.fullmatch(loc) or not _SLUG_RE.fullmatch(slug):
+        return None
+    url = f"{WEB_BASE}/cities/{quote(loc)}/venues/{quote(slug)}"
+    query: dict[str, Any] = {}
+    if date:
+        query["date"] = date
+    if seats is not None:
+        query["seats"] = int(seats)
+    return f"{url}?{urlencode(query)}" if query else url
+
+
+def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(_MAX_BODY + 1)
+
+
+def _request_json(
+    url: str,
+    *,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+    api_key: str | None = None,
+    require_key: bool = True,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> Any:
+    headers = {
+        "Accept": "application/json",
+        "Origin": WEB_BASE,
+        "Referer": f"{WEB_BASE}/",
+        "X-Origin": WEB_BASE,
+        "User-Agent": _USER_AGENT,
+    }
+    if require_key:
+        key = get_api_key(api_key)
+        headers["Authorization"] = f'ResyAPI api_key="{key}"'
+    data = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
+    fetch = opener or _default_open
+    try:
+        raw = fetch(request, timeout)
+    except HTTPError as error:
+        retry_after = error.headers.get("Retry-After") if error.headers else None
+        raise status_error(url, error.code, f"Resy HTTP {error.code}", retry_after) from error
+    if len(raw) > _MAX_BODY:
+        raise ValueError(f"Resy response exceeded {_MAX_BODY} bytes")
+    return json.loads(raw.decode("utf-8"))
+
+
+def venue(
+    url_slug: str,
+    location: str,
+    *,
+    api_key: str | None = None,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch venue metadata from ``GET /3/venue`` (includes ``id.resy`` and ``id.google``)."""
+    qs = urlencode({"url_slug": url_slug, "location": location})
+    return _request_json(f"{API_BASE}/3/venue?{qs}", api_key=api_key, timeout=timeout, opener=opener)
+
+
+def calendar(
+    venue_id: int,
+    *,
+    start_date: str,
+    end_date: str,
+    num_seats: int = 2,
+    api_key: str | None = None,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch daily availability status from ``GET /4/venue/calendar``."""
+    qs = urlencode(
+        {
+            "venue_id": int(venue_id),
+            "num_seats": int(num_seats),
+            "start_date": start_date,
+            "end_date": end_date,
+        }
+    )
+    return _request_json(f"{API_BASE}/4/venue/calendar?{qs}", api_key=api_key, timeout=timeout, opener=opener)
+
+
+def find_slots(
+    venue_id: int,
+    *,
+    day: str,
+    party_size: int = 2,
+    api_key: str | None = None,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch single-day available slots from ``POST /4/find``."""
+    payload = {
+        "lat": 0,
+        "long": 0,
+        "day": day,
+        "party_size": int(party_size),
+        "venue_id": int(venue_id),
+    }
+    return _request_json(
+        f"{API_BASE}/4/find",
+        method="POST",
+        payload=payload,
+        api_key=api_key,
+        timeout=timeout,
+        opener=opener,
+    )
+
+
+def events(
+    venue_id: int,
+    *,
+    api_key: str | None = None,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch upcoming events from ``GET /3/events/upcoming``."""
+    qs = urlencode({"venue_id": int(venue_id)})
+    return _request_json(f"{API_BASE}/3/events/upcoming?{qs}", api_key=api_key, timeout=timeout, opener=opener)
+
+
+def collections(
+    location_id: str,
+    *,
+    include_algo: bool = True,
+    api_key: str | None = None,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch city collections from ``GET /3/collections``."""
+    qs = urlencode({"location_id": location_id, "include_algo": 1 if include_algo else 0, "isAuth": "false"})
+    return _request_json(f"{API_BASE}/3/collections?{qs}", api_key=api_key, timeout=timeout, opener=opener)
+
+
+def blog_venue(
+    resy_id: int,
+    *,
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch public editorial metadata for a venue (no API key required)."""
+    qs = urlencode({"filter[meta_key]": "resy_id", "filter[meta_value]": int(resy_id)})
+    return _request_json(
+        f"{BLOG_API_BASE}/venue?{qs}",
+        require_key=False,
+        timeout=timeout,
+        opener=opener,
+    )

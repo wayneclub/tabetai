@@ -165,6 +165,16 @@ PROFILES = (
         own_limits=True,
         worldwide=True,
     ),
+    Profile(
+        "resy",
+        "Resy",
+        frozenset({"resy.com", "www.resy.com"}),
+        commands=frozenset({"search", "detail", "card", "gallery"}),
+        images=("image.resy.com",),
+        joins=False,
+        compares=False,
+        own_limits=True,
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}
