@@ -30,9 +30,10 @@ Third parties:
   confirmation and Muse sends the form.
 - Google Maps links tell Google who opens them only when the user taps them.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
-  without cookies. Google sees the restaurant's name, address or phone, its coordinates and an ordinary request, but
-  nothing about the user or the visit. `TABETAI_GOOGLE=0` turns this off for `recommend`. Review writers' names and
-  photos are never kept.
+  without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
+  restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the
+  user or the visit. Continuation tokens stay in memory for the next page. `TABETAI_GOOGLE=0` turns this off for
+  `recommend`. Review writers' names and photos are never kept.
 - `favorite maps-save` runs in the user's signed-in Google Maps tab, once the user names a list. It sends
   the name, address and phone of the chosen favorites to Google, and saves only after a yes. Session values stay in that tab.
 - Muse handles personal calendars. Tabetai creates no events and stores no device calendar identifiers in new records.

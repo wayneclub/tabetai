@@ -329,6 +329,7 @@ class UnionAggregation(unittest.TestCase):
             facts.start(row, {"address": "架空市1-2-3", "telephone": "03-0000-0000", "geo": {"lat": 35.67, "lng": 139.76}})
             facts.settle([row["url"]], 2.0)
             self.assertEqual(called, [])  # candidate phase never calls union
+            facts.start_union(row["url"])  # may start before the card wait
             facts.settle_union([row["url"]], 2.0)
             self.assertEqual(called, [("0x1:0x2", "JP")])
             found = facts.of(row["url"])
@@ -336,6 +337,38 @@ class UnionAggregation(unittest.TestCase):
             self.assertFalse(found["review_union"]["raw_reviews_stored"])
             self.assertTrue(found["review_union"]["aggregates"]["browser_rescue_needed"])
             self.assertNotIn("印象的で", json.dumps(found, ensure_ascii=False))
+        finally:
+            facts.stop()
+
+    def test_union_can_start_before_the_place_match_finishes(self):
+        import os
+        import time
+        from unittest import mock
+        from tabetai.application.integration.google_facts import GoogleFacts
+        patcher = mock.patch.dict(os.environ, {"TABETAI_NO_CACHE": "1"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        called = []
+
+        def slow_search(query, around=None):
+            time.sleep(0.1)
+            return [{"name": "架空バー", "address": "架空市1-2-3", "telephone": "03-0000-0000",
+                     "lat": 35.67, "lng": 139.76, "feature": "0x1:0x2",
+                     "place_id": "p1", "url": "https://www.google.com/maps/search/?api=1&query=x",
+                     "rating": 4.4, "reviews": 100}]
+
+        def fake_union(feature, country=None):
+            called.append(feature)
+            return {"union": {"calls": 1, "unique": 0}, "items": []}
+
+        facts = GoogleFacts(slow_search, lambda f: [], union=fake_union)
+        try:
+            row = {"name": "架空バー", "url": "https://example.invalid/bar"}
+            facts.start(row, {"address": "架空市1-2-3", "telephone": "03-0000-0000",
+                              "geo": {"lat": 35.67, "lng": 139.76}})
+            facts.start_union(row["url"])
+            facts.settle_union([row["url"]], 2.0)
+            self.assertEqual(called, ["0x1:0x2"])
         finally:
             facts.stop()
 
@@ -365,8 +398,8 @@ class UnionAggregation(unittest.TestCase):
                 self.assertEqual(calls, ["0x1:0x2"])
                 self.assertEqual(first, second)
                 cached = open(os.path.join(
-                    tmp, "google-union",
-                    os.listdir(os.path.join(tmp, "google-union"))[0]), encoding="utf-8").read()
+                    tmp, "google-newest",
+                    os.listdir(os.path.join(tmp, "google-newest"))[0]), encoding="utf-8").read()
                 self.assertNotIn("架空の店の感想", cached)
                 self.assertTrue(os.path.exists(os.path.join(tmp, "google-union-yield.jsonl")))
 
