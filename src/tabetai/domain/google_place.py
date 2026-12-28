@@ -61,7 +61,11 @@ def find_place(row, search):
     return state
 
 
+# The first box that holds the point wins, so Japan's western islands come before their neighbors.
 _COUNTRY_BOXES = (
+    ("JP", 24, 31, 122.9, 132),  # Okinawa and Amami
+    ("JP", 31, 34, 128, 132),  # Kyushu, Goto and Iki
+    ("JP", 34, 34.75, 129.1, 132),  # Tsushima
     ("KR", 33, 39, 126, 130), ("JP", 24, 46, 129, 146),
     ("TW", 21, 26, 119, 123), ("HK", 22, 23, 113, 115),
     ("CN", 18, 54, 73, 135), ("TH", 5, 21, 97, 106),
