@@ -169,7 +169,7 @@ class OpenTableTest(TestCase):
         catalog = opentable.OpenTableCatalog(opener=opener)
         res = catalog.photo_gallery("https://www.opentable.com/restaurant/profile/10918", categories=["menu"], locale="en")
         self.assertEqual(len(res["photos"]), 1)
-        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v3/photos/9001-1")
+        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v4/photos/9001-1?width=640&height=360")
         self.assertEqual(res["photos"][0]["category"], "menu")
         sent = json.loads(calls[0].data.decode("utf-8"))
         self.assertEqual(sent["operationName"], "photoGallery")
