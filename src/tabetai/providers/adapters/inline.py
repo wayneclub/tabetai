@@ -204,8 +204,11 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
         row["description"] = item["restaurantDescription"]
     if item.get("restaurantHighlight"):
         row["highlights"] = item["restaurantHighlight"]
-    if item.get("weekdayDescriptions"):
-        row["hours"] = item["weekdayDescriptions"]
+    hours = item.get("weekdayDescriptions")
+    if isinstance(hours, list):
+        hours = "\n".join(day.strip() for day in hours if isinstance(day, str) and day.strip())
+    if isinstance(hours, str) and hours.strip():
+        row["hours"] = hours.strip()
     if item.get("awards"):
         row["awards"] = item["awards"]
     if item.get("minBookingGroupSize") is not None:

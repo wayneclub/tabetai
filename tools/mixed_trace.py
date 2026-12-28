@@ -271,7 +271,9 @@ def patch_ranking(whole):
             return _score(r, args, price, ctx, info)
         module._score = scored
 
-        def ordered(items, row, score, priority, limit, *rest, _original=module.diversify,
+        # Newer enrichment passes request options to the final ordering policy.
+        policy = getattr(module, "order_candidates", None) if module is enrichment else None
+        def ordered(items, row, score, priority, limit, *rest, _original=None,
                     _stage=module.__name__.rsplit(".", 1)[-1], **more):
             items = list(items)
             if any(row(i).get("rival") for i in items):  # a guess while lists are missing, not the choice
@@ -289,7 +291,12 @@ def patch_ranking(whole):
             log("ordered", stage=_stage, begun=begun, limit=limit,
                 rows=sorted(before, key=lambda e: e["place"]))
             return result
-        module.diversify = ordered
+        if policy:
+            def final(options, *args, _order=ordered, _policy=policy, **kwargs):
+                return _order(*args, _original=functools.partial(_policy, options), **kwargs)
+            module.order_candidates = final
+        else:
+            module.diversify = functools.partial(ordered, _original=module.diversify)
     real_distinct = enrichment.distinct
 
     def distinct(items, **kwargs):

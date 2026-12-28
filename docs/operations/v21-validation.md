@@ -202,3 +202,73 @@ human relevance follows. Run blinded paired market trials before changing the de
 Synthetic HTML with five cards and one comparison used 65 bytes without images,
 96,275 bytes with one image per file and 1,801,115 bytes with five. Inputs simulate
 12 KB thumbnails and 45 KB originals. This measures embedding overhead, not mobile usage.
+
+## R7 market pilots and R8 release review (2026-12-28)
+
+**Hold all 12 cities.** Local base bac5a8a includes upstream OpenTable 6fa4cba.
+Taipei failed before the inline weekday list fix (2.911 s). The table uses its successful retry.
+One successful CLI run per cell, no pooled reads. Each returned five distinct provider/URL
+pairs. Branch identity, sushi relevance and independence across platforms need separate review.
+
+Run tools/market_pilot.py with the city names below as separate quoted arguments.
+Repeat with --paired --photos 1 and separately --paired --genre sushi.
+Each run starts a Python CLI with one search page, all configured sources, no backups,
+no prefetch, no extra Google facts and application cache bypass requested. Upstream cache
+state is unknown. Tokyo uses Ginza and Osaka uses Umeda. No party, date or dietary constraints.
+Only public discovery was exercised live. Trace measurements include instrumentation overhead.
+
+Times in seconds. Find is the broad discovery stage within Plain. Plain and Sushi omit
+embedded photos. Photo includes a comparison page. KB is decimal generated HTML per
+success (Plain / Photo), excluding transport. Pics counts the five cards only.
+Coverage is current / usable / nonempty / planned for Plain and Sushi.
+Styles counts normalized first genre labels (Plain / Photo), a proxy sensitive to generic labels.
+Sources show Plain card counts. G = Google Maps, O = OpenTable, I = inline,
+T = Tabelog, K = Ikyu, C = TableCheck.
+
+|City|Find|Plain|Photo|Sushi|KB|Pics|Coverage plain → sushi|Styles|Sources|
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+|Tokyo|1.492|6.141|4.279|4.316|156/1421|5|4/4/4/5 → 4/5/5/5|4/4|T2 K2 C1|
+|Osaka|1.292|3.807|4.867|4.822|153/723|5|4/4/4/5 → 4/5/5/5|5/5|K2 T2 C1|
+|New York|1.642|6.366|5.673|6.791|112/328|4|2/2/2/2 → 2/2/2/2|5/5|O3 G2|
+|Los Angeles|1.494|6.025|5.973|5.027|115/666|5|2/2/2/2 → 2/2/2/2|5/5|O3 G2|
+|Taipei|1.091|2.719|3.061|2.890|136/1198|5|2/2/2/2 → 2/2/2/2|5/5|I3 G2|
+|Seoul|1.076|3.686|3.972|4.652|109/861|5|1/1/1/1 → 1/1/1/1|5/2|G5|
+|London|0.865|3.581|3.956|3.421|110/732|5|1/1/1/1 → 1/1/1/1|5/5|G5|
+|Sydney|0.956|5.771|4.278|3.473|109/1427|5|1/1/1/1 → 1/1/1/1|4/4|G5|
+|Paris|0.941|3.652|4.327|3.455|108/751|4|1/1/1/1 → 1/1/1/1|3/3|G5|
+|Hong Kong|0.932|3.534|5.422|3.539|109/709|4|1/1/1/1 → 1/1/1/1|5/4|G5|
+|Singapore|0.909|3.361|3.859|3.380|103/469|3|1/1/1/1 → 1/1/1/1|4/4|G5|
+|Bangkok|0.822|3.439|4.187|3.539|112/1039|5|1/1/1/1 → 1/1/1/1|5/5|G5|
+
+### Release decisions by task
+
+- Retrieval. In both Japanese districts OMAKASE skipped broad queries without cuisine.
+  Sushi included OMAKASE but Hot Pepper was partial. Osaka sushi had four card sources.
+  US and Taiwan had two independent discovery channels each. Yelp and Resy partner
+  lookups earn no retrieval credit. The remaining seven cities have a single Maps
+  channel each. Do not interpret 1/1 as complete local coverage. Market maintainers
+  should verify independent local inventory before expanding those routes.
+- Ranking. Across 24 final-order comparisons on identical admitted candidates, bounded
+  preserved first place and all five URLs with zero change in primary label count.
+  Keep shipped ranking. This comparison cannot measure retrieval recall. Broad labels
+  averaged 4.58 and fell to 4.25 on the separate photo run. Seoul changed from five to
+  two. Results vary between fetches, so the difference cannot be attributed to photos.
+  Blinded quality intervals are unavailable in every city. Require 30+ paired trials per
+  city/scenario and the relevance, recall, overlap and safety gates above before promotion.
+- Delivery. Across cities median Plain wall time was 3.669 s (discovery 1.016 s),
+  Photo 4.279 s and Sushi 3.539 s. Median Plain HTML was 111 KB vs 741 KB with
+  photos and comparison. Only 55/60 cards embedded a photo despite zero image errors.
+  Host owners must measure visible cards, mobile wire bytes, calls including refresh,
+  failures and cost per thousand successes. No city has host latency percentiles yet.
+- Single-shop identity, direct handoff, allergy safety, availability and transactions
+  remain unqualified in each city. Partner matches and listing links do not establish
+  branch correctness or bookability. Require verified branch and destination checks
+  before handoff. No bookings, changes, cancellations or monitoring jobs were issued.
+- Recovery. Local infra/pool/check.mjs replay retained the top five among 96 qualified
+  rows. 100 warm emulator reads measured 4.82 ms median and 10.64 ms P95, with a sample
+  of 14 rows read and 3,070 bytes. This excludes public network and Muse.
+  Run python3 tools/check_index_compat.py with Git history and Node to replay actual
+  Worker responses with stubbed DB through e7acfb4 and current clients. Both accepted
+  200 and treated withdrawal 204 as a miss. Cached old positives can survive withdrawal.
+  Keep pools disabled, purge and verify stale keys, retain revocations and publish a new
+  generation for recovery. Never restore an old permission snapshot. No deployment.
