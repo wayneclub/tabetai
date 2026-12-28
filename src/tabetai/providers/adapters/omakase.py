@@ -400,6 +400,12 @@ class OmakaseCatalog(VenueCatalog):
         photos = info.get("photo_urls") or []
         return {"provider": "omakase", "url": info.get("url"), "photos": photos, "count": len(photos)}
 
+    def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
+        """not_open_yet after the last day on sale, which the shop's page names. Its seats need a login."""
+        page = _fetch(booking_link(venue.get("url"), "ja"))
+        until = re.search(r"現在の予約受付期間\D*(\d{4})年(\d{1,2})月(\d{1,2})日[^\d]{0,8}まで", re.sub(r"<[^>]+>", " ", page))
+        return "not_open_yet" if until and day > "{:0>4}-{:0>2}-{:0>2}".format(*until.groups()) else None
+
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw") -> list[dict]:
         slug = restaurant_id(url)
         if not slug:

@@ -446,16 +446,25 @@ class OpenTableCatalog(VenueCatalog):
         rows = self._named(query.keyword or query.area or "", center, query.market)
         return rows[: query.limit] if query.limit else rows
 
-    @staticmethod
-    def _named(term: str, center: dict, market: str) -> list[dict]:
+    def _named(self, term: str, center: dict, market: str) -> list[dict]:
         """Restaurants that OpenTable suggests for a word near a position."""
         site = _SITES.get(market, _SITES["JP"])
-        payload = _gql_query(
-            "Autocomplete",
-            HASH_AUTOCOMPLETE,
-            {"term": term.strip(), "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True},
-            host=site,
+        variables = {"term": term.strip(), "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True}
+        payload, ok = optional(
+            lambda: _gql_http(
+                "Autocomplete",
+                HASH_AUTOCOMPLETE,
+                variables,
+                host=site,
+                accept_language=_HOST_SETTINGS.get(site, ("AP", "ja-JP"))[1],
+                page_group="seo-landing",
+                page_type="location-landing",
+                opener=self._opener,
+            ),
+            None,
         )
+        if not ok or not isinstance(payload, dict):
+            payload = _gql_query("Autocomplete", HASH_AUTOCOMPLETE, variables, host=site)
         rows = _parse_autocomplete_restaurants(payload, site)
         if market != "JP":
             rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]

@@ -14,6 +14,7 @@ from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.ranking import course_meal
+from tabetai.domain.seat_sale import seat_at, today_in_japan
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import (
     filter_budget_range,
@@ -1317,6 +1318,20 @@ class TableCheckCatalog:
                 any_ok = True
                 found.update(parsed)
         return sorted(found) if any_ok else None
+
+    def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
+        """`open`, why there is no seat, or None when unclear."""
+        slug = venue.get("id") or shop_slug(venue.get("url") or "")
+        # A shop with several kinds of seating answers "none" to a question that does not name them.
+        page = self._web_fetch(booking_url(slug, locale, date=day, people=people), timeout=self._timeout)
+        kinds = _parse_service_category_ids(page)
+
+        def times_on(near):
+            times = self._fetch_grid_slots(slug, near, people, time=time, service_category_ids=kinds)
+            if times is None:  # not read is not empty
+                raise OSError("TableCheck did not answer")
+            return times
+        return seat_at(day, time, times_on, today=today_in_japan())
 
     def availability_slots(self, venue: dict, day: str, people: int | None, locale: str = "tw", *, time: str | None = None) -> list[str]:
         slug = venue.get("id") or shop_slug(venue.get("url") or "")

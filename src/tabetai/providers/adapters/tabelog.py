@@ -5,7 +5,6 @@ import json
 import re
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
 from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
@@ -16,6 +15,7 @@ from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _ayce_info, _online_booking
 from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
+from tabetai.domain.seat_sale import unlisted_reason
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
 
 BASE = "https://tabelog.com"
@@ -757,14 +757,7 @@ def after_calendar(rst_id_value, day, locale="tw"):
 
     That calendar always ends with the month after next, while some shops sell further, so its end proves
     nothing. The days around tell. They are read for two people, because a large party finds no seat anywhere."""
-    def sold(offset):
-        near = (date.fromisoformat(day) + timedelta(days=offset)).isoformat()
-        return bool(availability_slots(rst_id_value, near, 2, locale))
-
-    # Six days on one side cover a weekly closing of two days and a full weekend.
-    if any(sold(offset) for offset in (1, 2, 4, 6)):
-        return "sold_out"
-    return None if any(sold(offset) for offset in (-1, -3)) else "not_open_yet"
+    return unlisted_reason(day, lambda near: bool(availability_slots(rst_id_value, near, 2, locale)), selling=True)
 
 
 def seat_state(rst_id_value, day, locale="tw"):
