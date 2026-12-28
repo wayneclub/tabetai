@@ -79,6 +79,63 @@ class OpenTableTest(TestCase):
         self.assertIsNone(opentable.restaurant_id("https://evil.example/r/sample-ginza"))
         self.assertEqual(opentable.booking_link("53258"), "https://www.opentable.jp/restaurant/profile/53258")
         self.assertEqual(opentable.booking_link("sample-ginza"), "https://www.opentable.jp/r/sample-ginza")
+        self.assertEqual(
+            opentable.booking_link("https://www.opentable.com/restaurant/profile/9001"),
+            "https://www.opentable.com/restaurant/profile/9001",
+        )
+        self.assertEqual(
+            opentable.booking_link("https://www.opentable.com.tw/r/sample-taipei"),
+            "https://www.opentable.com.tw/r/sample-taipei",
+        )
+        self.assertEqual(opentable._region_and_lang("https://www.opentable.com/r/x", "en"), ("www.opentable.com", "NA", "en-US"))
+        self.assertEqual(opentable._region_and_lang("https://www.opentable.com.tw/r/x", "tw"), ("www.opentable.com.tw", "AP", "zh-TW"))
+        self.assertEqual(opentable._region_and_lang("https://www.opentable.jp/r/x", "ja"), ("www.opentable.jp", "AP", "ja-JP"))
+
+    def test_reviews_detail_and_gallery_use_pure_http(self):
+        payload = {
+            "data": {
+                "restaurant": {
+                    "reviewSearchResults": {
+                        "totalCount": 42,
+                        "totalPages": 5,
+                        "page": 1,
+                        "reviews": [
+                            {
+                                "reviewId": "OT-53258-1",
+                                "text": "Great sushi.",
+                                "language": "en",
+                                "translation": None,
+                                "dinedDateTime": "2026-12-01T19:00:00",
+                                "submittedDateTime": "2026-12-02T10:00:00",
+                                "rating": {"overall": 5, "food": 5, "service": 5, "ambience": 4, "value": 4},
+                                "user": {"nickname": "Alex", "numOfApprovedReviews": 3},
+                                "photos": [
+                                    {"photoBySize": {"large": {"url": "https://resizer.otstatic.com/v4/photos/1.jpg"}}}
+                                ],
+                            }
+                        ],
+                    }
+                }
+            }
+        }
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            return json.dumps(payload).encode("utf-8")
+
+        catalog = opentable.OpenTableCatalog(opener=opener)
+        detail = catalog.detail("https://www.opentable.com/restaurant/profile/53258", locale="en")
+        self.assertEqual(detail["review_count"], 42)
+        self.assertEqual(detail["reviews"][0]["author"], "Alex")
+        self.assertEqual(detail["reviews"][0]["rating"], 5)
+        self.assertEqual(calls[0].get_header("X-csrf-token"), "")
+        self.assertEqual(calls[0].get_header("Accept-language"), "en-US")
+        self.assertIn("www.opentable.com", calls[0].full_url)
+
+        gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
+        self.assertEqual(gal["count"], 1)
+        self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
     def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
