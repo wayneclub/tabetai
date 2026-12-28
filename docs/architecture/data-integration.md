@@ -150,9 +150,11 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
 - The signed-in browser envelope (`google-reviews --envelope-stdin`) remains available when a host
   can hand one JSON page over. Muse's built-in browser cannot keep a Google session, so recommendation
   uses the signed-out HTTP pages. Raw text and hashes are never stored; cookies and tokens are dropped.
-- The cards wait at most 2 s for the place match and the review lines together. The newest feed takes about 4 s for any
-  page size (measured 2026-12-28), so its counts are read only when a separate text request will carry them to the host,
-  which then waits up to 8 s. When the host writes the summaries with its choice, they are not read. A 401, 403 or 429 pauses all Google lookups.
+- The cards wait at most 2 s in all for the place match, the review lines and the review counts. The newest feed takes
+  about 4 s for any page size (measured 2026-12-28), so it starts for the leading places when the host is asked to
+  choose. A place chosen from further down shows no counts. Without that choice it starts with the cards, and counts
+  that arrive while the host writes still reach the card.
+- The card says how many of the newest reviews give 4 stars or more, and Google's three most frequent topics. A 401, 403 or 429 pauses all Google lookups.
 - These addresses are not a published API. Google may limit them, change them or object to
   automated reads. A changed answer gives no place, never a guess.
 

@@ -503,6 +503,62 @@ class CliAndStrings(unittest.TestCase):
                 for jargon in ("cookie", "session", "connector", "api", "crawler", "爬蟲", "爬虫"):
                     self.assertNotIn(jargon, val.lower())
 
+    def test_card_counts_the_newest_reviews_and_names_topics(self):
+        import argparse
+        from tabetai.localization.i18n import I18N
+        from tabetai.presentation.muse.recommendation import _render_card
+
+        def card(sample, stars, lang="zh-TW"):
+            google = {"url": "https://www.google.com/maps/search/?api=1&query=x", "rating": 4.5, "reviews": 386,
+                      "topics": [{"label": "調酒<", "count": 86}, {"label": "水果", "count": 28}],
+                      "review_union": {"union": {"sample": sample}, "aggregates": {"rating_sample": stars}}}
+            args = argparse.Namespace(lang=lang, date=None, time=None, people=None, budget=None, meal="dinner")
+            row = {"name": "架空亭", "url": "https://example.invalid/", "rating": 3.61, "reviews": 120}
+            return _render_card(1, row, {"google": google}, None, args, "", None, [])
+
+        html = card("newest", {"5": 20, "4": 5, "1": 3})
+        self.assertIn("最近 28 則 Google 評論中，25 則給 4 星以上", html)
+        self.assertIn("調酒&lt; 86 · 水果 28", html)
+        # Too few, or picked by extreme sorts: such a count says nothing about recent visits.
+        self.assertNotIn("25 則", card("extreme_sorts_language_subsets", {"5": 20, "4": 5, "1": 3}))
+        self.assertNotIn("Google 評論中", card("newest", {"5": 9}))
+        for lang in I18N:
+            self.assertNotIn("google_newest", card("newest", {"5": 20}, lang))
+
+    def test_the_leading_places_are_counted_while_the_host_chooses(self):
+        import argparse
+        from tabetai.application.host import card_assist
+        from tabetai.domain.regional import FoodIntent
+        from tabetai.storage.food_catalog import food_catalog
+
+        events = []
+
+        class Google:
+            def of(self, url):
+                return None
+
+            def start(self, row, info):
+                events.append(("place", row["url"]))
+
+            def start_union(self, url):
+                events.append(("counts", url))
+
+        class Exchange:
+            def publish(self, name, data):
+                events.append((name, None))
+
+            def receive(self, name, limit):
+                events.append((name, None))
+                raise ValueError("stop here")
+
+        items = [({"url": u, "name": u, "id": u}, {}, None, None, 1.0, [], 0, 0, None, []) for u in ("a", "b", "c")]
+        args = argparse.Namespace(limit=2, lang="zh-TW", area="銀座", budget=None, meal="dinner", date=None, time=None,
+                                  people=2, dish=None, wish=None)
+        with self.assertRaisesRegex(ValueError, "stop here"):
+            card_assist.combined_choice(items, 2, FoodIntent("sushi", *food_catalog()[:2], {}), Exchange(), args, "zh-TW", google=Google())
+        self.assertEqual(events, [("decision", None), ("place", "a"), ("counts", "a"), ("place", "b"), ("counts", "b"),
+                                  ("reply", None)])
+
     def test_card_shows_google_review_read_note_only_when_deep_read_complete(self):
         import argparse
         from tabetai.presentation.muse.recommendation import _render_card

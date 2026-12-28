@@ -151,11 +151,7 @@ class GoogleFacts:
         return result
 
     def settle_union(self, urls, timeout):
-        """Start union for selected places and wait up to `timeout` s."""
-        if not self._union_reader:
-            return
-        for url in urls:
-            self.start_union(url)
+        """Wait up to `timeout` s for the unions that have started."""
         wait([job for url in urls if (job := self._unions.get(url))], timeout=max(0, timeout))
 
     @staticmethod

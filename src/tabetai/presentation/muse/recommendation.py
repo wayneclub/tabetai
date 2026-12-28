@@ -124,6 +124,19 @@ def _platform_badges(r, provider_names):
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
             + "".join(out) + "</span>") if out else ""
 
+def _newest_google(args, google):
+    """What the newest Google reviews say in numbers, never a mean. The topics are Google's own, over all reviews."""
+    union = google.get("review_union") or {}
+    stars = (union.get("aggregates") or {}).get("rating_sample") or {}
+    if (union.get("union") or {}).get("sample") != "newest" or (count := sum(stars.values())) < 10:
+        return ""
+    good = stars.get("5", 0) + stars.get("4", 0)
+    topics = " · ".join(f'{t["label"]} {t["count"]}' for t in (google.get("topics") or ())[:3])
+    lines = [_t(args, "google_newest", n=count, good=good), *([_t(args, "google_topics", topics=topics)] if topics else [])]
+    return ('<div style="margin-top:8px;color:var(--c-muted);font-size:12px;line-height:1.5">'
+            + "<br>".join(map(_esc, lines)) + "</div>")
+
+
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
     hero = info.get("hero_photo_url") or r.get("photo_url") or ""
@@ -230,7 +243,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         for x in (google.get("highlights") or ())
         if x.get("excerpt")
     ]
-    if revs or pills_html or review_summary or google_entries:
+    newest_html = _newest_google(args, google)
+    if revs or pills_html or review_summary or google_entries or newest_html:
         # No placeholder text on a card: without an agent summary the block
         # shows pills/excerpts only; with nothing at all it is omitted.
         body = _strip_no_online(review_summary) if _online_booking_val is False else review_summary
@@ -249,7 +263,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             + f'<div class="revitem-b">{_esc(_translate_text(x["text"], _lang(args)))}</div></div>'
             for x in google_entries[:2])
         revsum_html = (f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0"><div class="revsum-t">{_t(args, "revsum")}</div>'
-            f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}</summary>'
+            f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{newest_html}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>")
     avail_html = ""
     if _online_booking_val is False:

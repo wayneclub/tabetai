@@ -394,6 +394,11 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},
                                       **batch, "translations": texts["translations"]})
+        if google:
+            # The newest reviews take about 4 s, which the host's own thinking covers.
+            for row, info, *_ in eligible[:args.limit]:
+                google.start(row, info)
+                google.start_union(row["url"])
         reply = exchange.receive("reply", 262144)
         if isinstance(reply, dict):
             reply.setdefault("translations", {})

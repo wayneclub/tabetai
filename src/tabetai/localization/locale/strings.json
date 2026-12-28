@@ -261,7 +261,9 @@
       "google_reviews_login_prompt": "這裡的餐廳評論主要在 Google。登入後我能多看一些最近的評論，幫你挑得更準；不登入也沒關係，一樣可以找，只是我能參考的評論會少一點。",
       "google_reviews_login_yes": "登入 Google",
       "google_reviews_login_no": "先不用，繼續推薦",
-      "google_reviews_read_note": "參考最近 {n} 則 Google 評論"
+      "google_reviews_read_note": "參考最近 {n} 則 Google 評論",
+      "google_newest": "最近 {n} 則 Google 評論中，{good} 則給 4 星以上",
+      "google_topics": "Google 評論常提到：{topics}"
     },
     "en": {
       "no_rating": "Tabelog rating not found",
@@ -524,7 +526,9 @@
       "google_reviews_login_prompt": "Most reviews for places here are on Google. Signing in lets me read more recent reviews to help pick better; skipping is fine too, I will just have fewer reviews to go on.",
       "google_reviews_login_yes": "Sign in to Google",
       "google_reviews_login_no": "Skip for now",
-      "google_reviews_read_note": "Based on {n} recent Google reviews"
+      "google_reviews_read_note": "Based on {n} recent Google reviews",
+      "google_newest": "{good} of the {n} newest Google reviews give 4 stars or more",
+      "google_topics": "Often mentioned on Google: {topics}"
     },
     "ja": {
       "no_rating": "食べログの評価は未確認",
@@ -787,7 +791,9 @@
       "google_reviews_login_prompt": "この地域の口コミは主に Google にあります。ログインすると最近の口コミをもう少し確認して選びやすくなります。ログインしなくても探せますが、参考にできる口コミは少なめです。",
       "google_reviews_login_yes": "Google にログイン",
       "google_reviews_login_no": "今はスキップして続ける",
-      "google_reviews_read_note": "最近の Google 口コミ {n} 件を参考"
+      "google_reviews_read_note": "最近の Google 口コミ {n} 件を参考",
+      "google_newest": "最近の Google 口コミ {n} 件中 {good} 件が星4以上",
+      "google_topics": "Google の口コミによく出る言葉：{topics}"
     },
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
@@ -1050,7 +1056,9 @@
       "google_reviews_login_prompt": "이 지역 음식점 리뷰는 주로 Google에 있습니다. 로그인하면 최근 리뷰를 더 읽어 더 정확하게 고를 수 있어요. 로그인하지 않아도 찾을 수 있지만 참고할 리뷰는 조금 적습니다.",
       "google_reviews_login_yes": "Google 로그인",
       "google_reviews_login_no": "지금은 건너뛰기",
-      "google_reviews_read_note": "최근 Google 리뷰 {n}개 참고"
+      "google_reviews_read_note": "최근 Google 리뷰 {n}개 참고",
+      "google_newest": "최근 Google 리뷰 {n}개 중 {good}개가 별 4개 이상",
+      "google_topics": "Google 리뷰에 자주 나오는 말: {topics}"
     },
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
@@ -1313,7 +1321,9 @@
       "google_reviews_login_prompt": "这里的餐厅评论主要在 Google。登录后我能多看一些最近的评论，帮你挑得更准；不登录也没关系，一样可以找，只是我能参考的评论会少一点。",
       "google_reviews_login_yes": "登录 Google",
       "google_reviews_login_no": "先不用，继续推荐",
-      "google_reviews_read_note": "参考最近 {n} 则 Google 评论"
+      "google_reviews_read_note": "参考最近 {n} 则 Google 评论",
+      "google_newest": "最近 {n} 条 Google 评论中，{good} 条给 4 星以上",
+      "google_topics": "Google 评论常提到：{topics}"
     }
   },
   "WEEKDAYS": {
