@@ -154,3 +154,14 @@ class GoogleListTest(TestCase):
     def test_the_rating_floor_keeps_unrated_places(self):
         rows, _ = self.found(SearchQuery(area="銀座", min_rating=4.0), [{**PLACE, "rating": 3.1}, {**PLACE, "rating": None}])
         self.assertEqual([r["rating"] for r in rows], [None])
+
+    def test_sort_by_rating_and_reviews(self):
+        places = [
+            {**PLACE, "name": "A", "rating": 4.2, "reviews": 500},
+            {**PLACE, "name": "B", "rating": 4.9, "reviews": 40},
+            {**PLACE, "name": "C", "rating": 4.6, "reviews": 200},
+        ]
+        by_rating, _ = self.found(SearchQuery(area="銀座", sort="rating"), places)
+        self.assertEqual([r["name"] for r in by_rating], ["B", "C", "A"])
+        by_reviews, _ = self.found(SearchQuery(area="銀座", sort="reviews"), places)
+        self.assertEqual([r["name"] for r in by_reviews], ["A", "C", "B"])

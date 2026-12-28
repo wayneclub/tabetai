@@ -27,7 +27,9 @@ def _row(place, area=None):
         "geo": {"lat": place["lat"], "lng": place["lng"]},
         "cuisine": ", ".join(kinds[:3]) or None,
         "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or site,  # a Resy link may hold an old date
-        "time_zone": place.get("time_zone"), "description": place.get("about"), **booking,
+        "time_zone": place.get("time_zone"), "description": place.get("about"),
+        **({"amenities": place["amenities"]} if place.get("amenities") else {}),
+        **booking,
     }
 
 
@@ -68,7 +70,13 @@ class GoogleMapsCatalog:
                 # Google also answers "sushi" with a poke bar. One of its first labels has to say it.
                 if cuisine.casefold() in (row["cuisine"] or "").casefold():
                     row["word_listed"] = True
-        return [r for r in rows if not (query.min_rating and r["rating"] and r["rating"] < query.min_rating)][:query.limit]
+        rows = [r for r in rows if not (query.min_rating and r["rating"] and r["rating"] < query.min_rating)]
+        sort_key = (query.sort or "").strip().lower()
+        if sort_key in ("rating", "highest_rated", "score"):
+            rows.sort(key=lambda r: (r["rating"] is not None, r["rating"] or 0, r["reviews"] or 0), reverse=True)
+        elif sort_key in ("reviews", "review_count", "popular"):
+            rows.sort(key=lambda r: (r["reviews"] or 0, r["rating"] or 0), reverse=True)
+        return rows[:query.limit]
 
     def search_page(self, query: SearchQuery):
         """Everything Google gives for one search. It has no second page."""

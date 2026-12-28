@@ -446,10 +446,11 @@ def _place_photos(record):
 
 
 def _place_price_range(record):
-    """Extract a price range string from record[4][2] or the mode of review price answers."""
-    direct = _at(record, 4, 2)
-    if isinstance(direct, str) and direct.strip():
-        return direct.strip()
+    """Extract a price range string from record[4][10], record[4][2], or review price answers."""
+    for path in ((4, 10), (4, 2)):
+        direct = _at(record, *path)
+        if isinstance(direct, str) and direct.strip():
+            return direct.strip()
     counts = {}
     for entry in _at(record, 175, 9, 0, 0) or []:
         attrs = _at(entry, 0, 2, 6) or []
