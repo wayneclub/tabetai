@@ -349,7 +349,18 @@ def _parse_autocomplete_restaurants(payload: dict, site: str = "www.opentable.jp
     return rows
 
 
-def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
+def _offset_time(base_time: str | None, offset_minutes: int) -> str | None:
+    if not isinstance(base_time, str) or ":" not in base_time:
+        return None
+    try:
+        hh, mm = [int(x) for x in base_time.strip()[:5].split(":", 1)]
+        total = (hh * 60 + mm + int(offset_minutes)) % (24 * 60)
+        return f"{total // 60:02d}:{total % 60:02d}"
+    except ValueError:
+        return None
+
+
+def _parse_availability_slots(payload: dict, rid: str, *, base_time: str | None = None) -> list[dict]:
     """Extract available time slots for one restaurant from `RestaurantsAvailability`."""
     data = (payload or {}).get("data") or {}
     restaurants = data.get("availability") or data.get("restaurants") or []
@@ -370,7 +381,17 @@ def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
                     continue
                 dt = slot.get("dateTime") or slot.get("time")
                 if dt:
-                    slots.append({"time": str(dt).partition("T")[2][:5] or str(dt), "type": slot.get("type"), "points": slot.get("points")})
+                    time_label = str(dt).partition("T")[2][:5] or str(dt)
+                elif isinstance(slot.get("timeOffsetMinutes"), (int, float)):
+                    time_label = _offset_time(base_time, int(slot["timeOffsetMinutes"]))
+                else:
+                    time_label = None
+                if time_label:
+                    slots.append({
+                        "time": time_label,
+                        "type": slot.get("type"),
+                        "points": slot.get("points") if slot.get("points") is not None else slot.get("pointsValue"),
+                    })
     return slots
 
 
@@ -580,15 +601,29 @@ class OpenTableCatalog(VenueCatalog):
         rid = restaurant_id(url)
         if not rid or not _RID_RE.match(rid):
             return []
-        host, region, _ = _region_and_lang(url, locale)
+        host, region, lang = _region_and_lang(url, locale)
         vars_ = _availability_variables([int(rid)], date, time, people, database_region=region)
+        # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
+        # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
         payload, ok = optional(
-            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
+            lambda: _gql_http(
+                "RestaurantsAvailability",
+                HASH_RESTAURANTS_AVAILABILITY,
+                vars_,
+                host="www.opentable.com.tw",
+                accept_language=lang,
+                opener=self._opener,
+            ),
             None,
         )
         if not ok or not isinstance(payload, dict):
+            payload, ok = optional(
+                lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
+                None,
+            )
+        if not ok or not isinstance(payload, dict):
             return []
-        return _parse_availability_slots(payload, rid)
+        return _parse_availability_slots(payload, rid, base_time=time)
 
 
 def create_catalog() -> OpenTableCatalog:
