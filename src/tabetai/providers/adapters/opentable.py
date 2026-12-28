@@ -7,22 +7,55 @@ never submits, modifies, or cancels reservations.
 import json
 import re
 import urllib.parse
+import urllib.request
+from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
+from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://www.opentable.jp"
 GQL_URL = f"{WEB_BASE}/dapi/fe/gql"
-ALLOWED_WEB_HOSTS = {"www.opentable.jp", "opentable.jp", "www.opentable.com", "opentable.com"}
+ALLOWED_WEB_HOSTS = {
+    "www.opentable.jp",
+    "opentable.jp",
+    "www.opentable.com",
+    "opentable.com",
+    "www.opentable.com.tw",
+    "opentable.com.tw",
+}
 ORIGIN_URL = f"{WEB_BASE}/tokyo-restaurants"
+_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+_MAX_BODY = 8 * 1024 * 1024
 
-# Persisted query hashes observed from live Chrome DevTools Network on opentable.jp (2026-12-25).
+# Persisted query hashes observed from live Chrome/Brave DevTools Network on opentable.jp.
 HASH_AUTOCOMPLETE = "fe1d118abd4c227750693027c2414d43014c2493f64f49bcef5a65274ce9c3c3"
 HASH_LOCATION_PICKER = "0874f3998d8c3bf2a59575a27850342d1326e071cfd1366957bd1caecb2a2fd8"
 HASH_RESTAURANTS_AVAILABILITY = "9d41be178447f0688ceebc509e9e1d8b68c48c02e37a6a5fe313a8231975a4a0"
+HASH_REVIEW_SEARCH_RESULTS = "b0b52c8bd66d34c2a5f0a982fc8131a645a45cd2a22576db025f182d4cfaf46a"
+
+_HOST_SETTINGS = {
+    "www.opentable.jp": ("AP", "ja-JP"),
+    "opentable.jp": ("AP", "ja-JP"),
+    "www.opentable.com": ("NA", "en-US"),
+    "opentable.com": ("NA", "en-US"),
+    "www.opentable.com.tw": ("AP", "zh-TW"),
+    "opentable.com.tw": ("AP", "zh-TW"),
+}
+_LOCALE_LANG = {
+    "tw": "zh-TW",
+    "cn": "zh-CN",
+    "en": "en-US",
+    "ja": "ja-JP",
+    "kr": "ko-KR",
+    "th": "th-TH",
+}
 
 _PRIVILEGED_ACCESS = [
     "UberOneDiningProgram",
@@ -56,14 +89,32 @@ def restaurant_id(value: str | None) -> str | None:
     return raw if re.match(r"^[\w-]{3,80}$", raw) else None
 
 
+def _host_for(value: str | None = None, locale: str = "tw") -> str:
+    """Resolve the OpenTable hostname from an explicit URL, defaulting to JP."""
+    if value and value.startswith(("http://", "https://")):
+        host = urllib.parse.urlsplit(value).hostname
+        if host in ALLOWED_WEB_HOSTS:
+            return host if host.startswith("www.") else f"www.{host}"
+    return "www.opentable.jp"
+
+
+def _region_and_lang(value: str | None = None, locale: str = "tw") -> tuple[str, str, str]:
+    """Return ``(host, database_region, accept_language)`` for a URL and locale."""
+    host = _host_for(value, locale)
+    region, default_lang = _HOST_SETTINGS.get(host, ("AP", "ja-JP"))
+    lang = _LOCALE_LANG.get((locale or "").lower(), default_lang)
+    return host, region, lang
+
+
 def booking_link(value: str | None, locale: str = "tw") -> str | None:
-    """Return the canonical HTTPS OpenTable restaurant URL."""
+    """Return the canonical HTTPS OpenTable restaurant URL, preserving the source host."""
     rid = restaurant_id(value)
     if not rid:
         return None
+    base = f"https://{_host_for(value, locale)}"
     if _RID_RE.match(rid):
-        return f"{WEB_BASE}/restaurant/profile/{rid}"
-    return f"{WEB_BASE}/r/{rid}"
+        return f"{base}/restaurant/profile/{rid}"
+    return f"{base}/r/{rid}"
 
 
 def _area_center(area: str | None) -> tuple[float, float]:
@@ -74,15 +125,23 @@ def _area_center(area: str | None) -> tuple[float, float]:
     return point["lat"], point["lng"]
 
 
-def _gql_query(operation: str, sha256_hash: str, variables: dict) -> dict:
+def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str = "www.opentable.jp",
+               page_group: str = "seo-landing", page_type: str = "location-landing") -> dict:
     """Execute a persisted GraphQL query inside the shared Chrome BrowserSession."""
-    url = f"{GQL_URL}?optype=query&opname={urllib.parse.quote(operation)}"
+    url = f"https://{host}/dapi/fe/gql?optype=query&opname={urllib.parse.quote(operation)}"
     body = json.dumps({
         "operationName": operation,
         "variables": variables,
         "extensions": {"persistedQuery": {"version": 1, "sha256Hash": sha256_hash}},
     })
-    headers = {"content-type": "application/json", "accept": "application/json"}
+    headers = {
+        "content-type": "application/json",
+        "accept": "application/json",
+        "x-csrf-token": "",
+        "ot-page-group": page_group,
+        "ot-page-type": page_type,
+        "x-query-timeout": "1500",
+    }
     _, text = browser_http.get_session().fetch_text(
         ORIGIN_URL,
         url,
@@ -91,6 +150,90 @@ def _gql_query(operation: str, sha256_hash: str, variables: dict) -> dict:
         body=body,
     )
     return json.loads(text)
+
+
+def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(_MAX_BODY + 1)
+
+
+def _gql_http(
+    operation: str,
+    sha256_hash: str,
+    variables: dict,
+    *,
+    host: str = "www.opentable.jp",
+    accept_language: str = "ja-JP",
+    page_group: str = "rest-profile",
+    page_type: str = "restprofilepage",
+    timeout: float = 15.0,
+    opener=None,
+) -> dict:
+    """Execute a public persisted GraphQL query over plain stdlib HTTP (no browser)."""
+    url = f"https://{host}/dapi/fe/gql?optype=query&opname={urllib.parse.quote(operation)}"
+    body = json.dumps({
+        "operationName": operation,
+        "variables": variables,
+        "extensions": {"persistedQuery": {"version": 1, "sha256Hash": sha256_hash}},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Accept-Language": accept_language,
+            "Origin": f"https://{host}",
+            "Referer": f"https://{host}/",
+            "x-csrf-token": "",
+            "ot-page-group": page_group,
+            "ot-page-type": page_type,
+            "x-query-timeout": "2000",
+            "User-Agent": _USER_AGENT,
+        },
+        method="POST",
+    )
+    fetch = opener or _default_open
+    try:
+        raw = fetch(req, timeout)
+    except HTTPError as error:
+        retry_after = error.headers.get("Retry-After") if error.headers else None
+        raise status_error(url, error.code, f"OpenTable GraphQL HTTP {error.code}", retry_after) from error
+    if len(raw) > _MAX_BODY:
+        raise ValueError(f"OpenTable response exceeded {_MAX_BODY} bytes")
+    return json.loads(raw.decode("utf-8"))
+
+
+def _parse_review(row: dict) -> dict:
+    rating = row.get("rating") if isinstance(row.get("rating"), dict) else {}
+    user = row.get("user") if isinstance(row.get("user"), dict) else {}
+    photos = []
+    for photo in row.get("photos") or []:
+        if not isinstance(photo, dict):
+            continue
+        url = (
+            (((photo.get("photoBySize") or {}).get("large") or {}).get("url"))
+            or (((photo.get("photoBySize") or {}).get("medium") or {}).get("url"))
+            or photo.get("url")
+        )
+        if isinstance(url, str) and url:
+            photos.append(url)
+    return {
+        "id": row.get("reviewId"),
+        "rating": rating.get("overall"),
+        "food": rating.get("food"),
+        "service": rating.get("service"),
+        "ambience": rating.get("ambience"),
+        "value": rating.get("value"),
+        "text": row.get("text"),
+        "language": row.get("language"),
+        "translation": row.get("translation"),
+        "dined_at": row.get("dinedDateTime"),
+        "submitted_at": row.get("submittedDateTime"),
+        "author": user.get("nickname"),
+        "author_reviews": user.get("numOfApprovedReviews"),
+        "photos": photos,
+    }
 
 
 def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
@@ -144,7 +287,8 @@ def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
     return slots
 
 
-def _availability_variables(restaurant_ids: list[int], date: str, time: str, people: int) -> dict:
+def _availability_variables(restaurant_ids: list[int], date: str, time: str, people: int,
+                            database_region: str = "AP") -> dict:
     return {
         "onlyPop": False,
         "forwardDays": 0,
@@ -159,12 +303,15 @@ def _availability_variables(restaurant_ids: list[int], date: str, time: str, peo
         "date": date,
         "time": time,
         "partySize": int(people),
-        "databaseRegion": "AP",
+        "databaseRegion": database_region,
     }
 
 
 class OpenTableCatalog(VenueCatalog):
     """Read-only OpenTable catalog implementing Tabetai's VenueCatalog contract."""
+
+    def __init__(self, *, opener=None):
+        self._opener = opener
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -185,12 +332,45 @@ class OpenTableCatalog(VenueCatalog):
             rows = rows[: query.limit]
         return rows
 
+    def reviews(self, url: str, *, page: int = 1, page_size: int = 10, sort_by: str = "newestReview",
+                locale: str = "tw") -> dict:
+        """Fetch paginated reviews (with translations and photos) over plain HTTP."""
+        rid = restaurant_id(url)
+        if not rid or not _RID_RE.match(rid):
+            return {"reviews": [], "total_count": 0, "total_pages": 0, "page": page}
+        host, _, lang = _region_and_lang(url, locale)
+        payload = _gql_http(
+            "ReviewSearchResults",
+            HASH_REVIEW_SEARCH_RESULTS,
+            {
+                "prioritiseUserLanguage": True,
+                "gpid": 0,
+                "restaurantId": int(rid),
+                "page": int(page),
+                "pageSize": int(page_size),
+                "sortBy": sort_by,
+                "searchTerm": "",
+                "highlightFormat": "index",
+            },
+            host=host,
+            accept_language=lang,
+            opener=self._opener,
+        )
+        res = (((payload or {}).get("data") or {}).get("restaurant") or {}).get("reviewSearchResults") or {}
+        rows = [_parse_review(r) for r in (res.get("reviews") or []) if isinstance(r, dict)]
+        return {
+            "reviews": rows,
+            "total_count": res.get("totalCount") or 0,
+            "total_pages": res.get("totalPages") or 0,
+            "page": res.get("page") or page,
+        }
+
     def detail(self, url: str, locale: str = "tw") -> dict:
         rid = restaurant_id(url)
         if not rid:
             raise ValueError(f"Unsupported OpenTable URL: {url}")
-        target = booking_link(rid, locale)
-        return {
+        target = booking_link(url, locale)
+        info = {
             "provider": "opentable",
             "id": rid,
             "provider_id": f"opentable:{rid}",
@@ -199,6 +379,12 @@ class OpenTableCatalog(VenueCatalog):
             "booking_url": target,
             "form_url": target,
         }
+        if _RID_RE.match(rid):
+            review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
+            if ok and isinstance(review_data, dict):
+                info["reviews"] = review_data["reviews"]
+                info["review_count"] = review_data["total_count"]
+        return info
 
     def enrich(
         self,
@@ -212,16 +398,27 @@ class OpenTableCatalog(VenueCatalog):
         return {**self.detail(venue.get("url") or venue.get("booking_url") or "", locale), **venue}
 
     def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4)) -> dict:
-        target = booking_link(venue.get("url") or venue.get("booking_url") or "", locale)
-        return {"provider": "opentable", "url": target, "photos": [], "count": 0}
+        raw_url = venue.get("url") or venue.get("booking_url") or ""
+        target = booking_link(raw_url, locale)
+        photos: list[str] = []
+        rid = restaurant_id(raw_url)
+        if rid and _RID_RE.match(rid):
+            review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
+            if ok and isinstance(review_data, dict):
+                for rev in review_data["reviews"]:
+                    for photo_url in rev.get("photos") or []:
+                        if photo_url not in photos:
+                            photos.append(photo_url)
+        return {"provider": "opentable", "url": target, "photos": photos, "count": len(photos)}
 
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
         rid = restaurant_id(url)
         if not rid or not _RID_RE.match(rid):
             return []
-        vars_ = _availability_variables([int(rid)], date, time, people)
+        host, region, _ = _region_and_lang(url, locale)
+        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region)
         payload, ok = optional(
-            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_),
+            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
             None,
         )
         if not ok or not isinstance(payload, dict):
