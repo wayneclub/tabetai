@@ -107,6 +107,12 @@ class Client(unittest.TestCase):
         self.assertEqual(parsed["price_range"], "$100+")
         self.assertEqual(parsed["photos"], ["https://lh3.googleusercontent.com/grass-cs/SAMPLE=w1200"])
         self.assertEqual(parsed["photo_url"], parsed["photos"][0])
+        self.assertEqual(google_places._DINING_KEYS["GUIDED_DINING_PARKING_OPTIONS"], "parking_options")
+        self.assertEqual(google_places._DINING_KEYS["GUIDED_DINING_VEGETARIAN_OPTIONS_TIPS"], "vegetarian_options")
+        self.assertEqual(google_places._DINING_KEYS["GUIDED_DINING_SEATING_TYPE"], "seating")
+        self.assertEqual(google_places._DINING_KEYS["GUIDED_DINING_DISH_RECOMMENDATION"], "recommended_dishes")
+        rec[100] = [None, [["accessibility", "Accessibility", [[None, "Wheelchair accessible entrance"]]]]]
+        self.assertEqual(google_places._place(rec)["amenities"], {"accessibility": ["Wheelchair accessible entrance"]})
 
     def test_drops_records_it_cannot_trust(self):
         self.assertEqual(places(record(feature="0x0:0x8256cf183245f561"), record(f78="ChIJsomethingelse"), record(f9=None)), [])

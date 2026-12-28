@@ -86,12 +86,20 @@ _ASPECT_KEYS = {
 _DINING_KEYS = {
     "GUIDED_DINING_PRICE_RANGE": "price_range",
     "GUIDED_DINING_MEAL_TYPE": "meal_type",
+    "GUIDED_DINING_MODE": "dining_mode",
     "GUIDED_DINING_GROUP_SIZE": "party_size",
     "GUIDED_DINING_WAIT_TIME": "wait_time",
     "GUIDED_DINING_RESERVATION": "reservation",
     "GUIDED_DINING_NOISE_LEVEL": "noise_level",
     "GUIDED_DINING_SEATING": "seating",
+    "GUIDED_DINING_SEATING_TYPE": "seating",
     "GUIDED_DINING_RECOMMENDED_DISH": "recommended_dishes",
+    "GUIDED_DINING_DISH_RECOMMENDATION": "recommended_dishes",
+    "GUIDED_DINING_PARKING_OPTIONS": "parking_options",
+    "GUIDED_DINING_PARKING_SPACE_AVAILABILITY": "parking_availability",
+    "GUIDED_DINING_ACCESSIBILITY_TIPS": "accessibility_tips",
+    "GUIDED_DINING_VEGETARIAN_OPTIONS_TIPS": "vegetarian_options",
+    "GUIDED_DINING_TIPS_TOPICS": "tips_topics",
 }
 
 
@@ -456,6 +464,21 @@ def _place_price_range(record):
     return max(counts, key=counts.get)
 
 
+def _place_amenities(record):
+    """Extract About/Amenities attribute groups (e.g. accessibility, parking) from record[100][1]."""
+    out = {}
+    for group in _at(record, 100, 1) or []:
+        if not isinstance(group, list) or len(group) < 3:
+            continue
+        key = group[0]
+        if not isinstance(key, str) or not key:
+            continue
+        items = [x[1].strip() for x in (group[2] or []) if isinstance(x, list) and len(x) > 1 and isinstance(x[1], str) and x[1].strip()]
+        if items:
+            out[key] = items
+    return out
+
+
 def _place(record):
     feature, name = _at(record, 10), _at(record, 11)
     lat, lng = _at(record, 9, 2), _at(record, 9, 3)
@@ -469,6 +492,7 @@ def _place(record):
     about = [text for n in (0, 1) if isinstance(text := _at(record, 32, n, 1), str)]
     photos = _place_photos(record)
     price_range = _place_price_range(record)
+    amenities = _place_amenities(record)
     return {
         "name": name, "address": _at(record, 39) or _at(record, 18), "telephone": _at(record, 178, 0, 0),
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
@@ -476,6 +500,7 @@ def _place(record):
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
         **({"price_range": price_range} if price_range else {}),
         **({"photos": photos, "photo_url": photos[0]} if photos else {}),
+        **({"amenities": amenities} if amenities else {}),
         **({"about": about[-1]} if about else {}),
         **({"kinds": kinds} if (kinds := [k for k in _at(record, 13) or [] if isinstance(k, str)]) else {}),
         **({"site": site} if (site := _outside(_at(record, 7, 0))) else {}),
