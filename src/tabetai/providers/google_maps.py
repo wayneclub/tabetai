@@ -21,6 +21,8 @@ _BOOKING_DOMAINS = (
     "resy.com",
     "www.resy.com",
     "www.exploretock.com",
+    "inline.app",
+    "www.inline.app",
 )
 _URL_RE = re.compile(r"https://[^\s\"'<>\\]+")
 

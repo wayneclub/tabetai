@@ -189,6 +189,16 @@ PROFILES = (
         compares=False,
         own_limits=True,
     ),
+    Profile(
+        "inline",
+        "inline",
+        frozenset({"inline.app", "www.inline.app"}),
+        commands=frozenset({"search", "detail", "card", "gallery"}),
+        images=("inline.imgix.net",),
+        joins=False,
+        compares=False,
+        own_limits=True,
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}
