@@ -99,7 +99,10 @@ def _run_recommend(options):
     if options.also or market != HOME:
         from tabetai.application.integration.combined import OtherSources, Routed
 
-        catalogs, states = registry.beside(registry.resolve(options.provider).name, market=market)
+        explicit = getattr(options, "explicit_provider", False)
+        catalogs, states = ({}, {}) if explicit else registry.beside(
+            registry.resolve(options.provider).name, market=market, city=(getattr(options, "destination", None) or {}).get("city"),
+            locale=options.locale)
         others = OtherSources(
             catalogs,
             SearchQuery(
@@ -114,11 +117,12 @@ def _run_recommend(options):
                 spend=options.budget,
             ),
             states=states,
+            primary=registry.resolve(options.provider).name,
             skip=getattr(options, "skip_urls", ()),
             shown=getattr(options, "shown_places", ()),
             scales=registry.rating_scales(),
             near=exact_point(options.area),
-            partners=registry.partners(market),
+            partners={} if explicit else registry.partners(market),
         )
         for source in (catalog, *catalogs.values()):
             if options.lang and callable(speak := getattr(source, "speak", None)):
@@ -128,7 +132,7 @@ def _run_recommend(options):
 
     def google():
         """A fresh lookup for each batch. Its worker threads end with the batch."""
-        if os.environ.get("TABETAI_GOOGLE") == "0":
+        if getattr(options, "explicit_provider", False) or os.environ.get("TABETAI_GOOGLE") == "0":
             return None
         from functools import partial
         from tabetai.application.integration.google_facts import GoogleFacts

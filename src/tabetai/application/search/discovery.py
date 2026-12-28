@@ -23,7 +23,7 @@ def candidate_pool(catalog: Catalog, query: SearchQuery, minimum: int) -> list[d
     return rows
 
 
-def _read_lists(catalog, query, active):
+def _read_lists(catalog, query, active, failures=None):
     """Track pagination independently for dated and unrestricted lists."""
     def read(source):
         q = query if source == "slots" else replace(query, vacancy_date=None, vacancy_time=None)
@@ -49,6 +49,8 @@ def _read_lists(catalog, query, active):
         return rows, active if more is not False else []
     merged, following = {}, []
     for source, (rows, more, error) in zip(active, results):
+        if error and failures is not None:
+            failures.append(source)
         if more is not False:
             following.append(source)
         for row in rows:
@@ -67,7 +69,8 @@ def discover_pages(catalog, query, plan, filter_rows, *, require_menu_filter=Fal
     venues, history = {}, []
     active = ["slots", "all"] if query.vacancy_date else ["all"]
     for page in range(1, plan.page_limit + 1):
-        batch, active = _read_lists(catalog, replace(query, start_page=page), active)
+        failed = []
+        batch, active = _read_lists(catalog, replace(query, start_page=page), active, failed)
         for row in batch:
             key = row.get("id") or row["url"]
             previous = venues.get(key)
@@ -82,6 +85,8 @@ def discover_pages(catalog, query, plan, filter_rows, *, require_menu_filter=Fal
         near = sum(plan.near_budget(row) for row in eligible)
         history.append({"page": page, "received": len(batch), "unique": len(venues),
                         "eligible": len(eligible), "near_budget": near, "matching_slots": exact})
+        if failed:
+            history[-1]["failed_lists"] = failed
         buffered = buffer_rows(venues.values()) if buffer_rows else eligible
         history[-1]["within_tolerance"] = len(buffered)
         reason = None

@@ -18,6 +18,8 @@ class Profile:
     booking_module: str | None = None
     snapshots: bool = False
     markets: tuple[str, ...] | None = ("JP",)  # countries whose restaurants it lists. None: every one
+    discovery_cities: tuple[tuple[str, str], ...] = ()
+    discovery_locales: tuple[str, ...] = ()
     own_limits: bool = False
     rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
     connects: tuple[str, ...] = ()  # hosts of its list and pages, opened early for a combined search

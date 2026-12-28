@@ -5,7 +5,8 @@ from tabetai.domain.awards import held, joined
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue_data import MAINTAINED, combine, seats
+from tabetai.domain.venue import identity_conflict
+from tabetai.domain.venue_data import MAINTAINED, combine, deadline_state, seats
 
 
 def record(row, info, provider, args):
@@ -45,10 +46,23 @@ def plans_from_check(checked):
 
 def booking_record(row, checked, args, now):
     """Keep availability, plan terms and form links on the seller's record."""
+    time = getattr(args, "time", None)
+    observation = {"date": args.date, "people": args.people, "time": time, **checked}
+    if observation.get("slots") is None:
+        observation["slots"] = checked.get("available_times")
+    if (checked.get("provider", row["provider"]) != row["provider"]
+            or (time and checked.get("time") and time != checked["time"])
+            or (row.get("id") and checked.get("id") and str(row["id"]) != str(checked["id"]))):
+        observation = {}
+    observed = seats(observation, date=args.date, people=args.people, time=time, as_of=now)
+    if "checked_at" not in observed:
+        return {**row, "booking_url": None, "courses": [], "rules": {}, "seat_observation": observed,
+                "read_failed": ["offer"]}
     form = checked.get("form") or {}
     rules = {
         **form,
         "cancellation": form.get("cancel_policy"),
+        "deadline_state": deadline_state(form.get("free_cancellation_deadline"), now),
         "guest_booking": form.get("guest_booking_supported"),
     }
     plans = plans_from_check(checked)
@@ -59,9 +73,6 @@ def booking_record(row, checked, args, now):
         # Scan both pages for warnings, but only offer the plans from this check.
         evidence_courses = [*(row.get("courses") or []), *plans]
         row = record(row, {"courses": evidence_courses}, row["provider"], args)
-    observation = {"date": args.date, "people": args.people, "time": getattr(args, "time", None), **checked}
-    if observation.get("slots") is None:
-        observation["slots"] = checked.get("available_times")
     return {
         **row,
         "offer_checked_at": checked["checked_at"],
@@ -71,9 +82,7 @@ def booking_record(row, checked, args, now):
         ),
         "rules": rules,
         "read_failed": checked.get("read_failed") or [],
-        "seat_observation": seats(
-            observation, date=args.date, people=args.people, time=getattr(args, "time", None), as_of=now
-        ),
+        "seat_observation": observed,
     }
 
 
@@ -82,10 +91,12 @@ def card_data(row, info, matched, args, primary, availability):
     source = record(row, info, row.get("provider") or primary, args)
     day = next((v for v in availability or [] if v.get("date") == args.date), {})
     extra = [record(other, {}, other["provider"], args) for other in matched]
-    if day.get("checked_at"):
-        seller = next((e for e in extra if e["provider"] == day.get("provider")), source)
+    provider = day.get("provider") or source["provider"]
+    seller = next((e for e in [source, *extra] if e["provider"] == provider), None)
+    if (day.get("checked_at") and seller
+            and (not day.get("id") or str(day["id"]) == str(seller.get("id")))):
         seller["seat_observation"] = seats(
-            {**day, "slots": day.get("times"), "people": args.people},
+            {"people": args.people, **day, "slots": day.get("times")},
             date=args.date,
             people=args.people,
             time=args.time,
@@ -106,7 +117,8 @@ def card_data(row, info, matched, args, primary, availability):
     for key in ("address", "telephone", "access", "geo"):
         if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
             display[key] = data["facts"][key]["value"]
-    display["honours"] = joined(held(row, info), *(held(m) for m in matched))
+    # The caller already verified these matches. Keep branch vetoes even for supplied links.
+    display["honours"] = joined(held(row, info), *(held(m) for m in matched if not identity_conflict(source, m)))
     return {**row, "also_on": links, "venue": data}, display
 
 

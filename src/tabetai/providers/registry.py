@@ -167,16 +167,29 @@ def names(command=None):
     return [p.name for p in _PROVIDERS.values() if command is None or p.supports(command)]
 
 
-def beside(name, *, market="JP", task="discover"):
+def beside(name, *, market="JP", task="discover", city=None, locale=None):
     """Catalogs to search beside this provider, and why the rest are left out."""
     allowed = route(market, task).direct
     catalogs, states = {}, {}
+    planned = []
     for other in _PROVIDERS.values():
         if other.name == name or (other.profile.markets is not None and market not in other.profile.markets):
             continue
         if other.name not in allowed or not other.profile.joins:
             states[other.name] = "not_connected"
-        elif Cooldown(other.name).remaining():
+        elif task == "discover" and other.profile.discovery_cities and (market, city) not in other.profile.discovery_cities:
+            states[other.name] = "unsupported_city"
+        elif task == "discover" and other.profile.discovery_locales and locale not in other.profile.discovery_locales:
+            states[other.name] = "unsupported_locale"
+        else:
+            planned.append(other)
+    # The CLI has no direct host connector. A planned host-only reader stays in the denominator.
+    for host in route(market, task).host:
+        if host != name and host not in allowed:
+            states[host] = "unavailable"
+    # Resolve transient health only after fixing the eligible set.
+    for other in planned:
+        if Cooldown(other.name).remaining():
             states[other.name] = "paused"
         elif Cooldown(other.name).refused():
             states[other.name] = "refused"

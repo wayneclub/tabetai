@@ -106,7 +106,7 @@ def same_phone(a, b):
 
 def names(row):
     """Prefer the original Japanese label while keeping explicit alternate spellings."""
-    return _ordered(*(value if isinstance(value := row.get(k), str) else "" for k in ("name_ja", "venue_alias", "name")))
+    return _ordered(*(value if isinstance(value := row.get(k), str) else "" for k in ("name_ja", "venue_alias", "name", "name_ko", "name_zh", "name_en", "name_th", "name_fr")))
 
 
 # A long list is compared pair by pair, so what follows from the labels alone is worked out once.
@@ -187,9 +187,24 @@ def linked_listing(place, page):
     return bool(related_names(place, page) or same_phone(place.get("telephone"), page.get("telephone")))
 
 
+def identity_conflict(a, b):
+    """An ID is local to its market, provider and listing namespace."""
+    for key in ("market", "branch", "floor", "ward"):
+        if a.get(key) and b.get(key) and str(a[key]).strip() != str(b[key]).strip():
+            return True
+    if a.get("provider") and a["provider"] == b.get("provider"):
+        if a.get("namespace") != b.get("namespace"):
+            return True
+        if a.get("id") and b.get("id") and str(a["id"]) != str(b["id"]):
+            return True
+    return False
+
+
 def same_listing(a, b):
     """The same restaurant on two sites outside Japan: related names, and one phone, street number or spot."""
     apart = distance_m(a.get("geo"), b.get("geo"))
+    if identity_conflict(a, b):
+        return False
     first = [{label.split()[0].casefold() for label in names(row)} for row in (a, b)]
     if (apart is not None and apart <= SAME_SPOT_M and first[0] & first[1]
             and same_phone(a.get("telephone"), b.get("telephone"))):
@@ -288,9 +303,8 @@ def phone_would_prove(a, b):
 
 def same_place(a, b):
     """True when proven, False for conflicts, None when only possible."""
-    for key in ("branch", "floor", "ward"):
-        if a.get(key) and b.get(key) and str(a[key]).strip() != str(b[key]).strip():
-            return False
+    if identity_conflict(a, b):
+        return False
     # Cheap checks first: a long list is compared pair by pair.
     apart = distance_m(a.get("geo"), b.get("geo"))
     if apart is not None and apart > SAME_BLOCK_M:

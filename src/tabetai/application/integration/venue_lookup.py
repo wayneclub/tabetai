@@ -1,6 +1,6 @@
 """Confirm a venue across catalogs without mixing offers or replacing source URLs."""
 
-from tabetai.domain.venue import names, phone_would_prove, related_names, same_place
+from tabetai.domain.venue import identity_conflict, names, phone_would_prove, related_names, same_place
 
 _NAMES = ("name", "name_ja", "venue_alias", "branch")
 TRANSLATED_READS = 2
@@ -44,6 +44,9 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
                 raise
             continue
         if evidence:
+            if identity_conflict(row, evidence) or (row.get("id") and evidence.get("id")
+                                                    and str(row["id"]) != str(evidence["id"])):
+                continue
             resolved = {
                 **row,
                 **{k: v for k, v in evidence.items() if v not in (None, "", [], {})},

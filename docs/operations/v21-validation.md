@@ -11,7 +11,7 @@ python3 -B docs/development/v2-examples/checks/pool_review.py.txt
 ~~~
 
 - 88 focused repository tests passed. [Coverage specimen](../development/v2-examples/checks/coverage.py.txt) passed eleven checks, including all 78,125 combinations of seven slots across hit, empty, stale, partial and late. This verifies count arithmetic, not provider behavior. Its route, page-failure and permutation probes exercise current code. Remaining checks model proposed behavior. They do not benchmark live inventory or prove implementation.
-- JP has five configured direct discovery routes before query eligibility. US has one, plus three partner lookups. In the current OtherSources reader a fake second page timed out and the first page survived with status ok. This is a known gap. Preserve the rows, but make partial completion testable. Separate late partner failures from discovery. The current permutation fixture produced one stable order over 720 inputs and respected the strict tier.
+- JP has five configured direct discovery routes before query eligibility. US has one, plus three partner lookups. In the R0 reader a fake second page timed out and the first page survived with status ok. The updated probe checks the R3 partial outcome. Separate late partner failures from discovery. The current permutation fixture produced one stable order over 720 inputs and respected the strict tier.
 - Synthetic seven-source case with five hits scheduled two updates. A live and an explicit empty result produced 7/7 current. Replacing the empty result with permitted stale data gave 6/7 current and 7/7 usable. A late slot with no fallback gave 6/7 for both. Other checks cover zero sources, force-live, hard stops, rights, a late unique winner, duplicate evidence, withdrawal and hard filters.
 - Toy reranking of eight synthetic candidates changed five displayed IDs from abcde to abfgc. Style count rose from one to three, mean fixture utility fell from 0.980 to 0.975 and overlap was 3/5. This example is not a validated improvement. Keep the production ranker until judged trials pass. The illustrative 0.02 penalty and 0.04 cap are not runtime defaults.
 - [Publication probe](../development/v2-examples/checks/pool_review.py.txt) found that old SQL returned rows after a move, changed scope, equal-size member swap, position gap, changed grant source or reactivation of a blocked version. Explicit revocation, policy rotation and market disablement suppressed pool reads. A disposable manifest and transition guard retained only the positive control. It checks one pool in SQLite. Require per-generation transactional proof and edge withdrawal tests before real reuse.
@@ -90,3 +90,33 @@ Reran both offline V2 suites (11 + 6 passed) and local Wrangler D1 stress. One l
 Before promotion compare paired cases within city, task and consented audience group. Start at 30 pairs per scenario and increase for interval precision. Include missing connector, redirects, duplicate chains, aliases, rate limits, stale facts, no reuse rights, unsupported currency, DST and allergy uncertainty. No wrong branch, false exact offer, rights bypass, private disclosure or lost record is acceptable. Require post-fill branch recall at least 95% and a lower 95% interval bound on qualification change of at least −2 percentage points. Report fill and empty baselines.
 
 Target warm candidates P50 at most one second and five visible cards under ten seconds at P95 on a real host. Require improved end-to-end P95 and fewer requests per successful delivery including refresh, verification and failed calls. Count bytes and cost per thousand successes. No production claim until measured. Disable any failing channel, task, city or pool layer independently. Preserve safe original receipt management and revocation state during rollback.
+
+## Local R3 and R4 checks
+
+Run from the checkout with synthetic restaurants and receipts.
+
+~~~sh
+PYTHONPATH=src:tests python3 -B -m unittest test_discovery_scope test_mixed_search test_private_safety test_booking_records test_choose_platform
+PYTHONPATH=src python3 -B docs/development/v2-examples/checks/coverage.py.txt
+~~~
+
+Use the private recommendation summary's discovery.coverage at choice time.
+The counts current and usable share eligible as their denominator. For zero
+eligible providers both counts are null. The legacy sources map describes
+adapter availability and can change after ranking. Never use it to calculate
+coverage. Operations on a known restaurant do not add discovery slots.
+A source with incomplete planned depth can contribute usable rows. Inspect
+the pages, dish outcome, truncated flag and freshness independently.
+
+Broad JP recommendations use `--also all`. Specifying `--provider` selects
+one catalog. Do not combine these options. The private live path retains
+existing adapter eligibility. No new public grants or pool reads are enabled.
+Page limits bound list operations. They do not count internal HTTP calls.
+Cancellation prevents further pages and cannot interrupt a blocking adapter.
+
+Named lookups isolate evidence by provider and URL. Branch conflicts veto
+linked matches. Offers require a recent check in the requested context.
+Deadline state uses explicit offsets or JST. Unknown deadlines never imply
+free cancellation. A receipt naming a different record or version must leave
+the workspace file unchanged. Production access, venue accuracy and host
+latency require separate pilots.

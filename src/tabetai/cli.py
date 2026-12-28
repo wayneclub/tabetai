@@ -42,7 +42,7 @@ def main(argv=None):
         return result
 
     def _search_name(options):
-        if (not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
+        if (not options.explicit_provider and not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
                 and not options.vacancy_time and not options.people):
             from tabetai.providers.venue_index import lookup
             hit = lookup(options.name, options.area)
@@ -52,7 +52,8 @@ def main(argv=None):
         from tabetai.application.search.by_name import find
         from tabetai.providers.geography.tabelog_areas import area_path
         main = options.provider
-        catalogs, states = registry.beside(main, market=options.market, task="name")
+        catalogs, states = ({}, {}) if options.explicit_provider else registry.beside(
+            main, market=options.market, task="name")
         catalogs = {main: registry.resolve(main).catalog(), **catalogs}
         path = area_path(options.area) or ""
         return find(options.name, options.area, catalogs, states=states, locale=options.locale, market=options.market,
@@ -271,6 +272,9 @@ def main(argv=None):
     }[args.cmd]
     try:
         if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
+            args.explicit_provider = bool(getattr(args, "provider", None))
+            if args.cmd == "recommend" and args.explicit_provider and args.also:
+                raise ValueError("Choose one --provider or use --also all without --provider")
             args.destination = resolve_destination(args.area, getattr(args, "market", None))
             args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
                                                   provider=getattr(args, "provider", None))

@@ -8,12 +8,13 @@ restaurants already chosen. ``Routed`` sends each detail read to its provider.
 
 import time
 from concurrent.futures import ThreadPoolExecutor
-from threading import Condition, Lock, Thread
+from threading import Condition, Event, Lock, Thread
+from copy import deepcopy
 
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.values import restaurant_photos, utc_now_iso
-from tabetai.domain.venue import same_place
+from tabetai.domain.venue import identity_conflict, same_place
 
 ROW_READS = {
     "enrich_shortlist",
@@ -45,7 +46,8 @@ def _state(error):
     return {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
 
 
-IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address")
+IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address",
+            "provider", "market", "namespace", "id", "name_ko", "name_zh", "name_en", "name_th", "name_fr")
 
 
 def identity(row, info):
@@ -56,7 +58,10 @@ def identity(row, info):
         "telephone": info.get("telephone") or row.get("telephone"),
     }
     for key in IDENTITY[3:]:
-        place[key] = info.get(key) or row.get(key)
+        if key in ("provider", "market", "namespace", "id"):
+            place[key] = row.get(key) or info.get(key)
+        else:
+            place[key] = info.get(key) or row.get(key)
     return place
 
 
@@ -95,7 +100,28 @@ def distinct(items, *, prefer=None, shown=()):
 
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
-                 page_gap=PAGE_GAP_S, partners=None):
+                 page_gap=PAGE_GAP_S, partners=None, primary=None, page_cap=MOST_PAGES, cancel=None):
+        if not 1 <= page_cap <= MOST_PAGES:
+            raise ValueError("Invalid discovery page budget")
+        catalogs = dict(catalogs)
+        self._cancel = cancel or Event()
+        self._cap = page_cap
+        if primary in catalogs or set(catalogs).intersection(states or {}):
+            raise ValueError("A discovery source must have one initial state")
+        self._scope = {"market": getattr(query, "market", "JP"), "area": getattr(query, "area", None),
+                       "locale": getattr(query, "locale", None), "genre": getattr(query, "genre", None)}
+        self._excluded = {k: v for k, v in (states or {}).items() if v in ("not_connected", "unsupported_city", "unsupported_locale")}
+        planned = dict.fromkeys([*catalogs, *(states or {}), *([primary] if primary else [])])
+        self._slots = {k: {"pages": [], "state": (states or {}).get(k, "late"),
+                           "freshness": "unknown"} for k in planned if k not in self._excluded}
+        self._choice = self._choice_rows = None
+        self._operations = {}
+        self._pending = set(catalogs)
+        for name, catalog in catalogs.items():
+            slot = self._slots[name]
+            slot["cap"] = page_cap if callable(getattr(catalog, "listing_page", None)) else 1
+            if getattr(query, "dish", ()) and callable(getattr(catalog, "dish_listing", None)):
+                slot["dish"] = "late"
         # Partners have no list to search. Each is asked for its own page of one chosen place.
         self.partners, self._market = dict(partners or {}), getattr(query, "market", "JP")
         self._pages, self._pages_lock = {}, Lock()
@@ -112,32 +138,109 @@ class OtherSources:
             # A daemon thread cannot hold the finished cards back.
             Thread(target=self._read, args=(name, catalog, query), daemon=True).start()
 
+    def wait_pages(self, seconds):
+        with self._changed:
+            return self._changed.wait_for(lambda: not self._pending, seconds)
+
+    def primary_result(self, name, history, regional, cap):
+        with self._changed:
+            slot = self._slots.setdefault(name, {"pages": [], "freshness": "unknown"})
+            if name in self._states or not history or history[-1].get("stop_reason") == "failed":
+                slot["state"] = self._states.get(name, "missing")
+                return
+            last = history[-1]
+            partial = (bool((regional or {}).get("unavailable")) or any(p.get("failed_lists") for p in history)
+                       or (last.get("stop_reason") in ("enough_matches", "within_tolerance")
+                           and last.get("page", 1) < (regional or {}).get("primary_page_limit", cap)))
+            slot.update(nonempty=bool(last.get("unique") or (regional or {}).get("received")),
+                        pages=deepcopy(history), cap=(regional or {}).get("primary_page_limit", cap),
+                        truncated=last.get("stop_reason") != "last_page",
+                        state="partial" if partial else "live" if last.get("unique") or (regional or {}).get("received") else "empty",
+                        freshness="live")
+
+    def freeze(self):
+        """Copy evidence and ranking inputs under one lock. Later reads only enrich cards."""
+        with self._changed:
+            if self._choice is None:
+                slots = deepcopy(self._slots)
+                self._choice_rows = list(self._listed())
+                for name, slot in slots.items():
+                    if name not in self._catalogs:
+                        continue
+                    pages = slot["pages"]
+                    good = any(p["state"] == "ok" for p in pages) or slot.get("dish") == "ok"
+                    if good:
+                        complete = (pages and pages[-1]["state"] == "ok" and slot.get("finished")
+                                    and slot.get("dish", "ok") == "ok")
+                        slot["nonempty"] = bool(self._both(name))
+                        slot["freshness"] = "live"
+                        slot["state"] = ("live" if self._both(name) else "empty") if complete else "partial"
+                    elif slot["state"] == "late":
+                        slot["state"] = self._states.get(name, "late")
+                current = sum(s["state"] in ("live", "empty") for s in slots.values())
+                usable = current + sum(s["state"] == "partial" for s in slots.values())
+                self._choice = dict(scope=self._scope, slots=slots, eligible=len(slots),
+                                    configured=len(slots) + len(self._excluded),
+                                    nonempty=sum(bool(s.get("nonempty")) for s in slots.values()),
+                                    current=current if slots else None, usable=usable if slots else None,
+                                    exclusions=self._excluded)
+            return deepcopy(self._choice)
+
     def _read(self, name, catalog, query):
+        try:
+            self._pages_for(name, catalog, query)
+        finally:
+            with self._changed:
+                self._pending.discard(name)
+                self._changed.notify_all()
+
+    def _pages_for(self, name, catalog, query):
         """Publish the first page at once, or the first one with a place not shown before."""
         paged = getattr(catalog, "listing_page", None)
         found, page, last = {}, 1, 1
-        while page <= min(last, MOST_PAGES):
+        while page <= min(last, self._cap):
+            if self._cancel.is_set() or time.monotonic() >= self._started + ALONE_S:
+                with self._changed:
+                    state = "cancelled" if self._cancel.is_set() else "late"
+                    self._slots[name]["state"] = state
+                    self._publish(name, list(found.values()), state)
+                return
             if self.report().get(name) in ("refused", "paused"):
                 return
-            if page == 1 and getattr(query, "dish", ()) and hasattr(catalog, "dish_listing"):
+            if page == 1 and "dish" in self._slots[name]:
                 with self._changed:
                     self._dished[name] = None  # on its way
                 Thread(target=self._read_dish, args=(name, catalog, query), daemon=True).start()
-            state = "ok"
+            state, before = "ok", len(found)
             try:
                 rows, last = paged(query, page) if paged else (catalog.listing(query), 1)
+                if type(last) is not int or last < 0:
+                    raise ValueError("Invalid listing depth")
+                rows = list(rows)
+                if self._cancel.is_set():
+                    with self._changed:
+                        self._slots[name]["state"] = "cancelled"
+                        self._publish(name, list(found.values()), "cancelled")
+                    return
+                if any(not r.get("name") or not r.get("url") or r.get("market", self._market) != self._market
+                       or r.get("provider", name) != name for r in rows):
+                    raise ValueError("Invalid listing row")
                 self._add(name, found, rows)
             except Exception as error:
                 state, last = _state(error), page
-                if page > 1 and state not in ("refused", "paused"):
-                    state = "ok"  # the pages before it still stand
-            if page >= min(last, MOST_PAGES) or found.keys() - self._skip:
-                self._publish(name, list(found.values()), state)
+            with self._changed:
+                slot = self._slots[name]
+                slot["pages"].append(dict(page=page, state=state, added=len(found)-before,
+                                          elapsed_ms=round(1000*(time.monotonic()-self._started))))
+                slot.update(finished=page >= min(last, self._cap), truncated=last > self._cap)
+                if slot["finished"] or found.keys() - self._skip:
+                    status = "ok" if page > 1 and state not in ("refused", "paused") else state
+                    self._publish(name, list(found.values()), status)
             page += 1
             if (
-                page <= min(last, MOST_PAGES) and name in self._rows
+                page <= min(last, self._cap) and name in self._rows
             ):  # with nothing new yet, the user is waiting
-                time.sleep(self._gap)
+                self._cancel.wait(self._gap)
 
     @staticmethod
     def _add(name, found, rows):
@@ -152,10 +255,20 @@ class OtherSources:
         """Shops the provider files under the dish itself. Without them its cuisine list still stands."""
         found = {}
         try:
-            self._add(name, found, catalog.dish_listing(query))
+            rows = list(catalog.dish_listing(query))
+            if any(not r.get("name") or not r.get("url") or r.get("market", self._market) != self._market
+                       or r.get("provider", name) != name for r in rows):
+                raise ValueError("Invalid dish row")
+            if not self._cancel.is_set():
+                self._add(name, found, rows)
+            state = "cancelled" if self._cancel.is_set() else "ok"
         except Exception as error:
-            self.note(name, error)
+            state = _state(error)
+            if state in ("paused", "refused"):
+                with self._changed:
+                    self._states[name] = state
         with self._changed:
+            self._slots[name]["dish"] = state
             self._dished[name] = found
             self._changed.notify_all()
 
@@ -212,9 +325,18 @@ class OtherSources:
         with self._changed:
             return {**dict.fromkeys(self._catalogs, "late"), **self._states}
 
-    def note(self, name, error):
+    def operation(self, name, operation, state):
+        with self._changed:
+            counts = self._operations.setdefault(name, {}).setdefault(operation, {})
+            counts[state] = counts.get(state, 0) + 1
+
+    def note(self, name, error, operation="detail"):
         """Record that a provider stopped us after its list had arrived."""
         state = _state(error)
+        self.operation(name, operation, state)
+        with self._changed:
+            if name in self._slots:
+                self._slots[name][operation] = state
         if state in ("refused", "paused"):
             with self._changed:
                 self._states[name] = state
@@ -236,7 +358,7 @@ class OtherSources:
         seen = set(skip)
         seen.update(r.get("url") for r in listed)
         new = []
-        for row in self._listed():
+        for row in self._listed() if self._choice_rows is None else self._choice_rows:
             # A possible duplicate remains independent until the identity check succeeds.
             if (
                 row.get("area_genre")
@@ -262,8 +384,12 @@ class OtherSources:
 
     def preview(self, listed, skip=()):
         """Independent directory suggestions, separate from ranked and verified offers."""
+        with self._changed:
+            operations = deepcopy(self._operations)
         return {
             "sources": self.report(),
+            **({"operations": operations} if operations else {}),
+            **({"coverage": self.freeze()} if self._choice is not None else {}),
             "elsewhere": [
                 {key: row.get(key) for key in ("name", "provider", "url", "area_genre")}
                 for row in self.new_places(listed, skip, limit=3)
@@ -284,6 +410,7 @@ class OtherSources:
             catalog = self._catalogs[name]
             try:
                 match = confirmed_match(place, rows, catalog, locale, identity_limit=1, missing_geo_only=True)
+                self.operation(name, "identity", "ok" if match else "unverified")
                 if not match:
                     continue
                 source = {**match, "provider": name}
@@ -293,10 +420,12 @@ class OtherSources:
                     source.pop("courses", None)
                 elif not source.get("courses") and callable(getattr(catalog, "courses", None)):
                     source["courses"] = catalog.courses(source, locale)
+                    self.operation(name, "courses", "ok")
                     source["offer_checked_at"] = utc_now_iso()
             except Exception as error:
-                self.note(name, error)
-                if matches and matches[-1]["provider"] == name:
+                matched = bool(matches and matches[-1]["provider"] == name)
+                self.note(name, error, "courses" if matched else "identity")
+                if matched:
                     matches[-1]["read_failed"] = ["courses"]
         return matches + self._partner_pages(row, info, place, locale)
 
@@ -309,21 +438,26 @@ class OtherSources:
 
         def ask(name):
             try:
-                return self.partners[name].counterpart(place, self._market, locale)
+                answer = self.partners[name].counterpart(place, self._market, locale)
+                if answer and (identity_conflict(place, answer) or answer.get("market", self._market) != self._market):
+                    answer = None
+                self.operation(name, "counterpart", "ok" if answer else "unverified")
+                return answer
             except Exception as error:  # the card stands without it
-                self.note(name, error)
+                self.note(name, error, "counterpart")
                 return None
 
+        key = self._market, row.get("provider"), row.get("namespace"), row.get("id"), row["url"]
         with self._pages_lock:
-            lookup = self._pages.setdefault(row["url"], Lock())
+            lookup = self._pages.setdefault(key, Lock())
         with lookup:
-            known = self._pages.get((row["url"], "found"))
+            known = self._pages.get((key, "found"))
             if known is None:
                 with ThreadPoolExecutor(max_workers=len(self.partners)) as pool:
                     found = dict(zip(self.partners, pool.map(ask, self.partners)))
                 known = [{**{k: v for k, v in page.items() if v not in (None, "", [])}, "provider": name, "proven": True}
                          for name, page in found.items() if page]
-                self._pages[row["url"], "found"] = known
+                self._pages[key, "found"] = known
         return [dict(page) for page in known]
 
     def partner_days(self, pages, days, people, clock):
@@ -335,8 +469,9 @@ class OtherSources:
                     continue
                 try:
                     times = meal_window(read(page, day["date"], people, clock), clock)
+                    self.operation(page["provider"], "availability", "ok")
                 except Exception as error:  # the next partner may know
-                    self.note(page["provider"], error)
+                    self.note(page["provider"], error, "availability")
                     continue
                 if times:
                     return {**day, "times": times, "status": "available", "reason": None,
@@ -403,9 +538,11 @@ class Routed:
                 raise ValueError("This provider shows open days, not times")
             try:
                 found = getattr(other, name)(row, *args, **kwargs)
+                if self._sources:
+                    self._sources.operation(row["provider"], name, "ok")
             except Exception as error:
                 if self._sources:
-                    self._sources.note(row["provider"], error)
+                    self._sources.note(row["provider"], error, name)
                 if name == "menus" and _state(error) not in ("refused", "paused"):
                     failed = (args[1] if len(args) > 1 else {}).get("read_failed", ())
                     return {"_menus_deferred": False, "read_failed": [*failed, "menu"]}  # the rest stands

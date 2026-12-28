@@ -4,7 +4,7 @@ from dataclasses import replace
 from threading import Condition, Thread
 
 from tabetai.application.integration.combined import _state
-from tabetai.domain.venue import similar_name
+from tabetai.domain.venue import identity_conflict, names, similar_name
 from tabetai.ports.catalog import SearchQuery
 from tabetai.storage.food_index import japanese_form
 
@@ -32,8 +32,8 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
         asks.append(("tabelog", catalogs["tabelog"], replace(query, area=wider)))
 
     def sure_row(catalog, rows):
-        return any(similar_name(row.get("name"), text)
-                   for row in rows for text in (name, query.keyword))
+        return any(similar_name(label, text) for row in rows for label in names(row)
+                   for text in (name, query.keyword))
 
     def candidate_rows(catalog, rows):
         # A translated list name only its own page can prove. Start reading
@@ -48,17 +48,24 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
         return rows[:POSSIBLE]
 
     answers = [None] * len(asks)
-    proofs = {}  # url -> proven original name, read early in parallel
+    proofs = {}  # (provider, url) -> proven original name, read early in parallel
     proving = set()  # urls already being read (area and wider lists overlap)
     changed = Condition()
     started = time.monotonic()
 
-    def prove(catalog, row):
+    def key_for(provider, row):
+        return provider, row["url"]
+
+    def prove(provider, catalog, row):
         try:
             evidence = catalog.identity(row, locale) or {}
         except Exception:
             return
-        for key in ("venue_alias", "name_ja", "name"):
+        if (identity_conflict(row, evidence) or evidence.get("market", market) != market
+                or evidence.get("provider", provider) != provider
+                or (row.get("id") and evidence.get("id") and str(row["id"]) != str(evidence["id"]))):
+            return
+        for key in ("venue_alias", "name_ja", "name_ko", "name_zh", "name_en", "name_fr", "name_th", "name"):
             # similar_name cannot compare AFURI with AFURI 恵比寿 (one side has
             # Japanese, the other does not); a page whose name carries the
             # whole name the user gave still proves it.
@@ -67,23 +74,26 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
                     or (len(text or "") >= 3 and text.casefold() in evidence[key].casefold())
                     for text in (name, query.keyword)):
                 with changed:
-                    proofs[row["url"]] = evidence[key]
+                    proofs[key_for(provider, row)] = (key, evidence[key])
                     changed.notify_all()
                 return
 
     def ask(index, job):
-        _, catalog, wanted = job
+        provider, catalog, wanted = job
         try:
-            answer = catalog.search(wanted), "ok"
+            rows = list(catalog.search(wanted))
+            if any(r.get("market", market) != market or r.get("provider", provider) != provider for r in rows):
+                raise ValueError("Listing scope mismatch")
+            answer = rows, "ok"
         except (OSError, RuntimeError, ValueError) as error:
             state = _state(error)
             answer = [], "needs_area" if state == "no_area" and not area else state
         for row in candidate_rows(catalog, answer[0]):
             with changed:
-                if row["url"] in proving:
+                if key_for(provider, row) in proving:
                     continue
-                proving.add(row["url"])
-            Thread(target=prove, args=(catalog, row), daemon=True).start()
+                proving.add(key_for(provider, row))
+            Thread(target=prove, args=(provider, catalog, row), daemon=True).start()
         with changed:
             answers[index] = answer
             changed.notify_all()
@@ -124,10 +134,10 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
             sources[provider] = state
         shown = 0
         for row in rows:
-            if row["url"] in seen:
+            if key_for(provider, row) in seen:
                 continue
-            seen.add(row["url"])
-            sure = any(similar_name(row.get("name"), text) for text in (name, query.keyword))
+            seen.add(key_for(provider, row))
+            sure = sure_row(catalog, [row])
             # Some sites answer an unknown word with unrelated places. Others match it but print a translated name.
             if not sure and not getattr(catalog, "search_matches_names", False):
                 continue
@@ -153,12 +163,13 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
             # gets the full late budget; otherwise it is only a bonus page.
             grace = LATE_S + 0.5 if not places else PROVEN_S + 1.0
             changed.wait_for(
-                lambda: any(place["url"] in proofs for place, _ in candidates),
+                lambda: any(key_for(place["provider"], place) in proofs for place, _ in candidates),
                 timeout=max(0.01, started + grace - time.monotonic()))
         for place, _catalog in list(candidates):
-            proven_name = proofs.get(place["url"])
+            proven_name = proofs.get(key_for(place["provider"], place))
             if proven_name:
-                place["name_ja"] = proven_name
+                key, label = proven_name
+                place[key if key.startswith("name_") else "venue_alias"] = label
                 possible.remove(place)
                 places.append(place)
     result = {"name": name, "area": area, "found": bool(places), "places": places,

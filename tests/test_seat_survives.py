@@ -51,7 +51,7 @@ class TabelogTest(TestCase):
 
 class ChoiceTest(TestCase):
     def choice(self, form):
-        result = {"seats": {"state": "exact_available"}, "form_url": "https://example.com/", "read_failed": ["form"]}
+        result = {"seats": {"state": "exact_available", "checked_at": "2027-01-01T00:00:00Z"}, "form_url": "https://example.com/", "read_failed": ["form"]}
         return _choice("tabelog", result, {"form": form}, Namespace(time="19:00", people=2))
 
     def test_login_is_required_only_without_a_guest_way(self):

@@ -72,10 +72,15 @@ class Model(unittest.TestCase):
                 return [{"name":"Demo","url":"https://example.invalid/1"}], 2
 
         query = SearchQuery(area="Ginza", market="JP")
-        service = OtherSources({}, query, page_gap=0)
-        service._read("demo", Catalog(), query)
-        print("page 2 timeout reported as", service.report().get("demo"))
-        self.assertEqual(len(service._rows["demo"]), 1)
+        service = OtherSources({"demo": Catalog()}, query, page_gap=0)
+        self.assertTrue(service.wait_pages(1))
+        report = service.freeze()
+        slot = report["slots"]["demo"]
+        print("page 2 timeout reported as", slot["state"])
+        self.assertEqual(slot["state"], "partial")
+        self.assertEqual([p["state"] for p in slot["pages"]], ["ok", "failed"])
+        self.assertEqual((report["current"], report["usable"]), (0, 1))
+        self.assertEqual(slot["pages"][0]["added"], 1)
 
     def test_late_unique_and_hard_filter(self):
         rows=[("A",str(i),True) for i in range(5)]

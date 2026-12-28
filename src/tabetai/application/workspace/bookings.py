@@ -105,6 +105,8 @@ def _find_booking(items, args):
     booking_number, name = getattr(args, "booking_number", None), getattr(args, "name", None)
     if wanted:
         pos = _by_id(items, wanted)
+        if index is not None or (booking_number and number(items[pos].get("booking_number")) != number(booking_number)):
+            raise ValueError("conflicting booking selectors; nothing changed")
     elif index:
         if not 1 <= index <= len(items):
             raise ValueError(f"no booking at index {index} (have {len(items)})")
@@ -128,7 +130,10 @@ def _find_booking(items, args):
 
 
 def _by_id(items, wanted):
-    pos = next((i for i, x in enumerate(items) if x["record_id"] == wanted), None)
+    matches = [i for i, x in enumerate(items) if x["record_id"] == wanted]
+    if len(matches) > 1:
+        raise ValueError("duplicate record id; nothing changed")
+    pos = matches[0] if matches else None
     if pos is None:
         raise ValueError(f"no booking with id {wanted}; nothing changed")
     return pos
@@ -168,6 +173,9 @@ def _run(args, path, today, owner):
         if getattr(args, "booking_json", None):
             with open(args.booking_json, encoding="utf-8") as f:
                 source = json.load(f)
+        receipt_url = getattr(args, "url", None) or source.get("url")
+        if owner and receipt_url and source.get("provider") and owner(receipt_url) not in (None, source["provider"]):
+            raise ValueError("receipt provider conflicts with its URL; nothing changed")
         if owner and not source.get("provider"):
             source["provider"] = owner(getattr(args, "url", None) or source.get("url"))
         new = given({**source, **_options(args, "name", "url", "date", "time", "people", "booking_number", "status")})
@@ -259,6 +267,12 @@ def _run(args, path, today, owner):
         if getattr(args, "booking_json", None):
             with open(args.booking_json, encoding="utf-8") as f:
                 source = json.load(f)
+            if source.get("record_id") and source["record_id"] != old["record_id"]:
+                raise ValueError("receipt targets a different record; nothing changed")
+            if source.get("version") is not None and source["version"] != old["version"]:
+                raise ValueError("receipt refers to a stale record; nothing changed")
+            if owner and source.get("url") and source.get("provider") and owner(source["url"]) not in (None, source["provider"]):
+                raise ValueError("receipt provider conflicts with its URL; nothing changed")
             if source.get("url") and not source.get("provider"):  # the old platform does not hold the new booking
                 source = {"provider_id": None, **source, "provider": owner(source["url"]) if owner else None}
             if "provider" in source and source["provider"] != old["provider"]:

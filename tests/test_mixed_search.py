@@ -173,6 +173,15 @@ class FifthProviderTest(Search):
             found = self.search(self.WEAK, Seller("fifth", *self.GOOD), scales=scales)
             self.assertEqual(found[0]["provider"], "fifth", scales)
 
+    def test_delayed_unique_winner_after_five_primary_results(self):
+        gate = Event()
+        timer = Timer(.15, gate.set)
+        self.addCleanup(timer.cancel)
+        timer.start()
+        found = self.search(self.WEAK, Seller("late", *self.GOOD, gate=gate),
+                            scales={"tabelog": (3.4, 4.1), "late": (3.0, 4.8)})
+        self.assertEqual((len(found), found[0]["provider"]), (5, "late"))
+
     def test_it_gets_no_place_that_it_does_not_earn(self):
         poor = [{"rating": 2.0, "reviews": 900, "budget_lunch": "JPY 90,000", "budget_lunch_low": 90000}] * 8
         found = self.search(self.STRONG, Seller("fifth", *poor), scales={"tabelog": (3.4, 4.1), "fifth": (3.0, 4.8)})

@@ -241,6 +241,8 @@ def discover(run: Run):
         on_primary=start_details if combined and lookup else None,
         instead=instead if ranks_ten or chosen else None,
     )
+    if others:
+        others.primary_result(primary_name, page_history, regional, plan.page_limit)
     known = {r["url"]: r for r in pool_all}
     for diet, search in diet_searches:
         try:
@@ -516,6 +518,7 @@ def discover(run: Run):
         guess = not combined and not selector and plan.shortlist and ayce_mode == "any"
         others.arrived(SHORT_LIST_S, meanwhile=start_certain if guess else None)
         others.dish_arrived(DISH_LIST_S)
+        others.freeze()
         lists_at_choice.update(others.report())
         places, extra, prices = gathered()
         if not extra:
@@ -804,6 +807,7 @@ def discover(run: Run):
     }
     if lists_at_choice:
         summary["discovery"]["lists_at_choice"] = lists_at_choice
+        summary["discovery"]["coverage"] = others.freeze()
     if callable(getattr(catalog, "discovery_filters", None)):
         summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
 

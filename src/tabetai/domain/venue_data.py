@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from tabetai.domain.values import restaurant_photos
-from tabetai.domain.venue import related_names, same_fact, same_place
+from tabetai.domain.venue import identity_conflict, related_names, same_fact, same_place
 
 CONTACT = ("tabelog", "ikyu", "hotpepper", "tablecheck")
 BUDGET = ("tabelog", "tablecheck", "ikyu")
@@ -67,6 +67,18 @@ def _item(row, keys):
     return result
 
 
+def deadline_state(value, as_of):
+    """Only explicit instants can establish whether a cancellation deadline passed."""
+    try:
+        until = datetime.fromisoformat(value.removesuffix(" JST") + ("+09:00" if value.endswith(" JST") else ""))
+        now = datetime.fromisoformat(as_of)
+        if until.tzinfo and now.tzinfo:
+            return "open" if until > now else "elapsed"
+    except (AttributeError, TypeError, ValueError):
+        pass
+    return "unknown"
+
+
 def seats(check, *, date, people, time, as_of):
     """Normalize one dated observation. A missing or stale observation proves nothing."""
     result = _fields(dict(date=date, people=people, state="not_checked"), ("date", "people", "state"))
@@ -75,7 +87,10 @@ def seats(check, *, date, people, time, as_of):
     if check.get("date") != date or check.get("people") != people:
         return result
     try:
-        age = (datetime.fromisoformat(as_of) - datetime.fromisoformat(check["checked_at"])).total_seconds()
+        now, observed = datetime.fromisoformat(as_of), datetime.fromisoformat(check["checked_at"])
+        if not now.tzinfo or not observed.tzinfo:
+            return result
+        age = (now - observed).total_seconds()
     except (KeyError, ValueError, TypeError):
         return result
     if not 0 <= age <= 90:
@@ -126,7 +141,7 @@ def _offer(row):
             "guest_booking",
             "login_required",
             "requires_card",
-            "free_cancellation_deadline",
+            "free_cancellation_deadline", "deadline_state",
         ),
     )
     if rules:
@@ -150,6 +165,8 @@ def combine(main, others):
     sources, facts, conflicts, offers, evidence, ratings = {}, {}, [], [], {}, {}
     for row in sorted(others, key=lambda r: _priority(r, CONTACT)):
         if any(r["provider"] == row["provider"] for r in rows):
+            continue
+        if identity_conflict(main, row):
             continue
         if (row.get("proven") or same_place(main, row) is True) and all(same_place(other, row) is not False for other in rows[1:]):
             rows.append(row)

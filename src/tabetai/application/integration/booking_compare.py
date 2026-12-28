@@ -168,6 +168,8 @@ def _choice(name, result, checked, args):
     """What differs between platforms for the same seat, or None when this one cannot take it."""
     time, state = getattr(args, "time", None), result["seats"]["state"]
     request = "send_request" in (result.get("to_confirm") or ())
+    if not result["seats"].get("checked_at"):
+        return None
     if not request and state not in (("exact_available",) if time else ("day_available", "exact_available")):
         return None
     form = checked.get("form") or {}
@@ -178,7 +180,7 @@ def _choice(name, result, checked, args):
         "login_required": False if form.get("guest_booking_supported") else form.get("login_required"),
         "points": points(name, args.people, time),
         **({"course_required": True} if result.get("course_required") else {}),
-        **({"free_until": form["free_cancellation_deadline"]} if form.get("free_cancellation_deadline") else {}),
+        **({"free_until": form["free_cancellation_deadline"]} if result.get("deadline_state") == "open" else {}),
     }
 
 
@@ -331,6 +333,11 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
                 result.update({"telephone": phone} if phone else {"telephone_url": page} if page else {})
             observed = source["seat_observation"]
             result["seats"] = observed
+            result["deadline_state"] = source["rules"].get("deadline_state", "unknown")
+            if "checked_at" not in observed:
+                result.update(plans=[], form_url=None, reserve_limits=[], to_confirm=[], raw_plan_count=0)
+                for key in ("calendar_mark", "calendar_mark_meaning", "open_until", "course_required"):
+                    result.pop(key, None)
             if observed["state"] in ("not_checked", "failed", "unsupported"):
                 result.update(
                     slots=[], slot_available=None, date_available=None, availability_status=observed["state"]

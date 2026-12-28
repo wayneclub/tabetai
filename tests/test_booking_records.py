@@ -123,6 +123,14 @@ class ReplayTest(Records):
 
 
 class SelectionTest(Records):
+    def test_receipt_cannot_override_the_selected_record_or_version(self):
+        row = self.add()["added"]
+        before = self.path.read_bytes()
+        for source in ({"record_id":"other"}, {"version":row["version"] + 1}):
+            with self.assertRaises(ValueError):
+                self.run_cmd("update", {**source, "status":"cancelled"}, id=row["record_id"])
+            self.assertEqual(self.path.read_bytes(), before)
+
     def test_an_id_selects_one_record_and_leaves_the_others_alone(self):
         self.add()
         second = self.add(booking_number="78")["added"]

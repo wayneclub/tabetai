@@ -34,6 +34,8 @@ def _handoff(argv):
         from tabetai.application.search.dish import require_cuisine, settle
         # A background run could not report these.
         market, _ = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"), command=argv[0])
+        if _value(argv, "--provider") and _value(argv, "--also"):
+            raise ValueError("Choose one --provider or use --also all without --provider")
         if _value(argv, "--date") or "--now" in argv:
             from tabetai.commands.arguments import parse_args
             parse_args(argv)
@@ -123,6 +125,8 @@ def warm(argv):
     if any(_value(argv, flag) for flag in ("--date", "--vacancy-date", "--utc-offset")) or "--now" in argv:
         return None
     beside = _value(argv, "--also") if argv[0] == "recommend" else None
+    if beside and _value(argv, "--provider"):
+        return None
     provider = _value(argv, "--provider") or main
     url = _value(argv, "--url") if not provider else None
     if url and not provider:
