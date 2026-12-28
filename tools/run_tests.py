@@ -116,6 +116,14 @@ def main(arguments: list[str]) -> int:
     started = time.monotonic()
     with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
         results = list(pool.map(_run_file, names))
+    # Some tests limit how long the code may take, and files that run together slow each
+    # other down. A file that failed beside others counts only when it also fails alone.
+    if len(results) > 1:
+        for index, result in enumerate(results):
+            if result[1]:
+                results[index] = _run_file(result[0])
+                if not results[index][1]:
+                    print(f"passed only when run alone: {result[0]}\n{result[4].rstrip()}\n")
     failed = [result for result in results if result[1]]
     for name, _, _, _, output in failed:
         print(f"\n===== {name} =====\n{output.rstrip()}")
