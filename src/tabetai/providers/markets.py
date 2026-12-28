@@ -25,7 +25,7 @@ _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
        for market in ("GB", "AU", "FR", "HK", "SG", "TH")},
     "JP": {
-        "discover": Route(_JAPAN + ("tripadvisor",)),
+        "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),

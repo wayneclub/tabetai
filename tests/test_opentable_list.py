@@ -47,6 +47,24 @@ class ListingTest(TestCase):
         rows, terms = listing("sushi", area="銀座", market="JP")
         self.assertEqual((rows, terms), ([], [("寿司", "www.opentable.jp")]))
 
+    def test_another_cuisine_nearby_does_not_replace_the_asked_one_in_japan(self):
+        with patch.object(opentable, "_within", side_effect=lambda rows, *_: rows):
+            for asked, cuisine, kept in (("izakaya", "日本料理", 0), ("kaiseki", "日本料理", 1), ("italian", "イタリア料理", 1)):
+                self.assertEqual(len(listing(asked, listed(1001, cuisine), listed(1002, "ステーキ"), area="銀座", market="JP")[0]), kept, asked)
+
+    def test_places_far_from_a_japanese_district_are_left_out(self):
+        def at(number, lat, count=5):
+            shop = listed(number, "寿司")
+            shop["statistics"]["reviews"]["allTimeTextReviewCount"] = count
+            return {**shop, "coordinates": {"latitude": lat, "longitude": 139.764}}
+        shops = [at(1001, 35.672), at(1002, 35.70), at(1003, 35.90), at(1004, 35.672, 0)]
+        with patch.object(opentable.OpenTableCatalog, "_listing_payload",
+                          return_value={"data": {"restaurantSearchV2": {"searchResults": {"restaurants": shops}}}}):
+            catalog, query = opentable.create_catalog(), SearchQuery(area="銀座", genre="sushi")
+            self.assertEqual([(r["id"], r["rating"]) for r in catalog.listing(query)], [("1001", 4.6)])
+            self.assertEqual([(r["id"], r["rating"]) for r in catalog.search(query)], [("1001", 4.6), ("1002", 4.6), ("1004", None)])
+            self.assertEqual([r["id"] for r in catalog.listing(SearchQuery(area="東京", genre="sushi"))], ["1001", "1002"])
+
     def test_the_shortlist_reads_the_page_photos_and_reviews(self):
         catalog, seen = opentable.create_catalog(), []
         row = {"name": "Sample Grill", "url": "https://www.opentable.com/restaurant/profile/1001", "photo_urls": ["https://p.example/list"]}

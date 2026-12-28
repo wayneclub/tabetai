@@ -526,7 +526,8 @@ class OtherSources:
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""
         def one(day):
             for page in pages if not day.get("times") else ():
-                read = getattr(self.partners.get(page.get("provider")), "seats", None)
+                name = page.get("provider")
+                read = getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
                 if not (read and page.get("proven")):
                     continue
                 try:

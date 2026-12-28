@@ -9,7 +9,7 @@ places require clarification before provider calls. A user's language, location 
 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
-| JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
+| JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
 | GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
@@ -17,8 +17,9 @@ places require clarification before provider calls. A user's language, location 
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
-on its own scale, and a place on both lists stays one Google row. In Japan `recommend --provider opentable` works the same
-way, but OpenTable is not in the default route there.
+on its own scale, and a place on both lists stays one Google row. In Japan it joins the same way, but
+only with places inside the asked district (1.2 km) or city (10 km), because its short lists reach other cities. A place
+without a review there is left out.
 
 Yelp's GraphQL listing brings places that Google and OpenTable did not name. They are ranked by Yelp's own rating
 on its own scale, and a place already on the Google list stays one Google row. In the United States Yelp joins

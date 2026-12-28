@@ -318,6 +318,17 @@ class PartnerPagesTest(TestCase):
         self.assertEqual(found([], []), days[0])
 
 
+class OwnSeatsTest(TestCase):
+    def test_a_row_of_a_listed_platform_gets_the_seats_of_its_own_page(self):
+        asked = []
+        shop = SimpleNamespace(listing=lambda _: [], seats=lambda page, *rest: asked.append((page["url"], *rest)) or ["19:00"])
+        others = OtherSources({"opentable": shop}, SearchQuery(area="銀座"))
+        day, = others.partner_days([{"provider": "opentable", "url": "https://p.example/1", "proven": True}],
+                                   [{"date": "2027-01-12", "times": []}], 2, "19:00")
+        self.assertEqual((day["times"], day["provider"]), (["19:00"], "opentable"))
+        self.assertEqual(asked, [("https://p.example/1", "2027-01-12", 2, "19:00")])
+
+
 class GoogleBookingTest(TestCase):
     def test_a_place_carries_its_booking_pages(self):
         place = {"name": "Sample Grill", "place_id": "x", "url": "u", "rating": 4, "reviews": 1, "address": None, "telephone": None,

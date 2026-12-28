@@ -530,6 +530,7 @@ class KeepAliveTest(TestCase):
             keepalive.Cooldown("tablecheck").start()
             keepalive.Cooldown("ikyu").refuse()
             keepalive.Cooldown("omakase").refuse()
+            keepalive.Cooldown("opentable").refuse()
             keepalive.warm_sellers("tabelog", pool)
             self.assertEqual((opened, dns), ([], []))
             keepalive.Cooldown("hotpepper")._refused.unlink()

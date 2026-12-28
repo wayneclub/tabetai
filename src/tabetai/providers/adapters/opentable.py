@@ -17,7 +17,8 @@ from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import google_places
-from tabetai.providers.geography.places import area_point
+from tabetai.providers.geography.places import area_point, exact_point
+from tabetai.providers.geography.tabelog_areas import area_path
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.errors import status_error
@@ -139,6 +140,9 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 _SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
 _SAME_BLOCK_M = 300
 _NEARBY_M = 50_000  # the endpoint also names restaurants of other cities
+# In Japan it fills a short list with places far away: Yokohama for 恵比寿. (a district, a city)
+_BESIDE_M = 1_200, 10_000  # next to platforms that do keep to the area
+_ALONE_M = 5_000, 15_000  # asked for by name, where so few book that a short ride still helps
 
 
 def _area_center(area: str | None, market: str = "JP", locate=google_places.search) -> dict:
@@ -623,6 +627,7 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
         lat, lng = coords.get("latitude"), coords.get("longitude")
         reviews = ((item.get("statistics") or {}).get("reviews") or {}) if isinstance(item.get("statistics"), dict) else {}
         rating = (((reviews.get("ratings") or {}).get("overall") or {}) if isinstance(reviews, dict) else {}).get("rating")
+        count = reviews.get("allTimeTextReviewCount") if isinstance(reviews, dict) else None
         price_band = item.get("priceBand")
         band_name = price_band.get("name") if isinstance(price_band, dict) else price_band
         band_name = band_name if isinstance(band_name, str) else None
@@ -643,8 +648,8 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
             "address": _listing_address(item.get("address")),
             "cuisine": cuisine.get("name"),
             "dining_style": item.get("diningStyle"),
-            "rating": rating,
-            "reviews": reviews.get("allTimeTextReviewCount") if isinstance(reviews, dict) else None,
+            "rating": rating if count else None,  # it also gives 5 or 0 to places without a review
+            "reviews": count,
             "price_text": price_text(band_name),
             "budget_min": budget_min,
             "budget_max": budget_max,
@@ -684,6 +689,15 @@ def _listing_awards(awards) -> list[dict]:
         if isinstance(award, dict) and award.get("name"):
             found.append({"name": award["name"], "year": award.get("year")})
     return found
+
+
+def _within(rows: list[dict], query: SearchQuery, reach: tuple[int, int]) -> list[dict]:
+    center, district = _area_center(query.area), (area_path(query.area) or "").count("/") >= 2
+    far = reach[0 if district or exact_point(query.area) else 1]
+    return [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= far]
+
+
+_JAPANESE_COURSES = {"kaiseki", "kappo", "kyoto_cuisine", "obanzai"}  # filed under 日本料理 there
 
 
 def _food_word(query: SearchQuery) -> str:
@@ -949,6 +963,8 @@ class OpenTableCatalog(VenueCatalog):
                 break
         if query.market != "JP":
             rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
+        elif not query.keyword:
+            rows = _within(rows, query, _ALONE_M)
         for row in rows:
             row["area_genre"] = " / ".join(filter(None, (row["area"] or query.area, row["cuisine"])))
         if query.genre and not query.keyword:
@@ -958,8 +974,8 @@ class OpenTableCatalog(VenueCatalog):
                      or kind in CUISINES and cuisine_id(label) == kind]
             for row in named:
                 row["word_listed"] = True
-            if query.market == "JP" and named:  # the US site files a sushi bar under "Japanese", this one does not
-                rows = named
+            if query.market == "JP" and kind in CUISINES:  # the US site files a sushi bar under "Japanese", this one does not
+                rows = named = named or [row for row in rows if kind in _JAPANESE_COURSES and cuisine_id(row["cuisine"]) == "washoku"]
             for row in named or rows:  # no label says "brunch", and then the list is all there is
                 row["genre_listed"] = True
         return rows
@@ -999,6 +1015,9 @@ class OpenTableCatalog(VenueCatalog):
             rows = self._listings(query, center)
             if rows is None:
                 raise OSError("OpenTable listing unavailable")
+            if query.market == "JP":
+                # Without a review it says nothing that the other platforms lack, and would take a rated place's turn.
+                rows = [row for row in _within(rows, query, _BESIDE_M) if row["reviews"]]
             return [dict(r, neighborhood=r.get("area"), price_band=r.get("price_text"),
                          area_genre=r.get("area_genre") or " / ".join(filter(None, (
                              r.get("area") or query.area, r.get("cuisine")))))

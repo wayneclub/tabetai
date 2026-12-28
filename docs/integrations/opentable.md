@@ -35,8 +35,8 @@ Checked over plain HTTP on 2026-12-28:
 | Restaurant page by number on `opentable.com` and `opentable.jp` | Works: rating, review count, price band, phone, and the published menus. `__INITIAL_STATE__.restaurantProfile.menus.menuData` holds every menu book, section, item, description, price and variation. `menuInfo.url` is kept when the restaurant only publishes an outside menu |
 | Seats (`RestaurantsAvailability`) | 403 on the US and Japanese sites. `www.opentable.com.tw` answers for restaurants of both, times near the hour |
 
-So OpenTable joins a lookup by name in the US and recommendations there, ranked by its own rating. In Japan it recommends
-when it is named with `--provider opentable`. Search listings
+So OpenTable joins a lookup by name in the US and recommendations there, ranked by its own rating. In Japan it is a second
+list beside Tabelog, and `--provider opentable` searches it alone, up to 5 km from a district. Search listings
 carry a rating, price band, cuisine, address, photos and seating flags, and `--sort`, `--counter`, `--private-room` and budget
 filters use those fields. The restaurant page keeps every published menu item, including lunch, dinner, drinks and priced
 variations such as glass or bottle. Cards show the seats that answer. To check again or book, a US place goes through the same `opentable-match` and `opentable-offer` seam after the pick.

@@ -41,6 +41,16 @@ class InlineMediaTest(unittest.TestCase):
             fetch.assert_called_once_with(url)
             self.assertIn('src="data:image/png;base64,', card.read_text())
 
+    def test_photos_of_places_not_chosen_never_use_up_the_room_of_a_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            summary, _, _ = self.make_summary(root, ["https://tblg.k-img.com/chosen.png"])
+            fetch = Mock(return_value=PNG)
+            with media.ImageStore(root / "_media", fetch_image=fetch) as store:
+                store.prefetch([f"https://tblg.k-img.com/{n}.png" for n in range(media.MAX_IMAGES + 5)])
+                result = media.embed_images(summary, fetch_image=fetch, store=store)
+            self.assertEqual((result["failed_images"], fetch.call_count), (0, media.MAX_IMAGES + 1))
+
     def make_summary(self, root, urls):
         card = root / "recommend-card-1.html"
         card.write_text("".join(f'<a href="{u}"><img src="{u}" onerror="bad()"></a>' for u in urls))

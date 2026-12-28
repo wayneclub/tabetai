@@ -74,14 +74,15 @@ class ImageStore:
         except (OSError, ValueError):
             return None
 
-    def prefetch(self, urls):
+    def prefetch(self, urls, *, chosen=False):
+        """Start downloads. Guesses share a limit, which never holds back the pictures of `chosen` cards."""
         with self._lock:
             for url in urls:
-                if url not in self._futures and len(self._futures) < MAX_IMAGES:
+                if url not in self._futures and (chosen or len(self._futures) < MAX_IMAGES):
                     self._futures[url] = self._executor.submit(self._load, url)
 
     def load(self, url):
-        self.prefetch([url])
+        self.prefetch([url], chosen=True)
         with self._lock:
             future = self._futures.get(url)
         return future.result() if future is not None else None
@@ -159,7 +160,7 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
     store = store or ImageStore(root / "_media", fetch_image=fetch_image)
     assets, raw_bytes = {}, 0
     try:
-        store.prefetch(requested)
+        store.prefetch(requested, chosen=True)
         for url in requested:
             data = store.load(url)
             if data is None:

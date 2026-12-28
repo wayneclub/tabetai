@@ -9,7 +9,7 @@ class Markets(TestCase):
     def test_japan_keeps_its_platforms(self):
         for task in ("name", "discover", "compare"):
             self.assertEqual(route("JP", task).direct, ("tabelog", "tablecheck", "ikyu", "hotpepper", "omakase")
-                             + (("tripadvisor",) if task == "discover" else ()))
+                             + (("opentable", "tripadvisor") if task == "discover" else ()))
             self.assertEqual(route("JP", task).host, ())
         self.assertEqual(route("JP", "after_pick").host, ("opentable",))
 
