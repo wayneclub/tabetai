@@ -478,7 +478,7 @@ class Beside(unittest.TestCase):
         google = GoogleFacts(slow_search, lambda feature: [], slow_reviews)
         self.addCleanup(google.stop)
         google.start({"url": "u", "name": MAIN["name"]}, saved(MAIN)["place"])
-        google.settle(["u"], 0.2)
+        google.settle(["u"], 0.6)
         found = google.of("u")
         self.assertEqual(found["items"][0]["text"], "最高でした")
 

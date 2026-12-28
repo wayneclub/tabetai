@@ -403,7 +403,8 @@ class UnionAggregation(unittest.TestCase):
 
         def reader(feature, country=None):
             calls.append(feature)
-            return {"union": {"calls": 9, "unique": 1,
+            return {"histogram": {"5": 1, "4": 0, "3": 0, "2": 0, "1": 0},
+                    "union": {"calls": 9, "unique": 1,
                               "variants": [{"sort": "relevant", "language": "en", "new": 5}]},
                     "items": [{"rating": 5, "published_at": "2026-12-01T00:00:00+00:00",
                                "original_text": "架空の店の感想で十分な長さがある文章です。"}]}
