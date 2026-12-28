@@ -66,6 +66,7 @@ class OpenTableTest(TestCase):
         provider = registry.resolve(url="https://www.opentable.jp/r/sample-ginza")
         self.assertEqual(provider.name, "opentable")
         self.assertEqual(registry.resolve(url="https://www.opentable.com/r/sample-ginza").name, "opentable")
+        self.assertEqual(registry.resolve(url="https://www.opentable.com.tw/r/sample-taipei").name, "opentable")
         self.assertTrue(provider.supports("search"))
         self.assertTrue(provider.supports("detail"))
         self.assertTrue(provider.supports("booking-check"))
@@ -89,6 +90,11 @@ class OpenTableTest(TestCase):
         self.assertEqual(rows[0]["id"], "53258")
         self.assertEqual(rows[0]["name"], "見本亭 銀座")
         self.assertEqual(rows[0]["area"], "銀座")
+        sent_headers = fake_session.fetch_text.call_args.kwargs["headers"]
+        self.assertEqual(sent_headers["x-csrf-token"], "")
+        self.assertEqual(sent_headers["ot-page-group"], "seo-landing")
+        self.assertEqual(sent_headers["ot-page-type"], "location-landing")
+        self.assertEqual(sent_headers["x-query-timeout"], "1500")
 
     def test_an_unknown_area_is_an_error_and_not_tokyo(self):
         with patch.object(opentable.browser_http, "get_session") as session:

@@ -130,7 +130,14 @@ PROFILES = (
     Profile(
         "opentable",
         "OpenTable",
-        frozenset({"www.opentable.jp", "opentable.jp", "www.opentable.com", "opentable.com"}),
+        frozenset({
+            "www.opentable.jp",
+            "opentable.jp",
+            "www.opentable.com",
+            "opentable.com",
+            "www.opentable.com.tw",
+            "opentable.com.tw",
+        }),
         commands=VENUE_COMMANDS,
         booking_module="opentable",
         joins=False,

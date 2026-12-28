@@ -136,20 +136,21 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
   candidate signals, `providers/google_places.py` reads `/maps/_/MapsWizUi/data/batchexecute?rpcids=qv9Egd`
   (single-call, no cookies, no `sig`, no pagination loop) and `/maps/preview/place` with an expanded `pb`
   (rating `histogram` and `topics`). Reviewers' names, avatars, profile links and account IDs are never kept.
-- Signed-out `qv9Egd` caps at 5 reviews with no page token, but the relevant/highest/lowest subsets
-  change with the request language while newest does not (measured 2026-12-27). For one chosen place,
-  `reviews_union` unions the four local-language sorts with `relevant` in extra languages chosen by
-  the place's country (`union_langs`: likely review languages first, then product languages; the first
-  two also run highest/lowest), target 40 unique, cap 12 calls, about a second.
-  `google-reviews --union --feature <id> --country JP` returns counts
-  only: recency buckets, usable-within-6-months, dish mentions and aspect averages. The sample is
-  extreme sorts and language subsets, so it never yields a mean rating; distribution is histogram-only.
-  Candidate ranking stays one call per place.
-- When the union's usable-within-6-months count is under 10, the browser keeps the Google session
-  and hands one JSON envelope to `google-reviews --envelope-stdin`, validated and aggregated in memory by
-  `domain/google_reviews.py` (target 20, cap 30, raw text and hashes never stored, cookies/tokens dropped).
-  In-page JS fetch, cookie handoff and connector POST to Maps internals are not used.
-- The cards wait at most 2 s for it. A 401, 403 or 429 pauses all Google lookups.
+- Signed-out `qv9Egd` caps at 5 reviews with no page token. Candidate ranking stays on that one call.
+  For one chosen place, `reviews_newest` reads Google Search's `GetLocalBoqProxy` feed, which pages
+  newest reviews without sign-in or cookies (measured 2026-12-27: 30 reviews in one request, then a
+  continuation token). The token stays in memory for the next page and is never stored or returned.
+  Target 30 newest, cap 2 pages. `google-reviews --newest --feature <id>` returns counts only:
+  recency buckets, usable-within-6-months, dish mentions and aspect averages. The newest sample
+  never yields a mean rating; distribution is histogram-only.
+- If that feed is empty, `reviews_union` still unions the four local-language sorts with `relevant`
+  in extra languages chosen by the place's country (`union_langs`), target 40 unique, cap 12 calls.
+  `google-reviews --union --feature <id> --country JP` is that fallback. The union sample is extreme
+  sorts and language subsets, so it never yields a mean rating either.
+- The signed-in browser envelope (`google-reviews --envelope-stdin`) remains available when a host
+  can hand one JSON page over. Muse's built-in browser cannot keep a Google session, so recommendation
+  uses the signed-out HTTP pages. Raw text and hashes are never stored; cookies and tokens are dropped.
+- The cards wait at most 2 s for the place match, then at most 2 s for the review lines, which cannot start before that match. Newest pages for a chosen place start as soon as the card is selected and may wait up to 8 s more. A 401, 403 or 429 pauses all Google lookups.
 - These addresses are not a published API. Google may limit them, change them or object to
   automated reads. A changed answer gives no place, never a guess.
 

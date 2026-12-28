@@ -5,6 +5,7 @@ answer gives no place, never a guess. Field numbers are explained in
 docs/integrations/google-maps-favorites.md and docs/architecture/data-integration.md.
 """
 import gzip
+import html
 import json
 import re
 import urllib.request
@@ -32,6 +33,12 @@ REVIEW_SORTS = {"relevant": 1, "newest": 2, "highest": 3, "lowest": 4}
 # distribution comes from the histogram only.
 UNION_TARGET = 40
 UNION_MAX_CALLS = 12
+# Signed-out Maps `qv9Egd` stops at 5. Google Search's GetLocalBoqProxy feed
+# is outside that limited view: measured 2026-12-27, page size 30 returned
+# 30 newest reviews and a continuation token, with no cookies.
+NEWEST_TARGET = 30
+NEWEST_PAGE_SIZE = 30
+NEWEST_MAX_PAGES = 2
 UNION_EXTRA_LANGS = ("zh-TW", "en", "ko", "ja", "es")
 _GL_BY_LANG = {"ja": "jp", "zh-TW": "tw", "zh-CN": "cn", "en": "us", "ko": "kr",
                "es": "es", "th": "th", "vi": "vn", "fr": "fr", "de": "de",
@@ -196,6 +203,20 @@ def _iso_from_micros(value):
     return datetime.fromtimestamp(value / 1_000_000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _iso_from_millis(value):
+    if isinstance(value, str) and value.isdigit():
+        value = int(value)
+    if not isinstance(value, int) or value <= 0:
+        return None
+    seconds = value / 1000 if value > 10**11 else value / 1_000_000
+    return datetime.fromtimestamp(seconds, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _fetch_uncached(url, timeout=8):
+    """Review pages carry continuation tokens in the query; do not keep those URLs."""
+    return fetch_plain(url, timeout=timeout, cache=False)
+
+
 def _parse_histogram(raw):
     if not (isinstance(raw, list) and len(raw) == 5 and all(isinstance(n, int) and n >= 0 for n in raw)):
         return None
@@ -309,6 +330,94 @@ def _outside(link):
     if link.startswith("/url?"):
         link = parse_qs(urlsplit(link).query).get("q", [""])[0]
     return link if urlsplit(link).scheme in ("http", "https") else None
+
+
+def _boq_text(value):
+    if not isinstance(value, str):
+        return None
+    text = html.unescape(value).replace("\xa0", " ").strip()
+    return text or None
+
+
+def _parse_boq_review(record):
+    """Parse one GetLocalBoqProxy review. Reviewer identity slots are dropped."""
+    if not isinstance(record, list):
+        return None
+    rid, rating = _at(record, 5), _at(record, 1)
+    if not (isinstance(rid, str) and rid and isinstance(rating, int) and 1 <= rating <= 5):
+        return None
+    original = _boq_text(_at(record, 27)) or _boq_text(_at(record, 28))
+    translated_text = _boq_text(_at(record, 37)) if _at(record, 43) == 1 else None
+    text = translated_text or original
+    language = _at(record, 26) if isinstance(_at(record, 26), str) and _at(record, 26) else None
+    relative = _at(record, 2, 0) if isinstance(_at(record, 2, 0), str) else None
+    published = _iso_from_millis(_at(record, 2, 2))
+    photos = []
+    for photo in _at(record, 14) or []:
+        url = photo[0] if isinstance(photo, list) else photo
+        if (isinstance(url, str) and url.startswith("https://")
+                and "googleusercontent.com" in url and url not in photos):
+            photos.append(url)
+    out = {"review_id": rid, "rating": rating}
+    if text is not None:
+        out["text"] = text
+        out["translated"] = bool(translated_text)
+    if original is not None:
+        out["original_text"] = original
+    if language:
+        out["language"] = language
+    if published:
+        out["published_at"] = published
+    elif isinstance(relative, str) and relative.strip():
+        out["published_at"] = relative.strip()
+        out["published_at_relative"] = True
+    if isinstance(relative, str) and relative.strip():
+        out["relative_time"] = relative.strip()
+    if photos:
+        out["photos"] = photos
+    return out
+
+
+def _boq_payload(feature, sort, page_size, token):
+    args = [None] * 24
+    args[1] = REVIEW_SORTS[sort]
+    args[9] = page_size
+    args[11] = [feature]
+    args[16] = [1, 1, None, [[3], [4], [5], [6], [7]]]
+    args[19] = token or ""
+    args[23] = 0
+    request = [None] * 10
+    request[9] = args
+    return [None, request]
+
+
+def _read_boq(feature, *, lang, gl, sort, page_size, token, fetch):
+    cooldown = Cooldown("google_maps")
+    if cooldown.remaining():
+        raise status_error("", 429, "Google Maps is waiting after a recent request limit", None)
+    query = urlencode({
+        "hl": lang,
+        "gl": _gl_for(lang, gl),
+        "reqpld": json.dumps(_boq_payload(feature, sort, page_size, token), separators=(",", ":")),
+        "msc": "gwsrpc",
+        "opi": "89978449",
+    })
+    url = f"{_HOST}/httpservice/web/PrivateLocalSearchUiDataService/GetLocalBoqProxy?{query}"
+    try:
+        text = fetch(url, timeout=12)
+    except Exception as error:
+        if (status := refusal(error)[0]):
+            cooldown.start(refusal(error)[1] if status == 429 else None)
+        raise
+    if not isinstance(text, str) or not text.startswith(")]}'"):
+        raise ValueError("Google Maps answered in an unknown form")
+    data = json.loads(text[4:])
+    node = _at(data, 1, 10)
+    items = _at(node, 2) if isinstance(_at(node, 2), list) else []
+    next_token = _at(node, 6)
+    if not (isinstance(next_token, str) and next_token and next_token != token):
+        next_token = None
+    return items, next_token
 
 
 def _place(record):
@@ -518,6 +627,91 @@ def reviews_union(
             meta = {}
         result = {**meta, **result}
     return result
+
+
+def reviews_newest(
+    feature,
+    *,
+    lang="ja",
+    gl=None,
+    limit=NEWEST_TARGET,
+    include_meta=True,
+    fetch=_fetch_uncached,
+):
+    """Newest signed-out reviews from Google Search's GetLocalBoqProxy feed.
+
+    Pages with an in-memory continuation token until `limit` unique reviews
+    or `NEWEST_MAX_PAGES`. Tokens are never returned or stored. Candidate
+    ranking stays on the one-call Maps `reviews()` path.
+    """
+    if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
+        raise ValueError("not a Google Maps feature id")
+    limit = max(1, min(int(limit), NEWEST_TARGET * NEWEST_MAX_PAGES))
+    seen, items, token, calls = set(), [], "", 0
+    page_size = min(NEWEST_PAGE_SIZE, limit)
+    while len(items) < limit and calls < NEWEST_MAX_PAGES:
+        raw_items, token = _read_boq(
+            feature, lang=lang, gl=gl, sort="newest", page_size=page_size,
+            token=token, fetch=fetch)
+        calls += 1
+        added = 0
+        for raw in raw_items:
+            parsed = _parse_boq_review(raw)
+            if parsed and parsed["review_id"] not in seen:
+                seen.add(parsed["review_id"])
+                items.append(parsed)
+                added += 1
+                if len(items) >= limit:
+                    break
+        if not token or added == 0:
+            break
+    result = {
+        "items": items,
+        "sort": "newest",
+        "language": lang,
+        "newest": {
+            "calls": calls,
+            "unique": len(items),
+            "target": limit,
+            "sample": "newest",
+            "rating_basis": "histogram_only",
+        },
+        "union": {
+            "calls": calls,
+            "unique": len(items),
+            "target": limit,
+            "sample": "newest",
+            "rating_basis": "histogram_only",
+        },
+    }
+    if include_meta:
+        try:
+            meta = review_meta(feature, lang=lang, gl=gl, fetch=fetch)
+        except Exception as error:
+            if refusal(error)[0]:
+                raise
+            meta = {}
+        result = {**meta, **result}
+    return result
+
+
+def reviews_chosen(
+    feature,
+    *,
+    lang="ja",
+    country=None,
+    fetch=_fetch_uncached,
+    post=_post_plain,
+):
+    """Chosen-place reviews: newest HTTP pages first, sort/language union if that feed is empty."""
+    try:
+        found = reviews_newest(feature, lang=lang, fetch=fetch)
+        if found.get("items"):
+            return found
+    except Exception as error:
+        if refusal(error)[0]:
+            raise
+    return reviews_union(feature, lang=lang, country=country, fetch=fetch, post=post)
 
 
 def highlights(feature, *, fetch=fetch_plain):

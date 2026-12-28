@@ -404,12 +404,12 @@ def _weighted_block(rows, histogram):
 def aggregate_union(items, *, today=None, histogram=None):
     """Aggregate signed-out union items into counts only; raw text never leaves.
 
-    The union sample is extreme sorts and language subsets, so this returns
-    mention counts, recency buckets and aspect averages — never a mean
-    rating. Rating distribution stays with the histogram from review_meta.
-    With `histogram`, a `weighted` block post-stratifies shares to the true
-    rating distribution. `within_6m_usable` is the rescue trigger: below
-    10, the signed-in browser envelope is the way to a recent window.
+    The sample is newest pages or, as a fallback, extreme sorts and language
+    subsets, so this returns mention counts, recency buckets and aspect
+    averages — never a mean rating. Rating distribution stays with the
+    histogram from review_meta. With `histogram`, a `weighted` block
+    post-stratifies shares to the true rating distribution.
+    `within_6m_usable` below 10 means the recent window is thin.
     """
     today = today or date.today()
     seen_pairs, duplicates = [], 0

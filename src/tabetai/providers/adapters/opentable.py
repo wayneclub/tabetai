@@ -16,7 +16,14 @@ from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://www.opentable.jp"
 GQL_URL = f"{WEB_BASE}/dapi/fe/gql"
-ALLOWED_WEB_HOSTS = {"www.opentable.jp", "opentable.jp", "www.opentable.com", "opentable.com"}
+ALLOWED_WEB_HOSTS = {
+    "www.opentable.jp",
+    "opentable.jp",
+    "www.opentable.com",
+    "opentable.com",
+    "www.opentable.com.tw",
+    "opentable.com.tw",
+}
 ORIGIN_URL = f"{WEB_BASE}/tokyo-restaurants"
 
 # Persisted query hashes observed from live Chrome DevTools Network on opentable.jp (2026-12-25).
@@ -82,7 +89,14 @@ def _gql_query(operation: str, sha256_hash: str, variables: dict) -> dict:
         "variables": variables,
         "extensions": {"persistedQuery": {"version": 1, "sha256Hash": sha256_hash}},
     })
-    headers = {"content-type": "application/json", "accept": "application/json"}
+    headers = {
+        "content-type": "application/json",
+        "accept": "application/json",
+        "x-csrf-token": "",
+        "ot-page-group": "seo-landing",
+        "ot-page-type": "location-landing",
+        "x-query-timeout": "1500",
+    }
     _, text = browser_http.get_session().fetch_text(
         ORIGIN_URL,
         url,

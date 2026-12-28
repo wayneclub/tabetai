@@ -3,7 +3,7 @@ import hashlib
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
 from tabetai.domain.google_place import country_from_latlng, find_place
@@ -19,7 +19,7 @@ def _union_cache_dir():
 
 def _union_cache_path(feature):
     digest = hashlib.sha256(feature.encode()).hexdigest()
-    return os.path.join(_union_cache_dir(), "google-union", digest + ".json")
+    return os.path.join(_union_cache_dir(), "google-newest", digest + ".json")
 
 
 def _union_cache_get(feature):
@@ -68,7 +68,7 @@ class GoogleFacts:
     def __init__(self, search, highlights, reviews=None, union=None):
         self._search, self._highlights, self._reviews = search, highlights, reviews
         self._union_reader = union
-        self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="google")
+        self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
         self._countries = {}
 
@@ -97,12 +97,37 @@ class GoogleFacts:
 
     def start_union(self, url):
         """Run signed-out review union for one already-selected place (counts only)."""
-        if not self._union_reader or url in self._unions:
+        if not self._union_reader or url in self._unions or url not in self._places:
             return
-        feature = self._features.get(url)
-        if not feature:
-            return
-        self._unions[url] = self._submit(self._read_union, feature, self._countries.get(url))
+        # The feature id is known only after the place match. Do not occupy a
+        # worker while waiting, or review-line reads stall behind union jobs.
+        place_job = self._places[url]
+        ready = Future()
+        self._unions[url] = ready
+
+        def after_place(job):
+            try:
+                job.result()
+                feature = self._features.get(url)
+                if not feature:
+                    ready.set_result(None)
+                    return
+                inner = self._submit(self._read_union, feature, self._countries.get(url))
+                if inner is None:
+                    ready.set_result(None)
+                    return
+
+                def after_union(done):
+                    try:
+                        ready.set_result(done.result())
+                    except Exception as error:
+                        ready.set_exception(error)
+
+                inner.add_done_callback(after_union)
+            except Exception as error:
+                ready.set_exception(error)
+
+        place_job.add_done_callback(after_place)
 
     def _read_union(self, feature, country=None):
         cached = _union_cache_get(feature)
@@ -123,7 +148,7 @@ class GoogleFacts:
         return result
 
     def settle_union(self, urls, timeout):
-        """Start union for selected places whose feature is ready and wait up to `timeout` s."""
+        """Start union for selected places and wait up to `timeout` s."""
         if not self._union_reader:
             return
         for url in urls:
@@ -152,10 +177,9 @@ class GoogleFacts:
         return result
 
     def settle(self, urls, timeout):
-        """Wait for the ratings, then for the review lines, up to `timeout` seconds together."""
-        begun = time.monotonic()
-        for jobs in (self._places, self._lines):
-            wait([job for url in urls if (job := jobs.get(url))], timeout=max(0, timeout - time.monotonic() + begun))
+        """Wait for ratings, then for review lines. Lines start only after the place match."""
+        wait([job for url in urls if (job := self._places.get(url))], timeout=max(0, timeout))
+        wait([job for url in urls if (job := self._lines.get(url))], timeout=max(0, timeout))
 
     def stop(self):
         self._pool.shutdown(wait=False, cancel_futures=True)

@@ -39,8 +39,8 @@ from .enrichment import Selection
 from .plan import Run
 
 
-GOOGLE_S = 2.0  # for Google's ratings and review lines, which started long before the cards
-GOOGLE_UNION_S = 6.0  # for signed-out review union on already-selected places
+GOOGLE_S = 2.0  # ratings, then review lines, which start only after the place match
+GOOGLE_UNION_S = 8.0  # signed-out newest pages for already-selected places
 
 
 @dataclass
@@ -132,6 +132,8 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if run.google:
         for r, info, *_ in emitted:
             run.google.start(r, info)
+            if hasattr(run.google, "start_union"):
+                run.google.start_union(r["url"])
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         emitted = list(ex.map(_finish_menus, emitted))

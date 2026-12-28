@@ -168,11 +168,11 @@ TASK_GOOGLE = (
     " `google` is what Google Maps guests say, on its own scale. Never compare its score with `rating` or average them. "
     "Its few `lines` are picked by Google, not a sample: use them as one more voice. A missing `google` says nothing about a place.")
 TASK_GOOGLE_UNION = (
-    " `google_union` holds counts-only aggregates from a signed-out sort/language union (`collected`, `usable_text_count`, "
+    " `google_union` holds counts-only aggregates from signed-out newest review pages (`collected`, `usable_text_count`, "
     "`within_6m_usable`, `dish_mentions`, `subratings_avg`, `histogram`, `topics`). Never compute a mean rating from it; "
     "use `histogram` for distribution. Weight repeated `dish_mentions` with their denominator (`usable_text_count` or "
     "`collected`) over the 5 excerpts alone. When `browser_rescue_needed` is false, write the summary directly from these "
-    "aggregates; when true, recent coverage is thin (<10 usable within 6m) and only the signed-in browser envelope adds a recent window.")
+    "aggregates; when true, recent coverage is thin (<10 usable within 6m), so write from what is present.")
 MENTIONS = 12  # places whose review lists are read for the words of a wish
 MENTIONS_S = 4.0
 TASK_SAID = (
