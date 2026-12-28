@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import urllib.request
 from typing import Any, Callable
 from urllib.error import HTTPError
@@ -31,21 +32,78 @@ _MAX_BODY = 8 * 1024 * 1024
 _RESY_HOSTS = frozenset({"resy.com", "www.resy.com"})
 _VENUE_PATH_RE = re.compile(r"^/cities/([a-z0-9-]+)/venues/([a-z0-9-]+)/?$", re.IGNORECASE)
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,120}$", re.IGNORECASE)
+_APP_SCRIPT_RE = re.compile(r'src=["\']([^"\']*modules/app\.[^"\']+\.js[^"\']*)["\']')
+_ANY_SCRIPT_RE = re.compile(r'src=["\']([^"\']*\.js[^"\']*)["\']')
+_WEB_API_KEY_RE = re.compile(r'apiKey["\']?\s*[:=]\s*["\']([A-Za-z0-9]{20,45})["\']')
+_KEY_LOCK = threading.Lock()
+_CACHED_WEB_KEY: str | None = None
 
 
 class ResyConfigError(RuntimeError):
-    """Raised when ``RESY_API_KEY`` is missing for an ``api.resy.com`` call."""
+    """Raised when no Resy API key is configured or discoverable from ``resy.com``."""
 
 
-def get_api_key(explicit: str | None = None) -> str:
-    """Return the Resy API key from ``explicit`` or ``RESY_API_KEY``."""
+def discover_web_api_key(
+    *,
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> str | None:
+    """Fetch Resy's public anonymous web ``apiKey`` from ``resy.com`` at runtime.
+
+    Avoids storing any key in Git while allowing unauthenticated read-only calls
+    to ``api.resy.com`` without user credentials or a browser.
+    """
+    fetch = opener or _default_open
+    headers = {"User-Agent": _USER_AGENT, "Accept": "text/html,*/*", "Referer": f"{WEB_BASE}/"}
+    try:
+        html = fetch(urllib.request.Request(f"{WEB_BASE}/", headers=headers), timeout).decode("utf-8", "replace")
+    except Exception:
+        return None
+    candidates = _APP_SCRIPT_RE.findall(html)
+    for src in _ANY_SCRIPT_RE.findall(html):
+        if src not in candidates and (src.startswith("modules/") or src.startswith("/modules/")):
+            candidates.append(src)
+    for src in candidates:
+        url = src if src.startswith("http") else f"{WEB_BASE}/{src.lstrip('./')}"
+        try:
+            parts = urlsplit(url)
+            if parts.scheme != "https" or parts.hostname not in _RESY_HOSTS:
+                continue
+            js = fetch(
+                urllib.request.Request(url, headers={"User-Agent": _USER_AGENT, "Referer": f"{WEB_BASE}/"}),
+                timeout,
+            ).decode("utf-8", "replace")
+        except Exception:
+            continue
+        match = _WEB_API_KEY_RE.search(js)
+        if match:
+            return match.group(1)
+    return None
+
+
+def get_api_key(
+    explicit: str | None = None,
+    *,
+    discover: bool = True,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> str:
+    """Return the Resy API key from ``explicit``, ``RESY_API_KEY``, or runtime web discovery."""
+    global _CACHED_WEB_KEY
     key = (explicit if explicit is not None else os.environ.get("RESY_API_KEY") or "").strip()
-    if not key:
-        raise ResyConfigError(
-            "RESY_API_KEY is not set. Set the RESY_API_KEY environment variable to call api.resy.com; "
-            "handoff links and blog_venue() work without a key."
-        )
-    return key
+    if key:
+        return key
+    if discover:
+        with _KEY_LOCK:
+            if _CACHED_WEB_KEY:
+                return _CACHED_WEB_KEY
+            found = discover_web_api_key(opener=opener)
+            if found:
+                _CACHED_WEB_KEY = found
+                return found
+    raise ResyConfigError(
+        "Could not resolve a Resy API key from RESY_API_KEY or resy.com public web config. "
+        "Set RESY_API_KEY in the environment to call api.resy.com."
+    )
 
 
 def parse_venue_url(value: str | None) -> tuple[str, str] | None:
