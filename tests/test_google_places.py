@@ -249,6 +249,87 @@ class Client(unittest.TestCase):
                          ("en", "zh-TW", "ja", "ko", "es"))
         self.assertNotIn("ja", google_places.union_langs("ja"))
 
+    def _boq_record(self, rid, rating=5, millis="1797894584398", text="架空の感想",
+                    translated=None, lang="ja"):
+        rec = [None] * 49
+        rec[1] = rating
+        rec[2] = ["5 日前", None, millis]
+        rec[3] = ["SECRET_USER", "https://lh3.googleusercontent.com/avatar",
+                  "https://www.google.com/maps/contrib/999"]
+        rec[5] = rid
+        rec[10] = "https://www.google.com/maps/contrib/999"
+        rec[12] = "https://lh3.googleusercontent.com/avatar"
+        rec[14] = [["https://lh3.googleusercontent.com/photo-1"]]
+        rec[26] = lang
+        rec[27] = text
+        rec[28] = text
+        if translated:
+            rec[37] = translated
+            rec[43] = 1
+        return rec
+
+    def _boq_answer(self, records, token=None):
+        node = [None, None, records, None, None, None, token]
+        data = [None, [None] * 10 + [node]]
+        return ")]}'\n" + json.dumps(data)
+
+    def test_reviews_newest_pages_without_keeping_tokens_or_pii(self):
+        asked = []
+
+        def fake_fetch(url, timeout):
+            asked.append(url)
+            if "GetLocalBoqProxy" not in url:
+                meta = [None] * 6 + [record(f175=[None, None, None, [11, 9, 23, 94, 249]])]
+                return ")]}'\n" + json.dumps(meta)
+            token = parse_qs(urlsplit(url).query)["reqpld"][0]
+            if "page-2" in token:
+                return self._boq_answer([
+                    self._boq_record("rev-2", text="二ページ目", translated="第二頁"),
+                ])
+            return self._boq_answer([
+                self._boq_record("rev-1", text="一ページ目"),
+                self._boq_record("rev-1", text="重複"),
+            ], token="page-2")
+
+        result = google_places.reviews_newest(FEATURE, lang="zh-TW", limit=30, fetch=fake_fetch)
+        self.assertEqual([item["review_id"] for item in result["items"]], ["rev-1", "rev-2"])
+        self.assertEqual(result["items"][1]["text"], "第二頁")
+        self.assertEqual(result["items"][1]["original_text"], "二ページ目")
+        self.assertEqual(result["newest"]["unique"], 2)
+        self.assertEqual(result["histogram"]["5"], 249)
+        self.assertEqual(len([url for url in asked if "GetLocalBoqProxy" in url]), 2)
+        dumped = json.dumps(result, ensure_ascii=False)
+        for forbidden in ("SECRET_USER", "contrib/999", "googleusercontent.com/avatar", "page-2"):
+            self.assertNotIn(forbidden, dumped)
+        self.assertNotIn("next_page", result)
+        self.assertNotIn("token", dumped)
+
+    def test_reviews_newest_refusal_pauses_later_calls(self):
+        asked = []
+
+        def refuse(url, timeout):
+            asked.append(url)
+            raise HTTPError(url, 403, "forbidden", None, io.BytesIO())
+
+        for _ in range(2):
+            with self.assertRaises(HTTPError):
+                google_places.reviews_newest(FEATURE, include_meta=False, fetch=refuse)
+        self.assertEqual(len(asked), 1)
+
+    def test_reviews_chosen_falls_back_to_union_when_newest_is_empty(self):
+        def empty_fetch(url, timeout):
+            if "GetLocalBoqProxy" in url:
+                return self._boq_answer([])
+            return ")]}'\n" + json.dumps([None] * 7)
+
+        def fake_post(url, body, timeout):
+            return self._batch_answer([self._review_node(rid="union-1", entries=[["架空の感想"]])])
+
+        result = google_places.reviews_chosen(
+            FEATURE, lang="ja", fetch=empty_fetch, post=fake_post)
+        self.assertEqual(result["items"][0]["review_id"], "union-1")
+        self.assertGreaterEqual(result["union"]["unique"], 1)
+
     def test_reviews_validates_sort_and_feature_id(self):
         with self.assertRaises(ValueError):
             google_places.reviews("not-a-feature", include_meta=False, post=lambda *a, **k: "")
@@ -377,6 +458,25 @@ class Beside(unittest.TestCase):
         def offline(feature):
             raise OSError("offline")
         self.assertNotIn("highlights", self.facts(lambda q, near: [MAIN], offline))
+
+    def test_review_lines_are_waited_for_after_the_place_match(self):
+        import time
+
+        def slow_search(query, near):
+            time.sleep(0.15)
+            return [MAIN]
+
+        def slow_reviews(feature):
+            time.sleep(0.15)
+            return {"items": [{"review_id": "r1", "rating": 5, "text": "最高でした"}],
+                    "sort": "newest", "language": "ja"}
+
+        google = GoogleFacts(slow_search, lambda feature: [], slow_reviews)
+        self.addCleanup(google.stop)
+        google.start({"url": "u", "name": MAIN["name"]}, saved(MAIN)["place"])
+        google.settle(["u"], 0.2)
+        found = google.of("u")
+        self.assertEqual(found["items"][0]["text"], "最高でした")
 
     def test_the_card_names_google_beside_the_platform_rating(self):
         google = {**{k: MAIN[k] for k in ("place_id", "url", "rating", "reviews")},

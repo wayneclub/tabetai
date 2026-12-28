@@ -225,22 +225,24 @@ def main(argv=None):
 
     def _google_reviews(options):
         from tabetai.domain.google_reviews import aggregate_union, parse_review_envelope
-        if options.union:
+        if options.newest or options.union:
             if not options.feature:
-                raise ValueError("google-reviews --union needs --feature")
-            from tabetai.providers.google_places import reviews_union
-            found = reviews_union(options.feature, lang=options.lang, country=options.country)
+                raise ValueError("google-reviews --union/--newest needs --feature")
+            from tabetai.providers.google_places import reviews_chosen, reviews_union
+            found = (reviews_chosen(options.feature, lang=options.lang, country=options.country)
+                     if options.newest else
+                     reviews_union(options.feature, lang=options.lang, country=options.country))
             return {
                 "source": "google_maps",
-                "purpose": "reviews_union",
+                "purpose": "reviews_newest" if options.newest else "reviews_union",
                 **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
                    if key in found},
-                "union": found["union"],
+                "union": found.get("union") or found.get("newest") or {},
                 "aggregates": aggregate_union(found["items"], histogram=found.get("histogram")),
                 "raw_reviews_stored": False,
             }
         if not options.envelope_stdin:
-            raise ValueError("google-reviews needs --envelope-stdin or --union --feature")
+            raise ValueError("google-reviews needs --envelope-stdin, --newest --feature or --union --feature")
         return parse_review_envelope(sys.stdin.read(), target=options.target)
 
     fn = {

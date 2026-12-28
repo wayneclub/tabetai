@@ -866,7 +866,7 @@ def add_accounts(sub):
 
     gr = sub.add_parser(
         "google-reviews",
-        help="aggregate Google Maps reviews: signed-in envelope on stdin, or signed-out sort/language union for one chosen place",
+        help="aggregate Google Maps reviews: signed-in envelope on stdin, or signed-out newest pages / sort-language union for one chosen place",
     )
     gr.add_argument(
         "--envelope-stdin",
@@ -874,12 +874,17 @@ def add_accounts(sub):
         help="read a structured Google Maps review JSON envelope from stdin (never stored or logged)",
     )
     gr.add_argument(
+        "--newest",
+        action="store_true",
+        help="read signed-out newest review pages for --feature (chosen place only, counts only out)",
+    )
+    gr.add_argument(
         "--union",
         action="store_true",
         help="read the signed-out sort/language union for --feature (chosen place only, counts only out)",
     )
-    gr.add_argument("--feature", help="Google Maps feature id for --union")
-    gr.add_argument("--lang", default="ja", help="local language for --union (default: ja)")
+    gr.add_argument("--feature", help="Google Maps feature id for --union or --newest")
+    gr.add_argument("--lang", default="ja", help="local language for --union or --newest (default: ja)")
     gr.add_argument("--country", help="place country code for --union language choice (e.g. JP, US, KR)")
     gr.add_argument(
         "--target",
