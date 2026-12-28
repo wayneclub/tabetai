@@ -110,11 +110,12 @@ In this order:
   in facts the cards show. A place ranked above the pick is named with why it was passed over.
 - One stat strip: rating, reviews, walk and average spend. On both cards a range is short, `¥8k–10k`,
   and a budget text that is not one price or range gives way to the average.
-- Ratings, on this card and the recommendation card: the cell is always named after its platform. Tabelog leads,
-  then the other platforms, and Google only when nothing else has a rating. Google never affects the order.
-  One other rating stands on the line below. Two or more fold into "Other ratings (n)", which opens into one per line.
-  A missing Tabelog rating stays outside the fold. The line says "no rating yet" when the Tabelog page was read and gives none,
-  and "not found" in every other case.
+- Ratings, on this card and the recommendation card: the closed card shows one. Tabelog leads as plain "Rating";
+  without it another platform fills the cell under its own name, and Google only when nothing else has a rating.
+  Google never affects the order. "Ratings by platform" opens into every rating with its platform, one per line,
+  and says there that Tabelog has none. It is left out when Tabelog is the only one.
+  That line says "no rating yet" when the Tabelog page was read and gives none, and "not found" in every other case.
+  A place without any rating says so on the closed card.
 - Pill system: one shape for every pill (at least 20px high, full radius, 12px/700, .5px border,
   13px line icon), identity colour per kind, labels localized to the chat language.
 - Pill order: honours (at most two), best marker (one), value, feature (one), cautions,

@@ -203,7 +203,7 @@ class ComparableRatingsTest(TestCase):
             path, _ = _write_compare({"restaurants": rows}, tmp, args, provider_names=labels)
             shown = re.findall(r">([^<>]+)</div><div[^>]*>(★[\d.]+|—)<", Path(path).read_text(encoding="utf-8"))
         self.assertEqual([x for x in shown if x[0] in ("Tabelog", "評分", "一休.com")],
-                         [("一休.com", "★4.70"), ("Tabelog", "★3.70"), ("評分", "—")])
+                         [("一休.com", "★4.70"), ("評分", "★3.70"), ("評分", "—")])
 
     def test_the_same_label_settles_the_cuisine_on_every_platform(self):
         case = muse.WholeRunTest()

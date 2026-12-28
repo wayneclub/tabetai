@@ -1,4 +1,4 @@
-"""Every card names the platform of a rating and says when Tabelog has none."""
+"""The closed card shows one rating. The list that opens names every platform and says when Tabelog has none."""
 
 from argparse import Namespace
 from pathlib import Path
@@ -41,49 +41,47 @@ class CardRatingsTest(TestCase):
             yield words(_render_card(1, {**row, "hero_photo_url": photo}, info, None, ARGS, "", provider_names=NAMES))
         yield words(compared)
 
-    def test_tabelog_leads_and_the_others_keep_their_own_name(self):
-        for card in self.cards(BOTH):
-            self.assertIn("Tabelog ★3.70 Reviews 200+", card)
-            self.assertIn("一休.com ★ 4.5 (30)", card)
-            self.assertNotIn(MISSING, card)
+    def closed_and_open(self, row):
+        for card in self.cards(row):
+            closed, found, opened = card.partition("Ratings by platform")
+            self.assertTrue(found)
+            yield closed, opened
+
+    def test_the_closed_card_shows_tabelog_alone(self):
+        for closed, opened in self.closed_and_open({**BOTH, "google": GOOGLE}):
+            self.assertIn("Rating ★3.70 Reviews 200+", closed)
+            for name in ("Tabelog", "一休.com", "Google"):
+                self.assertNotIn(name, closed)
+            self.assertTrue(opened.startswith(" Tabelog ★ 3.7 (230) 一休.com ★ 4.5 (30) Google ★ 4.4 (812)"), opened)
+
+    def test_nothing_opens_when_tabelog_is_the_only_rating(self):
+        for card in self.cards(TABELOG):
+            self.assertIn("Rating ★3.70", card)
+            self.assertNotIn("Ratings by platform", card)
 
     def test_another_platform_fills_in_under_its_name(self):
-        for row, score, count in ((SELLER, "4.70", "41"), (LINKED, "4.50", "30")):
-            for card in self.cards(row):
-                self.assertIn(f"一休.com ★{score} Reviews {count}", card)
-                self.assertIn(MISSING, card)
+        for row, score, count in ((SELLER, "4.70", "41"), (LINKED, "4.50", "30"), ({**SELLER, "google": GOOGLE}, "4.70", "41")):
+            for closed, opened in self.closed_and_open(row):
+                self.assertIn(f"一休.com ★{score} Reviews {count}", closed)
+                self.assertNotIn(MISSING, closed)
+                self.assertTrue(opened.startswith(f" {MISSING} 一休.com ★ {score[:3]} ({count})"), opened)
+
+    def test_google_leads_only_when_no_platform_has_a_rating(self):
+        for closed, opened in self.closed_and_open({**NONE, "google": GOOGLE}):
+            self.assertIn("Google ★4.40 Reviews 800+", closed)
+            self.assertTrue(opened.startswith(f" {MISSING} Google ★ 4.4 (812)"), opened)
 
     def test_a_tabelog_rating_found_later_leads(self):
-        for card in self.cards(FOUND_LATER):
-            self.assertIn("Tabelog ★3.60 Reviews 100+", card)
-            self.assertIn("一休.com ★ 4.7 (41)", card)
-            self.assertNotIn(MISSING, card)
+        for closed, opened in self.closed_and_open(FOUND_LATER):
+            self.assertIn("Rating ★3.60 Reviews 100+", closed)
+            self.assertIn("一休.com ★ 4.7 (41)", opened)
+            self.assertNotIn(MISSING, closed + opened)
 
-    def test_no_rating_anywhere_is_said(self):
+    def test_no_rating_anywhere_is_said_on_the_closed_card(self):
         for card in self.cards(NONE):
             self.assertIn(MISSING, card)
             self.assertNotIn("★", card)
-
-    def test_one_other_rating_is_shown_and_more_fold(self):
-        for row in ({**TABELOG, "google": GOOGLE}, BOTH):
-            for card in self.cards(row):
-                self.assertNotIn("Other ratings", card)
-        for card in self.cards({**BOTH, "google": GOOGLE}):
-            self.assertIn("Tabelog ★3.70", card)
-            self.assertIn("Other ratings (2) 一休.com ★ 4.5 (30) Google ★ 4.4 (812)", card)
-
-    def test_a_missing_tabelog_rating_stays_outside_the_fold(self):
-        row = {**SELLER, "also_on": [{"provider": "hotpepper", "url": "https://h.example/", "rating": 4.1, "reviews": 9}],
-               "google": GOOGLE}
-        for card in self.cards(row):
-            self.assertLess(card.index(MISSING), card.index("Other ratings (2)"))
-
-    def test_google_leads_only_when_no_platform_has_a_rating(self):
-        for card in self.cards({**NONE, "google": GOOGLE}):
-            self.assertIn("Google ★4.40 Reviews 800+", card)
-            self.assertIn(MISSING, card)
-        for card in self.cards({**SELLER, "google": GOOGLE}):
-            self.assertIn("一休.com ★4.70", card)
+            self.assertNotIn("Ratings by platform", card)
 
     def test_no_rating_yet_is_said_only_when_the_tabelog_page_was_read(self):
         read, plain = {"name": "Shop"}, {"provider": "tabelog", "rating": None}
