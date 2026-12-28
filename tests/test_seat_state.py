@@ -1,4 +1,5 @@
 """Why a platform lists no seats at a time, judged by the days around it."""
+from argparse import Namespace
 import unittest
 from unittest.mock import patch
 
@@ -73,6 +74,65 @@ class TableCheckTest(unittest.TestCase):
     def test_a_grid_that_failed_is_not_an_empty_one(self):
         with self.assertRaises(OSError):
             self.state("2030-03-10", None)
+
+
+class IkyuBookingCheckTest(unittest.TestCase):
+    def check(self, day, times, time="19:00"):
+        shop = ikyu.IkyuCatalog(graphql_fn=lambda *_a, **_k: {})
+        with patch.object(shop, "availability_slots", lambda venue, near, people, locale="tw": times.get(near, [])), \
+                patch.object(shop, "_fetch_plans", return_value={"courses": [], "seat_only_plans": []}), \
+                patch.object(ikyu, "today_in_japan", return_value=TODAY):
+            found = ikyu.booking_check(Namespace(url="https://restaurant.ikyu.com/100001/", date=day, time=time, people=2, locale="tw"), catalog=shop)
+        return found["slot_available"], found.get("availability_status")
+
+    def test_a_day_not_on_sale_is_not_full(self):
+        soon = {"2030-01-11": ["19:00"]}
+        self.assertEqual((None, "not_open_yet"), self.check("2030-06-10", soon))
+        self.assertEqual((None, "not_open_yet"), self.check("2030-06-10", soon, time=None))
+
+    def test_a_day_on_sale_keeps_its_answer(self):
+        self.assertEqual((False, None), self.check("2030-03-10", {"2030-03-12": ["19:00"]}))
+        self.assertEqual((False, None), self.check("2030-03-10", {"2030-03-10": ["12:00"], "2030-01-11": ["19:00"]}))
+        self.assertEqual((False, None), self.check("2030-06-10", {}))
+
+
+class TableCheckBookingCheckTest(unittest.TestCase):
+    PAGE = '{"booking_page_mode":"v2","service_categories": [{"id": "a1"}]}'
+
+    def check(self, day, times, plan_id=None):
+        shop = tablecheck.TableCheckCatalog()
+
+        def grid(slug, near, people, *, time=None, menu_item_id=None, service_category_ids=None):
+            self.assertEqual((plan_id, ["a1"]), (menu_item_id, service_category_ids))
+            answer = times.get(near, [])
+            return answer
+        with patch.object(shop, "_fetch_grid_slots", grid), patch.object(shop, "_web_fetch", return_value=self.PAGE), \
+                patch.object(tablecheck, "today_in_japan", return_value=TODAY):
+            args = Namespace(url="https://www.tablecheck.com/ja/shops/shop", date=day, time="19:00", people=2, locale="tw", plan_id=plan_id)
+            found = tablecheck.booking_check(args, catalog=shop)
+        return found["slot_available"], found["times_status"], found.get("availability_status")
+
+    def test_the_days_around_tell_full_from_not_on_sale(self):
+        for plan in (None, "m1"):
+            self.assertEqual((False, "shown", "unavailable"), self.check("2030-03-10", {"2030-03-12": ["19:00"]}, plan))
+            self.assertEqual((None, "times_not_shown", "not_open_yet"), self.check("2030-06-10", {"2030-01-11": ["19:00"]}, plan))
+
+    def test_the_times_an_older_page_lists_are_no_seats(self):
+        page = '<select name="reservation[start_at_epoch]"><option value="1">19:00</option></select>'
+        shop = tablecheck.TableCheckCatalog(web_fetch_fn=lambda url, timeout=25.0: page,
+                                            grid_fn=lambda payload, timeout=25.0: {"availability_grid": {"code": "success", "data": []}})
+        args = Namespace(url="https://www.tablecheck.com/ja/shops/shop", date="2099-01-05", time="19:00", people=2, locale="tw", plan_id=None)
+        found = tablecheck.booking_check(args, catalog=shop)
+        self.assertEqual(([], None), (found["slots"], found["slot_available"]))
+        with self.assertRaises(ValueError):
+            shop.availability_slots({"id": "shop"}, "2099-01-05", 2)
+
+    def test_nothing_is_claimed_without_proof(self):
+        unconfirmed = (None, "times_not_shown", None)
+        self.assertEqual(unconfirmed, self.check("2030-06-10", {}))
+        self.assertEqual(unconfirmed, self.check("2030-03-31", {"2030-03-30": ["19:00"]}))
+        self.assertEqual(unconfirmed, self.check("2030-03-10", {"2030-03-10": None, "2030-03-12": ["19:00"]}))  # this day was not read
+        self.assertEqual(unconfirmed, self.check("2030-06-10", {"2030-06-12": None, "2030-01-11": ["19:00"]}))  # nor was one beside it
 
 
 class OmakaseTest(unittest.TestCase):

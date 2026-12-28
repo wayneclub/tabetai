@@ -40,6 +40,20 @@ class RunTestsTest(TestCase):
         self.assertIn("FAILED: test_bad.py", output)
         self.assertEqual(self.run_suite(good="pass")[0], 0)
 
+    def test_a_file_that_fails_only_beside_others_passes_and_is_named(self):
+        with TemporaryDirectory() as folder:
+            mark = str(Path(folder) / "ran")
+            code, output = self.run_suite(good="pass", busy=f"""
+                import pathlib
+                ran = pathlib.Path({mark!r})
+                first = not ran.exists()
+                ran.touch()
+                self.assertFalse(first, "slow beside others")
+            """)
+        self.assertEqual(code, 0, output)
+        self.assertIn("passed only when run alone: test_busy.py", output)
+        self.assertIn("slow beside others", output)
+
     def test_a_connection_fails_the_test_even_when_the_code_tolerates_it(self):
         code, output = self.run_suite(online="""
             try:

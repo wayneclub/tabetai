@@ -527,6 +527,12 @@ class TableCheckPublicWebTest(unittest.TestCase):
         }
     }
 
+    @staticmethod
+    def grid(payload, timeout=25.0):
+        """Seats at 18:30 and 19:00 in Japan, whatever the page lists."""
+        day = payload["start_at"][:10]
+        return {"availability_grid": {"code": "success", "data": [{"t": f"{day}T{t}:00Z", "a": True} for t in ("09:30", "10:00")]}}
+
     def test_public_search_detail_menus_and_vacancy(self):
         tomorrow = (date.today() + timedelta(days=1)).isoformat()
         cat = tablecheck.TableCheckCatalog(
@@ -534,6 +540,7 @@ class TableCheckPublicWebTest(unittest.TestCase):
             use_public_web=True,
             request_fn=lambda url, headers, timeout: self.SEARCH_V4,
             web_fetch_fn=lambda url, timeout=25.0: self.RESERVE_HTML,
+            grid_fn=self.grid,
         )
         self.assertTrue(cat.supports_search)
         self.assertTrue(cat.supports_direct_lookup)
@@ -550,7 +557,7 @@ class TableCheckPublicWebTest(unittest.TestCase):
         self.assertEqual(detail["courses"][0]["summary"], "Appetizer and main dish")
         self.assertEqual(detail["courses"][0]["meal"], "lunch")
         self.assertNotIn("menus", detail)  # the courses again, under another name
-        self.assertEqual(detail["available_times"], ["11:30", "19:00"])
+        self.assertEqual(detail["available_times"], [])  # the page lists opening times, not seats
 
         vac = availability.vacancy(
             argparse.Namespace(
@@ -568,7 +575,7 @@ class TableCheckPublicWebTest(unittest.TestCase):
         )
         self.assertTrue(vac["available"])
         self.assertEqual(vac["availability_status"], "available")
-        self.assertEqual(vac["matches"][0]["available_times"], ["11:30", "19:00"])
+        self.assertEqual(vac["matches"][0]["available_times"], ["18:30", "19:00"])
 
 
 class TableCheckCliTest(unittest.TestCase):
@@ -578,7 +585,7 @@ class TableCheckCliTest(unittest.TestCase):
             tablecheck, "_default_request", return_value=TableCheckPublicWebTest.SEARCH_V4
         ), patch.object(
             tablecheck, "_default_web_fetch", return_value=TableCheckPublicWebTest.RESERVE_HTML
-        ):
+        ), patch.object(tablecheck, "_default_availability_grid", TableCheckPublicWebTest.grid):
             buf = io.StringIO()
             with patch.object(sys, "argv", ["tabetai", "search", "--provider", "tablecheck", "--area", "Ginza"]), patch("sys.stdout", buf):
                 cli.main()

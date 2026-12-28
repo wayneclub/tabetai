@@ -23,22 +23,23 @@ def near_time(times, time):
     return [t for t in times if not time or abs(clock(t) - clock(time)) <= NEAR_MIN]
 
 
-def unlisted_reason(day, has_seats, *, today=None, selling=False):
+def unlisted_reason(day, has_seats, *, today=None, selling=False, each=map):
     """sold_out, not_open_yet or None (unclear) for a day without seats. `has_seats(day)` reads another day.
 
     `selling` is given when the shop is known to sell seats now. Otherwise a day soon after `today` must show
-    it, because a shop without any seat may be full, closed or not sold here at all."""
-    if any(has_seats(shifted(day, offset)) for offset in AFTER):
+    it, because a shop without any seat may be full, closed or not sold here at all. `each` reads several days,
+    such as the `map` of a thread pool."""
+    if any(each(has_seats, [shifted(day, offset) for offset in AFTER])):
         return "sold_out"
-    if any(has_seats(shifted(day, offset)) for offset in BEFORE):
+    if any(each(has_seats, [shifted(day, offset) for offset in BEFORE])):
         return None  # the sale may end here, or this day may be full
     soon = [near for near in (shifted(today, offset) for offset in SOON) if near < shifted(day, min(BEFORE))] if today else []
-    return "not_open_yet" if selling or any(has_seats(near) for near in soon) else None
+    return "not_open_yet" if selling or any(each(has_seats, soon)) else None
 
 
-def seat_at(day, time, times_on, *, today):
+def seat_at(day, time, times_on, *, today, each=map):
     """`open`, or the reason that the shop lists no seat for this meal. `times_on(day)` lists a day's times."""
     times = near_time(times_on(day), time)
     if times:
         return "open" if not time or time in times else None
-    return unlisted_reason(day, lambda near: bool(near_time(times_on(near), time)), today=today)
+    return unlisted_reason(day, lambda near: bool(near_time(times_on(near), time)), today=today, each=each)

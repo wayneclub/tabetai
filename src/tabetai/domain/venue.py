@@ -106,29 +106,41 @@ def same_phone(a, b):
 
 def names(row):
     """Prefer the original Japanese label while keeping explicit alternate spellings."""
-    labels = dict.fromkeys(
-        row[k].strip()
-        for k in ("name_ja", "venue_alias", "name")
-        if isinstance(row.get(k), str) and row[k].strip()
-    )
-    return tuple(sorted(labels, key=lambda label: not _JAPANESE.search(label)))
+    return _ordered(*(value if isinstance(value := row.get(k), str) else "" for k in ("name_ja", "venue_alias", "name")))
+
+
+# A long list is compared pair by pair, so what follows from the labels alone is worked out once.
+@lru_cache(maxsize=2048)
+def _ordered(*labels):
+    found = dict.fromkeys(label.strip() for label in labels if label.strip())
+    return tuple(sorted(found, key=lambda label: not _JAPANESE.search(label)))
 
 
 def _own_names(row):
+    return _own_labels(names(row))
+
+
+@lru_cache(maxsize=2048)
+def _own_labels(names):
     """Labels without the hotel or kind some listings add: 花暦／ホテル, 和食「花暦」."""
-    found = list(names(row))
-    for label in names(row):
+    found = list(names)
+    for label in names:
         head = re.split(r"\s*／\s*|\s+/\s+", label)[0]
         quoted = re.findall(r"「([^」]+)」", head)
         found += [head, *quoted] if len(quoted) == 1 else [head]
-    return dict.fromkeys(name for name in found if len(_label(name)) >= 2)
+    return tuple(dict.fromkeys(name for name in found if len(_label(name)) >= 2))
 
 
 def _forms(row):
-    labels = list(names(row))
+    return _joined_labels(names(row))
+
+
+@lru_cache(maxsize=2048)
+def _joined_labels(names):
+    labels = list(names)
     # Some detail pages concatenate the two names in either order.
-    for left in names(row):
-        for right in names(row):
+    for left in names:
+        for right in names:
             if left != right and bool(_JAPANESE.search(left)) != bool(_JAPANESE.search(right)):
                 labels.append(left + " " + right)
             # Others give the joined name and only one of its halves. The rest is the other name.
@@ -136,7 +148,7 @@ def _forms(row):
                 rest = rest.strip()
                 if rest != left and len(rest) >= 3 and bool(_JAPANESE.search(rest)) != bool(_JAPANESE.search(right)):
                     labels.append(rest)
-    return labels
+    return tuple(labels)
 
 
 def same_fact(key, a, b):
