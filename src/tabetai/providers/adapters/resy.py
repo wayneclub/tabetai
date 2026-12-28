@@ -185,7 +185,7 @@ class ResyCatalog:
         if not parsed:
             raise ValueError(f"Not a valid Resy venue URL: {url!r}")
         loc_slug, venue_slug = parsed
-        data = client.venue(venue_slug, loc_slug, api_key=self._api_key, opener=self._opener)
+        data = client.venue(venue_slug, loc_slug, api_key=self._api_key, locale=locale, opener=self._opener)
         return _normalize_venue(data)
 
     def enrich(

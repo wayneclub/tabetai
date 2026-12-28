@@ -46,6 +46,20 @@ _USER_AGENT = (
 )
 _SEC_CH_UA = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"'
 _ACCEPT_LANGUAGE = "en-US,en;q=0.9"
+_LOCALE_SETTINGS: dict[str, tuple[str, str]] = {
+    "tw": ("www.yelp.com.tw", "zh-TW,zh;q=0.9"),
+    "cn": ("www.yelp.com", "zh-CN,zh;q=0.9"),
+    "ja": ("www.yelp.co.jp", "ja-JP,ja;q=0.9"),
+    "jp": ("www.yelp.co.jp", "ja-JP,ja;q=0.9"),
+    "kr": ("www.yelp.com", "ko-KR,ko;q=0.9"),
+    "th": ("www.yelp.com", "th-TH,th;q=0.9"),
+    "en": ("www.yelp.com", "en-US,en;q=0.9"),
+}
+
+
+def locale_settings(locale: str | None) -> tuple[str, str]:
+    """Return ``(host, accept_language)`` for a Tabetai locale."""
+    return _LOCALE_SETTINGS.get((locale or "").strip().lower(), ("www.yelp.com", _ACCEPT_LANGUAGE))
 _MAX_BODY = 8 * 1024 * 1024
 _ENC_BIZ_ID_RE = re.compile(r"^[A-Za-z0-9_-]{22}$")
 _YELP_HOSTS = frozenset({"www.yelp.com", "yelp.com", "m.yelp.com"})
@@ -316,15 +330,22 @@ def _page_trace_id() -> str:
     return secrets.token_hex(16)
 
 
-def _gql_headers(operation_names: str, *, referer: str | None = None) -> dict[str, str]:
+def _gql_headers(
+    operation_names: str,
+    *,
+    referer: str | None = None,
+    origin: str | None = None,
+    accept_language: str | None = None,
+) -> dict[str, str]:
     """Return the GraphQL fetch headers observed on a signed-out Yelp page."""
+    base = origin or ORIGIN
     return {
         "Accept": "*/*",
         "Accept-Encoding": "gzip, deflate",
-        "Accept-Language": _ACCEPT_LANGUAGE,
+        "Accept-Language": accept_language or _ACCEPT_LANGUAGE,
         "Content-Type": "application/json",
-        "Origin": ORIGIN,
-        "Referer": referer or REFERER,
+        "Origin": base,
+        "Referer": referer or f"{base}/",
         "Sec-CH-UA": _SEC_CH_UA,
         "Sec-CH-UA-Mobile": "?0",
         "Sec-CH-UA-Platform": '"macOS"',
@@ -360,16 +381,20 @@ def gql_batch(
     pool: EncBizIdPool | None = None,
     raise_on_errors: bool = True,
     referer: str | None = None,
+    locale: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Send a batch of persisted GraphQL queries to ``www.yelp.com/gql/batch``."""
+    """Send a batch of persisted GraphQL queries to Yelp's GraphQL endpoint."""
     if not operations:
         raise ValueError("operations must not be empty")
+    host, accept_lang = locale_settings(locale)
+    base = f"https://{host}"
+    gql_url = f"{base}/gql/batch"
     op_names = ",".join(op["operationName"] for op in operations)
     body = json.dumps(operations, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
-        GQL_URL,
+        gql_url,
         data=body,
-        headers=_gql_headers(op_names, referer=referer),
+        headers=_gql_headers(op_names, referer=referer, origin=base, accept_language=accept_lang),
         method="POST",
     )
     fetch = opener or _default_open
@@ -377,7 +402,7 @@ def gql_batch(
         raw = fetch(request, timeout)
     except HTTPError as error:
         retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(GQL_URL, error.code, f"Yelp GraphQL HTTP {error.code}", retry_after) from error
+        raise status_error(gql_url, error.code, f"Yelp GraphQL HTTP {error.code}", retry_after) from error
     if len(raw) > _MAX_BODY:
         raise ValueError(f"Yelp GraphQL response exceeded {_MAX_BODY} bytes")
     results = json.loads(raw.decode("utf-8"))
@@ -555,6 +580,7 @@ def business_list(
     enc_biz_ids: list[str],
     *,
     include_map: bool = True,
+    locale: str | None = None,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
     pool: EncBizIdPool | None = None,
     timeout: float = 20.0,
@@ -575,7 +601,7 @@ def business_list(
     ]
     if include_map:
         ops.append(_make_operation("GetMapData", {"BizEncIds": resolved}))
-    responses = gql_batch(ops, timeout=timeout, opener=opener, pool=pool)
+    responses = gql_batch(ops, timeout=timeout, opener=opener, pool=pool, locale=locale)
     return {
         "businesses": responses[0].get("data", {}).get("businesses", []),
         "map": responses[1].get("data", {}).get("businesses", []) if include_map else [],

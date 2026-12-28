@@ -173,7 +173,9 @@ class YelpCatalog:
         hydrated_by_alias: dict[str, dict[str, Any]] = {}
         if resolved_ids:
             try:
-                listed = client.business_list(resolved_ids, include_map=True, opener=self._opener, pool=self._pool)
+                listed = client.business_list(
+                    resolved_ids, include_map=True, locale=query.locale, opener=self._opener, pool=self._pool
+                )
             except (KeyError, client.YelpQueryError, ValueError, OSError):
                 listed = {"businesses": [], "map": []}
             map_by_id = {b.get("encid"): b for b in listed.get("map") or [] if isinstance(b, dict)}

@@ -149,6 +149,22 @@ def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
         return response.read(_MAX_BODY + 1)
 
 
+_ACCEPT_LANGUAGES: dict[str, str] = {
+    "tw": "zh-TW,zh;q=0.9",
+    "cn": "zh-CN,zh;q=0.9",
+    "ja": "ja-JP,ja;q=0.9",
+    "jp": "ja-JP,ja;q=0.9",
+    "kr": "ko-KR,ko;q=0.9",
+    "th": "th-TH,th;q=0.9",
+    "en": "en-US,en;q=0.9",
+}
+
+
+def accept_language(locale: str | None) -> str | None:
+    """Return an ``Accept-Language`` header value for a Tabetai locale."""
+    return _ACCEPT_LANGUAGES.get((locale or "").strip().lower())
+
+
 def _request_json(
     url: str,
     *,
@@ -156,6 +172,7 @@ def _request_json(
     payload: dict[str, Any] | None = None,
     api_key: str | None = None,
     require_key: bool = True,
+    locale: str | None = None,
     timeout: float = 20.0,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
 ) -> Any:
@@ -166,6 +183,9 @@ def _request_json(
         "X-Origin": WEB_BASE,
         "User-Agent": _USER_AGENT,
     }
+    lang = accept_language(locale)
+    if lang:
+        headers["Accept-Language"] = lang
     if require_key:
         key = get_api_key(api_key)
         headers["Authorization"] = f'ResyAPI api_key="{key}"'
@@ -190,12 +210,13 @@ def venue(
     location: str,
     *,
     api_key: str | None = None,
+    locale: str | None = None,
     timeout: float = 20.0,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
 ) -> dict[str, Any]:
     """Fetch venue metadata from ``GET /3/venue`` (includes ``id.resy`` and ``id.google``)."""
     qs = urlencode({"url_slug": url_slug, "location": location})
-    return _request_json(f"{API_BASE}/3/venue?{qs}", api_key=api_key, timeout=timeout, opener=opener)
+    return _request_json(f"{API_BASE}/3/venue?{qs}", api_key=api_key, locale=locale, timeout=timeout, opener=opener)
 
 
 def calendar(
