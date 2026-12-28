@@ -280,6 +280,20 @@ def events(
     return _request_json(f"{API_BASE}/3/events/upcoming?{qs}", api_key=api_key, timeout=timeout, opener=opener)
 
 
+def search_venues(text, latitude, longitude, limit, *, api_key=None, opener=None):
+    """Read venue hits only. Never send booking details or user coordinates."""
+    data = _request_json(
+        f"{API_BASE}/3/venuesearch/search", method="POST", timeout=4,
+        payload={"query": text, "page": 1, "per_page": min(30, max(1, limit)),
+                 "geo": {"latitude": latitude, "longitude": longitude}, "types": ["venue"]},
+        api_key=api_key, opener=opener,
+    )
+    hits = data["search"]["hits"]
+    if not isinstance(hits, list):
+        raise ValueError("Invalid Resy venue response")
+    return hits
+
+
 def collections(
     location_id: str,
     *,
@@ -287,7 +301,7 @@ def collections(
     api_key: str | None = None,
     timeout: float = 20.0,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
-) -> dict[str, Any]:
+) -> dict[str, Any] | list[dict[str, Any]]:
     """Fetch city collections from ``GET /3/collections``."""
     qs = urlencode({"location_id": location_id, "include_algo": 1 if include_algo else 0, "isAuth": "false"})
     return _request_json(f"{API_BASE}/3/collections?{qs}", api_key=api_key, timeout=timeout, opener=opener)

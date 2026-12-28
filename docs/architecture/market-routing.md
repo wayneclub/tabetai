@@ -9,9 +9,10 @@ places require clarification before provider calls. A user's language, location 
 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
-| JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps and OpenTable | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
-| TW | Google Maps and inline discovery in supported cities. Named lookup uses Maps | None | inline page with matching place ID |
+| JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
+| US | Google Maps and OpenTable. Discovery adds Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
+| KR, GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 In the US, `partners` complete a card: each finds its own page of one place that Google listed (`counterpart`), and the page
@@ -23,8 +24,12 @@ only what no partner has. With a date, `partner_days` asks the partners for seat
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
-Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
-iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
+Tripadvisor can be named worldwide and iFoodie in Taiwan. Automatic use is narrower.
+The area checks in the adapters apply before the mixed search. Resy matches New York
+and Los Angeles by locality, region, country and city URL. A collection is never a restaurant.
+Tripadvisor uses verified geography IDs. Umeda additionally requires district evidence.
+Unknown areas do not silently widen to the parent city. Public listing rows are reused
+for ranking and cover photos. No new provider inherits a right to store or mix shared data.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
 

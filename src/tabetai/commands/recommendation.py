@@ -102,7 +102,7 @@ def _run_recommend(options):
         explicit = getattr(options, "explicit_provider", False)
         catalogs, states = ({}, {}) if explicit else registry.beside(
             registry.resolve(options.provider).name, market=market, city=(getattr(options, "destination", None) or {}).get("city"),
-            locale=options.locale)
+            locale=options.locale, area=options.area)
         others = OtherSources(
             catalogs,
             SearchQuery(

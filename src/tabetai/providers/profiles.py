@@ -18,6 +18,7 @@ class Profile:
     booking_module: str | None = None
     snapshots: bool = False
     markets: tuple[str, ...] | None = ("JP",)  # countries whose restaurants it lists. None: every one
+    requires_area: bool = False
     discovery_cities: tuple[tuple[str, str], ...] = ()
     discovery_locales: tuple[str, ...] = ()
     own_limits: bool = False
@@ -186,12 +187,13 @@ PROFILES = (
         "resy",
         "Resy",
         frozenset({"resy.com", "www.resy.com"}),
-        commands=frozenset({"detail", "card", "gallery"}),  # it lists collections of a city, not restaurants
+        commands=frozenset({"search", "detail", "card", "gallery"}),
         markets=("US",),
         images=("image.resy.com",),
-        joins=False,
+        joins=True,
+        requires_area=True,
+        rating_scale=(3.8, 4.8),
         compares=False,
-        own_limits=True,
     ),
     Profile(
         "inline",
@@ -227,6 +229,7 @@ PROFILES = (
         commands=frozenset({"search", "detail", "card", "gallery"}),
         images=("dynamic-media-cdn.tripadvisor.com", "media-cdn.tripadvisor.com"),
         joins=True,
+        requires_area=True,
         compares=False,
         markets=None,
         rating_scale=(3.8, 4.8),
@@ -242,6 +245,7 @@ PROFILES = (
             "pic.pimg.tw",
         ),
         joins=True,
+        requires_area=True,
         compares=False,
         markets=("TW",),
         rating_scale=(3.8, 4.8),

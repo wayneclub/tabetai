@@ -2,8 +2,8 @@
 
 Tripadvisor is a named worldwide catalog. `--provider tripadvisor` and a
 Tripadvisor restaurant URL read public ratings, reviews, search filters,
-localized text and photos. It does not join default discovery, compare seats,
-or book.
+localized text and photos. It also joins mixed discovery for verified areas in the ten pilot markets.
+This path reads listing data without per-candidate overview requests. It does not compare seats or book.
 
 ## Signed-out HTTP
 

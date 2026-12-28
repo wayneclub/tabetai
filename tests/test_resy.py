@@ -156,9 +156,33 @@ class ResyAdapterAndRegistryTest(unittest.TestCase):
             api_key="test-key",
             opener=_fake_opener({"collections": [{"id": 1, "name": "New on Resy"}, {"id": 2, "name": "Top Rated"}]}),
         )
-        rows = col_catalog.search(SearchQuery(area="la", keyword="new", limit=5))
+        rows = col_catalog.collections(SearchQuery(area="la", keyword="new", limit=5))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["name"], "New on Resy")
+
+    def test_independent_search_excludes_neighboring_cities_and_duplicates(self):
+        calls = []
+        hit = {"location": {"url_slug": "los-angeles-ca"}, "locality": "Los Angeles",
+               "country": "United States", "region": "CA", "id": {"resy": 12},
+               "url_slug": "demo", "name": "Demo", "cuisine": ["Sushi"],
+               "rating": {"average": 4.7, "count": 23}, "_geoloc": {"lat": 34, "lng": -118}}
+        hits = [dict(hit, locality="Glendale", id={"resy": 13}), hit, hit, dict(hit, url_slug="../invalid")]
+        catalog = resy_adapter.ResyCatalog(api_key="test-key", opener=_fake_opener({"search": {"hits": hits}}, calls))
+        rows = catalog.listing(SearchQuery(area="Los Angeles", market="US", genre="sushi", people=3))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["area_genre"], "Los Angeles / Sushi")
+        self.assertEqual(rows[0]["reviews"], 23)
+        self.assertEqual(catalog.enrich_shortlist(rows[0])["rating"], 4.7)
+        self.assertEqual(len(calls), 1)
+        payload = json.loads(calls[0][0].data)
+        self.assertEqual(payload["query"], "sushi")
+        self.assertNotIn("party_size", payload)
+        with self.assertRaises(ValueError):
+            catalog.listing(SearchQuery(area="Los Angeles", market="JP"))
+
+    def test_collection_arrays_are_not_restaurant_rows(self):
+        catalog = resy_adapter.ResyCatalog(api_key="test-key", opener=_fake_opener([{"info":{"name":"Top"}}]))
+        self.assertEqual(catalog.collections(SearchQuery(area="1"))[0]["type"], "collection")
 
     def test_official_site_detects_resy_handoff_link(self):
         html = f'<a href="{SAMPLE_URL}">Reserve on Resy</a>'

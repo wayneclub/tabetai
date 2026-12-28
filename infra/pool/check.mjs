@@ -39,6 +39,29 @@ try {
     const {args,revision,generation}=l;
     return pool.publish(l,{args,revision,generation,rows:list,empty:list.length===0},{rows:stage,complete},ttl,300);
   }
+  // Use the Python market routes, not a parallel list of assumed providers.
+  // The only grants here are synthetic and local to this disposable database.
+  const routes=JSON.parse(execFileSync("python3",["-B","-c",`
+import json,sys
+sys.path.insert(0,sys.argv[1])
+from tabetai.providers.markets import route
+print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
+`,fileURLToPath(new URL("../../src",import.meta.url)),...markets],{encoding:"utf8"}));
+  for (const query of queries) {
+    const plan=routes[query.market].map(provider=>({provider,channel:"listing",version:1}));
+    assert(!plan.some(s=>s.provider==="yelp"));
+    const before=await pool.read(query,plan);
+    assert.equal(before.jobs.length,0);
+    assert(Object.values(before.states).every(state=>state==="denied"));
+    await db.batch(plan.map(s=>seed(query,s)));
+    for(const s of plan) assert(await publish(await pool.claim(query,s),rows(s)));
+    const mixed=await pool.read(query,plan);
+    assert.equal(mixed.jobs.length,0);
+    assert.equal(mixed.branches.length,5+15*plan.length);
+    assert.equal(mixed.branches[0][1].length,plan.length);
+    assert.equal((await pool.read({...query,area:"other"},plan)).branches.length,0);
+  }
+  console.log("market plans verified",markets.length);
   const [a,b,c]=slots;
   const read=()=>pool.read(q,slots);
   assert.equal((await read()).jobs.length,7);

@@ -166,6 +166,14 @@ class TripadvisorAdapterTest(unittest.TestCase):
         })
         self.catalog = adapter.TripadvisorCatalog(opener=self.opener)
 
+    def test_discovery_uses_only_the_scoped_list(self):
+        with mock.patch.object(tripadvisor, "restaurant_overview", side_effect=AssertionError):
+            rows = self.catalog.listing(SearchQuery(area="銀座", market="JP"))
+            self.assertEqual(rows[0]["area_genre"], "銀座 / Sushi")
+            self.assertEqual(self.catalog.listing(SearchQuery(area="梅田", market="JP")), [])
+            with self.assertRaises(ValueError):
+                self.catalog.listing(SearchQuery(area="Paris", market="US"))
+
     def test_search_lists_an_area_and_filters_a_cuisine(self):
         rows = self.catalog.search(SearchQuery(area="Sample City", locale="tw", limit=5))
         self.assertEqual(rows[0]["name"], "Sample Sushi")

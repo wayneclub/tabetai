@@ -1,13 +1,14 @@
 """Read-only Resy adapter exposing handoff links and optional API reads.
 
-Follows ``docs/integrations/v2-markets.md``: verified handoff links work with
-zero credentials, while read-only metadata/calendar lookups require the user's
-``RESY_API_KEY`` environment variable. Automated booking is intentionally absent.
+Public reads use the configured key or runtime web configuration.
+Automated booking is intentionally absent.
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+from tabetai.providers.adapters.review_list import ReviewList
 
 from tabetai.domain.venue import linked_listing
 from tabetai.ports.catalog import SearchQuery
@@ -106,7 +107,14 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-class ResyCatalog:
+# Search uses proximity, so confirm the returned locality and region too.
+_NYC = ("New York", "NY", "new-york-ny", 40.7128, -74.006)
+_LA = ("Los Angeles", "CA", "los-angeles-ca", 34.0522, -118.2437)
+_CENTERS = dict.fromkeys(("new york", "new york city", "new york, ny", "nyc", "紐約", "纽约", "ニューヨーク", "뉴욕"), _NYC)
+_CENTERS.update(dict.fromkeys(("los angeles", "los angeles, ca", "la", "洛杉磯", "洛杉矶", "ロサンゼルス", "로스앤젤레스"), _LA))
+
+
+class ResyCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for Resy."""
 
     def __init__(self, *, api_key: str | None = None, opener=None):
@@ -120,12 +128,54 @@ class ResyCatalog:
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """Return venues only. Collections are separate editorial metadata."""
+        center = _CENTERS.get((query.area or "").strip().casefold())
+        if not center:
+            raise ValueError("Resy venue search supports New York and Los Angeles")
+        city, state, slug, lat, lng = center
+        text = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        hits = client.search_venues(text, lat, lng, query.limit, api_key=self._api_key, opener=self._opener)
+        rows = {}
+        for hit in hits:
+            location = hit.get("location") or {}
+            if (hit.get("country") != "United States" or hit.get("region") != state
+                    or (hit.get("locality") or "").split(",")[0].strip() != city
+                    or location.get("url_slug") != slug):
+                continue
+            row = _normalize_venue(hit)
+            if not row["url"] or not row["name"] or not row["resy_id"]:
+                continue
+            rating = hit.get("rating") or {}
+            geo = hit.get("_geoloc") or {}
+            tags = hit.get("cuisine") or []
+            if isinstance(tags, str):
+                tags = [tags]
+            row.update(categories=tags, cuisine=next(iter(tags), None), neighborhood=hit.get("neighborhood"),
+                       geo={"lat": geo["lat"], "lng": geo["lng"]} if geo.get("lat") and geo.get("lng") else None,
+                       rating=rating.get("average"), reviews=rating.get("count"))
+            if not isinstance(row["rating"], (int, float)) or not 0 < row["rating"] <= 5:
+                row["rating"] = None
+            if not isinstance(row["reviews"], int) or row["reviews"] < 0:
+                row["reviews"] = None
+            rows.setdefault(row["resy_id"], row)
+        return list(rows.values())[:query.limit]
+
+    @staticmethod
+    def supports_area(market, area):
+        return market == "US" and (area or "").strip().casefold() in _CENTERS
+
+    def listing(self, query):
+        if query.market != "US":
+            raise ValueError("Resy discovery requires US")
+        return self.candidates(self.search(query), query, {"resy.com", "www.resy.com"})
+
+    def collections(self, query):
         """List Resy city collections when ``area`` matches a Resy ``location_id``."""
         location_id = (query.area or "").strip().lower()
         if not location_id:
             return []
         raw = client.collections(location_id, api_key=self._api_key, opener=self._opener)
-        rows = raw.get("collections") if isinstance(raw, dict) else []
+        rows = raw.get("collections") if isinstance(raw, dict) else raw
         if not isinstance(rows, list):
             return []
         limit = max(1, int(query.limit or 10))
@@ -134,7 +184,7 @@ class ResyCatalog:
         for item in rows:
             if not isinstance(item, dict):
                 continue
-            name = item.get("name") or ""
+            name = item.get("name") or (item.get("info") or {}).get("name") or ""
             if keyword and keyword not in name.lower():
                 continue
             results.append(

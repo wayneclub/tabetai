@@ -71,6 +71,16 @@ class IFoodieApiTest(unittest.TestCase):
         self.assertIsNone(request.get_header("Cookie"))
         self.assertEqual(parse_qs(urlsplit(request.full_url).query)["city_name"], ["台北市"])
 
+    def test_taiwan_listing_reuses_public_card_data(self):
+        calls = []
+        catalog = adapter.IFoodieCatalog(opener=_fake_opener(calls))
+        row = catalog.listing(SearchQuery(area="Taipei", market="TW"))[0]
+        self.assertEqual(catalog.enrich_for_ranking(row)["reviews"], 88)
+        self.assertTrue(row["area_genre"].startswith("Taipei / "))
+        self.assertEqual(len(calls), 1)
+        with self.assertRaises(ValueError):
+            catalog.listing(SearchQuery(area="Taipei", market="JP"))
+
     def test_search_uses_ifoodie_rating_and_visit_count(self):
         rows = adapter.IFoodieCatalog(opener=_fake_opener()).search(
             SearchQuery(area="Taipei", genre="ramen", locale="en", min_rating=4.0)

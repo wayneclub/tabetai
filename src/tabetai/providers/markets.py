@@ -22,27 +22,22 @@ _WORLD = {
     "partners": Route(),
 }
 _ROUTES = {
+    **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
+       for market in ("KR", "GB", "AU", "FR", "HK", "SG", "TH")},
     "JP": {
-        "discover": Route(_JAPAN),
+        "discover": Route(_JAPAN + ("tripadvisor",)),
         "name": Route(_JAPAN),
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
         "partners": Route(),
     },
     # OpenTable adds places that book there, judged by its own ratings. The host's connector books, after the pick.
-    "US": {**_WORLD, "discover": Route(("google_maps", "opentable")), "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
+    "US": {**_WORLD, "discover": Route(("google_maps", "opentable", "resy", "tripadvisor")),
+           "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
-    "TW": {**_WORLD, "discover": Route(("google_maps", "inline")), "partners": Route(("inline",))},
+    "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",))},
 }
-
-
-# Enable list-only sources independently of booking and named-place routing.
-_PILOTS = frozenset("JP US TW KR GB AU FR HK SG TH".split())
-for _country in _PILOTS:
-    _policy = _ROUTES.setdefault(_country, dict(_WORLD))
-    _extra = ("ifoodie", "tripadvisor") if _country == "TW" else ("tripadvisor",)
-    _policy["discover"] = Route(_policy["discover"].direct + _extra)
 
 
 def route(market, task):

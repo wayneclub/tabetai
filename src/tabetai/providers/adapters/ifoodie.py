@@ -163,6 +163,10 @@ class IFoodieCatalog(ReviewList):
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    @staticmethod
+    def supports_area(market, area):
+        return market == "TW" and bool(client.resolve_place(area)[0])
+
     def listing(self, query: SearchQuery):
         if query.market != "TW" or not client.resolve_place(query.area or "")[0]:
             raise ValueError("Unsupported Taiwan area")

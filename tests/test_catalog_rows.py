@@ -70,7 +70,7 @@ class CatalogRowTest(TestCase):
     NOT_SAMPLED = {"omakase"}
 
     def test_every_searchable_platform_is_here(self):
-        self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")) | {"resy"})  # Resy gives pages, not lists
+        self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")))
 
     def test_the_rows_use_the_shared_names_and_types(self):
         kinds = {"rating": (int, float), "reviews": int, "address": str, "telephone": str, "reviews_recent": list}

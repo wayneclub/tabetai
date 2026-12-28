@@ -174,7 +174,7 @@ def warm_sellers(primary, pool=_pool, *, market="JP"):
     allowed = route(market, "discover").direct
     for profile in PROFILES:
         # Speculative warmup has no validated city or locale. Defer restricted adapters.
-        if profile.discovery_cities or profile.discovery_locales:
+        if profile.requires_area or profile.discovery_cities or profile.discovery_locales:
             continue
         if profile.name in allowed and profile.joins and profile.name != primary:
             pause = Cooldown(profile.name)

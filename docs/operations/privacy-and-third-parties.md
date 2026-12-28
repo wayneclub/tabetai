@@ -30,8 +30,11 @@ Third parties:
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
 - Google Maps links tell Google who opens them only when the user taps them.
-- `search --provider tripadvisor` reads Tripadvisor's public GraphQL and restaurant overview JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
-- `search --provider ifoodie` reads iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- US recommendations in New York and Los Angeles and `search --provider resy` can send the
+  search words and a fixed city center to Resy. Venue search does not include party or visit details.
+  Yelp remains a named-business lookup and card matching source.
+- Mixed discovery and `search --provider tripadvisor` read Tripadvisor's public GraphQL and restaurant overview JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- Taiwan mixed discovery and `search --provider ifoodie` read iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
   restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the

@@ -522,6 +522,10 @@ class TripadvisorCatalog(ReviewList):
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    @staticmethod
+    def supports_area(market, area):
+        return (market, client.area_query(area).casefold()) in _GEOS
+
     def listing(self, query: SearchQuery):
         area = client.area_query(query.area).casefold()
         geo = _GEOS.get((query.market, area))

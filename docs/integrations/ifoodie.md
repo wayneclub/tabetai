@@ -1,8 +1,8 @@
 # iFoodie integration
 
 iFoodie (愛食記) is a named Taiwan catalog. `--provider ifoodie` and an iFoodie
-restaurant URL read public ratings, reviews, search filters and photos. It
-does not join default discovery, compare seats, or book.
+restaurant URL read public ratings, reviews, search filters and photos. It also
+joins Taiwan mixed discovery where the area resolves. It does not compare seats or book.
 
 ## Signed-out HTTP
 

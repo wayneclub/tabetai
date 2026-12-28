@@ -167,7 +167,7 @@ def names(command=None):
     return [p.name for p in _PROVIDERS.values() if command is None or p.supports(command)]
 
 
-def beside(name, *, market="JP", task="discover", city=None, locale=None):
+def beside(name, *, market="JP", task="discover", city=None, locale=None, area=None):
     """Catalogs to search beside this provider, and why the rest are left out."""
     allowed = route(market, task).direct
     catalogs, states = {}, {}
@@ -195,7 +195,12 @@ def beside(name, *, market="JP", task="discover", city=None, locale=None):
             states[other.name] = "refused"
         else:
             try:
-                catalogs[other.name] = other.catalog()
+                catalog = other.catalog()
+                supports = getattr(catalog, "supports_area", None)
+                if task == "discover" and area is not None and supports and not supports(market, area):
+                    states[other.name] = "unsupported_city"
+                else:
+                    catalogs[other.name] = catalog
             except Exception as error:
                 status = other.note(error)
                 states[other.name] = {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
