@@ -29,6 +29,7 @@ Third parties:
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
 - Google Maps links tell Google who opens them only when the user taps them.
+- `search --provider ifoodie` reads iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
   restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the

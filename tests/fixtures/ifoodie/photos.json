@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "response": [
+    {
+      "id": "cccccccccccccccccccccccc",
+      "thumb": "https://lh3.googleusercontent.com/sample-gallery=s600",
+      "src": "https://lh3.googleusercontent.com/sample-gallery=s600",
+      "text": "Noodle bowl"
+    }
+  ],
+  "info": {"photo_count": 1}
+}

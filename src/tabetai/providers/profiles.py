@@ -202,6 +202,21 @@ PROFILES = (
         own_limits=True,
         rating_scale=(4.2, 5.0),
     ),
+    Profile(
+        "ifoodie",
+        "iFoodie",
+        frozenset({"ifoodie.tw", "www.ifoodie.tw"}),
+        commands=frozenset({"search", "detail", "card", "gallery"}),
+        images=(
+            *(f"lh{n}.googleusercontent.com" for n in range(1, 7)),
+            *(f"lh{n}.ggpht.com" for n in range(1, 7)),
+            "pic.pimg.tw",
+        ),
+        joins=False,
+        compares=False,
+        markets=("TW",),
+        rating_scale=(3.8, 4.8),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

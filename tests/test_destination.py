@@ -19,7 +19,7 @@ from tabetai.providers.markets import choose, market_of
 class DestinationTest(TestCase):
     def test_places_abroad_in_several_languages(self):
         for country, names in {"US": ("New York", "East Village, New York, NY", "紐約東村", "ニューヨーク", "뉴욕", "LA", "洛杉磯"),
-                               "TW": ("台北 大安區", "Taiwan"), "KR": ("Seoul", "ソウル", "首爾"), "GB": ("Soho London",)}.items():
+                               "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北"), "KR": ("Seoul", "ソウル", "首爾"), "GB": ("Soho London",)}.items():
             for name in names:
                 self.assertEqual(market_of(name), country, name)
 
@@ -38,6 +38,8 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("New York"), ("US", "google_maps"))
         self.assertEqual(choose("Seoul", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="yelp"), ("US", "yelp"))
+        self.assertEqual(choose("台北 大安區", provider="ifoodie"), ("TW", "ifoodie"))
+        self.assertEqual(choose("西門町", provider="ifoodie"), ("TW", "ifoodie"))
         self.assertEqual(choose("New York", provider="opentable"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="google_maps"), ("JP", "google_maps"))
 
@@ -45,6 +47,7 @@ class DestinationTest(TestCase):
         for area, provider, reason, step in (
             ("New York", "tabelog", "provider_not_in_country", "without --provider"),
             ("Seoul", "opentable", "provider_not_in_country", "without --provider"),
+            ("New York", "ifoodie", "provider_not_in_country", "without --provider"),
         ):
             with self.assertRaises(ValueError) as refused:
                 choose(area, provider=provider)

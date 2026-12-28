@@ -23,3 +23,4 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable, without ratings. Use it only
   when the user names OpenTable.
 - `search --provider yelp --name` finds some shops by name. Use it only when the user names Yelp.
+- `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.
