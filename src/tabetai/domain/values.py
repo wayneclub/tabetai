@@ -133,6 +133,8 @@ def small_photo(url):
     """The site's own 320 px copy, for photos shown at 120 px or less."""
     if (url or "").startswith("https://tblg.k-img.com/"):
         return url.replace("/640x640_rect_", "/320x320_rect_")
+    if (url or "").startswith("https://resizer.otstatic.com/"):
+        return url.replace("width=640&height=360", "width=320&height=180")
     return url
 
 

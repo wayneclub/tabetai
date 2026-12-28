@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
+from tabetai.domain.venue import same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import yelp as client
 
@@ -30,7 +31,8 @@ def restaurant_id(value: str | None) -> str | None:
 def booking_link(value: str | None, locale: str = "tw") -> str | None:
     """Return the canonical HTTPS Yelp business URL for an alias or URL."""
     alias = client.normalize_alias(value)
-    if not alias or client.is_enc_biz_id(alias):
+    # An alias can have 22 characters too (taste-of-japan-chicago). An id has capitals.
+    if not alias or client.is_enc_biz_id(value) and value != value.lower():
         return None
     return f"{WEB_BASE}/biz/{quote(alias, safe='-_.~')}"
 
@@ -196,6 +198,17 @@ class YelpCatalog:
                     }
                 )
         return results
+
+    def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
+        """Yelp's page of a known restaurant. It has a rating only when its id is already in the pool."""
+        city = ", ".join(part.strip() for part in (place.get("address") or "").split(",")[-2:])
+        # Google adds the city to some names: "Sushi Nova - Chicago".
+        names = dict.fromkeys((place["name"], place["name"].split(" - ")[0].strip()))
+        rows = next((found for name in names if (found := self.search(SearchQuery(area=city, keyword=name, limit=5)))), [])
+        for row in rows:
+            if row.get("url") and same_listing(place, {**row, "address": row.get("address") or row.get("area")}):
+                return row
+        return None
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
         details = client.business_details(url, opener=self._opener, pool=self._pool)

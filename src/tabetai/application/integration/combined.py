@@ -7,10 +7,11 @@ restaurants already chosen. ``Routed`` sends each detail read to its provider.
 """
 
 import time
-from threading import Condition, Thread
+from concurrent.futures import ThreadPoolExecutor
+from threading import Condition, Lock, Thread
 
 from tabetai.application.integration.venue_lookup import confirmed_match
-from tabetai.domain.values import utc_now_iso
+from tabetai.domain.values import restaurant_photos, utc_now_iso
 from tabetai.domain.venue import same_place
 
 ROW_READS = {
@@ -93,7 +94,10 @@ def distinct(items, *, prefer=None, shown=()):
 
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
-                 page_gap=PAGE_GAP_S):
+                 page_gap=PAGE_GAP_S, partners=None):
+        # Partners have no list to search. Each is asked for its own page of one chosen place.
+        self.partners, self._market = dict(partners or {}), getattr(query, "market", "JP")
+        self._pages, self._pages_lock = {}, Lock()
         self._shown, self.scales = list(shown), dict(scales or {})
         self.near = near  # the spot the user named, or None for a district
         self._catalogs, self._states, self._skip, self._gap = (
@@ -293,7 +297,46 @@ class OtherSources:
                 self.note(name, error)
                 if matches and matches[-1]["provider"] == name:
                     matches[-1]["read_failed"] = ["courses"]
-        return matches
+        return matches + self._partner_pages(row, info, place, locale)
+
+    def _partner_pages(self, row, info, place, locale):
+        """The page of this place on each partner, looked up once for a search."""
+        if not self.partners:
+            return []
+        place = {**place, "official_url": info.get("official_url") or row.get("official_url")}
+
+        def ask(name):
+            try:
+                return self.partners[name].counterpart(place, self._market, locale)
+            except Exception as error:  # the card stands without it
+                self.note(name, error)
+                return None
+
+        with self._pages_lock:
+            lookup = self._pages.setdefault(row["url"], Lock())
+        with lookup:
+            known = self._pages.get((row["url"], "found"))
+            if known is None:
+                with ThreadPoolExecutor(max_workers=len(self.partners)) as pool:
+                    found = dict(zip(self.partners, pool.map(ask, self.partners)))
+                known = [{**{k: v for k, v in page.items() if v not in (None, "", [])}, "provider": name, "proven": True}
+                         for name, page in found.items() if page]
+                self._pages[row["url"], "found"] = known
+        return [dict(page) for page in known]
+
+
+def completed(info, pages):
+    """A card's facts, with what its own platform lacks taken from proven pages elsewhere."""
+    info = dict(info)
+    for page in pages:
+        if not page.get("proven"):
+            continue
+        for key in ("price_text", "official_menu_url", "telephone"):
+            if page.get(key) and not info.get(key):
+                info[key] = page[key]
+        if page.get("photo_urls") and not restaurant_photos(info):
+            info["additional_photo_urls"] = page["photo_urls"][:5]
+    return info
 
 
 class Routed:

@@ -30,7 +30,8 @@ def run_recommendation(options):
     try:
         from tabetai.application.search.dish import require_cuisine
 
-        require_cuisine(options.genre, options.dish)
+        if (getattr(options, "market", None) or HOME) == HOME:  # elsewhere the platform searches any words
+            require_cuisine(options.genre, options.dish)
         with registry.resolve(options.provider).limits():
             return _run_recommend(options)
     except Exception as error:
@@ -116,6 +117,7 @@ def _run_recommend(options):
             shown=getattr(options, "shown_places", ()),
             scales=registry.rating_scales(),
             near=exact_point(options.area),
+            partners=registry.partners(market),
         )
         catalog = Routed(catalog, catalogs, others)
     exchange = Exchange(directory) if directory else None

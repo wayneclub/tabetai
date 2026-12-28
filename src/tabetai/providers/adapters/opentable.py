@@ -11,7 +11,7 @@ import urllib.request
 from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
-from tabetai.domain.venue import distance_m
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import google_places
 from tabetai.providers.geography.places import area_point
@@ -126,6 +126,7 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 
 # The site of each country. Restaurant numbers are the same on all of them.
 _SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
+_SAME_BLOCK_M = 300
 _NEARBY_M = 50_000  # the endpoint also names restaurants of other cities
 
 
@@ -219,6 +220,16 @@ def _gql_http(
     return json.loads(raw.decode("utf-8"))
 
 
+def price_text(band: str | None) -> str | None:
+    """OpenTable's price band per person, short enough for a card: "$31 to $50" -> "$31–50"."""
+    amounts = re.findall(r"\$(\d+)", band or "")
+    if len(amounts) == 2:
+        return f"${amounts[0]}–{amounts[1]}"
+    if len(amounts) != 1:
+        return None
+    return f"${amounts[0]}+" if "over" in band else f"≤${amounts[0]}" if "under" in band else None
+
+
 def parse_profile_html(html: str) -> dict:
     """Extract metadata, menu link/items, and official photos from OpenTable SSR HTML."""
     result: dict = {"photos": [], "menus": [], "menu_url": None}
@@ -279,6 +290,9 @@ def _parse_gallery_photo(row: dict) -> dict | None:
         return None
     if url.startswith("//"):
         url = f"https:{url}"
+    # The address without a size is the original file, often over 1 MB.
+    url = re.sub(r"^https://resizer\.otstatic\.com/v\d+/photos/([\d-]+)$",
+                 r"https://resizer.otstatic.com/v4/photos/\1?width=640&height=360", url)
     return {
         "pid": row.get("pid"),
         "url": url,
@@ -349,7 +363,18 @@ def _parse_autocomplete_restaurants(payload: dict, site: str = "www.opentable.jp
     return rows
 
 
-def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
+def _offset_time(base_time: str | None, offset_minutes: int) -> str | None:
+    if not isinstance(base_time, str) or ":" not in base_time:
+        return None
+    try:
+        hh, mm = [int(x) for x in base_time.strip()[:5].split(":", 1)]
+        total = (hh * 60 + mm + int(offset_minutes)) % (24 * 60)
+        return f"{total // 60:02d}:{total % 60:02d}"
+    except ValueError:
+        return None
+
+
+def _parse_availability_slots(payload: dict, rid: str, *, base_time: str | None = None) -> list[dict]:
     """Extract available time slots for one restaurant from `RestaurantsAvailability`."""
     data = (payload or {}).get("data") or {}
     restaurants = data.get("availability") or data.get("restaurants") or []
@@ -370,7 +395,17 @@ def _parse_availability_slots(payload: dict, rid: str) -> list[dict]:
                     continue
                 dt = slot.get("dateTime") or slot.get("time")
                 if dt:
-                    slots.append({"time": str(dt).partition("T")[2][:5] or str(dt), "type": slot.get("type"), "points": slot.get("points")})
+                    time_label = str(dt).partition("T")[2][:5] or str(dt)
+                elif isinstance(slot.get("timeOffsetMinutes"), (int, float)):
+                    time_label = _offset_time(base_time, int(slot["timeOffsetMinutes"]))
+                else:
+                    time_label = None
+                if time_label:
+                    slots.append({
+                        "time": time_label,
+                        "type": slot.get("type"),
+                        "points": slot.get("points") if slot.get("points") is not None else slot.get("pointsValue"),
+                    })
     return slots
 
 
@@ -408,20 +443,42 @@ class OpenTableCatalog(VenueCatalog):
 
     def search(self, query: SearchQuery) -> list[dict]:
         center = _area_center(query.area, query.market)
-        site = _SITES.get(query.market, _SITES["JP"])
-        term = (query.keyword or query.area or "").strip()
+        rows = self._named(query.keyword or query.area or "", center, query.market)
+        return rows[: query.limit] if query.limit else rows
+
+    @staticmethod
+    def _named(term: str, center: dict, market: str) -> list[dict]:
+        """Restaurants that OpenTable suggests for a word near a position."""
+        site = _SITES.get(market, _SITES["JP"])
         payload = _gql_query(
             "Autocomplete",
             HASH_AUTOCOMPLETE,
-            {"term": term, "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True},
+            {"term": term.strip(), "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True},
             host=site,
         )
         rows = _parse_autocomplete_restaurants(payload, site)
-        if query.market != "JP":
+        if market != "JP":
             rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
-        if query.limit:
-            rows = rows[: query.limit]
         return rows
+
+    def counterpart(self, place: dict, market: str, locale: str = "tw") -> dict | None:
+        """OpenTable's own page of a known restaurant, with its rating, price, menu link and photos."""
+        for row in self._named(place["name"], place["geo"], market) if place.get("geo") else ():
+            apart = distance_m(place["geo"], row["geo"])
+            # A name written otherwise ("STK - Chicago") is worth a look only on the same spot.
+            if apart > _SAME_BLOCK_M or apart > SAME_SPOT_M and not related_names(place, row):
+                continue
+            _, page = browser_http.get_session().fetch_text(row["url"], row["url"])
+            facts = parse_profile_html(page)
+            row = {**row, "telephone": facts.get("phone"), "rating": facts.get("rating"),
+                   "reviews": facts.get("review_count"), "price_text": price_text(facts.get("price_range")),
+                   "official_menu_url": facts.get("menu_url")}
+            if not same_listing(place, row):
+                continue
+            # The page also shows other restaurants. The gallery holds only this one's photos.
+            shots, _ = optional(lambda: self.photo_gallery(row["url"], categories=("food",), page_size=5, locale=locale), {})
+            return {**row, "photo_urls": [shot["url"] for shot in shots.get("photos") or []]}
+        return None
 
     def reviews(self, url: str, *, page: int = 1, page_size: int = 10, sort_by: str = "newestReview",
                 locale: str = "tw") -> dict:
@@ -580,15 +637,29 @@ class OpenTableCatalog(VenueCatalog):
         rid = restaurant_id(url)
         if not rid or not _RID_RE.match(rid):
             return []
-        host, region, _ = _region_and_lang(url, locale)
+        host, region, lang = _region_and_lang(url, locale)
         vars_ = _availability_variables([int(rid)], date, time, people, database_region=region)
+        # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
+        # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
         payload, ok = optional(
-            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
+            lambda: _gql_http(
+                "RestaurantsAvailability",
+                HASH_RESTAURANTS_AVAILABILITY,
+                vars_,
+                host="www.opentable.com.tw",
+                accept_language=lang,
+                opener=self._opener,
+            ),
             None,
         )
         if not ok or not isinstance(payload, dict):
+            payload, ok = optional(
+                lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
+                None,
+            )
+        if not ok or not isinstance(payload, dict):
             return []
-        return _parse_availability_slots(payload, rid)
+        return _parse_availability_slots(payload, rid, base_time=time)
 
 
 def create_catalog() -> OpenTableCatalog:

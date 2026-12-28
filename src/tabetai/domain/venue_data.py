@@ -151,7 +151,7 @@ def combine(main, others):
     for row in sorted(others, key=lambda r: _priority(r, CONTACT)):
         if any(r["provider"] == row["provider"] for r in rows):
             continue
-        if same_place(main, row) is True and all(same_place(other, row) is not False for other in rows[1:]):
+        if (row.get("proven") or same_place(main, row) is True) and all(same_place(other, row) is not False for other in rows[1:]):
             rows.append(row)
     usable = []
     for row in rows:

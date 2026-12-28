@@ -17,6 +17,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
+from tabetai.application.integration.combined import completed
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -39,6 +40,7 @@ from .enrichment import Selection
 from .plan import Run
 
 
+PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
 GOOGLE_S = 2.0  # ratings, review lines and review counts together
 
 
@@ -178,6 +180,10 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     # every emitted card is complete when presented.
     def _prefetch(item):
         idx, (r, info, *_rest) = item
+        if others and others.partners and (found := links.get(r["url"])):
+            wait([found], timeout=PARTNER_S)
+            if found.done() and not found.cancelled() and not found.exception():
+                info = completed(info, found.result())
         gallery_status = "reused"
         with_gallery = bool(getattr(args, "with_gallery", False))
         photo_lookup = getattr(catalog, "recommendation_photos", None)

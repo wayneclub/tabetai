@@ -169,7 +169,7 @@ class OpenTableTest(TestCase):
         catalog = opentable.OpenTableCatalog(opener=opener)
         res = catalog.photo_gallery("https://www.opentable.com/restaurant/profile/10918", categories=["menu"], locale="en")
         self.assertEqual(len(res["photos"]), 1)
-        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v3/photos/9001-1")
+        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v4/photos/9001-1?width=640&height=360")
         self.assertEqual(res["photos"][0]["category"], "menu")
         sent = json.loads(calls[0].data.decode("utf-8"))
         self.assertEqual(sent["operationName"], "photoGallery")
@@ -268,9 +268,50 @@ class OpenTableTest(TestCase):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(AVAILABILITY_PAYLOAD)
         args = Namespace(url="https://www.opentable.jp/restaurant/profile?rid=53258", date="2027-01-19", time="18:00", people=2, locale="tw")
-        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+        with (
+            patch.object(opentable, "_gql_http", side_effect=OSError("offline")),
+            patch.object(opentable.browser_http, "get_session", return_value=fake_session),
+        ):
             checked = opentable.booking_check(args)
         self.assertEqual(checked["status"], "ok")
         self.assertEqual(checked["availability_status"], "checked")
         self.assertEqual(len(checked["slots"]), 1)
         self.assertEqual(checked["slots"][0]["time"], "18:00")
+
+    def test_availability_parses_time_offset_minutes_over_pure_http(self):
+        payload = {
+            "data": {
+                "availability": [
+                    {
+                        "restaurantId": 10918,
+                        "availabilityDays": [
+                            {
+                                "slots": [
+                                    {"isAvailable": True, "timeOffsetMinutes": -60, "type": "Standard", "pointsValue": 100},
+                                    {"isAvailable": True, "timeOffsetMinutes": 0, "type": "Standard", "pointsValue": 100},
+                                    {"isAvailable": False, "timeOffsetMinutes": 30, "type": "Standard", "pointsValue": 100},
+                                ]
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            return json.dumps(payload).encode("utf-8")
+
+        catalog = opentable.OpenTableCatalog(opener=opener)
+        slots = catalog.availability_slots(
+            "https://www.opentable.com/restaurant/profile/10918",
+            "2027-01-15",
+            people=2,
+            locale="en",
+            time="19:00",
+        )
+        self.assertEqual(slots, [{"time": "18:00", "type": "Standard", "points": 100}, {"time": "19:00", "type": "Standard", "points": 100}])
+        self.assertIn("www.opentable.com.tw", calls[0].full_url)
+        sent = json.loads(calls[0].data.decode("utf-8"))
+        self.assertEqual(sent["variables"]["databaseRegion"], "NA")

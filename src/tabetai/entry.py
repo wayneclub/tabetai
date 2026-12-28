@@ -34,7 +34,7 @@ def _handoff(argv):
         market, _ = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"))
         if market == HOME:
             require_one_place(_value(argv, "--area"))
-        require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
+            require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
         if directory == "auto":
             def start():
                 from tempfile import mkdtemp

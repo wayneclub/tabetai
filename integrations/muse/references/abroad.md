@@ -10,9 +10,12 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Any other | Google Maps | The restaurant's own page or phone |
 
 - The rating is Google's. Name it so, and never compare it with a Tabelog number.
-- Prices, menus, photos and seats are not known there. Say so when the user asked for one of them. Unknown is not full.
+- In the United States a card also gets the price band, photos, menu link and second rating of its OpenTable page, and links
+  to its Yelp and Resy pages. A place without an OpenTable page has no price or photos. Never guess them.
+- `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
+- Seats are not known from a search. Unknown is not full.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
-- No yen budget. If the user gave one, say that prices could not be checked.
+- No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
 - Seats in the United States: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.
 - Resy: give the link in `official_url`. The program does not book there.
 - `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable, without ratings. Use it only

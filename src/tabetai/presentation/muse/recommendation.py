@@ -389,7 +389,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 + (f'<div style="font-size:12px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
     _range = price_label(_range_raw)
-    _price_val = _range or (f"¥{_avg:,}" if _avg else None)
+    _price_val = _range or (f"¥{_avg:,}" if _avg else None) or info.get("price_text") or r.get("price_text")
     if price and not _course_name and not _price_val:
         # No course and no range: the lowest known budget goes on the meta line.
         meta_bits.insert(0, _esc(_t(args, "budget_approx", n=f"{price:,}")))

@@ -189,6 +189,12 @@ def beside(name, *, market="JP", task="discover"):
     return catalogs, states
 
 
+def partners(market):
+    """Catalogs that find their own page of a known place (`counterpart`), except those that stopped us lately."""
+    return {name: _PROVIDERS[name].catalog() for name in route(market, "partners").direct
+            if not Cooldown(name).remaining() and not Cooldown(name).refused()}
+
+
 def owner(url):
     """Name of the platform that owns this page, or None."""
     try:
