@@ -2,11 +2,27 @@
 
 import re
 import time
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 
 from tabetai.domain.venue import names, same_place
-from tabetai.providers.transport.browser_http import BrowserSession
+from tabetai.providers import google_places
+from tabetai.providers.transport.browser_http import BrowserSession, fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown
+
+_BOOKING_DOMAINS = (
+    "tabelog.com",
+    "tablecheck.com",
+    "restaurant.ikyu.com",
+    "www.hotpepper.jp",
+    "omakase.in",
+    "www.opentable.jp",
+    "www.opentable.com",
+    "www.opentable.com.tw",
+    "resy.com",
+    "www.resy.com",
+    "www.exploretock.com",
+)
+_URL_RE = re.compile(r"https://[^\s\"'<>\\]+")
 
 _PLACE = """(() => {
  const field = s => document.querySelector('[data-item-id^="'+s+'"]')?.innerText;
@@ -30,6 +46,56 @@ def query_for(target, area):
     if not label:
         return None
     return " ".join(filter(None, [label, area or target.get("address")]))
+
+
+def extract_booking_links(raw):
+    """Extract unique clean HTTPS booking partner links from a Maps ``preview/place`` body."""
+    if not isinstance(raw, str) or not raw:
+        return []
+    found = []
+    seen = set()
+    for candidate in _URL_RE.findall(raw):
+        cleaned = unquote(candidate).split("?", 1)[0].split("#", 1)[0]
+        try:
+            parts = urlsplit(cleaned)
+        except ValueError:
+            continue
+        if parts.scheme != "https" or parts.hostname not in _BOOKING_DOMAINS or parts.username is not None:
+            continue
+        if cleaned not in seen:
+            seen.add(cleaned)
+            found.append(cleaned)
+    return found
+
+
+def lookup_http(target, area, *, lang="ja", country="jp", fetch=None):
+    """Read reservation partner links from Google Maps ``preview/place`` over plain HTTP."""
+    query = query_for(target, area)
+    if not query:
+        return "no_name", []
+    reader = fetch or fetch_plain
+    geo = target.get("geo") if isinstance(target.get("geo"), dict) else None
+    near = {"lat": geo["lat"], "lng": geo["lng"]} if geo and geo.get("lat") is not None and geo.get("lng") is not None else None
+    hits = google_places.search(query, near=near, lang=lang, country=country, fetch=reader)
+    if not hits:
+        return "unresolved", []
+    verified = next((h for h in hits if same_place(target, h) is True), None)
+    if not verified:
+        return "unverified", []
+    feature = verified.get("feature") or google_places.feature_id(verified.get("place_id"))
+    if not feature or not google_places._FEATURE.fullmatch(str(feature)):
+        return "unresolved", []
+    url = "https://www.google.com/maps/preview/place?" + urlencode({
+        "authuser": 0,
+        "hl": lang,
+        "gl": country,
+        "pb": google_places._place_pb(feature),
+    })
+    raw = reader(url, cache=False)
+    links = extract_booking_links(raw)
+    if not links:
+        return "no_menu", []
+    return "links", links
 
 
 def lookup(target, area):
