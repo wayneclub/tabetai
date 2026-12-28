@@ -149,8 +149,12 @@ class ResyCatalog:
         return results
 
     def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
-        """The Resy page that the restaurant itself links to. Without an API key only the link is known."""
-        url = booking_link(place.get("official_url"))
+        """The Resy page for a restaurant via its official or ``resy_url`` link.
+
+        Uses ``RESY_API_KEY`` when set or runtime public web key discovery from
+        ``resy.com``; falls back to link-only if key discovery fails.
+        """
+        url = booking_link(place.get("official_url")) or booking_link(place.get("resy_url"))
         if not url:
             return None
         try:
