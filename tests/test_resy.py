@@ -67,9 +67,22 @@ class ResyClientTest(unittest.TestCase):
         )
 
     def test_missing_api_key_raises_clear_error(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
+        with (
+            mock.patch.dict(os.environ, {}, clear=True),
+            mock.patch.object(resy, "_CACHED_WEB_KEY", None),
+            mock.patch.object(resy, "discover_web_api_key", return_value=None),
+        ):
             with self.assertRaises(resy.ResyConfigError):
                 resy.venue("sample-bistro-la", "los-angeles-ca", opener=_fake_opener(SAMPLE_VENUE))
+
+    def test_discover_web_api_key_from_public_bundle(self):
+        html = b'<script src="modules/app.deadbeef.js"></script>'
+        js = b'const cfg={apiKey:"SamplePublicKey1234567890"};'
+
+        def opener(req, timeout):
+            return js if req.full_url.endswith("app.deadbeef.js") else html
+
+        self.assertEqual(resy.discover_web_api_key(opener=opener), "SamplePublicKey1234567890")
 
     def test_api_requests_include_authorization_header(self):
         calls = []
