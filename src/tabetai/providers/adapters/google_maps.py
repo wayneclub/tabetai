@@ -1,4 +1,6 @@
-"""Google Maps as a list of places, in any country. Read-only: ratings and contacts, no menus, prices or seats."""
+"""Google Maps as a list of places, in any country. Read-only: no menus or seats."""
+from concurrent.futures import ThreadPoolExecutor
+
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.google_place import feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
@@ -88,10 +90,17 @@ class GoogleMapsCatalog:
         return dict(venue) if venue.get("name") else self.detail(venue["url"], locale)
 
     def enrich_shortlist(self, venue: dict, locale: str = "tw", **_) -> dict:
-        """The facts and what guests wrote. Without the texts the place still stands."""
+        """The facts, what guests wrote and paid, and a photo. Without these the place still stands."""
         info = self.enrich(venue, locale)
-        found, _ = optional(lambda: self._reviews(
-            feature_id(info["id"]), lang=_READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            # Only the page of one place has the price and the photo. A list has neither.
+            page = pool.submit(optional, lambda: self._read(info["id"], lang="en", country="us"), None)
+            found, _ = optional(lambda: self._reviews(
+                feature_id(info["id"]), lang=_READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+            facts = page.result()[0] or {}
+        # Kept apart from `price_text` and the photos, because a booking page knows both better.
+        info["guest_price_text"] = facts.get("price_range")
+        info["guest_photo_urls"] = [url.replace("=w1200", "=w640") for url in facts.get("photos") or []]
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]

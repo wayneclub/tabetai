@@ -11,7 +11,8 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 
 - The rating is Google's. Name it so, and never compare it with a Tabelog number.
 - In the United States a card also gets the price band, photos, menu link and rating of its OpenTable or Resy page, and a
-  link to its Yelp page. A place on neither has no price or photos. Never guess them.
+  link to its Yelp page. A place on neither has what guests on Google paid and one photo, if known.
+  Never guess them.
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
 - With `--date`, `--time` and `--people` a US card shows the times that OpenTable or Resy sells. OpenTable names only times
   near the hour. No time shown means unknown, not full.

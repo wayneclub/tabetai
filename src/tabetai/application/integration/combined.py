@@ -348,7 +348,7 @@ class OtherSources:
 
 
 def completed(info, pages):
-    """A card's facts, with what its own platform lacks taken from proven pages elsewhere."""
+    """A card's facts, with what its own platform lacks taken from proven pages elsewhere, then from guests."""
     info = dict(info)
     for page in pages:
         if not page.get("proven"):
@@ -358,6 +358,10 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):
             info["additional_photo_urls"] = page["photo_urls"][:5]
+    if info.get("guest_price_text") and not info.get("price_text"):
+        info["price_text"] = info["guest_price_text"]
+    if info.get("guest_photo_urls") and len(restaurant_photos(info)) < 5:
+        info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *info["guest_photo_urls"]]
     return info
 
 

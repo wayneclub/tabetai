@@ -185,7 +185,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             wait([found], timeout=PARTNER_S)
             if found.done() and not found.cancelled() and not found.exception():
                 pages = found.result()
-                info = completed(info, pages)
+        info = completed(info, pages)
         gallery_status = "reused"
         with_gallery = bool(getattr(args, "with_gallery", False))
         photo_lookup = getattr(catalog, "recommendation_photos", None)

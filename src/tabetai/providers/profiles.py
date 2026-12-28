@@ -171,6 +171,7 @@ PROFILES = (
         frozenset(),  # its links keep belonging to no platform
         commands=frozenset({"search", "detail", "recommend"}),
         card_label="Google",
+        images=("lh3.googleusercontent.com",),
         compares=False,
         own_limits=True,
         markets=None,

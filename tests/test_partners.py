@@ -116,6 +116,28 @@ class CounterpartTest(TestCase):
         self.assertIsNone(resy.create_catalog().counterpart(PLACE, "US"))
 
 
+class GuestFactsTest(TestCase):
+    def test_what_guests_paid_and_photographed_fills_only_a_gap(self):
+        info = {"guest_price_text": "$50–60", "guest_photo_urls": ["https://g.example/1"]}
+        alone = completed(info, [])
+        self.assertEqual((alone["price_text"], alone["additional_photo_urls"]), ("$50–60", ["https://g.example/1"]))
+        page = {"proven": True, "price_text": "$50+", "photo_urls": [f"https://p.example/{n}" for n in range(5)]}
+        both = completed(info, [page])
+        self.assertEqual((both["price_text"], both["additional_photo_urls"]), ("$50+", page["photo_urls"]))
+        few = completed(info, [{**page, "photo_urls": page["photo_urls"][:1]}])
+        self.assertEqual(few["additional_photo_urls"], ["https://p.example/0", "https://g.example/1"])
+
+    def test_google_reads_them_from_the_page_of_the_place(self):
+        venue = {"name": "Sample", "id": "ChIJx", "url": "u"}
+        page = {"price_range": "$50–60", "photos": ["https://lh3.googleusercontent.com/a=w1200"]}
+        info = google_maps.GoogleMapsCatalog(read=lambda *a, **k: page, reviews=lambda *a, **k: {}).enrich_shortlist(venue)
+        self.assertEqual((info["guest_price_text"], info["guest_photo_urls"]), ("$50–60", ["https://lh3.googleusercontent.com/a=w640"]))
+        def broken(*_, **__):
+            raise ValueError("changed answer")
+        info = google_maps.GoogleMapsCatalog(read=broken, reviews=broken).enrich_shortlist(venue)
+        self.assertEqual((info["name"], info["guest_price_text"], info["guest_photo_urls"]), ("Sample", None, []))
+
+
 class Partner:
     def __init__(self, answer):
         self.answer, self.asked = answer, 0
