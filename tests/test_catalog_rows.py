@@ -111,18 +111,18 @@ class GoogleListTest(TestCase):
             self.assertEqual((feature, asked["lang"]), ("0x89c25921cef8e9f7:0xaa99e5a67275f635", "zh-TW"))
             return {"items": [{"rating": 5, "text": "好吃", "published_at": "2026-12-01T00:00:00Z"}, {"rating": 1}]}
         row = google_maps._row({**PLACE, "place_id": place_id("0x89c25921cef8e9f7:0xaa99e5a67275f635")})
-        self.assertEqual(google_maps.GoogleMapsCatalog(reviews=reviews).enrich_shortlist(row, "tw")["reviews_recent"],
+        self.assertEqual(google_maps.GoogleMapsCatalog(read=lambda *_, **__: None, reviews=reviews).enrich_shortlist(row, "tw")["reviews_recent"],
                          [{"rating": 5, "excerpt": "好吃", "date": "2026-12-01"}])
 
         spoken = []
-        catalog = google_maps.GoogleMapsCatalog(reviews=lambda feature, **asked: spoken.append(asked["lang"]) or {})
+        catalog = google_maps.GoogleMapsCatalog(read=lambda *_, **__: None, reviews=lambda feature, **asked: spoken.append(asked["lang"]) or {})
         catalog.speak("en")
         catalog.enrich_shortlist(row, "tw")
         self.assertEqual(spoken, ["en"])  # the guest's language, not the list's default one
 
         def broken(*_, **__):
             raise ValueError("changed answer")
-        self.assertEqual(google_maps.GoogleMapsCatalog(reviews=broken).enrich_shortlist(row, "tw")["reviews_recent"], [])
+        self.assertEqual(google_maps.GoogleMapsCatalog(read=lambda *_, **__: None, reviews=broken).enrich_shortlist(row, "tw")["reviews_recent"], [])
 
     def test_ramen_abroad_is_not_presumed_to_be_cash_only(self):
         self.assertEqual(_payment_info({}, "ramen")["cash_warning"], "maybe_cash_only")
