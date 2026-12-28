@@ -38,18 +38,25 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("New York"), ("US", "google_maps"))
         self.assertEqual(choose("Seoul", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="yelp"), ("US", "yelp"))
+        self.assertEqual(choose("New York", provider="opentable"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="google_maps"), ("JP", "google_maps"))
 
     def test_a_platform_that_is_wrong_for_the_country_is_refused_with_the_right_step(self):
         for area, provider, reason, step in (
             ("New York", "tabelog", "provider_not_in_country", "without --provider"),
             ("Seoul", "opentable", "provider_not_in_country", "without --provider"),
-            ("New York", "opentable", "use_host_connector", "references/opentable.md"),
         ):
             with self.assertRaises(ValueError) as refused:
                 choose(area, provider=provider)
             self.assertEqual(refused.exception.payload["reason"], reason)
             self.assertIn(step, refused.exception.payload["next_step"])
+
+    def test_a_platform_without_ratings_abroad_does_not_rank_places(self):
+        with self.assertRaises(ValueError) as refused:
+            choose("New York", provider="opentable", command="recommend")
+        self.assertEqual(refused.exception.payload["reason"], "no_ratings")
+        self.assertEqual(choose("New York", provider="google_maps", command="recommend"), ("US", "google_maps"))
+        self.assertEqual(choose("銀座", provider="opentable", command="recommend"), ("JP", "opentable"))
 
     def test_seats_abroad_are_never_called_full(self):
         for area, step in (("New York", "OpenTable connector"), ("Seoul", "Never say that it is full")):

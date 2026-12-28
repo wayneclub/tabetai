@@ -155,10 +155,45 @@ class OpenTableTest(TestCase):
 
     def test_an_unknown_area_is_an_error_and_not_tokyo(self):
         with patch.object(opentable.browser_http, "get_session") as session:
-            for area in ("New York", "Nowhere", None):
+            for area in ("Nowhere", None):
                 with self.assertRaisesRegex(ValueError, "no position"):
                     opentable.create_catalog().search(SearchQuery(area=area, keyword="sushi"))
         session.assert_not_called()
+
+    def test_a_us_search_stays_near_the_city_and_links_the_us_site(self):
+        def place(rid, lat, lng):
+            return {"id": rid, "type": "Restaurant", "name": f"Sample {rid}", "latitude": lat, "longitude": lng}
+        answer = {"data": {"autocomplete": {"autocompleteResults": [place("1001", 40.71, -74.0), place("1002", 34.05, -118.24)]}}}
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = 200, json.dumps(answer)
+        with (patch.object(opentable.browser_http, "get_session", return_value=fake_session),
+              patch.object(opentable, "_area_center", return_value={"lat": 40.73, "lng": -73.98})):
+            rows = opentable.create_catalog().search(SearchQuery(area="New York", keyword="sushi", market="US"))
+        self.assertEqual([row["url"] for row in rows], ["https://www.opentable.com/restaurant/profile/1001"])
+        self.assertIn("https://www.opentable.com/", fake_session.fetch_text.call_args.args[1])
+
+    def test_a_city_abroad_is_placed_by_google(self):
+        def locate(area, **asked):
+            self.assertEqual((area, asked), ("Chicago", {"lang": "en", "country": "us"}))
+            return [{"lat": 41.88, "lng": -87.63, "name": "Chicago"}]
+        self.assertEqual(opentable._area_center("Chicago", "US", locate), {"lat": 41.88, "lng": -87.63})
+        with self.assertRaisesRegex(ValueError, "no position"):
+            opentable._area_center("Nowhere", "US", lambda *_, **__: [])
+
+    def test_a_us_page_keeps_its_site_when_seats_are_asked(self):
+        with patch.object(opentable.OpenTableCatalog, "availability_slots", return_value=[]):
+            checked = opentable.booking_check(Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19"))
+        self.assertEqual(checked["booking_url"], "https://www.opentable.com/restaurant/profile/4528")
+        self.assertEqual(checked["availability_status"], "connector_recommended")
+
+    def test_refused_seats_leave_the_search_open(self):
+        def ask(status):
+            args = Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19")
+            with patch.object(opentable.OpenTableCatalog, "availability_slots", side_effect=opentable.status_error("", status, "no", None)):
+                return opentable.booking_check(args)
+        self.assertEqual(ask(403)["availability_status"], "connector_recommended")
+        with self.assertRaises(OSError):
+            ask(429)
 
     def test_booking_check_parses_availability_slots(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)

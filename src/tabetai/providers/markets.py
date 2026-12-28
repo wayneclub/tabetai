@@ -27,8 +27,9 @@ _ROUTES = {
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
     },
-    # OpenTable refuses programs (403 on its .com and .jp sites, 2026-12-28), so the host's connector asks it.
-    "US": {**_WORLD, "after_pick": Route(host=("opentable",))},
+    # OpenTable finds places by name but has no ratings there, so it does not lead. It refuses programs that ask
+    # for seats (403, 2026-12-28), so the host's connector asks for them.
+    "US": {**_WORLD, "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",))},
 }
 
 
@@ -64,11 +65,11 @@ def choose(area, given=None, *, provider=None, command="search"):
         reason, what = "no_seat_source", f"No platform that this program can ask has seats in {market}"
         step = ("Check the seat with the OpenTable connector: references/opentable.md." if "opentable" in host
                 else "Give the restaurant's own page or phone. Never say that it is full.")
-    elif provider and not covers(provider, market) and provider in route(market, "after_pick").host:
-        reason, what = "use_host_connector", f"In {market}, {provider} answers only the host's own connector"
-        step = f"Ask the connector: references/{provider}.md. To find places, run it again without --provider."
     elif provider and not covers(provider, market):
         reason, what = "provider_not_in_country", f"{provider} does not cover {area or market} ({market})"
+        step = "Nothing was searched. Run it again without --provider."
+    elif command == "recommend" and market != HOME and provider and provider not in route(market, "discover").direct:
+        reason, what = "no_ratings", f"{provider} gives no ratings to rank places by in {market}"
         step = "Nothing was searched. Run it again without --provider."
     else:
         return market, provider or route(market, "discover").direct[0]

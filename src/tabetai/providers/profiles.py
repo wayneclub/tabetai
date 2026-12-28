@@ -140,7 +140,8 @@ PROFILES = (
         }),
         commands=VENUE_COMMANDS,
         booking_module="opentable",
-        joins=False,
+        joins=True,  # where its country's route names it: not in Japan
+        markets=("JP", "US"),
         compares=False,
         session={
             "name": "OpenTable",

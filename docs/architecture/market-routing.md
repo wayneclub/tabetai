@@ -9,12 +9,12 @@ station can be typed. A user's language, location and login country say nothing 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| US | Google Maps. A named lookup asks OpenTable too | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it finds some shops by name, without ratings, so it is not a default.
-OpenTable refuses programs, see [its page](../integrations/opentable.md#united-states).
+OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an
 unknown city never has a valid date refused. Budgets are in yen, so they are refused outside Japan.

@@ -11,7 +11,7 @@ with a next step. Do not paste them.
 | `retry_exhausted` | It failed after 3 attempts, and why (`failure_reason`). Try later or change the request. Do not run it again |
 | 429 | The site is limiting requests. Tell the user, run `wait`, repeat once, then stop |
 | 401 or 403 | The site refused access. Tell the user and stop |
-| `provider_not_in_country`, `use_host_connector`, `no_seat_source` | That platform cannot answer for this country, and nothing was searched. Do its `next_step`. Never say "no results" or "full" |
+| `provider_not_in_country`, `no_ratings`, `no_seat_source` | That platform cannot answer for this country, and nothing was searched. Do its `next_step`. Never say "no results" or "full" |
 | No results | This is not "sold out". Judge what helps, as below |
 | Page cannot be read | The page may have changed. Offer the restaurant's link |
 | `login_required` | Offer guest booking or the official login |

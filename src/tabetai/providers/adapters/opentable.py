@@ -11,7 +11,9 @@ import urllib.request
 from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
+from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers import google_places
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
@@ -117,12 +119,20 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
     return f"{base}/r/{rid}"
 
 
-def _area_center(area: str | None) -> tuple[float, float]:
-    """The position of a Japanese area. An unknown one is an error, never Tokyo."""
-    point = area_point(area)
+# The site of each country. Restaurant numbers are the same on all of them.
+_SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
+_NEARBY_M = 50_000  # the endpoint also names restaurants of other cities
+
+
+def _area_center(area: str | None, market: str = "JP", locate=google_places.search) -> dict:
+    """The position of an area. An unknown one is an error, never Tokyo. Abroad Google Maps places it."""
+    if market == "JP":
+        point = area_point(area)
+    else:
+        point = next(iter(locate(area, lang="en", country=market.lower())), None) if area else None
     if not point:
-        raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station in Japan.")
-    return point["lat"], point["lng"]
+        raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station.")
+    return {"lat": point["lat"], "lng": point["lng"]}
 
 
 def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str = "www.opentable.jp",
@@ -236,7 +246,7 @@ def _parse_review(row: dict) -> dict:
     }
 
 
-def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
+def _parse_autocomplete_restaurants(payload: dict, site: str = "www.opentable.jp") -> list[dict]:
     """Normalize OpenTable `Autocomplete` results into Tabetai venue dicts."""
     items = (((payload or {}).get("data") or {}).get("autocomplete") or {}).get("autocompleteResults") or []
     rows: list[dict] = []
@@ -246,7 +256,7 @@ def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
         rid = str(item.get("id") or "").strip()
         if not rid:
             continue
-        url = booking_link(rid)
+        url = f"https://{site}/restaurant/profile/{rid}"
         rows.append({
             "provider": "opentable",
             "id": rid,
@@ -320,14 +330,18 @@ class OpenTableCatalog(VenueCatalog):
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict]:
-        lat, lng = _area_center(query.area)
+        center = _area_center(query.area, query.market)
+        site = _SITES.get(query.market, _SITES["JP"])
         term = (query.keyword or query.area or "").strip()
         payload = _gql_query(
             "Autocomplete",
             HASH_AUTOCOMPLETE,
-            {"term": term, "latitude": lat, "longitude": lng, "useNewVersion": True},
+            {"term": term, "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True},
+            host=site,
         )
-        rows = _parse_autocomplete_restaurants(payload)
+        rows = _parse_autocomplete_restaurants(payload, site)
+        if query.market != "JP":
+            rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
         if query.limit:
             rows = rows[: query.limit]
         return rows
@@ -436,11 +450,16 @@ def booking_check(args) -> dict:
     rid = restaurant_id(getattr(args, "url", None))
     if not rid:
         raise ValueError("A valid OpenTable restaurant URL or id is required.")
-    target = booking_link(rid, locale)
+    target = booking_link(args.url, locale)
     date = getattr(args, "date", None)
     time_ = getattr(args, "time", None) or "18:00"
     people = getattr(args, "people", 2) or 2
-    slots = create_catalog().availability_slots(target, date, people, locale=locale, time=time_) if date else []
+    try:
+        slots = create_catalog().availability_slots(target, date, people, locale=locale, time=time_) if date else []
+    except HTTPError as error:
+        if error.code != 403:
+            raise
+        slots = []  # only its seats are closed to programs. Its search and reviews still answer
     return {
         "provider": "opentable",
         "id": rid,

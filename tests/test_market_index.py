@@ -18,6 +18,8 @@ class Markets(TestCase):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
+        self.assertEqual(route("US", "name").direct, ("google_maps", "opentable"))
+        self.assertEqual(route("KR", "name").direct, ("google_maps",))
         with self.assertRaises(ValueError):
             route("US", "unknown")
 
@@ -26,3 +28,7 @@ class Markets(TestCase):
         self.assertEqual(catalogs, {})
         self.assertFalse({"tabelog", "tablecheck", "ikyu", "hotpepper", "omakase"} & states.keys())
         self.assertEqual(registry.booking_sources(market="US"), {})
+
+    def test_a_name_in_the_us_is_asked_on_opentable_too_and_in_japan_it_is_not(self):
+        self.assertEqual(set(registry.beside("google_maps", market="US", task="name")[0]), {"opentable"})
+        self.assertNotIn("opentable", registry.beside("tabelog", market="JP", task="name")[0])
