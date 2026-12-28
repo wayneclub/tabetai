@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from datetime import datetime, timezone
 from html import unescape
 from typing import Any, Callable
 from urllib.error import HTTPError
@@ -27,6 +28,7 @@ _USER_AGENT = (
 )
 _MAX_BODY = 8 * 1024 * 1024
 _INLINE_HOSTS = frozenset({"inline.app", "www.inline.app"})
+_PHOTO_HOSTS = frozenset({"inline.imgix.net"})
 _ID_RE = re.compile(r"^[A-Za-z0-9:_-]{4,120}$")
 _PLACE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,120}$")
 _META_RE = re.compile(
@@ -55,6 +57,22 @@ def parse_booking_url(value: str | None) -> tuple[str, str] | None:
     if not _ID_RE.fullmatch(company_id) or not _ID_RE.fullmatch(branch_id):
         return None
     return company_id, branch_id
+
+
+def photo_url(value: Any) -> str | None:
+    """Keep a public inline image URL. Other hosts are dropped."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return None
+    if parts.scheme != "https" or parts.hostname not in _PHOTO_HOSTS or parts.username is not None:
+        return None
+    return text
 
 
 def canonical_url(company_id: str, branch_id: str, *, language: str | None = None) -> str | None:
@@ -337,6 +355,63 @@ def parse_bookable_timeslots(
                 }
             )
     return slots
+
+
+def _require_ids(company_id: str, branch_id: str) -> tuple[str, str]:
+    company = (company_id or "").strip()
+    branch = (branch_id or "").strip()
+    if not _ID_RE.fullmatch(company) or not _ID_RE.fullmatch(branch):
+        raise ValueError("Invalid inline.app company_id or branch_id")
+    return company, branch
+
+
+def branch_profile(
+    company_id: str,
+    branch_id: str,
+    *,
+    language: str = "zh-tw",
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch the signed-out booking-page branch JSON."""
+    company, branch = _require_ids(company_id, branch_id)
+    qs = urlencode({"language": api_language(language)})
+    raw = _fetch(
+        f"{WEB_BASE}/booking/api/branch/{quote(company, safe='-_:')}/{quote(branch, safe='-_:')}?{qs}",
+        accept="application/json",
+        referer=f"{WEB_BASE}/booking/",
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def branch_menus(
+    company_id: str,
+    branch_id: str,
+    *,
+    when: str | None = None,
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch the menu photos inline shows for a branch at one instant.
+
+    ``GET /api/menus`` needs ``time``. Without it the same path answers 500.
+    """
+    company, branch = _require_ids(company_id, branch_id)
+    stamp = (when or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")).strip()
+    qs = urlencode({"companyId": company, "time": stamp, "branchId": branch})
+    raw = _fetch(
+        f"{API_BASE}/menus?{qs}",
+        accept="application/json",
+        referer=f"{WEB_BASE}/booking/",
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    rows = data.get("result") if isinstance(data, dict) else None
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
 def booking_capacities(
