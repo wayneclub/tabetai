@@ -34,7 +34,7 @@ Checked over plain HTTP on 2026-12-28:
 | Keyword search | `e04b9250204468c8` | Eateries with localized name, rating, count, photo and hierarchy. `scope.locationId` keeps the hit inside the resolved area. The adapter then copies phone and street address from the area list, and reads coordinates from the overview JSON |
 | Place name | `d7461cd5611b3929` | English names resolve to a geo id. Local names use the alias table, GEO search, restaurant-hit geo ids, a neighbourhood point, then a Japanese `area_point` plus proximity geo `057165231b5edd30` |
 | Restaurant facts | `2c62a0cf3d417d75` | Name, description, phone, address, cuisines, hours. Coordinates come from the overview JSON because this query omits them |
-| Overview | `GET /data/1.0/restaurant/{id}/overview` | Latitude, longitude, phone, address, rating. `tripadvisor.com.tw` and `tripadvisor.jp` also return a localized name |
+| Overview | `GET /data/1.0/restaurant/{id}/overview` | Latitude, longitude, phone, address, rating. `tripadvisor.com.tw`, `tripadvisor.jp`, `tripadvisor.co.kr` and `th.tripadvisor.com` also return a localized name |
 | Rating | `e532f86a02a3c98c` and `a14f18d64a7334d8` | Overall rating, count, histogram, localized name, primary photo |
 | Reviews | `e7c3399d9751f449` | Title, text, rating, date, translation info, photo ids. `locale` selects the language; Tripadvisor machine-translates when needed |
 | Photos | `da600a978c121a46` | CDN URL templates with `{width}` and `{height}` |
@@ -42,7 +42,8 @@ Checked over plain HTTP on 2026-12-28:
 `--locale tw` sends `zh-TW`. Other Tabetai locales map to `zh-CN`, `en-US`,
 `ko-KR` and `th-TH`. Reviews follow that locale. Search rows keep the English
 GraphQL name so `--name` can match. Detail and card read overview on
-`tripadvisor.com.tw` for `--locale tw`, which can return a localized name.
+`tripadvisor.com.tw`, `tripadvisor.co.kr` or `th.tripadvisor.com` for those
+locales, which can return a localized name.
 
 A cuisine word is searched in the language typed and again as the English
 facet label, so `--locale en --keyword 壽司` still finds sushi. Place names
@@ -54,14 +55,18 @@ Detail reads content, facts, ratings and the first review page in one GraphQL
 POST. Hours become a weekly line. Area lists accept `--meal lunch` and
 `--meal dinner` through the meal facet. Keyword search matches the same meal
 ids after overview tags, including localized labels such as `午餐`.
-`--card-accepted` reads the credit-card feature id. `--sort rating` and
-`--sort reviews` read three list pages, reorder every fetched row, then
-keep the asked limit.
+Area lists send `--card-accepted` as the dining-options facet `11780`.
+Keyword search still reads that feature from overview tags. Keyword rows
+also copy weekly hours from GraphQL detail batches of five.
+`--sort rating` and `--sort reviews` read three list pages, reorder every
+fetched row, then keep the asked limit.
 `search --name` matches the English listing when the overview name is
 translated. Place lookup tries the English alias before the typed local
 name, because Tripadvisor's refer query answers English geo names first.
-`--locale tw` overview names follow `tripadvisor.com.tw`, which can return
-Simplified Chinese for some Japanese restaurants.
+`--locale tw` overview names follow `tripadvisor.com.tw`. Taiwan restaurants
+can return Traditional Chinese; some Japanese restaurants still come back in
+Simplified Chinese. `--locale kr` and `--locale th` overview names follow
+`tripadvisor.co.kr` and `th.tripadvisor.com`.
 
 ## Commands
 

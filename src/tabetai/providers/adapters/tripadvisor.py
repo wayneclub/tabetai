@@ -305,9 +305,15 @@ def _hydrate_rows(
         if row.get("geo") is None or row.get("telephone") is None or need_tags:
             missing.append(row)
     workers = min(5, max(1, len(missing)))
-    if missing:
+    targets = missing[: max(1, int(limit))]
+    if targets:
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            list(pool.map(lambda row: _apply_overview(row, locale, opener), missing[: max(1, int(limit))]))
+            overview_job = pool.map(lambda row: _apply_overview(row, locale, opener), targets)
+            cards_job = pool.submit(_fill_from_cards, rows, geo, locale, opener)
+            list(overview_job)
+            cards_job.result()
+    else:
+        _fill_from_cards(rows, geo, locale, opener)
 
 
 def _overview_facts(payload: dict[str, Any], locale: str) -> dict[str, Any]:
@@ -350,14 +356,7 @@ def _overview_facts(payload: dict[str, Any], locale: str) -> dict[str, Any]:
     }
 
 
-def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
-    location = row.get("locationId")
-    if not location:
-        return
-    try:
-        payload = client.restaurant_overview(int(location), locale=locale, opener=opener)
-    except (OSError, RuntimeError, ValueError):
-        return
+def _merge_overview(row: dict[str, Any], payload: dict[str, Any], locale: str) -> None:
     facts = _overview_facts(payload, locale)
     _merge_facts(row, facts)
     if facts.get("geo"):
@@ -385,6 +384,64 @@ def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
         row["feature_ids"] = facts["feature_ids"]
     if facts.get("features") or facts.get("feature_ids"):
         row["card_accepted"] = _accepts_card(row)
+
+
+def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
+    location = row.get("locationId")
+    if not location:
+        return
+    try:
+        payload = client.restaurant_overview(int(location), locale=locale, opener=opener)
+    except (OSError, RuntimeError, ValueError):
+        return
+    _merge_overview(row, payload, locale)
+
+
+def _card_hours(card: dict[str, Any]) -> str | None:
+    return _hours(card.get("open_hours") or card.get("openHours"))
+
+
+def _fill_from_cards(rows: list[dict[str, Any]], geo: int, locale: str, opener) -> None:
+    """Copy hours and card facts from GraphQL detail batches of five."""
+    missing = [row for row in rows if row.get("locationId") and not row.get("hours")]
+    if not missing:
+        return
+    cards: dict[int, dict[str, Any]] = {}
+    pairs = [(int(row["locationId"]), int(row.get("geoId") or geo)) for row in missing]
+    for start in range(0, len(pairs), 5):
+        try:
+            cards.update(client.restaurant_cards(pairs[start:start + 5], locale=locale, opener=opener))
+        except (OSError, RuntimeError, ValueError):
+            continue
+    for row in missing:
+        card = cards.get(int(row["locationId"]))
+        if not card:
+            continue
+        hours = _card_hours(card)
+        if hours:
+            row["hours"] = hours
+        if card.get("telephone") and not row.get("telephone"):
+            row["telephone"] = card["telephone"]
+        address = card.get("localizedRealtimeAddress")
+        if isinstance(address, str) and address and not row.get("address"):
+            row["address"] = address
+        meals = ((card.get("meal_types") or {}).get("items") or [])
+        meal_ids = [item.get("id") for item in meals if isinstance(item, dict) and isinstance(item.get("id"), int)]
+        if meal_ids and not row.get("meal_ids"):
+            row["meal_ids"] = meal_ids
+            row["meals"] = [
+                ((item.get("tag") or {}).get("localizedName"))
+                for item in meals if isinstance(item, dict) and (item.get("tag") or {}).get("localizedName")
+            ]
+        dining = ((card.get("dining_options") or {}).get("items") or [])
+        feature_ids = [item.get("id") for item in dining if isinstance(item, dict) and isinstance(item.get("id"), int)]
+        if feature_ids and not row.get("feature_ids"):
+            row["feature_ids"] = feature_ids
+            row["features"] = [
+                ((item.get("tag") or {}).get("localizedName"))
+                for item in dining if isinstance(item, dict) and (item.get("tag") or {}).get("localizedName")
+            ]
+            row["card_accepted"] = _accepts_card(row)
 
 
 def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, Any]]:
@@ -462,25 +519,38 @@ class TripadvisorCatalog:
             if genre:
                 queries.extend(client.search_queries(f"{words} {genre}"))
             seen: set[Any] = set()
-            for text in dict.fromkeys(queries):
+            texts = list(dict.fromkeys(queries))
+
+            def _search_pages(text: str) -> list[dict[str, Any]]:
+                found: list[dict[str, Any]] = []
                 for page in range(pages):
                     hits = client.search_eateries(
                         text, geo, locale=query.locale, offset=start + page * 30, opener=self._opener
                     )
-                    for hit in hits:
-                        row = _normalize_search_hit(hit)
-                        key = row.get("locationId") or row.get("url")
-                        if key in seen:
-                            continue
-                        seen.add(key)
-                        rows.append(row)
+                    found.extend(hit for hit in hits if isinstance(hit, dict))
                     if len(hits) < 30:
                         break
+                return found
+
+            if len(texts) == 1:
+                batches = [_search_pages(texts[0])]
+            else:
+                with ThreadPoolExecutor(max_workers=min(4, len(texts))) as pool:
+                    batches = list(pool.map(_search_pages, texts))
+            for hits in batches:
+                for hit in hits:
+                    row = _normalize_search_hit(hit)
+                    key = row.get("locationId") or row.get("url")
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    rows.append(row)
         else:
             cuisine_id = cuisine_from_url
             listed = client.list_restaurants(
                 geo, locale=query.locale, limit=30, offset=start,
-                cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+                cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
+                card_accepted=query.card_accepted, opener=self._opener,
             )
             listed_pages = True
             if genre and not cuisine_id:
@@ -488,7 +558,8 @@ class TripadvisorCatalog:
                 if cuisine_id:
                     listed = client.list_restaurants(
                         geo, locale=query.locale, limit=30, offset=start,
-                        cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+                        cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
+                        card_accepted=query.card_accepted, opener=self._opener,
                     )
                 else:
                     seen: set[Any] = set()
@@ -507,7 +578,8 @@ class TripadvisorCatalog:
                     if page:
                         listed = client.list_restaurants(
                             geo, locale=query.locale, limit=30, offset=start + page * 30,
-                            cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+                            cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
+                            card_accepted=query.card_accepted, opener=self._opener,
                         )
                     batch = listed.get("restaurants") or []
                     rows.extend(_normalize_list_row(row) for row in batch if isinstance(row, dict))
@@ -522,15 +594,20 @@ class TripadvisorCatalog:
         else:
             window = limit
         kept = kept[:window]
-        need_tags = bool(query.card_accepted or (words and query.meal))
+        list_card_filter = bool(query.card_accepted and not words)
+        need_tags = bool((query.card_accepted and words) or (words and query.meal))
         if (
             any(row.get("telephone") is None or row.get("geo") is None for row in kept)
+            or (words and any(not row.get("hours") for row in kept))
             or need_tags
         ):
             _hydrate_rows(
                 kept, geo, query.locale, self._opener, window,
                 need_tags=need_tags,
             )
+        if list_card_filter:
+            for row in kept:
+                row["card_accepted"] = True
         if words and query.meal:
             kept = [row for row in kept if _matches_meal(row, query.meal)]
         if query.card_accepted:
@@ -548,9 +625,19 @@ class TripadvisorCatalog:
             route = ((((preview.get("detail") or {}).get("info") or {}).get("primaryRoute") or {}).get("url"))
             geo = client.geo_id(route) or "1"
             url = client.restaurant_url(route) or url
-        content, detail, ratings, first_page = client.restaurant_page(
-            int(location), int(geo), locale=locale, review_limit=per_page, opener=self._opener
-        )
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            page_job = pool.submit(
+                client.restaurant_page,
+                int(location), int(geo), locale=locale, review_limit=per_page, opener=self._opener,
+            )
+            overview_job = pool.submit(
+                client.restaurant_overview, int(location), locale=locale, opener=self._opener,
+            )
+            content, detail, ratings, first_page = page_job.result()
+            try:
+                overview = overview_job.result()
+            except (OSError, RuntimeError, ValueError):
+                overview = {}
         reviews: list[dict[str, Any]] = list(first_page)
         for page in range(1, max(1, int(max_review_pages))):
             batch = client.restaurant_reviews(
@@ -564,7 +651,8 @@ class TripadvisorCatalog:
         page = client.restaurant_url(url) or booking_link(url, locale)
         info = _normalize_detail(detail, content=content, ratings=ratings, reviews=reviews, url=page)
         info["_localize_name"] = client.overview_base(locale) != client.WEB_BASE
-        _apply_overview(info, locale, self._opener)
+        if overview:
+            _merge_overview(info, overview, locale)
         info.pop("_localize_name", None)
         return info
 

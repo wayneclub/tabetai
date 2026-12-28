@@ -53,6 +53,8 @@ class TripadvisorHelpersTest(unittest.TestCase):
         self.assertEqual(tripadvisor.overview_base("tw"), "https://www.tripadvisor.com.tw")
         self.assertEqual(tripadvisor.overview_base("ja"), "https://www.tripadvisor.jp")
         self.assertEqual(tripadvisor.overview_base("en"), "https://www.tripadvisor.com")
+        self.assertEqual(tripadvisor.overview_base("kr"), "https://www.tripadvisor.co.kr")
+        self.assertEqual(tripadvisor.overview_base("th"), "https://th.tripadvisor.com")
         self.assertEqual(tripadvisor.area_query("กรุงเทพ"), "Bangkok")
         self.assertEqual(tripadvisor.cuisine_query("壽司"), "sushi")
         self.assertEqual(tripadvisor.cuisine_query("초밥"), "sushi")
@@ -180,6 +182,7 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(rows[0]["telephone"], "+81 3-0000-0000")
         self.assertEqual(rows[0]["address"], "1 Sample St")
         self.assertEqual(rows[0]["geo"], {"lat": 35.67, "lng": 139.76})
+        self.assertEqual(rows[0]["hours"], "Open")
 
     def test_an_english_locale_still_searches_a_chinese_cuisine_word(self):
         calls = []
@@ -240,7 +243,16 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(rows[0]["name"], "Sample Sushi")
 
     def test_card_accepted_reads_the_overview_feature(self):
-        rows = self.catalog.search(SearchQuery(area="Sample City", locale="tw", card_accepted=True))
+        calls = []
+        opener = _fake_opener({
+            tripadvisor.QUERIES["refer"]: _load("refer.json"),
+            tripadvisor.QUERIES["list"]: _load("list.json"),
+        }, calls)
+        rows = adapter.TripadvisorCatalog(opener=opener).search(
+            SearchQuery(area="Sample City", locale="tw", card_accepted=True)
+        )
+        selections = json.loads(calls[-1][0].data.decode("utf-8"))[0]["variables"]["additionalSelections"]
+        self.assertIn({"facet": "DINING_OPTIONS", "selections": ["11780"]}, selections)
         self.assertEqual(rows[0]["name"], "Sample Sushi")
         self.assertTrue(rows[0]["card_accepted"])
 
