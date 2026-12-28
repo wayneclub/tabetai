@@ -75,9 +75,16 @@ class CounterpartTest(TestCase):
 
     def test_resy_gives_its_link_without_a_key(self):
         place = {**PLACE, "official_url": "https://resy.com/cities/new-york-ny/venues/sample?date=2026-01-01"}
-        with patch.dict("os.environ", {"RESY_API_KEY": ""}):
+        with (
+            patch.dict("os.environ", {"RESY_API_KEY": ""}),
+            patch.object(resy.client, "_CACHED_WEB_KEY", None),
+            patch.object(resy.client, "discover_web_api_key", return_value=None),
+        ):
             found = resy.create_catalog().counterpart(place, "US")
         self.assertEqual(found["url"], "https://resy.com/cities/new-york-ny/venues/sample")
+        with patch.object(resy.client, "venue", side_effect=resy.client.ResyConfigError("missing")):
+            other = resy.create_catalog().counterpart({**PLACE, "resy_url": "https://resy.com/cities/new-york-ny/venues/other"}, "US")
+        self.assertEqual(other["url"], "https://resy.com/cities/new-york-ny/venues/other")
         self.assertIsNone(resy.create_catalog().counterpart(PLACE, "US"))
 
 
