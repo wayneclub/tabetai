@@ -1,0 +1,621 @@
+"""Read public Yelp business details and reviews over plain HTTP GraphQL.
+
+Yelp's HTML pages (/biz/..., /search, /biz/{id}/props) are gated by DataDome,
+whereas POST https://www.yelp.com/gql/batch accepts persisted queries without
+cookies or browser emulation when X-Apollo-Operation-Name is supplied.
+
+Most business operations require Yelp's 22-character ``encBizId`` rather than
+the URL alias slug. ``EncBizIdPool`` keeps a local alias <-> encBizId cache
+(similar in purpose to ``venue_index.py`` for Tabelog URLs) and fills itself
+whenever a GraphQL response includes both ``alias`` and ``encid``.
+
+Persisted query ``documentId`` hashes come from Yelp's public web bundle and
+can rotate on frontend deployments; keep them centralized in ``DOCUMENTS`` and
+raise ``YelpQueryError`` when Yelp rejects a hash or returns GraphQL errors.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+import threading
+import time
+import unicodedata
+import urllib.request
+from pathlib import Path
+from typing import Any, Callable
+from urllib.error import HTTPError
+from urllib.parse import unquote, urlsplit
+
+from tabetai.providers.transport.errors import status_error
+
+GQL_URL = "https://www.yelp.com/gql/batch"
+ORIGIN = "https://www.yelp.com"
+REFERER = "https://www.yelp.com/"
+_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+_MAX_BODY = 8 * 1024 * 1024
+_ENC_BIZ_ID_RE = re.compile(r"^[A-Za-z0-9_-]{22}$")
+_YELP_HOSTS = frozenset({"www.yelp.com", "yelp.com", "m.yelp.com"})
+
+# Verified against Yelp's web bundle on 2026-12-27 over plain urllib.request.
+DOCUMENTS: dict[str, str] = {
+    "GetSuggestions": "8543686314472d18bee98d2ad20e165e9fb31ff695d513cfc48df5e4a5a6a422",
+    "GetBusinessReviewFeed": "dc826b1825d439ff8c6e55d1362cb1dd1222b829cc07e1cf866797fda9324723",
+    "GetLocalBusinessJsonLinkedData": "37c2e99b45c5a984ecf6a1e1f1846af0553d8a793f90ee6c4051a11013c40378",
+    "GetBusinessHours": "ac44e39e0b2650fdc5564317c47a6469cbc99ecb0ac53cc24ad9e2ec85c51a28",
+    "GetBusinessServiceTypes": "537ff5502261bc218302442dd4608d92d88a6a4ee3710cdd26c100603ee5edf1",
+    "GetNotRecommendedReviewsProps": "1d6b1ca748ba8b7fb5bff2396255babeba8951d7a8d0c1ea72e9d825fe0b3cd4",
+    "GetMapData": "98df21437b5529a0a207ec71e04716f0dc8cdaa3dd9eefd595c2319f0e90fe63",
+    "GetStructuredBusinessListData": "c03b9df0fe02661bec0e944e02464dad6ce0df5dbb6442b931a52a9cc14966f0",
+    "GetScrollablePhotosData": "07a983e9584ba3bfbabe9f51fe7a49894174069702847c1380398cca7ffcacf6",
+}
+
+DEFAULT_BIZ_ATTRIBUTES: tuple[str, ...] = (
+    "BusinessAcceptsCreditCards",
+    "accepts_credit_cards",
+    "BusinessAcceptsApplePay",
+    "accepts_apple_pay",
+    "BusinessAcceptsAndroidPay",
+    "accepts_android_pay",
+    "BusinessAcceptsBitcoin",
+    "accepts_bitcoin",
+    "BusinessParking",
+    "WheelchairAccessible",
+    "is_wheelchair_accessible",
+    "GenderNeutralRestrooms",
+    "OutdoorSeating",
+    "HasPoolTable",
+    "by_appointment_only",
+    "ByAppointmentOnly",
+    "caters",
+    "Caters",
+    "offers_contactless_delivery",
+    "offers_military_discount",
+    "DogsAllowed",
+    "accepts_insurance",
+    "AcceptsInsurance",
+    "Corkage",
+    "BYOBCorkage",
+)
+
+REVIEW_SORTS: tuple[str, ...] = (
+    "RELEVANCE_DESC",
+    "DATE_DESC",
+    "DATE_ASC",
+    "RATING_DESC",
+    "RATING_ASC",
+    "ELITE_DESC",
+)
+
+
+class YelpQueryError(RuntimeError):
+    """Raised when Yelp rejects a persisted GraphQL query or returns errors."""
+
+    def __init__(self, operation: str, errors: list[dict[str, Any]]):
+        self.operation = operation
+        self.errors = errors
+        first = errors[0].get("message", "GraphQL error") if errors else "GraphQL error"
+        super().__init__(f"Yelp {operation} failed: {first}")
+
+
+def is_enc_biz_id(value: str | None) -> bool:
+    """Return True if ``value`` matches Yelp's 22-character encoded business ID."""
+    return isinstance(value, str) and bool(_ENC_BIZ_ID_RE.fullmatch(value))
+
+
+def normalize_alias(value: str | None) -> str | None:
+    """Extract and decode a Yelp business alias from a URL, path, or bare slug.
+
+    Returns ``None`` for empty strings or non-Yelp URLs.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    if "://" in text:
+        parts = urlsplit(text)
+        if parts.scheme not in ("https", "http") or parts.hostname not in _YELP_HOSTS:
+            return None
+        path = parts.path
+    else:
+        path = text
+    if path.startswith("/biz/"):
+        path = path[len("/biz/") :]
+    elif path.startswith("biz/"):
+        path = path[len("biz/") :]
+    elif "/" in path:
+        return None
+    alias = unquote(path.split("?", 1)[0].split("#", 1)[0]).strip("/")
+    if not alias or "/" in alias:
+        return None
+    return unicodedata.normalize("NFKC", alias)
+
+
+def encode_cursor(offset: int) -> str:
+    """Encode a pagination offset for ``GetBusinessReviewFeed.variables.after``."""
+    if offset < 0:
+        raise ValueError("offset must be non-negative")
+    raw = json.dumps({"version": 1, "type": "offset", "offset": int(offset)}, separators=(",", ":"))
+    return base64.b64encode(raw.encode("utf-8")).decode("ascii")
+
+
+def default_cache_path() -> Path:
+    """Return the local ``encBizId`` pool file path."""
+    override = os.environ.get("TABETAI_YELP_CACHE")
+    if override:
+        return Path(override)
+    cache_root = os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
+    return Path(cache_root) / "yelp" / "enc_biz_ids.json"
+
+
+class EncBizIdPool:
+    """Local JSON cache mapping Yelp aliases (and URLs) to ``encBizId`` values.
+
+    Writes are atomic (temp file + ``os.replace``) and thread-safe so repeated
+    lookups reuse resolved IDs across runs without touching DataDome HTML pages.
+    """
+
+    def __init__(self, path: str | os.PathLike[str] | None = None):
+        self.path = Path(path) if path is not None else default_cache_path()
+        self._lock = threading.Lock()
+        self._loaded = False
+        self._by_alias: dict[str, dict[str, Any]] = {}
+
+    def _load(self) -> None:
+        if self._loaded:
+            return
+        self._loaded = True
+        try:
+            raw = self.path.read_text(encoding="utf-8")
+            data = json.loads(raw)
+        except (OSError, ValueError):
+            return
+        entries = data.get("by_alias") if isinstance(data, dict) else None
+        if not isinstance(entries, dict):
+            return
+        for alias, record in entries.items():
+            norm = normalize_alias(alias)
+            if not norm or not isinstance(record, dict):
+                continue
+            enc_id = record.get("encBizId")
+            if is_enc_biz_id(enc_id):
+                self._by_alias[norm] = {
+                    "encBizId": enc_id,
+                    "name": record.get("name") if isinstance(record.get("name"), str) else None,
+                    "updated_at": record.get("updated_at"),
+                }
+
+    def _save(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            payload = {"schema": 1, "by_alias": self._by_alias}
+            tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
+    def get(self, alias_or_url: str) -> str | None:
+        """Return the cached ``encBizId`` for a Yelp alias or URL, or ``None``."""
+        norm = normalize_alias(alias_or_url)
+        if not norm:
+            return None
+        with self._lock:
+            self._load()
+            entry = self._by_alias.get(norm)
+            return entry["encBizId"] if entry else None
+
+    def put(self, alias_or_url: str, enc_biz_id: str, *, name: str | None = None, persist: bool = True) -> bool:
+        """Store an ``alias -> encBizId`` mapping if both values are valid."""
+        norm = normalize_alias(alias_or_url)
+        if not norm or not is_enc_biz_id(enc_biz_id):
+            return False
+        with self._lock:
+            self._load()
+            existing = self._by_alias.get(norm)
+            record = {
+                "encBizId": enc_biz_id,
+                "name": name or (existing.get("name") if existing else None),
+                "updated_at": int(time.time()),
+            }
+            changed = (
+                existing is None
+                or existing.get("encBizId") != record["encBizId"]
+                or existing.get("name") != record["name"]
+            )
+            self._by_alias[norm] = record
+            if persist and changed:
+                self._save()
+            return changed
+
+    def resolve(self, value: str) -> str | None:
+        """Accept either a raw ``encBizId`` or a cached Yelp alias/URL."""
+        if is_enc_biz_id(value):
+            return value
+        return self.get(value)
+
+    def harvest(self, payload: Any) -> int:
+        """Extract any ``(alias, encid)`` business pairs from a GraphQL payload."""
+        found: list[tuple[str, str, str | None]] = []
+
+        def walk(node: Any) -> None:
+            if isinstance(node, dict):
+                enc = node.get("encid")
+                alias = node.get("alias")
+                if isinstance(enc, str) and isinstance(alias, str) and is_enc_biz_id(enc):
+                    name = node.get("name") if isinstance(node.get("name"), str) else None
+                    found.append((alias, enc, name))
+                for val in node.values():
+                    if isinstance(val, (dict, list)):
+                        walk(val)
+            elif isinstance(node, list):
+                for item in node:
+                    if isinstance(item, (dict, list)):
+                        walk(item)
+
+        walk(payload)
+        if not found:
+            return 0
+        added = 0
+        with self._lock:
+            self._load()
+            for alias, enc, name in found:
+                norm = normalize_alias(alias)
+                if not norm:
+                    continue
+                existing = self._by_alias.get(norm)
+                if existing and existing.get("encBizId") == enc and (not name or existing.get("name") == name):
+                    continue
+                self._by_alias[norm] = {
+                    "encBizId": enc,
+                    "name": name or (existing.get("name") if existing else None),
+                    "updated_at": int(time.time()),
+                }
+                added += 1
+            if added:
+                self._save()
+        return added
+
+    def size(self) -> int:
+        with self._lock:
+            self._load()
+            return len(self._by_alias)
+
+
+_DEFAULT_POOL = EncBizIdPool()
+
+
+def _make_operation(operation_name: str, variables: dict[str, Any], *, document_id: str | None = None) -> dict[str, Any]:
+    doc_id = document_id or DOCUMENTS.get(operation_name)
+    if not doc_id:
+        raise ValueError(f"Unknown Yelp GraphQL operation: {operation_name}")
+    return {
+        "operationName": operation_name,
+        "variables": variables,
+        "extensions": {"operationType": "query", "documentId": doc_id},
+    }
+
+
+def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(_MAX_BODY + 1)
+
+
+def gql_batch(
+    operations: list[dict[str, Any]],
+    *,
+    timeout: float = 20.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    raise_on_errors: bool = True,
+) -> list[dict[str, Any]]:
+    """Send a batch of persisted GraphQL queries to ``www.yelp.com/gql/batch``."""
+    if not operations:
+        raise ValueError("operations must not be empty")
+    op_names = ",".join(op["operationName"] for op in operations)
+    body = json.dumps(operations, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        GQL_URL,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Origin": ORIGIN,
+            "Referer": REFERER,
+            "X-Apollo-Operation-Name": op_names,
+            "User-Agent": _USER_AGENT,
+        },
+        method="POST",
+    )
+    fetch = opener or _default_open
+    try:
+        raw = fetch(request, timeout)
+    except HTTPError as error:
+        retry_after = error.headers.get("Retry-After") if error.headers else None
+        raise status_error(GQL_URL, error.code, f"Yelp GraphQL HTTP {error.code}", retry_after) from error
+    if len(raw) > _MAX_BODY:
+        raise ValueError(f"Yelp GraphQL response exceeded {_MAX_BODY} bytes")
+    results = json.loads(raw.decode("utf-8"))
+    if not isinstance(results, list) or len(results) != len(operations):
+        raise ValueError("Unexpected Yelp GraphQL batch response shape")
+    if raise_on_errors:
+        for op, item in zip(operations, results):
+            if isinstance(item, dict) and item.get("errors"):
+                raise YelpQueryError(op["operationName"], item["errors"])
+    active_pool = pool if pool is not None else _DEFAULT_POOL
+    active_pool.harvest(results)
+    return results
+
+
+def _require_enc_biz_id(value: str, pool: EncBizIdPool | None = None) -> str:
+    active_pool = pool if pool is not None else _DEFAULT_POOL
+    resolved = active_pool.resolve(value)
+    if not resolved:
+        raise KeyError(
+            f"No cached encBizId for {value!r}. Provide a 22-char encBizId or populate the EncBizIdPool first."
+        )
+    return resolved
+
+
+def suggest(
+    prefix: str,
+    location: str,
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 15.0,
+) -> list[dict[str, Any]]:
+    """Query Yelp's ``GetSuggestions`` endpoint (returns aliases for business hits)."""
+    op = _make_operation("GetSuggestions", {"capabilities": [], "prefix": prefix, "location": location})
+    result = gql_batch([op], timeout=timeout, opener=opener, pool=pool)[0]
+    suggestions = (
+        result.get("data", {})
+        .get("searchSuggestFrontend", {})
+        .get("prefetchSuggestions", {})
+        .get("suggestions", [])
+    )
+    items: list[dict[str, Any]] = []
+    for row in suggestions:
+        if not isinstance(row, dict):
+            continue
+        redirect = row.get("redirectUrl")
+        alias = normalize_alias(redirect) if isinstance(redirect, str) and "/biz/" in redirect else None
+        items.append(
+            {
+                "type": row.get("type"),
+                "title": row.get("title"),
+                "subtitle": row.get("subtitle"),
+                "query": row.get("query"),
+                "redirectUrl": redirect,
+                "alias": alias,
+            }
+        )
+    return items
+
+
+def business_details(
+    enc_biz_id_or_alias: str,
+    *,
+    include_jsonld: bool = True,
+    include_hours: bool = True,
+    include_services: bool = True,
+    include_not_recommended: bool = True,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Fetch structured business details in a single batched GraphQL call."""
+    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool)
+    ops: list[dict[str, Any]] = []
+    keys: list[str] = []
+    if include_jsonld:
+        keys.append("jsonld")
+        ops.append(
+            _make_operation(
+                "GetLocalBusinessJsonLinkedData",
+                {
+                    "ReviewsPerPage": 10,
+                    "skipUntranslatedFields": False,
+                    "encBizId": enc_id,
+                    "FetchVideoMetadata": True,
+                    "MediaItemsLimit": 25,
+                    "FetchVideoCarouselItems": False,
+                    "VideoCarouselItemsLimit": 7,
+                    "HasSelectedReview": False,
+                    "SelectedReviewEncId": "",
+                    "FetchAuthoritativeAttributes": True,
+                    "bizAttributeAliases": list(DEFAULT_BIZ_ATTRIBUTES),
+                    "FetchReviewSnippets": False,
+                },
+            )
+        )
+    if include_hours:
+        keys.append("hours")
+        ops.append(_make_operation("GetBusinessHours", {"BizEncId": enc_id}))
+    if include_services:
+        keys.append("services")
+        ops.append(_make_operation("GetBusinessServiceTypes", {"businessId": enc_id}))
+    if include_not_recommended:
+        keys.append("not_recommended")
+        ops.append(_make_operation("GetNotRecommendedReviewsProps", {"BizEncId": enc_id}))
+    if not ops:
+        raise ValueError("At least one detail section must be requested")
+    responses = gql_batch(ops, timeout=timeout, opener=opener, pool=pool)
+    return {
+        "encBizId": enc_id,
+        **{key: resp.get("data", {}).get("business") for key, resp in zip(keys, responses)},
+    }
+
+
+def business_list(
+    enc_biz_ids: list[str],
+    *,
+    include_map: bool = True,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Hydrate a batch of ``encBizId`` values into structured business cards."""
+    resolved = [_require_enc_biz_id(val, pool=pool) for val in enc_biz_ids]
+    if not resolved:
+        return {"businesses": [], "map": []}
+    ops = [
+        _make_operation(
+            "GetStructuredBusinessListData",
+            {
+                "FetchPhotosAndCaptions": False,
+                "FetchLongFormAltText": False,
+                "BizEncIds": resolved,
+            },
+        )
+    ]
+    if include_map:
+        ops.append(_make_operation("GetMapData", {"BizEncIds": resolved}))
+    responses = gql_batch(ops, timeout=timeout, opener=opener, pool=pool)
+    return {
+        "businesses": responses[0].get("data", {}).get("businesses", []),
+        "map": responses[1].get("data", {}).get("businesses", []) if include_map else [],
+    }
+
+
+def scrollable_photos(
+    enc_biz_ids: list[str],
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, list[dict[str, Any]]]:
+    """Fetch scrollable business photos keyed by ``encBizId``."""
+    resolved = [_require_enc_biz_id(val, pool=pool) for val in enc_biz_ids]
+    if not resolved:
+        return {}
+    op = _make_operation(
+        "GetScrollablePhotosData",
+        {
+            "ScrollablePhotoOrder": "status_quo",
+            "BizEncIds": resolved,
+            "SearchDescription": "",
+            "SearchRequestId": "",
+        },
+    )
+    result = gql_batch([op], timeout=timeout, opener=opener, pool=pool)[0]
+    by_id: dict[str, list[dict[str, Any]]] = {}
+    for biz in result.get("data", {}).get("businesses") or []:
+        if not isinstance(biz, dict) or not biz.get("encid"):
+            continue
+        photos = (biz.get("media") or {}).get("scrollablePhotos") or []
+        by_id[biz["encid"]] = [p for p in photos if isinstance(p, dict)]
+    return by_id
+
+
+def reviews(
+    enc_biz_id_or_alias: str,
+    *,
+    offset: int = 0,
+    per_page: int = 10,
+    sort_by: str = "RELEVANCE_DESC",
+    ratings: tuple[int, ...] = (5, 4, 3, 2, 1),
+    query_text: str = "",
+    translate_language_code: str = "en",
+    is_translating: bool = False,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Fetch one page of full Yelp reviews for a business."""
+    if sort_by not in REVIEW_SORTS:
+        raise ValueError(f"Unsupported sort_by: {sort_by!r}")
+    if per_page < 1 or per_page > 50:
+        raise ValueError("per_page must be between 1 and 50")
+    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool)
+    variables = {
+        "eliteAllStarSourceFlow": "biz_page_review_feed",
+        "fetchMediaReviewContent": False,
+        "photoSize": "SQUARE_348",
+        "encBizId": enc_id,
+        "reviewsPerPage": int(per_page),
+        "selectedReviewEncId": "",
+        "hasSelectedReview": False,
+        "sortBy": sort_by,
+        "ratings": list(ratings),
+        "queryText": query_text,
+        "isSearching": bool(query_text),
+        "after": encode_cursor(offset),
+        "isTranslating": bool(is_translating),
+        "translateLanguageCode": translate_language_code,
+        "reactionsSourceFlow": "businessPageReviewSection",
+        "guv": "",
+        "minConfidenceLevel": "HIGH_CONFIDENCE",
+        "highlightType": "",
+        "highlightIdentifier": "",
+        "isHighlighting": False,
+    }
+    op = _make_operation("GetBusinessReviewFeed", variables)
+    result = gql_batch([op], timeout=timeout, opener=opener, pool=pool)[0]
+    business = result.get("data", {}).get("business") or {}
+    feed = business.get("reviews") or {}
+    edges = feed.get("edges") or []
+    return {
+        "encBizId": enc_id,
+        "alias": business.get("alias"),
+        "name": business.get("name"),
+        "rating": business.get("rating"),
+        "reviewCount": business.get("reviewCount"),
+        "reviewCountsByRating": business.get("reviewCountsByRating"),
+        "reviewCountsByLanguage": business.get("reviewCountsByLanguage"),
+        "totalCount": feed.get("totalCount"),
+        "pageInfo": feed.get("pageInfo") or {},
+        "reviews": [edge.get("node") for edge in edges if isinstance(edge, dict) and isinstance(edge.get("node"), dict)],
+    }
+
+
+def all_reviews(
+    enc_biz_id_or_alias: str,
+    *,
+    per_page: int = 20,
+    max_pages: int | None = None,
+    sort_by: str = "RELEVANCE_DESC",
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Fetch paginated Yelp reviews until ``hasNextPage`` is false or ``max_pages`` is hit."""
+    if max_pages is not None and max_pages < 1:
+        raise ValueError("max_pages must be positive")
+    collected: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    offset = 0
+    page = 0
+    summary: dict[str, Any] = {}
+    while max_pages is None or page < max_pages:
+        chunk = reviews(
+            enc_biz_id_or_alias,
+            offset=offset,
+            per_page=per_page,
+            sort_by=sort_by,
+            opener=opener,
+            pool=pool,
+            timeout=timeout,
+        )
+        if not summary:
+            summary = {k: v for k, v in chunk.items() if k not in ("reviews", "pageInfo")}
+        batch = chunk["reviews"]
+        for node in batch:
+            node_id = node.get("encid")
+            if isinstance(node_id, str) and node_id in seen_ids:
+                continue
+            if isinstance(node_id, str):
+                seen_ids.add(node_id)
+            collected.append(node)
+        page += 1
+        page_info = chunk.get("pageInfo") or {}
+        if not batch or not page_info.get("hasNextPage"):
+            break
+        offset += len(batch)
+    return {**summary, "pagesFetched": page, "reviews": collected}
