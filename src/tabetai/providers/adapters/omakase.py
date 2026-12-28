@@ -63,6 +63,7 @@ _CUISINES = {
     "french": "french",
     "spanish": "spanish",
     "chinese": "chinese",
+    "wood_fired": "wood_fired",
 }
 
 # Counter dining, where a set course by the chef is the usual meal.
@@ -301,7 +302,7 @@ def _api_available_seats(slug: str, *, date: str | None = None, people: int | No
     return json.loads(raw)
 
 
-def _search_url(query: SearchQuery) -> str:
+def _search_url(query: SearchQuery, *, page: int = 1) -> str:
     params: dict[str, str] = {}
     area = _area_param(query.area)
     if area:
@@ -312,8 +313,11 @@ def _search_url(query: SearchQuery) -> str:
     kw = (query.keyword or "").strip()
     if kw:
         params["search_keywords"] = kw
+    if page > 1:
+        params["page"] = str(int(page))
     qs = urllib.parse.urlencode(params)
-    return f"{WEB_BASE}/r" + (f"?{qs}" if qs else "")
+    prefix = "/en" if str(query.locale).lower() == "en" else ""
+    return f"{WEB_BASE}{prefix}/r" + (f"?{qs}" if qs else "")
 
 
 class OmakaseCatalog(VenueCatalog):
@@ -326,10 +330,26 @@ class OmakaseCatalog(VenueCatalog):
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict]:
-        page = _fetch(_search_url(query), locale=query.locale)
-        rows = _parse_listing(page, locale=query.locale)
-        if query.limit:
-            rows = rows[: query.limit]
+        start_page = max(1, int(query.start_page or 1))
+        pages = max(1, int(query.pages or 1))
+        target = int(query.limit) if query.limit else None
+        rows: list[dict] = []
+        seen: set[str] = set()
+        for page_num in range(start_page, start_page + pages):
+            html_page = _fetch(_search_url(query, page=page_num), locale=query.locale)
+            batch = _parse_listing(html_page, locale=query.locale)
+            added = 0
+            for row in batch:
+                slug = row.get("id")
+                if slug in seen:
+                    continue
+                seen.add(slug)
+                rows.append(row)
+                added += 1
+                if target and len(rows) >= target:
+                    return rows
+            if added == 0:
+                break
         return rows
 
     def listing(self, query: SearchQuery) -> list[dict]:

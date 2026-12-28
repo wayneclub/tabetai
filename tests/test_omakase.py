@@ -149,3 +149,22 @@ class OmakaseTest(TestCase):
         self.assertEqual(checked["status"], "ok")
         self.assertEqual(checked["availability_status"], "checked")
         self.assertEqual(checked["slots"], [{"time": "18:00", "seats": 2}])
+
+    def test_search_uses_en_prefix_and_paginates(self):
+        self.assertEqual(
+            omakase._search_url(SearchQuery(area="tokyo", genre="sushi", locale="en"), page=2),
+            "https://omakase.in/en/r?area=kanto&cuisine=sushi&page=2",
+        )
+        page1 = '<div class="c-restaurant_item"><a href="/en/r/aa111111"><h3 class="c-restaurant_item_title">First</h3></a></div>'
+        page2 = '<div class="c-restaurant_item"><a href="/en/r/bb222222"><h3 class="c-restaurant_item_title">Second</h3></a></div>'
+        asked = []
+
+        def fake_fetch(url, *, locale="tw", **kwargs):
+            asked.append(url)
+            return page2 if "page=2" in url else page1
+
+        with patch.object(omakase, "_fetch", side_effect=fake_fetch):
+            rows = omakase.OmakaseCatalog().search(SearchQuery(area="tokyo", genre="sushi", locale="en", pages=2, limit=5))
+        self.assertEqual([r["name"] for r in rows], ["First", "Second"])
+        self.assertTrue(asked[0].startswith("https://omakase.in/en/r?"))
+        self.assertIn("page=2", asked[1])
