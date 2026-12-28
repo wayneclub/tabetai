@@ -63,6 +63,12 @@ class Seller:
 
 
 class CombinedRankingTest(TestCase):
+    def setUp(self):
+        super().setUp()
+        seats = patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={})
+        seats.start()
+        self.addCleanup(seats.stop)
+
     def run_with(self, seller, rows, calendar=lambda venue: ["19:00"], page=lambda row: {}, **overrides):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

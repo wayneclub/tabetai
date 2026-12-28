@@ -8,6 +8,7 @@ import test_host_latency as base
 from tests.test_next_five import Host, PassCase
 from tabetai.commands.arguments import parse_args
 from tabetai.domain.food_hours import at_visit, next_visit
+from tabetai.providers.adapters import tabelog
 
 FRIDAY = "2027-01-15"
 EVENING = "星期一，星期二，星期三，星期四，星期五 17:00 - 23:00"
@@ -48,6 +49,12 @@ class HoursTest(TestCase):
 
 
 class OfferTest(PassCase):
+    def setUp(self):
+        super().setUp()
+        seats = patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={})
+        seats.start()
+        self.addCleanup(seats.stop)
+
     def visit(self, host, closed, seats=(), **options):
         def detail(args):
             number = int(args.url.rstrip("/").rsplit("/", 1)[1])

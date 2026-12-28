@@ -109,6 +109,12 @@ class Host:
 
 
 class OverlapTest(TestCase):
+    def setUp(self):
+        super().setUp()
+        seats = patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={})
+        seats.start()
+        self.addCleanup(seats.stop)
+
     def run_once(self, host, *, search=None, detail=None, menus=None, **options):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

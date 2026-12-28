@@ -37,6 +37,12 @@ class RequestedCuisineTest(TestCase):
 
 
 class RegionalTest(TestCase):
+    def setUp(self):
+        super().setUp()
+        seats = patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={})
+        seats.start()
+        self.addCleanup(seats.stop)
+
     def pipeline(self, selector=None, assist=None, **overrides):
         self.queries = []
         tmp = TemporaryDirectory()

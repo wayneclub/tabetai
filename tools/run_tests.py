@@ -5,7 +5,8 @@ Usage: python3 tools/run_tests.py [test_file.py ...]
 
 It runs the same tests as `python3 -m unittest discover -s tests`. A test that
 connects to anything but this machine fails here, instead of passing or failing
-in CI with the state of someone else's website.
+in CI with the state of someone else's website. Every file starts with an empty
+Tabetai cache, so a page saved by earlier use cannot hide such a test.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import re
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 import unittest
 
@@ -85,11 +87,12 @@ def _run_file(name: str) -> tuple[str, int, int, float, str]:
     started = time.monotonic()
     path = os.pathsep.join(filter(None, [str(ROOT / "src"), str(ROOT), os.environ.get("PYTHONPATH")]))
     try:
-        done = subprocess.run(
-            [sys.executable, str(Path(__file__).resolve()), "--child", name],
-            cwd=ROOT, env={**os.environ, "PYTHONPATH": path},
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=FILE_TIMEOUT,
-        )
+        with TemporaryDirectory(prefix="tabetai-tests-", ignore_cleanup_errors=True) as cache:
+            done = subprocess.run(
+                [sys.executable, str(Path(__file__).resolve()), "--child", name],
+                cwd=ROOT, env={**os.environ, "PYTHONPATH": path, "TABETAI_CACHE_DIR": cache},
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=FILE_TIMEOUT,
+            )
         code, output = done.returncode, done.stdout
     except subprocess.TimeoutExpired as error:
         partial = error.stdout or b""
