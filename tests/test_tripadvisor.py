@@ -24,7 +24,8 @@ def _fake_opener(routes, capture=None):
         if capture is not None:
             capture.append((request, timeout))
         if request.get_method() == "GET":
-            return json.dumps(routes["overview"], ensure_ascii=False).encode("utf-8")
+            key = "menus" if request.full_url.endswith("/menus") else "overview"
+            return json.dumps(routes[key], ensure_ascii=False).encode("utf-8")
         body = json.loads(request.data.decode("utf-8"))
         payload = []
         for item in body:
@@ -149,6 +150,18 @@ class TripadvisorGraphQLTest(unittest.TestCase):
             "https://www.tripadvisor.com.tw/data/1.0/restaurant/100001/overview",
         )
 
+    def test_menus_use_the_locale_host(self):
+        calls = []
+        opener = _fake_opener({"menus": _load("menus.json")}, calls)
+        data = tripadvisor.restaurant_menus(100001, locale="tw", opener=opener)
+        self.assertEqual(data["externalMenuUrl"], "https://example.com/sample-sushi/menu")
+        request, _timeout = calls[0]
+        self.assertEqual(request.get_method(), "GET")
+        self.assertEqual(
+            request.full_url,
+            "https://www.tripadvisor.com.tw/data/1.0/restaurant/100001/menus",
+        )
+
 
 class TripadvisorAdapterTest(unittest.TestCase):
     def setUp(self):
@@ -163,6 +176,7 @@ class TripadvisorAdapterTest(unittest.TestCase):
             tripadvisor.QUERIES["reviews"]: _load("reviews.json"),
             tripadvisor.QUERIES["media"]: _load("media.json"),
             "overview": _load("overview.json"),
+            "menus": _load("menus.json"),
         })
         self.catalog = adapter.TripadvisorCatalog(opener=self.opener)
 
@@ -200,6 +214,7 @@ class TripadvisorAdapterTest(unittest.TestCase):
             tripadvisor.QUERIES["list"]: _load("list.json"),
             tripadvisor.QUERIES["detail"]: _load("detail.json"),
             "overview": _load("overview.json"),
+            "menus": _load("menus.json"),
         }, calls)
         rows = adapter.TripadvisorCatalog(opener=opener).search(
             SearchQuery(area="Ginza", keyword="壽司", locale="en")
@@ -222,6 +237,14 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(info["geo"], {"lat": 35.67, "lng": 139.76})
         self.assertEqual(info["hours"], "Open")
         self.assertEqual(info["name_en"], "Sample Sushi")
+        self.assertEqual(info["menu_url"], "https://example.com/sample-sushi/menu")
+        self.assertEqual([item["name"] for item in info["menu"]], ["Omakase", "Tuna"])
+        self.assertEqual(info["menu"][1]["section"], "Sushi / Nigiri")
+        self.assertEqual(info["menu"][1]["price"], "800-1200 JPY")
+        self.assertEqual(info["menu"][0]["price_jpy"], 12000)
+        self.assertEqual(info["menu"][1]["price_jpy"], 800)
+        self.assertEqual(info["menu"][1]["desc"], "Akami.")
+        self.assertEqual(info["menus"][0]["sections"][0]["sections"][0]["items"][0]["name"], "Tuna")
 
     def test_a_translated_name_can_still_be_proved_from_the_english_listing(self):
         evidence = self.catalog.identity({"url": SAMPLE_URL, "name": "樣本壽司"}, "tw")
@@ -263,6 +286,12 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertIn({"facet": "DINING_OPTIONS", "selections": ["11780"]}, selections)
         self.assertEqual(rows[0]["name"], "Sample Sushi")
         self.assertTrue(rows[0]["card_accepted"])
+
+    def test_menus_keep_nested_sections_and_the_menu_url(self):
+        parsed = self.catalog.menus({"url": SAMPLE_URL}, "tw")
+        self.assertEqual(parsed["menu_status"], "loaded")
+        self.assertEqual(parsed["official_menu_url"], "https://example.com/sample-sushi/menu")
+        self.assertEqual(len(parsed["menu"]), 2)
 
     def test_gallery_collects_cdn_photos(self):
         gallery = self.catalog.gallery({"url": SAMPLE_URL}, "tw")

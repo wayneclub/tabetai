@@ -162,7 +162,11 @@ class OpenTableTest(TestCase):
             return json.dumps(payload).encode("utf-8")
 
         catalog = opentable.OpenTableCatalog(opener=opener)
-        detail = catalog.detail("https://www.opentable.com/restaurant/profile/53258", locale="en")
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = (200, "<html></html>")
+        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+            detail = catalog.detail("https://www.opentable.com/restaurant/profile/53258", locale="en")
+            gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
         self.assertEqual(detail["review_count"], 42)
         self.assertEqual(detail["reviews"][0]["author"], "Alex")
         self.assertEqual(detail["reviews"][0]["rating"], 5)
@@ -170,7 +174,6 @@ class OpenTableTest(TestCase):
         self.assertEqual(calls[0].get_header("Accept-language"), "en-US")
         self.assertIn("www.opentable.com", calls[0].full_url)
 
-        gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
         self.assertEqual(gal["count"], 1)
         self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
@@ -242,6 +245,33 @@ class OpenTableTest(TestCase):
             gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
         self.assertEqual(gal["count"], 2)
         self.assertEqual(gal["menu_url"], "https://example.com/menu")
+
+    def test_restaurant_page_keeps_every_menu_item_and_variation(self):
+        html = (ROOT / "tests" / "fixtures" / "opentable" / "profile.html").read_text(encoding="utf-8")
+        parsed = opentable.parse_menus(html)
+        self.assertEqual(parsed["menu_status"], "loaded")
+        self.assertEqual(parsed["official_menu_url"], "https://example.com/sample-sushi/menu")
+        self.assertEqual([book["title"] for book in parsed["menus"]], ["Dinner", "Lunch"])
+        self.assertEqual(parsed["menus"][0]["sections"][0]["items"][0]["variations"][1]["price_jpy"], 15000)
+        self.assertEqual(parsed["menus"][0]["sections"][0]["sections"][0]["items"][0]["name"], "Salmon")
+        names = [item["name"] for item in parsed["menu"]]
+        self.assertEqual(names, ["Omakase", "Omakase / Counter", "Tuna", "Salmon", "Lunch set"])
+        self.assertEqual(parsed["menu"][0]["price_jpy"], 12000)
+        self.assertEqual(parsed["menu"][2]["price"], "800.00 JPY")
+        self.assertEqual(parsed["menu"][3]["section"], "Sushi / Nigiri")
+        self.assertEqual([item["name"] for item in parsed["lunch_menu"]], ["Lunch set"])
+
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = (200, html)
+        catalog = opentable.OpenTableCatalog(opener=lambda req, timeout: json.dumps({
+            "data": {"restaurant": {"reviewSearchResults": {"totalCount": 0, "totalPages": 0, "page": 1, "reviews": []}}}
+        }).encode("utf-8"))
+        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+            detail = catalog.detail("https://www.opentable.jp/restaurant/profile/53258", locale="ja")
+            menus = catalog.menus({"url": "https://www.opentable.jp/restaurant/profile/53258"}, "ja")
+        self.assertEqual(detail["name"], "Sample Sushi")
+        self.assertEqual(len(detail["menu"]), 5)
+        self.assertEqual(menus["menu"][1]["name"], "Omakase / Counter")
 
     def test_search_falls_back_to_autocomplete_when_listing_http_fails(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)

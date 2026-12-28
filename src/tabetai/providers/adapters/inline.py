@@ -115,35 +115,98 @@ def _normalize_reviews(reviews: Any) -> list[dict[str, Any]]:
     return out
 
 
-def _extract_menu_photos(menus: Any) -> list[str]:
-    """Flatten ``menus`` schedules (``default`` / ``repeat_weekly`` / ``time_limit``) into unique URLs."""
+def _gallery_photos(galleries: Any) -> list[str]:
+    rows = [item for item in galleries or [] if isinstance(item, dict)]
+    rows.sort(key=lambda item: item.get("sorting") if isinstance(item.get("sorting"), int) else 9999)
+    photos: list[str] = []
+    for item in rows:
+        url = client.photo_url(item.get("url"))
+        if url and url not in photos:
+            photos.append(url)
+    return photos
+
+
+def _menu_groups(menus: Any) -> list[dict[str, Any]]:
+    """Keep every dining-schedule menu book: default, time-limited, then weekly."""
     if not isinstance(menus, dict):
         return []
-    entries: list[tuple[int, str]] = []
-    seen: set[str] = set()
+    groups: list[dict[str, Any]] = []
 
-    def collect(node: Any) -> None:
-        if isinstance(node, dict):
-            galleries = node.get("galleries")
-            if isinstance(galleries, list):
-                for item in galleries:
-                    if not isinstance(item, dict):
-                        continue
-                    url = item.get("url")
-                    if isinstance(url, str) and url.startswith("https://") and url not in seen:
-                        seen.add(url)
-                        order = item.get("sorting") if isinstance(item.get("sorting"), int) else 9999
-                        entries.append((order, url))
-                return
-            for value in node.values():
-                collect(value)
-        elif isinstance(node, list):
-            for value in node:
-                collect(value)
+    def add(kind: str, name: str, node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        photos = _gallery_photos(node.get("galleries"))
+        if not photos:
+            return
+        groups.append({
+            "type": kind,
+            "name": name,
+            "start": node.get("start") if isinstance(node.get("start"), str) else None,
+            "end": node.get("end") if isinstance(node.get("end"), str) else None,
+            "photos": photos,
+        })
 
-    collect(menus)
-    entries.sort(key=lambda pair: pair[0])
-    return [url for _, url in entries]
+    default = menus.get("default")
+    if isinstance(default, dict):
+        for slot, node in default.items():
+            add("default", str(slot), node)
+    timed = menus.get("time_limit")
+    if isinstance(timed, dict):
+        for day, slots in timed.items():
+            if isinstance(slots, dict):
+                for slot, node in slots.items():
+                    add("time_limit", f"{day} {slot}".strip(), node)
+    weekly = menus.get("repeat_weekly")
+    if isinstance(weekly, dict):
+        for day in ("week_mon", "week_tue", "week_wed", "week_thu", "week_fri", "week_sat", "week_sun"):
+            slots = weekly.get(day)
+            if isinstance(slots, dict):
+                for slot, node in slots.items():
+                    add("repeat_weekly", f"{day} {slot}".strip(), node)
+        for day, slots in weekly.items():
+            if day in ("week_mon", "week_tue", "week_wed", "week_thu", "week_fri", "week_sat", "week_sun"):
+                continue
+            if isinstance(slots, dict):
+                for slot, node in slots.items():
+                    add("repeat_weekly", f"{day} {slot}".strip(), node)
+    return groups
+
+
+def _photos_from_groups(groups: list[dict[str, Any]]) -> list[str]:
+    photos: list[str] = []
+    for group in groups:
+        for url in group.get("photos") or []:
+            if url not in photos:
+                photos.append(url)
+    return photos
+
+
+def _photos_from_menu_rows(rows: Any) -> list[str]:
+    return _gallery_photos(rows)
+
+
+def _menu_fields(
+    *,
+    groups: list[dict[str, Any]] | None = None,
+    photos: list[str] | None = None,
+    failed: bool = False,
+) -> dict[str, Any]:
+    books = groups or []
+    menu_photos = photos if photos is not None else _photos_from_groups(books)
+    loaded = bool(menu_photos)
+    return {
+        "menus": books,
+        "menu": [],
+        "menu_photos": menu_photos,
+        "menu_status": "loaded" if loaded else "unavailable",
+        "menu_scope": "menu_photos",
+        **({"_menu_failed": True} if failed and not loaded else {}),
+    }
+
+
+def _extract_menu_photos(menus: Any) -> list[str]:
+    """Flatten ``menus`` schedules (``default`` / ``repeat_weekly`` / ``time_limit``) into unique URLs."""
+    return _photos_from_groups(_menu_groups(menus))
 
 
 def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
@@ -159,7 +222,8 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
     geo = {"lat": lat, "lng": lng} if isinstance(lat, (int, float)) and isinstance(lng, (int, float)) else None
 
     photos = [p for p in (item.get("photos") or []) if isinstance(p, str) and p]
-    menu_photos = _extract_menu_photos(item.get("menus"))
+    menu_groups = _menu_groups(item.get("menus"))
+    menu_photos = _photos_from_groups(menu_groups)
     thumbnail = item.get("thumbnail") if isinstance(item.get("thumbnail"), str) and item.get("thumbnail") else None
     photo_url = photos[0] if photos else thumbnail
 
@@ -195,7 +259,7 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
     if photos:
         row["photos"] = photos
     if menu_photos:
-        row["menu_photos"] = menu_photos
+        row.update(_menu_fields(groups=menu_groups, photos=menu_photos))
     if photo_url:
         row["photo_url"] = photo_url
     if genres:
@@ -323,14 +387,24 @@ class InlineCatalog:
             rows.sort(key=lambda r: (r.get("price_min") is None, r.get("price_min") if r.get("price_min") is not None else 0))
         return rows[:target]
 
-    def detail(self, url: str, locale: str = "tw", *, place_id: str | None = None) -> dict[str, Any]:
+    def detail(
+        self,
+        url: str,
+        locale: str = "tw",
+        *,
+        place_id: str | None = None,
+        include_menu: bool = True,
+    ) -> dict[str, Any]:
         if place_id:
             preview, ok = optional(
                 lambda: client.restaurant_card_preview(place_id, language=client.api_language(locale), opener=self._opener),
                 None,
             )
             if ok and isinstance(preview, dict) and preview.get("name"):
-                return _normalize_venue(preview, locale)
+                info = _normalize_venue(preview, locale)
+                if include_menu:
+                    info.update(self._menu_fields_for(info, preview.get("menus")))
+                return info
         parsed = client.parse_booking_url(url)
         if not parsed:
             raise ValueError(f"Unsupported inline.app URL: {url!r}")
@@ -346,12 +420,61 @@ class InlineCatalog:
             "booking_url": target,
             "form_url": target,
         }
-        meta, ok = optional(lambda: client.page_metadata(company_id, branch_id, opener=self._opener), None)
-        if ok and isinstance(meta, dict):
-            for key in ("name", "description", "photo_url"):
-                if meta.get(key):
-                    info[key] = meta[key]
+        profile, profile_ok = optional(
+            lambda: client.branch_profile(company_id, branch_id, language=locale, opener=self._opener),
+            None,
+        )
+        if profile_ok and isinstance(profile, dict):
+            if profile.get("fullName") or profile.get("name"):
+                info["name"] = (profile.get("fullName") or profile.get("name") or "").strip()
+            if profile.get("address"):
+                info["address"] = profile["address"]
+            if profile.get("phoneNumber"):
+                info["telephone"] = profile["phoneNumber"]
+            loc = profile.get("location") if isinstance(profile.get("location"), dict) else {}
+            lat, lng = loc.get("lat"), loc.get("lng")
+            if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+                info["geo"] = {"lat": lat, "lng": lng}
+            photos = [url for raw in (profile.get("images") or []) if (url := client.photo_url(raw))]
+            if photos:
+                info["photos"] = photos
+                info["photo_url"] = photos[0]
+            if profile.get("cuisineTypes"):
+                info["genres"] = [profile["cuisineTypes"]] if isinstance(profile["cuisineTypes"], str) else list(profile["cuisineTypes"])
+        if not info.get("name"):
+            meta, ok = optional(lambda: client.page_metadata(company_id, branch_id, opener=self._opener), None)
+            if ok and isinstance(meta, dict):
+                for key in ("name", "description", "photo_url"):
+                    if meta.get(key):
+                        info[key] = meta[key]
+        if include_menu:
+            info.update(self._menu_fields_for(info))
         return info
+
+    def _menu_fields_for(self, info: dict[str, Any], menus: Any = None) -> dict[str, Any]:
+        groups = _menu_groups(menus) if menus is not None else []
+        photos = _photos_from_groups(groups)
+        failed = False
+        company_id, branch_id = info.get("company_id"), info.get("branch_id")
+        if company_id and branch_id:
+            rows, ok = optional(
+                lambda: client.branch_menus(str(company_id), str(branch_id), opener=self._opener),
+                None,
+            )
+            if ok:
+                extra = _photos_from_menu_rows(rows)
+                if extra and not groups:
+                    groups = [{"type": "current", "name": "current", "start": None, "end": None, "photos": extra}]
+                    photos = extra
+                else:
+                    for url in extra:
+                        if url not in photos:
+                            photos.append(url)
+            else:
+                failed = True
+        elif not photos:
+            failed = False
+        return _menu_fields(groups=groups, photos=photos, failed=failed)
 
     def enrich(
         self,
@@ -364,13 +487,18 @@ class InlineCatalog:
     ) -> dict[str, Any]:
         url = venue.get("url") or venue.get("booking_url") or ""
         place_id = venue.get("google_place_id") or venue.get("place_id")
-        return {**self.detail(url, locale, place_id=place_id), **venue}
+        info = {**self.detail(url, locale, place_id=place_id, include_menu=menu_mode != "never"), **venue}
+        if menu_mode != "never" and not info.get("menu_photos"):
+            info.update(self.menus(venue, locale, info))
+        return info
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         url = venue.get("url") or venue.get("booking_url") or ""
         if isinstance(venue.get("photos"), list) and venue["photos"]:
             photos = [p for p in venue["photos"] if isinstance(p, str) and p]
             menu_photos = [p for p in (venue.get("menu_photos") or []) if isinstance(p, str) and p]
+            if not menu_photos:
+                menu_photos = list(self.menus(venue, locale, venue).get("menu_photos") or [])
             out: dict[str, Any] = {"provider": "inline", "url": url, "photos": photos, "count": len(photos)}
             if menu_photos:
                 out["menu_photos"] = menu_photos
@@ -405,7 +533,20 @@ class InlineCatalog:
     enrich_for_ranking = enrich_shortlist
 
     def menus(self, venue, locale="tw", info=None):
-        return {}
+        held = info if isinstance(info, dict) else {}
+        if held.get("menu_photos"):
+            return _menu_fields(groups=held.get("menus") or [], photos=list(held["menu_photos"]))
+        url = venue.get("url") or venue.get("booking_url") or held.get("url") or ""
+        place_id = venue.get("google_place_id") or venue.get("place_id") or held.get("google_place_id")
+        detail = self.detail(str(url), locale, place_id=place_id, include_menu=True) if url or place_id else held
+        return {
+            "menus": detail.get("menus") or [],
+            "menu": [],
+            "menu_photos": list(detail.get("menu_photos") or []),
+            "menu_status": detail.get("menu_status") or "unavailable",
+            "menu_scope": "menu_photos",
+            **({"_menu_failed": True} if detail.get("_menu_failed") else {}),
+        }
 
     def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
         """What inline knows of a place on Google Maps. It uses the same place ids, so the match is exact.
@@ -419,10 +560,16 @@ class InlineCatalog:
             return None
         row = _normalize_venue(raw, locale)
         bookable = client.parse_booking_url(row["url"]) is not None
-        return {"provider": "inline", "name": row["name"], "url": row["url"] if bookable else None,
+        found = {"provider": "inline", "name": row["name"], "url": row["url"] if bookable else None,
                 "branch_id": row["branch_id"] if bookable else None, "address": row["address"],
                 "telephone": row["telephone"], "geo": row["geo"], "price_text": _price_text(raw.get("priceRange")),
                 "photo_urls": [_card_size(url) for url in row.get("photos") or []][:5]}
+        if row.get("menu_photos"):
+            found["menu_photos"] = list(row["menu_photos"])
+            found["menus"] = list(row.get("menus") or [])
+            found["menu_status"] = "loaded"
+            found["menu_scope"] = "menu_photos"
+        return found
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""

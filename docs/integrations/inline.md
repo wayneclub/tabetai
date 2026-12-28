@@ -1,0 +1,35 @@
+# inline integration
+
+inline is the Taiwan reservation partner. Google Maps stays the default
+catalog. After a place is chosen, inline looks up the same Google place id
+and can add the booking link, price band, photos, menu photos and seats.
+`--provider inline` and an `inline.app` booking URL read the same public
+facts. Tabetai never submits, changes or cancels a booking.
+
+## Signed-out HTTP
+
+Dining search and place preview answer plain HTTP with no login. The booking
+page HTML can answer PerimeterX with 403, so detail reads the booking JSON
+instead.
+
+| Request | Answer |
+| --- | --- |
+| `GET https://diner-network-api.inline.app/diner-network/search` | 200 JSON. City, keyword, rating, photos, menu schedules |
+| `GET https://diner-network-api.inline.app/diner-network/restaurant-card-preview/{placeId}` | 200 JSON. Name, address, phone, reviews, photos, menu schedules |
+| `GET https://inline.app/booking/api/branch/{companyId}/{branchId}` | 200 JSON. Name, address, phone, coordinates, photos |
+| `GET https://inline.app/api/menus?companyId=&branchId=&time=` | 200 JSON. The menu photos shown for that instant. The same path without `time` answers 500 |
+| `POST https://diner-network-api.inline.app/diner-network/discover/bookable-timeslots` | 200 JSON. Open start times |
+| Photo CDN `inline.imgix.net` | 200 |
+
+inline publishes menus as photos, not as dish rows. Dining preview groups
+those photos into `default`, `time_limit` and `repeat_weekly` schedules.
+Tabetai keeps every unique `inline.imgix.net` menu photo, in that schedule
+order, and also reads `/api/menus` so a booking URL still gets the current
+pages. Photo URLs from other hosts are dropped.
+
+## Commands
+
+`search`, `detail`, `card` and `gallery` are enabled. Detail and card keep
+`menu_photos` and the schedule books in `menus`. A Taiwan card can take those
+menu photos from the inline page of the chosen place. There is no booking
+submit.

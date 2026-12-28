@@ -151,7 +151,11 @@ class InlineTest(TestCase):
             "https://inline.app/booking/-SampleCompanyId:inline-live-2/-SampleBranchId", "companyId": "-SampleCompanyId:inline-live-2",
             "branchId": "-SampleBranchId", "rating": 4.2, "priceRange": {"startPrice": {"units": "800", "currencyCode": "TWD"},
                                                                          "endPrice": {"units": "1600", "currencyCode": "TWD"}},
-            "photos": ["https://lh3.googleusercontent.com/grass-cs/A=s4800-w1200-h800", "https://inline.imgix.net/b.png"]}
+            "photos": ["https://lh3.googleusercontent.com/grass-cs/A=s4800-w1200-h800", "https://inline.imgix.net/b.png"],
+            "menus": {"default": {"00:00:00 - 23:59:59": {"galleries": [
+                {"url": "https://inline.imgix.net/menus/m1.jpg", "sorting": 1},
+                {"url": "https://inline.imgix.net/menus/m2.jpg", "sorting": 2},
+            ]}}}}
 
     def page(self, **change):
         with patch.object(inline.client, "restaurant_card_preview", return_value={**self.SHOP, **change}):
@@ -162,6 +166,8 @@ class InlineTest(TestCase):
         self.assertIn("https://inline.app/booking/", found["url"])
         self.assertEqual((found["price_text"], found["photo_urls"]), ("NT$800–1,600", [
             "https://lh3.googleusercontent.com/grass-cs/A=w640", "https://inline.imgix.net/b.png?w=640"]))
+        self.assertEqual(found["menu_photos"], [
+            "https://inline.imgix.net/menus/m1.jpg", "https://inline.imgix.net/menus/m2.jpg"])
         self.assertNotIn("rating", found)  # it is Google's own, not a second opinion
         self.assertEqual(self.page(priceRange={"startPrice": {"units": "2000", "currencyCode": "TWD"}})["price_text"], "NT$2,000+")
 
@@ -201,6 +207,11 @@ class GuestFactsTest(TestCase):
         self.assertEqual((both["price_text"], both["additional_photo_urls"]), ("$50+", page["photo_urls"]))
         few = completed(info, [{**page, "photo_urls": page["photo_urls"][:1]}])
         self.assertEqual(few["additional_photo_urls"], ["https://p.example/0", "https://g.example/1"])
+        menus = completed({}, [{"proven": True, "menu_photos": ["https://inline.imgix.net/menus/m1.jpg"]}])
+        self.assertEqual(menus["menu_photos"], ["https://inline.imgix.net/menus/m1.jpg"])
+        self.assertEqual(completed({"menu_photos": ["https://own.example/menu.jpg"]}, [
+            {"proven": True, "menu_photos": ["https://inline.imgix.net/menus/m1.jpg"]}])["menu_photos"],
+            ["https://own.example/menu.jpg"])
 
     def test_google_reads_them_from_the_page_of_the_place(self):
         venue = {"name": "Sample", "id": "ChIJx", "url": "u"}

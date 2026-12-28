@@ -26,6 +26,8 @@ def _fake_opener(capture=None):
         f"/api/restaurant/{SAMPLE_ID}/": _load("detail.json"),
         "/api/checkin/": _load("checkin.json"),
         f"/api/restaurant/{SAMPLE_ID}/photos/": _load("photos.json"),
+        f"/api/restaurant/{SAMPLE_ID}/dish/": _load("dish.json"),
+        f"/api/restaurant/{SAMPLE_ID}/menu/": _load("menu.json"),
     }
 
     def opener(request, timeout):
@@ -139,9 +141,37 @@ class IFoodieApiTest(unittest.TestCase):
         self.assertEqual(info["telephone"], "02-0000-0000")
         self.assertEqual(info["reviews_recent"][0]["excerpt"], "The broth was clear and the beef was tender.")
         self.assertEqual(info["reviews_recent"][0]["language"], "zh-TW")
+        self.assertEqual([item["name"] for item in info["menu"]], ["清燉牛肉麵", "紅燒牛肉麵"])
+        self.assertEqual(info["menu"][0]["price"], 220)
+        self.assertEqual(info["menu"][0]["price_text"], "TWD 220")
+        self.assertEqual(info["menu_photos"], [
+            "https://lh3.googleusercontent.com/sample-menu=s600",
+            "https://lh4.googleusercontent.com/sample-menu-2=s600",
+        ])
+        self.assertEqual(info["menu_status"], "loaded")
         gallery = catalog.gallery({"url": SAMPLE_URL}, "en")
         self.assertGreaterEqual(gallery["count"], 2)
         self.assertTrue(all(url.startswith("https://") for url in gallery["photos"]))
+        self.assertEqual(gallery["menu_photos"][0], "https://lh3.googleusercontent.com/sample-menu=s600")
+
+    def test_menu_request_sends_the_public_web_token(self):
+        calls = []
+        ifoodie.menu_photos(SAMPLE_ID, opener=_fake_opener(calls))
+        request, _timeout = calls[0]
+        query = parse_qs(urlsplit(request.full_url).query)
+        self.assertEqual(query["tok"], ["ifoodie"])
+        self.assertIsNone(request.get_header("Cookie"))
+
+    def test_menu_falls_back_to_published_dish_names(self):
+        def opener(request, timeout):
+            path = urlsplit(request.full_url).path
+            if path.endswith("/dish/") or path.endswith("/menu/"):
+                return json.dumps({"success": True, "response": [], "info": {}}, ensure_ascii=False).encode("utf-8")
+            return _fake_opener()(request, timeout)
+
+        info = adapter.IFoodieCatalog(opener=opener).detail(SAMPLE_URL, "tw")
+        self.assertEqual(info["menu"], [{"name": "清燉牛肉麵"}])
+        self.assertEqual(info["menu_status"], "loaded")
 
     def test_registry_resolves_ifoodie_urls(self):
         provider = registry.resolve(name="ifoodie")

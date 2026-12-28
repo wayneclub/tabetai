@@ -1,8 +1,9 @@
 """Read public iFoodie restaurant facts over plain HTTP JSON.
 
 Signed-out pages are enough: ``https://ifoodie.tw/api`` answers explore,
-restaurant, check-in and photo reads with no login cookie. The website itself
-is Traditional Chinese; locale only changes the search aliases Tabetai sends.
+restaurant, check-in, dish, menu-photo and gallery reads with no login cookie.
+The website itself is Traditional Chinese; locale only changes the search
+aliases Tabetai sends.
 """
 
 from __future__ import annotations
@@ -296,3 +297,51 @@ def photos(ident: str, *, limit: int = 24, opener: Callable | None = None) -> li
     payload = api_get(f"/restaurant/{ident}/photos/", {"limit": max(1, int(limit))}, opener=opener)
     rows = payload.get("response") if isinstance(payload.get("response"), list) else []
     return [row for row in rows if isinstance(row, dict)]
+
+
+def _paged_rows(
+    path: str,
+    params: dict[str, Any] | None = None,
+    *,
+    page_size: int = 20,
+    max_pages: int = 10,
+    opener: Callable | None = None,
+) -> list[dict[str, Any]]:
+    """Read every page of a restaurant list until iFoodie stops returning new ids."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    offset = 0
+    size = max(1, int(page_size))
+    for _ in range(max(1, int(max_pages))):
+        payload = api_get(path, {**(params or {}), "limit": size, "offset": offset}, opener=opener)
+        batch = payload.get("response") if isinstance(payload.get("response"), list) else []
+        added = 0
+        for row in batch:
+            if not isinstance(row, dict):
+                continue
+            key = str(row.get("id") or "")
+            if key and key in seen:
+                continue
+            if key:
+                seen.add(key)
+            rows.append(row)
+            added += 1
+        if not batch or added == 0:
+            break
+        offset += len(batch)
+    return rows
+
+
+def dishes(ident: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
+    """Read recommended dishes with prices from the signed-out dish list."""
+    return _paged_rows(f"/restaurant/{ident}/dish/", page_size=50, opener=opener)
+
+
+def menu_photos(ident: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
+    """Read menu photos. The public web client sends ``tok=ifoodie`` on this path."""
+    return _paged_rows(
+        f"/restaurant/{ident}/menu/",
+        {"tok": "ifoodie"},
+        page_size=20,
+        opener=opener,
+    )

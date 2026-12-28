@@ -123,6 +123,48 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _dish_name(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    name = value.replace("🌟", "").strip()
+    return name or None
+
+
+def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
+    name = _dish_name(row.get("name"))
+    if not name:
+        return None
+    item: dict[str, Any] = {"name": name}
+    price = row.get("price")
+    if isinstance(price, (int, float)) and price > 0:
+        item["price"] = int(price)
+        item["price_text"] = f"TWD {int(price)}"
+    photo = _photo(row.get("photo_url"))
+    if photo:
+        item["photo_url"] = photo
+    if isinstance(row.get("recommend_cnt"), int):
+        item["recommend_cnt"] = row["recommend_cnt"]
+    return item
+
+
+def _named_dishes(detail: dict[str, Any]) -> list[dict[str, Any]]:
+    names = []
+    for value in list(detail.get("dish_names") or []) + list(detail.get("dishes") or []):
+        name = _dish_name(value)
+        if name and name not in names:
+            names.append(name)
+    return [{"name": name} for name in names]
+
+
+def _menu_photo_urls(rows: list[dict[str, Any]]) -> list[str]:
+    photos: list[str] = []
+    for row in rows:
+        url = _photo(row.get("url") or row.get("src"))
+        if url and url not in photos:
+            photos.append(url)
+    return photos
+
+
 def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
     if minimum is None:
         return True
@@ -234,7 +276,15 @@ class IFoodieCatalog(ReviewList):
             rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
         return rows[:limit]
 
-    def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
+    def detail(
+        self,
+        url: str,
+        locale: str = "tw",
+        *,
+        max_review_pages: int = 1,
+        per_page: int = 10,
+        include_menu: bool = True,
+    ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("iFoodie detail needs a restaurant URL or restaurant id")
@@ -253,10 +303,47 @@ class IFoodieCatalog(ReviewList):
             "hours": info.get("opening_hours_list") or info.get("opening_hours"),
             "reviews_recent": reviews,
             "review_counts_by_rating": info.get("rating_distribution"),
-            "dishes": info.get("dishes") or info.get("dish_names"),
             "photo_url": _cover(info),
         })
+        if include_menu:
+            row.update(self._menu_fields(ident, info))
+        else:
+            row["dishes"] = info.get("dishes") or info.get("dish_names")
         return row
+
+    def _menu_fields(self, ident: str, info: dict[str, Any]) -> dict[str, Any]:
+        dishes: list[dict[str, Any]] = []
+        photos: list[str] = []
+        failed = False
+        try:
+            dishes = [item for row in client.dishes(ident, opener=self._opener) if (item := _normalize_dish(row))]
+        except (OSError, RuntimeError, ValueError):
+            failed = True
+        try:
+            photos = _menu_photo_urls(client.menu_photos(ident, opener=self._opener))
+        except (OSError, RuntimeError, ValueError):
+            failed = True
+        if not dishes:
+            dishes = _named_dishes(info)
+        menu_url = info.get("menu_url") if isinstance(info.get("menu_url"), str) and info.get("menu_url").startswith("https://") else None
+        loaded = bool(dishes or photos or menu_url)
+        return {
+            "dishes": dishes,
+            "menu": dishes,
+            "menu_photos": photos,
+            "menu_url": menu_url,
+            "official_menu_url": menu_url,
+            "menu_status": "loaded" if loaded else "unavailable",
+            **({"_menu_failed": True} if failed and not loaded else {}),
+        }
+
+    def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
+        target = (info or {}).get("id") or venue.get("url") or venue.get("id")
+        ident = client.restaurant_id(str(target)) if target is not None else None
+        if not ident:
+            raise ValueError("iFoodie menus need a restaurant URL or restaurant id")
+        detail = info if isinstance(info, dict) and info.get("id") == ident else client.restaurant(ident, opener=self._opener)
+        return self._menu_fields(ident, detail)
 
     def enrich(
         self,
@@ -270,7 +357,7 @@ class IFoodieCatalog(ReviewList):
         target = venue.get("url") or venue.get("id")
         if not target:
             raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
+        info = self.detail(str(target), locale, max_review_pages=1, per_page=10, include_menu=menu_mode != "never")
         if include_gallery:
             info["photos"] = self.gallery(info, locale).get("photos", [])
         return info
@@ -286,13 +373,20 @@ class IFoodieCatalog(ReviewList):
         gallery = client.photos(ident, opener=self._opener)
         reviews = client.checkins(ident, limit=20, opener=self._opener)
         photos = _photo_urls(detail, gallery, reviews)
-        return {
+        try:
+            menu_photos = _menu_photo_urls(client.menu_photos(ident, opener=self._opener))
+        except (OSError, RuntimeError, ValueError):
+            menu_photos = []
+        out = {
             "provider": "ifoodie",
             "id": ident,
             "url": client.restaurant_url(ident, detail.get("name")),
             "photos": photos,
             "count": len(photos),
         }
+        if menu_photos:
+            out["menu_photos"] = menu_photos
+        return out
 
 
 def create_catalog() -> IFoodieCatalog:

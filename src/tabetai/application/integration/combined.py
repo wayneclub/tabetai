@@ -555,6 +555,12 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):
             info["additional_photo_urls"] = page["photo_urls"][:5]
+        if page.get("menu_photos") and not info.get("menu_photos"):
+            info["menu_photos"] = list(page["menu_photos"])
+            if page.get("menus") and not info.get("menus"):
+                info["menus"] = list(page["menus"])
+            info["menu_status"] = page.get("menu_status") or "loaded"
+            info["menu_scope"] = page.get("menu_scope") or info.get("menu_scope") or "menu_photos"
     if info.get("guest_price_text") and not info.get("price_text"):
         info["price_text"] = info["guest_price_text"]
     if info.get("guest_photo_urls") and len(restaurant_photos(info)) < 5:

@@ -4,7 +4,9 @@ Yelp's HTML pages (/biz/..., /search, /search/snippet, /biz/{id}/props) are
 gated by DataDome, whereas POST https://www.yelp.com/gql/batch accepts
 persisted queries without cookies when the request carries the same Apollo
 and browser fetch headers the site itself sends. Keyword listing uses
-``genericBusinessSearch`` on that endpoint.
+``genericBusinessSearch`` on that endpoint. The public menu page
+``/menu/{alias}`` still answers plain HTTP and carries the full schema.org
+menu when Yelp publishes one.
 
 Most business operations require Yelp's 22-character ``encBizId`` rather than
 the URL alias slug. ``GetBizPageInternalLinksSdui`` resolves either form through
@@ -34,7 +36,7 @@ import zlib
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from tabetai.providers.transport.errors import status_error
 
@@ -78,7 +80,9 @@ DOCUMENTS: dict[str, str] = {
     "GetStructuredBusinessListData": "c03b9df0fe02661bec0e944e02464dad6ce0df5dbb6442b931a52a9cc14966f0",
     "GetScrollablePhotosData": "07a983e9584ba3bfbabe9f51fe7a49894174069702847c1380398cca7ffcacf6",
     "GetCommunityAnswerBusinessSearch": "fb2bf7f6dc22a11a967c431e63a9e80d47aebb8ac2ee587e54eb170a6e448581",
+    "GetBusinessOnTheMenuPopularXData": "224034b8c2649878fd0f68780d3843ac74ffcaf03144395c8bda6e077c021e92",
 }
+_POPULAR_MENU_MAX = 50
 _SEARCH_MAX = 25
 
 DEFAULT_BIZ_ATTRIBUTES: tuple[str, ...] = (
@@ -382,6 +386,38 @@ def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
     with urllib.request.urlopen(request, timeout=timeout) as response:
         raw = response.read(_MAX_BODY + 1)
         return _decode_body(raw, response.headers.get("Content-Encoding"))
+
+
+def _html_headers(*, locale: str | None = None, referer: str | None = None) -> dict[str, str]:
+    host, accept_lang = locale_settings(locale)
+    base = f"https://{host}"
+    return {
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Encoding": "gzip, deflate",
+        "Accept-Language": accept_lang,
+        "Referer": referer or f"{base}/",
+        "User-Agent": _USER_AGENT,
+    }
+
+
+def fetch_html(
+    url: str,
+    *,
+    locale: str | None = None,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    timeout: float = 20.0,
+) -> str:
+    """GET a public Yelp HTML page and return decoded text."""
+    request = urllib.request.Request(url, headers=_html_headers(locale=locale, referer=url), method="GET")
+    fetch = opener or _default_open
+    try:
+        raw = fetch(request, timeout)
+    except HTTPError as error:
+        retry_after = error.headers.get("Retry-After") if error.headers else None
+        raise status_error(url, error.code, f"Yelp HTML HTTP {error.code}", retry_after) from error
+    if len(raw) > _MAX_BODY:
+        raise ValueError(f"Yelp HTML response exceeded {_MAX_BODY} bytes")
+    return raw.decode("utf-8", "replace")
 
 
 def gql_batch(
@@ -796,3 +832,201 @@ def all_reviews(
             break
         offset += len(batch)
     return {**summary, "pagesFetched": page, "reviews": collected}
+
+
+def menu_url(alias: str, locale: str | None = None) -> str:
+    """Return the public Yelp menu page for a business alias."""
+    host, _ = locale_settings(locale)
+    return f"https://{host}/menu/{alias}"
+
+
+def _localized_menu_url(url: str | None, locale: str | None) -> str | None:
+    if not isinstance(url, str) or not url.strip():
+        return None
+    parts = urlsplit(url.strip())
+    host, _ = locale_settings(locale)
+    if parts.scheme in ("https", "http") and parts.path.startswith("/menu/"):
+        return urlunsplit(("https", host, parts.path, "", ""))
+    if parts.path.startswith("/menu/"):
+        return urlunsplit(("https", host, parts.path, "", ""))
+    return url.strip()
+
+
+def _offer_price(offers: Any) -> tuple[str | None, str | None]:
+    rows = offers if isinstance(offers, list) else [offers]
+    for offer in rows:
+        if not isinstance(offer, dict):
+            continue
+        price = offer.get("price")
+        currency = offer.get("priceCurrency")
+        if price in (None, ""):
+            continue
+        text = str(price).strip()
+        code = currency.strip() if isinstance(currency, str) and currency.strip() else None
+        if code == "USD" and not text.startswith("$"):
+            text = f"${text}"
+        elif code and code not in text:
+            text = f"{text} {code}"
+        return text, code
+    return None, None
+
+
+def _menu_item(
+    name: str,
+    *,
+    description: str | None = None,
+    price: str | None = None,
+    currency: str | None = None,
+    section: str | None = None,
+    url: str | None = None,
+    photo_url: str | None = None,
+) -> dict[str, Any]:
+    item = {
+        "name": name,
+        "desc": description,
+        "summary": description,
+        "price": price,
+        "price_text": price,
+        "currency": currency,
+        "section": section,
+        "url": url,
+        "photo_url": photo_url,
+    }
+    return {key: value for key, value in item.items() if value not in (None, "")}
+
+
+def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str]) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for section in sections or []:
+        if not isinstance(section, dict):
+            continue
+        name = section.get("name") if isinstance(section.get("name"), str) else None
+        here = path + ([name] if name else [])
+        for entry in section.get("hasMenuItem") or []:
+            if not isinstance(entry, dict):
+                continue
+            dish = entry.get("name")
+            if not isinstance(dish, str) or not dish.strip():
+                continue
+            price, currency = _offer_price(entry.get("offers"))
+            href = entry.get("url") if isinstance(entry.get("url"), str) else None
+            items.append(_menu_item(
+                dish.strip(),
+                description=entry.get("description") if isinstance(entry.get("description"), str) else None,
+                price=price,
+                currency=currency,
+                section=" / ".join(here) if here else None,
+                url=urljoin(base_url, href) if href else None,
+            ))
+        items.extend(_walk_menu_sections(section.get("hasMenuSection"), base_url=base_url, path=here))
+    return items
+
+
+def parse_menu_html(html: str, *, base_url: str = ORIGIN) -> list[dict[str, Any]]:
+    """Read every schema.org Menu item from a public Yelp menu page."""
+    if not isinstance(html, str) or not html:
+        return []
+    for raw in re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S):
+        text = raw.strip()
+        if '"@type": "Menu"' not in text and '"@type":"Menu"' not in text:
+            continue
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(payload, dict) and payload.get("@type") == "Menu":
+            return _walk_menu_sections(payload.get("hasMenuSection"), base_url=base_url, path=[])
+    return []
+
+
+def on_the_menu(
+    enc_biz_id_or_alias: str,
+    *,
+    locale: str | None = None,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Read Yelp's menu links and popular dishes for one business."""
+    enc_id = _require_enc_biz_id(enc_biz_id_or_alias, pool=pool, opener=opener, timeout=timeout)
+    op = _make_operation(
+        "GetBusinessOnTheMenuPopularXData",
+        {"BizEncId": enc_id, "MaxPopularDishes": _POPULAR_MENU_MAX},
+    )
+    result = gql_batch([op], timeout=timeout, opener=opener, pool=pool, locale=locale)[0]
+    data = result.get("data") if isinstance(result, dict) else {}
+    business = data.get("business") if isinstance(data, dict) else {}
+    carousel = ((data.get("popularX") or {}).get("carousel") if isinstance(data, dict) else {}) or {}
+    return {
+        "encBizId": enc_id,
+        "alias": business.get("alias") if isinstance(business, dict) else None,
+        "yelp_menu_url": ((business.get("yelpMenu") or {}).get("url") if isinstance(business, dict) else None),
+        "official_menu_url": (
+            ((business.get("externalResources") or {}).get("menu") or {}).get("url")
+            if isinstance(business, dict) else None
+        ),
+        "popular": [row for row in carousel.get("entities") or [] if isinstance(row, dict)],
+        "popular_title": carousel.get("title") if isinstance(carousel, dict) else None,
+    }
+
+
+def _popular_items(rows: list[dict[str, Any]], *, base_url: str | None) -> list[dict[str, Any]]:
+    items = []
+    for row in rows:
+        name = row.get("displayName")
+        if not isinstance(name, str) or not name.strip():
+            continue
+        photo = ((row.get("primaryPhoto") or {}).get("photoUrl") or {}).get("url")
+        ident = row.get("identifier") if isinstance(row.get("identifier"), str) else None
+        href = f"{base_url.rstrip('/')}/{ident}" if base_url and ident else None
+        price = row.get("priceString") if isinstance(row.get("priceString"), str) else None
+        items.append(_menu_item(
+            name.strip(),
+            price=price,
+            url=href,
+            photo_url=photo if isinstance(photo, str) else None,
+        ))
+    return items
+
+
+def restaurant_menu(
+    enc_biz_id_or_alias: str,
+    *,
+    locale: str | None = None,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, Any]:
+    """Return the full Yelp menu when the public page exists, else popular dishes."""
+    listing = on_the_menu(
+        enc_biz_id_or_alias, locale=locale, opener=opener, pool=pool, timeout=timeout
+    )
+    alias = listing.get("alias") if isinstance(listing.get("alias"), str) else normalize_alias(enc_biz_id_or_alias)
+    page_url = _localized_menu_url(listing.get("yelp_menu_url"), locale)
+    if not page_url and alias:
+        page_url = menu_url(alias, locale)
+    items: list[dict[str, Any]] = []
+    source = None
+    if page_url:
+        try:
+            html = fetch_html(page_url, locale=locale, opener=opener, timeout=timeout)
+            items = parse_menu_html(html, base_url=page_url)
+            if items:
+                source = "yelp_menu"
+        except (OSError, ValueError):
+            items = []
+    if not items:
+        items = _popular_items(listing.get("popular") or [], base_url=page_url)
+        source = "popular_dishes" if items else None
+    official = listing.get("official_menu_url")
+    return {
+        "encBizId": listing["encBizId"],
+        "alias": alias,
+        "menu": items,
+        "dishes": items,
+        "menu_url": page_url if source == "yelp_menu" else None,
+        "official_menu_url": official if isinstance(official, str) and official else None,
+        "menu_status": "loaded" if items else "unavailable",
+        "menu_source": source,
+        "_menus_deferred": False,
+    }

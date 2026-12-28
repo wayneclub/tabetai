@@ -4,7 +4,9 @@ Signed-out pages are enough: POST ``/data/graphql/ids`` accepts persisted
 queries when the request carries a self-issued ``TAUnique`` visitor cookie
 and the matching ``X-Requested-By`` header. GET
 ``/data/1.0/restaurant/{id}/overview`` returns coordinates, phone and
-address for one restaurant. No login and no DataDome cookie are required.
+address for one restaurant. GET ``/data/1.0/restaurant/{id}/menus``
+returns the structured menu and the restaurant's own menu URL. No login
+and no DataDome cookie are required.
 Query hashes come from the public web bundles and can rotate; keep them in
 ``QUERIES``.
 """
@@ -647,6 +649,38 @@ def restaurant_cards(pairs: list[tuple[int, int]], *, locale: str = "tw", opener
 def overview_base(locale: str | None) -> str:
     """Locale hosts that return translated restaurant names on the overview JSON."""
     return _OVERVIEW_HOSTS.get((locale or "").strip().lower(), WEB_BASE)
+
+
+def restaurant_menus(location: int, *, locale: str = "tw", opener=None, timeout: float = 20.0) -> dict[str, Any]:
+    """Read the signed-out restaurant menu JSON, including nested sections."""
+    url = f"{overview_base(locale)}/data/1.0/restaurant/{int(location)}/menus"
+    token = visitor_token()
+    headers = {
+        "Accept": "application/json,text/plain,*/*",
+        "Accept-Encoding": "gzip, deflate",
+        "Accept-Language": _ACCEPT_LANGUAGE.get((locale or "").strip().lower(), "en-US,en;q=0.9"),
+        "Cookie": f"TAUnique={token}",
+        "Referer": f"{overview_base(locale)}/",
+        "User-Agent": _USER_AGENT,
+        "X-Requested-By": token,
+    }
+    request = urllib.request.Request(url, headers=headers, method="GET")
+    open_request = opener or _default_open
+    try:
+        raw = open_request(request, timeout)
+    except HTTPError as error:
+        if error.code == 404:
+            return {}
+        retry_after = error.headers.get("Retry-After") if error.headers else None
+        raise status_error(url, error.code, f"Tripadvisor menus HTTP {error.code}", retry_after) from error
+    except OSError:
+        if overview_base(locale) == WEB_BASE:
+            raise
+        return restaurant_menus(location, locale="en", opener=opener, timeout=timeout)
+    if len(raw) > _MAX_BODY:
+        raise ValueError(f"Tripadvisor menus exceeded {_MAX_BODY} bytes")
+    parsed = json.loads(raw.decode("utf-8"))
+    return parsed if isinstance(parsed, dict) else {}
 
 
 def restaurant_overview(location: int, *, locale: str = "tw", opener=None, timeout: float = 20.0) -> dict[str, Any]:

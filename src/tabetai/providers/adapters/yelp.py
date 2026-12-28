@@ -5,8 +5,9 @@ This adapter exposes Yelp through Tabetai's ``VenueCatalog`` interface so
 through ``providers.registry``. It never submits, edits, or cancels bookings.
 
 Keyword and name search use ``genericBusinessSearch``. ``GetSuggestions``
-stays as the fallback when that listing is empty. Operations beyond those
-two queries require Yelp's 22-character ``encBizId``.
+stays as the fallback when that listing is empty. The public ``/menu/{alias}``
+page supplies the full menu when Yelp publishes one. Operations beyond those
+queries require Yelp's 22-character ``encBizId``.
 ``providers.yelp.resolve_enc_biz_id`` turns an alias or URL into that id over
 the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 """
@@ -333,6 +334,7 @@ class YelpCatalog:
         venue = _normalize_business(biz, hours_biz=details.get("hours"), review_data=review_data)
         venue["not_recommended"] = details.get("not_recommended")
         venue["services"] = details.get("services")
+        venue.update(self.menus(venue, locale))
         return venue
 
     def enrich(
@@ -368,7 +370,29 @@ class YelpCatalog:
         return info
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
-        return {}
+        target = (
+            venue.get("encBizId")
+            or venue.get("alias")
+            or venue.get("url")
+            or (info or {}).get("encBizId")
+            or (info or {}).get("alias")
+            or (info or {}).get("url")
+        )
+        if not target:
+            return {"menu": [], "dishes": [], "menu_status": "unavailable", "_menu_failed": True}
+        try:
+            found = client.restaurant_menu(str(target), locale=locale, opener=self._opener, pool=self._pool)
+        except (KeyError, client.YelpQueryError, ValueError, OSError):
+            return {"menu": [], "dishes": [], "menu_status": "unavailable", "_menu_failed": True}
+        return {
+            "menu": found.get("menu") or [],
+            "dishes": found.get("dishes") or found.get("menu") or [],
+            "menu_url": found.get("menu_url"),
+            "official_menu_url": found.get("official_menu_url"),
+            "menu_status": found.get("menu_status") or "unavailable",
+            "menu_source": found.get("menu_source"),
+            "_menus_deferred": False,
+        }
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = venue.get("encBizId") or venue.get("url") or venue.get("alias")

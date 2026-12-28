@@ -17,6 +17,8 @@ SAMPLE_URL = f"https://inline.app/booking/-SampleCompanyId%3Ainline-live-2/{SAMP
 class InlineClientTest(unittest.TestCase):
     def test_parse_and_canonical_url(self):
         self.assertEqual(inline.parse_booking_url(SAMPLE_URL), (SAMPLE_COMPANY, SAMPLE_BRANCH))
+        self.assertEqual(inline.photo_url("https://inline.imgix.net/menus/m1.jpg"), "https://inline.imgix.net/menus/m1.jpg")
+        self.assertIsNone(inline.photo_url("https://evil.example/menus/m1.jpg"))
         self.assertIsNone(inline.parse_booking_url("https://evil.example/booking/a/b"))
         self.assertIsNone(inline.parse_booking_url("https://inline.app/booking/only-one"))
         self.assertEqual(
@@ -81,6 +83,19 @@ class InlineClientTest(unittest.TestCase):
             inline.parse_bookable_timeslots(data, date="2026-12-30", people=2),
             [{"date": "2026-12-30", "time": "11:30", "status": "open", "party_sizes": [1, 2, 3, 4]}],
         )
+
+    def test_branch_menus_send_the_required_time(self):
+        captured: list[str] = []
+
+        def opener(req, timeout):
+            captured.append(req.full_url)
+            return json.dumps({"result": [{"url": "https://inline.imgix.net/menus/m1.jpg", "sorting": 1}]}).encode("utf-8")
+
+        rows = inline.branch_menus(SAMPLE_COMPANY, SAMPLE_BRANCH, when="2026-12-28T12:00:00.000Z", opener=opener)
+        self.assertEqual(rows[0]["url"], "https://inline.imgix.net/menus/m1.jpg")
+        self.assertIn("/api/menus?", captured[0])
+        self.assertIn("time=2026-12-28T12%3A00%3A00.000Z", captured[0])
+        self.assertIn("branchId=-SampleBranchId", captured[0])
 
     def test_parse_booking_html(self):
         html = (
@@ -329,6 +344,89 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(info["photo_url"], "https://inline.imgix.net/sample.jpg")
         self.assertEqual(catalog.gallery({"url": SAMPLE_URL})["count"], 1)
         self.assertEqual(catalog.availability_slots(SAMPLE_URL, "2026-12-30")[0]["time"], "12:00")
+
+    def test_detail_and_menus_keep_every_photo_from_branch_and_schedule(self):
+        preview = {
+            "name": "Sample Yakiniku",
+            "companyId": SAMPLE_COMPANY,
+            "branchId": SAMPLE_BRANCH,
+            "placeId": "ChIJSamplePlaceId123",
+            "bookingLink": SAMPLE_URL,
+            "photos": ["https://inline.imgix.net/p1.jpg"],
+            "menus": {
+                "default": {
+                    "00:00:00 - 23:59:59": {
+                        "start": "00:00:00",
+                        "end": "23:59:59",
+                        "galleries": [
+                            {"url": "https://inline.imgix.net/menus/dinner.jpg", "sorting": 2},
+                            {"url": "https://inline.imgix.net/menus/lunch.jpg", "sorting": 1},
+                        ],
+                    }
+                },
+                "time_limit": {
+                    "2026-12-31": {
+                        "17:00:00 - 21:00:00": {
+                            "start": "17:00:00",
+                            "end": "21:00:00",
+                            "galleries": [{"url": "https://inline.imgix.net/menus/nye.jpg", "sorting": 1}],
+                        }
+                    }
+                },
+                "repeat_weekly": {
+                    "week_mon": {
+                        "00:00:00 - 23:59:59": {
+                            "galleries": [{"url": "https://inline.imgix.net/menus/lunch.jpg", "sorting": 1}]
+                        }
+                    }
+                },
+            },
+        }
+        branch = {
+            "fullName": "Sample Yakiniku",
+            "address": "Taipei",
+            "phoneNumber": "02 1234 5678",
+            "location": {"lat": 25.04, "lng": 121.54},
+            "images": ["https://inline.imgix.net/p1.jpg"],
+            "cuisineTypes": "japanese",
+        }
+        current = {
+            "result": [
+                {"url": "https://inline.imgix.net/menus/lunch.jpg", "sorting": 1},
+                {"url": "https://inline.imgix.net/menus/dinner.jpg", "sorting": 2},
+                {"url": "https://inline.imgix.net/menus/nye.jpg", "sorting": 3},
+                {"url": "https://evil.example/skip.jpg", "sorting": 4},
+            ]
+        }
+
+        def opener(req, timeout):
+            if "restaurant-card-preview" in req.full_url:
+                return json.dumps(preview).encode("utf-8")
+            if "/booking/api/branch/" in req.full_url:
+                return json.dumps(branch).encode("utf-8")
+            if "/api/menus?" in req.full_url:
+                self.assertIn("time=", req.full_url)
+                return json.dumps(current).encode("utf-8")
+            raise AssertionError(req.full_url)
+
+        catalog = inline_adapter.InlineCatalog(opener=opener)
+        info = catalog.detail(SAMPLE_URL, place_id="ChIJSamplePlaceId123")
+        self.assertEqual(
+            info["menu_photos"],
+            [
+                "https://inline.imgix.net/menus/lunch.jpg",
+                "https://inline.imgix.net/menus/dinner.jpg",
+                "https://inline.imgix.net/menus/nye.jpg",
+            ],
+        )
+        self.assertEqual(info["menu_status"], "loaded")
+        self.assertEqual([book["type"] for book in info["menus"]], ["default", "time_limit", "repeat_weekly"])
+        by_url = catalog.detail(SAMPLE_URL)
+        self.assertEqual(by_url["name"], "Sample Yakiniku")
+        self.assertEqual(by_url["menu_photos"], info["menu_photos"])
+        menus = catalog.menus({"url": SAMPLE_URL})
+        self.assertEqual(menus["menu_photos"], info["menu_photos"])
+        self.assertEqual(catalog.gallery({"url": SAMPLE_URL})["menu_photos"], info["menu_photos"])
 
 
 if __name__ == "__main__":
