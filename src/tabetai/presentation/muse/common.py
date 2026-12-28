@@ -111,3 +111,27 @@ def _service_charge_text(args, svc):
             v += _t(args, "svc_conditional")
         parts.append(f"{label} {v}" if it["type"] != "service" or len(svc["items"]) > 1 else v)
     return "；".join(parts)
+
+
+_YEN = r"(?:(?:JPY\s*|[¥￥])?(\d[\d,]*)\s*円?)"
+_BAND = re.compile(rf"{_YEN}?\s*(?:([-–~～〜])\s*{_YEN}?)?")
+
+
+def price_label(text):
+    """One price or range in a form that fits a narrow cell, or None when the text is something else.
+
+    The edges of a range drop their one yen: 8,000 to 9,999 reads ¥8k–10k."""
+    found = _BAND.fullmatch((text or "").strip())
+    if not found or not (found[1] or found[3]):
+        return None
+    low, high = (int(x.replace(",", "")) if x else 0 for x in (found[1], found[3]))
+    if not found[2]:
+        return f"¥{low:,}"
+
+    def short(yen):
+        yen += {99: 1, 1: -1}.get(yen % 100, 0)
+        return f"{yen / 1000:g}k" if yen >= 1000 and yen % 100 == 0 else f"{yen:,}"
+
+    if not low:
+        return f"～¥{short(high)}" if high else None
+    return f"¥{short(low)}–{short(high)}" if high else f"¥{short(low)}～"

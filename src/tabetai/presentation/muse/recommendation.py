@@ -24,6 +24,7 @@ from tabetai.presentation.muse.common import (
     _reviews_plus,
     _service_charge_note, _service_charge_text,
     _station_walk_html,
+    price_label,
     _tel_html,
     _no_booking_text,
 )
@@ -372,8 +373,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                 f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div>'
                 + (f'<div style="font-size:12px;color:var(--c-muted)">{_esc(sub)}</div>' if sub else "")
                 + '</div>')
-    _range = (str(_range_raw).replace("JPY ", "¥").replace(",000", "k").replace(" - ", "–").replace("～", "–")
-              if _range_raw else None)
+    _range = price_label(_range_raw)
     _price_val = _range or (f"¥{_avg:,}" if _avg else None)
     if price and not _course_name and not _price_val:
         # No course and no range: the lowest known budget goes on the meta line.

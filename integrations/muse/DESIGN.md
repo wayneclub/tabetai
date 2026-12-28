@@ -108,7 +108,8 @@ In this order:
 - Photo fills the row height. Rank is a tab in its corner, radius `0 0 8px 0`.
 - No recommendation score. The order and one "Top pick" ribbon say it, and the box at the bottom gives the reason
   in facts the cards show. A place ranked above the pick is named with why it was passed over.
-- One meta line: rating, reviews, walk. Prices stay on the recommendation cards.
+- One stat strip: rating, reviews, walk and average spend. On both cards a range is short, `¥8k–10k`,
+  and a budget text that is not one price or range gives way to the average.
 - Ratings, on this card and the recommendation card: the cell is always named after its platform. Tabelog leads,
   then the other platforms, and Google only when nothing else has a rating. Google never affects the order.
   The line below lists the others. It says "no rating yet" when the Tabelog page was read and gives none,

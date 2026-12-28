@@ -7,7 +7,7 @@ from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus
+from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus, price_label
 from tabetai.presentation.muse.ratings import rating_note, ratings
 
 
@@ -250,10 +250,6 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         walk = (f'<span style="white-space:nowrap;{"color:var(--c-bad);font-weight:700" if far else ""}">'
                 f'{_t(args, "walk_short", n=walk_min)}</span>') if walk_min else ""
         _avg = r.get("avg_price_jpy") or r.get("price_jpy")
-        price_range = (f'<span style="white-space:nowrap;font-size:12px;font-weight:700;color:var(--c-muted)">'
-                       f'{_esc(r["budget_range"])}</span>' if r.get("budget_range")
-                       else f'<span style="white-space:nowrap;font-size:12px;font-weight:700;color:var(--c-muted)">'
-                            f'¥{_avg:,}</span>' if _avg else "")
         rated = ratings(r, provider_names)
         count = rated[0].reviews if rated else r.get("reviews") or r.get("source_reviews")
         # All pills fully inline + flex-centered: class-only pills lose their
@@ -388,7 +384,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                     f'line-height:1.3;white-space:nowrap">{label}</div>'
                     f'<div style="font-size:12px;font-weight:800;color:var(--c-ink);line-height:1.35;'
                     f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{value}</div></div>')
-        _price_val = _esc(r["budget_range"]) if r.get("budget_range") else (f'¥{_avg:,}' if _avg else None)
+        _price_val = price_label(r.get("budget_range")) or (f'¥{_avg:,}' if _avg else None)
         _cols = '1.15fr .85fr 1.1fr 1.3fr' if _price_val else '1fr 1fr 1.1fr'
         stats = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;'
                  'margin-top:6px;padding:6px 4px;border-radius:8px;background:var(--c-soft);'
