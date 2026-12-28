@@ -2,7 +2,7 @@
 
 Tripadvisor is a named worldwide catalog. `--provider tripadvisor` and a
 Tripadvisor restaurant URL read public ratings, reviews, search filters,
-localized text and photos. It also joins mixed discovery for verified areas in the ten pilot markets.
+localized text, menus and photos. It also joins mixed discovery for verified areas in the ten pilot markets.
 This path reads listing data without per-candidate overview requests. It does not compare seats or book.
 
 ## Signed-out HTTP
@@ -17,6 +17,7 @@ clients. The same signed-out visit can still query the site GraphQL gateway:
 | Listing or restaurant HTML, `TypeAheadJson` | 403 DataDome |
 | Photo CDNs `dynamic-media-cdn.tripadvisor.com` and `media-cdn.tripadvisor.com` | 200 |
 | `GET /data/1.0/restaurant/{id}/overview` | 200 JSON with latitude, longitude, phone and address. No login |
+| `GET /data/1.0/restaurant/{id}/menus` | 200 JSON with structured menu books, nested sections, item prices and the restaurant menu URL. No login |
 
 `TAUnique` is an anonymous visitor id. The adapter mints one 180-character
 token per process and never stores a login session.
@@ -35,6 +36,7 @@ Checked over plain HTTP on 2026-12-28:
 | Place name | `d7461cd5611b3929` | English names resolve to a geo id. Local names use the alias table, GEO search, restaurant-hit geo ids, a neighbourhood point, then a Japanese `area_point` plus proximity geo `057165231b5edd30` |
 | Restaurant facts | `2c62a0cf3d417d75` | Name, description, phone, address, cuisines, hours. Coordinates come from the overview JSON because this query omits them |
 | Overview | `GET /data/1.0/restaurant/{id}/overview` | Latitude, longitude, phone, address, rating. `tripadvisor.com.tw`, `tripadvisor.jp`, `tripadvisor.co.kr` and `th.tripadvisor.com` also return a localized name |
+| Menu | `GET /data/1.0/restaurant/{id}/menus` | Menu books with nested sections, item names, descriptions and prices, plus `externalMenuUrl`. Some restaurants only publish that URL |
 | Rating | `e532f86a02a3c98c` and `a14f18d64a7334d8` | Overall rating, count, histogram, localized name, primary photo |
 | Reviews | `e7c3399d9751f449` | Title, text, rating, date, translation info, photo ids. `locale` selects the language; Tripadvisor machine-translates when needed |
 | Photos | `da600a978c121a46` | CDN URL templates with `{width}` and `{height}` |
@@ -52,7 +54,8 @@ search path. `강남` has no Gangnam geo on Tripadvisor, so the lookup stays
 inside Seoul.
 
 Detail reads content, facts, ratings and the first review page in one GraphQL
-POST. Hours become a weekly line. Area lists accept `--meal lunch` and
+POST, then the overview and menu JSON. Hours become a weekly line. The card
+keeps every menu book, nested section and item. Area lists accept `--meal lunch` and
 `--meal dinner` through the meal facet. Keyword search matches the same meal
 ids after overview tags, including localized labels such as `午餐`.
 Area lists send `--card-accepted` as the dining-options facet `11780`.

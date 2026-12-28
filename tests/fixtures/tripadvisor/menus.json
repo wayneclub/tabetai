@@ -1,0 +1,40 @@
+{
+  "externalMenuUrl": "https://example.com/sample-sushi/menu",
+  "providerMenuData": {
+    "provider_id": 5,
+    "is_obfuscated": false,
+    "menu": [
+      {
+        "title": "Dinner",
+        "currency": "JPY",
+        "sections": [
+          {
+            "title": "Sushi",
+            "description": "Counter selection.",
+            "items": [
+              {
+                "title": "Omakase",
+                "description": "Chef's selection.",
+                "prices": [{"title": "", "price": "12000.00", "maxprice": "", "unit": ""}]
+              }
+            ],
+            "sections": [
+              {
+                "title": "Nigiri",
+                "description": "",
+                "items": [
+                  {
+                    "title": "Tuna",
+                    "description": "Akami.",
+                    "prices": [{"title": "", "price": "800.00", "maxprice": "1200.00", "unit": ""}]
+                  }
+                ],
+                "sections": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

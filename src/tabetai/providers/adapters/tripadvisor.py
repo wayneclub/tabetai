@@ -446,6 +446,126 @@ def _fill_from_cards(rows: list[dict[str, Any]], geo: int, locale: str, opener) 
             row["card_accepted"] = _accepts_card(row)
 
 
+def _amount_text(value: Any) -> str:
+    text = str(value or "").strip().replace(",", "")
+    if not text:
+        return ""
+    try:
+        number = float(text)
+    except ValueError:
+        return str(value).strip()
+    if number.is_integer():
+        return str(int(number))
+    return text
+
+
+def _price_text(prices: Any, currency: str | None) -> str | None:
+    parts = []
+    for item in prices or []:
+        if not isinstance(item, dict):
+            continue
+        amount = _amount_text(item.get("price"))
+        top = _amount_text(item.get("maxprice"))
+        label = str(item.get("title") or "").strip()
+        unit = str(item.get("unit") or "").strip()
+        if not amount and not top:
+            continue
+        text = f"{amount}-{top}" if amount and top else (amount or top)
+        if currency:
+            text = f"{text} {currency}"
+        if unit:
+            text = f"{text}/{unit}"
+        if label:
+            text = f"{label} {text}"
+        parts.append(text)
+    return "; ".join(parts) or None
+
+
+def _price_jpy(prices: Any, currency: str | None) -> int | None:
+    if (currency or "").strip().upper() != "JPY":
+        return None
+    for item in prices or []:
+        if not isinstance(item, dict):
+            continue
+        amount = str(item.get("price") or "").strip().replace(",", "")
+        if not amount:
+            continue
+        try:
+            return int(float(amount))
+        except ValueError:
+            continue
+    return None
+
+
+def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | None, path: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    title = str(section.get("title") or "").strip() or None
+    description = str(section.get("description") or "").strip() or None
+    here = path + ([title] if title else [])
+    items = []
+    flat = []
+    for item in section.get("items") or []:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("title") or item.get("name") or "").strip()
+        if not name:
+            continue
+        price = _price_text(item.get("prices"), currency)
+        desc = str(item.get("description") or "").strip() or None
+        yen = _price_jpy(item.get("prices"), currency)
+        row = {
+            "name": name, "description": desc, "desc": desc, "price": price,
+            "price_jpy": yen, "prices": item.get("prices") or [],
+        }
+        items.append(row)
+        flat.append({
+            "name": name,
+            "description": desc,
+            "desc": desc,
+            "price": price,
+            "price_jpy": yen,
+            "currency": currency,
+            "section": " / ".join(here) if here else None,
+            "menu": book,
+        })
+    children = []
+    for child in section.get("sections") or []:
+        if not isinstance(child, dict):
+            continue
+        nested, nested_flat = _menu_items(child, book=book, currency=currency, path=here)
+        children.append(nested)
+        flat.extend(nested_flat)
+    return ({"title": title, "description": description, "items": items, "sections": children}, flat)
+
+
+def parse_menus(payload: dict[str, Any] | None) -> dict[str, Any]:
+    """Keep every Tripadvisor menu book, nested section and item."""
+    data = payload if isinstance(payload, dict) else {}
+    books = []
+    flat: list[dict[str, Any]] = []
+    for book in ((data.get("providerMenuData") or {}).get("menu") or []):
+        if not isinstance(book, dict):
+            continue
+        title = str(book.get("title") or "").strip() or None
+        currency = str(book.get("currency") or "").strip() or None
+        sections = []
+        for section in book.get("sections") or []:
+            if not isinstance(section, dict):
+                continue
+            parsed, rows = _menu_items(section, book=title, currency=currency, path=[])
+            sections.append(parsed)
+            flat.extend(rows)
+        books.append({"title": title, "currency": currency, "sections": sections})
+    menu_url = data.get("externalMenuUrl")
+    menu_url = menu_url.strip() if isinstance(menu_url, str) and menu_url.strip() else None
+    return {
+        "menu_url": menu_url,
+        "official_menu_url": menu_url,
+        "menus": books,
+        "menu": flat,
+        "menu_status": "loaded" if flat or menu_url else "unavailable",
+    }
+
+
 def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, Any]]:
     key = (sort or "").strip().lower()
     if key in ("rating", "highest_rated", "score"):
@@ -655,7 +775,15 @@ class TripadvisorCatalog(ReviewList):
         kept = _sort_rows(kept, query.sort)
         return kept[:limit]
 
-    def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
+    def detail(
+        self,
+        url: str,
+        locale: str = "tw",
+        *,
+        max_review_pages: int = 1,
+        per_page: int = 10,
+        include_menu: bool = True,
+    ) -> dict[str, Any]:
         location = client.location_id(url)
         if not location:
             raise ValueError("Tripadvisor detail needs a restaurant URL or location id")
@@ -665,7 +793,7 @@ class TripadvisorCatalog(ReviewList):
             route = ((((preview.get("detail") or {}).get("info") or {}).get("primaryRoute") or {}).get("url"))
             geo = client.geo_id(route) or "1"
             url = client.restaurant_url(route) or url
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             page_job = pool.submit(
                 client.restaurant_page,
                 int(location), int(geo), locale=locale, review_limit=per_page, opener=self._opener,
@@ -673,11 +801,18 @@ class TripadvisorCatalog(ReviewList):
             overview_job = pool.submit(
                 client.restaurant_overview, int(location), locale=locale, opener=self._opener,
             )
+            menu_job = pool.submit(
+                client.restaurant_menus, int(location), locale=locale, opener=self._opener,
+            ) if include_menu else None
             content, detail, ratings, first_page = page_job.result()
             try:
                 overview = overview_job.result()
             except (OSError, RuntimeError, ValueError):
                 overview = {}
+            try:
+                menus = menu_job.result() if menu_job else {}
+            except (OSError, RuntimeError, ValueError):
+                menus = {}
         reviews: list[dict[str, Any]] = list(first_page)
         for page in range(1, max(1, int(max_review_pages))):
             batch = client.restaurant_reviews(
@@ -693,13 +828,15 @@ class TripadvisorCatalog(ReviewList):
         info["_localize_name"] = client.overview_base(locale) != client.WEB_BASE
         if overview:
             _merge_overview(info, overview, locale)
+        if include_menu:
+            info.update(parse_menus(menus))
         info.pop("_localize_name", None)
         return info
 
     def identity(self, row: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         """Prove a translated listing with the English name, phone and coordinates."""
         target = row.get("url") or row.get("locationId")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=1)
+        info = self.detail(str(target), locale, max_review_pages=1, per_page=1, include_menu=False)
         return {
             "name": info.get("name_en") or info.get("name"),
             "name_ja": info.get("name"),
@@ -720,10 +857,21 @@ class TripadvisorCatalog(ReviewList):
         target = venue.get("url") or venue.get("locationId")
         if not target:
             raise ValueError("venue must include url or locationId")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
+        info = self.detail(str(target), locale, max_review_pages=1, per_page=10, include_menu=menu_mode != "never")
         if include_gallery:
             info["photos"] = self.gallery(info, locale).get("photos", [])
         return info
+
+    def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
+        target = (info or {}).get("locationId") or venue.get("url") or venue.get("locationId")
+        location = client.location_id(str(target)) if target is not None else None
+        if not location:
+            raise ValueError("Tripadvisor menus need a restaurant URL or location id")
+        try:
+            payload = client.restaurant_menus(int(location), locale=locale, opener=self._opener)
+        except (OSError, RuntimeError, ValueError):
+            return {"menu": [], "menus": [], "menu_url": None, "menu_status": "unavailable", "_menu_failed": True}
+        return parse_menus(payload)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = venue.get("url") or venue.get("locationId")
