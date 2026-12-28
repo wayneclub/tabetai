@@ -29,7 +29,7 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
 )
-from tabetai.presentation.muse.ratings import GOOGLE, home, missing_text, rating_cell, rating_list, ratings
+from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, rating_list, ratings
 from tabetai.domain.awards import held, labels
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import _dedup_photos, no_rating_yet, restaurant_photos, small_photo
@@ -356,7 +356,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
                               for x in (info.get("reviews_recent") or [])]
     # Its rules read Japanese. In a translated Google review they take any words for a dish.
-    _dishes = [] if home(r) == GOOGLE else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    _dishes = [] if home(r) != MAIN else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
     def _dish_rows(items):
         return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(

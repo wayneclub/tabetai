@@ -1,0 +1,13 @@
+[
+  {
+    "data": {
+      "visitorReviewPhotos": [
+        {
+          "viewId": "sample-photo-1",
+          "originalUrl": "https://pup-review-phinf.pstatic.net/sample/gallery.jpg",
+          "photoType": "visitor"
+        }
+      ]
+    }
+  }
+]

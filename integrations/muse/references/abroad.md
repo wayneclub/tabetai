@@ -8,9 +8,10 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
 | United States | Google Maps and OpenTable | On the card, from OpenTable or Resy |
 | Taiwan | Google Maps | On the card, from inline |
+| Korea | Naver Place | The restaurant's own page or phone |
 | Any other | Google Maps | The restaurant's own page or phone |
 
-- Name the platform of each rating (Google or OpenTable), and never compare it with a Tabelog number.
+- Name the platform of each rating (Google, Naver or OpenTable), and never compare it with a Tabelog number.
 - In Taiwan a card gets the inline link, price band and photos when the place books there.
 - In the United States a card also gets the price band, photos, menu link and rating of its OpenTable or Resy page, and a
   link to its Yelp page. A place on neither has what guests on Google paid and one photo, if known.
@@ -27,3 +28,4 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `search --provider yelp --name` finds some shops by name. Use it only when the user names Yelp.
 - `search --provider tripadvisor --area <area> --keyword <words>` lists Tripadvisor ratings and reviews. Use it only when the user names Tripadvisor.
 - `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.
+- In Korea, search and recommend without `--provider`. Use `--provider google_maps` only when the user names Google.

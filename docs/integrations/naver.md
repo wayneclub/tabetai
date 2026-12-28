@@ -1,0 +1,67 @@
+# Naver Place integration
+
+Naver Place (네이버 플레이스) is the default restaurant catalog in Korea, the
+same role Google Maps has in other countries outside Japan. Search, named
+lookup and `recommend` use it. A Naver Place or Naver Map restaurant URL reads
+public ratings, reviews and photos. It does not compare seats or book.
+
+Naver Search, Place and Map share the same numeric place id. Search HTML for
+`성수 담린` contained `2020387835`, the same id as
+`https://m.place.naver.com/restaurant/2020387835/home`. Map search JSON asked
+for a captcha over plain HTTP, so Tabetai uses Place GraphQL rather than Map.
+A Map URL of the form `https://map.naver.com/p/entry/place/{id}` still opens
+that restaurant.
+
+## Signed-out HTTP
+
+The public GraphQL gateway answers plain HTTP with no login. A GET without
+`Content-Type: application/json` is refused as CSRF or 429. HTML listing pages
+also embed `window.__APOLLO_STATE__`, but pagination and review cursors live
+on GraphQL.
+
+| Request | Answer |
+| --- | --- |
+| `POST https://api.place.naver.com/graphql` `getRestaurants` | 200 JSON. Query, `start`, `display`, `sortingOrder`, `filterOpening` |
+| The same POST `getDetail` | 200 JSON. Name, address, phone, coordinates, rating, menus, photos |
+| The same POST `getVisitorReviews` | 200 JSON. Review text, star rating, photos. Next page uses `after` with the last `cursor` |
+| The same POST `getVisitorReviewPhotosInVisitorReviewTab` | 200 JSON. Gallery `originalUrl` values |
+| Photo CDNs `ldb-phinf.pstatic.net`, `pup-review-phinf.pstatic.net`, `naverbooking-phinf.pstatic.net` | 200 |
+| `GET https://map.naver.com/p/api/search/allSearch` | Captcha. Not used |
+
+`start` is 1-based. `sortingOrder=reviewCount` ranks by visitor review count.
+`sortingOrder=precision` is the site default. Rating order is applied locally
+after the list is read, because a rating sort was not accepted.
+
+Search, Place and Map are one catalog. Booking stays a separate Naver Booking
+page and is not read here. Photo URLs are kept only when they come from those
+Naver image hosts.
+
+## Ratings, language and photos
+
+Checked over plain HTTP on 2026-12-28:
+
+| Need | Field | Result |
+| --- | --- | --- |
+| Rating shown on the site | `visitorReviewScore` / `visitorReviewStats.review.avgRating` | 0–5. A missing score means unrated |
+| Review count shown on the site | `visitorReviewCount` / `totalCount` | Matches the visitor-review count. Blog counts are separate |
+| Reviews | `visitorReviews.items.body` | Korean. `translatedText` stayed empty even with `Accept-Language: en` |
+| Search language | `query` | Korean place and cuisine words work best. English words such as `Seoul sushi` also return hits. `聖水洞 美食` returned none |
+| Page language | `Accept-Language` | `en`, `zh-TW`, `zh-CN` and `ja` translate names, categories, addresses and menus. The Chinese responses used Simplified characters even for `zh-TW`. Thai stayed Korean |
+| Photos | `imageUrl`, detail `images.origin`, review `originalUrl` | `ldb-phinf`, `pup-review-phinf` and booking photo hosts |
+
+Tabetai maps typed place and cuisine words onto Korean before the request:
+`Seongsu`, `聖水洞` and `성수동` search `성수동`; `ramen` and `拉麵` search
+`라멘`, while `라면` stays `라면`. Extra words stay in the query, so
+`성수동 연무장길` is not cut down to `성수동`, and `서울숲` is not read as
+`서울`. Locale then sets `Accept-Language`, so an English lookup can return
+`MENKUDO Seongsu` for `멘쿠도 성수점`. Review excerpts stay in the published
+language.
+
+A Seongsu sample of 50 restaurants on 2026-12-28 had visitor ratings from
+4.49 to 4.99, median 4.89. The profile scale is `(4.5, 5.0)`.
+
+## Commands
+
+`search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is no
+booking check. `--provider google_maps` still works in Korea when the user
+asks for Google.

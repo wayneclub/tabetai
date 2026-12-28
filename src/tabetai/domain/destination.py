@@ -14,7 +14,8 @@ _CITIES = {
         |뉴욕|로스앤젤레스|샌프란시스코|라스베이거스|시카고|보스턴|시애틀|하와이|호놀룰루""",
     "TW": """taipei|kaohsiung|taichung|tainan|hsinchu|taoyuan|keelung|台北|臺北|新北|新北市|高雄市|台中|臺中|台中市|臺中市
         |台南|臺南|台南市|臺南市|桃園|桃園市|基隆|基隆市|西門町|타이베이""",
-    "KR": """seoul|busan|incheon|jeju|首爾|首尔|釜山|濟州|济州|ソウル|プサン|チェジュ|서울|부산|인천|제주|명동|홍대""",
+    "KR": """seoul|busan|incheon|jeju|seongsu|hongdae|itaewon|myeongdong|首爾|首尔|釜山|濟州|济州|聖水|聖水洞|弘大|梨泰院|明洞
+        |ソウル|プサン|チェジュ|서울|부산|인천|제주|명동|홍대|성수|성수동|이태원""",
     "HK": "hong kong|kowloon|香港|九龍塘|尖沙咀|홍콩",
     "CN": "shanghai|beijing|shenzhen|guangzhou|chengdu|上海|北京|深圳|廣州|广州|成都|상하이|베이징",
     "SG": "singapore|新加坡|シンガポール|싱가포르",

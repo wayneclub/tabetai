@@ -11,6 +11,7 @@ station can be typed. A user's language, location and login country say nothing 
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps, with OpenTable beside it | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, in the names the shops use at home | None | inline seats on the card, else the restaurant's own page or phone |
+| KR | Naver Place | None | The restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
@@ -31,6 +32,7 @@ A platform named with `--provider` that does not serve the country is refused be
 that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
 Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
 iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
+Google Maps can still be named in Korea with `--provider google_maps`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 

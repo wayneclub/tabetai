@@ -19,7 +19,7 @@ from tabetai.providers.markets import choose, market_of
 class DestinationTest(TestCase):
     def test_places_abroad_in_several_languages(self):
         for country, names in {"US": ("New York", "East Village, New York, NY", "紐約東村", "ニューヨーク", "뉴욕", "LA", "洛杉磯"),
-                               "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北"), "KR": ("Seoul", "ソウル", "首爾"), "GB": ("Soho London",)}.items():
+                               "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北"), "KR": ("Seoul", "ソウル", "首爾", "성수동", "弘大"), "GB": ("Soho London",)}.items():
             for name in names:
                 self.assertEqual(market_of(name), country, name)
 
@@ -36,12 +36,16 @@ class DestinationTest(TestCase):
     def test_each_country_gets_its_own_platform(self):
         self.assertEqual(choose("銀座"), ("JP", "tabelog"))
         self.assertEqual(choose("New York"), ("US", "google_maps"))
-        self.assertEqual(choose("Seoul", command="recommend"), ("KR", "google_maps"))
+        self.assertEqual(choose("Seoul"), ("KR", "naver"))
+        self.assertEqual(choose("Seoul", command="recommend"), ("KR", "naver"))
+        self.assertEqual(choose("성수동", command="recommend"), ("KR", "naver"))
         self.assertEqual(choose("New York", provider="yelp"), ("US", "yelp"))
         self.assertEqual(choose("銀座", provider="tripadvisor"), ("JP", "tripadvisor"))
         self.assertEqual(choose("New York", provider="tripadvisor"), ("US", "tripadvisor"))
         self.assertEqual(choose("台北 大安區", provider="ifoodie"), ("TW", "ifoodie"))
         self.assertEqual(choose("西門町", provider="ifoodie"), ("TW", "ifoodie"))
+        self.assertEqual(choose("Seoul", provider="naver"), ("KR", "naver"))
+        self.assertEqual(choose("성수동", provider="naver"), ("KR", "naver"))
         self.assertEqual(choose("New York", provider="opentable"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="google_maps"), ("JP", "google_maps"))
 
@@ -50,6 +54,7 @@ class DestinationTest(TestCase):
             ("New York", "tabelog", "provider_not_in_country", "without --provider"),
             ("Seoul", "opentable", "provider_not_in_country", "without --provider"),
             ("New York", "ifoodie", "provider_not_in_country", "without --provider"),
+            ("New York", "naver", "provider_not_in_country", "without --provider"),
         ):
             with self.assertRaises(ValueError) as refused:
                 choose(area, provider=provider)
@@ -61,6 +66,8 @@ class DestinationTest(TestCase):
             choose("New York", provider="yelp", command="recommend")
         self.assertEqual(refused.exception.payload["reason"], "no_ratings")
         self.assertEqual(choose("New York", provider="google_maps", command="recommend"), ("US", "google_maps"))
+        self.assertEqual(choose("Seoul", provider="naver", command="recommend"), ("KR", "naver"))
+        self.assertEqual(choose("Seoul", provider="google_maps", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="opentable", command="recommend"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="opentable", command="recommend"), ("JP", "opentable"))
 
@@ -115,6 +122,23 @@ class CommandTest(TestCase):
             cli.main(["search", "--area", "New York", "--genre", "sushi"])
             cli.main(["search", "--area", "Taipei", "--name", "Sample"])
         self.assertEqual(asked, [("New York", "US"), ("Taipei", "TW")])
+
+    def test_a_search_in_korea_asks_naver(self):
+        asked, out = [], io.StringIO()
+
+        class Catalog:
+            def search(self, query):
+                asked.append((query.area, query.market))
+                return []
+
+        def catalog(provider):
+            self.assertEqual(provider.name, "naver")
+            return Catalog()
+
+        with patch.object(registry.Provider, "catalog", catalog), contextlib.redirect_stdout(out):
+            cli.main(["search", "--area", "Seoul", "--genre", "sushi"])
+            cli.main(["search", "--area", "성수동", "--name", "Sample"])
+        self.assertEqual(asked, [("Seoul", "KR"), ("성수동", "KR")])
 
     def test_a_wrong_platform_is_answered_before_any_connection(self):
         out = io.StringIO()

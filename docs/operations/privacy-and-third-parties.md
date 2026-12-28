@@ -31,6 +31,7 @@ Third parties:
 - Google Maps links tell Google who opens them only when the user taps them.
 - `search --provider tripadvisor` reads Tripadvisor's public GraphQL and restaurant overview JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `search --provider ifoodie` reads iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- Search and recommend in Korea read Naver Place's public GraphQL, signed out. Naver sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
   restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the

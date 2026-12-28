@@ -5,6 +5,7 @@ from tabetai.presentation.muse.common import _esc, _t
 
 MAIN = "Tabelog"
 GOOGLE = "Google"
+NAVER = "Naver"
 
 
 class Rating(NamedTuple):
@@ -23,7 +24,12 @@ class Rating(NamedTuple):
 
 def home(row):
     """The platform whose rating leads this place. Outside Japan there is no Tabelog to miss."""
-    return GOOGLE if row.get("provider") == "google_maps" else MAIN
+    provider = row.get("provider")
+    if provider == "google_maps":
+        return GOOGLE
+    if provider == "naver":
+        return NAVER
+    return MAIN
 
 
 def ratings(row, provider_names=None, google=None):

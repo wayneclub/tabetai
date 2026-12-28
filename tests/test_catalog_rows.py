@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import google_maps, hotpepper, ifoodie, ikyu, inline, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
+from tabetai.providers.adapters import google_maps, hotpepper, ifoodie, ikyu, inline, naver, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -63,6 +63,15 @@ def samples():
         "cover_url": "https://lh3.googleusercontent.com/sample=s600",
         "categories": ["牛肉麵"],
     })]
+    yield "naver", [naver._normalize_row({
+        "id": "1000000001", "name": "Sample",
+        "visitorReviewScore": "4.8", "visitorReviewCount": "88",
+        "address": "1 Sample Rd", "virtualPhone": "02-0000-0000",
+        "x": "127.05", "y": "37.54",
+        "imageUrl": "https://ldb-phinf.pstatic.net/sample.jpg",
+        "category": "라면",
+        "visitorReviews": [{"review": "Good", "reviewId": "r1"}],
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -92,7 +101,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

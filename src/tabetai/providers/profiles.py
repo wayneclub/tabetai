@@ -244,6 +244,30 @@ PROFILES = (
         markets=("TW",),
         rating_scale=(3.8, 4.8),
     ),
+    Profile(
+        "naver",
+        "Naver Place",
+        frozenset({
+            "m.place.naver.com",
+            "pcmap.place.naver.com",
+            "place.naver.com",
+            "nmap.place.naver.com",
+        }),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="Naver",
+        images=(
+            "ldb-phinf.pstatic.net",
+            "pup-review-phinf.pstatic.net",
+            "naverbooking-phinf.pstatic.net",
+            "blogfiles.pstatic.net",
+        ),
+        joins=False,
+        compares=False,
+        markets=("KR",),
+        # 50 Seongsu restaurants on 2026-12-28: 4.49-4.99, median 4.89.
+        rating_scale=(4.5, 5.0),
+        connects=("api.place.naver.com", "m.place.naver.com"),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

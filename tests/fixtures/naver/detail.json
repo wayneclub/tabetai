@@ -1,0 +1,64 @@
+[
+  {
+    "data": {
+      "business": {
+        "base": {
+          "id": "1000000001",
+          "name": "Sample Ramen",
+          "category": "Ramen",
+          "roadAddress": "1 Sample-ro",
+          "address": "Sample-dong 1",
+          "phone": null,
+          "virtualPhone": "02-0000-0001",
+          "coordinate": {
+            "x": "127.05",
+            "y": "37.54"
+          }
+        },
+        "visitorReviewStats": {
+          "review": {
+            "avgRating": 4.8,
+            "totalCount": 88
+          }
+        },
+        "images": {
+          "totalImages": 2,
+          "images": [
+            {
+              "origin": "https://ldb-phinf.pstatic.net/sample/ramen.jpg"
+            },
+            {
+              "origin": "https://ldb-phinf.pstatic.net/sample/ramen-2.jpg"
+            }
+          ]
+        },
+        "placeMenus": {
+          "items": [
+            {
+              "name": "Shoyu ramen",
+              "price": {
+                "displayText": "₩12,000"
+              },
+              "description": "Clear soy broth.",
+              "images": [
+                {
+                  "url": "https://ldb-phinf.pstatic.net/sample/menu.jpg"
+                }
+              ]
+            }
+          ]
+        },
+        "description": "A neighborhood ramen shop.",
+        "newBusinessHours": [
+          {
+            "name": "",
+            "businessStatusDescription": {
+              "status": "Open",
+              "description": "Opens at 11:30"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

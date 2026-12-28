@@ -14,14 +14,15 @@ class Markets(TestCase):
 
     def test_google_finds_places_everywhere_else_and_opentable_joins_after_a_pick_in_the_us(self):
         self.assertEqual(route("US", "discover").direct, ("google_maps", "opentable"))
-        for market in ("TW", "KR", "BR"):
+        for market in ("TW", "BR"):
             self.assertEqual(route(market, "discover").direct, ("google_maps",))
+        self.assertEqual(route("KR", "discover").direct, ("naver",))
         for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
         self.assertEqual(route("US", "name").direct, ("google_maps", "opentable"))
-        self.assertEqual(route("KR", "name").direct, ("google_maps",))
+        self.assertEqual(route("KR", "name").direct, ("naver",))
         with self.assertRaises(ValueError):
             route("US", "unknown")
 
