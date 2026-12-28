@@ -120,6 +120,13 @@ def parse_rating(value: Any) -> float | None:
     return None
 
 
+def card_photo(url: str) -> str:
+    """Kakao's own smaller copy. An original is often over 1 MB, too large for a card."""
+    if urlsplit(url).hostname != "t1.kakaocdn.net":
+        return url
+    return "https://img1.kakaocdn.net/cthumb/local/R736x0.q50/?fname=" + quote(url, safe="")
+
+
 def photo_url(url: Any) -> str | None:
     if not isinstance(url, str) or not url.strip():
         return None

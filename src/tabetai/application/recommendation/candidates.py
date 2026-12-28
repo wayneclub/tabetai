@@ -17,7 +17,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
-from tabetai.domain.discovery_rank import diversify, reputation, variation
+from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.ranking import (
     VIEW_BONUS,
     _genre_class,
@@ -91,16 +91,21 @@ def group(row):
 
 
 FAINT, GOOD = 3.3, 3.5  # Tabelog ratings: hardly known below the first, liked by many from the second
+FAINT_STANDING, GOOD_STANDING = -0.14, 0.14  # the same two points on the scale of any platform
 
 
 def seat_rank(row, seat):
     """A confirmed seat comes first, but it does not lift a hardly known place above a good one.
 
     An unread seat is not a full house: many of the best bars take no bookings online."""
-    rating = None if row.get("unrated") else row.get("rating")
+    known = row.get("reputation") or {}
+    value, faint, good = known.get("standing"), FAINT_STANDING, GOOD_STANDING
+    reviews = known.get("reviews") if value is not None else row.get("reviews")
+    if value is None:
+        value, faint, good = None if row.get("unrated") else row.get("rating"), FAINT, GOOD
     if seat:
-        return 0 if rating is None or rating >= FAINT else 2
-    return 1 if rating and rating >= GOOD else 3
+        return 0 if value is None or value >= faint else 2
+    return 1 if value is not None and value >= good and (reviews is None or reviews >= FEW) else 3
 
 
 def _availability_7d(r, args, catalog: Catalog, *, probe=True):

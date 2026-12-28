@@ -46,17 +46,19 @@ def reputation(rows, primary, scales=None):
             confidence = (count or 0) / ((count or 0) + min(MANY, usual))
             # Very small result sets cannot establish a reliable percentile.
             quality = 0.5 + (rank - 0.5) * confidence * min(1, len(ratings) / 8)
+            standing = None
             if not value:
                 quality = implied_quality(r.get("honours")) or UNRATED
             elif source in scales:
                 low, high = scales[source]
-                standing = min(1, max(0, (value - low) / (high - low)))
-                quality = (quality + 0.5 + (standing - 0.5) * confidence) / 2
+                standing = (value - low) / (high - low)
+                quality = (quality + 0.5 + (min(1, max(0, standing)) - 0.5) * confidence) / 2
             r["reputation"] = {
                 "source": source,
                 "rated_sample": len(ratings),
                 "rating": value,
                 "reviews": count,
+                "standing": standing,  # 0 is poor and 1 outstanding on its own platform, and it may pass both
                 "quality": quality,
                 "volume": 0.5 + (count / (count + usual) - 0.5) * min(1, len(counts) / 8) if count else 0.5,
             }

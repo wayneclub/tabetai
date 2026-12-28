@@ -229,6 +229,11 @@ class NaverCatalog:
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    @staticmethod
+    def area_scope(area: str | None) -> str | None:
+        """The host may choose here too. No regional food is on file for this scope."""
+        return f"naver/{area}" if area else None
+
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         area = (query.area or "").strip()
         if not area:
@@ -309,6 +314,23 @@ class NaverCatalog:
         if include_gallery:
             info["photos"] = self.gallery(info, locale).get("photos", [])
         return info
+
+    def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
+        """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
+        info = self.detail(str(venue.get("url") or venue.get("id") or ""), locale)
+        photos = (info.get("photos") or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u])[:5]
+        info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
+        info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    enrich_for_ranking = enrich_shortlist
+
+    def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
+        known = info if isinstance(info, dict) and "dishes" in info else self.detail(str(venue.get("url") or ""), locale)
+        dishes = known.get("dishes") or []
+        return {"menu": dishes, "menu_status": "loaded" if dishes else "unavailable"}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = venue.get("url") or venue.get("id")

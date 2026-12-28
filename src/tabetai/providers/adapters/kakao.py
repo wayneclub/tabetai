@@ -365,6 +365,18 @@ class KakaoCatalog:
             info["photos"] = self.gallery(info, locale).get("photos", [])
         return info
 
+    def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
+        """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
+        info = self.detail(str(venue.get("url") or venue.get("id") or ""), locale)
+        photos = (info.get("photos") or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u])[:5]
+        info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
+        info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    enrich_for_ranking = enrich_shortlist
+
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
         target = (info or {}).get("url") or (info or {}).get("id") or venue.get("url") or venue.get("id")
         ident = client.restaurant_id(str(target)) if target is not None else None

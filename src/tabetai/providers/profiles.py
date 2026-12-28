@@ -264,6 +264,7 @@ PROFILES = (
         commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
         card_label="Naver",
         images=(
+            "search.pstatic.net",  # smaller copies of the photos below
             "ldb-phinf.pstatic.net",
             "pup-review-phinf.pstatic.net",
             "naverbooking-phinf.pstatic.net",

@@ -65,6 +65,14 @@ from tabetai.localization.translate import translate_dish_cached, translate_titl
 _NO_ONLINE_PHRASES = ("不可網路訂位", "不可網絡訂位", "No online booking",
                       "ネット予約不可", "온라인 예약 불가")
 
+_MEAL_WORDS = {"午餐", "晚餐", "早餐", "ランチ", "ディナー", "lunch", "dinner"}
+
+
+def _names_food(text):
+    """Whether part of a plan name says something about it. A date (11/27) or the meal alone does not."""
+    return bool(re.search(r"[^\W\d_]{2}", text)) and text.casefold() not in _MEAL_WORDS
+
+
 def _strip_no_online(text):
     """Review summaries must not repeat the no-online-booking flag: the card
     shows it exactly once, red bold, in the booking info row."""
@@ -172,7 +180,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     # note never shows "menu set, confirm in person/at booking".
     _svc = _meal_service(r, info)
     if _svc in ("only_lunch", "only_dinner"): note_parts.append(_t(args, _svc))
-    _ayce = _ayce_offer(info, course, r.get("name"))
+    # This note is about the recommended plan. What another plan offers is in the summary pills.
+    _ayce = _ayce_info(course.get("name"), course.get("summary")) if course else _ayce_offer(info, None, r.get("name"))
     if _ayce["food"] and _ayce["drink"]: note_parts.append(_t(args, "ayce_both"))
     elif _ayce["food"]: note_parts.append(_t(args, "ayce_food"))
     elif _ayce["drink"]: note_parts.append(_t(args, "ayce_drink"))
@@ -217,7 +226,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if not n or n in plan_norm or plan_norm in n: continue
         # tags are short keywords shown in full, never truncated: cut a 2-10
         # character segment, skip if none (fewer tags beats clipped tags)
-        seg = next((x.strip() for x in re.split(r"[【】《》〈〉「」『』（）()・/／|｜:：,，、~～\-—☆★≪≫«»]", c["name"]) if 2 <= len(x.strip()) <= 10), None)
+        seg = next((x.strip() for x in re.split(r"[【】《》〈〉「」『』（）()・/／|｜:：,，、~～\-—☆★≪≫«»]", c["name"]) if 2 <= len(x.strip()) <= 10 and _names_food(x.strip())), None)
         if not seg or seg in plan_norm or any(seg in t or t in seg for t in tags): continue
         tags.append(translate_dish_cached(seg, _lang(args)))
         if len(tags) >= 2: break
@@ -409,7 +418,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         meta_bits.insert(0, _esc(_t(args, "budget_approx", n=f"{price:,}")))
     _price_sub = f"{_t(args, 'avg_short')} ¥{_avg:,}" if (_range and _avg) else None
     _count = rated[0].reviews if rated else r.get("reviews")
-    _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
+    _heat = heat_score(r)
+    # A long price such as NT$400–1,000 needs more than an equal share.
+    _facts = 3 if _heat else 2
+    _cols = (f"repeat({_facts},1fr) 1.5fr" if _price_val and len(_price_val) > 9
+             else f"repeat({_facts + bool(_price_val)},1fr)")
     _google_link = ""
     if google.get("rating"):
         _comp = google.get("completeness") or {}
@@ -420,7 +433,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(rating_cell(args, rated), f'★{rated[0].value:.2f}' if rated else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—")
-                   + _stat(_t(args, "stat_heat"), heat_score(r))
+                   + (_stat(_t(args, "stat_heat"), _heat) if _heat else "")
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
                    # Without any rating the badge says so.
                    + rating_list(args, rated, _unrated, {GOOGLE: _google_link}, home(r)))

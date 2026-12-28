@@ -15,7 +15,7 @@ import re
 import urllib.request
 from typing import Any, Callable
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from tabetai.providers.transport.errors import status_error
 
@@ -263,6 +263,13 @@ def parse_rating(value: Any) -> float | None:
             return None
         return rating if rating > 0 else None
     return None
+
+
+def card_photo(url: str) -> str:
+    """Naver's own smaller copy. An original is often too large for a card."""
+    if not (urlsplit(url).hostname or "").endswith("-phinf.pstatic.net"):
+        return url
+    return "https://search.pstatic.net/common/?type=w560_sharpen&src=" + quote(url, safe="")
 
 
 def photo_url(url: Any) -> str | None:

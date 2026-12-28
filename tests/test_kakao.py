@@ -110,6 +110,19 @@ class KakaoCatalogTest(unittest.TestCase):
         self.assertIsNone(request.get_header("Cookie"))
         self.assertEqual(timeout, 20.0)
 
+    def test_a_card_uses_the_smaller_copy_of_a_photo(self):
+        self.assertEqual(kakao.card_photo("https://t1.kakaocdn.net/mystore/A1"),
+                         "https://img1.kakaocdn.net/cthumb/local/R736x0.q50/?fname=https%3A%2F%2Ft1.kakaocdn.net%2Fmystore%2FA1")
+        self.assertEqual(kakao.card_photo("https://other.example/a.jpg"), "https://other.example/a.jpg")
+
+    def test_a_candidate_brings_its_photos_reviews_and_menu(self):
+        catalog, seen = adapter.KakaoCatalog(opener=_fake_opener()), []
+        info = catalog.enrich_shortlist({"url": SAMPLE_URL}, "en", on_photos=seen.extend)
+        self.assertTrue(info["reviews_recent"] and info["hero_photo_urls"])
+        self.assertEqual(seen, info["hero_photo_urls"])
+        self.assertEqual(info["hero_photo_url"], seen[0])
+        self.assertIn("menu", catalog.menus({"url": SAMPLE_URL}, "en", info))
+
     def test_registry_resolves_kakao_urls(self):
         provider = registry.resolve(name="kakao")
         self.assertEqual(provider.name, "kakao")

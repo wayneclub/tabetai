@@ -123,6 +123,19 @@ class NaverCatalogTest(unittest.TestCase):
         self.assertGreaterEqual(gallery["count"], 2)
         self.assertTrue(all(url.startswith("https://") for url in gallery["photos"]))
 
+    def test_a_card_uses_the_smaller_copy_of_a_photo(self):
+        self.assertEqual(naver.card_photo("https://ldb-phinf.pstatic.net/a/b.jpg"),
+                         "https://search.pstatic.net/common/?type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2Fa%2Fb.jpg")
+        self.assertEqual(naver.card_photo("https://other.example/a.jpg"), "https://other.example/a.jpg")
+
+    def test_a_candidate_brings_its_photos_reviews_and_menu(self):
+        catalog, seen = adapter.NaverCatalog(opener=_fake_opener()), []
+        info = catalog.enrich_shortlist({"url": SAMPLE_URL}, "en", on_photos=seen.extend)
+        self.assertTrue(info["reviews_recent"] and info["hero_photo_urls"])
+        self.assertEqual(seen, info["hero_photo_urls"])
+        self.assertEqual(info["hero_photo_url"], seen[0])
+        self.assertIn("menu", catalog.menus({"url": SAMPLE_URL}, "en", info))
+
     def test_registry_resolves_naver_urls(self):
         provider = registry.resolve(name="naver")
         self.assertEqual(provider.name, "naver")
