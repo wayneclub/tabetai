@@ -377,6 +377,7 @@ def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_loo
         "people": args.people,
         "available_providers": [name for name in ordered if name in available],
         "choices": choices,
-        "not_open_yet": {n: r["open_until"] for n, r in results.items() if r.get("open_until")},
+        "not_open_yet": {n: r.get("open_until") for n, r in results.items()
+                         if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
         "providers": results,
     }

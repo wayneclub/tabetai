@@ -752,12 +752,25 @@ def batch_availability_status(rst_ids, locale="tw"):
     return result
 
 
-def seat_state(rst_id_value, day, people, locale="tw"):
+def after_calendar(rst_id_value, day, locale="tw"):
+    """sold_out, not_open_yet or None for a day without seats that lies after the date calendar.
+
+    That calendar always ends with the month after next, while some shops sell further, so its end proves
+    nothing. The days around tell. They are read for two people, because a large party finds no seat anywhere."""
+    def sold(offset):
+        near = (date.fromisoformat(day) + timedelta(days=offset)).isoformat()
+        return bool(availability_slots(rst_id_value, near, 2, locale))
+
+    # Six days on one side cover a weekly closing of two days and a full weekend.
+    if any(sold(offset) for offset in (1, 2, 4, 6)):
+        return "sold_out"
+    return None if any(sold(offset) for offset in (-1, -3)) else "not_open_yet"
+
+
+def seat_state(rst_id_value, day, locale="tw"):
     """Why a day without listed seats has none: sold_out, no_booking_day, not_open_yet, or None when unclear.
 
-    The calendar marks 0 as full, 1 and 2 as bookable, 3 as a closed day and 4 as past the deadline. It
-    always ends with the month after next, while some shops sell further, so its end proves nothing.
-    Later days are judged by the days around them."""
+    The calendar marks 0 as full, 1 and 2 as bookable, 3 as a closed day and 4 as past the deadline."""
     params = {"rst_id": rst_id_value}
     text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy_date_with_status?" + urllib.parse.urlencode(params), locale)
     marks = {f"{row['year']:04d}-{row['month']:02d}-{row['day']:02d}": row.get("available") for row in json.loads(text).get("list") or []}
@@ -765,17 +778,7 @@ def seat_state(rst_id_value, day, people, locale="tw"):
         return None  # nothing is sold online now, which may have many reasons
     if day in marks:
         return {0: "sold_out", 1: "sold_out", 2: "sold_out", 3: "no_booking_day", 4: "no_booking_day"}.get(marks[day])
-    if day < max(marks):
-        return None
-
-    def sold(offset):
-        near = (date.fromisoformat(day) + timedelta(days=offset)).isoformat()
-        return bool(availability_slots(rst_id_value, near, people, locale))
-
-    # Six days on one side cover a weekly closing of two days and a full weekend.
-    if any(sold(offset) for offset in (1, 2, 4, 6)):
-        return "sold_out"
-    return None if any(sold(offset) for offset in (-1, -3)) else "not_open_yet"
+    return after_calendar(rst_id_value, day, locale) if day > max(marks) else None
 
 
 class TabelogCatalog:
@@ -950,7 +953,7 @@ class TabelogCatalog:
                                   day, people, locale)
 
     def seat_state(self, venue: dict, day: str, people, locale: str) -> str | None:
-        return seat_state(venue.get("id") or rst_id(venue.get("url")), day, people, locale)
+        return seat_state(venue.get("id") or rst_id(venue.get("url")), day, locale)
 
     def batch_availability_status(self, rst_ids, locale: str = "tw") -> dict[str, dict[str, int]]:
         return batch_availability_status(rst_ids, locale)

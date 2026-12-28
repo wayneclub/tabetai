@@ -37,8 +37,8 @@ Japan time.
   unknown: the page has no booking entry, or accepts bookings by phone only.
 - Check that the restaurant serves that meal. A lunch-only place cannot take a
   dinner booking. Offer another time or place.
-- `availability_status: not_open_yet` is not "full": the calendar ends at `open_until`. A place may also open its own days
-  later than that and look full, so do not say why a far day has no seat.
+- `availability_status: not_open_yet` is not "full": the day is likely not on sale yet. Name a last day on sale only when
+  `open_until` gives it. `not_checked` for a far day means neither is known, so do not say why it has no seat.
 - Weekly closing days, irregular holidays, New Year and Golden Week can close a
   day that looks open. The vacancy result and the form decide.
 
@@ -214,7 +214,7 @@ may read a fresh code from the user's connected email and fill it in.
   reads availability and never books. Do what `action` says.
 - `ask_user_to_choose_course`: seats are open only with a course. Show the courses and prices
   and ask, since the watch agreed to seats only.
-- `wait_for_opening`: the day is not on sale yet. `open_until` is the last day on sale now. Check once a day until it
+- `wait_for_opening`: the day is not on sale yet. `open_until`, when given, is the last day on sale now. Check once a day until it
   opens, and never promise when that is.
 - `ask_user_to_send_request`: only a request is possible, and the restaurant decides. Ask once, then go on watching.
 - `availability_status: unknown` is not full: `unchecked_providers` gave no answer. With

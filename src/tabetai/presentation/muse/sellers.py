@@ -39,7 +39,7 @@ def render_sellers(args, found, labels):
     rows = "".join(_row(args, found, choice, labels.get(choice["provider"], choice["provider"])) for choice in found["choices"])
     closed = "".join(
         f'<div style="font-size:12px;line-height:1.6;color:var(--c-muted);margin-top:10px">'
-        f'{_esc(_t(args, "seller_not_open", name=labels.get(name, name), date=until))}</div>'
+        f'{_esc(_t(args, "seller_not_open" if until else "seller_not_open_day", name=labels.get(name, name), date=until))}</div>'
         for name, until in (found.get("not_open_yet") or {}).items())
     visit = " ".join(str(part) for part in (found["date"], found.get("time"), _t(args, "people", n=found["people"])) if part)
     return render_template("sellers.html", card_css=CARD_CSS, title=_esc(_t(args, "sellers_title")),

@@ -9,7 +9,7 @@ VENUE = {"id": "1", "url": "https://tabelog.com/tokyo/A1301/A130101/1/"}
 
 
 class SeatStateTest(unittest.TestCase):
-    def state(self, day, marks, seated=()):
+    def state(self, day, marks, seated=(), people=2):
         """`marks` are the statuses of the calendar, which ends on 2030-02-28 however far the shop sells."""
         self.asked = []
 
@@ -18,9 +18,10 @@ class SeatStateTest(unittest.TestCase):
                 return json.dumps({"list": [{"year": 2030, "month": int(d[:2]), "day": int(d[3:]), "available": n} for d, n in marks.items()]})
             asked = url.split("svd=")[1][:8]
             self.asked.append(asked)
+            self.assertIn("svps=2", url)
             return json.dumps({"selection": [{"time": "18:00"}] if asked in seated else []})
         with patch.object(tabelog, "fetch", fetch):
-            return tabelog.TabelogCatalog().seat_state(VENUE, day, 2, "tw")
+            return tabelog.TabelogCatalog().seat_state(VENUE, day, people, "tw")
 
     MARKS = {"02-25": 2, "02-26": 0, "02-27": 3, "02-28": 4}
 
@@ -33,6 +34,9 @@ class SeatStateTest(unittest.TestCase):
 
     def test_the_end_of_the_calendar_is_not_the_end_of_the_sale(self):
         self.assertEqual("sold_out", self.state("2030-03-13", self.MARKS, seated={"20300315"}))
+
+    def test_a_large_party_does_not_make_the_days_look_unsold(self):
+        self.assertEqual("sold_out", self.state("2030-03-13", self.MARKS, seated={"20300315"}, people=12))
 
     def test_nothing_around_the_day_is_not_on_sale_yet(self):
         self.assertEqual("not_open_yet", self.state("2030-04-20", self.MARKS))

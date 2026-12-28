@@ -32,7 +32,7 @@ OMAKASE are searched beside it.
 - Compare once: `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n> --summary <summary> --card platforms.html --lang <lang>`. Recheck the chosen platform before booking.
 - `choices` can take the visit; `card` is there for two or more. Show it as a widget and recommend one in a short reason.
 - `points` need a login there: state only `amount`, never a guess. `request: true` still needs the restaurant's yes.
-- `not_open_yet`: the last day on sale per platform. When later days open is unknown.
+- `not_open_yet`: the last day on sale per platform, `null` when unknown. When later days open is unknown.
 - `identity.confirmed: false`: matched by name alone. Show its address and confirm before booking.
 - `to_confirm`: time is unconfirmed; offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (look up the times at `form_url` yourself), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
 - `reason: plan_not_sold`: offer the listed `plans` instead.

@@ -102,18 +102,44 @@ class PointsTest(TestCase):
 class NotOpenTest(TestCase):
     ARGS = dict(url=URLS["tabelog"], id=None, time="19:00", people=2, locale="tw", plan_id=None)
 
-    def tabelog(self, day, dates):
-        with patch.object(booking, "vacancy_slots", return_value=[]), patch.object(booking, "vacancy_dates", return_value=dates), \
+    def tabelog(self, day, dates, seated=(), slots=()):
+        def around(_id, near, *_args, **_more):
+            if isinstance(seated, Exception):
+                raise seated
+            return ["18:00"] if near in seated else []
+        with patch.object(booking, "vacancy_slots", return_value=list(slots)), patch.object(booking, "vacancy_dates", return_value=dates), \
+                patch("tabetai.providers.adapters.tabelog.availability_slots", around), \
                 patch("tabetai.providers.adapters.tabelog.detail", return_value={}):
             return booking.booking_check(Namespace(**self.ARGS, date=day))
 
     def test_a_day_after_the_tabelog_calendar(self):
         dates = [{"date": "2027-02-27", "available": True, "status": 2}, {"date": "2027-02-28", "available": False, "status": 0}]
-        found = self.tabelog("2027-03-01", dates)
-        self.assertEqual((found["availability_status"], found["open_until"], found["slot_available"]), ("not_open_yet", "2027-02-28", None))
-        self.assertNotIn("open_until", self.tabelog("2027-02-28", dates))
+        found = self.tabelog("2027-04-20", dates)
+        # The calendar always ends there, so its end is no day to tell the user.
+        self.assertEqual((found["availability_status"], found.get("open_until"), found["slot_available"]), ("not_open_yet", None, None))
+        self.assertNotIn("availability_status", self.tabelog("2027-02-28", dates))
         # A shop with no open day at all may not take bookings online.
-        self.assertNotIn("open_until", self.tabelog("2027-03-01", [{**d, "available": False} for d in dates]))
+        self.assertNotIn("availability_status", self.tabelog("2027-04-20", [{**d, "available": False} for d in dates]))
+
+    def test_a_shop_may_sell_further_than_the_tabelog_calendar(self):
+        dates = [{"date": "2027-02-27", "available": True, "status": 2}, {"date": "2027-02-28", "available": False, "status": 0}]
+        full = self.tabelog("2027-03-01", dates, seated={"2027-03-02"})
+        self.assertEqual((full["slot_available"], full.get("availability_status")), (False, None))
+        other_time = self.tabelog("2027-03-01", dates, slots=[{"time": "12:00", "form_url": None}])
+        self.assertEqual((other_time["slot_available"], other_time.get("availability_status")), (False, None))
+        # The last days on sale, or an answer that failed: neither full nor closed is proven.
+        for seated in ({"2027-03-30"}, OSError("slow")):
+            unclear = self.tabelog("2027-03-31", dates, seated=seated)
+            self.assertEqual((unclear["slot_available"], unclear["availability_status"]), (None, "not_checked"))
+
+    def test_closed_days_are_no_nearby_dates(self):
+        marks = [{"year": 2027, "month": 1, "day": n + 1, "available": n} for n in range(5)]
+        with patch.object(booking, "_calendar", return_value={"list": marks}):
+            self.assertEqual([1, 2], [d["status"] for d in booking.vacancy_dates("1") if d["available"]])
+
+    def test_a_day_not_open_yet_needs_no_last_day(self):
+        found = compare({"tabelog": check("not_open_yet"), "ikyu": seat()})
+        self.assertEqual(found["not_open_yet"], {"tabelog": None})
 
     def test_a_day_after_the_hot_pepper_calendar(self):
         def found(day, mark="◎"):
@@ -149,6 +175,9 @@ class CardTest(TestCase):
                 self.assertIn(text, page)
             self.assertNotIn("<script", page)
             self.assertNotIn("<button", page)
+            page = render_sellers(Namespace(lang=lang), {**self.FOUND, "not_open_yet": {"ikyu": None}}, {"ikyu": "一休.com"})
+            self.assertIn("一休.com", page)
+            self.assertNotIn("None", page)
 
     def run_main(self, checks):
         with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:

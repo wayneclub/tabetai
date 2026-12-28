@@ -104,7 +104,7 @@ def vacancy_slots(rst_id, date, people, locale="tw", plan_id=None,
 
 
 def vacancy_dates(rst_id, locale="tw", plan_id=None, seat_only=True):
-    """Per-date availability status (0=full, 2/4=bookable) for the window."""
+    """Per-date status for the window: 0 full, 1 and 2 bookable, 3 closed that day, 4 past the deadline."""
     params = {"rst_id": rst_id, "plan_id": plan_id}
     if seat_only and not plan_id:
         params["seat_only"] = "true"
@@ -112,7 +112,7 @@ def vacancy_dates(rst_id, locale="tw", plan_id=None, seat_only=True):
     out = []
     for row in data.get("list") or []:
         out.append({"date": f"{row['year']:04d}-{row['month']:02d}-{row['day']:02d}",
-                    "available": row.get("available", 0) > 0,
+                    "available": row.get("available") in (1, 2),
                     "status": row.get("available")})
     return out
 
@@ -301,10 +301,15 @@ def booking_check(args):
         try:
             days = vacancy_dates(rst_id, locale, plan_id)
             open_days = [d for d in days if d["available"]]
-            if open_days and args.date > max(d["date"] for d in days):
-                # Its calendar ends earlier: these seats are not on sale yet, which is not full.
-                return {**result, "slot_available": None, "availability_status": "not_open_yet",
-                        "open_until": max(d["date"] for d in days), "nearby_dates": open_days[-7:]}
+            if not slots and days and args.date > max(d["date"] for d in days):
+                # A shop that sells courses only has no open day in the calendar of seats.
+                open_days = open_days if plan_id else open_days or [
+                    d for d in vacancy_dates(rst_id, locale, seat_only=False) if d["available"]]
+                if open_days:
+                    state = optional(lambda: tabelog.after_calendar(rst_id, args.date, locale), None)[0]
+                    if state != "sold_out":
+                        return {**result, "slot_available": None, "availability_status": state or "not_checked",
+                                "nearby_dates": open_days[-7:]}
             if wanted:
                 result["nearby_dates"] = open_days[:7]
         except (OSError, ValueError) as error:

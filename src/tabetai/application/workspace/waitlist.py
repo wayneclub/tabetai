@@ -36,9 +36,9 @@ def _compared(compared, entry):
         "booking_url": entry.get("url"),
         **({"unchecked_providers": unchecked} if unchecked else {}),
     }
-    waiting = {name: day for name, day in (compared.get("not_open_yet") or {}).items() if day}
+    waiting = compared.get("not_open_yet") or {}  # a platform may not tell its last day on sale
     if waiting:
-        found.update(not_open_yet=waiting, open_until=max(waiting.values()))
+        found.update(not_open_yet=waiting, open_until=max(filter(None, waiting.values()), default=None))
     if available:
         # Seats alone are what the user agreed to, so a seller with them comes first.
         available = sorted(available, key=lambda name: bool((providers.get(name) or {}).get("course_required")))
@@ -77,7 +77,7 @@ def one_platform(name, checked, entry):
             "providers": {name: {"status": "ok", "seats": seen, "form_url": checked.get("form_url"),
                                  "course_required": checked.get("course_required")}},
             "available_providers": [name] if free else [],
-            "not_open_yet": {name: checked.get("open_until")},
+            "not_open_yet": {name: checked.get("open_until")} if seen["state"] == "not_open_yet" else {},
             "choices": [{"provider": name, "request": True, "form_url": checked.get("form_url")}] if request else [],
         },
         {"url": entry.url},

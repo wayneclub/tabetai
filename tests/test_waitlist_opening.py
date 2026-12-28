@@ -47,6 +47,11 @@ class OnePlatformTest(TestCase):
         self.assertEqual((row["available"], row["availability_status"], row["open_until"], row["action"]),
                          (False, "not_open_yet", "2098-12-31", "wait_for_opening"))
 
+    def test_a_day_not_on_sale_may_have_no_known_last_day(self):
+        row = self.seen(TABELOG, availability_status="not_open_yet")
+        self.assertEqual((row["availability_status"], row["action"]), ("not_open_yet", "wait_for_opening"))
+        self.assertNotIn("open_until", row)
+
     def test_full_and_unknown_keep_the_watch(self):
         for answer, status in (({"slot_available": False}, "unavailable"), ({"slots": [{"time": "20:00"}], "slot_available": False}, "unavailable"),
                                ({"availability_status": "date_only"}, "unknown"), ({"availability_status": "unsupported"}, "unknown")):
@@ -85,6 +90,8 @@ class AllPlatformsTest(TestCase):
         row = self.seen({"tabelog": closed, "hotpepper": closed}, not_open_yet={"tabelog": "2098-11-30", "hotpepper": "2098-12-31"})
         self.assertEqual((row["availability_status"], row["open_until"]), ("not_open_yet", "2098-12-31"))
         self.assertNotIn("unchecked_providers", row)
+        row = self.seen({"tabelog": closed, "hotpepper": closed}, not_open_yet={"tabelog": None, "hotpepper": "2098-12-31"})
+        self.assertEqual((row["availability_status"], row["open_until"]), ("not_open_yet", "2098-12-31"))
         row = self.seen({"tabelog": full, "hotpepper": closed}, not_open_yet={"hotpepper": "2098-12-31"})
         self.assertEqual((row["availability_status"], row["not_open_yet"]), ("unavailable", {"hotpepper": "2098-12-31"}))
 
