@@ -137,6 +137,33 @@ class OpenTableTest(TestCase):
         self.assertEqual(gal["count"], 1)
         self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
+    def test_parse_profile_html_and_gallery_fallback(self):
+        html = (
+            '<script type="application/ld+json">'
+            '{"@type":"Restaurant","name":"Sample Steak","servesCuisine":"Steakhouse",'
+            '"priceRange":"$$$$","telephone":"212-555-0100",'
+            '"aggregateRating":{"ratingValue":4.8,"reviewCount":500},'
+            '"hasMenu":{"url":"https://example.com/menu","hasMenuSection":[{"name":"Dinner"}]},'
+            '"image":["https://resizer.otstatic.com/v4/photos/100-1.jpg"]}'
+            '</script>'
+            '<img src="https://resizer.otstatic.com/v4/photos/101-1?width=640" />'
+        )
+        parsed = opentable.parse_profile_html(html)
+        self.assertEqual(parsed["name"], "Sample Steak")
+        self.assertEqual(parsed["rating"], 4.8)
+        self.assertEqual(parsed["menu_url"], "https://example.com/menu")
+        self.assertEqual(parsed["menus"], ["Dinner"])
+        self.assertEqual(len(parsed["photos"]), 2)
+
+        empty_reviews = {"data": {"restaurant": {"reviewSearchResults": {"totalCount": 0, "totalPages": 0, "page": 1, "reviews": []}}}}
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = (200, html)
+        catalog = opentable.OpenTableCatalog(opener=lambda req, timeout: json.dumps(empty_reviews).encode("utf-8"))
+        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+            gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
+        self.assertEqual(gal["count"], 2)
+        self.assertEqual(gal["menu_url"], "https://example.com/menu")
+
     def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(AUTOCOMPLETE_PAYLOAD)
