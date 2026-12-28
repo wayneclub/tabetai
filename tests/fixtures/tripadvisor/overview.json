@@ -20,8 +20,8 @@
     "tagTexts": {
       "priceRange": {"tags": [{"tagValue": "$$"}]},
       "cuisines": {"tags": [{"tagValue": "Sushi"}]},
-      "meals": {"tags": [{"tagValue": "Lunch"}, {"tagValue": "Dinner"}]},
-      "features": {"tags": [{"tagValue": "Accepts Credit Cards"}]}
+      "meals": {"tags": [{"tagId": 10598, "tagValue": "午餐"}, {"tagId": 10599, "tagValue": "晚餐"}]},
+      "features": {"tags": [{"tagId": 11780, "tagValue": "接受使用信用卡"}]}
     }
   }
 }
