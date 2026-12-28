@@ -209,7 +209,10 @@ class OpenTableTest(TestCase):
     def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(AUTOCOMPLETE_PAYLOAD)
-        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+        with (
+            patch.object(opentable, "_gql_http", side_effect=OSError("offline")),
+            patch.object(opentable.browser_http, "get_session", return_value=fake_session),
+        ):
             rows = opentable.create_catalog().search(SearchQuery(area="tokyo", keyword="銀座", limit=5))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["provider"], "opentable")
@@ -221,6 +224,21 @@ class OpenTableTest(TestCase):
         self.assertEqual(sent_headers["ot-page-group"], "seo-landing")
         self.assertEqual(sent_headers["ot-page-type"], "location-landing")
         self.assertEqual(sent_headers["x-query-timeout"], "1500")
+
+    def test_search_prefers_pure_http_autocomplete(self):
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            return json.dumps(AUTOCOMPLETE_PAYLOAD).encode("utf-8")
+
+        with patch.object(opentable.browser_http, "get_session") as session:
+            rows = opentable.OpenTableCatalog(opener=opener).search(SearchQuery(area="tokyo", keyword="銀座", limit=5))
+        session.assert_not_called()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "53258")
+        self.assertEqual(calls[0].get_header("X-csrf-token"), "")
+        self.assertIn("opname=Autocomplete", calls[0].full_url)
 
     def test_an_unknown_area_is_an_error_and_not_tokyo(self):
         with patch.object(opentable.browser_http, "get_session") as session:
@@ -235,8 +253,11 @@ class OpenTableTest(TestCase):
         answer = {"data": {"autocomplete": {"autocompleteResults": [place("1001", 40.71, -74.0), place("1002", 34.05, -118.24)]}}}
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(answer)
-        with (patch.object(opentable.browser_http, "get_session", return_value=fake_session),
-              patch.object(opentable, "_area_center", return_value={"lat": 40.73, "lng": -73.98})):
+        with (
+            patch.object(opentable, "_gql_http", side_effect=OSError("offline")),
+            patch.object(opentable.browser_http, "get_session", return_value=fake_session),
+            patch.object(opentable, "_area_center", return_value={"lat": 40.73, "lng": -73.98}),
+        ):
             rows = opentable.create_catalog().search(SearchQuery(area="New York", keyword="sushi", market="US"))
         self.assertEqual([row["url"] for row in rows], ["https://www.opentable.com/restaurant/profile/1001"])
         self.assertIn("https://www.opentable.com/", fake_session.fetch_text.call_args.args[1])
