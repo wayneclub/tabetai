@@ -1,5 +1,7 @@
 # V2 market and channel review
 
+Historical JP and US review. Use the [V2.1 evidence register](v21-market-evidence.md) for the ten-market pilot.
+
 Review snapshot from 2026-12-27. Recheck current permissions per field, attribution, derivative, retention, market and channel before use. No listed platform passed a blanket cross-user pooling review. Prefer licensed directories and restaurant contributions. If reuse is unavailable, keep orchestration common and data source-specific.
 
 ## Japan

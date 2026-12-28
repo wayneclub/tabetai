@@ -1,5 +1,7 @@
 # V2 discovery and reservation design
 
+Historical foundation. The V2.1 routing document in the documentation index supersedes earlier market and pool assumptions.
+
 The proposed public Muse install needs no local restaurant database, manual sync or embedded service key. Muse runs Python in the host environment. A shared Worker backed by D1 can serve permitted public facts during an upstream outage. An offline phone cannot reach Muse. Keep the existing runtime intact until safe cutover.
 
 ## Ownership and contracts

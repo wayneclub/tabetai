@@ -1,4 +1,22 @@
-# V2 implementation work packages
+# V2.1 implementation work packages
+
+Start with R0 only. Work from the latest main. Retain V2 safety tests and acceptance criteria below where applicable. A prior task number is historical scope, not proof of unfinished work. The [design](../architecture/v21-routing.md), [market register](../integrations/v21-market-evidence.md) and [test record](../operations/v21-validation.md) define this revision.
+
+| Package and owner | Depends on | Scope and acceptance |
+|---|---|---|
+| R0 Integrator | Review only | Refresh V2-00. Inventory current JP, US and worldwide routes, OpenTable connector, Maps, Yelp, Resy, private records and v1. Classify every old F item as reproduced, fixed or unknown. Return a test matrix and per-file owners before edits. |
+| R1 Destination | R0 | Own domain/destination.py and providers/markets.py. Carry market, subdivision, city, area, zone and currency through CLI, warmup, host, saved runs and follow-ups. Cover all ten markets and conflict probes. No wrong-market calls. |
+| R2 Evidence and rights | R0 | Own market research, provider grants and infra/index revocation. Record task-specific study bases, channel lifecycle, licenses, expiry and attribution. Simulate withdrawal on warm v1 including 304. Use synthetic data until cleared. |
+| R3 Planner | R1, R2 | Integrator owns registry, profiles, CLI and ports. Reuse adapters. Validate explicit provider, locale, city exceptions, operation capabilities, budget, cancellation, host absence, unsupported countries and no fallback loops. |
+| R4 Identity and private safety | R1, R2 | Recheck V2-01, 02 and 06. Own matching, venue index and workspace. Verify listing namespaces, multilingual branches, receipt targeting, fresh offers and deadlines. Keep unknowns explicit. |
+| R5 Pool service | R2, R3, R4 | Data owner revises V2-05 and 07 in an isolated database. Separate source and integrated generations. Prove 40 source keys and ten integrated keys, withdrawal, stale publisher rejection, cursor rotation and zero private inputs. |
+| R6 Host and measurements | R3, R4 then R5 for reuse | Own recommendation preparation and presentation. Exercise narrowed partner fan-out, missing cards, one thumbnail, text mode and comparison. Log aggregate transfer, latency, incremental qualified candidates and cost. |
+| R7 Market pilots | R3, R4, R6 and R5 for pools | Begin with Tokyo, Osaka, NYC and LA. Then test Taipei, Seoul, London, Sydney, Paris, Hong Kong, Singapore and Bangkok independently. Compare permitted channels and direct handoffs. Leave each unsupported operation disabled. |
+| R8 Release review | Relevant preceding packages | Integrator reports quality intervals, safety, user-visible latency, cost, recovery and missing data per city and task. Test previous clients and revocation-safe rollback. Deployment and live transactions remain separate decisions. |
+
+Use one writer per shared file and isolated worktrees. On an approved change run focused checks, the full suite, privacy scan, bundle validation and main reconciliation. Return changed paths, test outputs, ownership, remaining uncertainties and the disable switch. Never replace the website or publish a local development snapshot.
+
+## Archived V2 work breakdown
 
 Paths are relative to `src/tabetai/` unless explicitly repository-level. Owners describe responsibilities. F and D references map to the [validation runbook](../operations/v2-validation.md). Approval to start one package does not release dependent packages.
 

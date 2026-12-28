@@ -1,5 +1,7 @@
 # V2 validation and rollback
 
+Historical reproductions only. See the V2.1 validation entry in the documentation index for current results.
+
 The historical public baseline was 89dbc57. Development was cc52b63 plus unpublished edits. The latter cannot be reconstructed from the SHA alone. These are observations, not fixes.
 
 | ID | Reproduction and outcome |
