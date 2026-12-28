@@ -6,18 +6,19 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Country | Finds places | Seats after a pick |
 |---|---|---|
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
-| United States | Google Maps, and OpenTable for a name | OpenTable connector, or the Resy page when `official_url` is one |
+| United States | Google Maps, and OpenTable for a name | On the card, from OpenTable or Resy |
 | Any other | Google Maps | The restaurant's own page or phone |
 
 - The rating is Google's. Name it so, and never compare it with a Tabelog number.
-- In the United States a card also gets the price band, photos, menu link and second rating of its OpenTable page, and links
-  to its Yelp and Resy pages. A place without an OpenTable page has no price or photos. Never guess them.
+- In the United States a card also gets the price band, photos, menu link and rating of its OpenTable or Resy page, and a
+  link to its Yelp page. A place on neither has no price or photos. Never guess them.
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
-- Seats are not known from a search. Unknown is not full.
+- With `--date`, `--time` and `--people` a US card shows the times that OpenTable or Resy sells. OpenTable names only times
+  near the hour. No time shown means unknown, not full.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
-- Seats in the United States: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.
-- Resy: give the link in `official_url`. The program does not book there.
+- To check another time or book on OpenTable: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.
+- Resy: give its link on the card. The program does not book there.
 - `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable, without ratings. Use it only
   when the user names OpenTable.
 - `search --provider yelp --name` finds some shops by name, without ratings. Use it only when the user names Yelp.

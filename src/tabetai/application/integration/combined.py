@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Condition, Lock, Thread
 
 from tabetai.application.integration.venue_lookup import confirmed_match
+from tabetai.application.search.discovery import meal_window
 from tabetai.domain.values import restaurant_photos, utc_now_iso
 from tabetai.domain.venue import same_place
 
@@ -303,7 +304,8 @@ class OtherSources:
         """The page of this place on each partner, looked up once for a search."""
         if not self.partners:
             return []
-        place = {**place, "official_url": info.get("official_url") or row.get("official_url")}
+        place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
+                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)}}
 
         def ask(name):
             try:
@@ -323,6 +325,26 @@ class OtherSources:
                          for name, page in found.items() if page]
                 self._pages[row["url"], "found"] = known
         return [dict(page) for page in known]
+
+    def partner_days(self, pages, days, people, clock):
+        """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""
+        def one(day):
+            for page in pages if not day.get("times") else ():
+                read = getattr(self.partners.get(page.get("provider")), "seats", None)
+                if not (read and page.get("proven")):
+                    continue
+                try:
+                    times = meal_window(read(page, day["date"], people, clock), clock)
+                except Exception as error:  # the next partner may know
+                    self.note(page["provider"], error)
+                    continue
+                if times:
+                    return {**day, "times": times, "status": "available", "reason": None,
+                            "provider": page["provider"], "checked_at": utc_now_iso()}
+            return day
+
+        with ThreadPoolExecutor(max_workers=max(1, min(len(days), 4))) as pool:
+            return list(pool.map(one, days))
 
 
 def completed(info, pages):

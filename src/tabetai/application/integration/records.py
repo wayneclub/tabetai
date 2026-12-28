@@ -81,15 +81,16 @@ def card_data(row, info, matched, args, primary, availability):
     """Keep ranking and the selected plan intact. Only complete missing display facts."""
     source = record(row, info, row.get("provider") or primary, args)
     day = next((v for v in availability or [] if v.get("date") == args.date), {})
+    extra = [record(other, {}, other["provider"], args) for other in matched]
     if day.get("checked_at"):
-        source["seat_observation"] = seats(
+        seller = next((e for e in extra if e["provider"] == day.get("provider")), source)
+        seller["seat_observation"] = seats(
             {**day, "slots": day.get("times"), "people": args.people},
             date=args.date,
             people=args.people,
             time=args.time,
             as_of=utc_now_iso(),
         )
-    extra = [record(other, {}, other["provider"], args) for other in matched]
     data = combine(source, extra)
     # Another platform's rating of the same restaurant is a second opinion, shown under its own name.
     opinions = {

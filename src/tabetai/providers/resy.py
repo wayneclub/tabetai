@@ -31,6 +31,7 @@ _USER_AGENT = (
 _MAX_BODY = 8 * 1024 * 1024
 _RESY_HOSTS = frozenset({"resy.com", "www.resy.com"})
 _VENUE_PATH_RE = re.compile(r"^/cities/([a-z0-9-]+)/venues/([a-z0-9-]+)/?$", re.IGNORECASE)
+_SHORT_PATH_RE = re.compile(r"^/cities/([a-z0-9-]+)/([a-z0-9-]+)/?$", re.IGNORECASE)  # links from Google Maps
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,120}$", re.IGNORECASE)
 _APP_SCRIPT_RE = re.compile(r'src=["\']([^"\']*modules/app\.[^"\']+\.js[^"\']*)["\']')
 _ANY_SCRIPT_RE = re.compile(r'src=["\']([^"\']*\.js[^"\']*)["\']')
@@ -116,8 +117,8 @@ def parse_venue_url(value: str | None) -> tuple[str, str] | None:
     parts = urlsplit(text)
     if parts.scheme not in ("https", "http") or parts.hostname not in _RESY_HOSTS or parts.username is not None:
         return None
-    match = _VENUE_PATH_RE.match(parts.path)
-    if not match:
+    match = _VENUE_PATH_RE.match(parts.path) or _SHORT_PATH_RE.match(parts.path)
+    if not match or match.group(2).lower() == "venues":
         return None
     return match.group(1).lower(), match.group(2).lower()
 

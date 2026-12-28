@@ -11,7 +11,7 @@ import urllib.request
 from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
-from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_listing
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import google_places
 from tabetai.providers.geography.places import area_point
@@ -472,22 +472,40 @@ class OpenTableCatalog(VenueCatalog):
 
     def counterpart(self, place: dict, market: str, locale: str = "tw") -> dict | None:
         """OpenTable's own page of a known restaurant, with its rating, price, menu link and photos."""
+        link = place.get("opentable_url")
+        if _RID_RE.match(restaurant_id(link) or ""):  # an address with a name meets a bot check, so that place is searched
+            found, _ = optional(lambda: self._own_page({"provider": "opentable", "name": place["name"], "url": link}, locale), None)
+            if found and linked_listing(place, found):
+                return self._with_photos(found, locale)
         for row in self._named(place["name"], place["geo"], market) if place.get("geo") else ():
             apart = distance_m(place["geo"], row["geo"])
             # A name written otherwise ("STK - Chicago") is worth a look only on the same spot.
             if apart > _SAME_BLOCK_M or apart > SAME_SPOT_M and not related_names(place, row):
                 continue
-            _, page = browser_http.get_session().fetch_text(row["url"], row["url"])
-            facts = parse_profile_html(page)
-            row = {**row, "telephone": facts.get("phone"), "rating": facts.get("rating"),
-                   "reviews": facts.get("review_count"), "price_text": price_text(facts.get("price_range")),
-                   "official_menu_url": facts.get("menu_url")}
-            if not same_listing(place, row):
-                continue
-            # The page also shows other restaurants. The gallery holds only this one's photos.
-            shots, _ = optional(lambda: self.photo_gallery(row["url"], categories=("food",), page_size=5, locale=locale), {})
-            return {**row, "photo_urls": [shot["url"] for shot in shots.get("photos") or []]}
+            row = self._own_page(row, locale)
+            if same_listing(place, row):
+                return self._with_photos(row, locale)
         return None
+
+    @staticmethod
+    def _own_page(row: dict, locale: str) -> dict:
+        _, page = browser_http.get_session().fetch_text(row["url"], row["url"])
+        facts = parse_profile_html(page)
+        return {**row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
+                "rating": facts.get("rating"), "reviews": facts.get("review_count"),
+                "price_text": price_text(facts.get("price_range")), "official_menu_url": facts.get("menu_url")}
+
+    def _with_photos(self, row: dict, locale: str) -> dict:
+        # The page also shows other restaurants. The gallery holds only this one's photos.
+        for kinds in (("food",), ()):  # some restaurants have no photo filed under food
+            shots, _ = optional(lambda: self.photo_gallery(row["url"], categories=kinds, page_size=5, locale=locale), {})
+            if shots.get("photos"):
+                break
+        return {**row, "photo_urls": [shot["url"] for shot in shots.get("photos") or []]}
+
+    def seats(self, page: dict, day: str, people: int, clock: str) -> list[str]:
+        """Start times on sale near the hour for a page from `counterpart`."""
+        return sorted({slot["time"] for slot in self.availability_slots(page["url"], day, people, time=clock)})
 
     def reviews(self, url: str, *, page: int = 1, page_size: int = 10, sort_by: str = "newestReview",
                 locale: str = "tw") -> dict:

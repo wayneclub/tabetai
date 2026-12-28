@@ -180,10 +180,12 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     # every emitted card is complete when presented.
     def _prefetch(item):
         idx, (r, info, *_rest) = item
+        pages = []
         if others and others.partners and (found := links.get(r["url"])):
             wait([found], timeout=PARTNER_S)
             if found.done() and not found.cancelled() and not found.exception():
-                info = completed(info, found.result())
+                pages = found.result()
+                info = completed(info, pages)
         gallery_status = "reused"
         with_gallery = bool(getattr(args, "with_gallery", False))
         photo_lookup = getattr(catalog, "recommendation_photos", None)
@@ -217,6 +219,11 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         online = _online_booking(info, r)
         probe = idx <= args.limit and online is not False
         avail7 = (confirmed_days(r) if probe else None) or availability(r, args, catalog, probe=probe)
+        if pages and probe and args.date and args.people:
+            clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
+            avail7 = others.partner_days(pages, avail7, args.people, clock)
+            if avail7 and avail7[0].get("provider"):
+                r["available_times"] = avail7[0]["times"]
         if online is False:
             avail7 = [
                 {**a, "times": [], "status": "unsupported", "reason": "walk_in_only" if walk_in_only(info) else "no_online_booking"} for a in avail7

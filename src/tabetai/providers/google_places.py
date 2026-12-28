@@ -441,6 +441,8 @@ def _place(record):
         **({"kinds": kinds} if (kinds := [k for k in _at(record, 13) or [] if isinstance(k, str)]) else {}),
         **({"site": site} if (site := _outside(_at(record, 7, 0))) else {}),
         **({"time_zone": zone} if isinstance(zone := _at(record, 30), str) else {}),
+        **({"booking": pages} if (pages := [page for offer in _at(record, 75, 0, 0, 2) or []
+                                            if (page := _outside(_at(offer, 1, 2, 0)))]) else {}),
     }
 
 

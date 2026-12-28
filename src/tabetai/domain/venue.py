@@ -170,6 +170,11 @@ def _same_street_line(a, b):
                 and left[2] and right[2] and (left[2] <= right[2] or right[2] <= left[2]))
 
 
+def linked_listing(place, page):
+    """Whether a page that the place itself links to is about it. The link is strong, so little more is asked."""
+    return bool(related_names(place, page) or same_phone(place.get("telephone"), page.get("telephone")))
+
+
 def same_listing(a, b):
     """The same restaurant on two sites outside Japan: related names, and one phone, street number or spot."""
     apart = distance_m(a.get("geo"), b.get("geo"))

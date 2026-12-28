@@ -8,7 +8,7 @@ from tabetai.application.search.regional import discover_with_region
 from tabetai.domain.values import small_photo
 from tabetai.domain.venue import same_listing, same_phone
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import opentable, resy, yelp
+from tabetai.providers.adapters import google_maps, opentable, resy, yelp
 from tabetai.providers.transport.errors import status_error
 
 PLACE = {"name": "Sample Grill", "geo": {"lat": 40.71, "lng": -74.0}, "telephone": "(212) 555-0100",
@@ -59,6 +59,34 @@ class CounterpartTest(TestCase):
             found = catalog.counterpart(PLACE, "US")
         self.assertEqual((found["url"], found["rating"], found["reviews"], found["price_text"], found["photo_urls"]),
                          (near["url"], 4.7, 900, "$31–50", ["https://p.example/1"]))
+
+    def test_the_booking_link_on_google_leads_straight_to_the_page(self):
+        page = """<script type="application/ld+json">{"@type": "Restaurant", "name": "%s", "telephone": "(212) 555-0100"}</script>"""
+        place = {**PLACE, "opentable_url": "https://www.opentable.com/restaurant/profile/1001"}
+        catalog = opentable.create_catalog()
+        with (patch.object(catalog, "_named", return_value=[]) as named, patch.object(catalog, "photo_gallery", return_value={}),
+              patch.object(opentable.browser_http, "get_session") as session):
+            session.return_value.fetch_text.return_value = 200, page % "Sample Grill"
+            self.assertEqual(catalog.counterpart(place, "US")["url"], place["opentable_url"])
+            named.assert_not_called()
+            session.return_value.fetch_text.return_value = 200, (page % "Other Diner").replace("0100", "0199")
+            self.assertIsNone(catalog.counterpart(place, "US"))
+            session.reset_mock()
+            self.assertIsNone(catalog.counterpart({**PLACE, "opentable_url": "https://www.opentable.com/r/sample"}, "US"))
+            session.return_value.fetch_text.assert_not_called()
+
+    def test_resy_facts_and_seats(self):
+        venue = {"id": {"resy": 7}, "name": "Sample Grill", "url_slug": "sample", "price_range_id": 3,
+                 "rater": [{"name": "Resy", "score": 4.755, "scale": 5, "total": 90}], "images": ["https://image.resy.com/1"],
+                 "location": {"url_slug": "new-york-ny", "latitude": 40.71, "longitude": -74.0}}
+        slots = {"results": {"venues": [{"slots": [{"date": {"start": "2027-01-12 19:15:00"}}, {"date": {"start": "2027-01-12 18:00:00"}}]}]}}
+        catalog, place = resy.create_catalog(), {**PLACE, "resy_url": "https://www.resy.com/cities/ny/sample"}
+        with patch.object(resy.client, "venue", return_value=venue), patch.object(resy.client, "find_slots", return_value=slots):
+            found = catalog.counterpart(place, "US")
+            self.assertEqual((found["url"], found["rating"], found["reviews"], found["price_text"], found["geo"]),
+                             ("https://resy.com/cities/new-york-ny/venues/sample", 4.8, 90, "$$$", PLACE["geo"]))
+            self.assertEqual(catalog.seats(found, "2027-01-12", 2, "19:00"), ["18:00", "19:15"])
+            self.assertIsNone(catalog.counterpart({**place, "name": "Other Diner"}, "US"))
 
     def test_price_bands(self):
         for band, text in (("$50 and over", "$50+"), ("$30 and under", "≤$30"), ("$31 to $50", "$31–50"), ("", None), (None, None)):
@@ -117,6 +145,37 @@ class PartnerPagesTest(TestCase):
         own = {"additional_photo_urls": ["https://own.example/1"]}
         self.assertEqual(completed(own, [page])["additional_photo_urls"], ["https://own.example/1"])
         self.assertEqual(completed({}, [{**page, "proven": False}]), {})
+
+
+    def test_seats_come_from_the_first_partner_that_sells_one(self):
+        def seller(answer):
+            def seats(page, day, people, clock):
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+            return SimpleNamespace(seats=seats)
+        pages = [{"provider": name, "proven": True} for name in ("opentable", "yelp", "resy")]
+        days = [{"date": "2027-01-12", "times": [], "status": "unknown", "reason": "slots_not_listed"}]
+        query = SearchQuery(area="New York", market="US")
+        def found(first, last):
+            partners = {"opentable": seller(first), "yelp": Partner(None), "resy": seller(last)}
+            return OtherSources({}, query, partners=partners).partner_days(pages, days, 2, "19:00")[0]
+        self.assertEqual((found(["12:00", "19:00"], ["20:00"])["times"]), ["19:00"])
+        late = found(status_error("", 403, "no", None), ["20:00"])
+        self.assertEqual((late["times"], late["provider"], late["status"]), (["20:00"], "resy", "available"))
+        self.assertEqual(found([], []), days[0])
+
+
+class GoogleBookingTest(TestCase):
+    def test_a_place_carries_its_booking_pages(self):
+        place = {"name": "Sample Grill", "place_id": "x", "url": "u", "rating": 4, "reviews": 1, "address": None, "telephone": None,
+                 "lat": 1, "lng": 2, "site": "https://grill.example/",
+                 "booking": ["https://www.sevenrooms.com/reservations/s", "https://www.resy.com/cities/ny/sample?rwg_token=1",
+                             "https://www.opentable.com/restaurant/profile/1001?ref=1068"]}
+        row = google_maps._row(place)
+        self.assertEqual((row["resy_url"], row["opentable_url"], row["official_url"]),
+                         ("https://resy.com/cities/ny/venues/sample", "https://www.opentable.com/restaurant/profile/1001", place["site"]))
+        self.assertNotIn("resy_url", google_maps._row({**place, "booking": []}))
 
 
 class AnyWordTest(TestCase):

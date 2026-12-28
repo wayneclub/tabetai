@@ -3,7 +3,7 @@ from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.google_place import feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import google_places as client
-from tabetai.providers.adapters import resy
+from tabetai.providers.adapters import opentable, resy
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport.cooldown import optional
 
@@ -14,6 +14,10 @@ def _row(place, area=None):
     # "Sushi restaurant" names a cuisine that the food catalog knows as "Sushi".
     kinds = [kind.removesuffix(" restaurant") for kind in place.get("kinds") or []]
     site = place.get("site")
+    # Where Google sends guests to book. It names the page of exactly this restaurant.
+    pages = [site, *place.get("booking", ())]
+    booking = {f"{name}_url": link for name, adapter in (("opentable", opentable), ("resy", resy))
+               if (link := next(filter(None, map(adapter.booking_link, pages)), None))}
     return {
         "provider": "google_maps", "id": place["place_id"], "provider_id": f"google_maps:{place['place_id']}",
         "name": place["name"], "url": place["url"], "rating": place["rating"], "reviews": place["reviews"],
@@ -21,7 +25,7 @@ def _row(place, area=None):
         "geo": {"lat": place["lat"], "lng": place["lng"]},
         "cuisine": ", ".join(kinds[:3]) or None,
         "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or site,  # a Resy link may hold an old date
-        "time_zone": place.get("time_zone"), "description": place.get("about"),
+        "time_zone": place.get("time_zone"), "description": place.get("about"), **booking,
     }
 
 

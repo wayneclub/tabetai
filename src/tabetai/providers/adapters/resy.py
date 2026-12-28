@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from tabetai.domain.venue import linked_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import resy as client
 
@@ -60,6 +61,7 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
     venue_slug = data.get("url_slug")
     url = client.canonical_url(loc_slug, venue_slug) if isinstance(loc_slug, str) and isinstance(venue_slug, str) else None
     geo = location.get("geo") if isinstance(location.get("geo"), dict) else {}
+    lat, lng = geo.get("lat") or location.get("latitude"), geo.get("lon") or location.get("longitude")
     content = data.get("content") if isinstance(data.get("content"), list) else []
     sections: dict[str, str] = {}
     for item in content:
@@ -92,7 +94,7 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
         "menu_url": contact.get("menu_url") or None,
         "currency": locale_info.get("currency"),
         "time_zone": locale_info.get("time_zone"),
-        "geo": {"lat": geo["lat"], "lng": geo["lon"]} if geo.get("lat") and geo.get("lon") else None,
+        "geo": {"lat": lat, "lng": lng} if lat and lng else None,
         "description": body,
         "need_to_know": sections.get("need_to_know"),
         "about": sections.get("about"),
@@ -161,8 +163,22 @@ class ResyCatalog:
             found = self.detail(url, locale)
         except client.ResyConfigError:
             found = {}
-        return {**found, "provider": "resy", "name": found.get("name") or place["name"], "url": url,
-                "photo_urls": found.get("images") or []}
+        if found and not linked_listing(place, found):
+            return None
+        band = found.get("price_range_id")
+        return {**found, "provider": "resy", "name": found.get("name") or place["name"], "url": found.get("url") or url,
+                "rating": round(found["rating"], 1) if found.get("rating") else None,
+                "price_text": "$" * band if band in (1, 2, 3, 4) else None,
+                "official_menu_url": found.get("menu_url"), "photo_urls": found.get("images") or []}
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        """Start times on sale that day for a page from `counterpart`."""
+        if not page.get("resy_id"):
+            return []
+        raw = client.find_slots(page["resy_id"], day=day, party_size=people, api_key=self._api_key, opener=self._opener)
+        venues = (raw.get("results") or {}).get("venues") or []
+        starts = [(slot.get("date") or {}).get("start") or "" for venue in venues for slot in venue.get("slots") or []]
+        return sorted({start[11:16] for start in starts if start.startswith(day)})
 
     def detail(self, url: str, locale: str = "tw") -> dict[str, Any]:
         parsed = client.parse_venue_url(url)
