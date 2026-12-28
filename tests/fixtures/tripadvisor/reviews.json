@@ -1,0 +1,20 @@
+{
+  "ReviewsProxy_getPublishedReviewsForLocation": [
+    {
+      "result": {
+        "reviews": [
+          {
+            "id": 9,
+            "title": "Good lunch",
+            "text": "The fish was fresh.",
+            "rating": 5,
+            "publishedDate": "2026-01-02T00:00:00.000Z",
+            "translationInfo": {"originalLanguage": "en", "translationType": "NONE"},
+            "photos": [{"id": 77}],
+            "userProfile": {"displayName": "Sample Guest"}
+          }
+        ]
+      }
+    }
+  ]
+}

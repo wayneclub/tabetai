@@ -1,0 +1,27 @@
+{
+  "name": "Sample Sushi",
+  "detailId": 100001,
+  "geo": "Sample City",
+  "geoId": 1,
+  "location": {
+    "latitude": 35.67,
+    "longitude": 139.76,
+    "neighborhood": "Sample City"
+  },
+  "contact": {
+    "address": "1 Sample St",
+    "phone": "+81 3-0000-0000"
+  },
+  "rating": {
+    "primaryRating": 4.4,
+    "reviewCount": 88
+  },
+  "detailCard": {
+    "tagTexts": {
+      "priceRange": {"tags": [{"tagValue": "$$"}]},
+      "cuisines": {"tags": [{"tagValue": "Sushi"}]},
+      "meals": {"tags": [{"tagValue": "Lunch"}, {"tagValue": "Dinner"}]},
+      "features": {"tags": [{"tagValue": "Accepts Credit Cards"}]}
+    }
+  }
+}

@@ -38,6 +38,8 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("New York"), ("US", "google_maps"))
         self.assertEqual(choose("Seoul", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="yelp"), ("US", "yelp"))
+        self.assertEqual(choose("銀座", provider="tripadvisor"), ("JP", "tripadvisor"))
+        self.assertEqual(choose("New York", provider="tripadvisor"), ("US", "tripadvisor"))
         self.assertEqual(choose("台北 大安區", provider="ifoodie"), ("TW", "ifoodie"))
         self.assertEqual(choose("西門町", provider="ifoodie"), ("TW", "ifoodie"))
         self.assertEqual(choose("New York", provider="opentable"), ("US", "opentable"))
