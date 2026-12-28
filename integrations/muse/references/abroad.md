@@ -6,7 +6,7 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Country | Finds places | Seats after a pick |
 |---|---|---|
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
-| United States | Google Maps, OpenTable, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy |
+| United States | Google Maps, OpenTable, Yelp, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy |
 | Taiwan | Google Maps, inline, iFoodie and Tripadvisor where supported | On the card, from inline |
 | Korea | Naver Place | The restaurant's own page or phone |
 | Any other | Google Maps and, where supported, Tripadvisor | The restaurant's own page or phone |
@@ -25,7 +25,7 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - Resy: give its link on the card. The program does not book there.
 - `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable with its ratings, and `recommend`
   takes the same `--provider`, in Japan too. Use it only when the user names OpenTable.
-- `search --provider yelp --name` finds some shops by name. Use it only when the user names Yelp.
+- In the United States, search and recommend without `--provider`. Yelp is already asked. Use `--provider yelp` only when the user names Yelp, including outside the United States.
 - `search --provider tripadvisor --area <area> --keyword <words>` lists Tripadvisor ratings and reviews. Use it only when the user names Tripadvisor.
 - `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.
 - In Korea, search and recommend without `--provider`. Use `--provider google_maps` only when the user names Google.

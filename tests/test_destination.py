@@ -63,9 +63,10 @@ class DestinationTest(TestCase):
 
     def test_a_platform_without_ratings_abroad_does_not_rank_places(self):
         with self.assertRaises(ValueError) as refused:
-            choose("New York", provider="yelp", command="recommend")
+            choose("New York", provider="tripadvisor", command="recommend")
         self.assertEqual(refused.exception.payload["reason"], "no_ratings")
         self.assertEqual(choose("New York", provider="google_maps", command="recommend"), ("US", "google_maps"))
+        self.assertEqual(choose("New York", provider="yelp", command="recommend"), ("US", "yelp"))
         self.assertEqual(choose("Seoul", provider="naver", command="recommend"), ("KR", "naver"))
         self.assertEqual(choose("Seoul", provider="google_maps", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="opentable", command="recommend"), ("US", "opentable"))

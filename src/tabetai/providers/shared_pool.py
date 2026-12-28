@@ -19,7 +19,8 @@ _AREAS = {
         ("KR", "seoul"), ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
         ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
 }
-_PROVIDERS = {"tripadvisor", "resy", "ifoodie", "opentable"}
+ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
+_PROVIDERS = {"tripadvisor", "resy", "ifoodie", "opentable", "yelp", "inline", "tablecheck", "ikyu", "hotpepper", "omakase"}
 _FIELDS = set("listing name url address cuisine rating reviews photo_url".split())
 _MAX = 384000
 
@@ -54,7 +55,7 @@ def _rows(source, query, catalog):
 
 def start(query, catalogs):
     """Return a bounded per-provider reader, or None when reuse is disabled."""
-    base = os.getenv("TABETAI_POOL_ORIGIN", "")
+    base = os.getenv("TABETAI_POOL_ORIGIN", ORIGIN)
     area = _AREAS.get(query.market, {}).get((query.area or "").strip().casefold())
     names = _PROVIDERS.intersection(catalogs)
     if (not re.fullmatch(r"https://[a-z0-9-]+[.]throbbing-morning-8c2b[.]workers[.]dev", base)
@@ -64,14 +65,17 @@ def start(query, catalogs):
             or query.people or query.spend or query.vacancy_date or query.vacancy_time
             or query.limit != 20 or query.pages != 1 or query.start_page != 1):
         return None
+    if base == ORIGIN and (query.genre or (query.market, area) not in {
+            ("US", "nyc"), ("US", "la"), ("TW", "taipei")}):
+        return None
     path = f"/v2/pool/{query.market}/{area}/{query.genre or 'all'}/{query.locale}"
-    ready, hits = Event(), {}
+    ready, hits, extras = Event(), {}, {}
     end = time.monotonic() + 0.4
 
     def load():
         try:
-            request = Request(base + path, headers={"Cache-Control": "no-cache"})
-            with urlopen(request, timeout=0.35) as response:
+            request = Request(base + path, headers={"Cache-Control": "no-cache", "User-Agent": "Tabetai/2.1"})
+            with urlopen(request, timeout=1.5) as response:
                 if response.status != 200 or response.geturl() != request.full_url:
                     return
                 raw = response.read(_MAX + 1)
@@ -86,16 +90,22 @@ def start(query, catalogs):
                 if name not in names:
                     continue
                 if name in seen:
+                    extras.pop(name, None)
                     hits.pop(name, None)
                     continue
                 seen.add(name)
                 try:
                     if (type(source["generation"]) is int and source["generation"] > 0
                             and type(source["until"]) is int and source["until"] > time.time()):
-                        hits[name] = (_rows(source, query, catalogs[name]), source["generation"], source["until"])
+                        mode = source.get("mode", "full")
+                        if mode not in ("full", "supplement"):
+                            continue
+                        target = extras if mode == "supplement" else hits
+                        target[name] = (_rows(source, query, catalogs[name]), source["generation"], source["until"])
                 except (TypeError, ValueError, KeyError, AttributeError):
                     continue
         except Exception:
+            extras.clear()
             hits.clear()  # An optional read must never prevent live discovery.
         finally:
             ready.set()
@@ -103,9 +113,19 @@ def start(query, catalogs):
     Thread(target=load, daemon=True).start()
 
     def read(name):
+        if base == ORIGIN:
+            # Production currently serves supplemental links only. Never delay live discovery.
+            return None
         if name in names and ready.wait(max(0, end - time.monotonic())):
             hit = hits.get(name)
             if hit and hit[2] > time.time():
                 return hit
         return None
+
+    def supplements():
+        if not ready.is_set():
+            return {}
+        return {k: v for k, v in extras.items() if v[2] > time.time()}
+
+    read.supplements = supplements
     return read

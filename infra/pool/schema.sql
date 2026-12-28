@@ -24,3 +24,18 @@ BEGIN
     cards=NULL,members=NULL,refresh_at=NULL,stop_at=NULL
   WHERE scope=NEW.scope AND provider=NEW.provider AND channel=NEW.channel AND query_version=NEW.query_version;
 END;
+
+-- Authored outbound links only. Never copied from marketplace result pages.
+CREATE TABLE directory (
+ scope TEXT NOT NULL, provider TEXT NOT NULL, listing TEXT PRIMARY KEY,
+ origin TEXT NOT NULL, url TEXT NOT NULL, name TEXT NOT NULL, cuisine TEXT NOT NULL,
+ verified INTEGER NOT NULL, deadline INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 1,
+ revision INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX directory_scope ON directory(scope,enabled,verified);
+
+CREATE TRIGGER directory_change AFTER UPDATE OF scope,provider,origin,url,name,cuisine,enabled,deadline ON directory
+BEGIN
+ UPDATE directory SET verified=0,revision=revision+1 WHERE listing=NEW.listing;
+END;

@@ -34,6 +34,7 @@ class YelpHelpersTest(unittest.TestCase):
         self.assertTrue(yelp.is_enc_biz_id("AbCdEfGhIjKlMnOpQrS_-1"))
         self.assertFalse(yelp.is_enc_biz_id("short"))
         self.assertFalse(yelp.is_enc_biz_id(SAMPLE_ALIAS))
+        self.assertFalse(yelp.is_enc_biz_id("taste-of-japan-chicago"))
         self.assertFalse(yelp.is_enc_biz_id(None))
 
     def test_normalize_alias(self):
@@ -148,6 +149,45 @@ class YelpGraphQLTest(unittest.TestCase):
         self.assertEqual(len(items), 2)
         self.assertEqual(items[0]["alias"], SAMPLE_ALIAS)
         self.assertIsNone(items[1]["alias"])
+
+    def test_search_businesses_reads_generic_listing(self):
+        payload = [
+            {
+                "data": {
+                    "genericBusinessSearch": {
+                        "edges": [
+                            {
+                                "node": {
+                                    "business": {
+                                        "encid": SAMPLE_ENC_ID,
+                                        "name": "Sample Ramen",
+                                        "location": {"address": {"addressLine1": "1 Sample St", "city": "Chicago"}},
+                                    }
+                                }
+                            },
+                            {
+                                "node": {
+                                    "business": {
+                                        "encid": SAMPLE_ENC_ID,
+                                        "name": "Sample Ramen",
+                                    }
+                                }
+                            },
+                        ]
+                    }
+                }
+            }
+        ]
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            rows = yelp.search_businesses("sushi", "Chicago", first=10, opener=_fake_opener(payload, calls), pool=pool)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Sample Ramen")
+        body = json.loads(calls[0][0].data.decode("utf-8"))
+        self.assertEqual(body[0]["operationName"], "GetCommunityAnswerBusinessSearch")
+        self.assertEqual(body[0]["variables"], {"find": "sushi", "near": "Chicago", "first": 10})
+        self.assertEqual(body[0]["extensions"]["documentId"], yelp.DOCUMENTS["GetCommunityAnswerBusinessSearch"])
 
     def test_business_details_and_list_use_pool(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -280,12 +320,102 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertTrue(provider.supports("detail"))
         self.assertTrue(provider.supports("card"))
         self.assertTrue(provider.supports("gallery"))
+        self.assertTrue(provider.supports("recommend"))
         self.assertFalse(provider.supports("booking-check"))
         self.assertFalse(provider.supports("session-sync"))
         self.assertIn("yelp", registry.names("search"))
+        self.assertIn("yelp", registry.names("recommend"))
         self.assertNotIn("yelp", registry.booking_sources("tabelog"))
 
-    def test_adapter_search_resolves_uncached_aliases(self):
+    def test_adapter_search_lists_and_hydrates_businesses(self):
+        search_resp = [
+            {
+                "data": {
+                    "genericBusinessSearch": {
+                        "edges": [
+                            {
+                                "node": {
+                                    "business": {
+                                        "encid": SAMPLE_ENC_ID,
+                                        "name": "Sample Ramen",
+                                        "location": {"address": {"addressLine1": "1 Sample St", "city": "Tokyo"}},
+                                    }
+                                }
+                            },
+                            {
+                                "node": {
+                                    "business": {
+                                        "encid": SAMPLE_ENC_ID_2,
+                                        "name": "範例拉麵",
+                                        "location": {"address": {"addressLine1": "2 Sample Rd", "city": "Taipei"}},
+                                    }
+                                }
+                            },
+                        ]
+                    }
+                }
+            }
+        ]
+        list_resp = [
+            {
+                "data": {
+                    "businesses": [
+                        {
+                            "encid": SAMPLE_ENC_ID,
+                            "alias": SAMPLE_ALIAS,
+                            "name": "Sample Ramen",
+                            "rating": 4.5,
+                            "reviewCount": 120,
+                            "priceRange": {"display": "$$"},
+                            "categories": [{"title": "Ramen"}],
+                        },
+                        {
+                            "encid": SAMPLE_ENC_ID_2,
+                            "alias": SAMPLE_CJK_ALIAS,
+                            "name": "範例拉麵",
+                            "rating": 4.0,
+                            "reviewCount": 40,
+                        },
+                    ]
+                }
+            },
+            {
+                "data": {
+                    "businesses": [
+                        {
+                            "encid": SAMPLE_ENC_ID,
+                            "location": {"geoCoordinate": {"latitude": 35.65, "longitude": 139.70}},
+                        },
+                        {"encid": SAMPLE_ENC_ID_2, "location": {"geoCoordinate": {"latitude": 25.05, "longitude": 121.52}}},
+                    ]
+                }
+            },
+        ]
+        queue = [search_resp, list_resp]
+
+        def opener(req, timeout):
+            return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            catalog = yelp_adapter.YelpCatalog(pool=pool, opener=opener)
+            rows = catalog.search(SearchQuery(keyword="ramen", area="Tokyo", limit=5))
+            self.assertEqual(pool.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+            self.assertEqual(pool.get(SAMPLE_CJK_ALIAS), SAMPLE_ENC_ID_2)
+
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["provider_id"], f"yelp:{SAMPLE_ENC_ID}")
+        self.assertEqual(rows[0]["rating"], 4.5)
+        self.assertEqual(rows[0]["reviews"], 120)
+        self.assertEqual(rows[0]["geo"], {"lat": 35.65, "lng": 139.70})
+        self.assertEqual(rows[0]["url"], f"https://www.yelp.com/biz/{SAMPLE_ALIAS}")
+        self.assertEqual(rows[0]["area_genre"], "Tokyo / Ramen")
+        self.assertEqual(rows[1]["provider_id"], f"yelp:{SAMPLE_ENC_ID_2}")
+        self.assertEqual(rows[1]["encBizId"], SAMPLE_ENC_ID_2)
+        self.assertEqual(rows[1]["rating"], 4.0)
+
+    def test_adapter_search_falls_back_to_suggestions(self):
+        empty_search = [{"data": {"genericBusinessSearch": {"edges": []}}}]
         suggest_resp = [
             {
                 "data": {
@@ -352,7 +482,7 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         list_resp[1]["data"]["businesses"].append(
             {"encid": SAMPLE_ENC_ID_2, "location": {"geoCoordinate": {"latitude": 25.05, "longitude": 121.52}}}
         )
-        queue = [suggest_resp, resolve_resp, list_resp]
+        queue = [empty_search, suggest_resp, resolve_resp, list_resp]
 
         def opener(req, timeout):
             return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
@@ -485,7 +615,7 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(info["price_range"], "$$")
         self.assertEqual(info["telephone"], "03-0000-1111")
         self.assertEqual(info["address"], "1-2-3 Shibuya, Tokyo, TYO")
-        self.assertEqual(info["hours"][0]["hours"], ["11:00 AM - 9:00 PM"])
+        self.assertIn("11:00 AM - 9:00 PM", info["hours"])
         self.assertEqual(len(info["reviews_recent"]), 1)
         self.assertEqual(info["reviews_recent"][0]["author"], "Alex K.")
         self.assertEqual(gal["count"], 2)

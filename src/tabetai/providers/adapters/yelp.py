@@ -4,7 +4,9 @@ This adapter exposes Yelp through Tabetai's ``VenueCatalog`` interface so
 ``--provider yelp`` and ``https://www.yelp.com/biz/...`` URLs resolve cleanly
 through ``providers.registry``. It never submits, edits, or cancels bookings.
 
-Operations beyond ``GetSuggestions`` require Yelp's 22-character ``encBizId``.
+Keyword and name search use ``genericBusinessSearch``. ``GetSuggestions``
+stays as the fallback when that listing is empty. Operations beyond those
+two queries require Yelp's 22-character ``encBizId``.
 ``providers.yelp.resolve_enc_biz_id`` turns an alias or URL into that id over
 the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 """
@@ -67,6 +69,9 @@ def _photo_url(biz: dict[str, Any]) -> str | None:
     return url if isinstance(url, str) and url else None
 
 
+_DAY_LABELS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
 def _normalize_hours(hours_biz: dict[str, Any] | None) -> list[dict[str, Any]]:
     if not isinstance(hours_biz, dict):
         return []
@@ -84,6 +89,20 @@ def _normalize_hours(hours_biz: dict[str, Any] | None) -> list[dict[str, Any]]:
             }
         )
     return result
+
+
+def _hours_text(week: list[dict[str, Any]]) -> str | None:
+    """Turn Yelp's weekly hours into one line the ranking and cards can read."""
+    parts = []
+    for day in week:
+        index = day.get("dayIndex")
+        label = _DAY_LABELS[index] if isinstance(index, int) and 0 <= index < 7 else str(index)
+        slots = [slot for slot in day.get("hours") or [] if isinstance(slot, str) and slot]
+        if day.get("isClosed") or not slots:
+            parts.append(f"{label} closed")
+        else:
+            parts.append(f"{label} {', '.join(slots)}")
+    return "; ".join(parts) or None
 
 
 def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
@@ -132,7 +151,7 @@ def _normalize_business(
     }
     if hours_biz is not None:
         venue["is_closed"] = bool(hours_biz.get("isClosed"))
-        venue["hours"] = _normalize_hours(hours_biz)
+        venue["hours"] = _hours_text(_normalize_hours(hours_biz))
     if review_data is not None:
         venue["review_counts_by_rating"] = review_data.get("reviewCountsByRating")
         venue["review_counts_by_language"] = review_data.get("reviewCountsByLanguage")
@@ -154,12 +173,83 @@ class YelpCatalog:
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
-        prefix = (query.keyword or query.genre or "").strip()
         location = (query.area or "").strip()
-        if not prefix or not location:
+        if not location:
             return []
-        suggestions = client.suggest(prefix, location, opener=self._opener, pool=self._pool)
+        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip() or "restaurants"
         limit = max(1, int(query.limit or 10))
+        pages = max(1, int(query.pages or 1))
+        start_page = max(1, int(query.start_page or 1))
+        local_sort = (query.sort or "").strip().lower()
+        want = min(client._SEARCH_MAX, max(limit * pages, limit * start_page, limit))
+        if query.min_rating is not None or local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular"):
+            want = client._SEARCH_MAX
+        hits: list[dict[str, Any]] = []
+        try:
+            hits = client.search_businesses(
+                words, location, first=want, locale=query.locale, opener=self._opener, pool=self._pool
+            )
+        except (client.YelpQueryError, ValueError, OSError):
+            hits = []
+        if hits:
+            rows = self._hydrate_search(hits, query.locale)
+        else:
+            rows = self._suggest_search(words, location, query.locale, limit)
+        if query.min_rating is not None:
+            rows = [row for row in rows if isinstance(row.get("rating"), (int, float)) and row["rating"] >= query.min_rating]
+        if local_sort in ("rating", "highest_rated", "score"):
+            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
+        elif local_sort in ("reviews", "review_count", "popular"):
+            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
+        start = (start_page - 1) * limit
+        listed_genre = bool(query.genre and not query.keyword)
+        labeled = []
+        for row in rows[start:start + limit]:
+            kinds = ", ".join(row.get("categories") or [])
+            labeled.append({
+                **row,
+                "cuisine": kinds or None,
+                "area_genre": " / ".join(part for part in (location, kinds) if part) or location,
+                **({"genre_listed": True} if listed_genre else {}),
+            })
+        return labeled
+
+    def listing(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """Restaurants for the asked food as a second list, wide enough to compare ratings in."""
+        return self.search(SearchQuery(
+            area=query.area, genre=query.genre, dish=query.dish, keyword=query.keyword,
+            people=query.people, locale=query.locale, market=query.market, limit=client._SEARCH_MAX,
+        ))
+
+    def _hydrate_search(self, hits: list[dict[str, Any]], locale: str) -> list[dict[str, Any]]:
+        ids = [hit["encid"] for hit in hits if client.is_enc_biz_id(hit.get("encid"))]
+        listed = {"businesses": [], "map": []}
+        if ids:
+            try:
+                listed = client.business_list(
+                    ids, include_map=True, locale=locale, opener=self._opener, pool=self._pool
+                )
+            except (KeyError, client.YelpQueryError, ValueError, OSError):
+                listed = {"businesses": [], "map": []}
+        by_id = {biz.get("encid"): biz for biz in listed.get("businesses") or [] if isinstance(biz, dict)}
+        map_by_id = {biz.get("encid"): biz for biz in listed.get("map") or [] if isinstance(biz, dict)}
+        rows: list[dict[str, Any]] = []
+        for hit in hits:
+            enc_id = hit.get("encid")
+            facts = by_id.get(enc_id) or hit
+            row = _normalize_business(facts, map_biz=map_by_id.get(enc_id))
+            if not row.get("address"):
+                row["address"] = _format_address(hit.get("location"))
+            if not row.get("photo_url"):
+                row["photo_url"] = _photo_url(hit)
+            if not row.get("name"):
+                row["name"] = hit.get("name")
+            if row.get("name") and (row.get("url") or row.get("encBizId")):
+                rows.append(row)
+        return rows
+
+    def _suggest_search(self, prefix: str, location: str, locale: str, limit: int) -> list[dict[str, Any]]:
+        suggestions = client.suggest(prefix, location, opener=self._opener, pool=self._pool)
         biz_hits = [row for row in suggestions if row.get("type") == "business" and row.get("alias")][:limit]
         resolved_ids: list[str] = []
         for hit in biz_hits:
@@ -174,7 +264,7 @@ class YelpCatalog:
         if resolved_ids:
             try:
                 listed = client.business_list(
-                    resolved_ids, include_map=True, locale=query.locale, opener=self._opener, pool=self._pool
+                    resolved_ids, include_map=True, locale=locale, opener=self._opener, pool=self._pool
                 )
             except (KeyError, client.YelpQueryError, ValueError, OSError):
                 listed = {"businesses": [], "map": []}
@@ -252,6 +342,24 @@ class YelpCatalog:
         if include_gallery:
             info["photos"] = self.gallery(info, locale).get("photos", [])
         return info
+
+    def enrich_for_ranking(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
+        """The restaurant page, its rating here, a photo and what its guests wrote."""
+        target = venue.get("encBizId") or venue.get("url") or venue.get("alias")
+        if not target:
+            raise ValueError("venue must include encBizId, url, or alias")
+        info = self.detail(target, locale, max_review_pages=1, per_page=10)
+        photos = [url for url in (info.get("photo_url"), venue.get("photo_url")) if url]
+        return {**venue, **info, "hero_photo_urls": photos}
+
+    def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
+        info = self.enrich_for_ranking(venue, locale)
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
+        return {}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = venue.get("encBizId") or venue.get("url") or venue.get("alias")

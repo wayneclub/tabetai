@@ -32,8 +32,8 @@ _ROUTES = {
         "partners": Route(),
     },
     # OpenTable adds places that book there, judged by its own ratings. The host's connector books, after the pick.
-    "US": {**_WORLD, "discover": Route(("google_maps", "opentable", "resy", "tripadvisor")),
-           "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
+    "US": {**_WORLD, "discover": Route(("google_maps", "opentable", "resy", "tripadvisor", "yelp")),
+           "name": Route(("google_maps", "opentable", "yelp")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
     "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",))},

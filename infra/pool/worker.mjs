@@ -1,5 +1,6 @@
 // Isolated read-only Worker. No credentials, user context or client writes.
-import {Pool} from "./service.mjs";
+import {directory,maintain} from "./directory.mjs";
+import {Pool,scope} from "./service.mjs";
 
 const headers={"Cache-Control":"private, no-store"};
 const empty=status=>new Response(null,{status,headers});
@@ -7,6 +8,7 @@ export default {
   // Maintenance only. Reads enforce expiry even if this job has not run yet.
   async scheduled(_event,env) {
     const now=Math.floor(Date.now()/1000);
+    await maintain(env.DB,now);
     await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL
       WHERE (expires<=?1 OR stop_at<=?1) AND (cards IS NOT NULL OR members IS NOT NULL)`)
       .bind(now).run();
@@ -22,6 +24,10 @@ export default {
       if(!(await env.LIMIT.limit({key})).success) return empty(429);
       const q={market,area,category,boundary:1,policy:1,meal:"any"};
       const sources=await new Pool(env.DB).lists(q,"listing_"+locale);
+      if(category==="all") {
+        const extra=await directory(env.DB,scope(q),Math.floor(Date.now()/1000));
+        sources.push(...extra.filter(g=>!sources.some(s=>s.provider===g.provider)));
+      }
       if(!sources.length) return empty(204);
       return Response.json({schema:1,path:url.pathname,sources},{headers});
     } catch { return empty(503); }

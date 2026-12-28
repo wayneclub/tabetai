@@ -6,6 +6,7 @@ import {createRequire} from "node:module";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {directory,maintain} from "./directory.mjs";
 import worker from "./worker.mjs";
 import {Pool,scope,refresh} from "./service.mjs";
 
@@ -19,6 +20,20 @@ try {
   const db=local.env.DB;
   const schema=readFileSync(new URL("schema.sql",import.meta.url),"utf8");
   for (const statement of schema.trim().split(/;\n\n/)) await db.prepare(statement).run();
+  await db.prepare(`INSERT INTO directory VALUES ('demo','yelp','test','https://example.org/',
+    'https://www.yelp.com/biz/test','Test','Soup',0,500000,1,1)`).run();
+  const page=async()=>new Response('<a href="https://www.yelp.com/biz/test?ref=x">go</a>',
+    {headers:{"Content-Type":"text/html"}});
+  await maintain(db,100000,page);
+  assert.equal((await directory(db,"demo",100001))[0].mode,"supplement");
+  await maintain(db,150000,async()=>new Response(null,{status:503}));
+  assert.equal((await directory(db,"demo",186400)).length,0);
+  await maintain(db,200000,page);
+  assert.equal((await directory(db,"demo",200001)).length,1);
+  await db.prepare("UPDATE directory SET enabled=0 WHERE listing='test'").run();
+  assert.equal((await directory(db,"demo",200001)).length,0);
+  await maintain(db,200002,page);
+  assert.equal(await db.prepare("SELECT * FROM directory").first(),null);
   let now=1000;
   const pool=new Pool(db,()=>now);
   const markets="JP US TW KR GB AU FR HK SG TH".split(" ");
@@ -50,7 +65,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
 `,fileURLToPath(new URL("../../src",import.meta.url)),...markets],{encoding:"utf8"}));
   for (const query of queries) {
     const plan=routes[query.market].map(provider=>({provider,channel:"listing",version:1}));
-    assert(!plan.some(s=>s.provider==="yelp"));
+    assert.equal(plan.some(s=>s.provider==="yelp"),query.market==="US");
     const before=await pool.read(query,plan);
     assert.equal(before.jobs.length,0);
     assert(Object.values(before.states).every(state=>state==="denied"));

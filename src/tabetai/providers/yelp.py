@@ -1,9 +1,10 @@
 """Read public Yelp business details and reviews over plain HTTP GraphQL.
 
-Yelp's HTML pages (/biz/..., /search, /biz/{id}/props) are gated by DataDome,
-whereas POST https://www.yelp.com/gql/batch accepts persisted queries without
-cookies when the request carries the same Apollo and browser fetch headers the
-site itself sends.
+Yelp's HTML pages (/biz/..., /search, /search/snippet, /biz/{id}/props) are
+gated by DataDome, whereas POST https://www.yelp.com/gql/batch accepts
+persisted queries without cookies when the request carries the same Apollo
+and browser fetch headers the site itself sends. Keyword listing uses
+``genericBusinessSearch`` on that endpoint.
 
 Most business operations require Yelp's 22-character ``encBizId`` rather than
 the URL alias slug. ``GetBizPageInternalLinksSdui`` resolves either form through
@@ -76,7 +77,9 @@ DOCUMENTS: dict[str, str] = {
     "GetMapData": "98df21437b5529a0a207ec71e04716f0dc8cdaa3dd9eefd595c2319f0e90fe63",
     "GetStructuredBusinessListData": "c03b9df0fe02661bec0e944e02464dad6ce0df5dbb6442b931a52a9cc14966f0",
     "GetScrollablePhotosData": "07a983e9584ba3bfbabe9f51fe7a49894174069702847c1380398cca7ffcacf6",
+    "GetCommunityAnswerBusinessSearch": "fb2bf7f6dc22a11a967c431e63a9e80d47aebb8ac2ee587e54eb170a6e448581",
 }
+_SEARCH_MAX = 25
 
 DEFAULT_BIZ_ATTRIBUTES: tuple[str, ...] = (
     "BusinessAcceptsCreditCards",
@@ -127,8 +130,16 @@ class YelpQueryError(RuntimeError):
 
 
 def is_enc_biz_id(value: str | None) -> bool:
-    """Return True if ``value`` matches Yelp's 22-character encoded business ID."""
-    return isinstance(value, str) and bool(_ENC_BIZ_ID_RE.fullmatch(value))
+    """Return True if ``value`` matches Yelp's 22-character encoded business ID.
+
+    Some URL aliases are also 22 characters (``taste-of-japan-chicago``). Those
+    slugs are lowercase; a real ``encBizId`` keeps mixed case.
+    """
+    return (
+        isinstance(value, str)
+        and bool(_ENC_BIZ_ID_RE.fullmatch(value))
+        and value != value.lower()
+    )
 
 
 def normalize_alias(value: str | None) -> str | None:
@@ -484,6 +495,48 @@ def _require_enc_biz_id(
     timeout: float = 20.0,
 ) -> str:
     return resolve_enc_biz_id(value, opener=opener, pool=pool, timeout=timeout)
+
+
+def search_businesses(
+    find: str,
+    near: str,
+    *,
+    first: int = 10,
+    locale: str | None = None,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> list[dict[str, Any]]:
+    """List businesses for a keyword and place over ``genericBusinessSearch``.
+
+    The public ``/search`` HTML and ``/search/snippet`` JSON answer DataDome
+    with 403. This persisted query is the signed-out GraphQL listing the
+    community answer box uses, and it returns name, id, photo and street.
+    ``first`` is capped at 25, the largest page Yelp returned on 2026-12-28.
+    """
+    query = (find or "").strip()
+    place = (near or "").strip()
+    if not query or not place:
+        return []
+    count = max(1, min(int(first or 10), _SEARCH_MAX))
+    op = _make_operation(
+        "GetCommunityAnswerBusinessSearch",
+        {"find": query, "near": place, "first": count},
+    )
+    result = gql_batch([op], timeout=timeout, opener=opener, pool=pool, locale=locale)[0]
+    edges = ((result.get("data") or {}).get("genericBusinessSearch") or {}).get("edges") or []
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for edge in edges:
+        business = ((edge or {}).get("node") or {}).get("business")
+        if not isinstance(business, dict):
+            continue
+        enc_id = business.get("encid")
+        if not is_enc_biz_id(enc_id) or enc_id in seen:
+            continue
+        seen.add(enc_id)
+        rows.append(business)
+    return rows
 
 
 def suggest(

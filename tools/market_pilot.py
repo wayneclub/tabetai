@@ -55,7 +55,8 @@ def summarize(data):
     coverage = discovery.get("coverage", {})
     rows = data.get("restaurants", [])
     labels = [(r.get("genre_tokens") or [None])[0] for r in rows]
-    return dict(seconds=data.get("elapsed_s"), stages=data.get("timings_s"), cards=len(rows),
+    return dict(directory={k:v["directory"] for k,v in coverage.get("slots",{}).items() if "directory" in v},
+                seconds=data.get("elapsed_s"), stages=data.get("timings_s"), cards=len(rows),
                 labels=len({cuisine_id(label) or label.casefold() for label in labels if label}),
                 unknown=labels.count(None), sources=dict(Counter(r.get("provider") for r in rows)),
                 slots={k: v["state"] for k,v in coverage.get("slots",{}).items()},
@@ -65,7 +66,7 @@ def summarize(data):
                 distinct=len({(r.get("provider"),r.get("url")) for r in rows}))
 
 
-def measure(city, genre=None, photos=None, paired=False):
+def measure(city, genre=None, photos=None, paired=False, pool=False):
     market, area = CASES[city]
     providers = route(market, "discover").direct
     base = dict(city=city, market=market, genre=genre, planned=list(providers))
@@ -74,7 +75,11 @@ def measure(city, genre=None, photos=None, paired=False):
         return dict(base, error="cooldown")
     env = {k:v for k,v in os.environ.items() if not k.startswith("TABETAI_") and "COOKIE" not in k.upper()}
     env.update(PYTHONPATH=str(ROOT / "src"), TABETAI_NO_CACHE="1", TABETAI_GOOGLE="0")
+    if pool:
+        env["TABETAI_NO_CACHE"] = "0"
     with tempfile.TemporaryDirectory() as folder:
+        if pool:
+            env["TABETAI_CACHE_DIR"] = folder + "/empty-cache"
         cmd = [sys.executable,"-B","-c","from tabetai.cli import main; main()","recommend",
                "--market",market,"--area",area,"--also","all","--limit","5","--backup-limit","0",
                "--prefetch-limit","0","--search-pages","1","--availability-days","1","--out-dir",folder]
@@ -113,6 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("--genre")
     parser.add_argument("--photos",type=int,choices=(0,1))
     parser.add_argument("--paired",action="store_true")
+    parser.add_argument("--pool",action="store_true")
     args = parser.parse_args()
     paused = set()
     for city in args.cities:
@@ -121,7 +127,7 @@ if __name__ == "__main__":
         if paused & channels:
             print(json.dumps(dict(city=city,error="previous_refusal")),flush=True)
             continue
-        result = measure(city,args.genre,args.photos,args.paired)
+        result = measure(city,args.genre,args.photos,args.paired,args.pool)
         print(json.dumps(result),flush=True)
         if result.get("status") in (401,403,429) or result.get("limits") in (401,403,429):
             paused.update(channels)

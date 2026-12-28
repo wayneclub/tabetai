@@ -39,8 +39,8 @@ class PublicPool(TestCase):
                 self.assertIsNone(shared_pool.start(self.query, self.catalogs))
         self.read.assert_not_called()
 
-    def run_pool(self, rows, *, path=PATH, ttl=60):
-        source = dict(provider="resy", rows=rows, generation=1, until=int(time.time())+ttl)
+    def run_pool(self, rows, *, path=PATH, ttl=60, mode="full"):
+        source = dict(provider="resy", mode=mode, rows=rows, generation=1, until=int(time.time())+ttl)
         self.response.read.return_value = json.dumps(dict(schema=1, path=path, sources=[source])).encode()
         lookup = shared_pool.start(self.query, self.catalogs)
         others = OtherSources(self.catalogs, self.query, shared=lookup)
@@ -71,3 +71,12 @@ class PublicPool(TestCase):
         with patch("time.time", return_value=time.time()+120):
             self.assertEqual(others.freeze()["nonempty"], 0)
             self.assertEqual(others.new_places([]), [])
+
+    def test_supplement_keeps_live_discovery_and_separate_coverage(self):
+        others = self.run_pool([ROW], mode="supplement")
+        self.catalog.listing.assert_called_once()
+        slot = others.freeze()["slots"]["resy"]
+        self.assertEqual(slot["state"], "empty")
+        self.assertEqual(slot["directory"]["added"], 1)
+        self.assertEqual(others.new_places([])[0]["name"], "Example")
+        self.assertEqual(others.new_places([ROW]), [])

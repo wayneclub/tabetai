@@ -13,6 +13,11 @@ it goes out.
 
 Third parties:
 
+- Broad mixed discovery in New York, Los Angeles and Taipei sends a canonical
+  market, city code, category and locale to the Cloudflare Pool. IP is visible
+  to the edge rate limiter. No host results or personal records are uploaded.
+  See [directory retention and controls](../../infra/pool/README.md).
+
 - For Japanese name and area searches the public Cloudflare Worker looks up
   a SHA-256 digest of the normalized market, area and restaurant name in D1.
   A digest is guessable. Cloudflare sees IP and request metadata. No party size,
@@ -32,9 +37,9 @@ Third parties:
 - Google Maps links tell Google who opens them only when the user taps them.
 - US recommendations in New York and Los Angeles and `search --provider resy` can send the
   search words and a fixed city center to Resy. Venue search does not include party or visit details.
-  Yelp remains a named-business lookup and card matching source.
 - Mixed discovery and `search --provider tripadvisor` read Tripadvisor's public GraphQL and restaurant overview JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - Taiwan mixed discovery and `search --provider ifoodie` read iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- Search and recommend in the United States, and `search --provider yelp` anywhere, read Yelp's public GraphQL, signed out. Yelp sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - Search and recommend in Korea read Naver Place's public GraphQL, signed out. Naver sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the

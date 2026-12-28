@@ -6,6 +6,7 @@ from tabetai.presentation.muse.common import _esc, _t
 MAIN = "Tabelog"
 GOOGLE = "Google"
 NAVER = "Naver"
+YELP = "Yelp"
 
 
 class Rating(NamedTuple):
@@ -29,6 +30,8 @@ def home(row):
         return GOOGLE
     if provider == "naver":
         return NAVER
+    if provider == "yelp":
+        return YELP
     return MAIN
 
 

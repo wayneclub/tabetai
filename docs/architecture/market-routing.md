@@ -10,7 +10,7 @@ places require clarification before provider calls. A user's language, location 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps and OpenTable. Discovery adds Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
 | GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
 | KR | Naver Place | None | The restaurant's own page or phone |
@@ -19,6 +19,10 @@ places require clarification before provider calls. A user's language, location 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
 on its own scale, and a place on both lists stays one Google row. In Japan `recommend --provider opentable` works the same
 way, but OpenTable is not in the default route there.
+
+Yelp's GraphQL listing brings places that Google and OpenTable did not name. They are ranked by Yelp's own rating
+on its own scale, and a place already on the Google list stays one Google row. In the United States Yelp joins
+default discovery and `recommend`. Elsewhere it answers only when it is named with `--provider yelp`.
 
 In Taiwan the partner is inline. It uses Google's place ids, so the match is exact. It adds the booking link, price band,
 photos and seats. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
@@ -36,13 +40,9 @@ searched by name. What guests on Google paid and photographed fills
 only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Only independent discovery listings compete in ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
-that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
-Tripadvisor can be named worldwide and iFoodie in Taiwan. Automatic use is narrower.
-The area checks in the adapters apply before the mixed search. Resy matches New York
-and Los Angeles by locality, region, country and city URL. A collection is never a restaurant.
-Tripadvisor uses verified geography IDs. Umeda additionally requires district evidence.
-Unknown areas do not silently widen to the parent city. Public listing rows are reused
-for ranking and cover photos. No new provider inherits a right to store or mix shared data.
+that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. In the United States it also joins the default route.
+Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
+iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
 Google Maps can still be named in Korea with `--provider google_maps`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).

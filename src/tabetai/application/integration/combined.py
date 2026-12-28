@@ -184,6 +184,15 @@ class OtherSources:
                         slot["state"] = ("live" if self._both(name) else "empty") if complete else "partial"
                     elif slot["state"] == "late":
                         slot["state"] = self._states.get(name, "late")
+                # An editorial link is an extra candidate, never proof of live coverage.
+                supplements = getattr(self._shared, "supplements", lambda: {})()
+                seen = {r["url"] for r in self._choice_rows}
+                for name, (rows, generation, until) in supplements.items():
+                    fresh = [r for r in rows if r["url"] not in seen]
+                    slots[name]["directory"] = dict(total=len(rows), added=len(fresh),
+                                                    generation=generation, until=until)
+                    self._choice_rows.extend(fresh)
+                    seen.update(r["url"] for r in fresh)
                 current = sum(s["state"] in ("live", "empty", "shared") for s in slots.values())
                 usable = current + sum(s["state"] == "partial" for s in slots.values())
                 self._choice = dict(scope=self._scope, slots=slots, eligible=len(slots),
