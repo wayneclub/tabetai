@@ -257,6 +257,19 @@ class UnionAggregation(unittest.TestCase):
         self.assertEqual(out["script_counts"], {"ja": 1, "latin": 1})
         self.assertNotIn("普通盛り", json.dumps(out.get("dish_mentions") or [], ensure_ascii=False))
 
+    def test_aggregate_union_counts_honor_mentions(self):
+        from datetime import date
+        items = [
+            {"rating": 5, "published_at": "2026-12-10T00:00:00+00:00",
+             "original_text": "架空の店はミシュラン掲載で、季節の魚と野菜の火入れが丁寧だった。"},
+            {"rating": 5, "published_at": "2026-12-09T00:00:00+00:00",
+             "original_text": "A fictional Michelin-listed counter with careful seafood and warm service."},
+            {"rating": 4, "published_at": "2026-12-08T00:00:00+00:00",
+             "original_text": "架空の店は百名店にも選ばれていて、麺とスープのバランスが良かった。"},
+        ]
+        out = aggregate_union(items, today=date(2026, 12, 27))
+        self.assertEqual(out["honor_mentions"], {"michelin": 2, "tabelog_award": 1})
+
     def test_google_facts_settle_union_only_for_selected_urls(self):
         import os
         from unittest import mock

@@ -326,6 +326,24 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
     }
 
 
+_HONOR_PATTERNS = (
+    ("michelin", re.compile(r"michelin|ミシュラン|米其林|미쉐린", re.I)),
+    ("bib_gourmand", re.compile(r"bib gourmand|ビブグルマン|必比登|빕구르망", re.I)),
+    ("50_best", re.compile(r"(world'?s|asia'?s) 50 best|50ベスト|50最佳", re.I)),
+    ("tabelog_award", re.compile(r"tabelog award|食べログアワード|百名店", re.I)),
+)
+
+
+def honor_mentions(texts):
+    """Counts of honor mentions across review texts; signal, not proof."""
+    out = {}
+    for name, pattern in _HONOR_PATTERNS:
+        count = sum(1 for text in texts if pattern.search(text or ""))
+        if count:
+            out[name] = count
+    return out
+
+
 def _script_bucket(text):
     """Coarse language/script guess from review text only (no PII or storage)."""
     if not text:
@@ -425,4 +443,5 @@ def aggregate_union(items, *, today=None):
         **({"subratings_avg": subratings_avg} if subratings_avg else {}),
         **({"dish_mentions": (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10]}
            if dish_texts else {}),
+        **({"honor_mentions": honors} if (honors := honor_mentions(dish_texts)) else {}),
     }
