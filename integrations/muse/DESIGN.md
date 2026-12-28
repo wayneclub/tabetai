@@ -112,7 +112,8 @@ In this order:
   and a budget text that is not one price or range gives way to the average.
 - Ratings, on this card and the recommendation card: the cell is always named after its platform. Tabelog leads,
   then the other platforms, and Google only when nothing else has a rating. Google never affects the order.
-  The line below lists the others. It says "no rating yet" when the Tabelog page was read and gives none,
+  One other rating stands on the line below. Two or more fold into "Other ratings (n)", which opens into one per line.
+  A missing Tabelog rating stays outside the fold. The line says "no rating yet" when the Tabelog page was read and gives none,
   and "not found" in every other case.
 - Pill system: one shape for every pill (at least 20px high, full radius, 12px/700, .5px border,
   13px line icon), identity colour per kind, labels localized to the chat language.

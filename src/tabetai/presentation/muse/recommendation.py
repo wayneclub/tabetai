@@ -381,21 +381,24 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _price_sub = f"{_t(args, 'avg_short')} ¥{_avg:,}" if (_range and _avg) else None
     _count = rated[0].reviews if rated else r.get("reviews")
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
+    _google_link = ""
+    if google.get("rating"):
+        # Google leads the strip only alone, so its line then adds the link and not the number again.
+        _leads = rated[0].platform == GOOGLE
+        _google_text = "Google Maps" if _leads else rated[-1].counted
+        _comp = google.get("completeness") or {}
+        _read_n = _comp.get("collected") if google.get("deep_read_complete") else None
+        _read_note = f' · {_esc(_t(args, "google_reviews_read_note", n=_read_n))}' if _read_n else ""
+        _google_link = (f'<a href="{_esc(google["url"])}" style="color:inherit" target="_blank" rel="noopener">'
+                        f'{_esc(_google_text)}</a>{_read_note}')
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
                    + _stat(rated[0].platform if rated else _t(args, "stat_rating"), f'★{rated[0].value:.2f}' if rated else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—")
                    + _stat(_t(args, "stat_heat"), heat_score(r))
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
-                   + (rating_note(args, [x for x in rated if x is rated[0] or x.platform != GOOGLE], _unrated) if rated else ""))  # without any, the badge says so
-    if google.get("rating"):
-        # Its own line with the link; the number is left out when it already leads the strip above.
-        _stars = "" if rated[0].platform == GOOGLE else f' ★{google["rating"]:.1f}'
-        _count = f' · {_esc(_t(args, "stat_reviews"))} {google["reviews"]:,}' if google.get("reviews") else ""
-        _comp = google.get("completeness") or {}
-        _read_n = _comp.get("collected") if google.get("deep_read_complete") else None
-        _read_note = f' · {_esc(_t(args, "google_reviews_read_note", n=_read_n))}' if _read_n else ""
-        _stats_html += (f'<div class="meta" style="margin-top:6px"><a href="{_esc(google["url"])}" style="color:inherit" target="_blank" rel="noopener">'
-                        f'Google Maps{_stars}{_count}</a>{_read_note}</div>')
+                   # Without any rating the badge says so.
+                   + (rating_note(args, rated, _unrated, {GOOGLE: _google_link}) if rated else "")
+                   + (f'<div class="meta" style="margin-top:6px">{_google_link}</div>' if _google_link and _leads else ""))
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

@@ -64,12 +64,19 @@ class CardRatingsTest(TestCase):
             self.assertIn(MISSING, card)
             self.assertNotIn("★", card)
 
-    def test_google_stands_beside_the_platforms_on_both_cards(self):
-        *single, compared = self.cards({**BOTH, "google": GOOGLE})
-        self.assertIn("一休.com ★ 4.5 (30) · Google ★ 4.4 (812)", compared)
-        for card in single:
+    def test_one_other_rating_is_shown_and_more_fold(self):
+        for row in ({**TABELOG, "google": GOOGLE}, BOTH):
+            for card in self.cards(row):
+                self.assertNotIn("Other ratings", card)
+        for card in self.cards({**BOTH, "google": GOOGLE}):
             self.assertIn("Tabelog ★3.70", card)
-            self.assertEqual(card.count("4.4"), 1)
+            self.assertIn("Other ratings (2) 一休.com ★ 4.5 (30) Google ★ 4.4 (812)", card)
+
+    def test_a_missing_tabelog_rating_stays_outside_the_fold(self):
+        row = {**SELLER, "also_on": [{"provider": "hotpepper", "url": "https://h.example/", "rating": 4.1, "reviews": 9}],
+               "google": GOOGLE}
+        for card in self.cards(row):
+            self.assertLess(card.index(MISSING), card.index("Other ratings (2)"))
 
     def test_google_leads_only_when_no_platform_has_a_rating(self):
         for card in self.cards({**NONE, "google": GOOGLE}):
