@@ -36,7 +36,8 @@ def samples():
 
 class CatalogRowTest(TestCase):
     # OMAKASE's cards are read by a pattern of the whole page. Its rows have no rating, place or contact.
-    NOT_SAMPLED = {"omakase"}
+    # Resy search currently lists city collections, not venue rows with the shared names.
+    NOT_SAMPLED = {"omakase", "resy"}
 
     def test_every_searchable_platform_is_here(self):
         self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")))
