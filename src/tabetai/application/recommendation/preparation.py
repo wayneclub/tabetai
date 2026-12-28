@@ -240,6 +240,9 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         online = _online_booking(info, r)
         probe = idx <= args.limit and online is not False
         avail7 = (confirmed_days(r) if probe else None) or availability(r, args, catalog, probe=probe)
+        if r.pop("seats_found", None) and avail7:
+            # `partner_days` kept these times, and says which platform sells them.
+            avail7 = [{**avail7[0], "times": []}, *avail7[1:]]
         if others and probe and args.date and args.people:
             clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
             avail7 = others.partner_days([{**r, "proven": True}, *pages], avail7, args.people, clock)

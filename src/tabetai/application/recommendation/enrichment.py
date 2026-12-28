@@ -41,6 +41,7 @@ from .plan import Run
 
 OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
 SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
+SEATS_S = 2.0  # for the seats that only a booking page shows, before the host chooses
 
 
 @dataclass
@@ -251,6 +252,27 @@ def enrich(run: Run, candidates: Candidates):
             if r["url"] not in links:
                 links[r["url"]] = background.submit(run.others.matches, r, info, args.locale)
 
+    seats_asked = {}  # by url
+
+    def _ask_seats(row, info):
+        if args.date and args.people and run.others and not row.get("available_times") and row["url"] not in seats_asked:
+            clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
+            seats_asked[row["url"]] = background.submit(
+                run.others.seat_times, row, info, args.locale, args.date, args.people, clock)
+
+    def _find_seats(items):
+        """Seats of places whose list shows none, so that a place with a seat can come first."""
+        rows = [(row, info) for row, info, *_ in items
+                if not info.get("_enrich_failed") and _online_booking(info, row) is not False]
+        for row, info in rows:
+            _ask_seats(row, info)
+        # A late or failed answer stays unknown here. The card asks again for the places chosen.
+        wait([seats_asked[row["url"]] for row, _ in rows if row["url"] in seats_asked], timeout=SEATS_S)
+        for row, _ in rows:
+            found = seats_asked.get(row["url"])
+            if found and found.done() and not found.exception() and found.result():
+                row.update(available_times=found.result(), seats_found=True)
+
     shut = set()
 
     def _shut(row, info):
@@ -303,6 +325,10 @@ def enrich(run: Run, candidates: Candidates):
             break
         if ayce_mode == "any":
             batch = batch + candidates.probes
+        if combined:
+            for row in batch:
+                if run.others and run.others.sells_seats(row):  # needs nothing from the page that loads now
+                    _ask_seats(row, {})
         read = _read_candidates(batch)
         if combined or chosen:
             # The choice waits for what reviews say about a wish, so every review page that arrives meanwhile counts.
@@ -359,6 +385,9 @@ def enrich(run: Run, candidates: Candidates):
                 )
         if ayce_mode != "any" and len(enriched) >= _want:
             break
+    if combined and not chosen:
+        _find_seats(enriched)
+        enriched = distinct(enriched, prefer=_prefer, shown=shown)  # a booking page just found may be in the list too
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
     if chosen:
@@ -380,6 +409,9 @@ def enrich(run: Run, candidates: Candidates):
     elif combined and enriched and all(x[0].get("reputation") for x in enriched):
         # The host takes the list in order, so what the pages showed has to count before it is asked.
         enriched = diversify(enriched, lambda x: x[0], lambda x: x[4], lambda x: candidates.tier(x[0]), len(enriched))
+    elif combined:
+        if any(x[0].get("seats_found") for x in enriched):
+            enriched.sort(key=lambda x: (group(x[0]), candidates.slot_rank(x[0])))
     elif not selector and enriched and all(x[0].get("reputation") for x in enriched):
         enriched = diversify(
             enriched,

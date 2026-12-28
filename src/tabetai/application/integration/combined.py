@@ -14,7 +14,7 @@ from copy import deepcopy
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.values import restaurant_photos, utc_now_iso
-from tabetai.domain.venue import can_prove_same_place, identity_conflict, same_place
+from tabetai.domain.venue import SAME_BLOCK_M, can_prove_same_place, distance_m, identity_conflict, same_place
 
 ROW_READS = {
     "enrich_shortlist",
@@ -65,6 +65,11 @@ def identity(row, info):
     return place
 
 
+def _names_page(row, other):
+    """Whether this row names the page of the other as its own, as Google does with a booking page."""
+    return other.get("url") in {row.get("opentable_url"), row.get("resy_url"), *(row.get("proven_urls") or ())}
+
+
 def distinct(items, *, prefer=None, shown=()):
     """One item per restaurant, now that its page has been read.
 
@@ -82,14 +87,19 @@ def distinct(items, *, prefer=None, shown=()):
             continue
         if any(same_place(place, known) is True for known in shown):
             continue
-        twin = next(
-            (
-                i
-                for i, known in enumerate(places)
-                if kept[i][0].get("provider") != row.get("provider") and same_place(place, known) is True
-            ),
-            None,
-        )
+
+        def repeats(i):
+            other = kept[i][0]
+            if other.get("provider") == row.get("provider"):
+                return False
+            if same_place(place, places[i]) is True:
+                return True
+            # Its own booking page says more than how a platform writes the name. Another block still says no.
+            apart = distance_m(place.get("geo"), places[i].get("geo"))
+            return ((_names_page(row, other) or _names_page(other, row))
+                    and not identity_conflict(place, places[i]) and (apart is None or apart <= SAME_BLOCK_M))
+
+        twin = next(filter(repeats, range(len(kept))), None)
         if twin is None:
             kept.append(item)
             places.append(place)
@@ -125,7 +135,7 @@ class OtherSources:
                 slot["dish"] = "late"
         # A partner lookup verifies one place independently of its discovery role.
         self.partners, self._market = dict(partners or {}), getattr(query, "market", "JP")
-        self._pages, self._pages_lock = {}, Lock()
+        self._pages, self._pages_lock, self._seats = {}, Lock(), {}
         self._shown, self.scales = list(shown), dict(scales or {})
         self.near = near  # the spot the user named, or None for a district
         self._catalogs, self._states, self._skip, self._gap = (
@@ -522,16 +532,37 @@ class OtherSources:
                      "provider": name, "proven": True}
                     for name in partners if known[name]]
 
+    def sells_seats(self, row):
+        """Whether the platform of this row shows its seats itself."""
+        return bool(self._seat_reader(row.get("provider")))
+
+    def _seat_reader(self, name):
+        return getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
+
+    def seat_times(self, row, info, locale, day, people, clock):
+        """Times on sale for a place before the choice: from its own page, else from a proven partner page.
+
+        The pages and times are kept, so `partner_days` does not ask for them again."""
+        pages = [{**row, "proven": True}]
+        if not self._seat_reader(row.get("provider")):
+            pages = self._partner_pages(row, info, identity(row, info), locale,
+                                        [name for name in self.partners if self._seat_reader(name)])
+            row["proven_urls"] = [page["url"] for page in pages if page.get("url")]
+        return self.partner_days(pages, [{"date": day}], people, clock)[0].get("times") or []
+
     def partner_days(self, pages, days, people, clock):
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""
         def one(day):
             for page in pages if not day.get("times") else ():
                 name = page.get("provider")
-                read = getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
+                read = self._seat_reader(name)
                 if not (read and page.get("proven")):
                     continue
                 try:
-                    times = meal_window(read(page, day["date"], people, clock), clock)
+                    key = name, page.get("url"), day["date"], people, clock
+                    if key not in self._seats:
+                        self._seats[key] = read(page, day["date"], people, clock)
+                    times = meal_window(self._seats[key], clock)
                     self.operation(page["provider"], "availability", "ok")
                 except Exception as error:  # the next partner may know
                     self.note(page["provider"], error, "availability")

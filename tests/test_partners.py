@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from tabetai.application.integration.combined import OtherSources, completed
+from tabetai.application.integration.combined import OtherSources, completed, distinct
 from tabetai.application.search.regional import discover_with_region
 from tabetai.domain.values import small_photo
 from tabetai.domain.venue import same_listing, same_phone
@@ -318,6 +318,20 @@ class PartnerPagesTest(TestCase):
         self.assertEqual(found([], []), days[0])
 
 
+class RepeatedPlaceTest(TestCase):
+    def test_a_place_and_the_booking_page_it_names_are_one_restaurant(self):
+        page = {"provider": "opentable", "url": "https://p.example/1", "name": "Sample Chop House - Downtown"}
+        place = {"provider": "google_maps", "url": "https://g.example/1", "name": "Sample Chop House Steakhouse Downtown NYC"}
+
+        def names(*rows):
+            return [row["url"] for row, _ in distinct([(row, {}) for row in rows], prefer=lambda r: r["provider"] == "google_maps")]
+        self.assertEqual(len(names(page, place)), 2)
+        for link in ({"opentable_url": page["url"]}, {"proven_urls": [page["url"]]}):
+            self.assertEqual(names(page, {**place, **link}), [place["url"]])
+        far = {"geo": {"lat": 40.7, "lng": -74.0}}, {"geo": {"lat": 40.8, "lng": -74.0}}
+        self.assertEqual(len(names({**page, **far[0]}, {**place, **far[1], "opentable_url": page["url"]})), 2)
+
+
 class OwnSeatsTest(TestCase):
     def test_a_row_of_a_listed_platform_gets_the_seats_of_its_own_page(self):
         asked = []
@@ -327,6 +341,18 @@ class OwnSeatsTest(TestCase):
                                    [{"date": "2027-01-12", "times": []}], 2, "19:00")
         self.assertEqual((day["times"], day["provider"]), (["19:00"], "opentable"))
         self.assertEqual(asked, [("https://p.example/1", "2027-01-12", 2, "19:00")])
+
+    def test_seats_found_before_the_choice_are_not_asked_for_again(self):
+        asked = []
+        partner = SimpleNamespace(
+            counterpart=lambda place, *_: asked.append("page") or {"url": "https://p.example/1", "name": place["name"]},
+            seats=lambda *_: asked.append("seats") or ["12:00", "19:00"])
+        others = OtherSources({}, SearchQuery(area="台北", market="TW"), partners={"inline": partner})
+        row, info = {"provider": "google_maps", "id": "1", "url": "https://g.example/1", "name": "甲"}, {"name": "甲"}
+        self.assertEqual(others.seat_times(row, info, "tw", "2027-01-12", 2, "19:00"), ["19:00"])
+        pages = others.matches(row, info, "tw")
+        day, = others.partner_days(pages, [{"date": "2027-01-12"}], 2, "19:00")
+        self.assertEqual((day["times"], day["provider"], asked), (["19:00"], "inline", ["page", "seats"]))
 
 
 class GoogleBookingTest(TestCase):

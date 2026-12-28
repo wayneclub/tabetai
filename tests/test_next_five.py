@@ -7,6 +7,7 @@ import time
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -15,7 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_host_latency as base
 from tabetai.application.host import card_assist
 from tabetai.application.host.host_exchange import RunFailed, check_reply, finish, next_cards, shown_before
+from tabetai.application.integration.combined import OtherSources
 from tabetai.application.recommendation import recommend
+from tabetai.ports.catalog import SearchQuery
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.providers.adapters import tabelog
@@ -51,7 +54,7 @@ def shops(*numbers):
 
 class PassCase(TestCase):
     def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None,
-                 prepare_photos=None, search=None, **options):
+                 prepare_photos=None, search=None, others=None, **options):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         read = []
@@ -72,7 +75,7 @@ class PassCase(TestCase):
             result = recommend(args, selector=(lambda _: self.fail("extra call")) if chosen is None else None,
                                assist=host, catalog=catalog, render_card=_render_card,
                                write_compare=_write_compare, chosen=chosen, first_rank=first_rank,
-                               prepare_photos=prepare_photos)
+                               prepare_photos=prepare_photos, others=others)
         return result, read
 
 
@@ -87,6 +90,24 @@ class NextFiveTest(PassCase):
         host = Host(lambda d: list(range(d["count"])))
         self.run_pass(host, shops=30, wish="quiet, with my parents")
         self.assertEqual(len(host.asked["decision"]["candidates"]), 30)
+
+    def test_a_place_whose_booking_page_has_a_seat_is_offered_first(self):
+        def found(times, **options):
+            partner = SimpleNamespace(
+                counterpart=lambda place, *_: {"url": place["name"], "name": place["name"]} if place["name"] == "Shop 4" else None,
+                seats=lambda *_: times)
+            others = OtherSources({}, SearchQuery(area="Ueno"), partners={"inline": partner})
+            host = Host(lambda d: list(range(d["count"])))
+            with patch.object(tabelog.TabelogCatalog, "availability_slots", return_value=[]), \
+                    patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={}):
+                result, _ = self.run_pass(host, others=others, **options)
+            return host.asked["decision"]["candidates"][0]["name"], result["restaurants"][0]
+
+        visit = {"date": "2099-01-05", "time": "19:00", "availability_days": 1}
+        name, card = found(["18:30", "19:00"], **visit)
+        self.assertEqual((name, card["availability_7d"][0]["provider"]), ("Shop 4", "inline"))
+        self.assertEqual(found(["21:00"], **visit)[0], "Shop 1")
+        self.assertEqual(found(["19:00"])[0], "Shop 1")
 
     def test_unsure_places_stay_as_gaps_when_few_surely_fit(self):
         rows = [{"id": n, "category": "ramen" if n < 11 else "unclear"} for n in range(40)]

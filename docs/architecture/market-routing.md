@@ -38,7 +38,8 @@ counts only when name and position, phone or street agree (`same_listing`). Open
 menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
 which leads straight to the page. An OpenTable address with a name instead of a number meets a bot check, so that place is
 searched by name. What guests on Google paid and photographed fills
-only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Only independent discovery listings compete in ranking, and a card stands without them. Outside Japan any words can be the cuisine.
+only what no partner has. With a date, `seat_times` asks the
+partners for seats before the choice, for at most 2 seconds, and `partner_days` completes the cards after it. Only independent discovery listings compete in ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. In the United States it also joins the default route.
