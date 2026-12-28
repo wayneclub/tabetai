@@ -354,6 +354,16 @@ class Match(unittest.TestCase):
         self.assertEqual(find_place(saved(MAIN)["place"], search)[0], "found")
         self.assertEqual(asked, [MAIN["name"], MAIN["telephone"]])
 
+    def test_a_wrong_floor_on_google_does_not_hide_the_same_shop(self):
+        shop = {"name": "見本亭 新宿本店", "address": "東京都渋谷区代々木2-99-3 見本ビルB1F", "geo": {"lat": 35.6869, "lng": 139.6967},
+                "telephone": "03-0000-0000"}
+        found = {**MAIN, "name": "見本亭 新宿本店", "address": "〒151-0053 東京都渋谷区代々木２丁目９９−３ 見本ビル １F",
+                 "telephone": None, "lat": 35.6868, "lng": 139.6967}
+        self.assertEqual(find_place(shop, lambda q, near: [found])[0], "found")
+        for other in ({"name": "見本亭"}, {"name": "別の亭 新宿本店"}, {"address": "東京都渋谷区代々木2-98-3 1F"},
+                      {"lat": 35.6900}, {"telephone": "03-0000-1111"}):
+            self.assertNotEqual(find_place(shop, lambda q, near: [{**found, **other}])[0], "found", other)
+
     def test_another_shop_is_not_taken(self):
         other = {**MAIN, "name": "別の店", "telephone": "03-0000-1111", "lat": 35.70, "address": "東京都新宿区新宿1丁目1−1"}
         self.assertEqual(find_place(saved(MAIN)["place"], lambda q, near: [other]), ("not_found", []))

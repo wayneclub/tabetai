@@ -340,7 +340,7 @@ class UnionAggregation(unittest.TestCase):
         finally:
             facts.stop()
 
-    def test_counts_are_kept_per_language_and_only_when_whole(self):
+    def test_counts_are_kept_only_when_whole(self):
         import tempfile
         from unittest import mock
         from tabetai.application.integration.google_facts import GoogleFacts
@@ -351,15 +351,15 @@ class UnionAggregation(unittest.TestCase):
                    {**whole, "union": {"variants": [{"sort": "lowest", "language": "ja", "new": 0, "failed": True}]}}]
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
                 "os.environ", {"TABETAI_CACHE_DIR": folder, "TABETAI_NO_CACHE": ""}):
-            def reads(answer, lang="ja"):
+            def reads(answer):
                 calls = []
-                facts = GoogleFacts(None, None, union=lambda f, country=None: calls.append(f) or answer, lang=lang)
+                facts = GoogleFacts(None, None, union=lambda f, country=None: calls.append(f) or answer)
                 self.addCleanup(facts.stop)
                 facts._read_union("0x1:0x2")
                 return len(calls)
             for answer in partial:
                 self.assertEqual(reads(answer), 1)
-            self.assertEqual([reads(whole), reads(whole), reads(whole, "ko")], [1, 0, 1])
+            self.assertEqual([reads(whole), reads(whole)], [1, 0])
 
     def test_union_can_start_before_the_place_match_finishes(self):
         import os
@@ -420,8 +420,8 @@ class UnionAggregation(unittest.TestCase):
                 self.assertEqual(calls, ["0x1:0x2"])
                 self.assertEqual(first, second)
                 cached = open(os.path.join(
-                    tmp, "google-newest",
-                    os.listdir(os.path.join(tmp, "google-newest"))[0]), encoding="utf-8").read()
+                    tmp, "google-counts",
+                    os.listdir(os.path.join(tmp, "google-counts"))[0]), encoding="utf-8").read()
                 self.assertNotIn("架空の店の感想", cached)
                 self.assertTrue(os.path.exists(os.path.join(tmp, "google-union-yield.jsonl")))
 
@@ -508,8 +508,8 @@ class CliAndStrings(unittest.TestCase):
         from tabetai.localization.i18n import I18N
         from tabetai.presentation.muse.recommendation import _render_card
 
-        def card(sample, stars, lang="zh-TW"):
-            google = {"url": "https://www.google.com/maps/search/?api=1&query=x", "rating": 4.5, "reviews": 386,
+        def card(sample, stars, lang="zh-TW", every=None):
+            google = {"url": "https://www.google.com/maps/search/?api=1&query=x", "rating": 4.5, "reviews": 386, "histogram": every,
                       "topics": [{"label": "調酒<", "count": 86}, {"label": "水果", "count": 28}],
                       "review_union": {"union": {"sample": sample}, "aggregates": {"rating_sample": stars}}}
             args = argparse.Namespace(lang=lang, date=None, time=None, people=None, budget=None, meal="dinner")
@@ -522,8 +522,37 @@ class CliAndStrings(unittest.TestCase):
         # Too few, or picked by extreme sorts: such a count says nothing about recent visits.
         self.assertNotIn("25 則", card("extreme_sorts_language_subsets", {"5": 20, "4": 5, "1": 3}))
         self.assertNotIn("Google 評論中", card("newest", {"5": 9}))
+        every = {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11}
+        self.assertIn("Google 全部 386 則評論中，89% 給 4 星以上", card("newest", {"5": 9}, every=every))
+        self.assertIn("99% 給", card(None, {}, every={"5": 999, "1": 1}))
+        self.assertIn("Google 目前只有 2 則評論", card("newest", {"5": 2}, every={"5": 1, "4": 1}))
         for lang in I18N:
             self.assertNotIn("google_newest", card("newest", {"5": 20}, lang))
+
+    def test_only_food_and_drink_topics_are_named_in_our_words(self):
+        from tabetai.localization.food_topics import _WORDS, food_topics
+
+        found = [{"label": label, "count": count} for label, count in
+                 (("劇場", 15), ("キムチ", 13), ("ホルモン", 11), ("ウニ", 9), ("雲丹", 8), ("階段", 7))]
+        self.assertEqual([(t["label"], t["count"]) for t in food_topics(found, "zh-TW")], [("泡菜", 13), ("烤內臟", 11), ("海膽", 9)])
+        self.assertEqual([t["label"] for t in food_topics(found, "zh-CN")], ["泡菜", "烤内脏", "海胆"])
+        self.assertEqual([t["label"] for t in food_topics(found, "en")], ["kimchi", "offal", "sea urchin"])
+        self.assertEqual([t["label"] for t in food_topics(found, "ja")], ["キムチ", "ホルモン", "ウニ"])
+        words = [word for line in _WORDS.strip().splitlines() for word in line.split("|")[0].split(",")]
+        self.assertEqual(len(words), len(set(words)))
+
+    def test_the_distribution_arrives_without_the_newest_reviews(self):
+        from tabetai.application.integration.google_facts import GoogleFacts
+
+        def search(query, around=None):
+            return [{"name": "架空バー", "address": "架空市1-2-3", "telephone": "03-0000-0000", "lat": 35.67, "lng": 139.76,
+                     "feature": "0x1:0x2", "place_id": "p1", "url": "https://www.google.com/maps/", "rating": 4.4, "reviews": 100}]
+
+        facts = GoogleFacts(search, lambda feature: [], stars=lambda feature: {"histogram": {"5": 100}, "topics": [{"label": "調酒", "count": 3}]})
+        self.addCleanup(facts.stop)
+        facts.start({"name": "架空バー", "url": "u"}, {"address": "架空市1-2-3", "telephone": "03-0000-0000", "geo": {"lat": 35.67, "lng": 139.76}})
+        facts.settle(["u"], 2)
+        self.assertEqual((facts.of("u")["histogram"], facts.of("u")["topics"][0]["label"]), ({"5": 100}, "調酒"))
 
     def test_the_leading_places_are_counted_while_the_host_chooses(self):
         import argparse

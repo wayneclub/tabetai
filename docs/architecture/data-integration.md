@@ -154,7 +154,10 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
   about 4 s for any page size (measured 2026-12-28), so it starts for the leading places when the host is asked to
   choose. For a place chosen from further down it starts with the cards, and counts that arrive while the host
   writes about it still reach the card. Later ones leave the line out.
-- The card says how many of the newest reviews give 4 stars or more, and Google's three most frequent topics. A 401, 403 or 429 pauses all Google lookups.
+- The card says how many of the newest reviews give 4 stars or more. When those are late or fewer than 10, it says the
+  share among all reviews from the `histogram`, which takes about 0.5 s, or only the number when Google has under 10.
+- Google's topics also hold words such as stairs or luggage, and wrong translations. They are read in Japanese, and
+  `localization/food_topics.py` keeps the food and drink it lists and names them in the user's language. A 401, 403 or 429 pauses all Google lookups.
 - These addresses are not a published API. Google may limit them, change them or object to
   automated reads. A changed answer gives no place, never a guess.
 

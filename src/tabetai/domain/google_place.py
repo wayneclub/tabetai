@@ -4,7 +4,7 @@ import re
 import struct
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from tabetai.domain.venue import proven_by_contact, same_phone, same_place
+from tabetai.domain.venue import SAME_SPOT_M, _address_parts, _parts, distance_m, names, proven_by_contact, same_phone, same_place
 
 SHORTLIST_MAX = 20  # Google's limit for one shortlist link
 _ID = re.compile(r"ChIJ[\w-]{20,60}")
@@ -54,10 +54,21 @@ def shortlist_links(ids):
             for part in (ids[n:n + SHORTLIST_MAX] for n in range(0, len(ids), SHORTLIST_MAX))]
 
 
+def _same_but_for_the_floor(row, candidate):
+    """One full name with its branch, one block and one spot. Google often gives the wrong floor of a building."""
+    here, there = (_address_parts(str(x.get("address") or "")) for x in (row, candidate))
+    apart = distance_m(row.get("geo"), candidate.get("geo"))
+    named = {_parts(name) for name in names(row)} & {_parts(name) for name in names(candidate)}
+    phones = row.get("telephone"), candidate.get("telephone")
+    return (any(branch for _, branch in named) and all(here[1:]) and here[1:] == there[1:]
+            and apart is not None and apart <= SAME_SPOT_M and (not all(phones) or same_phone(*phones)))
+
+
 def match_place(row, candidates):
     """("found", [one]), ("unsure", [several]) or ("not_found", [])."""
     rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]}} for c in candidates]
-    proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)]
+    proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)
+              or _same_but_for_the_floor(row, r)]
     if len(proven) > 1:
         # Sister shops share a door. Only the phone tells them apart.
         proven = [c for c in proven if same_phone(row.get("telephone"), c.get("telephone"))] or proven

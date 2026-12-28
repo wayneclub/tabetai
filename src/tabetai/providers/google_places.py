@@ -701,18 +701,19 @@ def reviews_chosen(
     *,
     lang="ja",
     country=None,
+    include_meta=True,
     fetch=_fetch_uncached,
     post=_post_plain,
 ):
     """Chosen-place reviews: newest HTTP pages first, sort/language union if that feed is empty."""
     try:
-        found = reviews_newest(feature, lang=lang, fetch=fetch)
+        found = reviews_newest(feature, lang=lang, include_meta=include_meta, fetch=fetch)
         if found.get("items"):
             return found
     except Exception as error:
         if refusal(error)[0]:
             raise
-    return reviews_union(feature, lang=lang, country=country, fetch=fetch, post=post)
+    return reviews_union(feature, lang=lang, country=country, include_meta=include_meta, fetch=fetch, post=post)
 
 
 def highlights(feature, *, fetch=fetch_plain):

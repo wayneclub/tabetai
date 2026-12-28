@@ -264,6 +264,8 @@
       "google_reviews_login_no": "先不用，繼續推薦",
       "google_reviews_read_note": "參考最近 {n} 則 Google 評論",
       "google_newest": "最近 {n} 則 Google 評論中，{good} 則給 4 星以上",
+      "google_all": "Google 全部 {n} 則評論中，{share}% 給 4 星以上",
+      "google_few": "Google 目前只有 {n} 則評論",
       "google_topics": "Google 評論常提到：{topics}"
     },
     "en": {
@@ -530,6 +532,8 @@
       "google_reviews_login_no": "Skip for now",
       "google_reviews_read_note": "Based on {n} recent Google reviews",
       "google_newest": "{good} of the {n} newest Google reviews give 4 stars or more",
+      "google_all": "{share}% of all {n} Google reviews give 4 stars or more",
+      "google_few": "Google has only {n} reviews so far",
       "google_topics": "Often mentioned on Google: {topics}"
     },
     "ja": {
@@ -796,6 +800,8 @@
       "google_reviews_login_no": "今はスキップして続ける",
       "google_reviews_read_note": "最近の Google 口コミ {n} 件を参考",
       "google_newest": "最近の Google 口コミ {n} 件中 {good} 件が星4以上",
+      "google_all": "Google 口コミ全 {n} 件の {share}% が星4以上",
+      "google_few": "Google の口コミはまだ {n} 件",
       "google_topics": "Google の口コミによく出る言葉：{topics}"
     },
     "ko": {
@@ -1062,6 +1068,8 @@
       "google_reviews_login_no": "지금은 건너뛰기",
       "google_reviews_read_note": "최근 Google 리뷰 {n}개 참고",
       "google_newest": "최근 Google 리뷰 {n}개 중 {good}개가 별 4개 이상",
+      "google_all": "전체 Google 리뷰 {n}개 중 {share}%가 별 4개 이상",
+      "google_few": "Google 리뷰는 아직 {n}개",
       "google_topics": "Google 리뷰에 자주 나오는 말: {topics}"
     },
     "zh-CN": {
@@ -1328,6 +1336,8 @@
       "google_reviews_login_no": "先不用，继续推荐",
       "google_reviews_read_note": "参考最近 {n} 则 Google 评论",
       "google_newest": "最近 {n} 条 Google 评论中，{good} 条给 4 星以上",
+      "google_all": "Google 全部 {n} 条评论中，{share}% 给 4 星以上",
+      "google_few": "Google 目前只有 {n} 条评论",
       "google_topics": "Google 评论常提到：{topics}"
     }
   },

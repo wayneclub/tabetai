@@ -128,14 +128,22 @@ def _run_recommend(options):
             return None
         from functools import partial
         from tabetai.application.integration.google_facts import GoogleFacts
+        from tabetai.localization.food_topics import food_topics
         from tabetai.providers import google_places
+
+        def stars(feature):
+            """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
+            found = google_places.review_meta(feature, lang="ja")
+            topics = food_topics(found.get("topics"), options.lang or "ja")
+            return {**({"histogram": found["histogram"]} if found.get("histogram") else {}),
+                    **({"topics": topics} if topics else {})}
 
         return GoogleFacts(
             google_places.search if market == HOME else partial(google_places.search, lang="en", country=market.lower()),
             google_places.highlights,
             partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
-            union=partial(google_places.reviews_chosen, lang=options.lang or "ja"),
-            lang=options.lang or "ja",
+            union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
+            stars=stars,
         )
 
     assist = exchange if options.muse_assist else None

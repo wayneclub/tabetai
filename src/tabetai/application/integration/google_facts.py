@@ -17,16 +17,16 @@ def _union_cache_dir():
     return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
 
 
-def _union_cache_path(feature, lang):
-    digest = hashlib.sha256(f"{feature} {lang}".encode()).hexdigest()  # topic labels follow the language
-    return os.path.join(_union_cache_dir(), "google-newest", digest + ".json")
+def _union_cache_path(feature):
+    digest = hashlib.sha256(feature.encode()).hexdigest()
+    return os.path.join(_union_cache_dir(), "google-counts", digest + ".json")
 
 
-def _union_cache_get(feature, lang):
+def _union_cache_get(feature):
     if os.environ.get("TABETAI_NO_CACHE") == "1":
         return None
     try:
-        with open(_union_cache_path(feature, lang), encoding="utf-8") as handle:
+        with open(_union_cache_path(feature), encoding="utf-8") as handle:
             entry = json.load(handle)
         if time.time() - entry["saved_at"] <= UNION_CACHE_TTL:
             return entry["result"]
@@ -35,11 +35,11 @@ def _union_cache_get(feature, lang):
     return None
 
 
-def _union_cache_put(feature, lang, result):
+def _union_cache_put(feature, result):
     if os.environ.get("TABETAI_NO_CACHE") == "1":
         return
     try:
-        path = _union_cache_path(feature, lang)
+        path = _union_cache_path(feature)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump({"saved_at": time.time(), "result": result}, handle)
@@ -65,21 +65,23 @@ def _record_yield(country, union):
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None, lang="ja"):
+    def __init__(self, search, highlights, reviews=None, union=None, stars=None):
         self._search, self._highlights, self._reviews = search, highlights, reviews
-        self._union_reader, self._lang = union, lang
+        self._union_reader, self._stars_reader = union, stars
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
+        # The newest reviews take 4 s each, so they never hold up the ratings.
+        self._slow = ThreadPoolExecutor(max_workers=5, thread_name_prefix="google-newest")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
-        self._countries = {}
+        self._countries, self._stars = {}, {}
 
     def start(self, row, info):
         if row["url"] in self._places or info.get("_enrich_failed"):
             return
         self._places[row["url"]] = self._submit(self._find, row["url"], identity(row, info))
 
-    def _submit(self, *job):
+    def _submit(self, *job, pool=None):
         try:
-            return self._pool.submit(*job)
+            return (pool or self._pool).submit(*job)
         except RuntimeError:
             return None  # the search has ended
 
@@ -90,6 +92,8 @@ class GoogleFacts:
         feature = found[0]["feature"]
         self._features[url] = feature
         self._countries[url] = country_from_latlng(found[0].get("lat"), found[0].get("lng"))
+        if self._stars_reader:
+            self._stars[url] = self._submit(self._stars_reader, feature)
         # Every rating comes before the first review lines / reviews.
         reader = self._reviews or self._highlights
         self._lines[url] = self._submit(reader, feature)
@@ -112,7 +116,7 @@ class GoogleFacts:
                 if not feature:
                     ready.set_result(None)
                     return
-                inner = self._submit(self._read_union, feature, self._countries.get(url))
+                inner = self._submit(self._read_union, feature, self._countries.get(url), self._stars.get(url), pool=self._slow)
                 if inner is None:
                     ready.set_result(None)
                     return
@@ -129,16 +133,18 @@ class GoogleFacts:
 
         place_job.add_done_callback(after_place)
 
-    def _read_union(self, feature, country=None):
-        cached = _union_cache_get(feature, self._lang)
+    def _read_union(self, feature, country=None, stars=None):
+        cached = _union_cache_get(feature)
         if cached is not None:
             return cached
         found = self._union_reader(feature, country=country)
         if not isinstance(found, dict):
             return None
+        if stars:
+            wait([stars], timeout=5)  # it began earlier and takes about 0.5 s
+            found = {**found, **(self._done(stars) or {})}
         result = {
-            **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
-               if key in found},
+            **{key: found[key] for key in ("rating", "reviews", "histogram") if key in found},
             "union": found.get("union") or {},
             "aggregates": aggregate_union(found.get("items") or [], histogram=found.get("histogram")),
             "raw_reviews_stored": False,
@@ -146,7 +152,7 @@ class GoogleFacts:
         # A partial answer would hide the real one for a week.
         whole = "histogram" in result and not any(v.get("failed") for v in result["union"].get("variants") or [])
         if found.get("items") and whole:
-            _union_cache_put(feature, self._lang, result)
+            _union_cache_put(feature, result)
         _record_yield(country, result["union"])
         return result
 
@@ -167,19 +173,20 @@ class GoogleFacts:
         result = {**found, **{k: v for k, v in extra.items() if v is not None}} if isinstance(extra, dict) else (
             {**found, **({"highlights": extra} if extra else {})}
         )
-        union = self._done(self._unions.get(url))
+        stars, union = self._done(self._stars.get(url)) or {}, self._done(self._unions.get(url)) or {}
         if union:
             result["review_union"] = union
-            for key in ("histogram", "topics"):
-                if key in union and key not in result:
-                    result[key] = union[key]
+        for key in ("histogram", "topics"):
+            if value := result.get(key) or stars.get(key) or union.get(key):
+                result[key] = value
         return result
 
     def settle(self, urls, timeout):
-        """Wait for the ratings, then for the review lines, up to `timeout` seconds together."""
+        """Wait for the ratings, their distribution and the review lines, up to `timeout` seconds together."""
         begun = time.monotonic()
-        for jobs in (self._places, self._lines):
+        for jobs in (self._places, self._stars, self._lines):
             wait([job for url in urls if (job := jobs.get(url))], timeout=max(0, timeout - time.monotonic() + begun))
 
     def stop(self):
-        self._pool.shutdown(wait=False, cancel_futures=True)
+        for pool in (self._pool, self._slow):
+            pool.shutdown(wait=False, cancel_futures=True)

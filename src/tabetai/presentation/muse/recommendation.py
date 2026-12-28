@@ -124,15 +124,26 @@ def _platform_badges(r, provider_names):
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
             + "".join(out) + "</span>") if out else ""
 
-def _newest_google(args, google):
-    """What the newest Google reviews say in numbers, never a mean. The topics are Google's own, over all reviews."""
+def _google_counts(args, google):
+    """How many Google reviews are good, never a mean: of the newest ones, else of all.
+
+    The topics are Google's own count over all reviews, limited to food and drink."""
     union = google.get("review_union") or {}
-    stars = (union.get("aggregates") or {}).get("rating_sample") or {}
-    if (union.get("union") or {}).get("sample") != "newest" or (count := sum(stars.values())) < 10:
+    newest = (union.get("aggregates") or {}).get("rating_sample") or {}
+    every = google.get("histogram") or {}
+    count, total = sum(newest.values()), sum(every.values())
+    if (union.get("union") or {}).get("sample") == "newest" and count >= 10:
+        said = _t(args, "google_newest", n=count, good=newest.get("5", 0) + newest.get("4", 0))
+    elif total >= 10:
+        good = every.get("5", 0) + every.get("4", 0)
+        share = 100 if good == total else min(99, round(100 * good / total))
+        said = _t(args, "google_all", n=f"{total:,}", share=share)
+    elif total:
+        said = _t(args, "google_few", n=total)
+    else:
         return ""
-    good = stars.get("5", 0) + stars.get("4", 0)
     topics = " · ".join(f'{t["label"]} {t["count"]}' for t in (google.get("topics") or ())[:3])
-    lines = [_t(args, "google_newest", n=count, good=good), *([_t(args, "google_topics", topics=topics)] if topics else [])]
+    lines = [said, *([_t(args, "google_topics", topics=topics)] if topics else [])]
     return ('<div style="margin-top:8px;color:var(--c-muted);font-size:12px;line-height:1.5">'
             + "<br>".join(map(_esc, lines)) + "</div>")
 
@@ -243,8 +254,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         for x in (google.get("highlights") or ())
         if x.get("excerpt")
     ]
-    newest_html = _newest_google(args, google)
-    if revs or pills_html or review_summary or google_entries or newest_html:
+    counts_html = _google_counts(args, google)
+    if revs or pills_html or review_summary or google_entries or counts_html:
         # No placeholder text on a card: without an agent summary the block
         # shows pills/excerpts only; with nothing at all it is omitted.
         body = _strip_no_online(review_summary) if _online_booking_val is False else review_summary
@@ -263,7 +274,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             + f'<div class="revitem-b">{_esc(_translate_text(x["text"], _lang(args)))}</div></div>'
             for x in google_entries[:2])
         revsum_html = (f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0"><div class="revsum-t">{_t(args, "revsum")}</div>'
-            f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{newest_html}</summary>'
+            f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{counts_html}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>")
     avail_html = ""
     if _online_booking_val is False:
