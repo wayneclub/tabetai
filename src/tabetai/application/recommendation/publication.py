@@ -70,6 +70,11 @@ from .preparation import Cards
 #  card_binding,needs_jp_confirm,query}
 
 
+def _known_places(emitted):
+    """The cards with what their pages told. A list row has no position or original name to prove its other listing."""
+    return [{**row, **{key: value for key, value in identity(row, info).items() if value}} for row, info, *_ in emitted]
+
+
 def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards, render_card, write_compare):
     args = run.args
     catalog = run.catalog
@@ -295,7 +300,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     if assist:
         summary["translation"]["note"] = "Host text applied before rendering."
     if run.others and not ranks_ten and first_rank == 1:
-        listed = pool_all + regional_rows + [item[0] for item in emitted]
+        listed = pool_all + regional_rows + _known_places(emitted)
         summary.update(run.others.preview(listed, getattr(args, "skip_urls", ())))
     summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
     spath = os.path.join(args.out_dir, "recommend-summary.json")
@@ -321,6 +326,6 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         json.dump(summary, f, ensure_ascii=False, indent=2)
     if ranks_ten:
         summary["next_rows"] = combined_reply.later
-        chosen_rows = [item[0] for item in emitted] + combined_reply.later
-        summary["listed"] = pool_all + regional_rows + [r for r in chosen_rows if r.get("unrated")]
+        later = [row for row in combined_reply.later if row.get("unrated")]
+        summary["listed"] = pool_all + regional_rows + _known_places(emitted) + later
     return summary

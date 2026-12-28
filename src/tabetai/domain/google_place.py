@@ -2,9 +2,22 @@
 import base64
 import re
 import struct
+import unicodedata
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from tabetai.domain.venue import SAME_SPOT_M, _address_parts, _parts, distance_m, names, proven_by_contact, same_phone, same_place
+from tabetai.domain.venue import (
+    SAME_SPOT_M,
+    _SHARED_DESK,
+    _address_parts,
+    _parts,
+    distance_m,
+    names,
+    phone_number,
+    proven_by_contact,
+    same_phone,
+    same_place,
+    similar_name,
+)
 
 SHORTLIST_MAX = 20  # Google's limit for one shortlist link
 _ID = re.compile(r"ChIJ[\w-]{20,60}")
@@ -64,11 +77,41 @@ def _same_but_for_the_floor(row, candidate):
             and apart is not None and apart <= SAME_SPOT_M and (not all(phones) or same_phone(*phones)))
 
 
+def _same_numbered_shop(row, candidate):
+    """秀徳 3号店 and 築地伝統江戸前握り 秀徳 3号店 at one block and spot. A platform's own 050 number may differ."""
+    here, there = (_address_parts(str(x.get("address") or "")) for x in (row, candidate))
+    apart = distance_m(row.get("geo"), candidate.get("geo"))
+    numbered = any(similar_name(x, y) and _parts(x)[1] == _parts(y)[1] and re.fullmatch(r"\d+号店", _parts(x)[1])
+                   for x in names(row) for y in names(candidate))
+    phones = [phone_number(x.get("telephone")) for x in (row, candidate)]
+    agree = not all(phones) or phones[0] == phones[1] or any(phone.startswith("050") for phone in phones)
+    return (numbered and agree and all(here[1:]) and here[1:] == there[1:]
+            and not (here[0] and there[0] and here[0] != there[0]) and apart is not None and apart <= SAME_SPOT_M)
+
+
+def _same_room(row, candidate):
+    """One phone in one numbered room is one shop, whatever script each page writes its name in."""
+    rows = row, candidate
+    if any(_SHARED_DESK.search(f"{names(x)} {x.get('address')}") for x in rows):
+        return False
+    here, there = (_address_parts(str(x.get("address") or "")) for x in rows)
+    rooms = []
+    for x, parts in zip(rows, (here, there)):
+        text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(x.get("address") or "")))
+        room = re.search(r"\d\D*?([^\d\s-]{2,}\d{2,4})(?:号室?)?$", text)
+        rooms.append(room and room[1])
+    return bool(all(rooms) and rooms[0] == rooms[1] and all(here[1:]) and here[1:] == there[1:]
+                and same_phone(row.get("telephone"), candidate.get("telephone"))
+                and not phone_number(row.get("telephone")).startswith("050"))
+
+
 def match_place(row, candidates):
     """("found", [one]), ("unsure", [several]) or ("not_found", [])."""
-    rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]}} for c in candidates]
+    # "Dusit Gallery - Dusit Thani Kyoto": Google adds the hotel after a dash.
+    rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]},
+             **({"venue_alias": c["name"].split(" - ")[0]} if " - " in (c.get("name") or "") else {})} for c in candidates]
     proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)
-              or _same_but_for_the_floor(row, r)]
+              or _same_but_for_the_floor(row, r) or _same_numbered_shop(row, r) or _same_room(row, r)]
     if len(proven) > 1:
         # Sister shops share a door. Only the phone tells them apart.
         proven = [c for c in proven if same_phone(row.get("telephone"), c.get("telephone"))] or proven

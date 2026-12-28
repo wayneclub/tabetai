@@ -142,6 +142,15 @@ class OtherSourcesTest(TestCase):
         self.assertEqual([(r["provider"], r["name"]) for r in new],
                          [("a", "山田屋"), ("a", "川島"), ("b", "山田屋 御徒町店")])
 
+    def test_a_shown_card_is_not_offered_again_from_another_platform(self):
+        from tabetai.application.recommendation.publication import _known_places
+        others = sources(b=Fake([row("b", "焼き鳥 見本", NEAR), row("b", "川島", HERE)]))
+        others.arrived(1)
+        card = {"name": "燒鳥 Mihon", "url": "https://a.example/mihon", "provider": "a"}
+        self.assertEqual(len(others.preview([card])["elsewhere"]), 2)
+        known = _known_places([(card, {"venue_alias": "焼き鳥 見本", "geo": HERE}, None)])
+        self.assertEqual([r["name"] for r in others.preview(known)["elsewhere"]], ["川島"])
+
     def test_all_sources_reach_ranking_without_a_per_source_turn(self):
         busy = [row("a", f"店{i}") for i in range(12)]
         other = row("b", "炭火焼 山田屋")

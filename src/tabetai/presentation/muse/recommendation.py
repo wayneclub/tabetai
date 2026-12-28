@@ -5,6 +5,7 @@ import re
 import urllib.parse
 
 from tabetai.localization.i18n import (
+    reviews_to_show,
     food_alternative_label,
     _food_label,
     _lang,
@@ -262,17 +263,19 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if body and not getattr(args, "muse_assist", None):
             body = _translate_text(body, _lang(args))
         body = _markup_summary(body) if body else ""
+        shown = reviews_to_show([{**x, "own": True} for x in (info.get("reviews_shown") or info.get("reviews_recent") or [])[:3]
+                                 if x.get("excerpt") or x.get("title")] + google_entries[:2], _lang(args))
         _items = "".join(
             '<div class="revitem"><div class="revitem-h">'
             + (f'<span class="revitem-r">★ {_esc(x.get("rating"))}</span>' if x.get("rating") else "")
             + (f'<span class="revitem-t">{_esc(translate_title_cached(x.get("title"), _lang(args)))}</span>' if x.get("title") else "")
             + f'</div><div class="revitem-b">{_esc(_translate_text(x.get("excerpt") or "", _lang(args)))}</div></div>'
-            for x in (info.get("reviews_recent") or [])[:3] if (x.get("excerpt") or x.get("title")))
+            for x in shown if x.get("own"))
         _items += "".join(
             '<div class="revitem"><div class="revitem-h"><span class="revitem-r">'
             + (f'★ {_esc(x["rating"])}' if x.get("rating") else "") + '</span><span class="revitem-t">Google Maps</span></div>'
             + f'<div class="revitem-b">{_esc(_translate_text(x["text"], _lang(args)))}</div></div>'
-            for x in google_entries[:2])
+            for x in shown if not x.get("own"))
         revsum_html = (f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0"><div class="revsum-t">{_t(args, "revsum")}</div>'
             f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{counts_html}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>")

@@ -105,6 +105,28 @@ def _japanese_prose(text):
     return len(re.findall(r"[ぁ-ゖ]", text)) * 4 >= letters > 0
 
 
+def readable(text, lang):
+    """Whether a guest who chats in `lang` can read this review."""
+    letters = len(re.findall(r"[^\W\d_]", text or ""))
+    if not letters:
+        return True
+    if lang == "ja":
+        return _japanese_prose(text)
+    if lang == "ko":
+        return len(re.findall(r"[가-힣]", text)) * 2 >= letters
+    if lang in ("zh-TW", "zh-CN"):
+        return len(re.findall(r"[㐀-鿿]", text)) * 2 >= letters and not _japanese_prose(text)
+    return len(re.findall(r"[A-Za-zÀ-ɏ]", text)) * 2 >= letters
+
+
+def reviews_to_show(reviews, lang):
+    """The ones the guest can read, else all. Tabelog's Chinese translations of Japanese reviews help no Japanese reader."""
+    found = [x for x in reviews if readable(x.get("excerpt") or x.get("text") or x.get("title"), lang)]
+    if not found and lang == "ja":
+        return [x for x in reviews if not readable(x.get("excerpt") or x.get("text") or x.get("title"), "zh-TW")]
+    return found or list(reviews)
+
+
 def _translate_text(text, lang):
     """Translate descriptive prose (review summary, compare reason, review
     excerpt) with the same fixed dictionary. Agent-written summaries and
