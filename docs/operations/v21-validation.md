@@ -289,3 +289,88 @@ Times above cover one adapter invocation each. In the original plain runs Yelp
 matched 2/5 NYC and 5/5 LA cards. Resy reported 5/5 unverified in each city.
 Unverified does not establish an outage or lack of inventory. No automatic
 routing changes or booking claims follow from these checks.
+
+## Expanded discovery pilot after 8a583d8
+
+This supersedes the routing counts above. No deployment, booking or production
+pool access. Same CLI protocol as R7 with --paired on all three scenarios.
+Use the twelve city arguments in table order. The first sweep used the new list
+adapters. After integrating upstream OpenTable changes, we repeated US plain
+and sushi and Taiwan plain. All photo runs below use the merged build with
+300 px Tripadvisor thumbnails. One observation per cell. Test suite activity
+overlapped some calls. Discovery is measured inside the plain run, all other
+times include CLI startup. No controlled speedup or city percentile claim.
+
+Coverage columns show current / usable / nonempty / planned at ranking freeze.
+Source counts and primary genre counts refer to the five plain cards.
+Photo KB includes five generated HTML cards plus comparison. Pics counts just
+the five cards. A missing or late source can still supply a later card detail.
+
+|City|Discovery s|Plain s|Sushi s|Photo s|Coverage plain|Coverage sushi|Coverage photo|Genres|Sources|Pics|Photo KB|
+|---|---:|---:|---:|---:|---|---|---|---:|---|---:|---:|
+|Tokyo|1.248|4.206|4.033|4.476|5/5/5/6|5/6/6/6|5/5/5/6|5|tabelog2 tripadvisor2 ikyu1|5|1239|
+|Osaka|1.680|4.188|3.960|3.614|5/5/5/6|5/6/6/6|5/5/5/6|5|ikyu2 tabelog1 tripadvisor1 tablecheck1|5|687|
+|New York|2.305|7.202|5.052|6.796|4/4/4/4|4/4/4/4|4/4/4/4|5|resy1 opentable2 tripadvisor1 google_maps1|5|657|
+|Los Angeles|2.184|7.685|3.778|6.687|4/4/4/4|4/4/4/4|4/4/4/4|5|resy2 opentable2 tripadvisor1|5|486|
+|Taipei|1.196|1.863|2.871|2.635|4/4/4/4|4/4/4/4|4/4/4/4|5|tripadvisor2 inline2 ifoodie1|5|772|
+|Seoul|0.785|2.096|1.785|2.218|2/2/2/2|2/2/2/2|2/2/2/2|5|tripadvisor3 google_maps2|5|725|
+|London|0.871|2.048|1.998|2.294|2/2/2/2|2/2/2/2|2/2/2/2|5|tripadvisor3 google_maps2|5|548|
+|Sydney|0.788|2.121|1.887|2.272|2/2/2/2|2/2/2/2|2/2/2/2|5|tripadvisor3 google_maps2|5|1243|
+|Paris|0.890|2.328|2.075|2.348|2/2/2/2|2/2/2/2|2/2/2/2|3|tripadvisor3 google_maps2|5|663|
+|Hong Kong|0.889|2.343|2.016|2.108|2/2/2/2|2/2/2/2|2/2/2/2|5|google_maps2 tripadvisor3|5|554|
+|Singapore|0.886|2.657|2.118|1.829|2/2/2/2|2/2/2/2|2/2/2/2|5|tripadvisor3 google_maps2|5|479|
+|Bangkok|0.964|2.188|2.131|2.214|2/2/2/2|2/2/2/2|2/2/2/2|4|tripadvisor3 google_maps2|5|637|
+
+- Plain median 2.335 s, mean 4.75 first genre labels and 2.58 card sources.
+  - Tokyo omakase no_cuisine
+  - Osaka omakase no_cuisine
+- Sushi median 2.124 s, mean 2.58 first genre labels and 2.67 card sources.
+  - Tokyo hotpepper partial
+  - Osaka hotpepper partial
+- Photo median 2.321 s, mean 4.75 first genre labels and 2.58 card sources.
+  - Tokyo omakase no_cuisine
+  - Osaka omakase no_cuisine
+- Plain median discovery 0.927 s. Photo cards embedded 60/60 images, median output 660 KB.
+
+Genre counts measure labels, not blinded relevance or branch identity. A single
+requested cuisine naturally narrows label variety. During development the LA
+photo run missed Resy and Taipei missed iFoodie at the deadline. The earlier
+photo run was interrupted in two cities during a merge. All twelve were rerun.
+The 640-square Tripadvisor rendition returned HTTP 400. The same asset returned
+JPEG at 300 square. Never extrapolate these samples to mobile wire usage.
+
+### Provider findings and boundaries
+
+- Resy venue search returned ten hits for both broad and sushi queries in each US
+  pilot before locality filtering. Reject neighboring cities, malformed canonical
+  links and duplicates. City collections instead contain editorial metadata.
+  The adapter now handles array and object collection envelopes separately.
+- Yelp suggestions returned zero business cards for each of restaurants, pizza
+  and sushi in both cities. The public web list returned 403. Keep authorized
+  named matches and card enrichment separate from discovery. No further web
+  listing attempts or access workarounds. This does not test a licensed API.
+- iFoodie adds independent Taiwan listings. Tripadvisor uses scoped areas across
+  ten pilot markets. Osaka here means Umeda with address evidence. No automatic
+  expansion to other districts, retention, booking or seat comparison.
+- The local D1 test imports the configured market routes. Each source starts
+  denied. Only synthetic grants and synthetic listing IDs are used to verify
+  overlap, isolation and refresh. Real retention grants and live host latency
+  remain unverified. Keep the R8 release hold.
+
+### Interpretation and replay
+
+- Plain and photo each returned 36 nonempty city/provider pairs out of 38 planned.
+  Both Japanese broad queries lacked a cuisine for OMAKASE. Sushi returned 38/38
+  nonempty, of which 36 were current and two partial. Never add Yelp counterpart
+  reads to this total. Counts are scoped to the trials, not a share of local inventory.
+- All 36 shadow comparisons preserved the first URL and the same five URLs under
+  bounded ranking. No aggregate change in first genre count. Keep shipped ranking.
+- New York spent 2.305 s discovering, 2.191 s ranking and enriching and 2.392 s in
+  the photos/availability stage. Los Angeles spent 2.184, 1.945 and 3.248 s.
+  A faster pool alone cannot address the time spent after discovery.
+- In a staged Muse bundle outside the checkout, search --provider resy --market US
+  --area "New York" --keyword sushi --limit 5 returned five named, rated venue URLs.
+  This verifies the bundled CLI, not the actual Muse conversation.
+- The final local emulator run passed all ten route plans. The separate seven-source
+  synthetic warm benchmark measured P50 4.02 ms and P95 6.11 ms across 100 reads.
+  These numbers exclude provider time. Earlier runs under load were slower.

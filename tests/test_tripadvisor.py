@@ -70,7 +70,7 @@ class TripadvisorHelpersTest(unittest.TestCase):
         self.assertEqual([row["name"] for row in ranked], ["High", "Low"])
         self.assertEqual(
             tripadvisor.photo_url("https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w={width}&h={height}"),
-            "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=640&h=640",
+            "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=300&h=300",
         )
 
 

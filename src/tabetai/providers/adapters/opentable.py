@@ -770,7 +770,9 @@ class OpenTableCatalog(VenueCatalog):
             rows = self._listings(query, center)
             if rows is None:
                 raise OSError("OpenTable listing unavailable")
-            return [dict(r, neighborhood=r.get("area"), price_band=r.get("price_text"))
+            return [dict(r, neighborhood=r.get("area"), price_band=r.get("price_text"),
+                         area_genre=r.get("area_genre") or " / ".join(filter(None, (
+                             r.get("area") or query.area, r.get("cuisine")))))
                     for r in rows[:query.limit]]
         wide = replace(query, limit=20, min_rating=None, sort=None)
         with ThreadPoolExecutor(max_workers=2) as pool:
