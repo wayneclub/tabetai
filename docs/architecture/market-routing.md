@@ -14,14 +14,13 @@ station can be typed. A user's language, location and login country say nothing 
 
 In the US, `partners` complete a card: each finds its own page of one place that Google listed (`counterpart`), and the page
 counts only when name and position, phone or street agree (`same_listing`). OpenTable adds its rating, price band, photos and
-menu link. Yelp adds its link, and a rating only for a business whose id is already in the local pool, because its search gives
-no id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
+menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
 which leads straight to the page. An OpenTable address with a name instead of a number meets a bot check, so that place is
 searched by name. What guests on Google paid and photographed fills
 only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Partners never change the ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
-that works. Yelp can be named in any country: it finds some shops by name, without ratings, so it is not a default.
+that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
 OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an

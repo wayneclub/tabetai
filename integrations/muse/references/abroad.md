@@ -22,4 +22,4 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - Resy: give its link on the card. The program does not book there.
 - `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable, without ratings. Use it only
   when the user names OpenTable.
-- `search --provider yelp --name` finds some shops by name, without ratings. Use it only when the user names Yelp.
+- `search --provider yelp --name` finds some shops by name. Use it only when the user names Yelp.
