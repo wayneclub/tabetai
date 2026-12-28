@@ -147,6 +147,7 @@ def discover(run: Run):
     buffered_reviews = 80 if reviews_floor is None else reviews_floor
     ayce_mode = getattr(args, "ayce", None) or "any"
     primary_name = getattr(args, "provider", None) or "tabelog"
+    market = getattr(args, "market", None) or "JP"
     discovery_query = plan.discovery_query(args, catalog)
 
     def cuisine_match(row):
@@ -223,8 +224,9 @@ def discover(run: Run):
     if args.area and not chosen:
         # Few such places are rated high enough to be on the first pages.
         diet_searches = [(diet, background.submit(catalog.search, SearchQuery(
-            area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale)))
-            for diet in _pref_list(args) for word in DIET_SEARCHES.get(diet, ())]
+            area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale, market=market)))
+            for diet in _pref_list(args) if diet in DIET_SEARCHES
+            for word in (DIET_SEARCHES[diet] if market == "JP" else (f"{diet} {args.genre or 'restaurant'}",))]
 
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog,
@@ -310,8 +312,9 @@ def discover(run: Run):
             extra = catalog.search(
                 SearchQuery(
                     area=args.area,
-                    keyword="食べ放題",
+                    keyword="食べ放題" if market == "JP" else f"all you can eat {args.genre or ''}".strip(),
                     genre=args.genre,
+                    market=market,
                     pages=search_pages,
                     limit=20 * search_pages,
                     locale=args.locale,
@@ -374,6 +377,8 @@ def discover(run: Run):
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
     if rating_floor is None and reviews_floor is None:
         pool += [r for r in pool_all if r.get("diet_listed") and r not in pool]
+    if others and primary_name != "tabelog":
+        reputation(pool_all, primary_name, others.scales)  # the plain score reads a rating as Tabelog's
     ctx = _score_ctx(pool_all, meal)
     compared = []  # every place that competed, for as long as this choice lasts
     lists_at_choice = {}  # a list that came after the choice reads "ok" later on, so it is noted here

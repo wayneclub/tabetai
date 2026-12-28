@@ -28,11 +28,12 @@ def _handoff(argv):
         from pathlib import Path
         from tabetai.application.host.host_exchange import detach, detached_command
         from tabetai.providers.geography.tabelog_areas import require_one_place
-        from tabetai.providers.markets import require_market
+        from tabetai.providers.markets import HOME, choose
         from tabetai.application.search.dish import require_cuisine, settle
         # A background run could not report these.
-        require_market(_value(argv, "--area"), _market(argv))
-        require_one_place(_value(argv, "--area"))
+        market, _ = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"))
+        if market == HOME:
+            require_one_place(_value(argv, "--area"))
         require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
         if directory == "auto":
             def start():
@@ -71,17 +72,21 @@ def _handoff(argv):
         if not area:
             raise ValueError("prewarm requires --area")
         from tabetai.providers.geography.tabelog_areas import require_one_place
-        from tabetai.providers.markets import require_market
-        require_market(area, _market(argv))
-        require_one_place(area)
+        from tabetai.providers.markets import HOME, market_of
+        market = market_of(area, _market(argv))
+        if market == HOME:
+            require_one_place(area)
         from tabetai.application.search.dish import settle
         genre, dish = settle(_value(argv, "--genre"), _value(argv, "--dish"))
-        return lambda: prewarm(area, genre, _value(argv, "--keyword"), _value(argv, "--locale") or "tw", dish)
+        abroad = {} if market == HOME else {"market": market}
+        return lambda: prewarm(area, genre, _value(argv, "--keyword"), _value(argv, "--locale") or "tw", dish, **abroad)
     return None
 
 
-def prewarm(area, genre=None, keyword=None, locale="tw", dish=()):
+def prewarm(area, genre=None, keyword=None, locale="tw", dish=(), market="JP"):
     """Cache the lists `recommend` reads."""
+    if market != "JP":
+        return {"prewarmed": False, "reason": "one fast list there; run `recommend` directly"}
     import time
     from tabetai.application.search.regional import prewarm_lists
     from tabetai.ports.catalog import SearchQuery
@@ -95,15 +100,18 @@ def prewarm(area, genre=None, keyword=None, locale="tw", dish=()):
 def warm(argv):
     """Open the connections this command will need. Handshakes overlap loading the application.
 
-    False for a place outside the active markets: the command will answer without a request."""
+    Returns the country of the request, or None when it will be answered without one."""
+    from tabetai.providers.markets import HOME, choose
+    market, main = HOME, None
     if argv[0] in ("search", "recommend", "prewarm"):
-        from tabetai.providers.markets import require_market
         try:
-            require_market(_value(argv, "--area"), _market(argv), command=argv[0], provider=_value(argv, "--provider"))
+            market, main = choose(_value(argv, "--area"), _market(argv), provider=_value(argv, "--provider"))
         except ValueError:
-            return False
+            return None
+        if argv[0] == "prewarm" and market != HOME:
+            return market
     beside = _value(argv, "--also") if argv[0] == "recommend" else None
-    provider = _value(argv, "--provider")
+    provider = _value(argv, "--provider") or main
     url = _value(argv, "--url") if not provider else None
     if url and not provider:
         from urllib.parse import urlsplit
@@ -119,8 +127,8 @@ def warm(argv):
         warm_provider(provider)
     if beside:
         from tabetai.providers.transport.keepalive import warm_sellers
-        warm_sellers(provider)
-    return True
+        warm_sellers(provider, market=market)
+    return market
 
 
 def main():

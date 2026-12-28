@@ -12,7 +12,7 @@ Tabetai proves the restaurant and names the seat state.
 
 ## Check the seat
 
-1. Look up the restaurant once by its original Japanese name and city (`Tokyo`, not the ward). Nothing found: try one other
+1. Look up the restaurant once by its original name and city (`Tokyo`, not the ward; `New York`). Nothing found: try one other
    spelling, then stop.
 2. Send the records to `opentable-match --url <picked-url> --people <n>` on stdin. `--help` lists the fields.
    Leave out what the connector did not give.

@@ -40,16 +40,26 @@ def parse_args(argv=None):
             "--people over 100 is not an online-booking party size; "
             "confirm the number (large groups usually need a banquet/phone booking)"
         )
-    # Dates/times are Japan time (Asia/Tokyo), never the user's local zone:
+    # Dates/times are the time at the restaurant, never the user's local zone:
     # a "tomorrow" computed in a US/EU timezone can already be today in Japan.
     from datetime import date as _date
     from datetime import datetime as _dt
     from zoneinfo import ZoneInfo as _ZI
+    from tabetai.domain.destination import time_zone
+    from tabetai.providers.markets import HOME, market_of
 
-    _now_jp = _dt.now(_ZI("Asia/Tokyo"))
+    _market = market_of(getattr(args, "area", None), getattr(args, "market", None))
+    _zone = time_zone(getattr(args, "area", None), _market)
+    _there = "in Japan" if _market == HOME else "there"
+    # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
+    _now_jp = _dt.now(_ZI(_zone or "Etc/GMT+12"))
+    if _market != HOME and (getattr(args, "budget", None) or getattr(args, "max_lunch_budget", None)):
+        _bad("budgets are in yen, and no prices are known outside Japan; leave the budget out and say so")
     if getattr(args, "now", False):
         if args.date or args.time:
             _bad("use --now or --date and --time, not both")
+        if not _zone:
+            _bad("--now needs a city whose local time is known; give --date and --time")
         from tabetai.domain.food_hours import next_visit
         args.date, args.time = next_visit(_now_jp)
     _parsed = {}
@@ -64,8 +74,8 @@ def parse_args(argv=None):
                 _bad(f"--{_f.replace('_', '-')} {_v} is not a real calendar date")
             if _parsed[_f] < _now_jp.date():
                 _bad(
-                    f"--{_f.replace('_', '-')} {_v} is in the past in Japan time "
-                    f"(today in Japan is {_now_jp.date().isoformat()}); confirm the date"
+                    f"--{_f.replace('_', '-')} {_v} is in the past {_there} "
+                    f"(today {_there} is {_now_jp.date().isoformat()}); confirm the date"
                 )
     for _f, _tf in (("date", "time"), ("vacancy_date", "vacancy_time")):
         _v = getattr(args, _tf, None)
@@ -75,8 +85,8 @@ def parse_args(argv=None):
             _hh, _mm = map(int, _v.split(":"))
             if (_hh, _mm) <= (_now_jp.hour, _now_jp.minute):
                 _bad(
-                    f"--{_tf.replace('_', '-')} {_v} today has already passed in Japan time "
-                    f"(now {_now_jp:%H:%M} JST); confirm the date/time"
+                    f"--{_tf.replace('_', '-')} {_v} today has already passed {_there} "
+                    f"(now {_now_jp:%H:%M}); confirm the date/time"
                 )
     if args.cmd == "recommend":
         args.people_assumed = args.people is None
@@ -130,9 +140,9 @@ def add_lookup(sub):
     s.add_argument("--sort", help="provider sort preference (e.g. rating, low_price, distance)")
     s.add_argument(
         "--provider",
-        default="tabelog",
+        default=None,
         choices=registry.names("search"),
-        help="catalog provider (default: tabelog)",
+        help="catalog provider (default: the main one of the area's country)",
     )
     s.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
     snapshot = s.add_mutually_exclusive_group()
@@ -179,9 +189,9 @@ def add_recommendation(sub):
     )
     rc.add_argument(
         "--provider",
-        default="tabelog",
+        default=None,
         choices=registry.names("recommend"),
-        help="catalog provider (default: tabelog)",
+        help="catalog provider (default: the main one of the area's country)",
     )
     rc.add_argument("--area", help="area, e.g. Ginza (aliases in several languages)")
     rc.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")

@@ -129,8 +129,9 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "smoking": smoking_status(info, r),
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),
-                "recommended_dishes": recommended_dishes([_texts]),
-                "dish_signals": (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
+                # Its rules read Japanese. In a translated review they take any words for a dish.
+                "recommended_dishes": [] if primary_name == "google_maps" else recommended_dishes([_texts]),
+                "dish_signals": [] if primary_name == "google_maps" else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
                 "facilities": facility_signals(info),
                 "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
                                   or budget_midpoint(r.get("budget_lunch")) or price),

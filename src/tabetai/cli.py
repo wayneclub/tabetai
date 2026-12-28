@@ -11,7 +11,7 @@ from tabetai.commands.recommendation import run_recommendation
 from tabetai.providers import registry
 from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
-from tabetai.providers.markets import require_market
+from tabetai.providers.markets import HOME, choose
 from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
@@ -51,10 +51,11 @@ def main(argv=None):
                         "possible": [], "sources": {hit["provider"]: "snapshot"}, "identity_only": True}
         from tabetai.application.search.by_name import find
         from tabetai.providers.geography.tabelog_areas import area_path
-        catalogs, states = registry.beside(registry.DEFAULT, market=options.market, task="name")
-        catalogs = {registry.DEFAULT: registry.resolve(registry.DEFAULT).catalog(), **catalogs}
+        main = options.provider
+        catalogs, states = registry.beside(main, market=options.market, task="name")
+        catalogs = {main: registry.resolve(main).catalog(), **catalogs}
         path = area_path(options.area) or ""
-        return find(options.name, options.area, catalogs, states=states, locale=options.locale,
+        return find(options.name, options.area, catalogs, states=states, locale=options.locale, market=options.market,
                     wider=path.split("/")[0] if "/" in path else None)
 
     def _search(options):
@@ -169,7 +170,7 @@ def main(argv=None):
 
     def _prewarm(options):
         from tabetai.entry import prewarm
-        return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish)
+        return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(options):
         if getattr(options, "also", None) == "all":
@@ -269,9 +270,12 @@ def main(argv=None):
     }[args.cmd]
     try:
         if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
-            args.market = require_market(args.area, getattr(args, "market", None), command=args.cmd,
+            args.market, chosen = choose(args.area, getattr(args, "market", None), command=args.cmd,
                                          provider=getattr(args, "provider", None))
-            require_one_place(args.area)
+            if args.cmd in ("recommend", "search"):
+                args.provider = chosen
+            if args.market == HOME:
+                require_one_place(args.area)
         compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)
         print(json.dumps(fn(args), ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))

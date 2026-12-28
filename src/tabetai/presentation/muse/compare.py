@@ -8,7 +8,7 @@ from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus, price_label
-from tabetai.presentation.muse.ratings import missing_text, rating_cell, rating_list, ratings
+from tabetai.presentation.muse.ratings import home, missing_text, rating_cell, rating_list, ratings
 
 
 # ---------- compare (one polished card for all five) ----------
@@ -403,8 +403,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
             f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div></div>'
-            f'{stats}{rating_list(args, rated, r.get("no_rating_yet"))}'
-            + ("" if rated else f'<div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--c-muted)">{_esc(missing_text(args, r.get("no_rating_yet")))}</div>')
+            f'{stats}{rating_list(args, rated, r.get("no_rating_yet"), main=home(r))}'
+            + ("" if rated else f'<div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--c-muted)">{_esc(missing_text(args, r.get("no_rating_yet"), home(r)))}</div>')
             + (f'<div style="margin-top:6px">{tags}</div>' if tags else "")
             + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')

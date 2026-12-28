@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.domain.booking_steps import to_confirm
+from tabetai.domain.google_place import linked_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.markets import route
 from tabetai.providers.profiles import PROFILES, Profile
@@ -171,7 +172,7 @@ def beside(name, *, market="JP", task="discover"):
     allowed = route(market, task).direct
     catalogs, states = {}, {}
     for other in _PROVIDERS.values():
-        if other.name == name:
+        if other.name == name or (other.profile.markets is not None and market not in other.profile.markets):
             continue
         if other.name not in allowed or not other.profile.joins:
             states[other.name] = "not_connected"
@@ -200,4 +201,4 @@ def owner(url):
 
 def resolve(name=None, url=None):
     """The named provider, else the one that owns the URL, else the default."""
-    return _PROVIDERS[name or owner(url) or DEFAULT]
+    return _PROVIDERS[name or owner(url) or ("google_maps" if linked_place(url) else DEFAULT)]

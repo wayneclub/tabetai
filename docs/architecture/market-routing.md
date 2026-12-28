@@ -2,23 +2,23 @@
 
 ## What ships today
 
-Japan is the only active destination. The CLI still validates Japan dates and
-yen budgets. A US plan is available to offline tests via
-`route("US", task, preview=True)` only. `require_market` reads the country from
-`--market` or from the place name (`domain/destination.py`) and stops an
-unsupported destination before any connection opens, with the reason
-`unsupported_destination`. An unknown name counts as Japan, because any
-Japanese station can be typed. A user's language, location and login country
-are independent of the restaurant's destination.
+The country of the restaurant decides which platforms are asked. `choose` in `providers/markets.py` reads it from
+`--market` or from the place name (`domain/destination.py`). An unknown name counts as Japan, because any Japanese
+station can be typed. A user's language, location and login country say nothing about it.
 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US pilot | OpenTable via host proposed first | Host availability for verified listings | Host handoff subject to confirmation |
-| Other markets | Disabled until individually evaluated | Disabled | Disabled |
+| US | Google Maps. A named lookup asks OpenTable too | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| Any other | Google Maps | None | The restaurant's own page or phone |
 
-The US preference is a hypothesis to test by city. Do not apply it to every
-English-speaking market. See the [Japan OpenTable assessment](../integrations/opentable.md).
+A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
+that works. Yelp can be named in any country: it finds some shops by name, without ratings, so it is not a default.
+OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
+
+Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an
+unknown city never has a valid date refused. Budgets are in yen, so they are refused outside Japan.
+Google's rating is judged by its own scale (`rating_scale` in its profile), never by Tabelog's.
 
 ## Ownership
 
@@ -29,9 +29,8 @@ English-speaking market. See the [Japan OpenTable assessment](../integrations/op
 - Profiles describe adapter capabilities. The registry intersects eligibility
   with implemented operations, refusal state and cooldowns. Preconnection
   uses the discovery policy. A user-supplied URL identifies an adapter, never
-  grants permission to submit. An explicit provider cannot enable a new market.
-  One profiled as `worldwide` (Yelp, Google Maps) can be searched there by its own name with
-  `search --provider`, never through `recommend`.
+  grants permission to submit. `Profile.markets` holds the countries a platform
+  serves, `None` for every one.
 - The host owns connector availability and consent. A disconnected host source
   means unavailable coverage. A directory entry cannot prove live inventory.
 - Keep identity, discovery, availability, and transactions separate. Feed
@@ -39,7 +38,7 @@ English-speaking market. See the [Japan OpenTable assessment](../integrations/op
   Match provider listing IDs within market and provider. Preserve conflicting
   branches as candidates. Never transfer a booking across providers.
 
-## Before activating a second market
+## Still open outside Japan
 
 1. Thread an explicit destination through CLI, host handoff, warmup and follow-up
    commands. Resolve city and subdivision before interpreting local dates.

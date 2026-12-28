@@ -54,6 +54,25 @@ class CardRatingsTest(TestCase):
                 self.assertNotIn(name, closed)
             self.assertTrue(opened.startswith(" Tabelog ★ 3.7 (230) 一休.com ★ 4.5 (30) Google ★ 4.4 (812)"), opened)
 
+    def test_a_place_abroad_shows_googles_rating_and_never_names_tabelog(self):
+        abroad = {"provider": "google_maps", "rating": 4.8, "reviews": 868}
+        for row in (abroad, {**abroad, "google": {**GOOGLE, "rating": 4.8, "reviews": 868}}):
+            for card in self.cards(row):
+                self.assertIn("Google ★4.80", card)
+                self.assertNotIn("Tabelog", card)
+                self.assertNotIn("Ratings by platform", card)
+        for card in self.cards({**abroad, "rating": None, "reviews": None}):
+            self.assertIn("No rating yet", card)
+            self.assertNotIn("Tabelog", card)
+
+    def test_a_translated_review_abroad_names_no_dish(self):
+        page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "招牌叉燒很好吃"}]}
+        row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "rating": 4.8, "reviews": 868}
+        def card(provider):
+            return words(_render_card(1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
+        self.assertIn("mention", card("tabelog").lower())
+        self.assertNotIn("mention", card("google_maps").lower())
+
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):
             self.assertIn("Rating ★3.70", card)

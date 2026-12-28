@@ -1,4 +1,4 @@
-"""Destination-specific routing checks."""
+"""Which platforms serve which country."""
 from unittest import TestCase
 
 from tabetai.providers import registry
@@ -6,14 +6,29 @@ from tabetai.providers.markets import route
 
 
 class Markets(TestCase):
-    def test_host_roles_are_scoped(self):
+    def test_japan_keeps_its_platforms(self):
         for task in ("name", "discover", "compare"):
-            self.assertNotIn("opentable", route("JP", task).direct + route("JP", task).host)
-            self.assertEqual(route("US", task, preview=True).host, ("opentable",))
-            self.assertFalse(route("US", task, preview=True).direct)
+            self.assertEqual(route("JP", task).direct, ("tabelog", "tablecheck", "ikyu", "hotpepper", "omakase"))
+            self.assertEqual(route("JP", task).host, ())
         self.assertEqual(route("JP", "after_pick").host, ("opentable",))
-        for market in ("US", "ZZ"):
-            with self.assertRaises(ValueError):
-                registry.beside("tabelog", market=market)
-            with self.assertRaises(ValueError):
-                registry.booking_sources(market=market)
+
+    def test_google_finds_places_everywhere_else_and_opentable_joins_after_a_pick_in_the_us(self):
+        for market in ("US", "KR", "BR"):
+            self.assertEqual(route(market, "discover").direct, ("google_maps",))
+            self.assertEqual(route(market, "compare").direct, ())
+        self.assertEqual(route("US", "after_pick").host, ("opentable",))
+        self.assertEqual(route("KR", "after_pick").host, ())
+        self.assertEqual(route("US", "name").direct, ("google_maps", "opentable"))
+        self.assertEqual(route("KR", "name").direct, ("google_maps",))
+        with self.assertRaises(ValueError):
+            route("US", "unknown")
+
+    def test_a_japanese_platform_is_never_asked_abroad(self):
+        catalogs, states = registry.beside("google_maps", market="US")
+        self.assertEqual(catalogs, {})
+        self.assertFalse({"tabelog", "tablecheck", "ikyu", "hotpepper", "omakase"} & states.keys())
+        self.assertEqual(registry.booking_sources(market="US"), {})
+
+    def test_a_name_in_the_us_is_asked_on_opentable_too_and_in_japan_it_is_not(self):
+        self.assertEqual(set(registry.beside("google_maps", market="US", task="name")[0]), {"opentable"})
+        self.assertNotIn("opentable", registry.beside("tabelog", market="JP", task="name")[0])

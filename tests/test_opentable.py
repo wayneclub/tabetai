@@ -137,6 +137,75 @@ class OpenTableTest(TestCase):
         self.assertEqual(gal["count"], 1)
         self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
+    def test_photo_gallery_menu_and_food_pure_http(self):
+        payload = {
+            "data": {
+                "restaurant": {
+                    "photos": {
+                        "galleryV3": {
+                            "photos": [
+                                {
+                                    "pid": 9001,
+                                    "url": "//resizer.otstatic.com/v3/photos/9001-1",
+                                    "category": "menu",
+                                    "source": "Diner",
+                                    "width": 3072,
+                                    "height": 4096,
+                                    "timestamp": "2026-01-01T00:00:00Z",
+                                    "title": None,
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            return json.dumps(payload).encode("utf-8")
+
+        catalog = opentable.OpenTableCatalog(opener=opener)
+        res = catalog.photo_gallery("https://www.opentable.com/restaurant/profile/10918", categories=["menu"], locale="en")
+        self.assertEqual(len(res["photos"]), 1)
+        self.assertEqual(res["photos"][0]["url"], "https://resizer.otstatic.com/v3/photos/9001-1")
+        self.assertEqual(res["photos"][0]["category"], "menu")
+        sent = json.loads(calls[0].data.decode("utf-8"))
+        self.assertEqual(sent["operationName"], "photoGallery")
+        self.assertEqual(sent["variables"]["categories"], ["menu"])
+
+        gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/10918"}, categories=("menu",), locale="en")
+        self.assertEqual(gal["count"], 1)
+        self.assertEqual(gal["items"][0]["category"], "menu")
+
+    def test_parse_profile_html_and_gallery_fallback(self):
+        html = (
+            '<script type="application/ld+json">'
+            '{"@type":"Restaurant","name":"Sample Steak","servesCuisine":"Steakhouse",'
+            '"priceRange":"$$$$","telephone":"212-555-0100",'
+            '"aggregateRating":{"ratingValue":4.8,"reviewCount":500},'
+            '"hasMenu":{"url":"https://example.com/menu","hasMenuSection":[{"name":"Dinner"}]},'
+            '"image":["https://resizer.otstatic.com/v4/photos/100-1.jpg"]}'
+            '</script>'
+            '<img src="https://resizer.otstatic.com/v4/photos/101-1?width=640" />'
+        )
+        parsed = opentable.parse_profile_html(html)
+        self.assertEqual(parsed["name"], "Sample Steak")
+        self.assertEqual(parsed["rating"], 4.8)
+        self.assertEqual(parsed["menu_url"], "https://example.com/menu")
+        self.assertEqual(parsed["menus"], ["Dinner"])
+        self.assertEqual(len(parsed["photos"]), 2)
+
+        empty_reviews = {"data": {"restaurant": {"reviewSearchResults": {"totalCount": 0, "totalPages": 0, "page": 1, "reviews": []}}}}
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = (200, html)
+        catalog = opentable.OpenTableCatalog(opener=lambda req, timeout: json.dumps(empty_reviews).encode("utf-8"))
+        with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
+            gal = catalog.gallery({"url": "https://www.opentable.com/restaurant/profile/53258"}, locale="en")
+        self.assertEqual(gal["count"], 2)
+        self.assertEqual(gal["menu_url"], "https://example.com/menu")
+
     def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(AUTOCOMPLETE_PAYLOAD)
@@ -155,10 +224,45 @@ class OpenTableTest(TestCase):
 
     def test_an_unknown_area_is_an_error_and_not_tokyo(self):
         with patch.object(opentable.browser_http, "get_session") as session:
-            for area in ("New York", "Nowhere", None):
+            for area in ("Nowhere", None):
                 with self.assertRaisesRegex(ValueError, "no position"):
                     opentable.create_catalog().search(SearchQuery(area=area, keyword="sushi"))
         session.assert_not_called()
+
+    def test_a_us_search_stays_near_the_city_and_links_the_us_site(self):
+        def place(rid, lat, lng):
+            return {"id": rid, "type": "Restaurant", "name": f"Sample {rid}", "latitude": lat, "longitude": lng}
+        answer = {"data": {"autocomplete": {"autocompleteResults": [place("1001", 40.71, -74.0), place("1002", 34.05, -118.24)]}}}
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = 200, json.dumps(answer)
+        with (patch.object(opentable.browser_http, "get_session", return_value=fake_session),
+              patch.object(opentable, "_area_center", return_value={"lat": 40.73, "lng": -73.98})):
+            rows = opentable.create_catalog().search(SearchQuery(area="New York", keyword="sushi", market="US"))
+        self.assertEqual([row["url"] for row in rows], ["https://www.opentable.com/restaurant/profile/1001"])
+        self.assertIn("https://www.opentable.com/", fake_session.fetch_text.call_args.args[1])
+
+    def test_a_city_abroad_is_placed_by_google(self):
+        def locate(area, **asked):
+            self.assertEqual((area, asked), ("Chicago", {"lang": "en", "country": "us"}))
+            return [{"lat": 41.88, "lng": -87.63, "name": "Chicago"}]
+        self.assertEqual(opentable._area_center("Chicago", "US", locate), {"lat": 41.88, "lng": -87.63})
+        with self.assertRaisesRegex(ValueError, "no position"):
+            opentable._area_center("Nowhere", "US", lambda *_, **__: [])
+
+    def test_a_us_page_keeps_its_site_when_seats_are_asked(self):
+        with patch.object(opentable.OpenTableCatalog, "availability_slots", return_value=[]):
+            checked = opentable.booking_check(Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19"))
+        self.assertEqual(checked["booking_url"], "https://www.opentable.com/restaurant/profile/4528")
+        self.assertEqual(checked["availability_status"], "connector_recommended")
+
+    def test_refused_seats_leave_the_search_open(self):
+        def ask(status):
+            args = Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19")
+            with patch.object(opentable.OpenTableCatalog, "availability_slots", side_effect=opentable.status_error("", status, "no", None)):
+                return opentable.booking_check(args)
+        self.assertEqual(ask(403)["availability_status"], "connector_recommended")
+        with self.assertRaises(OSError):
+            ask(429)
 
     def test_booking_check_parses_availability_slots(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)

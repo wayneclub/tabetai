@@ -327,6 +327,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     pending, _ = collect_pending(visible_items(eligible), lang)
     indexes = {entry["source"]: str(i) for i, entry in enumerate(pending, 1)}
     response, wanted = {}, needs(args) if load else {}
+    offered = set()  # places whose reviews the host was given
     dish = getattr(args, "dish", None)
 
     def ask(batch):
@@ -390,6 +391,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             hint += TASK_FACTS
         if any("google" in candidate for candidate in batch["candidates"]):
             hint += TASK_GOOGLE
+        offered.update(str(c["id"]) for c in batch["candidates"] if c.get("reviews_sample"))
         exchange.publish("decision", {"task": task + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},
@@ -491,6 +493,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                     result[field][key] = values[source_key]
                 elif field == "translations":
                     result[field][key] = entry[1]
+                elif source_key not in offered:
+                    missing[field][key] = entry  # its reviews came after the question
                 else:
                     raise ValueError("Unexpected or missing selected " + field)
             if not dropped and set(values) - known:

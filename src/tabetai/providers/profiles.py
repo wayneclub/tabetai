@@ -17,7 +17,7 @@ class Profile:
     compares: bool = True  # asked for seats beside the others. False: its seats come from the host
     booking_module: str | None = None
     snapshots: bool = False
-    worldwide: bool = False  # may be searched by its name outside the active markets
+    markets: tuple[str, ...] | None = ("JP",)  # countries whose restaurants it lists. None: every one
     own_limits: bool = False
     rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
     connects: tuple[str, ...] = ()  # hosts of its list and pages, opened early for a combined search
@@ -140,7 +140,8 @@ PROFILES = (
         }),
         commands=VENUE_COMMANDS,
         booking_module="opentable",
-        joins=False,
+        joins=True,  # where its country's route names it: not in Japan
+        markets=("JP", "US"),
         compares=False,
         session={
             "name": "OpenTable",
@@ -160,23 +161,28 @@ PROFILES = (
         joins=False,
         compares=False,
         own_limits=True,
-        worldwide=True,
+        markets=None,
         rating_scale=(3.5, 4.7),
     ),
     Profile(
         "google_maps",
         "Google Maps",
         frozenset(),  # its links keep belonging to no platform
+        commands=frozenset({"search", "detail", "recommend"}),
         card_label="Google",
         compares=False,
         own_limits=True,
-        worldwide=True,
+        markets=None,
+        # 12 lists in 6 cities (2026-12-28): 4.0-5.0, medians 4.55-4.8.
+        rating_scale=(4.2, 5.0),
+        connects=("www.google.com",),
     ),
     Profile(
         "resy",
         "Resy",
         frozenset({"resy.com", "www.resy.com"}),
-        commands=frozenset({"search", "detail", "card", "gallery"}),
+        commands=frozenset({"detail", "card", "gallery"}),  # it lists collections of a city, not restaurants
+        markets=("US",),
         images=("image.resy.com",),
         joins=False,
         compares=False,

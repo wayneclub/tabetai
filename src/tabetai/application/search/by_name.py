@@ -20,12 +20,13 @@ LATE_S = 3.0
 _FIELDS = ("name", "url", "area_genre", "rating", "reviews", "source_rating", "address", "budget_lunch", "budget_dinner")
 
 
-def find(name, area, catalogs, *, states=None, wider=None, locale="tw"):
+def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="JP"):
     """Places of this name by platform, and what each platform answered.
 
     `wider` is the prefecture: a shop is often filed under the next district. A platform that
     could not be asked proves nothing, so the answer names it."""
-    query = SearchQuery(area=area, keyword=japanese_form(name), locale=locale, limit=10)
+    query = SearchQuery(area=area, keyword=japanese_form(name) if market == "JP" else name, locale=locale, limit=10,
+                        market=market)
     asks = [(provider, catalog, query) for provider, catalog in catalogs.items()]
     if wider and wider != area and "tabelog" in catalogs:
         asks.append(("tabelog", catalogs["tabelog"], replace(query, area=wider)))

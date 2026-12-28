@@ -11,7 +11,9 @@ import urllib.request
 from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
+from tabetai.domain.venue import distance_m
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers import google_places
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
@@ -39,6 +41,8 @@ HASH_AUTOCOMPLETE = "fe1d118abd4c227750693027c2414d43014c2493f64f49bcef5a65274ce
 HASH_LOCATION_PICKER = "0874f3998d8c3bf2a59575a27850342d1326e071cfd1366957bd1caecb2a2fd8"
 HASH_RESTAURANTS_AVAILABILITY = "9d41be178447f0688ceebc509e9e1d8b68c48c02e37a6a5fe313a8231975a4a0"
 HASH_REVIEW_SEARCH_RESULTS = "b0b52c8bd66d34c2a5f0a982fc8131a645a45cd2a22576db025f182d4cfaf46a"
+HASH_PHOTO_GALLERY = "ad9e5cd72b04161e57c6e084c5981b906c2c1bb3d03a51ed90f280a50bf29d20"
+_PHOTO_CATEGORY_BY_ID = {1: "food", 2: "interior", 3: "drink", 4: "menu", 5: "exterior", 6: "other"}
 
 _HOST_SETTINGS = {
     "www.opentable.jp": ("AP", "ja-JP"),
@@ -67,6 +71,9 @@ _PRIVILEGED_ACCESS = [
 _SLUG_RE = re.compile(r"/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)")
 _PROFILE_RE = re.compile(r"/restaurant/profile/(\d+)")
 _RID_RE = re.compile(r"^\d{3,10}$")
+_JSONLD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
+_OT_PHOTO_RE = re.compile(r'https://(?:resizer|images|media)\.otstatic\.com/v\d+/photos/[A-Za-z0-9_/?=&.-]+')
+_MENU_LINK_RE = re.compile(r'href=["\'](https?://[^"\']+menu[^"\']*)["\']', re.I)
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -117,12 +124,20 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
     return f"{base}/r/{rid}"
 
 
-def _area_center(area: str | None) -> tuple[float, float]:
-    """The position of a Japanese area. An unknown one is an error, never Tokyo."""
-    point = area_point(area)
+# The site of each country. Restaurant numbers are the same on all of them.
+_SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
+_NEARBY_M = 50_000  # the endpoint also names restaurants of other cities
+
+
+def _area_center(area: str | None, market: str = "JP", locate=google_places.search) -> dict:
+    """The position of an area. An unknown one is an error, never Tokyo. Abroad Google Maps places it."""
+    if market == "JP":
+        point = area_point(area)
+    else:
+        point = next(iter(locate(area, lang="en", country=market.lower())), None) if area else None
     if not point:
-        raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station in Japan.")
-    return point["lat"], point["lng"]
+        raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station.")
+    return {"lat": point["lat"], "lng": point["lng"]}
 
 
 def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str = "www.opentable.jp",
@@ -204,6 +219,78 @@ def _gql_http(
     return json.loads(raw.decode("utf-8"))
 
 
+def parse_profile_html(html: str) -> dict:
+    """Extract metadata, menu link/items, and official photos from OpenTable SSR HTML."""
+    result: dict = {"photos": [], "menus": [], "menu_url": None}
+    if not isinstance(html, str) or not html:
+        return result
+    seen_photos: set[str] = set()
+    for match in _JSONLD_RE.findall(html):
+        try:
+            block = json.loads(match.strip())
+        except ValueError:
+            continue
+        items = block if isinstance(block, list) else [block]
+        for node in items:
+            if not isinstance(node, dict) or node.get("@type") != "Restaurant":
+                continue
+            if node.get("name") and not result.get("name"):
+                result["name"] = node["name"]
+            if node.get("servesCuisine") and not result.get("cuisine"):
+                result["cuisine"] = node["servesCuisine"]
+            if node.get("telephone") and not result.get("phone"):
+                result["phone"] = node["telephone"]
+            if node.get("priceRange") and not result.get("price_range"):
+                result["price_range"] = node["priceRange"]
+            agg = node.get("aggregateRating") if isinstance(node.get("aggregateRating"), dict) else {}
+            if agg.get("ratingValue") is not None and result.get("rating") is None:
+                result["rating"] = agg.get("ratingValue")
+            if agg.get("reviewCount") is not None and result.get("review_count") is None:
+                result["review_count"] = agg.get("reviewCount")
+            menu_field = node.get("hasMenu")
+            if isinstance(menu_field, str) and menu_field and not result["menu_url"]:
+                result["menu_url"] = menu_field
+            elif isinstance(menu_field, dict):
+                if isinstance(menu_field.get("url"), str) and not result["menu_url"]:
+                    result["menu_url"] = menu_field["url"]
+                for sec in menu_field.get("hasMenuSection") or []:
+                    if isinstance(sec, dict) and sec.get("name"):
+                        result["menus"].append(sec["name"])
+            img = node.get("image")
+            imgs = img if isinstance(img, list) else ([img] if isinstance(img, str) else [])
+            for url in imgs:
+                if isinstance(url, str) and url and url not in seen_photos:
+                    seen_photos.add(url)
+                    result["photos"].append(url)
+    for url in _OT_PHOTO_RE.findall(html):
+        if url not in seen_photos:
+            seen_photos.add(url)
+            result["photos"].append(url)
+    if not result["menu_url"]:
+        m = _MENU_LINK_RE.search(html)
+        if m:
+            result["menu_url"] = m.group(1)
+    return result
+
+
+def _parse_gallery_photo(row: dict) -> dict | None:
+    url = row.get("url")
+    if not isinstance(url, str) or not url:
+        return None
+    if url.startswith("//"):
+        url = f"https:{url}"
+    return {
+        "pid": row.get("pid"),
+        "url": url,
+        "category": row.get("category"),
+        "source": row.get("source"),
+        "width": row.get("width"),
+        "height": row.get("height"),
+        "title": row.get("title"),
+        "timestamp": row.get("timestamp"),
+    }
+
+
 def _parse_review(row: dict) -> dict:
     rating = row.get("rating") if isinstance(row.get("rating"), dict) else {}
     user = row.get("user") if isinstance(row.get("user"), dict) else {}
@@ -236,7 +323,7 @@ def _parse_review(row: dict) -> dict:
     }
 
 
-def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
+def _parse_autocomplete_restaurants(payload: dict, site: str = "www.opentable.jp") -> list[dict]:
     """Normalize OpenTable `Autocomplete` results into Tabetai venue dicts."""
     items = (((payload or {}).get("data") or {}).get("autocomplete") or {}).get("autocompleteResults") or []
     rows: list[dict] = []
@@ -246,7 +333,7 @@ def _parse_autocomplete_restaurants(payload: dict) -> list[dict]:
         rid = str(item.get("id") or "").strip()
         if not rid:
             continue
-        url = booking_link(rid)
+        url = f"https://{site}/restaurant/profile/{rid}"
         rows.append({
             "provider": "opentable",
             "id": rid,
@@ -320,14 +407,18 @@ class OpenTableCatalog(VenueCatalog):
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict]:
-        lat, lng = _area_center(query.area)
+        center = _area_center(query.area, query.market)
+        site = _SITES.get(query.market, _SITES["JP"])
         term = (query.keyword or query.area or "").strip()
         payload = _gql_query(
             "Autocomplete",
             HASH_AUTOCOMPLETE,
-            {"term": term, "latitude": lat, "longitude": lng, "useNewVersion": True},
+            {"term": term, "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True},
+            host=site,
         )
-        rows = _parse_autocomplete_restaurants(payload)
+        rows = _parse_autocomplete_restaurants(payload, site)
+        if query.market != "JP":
+            rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
         if query.limit:
             rows = rows[: query.limit]
         return rows
@@ -397,19 +488,93 @@ class OpenTableCatalog(VenueCatalog):
     ) -> dict:
         return {**self.detail(venue.get("url") or venue.get("booking_url") or "", locale), **venue}
 
-    def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4)) -> dict:
+    def photo_gallery(
+        self,
+        url: str,
+        *,
+        categories: list[str] | tuple[str, ...] | None = None,
+        page: int = 1,
+        page_size: int = 15,
+        locale: str = "tw",
+        include_google_photos: bool = True,
+    ) -> dict:
+        """Fetch categorized restaurant photos (food, drink, interior, menu, etc.) over pure HTTP."""
+        rid = restaurant_id(url)
+        if not rid or not _RID_RE.match(rid):
+            return {"photos": [], "total_count": 0, "page": page}
+        host, _, lang = _region_and_lang(url, locale)
+        cats = [str(c).lower() for c in (categories or ()) if c]
+        payload = _gql_http(
+            "photoGallery",
+            HASH_PHOTO_GALLERY,
+            {
+                "restaurantId": int(rid),
+                "pageSize": int(page_size),
+                "pageNumber": int(page),
+                "instagramOptOut": True,
+                "includeGooglePhotos": bool(include_google_photos),
+                "categories": cats,
+            },
+            host=host,
+            accept_language=lang,
+            opener=self._opener,
+        )
+        gallery_v3 = ((((payload or {}).get("data") or {}).get("restaurant") or {}).get("photos") or {}).get("galleryV3") or {}
+        items = []
+        for row in gallery_v3.get("photos") or []:
+            if isinstance(row, dict):
+                parsed = _parse_gallery_photo(row)
+                if parsed:
+                    items.append(parsed)
+        return {
+            "photos": items,
+            "total_count": gallery_v3.get("totalCount") or len(items),
+            "page": page,
+        }
+
+    def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4), include_page: bool = True) -> dict:
         raw_url = venue.get("url") or venue.get("booking_url") or ""
         target = booking_link(raw_url, locale)
         photos: list[str] = []
+        items: list[dict] = []
+        menu_url = None
         rid = restaurant_id(raw_url)
         if rid and _RID_RE.match(rid):
-            review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
-            if ok and isinstance(review_data, dict):
-                for rev in review_data["reviews"]:
-                    for photo_url in rev.get("photos") or []:
-                        if photo_url not in photos:
-                            photos.append(photo_url)
-        return {"provider": "opentable", "url": target, "photos": photos, "count": len(photos)}
+            cat_names = [
+                c.lower() if isinstance(c, str) else _PHOTO_CATEGORY_BY_ID.get(c, "")
+                for c in (categories or ())
+            ]
+            cat_names = [c for c in cat_names if c]
+            gal_data, ok = optional(
+                lambda: self.photo_gallery(target, categories=cat_names, page=1, page_size=15, locale=locale),
+                None,
+            )
+            if ok and isinstance(gal_data, dict):
+                for item in gal_data.get("photos") or []:
+                    items.append(item)
+                    if item["url"] not in photos:
+                        photos.append(item["url"])
+            if not photos:
+                review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
+                if ok and isinstance(review_data, dict):
+                    for rev in review_data["reviews"]:
+                        for photo_url in rev.get("photos") or []:
+                            if photo_url not in photos:
+                                photos.append(photo_url)
+        if include_page and target and not photos:
+            html_pair, ok = optional(lambda: browser_http.get_session().fetch_text(target, target), None)
+            if ok and isinstance(html_pair, tuple) and len(html_pair) == 2:
+                parsed = parse_profile_html(html_pair[1])
+                menu_url = parsed.get("menu_url")
+                for photo_url in parsed.get("photos") or []:
+                    if photo_url not in photos:
+                        photos.append(photo_url)
+        out = {"provider": "opentable", "url": target, "photos": photos, "count": len(photos)}
+        if items:
+            out["items"] = items
+        if menu_url:
+            out["menu_url"] = menu_url
+        return out
 
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
         rid = restaurant_id(url)
@@ -436,11 +601,16 @@ def booking_check(args) -> dict:
     rid = restaurant_id(getattr(args, "url", None))
     if not rid:
         raise ValueError("A valid OpenTable restaurant URL or id is required.")
-    target = booking_link(rid, locale)
+    target = booking_link(args.url, locale)
     date = getattr(args, "date", None)
     time_ = getattr(args, "time", None) or "18:00"
     people = getattr(args, "people", 2) or 2
-    slots = create_catalog().availability_slots(target, date, people, locale=locale, time=time_) if date else []
+    try:
+        slots = create_catalog().availability_slots(target, date, people, locale=locale, time=time_) if date else []
+    except HTTPError as error:
+        if error.code != 403:
+            raise
+        slots = []  # only its seats are closed to programs. Its search and reviews still answer
     return {
         "provider": "opentable",
         "id": rid,
