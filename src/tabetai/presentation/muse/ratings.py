@@ -21,6 +21,11 @@ class Rating(NamedTuple):
         return f"{self.platform} ★ {self.value}" + (f" ({self.reviews:,})" if self.reviews else "")
 
 
+def home(row):
+    """The platform whose rating leads this place. Outside Japan there is no Tabelog to miss."""
+    return GOOGLE if row.get("provider") == "google_maps" else MAIN
+
+
 def ratings(row, provider_names=None, google=None):
     """The main platform's rating first, then the others in the order they were found, Google last."""
     def read(provider, value, reviews):
@@ -28,7 +33,7 @@ def ratings(row, provider_names=None, google=None):
 
     google = google or row.get("google") or {}
     # `rating` is on the main scale; a seller's own number is kept in `source_rating`.
-    found = [read("tabelog", row.get("rating"), row.get("reviews")),
+    found = [Rating(home(row), row.get("rating"), row.get("reviews")),
              read(row.get("provider") or "", row.get("source_rating"), row.get("source_reviews")),
              *(read(x["provider"], x.get("rating"), x.get("reviews")) for x in row.get("also_on") or []),
              Rating(GOOGLE, google.get("rating"), google.get("reviews"))]
@@ -39,7 +44,9 @@ def ratings(row, provider_names=None, google=None):
     return sorted(seen.values(), key=lambda r: r.platform != MAIN)
 
 
-def missing_text(args, unrated):
+def missing_text(args, unrated, main=MAIN):
+    if main != MAIN:
+        return _t(args, "no_rating_at_all")  # the other texts name Tabelog
     return _t(args, "no_rating_yet" if unrated else "no_rating")
 
 
@@ -48,13 +55,13 @@ def rating_cell(args, shown):
     return shown[0].platform if shown and shown[0].platform != MAIN else _t(args, "stat_rating")
 
 
-def rating_list(args, shown, unrated=False, linked=None):
+def rating_list(args, shown, unrated=False, linked=None, main=MAIN):
     """Every platform's rating, closed until tapped. Empty when the card already shows all there is.
 
     `linked` gives a platform's own HTML."""
-    if not shown or [r.platform for r in shown] == [MAIN]:
+    if not shown or [r.platform for r in shown] == [main]:
         return ""
-    lines = [] if shown[0].platform == MAIN else [_esc(missing_text(args, unrated))]
+    lines = [] if shown[0].platform == main else [_esc(missing_text(args, unrated))]
     lines += [(linked or {}).get(r.platform) or _esc(r.counted) for r in shown]
     rows = "".join(f'<div style="padding:3px 0;overflow-wrap:anywhere">{x}</div>' for x in lines)
     return ('<details class="ratemore" style="font-size:12px;line-height:1.5;color:var(--c-muted)">'

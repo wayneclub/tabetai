@@ -38,6 +38,7 @@ class RecommendationPlan:
         """Keep broad discovery for catalogs that apply preferences during ranking."""
         query = SearchQuery(
             area=args.area,
+            market=getattr(args, "market", None) or "JP",
             keyword=args.keyword,
             genre=args.genre,
             dish=getattr(args, "dish", None) or (),

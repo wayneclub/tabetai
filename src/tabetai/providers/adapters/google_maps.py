@@ -1,41 +1,103 @@
-"""Google Maps as a list of places, in any country. Read-only, ratings only: no menus, prices or seats."""
+"""Google Maps as a list of places, in any country. Read-only: ratings and contacts, no menus, prices or seats."""
 from tabetai.domain.cuisines import CUISINES
+from tabetai.domain.google_place import feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import google_places as client
+from tabetai.providers.adapters import resy
 from tabetai.providers.geography.places import area_point
+from tabetai.providers.transport.cooldown import optional
+
+_READERS = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}  # by the locales of the lists
 
 
-def _row(place):
+def _row(place, area=None):
+    # "Sushi restaurant" names a cuisine that the food catalog knows as "Sushi".
+    kinds = [kind.removesuffix(" restaurant") for kind in place.get("kinds") or []]
+    site = place.get("site")
     return {
         "provider": "google_maps", "id": place["place_id"], "provider_id": f"google_maps:{place['place_id']}",
         "name": place["name"], "url": place["url"], "rating": place["rating"], "reviews": place["reviews"],
         "address": place["address"], "telephone": place["telephone"],
-        "geo": {"lat": place["lat"], "lng": place["lng"]}, "description": place.get("about"),
+        "geo": {"lat": place["lat"], "lng": place["lng"]},
+        "cuisine": ", ".join(kinds[:3]) or None,
+        "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or site,  # a Resy link may hold an old date
+        "time_zone": place.get("time_zone"), "description": place.get("about"),
     }
 
 
-class GoogleMapsCatalog:
-    """Only `search`. A place is found by position, because words alone find an area and not its restaurants."""
+def _spoken(market):
+    # A shop keeps the name it has at home. English is the fallback that Google fills best elsewhere.
+    return {"lang": "ja" if market == "JP" else "en", "country": market.lower()}
 
-    def __init__(self, find=client.search):
-        self._find = find
+
+class GoogleMapsCatalog:
+    """A place is found by position, because words alone find an area and not its restaurants."""
+
+    def __init__(self, find=client.search, read=client.place, reviews=client.reviews):
+        self._find, self._read, self._reviews = find, read, reviews
 
     def search(self, query: SearchQuery) -> list[dict]:
         if not query.area:
             raise ValueError("Google Maps needs an area.")
-        japan = query.market == "JP"
-        # A shop keeps the name it has at home. English is the fallback that Google fills best elsewhere.
-        spoken = {"lang": "ja" if japan else "en", "country": query.market.lower()}
+        japan, spoken = query.market == "JP", _spoken(query.market)
         near = area_point(query.area) if japan else None
         if not near:
             places = self._find(query.area, **spoken)
             if not places:
                 raise ValueError(f"Google Maps does not know the area {query.area!r}.")
             near = {"lat": places[0]["lat"], "lng": places[0]["lng"]}
-        cuisine = (CUISINES[query.genre][0] if japan else query.genre.replace("_", " ")) if query.genre in CUISINES else query.genre
-        words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
-        rows = [_row(place) for place in self._find(words, near, **spoken)]
+        cuisine = query.genre
+        if cuisine in CUISINES:
+            cuisine = CUISINES[cuisine][0] if japan else cuisine.replace("_", " ")
+        words = query.keyword or (query.dish[0] if query.dish else None) or cuisine
+        rows = [_row(place, query.area) for place in self._find(words or ("レストラン" if japan else "restaurant"), near, **spoken)]
+        if query.genre and not query.keyword:
+            for row in rows:
+                row["genre_listed"] = True
+                # Google also answers "sushi" with a poke bar. One of its first labels has to say it.
+                if cuisine.casefold() in (row["cuisine"] or "").casefold():
+                    row["word_listed"] = True
         return [r for r in rows if not (query.min_rating and r["rating"] and r["rating"] < query.min_rating)][:query.limit]
+
+    def search_page(self, query: SearchQuery):
+        """Everything Google gives for one search. It has no second page."""
+        return (self.search(query) if query.start_page == 1 else []), False
+
+    @staticmethod
+    def area_scope(area):
+        """The host may choose here too. No regional food is on file for this scope."""
+        return f"google_maps/{area}" if area else None
+
+    def detail(self, url: str, locale: str = "tw") -> dict:
+        pid = linked_place(url)
+        if not pid:
+            raise ValueError("Not a Google Maps link of one place.")
+        place = self._read(pid, lang="en", country="us")
+        if place and (place.get("time_zone") == "Asia/Tokyo"):
+            place = self._read(pid, **_spoken("JP"))
+        if not place:
+            raise ValueError("Google Maps gave no facts for this place.")
+        return _row(place)
+
+    def enrich(self, venue: dict, locale: str = "tw", **_) -> dict:
+        """The list already holds all that this platform has."""
+        return dict(venue) if venue.get("name") else self.detail(venue["url"], locale)
+
+    def enrich_shortlist(self, venue: dict, locale: str = "tw", **_) -> dict:
+        """The facts and what guests wrote. Without the texts the place still stands."""
+        info = self.enrich(venue, locale)
+        found, _ = optional(lambda: self._reviews(
+            feature_id(info["id"]), lang=_READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+        info["reviews_recent"] = [
+            {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
+            for item in found.get("items", ()) if item.get("text")][:5]
+        return info
+
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        return {}
+
+    def gallery(self, venue: dict, locale: str = "tw", **_) -> dict:
+        return {"provider": "google_maps", "url": venue["url"], "photos": [], "count": 0}
 
 
 def create_catalog():

@@ -3,6 +3,7 @@
     "zh-TW": {
       "no_rating": "Tabelog 評分未查到",
       "no_rating_yet": "Tabelog 尚無評分",
+      "no_rating_at_all": "尚無評分",
       "also_on": "其他平台",
       "all_ratings": "各平台評分",
       "opt_compare": "比較這幾間",
@@ -266,6 +267,7 @@
     "en": {
       "no_rating": "Tabelog rating not found",
       "no_rating_yet": "No Tabelog rating yet",
+      "no_rating_at_all": "No rating yet",
       "also_on": "Also listed on",
       "all_ratings": "Ratings by platform",
       "opt_compare": "Compare these",
@@ -529,6 +531,7 @@
     "ja": {
       "no_rating": "食べログの評価は未確認",
       "no_rating_yet": "食べログの評価はまだありません",
+      "no_rating_at_all": "評価はまだありません",
       "also_on": "ほかの掲載サイト",
       "all_ratings": "サイト別の評価",
       "opt_compare": "この中で比較",
@@ -792,6 +795,7 @@
     "ko": {
       "no_rating": "Tabelog 평점 미확인",
       "no_rating_yet": "Tabelog 평점 아직 없음",
+      "no_rating_at_all": "평점 아직 없음",
       "also_on": "다른 플랫폼",
       "all_ratings": "플랫폼별 평점",
       "opt_compare": "이 식당들 비교",
@@ -1055,6 +1059,7 @@
     "zh-CN": {
       "no_rating": "Tabelog 评分未查到",
       "no_rating_yet": "Tabelog 暂无评分",
+      "no_rating_at_all": "暂无评分",
       "also_on": "其他平台",
       "all_ratings": "各平台评分",
       "opt_compare": "比较这几家",

@@ -13,6 +13,13 @@ class Route:
 
 
 _JAPAN = ("tabelog", "tablecheck", "ikyu", "hotpepper", "omakase")
+# Google Maps lists restaurants of every country, so a country without a row of its own still has an answer.
+_WORLD = {
+    "discover": Route(("google_maps",)),
+    "name": Route(("google_maps",)),
+    "compare": Route(),
+    "after_pick": Route(),
+}
 _ROUTES = {
     "JP": {
         "discover": Route(_JAPAN),
@@ -20,19 +27,16 @@ _ROUTES = {
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
     },
-}
-# Preview only. Host support and destination-specific checks must pass before activation.
-_PILOTS = {
-    "US": {task: Route(host=("opentable",)) for task in ("discover", "name", "compare", "after_pick")},
+    # OpenTable refuses programs (403 on its .com and .jp sites, 2026-12-28), so the host's connector asks it.
+    "US": {**_WORLD, "after_pick": Route(host=("opentable",))},
 }
 
 
-def route(market, task, *, preview=False):
-    policy = _ROUTES.get(market)
-    if policy is None and preview:
-        policy = _PILOTS.get(market)
-    if not policy or task not in policy:
-        raise ValueError(f"Unsupported market or task: {market}/{task}")
+def route(market, task):
+    """Which platforms serve a task in a country: the ones the program asks, and the ones the host asks."""
+    policy = _ROUTES.get(market, _WORLD)
+    if task not in policy:
+        raise ValueError(f"Unsupported task: {task}")
     return policy[task]
 
 
@@ -44,20 +48,31 @@ def market_of(area, given=None):
     return HOME if area_path(area) else destination(area) or HOME
 
 
-def require_market(area, given=None, *, command="recommend", provider=None):
-    """The market of this request, or an error before anything is sent. A place abroad is not "no results".
+def covers(name, market):
+    from tabetai.providers.profiles import PROFILES
+    markets = next((p.markets for p in PROFILES if p.name == name), ())
+    return markets is None or market in markets
 
-    A platform that covers every country may be searched by name of the platform. That turns no market on."""
+
+def choose(area, given=None, *, provider=None, command="search"):
+    """(market, platform) of a request, or an error before anything is sent.
+
+    A platform that does not serve the country would answer "nothing found", which is not true."""
     market = market_of(area, given)
-    if market in _ROUTES:
-        return market
-    if command == "search" and provider:
-        from tabetai.providers.profiles import PROFILES
-        if any(p.name == provider and p.worldwide for p in PROFILES):
-            return market
-    error = ValueError(f"{area or market} is outside the countries this program covers")
-    error.payload = {"error": str(error), "reason": "unsupported_destination", "market": market,
-                     "supported": sorted(_ROUTES), "next_step":
-                     "Tell the user that only Japan is covered. Nothing was searched, so do not say that nothing was "
-                     "found. Use general restaurant search for this place."}
+    if command == "vacancy" and market != HOME:
+        host = route(market, "after_pick").host
+        reason, what = "no_seat_source", f"No platform that this program can ask has seats in {market}"
+        step = ("Check the seat with the OpenTable connector: references/opentable.md." if "opentable" in host
+                else "Give the restaurant's own page or phone. Never say that it is full.")
+    elif provider and not covers(provider, market) and provider in route(market, "after_pick").host:
+        reason, what = "use_host_connector", f"In {market}, {provider} answers only the host's own connector"
+        step = f"Ask the connector: references/{provider}.md. To find places, run it again without --provider."
+    elif provider and not covers(provider, market):
+        reason, what = "provider_not_in_country", f"{provider} does not cover {area or market} ({market})"
+        step = "Nothing was searched. Run it again without --provider."
+    else:
+        return market, provider or route(market, "discover").direct[0]
+    error = ValueError(what)
+    error.payload = {"error": what, "reason": reason, "market": market,
+                     "platforms": list(route(market, "discover").direct), "next_step": step}
     raise error

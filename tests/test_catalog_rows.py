@@ -2,9 +2,11 @@
 from unittest import TestCase
 
 from tabetai.domain.discovery_rank import reputation
+from tabetai.domain.google_place import feature_id, place_id, place_link
+from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import google_maps, hotpepper, ikyu, opentable, tablecheck, tabelog, yelp
+from tabetai.providers.adapters import google_maps, hotpepper, ikyu, opentable, resy, tablecheck, tabelog, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -31,6 +33,10 @@ def samples():
         {"id": "53258", "type": "Restaurant", "name": "店", "latitude": 35.6, "longitude": 139.7}]}}})
     yield "yelp", [yelp._normalize_business(BUSINESS), yelp._normalize_business(
         BUSINESS, review_data={"reviews": [{"rating": 5, "text": {"full": "Good"}}]})]
+    yield "resy", [resy._normalize_venue({
+        "id": {"resy": 1}, "name": "Sample", "url_slug": "sample", "contact": {"phone_number": "+12125550100"},
+        "rater": [{"name": "Resy", "score": 4.8, "total": 212}],
+        "location": {"url_slug": "new-york-ny", "geo": {"lat": 40.7, "lon": -73.9}}})]
     yield "google_maps", google_maps.GoogleMapsCatalog(lambda *a, **k: [PLACE]).search(SearchQuery(area="銀座"))
 
 
@@ -39,7 +45,7 @@ class CatalogRowTest(TestCase):
     NOT_SAMPLED = {"omakase"}
 
     def test_every_searchable_platform_is_here(self):
-        self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")))
+        self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")) | {"resy"})  # Resy gives pages, not lists
 
     def test_the_rows_use_the_shared_names_and_types(self):
         kinds = {"rating": (int, float), "reviews": int, "address": str, "telephone": str, "reviews_recent": list}
@@ -61,7 +67,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:
@@ -91,6 +97,47 @@ class GoogleListTest(TestCase):
     def test_an_area_nobody_knows_is_an_error(self):
         with self.assertRaisesRegex(ValueError, "does not know"):
             self.found(SearchQuery(area="Nowhere", market="US"), [])
+
+    def test_a_cuisine_counts_as_listed_only_when_the_first_labels_say_it(self):
+        kinds = [["Sushi restaurant", "Japanese restaurant"], ["Poke bar", "Caterer", "Salad shop", "Sushi restaurant"]]
+        rows, _ = self.found(SearchQuery(area="銀座", genre="sushi"), [{**PLACE, "kinds": k} for k in kinds])
+        self.assertEqual([bool(r.get("word_listed")) for r in rows], [False, False])  # Japanese words, English labels
+        rows, _ = self.found(SearchQuery(area="New York", genre="sushi", market="US"), [PLACE], [{**PLACE, "kinds": k} for k in kinds])
+        self.assertEqual([bool(r.get("word_listed")) for r in rows], [True, False])
+        self.assertEqual(rows[0]["area_genre"], "New York / Sushi, Japanese")
+
+    def test_the_shortlist_brings_what_guests_wrote(self):
+        def reviews(feature, **asked):
+            self.assertEqual((feature, asked["lang"]), ("0x89c25921cef8e9f7:0xaa99e5a67275f635", "zh-TW"))
+            return {"items": [{"rating": 5, "text": "好吃", "published_at": "2026-12-01T00:00:00Z"}, {"rating": 1}]}
+        row = google_maps._row({**PLACE, "place_id": place_id("0x89c25921cef8e9f7:0xaa99e5a67275f635")})
+        self.assertEqual(google_maps.GoogleMapsCatalog(reviews=reviews).enrich_shortlist(row, "tw")["reviews_recent"],
+                         [{"rating": 5, "excerpt": "好吃", "date": "2026-12-01"}])
+
+        def broken(*_, **__):
+            raise ValueError("changed answer")
+        self.assertEqual(google_maps.GoogleMapsCatalog(reviews=broken).enrich_shortlist(row, "tw")["reviews_recent"], [])
+
+    def test_ramen_abroad_is_not_presumed_to_be_cash_only(self):
+        self.assertEqual(_payment_info({}, "ramen")["cash_warning"], "maybe_cash_only")
+        self.assertIsNone(_payment_info(google_maps._row(PLACE), "ramen")["cash_warning"])
+
+    def test_a_resy_page_loses_its_old_date(self):
+        site = "https://resy.com/cities/new-york-ny/venues/sample?date=2024-05-23&seats=2"
+        rows, _ = self.found(SearchQuery(area="銀座"), [{**PLACE, "site": site}])
+        self.assertEqual(rows[0]["official_url"], "https://resy.com/cities/new-york-ny/venues/sample")
+
+    def test_a_card_link_leads_back_to_its_place(self):
+        pid = place_id("0x89c25921cef8e9f7:0xaa99e5a67275f635")
+        url, asked = place_link("Sample", pid), []
+        def read(wanted, **spoken):
+            asked.append((wanted, spoken["lang"]))
+            return {**PLACE, "time_zone": "America/New_York"}
+        self.assertEqual(registry.resolve(url=url).name, "google_maps")
+        self.assertEqual(google_maps.GoogleMapsCatalog(read=read).detail(url)["telephone"], PLACE["telephone"])
+        self.assertEqual(asked, [(pid, "en")])
+        self.assertEqual(feature_id(pid), "0x89c25921cef8e9f7:0xaa99e5a67275f635")
+        self.assertIsNone(feature_id("ChIJbroken"))
 
     def test_the_rating_floor_keeps_unrated_places(self):
         rows, _ = self.found(SearchQuery(area="銀座", min_rating=4.0), [{**PLACE, "rating": 3.1}, {**PLACE, "rating": None}])

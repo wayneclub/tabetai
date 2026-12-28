@@ -20,8 +20,7 @@ always wins.
 2. Turn the fix into the nearest station or area **name**. There is no lat/lng option.
 3. Name it in the waiting line so the user can correct it
    (「你在新宿站附近，我找這附近的…」). If they correct it, run again with theirs.
-4. Fix outside Japan and no Japanese destination: say Tabi covers Japan only and ask
-   which area they plan for. Never search with that fix.
+4. Fix outside Japan and no Japanese destination: use the area with its city, as for any place abroad.
 5. Denied, no device, fix failed or area unknown: ask for the area once. Never guess or
    ask for permission again in the same request.
 6. Coordinates are used once and discarded, never saved anywhere. One fix per nearby request.
@@ -29,7 +28,7 @@ always wins.
 ## Going now
 
 - "現在", "馬上", "等一下": add `--now` instead of `--date` and `--time`. The program takes the
-  clock in Japan and the next half hour. "Tonight" needs a time, so pass that.
+  clock at the place and the next half hour. "Tonight" needs a time, so pass that.
 - Places listed as closed then are already left out. `visit` holds the time used and how many were closed.
 - Say what is known about each card, in a few words. `requested_slot` available: a seat was open when
   checked, so book before going. `open_then` open: open by its listed hours, seats unknown. `open_then`

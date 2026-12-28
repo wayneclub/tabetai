@@ -9,6 +9,7 @@ MUSE = ROOT / "integrations/muse"
 LAYERS = [
     ["SKILL.md"],
     ["FLOW.md"],
+    ["references/abroad.md"],
     ["references/place.md", "references/recommendation.md", "references/platforms.md", "references/booking.md", "references/opentable.md",
      "references/itinerary.md", "references/errors.md", "references/first-run.md", "references/full.md",
      "references/favorites.md"],

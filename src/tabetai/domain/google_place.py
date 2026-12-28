@@ -2,7 +2,7 @@
 import base64
 import re
 import struct
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from tabetai.domain.venue import proven_by_contact, same_phone, same_place
 
@@ -15,6 +15,26 @@ def place_id(feature):
     high, low = (int(half, 16) for half in feature.split(":"))
     raw = b"\x0a\x12\x09" + struct.pack("<Q", high) + b"\x11" + struct.pack("<Q", low)
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def feature_id(pid):
+    """The feature id that a public place id holds, or None."""
+    try:
+        raw = base64.urlsafe_b64decode(pid + "=" * (-len(pid) % 4))
+    except (TypeError, ValueError):
+        return None
+    if len(raw) != 20 or raw[:3] != b"\x0a\x12\x09" or raw[11:12] != b"\x11":
+        return None
+    return f"0x{struct.unpack('<Q', raw[3:11])[0]:x}:0x{struct.unpack('<Q', raw[12:])[0]:x}"
+
+
+def linked_place(url):
+    """The place id in one of the links that `place_link` makes, or None."""
+    parts = urlsplit(url or "")
+    if (parts.scheme, parts.netloc, parts.path) != ("https", "www.google.com", "/maps/search/"):
+        return None
+    pid = parse_qs(parts.query).get("query_place_id", [None])[0]
+    return pid if is_place_id(pid) else None
 
 
 def is_place_id(value):

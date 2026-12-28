@@ -93,14 +93,17 @@ def _run_recommend(options):
     if options.muse_assist and options.review_summaries:
         raise ValueError("Use either Muse text or existing review summaries")
     catalog, others = registry.resolve(options.provider).catalog(), None
-    if options.also:
+    market = getattr(options, "market", None) or HOME
+    # Its own scale tells what a rating means, so a list from another country is judged like a second platform.
+    if options.also or market != HOME:
         from tabetai.application.integration.combined import OtherSources, Routed
 
-        catalogs, states = registry.beside(registry.resolve(options.provider).name, market=getattr(options, "market", None) or HOME)
+        catalogs, states = registry.beside(registry.resolve(options.provider).name, market=market)
         others = OtherSources(
             catalogs,
             SearchQuery(
                 area=options.area,
+                market=market,
                 genre=options.genre,
                 dish=options.dish,
                 keyword=options.keyword,
@@ -126,7 +129,7 @@ def _run_recommend(options):
         from tabetai.providers import google_places
 
         return GoogleFacts(
-            google_places.search,
+            google_places.search if market == HOME else partial(google_places.search, lang="en", country=market.lower()),
             google_places.highlights,
             partial(google_places.reviews, lang=options.lang or "ja", sort="newest"),
             union=partial(google_places.reviews_union, lang=options.lang or "ja"),

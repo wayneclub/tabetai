@@ -28,7 +28,7 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
 )
-from tabetai.presentation.muse.ratings import GOOGLE, missing_text, rating_cell, rating_list, ratings
+from tabetai.presentation.muse.ratings import GOOGLE, home, missing_text, rating_cell, rating_list, ratings
 from tabetai.domain.awards import held, labels
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import _dedup_photos, no_rating_yet, restaurant_photos, small_photo
@@ -327,7 +327,8 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     from tabetai.domain.dishes import extract_dishes, fruit_signals
     _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
                               for x in (info.get("reviews_recent") or [])]
-    _dishes = (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    # Its rules read Japanese. In a translated Google review they take any words for a dish.
+    _dishes = [] if home(r) == GOOGLE else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
     def _dish_rows(items):
         return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(
@@ -353,7 +354,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _course_name = (course.get("name") or "").strip() if course else ""
     rated = ratings(r, provider_names, google)
     _unrated = no_rating_yet(r, info)
-    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated))
+    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated, home(r)))
     meta_bits = [b for b in [None,
                              _rating_badge if not hero else None,
                              None] if b]
@@ -394,7 +395,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                    + _stat(_t(args, "stat_heat"), heat_score(r))
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
                    # Without any rating the badge says so.
-                   + rating_list(args, rated, _unrated, {GOOGLE: _google_link}))
+                   + rating_list(args, rated, _unrated, {GOOGLE: _google_link}, home(r)))
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

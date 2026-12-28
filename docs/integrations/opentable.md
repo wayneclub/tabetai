@@ -23,6 +23,14 @@ booking record. OpenTable joins at the pick (FLOW State 6) as an alternate
 booking channel for a restaurant Tabetai already found, never as a discovery
 source for the top five.
 
+## United States
+
+Direct requests are refused: on 2026-12-28 both the `opentable.jp` query endpoint and a public
+`opentable.com` list page answered 403 to plain HTTP. The program does not work around that. A US
+place found on Google Maps goes through the same `opentable-match` and `opentable-offer` seam after the pick.
+The match was checked with a real Google place and an invented connector record. The connector itself has not
+been tried for a US restaurant yet.
+
 ## What was verified (2026-12-25, read-only)
 
 | Check | Result |

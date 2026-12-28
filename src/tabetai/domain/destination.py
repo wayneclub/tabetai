@@ -59,3 +59,27 @@ def destination(area):
         if part in _COUNTRY:
             return _COUNTRY[part]
     return next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
+
+
+_ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "Asia/Hong_Kong", "CN": "Asia/Shanghai",
+          "SG": "Asia/Singapore", "TH": "Asia/Bangkok", "GB": "Europe/London", "FR": "Europe/Paris",
+          "IT": "Europe/Rome", "ES": "Europe/Madrid"}
+# Countries with several zones are known by city only.
+_CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
+    "America/New_York": "new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc|atlanta|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴",
+    "America/Chicago": "chicago|houston|dallas|austin|芝加哥|シカゴ|시카고",
+    "America/Denver": "denver",
+    "America/Los_Angeles": "los angeles|la|san francisco|sf|san diego|san jose|las vegas|seattle|洛杉磯|洛杉矶|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀",
+    "Pacific/Honolulu": "honolulu|waikiki|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",
+    "Australia/Sydney": "sydney|melbourne|雪梨|悉尼|墨爾本|墨尔本|シドニー|メルボルン|시드니",
+    "America/Toronto": "toronto|montreal|多倫多|多伦多|トロント",
+    "America/Vancouver": "vancouver|溫哥華|温哥华|バンクーバー|밴쿠버",
+}.items()}
+
+
+def time_zone(area, country):
+    """The IANA time zone of a place, or None when its name does not settle it."""
+    if country in _ZONES:
+        return _ZONES[country]
+    text = unicodedata.normalize("NFKC", area or "").casefold()
+    return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text)), None)

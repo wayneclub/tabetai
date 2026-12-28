@@ -11,9 +11,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
-from tabetai.domain.google_place import place_id, place_link
+from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.providers.transport.browser_http import fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 from tabetai.providers.transport.errors import status_error
@@ -302,6 +302,15 @@ def _parse_review(item):
     return out
 
 
+def _outside(link):
+    """The restaurant's own page behind Google's redirect. It is often its booking page."""
+    if not isinstance(link, str):
+        return None
+    if link.startswith("/url?"):
+        link = parse_qs(urlsplit(link).query).get("q", [""])[0]
+    return link if urlsplit(link).scheme in ("http", "https") else None
+
+
 def _place(record):
     feature, name = _at(record, 10), _at(record, 11)
     lat, lng = _at(record, 9, 2), _at(record, 9, 3)
@@ -319,6 +328,9 @@ def _place(record):
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
         **({"about": about[-1]} if about else {}),
+        **({"kinds": kinds} if (kinds := [k for k in _at(record, 13) or [] if isinstance(k, str)]) else {}),
+        **({"site": site} if (site := _outside(_at(record, 7, 0))) else {}),
+        **({"time_zone": zone} if isinstance(zone := _at(record, 30), str) else {}),
     }
 
 
@@ -327,6 +339,14 @@ def search(query, near=None, *, lang="ja", country="jp", fetch=fetch_plain):
     view = (f"!4m8!1m3!1d2000!2d{near['lng']}!3d{near['lat']}!3m2!1i1024!2i768!4f13.1!7i10!10b1",) if near else ()
     data = _read("/search", fetch, tbm="map", hl=lang, gl=country, q=query, **({"pb": view[0]} if view else {}))
     return [place for row in _at(data, 0, 1) or [] if (place := _place(_at(row, 14)))]
+
+
+def place(pid, *, lang="ja", country="jp", fetch=fetch_plain):
+    """The facts of one known place, or None."""
+    feature = feature_id(pid)
+    if not feature:
+        raise ValueError("not a Google place id")
+    return _place(_at(_read("/maps/preview/place", fetch, authuser=0, hl=lang, gl=country, pb=_place_pb(feature)), 6))
 
 
 def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
