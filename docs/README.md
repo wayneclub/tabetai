@@ -1,5 +1,7 @@
 # Tabetai documentation
 
+- [V2.1 discovery across all eligible platforms](architecture/v21-discovery.md) covers diversity, coverage accounting and selective refresh.
+
 - [Start V2.1 here](development/v2-handoff.md) · [Implementation sequence](development/v2-plan.md) · [Cross-market routing and pool cache](architecture/v21-routing.md)
 - [Ten-market evidence and pilot channels](integrations/v21-market-evidence.md) · [Reproducible V2.1 checks](operations/v21-validation.md)
 

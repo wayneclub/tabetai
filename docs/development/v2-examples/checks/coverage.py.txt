@@ -1,0 +1,170 @@
+"""Synthetic V2.1 design checks. Copy to a temporary .py file. No remote calls."""
+import itertools
+import unittest
+from tabetai.domain.discovery_rank import diversify
+from tabetai.providers.markets import route
+
+SOURCES = tuple("ABCDEFG")
+FRESH = {"hit", "live", "empty"}
+USABLE = FRESH | {"stale", "partial"}
+
+
+def coverage(expected, outcomes):
+    if len(set(expected)) != len(expected):
+        raise ValueError("duplicate provider")
+    states = [outcomes.get(p, "missing") for p in expected]
+    return (sum(s in FRESH for s in states), sum(s in USABLE for s in states), len(states))
+
+
+def plan(expected, entries, now, force=False):
+    # key -> refresh, hard stop, reuse right, read right, cooldown, stale right
+    jobs, stale, states = [], [], {}
+    for p in expected:
+        refresh, stop, reuse, permitted, paused, allow_stale = entries[p]
+        if not permitted:
+            states[p] = "revoked"
+        elif not force and reuse and now < min(refresh, stop):
+            states[p] = "hit"
+        else:
+            if not force and reuse and allow_stale and refresh <= now < stop:
+                stale.append(p)
+            if paused:
+                states[p] = "paused"
+            else:
+                jobs.append(p)
+    return jobs, stale, states
+
+
+def merge(rows, permits):
+    # IDs are already verified. Each source independently supports membership.
+    members = {}
+    for p, vid, safe in rows:
+        if p in permits and safe:
+            members.setdefault(vid, set()).add(p)
+    return members
+
+
+def ranked(rows, penalty):
+    result = []
+    while rows and len(result) < 5:
+        def key(row):
+            vid, score, style = row
+            count = sum(style == other[2] for other in result) if style else 0
+            return (-score + min(0.04, count * penalty), -score, vid)
+        win = min(rows, key=key)
+        rows = [r for r in rows if r != win]
+        result.append(win)
+    return result
+
+
+class Model(unittest.TestCase):
+    def setUp(self):
+        self.entries = {p: (60, 90, True, True, False, True) for p in SOURCES}
+
+    def test_page_failure_probe(self):
+        from tabetai.application.integration.combined import OtherSources
+        from tabetai.ports.catalog import SearchQuery
+
+        class Catalog:
+            def listing_page(self, query, page):
+                if page == 2:
+                    raise TimeoutError("synthetic timeout")
+                return [{"name":"Demo","url":"https://example.invalid/1"}], 2
+
+        query = SearchQuery(area="Ginza", market="JP")
+        service = OtherSources({}, query, page_gap=0)
+        service._read("demo", Catalog(), query)
+        print("page 2 timeout reported as", service.report().get("demo"))
+        self.assertEqual(len(service._rows["demo"]), 1)
+
+    def test_late_unique_and_hard_filter(self):
+        rows=[("A",str(i),True) for i in range(5)]
+        rows.extend([("G","best",True), ("G","unsafe",False)])
+        scores={"best":1.0, "unsafe":1.1}
+        for order in (rows, list(reversed(rows))):
+            union=merge(order,SOURCES)
+            top=ranked([(vid,scores.get(vid,.8),"") for vid in union],.02)
+            self.assertEqual(top[0][0],"best")
+            self.assertNotIn("unsafe", [r[0] for r in top])
+
+    def test_current_roles(self):
+        self.assertEqual(route("US","discover").direct, ("google_maps",))
+        self.assertEqual(set(route("US","partners").direct), {"opentable","yelp","resy"})
+        self.assertEqual(len(route("JP","discover").direct),5)
+
+    def test_current_diversify(self):
+        # Exercise the shipped function, including the strict tier and equal-score ties.
+        rows = [dict(name=str(i), url=str(i), reputation={"source":p}, area_genre="sushi")
+                for i,p in enumerate("AAABCD")]
+        orders = set()
+        for perm in itertools.permutations(rows):
+            order = diversify(perm, lambda r:r, lambda r: 90,
+                              lambda r: int(r["name"]=="5"), 5)
+            self.assertNotIn(rows[5],order[:5])
+            orders.add(tuple(r["name"] for r in order[:5]))
+        self.assertEqual(len(orders),1)
+
+    def test_rotation(self):
+        for p in "FG":
+            self.entries[p]=(49,90,True,True,False,True)
+        jobs, stale, states=plan(SOURCES,self.entries,50)
+        self.assertEqual((jobs,stale),(["F","G"],["F","G"]))
+        states.update(F="live",G="empty")
+        self.assertEqual(coverage(SOURCES,states),(7,7,7))
+        states["G"]="stale"
+        self.assertEqual(coverage(SOURCES,states),(6,7,7))
+        states["G"]="late"
+        self.assertEqual(coverage(SOURCES,states),(6,6,7))
+
+    def test_cold_warm_forced(self):
+        self.assertEqual(plan(SOURCES,self.entries,50)[0],[])
+        self.assertEqual(plan(SOURCES,self.entries,90)[:2],(list(SOURCES),[]))
+        self.assertEqual(plan(SOURCES,self.entries,50,True)[:2],(list(SOURCES),[]))
+        self.assertEqual(plan(("B",),self.entries,50,True)[0],["B"])
+
+    def test_rights_before_reuse(self):
+        self.entries.update(A=(60,90,True,False,False,True),B=(60,90,False,True,False,True),
+                            C=(50,90,True,True,True,False),D=(50,90,True,True,False,False))
+        jobs,stale,states=plan(SOURCES,self.entries,50)
+        self.assertEqual((jobs,stale),(["B","D"],[]))
+        self.assertEqual((states["A"],states["C"]),("revoked","paused"))
+        self.assertEqual(coverage(SOURCES,states),(3,3,7))
+
+    def test_coverage(self):
+        states=dict(A="hit",B="live",C="empty",D="late",E="partial",F="failed",X="hit")
+        self.assertEqual(coverage(SOURCES,states),(3,4,7))
+        self.assertEqual(coverage((),states),(0,0,0))
+        with self.assertRaises(ValueError):
+            coverage(("A","A"),states)
+
+    def test_seven_source_accounting(self):
+        for row in itertools.product(("hit","empty","stale","partial","late"), repeat=7):
+            current, usable, planned = coverage(SOURCES, dict(zip(SOURCES, row)))
+            self.assertEqual(current, row.count("hit") + row.count("empty"))
+            self.assertEqual(usable, 7 - row.count("late"))
+            self.assertEqual(planned, 7)
+            self.assertTrue(0 <= current <= usable <= planned)
+
+    def test_union_revoke_and_singletons(self):
+        rows=[("A","1",True),("B","1",True),("A","2",True),
+              ("C","3",True),("C","4",False)]
+        self.assertEqual(merge(rows,"ABC"),{"1":{"A","B"},"2":{"A"},"3":{"C"}})
+        self.assertEqual(merge(rows,"BC"),{"1":{"B"},"3":{"C"}})
+        self.assertEqual(merge(rows,"C"),{"3":{"C"}})
+
+    def test_style_tradeoff(self):
+        rows=[("a",1,"counter"),("b",.99,"counter"),("c",.98,"counter"),
+              ("d",.97,"counter"),("e",.96,"counter"),("f",.955,"casual"),
+              ("g",.95,"traditional"),("h",.80,"rare")]
+        base,trial=[ranked(rows,w) for w in (0,.02)]
+        for group in (base,trial):
+            print("top5", "".join(r[0] for r in group),len(set(r[2] for r in group)),
+                  round(sum(r[1] for r in group)/5,3))
+        self.assertEqual([len(set(r[2] for r in g)) for g in (base,trial)],[1,3])
+        self.assertNotIn(rows[-1],trial)
+        self.assertEqual(ranked(list(reversed(rows)),.02),trial)
+        self.assertEqual(len(ranked(rows[:2],.02)),2)
+
+
+if __name__=="__main__":
+    unittest.main()

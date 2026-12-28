@@ -1,0 +1,52 @@
+"""Run from repository root. Test a proposed guard against the V2 specimen only."""
+from pathlib import Path
+import runpy
+from contextlib import closing
+Data = runpy.run_path(str(Path('docs/development/v2-examples/design/verify.py.txt')))['Data']
+cases = ('control','moved','policy','scope','swap','gap','revoked','disabled','source','reactivate')
+def snapshot(db):
+    # Independent expected manifest in this fixture only. Production would bind
+    # trusted immutable inputs, rechecking dependencies in the same transaction.
+    return db.execute('''SELECT k.enabled,k.policy_version,c.scope_version,c.area_id,a.boundary_version,
+        m.position,m.venue_id,v.revision,v.area_id,v.state,m.evidence_id,g.source,g.revoked_at
+        FROM v2_pool_members m JOIN v2_candidate_pools c USING(market,pool_id)
+        JOIN v2_markets k USING(market)
+        JOIN v2_areas a ON c.market=a.market AND c.area_id=a.area_id
+        JOIN v2_venues v ON m.market=v.market AND m.venue_id=v.venue_id
+        JOIN v2_evidence e ON m.market=e.market AND m.evidence_id=e.evidence_id
+        JOIN v2_grants g ON e.market=g.market AND e.grant_id=g.grant_id
+        ORDER BY m.position''').fetchall()
+
+for guarded in (False,True):
+    seen=[]
+    for case in cases:
+        d=Data()
+        d.setUp()
+        with closing(d.db) as db:
+            run=db.execute
+            if guarded:
+                run("""CREATE TRIGGER terminal BEFORE UPDATE OF state ON v2_pool_versions
+                    WHEN OLD.state IN ('retired','blocked') AND NEW.state='active'
+                    BEGIN SELECT RAISE(IGNORE); END""")
+            run('BEGIN')
+            expected=snapshot(db)
+            if case=='swap': run("UPDATE v2_pool_members SET venue_id='2'")
+            if case=='gap': run("UPDATE v2_pool_members SET position=999")
+            if case=='source': run("UPDATE v2_grants SET source='other'")
+            if not guarded or snapshot(db)==expected:
+                d.query(3)
+            if case=='moved':
+                d.add('areas','JP','b','district',None,'Asia/Tokyo',1)
+                run("UPDATE v2_venues SET area_id='b',revision=revision+1")
+            if case=='policy': run("UPDATE v2_markets SET policy_version=2")
+            if case=='scope': run("UPDATE v2_candidate_pools SET scope_version='s2'")
+            if case=='revoked': run("UPDATE v2_grants SET revoked_at=49")
+            if case=='disabled': run("UPDATE v2_markets SET enabled=0")
+            if case=='reactivate':
+                run("UPDATE v2_pool_versions SET state='blocked'")
+                run("UPDATE v2_pool_versions SET state='active'")
+            if d.query(1) and (not guarded or snapshot(db)==expected): seen.append(case)
+            db.rollback()
+    print('manifest model' if guarded else 'original SQL',seen)
+    if guarded:
+        assert seen==['control']

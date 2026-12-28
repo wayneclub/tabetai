@@ -1,5 +1,33 @@
 # V2.1 evidence and reproduction
 
+## All-platform discovery review on 7f16a9a
+
+2026-12-28. This shipping baseline includes the two adapter changes after de9970b. Run from the repository root with project dependencies. These text specimens use fixtures and an in-memory database. No deployment or real reservation is involved.
+
+~~~bash
+PYTHONPATH=src:tests python3 -B -m unittest test_combined_ranking test_mixed_search test_partners test_destination test_registry test_market_index
+PYTHONPATH=src python3 -B docs/development/v2-examples/checks/coverage.py.txt
+python3 -B docs/development/v2-examples/checks/pool_review.py.txt
+~~~
+
+- 88 focused repository tests passed. [Coverage specimen](../development/v2-examples/checks/coverage.py.txt) passed eleven checks, including all 78,125 combinations of seven slots across hit, empty, stale, partial and late. This verifies count arithmetic, not provider behavior. Its route, page-failure and permutation probes exercise current code. Remaining checks model proposed behavior. They do not benchmark live inventory or prove implementation.
+- JP has five configured direct discovery routes before query eligibility. US has one, plus three partner lookups. In the current OtherSources reader a fake second page timed out and the first page survived with status ok. This is a known gap. Preserve the rows, but make partial completion testable. Separate late partner failures from discovery. The current permutation fixture produced one stable order over 720 inputs and respected the strict tier.
+- Synthetic seven-source case with five hits scheduled two updates. A live and an explicit empty result produced 7/7 current. Replacing the empty result with permitted stale data gave 6/7 current and 7/7 usable. A late slot with no fallback gave 6/7 for both. Other checks cover zero sources, force-live, hard stops, rights, a late unique winner, duplicate evidence, withdrawal and hard filters.
+- Toy reranking of eight synthetic candidates changed five displayed IDs from abcde to abfgc. Style count rose from one to three, mean fixture utility fell from 0.980 to 0.975 and overlap was 3/5. This example is not a validated improvement. Keep the production ranker until judged trials pass. The illustrative 0.02 penalty and 0.04 cap are not runtime defaults.
+- [Publication probe](../development/v2-examples/checks/pool_review.py.txt) found that old SQL returned rows after a move, changed scope, equal-size member swap, position gap, changed grant source or reactivation of a blocked version. Explicit revocation, policy rotation and market disablement suppressed pool reads. A disposable manifest and transition guard retained only the positive control. It checks one pool in SQLite. Require per-generation transactional proof and edge withdrawal tests before real reuse.
+- Reran the 11 + 6 archived checks and D1 emulation. Indexed lookup read nine rows versus 50,008. One lease won, rollback kept generation two and revoked reads were empty. Warm v1 simulation still returned 200 after withdrawal until purge. Do not authorize deployment from these results.
+- R0 carryover from de9970b pending fresh verification before related changes. The F1 overwrite reproduction had cleared. F2 conflicting coordinates, F3 missing timestamp or offset mismatch, F4 DST ambiguity, F6 explicit-source fan-out and F7 required worker exception remain regression targets. Do not infer fixes from unrelated adapter commits.
+
+## Comparison protocol
+
+Freeze source observations, grants, plan depth, deadline, eligibility labels and seed. Replay all eligible sources without reuse, then with logical source reuse and integrated projections. Same ranker in each pair. Define retrieval recall as the fraction of baseline qualified top-five branch IDs surviving in the post-fill candidate union. Also report final top-five overlap with the same ranker. Retain the 95% gate for both on nonempty baselines. Report empty baselines, hard failures, partial sources, missing branches, priority-tier violations and full-list rate separately.
+
+Hold the union fixed for ranking changes. Compare shipped, penalty-off and bounded alternatives. Pre-register primary relevance and diversity metrics by request type. Blind the reviewers to source order. Use paired query bootstrap intervals. Keep qualification and safety gates below, require no material judged relevance loss and a demonstrated diversity gain on flexible requests. Report overlap and manually review displaced branches. Keep the shipped ranker if inconclusive. Evaluate narrow requests separately. Neither popularity nor style spread excuses a hard violation.
+
+Require complete accounting on every run. For each planned provider exercise warm hit, authorized empty, stale plus failed refresh, revoked while queued, partial pagination, provider timeout, cancellation and late arrival. Track nonempty and unique yield independently. A missed source makes a partial answer, never a smaller denominator. Run cold and warm trials, include deferred network work, and compare real device latency and bytes. No live acceptance was conducted in this review.
+
+## Original routing baseline
+
 Reviewed c3556ec on 2026-12-28 from a clean detached main snapshot. The [original V2 findings](v2-validation.md) refer to older revisions. Retest before treating any F item as outstanding. The [ten-market register](../integrations/v21-market-evidence.md) contains public reader checks and study limitations.
 
 ## Local tests
