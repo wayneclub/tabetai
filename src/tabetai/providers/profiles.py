@@ -193,12 +193,14 @@ PROFILES = (
     Profile(
         "inline",
         "inline",
-        frozenset({"inline.app", "www.inline.app"}),
-        commands=frozenset({"detail", "card", "gallery"}),  # it has no public list of restaurants
+        frozenset({"inline.app", "www.inline.app", "dining.inline.app"}),
+        commands=frozenset({"search", "detail", "card", "gallery"}),
         images=("inline.imgix.net",),
+        markets=("TW", "SG", "HK", "JP"),
         joins=False,
         compares=False,
         own_limits=True,
+        rating_scale=(4.2, 5.0),
     ),
 )
 

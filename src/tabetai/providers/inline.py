@@ -19,6 +19,8 @@ from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://inline.app"
 API_BASE = "https://inline.app/api"
+DINING_WEB_BASE = "https://dining.inline.app"
+DINING_API_BASE = "https://diner-network-api.inline.app"
 _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -26,6 +28,7 @@ _USER_AGENT = (
 _MAX_BODY = 8 * 1024 * 1024
 _INLINE_HOSTS = frozenset({"inline.app", "www.inline.app"})
 _ID_RE = re.compile(r"^[A-Za-z0-9:_-]{4,120}$")
+_PLACE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,120}$")
 _META_RE = re.compile(
     r'<meta[^>]+(?:property|name)=["\'](og:title|og:description|og:image|description)["\'][^>]+content=["\']([^"\']*)["\']',
     re.IGNORECASE,
@@ -73,18 +76,24 @@ def _fetch(
     url: str,
     *,
     accept: str,
+    referer: str = f"{WEB_BASE}/",
+    origin: str | None = None,
+    method: str = "GET",
+    body: bytes | None = None,
+    content_type: str | None = None,
     timeout: float = 15.0,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
 ) -> bytes:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": _USER_AGENT,
-            "Accept": accept,
-            "Referer": f"{WEB_BASE}/",
-        },
-        method="GET",
-    )
+    headers = {
+        "User-Agent": _USER_AGENT,
+        "Accept": accept,
+        "Referer": referer,
+    }
+    if origin:
+        headers["Origin"] = origin
+    if content_type:
+        headers["Content-Type"] = content_type
+    request = urllib.request.Request(url, data=body, headers=headers, method=method)
     fetch = opener or _default_open
     try:
         raw = fetch(request, timeout)
@@ -94,6 +103,176 @@ def _fetch(
     if len(raw) > _MAX_BODY:
         raise ValueError(f"inline.app response exceeded {_MAX_BODY} bytes")
     return raw
+
+
+def api_language(locale: str | None) -> str:
+    """Normalize a Tabetai locale to ``diner-network-api`` language tags."""
+    low = (locale or "").lower()
+    return "en-us" if low.startswith("en") else "zh-tw"
+
+
+def search(
+    query: str,
+    *,
+    language: str = "zh-tw",
+    page: int = 1,
+    limit: int = 20,
+    cities: str | list[str] | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+    sort_by: str | None = None,
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Search restaurants via the public ``dining.inline.app`` API (pure HTTP)."""
+    params: dict[str, Any] = {
+        "language": api_language(language),
+        "page": max(1, int(page)),
+        "limit": max(1, min(50, int(limit))),
+    }
+    text = (query or "").strip()
+    if text:
+        params["query"] = text
+    if cities:
+        params["cities"] = ",".join(cities) if isinstance(cities, (list, tuple)) else str(cities)
+    if lat is not None and lng is not None:
+        params["lat"] = str(lat)
+        params["lng"] = str(lng)
+    if sort_by:
+        params["sortBy"] = sort_by
+    url = f"{DINING_API_BASE}/diner-network/search?{urlencode(params)}"
+    raw = _fetch(
+        url,
+        accept="application/json",
+        referer=f"{DINING_WEB_BASE}/",
+        origin=DINING_WEB_BASE,
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    return data if isinstance(data, dict) else {"result": [], "hasMore": False, "total": 0}
+
+
+def search_suggestions(
+    query: str,
+    *,
+    limit: int = 5,
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch autocomplete restaurant suggestions from ``dining.inline.app``."""
+    text = (query or "").strip()
+    if not text:
+        return []
+    qs = urlencode({"query": text, "limit": max(1, min(20, int(limit)))})
+    raw = _fetch(
+        f"{DINING_API_BASE}/diner-network/search-suggestions?{qs}",
+        accept="application/json",
+        referer=f"{DINING_WEB_BASE}/",
+        origin=DINING_WEB_BASE,
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    result = data.get("result") if isinstance(data, dict) else None
+    return [item for item in result if isinstance(item, dict)] if isinstance(result, list) else []
+
+
+def restaurant_card_preview(
+    place_id: str,
+    *,
+    language: str = "zh-tw",
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch rich venue preview (including ``companyId`` and ``reviews``) by Google ``placeId``."""
+    pid = (place_id or "").strip()
+    if not _PLACE_ID_RE.fullmatch(pid):
+        raise ValueError(f"Invalid inline Google placeId: {place_id!r}")
+    qs = urlencode({"language": api_language(language)})
+    raw = _fetch(
+        f"{DINING_API_BASE}/diner-network/restaurant-card-preview/{quote(pid, safe='-_')}?{qs}",
+        accept="application/json",
+        referer=f"{DINING_WEB_BASE}/",
+        origin=DINING_WEB_BASE,
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def bookable_timeslots(
+    branch_id: str,
+    date: str,
+    *,
+    people: int = 2,
+    end_date: str | None = None,
+    tz_offset: str = "+08:00",
+    timeout: float = 15.0,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+) -> dict[str, Any]:
+    """Fetch real-time bookable slots from ``dining.inline.app`` (pure HTTP, no login or PerimeterX)."""
+    bid = (branch_id or "").strip()
+    if not _ID_RE.fullmatch(bid):
+        raise ValueError(f"Invalid inline branchId: {branch_id!r}")
+    payload = json.dumps(
+        {
+            "branchId": bid,
+            "startTime": f"{date}T00:00:00{tz_offset}",
+            "endTime": f"{end_date or date}T23:59:59{tz_offset}",
+            "flexibleGroupSize": [max(1, int(people))],
+        }
+    ).encode("utf-8")
+    raw = _fetch(
+        f"{DINING_API_BASE}/diner-network/discover/bookable-timeslots",
+        accept="application/json",
+        referer=f"{DINING_WEB_BASE}/",
+        origin=DINING_WEB_BASE,
+        method="POST",
+        body=payload,
+        content_type="application/json",
+        timeout=timeout,
+        opener=opener,
+    )
+    data = json.loads(raw.decode("utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def parse_bookable_timeslots(
+    data: dict[str, Any] | None,
+    *,
+    date: str | None = None,
+    people: int | None = None,
+) -> list[dict[str, Any]]:
+    """Normalize ``bookable-timeslots`` JSON into a flat list of slot dicts."""
+    if not isinstance(data, dict):
+        return []
+    slots: list[dict[str, Any]] = []
+    for day_info in data.get("result") or []:
+        if not isinstance(day_info, dict) or day_info.get("status") != "open":
+            continue
+        day = day_info.get("date")
+        if date and day != date:
+            continue
+        times = day_info.get("times")
+        if not isinstance(times, dict):
+            continue
+        for time_str in sorted(times.keys()):
+            sizes = times.get(time_str)
+            if not isinstance(sizes, list) or not sizes:
+                continue
+            if people is not None and int(people) not in sizes:
+                continue
+            slots.append(
+                {
+                    "date": day,
+                    "time": time_str,
+                    "status": "open",
+                    "party_sizes": [int(s) for s in sizes if isinstance(s, int)],
+                }
+            )
+    return slots
 
 
 def booking_capacities(

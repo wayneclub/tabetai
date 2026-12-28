@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import google_maps, hotpepper, ikyu, opentable, resy, tablecheck, tabelog, yelp
+from tabetai.providers.adapters import google_maps, hotpepper, ikyu, inline, opentable, resy, tablecheck, tabelog, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -38,6 +38,12 @@ def samples():
         "rater": [{"name": "Resy", "score": 4.8, "total": 212}],
         "location": {"url_slug": "new-york-ny", "geo": {"lat": 40.7, "lon": -73.9}}})]
     yield "google_maps", google_maps.GoogleMapsCatalog(lambda *a, **k: [PLACE]).search(SearchQuery(area="銀座"))
+    yield "inline", [inline._normalize_venue({
+        "name": "Sample", "branchId": "-SampleBranchId", "placeId": "ChIJsample",
+        "bookingLink": "https://inline.app/booking/-SampleCompanyId%3Ainline-live-2/-SampleBranchId",
+        "rating": 4.6, "ratingCount": 120, "address": "1 Sample Rd", "phoneNumber": "02 1234 5678",
+        "location": {"latitude": 25.04, "longitude": 121.54},
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -67,7 +73,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:
