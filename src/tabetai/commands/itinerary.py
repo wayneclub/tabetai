@@ -99,14 +99,14 @@ class Lookups:
     def slots(self, row, day, people):
         catalog = self.catalogs.get(row["provider"])
         read = getattr(catalog, "availability_slots", None)
-        if not read:
+        if not read or not getattr(catalog, "lists_times", True):
             raise ValueError("Seats are read on the booking page")
         return read(row, day, people, self.locale)
 
-    def seat_state(self, row, day, people):
-        """Why that day lists no seats, or None when the platform does not tell."""
+    def seat_state(self, row, day, people, time):
+        """`open`, why there is no seat, or None when the platform does not tell."""
         read = getattr(self.catalogs.get(row["provider"]), "seat_state", None)
-        return read(row, day, people, self.locale) if read else None
+        return read(row, day, people, self.locale, time) if read else None
 
 
 def run_itinerary(options):

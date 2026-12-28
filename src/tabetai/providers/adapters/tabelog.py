@@ -952,7 +952,7 @@ class TabelogCatalog:
         return availability_slots(venue.get("id") or rst_id(venue.get("url")),
                                   day, people, locale)
 
-    def seat_state(self, venue: dict, day: str, people, locale: str) -> str | None:
+    def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         return seat_state(venue.get("id") or rst_id(venue.get("url")), day, locale)
 
     def batch_availability_status(self, rst_ids, locale: str = "tw") -> dict[str, dict[str, int]]:

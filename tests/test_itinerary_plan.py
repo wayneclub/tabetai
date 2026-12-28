@@ -50,8 +50,9 @@ class Fake:
 
     def slots(self, row, day, people): return self.seats.get(row["name"], [])
 
-    def seat_state(self, row, day, people):
+    def seat_state(self, row, day, people, time):
         self.asked.append(row["name"])
+        self.asked_time = time
         if isinstance(self.why, Exception):
             raise self.why
         return self.why
@@ -209,6 +210,18 @@ class PlanTests(unittest.TestCase):
         fake = Fake({"祇園": [shop("架空食堂一"), shop("架空食堂二"), shop("架空食堂三", available_times=[])]}, why="sold_out")
         run(trip([{"slot": "lunch", "status": "open"}, {"slot": "dinner", "status": "open"}]), fake)
         self.assertEqual([], fake.asked)
+
+    def test_a_shop_that_lists_no_times_is_asked_about_its_own_time(self):
+        class DaysOnly(Fake):
+            def slots(self, row, day, people): raise ValueError("no times")
+        wish = [{"shop_name": "架空の名店", "priority": "must"}]
+        for why, seat, told in (("open", "open", False), (None, "not_checked", False), ("sold_out", "sold_out", True), ("not_open_yet", "not_open_yet", True)):
+            with self.subTest(why):
+                fake = DaysOnly({"祇園": [shop("架空食堂一"), shop("架空食堂二")]}, {"架空の名店": [shop("架空の名店", available_times=[])]}, why=why)
+                found = run(trip([{"slot": "dinner", "status": "open"}], wishlist=wish), fake)
+                meal = next(m for m in meals(found).values() if m["name"] == "架空の名店")
+                self.assertEqual((seat, meal["time"], ["架空の名店"]), (meal["seat"], fake.asked_time, fake.asked))
+                self.assertEqual([seat] if told else [], [c["seat"] for c in found["conflicts"] if c["code"] == "no_seat_listed"])
 
     def test_two_branches_are_offered(self):
         branches = [shop("架空軒 祇園店"), shop("架空軒 嵐山店")]
