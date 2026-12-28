@@ -59,3 +59,24 @@ def find_place(row, search):
         found.update((place["feature"], place) for place in search(query, around))
         state = match_place(row, list(found.values()))
     return state
+
+
+_COUNTRY_BOXES = (
+    ("KR", 33, 39, 126, 130), ("JP", 24, 46, 129, 146),
+    ("TW", 21, 26, 119, 123), ("HK", 22, 23, 113, 115),
+    ("CN", 18, 54, 73, 135), ("TH", 5, 21, 97, 106),
+    ("VN", 8, 24, 102, 110), ("US", 24, 50, -125, -66),
+    ("MX", 14, 33, -118, -86), ("BR", -34, 6, -74, -34),
+    ("ES", 36, 44, -10, 4), ("FR", 41, 51, -5, 10),
+    ("DE", 47, 55, 5, 15), ("IT", 36, 47, 6, 19),
+)
+
+
+def country_from_latlng(lat, lng):
+    """Coarse country for union language choice; None when unsure."""
+    if not (isinstance(lat, (int, float)) and isinstance(lng, (int, float))):
+        return None
+    for code, lat_lo, lat_hi, lng_lo, lng_hi in _COUNTRY_BOXES:
+        if lat_lo <= lat <= lat_hi and lng_lo <= lng <= lng_hi:
+            return code
+    return None

@@ -6,7 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
-from tabetai.domain.google_place import find_place
+from tabetai.domain.google_place import country_from_latlng, find_place
 from tabetai.domain.google_reviews import aggregate_union
 
 SHOWN = ("place_id", "url", "rating", "reviews", "about")
@@ -89,7 +89,6 @@ class GoogleFacts:
             return None
         feature = found[0]["feature"]
         self._features[url] = feature
-        from tabetai.providers.google_places import country_from_latlng
         self._countries[url] = country_from_latlng(found[0].get("lat"), found[0].get("lng"))
         # Every rating comes before the first review lines / reviews.
         reader = self._reviews or self._highlights
