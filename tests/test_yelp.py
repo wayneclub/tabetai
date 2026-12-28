@@ -1,0 +1,437 @@
+"""Unit tests for the pure-HTTP Yelp GraphQL provider and encBizId pool."""
+
+from __future__ import annotations
+
+import base64
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import registry, yelp
+from tabetai.providers.adapters import yelp as yelp_adapter
+
+SAMPLE_ENC_ID = "AbCdEfGhIjKlMnOpQrStUv"
+SAMPLE_ENC_ID_2 = "ZyXwVuTsRqPoNmLkJiHgFe"
+SAMPLE_ALIAS = "sample-ramen-shibuya"
+SAMPLE_CJK_ALIAS = "範例拉麵-中山區"
+
+
+def _fake_opener(payload, capture=None):
+    def opener(request, timeout):
+        if capture is not None:
+            capture.append((request, timeout))
+        return json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+    return opener
+
+
+class YelpHelpersTest(unittest.TestCase):
+    def test_is_enc_biz_id(self):
+        self.assertTrue(yelp.is_enc_biz_id(SAMPLE_ENC_ID))
+        self.assertTrue(yelp.is_enc_biz_id("AbCdEfGhIjKlMnOpQrS_-1"))
+        self.assertFalse(yelp.is_enc_biz_id("short"))
+        self.assertFalse(yelp.is_enc_biz_id(SAMPLE_ALIAS))
+        self.assertFalse(yelp.is_enc_biz_id(None))
+
+    def test_normalize_alias(self):
+        self.assertEqual(yelp.normalize_alias(SAMPLE_ALIAS), SAMPLE_ALIAS)
+        self.assertEqual(yelp.normalize_alias(f"/biz/{SAMPLE_ALIAS}?osq=Ramen&start=10"), SAMPLE_ALIAS)
+        self.assertEqual(
+            yelp.normalize_alias("https://www.yelp.com/biz/%E7%AF%84%E4%BE%8B%E6%8B%89%E9%BA%B5-%E4%B8%AD%E5%B1%B1%E5%8D%80?start=0"),
+            SAMPLE_CJK_ALIAS,
+        )
+        self.assertIsNone(yelp.normalize_alias("https://example.com/biz/not-yelp"))
+        self.assertIsNone(yelp.normalize_alias("https://www.yelp.com/search?find_desc=ramen"))
+        self.assertIsNone(yelp.normalize_alias(""))
+
+    def test_encode_cursor(self):
+        cursor = yelp.encode_cursor(20)
+        decoded = json.loads(base64.b64decode(cursor).decode("utf-8"))
+        self.assertEqual(decoded, {"version": 1, "type": "offset", "offset": 20})
+        with self.assertRaises(ValueError):
+            yelp.encode_cursor(-1)
+
+
+class EncBizIdPoolTest(unittest.TestCase):
+    def test_put_get_persist_and_harvest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "enc_biz_ids.json"
+            pool = yelp.EncBizIdPool(path)
+            self.assertEqual(pool.size(), 0)
+            self.assertTrue(pool.put(f"https://www.yelp.com/biz/{SAMPLE_ALIAS}", SAMPLE_ENC_ID, name="Sample Ramen"))
+            self.assertEqual(pool.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+            self.assertEqual(pool.resolve(SAMPLE_ENC_ID), SAMPLE_ENC_ID)
+            self.assertFalse(pool.put("invalid/path/here", SAMPLE_ENC_ID))
+            self.assertFalse(pool.put(SAMPLE_ALIAS, "not-an-enc-id"))
+
+            reloaded = yelp.EncBizIdPool(path)
+            self.assertEqual(reloaded.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+            self.assertEqual(reloaded.size(), 1)
+
+            harvested = reloaded.harvest(
+                [{"data": {"businesses": [{"encid": SAMPLE_ENC_ID_2, "alias": SAMPLE_CJK_ALIAS, "name": "範例拉麵"}]}}]
+            )
+            self.assertEqual(harvested, 1)
+            self.assertEqual(reloaded.get(SAMPLE_CJK_ALIAS), SAMPLE_ENC_ID_2)
+            self.assertEqual(reloaded.size(), 2)
+
+
+class YelpGraphQLTest(unittest.TestCase):
+    def test_gql_batch_sets_required_headers_and_raises_on_errors(self):
+        calls = []
+        op = yelp._make_operation("GetBusinessHours", {"BizEncId": SAMPLE_ENC_ID})
+        resp = [{"data": {"business": {"encid": SAMPLE_ENC_ID, "alias": SAMPLE_ALIAS}}}]
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            out = yelp.gql_batch([op], opener=_fake_opener(resp, calls), pool=pool)
+            self.assertEqual(out, resp)
+            self.assertEqual(pool.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+
+            req, timeout = calls[0]
+            self.assertEqual(req.full_url, yelp.GQL_URL)
+            self.assertEqual(req.get_method(), "POST")
+            self.assertEqual(req.get_header("X-apollo-operation-name"), "GetBusinessHours")
+            self.assertEqual(req.get_header("Origin"), yelp.ORIGIN)
+            self.assertEqual(req.get_header("Referer"), yelp.REFERER)
+            self.assertEqual(timeout, 20.0)
+
+            err_resp = [{"errors": [{"message": "PersistedQueryNotFound"}]}]
+            with self.assertRaises(yelp.YelpQueryError) as ctx:
+                yelp.gql_batch([op], opener=_fake_opener(err_resp), pool=pool)
+            self.assertIn("GetBusinessHours", str(ctx.exception))
+
+    def test_suggest_extracts_business_alias(self):
+        payload = [
+            {
+                "data": {
+                    "searchSuggestFrontend": {
+                        "prefetchSuggestions": {
+                            "suggestions": [
+                                {
+                                    "type": "business",
+                                    "title": "Sample Ramen",
+                                    "subtitle": "Shibuya, TYO",
+                                    "query": "Sample Ramen",
+                                    "redirectUrl": f"/biz/{SAMPLE_ALIAS}",
+                                },
+                                {
+                                    "type": "common",
+                                    "title": "Ramen",
+                                    "subtitle": None,
+                                    "query": "Ramen",
+                                    "redirectUrl": None,
+                                },
+                            ]
+                        }
+                    }
+                }
+            }
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            items = yelp.suggest("Sample", "Tokyo", opener=_fake_opener(payload), pool=pool)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["alias"], SAMPLE_ALIAS)
+        self.assertIsNone(items[1]["alias"])
+
+    def test_business_details_and_list_use_pool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            pool.put(SAMPLE_ALIAS, SAMPLE_ENC_ID)
+
+            detail_payload = [
+                {"data": {"business": {"encid": SAMPLE_ENC_ID, "name": "Sample Ramen"}}},
+                {"data": {"business": {"hours": [{"day": 0}]}}},
+                {"data": {"business": {"services": []}}},
+                {"data": {"business": {"notRecommendedReviewCount": 3}}},
+            ]
+            details = yelp.business_details(SAMPLE_ALIAS, opener=_fake_opener(detail_payload), pool=pool)
+            self.assertEqual(details["encBizId"], SAMPLE_ENC_ID)
+            self.assertEqual(details["jsonld"]["name"], "Sample Ramen")
+            self.assertEqual(details["not_recommended"]["notRecommendedReviewCount"], 3)
+
+            list_payload = [
+                {"data": {"businesses": [{"encid": SAMPLE_ENC_ID, "alias": SAMPLE_ALIAS, "name": "Sample Ramen"}]}},
+                {"data": {"businesses": [{"encid": SAMPLE_ENC_ID, "rating": 4.5}]}},
+            ]
+            listed = yelp.business_list([SAMPLE_ALIAS], opener=_fake_opener(list_payload), pool=pool)
+            self.assertEqual(len(listed["businesses"]), 1)
+            self.assertEqual(listed["map"][0]["rating"], 4.5)
+
+            with self.assertRaises(KeyError):
+                yelp.business_details("unknown-shop", opener=_fake_opener(detail_payload), pool=pool)
+
+    def test_all_reviews_paginates_and_deduplicates(self):
+        page_1 = [
+            {
+                "data": {
+                    "business": {
+                        "encid": SAMPLE_ENC_ID,
+                        "alias": SAMPLE_ALIAS,
+                        "name": "Sample Ramen",
+                        "rating": 4.5,
+                        "reviewCount": 2,
+                        "reviews": {
+                            "totalCount": 2,
+                            "pageInfo": {"hasNextPage": True},
+                            "edges": [
+                                {"node": {"encid": "r1", "rating": 5, "text": {"full": "Great"}}},
+                            ],
+                        },
+                    }
+                }
+            }
+        ]
+        page_2 = [
+            {
+                "data": {
+                    "business": {
+                        "encid": SAMPLE_ENC_ID,
+                        "alias": SAMPLE_ALIAS,
+                        "name": "Sample Ramen",
+                        "rating": 4.5,
+                        "reviewCount": 2,
+                        "reviews": {
+                            "totalCount": 2,
+                            "pageInfo": {"hasNextPage": False},
+                            "edges": [
+                                {"node": {"encid": "r1", "rating": 5, "text": {"full": "Great"}}},
+                                {"node": {"encid": "r2", "rating": 4, "text": {"full": "Good"}}},
+                            ],
+                        },
+                    }
+                }
+            }
+        ]
+        responses = [page_1, page_2]
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(json.loads(req.data.decode("utf-8"))[0]["variables"]["after"])
+            return json.dumps(responses.pop(0)).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            out = yelp.all_reviews(SAMPLE_ENC_ID, per_page=1, opener=opener, pool=pool)
+            self.assertEqual(pool.get(SAMPLE_ALIAS), SAMPLE_ENC_ID)
+
+        self.assertEqual(out["pagesFetched"], 2)
+        self.assertEqual([r["encid"] for r in out["reviews"]], ["r1", "r2"])
+        self.assertEqual(calls, [yelp.encode_cursor(0), yelp.encode_cursor(1)])
+
+    def test_no_third_party_import_needed(self):
+        with mock.patch.dict("sys.modules", {"curl_cffi": None}):
+            self.assertTrue(yelp.is_enc_biz_id(SAMPLE_ENC_ID))
+
+
+class YelpAdapterAndRegistryTest(unittest.TestCase):
+    def test_registry_resolves_yelp_and_excludes_from_jp_booking_compare(self):
+        provider = registry.resolve(name="yelp")
+        self.assertEqual(provider.name, "yelp")
+        self.assertEqual(registry.resolve(url=f"https://www.yelp.com/biz/{SAMPLE_ALIAS}").name, "yelp")
+        self.assertEqual(registry.resolve(url=f"https://m.yelp.com/biz/{SAMPLE_ALIAS}").name, "yelp")
+        self.assertTrue(provider.supports("search"))
+        self.assertTrue(provider.supports("detail"))
+        self.assertTrue(provider.supports("card"))
+        self.assertTrue(provider.supports("gallery"))
+        self.assertFalse(provider.supports("booking-check"))
+        self.assertFalse(provider.supports("session-sync"))
+        self.assertIn("yelp", registry.names("search"))
+        self.assertNotIn("yelp", registry.booking_sources("tabelog"))
+
+    def test_adapter_search_hydrates_cached_and_marks_uncached(self):
+        suggest_resp = [
+            {
+                "data": {
+                    "searchSuggestFrontend": {
+                        "prefetchSuggestions": {
+                            "suggestions": [
+                                {
+                                    "type": "business",
+                                    "title": "Sample Ramen",
+                                    "subtitle": "Shibuya, TYO",
+                                    "query": "Sample Ramen",
+                                    "redirectUrl": f"/biz/{SAMPLE_ALIAS}",
+                                },
+                                {
+                                    "type": "business",
+                                    "title": "範例拉麵",
+                                    "subtitle": "中山區, TPE",
+                                    "query": "範例拉麵",
+                                    "redirectUrl": f"/biz/{SAMPLE_CJK_ALIAS}",
+                                },
+                            ]
+                        }
+                    }
+                }
+            }
+        ]
+        list_resp = [
+            {
+                "data": {
+                    "businesses": [
+                        {
+                            "encid": SAMPLE_ENC_ID,
+                            "alias": SAMPLE_ALIAS,
+                            "name": "Sample Ramen",
+                            "rating": 4.5,
+                            "reviewCount": 120,
+                            "priceRange": {"display": "$$"},
+                            "categories": [{"title": "Ramen"}],
+                        }
+                    ]
+                }
+            },
+            {
+                "data": {
+                    "businesses": [
+                        {
+                            "encid": SAMPLE_ENC_ID,
+                            "location": {"geoCoordinate": {"latitude": 35.65, "longitude": 139.70}},
+                        }
+                    ]
+                }
+            },
+        ]
+        queue = [suggest_resp, list_resp]
+
+        def opener(req, timeout):
+            return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            pool.put(SAMPLE_ALIAS, SAMPLE_ENC_ID)
+            catalog = yelp_adapter.YelpCatalog(pool=pool, opener=opener)
+            rows = catalog.search(SearchQuery(keyword="ramen", area="Tokyo", limit=5))
+
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["provider_id"], f"yelp:{SAMPLE_ENC_ID}")
+        self.assertEqual(rows[0]["rating"], 4.5)
+        self.assertEqual(rows[0]["review_count"], 120)
+        self.assertEqual(rows[0]["lat"], 35.65)
+        self.assertEqual(rows[1]["identity_status"], "needs_enc_biz_id")
+        self.assertIsNone(rows[1]["encBizId"])
+
+    def test_adapter_detail_and_gallery_normalize_fields(self):
+        detail_resp = [
+            {
+                "data": {
+                    "business": {
+                        "encid": SAMPLE_ENC_ID,
+                        "alias": SAMPLE_ALIAS,
+                        "name": "Sample Ramen",
+                        "rating": 4.5,
+                        "reviewCount": 120,
+                        "priceRange": {"display": "$$"},
+                        "phoneNumber": {"formatted": "03-0000-1111"},
+                        "categories": [{"title": "Ramen"}],
+                        "location": {
+                            "address": {"addressLine1": "1-2-3 Shibuya", "city": "Tokyo", "regionCode": "TYO"},
+                            "geoCoordinate": {"latitude": 35.65, "longitude": 139.70},
+                        },
+                        "primaryPhoto": {"photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/p1/l.jpg"}},
+                        "media": {
+                            "orderedMediaItems": {
+                                "edges": [
+                                    {"node": {"photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/p2/l.jpg"}}}
+                                ]
+                            }
+                        },
+                    }
+                }
+            },
+            {
+                "data": {
+                    "business": {
+                        "encid": SAMPLE_ENC_ID,
+                        "isClosed": False,
+                        "operationHours": {
+                            "regularHoursMergedWithSpecialHoursForCurrentWeek": [
+                                {"dayIndex": 0, "hours": ["11:00 AM - 9:00 PM"], "isClosed": False}
+                            ]
+                        },
+                    }
+                }
+            },
+            {"data": {"business": {"services": []}}},
+            {"data": {"business": {"notRecommendedReviewCount": 4}}},
+        ]
+        review_resp = [
+            {
+                "data": {
+                    "business": {
+                        "encid": SAMPLE_ENC_ID,
+                        "alias": SAMPLE_ALIAS,
+                        "name": "Sample Ramen",
+                        "rating": 4.5,
+                        "reviewCount": 120,
+                        "reviews": {
+                            "totalCount": 120,
+                            "pageInfo": {"hasNextPage": False},
+                            "edges": [
+                                {
+                                    "node": {
+                                        "encid": "rev1",
+                                        "rating": 5,
+                                        "author": {"displayName": "Alex K.", "displayLocation": "San Francisco, CA"},
+                                        "createdAt": {"localDateTimeForBusiness": "2026-10-01T12:00:00+09:00"},
+                                        "text": {"full": "Rich broth and chewy noodles.", "language": "en"},
+                                    }
+                                }
+                            ],
+                        },
+                    }
+                }
+            }
+        ]
+        queue = [detail_resp, review_resp]
+
+        def opener(req, timeout):
+            return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            pool.put(SAMPLE_ALIAS, SAMPLE_ENC_ID)
+            catalog = yelp_adapter.YelpCatalog(pool=pool, opener=opener)
+            info = catalog.detail(f"https://www.yelp.com/biz/{SAMPLE_ALIAS}")
+
+            gallery_resp = [
+                {
+                    "data": {
+                        "businesses": [
+                            {
+                                "encid": SAMPLE_ENC_ID,
+                                "media": {
+                                    "scrollablePhotos": [
+                                        {
+                                            "encid": "p1",
+                                            "photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/p1/258s.jpg"},
+                                        },
+                                        {
+                                            "encid": "p2",
+                                            "photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/p2/258s.jpg"},
+                                        },
+                                    ]
+                                },
+                            }
+                        ]
+                    }
+                }
+            ]
+            gal = yelp_adapter.YelpCatalog(pool=pool, opener=_fake_opener(gallery_resp)).gallery({"alias": SAMPLE_ALIAS})
+
+        self.assertEqual(info["provider"], "yelp")
+        self.assertEqual(info["price_range"], "$$")
+        self.assertEqual(info["phone"], "03-0000-1111")
+        self.assertEqual(info["address"], "1-2-3 Shibuya, Tokyo, TYO")
+        self.assertEqual(info["hours"][0]["hours"], ["11:00 AM - 9:00 PM"])
+        self.assertEqual(len(info["reviews"]), 1)
+        self.assertEqual(info["reviews"][0]["author"], "Alex K.")
+        self.assertEqual(gal["count"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

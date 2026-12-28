@@ -143,6 +143,17 @@ PROFILES = (
             "logged_out_markers": ("ログイン", "Sign In"),
         },
     ),
+    Profile(
+        "yelp",
+        "Yelp",
+        frozenset({"www.yelp.com", "yelp.com", "m.yelp.com"}),
+        commands=frozenset({"search", "detail", "card", "gallery"}),
+        images=tuple(f"s3-media{n}.fl.yelpcdn.com" for n in range(5)),
+        joins=False,
+        compares=False,
+        own_limits=True,
+        rating_scale=(3.5, 4.7),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}
