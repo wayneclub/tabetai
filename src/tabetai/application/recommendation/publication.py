@@ -126,6 +126,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 **({"google": info["google"]} if info.get("google") else {}),
                 "price_jpy": price,
                 "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
+                **({"price_text": info["price_text"]} if info.get("price_text") else {}),
                 "smoking": smoking_status(info, r),
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),

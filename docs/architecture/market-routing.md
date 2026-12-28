@@ -12,6 +12,12 @@ station can be typed. A user's language, location and login country say nothing 
 | US | Google Maps. A named lookup asks OpenTable too | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
+In the US, `partners` complete a card: each finds its own page of one place that Google listed (`counterpart`), and the page
+counts only when name and position, phone or street agree (`same_listing`). OpenTable adds its rating, price band, photos and
+menu link. Yelp adds its link, and a rating only for a business whose id is already in the local pool, because its search gives
+no id. Resy adds the link that the restaurant itself uses, and its facts when `RESY_API_KEY` is set. Partners never change the
+ranking, and a card stands without them. Outside Japan any words can be the cuisine.
+
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it finds some shops by name, without ratings, so it is not a default.
 OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).

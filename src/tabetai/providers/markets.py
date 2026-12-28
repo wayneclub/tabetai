@@ -19,6 +19,7 @@ _WORLD = {
     "name": Route(("google_maps",)),
     "compare": Route(),
     "after_pick": Route(),
+    "partners": Route(),
 }
 _ROUTES = {
     "JP": {
@@ -26,10 +27,13 @@ _ROUTES = {
         "name": Route(_JAPAN),
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
+        "partners": Route(),
     },
     # OpenTable finds places by name but has no ratings there, so it does not lead. It refuses programs that ask
     # for seats (403, 2026-12-28), so the host's connector asks for them.
-    "US": {**_WORLD, "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",))},
+    "US": {**_WORLD, "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
+           # Asked for the page of one known place, to complete its card.
+           "partners": Route(("opentable", "yelp", "resy"))},
 }
 
 

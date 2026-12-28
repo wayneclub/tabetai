@@ -23,6 +23,11 @@ class Markets(TestCase):
         with self.assertRaises(ValueError):
             route("US", "unknown")
 
+    def test_only_the_us_has_partners_that_complete_a_card(self):
+        self.assertEqual(route("US", "partners").direct, ("opentable", "yelp", "resy"))
+        for market in ("JP", "KR"):
+            self.assertEqual(registry.partners(market), {})
+
     def test_a_japanese_platform_is_never_asked_abroad(self):
         catalogs, states = registry.beside("google_maps", market="US")
         self.assertEqual(catalogs, {})

@@ -1,0 +1,135 @@
+"""Pages of one known restaurant on the partner platforms of a country."""
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+from tabetai.application.integration.combined import OtherSources, completed
+from tabetai.application.search.regional import discover_with_region
+from tabetai.domain.values import small_photo
+from tabetai.domain.venue import same_listing, same_phone
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import opentable, resy, yelp
+from tabetai.providers.transport.errors import status_error
+
+PLACE = {"name": "Sample Grill", "geo": {"lat": 40.71, "lng": -74.0}, "telephone": "(212) 555-0100",
+         "address": "205 E Houston St, New York, NY 10002"}
+ROW = {**PLACE, "url": "https://maps.example/1", "provider": "google_maps"}
+
+
+class SameListingTest(TestCase):
+    def test_phones_of_both_countries(self):
+        self.assertTrue(same_phone("+1 (212) 555-0100", "212-555-0100"))
+        self.assertFalse(same_phone("212-555-0100", "212-555-0199"))
+        self.assertTrue(same_phone("+81 3-1234-5678", "03-1234-5678"))
+
+    def test_a_street_may_be_written_short_but_not_differently(self):
+        def at(address, name="Sample Grill"):
+            return same_listing({"name": "Sample Grill", "address": PLACE["address"]}, {"name": name, "address": address})
+        for same in ("205 E Houston St, New York", "205 East Houston Street", "205 Houston St, New York"):
+            self.assertTrue(at(same), same)
+        for other in ("205 W Houston St, New York", "207 E Houston St", "New York", None):
+            self.assertFalse(at(other), other)
+        self.assertFalse(at("205 E Houston St", "Other Diner"))
+
+
+    def test_another_ending_of_the_name_needs_the_spot_and_the_phone(self):
+        stk = {"name": "STK Steakhouse", "geo": PLACE["geo"], "telephone": "(312) 555-0100"}
+        self.assertTrue(same_listing(stk, {**stk, "name": "STK - Chicago"}))
+        self.assertFalse(same_listing(stk, {**stk, "name": "STK - Chicago", "telephone": "(312) 555-0199"}))
+        self.assertFalse(same_listing(stk, {**stk, "name": "Rooftop Bar"}))
+
+
+class CounterpartTest(TestCase):
+    def test_a_gallery_photo_is_asked_for_in_card_size(self):
+        shot = opentable._parse_gallery_photo({"url": "//resizer.otstatic.com/v3/photos/100-1"})
+        self.assertEqual(shot["url"], "https://resizer.otstatic.com/v4/photos/100-1?width=640&height=360")
+        self.assertEqual(small_photo(shot["url"]), "https://resizer.otstatic.com/v4/photos/100-1?width=320&height=180")
+
+    def test_opentable_brings_rating_price_and_its_own_photos(self):
+        page = """<script type="application/ld+json">{"@type": "Restaurant", "telephone": "(212) 555-0100",
+            "priceRange": "$31 to $50", "aggregateRating": {"ratingValue": 4.7, "reviewCount": 900}}</script>"""
+        near = {"provider": "opentable", "name": "Sample Grill - Downtown", "geo": PLACE["geo"],
+                "url": "https://www.opentable.com/restaurant/profile/1001"}
+        far = {**near, "geo": {"lat": 40.76, "lng": -73.97}, "url": "https://www.opentable.com/restaurant/profile/1002"}
+        catalog = opentable.create_catalog()
+        with (patch.object(catalog, "_named", return_value=[far, near]),
+              patch.object(catalog, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}),
+              patch.object(opentable.browser_http, "get_session") as session):
+            session.return_value.fetch_text.return_value = 200, page
+            found = catalog.counterpart(PLACE, "US")
+        self.assertEqual((found["url"], found["rating"], found["reviews"], found["price_text"], found["photo_urls"]),
+                         (near["url"], 4.7, 900, "$31–50", ["https://p.example/1"]))
+
+    def test_price_bands(self):
+        for band, text in (("$50 and over", "$50+"), ("$30 and under", "≤$30"), ("$31 to $50", "$31–50"), ("", None), (None, None)):
+            self.assertEqual(opentable.price_text(band), text)
+
+    def test_yelp_is_proven_by_its_street(self):
+        def suggest(street):
+            return patch.object(yelp.client, "suggest", return_value=[
+                {"type": "business", "alias": "taste-of-japan-chicago", "title": "Sample Grill", "subtitle": street}])
+        with suggest("205 E Houston St, New York"):
+            self.assertEqual(yelp.create_catalog().counterpart(PLACE, "US")["url"], "https://www.yelp.com/biz/taste-of-japan-chicago")
+        with suggest("9 Broadway, New York"):
+            self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
+
+    def test_resy_gives_its_link_without_a_key(self):
+        place = {**PLACE, "official_url": "https://resy.com/cities/new-york-ny/venues/sample?date=2026-01-01"}
+        with patch.dict("os.environ", {"RESY_API_KEY": ""}):
+            found = resy.create_catalog().counterpart(place, "US")
+        self.assertEqual(found["url"], "https://resy.com/cities/new-york-ny/venues/sample")
+        self.assertIsNone(resy.create_catalog().counterpart(PLACE, "US"))
+
+
+class Partner:
+    def __init__(self, answer):
+        self.answer, self.asked = answer, 0
+
+    def counterpart(self, place, market, locale):
+        self.asked += 1
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+
+class PartnerPagesTest(TestCase):
+    def test_a_page_is_read_once_and_a_refusal_leaves_the_others(self):
+        good = Partner({"url": "https://ot.example/1", "name": "Sample", "rating": 4.7, "photo_urls": ["https://p.example/1"]})
+        shut = Partner(status_error("", 403, "no", None))
+        sources = OtherSources({}, SearchQuery(area="New York", market="US"), partners={"opentable": good, "yelp": shut})
+        for _ in range(2):
+            pages = sources.matches(ROW, {}, "tw")
+            self.assertEqual([(p["provider"], p["proven"]) for p in pages], [("opentable", True)])
+        self.assertEqual((good.asked, shut.asked), (1, 1))
+        self.assertEqual(sources.report()["yelp"], "refused")
+
+    def test_a_card_takes_only_what_it_lacks_and_only_from_proven_pages(self):
+        page = {"proven": True, "price_text": "$50+", "telephone": "2", "photo_urls": ["https://p.example/1"]}
+        info = completed({"telephone": "1"}, [page])
+        self.assertEqual((info["telephone"], info["price_text"], info["additional_photo_urls"]), ("1", "$50+", ["https://p.example/1"]))
+        own = {"additional_photo_urls": ["https://own.example/1"]}
+        self.assertEqual(completed(own, [page])["additional_photo_urls"], ["https://own.example/1"])
+        self.assertEqual(completed({}, [{**page, "proven": False}]), {})
+
+
+class AnyWordTest(TestCase):
+    def test_a_word_that_is_no_cuisine_is_searched_abroad_and_refused_in_japan(self):
+        seen = []
+
+        class Catalog:
+            area_scope = staticmethod(lambda area: area)
+
+            def search_page(self, query):
+                seen.append(query.dish)
+                return [], False
+
+        plan = SimpleNamespace(menu_required=False, shortlist=5, output_count=5, page_limit=1)
+        args = SimpleNamespace(muse_once=True, regional_alternatives=True, limit=5)
+        with patch("tabetai.application.search.regional.discover_pages",
+                   side_effect=lambda catalog, query, *_, **__: (catalog.search_page(query)[0], [])), \
+             patch("tabetai.application.search.regional.replace", side_effect=lambda value, **_: value):
+            for market, found in (("US", True), ("JP", False)):
+                query = SearchQuery(area="New York", dish=("brunch",), market=market)
+                intent = discover_with_region(Catalog(), query, plan, lambda rows: rows, 0, args, "any")[2]
+                self.assertEqual(intent is not None, found, market)
+        self.assertEqual(seen, [("brunch",)] * 2)

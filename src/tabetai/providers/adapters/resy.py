@@ -148,6 +148,18 @@ class ResyCatalog:
                 break
         return results
 
+    def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
+        """The Resy page that the restaurant itself links to. Without an API key only the link is known."""
+        url = booking_link(place.get("official_url"))
+        if not url:
+            return None
+        try:
+            found = self.detail(url, locale)
+        except client.ResyConfigError:
+            found = {}
+        return {**found, "provider": "resy", "name": found.get("name") or place["name"], "url": url,
+                "photo_urls": found.get("images") or []}
+
     def detail(self, url: str, locale: str = "tw") -> dict[str, Any]:
         parsed = client.parse_venue_url(url)
         if not parsed:

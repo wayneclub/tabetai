@@ -142,6 +142,7 @@ PROFILES = (
         booking_module="opentable",
         joins=True,  # where its country's route names it: not in Japan
         markets=("JP", "US"),
+        images=("resizer.otstatic.com", "images.otstatic.com"),
         compares=False,
         session={
             "name": "OpenTable",

@@ -86,14 +86,17 @@ def distance_m(a, b):
 
 
 def _digits(phone):
-    number = re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or "")))
+    number = given = re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or "")))
     if number.startswith("81"):
         number = "0" + number[2:].lstrip("0")
-    return number if re.fullmatch(r"0[1-9]\d{8,9}", number) else ""
+    if re.fullmatch(r"0[1-9]\d{8,9}", number):
+        return number
+    american = re.fullmatch(r"1?([2-9]\d{2}[2-9]\d{6})", given)
+    return "1" + american[1] if american else ""
 
 
 def phone_number(phone):
-    """Digits of a Japanese number in its domestic form, or empty."""
+    """Digits of a Japanese number in its domestic form, of a North American one with its 1, or empty."""
     return _digits(phone)
 
 
@@ -144,6 +147,41 @@ def same_fact(key, a, b):
         apart = distance_m(a, b)
         return a == b or apart is not None and apart <= SAME_SPOT_M
     return a == b
+
+
+_STREET_WORDS = {"street": "st", "avenue": "ave", "boulevard": "blvd", "road": "rd", "drive": "dr", "place": "pl",
+                 "square": "sq", "lane": "ln", "highway": "hwy", "east": "e", "west": "w", "north": "n", "south": "s"}
+_SIDES = {"e", "w", "n", "s"}
+
+
+def _street_line(address):
+    """The number and street of a western address: "205 E Houston St, New York" -> ("205", {"e"}, {"houston", "st"})."""
+    line = re.split(r"\s*,\s*|\s+(?:#|ste\b|suite\b|unit\b|fl\b)", str(address or "").casefold())[0]
+    words = tuple(_STREET_WORDS.get(word, word) for word in re.findall(r"\w+", line))
+    if len(words) < 2 or not words[0][0].isdigit():
+        return None
+    return words[0], {w for w in words[1:] if w in _SIDES}, {w for w in words[1:] if w not in _SIDES}
+
+
+def _same_street_line(a, b):
+    """One site may leave out the side of the street or part of its name. Two different sides are two doors."""
+    left, right = _street_line(a), _street_line(b)
+    return bool(left and right and left[0] == right[0] and (left[1] & right[1] or not left[1] or not right[1])
+                and left[2] and right[2] and (left[2] <= right[2] or right[2] <= left[2]))
+
+
+def same_listing(a, b):
+    """The same restaurant on two sites outside Japan: related names, and one phone, street number or spot."""
+    apart = distance_m(a.get("geo"), b.get("geo"))
+    first = [{label.split()[0].casefold() for label in names(row)} for row in (a, b)]
+    if (apart is not None and apart <= SAME_SPOT_M and first[0] & first[1]
+            and same_phone(a.get("telephone"), b.get("telephone"))):
+        return True  # "STK Steakhouse" and "STK - Chicago"
+    proven = same_place(a, b)
+    if proven is not None:
+        return proven
+    return related_names(a, b) and (same_phone(a.get("telephone"), b.get("telephone"))
+                                    or _same_street_line(a.get("address"), b.get("address")))
 
 
 def related_names(a, b):
