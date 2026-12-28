@@ -39,3 +39,8 @@ CREATE TRIGGER directory_change AFTER UPDATE OF scope,provider,origin,url,name,c
 BEGIN
  UPDATE directory SET verified=0,revision=revision+1 WHERE listing=NEW.listing;
 END;
+
+CREATE TABLE IF NOT EXISTS directory_attempt (
+ listing TEXT PRIMARY KEY REFERENCES directory(listing) ON DELETE CASCADE,
+ attempted INTEGER NOT NULL
+);

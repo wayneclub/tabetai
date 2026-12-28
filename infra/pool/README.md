@@ -24,16 +24,29 @@ category and locale. The edge sees IP for rate limiting. Set TABETAI_NO_CACHE=1
 or TABETAI_POOL_ORIGIN to an empty string to disable reads. The host stores
 no shared DB. A test origin can exercise licensed full lists separately.
 
-Cron runs at minute 17 every six hours UTC. After 12 hours it checks the exact
+Cron runs at minute 17 of every UTC hour. After 12 hours it checks the exact
 outbound link on the official page without redirects. A successful page
 without the link invalidates the candidate. Transport errors never renew it.
 Reads enforce 24 hours even if cron fails. Editorial review expires after 90
-days for the initial batch. The scheduler cannot add new venues or change links.
-Review new entries manually and insert with verified=0. Restrict origin to
-the verified restaurant website. Disable by setting enabled=0 for that listing.
-Changes invalidate verification immediately. Cron deletes disabled and expired
-records. Review capacity before growing beyond 12 due checks per invocation.
-Never reseed from a client or trust host-supplied evidence.
+days for the initial batch. The sources.json manifest enrolls reviewed site links with verified=0.
+Only a matching link on the restaurant site makes a candidate visible. A new
+site or link must use a new listing key. Never accept submissions from a client.
+The scheduler handles ten due sites per hour in groups of four. Attempt order
+prevents dead links from monopolizing the queue. Review capacity before 100 sites.
+At hours 00, 06, 12 and 18 UTC a separate feed reads the restaurant group's
+[own directory](https://www.momofuku.com/). It can add previously unseen
+OpenTable handoffs without a release, only for NYC and LA. Both the address
+and link must identify the same city. Failed parsing cannot extend validity.
+A missing branch in a valid snapshot is hidden. Existing identities cannot
+change their name or URL through that feed. Its mf- key prefix is reserved.
+
+Disable by setting enabled=0. The disabled row remains as a tombstone until
+the review deadline to prevent reenrollment. Review both feed deadlines
+before 2027-03-28 UTC. Each response includes up to 20 per provider and
+80 total, interleaved by provider. The v1 deployment needs only upgrade.sql
+before deploying the current directory Worker. Fresh databases use schema.sql.
+Roll back the Worker if needed. Keep the additive attempts table in place.
+See [storage review](rights.md) for source-specific decisions.
 
 ## Data owner
 
@@ -69,7 +82,7 @@ Local smoke run with two one-row sources, ten warmups and 100 timed reads
 including Worker JSON decoding gave P50 4.02 ms and P95 6.26 ms. Network,
 upstream fetches and rendering are excluded. Recheck in the target environment.
 
-## Production check, 2026-12-28 UTC
+## Previous production check, 2026-12-28 UTC
 
 Worker e58ea527-c99c-4286-841f-5f33d66c0239. Cloudflare registered the cron.
 The local runner read eight real official pages and matched all eight links
@@ -99,3 +112,45 @@ were 0.457 cold, 0.507 partial and 0.511 warm. No speedup established.
 The staged bundle outside the repository returned five NYC cards in 3.39
 application seconds with a fresh HTTP cache. Muse inference and phone
 delivery were not timed. Do not infer selected venues came from the directory.
+
+## Expanded directory acceptance, 2026-12-28 UTC
+
+Worker 35faf22c-a216-40b6-be87-e46de1b6d3fc at 100 percent traffic.
+The initial request during propagation still showed the old total cap.
+Subsequent NYC tw, en and kr reads all returned 31. The issuer checked
+33 reviewed links and five restaurant group cards using local D1 and live
+restaurant sites. One unverified link was withheld. Production D1 received
+29 new verified entries without replacing the prior eight. No new
+commercial listing grants. Public POST returned 405 and extra parameters
+returned 404. The registered hourly schedule has not yet been observed.
+
+| Live CLI after rollout | Shared rows | Wall seconds | Timely catalogs | Distinct top-five sources | Cuisine labels |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| New York | 31 | 3.361 | 5/5 | 5 | 5 |
+| Los Angeles | 5 | 3.461 | 5/5 | 4 | 5 |
+| Taipei | 1 | 1.751 | 4/4 | 3 | 5 |
+
+Use tools/market_pilot.py --pool with those city names. Fresh temporary HTTP
+cache per run. The separate staged package yielded five NYC cards, 31 Pool
+rows and 3.415 application seconds. Neither test includes Muse inference or
+phone delivery. Same Yelp business, no HTTP cache, two reads per mode in
+ABBA order gave 1.380/1.138 seconds serial and 0.586/0.619 concurrent.
+All returned ten reviews with the requested business ID.
+
+NYC controlled comparison used local D1 with actual verified records, the
+Worker response replayed at the Python Pool reader, live marketplace calls
+and fresh cache directories. Set verified to zero in the isolated database
+for all rows (cold) or all but OpenTable (partial). Warm retained every
+verified row. No production expiry mutations. Three runs each, rotating order.
+These measurements exclude Cloudflare transit. They do not establish a
+general speedup or estimate tail latency.
+
+| State | Shared rows | Median wall seconds | Median ranking and enrichment | Timely slots | Top-five sources |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cold | 0 | 3.446 | 0.821 | 15/15 | 5 |
+| Partial | 10 | 4.128 | 1.693 | 14/15 | 4–5 |
+| Warm | 31 | 3.310 | 0.878 | 14/15 | 4–5 |
+
+All nine outputs had five distinct provider/URL pairs and five cuisine labels.
+Resy arrived late once in each of the latter two modes. Do not treat a
+directory link as proof of live reach or a confirmed restaurant identity.

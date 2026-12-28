@@ -1,5 +1,7 @@
+import {syncGroup} from "./group.mjs";
+import sites from "./sources.json" with { type: "json" };
 // Isolated read-only Worker. No credentials, user context or client writes.
-import {directory,maintain} from "./directory.mjs";
+import {directory,maintain,enroll} from "./directory.mjs";
 import {Pool,scope} from "./service.mjs";
 
 const headers={"Cache-Control":"private, no-store"};
@@ -8,7 +10,12 @@ export default {
   // Maintenance only. Reads enforce expiry even if this job has not run yet.
   async scheduled(_event,env) {
     const now=Math.floor(Date.now()/1000);
+    await enroll(env.DB,sites,now,Date.parse("2027-03-28T00:00:00Z")/1000);
     await maintain(env.DB,now);
+    if(new Date(now*1000).getUTCHours()%6===0) {
+      try { await syncGroup(env.DB,now); }
+      catch { console.warn("Directory feed unavailable"); }
+    }
     await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL
       WHERE (expires<=?1 OR stop_at<=?1) AND (cards IS NOT NULL OR members IS NOT NULL)`)
       .bind(now).run();

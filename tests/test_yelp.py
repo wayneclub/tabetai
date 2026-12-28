@@ -311,6 +311,27 @@ class YelpGraphQLTest(unittest.TestCase):
 
 
 class YelpAdapterAndRegistryTest(unittest.TestCase):
+    def test_resolved_details_overlap_reviews_without_crossing_businesses(self):
+        from threading import Barrier
+
+        gate = Barrier(2, timeout=2)
+
+        def details(ident, **kwargs):
+            gate.wait()
+            return {"encBizId": ident}
+
+        def reviews(ident, **kwargs):
+            gate.wait()
+            return {"alias": SAMPLE_ALIAS, "name": "Sample"}
+
+        with mock.patch.object(yelp, "business_details", side_effect=details), mock.patch.object(
+                yelp, "all_reviews", side_effect=reviews):
+            self.assertEqual(yelp_adapter.create_catalog().detail(SAMPLE_ENC_ID)["encBizId"], SAMPLE_ENC_ID)
+        with mock.patch.object(yelp, "business_details", return_value={"encBizId": SAMPLE_ENC_ID_2}), mock.patch.object(
+                yelp, "all_reviews", return_value={}):
+            with self.assertRaisesRegex(ValueError, "identity"):
+                yelp_adapter.create_catalog().detail(SAMPLE_ENC_ID)
+
     def test_registry_resolves_yelp_and_excludes_from_jp_booking_compare(self):
         provider = registry.resolve(name="yelp")
         self.assertEqual(provider.name, "yelp")

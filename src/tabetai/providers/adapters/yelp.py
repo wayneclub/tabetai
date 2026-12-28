@@ -13,6 +13,7 @@ the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from urllib.parse import quote
 
@@ -310,14 +311,22 @@ class YelpCatalog:
         return None
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
-        details = client.business_details(url, opener=self._opener, pool=self._pool)
-        review_data = client.all_reviews(
-            details["encBizId"],
-            per_page=per_page,
-            max_pages=max_review_pages,
-            opener=self._opener,
-            pool=self._pool,
-        )
+        def reviews(ident):
+            return client.all_reviews(ident, per_page=per_page, max_pages=max_review_pages,
+                                      opener=self._opener, pool=self._pool)
+
+        # A search already resolved the business. Only that stable identity
+        # permits independent reads. Aliases still need the authoritative ID.
+        if client.is_enc_biz_id(url):
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                pending = executor.submit(reviews, url)
+                details = client.business_details(url, opener=self._opener, pool=self._pool)
+                if details["encBizId"] != url:
+                    raise ValueError("Unexpected Yelp business identity")
+                review_data = pending.result()
+        else:
+            details = client.business_details(url, opener=self._opener, pool=self._pool)
+            review_data = reviews(details["encBizId"])
         biz = details.get("jsonld") or {}
         if not biz:
             biz = {"encid": details["encBizId"], "alias": review_data.get("alias"), "name": review_data.get("name")}

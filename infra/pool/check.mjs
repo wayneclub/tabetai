@@ -1,3 +1,4 @@
+import {branches,syncGroup} from "./group.mjs";
 // Local Wrangler emulator only. No production config or persistent state.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -6,7 +7,7 @@ import {createRequire} from "node:module";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {directory,maintain} from "./directory.mjs";
+import {directory,maintain,enroll} from "./directory.mjs";
 import worker from "./worker.mjs";
 import {Pool,scope,refresh} from "./service.mjs";
 
@@ -33,7 +34,36 @@ try {
   await db.prepare("UPDATE directory SET enabled=0 WHERE listing='test'").run();
   assert.equal((await directory(db,"demo",200001)).length,0);
   await maintain(db,200002,page);
+  assert.equal((await db.prepare("SELECT enabled FROM directory").first()).enabled,0);
+  await maintain(db,500001,page);
   assert.equal(await db.prepare("SELECT * FROM directory").first(),null);
+  const trial={scope:"auto",listing:"approved",origin:"https://example.org/",name:"Test",
+    cuisine:"Soup",provider:"yelp",url:"https://www.yelp.com/biz/test"};
+  await enroll(db,[trial],600000,800000);
+  assert.equal((await directory(db,"auto",600000)).length,0);
+  await maintain(db,600001,page);
+  assert.equal((await directory(db,"auto",600002)).length,1);
+  await maintain(db,650000,async()=>new Response("removed",{headers:{"Content-Type":"text/html"}}));
+  assert.equal((await directory(db,"auto",650001)).length,0);
+  await db.prepare("UPDATE directory SET enabled=0").run();
+  await enroll(db,[trial],660000,800000);
+  await maintain(db,660001,page);
+  assert.equal((await directory(db,"auto",660002)).length,0);
+  await maintain(db,800001,page);
+  const card=(name,slug)=>`<h3 class="card_title" style="color:blue">${name}</h3>
+    <p>1 Example, New York 10001</p><a href="https://www.opentable.com/r/${slug}?ref=example">Make a Reservation</a>`;
+  const one=card("Example","example-new-york"), two=card("Second","second-new-york");
+  assert.deepEqual(branches(card("Mismatch","test-los-angeles")),[]);
+  assert.equal(branches(one)[0].url,"https://www.opentable.com/r/example-new-york");
+  const feed=html=>async()=>new Response(html,{headers:{"Content-Type":"text/html"}});
+  const group=async t=>(await directory(db,"US/nyc/1/all/any/1",t))[0].rows;
+  await syncGroup(db,900000,feed(one));
+  assert.equal((await group(900000)).length,1);
+  await syncGroup(db,901000,feed(one+two));
+  assert.equal((await group(901000)).length,2);
+  await syncGroup(db,902000,feed(two));
+  assert.equal((await group(902000)).length,1);
+  await db.prepare("DELETE FROM directory").run();
   let now=1000;
   const pool=new Pool(db,()=>now);
   const markets="JP US TW KR GB AU FR HK SG TH".split(" ");
