@@ -39,6 +39,11 @@ class GoogleMapsCatalog:
 
     def __init__(self, find=client.search, read=client.place, reviews=client.reviews):
         self._find, self._read, self._reviews = find, read, reviews
+        self._reader = None
+
+    def speak(self, lang):
+        """Read reviews in the guest's language. A list's `locale` is only tw or en, and tw by default."""
+        self._reader = lang
 
     def search(self, query: SearchQuery) -> list[dict]:
         if not query.area:
@@ -91,7 +96,7 @@ class GoogleMapsCatalog:
         """The facts and what guests wrote. Without the texts the place still stands."""
         info = self.enrich(venue, locale)
         found, _ = optional(lambda: self._reviews(
-            feature_id(info["id"]), lang=_READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+            feature_id(info["id"]), lang=self._reader or _READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]
