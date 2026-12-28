@@ -22,7 +22,7 @@ only what no partner has. With a date, `partner_days` asks the partners for seat
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.
-OpenTable answers name and keyword searches but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
+OpenTable answers name and keyword searches, with rating and price on listing rows, but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an
 unknown zone requires clarification before a dated lookup. Budgets are in yen, so they are refused outside Japan.

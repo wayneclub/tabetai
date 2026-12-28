@@ -29,8 +29,8 @@ _ROUTES = {
         "after_pick": Route(host=("opentable",)),
         "partners": Route(),
     },
-    # OpenTable finds places by name but has no ratings there, so it does not lead. It refuses programs that ask
-    # for seats (403, 2026-12-28), so the host's connector asks for them.
+    # OpenTable listing search now carries ratings, but US discovery still leads with Google Maps.
+    # It refuses programs that ask for seats (403, 2026-12-28), so the host's connector asks for them.
     "US": {**_WORLD, "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},

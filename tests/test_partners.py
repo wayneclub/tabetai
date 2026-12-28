@@ -89,7 +89,16 @@ class CounterpartTest(TestCase):
             self.assertIsNone(catalog.counterpart({**place, "name": "Other Diner"}, "US"))
 
     def test_price_bands(self):
-        for band, text in (("$50 and over", "$50+"), ("$30 and under", "≤$30"), ("$31 to $50", "$31–50"), ("", None), (None, None)):
+        for band, text in (
+            ("$50 and over", "$50+"),
+            ("$30 and under", "≤$30"),
+            ("$31 to $50", "$31–50"),
+            ("10,001 円～", "¥10001+"),
+            ("～5,000 円", "≤¥5000"),
+            ("5,001～10,000 円", "¥5001–10000"),
+            ("", None),
+            (None, None),
+        ):
             self.assertEqual(opentable.price_text(band), text)
 
     def test_yelp_is_proven_by_its_street(self):
