@@ -36,12 +36,14 @@ _USER_AGENT = (
 )
 _MAX_BODY = 8 * 1024 * 1024
 
-# Persisted query hashes observed from live Chrome/Brave DevTools Network on opentable.jp.
+# Persisted query hashes. Autocomplete and the restaurant-page queries were observed in DevTools;
+# MultiSearchResults is the search-page documentId from the live multi-search JS bundle.
 HASH_AUTOCOMPLETE = "fe1d118abd4c227750693027c2414d43014c2493f64f49bcef5a65274ce9c3c3"
 HASH_LOCATION_PICKER = "0874f3998d8c3bf2a59575a27850342d1326e071cfd1366957bd1caecb2a2fd8"
 HASH_RESTAURANTS_AVAILABILITY = "9d41be178447f0688ceebc509e9e1d8b68c48c02e37a6a5fe313a8231975a4a0"
 HASH_REVIEW_SEARCH_RESULTS = "b0b52c8bd66d34c2a5f0a982fc8131a645a45cd2a22576db025f182d4cfaf46a"
 HASH_PHOTO_GALLERY = "ad9e5cd72b04161e57c6e084c5981b906c2c1bb3d03a51ed90f280a50bf29d20"
+HASH_MULTI_SEARCH_RESULTS = "5ef6fe8bca4fe1aeb0f2c0022fa85c545b931c2ce6bdece6589f9bb26277f2da"
 _PHOTO_CATEGORY_BY_ID = {1: "food", 2: "interior", 3: "drink", 4: "menu", 5: "exterior", 6: "other"}
 
 _HOST_SETTINGS = {
@@ -220,14 +222,34 @@ def _gql_http(
     return json.loads(raw.decode("utf-8"))
 
 
+def price_bounds(band: str | None) -> tuple[int | None, int | None]:
+    """Lowest and highest per-person amount in an OpenTable price band, when the band names them."""
+    text = (band or "").strip()
+    nums = [int(part.replace(",", "")) for part in re.findall(r"\d[\d,]*", text)]
+    if not nums:
+        return None, None
+    lowered = text.casefold()
+    if len(nums) >= 2:
+        return nums[0], nums[1]
+    amount = nums[0]
+    if "under" in lowered or text.startswith(("～", "〜", "~")):
+        return None, amount
+    if "over" in lowered or text.endswith(("～", "〜", "~", "+")) or "から" in text:
+        return amount, None
+    return amount, amount
+
+
 def price_text(band: str | None) -> str | None:
     """OpenTable's price band per person, short enough for a card: "$31 to $50" -> "$31–50"."""
-    amounts = re.findall(r"\$(\d+)", band or "")
-    if len(amounts) == 2:
-        return f"${amounts[0]}–{amounts[1]}"
-    if len(amounts) != 1:
-        return None
-    return f"${amounts[0]}+" if "over" in band else f"≤${amounts[0]}" if "under" in band else None
+    low, high = price_bounds(band)
+    mark = "¥" if band and ("円" in band or "¥" in band) else "$"
+    if low is not None and high is not None:
+        return f"{mark}{low}" if low == high else f"{mark}{low}–{high}"
+    if high is not None:
+        return f"≤{mark}{high}"
+    if low is not None:
+        return f"{mark}{low}+"
+    return None
 
 
 def parse_profile_html(html: str) -> dict:
@@ -363,6 +385,133 @@ def _parse_autocomplete_restaurants(payload: dict, site: str = "www.opentable.jp
     return rows
 
 
+def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp") -> list[dict]:
+    """Normalize OpenTable `MultiSearchResults` rows into Tabetai venue dicts."""
+    items = (
+        ((((payload or {}).get("data") or {}).get("restaurantSearchV2") or {}).get("searchResults") or {}).get("restaurants")
+        or []
+    )
+    rows: list[dict] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        rid = str(item.get("restaurantId") or item.get("id") or "").strip()
+        if not rid:
+            continue
+        coords = item.get("coordinates") if isinstance(item.get("coordinates"), dict) else {}
+        lat, lng = coords.get("latitude"), coords.get("longitude")
+        reviews = ((item.get("statistics") or {}).get("reviews") or {}) if isinstance(item.get("statistics"), dict) else {}
+        rating = (((reviews.get("ratings") or {}).get("overall") or {}) if isinstance(reviews, dict) else {}).get("rating")
+        price_band = item.get("priceBand")
+        band_name = price_band.get("name") if isinstance(price_band, dict) else price_band
+        band_name = band_name if isinstance(band_name, str) else None
+        budget_min, budget_max = price_bounds(band_name)
+        neighborhood = item.get("neighborhood") if isinstance(item.get("neighborhood"), dict) else {}
+        cuisine = item.get("primaryCuisine") if isinstance(item.get("primaryCuisine"), dict) else {}
+        features = item.get("features") if isinstance(item.get("features"), dict) else {}
+        dining = item.get("privateDining") if isinstance(item.get("privateDining"), dict) else {}
+        url = f"https://{site}/restaurant/profile/{rid}"
+        rows.append({
+            "provider": "opentable",
+            "id": rid,
+            "provider_id": f"opentable:{rid}",
+            "name": item.get("name"),
+            "url": url,
+            "booking_url": url,
+            "area": neighborhood.get("name"),
+            "address": _listing_address(item.get("address")),
+            "cuisine": cuisine.get("name"),
+            "dining_style": item.get("diningStyle"),
+            "rating": rating,
+            "reviews": reviews.get("allTimeTextReviewCount") if isinstance(reviews, dict) else None,
+            "price_text": price_text(band_name),
+            "budget_min": budget_min,
+            "budget_max": budget_max,
+            "photo_urls": _listing_photos(item.get("photos")),
+            "private_room": dining.get("hasPrivateDining"),
+            "counter": features.get("counter"),
+            "bar": features.get("bar"),
+            "outdoor": features.get("outdoor"),
+            "awards": _listing_awards(item.get("awards")),
+            "geo": {"lat": lat, "lng": lng} if lat and lng else None,
+        })
+    return rows
+
+
+def _listing_address(address) -> str | None:
+    if not isinstance(address, dict):
+        return None
+    parts = [str(address.get(key) or "").strip() for key in ("line1", "line2", "city", "state", "postCode")]
+    text = ", ".join(part for part in parts if part and not part.isdigit())
+    return text or None
+
+
+def _listing_photos(photos) -> list[str]:
+    gallery = ((photos or {}).get("gallery") or {}) if isinstance(photos, dict) else {}
+    urls: list[str] = []
+    for shot in gallery.get("photos") or []:
+        thumbs = shot.get("thumbnails") if isinstance(shot, dict) else None
+        url = thumbs[0].get("url") if thumbs and isinstance(thumbs[0], dict) else None
+        if isinstance(url, str) and url.startswith("https://") and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _listing_awards(awards) -> list[dict]:
+    found = []
+    for award in awards or []:
+        if isinstance(award, dict) and award.get("name"):
+            found.append({"name": award["name"], "year": award.get("year")})
+    return found
+
+
+def _search_sort(sort: str | None) -> str:
+    key = (sort or "").strip().lower()
+    if key in ("rating", "highest_rated", "score"):
+        return "RATING"
+    if key in ("distance", "nearest"):
+        return "DISTANCE"
+    return "WEB_CONVERSION"
+
+
+def _price_ids(market: str, budget_min: int | None, budget_max: int | None) -> list[int] | None:
+    """OpenTable price-band ids that can still fit the asked budget."""
+    if budget_min is None and budget_max is None:
+        return None
+    bands = ((2, None, 5000), (3, 5001, 10000), (4, 10001, None)) if market == "JP" else (
+        (2, None, 30), (3, 31, 50), (4, 51, None)
+    )
+    chosen = []
+    for band_id, low, high in bands:
+        if budget_min is not None and high is not None and high < budget_min:
+            continue
+        if budget_max is not None and low is not None and low > budget_max:
+            continue
+        chosen.append(band_id)
+    return chosen or None
+
+
+def _price_sort_key(row: dict) -> tuple:
+    amount = row.get("budget_min")
+    if amount is None:
+        amount = row.get("budget_max")
+    return (amount is None, amount or 0)
+
+
+def _listing_payload(payload: dict | None) -> bool:
+    data = (payload or {}).get("data") if isinstance(payload, dict) else None
+    return isinstance(data, dict) and isinstance(data.get("restaurantSearchV2"), dict)
+
+
+def _within_budget(row: dict, budget_min: int | None, budget_max: int | None) -> bool:
+    low, high = row.get("budget_min"), row.get("budget_max")
+    if budget_min is not None and high is not None and high < budget_min:
+        return False
+    if budget_max is not None and low is not None and low > budget_max:
+        return False
+    return True
+
+
 def _offset_time(base_time: str | None, offset_minutes: int) -> str | None:
     if not isinstance(base_time, str) or ":" not in base_time:
         return None
@@ -443,13 +592,126 @@ class OpenTableCatalog(VenueCatalog):
 
     def search(self, query: SearchQuery) -> list[dict]:
         center = _area_center(query.area, query.market)
-        rows = self._named(query.keyword or query.area or "", center, query.market)
+        rows = self._listings(query, center)
+        if rows is None:
+            rows = self._named(query.keyword or query.area or "", center, query.market)
+        if query.min_rating:
+            rows = [row for row in rows if row.get("rating") is not None and row["rating"] >= query.min_rating]
+        budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
+        if query.budget_min is not None or budget_max is not None:
+            rows = [row for row in rows if _within_budget(row, query.budget_min, budget_max)]
+        if query.private_room:
+            rows = [row for row in rows if row.get("private_room")]
+        if query.counter:
+            rows = [row for row in rows if row.get("counter")]
         sort_key = (query.sort or "").strip().lower()
         if sort_key in ("distance", "nearest"):
             rows.sort(key=lambda r: (r.get("geo") is None, distance_m(center, r["geo"]) if r.get("geo") else 0))
         elif sort_key in ("name", "alpha"):
             rows.sort(key=lambda r: (r.get("name") or "").casefold())
+        elif sort_key in ("rating", "highest_rated", "score"):
+            rows.sort(key=lambda r: (r.get("rating") is not None, r.get("rating") or 0, r.get("reviews") or 0), reverse=True)
+        elif sort_key in ("reviews", "review_count", "popular"):
+            rows.sort(key=lambda r: (r.get("reviews") or 0, r.get("rating") or 0), reverse=True)
+        elif sort_key in ("price", "price_asc", "low_price"):
+            rows.sort(key=_price_sort_key)
         return rows[: query.limit] if query.limit else rows
+
+    def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
+        """Keyword search with rating and price. None means the listing query did not answer."""
+        site = _SITES.get(query.market, _SITES["JP"])
+        term = (query.keyword or query.genre or query.area or "").strip()
+        country = "US" if site.endswith(".com") else "JP"
+        tld = "com" if country == "US" else "jp"
+        limit = query.limit or 20
+        budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
+        wide = bool(
+            query.min_rating or query.budget_min is not None or budget_max is not None
+            or query.private_room or query.counter
+            or (query.sort or "").strip().lower() in (
+                "rating", "highest_rated", "score", "reviews", "review_count", "popular",
+                "price", "price_asc", "low_price",
+            )
+        )
+        page_size = min(50, max(limit, 20) if wide else max(limit, 1))
+        pages = max(1, int(query.pages or 1))
+        start_page = max(1, int(query.start_page or 1))
+        prices = _price_ids(query.market, query.budget_min, budget_max)
+        rows: list[dict] = []
+        seen: set[str] = set()
+        answered = False
+        for page in range(start_page, start_page + pages):
+            variables = {
+                "originalTerm": term,
+                "intentModifiedTerm": term,
+                "latitude": center["lat"],
+                "longitude": center["lng"],
+                "countryCode": country,
+                "tld": tld,
+                "withFacets": False,
+                "shouldIncludeDeliveryDetails": False,
+                "shouldIncludeTakeoutDetails": False,
+                "withPointRedemptionRewards": False,
+                "maxSearchResults": page_size,
+                "skipSearchResults": (page - 1) * page_size,
+                "sortBy": _search_sort(query.sort),
+                "partySize": int(query.people or 2),
+            }
+            if prices:
+                variables["prices"] = prices
+            if query.counter:
+                variables["tableCategories"] = ["counter"]
+            if query.vacancy_date:
+                variables["date"] = query.vacancy_date
+            if query.vacancy_time:
+                variables["time"] = query.vacancy_time
+            payload = self._listing_payload(variables, site)
+            if payload is None:
+                return rows if answered else None
+            answered = True
+            batch = _parse_multi_search_restaurants(payload, site)
+            if not batch and payload.get("errors"):
+                return rows if rows else None
+            added = 0
+            for row in batch:
+                if row["id"] in seen:
+                    continue
+                seen.add(row["id"])
+                rows.append(row)
+                added += 1
+            if added == 0:
+                break
+        if query.market != "JP":
+            rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
+        return rows
+
+    def _listing_payload(self, variables: dict, site: str) -> dict | None:
+        payload, ok = optional(
+            lambda: _gql_http(
+                "MultiSearchResults",
+                HASH_MULTI_SEARCH_RESULTS,
+                variables,
+                host=site,
+                accept_language=_HOST_SETTINGS.get(site, ("AP", "ja-JP"))[1],
+                page_group="multi-search",
+                page_type="multi-search",
+                opener=self._opener,
+            ),
+            None,
+        )
+        if not ok or not _listing_payload(payload):
+            payload, ok = optional(
+                lambda: _gql_query(
+                    "MultiSearchResults",
+                    HASH_MULTI_SEARCH_RESULTS,
+                    variables,
+                    host=site,
+                    page_group="multi-search",
+                    page_type="multi-search",
+                ),
+                None,
+            )
+        return payload if ok and _listing_payload(payload) else None
 
     def _named(self, term: str, center: dict, market: str) -> list[dict]:
         """Restaurants that OpenTable suggests for a word near a position."""

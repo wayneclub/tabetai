@@ -30,12 +30,14 @@ Checked over plain HTTP on 2026-12-28:
 | Request | Answer |
 | --- | --- |
 | Name or keyword near a position (`Autocomplete` on both sites) | Works for US restaurants: name, area, position, number. No rating |
+| Keyword search (`MultiSearchResults` on both sites) | Works: rating, review count, price band, cuisine, neighborhood, address, photos, awards, counter, private dining, position. Price, counter and paging filters can be sent with the query |
 | Guest reviews (`ReviewSearchResults`) and photos (`photoGallery`) on `opentable.com` | Works |
 | Restaurant page by number on `opentable.com` | Works: rating, review count, price band, phone, menu link |
 | Seats (`RestaurantsAvailability` on both sites) | 403, for Japanese restaurants too. The program does not work around that |
 
-So OpenTable joins a lookup by name in the US and can be searched there with `--provider opentable`. It does not lead a
-recommendation, because its search gives no rating. Seats come from the host's connector only: a US place found on Google Maps goes through the same `opentable-match` and `opentable-offer` seam after the pick.
+So OpenTable joins a lookup by name in the US and can be searched there with `--provider opentable`. Search listings
+carry a rating, price band, address, photos and seating flags, and `--sort`, `--counter`, `--private-room` and budget
+filters use those fields. Seats come from the host's connector only: a US place found on Google Maps goes through the same `opentable-match` and `opentable-offer` seam after the pick.
 The match was checked with a real Google place and an invented connector record. The connector itself has not
 been tried for a US restaurant yet.
 

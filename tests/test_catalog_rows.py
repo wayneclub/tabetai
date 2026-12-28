@@ -29,8 +29,10 @@ def samples():
     yield "hotpepper", hotpepper.parse_web_search(
         '<div class="shopDetailTop" data-lat="35.6" data-lon="139.7"><p class="parentGenreName">居酒屋｜上野</p>'
         '<h3 class="shopDetailStoreName"><a href="/strJ000000001/">店名</a></h3></div>')
-    yield "opentable", opentable._parse_autocomplete_restaurants({"data": {"autocomplete": {"autocompleteResults": [
-        {"id": "53258", "type": "Restaurant", "name": "店", "latitude": 35.6, "longitude": 139.7}]}}})
+    yield "opentable", opentable._parse_multi_search_restaurants({"data": {"restaurantSearchV2": {"searchResults": {"restaurants": [
+        {"restaurantId": 53258, "name": "店", "coordinates": {"latitude": 35.6, "longitude": 139.7},
+         "address": {"line1": "1 Sample St", "city": "Chuo"},
+         "statistics": {"reviews": {"allTimeTextReviewCount": 12, "ratings": {"overall": {"rating": 4.6}}}}}]}}}})
     yield "yelp", [yelp._normalize_business(BUSINESS), yelp._normalize_business(
         BUSINESS, review_data={"reviews": [{"rating": 5, "text": {"full": "Good"}}]})]
     yield "resy", [resy._normalize_venue({
@@ -73,7 +75,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

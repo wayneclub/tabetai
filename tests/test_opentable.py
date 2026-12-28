@@ -14,6 +14,43 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import opentable
 
+MULTI_SEARCH_PAYLOAD = {
+    "data": {
+        "restaurantSearchV2": {
+            "searchResults": {
+                "restaurants": [
+                    {
+                        "restaurantId": 53258,
+                        "name": "見本亭 銀座",
+                        "neighborhood": {"name": "銀座"},
+                        "primaryCuisine": {"name": "寿司"},
+                        "priceBand": {"name": "$31 to $50"},
+                        "statistics": {"reviews": {"allTimeTextReviewCount": 12, "ratings": {"overall": {"rating": 4.6}}}},
+                        "coordinates": {"latitude": 35.6691, "longitude": 139.7599},
+                        "address": {"line1": "1 Sample St", "city": "Chuo", "state": "Tokyo"},
+                        "diningStyle": "Casual Elegant",
+                        "features": {"counter": True, "bar": False, "outdoor": False},
+                        "privateDining": {"hasPrivateDining": True},
+                        "awards": [{"name": "MICHELIN", "year": 2025}],
+                        "photos": {"gallery": {"photos": [{"thumbnails": [{"url": "https://resizer.otstatic.com/v4/photos/1?width=640&height=360"}]}]}},
+                    },
+                    {
+                        "restaurantId": 53259,
+                        "name": "見本亭 低い",
+                        "neighborhood": {"name": "銀座"},
+                        "primaryCuisine": {"name": "寿司"},
+                        "priceBand": {"name": "$50 and over"},
+                        "statistics": {"reviews": {"allTimeTextReviewCount": 3, "ratings": {"overall": {"rating": 3.2}}}},
+                        "coordinates": {"latitude": 35.6700, "longitude": 139.7600},
+                        "features": {"counter": False, "bar": True, "outdoor": False},
+                        "privateDining": {"hasPrivateDining": False},
+                    },
+                ]
+            }
+        }
+    }
+}
+
 AUTOCOMPLETE_PAYLOAD = {
     "data": {
         "autocomplete": {
@@ -206,7 +243,7 @@ class OpenTableTest(TestCase):
         self.assertEqual(gal["count"], 2)
         self.assertEqual(gal["menu_url"], "https://example.com/menu")
 
-    def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
+    def test_search_falls_back_to_autocomplete_when_listing_http_fails(self):
         fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
         fake_session.fetch_text.return_value = 200, json.dumps(AUTOCOMPLETE_PAYLOAD)
         with (
@@ -225,20 +262,58 @@ class OpenTableTest(TestCase):
         self.assertEqual(sent_headers["ot-page-type"], "location-landing")
         self.assertEqual(sent_headers["x-query-timeout"], "1500")
 
-    def test_search_prefers_pure_http_autocomplete(self):
+    def test_search_prefers_pure_http_listing_with_rating_and_price(self):
         calls = []
 
         def opener(req, timeout):
             calls.append(req)
-            return json.dumps(AUTOCOMPLETE_PAYLOAD).encode("utf-8")
+            return json.dumps(MULTI_SEARCH_PAYLOAD).encode("utf-8")
 
         with patch.object(opentable.browser_http, "get_session") as session:
             rows = opentable.OpenTableCatalog(opener=opener).search(SearchQuery(area="tokyo", keyword="銀座", limit=5))
         session.assert_not_called()
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["id"], "53258")
+        self.assertEqual(rows[0]["rating"], 4.6)
+        self.assertEqual(rows[0]["reviews"], 12)
+        self.assertEqual(rows[0]["price_text"], "$31–50")
+        self.assertEqual(rows[0]["address"], "1 Sample St, Chuo, Tokyo")
+        self.assertEqual(rows[0]["photo_urls"], ["https://resizer.otstatic.com/v4/photos/1?width=640&height=360"])
+        self.assertTrue(rows[0]["private_room"])
+        self.assertTrue(rows[0]["counter"])
+        self.assertEqual(rows[0]["awards"], [{"name": "MICHELIN", "year": 2025}])
         self.assertEqual(calls[0].get_header("X-csrf-token"), "")
-        self.assertIn("opname=Autocomplete", calls[0].full_url)
+        self.assertIn("opname=MultiSearchResults", calls[0].full_url)
+        sent = json.loads(calls[0].data.decode("utf-8"))
+        self.assertEqual(sent["extensions"]["persistedQuery"]["sha256Hash"], opentable.HASH_MULTI_SEARCH_RESULTS)
+        self.assertEqual(sent["variables"]["countryCode"], "JP")
+        self.assertIs(sent["variables"]["withFacets"], False)
+
+    def test_search_filters_by_rating_and_can_sort_by_rating(self):
+        def opener(req, timeout):
+            return json.dumps(MULTI_SEARCH_PAYLOAD).encode("utf-8")
+
+        catalog = opentable.OpenTableCatalog(opener=opener)
+        rated = catalog.search(SearchQuery(area="tokyo", keyword="寿司", min_rating=4.0, limit=5))
+        self.assertEqual([row["id"] for row in rated], ["53258"])
+        ranked = catalog.search(SearchQuery(area="tokyo", keyword="寿司", sort="rating", limit=5))
+        self.assertEqual([row["rating"] for row in ranked], [4.6, 3.2])
+        cheap = catalog.search(SearchQuery(area="tokyo", keyword="寿司", budget_max=40, limit=5))
+        self.assertEqual([row["id"] for row in cheap], ["53258"])
+        calls = []
+
+        def counter_opener(req, timeout):
+            calls.append(req)
+            return json.dumps(MULTI_SEARCH_PAYLOAD).encode("utf-8")
+
+        counter = opentable.OpenTableCatalog(opener=counter_opener).search(
+            SearchQuery(area="tokyo", keyword="寿司", counter=True, limit=5))
+        self.assertEqual([row["id"] for row in counter], ["53258"])
+        self.assertEqual(json.loads(calls[0].data.decode("utf-8"))["variables"]["tableCategories"], ["counter"])
+        rooms = catalog.search(SearchQuery(area="tokyo", keyword="寿司", private_room=True, limit=5))
+        self.assertEqual([row["id"] for row in rooms], ["53258"])
+        priced = catalog.search(SearchQuery(area="tokyo", keyword="寿司", sort="low_price", limit=5))
+        self.assertEqual([row["id"] for row in priced], ["53258", "53259"])
 
     def test_an_unknown_area_is_an_error_and_not_tokyo(self):
         with patch.object(opentable.browser_http, "get_session") as session:
