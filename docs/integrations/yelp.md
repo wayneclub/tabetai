@@ -1,7 +1,7 @@
 # Yelp integration
 
 Yelp is a worldwide catalog. `--provider yelp` and a Yelp business URL
-read public ratings, reviews and photos. In the United States it also joins
+read public ratings, reviews, menus and photos. In the United States it also joins
 default discovery and `recommend` beside Google Maps and OpenTable. It does
 not compare seats or book.
 
@@ -16,6 +16,7 @@ query the site GraphQL gateway:
 | `POST https://www.yelp.com/gql/batch` with the Apollo and browser fetch headers the site sends | 200 JSON. No login and no DataDome cookie |
 | The same POST with a raw GraphQL document instead of a persisted `documentId` | 403 |
 | Listing HTML, `/search/snippet`, business HTML | 403 DataDome |
+| `GET /menu/{alias}` | 200 HTML with a schema.org `Menu` when Yelp publishes the full menu. 403 when that page does not exist |
 | Photo CDN `s3-media0.fl.yelpcdn.com` … `s3-media4.fl.yelpcdn.com` | 200 |
 
 Persisted query `documentId` hashes live in `providers/yelp.py` `DOCUMENTS`.
@@ -34,6 +35,8 @@ Checked over plain HTTP on 2026-12-28:
 | Restaurant facts | `GetLocalBusinessJsonLinkedData`, hours, services | Name, rating, address, phone, hours |
 | Reviews | `GetBusinessReviewFeed` | Text, rating, author, date |
 | Photos | `GetScrollablePhotosData` | CDN URLs |
+| Menu links and popular dishes | `GetBusinessOnTheMenuPopularXData` | Yelp menu URL, the restaurant's own menu URL, popular dish names, prices and photos |
+| Full menu | `GET /menu/{alias}` | Every section and item from the page's schema.org `Menu`, including nested sections, descriptions and prices |
 
 `--locale tw` sends `zh-TW` on `www.yelp.com.tw`. Other Tabetai locales map
 to the matching Yelp host and `Accept-Language`. Search rows keep the listing
@@ -50,4 +53,6 @@ drops rows below the floor after the listing is hydrated.
 
 `search`, `detail`, `card`, `gallery` and `recommend` are enabled. Combined
 recommendation reads `listing`, which is the same GraphQL search with a
-wider page. There is no booking check.
+wider page. Detail and `menus` keep every item from the Yelp menu page.
+When that page is missing, they keep the popular dishes Yelp lists for the
+restaurant. There is no booking check.

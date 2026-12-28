@@ -17,6 +17,32 @@ SAMPLE_ENC_ID = "AbCdEfGhIjKlMnOpQrStUv"
 SAMPLE_ENC_ID_2 = "ZyXwVuTsRqPoNmLkJiHgFe"
 SAMPLE_ALIAS = "sample-ramen-shibuya"
 SAMPLE_CJK_ALIAS = "範例拉麵-中山區"
+MENU_HTML = (Path(__file__).resolve().parent / "fixtures" / "yelp" / "menu.html").read_text(encoding="utf-8")
+POPULAR_MENU = [
+    {
+        "data": {
+            "business": {
+                "encid": SAMPLE_ENC_ID,
+                "alias": SAMPLE_ALIAS,
+                "yelpMenu": {"url": f"https://www.yelp.com/menu/{SAMPLE_ALIAS}"},
+                "externalResources": {"menu": {"url": "https://sample.example/menu"}},
+            },
+            "popularX": {
+                "carousel": {
+                    "title": "Popular Dishes",
+                    "entities": [
+                        {
+                            "identifier": "shoyu-ramen",
+                            "displayName": "Shoyu Ramen",
+                            "priceString": "$14.00",
+                            "primaryPhoto": {"photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/p1/258s.jpg"}},
+                        }
+                    ],
+                }
+            },
+        }
+    }
+]
 
 
 def _fake_opener(payload, capture=None):
@@ -596,9 +622,11 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
                 }
             }
         ]
-        queue = [detail_resp, review_resp]
+        queue = [detail_resp, review_resp, POPULAR_MENU]
 
         def opener(req, timeout):
+            if "/menu/" in req.full_url:
+                return MENU_HTML.encode("utf-8")
             return json.dumps(queue.pop(0), ensure_ascii=False).encode("utf-8")
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -640,6 +668,34 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(len(info["reviews_recent"]), 1)
         self.assertEqual(info["reviews_recent"][0]["author"], "Alex K.")
         self.assertEqual(gal["count"], 2)
+        self.assertEqual([item["name"] for item in info["menu"]], ["Shoyu Ramen", "Miso Ramen", "Steamed Rice"])
+        self.assertEqual(info["menu"][0]["price"], "$14.00")
+        self.assertEqual(info["menu"][2]["section"], "Sides / Rice")
+        self.assertEqual(info["menu_url"], f"https://www.yelp.com.tw/menu/{SAMPLE_ALIAS}")
+        self.assertEqual(info["menu_status"], "loaded")
+
+    def test_parse_menu_html_keeps_every_section_and_item(self):
+        items = yelp.parse_menu_html(MENU_HTML, base_url=f"https://www.yelp.com/menu/{SAMPLE_ALIAS}")
+        self.assertEqual([item["name"] for item in items], ["Shoyu Ramen", "Miso Ramen", "Steamed Rice"])
+        self.assertEqual(items[0]["url"], f"https://www.yelp.com/menu/{SAMPLE_ALIAS}/item/shoyu-ramen")
+        self.assertEqual(items[1]["desc"], "White miso broth.")
+
+    def test_menus_fall_back_to_popular_dishes_when_the_menu_page_is_missing(self):
+        def opener(req, timeout):
+            if "/menu/" in req.full_url:
+                raise yelp.status_error(req.full_url, 403, "Yelp HTML HTTP 403")
+            return json.dumps(POPULAR_MENU, ensure_ascii=False).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = yelp.EncBizIdPool(Path(tmp) / "pool.json")
+            pool.put(SAMPLE_ALIAS, SAMPLE_ENC_ID)
+            found = yelp_adapter.YelpCatalog(pool=pool, opener=opener).menus({"alias": SAMPLE_ALIAS}, locale="en")
+        self.assertEqual(found["menu_source"], "popular_dishes")
+        self.assertEqual(found["menu"][0]["name"], "Shoyu Ramen")
+        self.assertEqual(found["menu"][0]["price"], "$14.00")
+        self.assertIsNone(found["menu_url"])
+        self.assertEqual(found["official_menu_url"], "https://sample.example/menu")
+        self.assertEqual(found["menu_status"], "loaded")
 
 
 if __name__ == "__main__":
