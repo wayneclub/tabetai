@@ -1,18 +1,18 @@
 {
-  "en/compare": "fbc3445933bdfe5e2f03695d386dd1ee7c5f71b796aa94c42aed86741d4636eb",
+  "en/compare": "99f12d7270d492cb8a0bf3715cbf465ddd2a8ca5599d184847f9730ba6129100",
   "en/favorites": "09642ea58b92a49d80299c240862d50d05463ce4ed37b69d08eb1de177aae66a",
   "en/receipt": "c3cbab2c045b0bafb56fbfa46d2349226d3723da1b09938634a5d821ae1aa57e",
-  "en/recommendation": "78bfcd288dc185db1793b1f6d2e77f80e7d3b384320de2afd4bc667d2bb6abd8",
-  "ja/compare": "b47464a2e5b0182e264d3118c6431476b92c094ba95a8ca67e513fb20c27fdb2",
+  "en/recommendation": "f3cb6c4bf18c4c37ca6f4a7da1a1392f19698fa4550321069bfaf48e0d8b2652",
+  "ja/compare": "321210bb079e923817cd6f87b7670d706434b18afa9051d48fe6305f1f7cb208",
   "ja/favorites": "6fb491664f819977d73d6755a1dbd82701d9767c833dc2043d8d2d948a613f5e",
   "ja/receipt": "a52f4829d8e86524ceb93149358df78188e8aaa52f9fd44f88856f3eb155722b",
-  "ja/recommendation": "3f9824187976a8304e5fcbf3792021ad6da234a24b7e8f3b9d71c37d2b220fe2",
-  "ko/compare": "db6a0fa9a7cc597b161c25e665f6a9e2d4d8de0d61cb96d69fa9a784d58eeab2",
+  "ja/recommendation": "c48571f504c7fb2ab79f42baf24fb1e30aed6ef34f2170c791e3374b323624eb",
+  "ko/compare": "d52f57808e00f9d87ebf2d0361e69484fe3add297988b49dc3a1433d991725e0",
   "ko/favorites": "86e8b2a1f7542822e50cdb262d421acb389a67532309fdd571b3c2ff8834fa6d",
   "ko/receipt": "57db21d4a66d78fec4d9528211fd5e89afb14809d3ed216f72337ee22b57bdb0",
-  "ko/recommendation": "e975729607b310747039d6e16855dcb2da77dbd186d4bc522531c2497046075d",
-  "zh-TW/compare": "4dfcd5357d46166e88ec8ec8ea685c2671e76dcbf6d542b3e5fd6cd69d394a4d",
+  "ko/recommendation": "fd71e0aa5cf5c9a4f0426476b680005f2f3874a4d1447ad024e5764a46ebe564",
+  "zh-TW/compare": "6efcef67db89ed2cb2ed0133bc8b91a5323bff1174b0c01adac37b48b74d716a",
   "zh-TW/favorites": "8c35df7bb46c8c8467ef12075c1acb524ad9e45937d882dc0dd7a614becc5289",
   "zh-TW/receipt": "bde46bdd8fa89e0886db5f4cf5d447e2602d0f0bfb0ec3fb5b7b79b27e4c278f",
-  "zh-TW/recommendation": "0aac929d1b3914ea2c0e5d84f0f2a40301eef4b61822858b06252570f6ad299d"
+  "zh-TW/recommendation": "881907b022122d9fa8e37e0e3658780a8c2b0adfc72c3ad8f2c043aaea1fdcb5"
 }
