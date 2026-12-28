@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
+from tabetai.domain.seat_sale import seat_at, today_in_japan
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -1653,6 +1654,10 @@ class IkyuCatalog:
         )
         times = (((payload or {}).get("data") or {}).get("restaurant") or {}).get("reservableTimes") or []
         return [str(t) for t in times if isinstance(t, str)]
+
+    def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
+        """`open`, why there is no seat, or None when unclear. Its calendar cannot be read, so other days tell."""
+        return seat_at(day, time, lambda near: self.availability_slots(venue, near, people, locale), today=today_in_japan())
 
     def enrich(
         self,
