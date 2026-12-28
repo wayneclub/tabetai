@@ -830,3 +830,21 @@ produced a new delivery at 10.6 s and the last widget at 13.4 s. All five
 HTML cards and picker options were observable by 19.0 s. A one-time Ikyu
 permission prompt was resolved later. Its effect on background work is unknown.
 This repeated query could benefit from caching and a shorter reply.
+
+## Request spacing
+
+Measured on 2026-12-28 from one home connection in one evening. Each step sent 12 requests at a fixed gap. The chosen
+gap then ran longer, and every answer of the last run was checked for its real content. No step was refused.
+
+| Site | Fastest step | Longer runs | Median answer, 0.5 s gap → chosen gap | Gap before → now |
+| --- | ---: | --- | --- | --- |
+| www.hotpepper.jp | 0.1 s | 100 and 60 at 0.2 s | 0.60 → 0.47 s | 0.5 → 0.2 s |
+| www.tablecheck.com | 0.1 s | 100 and 60 at 0.2 s | 0.28 → 0.26 s | 0.5 → 0.2 s |
+| restaurant.ikyu.com | 0.15 s, three connections | 40 and 60 at 0.25 s, two connections | 0.39 → 0.27 s | 0.5 → 0.25 s |
+
+Ikyu requests share one connection, so an answer time of about 0.3 to 0.4 s limits them more than the gap does.
+Fewer requests help there, not more threads. TableCheck answered six seat reads in 1.3 s with four threads and 3.9 s
+with one. Sites that were not measured keep 0.5 s. Tabelog has its own client and was not part of this.
+
+These runs show no limit for a few minutes, not for a whole day. If a site starts to answer 403 or 429, raise its gap in
+`_MEASURED_INTERVAL_S` first.

@@ -880,7 +880,7 @@ class HotPepperCatalog:
         page = parse_web_detail(self._web_fetch(canonical_url(row["url"]), locale), row["url"])
         return page
 
-    # The shop page has the three newest reviews, and requests start 0.5 s apart, so one more page is enough.
+    # The shop page has the three newest reviews, and requests to one site are spaced out, so one more page is enough.
     review_list = 3, 2
     reviews_on_page = True
 

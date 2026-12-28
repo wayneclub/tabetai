@@ -48,6 +48,8 @@ _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monot
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
+# Measured without a refusal or slower answers: docs/operations/performance.md, "Request spacing".
+_MEASURED_INTERVAL_S = {"www.hotpepper.jp": 0.2, "www.tablecheck.com": 0.2, "restaurant.ikyu.com": 0.25}
 # After a pause these hosts take two requests together. The average rate stays the same.
 _PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com"}
 _MAX_BODY = 8 * 1024 * 1024
@@ -162,6 +164,7 @@ def _pace_and_check_host(url: str) -> str:
 
 
 def _wait_for_start(host: str, url: str) -> None:
+    interval = min(_MIN_INTERVAL_S, _MEASURED_INTERVAL_S.get(host, _MIN_INTERVAL_S))
     now = time.monotonic()
     now_wall = time.time()
     with _HOST_STATE_LOCK:
@@ -172,14 +175,14 @@ def _wait_for_start(host: str, url: str) -> None:
                 raise status_error(url, status, f"{host} refused earlier requests", None)
             _HOST_BLOCKED.pop(host, None)
         next_t = _HOST_NEXT_START.get(host, 0.0)
-        if _MIN_INTERVAL_S > 0:
+        if interval > 0:
             disk_next = _read_disk_next_start(host, now_wall)
             if disk_next > now_wall:
                 next_t = max(next_t, now + (disk_next - now_wall))
-        wait = next_t - now - (_MIN_INTERVAL_S if host in _PAIRED_HOSTS else 0)
-        scheduled = max(now, next_t) + _MIN_INTERVAL_S
+        wait = next_t - now - (interval if host in _PAIRED_HOSTS else 0)
+        scheduled = max(now, next_t) + interval
         _HOST_NEXT_START[host] = scheduled
-        if _MIN_INTERVAL_S > 0:
+        if interval > 0:
             _write_disk_next_start(host, now_wall + (scheduled - now))
     if wait > 0:
         time.sleep(wait)

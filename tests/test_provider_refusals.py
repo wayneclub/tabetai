@@ -180,8 +180,10 @@ class CurlRefusalTest(Offline):
         self.assertEqual(len(slept), 1)
         self.assertGreater(slept[0], 0.0)
 
-    def test_two_requests_may_go_together_after_a_pause_at_the_same_average_rate(self):
-        for url, waits in (("https://www.hotpepper.jp/strJ001234567/", [0, 0, 0.5, 1.0]), (IKYU, [0, 0.5, 1.0, 1.5])):
+    def test_each_site_keeps_its_own_spacing(self):
+        """Measured sites go faster. Two requests may go together after a pause, at the same average rate."""
+        for url, waits in (("https://www.hotpepper.jp/strJ001234567/", [0, 0, 0.2, 0.4]), (IKYU, [0, 0.25, 0.5, 0.75]),
+                           ("https://www.google.com/maps", [0, 0, 0.5, 1.0]), ("https://omakase.in/r/ab", [0, 0.5, 1.0, 1.5])):
             slept = []
             with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), patch.object(browser_http, "_HOST_NEXT_START", {}), \
                     patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
@@ -189,7 +191,7 @@ class CurlRefusalTest(Offline):
                     patch.object(browser_http.time, "sleep", side_effect=slept.append):
                 for _ in waits:
                     browser_http._pace_and_check_host(url)
-            self.assertEqual([round(x, 1) for x in slept], [x for x in waits if x])
+            self.assertEqual([round(x, 2) for x in slept], [x for x in waits if x])
 
     def test_a_waiting_shop_page_goes_before_more_reviews_and_the_next_list_page(self):
         import threading
