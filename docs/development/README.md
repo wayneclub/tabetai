@@ -45,7 +45,7 @@ the same change as a behavior or package-path change.
 ## Verification
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 tools/run_tests.py  # what CI runs: parallel, and no test may use the network
 python3 tools/tabetai_cli.py --help
 python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
 (cd / && python3 /tmp/tabetai-muse-dev-check/bin/tabelog.py --help)

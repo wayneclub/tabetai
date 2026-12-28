@@ -29,4 +29,4 @@ jobs:
       - name: Check required site parts
         run: python3 tools/check_site.py
       - name: Run the tests
-        run: python3 -m unittest discover -s tests
+        run: python3 tools/run_tests.py
