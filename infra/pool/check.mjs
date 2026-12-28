@@ -6,6 +6,7 @@ import {createRequire} from "node:module";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import worker from "./worker.mjs";
 import {Pool,scope,refresh} from "./service.mjs";
 
 const {getPlatformProxy}=createRequire(import.meta.url)("wrangler");
@@ -62,6 +63,61 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     assert.equal((await pool.read({...query,area:"other"},plan)).branches.length,0);
   }
   console.log("market plans verified",markets.length);
+  // Exercise the real Worker response with an isolated read-only Python client.
+  const preview={market:"US",area:"nyc",boundary:1,category:"all",meal:"any",policy:1};
+  const sample=new Pool(db);
+  const path="/v2/pool/US/nyc/all/tw";
+  const get=(suffix="",method="GET")=>worker.fetch(new Request("https://example.invalid"+path+suffix,{method}),
+    {DB:db,LIMIT:{limit:async()=>({success:true})}});
+  assert.equal((await get()).status,204);
+  assert.equal((await get("?people=2")).status,404);
+  assert.equal((await get("","POST")).status,405);
+  for(const [provider,url] of [["resy","https://resy.com/cities/new-york-ny/venues/demo"],
+    ["opentable","https://www.opentable.com/restaurant/profile/12345"]]) {
+    const slot={provider,channel:"listing_tw",version:1};
+    await seed(preview,slot).run();
+    await db.prepare("UPDATE pool_source SET expires=?1,public_cards=1 WHERE scope=?2 AND provider=?3")
+      .bind(Math.floor(Date.now()/1000)+300,scope(preview),provider).run();
+    const lease=await sample.claim(preview,slot);
+    const rows=[{branch:provider,listing:provider,position:1}];
+    const cards=[{listing:provider,name:"Demo "+provider,url,address:"",cuisine:"Soup",rating:4.2,reviews:99,photo_url:null}];
+    const {args,revision,generation}=lease;
+    const proof={args,revision,generation,rows,cards,empty:false};
+    await assert.rejects(sample.publish(lease,proof,{rows,cards:[{...cards[0],people:2}],complete:true},60,90));
+    await assert.rejects(sample.publish(lease,proof,{rows,cards:[{...cards[0],name:"Moved"}],complete:true},60,90));
+    assert(await sample.publish(lease,proof,{rows,cards,complete:true},60,90));
+  }
+  const response=await get();
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("Cache-Control"),"private, no-store");
+  const payload=await response.text();
+  assert.equal(JSON.parse(payload).sources.length,2);
+  execFileSync("python3",["-B",fileURLToPath(new URL("../../tools/check_shared_pool.py",import.meta.url))],
+    {input:payload,stdio:["pipe","inherit","inherit"]});
+  const timings=[];
+  for(let i=0;i<110;i++) {
+    const start=performance.now();
+    assert.equal((await (await get()).json()).sources.length,2);
+    if(i>=10) timings.push(performance.now()-start);
+  }
+  timings.sort((a,b)=>a-b);
+  console.log({workerReads:100,p50:timings[49],p95:timings[94]});
+  await sample.withdraw(preview,{provider:"resy",channel:"listing_tw",version:1});
+  assert.deepEqual((await (await get()).json()).sources.map(x=>x.provider),["opentable"]);
+  await db.prepare("UPDATE pool_source SET public_cards=0 WHERE scope=?1").bind(scope(preview)).run();
+  assert.equal((await get()).status,204);
+  assert.equal((await db.prepare("SELECT COUNT(*) n FROM pool_source WHERE scope=?1 AND cards IS NOT NULL")
+    .bind(scope(preview)).first()).n,0);
+  const retired={...preview,area:"retired"};
+  await seed(retired,{provider:"example",channel:"listing_en"}).run();
+  await db.prepare("UPDATE pool_source SET members='[]',cards='[]' WHERE scope=?1").bind(scope(retired)).run();
+  const realNow=Date.now;
+  try {
+    Date.now=()=>2000*1000;
+    await db.prepare("UPDATE pool_source SET stop_at=1500 WHERE scope=?1").bind(scope(retired)).run();
+    await worker.scheduled({}, {DB:db});
+  } finally { Date.now=realNow; }
+  assert.equal((await db.prepare("SELECT cards,members FROM pool_source WHERE scope=?1").bind(scope(retired)).first()).cards,null);
   const [a,b,c]=slots;
   const read=()=>pool.read(q,slots);
   assert.equal((await read()).jobs.length,7);

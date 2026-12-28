@@ -1,0 +1,73 @@
+"""Only a current, approved, complete public list can replace a network read."""
+from dataclasses import replace
+import json
+import os
+import time
+from unittest import TestCase
+from unittest.mock import MagicMock, patch
+
+from tabetai.application.integration.combined import OtherSources
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import shared_pool, registry
+
+BASE = "https://fixture.throbbing-morning-8c2b.workers.dev"
+PATH = "/v2/pool/US/nyc/all/tw"
+ROW = dict(listing="demo", name="Example", address="", cuisine="Soup", rating=4.5, reviews=30,
+           url="https://resy.com/cities/new-york-ny/venues/demo", photo_url=None)
+
+
+class PublicPool(TestCase):
+    def setUp(self):
+        self.query = SearchQuery(area="New York", market="US")
+        self.catalog = registry.resolve("resy").module.create_catalog()
+        self.catalog.listing = MagicMock(return_value=[])
+        self.catalogs = {"resy": self.catalog}
+        self.enterContext(patch.dict(os.environ, TABETAI_POOL_ORIGIN=BASE, TABETAI_NO_CACHE="0"))
+        self.read = self.enterContext(patch.object(shared_pool, "urlopen"))
+        self.response = self.read.return_value.__enter__.return_value
+        self.response.status = 200
+        self.response.geturl.return_value = BASE + PATH
+
+    def test_sensitive_or_out_of_scope_queries_never_open_the_worker(self):
+        for change in (dict(area="New York private"), dict(keyword="private"), dict(dish=("soup",)),
+                       dict(people=3), dict(spend=12), dict(vacancy_date="2030-01-01"),
+                       dict(genre="unlisted"), dict(market="GB"), dict(start_page=2)):
+            self.assertIsNone(shared_pool.start(replace(self.query, **change), self.catalogs))
+        for env in ({"TABETAI_NO_CACHE": "1"}, {"TABETAI_POOL_ORIGIN": ""},
+                    {"TABETAI_POOL_ORIGIN": BASE + ".example.org"}):
+            with patch.dict(os.environ, env):
+                self.assertIsNone(shared_pool.start(self.query, self.catalogs))
+        self.read.assert_not_called()
+
+    def run_pool(self, rows, *, path=PATH, ttl=60):
+        source = dict(provider="resy", rows=rows, generation=1, until=int(time.time())+ttl)
+        self.response.read.return_value = json.dumps(dict(schema=1, path=path, sources=[source])).encode()
+        lookup = shared_pool.start(self.query, self.catalogs)
+        others = OtherSources(self.catalogs, self.query, shared=lookup)
+        others.arrived(1)
+        return others
+
+    def test_invalid_missing_or_expired_lists_fall_back_live(self):
+        for rows in ([], [ROW, ROW], [dict(ROW, people=3)], [dict(ROW, rating=7)],
+                     [dict(ROW, url="https://resy.com.example.org/cities/ny/venues/demo")]):
+            self.assertEqual(self.run_pool(rows).freeze()["slots"]["resy"]["state"], "empty")
+        self.run_pool([ROW], ttl=-1)
+        self.run_pool([ROW], ttl=1)
+        self.run_pool([ROW], path="/v2/pool/US/la/all/tw")
+        self.read.side_effect = TimeoutError
+        self.run_pool([ROW])
+        self.assertEqual(self.catalog.listing.call_count, 9)
+
+    def test_shared_is_not_a_live_seat_check(self):
+        others = self.run_pool([ROW])
+        slot = others.freeze()["slots"]["resy"]
+        self.assertEqual((slot["state"], slot["generation"]), ("shared", 1))
+        self.assertNotIn("available_times", others.new_places([])[0])
+        self.assertEqual(self.read.call_args.args[0].full_url, BASE+PATH)
+        self.catalog.listing.assert_not_called()
+
+    def test_expired_during_ranking_is_removed(self):
+        others = self.run_pool([ROW])
+        with patch("time.time", return_value=time.time()+120):
+            self.assertEqual(others.freeze()["nonempty"], 0)
+            self.assertEqual(others.new_places([]), [])

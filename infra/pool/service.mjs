@@ -32,6 +32,27 @@ function validate(rows) {
     return [id(m.branch),m.listing];
   });
 }
+// Optional reviewed display projection. A membership grant alone is insufficient.
+function projection(rows, cards) {
+  if (!Array.isArray(cards) || cards.length !== rows.length || !cards.length || cards.length > 20)
+    throw Error("invalid projection size");
+  const text=JSON.stringify(cards);
+  if (new TextEncoder().encode(text).length>64000) throw Error("oversize projection");
+  for (const [i,card] of cards.entries()) {
+    exact(card,"listing name url address cuisine rating reviews photo_url");
+    if (card.listing!==rows[i].listing || !card.name || !card.cuisine ||
+        ![card.name,card.address,card.cuisine].every(v=>typeof v==="string" && v.length<=512) ||
+        ![card.url,...(card.photo_url===null?[]:[card.photo_url])].every(v=>{
+          if(typeof v!=="string") return false;
+          const u=new URL(v);
+          return u.protocol==="https:" && !u.username && !u.password && !u.port && !u.hash && !u.search;
+        }) || !(card.rating===null || Number.isFinite(card.rating) && card.rating>0 && card.rating<=5) ||
+        !(card.reviews===null || Number.isSafeInteger(card.reviews) && card.reviews>=0))
+      throw Error("invalid public card");
+  }
+  return text;
+}
+
 export class Pool {
   constructor(db, clock=()=>Math.floor(Date.now()/1000)) {
     this.db=db;
@@ -67,6 +88,17 @@ export class Pool {
     if (cursor!==null && cursor!==generation) return {status:409};
     return {status:200,generation,states,jobs,branches:[...branches],rowsRead:meta.rows_read};
   }
+  async lists(q,channel) {
+    // A single D1 snapshot rechecks the grant and the complete generation.
+    const now=this.clock();
+    const {results}=await this.db.prepare(`SELECT provider, generation, refresh_at, cards
+      FROM pool_source WHERE scope=?1 AND channel=?2 AND query_version=1 AND ${allowed}
+      AND public_cards=1 AND published_revision=revision AND cards IS NOT NULL
+      AND expires>?3 AND stop_at>?3 AND refresh_at>?3 LIMIT 24`)
+      .bind(scope(q),id(channel),now).all();
+    return results.map(r=>({provider:r.provider,generation:r.generation,
+      until:r.refresh_at,rows:JSON.parse(r.cards)}));
+  }
   async claim(q,s,seconds=30) {
     const args=[scope(q),...source(s)], now=this.clock();
     const row=await this.db.prepare(`UPDATE pool_source SET epoch=epoch+1,lease_until=?6
@@ -80,21 +112,24 @@ export class Pool {
     return row && Object.freeze({...row,args:Object.freeze(args)});
   }
   async publish(lease, reviewed, staged, ttl, lifetime) {
-    exact(reviewed,"args revision generation rows empty");
-    exact(staged,"rows complete");
+    const extra=Object.hasOwn(reviewed,"cards")?" cards":"";
+    exact(reviewed,"args revision generation rows empty"+extra);
+    exact(staged,"rows complete"+extra);
     const members=JSON.stringify(validate(staged.rows));
     if (staged.complete!==true || reviewed.revision!==lease.revision ||
         reviewed.generation!==lease.generation || JSON.stringify(reviewed.args)!==JSON.stringify(lease.args) ||
         members!==JSON.stringify(validate(reviewed.rows)) || reviewed.empty!==(members==="[]"))
       throw Error("unverified generation");
     const now=this.clock();
+    const cards=extra ? projection(staged.rows,staged.cards) : null;
+    if (extra && cards!==projection(reviewed.rows,reviewed.cards)) throw Error("projection mismatch");
     if (positive(ttl)>positive(lifetime)) throw Error("invalid lifetime");
     if (reviewed.empty) ttl=lifetime=Math.min(ttl,60);
     const result=await this.db.prepare(`UPDATE pool_source SET generation=generation+1,
-      members=?9,published_revision=revision,refresh_at=min(?10,expires),stop_at=min(?11,expires),
+      cards=?12,members=?9,published_revision=revision,refresh_at=min(?10,expires),stop_at=min(?11,expires),
       lease_until=0,retry_at=0,failures=0 WHERE ${key} AND ${allowed} AND epoch=?5 AND revision=?6
-      AND generation=?7 AND lease_until>?8 AND expires>?8 AND (?9!='[]' OR negative=1)`)
-      .bind(...lease.args,lease.epoch,lease.revision,lease.generation,now,members,now+ttl,now+lifetime).run();
+      AND generation=?7 AND lease_until>?8 AND expires>?8 AND (?9!='[]' OR negative=1) AND (?12 IS NULL OR public_cards=1)`)
+      .bind(...lease.args,lease.epoch,lease.revision,lease.generation,now,members,now+ttl,now+lifetime,cards).run();
     return result.meta.changes===1;
   }
   async failed(lease,retryAfter=0) {
@@ -105,7 +140,7 @@ export class Pool {
   }
   async withdraw(q,s) {
     await this.db.prepare(`UPDATE pool_source SET enabled=0,revision=revision+1,epoch=epoch+1,
-      members=NULL,lease_until=0,refresh_at=NULL,stop_at=NULL WHERE ${key}`).bind(scope(q),...source(s)).run();
+      cards=NULL,members=NULL,lease_until=0,refresh_at=NULL,stop_at=NULL WHERE ${key}`).bind(scope(q),...source(s)).run();
   }
 }
 

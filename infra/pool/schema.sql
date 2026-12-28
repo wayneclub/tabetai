@@ -9,6 +9,7 @@ CREATE TABLE pool_source (
  epoch INTEGER NOT NULL DEFAULT 0, lease_until INTEGER NOT NULL DEFAULT 0,
  retry_at INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0,
  generation INTEGER NOT NULL DEFAULT 0, published_revision INTEGER,
+ public_cards INTEGER NOT NULL DEFAULT 0, cards TEXT,
  members TEXT, refresh_at INTEGER, stop_at INTEGER,
  PRIMARY KEY(scope,provider,channel,query_version)
 ) WITHOUT ROWID;
@@ -17,9 +18,9 @@ CREATE INDEX active_refresh ON pool_source(lease_until,provider,channel) WHERE l
 
 -- A grant change invalidates both a cached head and any previously issued lease.
 CREATE TRIGGER invalidate_grant AFTER UPDATE OF enabled,discovery,retention,membership,
-  display,mixing,negative,stale,expires ON pool_source
+  display,mixing,negative,stale,expires,public_cards ON pool_source
 BEGIN
   UPDATE pool_source SET epoch=epoch+1,revision=revision+1,lease_until=0,
-    members=NULL,refresh_at=NULL,stop_at=NULL
+    cards=NULL,members=NULL,refresh_at=NULL,stop_at=NULL
   WHERE scope=NEW.scope AND provider=NEW.provider AND channel=NEW.channel AND query_version=NEW.query_version;
 END;

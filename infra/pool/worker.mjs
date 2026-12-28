@@ -1,0 +1,29 @@
+// Isolated read-only Worker. No credentials, user context or client writes.
+import {Pool} from "./service.mjs";
+
+const headers={"Cache-Control":"private, no-store"};
+const empty=status=>new Response(null,{status,headers});
+export default {
+  // Maintenance only. Reads enforce expiry even if this job has not run yet.
+  async scheduled(_event,env) {
+    const now=Math.floor(Date.now()/1000);
+    await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL
+      WHERE (expires<=?1 OR stop_at<=?1) AND (cards IS NOT NULL OR members IS NOT NULL)`)
+      .bind(now).run();
+  },
+  async fetch(request,env) {
+    if(request.method!=="GET") return empty(405);
+    const url=new URL(request.url);
+    const parts=/^\/v2\/pool\/([A-Z]{2})\/([a-z_]{2,24})\/(all|sushi)\/(tw|en|cn|kr|th)$/.exec(url.pathname);
+    if(!parts || url.search) return empty(404);
+    const [,market,area,category,locale]=parts;
+    try {
+      const key=request.headers.get("CF-Connecting-IP") || "unknown";
+      if(!(await env.LIMIT.limit({key})).success) return empty(429);
+      const q={market,area,category,boundary:1,policy:1,meal:"any"};
+      const sources=await new Pool(env.DB).lists(q,"listing_"+locale);
+      if(!sources.length) return empty(204);
+      return Response.json({schema:1,path:url.pathname,sources},{headers});
+    } catch { return empty(503); }
+  }
+};

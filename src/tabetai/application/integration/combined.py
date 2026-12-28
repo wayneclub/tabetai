@@ -100,11 +100,12 @@ def distinct(items, *, prefer=None, shown=()):
 
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
-                 page_gap=PAGE_GAP_S, partners=None, primary=None, page_cap=MOST_PAGES, cancel=None):
+                 page_gap=PAGE_GAP_S, partners=None, primary=None, page_cap=MOST_PAGES, cancel=None, shared=None):
         if not 1 <= page_cap <= MOST_PAGES:
             raise ValueError("Invalid discovery page budget")
         catalogs = dict(catalogs)
         self._cancel = cancel or Event()
+        self._shared = shared
         self._cap = page_cap
         if primary in catalogs or set(catalogs).intersection(states or {}):
             raise ValueError("A discovery source must have one initial state")
@@ -173,11 +174,17 @@ class OtherSources:
                         complete = (pages and pages[-1]["state"] == "ok" and slot.get("finished")
                                     and slot.get("dish", "ok") == "ok")
                         slot["nonempty"] = bool(self._both(name))
+                        if slot["freshness"] == "shared":
+                            slot["state"] = "shared" if slot["until"] > time.time() else "expired"
+                            if slot["state"] == "expired":
+                                slot["nonempty"] = False
+                                self._choice_rows = [r for r in self._choice_rows if r["provider"] != name]
+                            continue
                         slot["freshness"] = "live"
                         slot["state"] = ("live" if self._both(name) else "empty") if complete else "partial"
                     elif slot["state"] == "late":
                         slot["state"] = self._states.get(name, "late")
-                current = sum(s["state"] in ("live", "empty") for s in slots.values())
+                current = sum(s["state"] in ("live", "empty", "shared") for s in slots.values())
                 usable = current + sum(s["state"] == "partial" for s in slots.values())
                 self._choice = dict(scope=self._scope, slots=slots, eligible=len(slots),
                                     configured=len(slots) + len(self._excluded),
@@ -188,6 +195,17 @@ class OtherSources:
 
     def _read(self, name, catalog, query):
         try:
+            if self._shared and not self._cancel.is_set() and not callable(getattr(catalog, "listing_page", None)):
+                hit = self._shared(name)
+                if hit and hit[2] > time.time() + ALONE_S and not self._cancel.is_set():
+                    rows, generation, until = hit
+                    with self._changed:
+                        slot = self._slots[name]
+                        slot.update(finished=True, freshness="shared", generation=generation, until=until)
+                        slot["pages"].append(dict(page=1, state="ok", added=len(rows),
+                                                  elapsed_ms=round(1000*(time.monotonic()-self._started))))
+                        self._publish(name, rows, "shared")
+                    return
             self._pages_for(name, catalog, query)
         finally:
             with self._changed:
@@ -274,6 +292,8 @@ class OtherSources:
 
     def _both(self, name):
         """Both lists of a provider, each shop once with what either says about it, those of the dish first."""
+        if self._slots[name].get("until", float("inf")) <= time.time():
+            return []
         rows, dished = {row["url"]: row for row in self._rows.get(name, ())}, self._dished.get(name) or {}
         return [{**rows.get(url, {}), **row} for url, row in dished.items()] + [
             row for url, row in rows.items() if url not in dished]

@@ -1,6 +1,7 @@
 """Wire the selected catalogs to the Muse host and renderers."""
 
 import argparse
+from dataclasses import replace
 import json
 import os
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry
+from tabetai.providers import registry, shared_pool
 from tabetai.providers.markets import HOME
 from tabetai.providers.geography.places import exact_point
 from tabetai.providers.transport.cooldown import failure
@@ -103,19 +104,25 @@ def _run_recommend(options):
         catalogs, states = ({}, {}) if explicit else registry.beside(
             registry.resolve(options.provider).name, market=market, city=(getattr(options, "destination", None) or {}).get("city"),
             locale=options.locale, area=options.area)
+
+        query = SearchQuery(
+            area=options.area,
+            market=market,
+            destination=getattr(options, "destination", None),
+            genre=options.genre,
+            dish=options.dish,
+            keyword=options.keyword,
+            people=options.people,
+            locale=options.locale,
+            spend=options.budget,
+        )
+        shared = None
+        if not (explicit or options.date or options.time or options.budget or options.next_batch
+                or options.skip_shown or getattr(options, "meal", None)):
+            public = replace(query, destination=None, people=None if getattr(options, "people_assumed", False) else query.people)
+            shared = shared_pool.start(public, catalogs)
         others = OtherSources(
-            catalogs,
-            SearchQuery(
-                area=options.area,
-                market=market,
-                destination=getattr(options, "destination", None),
-                genre=options.genre,
-                dish=options.dish,
-                keyword=options.keyword,
-                people=options.people,
-                locale=options.locale,
-                spend=options.budget,
-            ),
+            catalogs, query, shared=shared,
             states=states,
             primary=registry.resolve(options.provider).name,
             skip=getattr(options, "skip_urls", ()),

@@ -1,0 +1,111 @@
+"""Read approved public secondary lists once per run. No local persistence."""
+import json
+import os
+import re
+import time
+from threading import Event, Thread
+from urllib.parse import urlsplit
+from urllib.request import Request
+
+from tabetai.providers import registry
+from tabetai.providers.venue_index import urlopen
+
+# Only canonical public areas. Never encode an arbitrary destination or keyword.
+_AREAS = {
+    "US": {"new york": "nyc", "los angeles": "la"},
+    "TW": {"taipei": "taipei", "台北": "taipei", "臺北": "taipei"},
+    "JP": {"銀座": "ginza", "梅田": "umeda"},
+    **{country: {city: city.replace(" ", "_")} for country, city in (
+        ("KR", "seoul"), ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
+        ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
+}
+_PROVIDERS = {"tripadvisor", "resy", "ifoodie", "opentable"}
+_FIELDS = set("listing name url address cuisine rating reviews photo_url".split())
+_MAX = 384000
+
+
+def _rows(source, query, catalog):
+    name = source["provider"]
+    profile = registry.resolve(name).profile
+    rows = {}
+    if not isinstance(source["rows"], list) or not 1 <= len(source["rows"]) <= query.limit:
+        raise ValueError("incomplete list")
+    for card in source["rows"]:
+        if set(card) != _FIELDS or not all(isinstance(card[k], str) and card[k].strip()
+                                          for k in ("listing", "name", "cuisine", "url")):
+            raise ValueError("invalid projection")
+        link = card["url"]
+        for value, hosts in ((link, profile.hosts), (card["photo_url"], profile.images)):
+            if value is not None:
+                url = urlsplit(value)
+                if url.scheme != "https" or url.netloc not in hosts or url.query or url.fragment:
+                    raise ValueError("unexpected URL")
+        ident = catalog.restaurant_id(link)
+        rating, reviews = card["rating"], card["reviews"]
+        if (not ident or link in rows or not isinstance(card["address"], str)
+                or rating is not None and (type(rating) not in (float, int) or not 0 < rating <= 5)
+                or reviews is not None and (type(reviews) is not int or reviews < 0)):
+            raise ValueError("invalid listing")
+        row = {k: v for k, v in card.items() if k != "listing"}
+        rows[link] = dict(row, provider=name, market=query.market, id=ident,
+                          area_genre=f"{query.area} / {card['cuisine']}")
+    return list(rows.values())
+
+
+def start(query, catalogs):
+    """Return a bounded per-provider reader, or None when reuse is disabled."""
+    base = os.getenv("TABETAI_POOL_ORIGIN", "")
+    area = _AREAS.get(query.market, {}).get((query.area or "").strip().casefold())
+    names = _PROVIDERS.intersection(catalogs)
+    if (not re.fullmatch(r"https://[a-z0-9-]+[.]throbbing-morning-8c2b[.]workers[.]dev", base)
+            or os.getenv("TABETAI_NO_CACHE") == "1" or not area or not names
+            or query.locale not in ("tw", "en", "cn", "kr", "th")
+            or query.genre not in (None, "", "sushi") or query.dish or query.keyword
+            or query.people or query.spend or query.vacancy_date or query.vacancy_time
+            or query.limit != 20 or query.pages != 1 or query.start_page != 1):
+        return None
+    path = f"/v2/pool/{query.market}/{area}/{query.genre or 'all'}/{query.locale}"
+    ready, hits = Event(), {}
+    end = time.monotonic() + 0.4
+
+    def load():
+        try:
+            request = Request(base + path, headers={"Cache-Control": "no-cache"})
+            with urlopen(request, timeout=0.35) as response:
+                if response.status != 200 or response.geturl() != request.full_url:
+                    return
+                raw = response.read(_MAX + 1)
+            if len(raw) > _MAX:
+                return
+            data = json.loads(raw)
+            if data["schema"] != 1 or data["path"] != path:
+                return
+            seen = set()
+            for source in data["sources"]:
+                name = source["provider"]
+                if name not in names:
+                    continue
+                if name in seen:
+                    hits.pop(name, None)
+                    continue
+                seen.add(name)
+                try:
+                    if (type(source["generation"]) is int and source["generation"] > 0
+                            and type(source["until"]) is int and source["until"] > time.time()):
+                        hits[name] = (_rows(source, query, catalogs[name]), source["generation"], source["until"])
+                except (TypeError, ValueError, KeyError, AttributeError):
+                    continue
+        except Exception:
+            hits.clear()  # An optional read must never prevent live discovery.
+        finally:
+            ready.set()
+
+    Thread(target=load, daemon=True).start()
+
+    def read(name):
+        if name in names and ready.wait(max(0, end - time.monotonic())):
+            hit = hits.get(name)
+            if hit and hit[2] > time.time():
+                return hit
+        return None
+    return read
