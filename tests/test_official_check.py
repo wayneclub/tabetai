@@ -303,5 +303,6 @@ class PlainFetchTest(TestCase):
             with patch.object(plain, "getproxies", return_value={"http": "http://proxy", "https": "http://proxy"}), \
                     patch.object(plain, "proxy_bypass", return_value=False), self.assertRaises(ValueError, msg=url):
                 plain.fetch(url)
-        with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("192.168.0.5", 443))]), self.assertRaises(ValueError):
+        with patch.object(plain, "getproxies", return_value={}), \
+                patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("192.168.0.5", 443))]), self.assertRaises(ValueError):
             plain.fetch("https://inside.example/")
