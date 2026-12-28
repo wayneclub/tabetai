@@ -102,6 +102,31 @@ class MapsLinksTest(TestCase):
         cooldown.return_value.start.assert_called_once()
         lookup.assert_called_once()
 
+    def test_extract_booking_links_and_lookup_http(self):
+        sample_raw = (
+            '["https://tabelog.com/tokyo/A1301/A130101/13000001/%3Fcid%3Dgoogle_yoyaku",'
+            '"https://restaurant.ikyu.com/123456/%3Fikgo%3D2",'
+            '"https://www.opentable.com/restaurant/profile/10918%3Fref%3D1068",'
+            '"https://resy.com/cities/new-york-ny/venues/sample%3Frwg_token%3Dabc",'
+            '"https://evil.example/tablecheck.com/x"]'
+        )
+        links = maps.extract_booking_links(sample_raw)
+        self.assertEqual(
+            links,
+            [
+                "https://tabelog.com/tokyo/A1301/A130101/13000001/",
+                "https://restaurant.ikyu.com/123456/",
+                "https://www.opentable.com/restaurant/profile/10918",
+                "https://resy.com/cities/new-york-ny/venues/sample",
+            ],
+        )
+        hit = dict(PLACE, name="架空亭", place_id="ChIJ00000000000000000000001", feature="0x60188be744be92a9:0x6f85a5f5be24ca36")
+        with patch.object(maps.google_places, "search", return_value=[hit]):
+            status, found = maps.lookup_http(PLACE, "銀座", fetch=lambda url, **kw: sample_raw)
+        self.assertEqual(status, "links")
+        self.assertIn("https://restaurant.ikyu.com/123456/", found)
+        self.assertIn("https://tabelog.com/tokyo/A1301/A130101/13000001/", found)
+
 
 class FallbackTest(TestCase):
     def setUp(self):
