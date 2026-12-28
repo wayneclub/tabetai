@@ -1,0 +1,26 @@
+{
+  "SERP_getSearchResultsList": {
+    "clusters": [
+      {
+        "sections": [
+          {
+            "results": [
+              {
+                "locationType": "EATERY",
+                "locationId": 100001,
+                "details": {
+                  "defaultUrl": "/Restaurant_Review-g1-d100001-Reviews-Sample_Sushi.html",
+                  "locationId": 100001,
+                  "localizedName": "Sample Sushi",
+                  "locationV2": {"names": {"longOnlyHierarchyTypeaheadV2": "Sample City"}},
+                  "thumbnail": {"photoSizeDynamic": {"urlTemplate": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/00/00/00/01/caption.jpg?w={width}&h={height}&s=1"}},
+                  "reviewSummary": {"rating": 4.4, "count": 88}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

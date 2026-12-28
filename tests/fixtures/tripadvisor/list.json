@@ -1,0 +1,22 @@
+{
+  "response": {
+    "contentTitle": "Top Restaurants in Sample City",
+    "restaurants": [
+      {
+        "locationId": 100001,
+        "name": "Sample Sushi",
+        "detailPageRoute": {"url": "/Restaurant_Review-g1-d100001-Reviews-Sample_Sushi.html"},
+        "location": {"geoPoint": {"latitude": 35.67, "longitude": 139.76}},
+        "cuisines": {"items": [{"tag": {"localizedName": "Sushi"}}]},
+        "priceTypes": {"items": [{"secondaryName": "$$"}]},
+        "reviewRatingAndCount": {"responseData": {"count": 88, "rating": 4.4}},
+        "thumbnail": {"photo": {"photoSizeDynamic": {"urlTemplate": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/00/00/00/01/caption.jpg?w={width}&h={height}&s=1"}}},
+        "taLocation": {"contact": {"telephone": "+81 3-0000-0000", "streetAddress": {"fullAddress": "1 Sample St"}}},
+        "reviewSnippetsV2": {"reviews": [{"text": "Fresh fish."}]}
+      }
+    ],
+    "facets": {
+      "cuisines": {"items": [{"id": "10653", "tag": {"localizedName": "Sushi"}}, {"id": "5473", "tag": {"localizedName": "Japanese"}}]}
+    }
+  }
+}

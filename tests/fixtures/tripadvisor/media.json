@@ -1,0 +1,5 @@
+{
+  "Media_getMediaByIds": [
+    {"photoSizeDynamic": {"urlTemplate": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/00/00/00/02/caption.jpg?w={width}&h={height}&s=1"}}
+  ]
+}

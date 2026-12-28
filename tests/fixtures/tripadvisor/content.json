@@ -1,0 +1,7 @@
+{
+  "Content__location": {
+    "detail": {"info": {"locationId": 100001, "localizedName": "Sample Sushi", "primaryRoute": {"url": "/Restaurant_Review-g1-d100001-Reviews-Sample_Sushi.html"}}},
+    "reviewRatingAndCount": {"responseData": {"count": 88, "rating": 4.4}},
+    "primaryMedia": {"photo": {"photoSizeDynamic": {"urlTemplate": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/00/00/00/01/caption.jpg?w={width}&h={height}&s=1"}}}
+  }
+}

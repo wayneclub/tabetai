@@ -272,3 +272,20 @@ T = Tabelog, K = Ikyu, C = TableCheck.
   200 and treated withdrawal 204 as a miss. Cached old positives can survive withdrawal.
   Keep pools disabled, purge and verify stale keys, retain revocations and publish a new
   generation for recovery. Never restore an old permission snapshot. No deployment.
+
+### Coverage correction after upstream d126a0c
+
+The table counts automatic discovery only. It predates iFoodie 36b08a5 and
+Tripadvisor d126a0c. Neither merged catalog changes the default market routes.
+Count these observations separately from candidate supply.
+
+|Market and provider|Automatic role|Read-only check after merge|
+|---|---|---|
+|TW iFoodie|Explicit catalog only|Taipei returned five listing URLs in 0.72 s|
+|US Yelp|Known-place match|New York sushi suggestions yielded no business rows. A New York, NY named deli query returned one rated URL in 1.31 s|
+|US Resy|Known-place match|The ny collection probe returned zero rows. Collection objects are not venues. A direct NYC venue URL returned a name, rating and URL in 2.47 s|
+
+Times above cover one adapter invocation each. In the original plain runs Yelp
+matched 2/5 NYC and 5/5 LA cards. Resy reported 5/5 unverified in each city.
+Unverified does not establish an outage or lack of inventory. No automatic
+routing changes or booking claims follow from these checks.

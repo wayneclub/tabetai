@@ -1,0 +1,591 @@
+"""Read-only Tripadvisor adapter backed by pure-HTTP GraphQL persisted queries.
+
+This adapter exposes Tripadvisor through Tabetai's ``VenueCatalog`` interface
+so ``--provider tripadvisor`` and Tripadvisor restaurant URLs resolve through
+``providers.registry``. It never submits, edits, or cancels bookings.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any
+
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import tripadvisor as client
+
+WEB_BASE = "https://www.tripadvisor.com"
+
+
+def restaurant_id(value: str | None) -> str | None:
+    """Return the numeric Tripadvisor location id extracted from ``value``."""
+    return client.location_id(value)
+
+
+def booking_link(value: str | None, locale: str = "tw") -> str | None:
+    """Return the canonical HTTPS Tripadvisor restaurant URL."""
+    if not isinstance(value, str) or not value:
+        return None
+    if value.startswith("https://") or value.startswith("/"):
+        return client.restaurant_url(value)
+    location = client.location_id(value)
+    if not location:
+        return None
+    geo = client.geo_id(value) or "0"
+    return f"{WEB_BASE}/Restaurant_Review-g{geo}-d{location}-Reviews.html"
+
+
+def _cuisines(row: dict[str, Any]) -> list[str]:
+    items = ((row.get("cuisines") or {}).get("items") or [])
+    names = []
+    for item in items:
+        name = ((item or {}).get("tag") or {}).get("localizedName")
+        if isinstance(name, str) and name.strip():
+            names.append(name.strip())
+    return names
+
+
+def _price(row: dict[str, Any]) -> str | None:
+    items = ((row.get("priceTypes") or row.get("price_types") or {}).get("items") or [])
+    if items and isinstance(items[0], dict):
+        return items[0].get("secondaryName") or items[0].get("secondary_name")
+    return None
+
+
+def _rating_pair(row: dict[str, Any]) -> tuple[float | None, int | None]:
+    summary = row.get("reviewRatingAndCount") or row.get("reviewSummary") or {}
+    data = summary.get("responseData") if isinstance(summary, dict) else None
+    source = data if isinstance(data, dict) else summary if isinstance(summary, dict) else {}
+    rating = source.get("rating")
+    count = source.get("count")
+    return (rating if isinstance(rating, (int, float)) else None,
+            count if isinstance(count, int) else None)
+
+
+def _geo(row: dict[str, Any]) -> dict[str, float] | None:
+    point = ((row.get("location") or {}).get("geoPoint") or {})
+    lat, lng = point.get("latitude"), point.get("longitude")
+    if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+        return {"lat": lat, "lng": lng}
+    return None
+
+
+def _thumb(row: dict[str, Any]) -> str | None:
+    photo = ((row.get("thumbnail") or {}).get("photo") or row.get("thumbnail") or {})
+    template = ((photo.get("photoSizeDynamic") or {}).get("urlTemplate")
+                if isinstance(photo, dict) else None)
+    return client.photo_url(template)
+
+
+def _snippets(row: dict[str, Any]) -> list[dict[str, Any]]:
+    reviews = ((row.get("reviewSnippetsV2") or {}).get("reviews") or [])
+    out = []
+    for item in reviews:
+        if not isinstance(item, dict):
+            continue
+        text = item.get("text")
+        if isinstance(text, str) and text:
+            out.append({"rating": None, "excerpt": text})
+    return out
+
+
+def _normalize_list_row(row: dict[str, Any]) -> dict[str, Any]:
+    location = row.get("locationId")
+    url = client.restaurant_url(((row.get("detailPageRoute") or {}).get("url")))
+    rating, reviews = _rating_pair(row)
+    contact = ((row.get("taLocation") or {}).get("contact") or {})
+    address = ((contact.get("streetAddress") or {}).get("fullAddress"))
+    phone = contact.get("telephone")
+    return {
+        "provider": "tripadvisor",
+        "provider_id": f"tripadvisor:{location}" if location else None,
+        "locationId": location,
+        "name": row.get("name"),
+        "name_en": row.get("name"),
+        "url": url,
+        "rating": rating,
+        "reviews": reviews,
+        "price_range": _price(row),
+        "categories": _cuisines(row),
+        "address": address if isinstance(address, str) and address else None,
+        "telephone": phone if isinstance(phone, str) and phone else None,
+        "geo": _geo(row),
+        "photo_url": _thumb(row),
+        "hours": _hours(row.get("openHours") or row.get("open_hours")),
+        "reviews_recent": _snippets(row),
+    }
+
+
+def _normalize_search_hit(hit: dict[str, Any]) -> dict[str, Any]:
+    details = hit.get("details") or {}
+    location = hit.get("locationId") or details.get("locationId")
+    rating, reviews = _rating_pair(details)
+    hierarchy = (((details.get("locationV2") or {}).get("names") or {}).get("longOnlyHierarchyTypeaheadV2"))
+    template = ((details.get("thumbnail") or {}).get("photoSizeDynamic") or {}).get("urlTemplate")
+    return {
+        "provider": "tripadvisor",
+        "provider_id": f"tripadvisor:{location}" if location else None,
+        "locationId": location,
+        "name": details.get("localizedName"),
+        "name_en": details.get("localizedName"),
+        "url": client.restaurant_url(details.get("defaultUrl")),
+        "rating": rating,
+        "reviews": reviews,
+        "address": hierarchy if isinstance(hierarchy, str) and hierarchy else None,
+        "telephone": None,
+        "geo": None,
+        "geoId": client.geo_id(details.get("defaultUrl")),
+        "photo_url": client.photo_url(template),
+        "reviews_recent": [],
+    }
+
+
+def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
+    profile = node.get("userProfile") or {}
+    translation = node.get("translationInfo") or {}
+    return {
+        "id": node.get("id"),
+        "rating": node.get("rating"),
+        "author": profile.get("displayName"),
+        "created_at": node.get("publishedDate"),
+        "excerpt": node.get("text"),
+        "title": node.get("title"),
+        "language": translation.get("originalLanguage"),
+    }
+
+
+def _normalize_detail(
+    detail: dict[str, Any],
+    *,
+    content: dict[str, Any] | None = None,
+    ratings: dict[str, Any] | None = None,
+    reviews: list[dict[str, Any]] | None = None,
+    url: str | None = None,
+) -> dict[str, Any]:
+    info = ((content or {}).get("detail") or {}).get("info") or {}
+    location = info.get("locationId") or client.location_id(url)
+    page = url or client.restaurant_url(((detail.get("detailPageRoute") or {}).get("url")))
+    page = page or client.restaurant_url(((info.get("primaryRoute") or {}).get("url")))
+    rating, count = _rating_pair({"reviewRatingAndCount": (content or {}).get("reviewRatingAndCount")})
+    if ratings:
+        rating = ratings.get("overallRating", rating)
+        count = ratings.get("reviewCount", count)
+    if rating is None or count is None:
+        pair = _rating_pair(detail)
+        rating = rating if rating is not None else pair[0]
+        count = count if count is not None else pair[1]
+    photo = ((((content or {}).get("primaryMedia") or {}).get("photo") or {}).get("photoSizeDynamic") or {})
+    hours = _hours(detail.get("open_hours") or detail.get("openHours"))
+    english = detail.get("name") or info.get("localizedName")
+    return {
+        "provider": "tripadvisor",
+        "provider_id": f"tripadvisor:{location}" if location else None,
+        "locationId": location,
+        "name": english,
+        "name_en": english,
+        "url": page,
+        "rating": rating,
+        "reviews": count,
+        "price_range": _price(detail),
+        "categories": _cuisines(detail),
+        "address": detail.get("localizedRealtimeAddress"),
+        "telephone": detail.get("telephone"),
+        "geo": None,
+        "photo_url": client.photo_url(photo.get("urlTemplate")),
+        "description": detail.get("description"),
+        "hours": hours,
+        "reviews_recent": [_normalize_review(row) for row in reviews or []],
+        "review_counts_by_rating": (ratings or {}).get("reviewCountByRating"),
+        "sub_ratings": (ratings or {}).get("subratings") or detail.get("sub_ratings"),
+    }
+
+
+_DAY_LABELS = (
+    ("mon", "Mon"), ("tue", "Tue"), ("wed", "Wed"), ("thu", "Thu"),
+    ("fri", "Fri"), ("sat", "Sat"), ("sun", "Sun"),
+)
+
+
+def _clock(value: Any) -> str | None:
+    if not isinstance(value, str) or not value:
+        return None
+    return value[:5] if len(value) >= 5 and value[2] == ":" else value
+
+
+def _hours(value: Any) -> str | None:
+    """Turn Tripadvisor's hours object into a short weekly line."""
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    if not isinstance(value, dict):
+        return None
+    schedule = value.get("schedule") or value.get("localized_schedule")
+    if isinstance(schedule, dict) and schedule:
+        parts = []
+        for key, label in _DAY_LABELS:
+            slots = schedule.get(key) or []
+            ranges = []
+            for slot in slots:
+                if not isinstance(slot, dict):
+                    continue
+                opened, closed = _clock(slot.get("open_time")), _clock(slot.get("close_time"))
+                if opened and closed:
+                    ranges.append(f"{opened}-{closed}")
+            parts.append(f"{label} {', '.join(ranges)}" if ranges else f"{label} closed")
+        return "; ".join(parts)
+    status = value.get("openStatusText") or value.get("open_status_text")
+    return status.strip() if isinstance(status, str) and status.strip() else None
+
+
+def _display_name(localized: str | None, english: str | None) -> str | None:
+    """Keep a real localized name, and drop a country prefix glued onto English."""
+    text = (localized or "").strip()
+    base = (english or "").strip()
+    if text.startswith("日本") and text[2:].isascii():
+        text = text[2:].strip()
+    return text or base or None
+
+
+def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
+    if minimum is None:
+        return True
+    rating = row.get("rating")
+    return isinstance(rating, (int, float)) and rating >= minimum
+
+
+def _same_id(left: Any, right: Any) -> bool:
+    return left is not None and right is not None and str(left) == str(right)
+
+
+def _merge_facts(row: dict[str, Any], facts: dict[str, Any]) -> None:
+    """Copy list or detail facts onto a thinner search hit."""
+    if facts.get("telephone") and not row.get("telephone"):
+        row["telephone"] = facts["telephone"]
+    if facts.get("address"):
+        row["address"] = facts["address"]
+    if facts.get("geo") and not row.get("geo"):
+        row["geo"] = facts["geo"]
+    if facts.get("categories") and not row.get("categories"):
+        row["categories"] = facts["categories"]
+    if facts.get("price_range") and not row.get("price_range"):
+        row["price_range"] = facts["price_range"]
+    if facts.get("photo_url") and not row.get("photo_url"):
+        row["photo_url"] = facts["photo_url"]
+    if facts.get("reviews_recent") and not row.get("reviews_recent"):
+        row["reviews_recent"] = facts["reviews_recent"]
+    if facts.get("name") and not row.get("name"):
+        row["name"] = facts["name"]
+
+
+def _hydrate_rows(
+    rows: list[dict[str, Any]],
+    geo: int,
+    locale: str,
+    opener,
+    limit: int,
+    *,
+    need_tags: bool = False,
+) -> None:
+    """Fill phone, street address and coordinates that keyword hits omit."""
+    if not rows:
+        return
+    listed = client.list_restaurants(geo, locale=locale, limit=30, opener=opener)
+    by_id = {
+        item.get("locationId"): _normalize_list_row(item)
+        for item in listed.get("restaurants") or []
+        if isinstance(item, dict)
+    }
+    missing: list[dict[str, Any]] = []
+    for row in rows:
+        extra = next((facts for ident, facts in by_id.items() if _same_id(ident, row.get("locationId"))), None)
+        if extra:
+            _merge_facts(row, extra)
+            if extra.get("hours") and not row.get("hours"):
+                row["hours"] = extra["hours"]
+            if extra.get("name_en") and not row.get("name_en"):
+                row["name_en"] = extra["name_en"]
+        if row.get("geo") is None or row.get("telephone") is None or need_tags:
+            missing.append(row)
+    workers = min(5, max(1, len(missing)))
+    if missing:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(lambda row: _apply_overview(row, locale, opener), missing[: max(1, int(limit))]))
+
+
+def _overview_facts(payload: dict[str, Any], locale: str) -> dict[str, Any]:
+    location = payload.get("location") or {}
+    contact = payload.get("contact") or {}
+    lat, lng = location.get("latitude"), location.get("longitude")
+    geo = None
+    if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+        geo = {"lat": lat, "lng": lng}
+    tag_texts = ((payload.get("detailCard") or {}).get("tagTexts") or {})
+    tags = ((tag_texts.get("cuisines") or {}).get("tags") or [])
+    categories = [tag.get("tagValue") for tag in tags if isinstance(tag, dict) and tag.get("tagValue")]
+    price_tags = ((tag_texts.get("priceRange") or {}).get("tags") or [])
+    price = price_tags[0].get("tagValue") if price_tags and isinstance(price_tags[0], dict) else None
+    meals = [tag.get("tagValue") for tag in ((tag_texts.get("meals") or {}).get("tags") or []) if isinstance(tag, dict)]
+    features = [tag.get("tagValue") for tag in ((tag_texts.get("features") or {}).get("tags") or []) if isinstance(tag, dict)]
+    rating = ((payload.get("rating") or {}).get("primaryRating"))
+    reviews = ((payload.get("rating") or {}).get("reviewCount"))
+    name = payload.get("name")
+    if isinstance(name, str) and "," in name:
+        name = name.split(",", 1)[0].strip()
+    return {
+        "name": name if isinstance(name, str) and name.strip() else None,
+        "telephone": contact.get("phone") if isinstance(contact.get("phone"), str) else None,
+        "address": contact.get("address") if isinstance(contact.get("address"), str) else None,
+        "geo": geo,
+        "categories": categories,
+        "price_range": price,
+        "rating": rating if isinstance(rating, (int, float)) else None,
+        "reviews": reviews if isinstance(reviews, int) else None,
+        "neighborhood": location.get("neighborhood") if isinstance(location.get("neighborhood"), str) else None,
+        "meals": [meal for meal in meals if isinstance(meal, str) and meal],
+        "features": [feature for feature in features if isinstance(feature, str) and feature],
+    }
+
+
+def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
+    location = row.get("locationId")
+    if not location:
+        return
+    try:
+        payload = client.restaurant_overview(int(location), locale=locale, opener=opener)
+    except (OSError, RuntimeError, ValueError):
+        return
+    facts = _overview_facts(payload, locale)
+    _merge_facts(row, facts)
+    if facts.get("geo"):
+        row["geo"] = facts["geo"]
+    if facts.get("telephone"):
+        row["telephone"] = facts["telephone"]
+    if facts.get("address"):
+        row["address"] = facts["address"]
+    display = _display_name(facts.get("name"), row.get("name_en") or row.get("name"))
+    if display and row.get("_localize_name"):
+        row["name"] = display
+    if facts.get("categories") and client.overview_base(locale) != client.WEB_BASE:
+        row["categories"] = facts["categories"]
+    if facts.get("rating") is not None and row.get("rating") is None:
+        row["rating"] = facts["rating"]
+    if facts.get("reviews") is not None and row.get("reviews") is None:
+        row["reviews"] = facts["reviews"]
+    if facts.get("meals"):
+        row["meals"] = facts["meals"]
+    if facts.get("features"):
+        row["features"] = facts["features"]
+        row["card_accepted"] = any("credit card" in feature.lower() or "信用卡" in feature for feature in facts["features"])
+
+
+def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, Any]]:
+    key = (sort or "").strip().lower()
+    if key in ("rating", "highest_rated", "score"):
+        return sorted(rows, key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
+    if key in ("reviews", "review_count", "popular"):
+        return sorted(rows, key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
+    return rows
+
+
+def _matches_meal(row: dict[str, Any], meal: str | None) -> bool:
+    wanted = (meal or "").strip().lower()
+    if not wanted:
+        return True
+    meals = [str(item).lower() for item in row.get("meals") or []]
+    if not meals:
+        return True
+    return any(wanted in item for item in meals)
+
+
+class TripadvisorCatalog:
+    """Read-only ``VenueCatalog`` implementation for Tripadvisor."""
+
+    search_matches_names = True  # overview names can differ from the English listing
+
+    def __init__(self, *, opener=None):
+        self._opener = opener
+
+    def restaurant_id(self, url: str) -> str | None:
+        return restaurant_id(url)
+
+    def booking_link(self, url: str, locale: str = "tw") -> str | None:
+        return booking_link(url, locale)
+
+    def search(self, query: SearchQuery) -> list[dict[str, Any]]:
+        area = (query.area or "").strip()
+        if not area:
+            return []
+        geo, cuisine_from_url = client.resolve_geo(area, query.locale, opener=self._opener)
+        words = (query.keyword or " ".join(query.dish) or "").strip()
+        genre = (query.genre or "").strip()
+        limit = max(1, int(query.limit or 10))
+        pages = max(1, int(query.pages or 1))
+        start = max(0, (int(query.start_page or 1) - 1) * 30)
+        rows: list[dict[str, Any]] = []
+        if words:
+            queries = client.search_queries(words)
+            if genre:
+                queries.extend(client.search_queries(f"{words} {genre}"))
+            seen: set[Any] = set()
+            for text in dict.fromkeys(queries):
+                for page in range(pages):
+                    hits = client.search_eateries(
+                        text, geo, locale=query.locale, offset=start + page * 30, opener=self._opener
+                    )
+                    for hit in hits:
+                        row = _normalize_search_hit(hit)
+                        key = row.get("locationId") or row.get("url")
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        rows.append(row)
+                    if len(hits) < 30:
+                        break
+        else:
+            cuisine_id = cuisine_from_url
+            listed = client.list_restaurants(
+                geo, locale=query.locale, limit=30, offset=start,
+                cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+            )
+            listed_pages = True
+            if genre and not cuisine_id:
+                cuisine_id = client.match_cuisine(listed.get("facets"), genre)
+                if cuisine_id:
+                    listed = client.list_restaurants(
+                        geo, locale=query.locale, limit=30, offset=start,
+                        cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+                    )
+                else:
+                    seen: set[Any] = set()
+                    for text in client.search_queries(genre):
+                        hits = client.search_eateries(text, geo, locale=query.locale, opener=self._opener)
+                        for hit in hits:
+                            row = _normalize_search_hit(hit)
+                            key = row.get("locationId") or row.get("url")
+                            if key in seen:
+                                continue
+                            seen.add(key)
+                            rows.append(row)
+                    listed_pages = False
+            if listed_pages:
+                for page in range(pages):
+                    if page:
+                        listed = client.list_restaurants(
+                            geo, locale=query.locale, limit=30, offset=start + page * 30,
+                            cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal, opener=self._opener,
+                        )
+                    batch = listed.get("restaurants") or []
+                    rows.extend(_normalize_list_row(row) for row in batch if isinstance(row, dict))
+                    if len(batch) < 30:
+                        break
+        kept = [row for row in rows if row.get("name") and row.get("url") and _passes_rating(row, query.min_rating)]
+        window = max(limit * 3, limit) if words and (query.meal or query.card_accepted) else limit
+        kept = kept[:window]
+        if (
+            any(row.get("telephone") is None or row.get("geo") is None for row in kept)
+            or (words and (query.meal or query.card_accepted))
+        ):
+            _hydrate_rows(
+                kept, geo, query.locale, self._opener, window,
+                need_tags=bool(words and (query.meal or query.card_accepted)),
+            )
+        if words and query.meal:
+            kept = [row for row in kept if _matches_meal(row, query.meal)]
+        if query.card_accepted:
+            kept = [row for row in kept if row.get("card_accepted") is not False]
+        kept = _sort_rows(kept, query.sort)
+        return kept[:limit]
+
+    def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
+        location = client.location_id(url)
+        if not location:
+            raise ValueError("Tripadvisor detail needs a restaurant URL or location id")
+        geo = client.geo_id(url)
+        if not geo:
+            preview = client.restaurant_content(int(location), locale=locale, opener=self._opener)
+            route = ((((preview.get("detail") or {}).get("info") or {}).get("primaryRoute") or {}).get("url"))
+            geo = client.geo_id(route) or "1"
+            url = client.restaurant_url(route) or url
+        content, detail, ratings, first_page = client.restaurant_page(
+            int(location), int(geo), locale=locale, review_limit=per_page, opener=self._opener
+        )
+        reviews: list[dict[str, Any]] = list(first_page)
+        for page in range(1, max(1, int(max_review_pages))):
+            batch = client.restaurant_reviews(
+                int(location), locale=locale, limit=per_page, offset=page * per_page, opener=self._opener
+            )
+            reviews.extend(batch)
+            if len(batch) < per_page:
+                break
+        if max_review_pages <= 1 and len(first_page) >= per_page:
+            reviews = first_page[:per_page]
+        page = client.restaurant_url(url) or booking_link(url, locale)
+        info = _normalize_detail(detail, content=content, ratings=ratings, reviews=reviews, url=page)
+        info["_localize_name"] = client.overview_base(locale) != client.WEB_BASE
+        _apply_overview(info, locale, self._opener)
+        info.pop("_localize_name", None)
+        return info
+
+    def identity(self, row: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
+        """Prove a translated listing with the English name, phone and coordinates."""
+        target = row.get("url") or row.get("locationId")
+        info = self.detail(str(target), locale, max_review_pages=1, per_page=1)
+        return {
+            "name": info.get("name_en") or info.get("name"),
+            "name_ja": info.get("name"),
+            "geo": info.get("geo") or row.get("geo"),
+            "telephone": info.get("telephone") or row.get("telephone"),
+            "address": info.get("address") or row.get("address"),
+        }
+
+    def enrich(
+        self,
+        venue: dict[str, Any],
+        locale: str = "tw",
+        *,
+        include_gallery: bool = True,
+        meal: str | None = None,
+        menu_mode: str = "always",
+    ) -> dict[str, Any]:
+        target = venue.get("url") or venue.get("locationId")
+        if not target:
+            raise ValueError("venue must include url or locationId")
+        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
+        if include_gallery:
+            info["photos"] = self.gallery(info, locale).get("photos", [])
+        return info
+
+    def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
+        target = venue.get("url") or venue.get("locationId")
+        if not target:
+            raise ValueError("venue must include url or locationId")
+        location = client.location_id(str(target))
+        if not location:
+            raise ValueError("Tripadvisor gallery needs a restaurant URL or location id")
+        photos: list[str] = []
+        content = client.restaurant_content(int(location), locale=locale, opener=self._opener)
+        primary = ((((content.get("primaryMedia") or {}).get("photo") or {}).get("photoSizeDynamic") or {}).get("urlTemplate"))
+        if url := client.photo_url(primary):
+            photos.append(url)
+        media_ids = []
+        for review in client.restaurant_reviews(int(location), locale=locale, limit=20, opener=self._opener):
+            for photo in review.get("photos") or []:
+                ident = photo.get("id") if isinstance(photo, dict) else photo
+                if isinstance(ident, int) and ident not in media_ids:
+                    media_ids.append(ident)
+        for url in client.media_urls(media_ids, opener=self._opener):
+            if url not in photos:
+                photos.append(url)
+        page = venue.get("url") or client.restaurant_url(
+            ((((content.get("detail") or {}).get("info") or {}).get("primaryRoute") or {}).get("url"))
+        )
+        return {
+            "provider": "tripadvisor",
+            "locationId": int(location),
+            "url": page,
+            "photos": photos,
+            "count": len(photos),
+        }
+
+
+def create_catalog() -> TripadvisorCatalog:
+    """Factory called by ``providers.registry``."""
+    return TripadvisorCatalog()

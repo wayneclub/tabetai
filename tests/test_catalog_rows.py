@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import google_maps, hotpepper, ikyu, inline, opentable, resy, tablecheck, tabelog, yelp
+from tabetai.providers.adapters import google_maps, hotpepper, ifoodie, ikyu, inline, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -46,6 +46,23 @@ def samples():
         "rating": 4.6, "ratingCount": 120, "address": "1 Sample Rd", "phoneNumber": "02 1234 5678",
         "location": {"latitude": 25.04, "longitude": 121.54},
     })]
+    yield "tripadvisor", [tripadvisor._normalize_list_row({
+        "locationId": 100001, "name": "Sample",
+        "detailPageRoute": {"url": "/Restaurant_Review-g1-d100001-Reviews-Sample.html"},
+        "location": {"geoPoint": {"latitude": 35.6, "longitude": 139.7}},
+        "reviewRatingAndCount": {"responseData": {"count": 88, "rating": 4.4}},
+        "taLocation": {"contact": {"telephone": "+81 3-0000-0000",
+                                   "streetAddress": {"fullAddress": "1 Sample St"}}},
+        "reviewSnippetsV2": {"reviews": [{"text": "Good"}]},
+    })]
+    yield "ifoodie", [ifoodie._normalize_row({
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaa", "name": "Sample",
+        "ifoodie_rating": 4.4, "visit_cnt": 88, "avg_price": 220,
+        "address": "1 Sample Rd", "phone": "02-0000-0000",
+        "lat": 25.03, "lng": 121.54,
+        "cover_url": "https://lh3.googleusercontent.com/sample=s600",
+        "categories": ["牛肉麵"],
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -75,7 +92,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

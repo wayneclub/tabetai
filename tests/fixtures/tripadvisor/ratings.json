@@ -1,0 +1,10 @@
+{
+  "locationRatingsData": [
+    {
+      "overallRating": 4.4,
+      "reviewCount": 88,
+      "reviewCountByRating": {"fiveRatingCount": 50, "fourRatingCount": 20},
+      "subratings": [{"ratingType": "RATE_FOOD", "rating": 4.5}]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "RestaurantPresentation_searchRestaurantsById": {
+    "restaurants": [
+      {
+        "name": "Sample Sushi",
+        "description": "A sample counter.",
+        "telephone": "+81 3-0000-0000",
+        "localizedRealtimeAddress": "1 Sample St",
+        "cuisines": {"items": [{"tag": {"localizedName": "Sushi"}}]},
+        "price_types": {"items": [{"secondary_name": "$$"}]},
+        "detailPageRoute": {"url": "/Restaurant_Review-g1-d100001-Reviews-Sample_Sushi.html"},
+        "open_hours": {"openStatusText": "Open"}
+      }
+    ]
+  }
+}
