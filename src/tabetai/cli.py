@@ -235,7 +235,7 @@ def main(argv=None):
                 **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
                    if key in found},
                 "union": found["union"],
-                "aggregates": aggregate_union(found["items"]),
+                "aggregates": aggregate_union(found["items"], histogram=found.get("histogram")),
                 "raw_reviews_stored": False,
             }
         if not options.envelope_stdin:

@@ -116,7 +116,7 @@ class GoogleFacts:
             **{key: found[key] for key in ("rating", "reviews", "histogram", "topics")
                if key in found},
             "union": found.get("union") or {},
-            "aggregates": aggregate_union(found.get("items") or []),
+            "aggregates": aggregate_union(found.get("items") or [], histogram=found.get("histogram")),
             "raw_reviews_stored": False,
         }
         _union_cache_put(feature, result)

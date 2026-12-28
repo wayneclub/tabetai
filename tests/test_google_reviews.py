@@ -270,6 +270,31 @@ class UnionAggregation(unittest.TestCase):
         out = aggregate_union(items, today=date(2026, 12, 27))
         self.assertEqual(out["honor_mentions"], {"michelin": 2, "tabelog_award": 1})
 
+    def test_aggregate_union_weights_to_histogram(self):
+        from datetime import date
+        praise = ["魚の火入れ", "野菜の甘み", "出汁の香り", "肉の焼き加減", "米の炊き方"]
+        complaints = [
+            "予約したのに四十分も待たされて、料理が出る頃には疲れ切っていた。",
+            "店員の態度が横柄で、質問してもまともに答えてくれなかった。",
+            "席が狭くて隣の客と肘がぶつかり、落ち着いて食べられなかった。",
+            "値段の割に量が少なく、帰りにコンビニでおにぎりを買った。",
+            "味付けが濃すぎて水ばかり飲んでいた、素材の味が分からない。",
+        ]
+        items = (
+            [{"rating": 5, "published_at": "2026-12-10T00:00:00+00:00",
+              "original_text": f"架空の店はミシュラン掲載で{word}が素晴らしく印象に残った。"}
+             for word in praise]
+            + [{"rating": 1, "published_at": "2026-12-09T00:00:00+00:00",
+                "original_text": text} for text in complaints]
+        )
+        out = aggregate_union(items, today=date(2026, 12, 27),
+                              histogram={"5": 900, "4": 50, "3": 25, "2": 15, "1": 10})
+        self.assertEqual(out["rating_sample"], {"5": 5, "1": 5})
+        # Raw share would say 50% mention Michelin; weighted to the true
+        # 90% five-star population it is about 90%.
+        self.assertAlmostEqual(out["weighted"]["honor_share"]["michelin"], 0.9, places=2)
+        self.assertLess(out["weighted"]["effective_sample_size"], 10)
+
     def test_google_facts_settle_union_only_for_selected_urls(self):
         import os
         from unittest import mock

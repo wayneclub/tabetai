@@ -359,14 +359,57 @@ def _script_bucket(text):
     return "other"
 
 
-def aggregate_union(items, *, today=None):
+def _weighted_block(rows, histogram):
+    """Post-stratify the biased union sample to the true rating histogram.
+
+    Extreme sorts oversample 1-star and 5-star reviews, so raw mention
+    shares overstate both praise and complaints. Each usable review is
+    weighted by (histogram share of its rating) / (sample share), which
+    makes weighted shares estimate the full review population. Effective
+    sample size reports how much information survives the weighting.
+    """
+    if not rows or not isinstance(histogram, dict):
+        return {}
+    total_hist = sum(v for v in histogram.values() if isinstance(v, (int, float)) and v > 0)
+    if not total_hist:
+        return {}
+    sample_counts = {}
+    for rating, _, _ in rows:
+        sample_counts[rating] = sample_counts.get(rating, 0) + 1
+    weights = []
+    for rating, _, _ in rows:
+        hist_share = (histogram.get(str(rating)) or histogram.get(rating) or 0) / total_hist
+        sample_share = sample_counts[rating] / len(rows)
+        weights.append(hist_share / sample_share if sample_share else 0.0)
+    weight_total = sum(weights)
+    if not weight_total:
+        return {}
+    ess = weight_total ** 2 / sum(w * w for w in weights)
+    block = {
+        "effective_sample_size": round(ess, 1),
+        "within_6m_share": round(
+            sum(w for w, (_, recent, _) in zip(weights, rows) if recent) / weight_total, 3),
+    }
+    honors = {}
+    for name, pattern in _HONOR_PATTERNS:
+        share = sum(w for w, (_, _, text) in zip(weights, rows)
+                    if pattern.search(text or "")) / weight_total
+        if share:
+            honors[name] = round(share, 3)
+    if honors:
+        block["honor_share"] = honors
+    return block
+
+
+def aggregate_union(items, *, today=None, histogram=None):
     """Aggregate signed-out union items into counts only; raw text never leaves.
 
     The union sample is extreme sorts and language subsets, so this returns
     mention counts, recency buckets and aspect averages — never a mean
     rating. Rating distribution stays with the histogram from review_meta.
-    `within_6m_usable` is the rescue trigger: below 10, the signed-in
-    browser envelope is the way to a recent window.
+    With `histogram`, a `weighted` block post-stratifies shares to the true
+    rating distribution. `within_6m_usable` is the rescue trigger: below
+    10, the signed-in browser envelope is the way to a recent window.
     """
     today = today or date.today()
     seen_pairs, duplicates = [], 0
@@ -377,6 +420,8 @@ def aggregate_union(items, *, today=None):
     sub_sums = {key: 0 for key in SUBRATING_KEYS}
     sub_counts = {key: 0 for key in SUBRATING_KEYS}
     dish_texts = []
+    rows = []
+    rating_sample = {}
     collected = 0
     for item in items or []:
         if not isinstance(item, dict):
@@ -409,11 +454,16 @@ def aggregate_union(items, *, today=None):
         recent = bucket in ("1m", "3m", "6m")
         if recent:
             within_6m += 1
+        rating = item.get("rating")
+        if isinstance(rating, int) and 1 <= rating <= 5:
+            rating_sample[str(rating)] = rating_sample.get(str(rating), 0) + 1
         if not text or specific(text) < SPECIFIC:
             low_signal += 1
         else:
             usable += 1
             dish_texts.append(text)
+            if isinstance(rating, int) and 1 <= rating <= 5:
+                rows.append((rating, recent, text))
             script = _script_bucket(text)
             script_counts[script] = script_counts.get(script, 0) + 1
             if recent:
@@ -438,6 +488,8 @@ def aggregate_union(items, *, today=None):
         "within_6m": within_6m,
         "within_6m_usable": within_6m_usable,
         "browser_rescue_needed": within_6m_usable < 10,
+        **({"rating_sample": rating_sample} if rating_sample else {}),
+        **({"weighted": weighted} if (weighted := _weighted_block(rows, histogram)) else {}),
         **({"script_counts": script_counts} if script_counts else {}),
         **({"ordinary_option_count": ordinary_option_count} if ordinary_option_count else {}),
         **({"subratings_avg": subratings_avg} if subratings_avg else {}),
