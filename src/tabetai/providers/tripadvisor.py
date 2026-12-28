@@ -31,6 +31,8 @@ _OVERVIEW_HOSTS = {
     "tw": "https://www.tripadvisor.com.tw",
     "ja": "https://www.tripadvisor.jp",
     "jp": "https://www.tripadvisor.jp",
+    "kr": "https://www.tripadvisor.co.kr",
+    "th": "https://th.tripadvisor.com",
 }
 _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -479,6 +481,7 @@ def list_restaurants(
     cuisine_id: str | None = None,
     min_rating: float | None = None,
     meal: str | None = None,
+    card_accepted: bool = False,
     opener=None,
 ) -> dict[str, Any]:
     selections = [{"facet": "ESTABLISHMENT_TYPES", "selections": ["10591"]}]
@@ -487,6 +490,8 @@ def list_restaurants(
     meal_id = {"lunch": "10598", "dinner": "10599", "breakfast": "10597", "brunch": "10606"}.get((meal or "").strip().lower())
     if meal_id:
         selections.append({"facet": "MEAL_TYPES", "selections": [meal_id]})
+    if card_accepted:
+        selections.append({"facet": "DINING_OPTIONS", "selections": ["11780"]})
     if min_rating and min_rating >= 4.5:
         selections.append({"facet": "MINIMUM_TRAVELER_RATING", "selections": ["TRAVELER_RATING_HIGH"]})
     elif min_rating and min_rating >= 3.5:
@@ -630,7 +635,7 @@ def restaurant_cards(pairs: list[tuple[int, int]], *, locale: str = "tw", opener
         "distanceUnitAttractions": "KILOMETERS",
         "numTimeslots": 9,
         "fetchBestNearby": False,
-    }) for location, geo in pairs[:10]]
+    }) for location, geo in pairs[:5]]
     cards = {}
     for (location, _geo), data in zip(pairs, gql_many(operations, opener=opener, locale=locale)):
         restaurants = ((data.get("RestaurantPresentation_searchRestaurantsById") or {}).get("restaurants") or [])
