@@ -69,6 +69,9 @@ _PRIVILEGED_ACCESS = [
 _SLUG_RE = re.compile(r"/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)")
 _PROFILE_RE = re.compile(r"/restaurant/profile/(\d+)")
 _RID_RE = re.compile(r"^\d{3,10}$")
+_JSONLD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
+_OT_PHOTO_RE = re.compile(r'https://(?:resizer|images|media)\.otstatic\.com/v\d+/photos/[A-Za-z0-9_/?=&.-]+')
+_MENU_LINK_RE = re.compile(r'href=["\'](https?://[^"\']+menu[^"\']*)["\']', re.I)
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -212,6 +215,60 @@ def _gql_http(
     if len(raw) > _MAX_BODY:
         raise ValueError(f"OpenTable response exceeded {_MAX_BODY} bytes")
     return json.loads(raw.decode("utf-8"))
+
+
+def parse_profile_html(html: str) -> dict:
+    """Extract metadata, menu link/items, and official photos from OpenTable SSR HTML."""
+    result: dict = {"photos": [], "menus": [], "menu_url": None}
+    if not isinstance(html, str) or not html:
+        return result
+    seen_photos: set[str] = set()
+    for match in _JSONLD_RE.findall(html):
+        try:
+            block = json.loads(match.strip())
+        except ValueError:
+            continue
+        items = block if isinstance(block, list) else [block]
+        for node in items:
+            if not isinstance(node, dict) or node.get("@type") != "Restaurant":
+                continue
+            if node.get("name") and not result.get("name"):
+                result["name"] = node["name"]
+            if node.get("servesCuisine") and not result.get("cuisine"):
+                result["cuisine"] = node["servesCuisine"]
+            if node.get("telephone") and not result.get("phone"):
+                result["phone"] = node["telephone"]
+            if node.get("priceRange") and not result.get("price_range"):
+                result["price_range"] = node["priceRange"]
+            agg = node.get("aggregateRating") if isinstance(node.get("aggregateRating"), dict) else {}
+            if agg.get("ratingValue") is not None and result.get("rating") is None:
+                result["rating"] = agg.get("ratingValue")
+            if agg.get("reviewCount") is not None and result.get("review_count") is None:
+                result["review_count"] = agg.get("reviewCount")
+            menu_field = node.get("hasMenu")
+            if isinstance(menu_field, str) and menu_field and not result["menu_url"]:
+                result["menu_url"] = menu_field
+            elif isinstance(menu_field, dict):
+                if isinstance(menu_field.get("url"), str) and not result["menu_url"]:
+                    result["menu_url"] = menu_field["url"]
+                for sec in menu_field.get("hasMenuSection") or []:
+                    if isinstance(sec, dict) and sec.get("name"):
+                        result["menus"].append(sec["name"])
+            img = node.get("image")
+            imgs = img if isinstance(img, list) else ([img] if isinstance(img, str) else [])
+            for url in imgs:
+                if isinstance(url, str) and url and url not in seen_photos:
+                    seen_photos.add(url)
+                    result["photos"].append(url)
+    for url in _OT_PHOTO_RE.findall(html):
+        if url not in seen_photos:
+            seen_photos.add(url)
+            result["photos"].append(url)
+    if not result["menu_url"]:
+        m = _MENU_LINK_RE.search(html)
+        if m:
+            result["menu_url"] = m.group(1)
+    return result
 
 
 def _parse_review(row: dict) -> dict:
@@ -411,10 +468,11 @@ class OpenTableCatalog(VenueCatalog):
     ) -> dict:
         return {**self.detail(venue.get("url") or venue.get("booking_url") or "", locale), **venue}
 
-    def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4)) -> dict:
+    def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4), include_page: bool = True) -> dict:
         raw_url = venue.get("url") or venue.get("booking_url") or ""
         target = booking_link(raw_url, locale)
         photos: list[str] = []
+        menu_url = None
         rid = restaurant_id(raw_url)
         if rid and _RID_RE.match(rid):
             review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
@@ -423,7 +481,18 @@ class OpenTableCatalog(VenueCatalog):
                     for photo_url in rev.get("photos") or []:
                         if photo_url not in photos:
                             photos.append(photo_url)
-        return {"provider": "opentable", "url": target, "photos": photos, "count": len(photos)}
+        if include_page and target and not photos:
+            html_pair, ok = optional(lambda: browser_http.get_session().fetch_text(target, target), None)
+            if ok and isinstance(html_pair, tuple) and len(html_pair) == 2:
+                parsed = parse_profile_html(html_pair[1])
+                menu_url = parsed.get("menu_url")
+                for photo_url in parsed.get("photos") or []:
+                    if photo_url not in photos:
+                        photos.append(photo_url)
+        out = {"provider": "opentable", "url": target, "photos": photos, "count": len(photos)}
+        if menu_url:
+            out["menu_url"] = menu_url
+        return out
 
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
         rid = restaurant_id(url)
