@@ -220,7 +220,14 @@ def owner(url):
         host = parts.hostname if parts.scheme == "https" and parts.username is None else None
     except ValueError:
         host = None
-    return next((p.name for p in _PROVIDERS.values() if host in p.profile.hosts), None)
+    owned = next((p.name for p in _PROVIDERS.values() if host in p.profile.hosts), None)
+    if owned:
+        return owned
+    # Map pages share Place ids, but a search URL on the same host is not a restaurant.
+    if host in ("map.naver.com", "m.map.naver.com"):
+        from tabetai.providers.naver import restaurant_id
+        return "naver" if restaurant_id(url) else None
+    return None
 
 
 def resolve(name=None, url=None):

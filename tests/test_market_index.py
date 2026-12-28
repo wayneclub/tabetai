@@ -18,14 +18,15 @@ class Markets(TestCase):
         self.assertEqual(route("TW", "discover").direct, ("google_maps", "inline", "ifoodie", "tripadvisor"))
         self.assertEqual(set(registry.beside("google_maps", market="TW")[0]), {"inline", "ifoodie", "tripadvisor"})
         self.assertEqual(route("BR", "discover").direct, ("google_maps",))
-        for market in ("KR", "GB", "AU", "FR", "HK", "SG", "TH"):
+        for market in ("GB", "AU", "FR", "HK", "SG", "TH"):
             self.assertEqual(route(market, "discover").direct, ("google_maps", "tripadvisor"))
+        self.assertEqual(route("KR", "discover").direct, ("naver", "tripadvisor"))
         for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
         self.assertEqual(route("US", "name").direct, ("google_maps", "opentable"))
-        self.assertEqual(route("KR", "name").direct, ("google_maps",))
+        self.assertEqual(route("KR", "name").direct, ("naver",))
         with self.assertRaises(ValueError):
             route("US", "unknown")
 

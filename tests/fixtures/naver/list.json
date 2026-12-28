@@ -1,0 +1,59 @@
+[
+  {
+    "data": {
+      "restaurants": {
+        "businesses": {
+          "total": 2,
+          "items": [
+            {
+              "id": "1000000001",
+              "name": "Sample Ramen",
+              "category": "Ramen",
+              "visitorReviewScore": "4.8",
+              "visitorReviewCount": "88",
+              "blogCafeReviewCount": "12",
+              "imageUrl": "https://ldb-phinf.pstatic.net/sample/ramen.jpg",
+              "imageUrls": [
+                "https://ldb-phinf.pstatic.net/sample/ramen.jpg"
+              ],
+              "x": "127.05",
+              "y": "37.54",
+              "roadAddress": "1 Sample-ro",
+              "address": "Sample-dong 1",
+              "phone": null,
+              "virtualPhone": "02-0000-0001",
+              "microReview": "A clear broth and handmade noodles.",
+              "visitorReviews": [
+                {
+                  "id": "sample-review-1",
+                  "review": "The broth was clear and the noodles were firm.",
+                  "reviewId": "sample-review-1"
+                }
+              ]
+            },
+            {
+              "id": "1000000002",
+              "name": "Unrated Cafe",
+              "category": "Cafe",
+              "visitorReviewScore": null,
+              "visitorReviewCount": "4",
+              "blogCafeReviewCount": "1",
+              "imageUrl": "https://ldb-phinf.pstatic.net/sample/cafe.jpg",
+              "imageUrls": [
+                "https://ldb-phinf.pstatic.net/sample/cafe.jpg"
+              ],
+              "x": "127.04",
+              "y": "37.55",
+              "roadAddress": "2 Sample-ro",
+              "address": "Sample-dong 2",
+              "phone": null,
+              "virtualPhone": "02-0000-0002",
+              "microReview": null,
+              "visitorReviews": []
+            }
+          ]
+        }
+      }
+    }
+  }
+]

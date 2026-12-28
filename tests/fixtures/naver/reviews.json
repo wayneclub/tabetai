@@ -1,0 +1,32 @@
+[
+  {
+    "data": {
+      "visitorReviews": {
+        "total": 88,
+        "items": [
+          {
+            "id": "sample-review-1",
+            "reviewId": "sample-review-1",
+            "rating": 5,
+            "body": "The broth was clear and the noodles were firm.",
+            "language": "en",
+            "translatedText": null,
+            "created": "12.17.Thu",
+            "visited": "12.17.Thu",
+            "nickname": null,
+            "author": {
+              "nickname": "Sample Guest"
+            },
+            "cursor": "sample-cursor-1",
+            "media": [
+              {
+                "type": "image",
+                "thumbnail": "https://pup-review-phinf.pstatic.net/sample/review.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

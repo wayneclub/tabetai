@@ -23,7 +23,7 @@ _WORLD = {
 }
 _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
-       for market in ("KR", "GB", "AU", "FR", "HK", "SG", "TH")},
+       for market in ("GB", "AU", "FR", "HK", "SG", "TH")},
     "JP": {
         "discover": Route(_JAPAN + ("tripadvisor",)),
         "name": Route(_JAPAN),
@@ -37,6 +37,8 @@ _ROUTES = {
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
     "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",))},
+    # Naver Place is the restaurant catalog people in Korea actually open.
+    "KR": {**_WORLD, "discover": Route(("naver", "tripadvisor")), "name": Route(("naver",))},
 }
 
 
@@ -78,6 +80,12 @@ def covers(name, market):
     return markets is None or market in markets
 
 
+def _ranks(name):
+    from tabetai.providers.profiles import PROFILES
+    profile = next((p for p in PROFILES if p.name == name), None)
+    return bool(profile and "recommend" in profile.commands)
+
+
 def choose(area, given=None, *, provider=None, command="search"):
     """(market, platform) of a request, or an error before anything is sent.
 
@@ -96,7 +104,7 @@ def select_provider(market, area, *, provider=None, command="search"):
     elif provider and not covers(provider, market):
         reason, what = "provider_not_in_country", f"{provider} does not cover {area or market} ({market})"
         step = "Nothing was searched. Run it again without --provider."
-    elif command == "recommend" and market != HOME and provider and provider not in route(market, "discover").direct:
+    elif command == "recommend" and market != HOME and provider and not _ranks(provider):
         reason, what = "no_ratings", f"{provider} gives no ratings to rank places by in {market}"
         step = "Nothing was searched. Run it again without --provider."
     else:

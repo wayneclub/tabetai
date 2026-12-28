@@ -12,7 +12,8 @@ places require clarification before provider calls. A user's language, location 
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
-| KR, GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| KR | Naver Place | None | The restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
@@ -42,6 +43,7 @@ and Los Angeles by locality, region, country and city URL. A collection is never
 Tripadvisor uses verified geography IDs. Umeda additionally requires district evidence.
 Unknown areas do not silently widen to the parent city. Public listing rows are reused
 for ranking and cover photos. No new provider inherits a right to store or mix shared data.
+Google Maps can still be named in Korea with `--provider google_maps`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 

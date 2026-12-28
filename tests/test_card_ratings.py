@@ -65,6 +65,12 @@ class CardRatingsTest(TestCase):
             self.assertIn("No rating yet", card)
             self.assertNotIn("Tabelog", card)
 
+    def test_a_place_in_korea_shows_navers_rating_and_never_names_tabelog(self):
+        korea = {"provider": "naver", "rating": 4.9, "reviews": 1740}
+        for card in self.cards(korea):
+            self.assertIn("Naver ★4.90", card)
+            self.assertNotIn("Tabelog", card)
+
     def test_a_translated_review_abroad_names_no_dish(self):
         page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "招牌叉燒很好吃"}]}
         row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "rating": 4.8, "reviews": 868}

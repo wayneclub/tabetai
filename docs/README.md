@@ -25,6 +25,7 @@
 - [OpenTable integration](integrations/opentable.md): host-mediated booking channel through Muse's built-in connector; verified check and implementation seam.
 - [Tripadvisor integration](integrations/tripadvisor.md): signed-out GraphQL search, ratings, reviews, locales and photos.
 - [iFoodie integration](integrations/ifoodie.md): signed-out JSON search, ratings, reviews, filters and photos.
+- [Naver Place integration](integrations/naver.md): signed-out GraphQL search, ratings, reviews, locales and photos.
 - [Official-site booking](integrations/official-site-booking.md): seats on the restaurant's own booking page when the platforms are full.
 - [Google Maps favorites](integrations/google-maps-favorites.md): batch save into a named list from the signed-in tab, and what is verified.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
