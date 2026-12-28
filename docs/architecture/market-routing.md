@@ -13,7 +13,7 @@ places require clarification before provider calls. A user's language, location 
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
 | GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
-| KR | Naver Place | None | The restaurant's own page or phone |
+| KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
@@ -43,7 +43,15 @@ A platform named with `--provider` that does not serve the country is refused be
 that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. In the United States it also joins the default route.
 Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
 iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
-Google Maps can still be named in Korea with `--provider google_maps`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
+Kakao Map's Daum listing brings places that Naver did not name. They are ranked by Kakao Map's own rating
+on its own scale, and a place already on the Naver list stays one Naver row. In Korea Kakao Map joins
+default discovery and `recommend`. Catchtable is the Korea partner: after a pick it finds its own page
+and can add the booking link, price band, photos, rating and seats. The match counts only when name and
+position, phone or street agree.
+
+Google Maps can still be named in Korea with `--provider google_maps`. Kakao Map and Catchtable can be named
+with `--provider kakao` and `--provider catchtable`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
+Kakao Map and Catchtable ratings are judged the same way, each on its own scale.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 

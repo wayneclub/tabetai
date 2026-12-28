@@ -1,0 +1,16 @@
+{
+  "hasNext": false,
+  "reviewList": [
+    {
+      "reviewRef": "SampleReview1",
+      "reviewSeq": 1,
+      "totalScore": 5,
+      "reviewContent": "The broth was clear and the noodles were firm.",
+      "writerDisplayName": "Sample Guest",
+      "regDate": "2026-10-31T19:57:54",
+      "photoList": [
+        {"originalUrl": "https://ugc-images.catchtable.co.kr/rv/sample/review.jpg"}
+      ]
+    }
+  ]
+}

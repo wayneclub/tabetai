@@ -20,21 +20,21 @@ class Markets(TestCase):
         self.assertEqual(route("BR", "discover").direct, ("google_maps",))
         for market in ("GB", "AU", "FR", "HK", "SG", "TH"):
             self.assertEqual(route(market, "discover").direct, ("google_maps", "tripadvisor"))
-        self.assertEqual(route("KR", "discover").direct, ("naver", "tripadvisor"))
+        self.assertEqual(route("KR", "discover").direct, ("naver", "kakao", "tripadvisor"))
         for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
         self.assertEqual(route("US", "name").direct, ("google_maps", "opentable", "yelp"))
-        self.assertEqual(route("KR", "name").direct, ("naver",))
+        self.assertEqual(route("KR", "name").direct, ("naver", "kakao"))
         with self.assertRaises(ValueError):
             route("US", "unknown")
 
     def test_the_us_and_taiwan_have_partners_that_complete_a_card(self):
         self.assertEqual(route("US", "partners").direct, ("opentable", "yelp", "resy"))
         self.assertEqual(set(registry.partners("TW")), {"inline"})
-        for market in ("JP", "KR"):
-            self.assertEqual(registry.partners(market), {})
+        self.assertEqual(set(registry.partners("KR")), {"catchtable"})
+        self.assertEqual(registry.partners("JP"), {})
 
     def test_a_japanese_platform_is_never_asked_abroad(self):
         catalogs, states = registry.beside("google_maps", market="US")
@@ -53,3 +53,5 @@ class Markets(TestCase):
     def test_a_name_in_the_us_is_asked_on_opentable_too_and_in_japan_it_is_not(self):
         self.assertEqual(set(registry.beside("google_maps", market="US", task="name")[0]), {"opentable", "yelp"})
         self.assertNotIn("opentable", registry.beside("tabelog", market="JP", task="name")[0])
+        self.assertEqual(set(registry.beside("naver", market="KR")[0]), {"kakao", "tripadvisor"})
+        self.assertEqual(set(registry.beside("naver", market="KR", task="name")[0]), {"kakao"})

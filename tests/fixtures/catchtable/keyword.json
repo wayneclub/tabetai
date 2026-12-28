@@ -1,0 +1,22 @@
+{
+  "data": {
+    "q": "ramen",
+    "hasNext": false,
+    "shopList": [
+      {
+        "shopRef": "SampleShopRef0001",
+        "alias": "sample_ramen",
+        "previewImage": "https://ugc-images.catchtable.co.kr/shop/manager/images/sample.jpg",
+        "foodKind": "Ramen",
+        "landName": "Seongsu",
+        "shopName": "Sample Ramen",
+        "shopNameKo": "샘플 라멘",
+        "shopNameEn": "Sample Ramen",
+        "address": "1 Sample-ro, Seongdong-gu, Seoul",
+        "latitude": 37.54,
+        "longitude": 127.05,
+        "review": {"totalCount": 88, "totalScoreAvg": 4.6}
+      }
+    ]
+  }
+}

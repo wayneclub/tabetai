@@ -1,0 +1,61 @@
+{
+  "mainMenuList": [
+    {
+      "foodMenuSeq": 11,
+      "parentFoodMenuSeq": 10,
+      "menuName": "Shoyu ramen",
+      "menuNameOrigin": "Shoyu ramen",
+      "minPrice": "12000",
+      "maxPrice": "",
+      "menuDesc": "Clear broth",
+      "imageUrl": "https://ugc-images.catchtable.co.kr/shop/manager/images/menu-item.jpg",
+      "isShowMenu": true
+    }
+  ],
+  "categoryMenuList": [
+    {
+      "foodMenuSeq": 10,
+      "parentFoodMenuSeq": 0,
+      "menuName": "Ramen",
+      "menuNameOrigin": "Ramen",
+      "isShowMenu": false
+    }
+  ],
+  "subMenuOfCategoryList": [
+    {
+      "foodMenuSeq": 11,
+      "parentFoodMenuSeq": 10,
+      "menuName": "Shoyu ramen",
+      "menuNameOrigin": "Shoyu ramen",
+      "minPrice": "12000",
+      "maxPrice": "",
+      "menuDesc": "Clear broth",
+      "imageUrl": "https://ugc-images.catchtable.co.kr/shop/manager/images/menu-item.jpg",
+      "isShowMenu": true
+    },
+    {
+      "foodMenuSeq": 12,
+      "parentFoodMenuSeq": 10,
+      "menuName": null,
+      "menuNameOrigin": "Miso ramen",
+      "minPrice": "13000",
+      "maxPrice": "15000",
+      "menuDesc": null,
+      "menuDescOrigin": "Rich miso",
+      "isShowMenu": false
+    }
+  ],
+  "noCategoryMenuList": [
+    {
+      "foodMenuSeq": 13,
+      "parentFoodMenuSeq": 0,
+      "menuName": "Gyoza",
+      "minPrice": 6000,
+      "description": "Pan fried",
+      "isShowMenu": false
+    }
+  ],
+  "menuImageList": [
+    {"imageUrl": "https://ugc-images.catchtable.co.kr/shop/manager/images/menu-board.jpg"}
+  ]
+}

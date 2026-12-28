@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import google_maps, hotpepper, ifoodie, ikyu, inline, naver, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
+from tabetai.providers.adapters import catchtable, google_maps, hotpepper, ifoodie, ikyu, inline, kakao, naver, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -72,6 +72,18 @@ def samples():
         "category": "라면",
         "visitorReviews": [{"review": "Good", "reviewId": "r1"}],
     })]
+    yield "kakao", [kakao._normalize_list_row({
+        "id": "1000000001", "name": "Sample Ramen", "rating": 4.6, "reviews": 88,
+        "address": "1 Sample Rd", "category": "라멘",
+        "photo_url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample.jpg",
+    })]
+    yield "catchtable", [catchtable._normalize_search_row({
+        "shopRef": "SampleShopRef0001", "alias": "sample_ramen", "shopName": "Sample Ramen",
+        "foodKind": "Ramen", "landName": "Seongsu", "address": "1 Sample-ro, Seongdong-gu, Seoul",
+        "latitude": 37.54, "longitude": 127.05,
+        "previewImage": "https://ugc-images.catchtable.co.kr/shop/manager/images/sample.jpg",
+        "review": {"totalCount": 88, "totalScoreAvg": 4.6},
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -101,7 +113,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

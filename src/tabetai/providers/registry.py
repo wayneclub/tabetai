@@ -227,6 +227,9 @@ def owner(url):
     if host in ("map.naver.com", "m.map.naver.com"):
         from tabetai.providers.naver import restaurant_id
         return "naver" if restaurant_id(url) else None
+    if host in ("map.kakao.com", "m.map.kakao.com"):
+        from tabetai.providers.kakao import restaurant_id
+        return "kakao" if restaurant_id(url) else None
     return None
 
 

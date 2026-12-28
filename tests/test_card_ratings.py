@@ -71,6 +71,18 @@ class CardRatingsTest(TestCase):
             self.assertIn("Naver ★4.90", card)
             self.assertNotIn("Tabelog", card)
 
+    def test_a_place_from_kakao_shows_kakaos_rating_and_never_names_tabelog(self):
+        kakao = {"provider": "kakao", "rating": 4.6, "reviews": 129}
+        for card in self.cards(kakao):
+            self.assertIn("Kakao ★4.60", card)
+            self.assertNotIn("Tabelog", card)
+
+    def test_a_place_from_catchtable_shows_catchtables_rating_and_never_names_tabelog(self):
+        catchtable = {"provider": "catchtable", "rating": 4.7, "reviews": 88}
+        for card in self.cards(catchtable):
+            self.assertIn("Catchtable ★4.70", card)
+            self.assertNotIn("Tabelog", card)
+
     def test_a_place_from_yelp_shows_yelps_rating_and_never_names_tabelog(self):
         yelp = {"provider": "yelp", "rating": 4.3, "reviews": 1297}
         for card in self.cards(yelp):
@@ -85,6 +97,8 @@ class CardRatingsTest(TestCase):
         self.assertIn("mention", card("tabelog").lower())
         self.assertNotIn("mention", card("google_maps").lower())
         self.assertNotIn("mention", card("yelp").lower())
+        self.assertNotIn("mention", card("kakao").lower())
+        self.assertNotIn("mention", card("catchtable").lower())
 
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):

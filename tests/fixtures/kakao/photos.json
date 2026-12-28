@@ -1,0 +1,8 @@
+{
+  "has_next": false,
+  "counts": {"total": 3},
+  "photos": [
+    {"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample.jpg"},
+    {"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample-3.jpg"}
+  ]
+}

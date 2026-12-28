@@ -1,0 +1,20 @@
+{
+  "shopRef": "SampleShopRef0001",
+  "alias": "sample_ramen",
+  "shopName": "Sample Ramen",
+  "shopNameKo": "샘플 라멘",
+  "shopPhone": "02-0000-0001",
+  "shopAddress": "1 Sample-ro, Seongdong-gu, Seoul",
+  "foodKind": "Ramen",
+  "landName": "Seongsu",
+  "latitude": 37.54,
+  "longitude": 127.05,
+  "googleMapsPlaceId": "ChIJsample",
+  "heroImages": ["https://ugc-images.catchtable.co.kr/shop/manager/images/sample.jpg"],
+  "images": ["https://ugc-images.catchtable.co.kr/shop/manager/images/sample-2.jpg"],
+  "shopImageList": {"reviewImages": ["https://ugc-images.catchtable.co.kr/shop/manager/images/review.jpg"]},
+  "shopReviewMetaData": {"reviewCount": 88, "avgScore": 4.6},
+  "prices": {"dinner": {"priceMin": 20000, "priceMax": 30000}},
+  "businessHours": {"defaultSchedule": {"operationTime": {"startTime": "11:30", "endTime": "22:00"}}},
+  "serviceDesc": "A small ramen counter."
+}

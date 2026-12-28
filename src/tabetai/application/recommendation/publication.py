@@ -136,8 +136,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),
                 # Its rules read Japanese. In a translated review they take any words for a dish.
-                "recommended_dishes": [] if primary_name in ("google_maps", "naver", "yelp") else recommended_dishes([_texts]),
-                "dish_signals": [] if primary_name in ("google_maps", "naver", "yelp") else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
+                "recommended_dishes": [] if primary_name in ("google_maps", "naver", "kakao", "catchtable", "yelp") else recommended_dishes([_texts]),
+                "dish_signals": [] if primary_name in ("google_maps", "naver", "kakao", "catchtable", "yelp") else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
                 "facilities": facility_signals(info),
                 "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
                                   or budget_midpoint(r.get("budget_lunch")) or price),

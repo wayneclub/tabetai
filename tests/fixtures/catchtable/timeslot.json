@@ -1,0 +1,8 @@
+{
+  "timeSlotState": "OK",
+  "timeSlotList": [
+    {"isAvailable": true, "date": "2026-12-30", "time": "1130", "personCount": 2},
+    {"isAvailable": false, "date": "2026-12-30", "time": "1200", "personCount": 2},
+    {"isAvailable": true, "date": "2026-12-30", "time": "1900", "personCount": 2}
+  ]
+}

@@ -41,6 +41,8 @@ Third parties:
 - Taiwan mixed discovery and `search --provider ifoodie` read iFoodie's public JSON API, signed out. iFoodie sees the city, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - Search and recommend in the United States, and `search --provider yelp` anywhere, read Yelp's public GraphQL and menu pages, signed out. Yelp sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
 - Search and recommend in Korea read Naver Place's public GraphQL, signed out. Naver sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- Search and recommend in Korea also read Kakao Map places from Daum search HTML and the unsigned place API. Daum and Kakao see the area, the words searched, the place id and an ordinary request, but nothing about the user or the visit.
+- After a pick in Korea, and `search --provider catchtable`, Catchtable's public API is read signed out. Catchtable sees the shop name, the restaurant id, and with a date the party size, but nothing about the user.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
   restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the

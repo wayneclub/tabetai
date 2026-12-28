@@ -37,8 +37,9 @@ _ROUTES = {
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
     "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",))},
-    # Naver Place is the restaurant catalog people in Korea actually open.
-    "KR": {**_WORLD, "discover": Route(("naver", "tripadvisor")), "name": Route(("naver",))},
+    # Naver Place is the restaurant catalog people in Korea actually open. Kakao Map joins beside it.
+    "KR": {**_WORLD, "discover": Route(("naver", "kakao", "tripadvisor")), "name": Route(("naver", "kakao")),
+           "partners": Route(("catchtable",))},
 }
 
 

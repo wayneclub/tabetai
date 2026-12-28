@@ -276,6 +276,48 @@ PROFILES = (
         rating_scale=(4.5, 5.0),
         connects=("api.place.naver.com", "m.place.naver.com"),
     ),
+    Profile(
+        "kakao",
+        "Kakao Map",
+        frozenset({
+            "place.map.kakao.com",
+            "m.place.map.kakao.com",
+        }),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="Kakao",
+        images=(
+            "t1.kakaocdn.net",
+            "t1.daumcdn.net",
+            "img1.kakaocdn.net",
+            "postfiles.pstatic.net",
+            "blogfiles.pstatic.net",
+        ),
+        joins=True,  # where its country's route names it: Korea, beside Naver Place
+        compares=False,
+        markets=("KR",),
+        # Daum place rows on 2026-12-28: 2.7-4.9, most 3.8-4.6.
+        rating_scale=(3.8, 4.7),
+        connects=("search.daum.net", "place-api.map.kakao.com"),
+    ),
+    Profile(
+        "catchtable",
+        "Catchtable",
+        frozenset({
+            "www.catchtable.net",
+            "catchtable.net",
+            "www.catchtable.co.kr",
+            "catchtable.co.kr",
+        }),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="Catchtable",
+        images=("ugc-images.catchtable.co.kr", "images.catchtable.co.kr"),
+        joins=False,
+        compares=False,
+        markets=("KR",),
+        # Keyword sample on 2026-12-28: 3.2-5.0, busy shops 4.6-4.8.
+        rating_scale=(4.2, 4.9),
+        connects=("api.catchtable.net", "www.catchtable.net"),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

@@ -1,0 +1,14 @@
+{
+  "score_set": {"review_count": 88, "average_score": 4.6},
+  "has_next": false,
+  "reviews": [
+    {
+      "review_id": 11,
+      "star_rating": 5,
+      "contents": "The broth was clear and the noodles were firm.",
+      "registered_at": "2026-11-07 20:32:15",
+      "photos": [{"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/review.jpg"}],
+      "meta": {"owner": {"nickname": "Sample Guest"}}
+    }
+  ]
+}

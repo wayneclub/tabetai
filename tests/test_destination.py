@@ -46,6 +46,10 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("西門町", provider="ifoodie"), ("TW", "ifoodie"))
         self.assertEqual(choose("Seoul", provider="naver"), ("KR", "naver"))
         self.assertEqual(choose("성수동", provider="naver"), ("KR", "naver"))
+        self.assertEqual(choose("Seoul", provider="kakao"), ("KR", "kakao"))
+        self.assertEqual(choose("성수동", provider="kakao"), ("KR", "kakao"))
+        self.assertEqual(choose("Seoul", provider="catchtable"), ("KR", "catchtable"))
+        self.assertEqual(choose("성수동", provider="catchtable"), ("KR", "catchtable"))
         self.assertEqual(choose("New York", provider="opentable"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="google_maps"), ("JP", "google_maps"))
 
@@ -55,6 +59,8 @@ class DestinationTest(TestCase):
             ("Seoul", "opentable", "provider_not_in_country", "without --provider"),
             ("New York", "ifoodie", "provider_not_in_country", "without --provider"),
             ("New York", "naver", "provider_not_in_country", "without --provider"),
+            ("New York", "kakao", "provider_not_in_country", "without --provider"),
+            ("New York", "catchtable", "provider_not_in_country", "without --provider"),
         ):
             with self.assertRaises(ValueError) as refused:
                 choose(area, provider=provider)
@@ -68,6 +74,8 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("New York", provider="google_maps", command="recommend"), ("US", "google_maps"))
         self.assertEqual(choose("New York", provider="yelp", command="recommend"), ("US", "yelp"))
         self.assertEqual(choose("Seoul", provider="naver", command="recommend"), ("KR", "naver"))
+        self.assertEqual(choose("Seoul", provider="kakao", command="recommend"), ("KR", "kakao"))
+        self.assertEqual(choose("Seoul", provider="catchtable", command="recommend"), ("KR", "catchtable"))
         self.assertEqual(choose("Seoul", provider="google_maps", command="recommend"), ("KR", "google_maps"))
         self.assertEqual(choose("New York", provider="opentable", command="recommend"), ("US", "opentable"))
         self.assertEqual(choose("銀座", provider="opentable", command="recommend"), ("JP", "opentable"))

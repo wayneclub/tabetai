@@ -6,6 +6,8 @@ from tabetai.presentation.muse.common import _esc, _t
 MAIN = "Tabelog"
 GOOGLE = "Google"
 NAVER = "Naver"
+KAKAO = "Kakao"
+CATCHTABLE = "Catchtable"
 YELP = "Yelp"
 
 
@@ -30,6 +32,10 @@ def home(row):
         return GOOGLE
     if provider == "naver":
         return NAVER
+    if provider == "kakao":
+        return KAKAO
+    if provider == "catchtable":
+        return CATCHTABLE
     if provider == "yelp":
         return YELP
     return MAIN

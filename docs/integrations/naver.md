@@ -63,5 +63,6 @@ A Seongsu sample of 50 restaurants on 2026-12-28 had visitor ratings from
 ## Commands
 
 `search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is no
-booking check. `--provider google_maps` still works in Korea when the user
-asks for Google.
+booking check. Kakao Map joins beside it. Catchtable completes a card after
+a pick. `--provider google_maps` still works in Korea when the user asks for
+Google.

@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "confirm_id": "1000000001",
+    "name": "Sample Ramen",
+    "category": {"name": "Japanese ramen", "name3": "Japanese ramen"},
+    "point": {"lat": 37.54, "lon": 127.05},
+    "address": {"disp": "1 Sample-ro, Seongdong-gu, Seoul", "road": "1 Sample-ro"},
+    "phone_numbers": [{"tel": "02-0000-0001"}],
+    "main_photo_url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample.jpg"
+  },
+  "kakaomap_review": {
+    "score_set": {"review_count": 88, "average_score": 4.6},
+    "reviews": []
+  },
+  "photos": {
+    "photos": [
+      {"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample.jpg"},
+      {"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/sample-2.jpg"}
+    ]
+  },
+  "open_hours": {
+    "headline": {"display_text": "Open", "display_text_info": "11:30"},
+    "week_from_today": {
+      "week_periods": [
+        {
+          "days": [
+            {
+              "day_of_the_week_desc": "Tue",
+              "on_days": {"start_end_time_desc": "11:30 ~ 20:00", "break_times_desc": ["15:00 ~ 17:30 break"]}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "menu": {
+    "menus": {
+      "items": [
+        {
+          "name": "Shoyu ramen",
+          "price": 12000,
+          "ai_mate_desc": "Clear broth",
+          "photo_url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/menu-item.jpg"
+        },
+        {"name": "Gyoza", "price": "6000", "description": "Pan fried"}
+      ],
+      "photos": [{"url": "https://t1.kakaocdn.net/local/kakaomapPhoto/review/menu-board.jpg"}]
+    },
+    "yogiyo_menus": {
+      "items": [
+        {"name": "Shoyu ramen", "price": 12000, "desc": "Clear broth"},
+        {"name": "Karaage set", "price": 15000, "desc": "Ramen with fried chicken", "photo_url": "https://t1.kakaocdn.net/place/sample-set.jpg"}
+      ]
+    },
+    "yogiyo_pickup_menus": {
+      "items": [
+        {"name": "Karaage set", "price": 15000, "desc": "Ramen with fried chicken"}
+      ]
+    }
+  }
+}
