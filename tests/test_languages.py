@@ -20,6 +20,8 @@ class LanguageTest(unittest.TestCase):
 
     def test_zh_cn_is_simplified(self):
         self.assertEqual(to_simplified("訂位確認與取消規定"), "订位确认与取消规定")
+        # A hand-written table missed these. A shared character and Japanese kana stay.
+        self.assertEqual(to_simplified("海膽、滷肉、餛飩、鮭魚、蒲燒鰻、すし"), "海胆、卤肉、馄饨、鲑鱼、蒲烧鳗、すし")
         self.assertIn("预订", I18N["zh-CN"]["booking"])
         self.assertNotIn("訂", json.dumps(I18N["zh-CN"], ensure_ascii=False))
 

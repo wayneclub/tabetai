@@ -67,7 +67,7 @@ repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的
 
 Tabetai 是非官方專案，與 Tabelog 及 Kakaku.com 無關。技術細節在
 [隱私與第三方服務](docs/operations/privacy-and-third-parties.md)（英文）。
-[MIT License](LICENSE)。
+[MIT License](LICENSE)。簡體字表來自 [OpenCC](https://github.com/BYVoid/OpenCC)，採 [Apache License 2.0](src/tabetai/localization/locale/opencc-license.txt)。
 
 ## 文件
 

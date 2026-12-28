@@ -81,7 +81,9 @@ A few things to know before you book:
 Tabetai is an unofficial project and is not affiliated with Tabelog or
 Kakaku.com. The technical details are in
 [Privacy and third parties](docs/operations/privacy-and-third-parties.md).
-[MIT License](LICENSE).
+[MIT License](LICENSE). The simplified Chinese character table comes from
+[OpenCC](https://github.com/BYVoid/OpenCC) under the
+[Apache License 2.0](src/tabetai/localization/locale/opencc-license.txt).
 
 ## Documentation
 
