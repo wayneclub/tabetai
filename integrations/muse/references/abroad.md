@@ -6,22 +6,24 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Country | Finds places | Seats after a pick |
 |---|---|---|
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
-| United States | Google Maps, and OpenTable for a name | On the card, from OpenTable or Resy |
+| United States | Google Maps and OpenTable | On the card, from OpenTable or Resy |
+| Taiwan | Google Maps | On the card, from inline |
 | Any other | Google Maps | The restaurant's own page or phone |
 
-- The rating is Google's. Name it so, and never compare it with a Tabelog number.
+- Name the platform of each rating (Google or OpenTable), and never compare it with a Tabelog number.
+- In Taiwan a card gets the inline link, price band and photos when the place books there.
 - In the United States a card also gets the price band, photos, menu link and rating of its OpenTable or Resy page, and a
   link to its Yelp page. A place on neither has what guests on Google paid and one photo, if known.
   Never guess them.
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
-- With `--date`, `--time` and `--people` a US card shows the times that OpenTable or Resy sells. OpenTable names only times
+- With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy or inline sells. OpenTable names only times
   near the hour. No time shown means unknown, not full.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
 - To check another time or book on OpenTable: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.
 - Resy: give its link on the card. The program does not book there.
-- `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable, without ratings. Use it only
-  when the user names OpenTable.
+- `search --provider opentable --area "New York" --keyword sushi` lists places on OpenTable with its ratings, and `recommend`
+  takes the same `--provider`, in Japan too. Use it only when the user names OpenTable.
 - `search --provider yelp --name` finds some shops by name. Use it only when the user names Yelp.
 - `search --provider tripadvisor --area <area> --keyword <words>` lists Tripadvisor ratings and reviews. Use it only when the user names Tripadvisor.
 - `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.

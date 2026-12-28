@@ -13,8 +13,10 @@ class Markets(TestCase):
         self.assertEqual(route("JP", "after_pick").host, ("opentable",))
 
     def test_google_finds_places_everywhere_else_and_opentable_joins_after_a_pick_in_the_us(self):
-        for market in ("US", "KR", "BR"):
+        self.assertEqual(route("US", "discover").direct, ("google_maps", "opentable"))
+        for market in ("TW", "KR", "BR"):
             self.assertEqual(route(market, "discover").direct, ("google_maps",))
+        for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
@@ -23,14 +25,15 @@ class Markets(TestCase):
         with self.assertRaises(ValueError):
             route("US", "unknown")
 
-    def test_only_the_us_has_partners_that_complete_a_card(self):
+    def test_the_us_and_taiwan_have_partners_that_complete_a_card(self):
         self.assertEqual(route("US", "partners").direct, ("opentable", "yelp", "resy"))
+        self.assertEqual(set(registry.partners("TW")), {"inline"})
         for market in ("JP", "KR"):
             self.assertEqual(registry.partners(market), {})
 
     def test_a_japanese_platform_is_never_asked_abroad(self):
         catalogs, states = registry.beside("google_maps", market="US")
-        self.assertEqual(catalogs, {})
+        self.assertEqual(set(catalogs), {"opentable"})
         self.assertFalse({"tabelog", "tablecheck", "ikyu", "hotpepper", "omakase"} & states.keys())
         self.assertEqual(registry.booking_sources(market="US"), {})
 

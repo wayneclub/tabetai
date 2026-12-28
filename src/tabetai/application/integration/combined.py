@@ -272,14 +272,15 @@ class OtherSources:
 
     def also_on(self, row, info, locale):
         """Booking pages of the same restaurant elsewhere. Only proven matches."""
-        return [{"provider": m["provider"], "url": m["url"]} for m in self.matches(row, info, locale)]
+        return [{"provider": m["provider"], "url": m["url"]} for m in self.matches(row, info, locale) if m.get("url")]
 
     def matches(self, row, info, locale, *, courses=False):
         """Collect proof once. Only a subsequent batch may spend a course read."""
         place = identity(row, info)
         matches = []
         for name, rows in self._snapshot():
-            if name == row.get("provider") or not rows or self.report()[name] in ("paused", "refused"):
+            if (name == row.get("provider") or name in self.partners  # a partner finds its own page, with more on it
+                    or not rows or self.report()[name] in ("paused", "refused")):
                 continue
             catalog = self._catalogs[name]
             try:
@@ -302,10 +303,12 @@ class OtherSources:
 
     def _partner_pages(self, row, info, place, locale):
         """The page of this place on each partner, looked up once for a search."""
-        if not self.partners:
+        partners = [name for name in self.partners if name != row.get("provider")]
+        if not partners:
             return []
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
-                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)}}
+                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)},
+                 **({"google_place_id": row["id"]} if row.get("provider") == "google_maps" and row.get("id") else {})}
 
         def ask(name):
             try:
@@ -319,8 +322,8 @@ class OtherSources:
         with lookup:
             known = self._pages.get((row["url"], "found"))
             if known is None:
-                with ThreadPoolExecutor(max_workers=len(self.partners)) as pool:
-                    found = dict(zip(self.partners, pool.map(ask, self.partners)))
+                with ThreadPoolExecutor(max_workers=len(partners)) as pool:
+                    found = dict(zip(partners, pool.map(ask, partners)))
                 known = [{**{k: v for k, v in page.items() if v not in (None, "", [])}, "provider": name, "proven": True}
                          for name, page in found.items() if page]
                 self._pages[row["url"], "found"] = known

@@ -8,8 +8,10 @@ import json
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
 
+from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
@@ -465,6 +467,14 @@ def _listing_awards(awards) -> list[dict]:
     return found
 
 
+def _food_word(query: SearchQuery) -> str:
+    """The asked cuisine in the words of the country's site: hot_pot -> "hot pot", sushi -> "寿司" in Japan."""
+    kind = query.genre or ""
+    if kind in CUISINES:
+        return CUISINES[kind][0] if query.market == "JP" else kind.replace("_", " ")
+    return kind.replace("_", " ")
+
+
 def _search_sort(sort: str | None) -> str:
     key = (sort or "").strip().lower()
     if key in ("rating", "highest_rated", "score"):
@@ -617,10 +627,37 @@ class OpenTableCatalog(VenueCatalog):
             rows.sort(key=_price_sort_key)
         return rows[: query.limit] if query.limit else rows
 
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """Restaurants for the asked food as a second list, wide enough to compare ratings in."""
+        return self.search(SearchQuery(area=query.area, genre=query.genre, dish=query.dish, keyword=query.keyword,
+                                       people=query.people, locale=query.locale, market=query.market, limit=30))
+
+    def enrich_for_ranking(self, venue: dict, locale: str = "tw") -> dict:
+        """What the restaurant's own page says, with its rating here, its photos and what its guests wrote."""
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            written = pool.submit(optional, lambda: self.reviews(venue["url"], page_size=10, locale=locale), {})
+            shown = pool.submit(self._with_photos, venue, locale)
+            page = self._own_page(venue, locale)
+            info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone"),
+                    "hero_photo_urls": shown.result()["photo_urls"] or venue.get("photo_urls") or []}
+            texts = (written.result()[0] or {}).get("reviews") or []
+        info["reviews_recent"] = [{"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("dined_at") or "")[:10]}
+                                  for item in texts if item.get("text")][:5]
+        return info
+
+    def enrich_shortlist(self, venue: dict, locale: str = "tw", *, on_photos=None, **_) -> dict:
+        info = self.enrich_for_ranking(venue, locale)
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        return {}
+
     def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
         """Keyword search with rating and price. None means the listing query did not answer."""
         site = _SITES.get(query.market, _SITES["JP"])
-        term = (query.keyword or query.genre or query.area or "").strip()
+        term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or query.area or "").strip()
         country = "US" if site.endswith(".com") else "JP"
         tld = "com" if country == "US" else "jp"
         limit = query.limit or 20
@@ -683,6 +720,19 @@ class OpenTableCatalog(VenueCatalog):
                 break
         if query.market != "JP":
             rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
+        for row in rows:
+            row["area_genre"] = " / ".join(filter(None, (row["area"] or query.area, row["cuisine"])))
+        if query.genre and not query.keyword:
+            # The list also names a French restaurant for "sushi", so the cuisine label has to say it.
+            asked, kind = _food_word(query).casefold(), cuisine_id(query.genre)
+            named = [row for row in rows if asked in (label := (row["cuisine"] or "").casefold())
+                     or kind in CUISINES and cuisine_id(label) == kind]
+            for row in named:
+                row["word_listed"] = True
+            if query.market == "JP" and named:  # the US site files a sushi bar under "Japanese", this one does not
+                rows = named
+            for row in named or rows:  # no label says "brunch", and then the list is all there is
+                row["genre_listed"] = True
         return rows
 
     def _listing_payload(self, variables: dict, site: str) -> dict | None:

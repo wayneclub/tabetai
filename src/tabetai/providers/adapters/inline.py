@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
@@ -72,6 +73,26 @@ def _format_price_range(price_range: dict[str, Any] | None) -> str | None:
     if not text:
         return None
     return f"{currency} {text}".strip() if currency else text
+
+
+def _price_text(band: Any) -> str | None:
+    """"NT$800–1,600" from the two ends that inline gives, "NT$2,000+" from a lower end alone."""
+    ends = [band.get(key) or {} for key in ("startPrice", "endPrice")] if isinstance(band, dict) else [{}, {}]
+    low, high = (int(units) if str(units := end.get("units")).isdigit() else None for end in ends)
+    if low is None and high is None:
+        return None
+    code = ends[0].get("currencyCode") or ends[1].get("currencyCode") or ""
+    sign = {"TWD": "NT$", "HKD": "HK$", "SGD": "S$", "JPY": "¥"}.get(code, f"{code} ".lstrip())
+    if low is None:
+        return f"≤{sign}{high:,}"
+    return f"{sign}{low:,}–{high:,}" if high is not None else f"{sign}{low:,}+"
+
+
+def _card_size(url: str) -> str:
+    """The same photo at 640 px. The addresses inline sends are of files up to 4800 px."""
+    if url.startswith("https://lh3.googleusercontent.com/"):
+        return re.sub(r"=[^=/]*$", "", url) + "=w640"
+    return f"{url.split('?')[0]}?w=640" if url.startswith("https://inline.imgix.net/") else url
 
 
 def _normalize_reviews(reviews: Any) -> list[dict[str, Any]]:
@@ -357,6 +378,30 @@ class InlineCatalog:
         if info.get("menu_photos"):
             out["menu_photos"] = list(info["menu_photos"])
         return out
+
+    def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
+        """What inline knows of a place on Google Maps. It uses the same place ids, so the match is exact.
+
+        Its rating is Google's own and is left out. A place that takes no bookings here has no link."""
+        pid = place.get("google_place_id")
+        if not pid:
+            return None
+        raw = client.restaurant_card_preview(pid, language=client.api_language(locale), opener=self._opener)
+        if not raw.get("name") or raw.get("placeId") not in (None, pid):
+            return None
+        row = _normalize_venue(raw, locale)
+        bookable = client.parse_booking_url(row["url"]) is not None
+        return {"provider": "inline", "name": row["name"], "url": row["url"] if bookable else None,
+                "branch_id": row["branch_id"] if bookable else None, "address": row["address"],
+                "telephone": row["telephone"], "geo": row["geo"], "price_text": _price_text(raw.get("priceRange")),
+                "photo_urls": [_card_size(url) for url in row.get("photos") or []][:5]}
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        """Start times on sale that day for a page from `counterpart`."""
+        if not page.get("branch_id"):
+            return []
+        raw = client.bookable_timeslots(page["branch_id"], day, people=people, opener=self._opener)
+        return [slot["time"] for slot in client.parse_bookable_timeslots(raw, date=day, people=people)]
 
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw") -> list[dict[str, Any]]:
         parsed = client.parse_booking_url(url)

@@ -33,11 +33,12 @@ Checked over plain HTTP on 2026-12-28:
 | Keyword search (`MultiSearchResults` on both sites) | Works: rating, review count, price band, cuisine, neighborhood, address, photos, awards, counter, private dining, position. Price, counter and paging filters can be sent with the query |
 | Guest reviews (`ReviewSearchResults`) and photos (`photoGallery`) on `opentable.com` | Works |
 | Restaurant page by number on `opentable.com` | Works: rating, review count, price band, phone, menu link |
-| Seats (`RestaurantsAvailability` on both sites) | 403, for Japanese restaurants too. The program does not work around that |
+| Seats (`RestaurantsAvailability`) | 403 on the US and Japanese sites. `www.opentable.com.tw` answers for restaurants of both, times near the hour |
 
-So OpenTable joins a lookup by name in the US and can be searched there with `--provider opentable`. Search listings
-carry a rating, price band, address, photos and seating flags, and `--sort`, `--counter`, `--private-room` and budget
-filters use those fields. Seats come from the host's connector only: a US place found on Google Maps goes through the same `opentable-match` and `opentable-offer` seam after the pick.
+So OpenTable joins a lookup by name in the US and recommendations there, ranked by its own rating. In Japan it recommends
+when it is named with `--provider opentable`. Search listings
+carry a rating, price band, cuisine, address, photos and seating flags, and `--sort`, `--counter`, `--private-room` and budget
+filters use those fields. Cards show the seats that answer. To check again or book, a US place goes through the same `opentable-match` and `opentable-offer` seam after the pick.
 The match was checked with a real Google place and an invented connector record. The connector itself has not
 been tried for a US restaurant yet.
 

@@ -141,6 +141,7 @@ PROFILES = (
         commands=VENUE_COMMANDS,
         booking_module="opentable",
         joins=True,  # where its country's route names it: not in Japan
+        rating_scale=(4.1, 4.9),
         markets=("JP", "US"),
         images=("resizer.otstatic.com", "images.otstatic.com"),
         compares=False,

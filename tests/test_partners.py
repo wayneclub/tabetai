@@ -8,7 +8,7 @@ from tabetai.application.search.regional import discover_with_region
 from tabetai.domain.values import small_photo
 from tabetai.domain.venue import same_listing, same_phone
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import google_maps, opentable, resy, yelp
+from tabetai.providers.adapters import google_maps, inline, opentable, resy, yelp
 from tabetai.providers.transport.errors import status_error
 
 PLACE = {"name": "Sample Grill", "geo": {"lat": 40.71, "lng": -74.0}, "telephone": "(212) 555-0100",
@@ -136,6 +136,52 @@ class CounterpartTest(TestCase):
             other = resy.create_catalog().counterpart({**PLACE, "resy_url": "https://resy.com/cities/new-york-ny/venues/other"}, "US")
         self.assertEqual(other["url"], "https://resy.com/cities/new-york-ny/venues/other")
         self.assertIsNone(resy.create_catalog().counterpart(PLACE, "US"))
+
+
+class InlineTest(TestCase):
+    PLACE = {**PLACE, "google_place_id": "ChIJsample000000000000000001"}
+    SHOP = {"placeId": "ChIJsample000000000000000001", "name": "範例壽司", "bookingLink":
+            "https://inline.app/booking/-SampleCompanyId:inline-live-2/-SampleBranchId", "companyId": "-SampleCompanyId:inline-live-2",
+            "branchId": "-SampleBranchId", "rating": 4.2, "priceRange": {"startPrice": {"units": "800", "currencyCode": "TWD"},
+                                                                         "endPrice": {"units": "1600", "currencyCode": "TWD"}},
+            "photos": ["https://lh3.googleusercontent.com/grass-cs/A=s4800-w1200-h800", "https://inline.imgix.net/b.png"]}
+
+    def page(self, **change):
+        with patch.object(inline.client, "restaurant_card_preview", return_value={**self.SHOP, **change}):
+            return inline.create_catalog().counterpart(self.PLACE, "TW")
+
+    def test_the_shared_place_id_brings_link_price_and_photos_in_card_size(self):
+        found = self.page()
+        self.assertIn("https://inline.app/booking/", found["url"])
+        self.assertEqual((found["price_text"], found["photo_urls"]), ("NT$800–1,600", [
+            "https://lh3.googleusercontent.com/grass-cs/A=w640", "https://inline.imgix.net/b.png?w=640"]))
+        self.assertNotIn("rating", found)  # it is Google's own, not a second opinion
+        self.assertEqual(self.page(priceRange={"startPrice": {"units": "2000", "currencyCode": "TWD"}})["price_text"], "NT$2,000+")
+
+    def test_a_place_that_takes_no_bookings_there_gets_facts_and_no_link(self):
+        found = self.page(bookingLink=None, companyId=None, branchId=None)
+        self.assertEqual((found["url"], found["price_text"]), (None, "NT$800–1,600"))
+        self.assertEqual(inline.create_catalog().seats(found, "2027-01-12", 2, "19:00"), [])
+        others = OtherSources({}, SearchQuery(area="台北", market="TW"), partners={"inline": SimpleNamespace(counterpart=lambda *_: found)})
+        self.assertEqual(others.also_on({**ROW, "id": "ChIJsample000000000000000001"}, {}, "tw"), [])
+
+    def test_another_place_or_none_is_no_page(self):
+        self.assertIsNone(self.page(placeId="ChIJother0000000000000000001"))
+        self.assertIsNone(inline.create_catalog().counterpart(PLACE, "TW"))
+
+    def test_seats_of_the_day_for_the_party(self):
+        day = {"result": [{"date": "2027-01-12", "status": "open", "times": {"18:00": [1, 2], "19:00": [2, 4], "20:00": [4]}}]}
+        with patch.object(inline.client, "bookable_timeslots", return_value=day):
+            self.assertEqual(inline.create_catalog().seats(self.page(), "2027-01-12", 2, "19:00"), ["18:00", "19:00"])
+
+    def test_places_in_taiwan_carry_the_name_and_address_they_use_themselves(self):
+        def find(words, near=None, *, lang, country):
+            name, address = ("範例壽司", "臺北市範例路1號") if lang == "zh-TW" else ("Sample Sushi", "No. 1, Sample Rd")
+            return [{"place_id": "ChIJsample000000000000000001", "name": name, "url": "https://maps.example/1", "rating": 4.2, "reviews": 9,
+                     "address": address, "telephone": None, "lat": 25.0, "lng": 121.5, "kinds": ["Sushi restaurant"]}]
+        row, = google_maps.GoogleMapsCatalog(find).search(SearchQuery(area="Taipei", genre="sushi", market="TW"))
+        self.assertEqual((row["name"], row["address"], row["cuisine"]), ("範例壽司", "臺北市範例路1號", "Sushi"))
+        self.assertTrue(row["word_listed"])
 
 
 class GuestFactsTest(TestCase):

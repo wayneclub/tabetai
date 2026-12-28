@@ -9,10 +9,18 @@ station can be typed. A user's language, location and login country say nothing 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps. A named lookup asks OpenTable too | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| US | Google Maps, with OpenTable beside it | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| TW | Google Maps, in the names the shops use at home | None | inline seats on the card, else the restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
-In the US, `partners` complete a card: each finds its own page of one place that Google listed (`counterpart`), and the page
+OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
+on its own scale, and a place on both lists stays one Google row. In Japan `recommend --provider opentable` works the same
+way, but OpenTable is not in the default route there.
+
+In Taiwan the partner is inline. It uses Google's place ids, so the match is exact. It adds the booking link, price band,
+photos and seats. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
+
+In the US and Taiwan, `partners` complete a card. In the US each finds its own page of one place that Google listed (`counterpart`), and the page
 counts only when name and position, phone or street agree (`same_listing`). OpenTable adds its rating, price band, photos and
 menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
 which leads straight to the page. An OpenTable address with a name instead of a number meets a bot check, so that place is
@@ -24,7 +32,7 @@ that works. Yelp can be named in any country: it finds some shops by name, so it
 Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
 iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
-OpenTable answers name and keyword searches, with rating and price on listing rows, but refuses seat requests, see [its page](../integrations/opentable.md#united-states).
+OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an
 unknown city never has a valid date refused. Budgets are in yen, so they are refused outside Japan.

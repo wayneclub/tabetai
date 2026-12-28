@@ -79,6 +79,7 @@ def booking_record(row, checked, args, now):
 
 def card_data(row, info, matched, args, primary, availability):
     """Keep ranking and the selected plan intact. Only complete missing display facts."""
+    matched = [m for m in matched if m.get("url")]  # a partner may know a place that it takes no bookings for
     source = record(row, info, row.get("provider") or primary, args)
     day = next((v for v in availability or [] if v.get("date") == args.date), {})
     extra = [record(other, {}, other["provider"], args) for other in matched]
