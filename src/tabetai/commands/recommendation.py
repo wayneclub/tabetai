@@ -9,6 +9,7 @@ from pathlib import Path
 from tabetai.providers.transport.errors import status_error
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
+from tabetai.providers.markets import HOME
 from tabetai.providers.geography.places import exact_point
 from tabetai.providers.transport.cooldown import failure
 
@@ -95,7 +96,7 @@ def _run_recommend(options):
     if options.also:
         from tabetai.application.integration.combined import OtherSources, Routed
 
-        catalogs, states = registry.beside(registry.resolve(options.provider).name)
+        catalogs, states = registry.beside(registry.resolve(options.provider).name, market=getattr(options, "market", None) or HOME)
         others = OtherSources(
             catalogs,
             SearchQuery(

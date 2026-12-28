@@ -310,8 +310,8 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["provider_id"], f"yelp:{SAMPLE_ENC_ID}")
         self.assertEqual(rows[0]["rating"], 4.5)
-        self.assertEqual(rows[0]["review_count"], 120)
-        self.assertEqual(rows[0]["lat"], 35.65)
+        self.assertEqual(rows[0]["reviews"], 120)
+        self.assertEqual(rows[0]["geo"], {"lat": 35.65, "lng": 139.70})
         self.assertEqual(rows[1]["identity_status"], "needs_enc_biz_id")
         self.assertIsNone(rows[1]["encBizId"])
 
@@ -425,11 +425,11 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
 
         self.assertEqual(info["provider"], "yelp")
         self.assertEqual(info["price_range"], "$$")
-        self.assertEqual(info["phone"], "03-0000-1111")
+        self.assertEqual(info["telephone"], "03-0000-1111")
         self.assertEqual(info["address"], "1-2-3 Shibuya, Tokyo, TYO")
         self.assertEqual(info["hours"][0]["hours"], ["11:00 AM - 9:00 PM"])
-        self.assertEqual(len(info["reviews"]), 1)
-        self.assertEqual(info["reviews"][0]["author"], "Alex K.")
+        self.assertEqual(len(info["reviews_recent"]), 1)
+        self.assertEqual(info["reviews_recent"][0]["author"], "Alex K.")
         self.assertEqual(gal["count"], 2)
 
 

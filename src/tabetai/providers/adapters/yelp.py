@@ -94,7 +94,7 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
         "author": author.get("displayName"),
         "author_location": author.get("displayLocation"),
         "created_at": created.get("localDateTimeForBusiness"),
-        "text": text_obj.get("full") if isinstance(text_obj, dict) else None,
+        "excerpt": text_obj.get("full") if isinstance(text_obj, dict) else None,
         "language": text_obj.get("language") if isinstance(text_obj, dict) else None,
     }
 
@@ -120,13 +120,12 @@ def _normalize_business(
         "name": biz.get("name"),
         "url": url,
         "rating": biz.get("rating"),
-        "review_count": biz.get("reviewCount"),
+        "reviews": biz.get("reviewCount"),
         "price_range": price_range.get("display") if isinstance(price_range, dict) else None,
         "categories": _categories(biz),
         "address": _format_address(biz.get("location")),
-        "phone": phone if isinstance(phone, str) and phone else None,
-        "lat": geo.get("latitude"),
-        "lng": geo.get("longitude"),
+        "telephone": phone if isinstance(phone, str) and phone else None,
+        "geo": {"lat": geo["latitude"], "lng": geo["longitude"]} if geo.get("latitude") and geo.get("longitude") else None,
         "photo_url": _photo_url(biz),
     }
     if hours_biz is not None:
@@ -135,7 +134,7 @@ def _normalize_business(
     if review_data is not None:
         venue["review_counts_by_rating"] = review_data.get("reviewCountsByRating")
         venue["review_counts_by_language"] = review_data.get("reviewCountsByLanguage")
-        venue["reviews"] = [_normalize_review(r) for r in review_data.get("reviews") or []]
+        venue["reviews_recent"] = [_normalize_review(r) for r in review_data.get("reviews") or []]
     return venue
 
 

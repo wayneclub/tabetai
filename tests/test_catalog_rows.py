@@ -1,0 +1,97 @@
+"""Every platform's rows use the same names, so the ranking and the cards can read them."""
+from unittest import TestCase
+
+from tabetai.domain.discovery_rank import reputation
+from tabetai.ports.catalog import Row, SearchQuery
+from tabetai.providers import registry
+from tabetai.providers.adapters import google_maps, hotpepper, ikyu, opentable, tablecheck, tabelog, yelp
+
+BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
+            "phoneNumber": {"formatted": "+1 212-555-0100"},
+            "location": {"geoCoordinate": {"latitude": 40.7, "longitude": -73.9}}}
+PLACE = {"place_id": "ChIJsample", "name": "Sample", "url": "https://www.google.com/maps/place/?q=place_id:ChIJsample",
+         "rating": 4.6, "reviews": 109, "address": "1 Sample Ave", "telephone": "+1 212-555-0100",
+         "lat": 40.7, "lng": -73.9, "feature": "0x1:0x2"}
+
+
+def samples():
+    yield "tabelog", tabelog.parse_list(
+        '<div class="list-rst js-bookmark js-rst-cassette-wrap" data-detail-url="https://tabelog.com/tokyo/A1301/A130101/13000001/">'
+        '<a class="cpy-rst-name">Sample</a><span class="c-rating__val list-rst__rating-val">3.58</span>'
+        '<em class="cpy-review-count">1,234</em></div>')
+    yield "tablecheck", [tablecheck._normalize_search_v4_hit(
+        {"slug": "sample", "names": {"ja": "店"}, "location": {"lat": 35.6, "lng": 139.7}}, locale="tw", checked_at="2027-01-01T00:00:00Z")]
+    yield "ikyu", [ikyu._normalize_restaurant_edge(
+        {"node": {"restaurantId": "100001", "name": "店", "rating": {"totalCount": 41, "totalValue": 4.7}, "phoneNumber": "03-0000-0000"}},
+        SearchQuery(), "2027-01-01T00:00:00Z")]
+    yield "hotpepper", hotpepper.parse_web_search(
+        '<div class="shopDetailTop" data-lat="35.6" data-lon="139.7"><p class="parentGenreName">居酒屋｜上野</p>'
+        '<h3 class="shopDetailStoreName"><a href="/strJ000000001/">店名</a></h3></div>')
+    yield "opentable", opentable._parse_autocomplete_restaurants({"data": {"autocomplete": {"autocompleteResults": [
+        {"id": "53258", "type": "Restaurant", "name": "店", "latitude": 35.6, "longitude": 139.7}]}}})
+    yield "yelp", [yelp._normalize_business(BUSINESS), yelp._normalize_business(
+        BUSINESS, review_data={"reviews": [{"rating": 5, "text": {"full": "Good"}}]})]
+    yield "google_maps", google_maps.GoogleMapsCatalog(lambda *a, **k: [PLACE]).search(SearchQuery(area="銀座"))
+
+
+class CatalogRowTest(TestCase):
+    # OMAKASE's cards are read by a pattern of the whole page. Its rows have no rating, place or contact.
+    NOT_SAMPLED = {"omakase"}
+
+    def test_every_searchable_platform_is_here(self):
+        self.assertEqual({name for name, _ in samples()} | self.NOT_SAMPLED, set(registry.names("search")))
+
+    def test_the_rows_use_the_shared_names_and_types(self):
+        kinds = {"rating": (int, float), "reviews": int, "address": str, "telephone": str, "reviews_recent": list}
+        self.assertLess(set(kinds), set(Row.__annotations__))
+        for platform, rows in samples():
+            self.assertTrue(rows, platform)
+            for row in rows:
+                with self.subTest(platform=platform):
+                    self.assertEqual(row.get("provider") or "tabelog", platform)
+                    self.assertTrue(row["name"])
+                    self.assertTrue(row["url"].startswith("https://"))
+                    for key, kind in kinds.items():
+                        self.assertIsInstance(row.get(key), (kind, type(None)) if not isinstance(kind, tuple) else (*kind, type(None)), key)
+                    if row.get("geo") is not None:
+                        self.assertEqual(set(row["geo"]), {"lat", "lng"})
+                    for other in ("review_count", "phone", "lat", "latitude"):
+                        self.assertNotIn(other, row)
+                    for review in row.get("reviews_recent") or ():
+                        self.assertLessEqual({"rating", "excerpt"}, set(review))
+
+    def test_the_ranking_reads_ratings_and_counts_of_each(self):
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109}
+        for platform, rows in samples():
+            reputation(rows, platform)
+            for row in rows:
+                self.assertEqual(row["reputation"]["reviews"], counts.get(platform), platform)
+
+
+class GoogleListTest(TestCase):
+    def found(self, query, *answers):
+        asked, answers = [], list(answers)
+        def find(words, near=None, **spoken):
+            asked.append((words, near, spoken))
+            return answers.pop(0)
+        return google_maps.GoogleMapsCatalog(find).search(query), asked
+
+    def test_a_place_abroad_is_found_first_and_searched_around(self):
+        rows, asked = self.found(SearchQuery(area="New York", genre="sushi", market="US"), [{**PLACE, "lat": 40.0, "lng": -74.0}], [PLACE])
+        spoken = {"lang": "en", "country": "us"}
+        self.assertEqual(asked, [("New York", None, spoken), ("sushi", {"lat": 40.0, "lng": -74.0}, spoken)])
+        self.assertEqual(rows[0]["reviews"], 109)
+
+    def test_a_japanese_area_needs_no_request_for_its_position(self):
+        _, asked = self.found(SearchQuery(area="銀座", genre="sushi"), [PLACE])
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(asked[0][0], "寿司")
+        self.assertEqual(asked[0][2], {"lang": "ja", "country": "jp"})
+
+    def test_an_area_nobody_knows_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "does not know"):
+            self.found(SearchQuery(area="Nowhere", market="US"), [])
+
+    def test_the_rating_floor_keeps_unrated_places(self):
+        rows, _ = self.found(SearchQuery(area="銀座", min_rating=4.0), [{**PLACE, "rating": 3.1}, {**PLACE, "rating": None}])
+        self.assertEqual([r["rating"] for r in rows], [None])

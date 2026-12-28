@@ -17,6 +17,7 @@ class Profile:
     compares: bool = True  # asked for seats beside the others. False: its seats come from the host
     booking_module: str | None = None
     snapshots: bool = False
+    worldwide: bool = False  # may be searched by its name outside the active markets
     own_limits: bool = False
     rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
     connects: tuple[str, ...] = ()  # hosts of its list and pages, opened early for a combined search
@@ -152,7 +153,17 @@ PROFILES = (
         joins=False,
         compares=False,
         own_limits=True,
+        worldwide=True,
         rating_scale=(3.5, 4.7),
+    ),
+    Profile(
+        "google_maps",
+        "Google Maps",
+        frozenset(),  # its links keep belonging to no platform
+        card_label="Google",
+        compares=False,
+        own_limits=True,
+        worldwide=True,
     ),
 )
 

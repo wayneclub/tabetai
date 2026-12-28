@@ -5,7 +5,7 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 from unittest import TestCase
-from unittest.mock import MagicMock, patch
+from unittest.mock import create_autospec, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -80,8 +80,8 @@ class OpenTableTest(TestCase):
         self.assertEqual(opentable.booking_link("sample-ginza"), "https://www.opentable.jp/r/sample-ginza")
 
     def test_search_uses_autocomplete_persisted_query_and_filters_locations(self):
-        fake_session = MagicMock()
-        fake_session.fetch_text.return_value = json.dumps(AUTOCOMPLETE_PAYLOAD)
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = 200, json.dumps(AUTOCOMPLETE_PAYLOAD)
         with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
             rows = opentable.create_catalog().search(SearchQuery(area="tokyo", keyword="銀座", limit=5))
         self.assertEqual(len(rows), 1)
@@ -90,9 +90,16 @@ class OpenTableTest(TestCase):
         self.assertEqual(rows[0]["name"], "見本亭 銀座")
         self.assertEqual(rows[0]["area"], "銀座")
 
+    def test_an_unknown_area_is_an_error_and_not_tokyo(self):
+        with patch.object(opentable.browser_http, "get_session") as session:
+            for area in ("New York", "Nowhere", None):
+                with self.assertRaisesRegex(ValueError, "no position"):
+                    opentable.create_catalog().search(SearchQuery(area=area, keyword="sushi"))
+        session.assert_not_called()
+
     def test_booking_check_parses_availability_slots(self):
-        fake_session = MagicMock()
-        fake_session.fetch_text.return_value = json.dumps(AVAILABILITY_PAYLOAD)
+        fake_session = create_autospec(opentable.browser_http.BrowserSession, instance=True)
+        fake_session.fetch_text.return_value = 200, json.dumps(AVAILABILITY_PAYLOAD)
         args = Namespace(url="https://www.opentable.jp/restaurant/profile?rid=53258", date="2027-01-19", time="18:00", people=2, locale="tw")
         with patch.object(opentable.browser_http, "get_session", return_value=fake_session):
             checked = opentable.booking_check(args)

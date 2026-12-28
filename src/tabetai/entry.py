@@ -13,6 +13,10 @@ def _value(argv, name):
     return None
 
 
+def _market(argv):
+    return (_value(argv, "--market") or "").upper() or None
+
+
 def _handoff(argv):
     """Return a handoff call, or None when the full parser should answer."""
     if "-h" in argv or "--help" in argv:
@@ -24,8 +28,10 @@ def _handoff(argv):
         from pathlib import Path
         from tabetai.application.host.host_exchange import detach, detached_command
         from tabetai.providers.geography.tabelog_areas import require_one_place
+        from tabetai.providers.markets import require_market
         from tabetai.application.search.dish import require_cuisine, settle
         # A background run could not report these.
+        require_market(_value(argv, "--area"), _market(argv))
         require_one_place(_value(argv, "--area"))
         require_cuisine(*settle(_value(argv, "--genre"), _value(argv, "--dish")))
         if directory == "auto":
@@ -65,6 +71,8 @@ def _handoff(argv):
         if not area:
             raise ValueError("prewarm requires --area")
         from tabetai.providers.geography.tabelog_areas import require_one_place
+        from tabetai.providers.markets import require_market
+        require_market(area, _market(argv))
         require_one_place(area)
         from tabetai.application.search.dish import settle
         genre, dish = settle(_value(argv, "--genre"), _value(argv, "--dish"))
@@ -85,7 +93,15 @@ def prewarm(area, genre=None, keyword=None, locale="tw", dish=()):
 
 
 def warm(argv):
-    """Open the connections this command will need. Handshakes overlap loading the application."""
+    """Open the connections this command will need. Handshakes overlap loading the application.
+
+    False for a place outside the active markets: the command will answer without a request."""
+    if argv[0] in ("search", "recommend", "prewarm"):
+        from tabetai.providers.markets import require_market
+        try:
+            require_market(_value(argv, "--area"), _market(argv), command=argv[0], provider=_value(argv, "--provider"))
+        except ValueError:
+            return False
     beside = _value(argv, "--also") if argv[0] == "recommend" else None
     provider = _value(argv, "--provider")
     url = _value(argv, "--url") if not provider else None
@@ -104,6 +120,7 @@ def warm(argv):
     if beside:
         from tabetai.providers.transport.keepalive import warm_sellers
         warm_sellers(provider)
+    return True
 
 
 def main():

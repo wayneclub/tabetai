@@ -1,7 +1,7 @@
 """Provider interfaces and normalized search inputs."""
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, Required, TypedDict
 
 SUPPORTED_LOCALES = ("tw", "en", "kr", "cn", "th")
 
@@ -33,6 +33,7 @@ class SearchQuery:
     ayce_drink: bool = False
     card_accepted: bool = False
     scene: str | None = None
+    market: str = "JP"  # the country the area is in
     spend: int | None = None  # what the user will pay a person. A hint for `listing`, not a filter
 
     @classmethod
@@ -62,11 +63,29 @@ class SearchQuery:
             card_accepted=bool(getattr(args, "card_accepted", False)),
             scene=getattr(args, "scene", None),
             sort=getattr(args, "sort", None),
+            market=getattr(args, "market", None) or "JP",
         )
 
 
+class Row(TypedDict, total=False):
+    """What every platform's list gives, under these names. Other keys belong to the platform.
+
+    A platform that spells one differently is not refused: its value is silently missing from the ranking.
+    `tests/test_catalog_rows.py` holds a sample of every platform against this."""
+
+    provider: str  # left out only by Tabelog, the default
+    name: Required[str]
+    url: Required[str | None]
+    rating: float | int | None  # on the platform's own scale
+    reviews: int | None  # how many. The texts are `reviews_recent`
+    reviews_recent: list[dict]  # each with `rating` and `excerpt`
+    address: str | None
+    telephone: str | None
+    geo: dict | None  # {"lat", "lng"}
+
+
 class Directory(Protocol):
-    """Smallest searchable source."""
+    """Smallest searchable source. Its rows follow `Row`."""
 
     def search(self, query: SearchQuery) -> list[dict]: ...
 
