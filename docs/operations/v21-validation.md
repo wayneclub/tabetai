@@ -374,3 +374,67 @@ JPEG at 300 square. Never extrapolate these samples to mobile wire usage.
 - The final local emulator run passed all ten route plans. The separate seven-source
   synthetic warm benchmark measured P50 4.02 ms and P95 6.11 ms across 100 reads.
   These numbers exclude provider time. Earlier runs under load were slower.
+
+## US preview latency and seven-market feasibility (2026-12-28)
+
+Baseline bd4b514 includes upstream 8a583d8. Partner pages were already read in
+parallel per card, but list verification preceded them and the first slate
+waited for secondary searches. In the US, overlap independent list checks
+with direct partner reads. Preserve verified matches from the pool. Defer
+unlinked partner calls (including Yelp names) on the first undated slate.
+A later selected run, dated search, explicit gallery or next batch gets the
+full path. A missing badge is unknown. A list match alone never proves seats.
+Direct page results are reused per partner within a run. No background task
+is promised after CLI exit.
+
+### Live comparison
+
+Run tools/market_pilot.py --paired on each version in order New York, Los Angeles,
+Los Angeles, New York. Repeat once per city with --photos 1 and separately
+with --genre sushi. Plain ran baseline first, photos baseline first, sushi
+candidate first. Extra scenarios used a clean git archive of the baseline.
+Every run produced five cards. Times are process wall seconds, not host, model
+or mobile times. The test requests one listing page with no date, personal
+filters, backups or extra Google enrichment. Use medians only as pilot evidence.
+
+|Scenario|Before|After|Nonempty slots before → after|Mean primary labels before → after|
+|---|---:|---:|---|---|
+|NY plain, two trials|6.694 / 6.841|4.317 / 6.578|8/8 → 8/8|5 → 5|
+|LA plain, two trials|7.204 / 7.164|4.468 / 4.055|7/8 → 8/8|5 → 5|
+|NY photo + comparison|7.231|4.472|4/4 → 4/4|5 → 5|
+|LA photo + comparison|7.458|4.168|4/4 → 4/4|5 → 5|
+|NY sushi|4.591|3.496|4/4 → 4/4|3 → 4|
+|LA sushi|4.485|3.017|4/4 → 4/4|2 → 2|
+
+Plain median 7.003 → 4.393 s. The stage containing partner waits fell from
+2.465 s median to 0.001 s. One NY ranking/enrichment stage still took 3.944 s.
+All eight trials per version averaged 3.5 card providers. The photo runs embedded
+10/10 primary cards per version. 88 counterpart decisions were deferred across
+the eight new runs. This does not count network requests. One baseline LA
+Resy list was late. Candidate sets can change between live reads. No claim
+of improved ranking quality, provider reliability or tail latency.
+
+### Local inventory assessment
+
+Repeat the same plain trial once in each city. Both versions had 2/2 nonempty
+sources (Maps and Tripadvisor) and unchanged first-label counts. These routes
+did not change. Network variation, cache state and concurrent tests can affect
+the times. Probes below are separate from the ranked cards. No automatic
+activation or shared storage permissions follow from readable pages.
+
+|City|Before → after (s)|Labels|Public read and decision|
+|---|---|---:|---|
+|Seoul|2.993 → 2.018|5|Existing unmerged Naver adapter, five named URLs for both broad (0.95 s) and sushi (0.87 s), five and three ratings. Reuse that work after merge and verify district and missing-rating behavior. [Official local search](https://developers.naver.com/docs/serviceapi/search/local/local.md) requires app credentials.|
+|London|2.949 → 1.765|5|[TheFork](https://www.thefork.com/restaurants/london-c665790), [OpenTable UK](https://www.opentable.co.uk/london-restaurants) and [Michelin](https://guide.michelin.com/en/gb/greater-london/london/restaurants) returned 403. Require a permitted feed before automation.|
+|Sydney|1.997 → 2.008|5|[First Table](https://www.firsttable.com.au/sydney) returned 11 distinct venue-shaped paths (0.24 s). Validate neighborhood boundaries and separate offers from general inventory.|
+|Paris|2.470 → 1.934|3|[TheFork](https://www.thefork.fr/restaurants/paris-c415144) and [Michelin](https://guide.michelin.com/en/fr/ile-de-france/paris/restaurants) returned 403. Leave direct list access disabled.|
+|Hong Kong|2.524 → 1.838|5|[OpenRice](https://www.openrice.com/en/hongkong/restaurants) returned 200 without anchor links. [Eatigo category](https://eatigo.com/en/regions/22/categories/14361) returned 21 branch paths (1.92 s).|
+|Singapore|2.044 → 1.405|5|[Chope](https://www.chope.co/singapore-restaurants/list_of_restaurants) returned 1,918 distinct restaurant paths, 2.25 MB HTML in 2.69 s. Avoid a full directory fetch per query. Seek scoped queries or authorized refresh.|
+|Bangkok|2.224 → 1.852|4|[Wongnai](https://www.wongnai.com/c/43/restaurants?categories=35&locale=en&regions=1) returned 403. [Eatigo tag](https://eatigo.com/en/regions/28/tags/12470) returned 21 branch paths (1.02 s).|
+
+One detail per successful First Table, Chope and Eatigo path sample returned 200
+with title, street, latitude and aggregate rating markers. Markers do not verify
+values, canonical branch identity, complete inventory or availability. Eatigo's
+city home pages exposed zero HK and two Bangkok branch paths. Use a common
+adapter with market-specific category mappings and validate each branch.
+No attempt to bypass refused listings. Keep R8 release gates in place.

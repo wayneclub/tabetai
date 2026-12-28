@@ -218,6 +218,50 @@ class Partner:
 
 
 class PartnerPagesTest(TestCase):
+    def test_preview_is_only_for_initial_undated_us_cards(self):
+        from tabetai.application.recommendation.preparation import _preview
+        args = SimpleNamespace(market="US", date=None)
+        self.assertTrue(_preview(args, None))
+        self.assertFalse(_preview(args, ["selected"]))
+        for change in ({"market": "TW"}, {"date": "2030-01-01"}, {"next_batch": True}, {"with_gallery": True}):
+            self.assertFalse(_preview(SimpleNamespace(**{**vars(args), **change}), None))
+
+    def test_preview_keeps_list_evidence_and_defers_unlinked_queries(self):
+        partner = Partner({**PLACE, "url": "https://partner.example/detail"})
+        listing = {**PLACE, "url": "https://partner.example/list"}
+        source = SimpleNamespace(listing=lambda q: [listing])
+        others = OtherSources({"opentable": source}, SearchQuery(market="US"), partners={"opentable": partner})
+        others.arrived(1)
+        rows = others.matches(ROW, {}, "tw", preview=True)
+        self.assertEqual([r["url"] for r in rows], [listing["url"]])
+        self.assertEqual(partner.asked, 0)
+        self.assertFalse(rows[0].get("proven"))
+        self.assertTrue(others.matches(ROW, {}, "tw")[0]["proven"])
+        self.assertEqual(partner.asked, 1)
+
+    def test_direct_link_and_list_work_overlap_without_losing_later_partners(self):
+        from threading import Event
+        started, finish, calls = Event(), Event(), []
+        def seller(*args):
+            calls.append(1)
+            started.set()
+            return {**PLACE, "url": "https://resy.com/cities/ny/venues/sample"} if finish.wait(2) else None
+        other = Partner(None)
+        sources = OtherSources({"local": SimpleNamespace(listing=lambda q: [dict(ROW, provider="local")])}, SearchQuery(market="US"),
+                               partners={"resy": SimpleNamespace(counterpart=seller), "yelp": other})
+        sources.arrived(1)
+        row = dict(ROW, resy_url="https://resy.com/cities/ny/venues/sample")
+        def match(*args, **kwargs):
+            self.assertTrue(started.wait(2))
+            finish.set()
+            return None
+        with patch("tabetai.application.integration.combined.confirmed_match", side_effect=match):
+            self.assertEqual(sources.matches(row, {}, "tw", preview=True)[0]["provider"], "resy")
+        self.assertEqual(other.asked, 0)
+        sources.matches(row, {}, "tw")
+        self.assertEqual(other.asked, 1)
+        self.assertEqual(len(calls), 1)
+
     def test_a_page_is_read_once_and_a_refusal_leaves_the_others(self):
         good = Partner({"url": "https://ot.example/1", "name": "Sample", "rating": 4.7, "photo_urls": ["https://p.example/1"]})
         shut = Partner(status_error("", 403, "no", None))

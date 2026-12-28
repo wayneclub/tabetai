@@ -56,6 +56,12 @@ class Cards:
     pending_path: str
 
 
+def _preview(args, chosen):
+    """Defer secondary seller searches only for the first undated US slate."""
+    return (getattr(args, "market", None) == "US" and not chosen and not args.date
+            and not getattr(args, "next_batch", False) and not getattr(args, "with_gallery", False))
+
+
 def prepare(run: Run, candidates: Candidates, selection: Selection):
     args = run.args
     catalog = run.catalog
@@ -126,10 +132,13 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     links = {}
     later = bool(chosen and getattr(args, "also_courses", False))
     partner_deadline = time.monotonic() + PARTNER_S
+    match_options = {"courses": later}
+    if _preview(args, chosen):
+        match_options["preview"] = True
     if others:  # overlaps the text and photos below
         links = {
             r["url"]: selection.links.get(r["url"])
-            or background.submit(others.matches, r, info, args.locale, courses=later)
+            or background.submit(others.matches, r, info, args.locale, **match_options)
             for r, info, *_ in emitted
         }
     if run.google:

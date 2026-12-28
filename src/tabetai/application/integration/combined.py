@@ -122,7 +122,7 @@ class OtherSources:
             slot["cap"] = page_cap if callable(getattr(catalog, "listing_page", None)) else 1
             if getattr(query, "dish", ()) and callable(getattr(catalog, "dish_listing", None)):
                 slot["dish"] = "late"
-        # Partners have no list to search. Each is asked for its own page of one chosen place.
+        # A partner lookup verifies one place independently of its discovery role.
         self.partners, self._market = dict(partners or {}), getattr(query, "market", "JP")
         self._pages, self._pages_lock = {}, Lock()
         self._shown, self.scales = list(shown), dict(scales or {})
@@ -403,17 +403,41 @@ class OtherSources:
         """Booking pages of the same restaurant elsewhere. Only proven matches."""
         return [{"provider": m["provider"], "url": m["url"]} for m in self.matches(row, info, locale) if m.get("url")]
 
-    def matches(self, row, info, locale, *, courses=False):
-        """Collect proof once. Only a subsequent batch may spend a course read."""
+    def matches(self, row, info, locale, *, courses=False, preview=False):
+        """Overlap US seller reads with independent list identity checks."""
         place = identity(row, info)
+        quick = preview and self._market == "US" and not courses
+        partners = []
+        for name in self.partners:
+            if name == row.get("provider"):
+                continue
+            if quick and not (row.get(name + "_url") or
+                              (name == "resy" and (row.get("official_url") or info.get("official_url")))):
+                self.operation(name, "counterpart", "deferred")
+                continue
+            partners.append(name)
+
+        def listed():
+            return self._list_matches(row, place, locale, courses, partners if quick else self.partners, quick)
+
+        if not partners:
+            return listed()
+        if self._market == "US" and self._catalogs:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                local = executor.submit(listed)
+                pages = self._partner_pages(row, info, place, locale, partners)
+                return local.result() + pages
+        return listed() + self._partner_pages(row, info, place, locale, partners)
+
+    def _list_matches(self, row, place, locale, courses, partners, quick):
         matches = []
         for name, rows in self._snapshot():
-            if (name == row.get("provider") or name in self.partners  # a partner finds its own page, with more on it
+            if (name == row.get("provider") or name in partners  # a verified partner page has priority
                     or not rows or self.report()[name] in ("paused", "refused")):
                 continue
             catalog = self._catalogs[name]
             try:
-                match = confirmed_match(place, rows, catalog, locale, identity_limit=1, missing_geo_only=True)
+                match = confirmed_match(place, rows, catalog, locale, identity_limit=0 if quick else 1, missing_geo_only=True)
                 self.operation(name, "identity", "ok" if match else "unverified")
                 if not match:
                     continue
@@ -431,13 +455,10 @@ class OtherSources:
                 self.note(name, error, "courses" if matched else "identity")
                 if matched:
                     matches[-1]["read_failed"] = ["courses"]
-        return matches + self._partner_pages(row, info, place, locale)
+        return matches
 
-    def _partner_pages(self, row, info, place, locale):
+    def _partner_pages(self, row, info, place, locale, partners):
         """The page of this place on each partner, looked up once for a search."""
-        partners = [name for name in self.partners if name != row.get("provider")]
-        if not partners:
-            return []
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
                  **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)},
                  **({"google_place_id": row["id"]} if row.get("provider") == "google_maps" and row.get("id") else {})}
@@ -457,14 +478,16 @@ class OtherSources:
         with self._pages_lock:
             lookup = self._pages.setdefault(key, Lock())
         with lookup:
-            known = self._pages.get((key, "found"))
-            if known is None:
-                with ThreadPoolExecutor(max_workers=len(partners)) as pool:
-                    found = dict(zip(partners, pool.map(ask, partners)))
-                known = [{**{k: v for k, v in page.items() if v not in (None, "", [])}, "provider": name, "proven": True}
-                         for name, page in found.items() if page]
-                self._pages[key, "found"] = known
-        return [dict(page) for page in known]
+            known = self._pages.setdefault((key, "found"), {})
+            missing = [name for name in partners if name not in known]
+            if len(missing) == 1:
+                known[missing[0]] = ask(missing[0])
+            elif missing:
+                with ThreadPoolExecutor(max_workers=len(missing)) as pool:
+                    known.update(zip(missing, pool.map(ask, missing)))
+            return [{**{k: v for k, v in known[name].items() if v not in (None, "", [])},
+                     "provider": name, "proven": True}
+                    for name in partners if known[name]]
 
     def partner_days(self, pages, days, people, clock):
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""

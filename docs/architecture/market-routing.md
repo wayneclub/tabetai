@@ -22,6 +22,11 @@ way, but OpenTable is not in the default route there.
 In Taiwan the partner is inline. It uses Google's place ids, so the match is exact. It adds the booking link, price band,
 photos and seats. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
 
+The first undated US recommendations reuse verified list matches and direct seller links.
+Unlinked searches such as Yelp business names wait for selected, dated, gallery or subsequent
+batch requests. Missing secondary ratings or badges do not imply absence from that platform.
+List evidence alone never authorizes a seat probe. See the [pilot results](../operations/v21-validation.md#us-preview-latency-and-seven-market-feasibility-2026-12-28).
+
 In the US and Taiwan, `partners` complete a card. In the US each finds its own page of one place that Google listed (`counterpart`), and the page
 counts only when name and position, phone or street agree (`same_listing`). OpenTable adds its rating, price band, photos and
 menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
