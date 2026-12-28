@@ -51,6 +51,10 @@ python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
 (cd / && python3 /tmp/tabetai-muse-dev-check/bin/tabelog.py --help)
 ```
 
+`tools/hooks/pre-push` runs the same tests on the commit being pushed to `main`,
+not on the working folder, and stops the push when they fail. Link it into the
+folder that `git rev-parse --git-path hooks` names.
+
 The bundle command refuses existing paths; use a fresh directory. Regression
 tests use fixtures and temporary folders. Host UI and live providers require
 separate, explicit verification. Use `git diff --check` before committing.

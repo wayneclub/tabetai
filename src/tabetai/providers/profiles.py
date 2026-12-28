@@ -193,7 +193,7 @@ PROFILES = (
         "inline",
         "inline",
         frozenset({"inline.app", "www.inline.app"}),
-        commands=frozenset({"search", "detail", "card", "gallery"}),
+        commands=frozenset({"detail", "card", "gallery"}),  # it has no public list of restaurants
         images=("inline.imgix.net",),
         joins=False,
         compares=False,

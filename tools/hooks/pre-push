@@ -1,0 +1,20 @@
+#!/bin/sh
+# Stops a push to main when the pushed commit fails the tests CI runs.
+# It tests a clean copy of that commit, so unfinished work in the folder does not count.
+zero=0000000000000000000000000000000000000000
+python=$(command -v python3.14 || command -v python3)
+while read -r _ sha remote_ref _; do
+    [ "$remote_ref" = refs/heads/main ] && [ "$sha" != "$zero" ] || continue
+    copy=$(mktemp -d "${TMPDIR:-/tmp}/tabetai-push.XXXXXX") || exit 1
+    # Git sets GIT_DIR for hooks; the tests must not act on this repository.
+    if git archive "$sha" | tar -x -C "$copy" &&
+        (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX; "$python" "$copy/tools/run_tests.py" </dev/null) >"$copy.log" 2>&1
+    then
+        rm -rf "$copy" "$copy.log"
+    else
+        cat "$copy.log" >&2
+        rm -rf "$copy" "$copy.log"
+        echo "Push stopped: the tests fail for $sha. CI would fail too." >&2
+        exit 1
+    fi
+done

@@ -68,6 +68,7 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         provider = registry.resolve(url=SAMPLE_URL)
         self.assertEqual(provider.name, "inline")
         self.assertTrue(provider.supports("detail"))
+        self.assertFalse(provider.supports("search"))
         self.assertFalse(provider.supports("booking-check"))
         self.assertNotIn("inline", registry.booking_sources("tabelog"))
         found = google_maps.extract_booking_links(f'["{SAMPLE_URL}"]')
