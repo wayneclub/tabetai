@@ -9,7 +9,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
-from tabetai.domain.seat_sale import seat_at, today_in_japan, unlisted_reason
+from tabetai.domain.seat_sale import may_not_be_on_sale, seat_at, today_in_japan, unlisted_reason
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -1399,7 +1399,22 @@ class IkyuCatalog:
         """Every plan, or only those Ikyu sells for this visit: a plan names no period of its own."""
         if not self._graphql:
             return {"courses": [], "seat_only_plans": []}
-        payload = self._graphql(
+        return parse_plans(self._plans_payload(vid, day=day, clock=clock, people=people), vid)
+
+    def why_unsold(self, vid: str, people) -> str | None:
+        """Why this party can book no day at all here, or None when it can."""
+        payload = self._plans_payload(vid)
+        data = payload.get("data")
+        if payload.get("errors") or not isinstance(data, dict) or "restaurant" not in data:
+            raise OSError("Ikyu did not answer")
+        if data["restaurant"] is None:
+            return "shop_not_listed"
+        if not any(parse_plans(payload, vid).values()):
+            return "online_booking_closed"
+        return None if any(self._fetch_plans(vid, people=people).values()) else "party_size_not_sold"
+
+    def _plans_payload(self, vid: str, *, day=None, clock=None, people=None) -> dict:
+        return self._graphql(
             _GQL_SEARCH_PLANS,
             {"restaurantId": vid, "searchInput": {
                 **({"visitDate": day} if day else {}),
@@ -1407,8 +1422,7 @@ class IkyuCatalog:
                 **({"visitorsCount": int(people)} if people else {}),
             }},
             restaurant_id=vid,
-        )
-        return parse_plans(payload, vid)
+        ) or {}
 
     def listing(self, query: SearchQuery) -> list[dict]:
         """Use local directory listings when available. Suggestions lack area evidence."""
@@ -1729,22 +1743,39 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
     feedback = large_party_feedback(people, slots)
     nearby: list[dict] = []
     known = {}  # days already read, which are not asked again
-    if wanted and not matched and not unsold and cat._graphql:
-        base_day = date.fromisoformat(args.date)
-        for offset in range(1, 4):
-            cand = (base_day + timedelta(days=offset)).isoformat()
-            cand_slots, ok = optional(lambda d=cand: cat.availability_slots({"id": vid}, d, people, locale), [])
+    closed = None
+    if not times and plans_read and not any(plans.values()) and cat._graphql:
+        closed, _ = optional(lambda: cat.why_unsold(vid, people), None)
+    if wanted and not matched and not unsold and not closed and cat._graphql:
+        cands = [(date.fromisoformat(args.date) + timedelta(days=offset)).isoformat() for offset in range(1, 4)]
+        with ThreadPoolExecutor(4) as pool:
+            read = pool.map(lambda d: optional(lambda: cat.availability_slots({"id": vid}, d, people, locale), []), cands)
+            answers = list(zip(cands, read))
+        for cand, (cand_slots, ok) in answers:
             if ok:
                 known[cand] = bool(cand_slots)
             if ok and cand_slots:
                 nearby.append({"date": cand, "available": True, "slots": cand_slots})
-    reason = None
-    if not times and not nearby and cat._graphql:
+    available = False if unsold else bool(matched) if wanted else None
+    status, reason = None, "plan_not_sold" if unsold else None
+    if closed:
+        available, status, reason = None, "unsupported", closed
+    elif not times and not nearby and cat._graphql:
+        today = today_in_japan()
+
+        def has_seats(near):
+            if near not in known:
+                known[near] = bool(cat.availability_slots({"id": vid}, near, people, locale))
+            return known[near]
         with ThreadPoolExecutor(4) as pool:
-            reason, _ = optional(lambda: unlisted_reason(
-                args.date, lambda near: known[near] if near in known else bool(cat.availability_slots({"id": vid}, near, people, locale)),
-                today=today_in_japan(), each=pool.map), None)
-    not_open = reason == "not_open_yet"
+            listed, read = optional(lambda: unlisted_reason(args.date, has_seats, today=today, each=pool.map), None)
+        if listed == "not_open_yet":
+            available, status, reason = None, listed, None
+        elif listed is None:
+            if read and not any(known.values()):
+                reason = "no_seats_around"
+            if may_not_be_on_sale(args.date, today):
+                available, status = None, "not_checked"
     return {
         "provider": "ikyu",
         "id": vid,
@@ -1753,9 +1784,9 @@ def booking_check(args, *, catalog: IkyuCatalog | None = None) -> dict:
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": None if not_open else False if unsold else bool(matched) if wanted else None,
-        **({"availability_status": "not_open_yet"} if not_open else {}),
-        **({"reason": "plan_not_sold"} if unsold and not not_open else {}),
+        "slot_available": available,
+        **({"availability_status": status} if status else {}),
+        **({"reason": reason} if reason else {}),
         **({"large_party": feedback} if feedback else {}),
         **({"nearby_dates": nearby} if nearby else {}),
         **({"course_required": True} if slots and not plan_id and plans["courses"] and not plans["seat_only_plans"]
