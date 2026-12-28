@@ -16,6 +16,9 @@ ROW = dict(listing="demo", name="Example", address="", cuisine="Soup", rating=4.
            url="https://resy.com/cities/new-york-ny/venues/demo", photo_url=None)
 
 
+LINK = dict(ROW, rating=None, reviews=None)
+
+
 class PublicPool(TestCase):
     def setUp(self):
         self.query = SearchQuery(area="New York", market="US")
@@ -73,10 +76,32 @@ class PublicPool(TestCase):
             self.assertEqual(others.new_places([]), [])
 
     def test_supplement_keeps_live_discovery_and_separate_coverage(self):
-        others = self.run_pool([ROW], mode="supplement")
+        others = self.run_pool([LINK], mode="supplement")
         self.catalog.listing.assert_called_once()
         slot = others.freeze()["slots"]["resy"]
         self.assertEqual(slot["state"], "empty")
         self.assertEqual(slot["directory"]["added"], 1)
         self.assertEqual(others.new_places([])[0]["name"], "Example")
         self.assertEqual(others.new_places([ROW]), [])
+
+    def test_unrelated_bad_supplements_do_not_hide_good_links(self):
+        cards = [None, {"url": "bad"}, dict(LINK, people=3), dict(LINK, url="https://bad.invalid/"),
+                 dict(ROW, url=ROW["url"]+"-rated"), LINK, LINK]
+        sources = self.run_pool(cards, mode="supplement")
+        self.assertEqual(sources.freeze()["slots"]["resy"]["directory"]["total"], 1)
+        with patch("tabetai.application.integration.combined.same_place") as match:
+            rows = sources.new_places([dict(name="Example", url="other", geo={"lat": 0, "lng": 0})])
+            match.assert_not_called()
+        self.assertEqual([row["url"] for row in rows], [LINK["url"]])
+        self.assertEqual(sources.new_places([], skip=[LINK["url"]]), [])
+        self.assertNotIn("directory", self.run_pool([ROW], mode="supplement").freeze()["slots"]["resy"])
+
+    def test_location_or_street_and_phone_still_deduplicate(self):
+        sources = self.run_pool([LINK], mode="supplement")
+        sources.freeze()
+        for evidence in (dict(geo={"lat": 40.71, "lng": -74.0}),
+                         dict(address="東京都中央区銀座1-2-3", telephone="03-1234-5678")):
+            sources._choice_rows[0].update(evidence)
+            other = dict(sources._choice_rows[0], url="other", provider="other")
+            self.assertEqual(sources.new_places([other]), [])
+            sources._choice_rows[0].pop("geo", None)

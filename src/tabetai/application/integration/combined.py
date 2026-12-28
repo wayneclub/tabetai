@@ -14,7 +14,7 @@ from copy import deepcopy
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.values import restaurant_photos, utc_now_iso
-from tabetai.domain.venue import identity_conflict, same_place
+from tabetai.domain.venue import can_prove_same_place, identity_conflict, same_place
 
 ROW_READS = {
     "enrich_shortlist",
@@ -388,6 +388,7 @@ class OtherSources:
         seen.update(r.get("url") for r in listed)
         # A verified Maps place ID on an inline row refers to the same branch.
         map_ids = {r["id"] for r in listed if r.get("provider") == "google_maps" and r.get("id")}
+        comparable = [r for r in (*self._shown, *listed) if can_prove_same_place(r)]
         new = []
         for row in self._listed() if self._choice_rows is None else self._choice_rows:
             # A possible duplicate remains independent until the identity check succeeds.
@@ -395,8 +396,11 @@ class OtherSources:
                 row.get("area_genre")
                 and row["url"] not in seen
                 and not (row.get("provider") == "inline" and row.get("google_place_id") in map_ids)
-                and not any(same_place(row, known) is True for known in [*self._shown, *listed, *new])
             ):
+                if can_prove_same_place(row):
+                    if any(same_place(row, known) is True for known in comparable):
+                        continue
+                    comparable.append(row)
                 seen.add(row["url"])
                 # Preserve raw seller values separately from the primary rating scale.
                 new.append(

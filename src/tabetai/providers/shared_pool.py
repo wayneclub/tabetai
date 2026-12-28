@@ -32,6 +32,8 @@ def _rows(source, query, catalog):
     if not isinstance(source["rows"], list) or not 1 <= len(source["rows"]) <= query.limit:
         raise ValueError("incomplete list")
     for card in source["rows"]:
+        if not isinstance(card, dict):
+            raise ValueError("invalid row")
         if set(card) != _FIELDS or not all(isinstance(card[k], str) and card[k].strip()
                                           for k in ("listing", "name", "cuisine", "url")):
             raise ValueError("invalid projection")
@@ -51,6 +53,24 @@ def _rows(source, query, catalog):
         rows[link] = dict(row, provider=name, market=query.market, id=ident,
                           area_genre=f"{query.area} / {card['cuisine']}")
     return list(rows.values())
+
+
+def _supplements(source, query, catalog):
+    """Each directory entry is independent. Full replacement lists remain atomic."""
+    cards = source["rows"]
+    if not isinstance(cards, list) or len(cards) > query.limit:
+        raise ValueError("invalid directory size")
+    valid = {}
+    for card in cards:
+        try:
+            if (not isinstance(card, dict) or card["address"] != ""
+                    or any(card[key] is not None for key in ("rating", "reviews", "photo_url"))):
+                continue
+            row, = _rows({"provider": source["provider"], "rows": [card]}, query, catalog)
+            valid.setdefault(row["id"], row)
+        except (TypeError, ValueError, KeyError, AttributeError):
+            continue
+    return list(valid.values())
 
 
 def start(query, catalogs):
@@ -86,6 +106,8 @@ def start(query, catalogs):
                 return
             seen = set()
             for source in data["sources"]:
+                if not isinstance(source, dict) or not isinstance(source.get("provider"), str):
+                    continue
                 name = source["provider"]
                 if name not in names:
                     continue
@@ -101,7 +123,10 @@ def start(query, catalogs):
                         if mode not in ("full", "supplement"):
                             continue
                         target = extras if mode == "supplement" else hits
-                        target[name] = (_rows(source, query, catalogs[name]), source["generation"], source["until"])
+                        parse = _supplements if mode == "supplement" else _rows
+                        rows = parse(source, query, catalogs[name])
+                        if rows:
+                            target[name] = (rows, source["generation"], source["until"])
                 except (TypeError, ValueError, KeyError, AttributeError):
                     continue
         except Exception:

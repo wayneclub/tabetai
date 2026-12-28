@@ -66,6 +66,33 @@ def summarize(data):
                 distinct=len({(r.get("provider"),r.get("url")) for r in rows}))
 
 
+def failure_summary(result, exit_code, providers):
+    """Keep only known categories. Error messages may contain private URLs."""
+    status = result.get("status")
+    if type(status) is not int or not 400 <= status <= 599:
+        status = None
+    message = (str(result.get("reason", "")) + " " + str(result.get("error", ""))).casefold()
+    category = "failed"
+    if status in (401, 403, 429):
+        category = "refused"
+    elif status:
+        category = "http"
+    else:
+        for label, tokens in (
+            ("timeout", ("timed out", "timeout")),
+            ("transport", ("connection", "ssl", "dns", "urlopen", "network")),
+            ("empty", ("no results", "no restaurants", "no matches", "no candidates")),
+            ("decode", ("invalid json", "expecting value", "decode")),
+            ("validation", ("invalid", "required", "unsupported")),
+        ):
+            if any(token in message for token in tokens):
+                category = label
+                break
+    provider = result.get("provider")
+    return dict(error=category, status=status, exit=exit_code,
+                provider=provider if provider in providers else None)
+
+
 def measure(city, genre=None, photos=None, paired=False, pool=False):
     market, area = CASES[city]
     providers = route(market, "discover").direct
@@ -101,7 +128,7 @@ def measure(city, genre=None, photos=None, paired=False, pool=False):
         except ValueError:
             return dict(base,error="invalid_output",exit=proc.returncode)
         if proc.returncode or "error" in result:
-            return dict(base,error=result.get("reason","failed"),status=result.get("status"))
+            return dict(base, **failure_summary(result, proc.returncode, providers))
         if paired:
             for line in proc.stderr.splitlines():
                 if line.startswith('{"shipped":'):

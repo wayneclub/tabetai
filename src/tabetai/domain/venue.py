@@ -301,6 +301,12 @@ def phone_would_prove(a, b):
     return any(_names(x, y) == "equal" for x in _own_names(a) for y in _own_names(b))
 
 
+def can_prove_same_place(row):
+    """A necessary condition for same_place to return True, never a match by itself."""
+    # Without coordinates, the only positive path needs both street and phone.
+    return bool(row.get("geo") or (row.get("address") and row.get("telephone")))
+
+
 def same_place(a, b):
     """True when proven, False for conflicts, None when only possible."""
     if identity_conflict(a, b):
