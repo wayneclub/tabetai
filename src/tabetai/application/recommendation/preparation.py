@@ -128,13 +128,10 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             or background.submit(others.matches, r, info, args.locale, courses=later)
             for r, info, *_ in emitted
         }
-    # The combined flow began the review counts while the host chose. Starting them now would be too late for the card.
-    counts_can_arrive = bool(assist and not combined and not checked)
     if run.google:
         for r, info, *_ in emitted:
             run.google.start(r, info)
-            if counts_can_arrive:
-                run.google.start_union(r["url"])
+            run.google.start_union(r["url"])  # may arrive while the host writes about a place chosen from further down
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
         emitted = list(ex.map(_finish_menus, emitted))
