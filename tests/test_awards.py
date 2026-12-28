@@ -4,7 +4,7 @@ from argparse import Namespace
 from unittest import TestCase
 
 from tabetai.application.integration.records import card_data
-from tabetai.domain.awards import held, labels, latest
+from tabetai.domain.awards import champion, held, joined, labels, latest
 from tabetai.domain.discovery_rank import UNRATED, reputation
 from tabetai.domain.ranking import _score_parts
 from tabetai.providers.adapters import tabelog, tablecheck
@@ -86,6 +86,25 @@ class AwardScoreTest(TestCase):
                  points(of("bronze")), points(of("silver")), points(of("gold"))]
         self.assertEqual(steps, sorted(set(steps)))
         self.assertEqual(steps[1], 0.5)
+
+    def test_praise_and_chance_words_are_not_a_title(self):
+        for text in ("日本料理の一つ", "日本酒を一杯", "全国から一流の食材", "世界一美味しい", "日本一の寿司", "日本全国の銘酒、一品料理",
+                     "金賞受賞の日本酒", "the world's best cocktail", "大会の打ち上げで利用"):
+            self.assertIsNone(champion(text), text)
+        for text, scope in (("世界大会で優勝したバーテンダー", "world"), ("世界冠軍調酒師", "world"), ("World Champion 2019", "world"),
+                            ("全国バーテンダー技能競技大会 総合優勝", "national"), ("全國調酒師冠軍", "national"),
+                            ("カクテルコンテストで優勝", "competition"), ("からあげグランプリ金賞", "competition")):
+            self.assertEqual((champion(text) or {}).get("name"), scope, text)
+
+    def test_one_title_from_two_platforms_is_kept_once(self):
+        title = champion("世界大会で優勝")
+        self.assertEqual(joined([title], [title]), [title])
+
+    def test_the_pill_names_the_medal_and_the_stars(self):
+        from tabetai.presentation.muse.compare import _honour_pill
+        found = latest([("tabelog_award", "gold", 2026), ("michelin", "two_stars", 2026)], 2026)
+        pills = {_honour_pill(Namespace(lang="ja"), h, lambda text, *_: text) for h in found}
+        self.assertEqual(pills, {"Tabelog Gold", "Michelin ★★"})
 
     def test_several_awards_count_once(self):
         gold = latest([("tabelog_award", "gold", 2026)], 2026)

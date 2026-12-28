@@ -35,7 +35,7 @@ def latest(found, year=None):
         level, label = _KNOWN[kind, name]
         kept = newest.get(kind)
         if not kept or (edition, level) > (kept["year"], kept["level"]):
-            newest[kind] = {"kind": kind, "year": edition, "level": level, "label": label.format(year=edition)}
+            newest[kind] = {"kind": kind, "name": name, "year": edition, "level": level, "label": label.format(year=edition)}
     return _ordered(newest.values())
 
 
@@ -55,7 +55,7 @@ def joined(*groups):
     newest = {}
     for honour in (h for group in said for h in group):
         kept = newest.get(honour["kind"])
-        if not kept or honour["year"] > kept["year"]:
+        if not kept or (honour["year"] or 0) > (kept["year"] or 0):
             newest[honour["kind"]] = honour
     return _ordered(newest.values()) if said else None
 
@@ -81,19 +81,17 @@ def implied_quality(honours):
 # mention of winning.
 import re as _re
 
-_CHAMPION = (
-    ("世界冠軍", _re.compile(
-        r"世界(大賽|大会|比賽|競賽|コンテスト|チャンピオン|冠軍|冠军|優勝|一|第一)|世界[^。]{0,14}(大賽|大会|コンテスト)[^。]{0,14}(奪冠|冠軍|優勝)"
-        r"|world champion|world'?s best (cocktail|bartender|chef)", _re.I)),
-    ("全國冠軍", _re.compile(
-        r"(全國|全国|日本)(調酒師|バーテンダー|大賽|大会|比賽|競賽|コンテスト)?[^。]{0,16}(總冠軍|冠軍|冠军|優勝|一|第一|奪冠)"
-        r"|national champion", _re.I)),
-    ("大賽冠軍", _re.compile(
-        r"(総合優勝|總冠軍|グランプリ|最優秀賞|金賞|championship winner|grand prix)"
-        r"|(大賽冠軍|比賽冠軍|奪冠)[^。]{0,16}(調酒|カクテル|料理|シェフ|バーテンダー|cocktail|chef|bartender)"
-        r"|(調酒|カクテル|バーテンダー|シェフ|料理)[^。]{0,24}(総合優勝|總冠軍|冠軍|冠军|優勝|グランプリ|最優秀|奪冠)",
-        _re.I)),
-)
+# Praise is not a title: "世界一美味しい", or "日本" some words before "一つ". So a title needs the
+# contest beside the win, or a word that only a winner carries. A gold medal alone is often the sake's.
+_CONTEST = r"(?:大賽|大赛|大会|大會|比賽|比赛|競賽|竞赛|コンテスト|コンクール|コンペティション|選手権|カップ|グランプリ|competition|championships?|contest)"
+_WIN = r"(?:優勝|优胜|冠軍|冠军|奪冠|夺冠|チャンピオン|グランプリ|最優秀|金賞|金獎|winner|won)"
+_CRAFT = r"(?:調酒|调酒|カクテル|バーテンダー|シェフ|料理人|cocktail|bartender|chef)"
+_TITLE = r"(?:總冠軍|总冠军|冠軍|冠军|チャンピオン|王者)"
+_CHAMPION = tuple((label, _re.compile(pattern, _re.I)) for label, pattern in (
+    ("世界冠軍", rf"世界[^。]{{0,14}}{_CONTEST}[^。]{{0,14}}{_WIN}|世界{_CRAFT}?師?{_TITLE}|world champion"),
+    ("全國冠軍", rf"(?:全國|全国|日本)[^。]{{0,14}}{_CONTEST}[^。]{{0,14}}{_WIN}|(?:全國|全国|日本){_CRAFT}?師?{_TITLE}|national champion"),
+    ("大賽冠軍", rf"総合優勝|總冠軍|championship winner|{_CONTEST}[^。]{{0,8}}{_WIN}|{_CRAFT}[^。]{{0,16}}(?:優勝|冠軍|冠军|奪冠|グランプリ)"),
+))
 
 
 def champion(text):
