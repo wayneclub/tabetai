@@ -58,6 +58,14 @@ class TripadvisorHelpersTest(unittest.TestCase):
         self.assertEqual(tripadvisor.cuisine_query("초밥"), "sushi")
         self.assertEqual(tripadvisor.cuisine_query("和食"), "japanese")
         self.assertEqual(tripadvisor.search_queries("壽司"), ["sushi", "壽司"])
+        self.assertTrue(adapter._matches_meal({"meals": ["午餐"], "meal_ids": [10598]}, "lunch"))
+        self.assertFalse(adapter._matches_meal({"meals": ["晚餐"], "meal_ids": [10599]}, "lunch"))
+        self.assertTrue(adapter._accepts_card({"features": ["接受使用信用卡"], "feature_ids": [11780]}))
+        ranked = adapter._sort_rows(
+            [{"name": "Low", "rating": 4.1, "reviews": 9}, {"name": "High", "rating": 4.8, "reviews": 3}],
+            "rating",
+        )
+        self.assertEqual([row["name"] for row in ranked], ["High", "Low"])
         self.assertEqual(
             tripadvisor.photo_url("https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w={width}&h={height}"),
             "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=640&h=640",
@@ -209,6 +217,11 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(evidence["name"], "Sample Sushi")
         self.assertEqual(evidence["telephone"], "+81 3-0000-0000")
 
+    def test_keyword_lunch_matches_a_localized_meal_tag(self):
+        rows = self.catalog.search(SearchQuery(area="銀座", keyword="壽司", locale="tw", meal="lunch"))
+        self.assertEqual(rows[0]["name"], "Sample Sushi")
+        self.assertEqual(rows[0]["meal_ids"], [10598, 10599])
+
     def test_area_list_honors_a_lunch_filter(self):
         calls = []
         opener = _fake_opener({
@@ -220,6 +233,16 @@ class TripadvisorAdapterTest(unittest.TestCase):
         )
         selections = json.loads(calls[-1][0].data.decode("utf-8"))[0]["variables"]["additionalSelections"]
         self.assertIn({"facet": "MEAL_TYPES", "selections": ["10598"]}, selections)
+
+    def test_sort_rating_reorders_every_fetched_row(self):
+        rows = self.catalog.search(SearchQuery(area="Sample City", locale="tw", limit=1, sort="rating"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Sample Sushi")
+
+    def test_card_accepted_reads_the_overview_feature(self):
+        rows = self.catalog.search(SearchQuery(area="Sample City", locale="tw", card_accepted=True))
+        self.assertEqual(rows[0]["name"], "Sample Sushi")
+        self.assertTrue(rows[0]["card_accepted"])
 
     def test_gallery_collects_cdn_photos(self):
         gallery = self.catalog.gallery({"url": SAMPLE_URL}, "tw")

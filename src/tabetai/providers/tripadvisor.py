@@ -236,11 +236,15 @@ def visitor_token() -> str:
         return _VISITOR
 
 
+_GEO_CACHE: dict[tuple[str, str], tuple[int, str | None]] = {}
+
+
 def reset_session() -> None:
     """Drop the process visitor id. Tests use this between cases."""
     global _VISITOR
     with _LOCK:
         _VISITOR = None
+        _GEO_CACHE.clear()
 
 
 def _decode(raw: bytes, encoding: str | None) -> bytes:
@@ -351,9 +355,13 @@ def resolve_geo(area: str, locale: str = "tw", *, opener=None) -> tuple[int, str
         if match:
             cuisine = match.group(1)
         return int(found), cuisine
+    cache_key = (area.strip(), (locale or "").strip().lower())
+    if opener is None and cache_key in _GEO_CACHE:
+        return _GEO_CACHE[cache_key]
     spoken = locale_code(locale)
     names = []
-    for query in (area.strip(), area_query(area)):
+    # English aliases resolve on the first refer; the typed local name often does not.
+    for query in (area_query(area), area.strip()):
         if query and query not in names:
             names.append(query)
     seen: set[tuple[str, str]] = set()
@@ -365,28 +373,38 @@ def resolve_geo(area: str, locale: str = "tw", *, opener=None) -> tuple[int, str
             seen.add(key)
             found, cuisine = _refer(query, lang, opener=opener)
             if found:
-                return found, cuisine
+                return _store_geo(cache_key, opener, (found, cuisine))
     for query in names:
         for lang in (locale, "en"):
             found = geo_from_search(query, lang, opener=opener)
             if found:
-                return found, None
+                return _store_geo(cache_key, opener, (found, None))
     for query in names:
         found = geo_from_eateries(query, locale, opener=opener)
         if found:
-            return found, None
+            return _store_geo(cache_key, opener, (found, None))
     point = _AREA_POINTS.get(area.strip())
     if point:
         nearby = geo_from_point(point[0], point[1], opener=opener)
         if nearby:
-            return nearby, None
+            return _store_geo(cache_key, opener, (nearby, None))
     from tabetai.providers.geography.places import area_point
     found = area_point(area)
     if found:
         nearby = geo_from_point(found["lat"], found["lng"], opener=opener)
         if nearby:
-            return nearby, None
+            return _store_geo(cache_key, opener, (nearby, None))
     raise ValueError(f"Tripadvisor does not know the area {area!r}.")
+
+
+def _store_geo(
+    key: tuple[str, str],
+    opener,
+    value: tuple[int, str | None],
+) -> tuple[int, str | None]:
+    if opener is None:
+        _GEO_CACHE[key] = value
+    return value
 
 
 def geo_from_search(query: str, locale: str = "tw", *, opener=None) -> int | None:

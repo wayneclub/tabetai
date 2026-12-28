@@ -52,9 +52,16 @@ inside Seoul.
 
 Detail reads content, facts, ratings and the first review page in one GraphQL
 POST. Hours become a weekly line. Area lists accept `--meal lunch` and
-`--meal dinner` through the meal facet. `--sort rating` and `--sort reviews`
-reorder the rows already read. `search --name` matches the English listing
-when the overview name is translated.
+`--meal dinner` through the meal facet. Keyword search matches the same meal
+ids after overview tags, including localized labels such as `午餐`.
+`--card-accepted` reads the credit-card feature id. `--sort rating` and
+`--sort reviews` read three list pages, reorder every fetched row, then
+keep the asked limit.
+`search --name` matches the English listing when the overview name is
+translated. Place lookup tries the English alias before the typed local
+name, because Tripadvisor's refer query answers English geo names first.
+`--locale tw` overview names follow `tripadvisor.com.tw`, which can return
+Simplified Chinese for some Japanese restaurants.
 
 ## Commands
 

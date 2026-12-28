@@ -322,8 +322,12 @@ def _overview_facts(payload: dict[str, Any], locale: str) -> dict[str, Any]:
     categories = [tag.get("tagValue") for tag in tags if isinstance(tag, dict) and tag.get("tagValue")]
     price_tags = ((tag_texts.get("priceRange") or {}).get("tags") or [])
     price = price_tags[0].get("tagValue") if price_tags and isinstance(price_tags[0], dict) else None
-    meals = [tag.get("tagValue") for tag in ((tag_texts.get("meals") or {}).get("tags") or []) if isinstance(tag, dict)]
-    features = [tag.get("tagValue") for tag in ((tag_texts.get("features") or {}).get("tags") or []) if isinstance(tag, dict)]
+    meal_tags = [tag for tag in ((tag_texts.get("meals") or {}).get("tags") or []) if isinstance(tag, dict)]
+    feature_tags = [tag for tag in ((tag_texts.get("features") or {}).get("tags") or []) if isinstance(tag, dict)]
+    meals = [tag.get("tagValue") for tag in meal_tags if tag.get("tagValue")]
+    features = [tag.get("tagValue") for tag in feature_tags if tag.get("tagValue")]
+    meal_ids = [tag.get("tagId") for tag in meal_tags if isinstance(tag.get("tagId"), int)]
+    feature_ids = [tag.get("tagId") for tag in feature_tags if isinstance(tag.get("tagId"), int)]
     rating = ((payload.get("rating") or {}).get("primaryRating"))
     reviews = ((payload.get("rating") or {}).get("reviewCount"))
     name = payload.get("name")
@@ -341,6 +345,8 @@ def _overview_facts(payload: dict[str, Any], locale: str) -> dict[str, Any]:
         "neighborhood": location.get("neighborhood") if isinstance(location.get("neighborhood"), str) else None,
         "meals": [meal for meal in meals if isinstance(meal, str) and meal],
         "features": [feature for feature in features if isinstance(feature, str) and feature],
+        "meal_ids": meal_ids,
+        "feature_ids": feature_ids,
     }
 
 
@@ -371,9 +377,14 @@ def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
         row["reviews"] = facts["reviews"]
     if facts.get("meals"):
         row["meals"] = facts["meals"]
+    if facts.get("meal_ids"):
+        row["meal_ids"] = facts["meal_ids"]
     if facts.get("features"):
         row["features"] = facts["features"]
-        row["card_accepted"] = any("credit card" in feature.lower() or "信用卡" in feature for feature in facts["features"])
+    if facts.get("feature_ids"):
+        row["feature_ids"] = facts["feature_ids"]
+    if facts.get("features") or facts.get("feature_ids"):
+        row["card_accepted"] = _accepts_card(row)
 
 
 def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, Any]]:
@@ -385,20 +396,43 @@ def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, A
     return rows
 
 
+_MEAL_IDS = {"breakfast": 10597, "lunch": 10598, "dinner": 10599, "brunch": 10606}
+_MEAL_WORDS = {
+    "breakfast": ("breakfast", "早餐", "아침", "อาหารเช้า", "朝食"),
+    "brunch": ("brunch", "早午餐", "브런치", "บรันช์", "ブランチ"),
+    "lunch": ("lunch", "午餐", "점심", "อาหารกลางวัน", "ランチ"),
+    "dinner": ("dinner", "晚餐", "저녁", "อาหารเย็น", "ディナー", "夕食"),
+}
+_CARD_FEATURE_ID = 11780
+_CARD_WORDS = ("credit card", "信用卡", "신용카드", "บัตรเครดิต", "クレジットカード")
+
+
+def _accepts_card(row: dict[str, Any]) -> bool:
+    if _CARD_FEATURE_ID in (row.get("feature_ids") or []):
+        return True
+    features = [str(item).lower() for item in row.get("features") or []]
+    return any(word in feature for feature in features for word in _CARD_WORDS)
+
+
 def _matches_meal(row: dict[str, Any], meal: str | None) -> bool:
     wanted = (meal or "").strip().lower()
     if not wanted:
         return True
+    meal_id = _MEAL_IDS.get(wanted)
+    ids = row.get("meal_ids") or []
+    if meal_id and ids:
+        return meal_id in ids
     meals = [str(item).lower() for item in row.get("meals") or []]
     if not meals:
         return True
-    return any(wanted in item for item in meals)
+    labels = _MEAL_WORDS.get(wanted, (wanted,))
+    return any(label in item for item in meals for label in labels)
 
 
 class TripadvisorCatalog:
     """Read-only ``VenueCatalog`` implementation for Tripadvisor."""
 
-    search_matches_names = True  # overview names can differ from the English listing
+    search_matches_names = True  # listing names stay English; a translated page name is proved by identity()
 
     def __init__(self, *, opener=None):
         self._opener = opener
@@ -418,6 +452,9 @@ class TripadvisorCatalog:
         genre = (query.genre or "").strip()
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
+        sort_key = (query.sort or "").strip().lower()
+        if sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular"):
+            pages = max(pages, 3)
         start = max(0, (int(query.start_page or 1) - 1) * 30)
         rows: list[dict[str, Any]] = []
         if words:
@@ -477,15 +514,22 @@ class TripadvisorCatalog:
                     if len(batch) < 30:
                         break
         kept = [row for row in rows if row.get("name") and row.get("url") and _passes_rating(row, query.min_rating)]
-        window = max(limit * 3, limit) if words and (query.meal or query.card_accepted) else limit
+        sorting = sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular")
+        if (words and query.meal) or query.card_accepted:
+            window = max(limit * 3, limit)
+        elif sorting:
+            window = len(kept)
+        else:
+            window = limit
         kept = kept[:window]
+        need_tags = bool(query.card_accepted or (words and query.meal))
         if (
             any(row.get("telephone") is None or row.get("geo") is None for row in kept)
-            or (words and (query.meal or query.card_accepted))
+            or need_tags
         ):
             _hydrate_rows(
                 kept, geo, query.locale, self._opener, window,
-                need_tags=bool(words and (query.meal or query.card_accepted)),
+                need_tags=need_tags,
             )
         if words and query.meal:
             kept = [row for row in kept if _matches_meal(row, query.meal)]
