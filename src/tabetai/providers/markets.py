@@ -37,6 +37,14 @@ _ROUTES = {
 }
 
 
+# Enable list-only sources independently of booking and named-place routing.
+_PILOTS = frozenset("JP US TW KR GB AU FR HK SG TH".split())
+for _country in _PILOTS:
+    _policy = _ROUTES.setdefault(_country, dict(_WORLD))
+    _extra = ("ifoodie", "tripadvisor") if _country == "TW" else ("tripadvisor",)
+    _policy["discover"] = Route(_policy["discover"].direct + _extra)
+
+
 def route(market, task):
     """Which platforms serve a task in a country: the ones the program asks, and the ones the host asks."""
     policy = _ROUTES.get(market, _WORLD)

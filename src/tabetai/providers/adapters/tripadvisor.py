@@ -8,9 +8,11 @@ so ``--provider tripadvisor`` and Tripadvisor restaurant URLs resolve through
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers import tripadvisor as client
 
 WEB_BASE = "https://www.tripadvisor.com"
@@ -429,7 +431,26 @@ def _matches_meal(row: dict[str, Any], meal: str | None) -> bool:
     return any(label in item for item in meals for label in labels)
 
 
-class TripadvisorCatalog:
+# Match the requested area, not just a parent city. Umeda resolves to
+# Osaka on the provider, so require district evidence on each row below.
+_AREAS = {
+    ("JP", 14129573): "ginza|銀座",
+    ("JP", 298566): "osaka|大阪|umeda|梅田",
+    ("US", 60763): "new york|new york city|nyc|紐約|纽约|ニューヨーク|뉴욕",
+    ("US", 32655): "los angeles|洛杉磯|洛杉矶|ロサンゼルス|로스앤젤레스",
+    ("TW", 293913): "taipei|台北|臺北|台北市|臺北市|타이베이",
+    ("KR", 294197): "seoul|서울|首爾|首尔|ソウル",
+    ("GB", 186338): "london|倫敦|伦敦|ロンドン|런던",
+    ("AU", 255060): "sydney|雪梨|悉尼|シドニー|시드니",
+    ("FR", 187147): "paris|巴黎|パリ|파리",
+    ("HK", 294217): "hong kong|香港|홍콩",
+    ("SG", 294265): "singapore|新加坡|싱가포르",
+    ("TH", 293916): "bangkok|曼谷|방콕",
+}
+_GEOS = {(country, word): geo for (country, geo), words in _AREAS.items() for word in words.split("|")}
+
+
+class TripadvisorCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for Tripadvisor."""
 
     search_matches_names = True  # listing names stay English; a translated page name is proved by identity()
@@ -443,11 +464,25 @@ class TripadvisorCatalog:
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    def listing(self, query: SearchQuery):
+        area = (query.area or "").strip().casefold()
+        geo = _GEOS.get((query.market, area))
+        if not geo:
+            raise ValueError("Unsupported Tripadvisor area")
+        rows = self._search(replace(query, pages=1, sort=None), listing_geo=geo)
+        if area in ("umeda", "梅田"):
+            rows = [r for r in rows if any(t in (r.get("address") or "").casefold() for t in ("umeda", "梅田"))]
+        return self.candidates(rows, query, {"www.tripadvisor.com", "tripadvisor.com"})
+
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
+        return self._search(query)
+
+    def _search(self, query, *, listing_geo=None):
         area = (query.area or "").strip()
         if not area:
             return []
-        geo, cuisine_from_url = client.resolve_geo(area, query.locale, opener=self._opener)
+        geo, cuisine_from_url = ((listing_geo, None) if listing_geo else
+                                 client.resolve_geo(area, query.locale, opener=self._opener))
         words = (query.keyword or " ".join(query.dish) or "").strip()
         genre = (query.genre or "").strip()
         limit = max(1, int(query.limit or 10))
@@ -523,7 +558,7 @@ class TripadvisorCatalog:
             window = limit
         kept = kept[:window]
         need_tags = bool(query.card_accepted or (words and query.meal))
-        if (
+        if not listing_geo and (
             any(row.get("telephone") is None or row.get("geo") is None for row in kept)
             or need_tags
         ):

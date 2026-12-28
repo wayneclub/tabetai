@@ -7,10 +7,12 @@ This adapter exposes iFoodie through Tabetai's ``VenueCatalog`` interface so
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers import ifoodie as client
 
 WEB_BASE = "https://ifoodie.tw"
@@ -149,7 +151,7 @@ def _photo_urls(detail: dict[str, Any], gallery: list[dict[str, Any]], reviews: 
     return photos
 
 
-class IFoodieCatalog:
+class IFoodieCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for iFoodie."""
 
     def __init__(self, *, opener=None):
@@ -160,6 +162,12 @@ class IFoodieCatalog:
 
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
+
+    def listing(self, query: SearchQuery):
+        if query.market != "TW" or not client.resolve_place(query.area or "")[0]:
+            raise ValueError("Unsupported Taiwan area")
+        rows = self.search(replace(query, pages=1, sort=None))
+        return self.candidates(rows, query, {"ifoodie.tw", "www.ifoodie.tw"})
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         area = (query.area or "").strip()
