@@ -357,12 +357,15 @@ class OtherSources:
         """Restaurants that are not in `listed` and were not shown before."""
         seen = set(skip)
         seen.update(r.get("url") for r in listed)
+        # A verified Maps place ID on an inline row refers to the same branch.
+        map_ids = {r["id"] for r in listed if r.get("provider") == "google_maps" and r.get("id")}
         new = []
         for row in self._listed() if self._choice_rows is None else self._choice_rows:
             # A possible duplicate remains independent until the identity check succeeds.
             if (
                 row.get("area_genre")
                 and row["url"] not in seen
+                and not (row.get("provider") == "inline" and row.get("google_place_id") in map_ids)
                 and not any(same_place(row, known) is True for known in [*self._shown, *listed, *new])
             ):
                 seen.add(row["url"])
@@ -398,14 +401,15 @@ class OtherSources:
 
     def also_on(self, row, info, locale):
         """Booking pages of the same restaurant elsewhere. Only proven matches."""
-        return [{"provider": m["provider"], "url": m["url"]} for m in self.matches(row, info, locale)]
+        return [{"provider": m["provider"], "url": m["url"]} for m in self.matches(row, info, locale) if m.get("url")]
 
     def matches(self, row, info, locale, *, courses=False):
         """Collect proof once. Only a subsequent batch may spend a course read."""
         place = identity(row, info)
         matches = []
         for name, rows in self._snapshot():
-            if name == row.get("provider") or not rows or self.report()[name] in ("paused", "refused"):
+            if (name == row.get("provider") or name in self.partners  # a partner finds its own page, with more on it
+                    or not rows or self.report()[name] in ("paused", "refused")):
                 continue
             catalog = self._catalogs[name]
             try:
@@ -431,10 +435,12 @@ class OtherSources:
 
     def _partner_pages(self, row, info, place, locale):
         """The page of this place on each partner, looked up once for a search."""
-        if not self.partners:
+        partners = [name for name in self.partners if name != row.get("provider")]
+        if not partners:
             return []
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
-                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)}}
+                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)},
+                 **({"google_place_id": row["id"]} if row.get("provider") == "google_maps" and row.get("id") else {})}
 
         def ask(name):
             try:
@@ -453,8 +459,8 @@ class OtherSources:
         with lookup:
             known = self._pages.get((key, "found"))
             if known is None:
-                with ThreadPoolExecutor(max_workers=len(self.partners)) as pool:
-                    found = dict(zip(self.partners, pool.map(ask, self.partners)))
+                with ThreadPoolExecutor(max_workers=len(partners)) as pool:
+                    found = dict(zip(partners, pool.map(ask, partners)))
                 known = [{**{k: v for k, v in page.items() if v not in (None, "", [])}, "provider": name, "proven": True}
                          for name, page in found.items() if page]
                 self._pages[key, "found"] = known

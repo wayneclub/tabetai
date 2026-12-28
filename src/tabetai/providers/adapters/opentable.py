@@ -8,6 +8,8 @@ import json
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from urllib.error import HTTPError
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -581,8 +583,10 @@ def _availability_variables(restaurant_ids: list[int], date: str, time: str, peo
 class OpenTableCatalog(VenueCatalog):
     """Read-only OpenTable catalog implementing Tabetai's VenueCatalog contract."""
 
-    def __init__(self, *, opener=None):
-        self._opener = opener
+    lists_times = False  # cross-provider slot checks require a supported channel
+
+    def __init__(self, *, opener=None, places=None):
+        self._opener, self._google = opener, places
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -591,8 +595,10 @@ class OpenTableCatalog(VenueCatalog):
         return booking_link(url, locale)
 
     def search(self, query: SearchQuery) -> list[dict]:
+        if query.market != "JP" and not query.keyword and self._google is not None:
+            return self._rated(query)
         center = _area_center(query.area, query.market)
-        rows = self._listings(query, center)
+        rows = None if self._google is not None else self._listings(query, center)
         if rows is None:
             rows = self._named(query.keyword or query.area or "", center, query.market)
         if query.min_rating:
@@ -712,6 +718,69 @@ class OpenTableCatalog(VenueCatalog):
                 None,
             )
         return payload if ok and _listing_payload(payload) else None
+
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """Use first-party results. An injected Maps reader can separately resolve booking links."""
+        if self._google is None:
+            center = _area_center(query.area, query.market)
+            rows = self._listings(query, center)
+            if rows is None:
+                raise OSError("OpenTable listing unavailable")
+            return [dict(r, neighborhood=r.get("area"), price_band=r.get("price_text"), area_genre=f"{r.get('area') or query.area} / {r.get('cuisine') or ''}")
+                    for r in rows[:query.limit]]
+        wide = replace(query, limit=20, min_rating=None, sort=None)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            found = [row for rows in pool.map(lambda more: self._places().search(wide, more), ("opentable", "reservations"))
+                     for row in rows]
+        rows = {}
+        for place in found:
+            rid = restaurant_id(place.get("opentable_url")) or ""
+            if not _RID_RE.match(rid):  # an address with a name meets a bot check
+                continue
+            url = f"https://{_SITES.get(query.market, _SITES['US'])}/restaurant/profile/{rid}"
+            kept = ("name", "address", "telephone", "geo", "cuisine", "area_genre", "official_url", "time_zone",
+                    "genre_listed", "word_listed")
+            rows.setdefault(rid, {**{key: place[key] for key in kept if key in place}, "provider": "opentable", "id": rid,
+                                  "provider_id": f"opentable:{rid}", "url": url, "booking_url": url,
+                                  "rating": None, "reviews": None})
+        return list(rows.values())
+
+    def _places(self):
+        if self._google is None:
+            from tabetai.providers.adapters.google_maps import create_catalog  # it reads this module's links
+
+            self._google = create_catalog()
+        return self._google
+
+    def _rated(self, query: SearchQuery) -> list[dict]:
+        """The list with each restaurant's own rating. A page that fails leaves its place unrated."""
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            rows = list(pool.map(lambda row: optional(lambda: self._own_page(row, query.locale), row)[0],
+                                 self.listing(query)[:query.limit or 10]))
+        rows = [row for row in rows if not (query.min_rating and row["rating"] and row["rating"] < query.min_rating)]
+        return sorted(rows, key=lambda row: (-(row["rating"] or 0), -(row["reviews"] or 0)))
+
+    def enrich_for_ranking(self, venue: dict, locale: str = "tw") -> dict:
+        """What the restaurant's own page says, with its rating here, its photos and what its guests wrote."""
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            written = pool.submit(optional, lambda: self.reviews(venue["url"], page_size=10, locale=locale), {})
+            shown = pool.submit(self._with_photos, venue, locale)
+            page = self._own_page(venue, locale)
+            info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone"),
+                    "hero_photo_urls": shown.result()["photo_urls"]}
+            texts = (written.result()[0] or {}).get("reviews") or []
+        info["reviews_recent"] = [{"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("dined_at") or "")[:10]}
+                                  for item in texts if item.get("text")][:5]
+        return info
+
+    def enrich_shortlist(self, venue: dict, locale: str = "tw", *, on_photos=None, **_) -> dict:
+        info = self.enrich_for_ranking(venue, locale)
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        return {}
 
     def _named(self, term: str, center: dict, market: str) -> list[dict]:
         """Restaurants that OpenTable suggests for a word near a position."""

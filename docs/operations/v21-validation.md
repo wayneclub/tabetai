@@ -120,3 +120,85 @@ Deadline state uses explicit offsets or JST. Unknown deadlines never imply
 free cancellation. A receipt naming a different record or version must leave
 the workspace file unchanged. Production access, venue accuracy and host
 latency require separate pilots.
+
+## Local R5 and R6 measurements
+
+These checks use synthetic data. No production route, credential, grant, recurring job or deployment is added.
+The existing v1 index is independent. The installed skill continues to use live discovery.
+Use Node 26, Python 3 and Wrangler 4.177.0 available to Node's module resolver.
+
+~~~sh
+WRANGLER_SEND_METRICS=false node infra/pool/check.mjs
+python3 -B tools/benchmark_variation.py
+PYTHONPATH=src:tests TABETAI_VARIATION=bounded python3 -B -m unittest test_mixed_search.FifthProviderTest test_pool_ranking
+~~~
+
+### Pool service
+
+Use a separate D1 database initialized with `infra/pool/schema.sql`. The service is an
+internal binding for a trusted publisher. No public write path exists. Provision only
+reviewed public IDs. An area is a canonical area ID, never an address or raw query.
+The versioned scope includes the boundary, meal, category and policy. Select one approved
+channel per provider, versioning locale-sensitive queries separately. The caller supplies
+independently reviewed manifests and current rights. The service is not a license registry.
+Do not connect real feeds until review, field-level deletion and production controls pass.
+
+Each source holds one published ordered manifest. A lease fences writers. Publish checks
+the complete staged rows, their order, scope, revision and expected generation. A failed
+refresh leaves the old head subject to its original deadlines. Correct a move or split by
+invalidating affected scopes before reviewing replacements. Revocation removes members.
+Restore with a new review and generation. The integrated view is computed at read time
+from one bounded query. Pass its generation vector back on follow-up reads. A 409 means
+restart using local delivered IDs. Never reuse the vector as authorization or upload
+those private IDs. New reads recheck rights. A caller must revalidate before hydration.
+A trusted background runner owns refresh, independent of a Muse request. Trial limits
+are 12 leases globally, three per provider and two per provider/channel. Tune before release.
+One upstream operation may contain multiple HTTP requests. Production quotas and cancellation
+inside external clients still require pilots.
+
+The local Wrangler D1 emulator held 40 source keys (10 markets × 2 providers × 2 channels)
+and produced ten distinct view vectors. The seven-source fixture extended one market
+with five more keys. Two concurrent refresh callers with five hits caused two loads total.
+Eight simultaneous claims returned one lease. The checks cover an equal-count swap,
+reordered positions, incomplete staging, verified empty replacement, permission expiry,
+rejected old writers, rollback by new publication, withdrawal, independent branch support,
+cancellation, retry delay and cursor invalidation. Two sources polled hourly for 12 hours
+required 24, 8 and 4 synthetic loads for 1, 3 and 6 hour schedules respectively.
+
+With 50,000 unrelated rows, 20 warmups and 100 sequential samples, the local warm read
+including JSON serialization measured P50 4.44 ms, P95 6.31 ms, P99 6.79 ms. One query
+read 14 rows and serialized 3,070 bytes including diagnostic fields. At this fixture size
+1,000 identical reads imply 14,000 rows and 3,070,000 bytes before transport overhead.
+Seven lists of 20 yielded 110 branches. The synthetic private filter left 96 of 96
+baseline branches and the same ordered top five. These timings exclude upstream reads,
+hydration, network, model and rendering. Dollar cost and live recall remain unmeasured.
+
+### Ranking and presentation
+
+The independent US OpenTable list uses native listings. A Maps booking link alone does
+not create an independent source. Taiwan inline discovery uses its supported city codes.
+Keep listing and partner outcomes separate. Optional partner fan-out waits for selection.
+The saved summary records the displayed ranks and IDs, plus aggregate card bytes and
+comparison bytes. A missing card does not borrow the next card's image count.
+
+The default is shipped. Set `TABETAI_VARIATION=off` or `bounded` for a final-order trial.
+Admission remains fixed. Applying the experimental policy to pruning too lost an unrated
+candidate before its detail rating could be read. The bounded policy excludes fixed
+dimensions and those missing on more than 20% of rows. It caps the combined penalty at
+six score points and never overrides eligibility tiers. Unset the variable to roll back.
+
+100 seeded slates per scenario, 40 rows per slate. Each cell gives mean distinct known
+styles in the first five followed by mean synthetic utility on the same inputs.
+
+| Scenario | Shipped | Off | Bounded |
+|---|---|---|---|
+| Clustered | 4.10 / 92.92 | 1.00 / 94.29 | 3.71 / 93.41 |
+| Mixed | 4.47 / 93.60 | 3.24 / 94.29 | 4.05 / 94.10 |
+| Fixed style preference | 4.47 / 93.60 | 3.24 / 94.29 | 3.24 / 94.29 |
+| Half missing style | 2.36 / 93.95 | 2.42 / 94.29 | 2.42 / 94.29 |
+
+The bounded trial trades some variety for utility on dense lists. No claim of better
+human relevance follows. Run blinded paired market trials before changing the default.
+Synthetic HTML with five cards and one comparison used 65 bytes without images,
+96,275 bytes with one image per file and 1,801,115 bytes with five. Inputs simulate
+12 KB thumbnails and 45 KB originals. This measures embedding overhead, not mobile usage.

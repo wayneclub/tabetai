@@ -288,6 +288,7 @@ class Reader:
         if getattr(run, "google", None) and url not in self._dropped and self.photos_for(row):
             run.google.start(row, info)
         if (not getattr(run.args, "muse_assist", None) or not getattr(run, "others", None) or url in self._dropped
+                or getattr(run.others, "partners", None)
                 or url in self.links or not self.photos_for(row) or "late" in run.others.report().values()):
             return
         self.links[url] = found = run.background.submit(run.others.matches, row, info, run.args.locale)

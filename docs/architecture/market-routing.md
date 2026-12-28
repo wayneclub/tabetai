@@ -10,7 +10,8 @@ places require clarification before provider calls. A user's language, location 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu and Hot Pepper as additional catalogs. Existing OMAKASE eligibility still applies. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps. A named lookup asks OpenTable too | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| US | Google Maps and OpenTable | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| TW | Google Maps and inline discovery in supported cities. Named lookup uses Maps | None | inline page with matching place ID |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
 In the US, `partners` complete a card: each finds its own page of one place that Google listed (`counterpart`), and the page
@@ -18,7 +19,7 @@ counts only when name and position, phone or street agree (`same_listing`). Open
 menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
 which leads straight to the page. An OpenTable address with a name instead of a number meets a bot check, so that place is
 searched by name. What guests on Google paid and photographed fills
-only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Partners never change the ranking, and a card stands without them. Outside Japan any words can be the cuisine.
+only what no partner has. With a date, `partner_days` asks the partners for seats after the choice. Only independent discovery listings compete in ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it finds some shops by name, so it is not a default.

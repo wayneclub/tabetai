@@ -158,6 +158,7 @@ class Search(TestCase):
                 patch.object(main, "availability_slots", return_value=[]):
             found = recommend(args, catalog=Routed(main, catalogs), others=others, render_card=_render_card,
                               write_compare=_write_compare)
+        self.summary = found
         self.lists = found["discovery"].get("lists_at_choice")
         return found["restaurants"]
 
@@ -181,6 +182,21 @@ class FifthProviderTest(Search):
         found = self.search(self.WEAK, Seller("late", *self.GOOD, gate=gate),
                             scales={"tabelog": (3.4, 4.1), "late": (3.0, 4.8)})
         self.assertEqual((len(found), found[0]["provider"]), (5, "late"))
+
+    def test_rating_floor_keeps_eligible_secondary_listings_and_freezes_ids(self):
+        found = self.search(self.STRONG, Seller("other", *self.GOOD), min_rating=4.2,
+                            scales={"other":(3.0,4.8)})
+        self.assertTrue(found)
+        self.assertTrue(all(r["provider"] == "other" and r["source_rating"] >= 4.2 for r in found))
+        self.assertEqual(self.summary["discovery"]["additional_listings"], 7)
+        self.assertEqual([r["rank"] for r in found], [r["rank"] for r in self.summary["delivered_ids"]])
+
+    def test_availability_only_can_confirm_a_secondary_listing(self):
+        seller = Seller("other", *(dict(r, budget_dinner="JPY 2,000") for r in self.GOOD))
+        seller.availability_slots = lambda row, *a, **kw: ["19:00"]
+        found = self.search(self.STRONG, seller, date="2099-01-05", time="19:00", available_only=True)
+        self.assertTrue(found)
+        self.assertTrue(all(r["provider"] == "other" and "19:00" in r["available_times"] for r in found))
 
     def test_it_gets_no_place_that_it_does_not_earn(self):
         poor = [{"rating": 2.0, "reviews": 900, "budget_lunch": "JPY 90,000", "budget_lunch_low": 90000}] * 8

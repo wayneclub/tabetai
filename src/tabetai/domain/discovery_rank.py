@@ -112,3 +112,42 @@ def diversify(items, row, score, priority, limit):
             cuisines[cuisine] += 1
         result.append(selected)
     return result + remaining
+
+
+def variation(items, row, score, priority, limit, *, fixed=(), mode="bounded", report=None):
+    """Trial alternative to the shipped penalties. Scores are on the existing point scale."""
+    if mode == "shipped":
+        return diversify(items, row, score, priority, limit)
+    if mode not in ("off", "bounded"):
+        raise ValueError("Unknown variation trial")
+    weights = {"chain": 3, "style": 2, "price_band": 1, "neighborhood": 1}
+    def evidence(r):
+        values = {k: r.get(k) for k in weights}
+        values["style"] = values["style"] or r.get("dining_style") or r.get("cuisine")
+        if not values["style"] and (tokens := _genre_tokens(r)):
+            category = cuisine_id(tokens[0])
+            if category in CUISINES:
+                values["style"] = category
+        return {k: unicodedata.normalize("NFKC", v).strip().casefold()
+                for k, v in values.items() if isinstance(v, str) and v.strip()}
+    pool = [(priority(x), score(x), evidence(row(x)), str(row(x).get("branch_id") or ""), tie_key(row(x)), x)
+            for x in items]
+    missing = {k: sum(k not in entry[2] for entry in pool) for k in weights}
+    enabled = [k for k in weights if k not in fixed and missing[k] * 5 <= len(pool)] if mode == "bounded" else []
+    if report is not None:
+        report.update(mode=mode, missing=missing, dimensions=enabled, candidates=len(pool))
+    counts = {k: Counter() for k in enabled}
+    def cost(entry):
+        tier, utility, tags, branch, tie, _ = entry
+        # Unknown evidence must not make a restaurant appear more distinctive.
+        penalty = sum(weights[k] * min(2, counts[k][tags[k]] if k in tags else max(counts[k].values(), default=0))
+                      for k in enabled)
+        return tier, round(min(6, penalty) - utility, 6), branch, tie
+    picked = []
+    while pool and len(picked) < limit:
+        best = pool.pop(min(range(len(pool)), key=lambda i: cost(pool[i])))
+        for k in enabled:
+            if k in best[2]:
+                counts[k][best[2][k]] += 1
+        picked.append(best[-1])
+    return picked + [entry[-1] for entry in pool]

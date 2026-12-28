@@ -236,6 +236,7 @@ def _run_recommend(options):
                 )
             )
             result["media"] = embed_images(result["summary_json"], fetch_image=fetch_image, store=store, photos=photos)
+        result["delivery_metrics"] = result["media"].get("delivery_metrics", result.get("delivery_metrics", {}))
         if not exchange:
             backups = result["more_restaurants"]
             result["options"] = pick_options(options, result["restaurants"], len(backups), labels)
@@ -243,10 +244,13 @@ def _run_recommend(options):
                 result["more_options"] = pick_options(options, backups, provider_names=labels)
             return result, result
         rows = result["restaurants"] + result["more_restaurants"]
-        photos = [item["embedded"] for item in result["media"]["cards"]]
-        complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, result["media"]["cards"]))
+        reports = {item["card_html"]: item for item in result["media"]["cards"]}
+        media = [reports.get(str(Path(r["card_html"]).resolve()), {"failed": 1, "embedded": 0}) for r in rows]
+        photos = [item["embedded"] for item in media]
+        complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, media))
         delivery = {
             "stage": "ready" if complete else "incomplete",
+            "delivery_metrics": result["delivery_metrics"],
             "destination": getattr(options, "destination", None),
             "cards": [r["card_html"] for r in rows],
             "images": photos,

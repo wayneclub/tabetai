@@ -29,11 +29,11 @@ _ROUTES = {
         "after_pick": Route(host=("opentable",)),
         "partners": Route(),
     },
-    # OpenTable listing search now carries ratings, but US discovery still leads with Google Maps.
-    # It refuses programs that ask for seats (403, 2026-12-28), so the host's connector asks for them.
-    "US": {**_WORLD, "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
+    # OpenTable adds places that book there, judged by its own ratings. The host's connector books, after the pick.
+    "US": {**_WORLD, "discover": Route(("google_maps", "opentable")), "name": Route(("google_maps", "opentable")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
+    "TW": {**_WORLD, "discover": Route(("google_maps", "inline")), "partners": Route(("inline",))},
 }
 
 

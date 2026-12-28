@@ -125,6 +125,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
 
     links = {}
     later = bool(chosen and getattr(args, "also_courses", False))
+    partner_deadline = time.monotonic() + PARTNER_S
     if others:  # overlaps the text and photos below
         links = {
             r["url"]: selection.links.get(r["url"])
@@ -189,7 +190,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         idx, (r, info, *_rest) = item
         pages = []
         if others and others.partners and (found := links.get(r["url"])):
-            wait([found], timeout=PARTNER_S)
+            wait([found], timeout=max(0, partner_deadline - time.monotonic()))
             if found.done() and not found.cancelled() and not found.exception():
                 pages = found.result()
         info = completed(info, pages)

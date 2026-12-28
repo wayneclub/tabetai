@@ -289,6 +289,12 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 ),
             }
         )
+    # Preserve the actual display order privately, independent of later pool changes.
+    summary["delivered_ids"] = [
+        {"rank": item["rank"], "provider": item["provider"], "market": getattr(args, "market", None) or "JP",
+         "listing": str(item["place"].get("id") or item["url"])}
+        for item in summary["restaurants"]
+    ]
     summary["translation"] = {
         **_tstats,
         "pending_file": _pending_path,
@@ -303,6 +309,12 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         listed = pool_all + regional_rows + _known_places(emitted)
         summary.update(run.others.preview(listed, getattr(args, "skip_urls", ())))
     summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
+    artifacts = [item.get("card_html") for item in summary["restaurants"]]
+    summary["delivery_metrics"] = {
+        "card_bytes": sum(os.path.getsize(path) for path in artifacts if path and os.path.isfile(path)),
+        "missing_cards": sum(not path or not os.path.isfile(path) for path in artifacts),
+        "unfilled": max(0, args.limit - len(artifacts)),
+    }
     spath = os.path.join(args.out_dir, "recommend-summary.json")
     summary["summary_json"] = spath
     # The comparison is generated when the user asks for it. The pick is needed at once.
@@ -314,6 +326,9 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     summary["compare_deferred"] = not getattr(args, "with_compare", False)
     if summary["restaurants"] and not summary["compare_deferred"]:
         summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
+    comparison = summary.get("compare_html")
+    summary["delivery_metrics"]["comparison_bytes"] = (
+        os.path.getsize(comparison) if comparison and os.path.isfile(comparison) else 0)
     summary["deferred"] = {
         "gallery": not getattr(args, "with_gallery", False),
         "compare": summary["compare_deferred"],

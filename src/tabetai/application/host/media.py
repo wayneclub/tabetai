@@ -107,9 +107,16 @@ def embed_images(summary_path, *, fetch_image, store=None, photos=5):
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     paths = [card_path(root, row["card_html"]) for row in card_rows(summary) if row.get("card_html")]
     compare = summary.get("compare_html", root / "compare-card.html" if not summary.get("stage") else None)
-    if compare and Path(compare).exists():
+    card_files = paths.copy()
+    paths = [p for p in paths if p.is_file()]
+    if compare and Path(compare).is_file():
         paths.append(card_path(root, compare))
     result = inline_files(root, paths, fetch_image=fetch_image, store=store, photos=photos)
+    metrics = summary.setdefault("delivery_metrics", {})
+    metrics.update(card_bytes=sum(p.stat().st_size for p in card_files if p.is_file()),
+                   missing_cards=len(card_rows(summary)) - sum(p.is_file() for p in card_files),
+                   comparison_bytes=Path(compare).stat().st_size if compare and Path(compare).is_file() else 0)
+    result["delivery_metrics"] = metrics
     summary["media"] = result
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return result

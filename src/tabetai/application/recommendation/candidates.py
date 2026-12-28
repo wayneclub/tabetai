@@ -17,7 +17,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
-from tabetai.domain.discovery_rank import diversify, reputation
+from tabetai.domain.discovery_rank import diversify, reputation, variation
 from tabetai.domain.ranking import (
     VIEW_BONUS,
     _genre_class,
@@ -126,6 +126,17 @@ def _availability_7d(r, args, catalog: Catalog, *, probe=True):
             }
         ]
     return preview(catalog, r, query, days=days, probe=probe)
+
+
+def order_candidates(args, *values, report=None):
+    """Hold the admitted slate fixed. Apply only one final ranking penalty."""
+    import os
+    fixed = set()
+    if args.genre or getattr(args, "dish", None) or getattr(args, "keyword", None):
+        fixed.add("style")
+    if args.budget:
+        fixed.add("price_band")
+    return variation(*values, mode=os.environ.get("TABETAI_VARIATION", "shipped"), fixed=fixed, report=report)
 
 
 def discover(run: Run):
@@ -461,8 +472,10 @@ def discover(run: Run):
         # Another cuisine within the budget does not replace the asked one a little over it.
         return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0
 
+    additions = set()
+
     def mix(rows):
-        if not others or chosen or rating_floor is not None or reviews_floor is not None:
+        if not others or chosen:
             return rows
 
         def gathered():
@@ -470,7 +483,9 @@ def discover(run: Run):
             extra = [
                 r
                 for r in others.new_places(pool_all + regional_rows, skipped)
-                if not built_around(r, args)
+                if (rating_floor is None or (r.get("source_rating") or 0) >= rating_floor)
+                and (reviews_floor is None or (r.get("source_reviews") or 0) >= reviews_floor)
+                and not built_around(r, args)
                 and meal_compatible(r, requested_meal)
                 and (combined or not args.genre or cuisine_match(r))
             ]
@@ -521,6 +536,7 @@ def discover(run: Run):
         others.freeze()
         lists_at_choice.update(others.report())
         places, extra, prices = gathered()
+        additions.update(r["url"] for r in extra)
         if not extra:
             return rows
         ctx.update(prices)
@@ -666,7 +682,9 @@ def discover(run: Run):
                     return {}
 
             # Queued before the reads that wait for it, so they cannot take every worker first.
-            days = background.submit(overview) if callable(batch) and len(pending) >= 2 else None
+            # Batch IDs belong only to the primary catalog.
+            days = background.submit(overview) if (callable(batch) and len(pending) >= 2
+                    and all((r.get("provider") or primary_name) == primary_name for r in pending)) else None
 
             def seats(row):
                 if known := days and days.result().get(str(row["id"])):
@@ -683,7 +701,7 @@ def discover(run: Run):
             days = future.result(wait) if future else None
         except NotReady:
             return None
-        if days and days[0]["times"]:
+        if days and days[0]["times"] and days[0].get("date", args.date) == args.date:
             row["available_times"] = days[0]["times"]
         return days
 
@@ -692,11 +710,20 @@ def discover(run: Run):
             raise ValueError("--available-only needs --date and --time, and cannot use host selection")
         # Relax the rating floor only as far as confirmed seats require.
         checked, pool = [], []
+        extra_seats = []
+        if others:
+            extra_seats = [r for r in mix([]) if others.lists_times(r["provider"]) and r.get("id")]
+            for row in extra_seats:
+                row["available_times"] = []  # require a fresh check, never a directory hint
         for threshold, reviews_threshold in ladder:
             level = sorted(
                 (r for r in qualified(pool_all, threshold, reviews_threshold) if r not in checked),
                 key=lambda r: (plan.budget_rank(r), list_rank(r)),
             )[: 30 - len(checked)]
+            if extra_seats and not checked:
+                # Reserve probes for independent listings without relaxing the exact slot.
+                probes = extra_seats[:min(10, plan.target_count)]
+                level = level[:30 - len(probes)] + probes
             read_slots(level)
             for row in level:
                 confirmed_days(row)
@@ -706,6 +733,9 @@ def discover(run: Run):
                 break
         threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
         filtered_no_vacancy = len(checked) - len(pool)
+        if extra_seats:
+            reputation(pool, primary_name, others.scales)
+            pool = diversify(pool, lambda r: r, lambda r: -list_rank(r), tier, plan.target_count)
         pool = pool[: plan.target_count]
     elif not combined:
         read_slots(pool[: plan.candidate_count] + probes)
@@ -805,9 +835,14 @@ def discover(run: Run):
         if shortlist
         else "enriched_candidate_rank",
     }
+    if others and not chosen and not lists_at_choice:
+        others.freeze()
+        lists_at_choice.update(others.report())
+    if others and not chosen:
+        summary["discovery"]["additional_listings"] = len(additions)
+        summary["discovery"]["coverage"] = others.freeze()
     if lists_at_choice:
         summary["discovery"]["lists_at_choice"] = lists_at_choice
-        summary["discovery"]["coverage"] = others.freeze()
     if callable(getattr(catalog, "discovery_filters", None)):
         summary["discovery"]["upstream_filters"] = catalog.discovery_filters(discovery_query)
 

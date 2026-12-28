@@ -93,7 +93,7 @@ class Model(unittest.TestCase):
             self.assertNotIn("unsafe", [r[0] for r in top])
 
     def test_current_roles(self):
-        self.assertEqual(route("US","discover").direct, ("google_maps",))
+        self.assertEqual(route("US","discover").direct, ("google_maps","opentable"))
         self.assertEqual(set(route("US","partners").direct), {"opentable","yelp","resy"})
         self.assertEqual(len(route("JP","discover").direct),5)
 

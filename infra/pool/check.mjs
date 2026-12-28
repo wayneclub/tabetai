@@ -1,0 +1,166 @@
+// Local Wrangler emulator only. No production config or persistent state.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {createRequire} from "node:module";
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {Pool,scope,refresh} from "./service.mjs";
+
+const {getPlatformProxy}=createRequire(import.meta.url)("wrangler");
+const dir=mkdtempSync(join(tmpdir(),"local-pool-"));
+const configPath=join(dir,"wrangler.jsonc");
+writeFileSync(configPath, JSON.stringify({name:"offline-pool",compatibility_date:"2026-01-01",
+  d1_databases:[{binding:"DB",database_name:"offline",database_id:"00000000-0000-0000-0000-000000000000"}]}));
+const local=await getPlatformProxy({configPath,persist:false});
+try {
+  const db=local.env.DB;
+  const schema=readFileSync(new URL("schema.sql",import.meta.url),"utf8");
+  for (const statement of schema.trim().split(/;\n\n/)) await db.prepare(statement).run();
+  let now=1000;
+  const pool=new Pool(db,()=>now);
+  const markets="JP US TW KR GB AU FR HK SG TH".split(" ");
+  const queries=markets.map(market=>({market,area:"city",category:"food",meal:"dinner",policy:1,boundary:2}));
+  const slots="ABCDEFG".split("").map(provider=>({provider,channel:"x",version:1}));
+  const q=queries[0];
+  const seed=(q,s)=>db.prepare(`INSERT INTO pool_source
+    (scope,provider,channel,query_version,revision,enabled,discovery,retention,membership,display,mixing,stale,negative,expires)
+    VALUES(?,?,?,1,1,1,1,1,1,1,1,1,1,99999)`).bind(scope(q),s.provider,s.channel);
+  await db.batch(queries.flatMap(query=>slots.slice(0,2).flatMap(s=>[seed(query,s),seed(query,{...s,channel:"y"})])));
+  assert.equal((await db.prepare("SELECT count(*) n FROM pool_source").first()).n,40);
+  const views=await Promise.all(queries.map(query=>pool.read(query,slots.slice(0,2))));
+  assert.equal(new Set(views.map(v=>v.generation)).size,10);
+  for (const field of ["date","people","account","latitude","allergies","taste","raw_query"])
+    assert.throws(()=>scope({...q,[field]:"private"}));
+  await db.batch(slots.slice(2).map(s=>seed(q,s)));
+  const rows=s=>Array.from({length:20},(_,i)=>({listing:s.provider+i,branch:i<5?"shared"+i:s.provider+i,position:i+1}));
+  function publish(l,list,ttl=60,stage=list,complete=true) {
+    const {args,revision,generation}=l;
+    return pool.publish(l,{args,revision,generation,rows:list,empty:list.length===0},{rows:stage,complete},ttl,300);
+  }
+  const [a,b,c]=slots;
+  const read=()=>pool.read(q,slots);
+  assert.equal((await read()).jobs.length,7);
+  for(const s of slots.slice(0,5)) assert(await publish(await pool.claim(q,s),rows(s)));
+  const partial=await read();
+  assert.deepEqual(partial.jobs,slots.slice(5));
+  let loads=0;
+  const adapters={
+    load:async s=>{ loads++; return {rows:rows(s),complete:true}; },
+    review:async ({args,revision,generation})=>({ttl:60,lifetime:300,
+      manifest:{args,revision,generation,rows:rows({provider:args[1]}),empty:false}})
+  };
+  const runs=await Promise.all([refresh(pool,q,slots,adapters),refresh(pool,q,slots,adapters)]);
+  assert.equal(loads,2);
+  assert.equal(runs.flatMap(Object.values).filter(v=>v==="published").length,2);
+  const warm=await read();
+  assert.equal(warm.branches.length,110);
+  assert.deepEqual(new Set(warm.branches.map(([id])=>id)),new Set(slots.flatMap(rows).map(m=>m.branch)));
+  assert.deepEqual(new Set(warm.branches.flatMap(([,sources])=>sources.map(([,id])=>id))),
+    new Set(slots.flatMap(rows).map(m=>m.listing)));
+  assert.equal(warm.jobs.length,0);
+  const live=new Map();
+  for (const s of slots) for (const m of rows(s)) {
+    if (!live.has(m.branch)) live.set(m.branch,[]);
+    live.get(m.branch).push([s.provider,m.listing]);
+  }
+  execFileSync("python3",["-B",fileURLToPath(new URL("../../tools/benchmark_variation.py",import.meta.url)),"--replay"],
+    {input:JSON.stringify({live:[...live],warm:warm.branches}),stdio:["pipe","inherit","inherit"]});
+  assert.equal((await pool.read(q,slots,partial.generation)).status,409);
+  await db.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<50000)
+    INSERT INTO pool_source(scope,provider,channel,query_version,revision,expires)
+    SELECT 'other'||i,'A','x',1,1,1 FROM n`).run();
+  // Compare the same indexed read with no active source generations.
+  const misses=[];
+  for(let i=0;i<120;i++){
+    const start=performance.now(), miss=await pool.read({...q,policy:2},slots);
+    JSON.stringify(miss);
+    if(i>=20) misses.push(performance.now()-start);
+    assert.equal(miss.branches.length,0);
+  }
+  misses.sort((a,b)=>a-b);
+  console.log({deniedN:100,p50:misses[49],p95:misses[94]});
+  const elapsed=[];
+  for(let i=0;i<120;i++){
+    const start=performance.now(), data=await read();
+    const bytes=Buffer.byteLength(JSON.stringify(data));
+    if(i>=20) elapsed.push(performance.now()-start);
+    assert.equal(data.branches.length,110);
+    if(i===119) console.log({bytes,rowsRead:data.rowsRead});
+  }
+  elapsed.sort((a,b)=>a-b);
+  console.log({warmN:100,p50:elapsed[49],p95:elapsed[94],p99:elapsed[98]});
+  now+=60;
+  assert.equal((await read()).states.A,"stale");
+  const claims=await Promise.all(Array.from({length:8},()=>pool.claim(q,a)));
+  assert.equal(claims.filter(Boolean).length,1);
+  const old=claims.find(Boolean);
+  await assert.rejects(publish(old,rows(a),60,rows(b)));
+  await assert.rejects(publish(old,rows(a),60,rows(a),false));
+  await assert.rejects(publish(old,rows(a),60,rows(a).reverse()));
+  await assert.rejects(publish(old,rows(a),60,rows(a).map(m=>({...m,people:2}))));
+  assert.equal((await read()).branches.length,110);
+  now+=31;
+  const next=await pool.claim(q,a);
+  assert.equal(await publish(old,rows(a)),false);
+  assert(await publish(next,[]));
+  assert.equal((await read()).states.A,"empty");
+  const blocked=await pool.claim(q,b);
+  await pool.withdraw(q,b);
+  assert.equal(await publish(blocked,rows(b)),false);
+  const after=await read();
+  assert.equal(after.states.B,"denied");
+  assert.equal(after.branches.find(([k])=>k==="shared0")[1].length,5);
+  assert.equal((await pool.read(q,slots,warm.generation)).status,409);
+  await pool.failed(await pool.claim(q,c),120);
+  assert(!(await read()).jobs.some(s=>s.provider==="C"));
+  now+=60;
+  assert.equal((await read()).states.A,"missing");
+  assert(await publish(await pool.claim(q,a),rows(a)));
+  now+=301;
+  assert.equal((await read()).branches.length,0);
+  const set=async (q,s,update)=>db.prepare(`UPDATE pool_source SET ${update}
+    WHERE scope=? AND provider=? AND channel=?`).bind(scope(q),s.provider,s.channel).run();
+  const test=queries[9];
+  await set(test,a,"negative=0");
+  const lease=await pool.claim(test,a);
+  assert.equal(await publish(lease,[]),false);
+  assert(await publish(lease,rows(a)));
+  const previous=await pool.read(test,[a]);
+  await set(test,a,"revision=revision+1");
+  assert.equal((await pool.read(test,[a])).branches.length,0);
+  const restore=await pool.claim(test,a);
+  assert(await publish(restore,rows(a)));
+  assert.equal((await pool.read(test,[a],previous.generation)).status,409);
+  assert.deepEqual((await pool.read(test,[a])).branches,previous.branches);
+  await set(test,a,"expires="+(now+1));
+  now++;
+  assert.equal((await pool.read(test,[a])).branches.length,0);
+  await set(test,a,"expires=99999");
+  assert.equal((await pool.read(test,[a])).branches.length,0);
+  const first=await pool.claim(queries[7],a),second=await pool.claim(queries[8],a);
+  assert(first && second);
+  assert.equal(await pool.claim(test,a),null);
+  await pool.failed(first);
+  await pool.failed(second);
+  const control=new AbortController();
+  control.abort();
+  assert.equal((await refresh(pool,q,[a],{...adapters,signal:control.signal})).A,"cancelled");
+  assert.equal(loads,2);
+  for(const hours of [1,3,6]){
+    const test=queries[hours];
+    loads=0;
+    for(let h=0;h<12;h++){
+      now=1000+h*3600;
+      await refresh(pool,test,[a,b],{...adapters,review:async lease=>({
+        ...await adapters.review(lease),ttl:hours*3600,lifetime:hours*3600})});
+    }
+    assert.equal(loads,24/hours);
+    console.log({hours,loads});
+  }
+  console.log("pool invariants OK");
+} finally {
+  await local.dispose();
+  rmSync(dir,{recursive:true,force:true});
+}

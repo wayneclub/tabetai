@@ -33,6 +33,9 @@ def _row(place, area=None):
     }
 
 
+_LOCAL = {"TW": "zh-TW"}  # where the shops write their names in another script than the English list
+
+
 def _spoken(market):
     # A shop keeps the name it has at home. English is the fallback that Google fills best elsewhere.
     return {"lang": "ja" if market == "JP" else "en", "country": market.lower()}
@@ -49,7 +52,8 @@ class GoogleMapsCatalog:
         """Read reviews in the guest's language. A list's `locale` is only tw or en, and tw by default."""
         self._reader = lang
 
-    def search(self, query: SearchQuery) -> list[dict]:
+    def search(self, query: SearchQuery, more: str = "") -> list[dict]:
+        """Places for the asked food. `more` is said beside it, such as the platform that they should book on."""
         if not query.area:
             raise ValueError("Google Maps needs an area.")
         japan, spoken = query.market == "JP", _spoken(query.market)
@@ -62,8 +66,15 @@ class GoogleMapsCatalog:
         cuisine = query.genre
         if cuisine in CUISINES:
             cuisine = CUISINES[cuisine][0] if japan else cuisine.replace("_", " ")
-        words = query.keyword or (query.dish[0] if query.dish else None) or cuisine
-        rows = [_row(place, query.area) for place in self._find(words or ("レストラン" if japan else "restaurant"), near, **spoken)]
+        words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
+        words, local = f"{words} {more}".strip(), _LOCAL.get(query.market)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            # The kinds of food are read in English. A second list has the names that the shops use themselves.
+            named = pool.submit(optional, lambda: self._find(words, near, lang=local, country=spoken["country"]), []) if local else None
+            places = self._find(words, near, **spoken)
+            at_home = {place["place_id"]: place for place in named.result()[0] or []} if named else {}
+        rows = [_row({**place, **{key: at_home[place["place_id"]][key] for key in ("name", "address", "url")
+                                 if place["place_id"] in at_home}}, query.area) for place in places]
         if query.genre and not query.keyword:
             for row in rows:
                 row["genre_listed"] = True

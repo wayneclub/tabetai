@@ -10,7 +10,6 @@ from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, ne
 from tabetai.application.integration.combined import distinct
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
-from tabetai.domain.discovery_rank import diversify
 from tabetai.domain.food_hours import at_visit
 from tabetai.domain.ranking import (
     _meal_budget_low,
@@ -36,7 +35,7 @@ from tabetai.domain.signals import (
 from tabetai.domain.values import budget_low, card_photos
 from tabetai.localization.i18n import _lang
 
-from .candidates import Candidates, group, seat_rank
+from .candidates import Candidates, order_candidates, group, seat_rank
 from .plan import Run
 
 
@@ -76,6 +75,13 @@ def enrich(run: Run, candidates: Candidates):
     cuisine_match, quality_band = candidates.cuisine_match, candidates.quality_band
     selection_time, combined_reply = candidates.selection_time, None
     read = []
+
+    def diversify(*values):
+        audit = {}
+        result = order_candidates(args, *values, report=audit)
+        if audit:
+            candidates.summary["discovery"]["variation"] = audit
+        return result
     enriched, checked = [], None
     enrichment_started = time.monotonic()
     candidate_count = 0
@@ -238,7 +244,8 @@ def enrich(run: Run, candidates: Candidates):
         if run.google and not chosen:
             for r, info in found[: args.limit if combined else plan.output_count]:
                 run.google.start(r, info)
-        if not run.others or chosen or "late" in run.others.report().values():
+        # Optional partner lookups start in preparation, after the final selection.
+        if not run.others or chosen or getattr(run.others, "partners", None) or "late" in run.others.report().values():
             return
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: plan.output_count]:
             if r["url"] not in links:
