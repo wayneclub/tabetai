@@ -39,7 +39,7 @@ from .enrichment import Selection
 from .plan import Run
 
 
-GOOGLE_S = 2.0  # ratings, then review lines, which start only after the place match
+GOOGLE_S = 2.0  # ratings and review lines together
 GOOGLE_UNION_S = 8.0  # signed-out newest pages for already-selected places
 
 
@@ -129,10 +129,12 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             or background.submit(others.matches, r, info, args.locale, courses=later)
             for r, info, *_ in emitted
         }
+    # Only a separate text request carries the review counts. In the other flows the summaries are already written.
+    counts_wanted = bool(run.google and assist and not combined and not checked)
     if run.google:
         for r, info, *_ in emitted:
             run.google.start(r, info)
-            if hasattr(run.google, "start_union"):
+            if counts_wanted and hasattr(run.google, "start_union"):
                 run.google.start_union(r["url"])
     menus_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -222,7 +224,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if run.google:
         selected_urls = [row["url"] for row, *_ in emitted]
         run.google.settle(selected_urls, GOOGLE_S)
-        if hasattr(run.google, "settle_union"):
+        if counts_wanted and hasattr(run.google, "settle_union"):
             run.google.settle_union(selected_urls, GOOGLE_UNION_S)
         emitted = [
             (r, {**info, "google": found}, *rest) if (found := run.google.of(r["url"])) else (r, info, *rest)

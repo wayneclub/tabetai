@@ -340,6 +340,27 @@ class UnionAggregation(unittest.TestCase):
         finally:
             facts.stop()
 
+    def test_counts_are_kept_per_language_and_only_when_whole(self):
+        import tempfile
+        from unittest import mock
+        from tabetai.application.integration.google_facts import GoogleFacts
+        histogram = {"5": 1, "4": 0, "3": 0, "2": 0, "1": 0}
+        item = {"review_id": "r", "rating": 5}
+        whole = {"items": [item], "histogram": histogram, "union": {}}
+        partial = [{"items": [], "histogram": histogram, "union": {}}, {"items": [item], "union": {}},
+                   {**whole, "union": {"variants": [{"sort": "lowest", "language": "ja", "new": 0, "failed": True}]}}]
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                "os.environ", {"TABETAI_CACHE_DIR": folder, "TABETAI_NO_CACHE": ""}):
+            def reads(answer, lang="ja"):
+                calls = []
+                facts = GoogleFacts(None, None, union=lambda f, country=None: calls.append(f) or answer, lang=lang)
+                self.addCleanup(facts.stop)
+                facts._read_union("0x1:0x2")
+                return len(calls)
+            for answer in partial:
+                self.assertEqual(reads(answer), 1)
+            self.assertEqual([reads(whole), reads(whole), reads(whole, "ko")], [1, 0, 1])
+
     def test_union_can_start_before_the_place_match_finishes(self):
         import os
         import time

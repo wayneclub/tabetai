@@ -17,16 +17,16 @@ def _union_cache_dir():
     return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
 
 
-def _union_cache_path(feature):
-    digest = hashlib.sha256(feature.encode()).hexdigest()
+def _union_cache_path(feature, lang):
+    digest = hashlib.sha256(f"{feature} {lang}".encode()).hexdigest()  # topic labels follow the language
     return os.path.join(_union_cache_dir(), "google-newest", digest + ".json")
 
 
-def _union_cache_get(feature):
+def _union_cache_get(feature, lang):
     if os.environ.get("TABETAI_NO_CACHE") == "1":
         return None
     try:
-        with open(_union_cache_path(feature), encoding="utf-8") as handle:
+        with open(_union_cache_path(feature, lang), encoding="utf-8") as handle:
             entry = json.load(handle)
         if time.time() - entry["saved_at"] <= UNION_CACHE_TTL:
             return entry["result"]
@@ -35,11 +35,11 @@ def _union_cache_get(feature):
     return None
 
 
-def _union_cache_put(feature, result):
+def _union_cache_put(feature, lang, result):
     if os.environ.get("TABETAI_NO_CACHE") == "1":
         return
     try:
-        path = _union_cache_path(feature)
+        path = _union_cache_path(feature, lang)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump({"saved_at": time.time(), "result": result}, handle)
@@ -65,9 +65,9 @@ def _record_yield(country, union):
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None):
+    def __init__(self, search, highlights, reviews=None, union=None, lang="ja"):
         self._search, self._highlights, self._reviews = search, highlights, reviews
-        self._union_reader = union
+        self._union_reader, self._lang = union, lang
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
         self._countries = {}
@@ -97,7 +97,7 @@ class GoogleFacts:
 
     def start_union(self, url):
         """Run signed-out review union for one already-selected place (counts only)."""
-        if not self._union_reader or url in self._unions or url not in self._places:
+        if not self._union_reader or url in self._unions or not self._places.get(url):
             return
         # The feature id is known only after the place match. Do not occupy a
         # worker while waiting, or review-line reads stall behind union jobs.
@@ -130,7 +130,7 @@ class GoogleFacts:
         place_job.add_done_callback(after_place)
 
     def _read_union(self, feature, country=None):
-        cached = _union_cache_get(feature)
+        cached = _union_cache_get(feature, self._lang)
         if cached is not None:
             return cached
         found = self._union_reader(feature, country=country)
@@ -143,7 +143,10 @@ class GoogleFacts:
             "aggregates": aggregate_union(found.get("items") or [], histogram=found.get("histogram")),
             "raw_reviews_stored": False,
         }
-        _union_cache_put(feature, result)
+        # A partial answer would hide the real one for a week.
+        whole = "histogram" in result and not any(v.get("failed") for v in result["union"].get("variants") or [])
+        if found.get("items") and whole:
+            _union_cache_put(feature, self._lang, result)
         _record_yield(country, result["union"])
         return result
 
@@ -177,9 +180,10 @@ class GoogleFacts:
         return result
 
     def settle(self, urls, timeout):
-        """Wait for ratings, then for review lines. Lines start only after the place match."""
-        wait([job for url in urls if (job := self._places.get(url))], timeout=max(0, timeout))
-        wait([job for url in urls if (job := self._lines.get(url))], timeout=max(0, timeout))
+        """Wait for the ratings, then for the review lines, up to `timeout` seconds together."""
+        begun = time.monotonic()
+        for jobs in (self._places, self._lines):
+            wait([job for url in urls if (job := jobs.get(url))], timeout=max(0, timeout - time.monotonic() + begun))
 
     def stop(self):
         self._pool.shutdown(wait=False, cancel_futures=True)

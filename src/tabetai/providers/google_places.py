@@ -326,7 +326,8 @@ def _parse_review(item):
 def _boq_text(value):
     if not isinstance(value, str):
         return None
-    text = html.unescape(value).replace("\xa0", " ").strip()
+    text = re.sub(r"<br\s*/?>", "\n", value, flags=re.I)  # the only tag this feed writes
+    text = html.unescape(text).replace("\xa0", " ").strip()
     return text or None
 
 

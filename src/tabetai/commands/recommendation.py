@@ -130,6 +130,7 @@ def _run_recommend(options):
             google_places.highlights,
             partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
             union=partial(google_places.reviews_chosen, lang=options.lang or "ja"),
+            lang=options.lang or "ja",
         )
 
     assist = exchange if options.muse_assist else None

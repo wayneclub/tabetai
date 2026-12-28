@@ -304,6 +304,10 @@ class Client(unittest.TestCase):
         self.assertNotIn("next_page", result)
         self.assertNotIn("token", dumped)
 
+    def test_line_breaks_of_the_newest_feed_are_not_shown_as_tags(self):
+        parsed = google_places._parse_boq_review(self._boq_record("rev-1", text="良い店<br><br>また行く &lt;3<br />"))
+        self.assertEqual(parsed["text"], "良い店\n\nまた行く <3")
+
     def test_reviews_newest_refusal_pauses_later_calls(self):
         asked = []
 
