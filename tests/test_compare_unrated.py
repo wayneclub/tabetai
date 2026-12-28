@@ -19,6 +19,22 @@ class CompareUnratedTest(TestCase):
         self.assertIn("Tabelog rating not found", unrated)
         self.assertNotIn("★", unrated)
 
+    def test_the_card_shows_no_score_and_names_one_top_pick(self):
+        rows = [{"rank": 1, "name": "First", "score": 47.0}, {"rank": 2, "name": "Second", "score": 71.0}]
+        with TemporaryDirectory() as tmp:
+            path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
+            card = Path(path).read_text(encoding="utf-8")
+        for shown in ("74", "93", ">47", ">71", "Score"):
+            self.assertNotIn(shown, card.split("</style>")[-1])
+        self.assertEqual(card.count("Top pick"), 1)
+
+    def test_a_pick_below_the_first_says_why(self):
+        first, pick = {"rank": 1, "name": "First", "online_booking": False}, {"rank": 2, "name": "Second", "online_booking": True}
+        self.assertEqual(_verdict_text(Namespace(lang="en"), [first, pick], pick),
+                         "I'd pick this one. Why: easy to book. First ranks higher but takes no online booking.")
+        self.assertEqual(_verdict_text(Namespace(lang="zh-TW"), [first, pick], pick),
+                         "這間我先想到。訂位不麻煩。First排名更前面，但不能網路訂位。")
+
     def test_an_unscored_pick_claims_no_gap_and_no_lead(self):
         top, pick = {"rank": 1, "name": "Scored", "score": 62}, {"rank": 2, "name": "Unscored"}
         for rows in ([top, pick], [pick]):

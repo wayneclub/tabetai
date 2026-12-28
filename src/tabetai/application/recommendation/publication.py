@@ -45,7 +45,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import budget_midpoint, is_basement, restaurant_photos, seat_count, smoking_status
+from tabetai.domain.values import budget_midpoint, is_basement, no_rating_yet, restaurant_photos, seat_count, smoking_status
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -121,6 +121,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "place": {k: v for k, v in identity(r, info).items() if v},
                 "rating": r.get("rating"),
                 "reviews": r.get("reviews"),
+                **({"no_rating_yet": True} if no_rating_yet(r, info) else {}),
                 **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
                 **({"google": info["google"]} if info.get("google") else {}),
                 "price_jpy": price,

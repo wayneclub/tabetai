@@ -114,18 +114,16 @@ def _honour_rank(h):
     return (5, 0)
 
 def _verdict_text(args, rests, pick, wish=None, try_item=None):
+    """Why this pick wins, in facts the cards show, and why a place ranked above it was passed over."""
     if not try_item:
         from tabetai.domain.dishes import match_dishes
         matched = match_dishes(pick.get("dish_signals") or pick.get("recommended_dishes"),
                                wish=wish)
         if matched:
             try_item = matched[0]
-    """A judgement, not a data dump: why this pick wins overall, what it
-    trades off against the top scorer, and who should choose otherwise."""
     lang = _lang(args)
     def L(zh, cn, en, ja, ko):
         return {"zh-TW": zh, "zh-CN": cn, "en": en, "ja": ja, "ko": ko}.get(lang, en)
-    top = max(rests, key=lambda r: _display_score(r.get("score")) or 0)
     strengths = []
     avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
     known = {k: v for k, v in avgs.items() if v}
@@ -136,11 +134,11 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     if (known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2
             and _median and avgs[pick["rank"]] <= 0.9 * _median):
         strengths.append(L("比較不傷荷包", "花费最省", "the easiest on the wallet",
-                           "お財布に優しく", "지갑 부담이 가장 적고"))
+                           "お財布に優しい", "지갑 부담이 가장 적음"))
     walks = {r["rank"]: r["distance_m"] for r in rests if r.get("distance_m")}
     if walks and walks.get(pick["rank"]) == min(walks.values()):
-        strengths.append(L("離車站也近", "离车站也近", "close to the station",
-                           "駅からも近く", "역에서도 가깝고"))
+        strengths.append(L("離車站近", "离车站近", "close to the station",
+                           "駅から近い", "역에서 가까움"))
     honours = sorted(pick.get("honours") or [], key=_honour_rank)
     if honours:
         h = honours[0]
@@ -149,17 +147,17 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
                 _t(args, "hyakumeiten", year=h.get("year") or "") if h.get("kind") == "hyakumeiten" else
                 h.get("label") or "")
         if name:
-            strengths.append(L(f"還有{name}坐鎮", f"还有{name}坐镇", f"with {name} behind it",
-                               f"{name}の実績もあり", f"{name} 수상 경력도 있고"))
+            strengths.append(L(f"有{name}坐鎮", f"有{name}坐镇", f"with {name} behind it",
+                               f"{name}の実績あり", f"{name} 수상 경력"))
     if (pick.get("view") or {}).get("has_view"):
-        strengths.append(L("景觀也好", "景观也好", "a lovely view",
-                           "眺めも良く", "전망도 좋고"))
+        strengths.append(L("景觀好", "景观好", "a lovely view",
+                           "眺めが良い", "좋은 전망"))
     if "Local favourite" in (pick.get("pills") or []):
         strengths.append(L("比較多在地人去", "比较多本地人去", "more of a local crowd",
-                           "地元客が多く", "현지인이 많이 찾고"))
+                           "地元客が多い", "현지인이 많이 찾음"))
     if pick.get("online_booking"):
-        strengths.append(L("訂位也不麻煩", "订位也方便", "easy to book",
-                           "予約も楽", "예약도 편해"))
+        strengths.append(L("訂位不麻煩", "订位方便", "easy to book",
+                           "予約が楽", "간편한 예약"))
     sep = "、" if lang.startswith(("zh", "ja")) else ", "
     s = sep.join(strengths[:3])
     opening = (L(f"你想找{wish}，我先想到這間。", f"你想找{wish}的话，我会选这家。",
@@ -170,26 +168,17 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     try_line = (L(f"點一份{try_item}慢慢享用，應該很對胃。", f"去了可以先试{try_item}。",
                   f"Try the {try_item} first.", f"まずは{try_item}をどうぞ。",
                   f"가면 {try_item}부터 드셔보세요.") if try_item else "")
-    if pick.get("score") is None:
-        # No score: do not claim a gap to the top or an all-round lead.
-        return f"{opening}{try_line}".strip()
-    if top["rank"] != pick["rank"]:
-        gap = (_display_score(top.get("score")) or 0) - (_display_score(pick.get("score")) or 0)
-        return L(f"{opening}分數跟第一名咬得很緊，但它{s}。"
-                 f"{try_line}想衝最高分再去 {top['name']}，那間也不會錯。",
-                 f"{opening}分數跟第一名咬得很緊，但它{s}。"
-                 f"{try_line}真的想拼最高分，再去 {top['name']} 就好。",
-                 f"{opening}Only {gap} points behind the top, but {s} — "
-                 f"much less hassle. Go {top['name']} only if the top score is the point.",
-                 f"{opening}1位とは{gap}点差ですが、{s}のでずっと楽です。"
-                 f"最高点にこだわるなら{top['name']}へ。",
-                 f"{opening}1위와 {gap}점 차이지만 {s} 훨씬 편해요. "
-                 f"최고 점수가 중요하면 {top['name']}로 가세요.")
-    return L(f"{opening}各方面都穩，又{s}，閉著眼睛選也不太會踩雷。{try_line}",
-             f"{opening}各方面都站在前段，又{s}，是这几家里最不用担心的一家。",
-             f"{opening}Strong across the board, and {s}. The worry-free choice here.",
-             f"{opening}全体的に上位で、{s}ので一番安心です。",
-             f"{opening}전반적으로 상위권이고 {s} 가장 걱정 없는 선택이에요.")
+    why = L(f"{s}。", f"{s}。", f"Why: {s}.", f"理由：{s}。", f"이유: {s}.") if s else ""
+    first = rests[0]
+    passed = ""
+    if first["rank"] != pick["rank"] and first.get("online_booking") is False:
+        name = first.get("name")
+        passed = L(f"{name}排名更前面，但不能網路訂位。", f"{name}排名更靠前，但不能网上订位。",
+                   f"{name} ranks higher but takes no online booking.",
+                   f"{name}のほうが上位ですが、ネット予約ができません。",
+                   f"{name} 순위가 더 높지만 온라인 예약이 안 돼요.")
+    gap = "" if lang.startswith(("zh", "ja")) else " "
+    return gap.join(part.strip() for part in (opening, why, passed, try_line) if part)
 
 
 def _cmp_tags(args, r):
@@ -216,70 +205,9 @@ def _cmp_tags(args, r):
     return [x for x in tags if not x[1]] + [x for x in tags if x[1]]
 
 
-
-def _rec_tier(score):
-    """Recommendation-degree color tier (number color only).
-
-    No progress bar and no pill: the row is too narrow for a bar, and a
-    pill would be indistinguishable from the tag pills below it. The
-    score band colors the number itself instead — deep green at the top,
-    stepping down through green and warm amber to neutral gray."""
-    if score is None: return "var(--c-muted)"
-    if score >= 90: return "var(--c-score-1)"
-    if score >= 80: return "var(--c-score-2)"
-    if score >= 70: return "var(--c-score-3)"
-    if score >= 60: return "var(--c-score-4)"
-    return "var(--c-score-5)"
-
-
-def _display_score(score):
-    """Calibrate the internal composite for display (0-100).
-
-    The internal score centers several components on a neutral 0.5
-    (unknown recent reviews / distance / availability, percentile-based
-    rating quality), so shown places land around 35-80 and a good pick
-    reads like a failing grade. This monotonic mapping keeps the order
-    and relative gaps while putting typical shown places in a range
-    readers understand: internal 62 -> 86, 53 -> 78, 37 -> 66,
-    68 -> 90. Ranking itself still uses the internal score.
-    A place without a score stays without one (None)."""
-    if score is None:
-        return None
-    return max(0, min(98, round(36 + 0.8 * float(score))))
-
-
-def _rec_degree(args, r):
-    """Recommendation degree: calibrated composite score (out of 100) as
-    a right-aligned metric (small muted sparkle icon beside a large
-    tier-colored number on one row, no background/border/radius), shown where the
-    price used to be. The icon replaces the word label; the localized
-    label stays as its accessible name. Deliberately not a pill, so it
-    cannot be confused with the tag pills below. Missing score shows a
-    muted dash."""
-    score = r.get("score")
-    label = _t(args, "rec_degree")
-    if score is None:
-        num, tier_score = "-", None
-    else:
-        tier_score = _display_score(score)
-        num = str(tier_score)
-    fg = _rec_tier(tier_score)
-    icon = (f'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
-            f'stroke="currentColor" stroke-width="2" stroke-linejoin="round" '
-            f'role="img" aria-label="{_esc(label)}"><title>{_esc(label)}</title>'
-            f'<path d="M11 3l1.7 4.8L17.5 9.5l-4.8 1.7L11 16l-1.7-4.8L4.5 9.5l4.8-1.7z"/>'
-            f'<path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>')
-    return (f'<div style="display:flex;flex-direction:row;align-items:center;gap:4px;'
-            f'flex:0 0 auto;text-align:right;line-height:1.15;box-sizing:border-box">'
-            f'<span style="color:var(--c-muted);line-height:0">{icon}</span>'
-            f'<span style="font-size:20px;font-weight:800;color:{fg};'
-            f'white-space:nowrap">{num}</span></div>')
-
-
 def _write_compare(summary, out_dir, args, *, provider_names=None):
     """Build compare-card.html from a recommend summary; returns (path, pick dict).
-    Five rows: rank/thumbnail/name/recommendation degree (composite score,
-    not price — price lives on the recommendation cards)/rating/reviews/walk/tags/
+    Five rows: rank/thumbnail/name/rating/reviews/walk/tags/
     one-line reason/best markers. Key sizes fully inline (widget CSS may be
     overridden); zero JS."""
     rests = summary.get("restaurants") or []
@@ -304,7 +232,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             top = max(v for v, _ in vals) if reverse else min(v for v, _ in vals)
             for v, r in vals:  # ties all get marked (e.g. two cheapest)
                 if v == top: best.setdefault(r["rank"], []).append(key)
-    # No best-rating mark: rank, rating and score already say it.
+    # No best-rating mark: rank and rating already say it.
     # Cheapest by average spend (budget midpoint), and only when at
     # least three of the shown places have a known average.
     if sum(1 for r in rests if r.get("avg_price_jpy") or r.get("price_jpy")) >= 3:
@@ -461,11 +389,11 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
                     f'<div style="font-size:12px;font-weight:800;color:var(--c-ink);line-height:1.35;'
                     f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{value}</div></div>')
         _price_val = _esc(r["budget_range"]) if r.get("budget_range") else (f'¥{_avg:,}' if _avg else None)
-        _cols = '1fr 1fr 1.1fr 1.3fr' if _price_val else '1fr 1fr 1.1fr'
+        _cols = '1.15fr .85fr 1.1fr 1.3fr' if _price_val else '1fr 1fr 1.1fr'
         stats = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;'
                  'margin-top:6px;padding:6px 4px;border-radius:8px;background:var(--c-soft);'
                  'font-variant-numeric:tabular-nums">'
-                 + _stat(_esc(rated and rated[0].platform or _t(args, "stat_rating")), f'★{rated[0].value:.2f}' if rated else "—")
+                 + _stat(_esc(rated[0].platform if rated else _t(args, "stat_rating")), f'★{rated[0].value:.2f}' if rated else "—")
                  + _stat(_t(args, "stat_reviews"), f'{_reviews_plus(count)}' if count else '—')
                  + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=walk_min) if walk_min else '—')
                  + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else '') + '</div>')
@@ -478,9 +406,8 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
             + f'{thumb}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
-            f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div>'
-            f'{_rec_degree(args, r)}</div>'
-            f'{stats}{rating_note(args, rated)}'
+            f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div></div>'
+            f'{stats}{rating_note(args, rated, r.get("no_rating_yet"))}'
             + (f'<div style="margin-top:6px">{tags}</div>' if tags else "")
             + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
             f'</div></div>')

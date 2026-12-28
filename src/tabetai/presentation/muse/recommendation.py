@@ -27,10 +27,10 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
 )
-from tabetai.presentation.muse.ratings import rating_note, ratings
+from tabetai.presentation.muse.ratings import GOOGLE, missing_text, rating_note, ratings
 from tabetai.domain.awards import held, labels
 from tabetai.domain.course_rules import shown_courses
-from tabetai.domain.values import _dedup_photos, restaurant_photos, small_photo
+from tabetai.domain.values import _dedup_photos, no_rating_yet, restaurant_photos, small_photo
 from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
 from tabetai.domain.signals import (
     WARN_PILLS,
@@ -350,8 +350,9 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                           + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
     menu_html = _official_html + _links_html
     _course_name = (course.get("name") or "").strip() if course else ""
-    rated = ratings(r, provider_names)
-    _rating_badge = _esc(rated[0]) if rated else _esc(_t(args, "no_rating"))
+    rated = ratings(r, provider_names, google)
+    _unrated = no_rating_yet(r, info)
+    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated))
     meta_bits = [b for b in [None,
                              _rating_badge if not hero else None,
                              None] if b]
@@ -381,19 +382,20 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _count = rated[0].reviews if rated else r.get("reviews")
     _cols = "repeat(4,1fr)" if _price_val else "repeat(3,1fr)"
     _stats_html = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;margin-top:8px">'
-                   + _stat(rated and rated[0].platform or _t(args, "stat_rating"), f'★{rated[0].value:.2f}' if rated else "—")
+                   + _stat(rated[0].platform if rated else _t(args, "stat_rating"), f'★{rated[0].value:.2f}' if rated else "—")
                    + _stat(_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—")
                    + _stat(_t(args, "stat_heat"), heat_score(r))
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
-                   + (rating_note(args, rated) if rated else ""))  # without any, the badge says so
+                   + (rating_note(args, [x for x in rated if x is rated[0] or x.platform != GOOGLE], _unrated) if rated else ""))  # without any, the badge says so
     if google.get("rating"):
-        # Its own line: Google's scale is not the one in the strip above.
+        # Its own line with the link; the number is left out when it already leads the strip above.
+        _stars = "" if rated[0].platform == GOOGLE else f' ★{google["rating"]:.1f}'
         _count = f' · {_esc(_t(args, "stat_reviews"))} {google["reviews"]:,}' if google.get("reviews") else ""
         _comp = google.get("completeness") or {}
         _read_n = _comp.get("collected") if google.get("deep_read_complete") else None
         _read_note = f' · {_esc(_t(args, "google_reviews_read_note", n=_read_n))}' if _read_n else ""
         _stats_html += (f'<div class="meta" style="margin-top:6px"><a href="{_esc(google["url"])}" style="color:inherit" target="_blank" rel="noopener">'
-                        f'Google Maps ★{google["rating"]:.1f}{_count}</a>{_read_note}</div>')
+                        f'Google Maps{_stars}{_count}</a>{_read_note}</div>')
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

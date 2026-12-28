@@ -104,20 +104,15 @@ In this order:
 ## Compare card
 
 - Title and up to five rows. No date line, banner or note at the bottom.
-- The pick has a green outline and pale background, nothing else.
+- The pick has a green outline and the "Top pick" ribbon, nothing else.
 - Photo fills the row height. Rank is a tab in its corner, radius `0 0 8px 0`.
-- Score is a small sparkle icon and the number on one row, without a pill, so it is not mistaken for a tag.
-  The icon replaces the word label (the localized label remains its accessible name).
-  Out of 100, with no `/100` suffix: a 100-point scale needs no denominator.
-- The score is the internal composite calibrated for display (`36 + 0.8 × internal`, capped at 98):
-  neutral-0.5 components center the internal score near 35–80, which read like a failing grade.
-  Calibration is monotonic and display-only; ranking uses the internal score.
-- Score colors by decade: 90–100, 80–89, 70–79, 60–69 and under 60 use `--c-score-1` to `--c-score-5`,
-  one hue per decade (emerald, cyan-blue, amber, orange, red), darkened on light and brightened
-  on dark so tiers never differ by shade alone. Missing is a muted dash.
+- No recommendation score. The order and one "Top pick" ribbon say it, and the box at the bottom gives the reason
+  in facts the cards show. A place ranked above the pick is named with why it was passed over.
 - One meta line: rating, reviews, walk. Prices stay on the recommendation cards.
-- Ratings, on this card and the recommendation card: Tabelog leads. Without it another platform fills the
-  cell under its own name. The line below lists the other platforms and says when Tabelog has no rating.
+- Ratings, on this card and the recommendation card: the cell is always named after its platform. Tabelog leads,
+  then the other platforms, and Google only when nothing else has a rating. Google never affects the order.
+  The line below lists the others. It says "no rating yet" when the Tabelog page was read and gives none,
+  and "not found" in every other case.
 - Pill system: one shape for every pill (at least 20px high, full radius, 12px/700, .5px border,
   13px line icon), identity colour per kind, labels localized to the chat language.
 - Pill order: honours (at most two), best marker (one), value, feature (one), cautions,

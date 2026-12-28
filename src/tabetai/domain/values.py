@@ -182,3 +182,9 @@ def large_party_feedback(people, slots):
                  "bookable alternative, and never split into multiple "
                  "bookings without explicit user approval."),
     }
+
+
+def no_rating_yet(row, info):
+    """The Tabelog page was read and gives no rating, which is not the same as a rating that was not found."""
+    return bool((row.get("provider") or "tabelog") == "tabelog" and info.get("name") and not info.get("_enrich_failed")
+                and not row.get("rating") and not info.get("rating"))

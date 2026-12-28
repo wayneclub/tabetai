@@ -1,12 +1,14 @@
 """The options shown under a batch of cards."""
 from tabetai.localization.i18n import _t
-from tabetai.presentation.muse.ratings import ratings
+from tabetai.presentation.muse.ratings import MAIN, ratings
 
 
 def rating_label(row, provider_names=None):
     """The rating, naming the platform unless it is the main one. Scales differ."""
     shown = ratings(row, provider_names)
-    return str(shown[0]) if shown else ""
+    if not shown:
+        return ""
+    return f"★ {shown[0].value}" if shown[0].platform == MAIN else str(shown[0])
 
 
 def pick_options(args, rows, more=0, provider_names=None):

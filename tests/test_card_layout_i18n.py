@@ -36,7 +36,6 @@ class CardLayoutI18nTest(unittest.TestCase):
         # Long labels squeezed/wrapped in the fixed label column.
         self.assertEqual(I18N["en"]["cancellation_policy"], "Cancellation")
         self.assertEqual(I18N["en"]["change_policy"], "Changes")
-        self.assertEqual(I18N["en"]["rec_degree"], "Score")
 
     def test_favorites_table_scrolls_with_sticky_labels(self):
         self.assertIn("overflow-x:auto", FAVORITES)
