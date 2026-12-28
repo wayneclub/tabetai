@@ -37,6 +37,11 @@ def unlisted_reason(day, has_seats, *, today=None, selling=False, each=map):
     return "not_open_yet" if selling or any(each(has_seats, soon)) else None
 
 
+def may_not_be_on_sale(day, today):
+    """A far day without a seat may be full or not on sale. A nearer one is on sale at any shop that sells."""
+    return day > shifted(today, max(SOON))
+
+
 def seat_at(day, time, times_on, *, today, each=map):
     """`open`, or the reason that the shop lists no seat for this meal. `times_on(day)` lists a day's times."""
     times = near_time(times_on(day), time)
