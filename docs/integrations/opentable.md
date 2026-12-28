@@ -32,13 +32,14 @@ Checked over plain HTTP on 2026-12-28:
 | Name or keyword near a position (`Autocomplete` on both sites) | Works for US restaurants: name, area, position, number. No rating |
 | Keyword search (`MultiSearchResults` on both sites) | Works: rating, review count, price band, cuisine, neighborhood, address, photos, awards, counter, private dining, position. Price, counter and paging filters can be sent with the query |
 | Guest reviews (`ReviewSearchResults`) and photos (`photoGallery`) on `opentable.com` | Works |
-| Restaurant page by number on `opentable.com` | Works: rating, review count, price band, phone, menu link |
+| Restaurant page by number on `opentable.com` and `opentable.jp` | Works: rating, review count, price band, phone, and the published menus. `__INITIAL_STATE__.restaurantProfile.menus.menuData` holds every menu book, section, item, description, price and variation. `menuInfo.url` is kept when the restaurant only publishes an outside menu |
 | Seats (`RestaurantsAvailability`) | 403 on the US and Japanese sites. `www.opentable.com.tw` answers for restaurants of both, times near the hour |
 
 So OpenTable joins a lookup by name in the US and recommendations there, ranked by its own rating. In Japan it recommends
 when it is named with `--provider opentable`. Search listings
 carry a rating, price band, cuisine, address, photos and seating flags, and `--sort`, `--counter`, `--private-room` and budget
-filters use those fields. Cards show the seats that answer. To check again or book, a US place goes through the same `opentable-match` and `opentable-offer` seam after the pick.
+filters use those fields. The restaurant page keeps every published menu item, including lunch, dinner, drinks and priced
+variations such as glass or bottle. Cards show the seats that answer. To check again or book, a US place goes through the same `opentable-match` and `opentable-offer` seam after the pick.
 The match was checked with a real Google place and an invented connector record. The connector itself has not
 been tried for a US restaurant yet.
 
