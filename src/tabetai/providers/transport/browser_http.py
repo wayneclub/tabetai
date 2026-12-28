@@ -35,6 +35,9 @@ keepalive.install()  # the pages of one restaurant follow each other on one conn
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()
 _CURL_CALL_LOCK = threading.Lock()
+_SECOND_SESSION = None
+_SECOND_LOCK = threading.Lock()
+_TWO_CONNECTIONS = {"restaurant.ikyu.com"}  # measured with the request spacing below
 _IKYU_SHOP_ORDER = threading.Condition()
 _IKYU_SHOP_IDS: list[str] = []
 _IKYU_SHOP_DONE: set[str] = set()
@@ -49,7 +52,8 @@ _MEM_CACHE: dict[str, tuple[float, str]] = {}
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
 # Measured without a refusal or slower answers: docs/operations/performance.md, "Request spacing".
-_MEASURED_INTERVAL_S = {"www.hotpepper.jp": 0.2, "www.tablecheck.com": 0.2, "restaurant.ikyu.com": 0.25}
+_MEASURED_INTERVAL_S = {"www.hotpepper.jp": 0.2, "www.tablecheck.com": 0.2, "restaurant.ikyu.com": 0.25,
+                        "www.google.com": 0.3}
 # After a pause these hosts take two requests together. The average rate stays the same.
 _PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com"}
 _MAX_BODY = 8 * 1024 * 1024
@@ -150,6 +154,8 @@ def resume() -> None:
 def _rank(url: str) -> int:
     """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
     path = urllib.parse.urlsplit(url).path
+    if "GetLocalBoqProxy" in path:
+        return 1  # Google's newest reviews take several pages each, and every rating comes before them
     return 2 if re.search(r"/bgn\d+/$", path) else 1 if "/report/" in path else 0
 
 
@@ -321,6 +327,29 @@ def _get_curl_session():
         if _CURL_SESSION is None:
             _CURL_SESSION = _curl_requests.Session(impersonate="chrome")
         return _CURL_SESSION
+
+
+def _second_session():
+    global _SECOND_SESSION
+    if _SECOND_SESSION is None:
+        _SECOND_SESSION = _curl_requests.Session(impersonate="chrome")
+    return _SECOND_SESSION
+
+
+@contextmanager
+def _connection(host, session):
+    """A session for one request, as a session answers one at a time. A measured site may use a second one."""
+    if host not in _TWO_CONNECTIONS or _curl_requests is None:
+        with _CURL_CALL_LOCK:
+            yield session
+    elif _CURL_CALL_LOCK.acquire(blocking=False):
+        try:
+            yield session
+        finally:
+            _CURL_CALL_LOCK.release()
+    else:
+        with _SECOND_LOCK:
+            yield _second_session()
 
 
 _CHROME_CANDIDATES = (
@@ -538,8 +567,8 @@ class BrowserSession:
         curl_sess = _get_curl_session()
         if curl_sess is not None:
             host = _pace_and_check_host(url)
-            with _CURL_CALL_LOCK:
-                resp = curl_sess.get(url, timeout=self._timeout)
+            with _connection(host, curl_sess) as connection:
+                resp = connection.get(url, timeout=self._timeout)
             _raise_for_status(host, url, int(resp.status_code), resp.headers.get("Retry-After"))
             if int(resp.status_code) == 200:
                 _cache_put(url, resp.text)
@@ -597,8 +626,8 @@ class BrowserSession:
             }
             if method.upper() not in ("GET", "HEAD"):
                 req_headers.setdefault("Origin", origin)
-            with _CURL_CALL_LOCK:
-                resp = curl_sess.request(
+            with _connection(host, curl_sess) as connection:
+                resp = connection.request(
                     method,
                     target_url,
                     headers=req_headers,

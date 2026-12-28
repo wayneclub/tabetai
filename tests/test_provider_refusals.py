@@ -183,7 +183,7 @@ class CurlRefusalTest(Offline):
     def test_each_site_keeps_its_own_spacing(self):
         """Measured sites go faster. Two requests may go together after a pause, at the same average rate."""
         for url, waits in (("https://www.hotpepper.jp/strJ001234567/", [0, 0, 0.2, 0.4]), (IKYU, [0, 0.25, 0.5, 0.75]),
-                           ("https://www.google.com/maps", [0, 0, 0.5, 1.0]), ("https://omakase.in/r/ab", [0, 0.5, 1.0, 1.5])):
+                           ("https://www.google.com/maps", [0, 0, 0.3, 0.6]), ("https://omakase.in/r/ab", [0, 0.5, 1.0, 1.5])):
             slept = []
             with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), patch.object(browser_http, "_HOST_NEXT_START", {}), \
                     patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
@@ -214,6 +214,21 @@ class CurlRefusalTest(Offline):
             for thread in threads:
                 thread.join(5)
         self.assertEqual(sent, [*asked[:3], "/strJ001/food/", "/strJ001/report/", "/SA11/Y015/G013/bgn2/"])
+
+    def test_google_ratings_go_before_the_newest_reviews(self):
+        ratings = "https://www.google.com/maps/preview/place?pb=x"
+        newest = "https://www.google.com/httpservice/web/PrivateLocalSearchUiDataService/GetLocalBoqProxy?reqpld=x"
+        self.assertLess(browser_http._rank(ratings), browser_http._rank(newest))
+
+    def test_only_ikyu_gets_a_second_connection_while_the_first_is_busy(self):
+        first, second = object(), object()
+        with patch.object(browser_http, "_second_session", return_value=second):
+            with browser_http._connection("restaurant.ikyu.com", first) as one, browser_http._connection("restaurant.ikyu.com", first) as two:
+                self.assertEqual((first, second), (one, two))
+                self.assertTrue(browser_http._CURL_CALL_LOCK.locked() and browser_http._SECOND_LOCK.locked())
+            with browser_http._connection("www.opentable.com", first) as other:
+                self.assertIs(first, other)
+            self.assertFalse(browser_http._CURL_CALL_LOCK.locked() or browser_http._SECOND_LOCK.locked())
 
     def test_ikyu_shop_pages_take_the_curl_lock_in_mix_rank_order(self):
         import threading
