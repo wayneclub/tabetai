@@ -421,6 +421,41 @@ def _read_boq(feature, *, lang, gl, sort, page_size, token, fetch):
     return items, next_token
 
 
+_GOOGLE_PHOTO_SIZE_RE = re.compile(r"=w\d+-h\d+[^\"'&\s]*$")
+
+
+def _place_photos(record):
+    """Extract clean high-res Google place photos from ``preview/place`` record[72][0]."""
+    out = []
+    for item in _at(record, 72, 0) or []:
+        url = _at(item, 6, 0)
+        if not isinstance(url, str) or "googleusercontent.com" not in url or "/a-/" in url:
+            continue
+        url = _GOOGLE_PHOTO_SIZE_RE.sub("=w1200", url)
+        if url not in out:
+            out.append(url)
+    return out
+
+
+def _place_price_range(record):
+    """Extract a price range string from record[4][2] or the mode of review price answers."""
+    direct = _at(record, 4, 2)
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    counts = {}
+    for entry in _at(record, 175, 9, 0, 0) or []:
+        attrs = _at(entry, 0, 2, 6) or []
+        for attr in attrs:
+            if isinstance(attr, list) and _at(attr, 0, 0) == "GUIDED_DINING_PRICE_RANGE":
+                val = _at(attr, 2, 0, 0, 1)
+                if isinstance(val, str) and val.strip():
+                    label = val.strip()
+                    counts[label] = counts.get(label, 0) + 1
+    if not counts:
+        return None
+    return max(counts, key=counts.get)
+
+
 def _place(record):
     feature, name = _at(record, 10), _at(record, 11)
     lat, lng = _at(record, 9, 2), _at(record, 9, 3)
@@ -432,11 +467,15 @@ def _place(record):
         return None
     rating, reviews = _at(record, 4, 7), _at(record, 4, 8)
     about = [text for n in (0, 1) if isinstance(text := _at(record, 32, n, 1), str)]
+    photos = _place_photos(record)
+    price_range = _place_price_range(record)
     return {
         "name": name, "address": _at(record, 39) or _at(record, 18), "telephone": _at(record, 178, 0, 0),
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
+        **({"price_range": price_range} if price_range else {}),
+        **({"photos": photos, "photo_url": photos[0]} if photos else {}),
         **({"about": about[-1]} if about else {}),
         **({"kinds": kinds} if (kinds := [k for k in _at(record, 13) or [] if isinstance(k, str)]) else {}),
         **({"site": site} if (site := _outside(_at(record, 7, 0))) else {}),

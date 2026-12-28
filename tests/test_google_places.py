@@ -89,6 +89,25 @@ class Client(unittest.TestCase):
         self.assertEqual({k: MAIN[k] for k in ("place_id", "rating", "reviews", "telephone", "about")}, {
             "place_id": PLACE_ID, "rating": 4.5, "reviews": 386, "telephone": "03-1234-5678", "about": "長い紹介"})
 
+    def test_place_extracts_photos_and_price_range(self):
+        rec = [None] * 179
+        rec[4] = [None, None, None, None, None, None, None, 4.5, 100]
+        rec[9] = [None, None, 35.67, 139.76]
+        rec[10] = FEATURE
+        rec[11] = "Sample Sushi"
+        rec[72] = [[
+            [None, None, None, None, None, None, ["https://lh3.googleusercontent.com/grass-cs/SAMPLE=w114-h86-k-no"]],
+            [None, None, None, None, None, None, ["https://lh3.googleusercontent.com/a-/AVATAR=s40"]],
+        ]]
+        def review_with_price(label):
+            return [[None, None, [None, None, None, None, None, None, [[["GUIDED_DINING_PRICE_RANGE"], None, [[[None, label]]]]]]]]
+        rec[175] = [None] * 10
+        rec[175][9] = [[[review_with_price("$40–50"), review_with_price("$100+"), review_with_price("$100+")]]]
+        parsed = google_places._place(rec)
+        self.assertEqual(parsed["price_range"], "$100+")
+        self.assertEqual(parsed["photos"], ["https://lh3.googleusercontent.com/grass-cs/SAMPLE=w1200"])
+        self.assertEqual(parsed["photo_url"], parsed["photos"][0])
+
     def test_drops_records_it_cannot_trust(self):
         self.assertEqual(places(record(feature="0x0:0x8256cf183245f561"), record(f78="ChIJsomethingelse"), record(f9=None)), [])
 
