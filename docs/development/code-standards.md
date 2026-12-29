@@ -15,6 +15,8 @@ is that a behavior has one place, and that the next writer can find it.
 | Send one signed-out request, report a refusal, cap the size | `providers/transport/reading.py` |
 | Host turns and pauses after a 429 | `providers/transport/paced.py`, `cooldown.py` |
 | Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |
+| Page through a list, drop duplicates, order it, reuse a menu already read | `providers/adapters/list_workflow.py` |
+| Turn a food word into an ID, or an ID into a market's word | `domain/market_food.py` |
 | Korean search words | `providers/clients/korean_query.py` |
 | Whether two listings are one restaurant | `domain/venue.py` |
 | Which platforms a country uses | `providers/markets.py` |
@@ -33,6 +35,9 @@ is that a behavior has one place, and that the next writer can find it.
 - **Shared means the same meaning,** not only the same text. Two rules that look alike but change
   for different reasons stay apart. A shared function with a flag per platform is a sign of this.
 - **Unknown stays unknown.** Never fill a missing price, rating or seat to simplify code.
+- **One table per kind of name.** Do not add another table of cuisines or districts. Add the label
+  or alias to the shared vocabulary, and keep only a platform's own codes beside the platform.
+- **Safety words are apart.** Allergens and diet rules never share a table with search words.
 - **A refusal reaches the caller.** Never catch 401, 403 or 429 and return an empty list.
 - **Delete what you replace,** in the same change: code, tests of its internals and documents.
 

@@ -1,48 +1,86 @@
 # Module design and reduction plan
 
-**Status:** proposal. Rules for new code are in [code standards](../development/code-standards.md).
-Counts below were measured on 0bae67b, 2026-12-29.
+**Status:** proposal for the whole project. Step 1 is built. Rules for new code are in
+[code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
 
 The layers are sound: no import cycles, and `tests/test_dependency_boundaries.py` holds the directions.
-The cost is inside the modules.
+The cost is inside the modules, and in facts that are written down more than once.
 
 | Finding | Measure | Effect |
 | --- | --- | --- |
-| Shared code asks for a platform by name | 119 names in 31 files outside `providers/` | A new platform needs edits in shared files, and a missed one is silent. On 0bae67b `ratings.home` calls a Wongnai or OpenRice rating a Tabelog one |
-| Each list platform rewrites the same workflow | `search`, `detail`, `enrich`, `gallery` and `menus` of eight adapters: 1,116 lines | A fix to paging, sorting or a rating floor is made up to eight times |
-| Long functions | 16 of 2,477 pass 200 lines. `discover` has 743 and `enrich` 622 | Steps share dozens of local names, so they cannot be tested or changed alone |
-| Copied text | About 25 repeated blocks, most under 15 lines | Small. Removing copies alone does not make the program much smaller |
+| Shared code asks for a platform by name | 119 names in 31 files outside `providers/` | A missed edit is silent. On 0bae67b `ratings.home` calls a Wongnai or OpenRice rating a Tabelog one |
+| List platforms rewrote one workflow | `search`, `detail`, `enrich`, `gallery` and `menus` of eight adapters: 1,116 lines | A fix was made up to eight times |
+| Food words are translated in many tables | More than 20 tables in code, five of them only to turn a cuisine into a platform's word | Coverage differs. Of 20 common Chinese food words, the Wongnai table lacks 11 and the Korean one 15. The core vocabulary knows most of them, but has Thai labels for 8 of 198 foods and Korean for 101 |
+| Places are translated in many tables | About 15, in clients, adapters, accounts and `domain/destination.py` | A district known to one platform is unknown to the next |
+| Disk caches are written separately | Five: `http`, `browser_http`, Naver, Yelp and Google facts | Expiry, damage and the no-cache switch are handled five times |
+| Long functions | 27 pass 120 lines. `discover` has 743 and `enrich` 622 | Steps cannot be tested or changed alone |
 
-Dead code is also small: a name scan found 11 unused definitions, 54 lines, some of them called by
-the standard library. So the reduction comes from the first three rows, not from a cleanup.
+Copied text and dead code are small: about 25 repeated blocks, and 11 unused names in 54 lines.
+So the reduction comes from the rows above, not from a cleanup.
 
-## Target
+The 20-word check calls the tables directly. Muse usually sends a cuisine ID instead of the word, so
+how often a user meets the gap is not measured.
 
-### 1. A platform is facts plus differences
+## Target by area
+
+### Platforms
 
 - **Facts** go in `providers/profiles.py`: rating label and scale, which facts it is trusted for,
-  whether its dish pages are separate, whether its reviews can be mined for dishes. Shared code asks
-  for the fact ("whose rating is this?"), never for the name. Layers that may not import `providers`
-  receive the facts from `commands/`, as `provider_names` is passed today.
-- **Workflow** is written once. A list platform supplies `fetch(query, page)` and `normalize(item)`.
-  One shared module owns paging, duplicates, the rating floor, sorting and the limit.
-- **Requests** use `transport/reading.py`, and shared field readers are in `clients/listing.py`. Built.
+  whether dish pages are separate, whether reviews can be mined for dishes. Shared code asks for the
+  fact, never for the name. Layers that may not import `providers` receive facts from `commands/`.
+- **Workflow** is written once, in `adapters/list_workflow.py`. An adapter supplies the request and
+  the row. It is composition, not a base class: Tabelog or Ikyu keep a workflow of their own.
+- **Requests** use `transport/reading.py`. Shared field readers are in `clients/listing.py`.
+- **Disk cache** becomes one module in `transport/`: key, age, damage, and `TABETAI_NO_CACHE`.
 
-This is composition, not a base class: a platform with its own workflow, such as Tabelog or Ikyu,
-does not use the shared one and nothing has to be overridden.
+### Knowledge
 
-### 2. A recommendation is a line of small steps
+- **One food identity.** A word becomes a food ID in `domain/market_food.py`, and the ID becomes the
+  market's word from `knowledge/food-v2.json`. A platform keeps only the words that differ from its
+  market's: a facet name, a page code. Fill the Thai and Korean labels first, from words the platform
+  tables already hold, so that nothing known is lost.
+- **One place identity.** The same for cities and districts: names and aliases in one table,
+  platform codes beside the platform.
+- **Rules are not names.** Allergens, raw food and heat stay in `domain/signals/` and may not be
+  merged into search vocabulary: a wrong synonym there is a safety error.
+- **Three jobs, three modules.** `application/food/retrieval.py` finds evidence, plans questions and
+  judges answers. Split it on those lines. `retrieve` has 292 lines, `evaluate` 236, `_build` 225.
+- **Drafts stay out of the installed copy.** `knowledge/drafts` is 1.4 MB of 2.5 MB and no runtime
+  module names it. Check the importer and `food` commands, then leave it out of the bundle.
+
+### Recommendation
 
 `plan → discover → enrich → prepare → publish` exists. Inside each, a step becomes a function with
-named inputs and one result, and state shared by several steps becomes one small object. Only
-`reading.py` starts parallel reads. The other steps are plain functions that a test can call.
+named inputs and one result, and state shared by steps becomes one small object. Only `reading.py`
+starts parallel reads. The other steps are plain functions that a test can call.
 
-### 3. Entry points only route
+### Booking, accounts and personal records
 
-`cli.main` becomes a table from a command to its function in `commands/`. Imports stay inside the
-functions, because every Muse call starts a new process.
+- A booking platform supplies its answer in one shape, and `booking_compare.py` compares shapes.
+  `compare_booking` and Hot Pepper's `booking_check` are split by step.
+- Sign-in state, visits and points stay in `providers/accounts/`. No refactor changes how a cookie or
+  token is stored or sent, and none is combined with another change.
+- Every personal file is written through `storage/`, under one lock from read to save.
+
+### Entry points, cards and languages
+
+- `cli.main` and `commands/arguments.py` become one table: a command, its options, its function.
+  Imports stay inside the functions, because every Muse call starts a new process.
+- `_render_card` and `_write_compare` become one function per section of the card. The snapshot tests
+  must give the same HTML.
+- Interface text stays in `localization/`. Food names come from the food identity, not a second list.
+
+### Services, site, tools, tests and skill text
+
+- `infra/` keeps reading `food-v2.json` directly. The Worker and Python then share one vocabulary.
+- `site/` stays apart, and nothing in the runtime depends on it.
+- `tools/` holds what a maintainer runs. A one-off trial is deleted when its result is written down.
+- Tests check behavior through a module's public functions. 177 uses of private names tie tests to
+  the inside of a module: replace them when the module is changed, not in one sweep. Shared fake
+  catalogs move to one test helper.
+- Skill text already has one owner per rule. A refactor does not edit it unless a command changes.
 
 ## Limits that Muse sets
 
@@ -56,25 +94,39 @@ functions, because every Muse call starts a new process.
 
 ## Order
 
-Each step is its own commit on `main`, with fewer lines of runtime code than before it.
+Each step is its own commit. "Others' work" means files with uncommitted changes in another checkout.
 
-| Step | Work | Can start |
+| Step | Work | Waits for |
 | --- | --- | --- |
-| 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | Now |
-| 2 | The same for Naver, Catchtable, inline and Google Maps | After the market rating work lands |
-| 3 | Platform facts into profiles, then a test that refuses a new platform name in shared code | After the market rating work lands |
-| 4 | Split `discover`, then `enrich`, one step at a time | After step 3 |
-| 5 | Card sections, then the command table | After step 4 |
+| 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | **Built** |
+| 2 | One disk cache for `http`, `browser_http`, Yelp and Google facts | Nothing |
+| 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | Agreement with whoever is changing the knowledge system |
+| 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Others' work |
+| 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Others' work |
+| 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
+| 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
+| 8 | Booking comparison, card sections, command table | Step 7 |
+
+Step 6 can change what a search finds, so it is a quality change and not a refactor. It is measured
+on real searches before and after.
 
 ## Gate for every step
 
 1. **Same results.** Run old and new code on the same inputs and saved answers, and compare output,
    requests, headers and errors. A difference is a bug or a separate, stated change.
 2. **Same or fewer requests**, in the same order of priority, with the same pauses.
-3. **Same or better speed.** Compare both source trees with `tools/benchmark_mixed.py`, alternating
-   order. Look at the time to the decision, to the finished cards, and the warm import.
-4. **Same data quality.** The same five places, and no field that was filled becomes empty.
+3. **Same or better speed**: time to the decision, to the finished cards, and the warm import.
+   `tools/benchmark_mixed.py` compares two source trees.
+4. **Same data quality.** The same places, and no field that was filled becomes empty.
 5. The full test suite, and the built bundle run outside the checkout.
 
 A step that fails a gate is reverted. Speed or quality improvements get their own commit and
 measurement, so a gain cannot hide a loss.
+
+## Results
+
+**Step 1.** 36,705 generated searches and place reads gave the same rows, requests and errors in old
+and new code. One real search per platform gave the same list and the same number of filled fields.
+Single timings, old then new: Yelp 0.83 and 0.78 s, iFoodie 1.12 and 0.60, Kakao 1.71 and 1.42,
+Wongnai 2.00 and 1.35, OpenRice 2.47 and 2.31, Tripadvisor 6.76 and 6.83. The old code always ran
+first, so these show no slowdown and do not prove a gain.

@@ -15,7 +15,7 @@
 - [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
 - [Data integration plan](architecture/data-integration.md): runtime facts, seller offers and rollout checks.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
-- [Module design and reduction plan](architecture/module-design.md) (proposal): what to share, in which order, and the gate for each step.
+- [Module design and reduction plan](architecture/module-design.md) (partly built): the whole project, what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
