@@ -12,7 +12,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry, shared_pool
 from tabetai.providers.markets import HOME
 from tabetai.providers.geography.places import exact_point
-from tabetai.providers.transport.cooldown import failure
+from tabetai.providers.transport.cooldown import Cooldown, failure
 
 
 def finished(row, media):
@@ -33,7 +33,14 @@ def run_recommendation(options):
 
         if (getattr(options, "market", None) or HOME) == HOME:  # elsewhere the platform searches any words
             require_cuisine(options.genre, options.dish)
-        with registry.resolve(options.provider).limits():
+        provider = registry.resolve(options.provider)
+        # A paused main catalog must not stop a mixed recommend: the other lists can still answer.
+        beside = not getattr(options, "explicit_provider", False) and (
+            getattr(options, "also", None) or (getattr(options, "market", None) or HOME) != HOME
+        )
+        if beside and Cooldown(provider.name).remaining():
+            return _run_recommend(options)
+        with provider.limits():
             return _run_recommend(options)
     except Exception as error:
         # A detached host only sees this directory.

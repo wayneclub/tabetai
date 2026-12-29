@@ -79,6 +79,14 @@ class ProviderLimitsTest(TestCase):
     def test_an_ordinary_error_is_left_alone(self):
         self.assertEqual(self.limited("ikyu", ValueError("bad date")), {"error": "bad date"})
 
+    def test_another_providers_limit_does_not_pause_this_one(self):
+        error = status_error("u", 429, "busy", None)
+        error.payload = {"provider": "kakao"}
+        with self.assertRaises(type(error)), registry.resolve("naver").limits():
+            raise error
+        self.assertEqual(Cooldown("naver").remaining(), 0)
+        self.assertEqual(error.payload["provider"], "kakao")
+
 
 class ExtensionTest(TestCase):
     def test_search_only_provider_needs_no_command_wrappers(self):

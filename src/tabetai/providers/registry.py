@@ -81,11 +81,16 @@ class Provider:
         try:
             yield
         except Exception as error:
-            self.note(error)
+            named = (getattr(error, "payload", None) or {}).get("provider")
+            if not (named and named != self.name):
+                self.note(error)
             raise
 
     def note(self, error):
         """Record a refusal once and name its provider. Other errors return None."""
+        named = (getattr(error, "payload", None) or {}).get("provider")
+        if named and named != self.name:
+            return None  # another provider's limit stays on that provider
         status, asked = refusal(error)
         if status:
             cooldown = Cooldown(self.name)

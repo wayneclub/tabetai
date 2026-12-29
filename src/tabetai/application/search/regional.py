@@ -56,8 +56,13 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
                and (query.genre or broad) and query.area and not query.keyword and plan.output_count == args.limit)
     scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
     if not scope:
-        rows, history = discover_pages(catalog, query, plan, strict_rows,
-                                       require_menu_filter=ayce != "any", buffer_rows=buffer_rows)
+        try:
+            rows, history = discover_pages(catalog, query, plan, strict_rows,
+                                           require_menu_filter=ayce != "any", buffer_rows=buffer_rows)
+        except (OSError, ValueError) as error:
+            if not (instead and instead(error)):
+                raise
+            rows, history = [], [{"page": 1, "received": 0, "stop_reason": "failed"}]
         return rows, history, None, [], None
 
     intent, searches = (FoodIntent("any", {}, {}, {}), []) if broad else _other_lists(query, scope)

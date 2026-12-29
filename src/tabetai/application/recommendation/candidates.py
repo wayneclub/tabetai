@@ -255,7 +255,7 @@ def discover(run: Run):
         args,
         ayce_mode,
         on_primary=start_details if combined and lookup else None,
-        instead=instead if ranks_ten or chosen else None,
+        instead=instead if others else None,
     )
     if others:
         others.primary_result(primary_name, page_history, regional, plan.page_limit)

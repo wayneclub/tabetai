@@ -12,6 +12,8 @@ from __future__ import annotations
 import gzip
 import json
 import re
+import threading
+import time
 import urllib.request
 from typing import Any, Callable
 from urllib.error import HTTPError
@@ -43,6 +45,9 @@ _ID_RE = re.compile(r"^\d{6,}$")
 _PATH_ID_RE = re.compile(r"/(?:restaurant|place|entry/place)/(\d{6,})(?:/|$)", re.I)
 _TOKEN_RE = re.compile(r"\S+")
 _COUNT_RE = re.compile(r"[^\d]")
+_GAP_S = 0.1  # 24 signed-out GraphQL calls at this gap on 2026-12-28 all answered
+_GATE = threading.Lock()
+_LAST = 0.0
 
 _ACCEPT_LANGUAGE = {
     "tw": "zh-TW,zh;q=0.9",
@@ -290,8 +295,17 @@ def photo_url(url: Any) -> str | None:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read(_MAX_BODY + 1)
+    """One GraphQL call at a time, with a short gap so a recommend does not burst."""
+    global _LAST
+    with _GATE:
+        wait = _GAP_S - (time.monotonic() - _LAST)
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read(_MAX_BODY + 1)
+        finally:
+            _LAST = time.monotonic()
 
 
 def gql(

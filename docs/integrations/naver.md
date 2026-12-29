@@ -65,4 +65,6 @@ A Seongsu sample of 50 restaurants on 2026-12-28 had visitor ratings from
 `search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is no
 booking check. Kakao Map joins beside it. Catchtable completes a card after
 a pick. `--provider google_maps` still works in Korea when the user asks for
-Google.
+Google. GraphQL is asked one call at a time, 0.1 s apart. Naver stays the
+Korea catalog: Kakao Map joins beside it, and only fills in when Naver is
+paused. A 429 pauses Naver only.
