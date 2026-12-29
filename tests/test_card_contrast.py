@@ -7,20 +7,22 @@ CSS = Path(__file__).parents[1] / "src/tabetai/presentation/muse/card.css"
 
 
 def luminance(color):
+    if len(color) == 4:
+        color = "#" + "".join(c * 2 for c in color[1:])
     channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     red, green, blue = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
 class CardContrastTest(unittest.TestCase):
-    def test_award_labels_meet_wcag_aa(self):
+    def test_every_label_meets_wcag_aa(self):
         css = CSS.read_text(encoding="utf-8")
-        for label in ("champion", "gold", "silver", "bronze", "hyakumeiten"):
+        for label in sorted(set(re.findall(r"--c-pill-([a-z-]+)-fg:", css))):
+            # A label has one color pair for each theme.
             texts, grounds = (re.findall(rf"--c-pill-{label}-{part}:([^;]+)", css) for part in ("fg", "bg"))
-            self.assertEqual(2, len(texts), label)  # light and dark
+            self.assertEqual(2, len(texts), label)
             for text, ground in zip(texts, grounds, strict=True):
-                text = "#" + "".join(c * 2 for c in text[1:]) if len(text) == 4 else text
-                for color in re.findall(r"#[0-9a-f]{6}", ground):  # both ends of a gradient
+                for color in re.findall(r"#[0-9a-f]+", ground):  # both ends of a gradient
                     with self.subTest(label=label, text=text, ground=color):
                         dark, light = sorted(map(luminance, (text, color)))
                         self.assertGreaterEqual((light + 0.05) / (dark + 0.05), 4.5)
