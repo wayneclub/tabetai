@@ -55,7 +55,7 @@ def summarize(data):
     coverage = discovery.get("coverage", {})
     rows = data.get("restaurants", [])
     labels = [(r.get("genre_tokens") or [None])[0] for r in rows]
-    return dict(directory={k:v["directory"] for k,v in coverage.get("slots",{}).items() if "directory" in v},
+    return dict(directory=coverage.get("directory_only", {}) | {k:v["directory"] for k,v in coverage.get("slots",{}).items() if "directory" in v},
                 seconds=data.get("elapsed_s"), stages=data.get("timings_s"), cards=len(rows),
                 labels=len({cuisine_id(label) or label.casefold() for label in labels if label}),
                 unknown=labels.count(None), sources=dict(Counter(r.get("provider") for r in rows)),

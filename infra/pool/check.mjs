@@ -1,4 +1,5 @@
-import {branches,syncGroup} from "./group.mjs";
+import {feeds,locations} from "./asia.mjs";
+import {branches,refreshPage,syncGroup} from "./group.mjs";
 // Local Wrangler emulator only. No production config or persistent state.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -289,6 +290,37 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     }
     assert.equal(loads,24/hours);
     console.log({hours,loads});
+  }
+  {
+    const feed=feeds[0];
+    const seoul=feeds.find(f=>f.area==="KR/seoul");
+    const venue='<div class="AnimatedCardCarousel-Card-body"><p class="heading--eyebrow ty-h4">Italian</p>'+
+      '<h3 class="heading--title ty-c1">Demo</h3><a href="https://www.tablecheck.com/shops/four-seasons-hotel-seoul-demo/reserve">Book</a>';
+    assert.equal(locations(seoul,venue)[0].scope,"KR/seoul/1/all/any/1");
+    assert.equal(locations(seoul,venue.replace("Demo","Another")).length,0);
+    const kyoto=feeds.find(f=>f.area==="JP/kyoto");
+    const option='<option value="granvia-kyoto-test">和食 テスト</option>';
+    const anchor='<a href="https://www.tablecheck.com/shops/granvia-kyoto-test/reserve">予約</a>';
+    assert.equal(locations(kyoto,option+anchor)[0].name,"テスト");
+    assert.equal(locations(kyoto,option+"<!--"+anchor+"-->").length,0);
+    const card=(name,city,id)=>`<article class="store-item"><h4 class="store-name">${name}</h4>
+      <p class="store-address">${city}路</p><a href="https://inline.app/booking/${feed.company}:inline-live-humaxasia/${id.repeat(20)}">訂位</a></article>`;
+    const one=card("甲店","臺北市","a"), two=card("乙店","新北市","b");
+    const update=(html,t)=>refreshPage(db,t,feed.origin,"asia-*",s=>locations(feed,s),
+      async()=>new Response(html,{headers:{"content-type":"text/html"}}));
+    assert.equal(locations(feed,one.replace("inline.app","inline.app.invalid")).length,0);
+    assert.throws(()=>locations(feed,one+one.replace("臺北市","新北市")));
+    await update(one,700000);
+    await update(one+two,700001);
+    const lookup=city=>directory(db,"TW/"+city+"/1/all/any/1",700010);
+    assert.equal((await lookup("new_taipei"))[0].rows.length,1);
+    await update("unavailable",700002);
+    assert.equal((await lookup("taipei")).length,1);
+    await update(two,700003);
+    assert.equal((await lookup("taipei")).length,0);
+    await db.prepare("UPDATE directory SET enabled=0 WHERE origin=?").bind(feed.origin).run();
+    await update(one+two,700004);
+    assert.equal((await lookup("new_taipei")).length,0);
   }
   console.log("pool invariants OK");
 } finally {

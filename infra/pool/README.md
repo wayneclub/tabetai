@@ -2,7 +2,8 @@
 
 The production tabetai-pool Worker and APAC D1 are separate from the v1 JP
 single-restaurant index. The bundled reader enables broad mixed recommendations
-in New York, Los Angeles, Taipei, Ginza and Umeda. Other cities and filtered requests stay
+in New York, Los Angeles, Ginza, Umeda, Shinjuku, Kyoto, Seoul, Taipei, New Taipei,
+Taichung, Taoyuan, Tainan, Hsinchu City, Chiayi City and Kaohsiung. Other cities and filtered requests stay
 live. The development route matrix covers ten markets. It is not a data license.
 
 ## Production scope
@@ -13,10 +14,11 @@ official site and outbound link without tracking parameters, provider, internal
 id and verification metadata. No marketplace result lists, prices, photos,
 reviews, ratings, availability, personal records or preferences are stored.
 No commercial source has a full-list grant. Yelp, Resy and OpenTable in NYC,
-Yelp, Resy and OpenTable in LA, TableCheck in Japan and inline in Taipei are link destinations only. All eligible
+Yelp, Resy and OpenTable in LA, TableCheck in Japan and Seoul and inline in Taiwan are link destinations only. All eligible
 catalogs still run live. Directory hits enter ranking by URL at freeze and are
 reported separately in coverage.slots[provider].directory. Late reads are
-discarded. A hit cannot certify coverage, dietary safety or availability.
+discarded. Seoul TableCheck entries appear in coverage.directory_only without
+adding a live slot or initiating a Japanese discovery search. A hit cannot certify coverage, dietary safety or availability.
 
 The GET endpoint /v2/pool/US/nyc/all/tw returns 200 with sources, 204 for
 missing data and 405 on writes. Requests contain only canonical market, city,
@@ -33,6 +35,16 @@ Only a matching link on the restaurant site makes a candidate visible. A new
 site or link must use a new listing key. Never accept submissions from a client.
 The scheduler handles ten due sites per hour in groups of four. Attempt order
 prevents dead links from monopolizing the queue. Review capacity before 100 sites.
+The five feeds in asia.mjs run at hours 01 through 05 UTC, respectively,
+repeating every six hours. The asia- prefix is reserved. Taiwan requires a city
+on the same card as the company's branch ID. Shinjuku uses labeled anchors,
+Kyoto uses matching option values and booking URLs, and Seoul requires a hotel
+prefix and matching restaurant title. New links on those pages can enter D1
+without a release. Changed identities require review. Empty or failed reads
+leave the original expiry intact. Check verified timestamps after cron, especially
+for Seoul where an initial CLI fetch succeeded but Node fetch returned 403.
+The review deadline is 2027-03-28 UTC. Within a provider, cycle through origins
+before taking another branch from the same website.
 At hours 00, 06, 12 and 18 UTC a separate feed reads the restaurant group's
 [own directory](https://www.momofuku.com/). It can add previously unseen
 OpenTable handoffs without a release, only for NYC and LA. Both the address

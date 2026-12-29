@@ -123,11 +123,15 @@ def _run_recommend(options):
             locale=options.locale,
             spend=options.budget,
         )
+        routed = dict(catalogs)
         shared = None
         if not (explicit or options.date or options.time or options.budget or options.next_batch
                 or options.skip_shown or getattr(options, "meal", None)):
             public = replace(query, destination=None, people=None if getattr(options, "people_assumed", False) else query.people)
-            shared = shared_pool.start(public, catalogs)
+            # Seoul hotel links are directory-only. Never dispatch a Japan search.
+            if market == "KR" and catalogs and options.provider != "tablecheck":
+                routed.setdefault("tablecheck", registry.resolve("tablecheck").catalog())
+            shared = shared_pool.start(public, routed)
         others = OtherSources(
             catalogs, query, shared=shared,
             states=states,
@@ -141,7 +145,7 @@ def _run_recommend(options):
         for source in (catalog, *catalogs.values()):
             if options.lang and callable(speak := getattr(source, "speak", None)):
                 speak(options.lang)
-        catalog = Routed(catalog, catalogs, others)
+        catalog = Routed(catalog, routed, others)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 
     def google():

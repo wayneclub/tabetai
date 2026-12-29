@@ -13,10 +13,16 @@ from tabetai.providers.venue_index import urlopen
 # Only canonical public areas. Never encode an arbitrary destination or keyword.
 _AREAS = {
     "US": {"new york": "nyc", "los angeles": "la"},
-    "TW": {"taipei": "taipei", "台北": "taipei", "臺北": "taipei"},
-    "JP": {"銀座": "ginza", "梅田": "umeda", "ginza": "ginza", "umeda": "umeda"},
+    "KR": dict.fromkeys(("seoul", "서울", "서울특별시", "首爾", "首尔", "ソウル"), "seoul"),
+    "TW": {alias: key for key, city in (
+        ("taipei", "台北"), ("new_taipei", "新北"), ("taichung", "台中"), ("tainan", "台南"),
+        ("kaohsiung", "高雄"), ("hsinchu", "新竹"), ("taoyuan", "桃園"), ("chiayi", "嘉義"))
+        for label in (city, city.replace("台", "臺"))
+        for alias in (key.replace("_", " "), label, label+"市")},
+    "JP": {"銀座": "ginza", "梅田": "umeda", "ginza": "ginza", "umeda": "umeda",
+           "京都": "kyoto", "kyoto": "kyoto", "新宿": "shinjuku", "shinjuku": "shinjuku"},
     **{country: {city: city.replace(" ", "_")} for country, city in (
-        ("KR", "seoul"), ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
+        ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
         ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
 }
 ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
@@ -85,8 +91,7 @@ def start(query, catalogs):
             or query.people or query.spend or query.vacancy_date or query.vacancy_time
             or query.limit != 20 or query.pages != 1 or query.start_page != 1):
         return None
-    if base == ORIGIN and (query.genre or (query.market, area) not in {
-            ("US", "nyc"), ("US", "la"), ("TW", "taipei"), ("JP", "ginza"), ("JP", "umeda")}):
+    if base == ORIGIN and (query.genre or query.market not in {"US", "TW", "JP", "KR"}):
         return None
     path = f"/v2/pool/{query.market}/{area}/{query.genre or 'all'}/{query.locale}"
     ready, hits, extras = Event(), {}, {}

@@ -8,9 +8,10 @@ never submits, edits, or cancels bookings.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from tabetai.domain.venue import SAME_BLOCK_M, distance_m, same_listing
+from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import catchtable as client
 
@@ -380,6 +381,29 @@ def _clock(value: str | None) -> str | None:
     return f"{digits[:2]}:{digits[2:]}"
 
 
+def _seoul_match(place, detail):
+    """Exact Korean names and Seoul road numbers survive translated display addresses."""
+    if identity_conflict(place, detail):
+        return False
+    apart = distance_m(place.get("geo"), detail.get("geo"))
+    if apart is not None and apart > SAME_BLOCK_M:
+        return False
+    road = r"서울(?:특별시)?\s+([가-힣]+구)\s+([가-힣0-9·.]+[길로])\s+(\d+(?:-\d+)?)(?=\s|,|$)"
+    a, b = (str(r.get("address_ko") or r.get("address") or "") for r in (place, detail))
+    left, right = re.match(road, a), re.match(road, b)
+    if left and right:
+        if left.groups() != right.groups():
+            return False
+        for pattern in (r"(?:지하\s*|B)?\d+층", r"\d+호"):
+            x, y = re.findall(pattern, a), re.findall(pattern, b)
+            if x and y and not set(x).intersection(y):
+                return False
+        ko = place.get("name_ko") or place.get("korean_name") or place.get("name") or ""
+        if re.search("[가-힣]", ko) and detail.get("name_ko"):
+            return "".join(ko.split()) == "".join(detail["name_ko"].split())
+    return same_listing(place, detail)
+
+
 class CatchtableCatalog:
     """Read-only ``VenueCatalog`` implementation for Catchtable."""
 
@@ -601,10 +625,10 @@ class CatchtableCatalog:
                     raw = client.shop_detail(ident, locale=locale, opener=self._opener)
                     if row.get("shop_ref") and raw.get("shopRef") != row["shop_ref"]:
                         continue
-                    detail = {**row, **_detail_row(raw)}
+                    detail = {**row, **_detail_row(raw), "address_ko": raw.get("shopAddressKo")}
                 except (ValueError, OSError):
                     detail = row
-            if detail.get("url") and same_listing(place, detail):
+            if detail.get("url") and _seoul_match(place, detail):
                 # Never read a menu for an unverified candidate.
                 menu = self.menus(detail, locale)
                 return {

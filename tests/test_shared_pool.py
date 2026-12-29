@@ -42,6 +42,19 @@ class PublicPool(TestCase):
                 self.assertIsNone(shared_pool.start(self.query, self.catalogs))
         self.read.assert_not_called()
 
+    def test_directory_only_is_not_a_live_slot(self):
+        shared = MagicMock()
+        shared.supplements.return_value = {"tablecheck": ([dict(LINK, provider="tablecheck",
+            area_genre="Seoul / Soup")], 1, int(time.time())+60)}
+        others = OtherSources({}, SearchQuery(market="KR", area="서울"), shared=shared, primary="naver")
+        report = others.freeze()
+        self.assertEqual(report["directory_only"]["tablecheck"]["added"], 1)
+        self.assertEqual(report["eligible"], 1)
+        self.assertEqual(report["current"], 0)
+        self.assertEqual(len(others.new_places([])), 1)
+        self.assertEqual(shared_pool._AREAS["KR"]["首爾"], "seoul")
+        self.assertNotEqual(shared_pool._AREAS["TW"]["新北市"], shared_pool._AREAS["TW"]["臺北市"])
+
     def run_pool(self, rows, *, path=PATH, ttl=60, mode="full"):
         source = dict(provider="resy", mode=mode, rows=rows, generation=1, until=int(time.time())+ttl)
         self.response.read.return_value = json.dumps(dict(schema=1, path=path, sources=[source])).encode()

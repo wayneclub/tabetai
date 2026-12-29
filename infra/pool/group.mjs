@@ -22,6 +22,10 @@ export function branches(html) {
 }
 
 export async function syncGroup(db,now,request=fetch) {
+  return refreshPage(db,now,origin,"mf-*",branches,request);
+}
+
+export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
   if(now>=deadline) return;
   const res=await request(origin,{redirect:"error",signal:AbortSignal.timeout(7000)});
   if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) return;
@@ -30,22 +34,22 @@ export async function syncGroup(db,now,request=fetch) {
     html+=chunk;
     if(html.length>1000000) return;
   }
-  const rows=branches(html);
-  if(!rows.length || rows.length>25) return; // a broken parser cannot renew any rows
+  const rows=parse(html);
+  if(!rows.length || rows.length>60) return; // a broken parser cannot renew any rows
   const input=JSON.stringify(rows);
   await db.batch([
     db.prepare(`UPDATE directory SET verified=0,revision=revision+1 WHERE origin=?1
-      AND listing GLOB 'mf-*' AND verified>0 AND NOT EXISTS
+      AND listing GLOB ?3 AND verified>0 AND NOT EXISTS
       (SELECT 1 FROM json_each(?2) WHERE value->>'$.listing'=directory.listing
         AND value->>'$.name'=directory.name AND value->>'$.scope'=directory.scope
-        AND value->>'$.url'=directory.url)`).bind(origin,input),
+        AND value->>'$.cuisine'=directory.cuisine AND value->>'$.url'=directory.url)`).bind(origin,input,pattern),
     db.prepare(`INSERT INTO directory(scope,provider,listing,origin,url,name,cuisine,verified,deadline)
-      SELECT value->>'$.scope','opentable',value->>'$.listing',?1,value->>'$.url',
+      SELECT value->>'$.scope',value->>'$.provider',value->>'$.listing',?1,value->>'$.url',
       value->>'$.name',value->>'$.cuisine',?2,?3 FROM json_each(?4) WHERE true
       ON CONFLICT(listing) DO UPDATE SET verified=excluded.verified,revision=directory.revision+1
       WHERE directory.enabled=1 AND directory.deadline>?2 AND directory.origin=?1
       AND directory.provider=excluded.provider AND directory.name=excluded.name
-      AND directory.url=excluded.url AND directory.scope=excluded.scope AND directory.verified<?2`)
+      AND directory.cuisine=excluded.cuisine AND directory.url=excluded.url AND directory.scope=excluded.scope AND directory.verified<?2`)
       .bind(origin,now,deadline,input)
   ]);
 }

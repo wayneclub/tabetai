@@ -197,10 +197,14 @@ class OtherSources:
                 # An editorial link is an extra candidate, never proof of live coverage.
                 supplements = getattr(self._shared, "supplements", lambda: {})()
                 seen = {r["url"] for r in self._choice_rows}
+                directory_only = {}
                 for name, (rows, generation, until) in supplements.items():
                     fresh = [r for r in rows if r["url"] not in seen]
-                    slots[name]["directory"] = dict(total=len(rows), added=len(fresh),
-                                                    generation=generation, until=until)
+                    stats = dict(total=len(rows), added=len(fresh), generation=generation, until=until)
+                    if name in slots:
+                        slots[name]["directory"] = stats
+                    else:
+                        directory_only[name] = stats
                     self._choice_rows.extend(fresh)
                     seen.update(r["url"] for r in fresh)
                 current = sum(s["state"] in ("live", "empty", "shared") for s in slots.values())
@@ -210,6 +214,8 @@ class OtherSources:
                                     nonempty=sum(bool(s.get("nonempty")) for s in slots.values()),
                                     current=current if slots else None, usable=usable if slots else None,
                                     exclusions=self._excluded)
+                if directory_only:
+                    self._choice["directory_only"] = directory_only
             return deepcopy(self._choice)
 
     def _read(self, name, catalog, query):

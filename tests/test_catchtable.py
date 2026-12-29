@@ -68,6 +68,14 @@ class CatchtableHelpersTest(unittest.TestCase):
 
 
 class CatchtableCatalogTest(unittest.TestCase):
+    def test_korean_road_requires_same_branch_building_and_floor(self):
+        place = dict(name="샘플 라멘", address="서울 중구 명동길 11-2 2층")
+        detail = dict(name_ko="샘플라멘", name="Example", address_ko="서울특별시 중구 명동길 11-2 2층")
+        self.assertTrue(adapter._seoul_match(place, detail))
+        for token in ("11", "11-3", "11-2 3층", "11-2 지하2층"):
+            self.assertFalse(adapter._seoul_match(place, dict(detail, address_ko="서울 중구 명동길 "+token)))
+        self.assertFalse(adapter._seoul_match(place, dict(detail, name_ko="샘플라멘 분점")))
+
     def test_verified_cross_listing_reuses_menu_and_unrelated_places_skip_it(self):
         from tabetai.application.integration.combined import completed
         calls = []

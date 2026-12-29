@@ -1,10 +1,12 @@
 // Only trusted operations can edit these first-party selections. No user URLs.
 export async function directory(db, scope, now) {
-  const {results}=await db.prepare(`WITH ranked AS (
+  const {results}=await db.prepare(`WITH by_site AS (
+    SELECT *,row_number() OVER (PARTITION BY provider,origin ORDER BY verified DESC,listing) AS turn
+    FROM directory WHERE scope=?1 AND enabled=1 AND verified>0 AND verified>?2-86400 AND deadline>?2
+    ), ranked AS (
     SELECT listing,provider,name,url,cuisine,revision,
-    row_number() OVER (PARTITION BY provider ORDER BY verified DESC,listing) AS pos,
-    min(verified+86400,deadline) AS expiry FROM directory WHERE scope=?1 AND enabled=1
-    AND verified>0 AND verified>?2-86400 AND deadline>?2)
+    row_number() OVER (PARTITION BY provider ORDER BY turn,verified DESC,listing) AS pos,
+    min(verified+86400,deadline) AS expiry FROM by_site)
     SELECT listing,provider,name,url,cuisine,revision,expiry FROM ranked
     WHERE pos<=20 ORDER BY pos,provider LIMIT 80`).bind(scope,now).all();
   const groups=new Map();
@@ -33,7 +35,7 @@ export async function maintain(db,now,request=fetch) {
   await db.prepare("DELETE FROM directory WHERE deadline<=?1").bind(now).run();
   const {results}=await db.prepare(`SELECT d.listing,origin,url,revision,verified FROM directory d
     LEFT JOIN directory_attempt a ON a.listing=d.listing
-    WHERE enabled=1 AND d.listing NOT GLOB 'mf-*' AND verified<=?1-43200 AND coalesce(attempted,0)<=?1-3600
+    WHERE enabled=1 AND d.listing NOT GLOB 'mf-*' AND d.listing NOT GLOB 'asia-*' AND verified<=?1-43200 AND coalesce(attempted,0)<=?1-3600
     ORDER BY coalesce(attempted,0),verified,d.listing LIMIT 10`).bind(now).all();
   if(!results.length) return;
   await db.batch(results.map(({listing})=>db.prepare(`INSERT INTO directory_attempt VALUES (?,?)

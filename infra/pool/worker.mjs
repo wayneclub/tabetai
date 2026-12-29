@@ -1,4 +1,5 @@
-import {syncGroup} from "./group.mjs";
+import {feeds,locations} from "./asia.mjs";
+import {refreshPage,syncGroup} from "./group.mjs";
 import sites from "./sources.json" with { type: "json" };
 // Isolated read-only Worker. No credentials, user context or client writes.
 import {directory,maintain,enroll} from "./directory.mjs";
@@ -12,7 +13,12 @@ export default {
     const now=Math.floor(Date.now()/1000);
     await enroll(env.DB,sites,now,Date.parse("2027-03-28T00:00:00Z")/1000);
     await maintain(env.DB,now);
-    if(new Date(now*1000).getUTCHours()%6===0) {
+    // One page per hour keeps the fetch and D1 budget independent of branch count.
+    const feed=feeds[new Date(now*1000).getUTCHours()%6-1];
+    if(feed) {
+      try { await refreshPage(env.DB,now,feed.origin,"asia-*",html=>locations(feed,html)); }
+      catch { console.warn("Regional directory unavailable"); }
+    } else {
       try { await syncGroup(env.DB,now); }
       catch { console.warn("Directory feed unavailable"); }
     }
