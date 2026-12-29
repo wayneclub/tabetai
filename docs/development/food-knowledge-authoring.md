@@ -371,6 +371,11 @@ checks both scripts. A new alcoholic drink also needs both scripts in
 
 ### Regional recipe examples
 
+`docs/development/food-id-map.json` maps each public vocabulary ID to the older name list. The user approved it on 2026-12-29.
+`old` is `same`, `narrower`, `broader` or `related`, seen from the older entry. `different` names lookalikes that
+must never be merged. A shared name or ID is not proof: `dakgalbi` in the older list is the cheese version.
+No code reads the map yet. Review a changed entry before you use it.
+
 The bundled `food-situations.json` lists typical dishes for a wish (late at night, with children, a date) in
 Taiwan, Korea and the United States. Best comes first, except that a dish of the user's city leads. Use only
 that market's `picks`, because each has a checked profile and exclusions depend on it. A list describes dishes,
