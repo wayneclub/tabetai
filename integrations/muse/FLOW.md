@@ -169,8 +169,10 @@ How: "Feedback"
 5. Give the printed `options` as tap options. If a conflict needs a decision, ask about the most important one first,
    with its own `options`.
 6. **A meal is tapped**: its shop, date, time and party are known, so enter State 6 with them. Each booking gets its own final confirmation.
-7. **A wait is tapped**: enter State 9. Its advance authorization is the only booking without a final confirmation.
+7. **A wait is tapped**: take shop, date, time and party from the option's `wait`. Enter State 9. Do not skip consent.
+   Its advance authorization is the only booking without a final confirmation.
 8. **A change**: edit the draft, run the plan again and say what else moved.
+   If a watch is for a shop or day no longer on the trip, tell the user. Do not remove it.
 9. **Export**: run `itinerary export`. Give the file path. Seat status is from the last plan, never a booking.
 10. **Share**: run `itinerary share`. Show the text first. The user pastes it. Do not upload it.
 

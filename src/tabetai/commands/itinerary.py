@@ -111,6 +111,7 @@ class Lookups:
 
 def run_itinerary(options):
     from tabetai.presentation.muse.itinerary import export_itinerary, render_itinerary, share_itinerary
+    options.wait_providers = registry.names("vacancy")
     if options.itinerary_cmd == "show":
         return itinerary(options, render=render_itinerary)
     if options.itinerary_cmd == "export":

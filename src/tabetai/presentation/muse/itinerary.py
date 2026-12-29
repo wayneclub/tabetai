@@ -1,4 +1,5 @@
 """One card per day of a trip, the sentences beside them and the option labels."""
+import json
 from pathlib import Path
 import os
 import urllib.parse
@@ -98,6 +99,30 @@ def _found(args, words):
     return "・".join(_t(args, "trip_raw") if word == "raw" else _food_label(args, word) for word in words)
 
 
+def _wait_option(args, shop, meal):
+    """A wait tap carries the fields `waitlist add` needs, taken from the meal already planned."""
+    booking = (meal or {}).get("booking")
+    if not booking:
+        return None
+    wait = {"name": meal.get("name") or shop, "url": booking.get("url") or meal.get("url"),
+            "date": booking["date"], "time": booking["time"], "people": booking["people"]}
+    provider = booking.get("provider") or meal.get("provider")
+    allowed = getattr(args, "wait_providers", None)
+    if provider and (allowed is None or provider in allowed):
+        wait["provider"] = provider
+    return {"label": _t(args, "trip_wait", shop=shop), "wait": {key: value for key, value in wait.items() if value is not None}}
+
+
+def _unique(options):
+    seen, found = set(), []
+    for option in options:
+        key = option if isinstance(option, str) else json.dumps(option, sort_keys=True, ensure_ascii=False)
+        if key not in seen:
+            seen.add(key)
+            found.append(option)
+    return found
+
+
 def _problem(args, conflict):
     """(sentence, option labels) of one conflict."""
     code, shop = conflict["code"], conflict.get("shop")
@@ -114,7 +139,7 @@ def _problem(args, conflict):
         times = conflict["times"][:5]
         why = conflict.get("seat")
         text = _t(args, "trip_no_seat_times" if times else _NO_SEATS.get(why, "trip_no_seat"), shop=shop, meal=meal, times="・".join(times))
-        wait = [] if why in _NO_WAIT else [_t(args, "trip_wait", shop=shop)]
+        wait = [] if why in _NO_WAIT else [option for option in (_wait_option(args, shop, conflict.get("meal_stop")),) if option]
         return text, [*times, *wait, *conflict.get("backups", ())]
     if code == "wish_not_placed":
         key = {"no_meal_free": "trip_wish_no_meal", "closed": "trip_wish_closed"}.get(conflict["reason"], "trip_wish_others")
@@ -153,11 +178,13 @@ def render_itinerary(args, found):
         cards.append(str(path))
     meals = [stop for day in found["days"] for stop in day["stops"] if stop["kind"] == "meal"]
     names = {meal["id"]: [b["name"] for b in meal["backups"]] for meal in meals}
+    by_id = {meal["id"]: meal for meal in meals}
     problems = []
     for conflict in found["conflicts"]:
-        text, options = _problem(args, {**conflict, "backups": names.get(conflict.get("meal"), [])})
+        text, options = _problem(args, {**conflict, "backups": names.get(conflict.get("meal"), []),
+                                        "meal_stop": by_id.get(conflict.get("meal"))})
         problems.append({"code": conflict["code"], **{k: conflict[k] for k in ("meal", "shop") if conflict.get(k)}, "text": text,
-                         **({"options": list(dict.fromkeys(options))} if options else {})})
+                         **({"options": _unique(options)} if options else {})})
     bookable = [meal for meal in meals if meal.get("booking") and meal["source"] != "fixed" and meal["seat"] in ("open", "not_checked")]
     bookable = sorted(sorted(bookable, key=lambda meal: meal["seat"] != "open")[:MEAL_OPTIONS], key=lambda meal: meal["id"][:10] + meal["time"])
     options = [{"label": _t(args, "trip_book", meal=_meal_label(args, meal["id"]), shop=meal["name"]), "booking": meal["booking"]}

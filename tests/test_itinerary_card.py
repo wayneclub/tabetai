@@ -71,7 +71,10 @@ class ItineraryCardTests(unittest.TestCase):
         full["days"][0]["stops"][1]["seat"] = "none_listed"
         result = self.render(plan=full)[0]
         choices = next(c for c in result["conflicts"] if c["code"] == "no_seat_listed")["options"]
-        self.assertEqual(["18:00", "幫我候補 架空<食堂>", "架空の控え"], choices)
+        self.assertEqual(["18:00", "架空の控え"], [item for item in choices if isinstance(item, str)])
+        wait = next(item for item in choices if isinstance(item, dict))
+        self.assertEqual("幫我候補 架空<食堂>", wait["label"])
+        self.assertEqual(BOOKING, {key: wait["wait"][key] for key in BOOKING})
         self.assertEqual(["換掉一餐"], [o["label"] for o in result["options"]])
 
     def test_the_reason_for_no_seats_is_said_on_the_card_and_in_chat(self):
@@ -88,5 +91,6 @@ class ItineraryCardTests(unittest.TestCase):
                 said = next(c for c in result["conflicts"] if c["code"] == "no_seat_listed")
                 self.assertIn(pill, cards[0])
                 self.assertIn(text, said["text"])
-                self.assertEqual(waits, "幫我候補 架空<食堂>" in said["options"])
+                labels = [item["label"] if isinstance(item, dict) else item for item in said["options"]]
+                self.assertEqual(waits, "幫我候補 架空<食堂>" in labels)
                 self.assertEqual(["換掉一餐"], [o["label"] for o in result["options"]])

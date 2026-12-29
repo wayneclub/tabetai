@@ -60,7 +60,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py itinerary plan 
 | `cards` | One card per day, in order |
 | `brief` | Finished sentences: the result, what moved and why, what was assumed |
 | `conflicts` | What does not fit. `text` is finished, `options` are its ways out |
-| `options` | Tap labels. `booking` holds the shop, date, time and party of that meal |
+| `options` | Tap labels. `booking` holds the shop, date, time and party of that meal. A wait option holds `wait` for `waitlist add` |
 | `saved_needs` | Saved diet the program did not apply: another person's, or an `error` when the memory could not be read. Say so before any booking |
 
 - `status: partial` means that at least one conflict is open. The rest of the plan stands.
