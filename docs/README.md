@@ -2,12 +2,8 @@
 
 - [Runtime boundaries and extension checklist](decisions/0002-runtime-boundaries.md) covers imports, directory feeds and installation compatibility.
 
-- [V2.1 discovery across all eligible platforms](architecture/v21-discovery.md) covers diversity, coverage accounting and selective refresh.
-
-- [Start V2.1 here](development/v2-handoff.md) · [Implementation sequence](development/v2-plan.md) · [Cross-market routing and pool cache](architecture/v21-routing.md)
 - [Ten-market evidence and pilot channels](integrations/v21-market-evidence.md) · [Reproducible V2.1 checks](operations/v21-validation.md)
 
-- V2 review covers [design](architecture/v2-design.md), [API](architecture/v2-api.md), [markets](integrations/v2-markets.md) and [validation](operations/v2-validation.md).
 - [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.
 - [Flow after a pick](../integrations/muse/FLOW.md): order and gates from a pick to the visit.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
@@ -19,7 +15,9 @@
 - [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
 - [Data integration plan](architecture/data-integration.md): runtime facts, seller offers and rollout checks.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
+- [Module design and reduction plan](architecture/module-design.md) (proposal): what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.
+- [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Muse acceptance](integrations/muse-acceptance.md): install and iPhone verification.

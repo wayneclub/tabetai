@@ -4,7 +4,7 @@ Resy's REST API (``https://api.resy.com``) requires a client key in the
 ``Authorization: ResyAPI api_key="..."`` header. Supply it at runtime via the
 ``RESY_API_KEY`` environment variable; never store keys in Git.
 
-Per ``docs/integrations/v2-markets.md``, this module is strictly read-only and
+This module is strictly read-only and
 never submits, changes, or cancels reservations or polls availability.
 """
 

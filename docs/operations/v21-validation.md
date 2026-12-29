@@ -85,7 +85,7 @@ Require complete accounting on every run. For each planned provider exercise war
 
 ## Original routing baseline
 
-Reviewed c3556ec on 2026-12-28 from a clean detached main snapshot. The [original V2 findings](v2-validation.md) refer to older revisions. Retest before treating any F item as outstanding. The [ten-market register](../integrations/v21-market-evidence.md) contains public reader checks and study limitations.
+Reviewed c3556ec on 2026-12-28 from a clean detached main snapshot. The original V2 findings (removed, in Git history before 2026-12-29) refer to older revisions. Retest before treating any F item as outstanding. The [ten-market register](../integrations/v21-market-evidence.md) contains public reader checks and study limitations.
 
 ## Local tests
 

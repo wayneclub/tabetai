@@ -1,0 +1,51 @@
+# Code standards
+
+For everyone who changes `src/tabetai/`, human or AI. Several agents work here at once, so the aim
+is that a behavior has one place, and that the next writer can find it.
+
+## Before writing
+
+1. Search for the behavior first, by purpose and by a likely name.
+2. If it exists, use it. If it almost fits, extend it and keep its callers' results.
+3. If two platforms need the same thing, move it to the shared module in the same change. Do not
+   copy it with a plan to merge later.
+
+| Need | Use |
+| --- | --- |
+| Send one signed-out request, report a refusal, cap the size | `providers/transport/reading.py` |
+| Host turns and pauses after a 429 | `providers/transport/paced.py`, `cooldown.py` |
+| Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |
+| Korean search words | `providers/clients/korean_query.py` |
+| Whether two listings are one restaurant | `domain/venue.py` |
+| Which platforms a country uses | `providers/markets.py` |
+| A fixed fact about a platform | `providers/profiles.py` |
+
+## Rules
+
+- **No platform names in shared code.** `application/`, `domain/`, `presentation/` and `commands/`
+  ask for a fact or a capability. If the fact is missing, add it to the profile.
+- **An adapter holds only what differs.** Requests and parsing go in its client, the row shape in
+  the adapter, and the shared workflow stays shared.
+- **One function, one step.** Aim for 60 lines and split before 120. An older function over the
+  limit may not grow: take out the step you are changing.
+- **Name inputs and results.** A step takes what it needs and returns one result. Do not read or
+  change another step's local state through an inner function.
+- **Shared means the same meaning,** not only the same text. Two rules that look alike but change
+  for different reasons stay apart. A shared function with a flag per platform is a sign of this.
+- **Unknown stays unknown.** Never fill a missing price, rating or seat to simplify code.
+- **A refusal reaches the caller.** Never catch 401, 403 or 429 and return an empty list.
+- **Delete what you replace,** in the same change: code, tests of its internals and documents.
+
+## A refactor
+
+- Changes no result. A fix found on the way is a separate commit.
+- Compares old and new code on the same inputs. Passing tests alone do not show that nothing changed.
+- Leaves fewer lines of runtime code, or says why not.
+- Starts no extra request and does not slow the start of a command.
+
+## Working beside other agents
+
+- Look for uncommitted work in the files you need. Take other files, or wait for it to land.
+- Keep one purpose per commit, and move code separately from changing it.
+- Write results and dates in `docs/operations/`, not plans per version. Delete a plan once it is
+  done: Git keeps it.

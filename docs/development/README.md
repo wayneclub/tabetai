@@ -3,6 +3,7 @@
 ## Before a change
 
 Identify the owning directory in `docs/architecture/README.md`.
+Read [code standards](code-standards.md) for what to reuse and how to split it.
 Keep provider evidence, domain policy, renderer behavior, and host wiring
 separate. Use a sanitized fixture to reproduce a bug; do not test by booking
 a restaurant. A CLI or output-schema change must specify its compatibility
