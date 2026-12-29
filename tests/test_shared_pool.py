@@ -63,6 +63,24 @@ class PublicPool(TestCase):
         others.arrived(1)
         return others
 
+    def test_production_genre_is_local_and_cannot_replace_live_discovery(self):
+        self.query = replace(self.query, genre="sushi")
+        self.response.geturl.return_value = shared_pool.ORIGIN + PATH
+        cards = [dict(LINK, cuisine="Sushi"), dict(LINK, url=ROW["url"]+"-other", cuisine="Pizza")]
+        with patch.dict(os.environ, TABETAI_POOL_ORIGIN=shared_pool.ORIGIN), patch.object(shared_pool, "Thread") as thread:
+            thread.side_effect = lambda target, daemon: MagicMock(start=target)
+            others = self.run_pool(cards, mode="supplement")
+            self.assertEqual(self.read.call_args.args[0].full_url, shared_pool.ORIGIN + PATH)
+            slot = others.freeze()["slots"]["resy"]
+            self.assertEqual((slot["state"], slot["directory"]["added"]), ("empty", 1))
+            self.assertEqual(others.new_places([])[0]["url"], ROW["url"])
+            self.assertNotIn("directory", self.run_pool(cards, ttl=-1, mode="supplement").freeze()["slots"]["resy"])
+            self.assertEqual(self.run_pool([ROW]).freeze()["slots"]["resy"]["state"], "empty")
+            self.assertEqual(self.catalog.listing.call_count, 3)
+            for change in (dict(genre="private"), dict(keyword="private"), dict(people=3), dict(dish=("fish",))):
+                self.assertIsNone(shared_pool.start(replace(self.query, **change), self.catalogs))
+            self.assertEqual(self.read.call_count, 3)
+
     def test_invalid_missing_or_expired_lists_fall_back_live(self):
         for rows in ([], [ROW, ROW], [dict(ROW, people=3)], [dict(ROW, rating=7)],
                      [dict(ROW, url="https://resy.com.example.org/cities/ny/venues/demo")]):

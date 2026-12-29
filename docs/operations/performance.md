@@ -1,11 +1,46 @@
 # Search and booking latency
 
-Baseline: the application performs serial network I/O. The renderers and score
+Historical baseline: the application performed serial network I/O. The renderers and score
 functions are not the expected bottleneck. `recommend` can enrich up to 12
 candidates at the default limit, including up to three gallery requests per
 candidate, then check up to seven days for each of five primary results.
 The baseline Tabelog client used a 0.2-second start gate (max 6 concurrent) within one
 process. The external-menu fallback is a separate network path.
+
+## Five-card reads and cross-platform directory reuse after decf13e
+
+OpenRice, Kakao and Wongnai opt into gzip with limits on both wire and decoded bodies.
+OpenRice reuses a complete shortlist entry for menu enrichment only when the POI ID
+and locale match. Review reads and host pacing remain in place.
+
+Live CLI samples below use one provider, five results, one photo link per card, no
+Google supplement and no cache. Run order was baseline, candidate, candidate, baseline.
+Each time includes command execution after loading the measurement harness. Single-page
+search ran separately once per version, candidate first. Times are seconds.
+
+| Query | Search old → new | Five cards old → new, pair 1 | Pair 2 | Requests per recommendation |
+| --- | --- | --- | --- | --- |
+| Hong Kong dim sum, OpenRice | 2.32 → 1.63 | 14.48 → 7.63 | 13.17 → 6.54 | 13 → 8 |
+| Bangkok pad thai, Wongnai | 1.50 → 1.19 | 10.76 → 6.88 | 8.00 → 6.70 | 9 → 9 |
+| Seoul sushi, Kakao | 1.40 → 1.20 | 8.09 → 7.24 | 7.07 → 7.05 | 13 → 13 |
+
+OpenRice ranking and enrichment took 7.34 → 2.72 and 6.91 → 2.12 seconds.
+Kakao still uses five panel and five review reads with the same host pacing.
+All 15 URLs kept their positions across runs. Replaying the baseline provider
+responses produced byte-identical HTML for all 15 cards. These samples do not
+measure Muse inference, client image transfer, or typical production percentiles.
+
+The production directory returned 58 current links across Ginza, Taipei, Seoul
+and New York. Replay the same eight genres (sushi, ramen, steak, italian, french,
+pizza, cafe, seafood) per area. A hit means at least one validated matching link
+before live deduplication. Hits went from 0/32 to 11/32 (2, 2, 1, 6 in area order).
+This is a fixed test matrix, not a traffic-weighted hit rate.
+
+Live mixed recommendations with `--also all` added one inline link for Taipei
+steak and one TableCheck link for Seoul Italian. Both retained all five ranks.
+Taipei had four live slots plus partial Google Maps, Seoul two live slots plus
+partial Naver, unchanged. A directory hit never counts as another live slot.
+No Worker schema, cache lifetime or data retention changes are required.
 
 ## Request-reduction pass on main: 2026-12-22
 

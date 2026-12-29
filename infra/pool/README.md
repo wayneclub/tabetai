@@ -3,8 +3,11 @@
 The production tabetai-pool Worker and APAC D1 are separate from the v1 JP
 single-restaurant index. The bundled reader enables broad mixed recommendations
 in New York, Los Angeles, Ginza, Umeda, Shinjuku, Kyoto, Seoul, Taipei, New Taipei,
-Taichung, Taoyuan, Tainan, Hsinchu City, Chiayi City and Kaohsiung. Other cities and filtered requests stay
-live. The development route matrix covers ten markets. It is not a data license.
+Taichung, Taoyuan, Tainan, Hsinchu City, Chiayi City and Kaohsiung. For known cuisine IDs the client reads the same
+area-wide directory and matches the editorial cuisine locally. No cuisine or free text
+is sent to the production directory. Unknown genres, dish and keyword searches,
+explicit party sizes, dates, budgets and unsupported areas bypass it. All platforms
+still run their normal live discovery. The development route matrix covers ten markets. It is not a data license.
 
 ## Production scope
 

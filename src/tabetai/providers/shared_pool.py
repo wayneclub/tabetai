@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request
 
 from tabetai.domain.market_places import aliases
+from tabetai.domain.market_food import known_genre, market_genre
 from tabetai.providers import registry
 from tabetai.providers.venue_index import urlopen
 
@@ -79,16 +80,22 @@ def start(query, catalogs):
     base = os.getenv("TABETAI_POOL_ORIGIN", ORIGIN)
     area = _AREAS.get(query.market, {}).get((query.area or "").strip().casefold())
     names = _PROVIDERS.intersection(catalogs)
+    # Production only serves area directories. Match a canonical cuisine locally.
+    filtered = base == ORIGIN and bool(query.genre)
+    if filtered and not known_genre(query.genre):
+        return None
     if (not re.fullmatch(r"https://[a-z0-9-]+[.]throbbing-morning-8c2b[.]workers[.]dev", base)
             or os.getenv("TABETAI_NO_CACHE") == "1" or not area or not names
             or query.locale not in ("tw", "en", "cn", "kr", "th")
-            or query.genre not in (None, "", "sushi") or query.dish or query.keyword
+            or query.dish or query.keyword
+            or (not filtered and query.genre not in (None, "", "sushi"))
             or query.people or query.spend or query.vacancy_date or query.vacancy_time
             or query.limit != 20 or query.pages != 1 or query.start_page != 1):
         return None
-    if base == ORIGIN and (query.genre or query.market not in {"US", "TW", "JP", "KR"}):
+    if base == ORIGIN and query.market not in {"US", "TW", "JP", "KR"}:
         return None
-    path = f"/v2/pool/{query.market}/{area}/{query.genre or 'all'}/{query.locale}"
+    category = "all" if filtered else query.genre or "all"
+    path = f"/v2/pool/{query.market}/{area}/{category}/{query.locale}"
     ready, hits, extras = Event(), {}, {}
     end = time.monotonic() + 0.4
 
@@ -120,11 +127,13 @@ def start(query, catalogs):
                     if (type(source["generation"]) is int and source["generation"] > 0
                             and type(source["until"]) is int and source["until"] > time.time()):
                         mode = source.get("mode", "full")
-                        if mode not in ("full", "supplement"):
+                        if mode not in ("full", "supplement") or (base == ORIGIN and mode != "supplement"):
                             continue
                         target = extras if mode == "supplement" else hits
                         parse = _supplements if mode == "supplement" else _rows
                         rows = parse(source, query, catalogs[name])
+                        if filtered:
+                            rows = [r for r in rows if market_genre(r["cuisine"], query.market) == query.genre]
                         if rows:
                             target[name] = (rows, source["generation"], source["until"])
                 except (TypeError, ValueError, KeyError, AttributeError):

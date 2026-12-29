@@ -251,6 +251,7 @@ class OpenRiceCatalog(ReviewList):
 
     def __init__(self, *, opener=None):
         self._opener = opener
+        self._listed = {}
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -270,6 +271,7 @@ class OpenRiceCatalog(ReviewList):
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         area = (query.area or "").strip()
+        self._listed = {}
         if not area:
             return []
         words = (query.keyword or " ".join(query.dish) or client.cuisine_query(query.genre) or "").strip()
@@ -279,14 +281,24 @@ class OpenRiceCatalog(ReviewList):
         if query.min_rating is not None or order(query) in BY_RATING:
             pages = max(pages, 3)
 
+        listed = {}
+
         def fetch(text, page):
-            return client.search(
+            items = client.search(
                 what=text, where=where, start=(page - 1) * _PAGE, rows=_PAGE,
                 sort=query.sort, locale=query.locale, opener=self._opener,
             ).get("restaurants") or []
 
+            for item in items:
+                if item.get("poiId") and _hours(item) and _price(item):
+                    listed.setdefault(str(item["poiId"]), item)
+            return items
+
         rows = collect(query, queries, fetch, lambda item: _normalize_row(item, area, query.locale), page_size=_PAGE, pages=pages)
-        return [{**row, **genre_mark(query)} for row in ranked(rows, query)[:limit(query)]]
+        selected = ranked(rows, query)[:limit(query)]
+        # Keep only the latest shortlist on this catalog, never in serialized results.
+        self._listed = {(query.locale, r["id"]): listed[r["id"]] for r in selected if r["id"] in listed}
+        return [{**row, **genre_mark(query)} for row in selected]
 
     def detail(
         self,
@@ -296,6 +308,7 @@ class OpenRiceCatalog(ReviewList):
         max_review_pages: int = 1,
         per_page: int = 10,
         include_menu: bool = True,
+        _listed: dict | None = None,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -326,7 +339,10 @@ class OpenRiceCatalog(ReviewList):
             )
         if not poi.get("poiHours") or not (poi.get("priceUI") or poi.get("priceRangeId")):
             hint = poi.get("nameUI") or poi.get("name")
-            listed = client.search(what=hint, rows=15, locale=locale, opener=self._opener) if hint else {"restaurants": []}
+            if _listed and str(_listed.get("poiId")) == str(ident):
+                listed = {"restaurants": [_listed]}
+            else:
+                listed = client.search(what=hint, rows=15, locale=locale, opener=self._opener) if hint else {"restaurants": []}
             for item in listed.get("restaurants") or []:
                 if str(item.get("poiId")) == str(ident):
                     merged = dict(item)
@@ -351,7 +367,8 @@ class OpenRiceCatalog(ReviewList):
         target = venue.get("url") or venue.get("id")
         if not target:
             raise ValueError("OpenRice menus need a restaurant URL or restaurant id")
-        detail = self.detail(str(target), locale, include_menu=True)
+        listed = self._listed.get((locale, client.restaurant_id(str(target))))
+        detail = self.detail(str(target), locale, include_menu=True, _listed=listed)
         return {
             "dishes": detail.get("dishes") or [],
             "menu": detail.get("menu") or [],
@@ -369,7 +386,8 @@ class OpenRiceCatalog(ReviewList):
         menu_mode: str = "always",
     ) -> dict[str, Any]:
         target = target_of(venue, "url", "id")
-        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never"), locale, include_gallery)
+        detail = self.detail(str(target), locale, include_menu=menu_mode != "never")
+        return with_gallery(self, detail, locale, include_gallery)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = target_of(venue, "url", "id")

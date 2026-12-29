@@ -167,7 +167,7 @@ def extract_wn(html: str) -> dict[str, Any]:
     raise ValueError("Wongnai payload is truncated")
 
 
-_default_open = reader("wongnai", _MAX_BODY)
+_default_open = reader("wongnai", _MAX_BODY, compressed=True)
 
 
 def fetch_html(

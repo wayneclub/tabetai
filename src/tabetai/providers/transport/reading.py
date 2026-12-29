@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import gzip
+import io
 from urllib.error import HTTPError
 import urllib.request
 
@@ -12,11 +14,19 @@ from tabetai.providers.transport.errors import status_error
 Opener = Callable[[urllib.request.Request, float], bytes]
 
 
-def reader(provider: str, most: int) -> Opener:
+def reader(provider: str, most: int, *, compressed: bool = False) -> Opener:
     """The usual opener of a platform: its host turn, its pause, and one byte past `most` so `send` sees a long answer."""
     def open_request(request: urllib.request.Request, timeout: float) -> bytes:
+        if compressed:
+            request.add_header("Accept-Encoding", "gzip")
         with paced.urlopen(request, timeout, provider) as response:
-            return response.read(most + 1)
+            raw = response.read(most + 1)
+            headers = getattr(response, "headers", None) or {}
+            if compressed and len(raw) <= most and headers.get("Content-Encoding", "").lower() == "gzip":
+                # Bound the expanded body too. send() rejects either overflow.
+                with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                    return stream.read(most + 1)
+            return raw
     return open_request
 
 

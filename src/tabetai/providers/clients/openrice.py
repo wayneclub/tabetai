@@ -165,7 +165,7 @@ def review_rating(value: Any) -> float | None:
     return score / 10.0 if score > 5 else score
 
 
-_default_open = reader("openrice", _MAX_BODY)
+_default_open = reader("openrice", _MAX_BODY, compressed=True)
 
 
 def api_get(

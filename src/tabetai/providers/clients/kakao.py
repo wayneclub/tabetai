@@ -167,7 +167,7 @@ def parse_list(page: str) -> list[dict[str, Any]]:
     return rows
 
 
-_default_open = reader("kakao", _MAX_BODY)
+_default_open = reader("kakao", _MAX_BODY, compressed=True)
 
 
 def _read(url: str, *, headers: dict[str, str], timeout: float, opener: Callable | None) -> bytes:

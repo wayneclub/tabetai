@@ -89,6 +89,28 @@ class OpenRiceCatalogTest(unittest.TestCase):
         self.assertEqual(rows[0]["provider"], "openrice")
         self.assertEqual(rows[0]["telephone"], "2000 0000")
 
+    def test_menu_reuses_same_locale_shortlist_without_skipping_reviews(self):
+        calls = []
+        fixture = _fake_opener(calls)
+
+        def partial(request, timeout):
+            body = fixture(request, timeout)
+            if urlsplit(request.full_url).path.endswith("/review"):
+                page = json.loads(body)
+                page["results"][0]["poi"].pop("poiHours")
+                return json.dumps(page).encode()
+            return body
+
+        catalog = adapter.OpenRiceCatalog(opener=partial)
+        row = catalog.search(SearchQuery(market="HK", area="Hong Kong", locale="en"))[0]
+        calls.clear()
+        menu = catalog.menus(row, "en")
+        self.assertEqual(menu["menu"][0]["name"], "Salmon Set")
+        self.assertEqual([urlsplit(r.full_url).path for r, _ in calls], ["/api/v2/review"])
+        calls.clear()
+        catalog.menus(row, "tw")
+        self.assertEqual([urlsplit(r.full_url).path for r, _ in calls], ["/api/v2/review", "/api/v2/search"])
+
     def test_detail_reads_reviews_menu_and_gallery(self):
         catalog = adapter.OpenRiceCatalog(opener=_fake_opener())
         info = catalog.detail(SAMPLE_URL, "en")
