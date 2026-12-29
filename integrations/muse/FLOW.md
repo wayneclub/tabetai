@@ -171,6 +171,7 @@ How: "Feedback"
 6. **A meal is tapped**: its shop, date, time and party are known, so enter State 6 with them. Each booking gets its own final confirmation.
 7. **A wait is tapped**: enter State 9. Its advance authorization is the only booking without a final confirmation.
 8. **A change**: edit the draft, run the plan again and say what else moved.
+9. **Export**: run `itinerary export`. Give the file path. Seat status is from the last plan, never a booking.
 
 Gate: every meal is on a card or named as open, and nothing was booked without its State 7 confirmation or State 9 authorization.
 

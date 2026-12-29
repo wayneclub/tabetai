@@ -9,6 +9,7 @@ open meals and makes the schedule.
 | Run it, or fix a rejected draft | Run the plan |
 | Read the output | What the output means |
 | Swap a meal, add a shop, move a day | Change the plan |
+| Keep a copy of the saved trip | Export |
 
 ## Write the draft
 
@@ -48,6 +49,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py itinerary plan 
 - `errors` in the answer lists every problem of the draft at once. Fix what the chat already answers. Ask the user the
   rest in one spoken message, never with field names, then run it again.
 - `itinerary show --lang <chat language>` writes the cards of the saved plan again and sends no request.
+- `itinerary export --format md|kml --out <file> --lang <chat language>` writes the saved plan. It sends no request.
 
 ## What the output means
 
@@ -73,3 +75,11 @@ Edit the draft, then run the plan again.
 - To keep a shop the user liked, write it in its meal as `fixed` with the shown name and time.
 - To replace one, write the new shop or cuisine in that meal as `wanted`, or set it to `open`.
 - A branch or a name the user picked from `options` goes in as `shop_name` exactly as printed.
+
+## Export
+
+The user keeps the file. Markdown lists every stop, including sights and lodging. KML pins meals that have a position and names any shop left out for want of one.
+
+- Give the absolute path the command returns.
+- Seat status is from the last plan. Never call it booked.
+- Travel times, when written, are estimates.

@@ -110,9 +110,11 @@ class Lookups:
 
 
 def run_itinerary(options):
-    from tabetai.presentation.muse.itinerary import render_itinerary
+    from tabetai.presentation.muse.itinerary import export_itinerary, render_itinerary
     if options.itinerary_cmd == "show":
         return itinerary(options, render=render_itinerary)
+    if options.itinerary_cmd == "export":
+        return itinerary(options, render=export_itinerary)
     provider = registry.resolve(registry.DEFAULT)
     lookups = Lookups(options.locale)
     try:

@@ -1,5 +1,8 @@
 """One card per day of a trip, the sentences beside them and the option labels."""
 from pathlib import Path
+import os
+import urllib.parse
+import xml.sax.saxutils as sx
 
 from tabetai.localization.i18n import _food_label, _t, _weekday
 from tabetai.localization.translate import place_label
@@ -162,3 +165,99 @@ def render_itinerary(args, found):
     return {"status": found["status"], "cards": cards, "brief": _brief(args, found, meals), "conflicts": problems,
             "options": [*options, {"label": _t(args, "trip_change")}] if meals else options,
             **({"saved_needs": found["saved_needs"]} if found.get("saved_needs") else {}), "timings_s": found["timings_s"]}
+
+
+def maps_link(place):
+    """A Google Maps search that needs no request: coordinates when known, else name and address."""
+    geo = place.get("geo") or {}
+    if geo.get("lat") is not None and geo.get("lng") is not None:
+        query = f"{geo['lat']},{geo['lng']}"
+    else:
+        query = " ".join(str(value) for value in (place.get("name"), place.get("address")) if value)
+    return "https://maps.google.com/?q=" + urllib.parse.quote_plus(query)
+
+
+def _seat_text(args, seat):
+    return _t(args, _SEATS[seat]) if seat in _SEATS else seat
+
+
+def _markdown(args, found):
+    lines = [f"# {found.get('title') or _t(args, 'trip_day', n=1)}", ""]
+    meals, travel = 0, False
+    reasons = {conflict["meal"]: conflict.get("reason") for conflict in found.get("conflicts", ())
+               if conflict.get("code") == "meal_empty" and conflict.get("meal")}
+    for day in found["days"]:
+        lines += [f"## {_day_label(args, day['date'])}", ""]
+        first = True
+        for stop in day["stops"]:
+            if stop.get("travel"):
+                travel = True
+                lines.append(_t(args, "trip_leg_" + stop["travel"]["mode"], n=stop["travel"]["minutes"]))
+            if stop["kind"] == "meal":
+                meals += 1
+                name = f"[{stop['name']}]({stop['url']})" if stop.get("url") else stop["name"]
+                lines.append(f"- {stop['time']} {_t(args, _SLOTS[stop['slot']])} {name}")
+                if stop.get("address"):
+                    lines.append(f"  {stop['address']}")
+                lines.append(f"  {_t(args, 'trip_maps')}: {maps_link(stop)}")
+                lines.append(f"  {_seat_text(args, stop['seat'])}")
+            else:
+                name = stop["name"]
+                if stop["kind"] == "base":
+                    name = _t(args, "trip_from" if first else "trip_back", name=name)
+                clock = f"{stop['time']} " if stop.get("time") else ""
+                lines.append(f"- {clock}{name}")
+            first = False
+        if day["empty_meals"]:
+            lines += ["", _t(args, "trip_export_unplaced")]
+            for meal in day["empty_meals"]:
+                reason = reasons.get(meal["id"])
+                reason = "failed" if reason in _NOT_CHECKED else reason
+                slot = _t(args, _SLOTS[meal["slot"]])
+                text = _t(args, "trip_empty_" + reason, meal=slot) if reason else f"{slot}: {_t(args, 'trip_empty')}"
+                lines.append(f"- {text}")
+        lines.append("")
+    if travel:
+        lines.append(_t(args, "trip_estimate"))
+    lines.append(_t(args, "trip_export_seat_note"))
+    return "\n".join(lines).rstrip() + "\n", meals
+
+
+def _kml(found):
+    folders, missing, meals = [], [], 0
+    title = sx.escape(str(found.get("title") or "tabetai itinerary"))
+    for day in found["days"]:
+        pins = []
+        for stop in day["stops"]:
+            if stop["kind"] != "meal":
+                continue
+            geo = stop.get("geo") or {}
+            if geo.get("lat") is None or geo.get("lng") is None:
+                missing.append(stop["name"])
+                continue
+            meals += 1
+            name = sx.escape(f"{day['date']} {stop['time']} {stop['name']}")
+            url = sx.escape(str(stop.get("url") or ""))
+            pins.append(f"<Placemark><name>{name}</name><description>{url}</description>"
+                        f"<Point><coordinates>{geo['lng']},{geo['lat']},0</coordinates></Point></Placemark>")
+        folders.append(f"<Folder><name>{sx.escape(day['date'])}</name>{''.join(pins)}</Folder>")
+    body = ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'
+            + title + "</name>" + "".join(folders) + "</Document></kml>")
+    return body, meals, missing
+
+
+def export_itinerary(args, found):
+    """Write the saved trip for the user to keep. Markdown lists every stop; KML pins meals that have a position."""
+    path = os.path.abspath(os.path.expanduser(args.out))
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    if args.format == "md":
+        text, meals = _markdown(args, found)
+        missing = None
+    else:
+        text, meals, missing = _kml(found)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return {"file": path, "format": args.format, "meals": meals, **({"missing_geo": missing} if missing is not None else {})}

@@ -478,6 +478,12 @@ def add_output(sub):
         command.add_argument("--out-dir", default="itinerary-out", help="output directory for the day cards")
         command.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
                              help="card UI language; set from the user's chat language")
+    ie = isub.add_parser("export", help="write the saved plan as Markdown or KML. Sends no request")
+    ie.add_argument("--format", required=True, choices=["md", "kml"])
+    ie.add_argument("--out", required=True, help="file to write")
+    ie.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
+    ie.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+                    help="export language; set from the user's chat language")
 
     fv = sub.add_parser(
         "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"

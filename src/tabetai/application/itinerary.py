@@ -456,9 +456,9 @@ def plan(draft, lookups, *, memory=MEMORY_FILE, today=None):
 
 
 def itinerary(args, *, lookups=None, render):
-    """`plan` saves the trip on this machine and renders it. `show` renders the saved one again."""
+    """`plan` saves the trip on this machine and renders it. `show` and `export` read the saved one."""
     path = os.path.expanduser(args.file or PLAN_FILE)
-    if args.itinerary_cmd == "show":
+    if args.itinerary_cmd in ("show", "export"):
         if not os.path.exists(path):
             raise ValueError("No itinerary is saved yet")
         found = load_json(path, {})
