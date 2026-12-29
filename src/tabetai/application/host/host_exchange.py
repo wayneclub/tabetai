@@ -120,7 +120,7 @@ def died(directory):
 def await_file(directory, *names, process=None, timeout=60):
     """Return the first published document of `names`, or raise what the run reported."""
     deadline = time.monotonic() + timeout
-    delay = 0.002
+    fast_until = time.monotonic() + 0.15
     while time.monotonic() < deadline:
         ended = process.poll() is not None if process is not None else died(directory)
         for candidate in (*names, "error"):
@@ -133,8 +133,7 @@ def await_file(directory, *names, process=None, timeout=60):
         if ended:
             raise RunFailed({"error": "The recommendation run ended without a result", "next_step":
                              "Tell the user now that the search stopped, then repeat the first command once."})
-        time.sleep(delay)
-        delay = min(delay * 2, 0.01)
+        time.sleep(0.004 if time.monotonic() < fast_until else 0.01)
     raise ValueError("Timed out waiting for the recommendation run")
 
 
