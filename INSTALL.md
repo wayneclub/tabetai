@@ -2,11 +2,17 @@
 
 Installation is **plain file copying only**. Do not run any installer or
 build script from this repository to install the skill — no
-`tools/install_muse_skill.py`, no `tools/build_skill_bundle.py`, and do not
-execute the copied code as an install/verification step. Copy the files
-below, and the skill is installed. Every file already exists in this
-repo; install never creates or edits code. The code first runs when you actually
-ask for restaurant recommendations.
+`tools/install_muse_skill.py` and no `tools/build_skill_bundle.py`. Copy the
+files below, and the skill is installed. Every file already exists in this
+repo; install never creates or edits code.
+
+Verification is the one exception, and only with the user's explicit
+approval: when the user's install command already approves read-only
+verification (the command on the website and in the README does), you may
+run read-only checks after copying — `--help` and a syntax compile of the
+copied Python files — and nothing else. Without that approval, do not
+execute the copied code as an install/verification step; the code first
+runs when the user actually asks for restaurant recommendations.
 
 Repository layout: shared code in `src/tabetai/`, host packaging in
 `integrations/` (Muse), docs in `docs/`, tests in `tests/`,
@@ -14,8 +20,9 @@ developer tools in `tools/`.
 
 ## Meta Muse (copy-only install)
 
-Paste this repo link to your Muse and say "install Tabetai", or do the
-same steps yourself:
+Paste this to your Muse, or do the same steps yourself:
+
+> Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, and running read-only verification (--help / syntax compile).
 
 ```sh
 rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
@@ -55,9 +62,11 @@ That is the whole install:
 - `assets/tabi/` holds Tabi mascot assets for the website/brand and
   Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
   Tabi images or animations in chat (mobile gray-bubble rendering).
-- Nothing is executed or compiled by the copy itself, and no MCP server is
-  needed. Python 3.12+ is required. See Dependencies below: one third-party
-  package is needed for the full multi-platform search.
+- Nothing is executed or compiled by the copy itself; the only code that
+  may run during install is the read-only verification the user explicitly
+  approved (see above). No MCP server is needed. Python 3.12+ is required.
+  See Dependencies below: one third-party package is needed for the full
+  multi-platform search.
 - Copying only these paths preserves existing favorites, waitlist, and
   booking data in your Muse. Updating is the same copy again.
 

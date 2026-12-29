@@ -20,12 +20,13 @@ Tabetai 是為 Muse 打造的日本餐廳推薦與訂位 AI 助理。它用你�
 
 ## 開始使用
 
-把這個 repo 連結貼給你的 Muse，說「安裝 Tabetai」：
+把這段複製給你的 Muse：
 
-    https://github.com/wayneclub/tabetai
+    安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝，並執行唯讀驗證（--help／語法編譯）。
 
-你的 Muse 會把 skill 檔案複製到自己的 custom skills，不會執行這個
-repo 的任何安裝程式；收藏、候補與訂位資料都留在你自己的 Muse。
+你的 Muse 會把 skill 檔案複製到自己的 custom skills。這段話已經包含
+你對複製安裝與唯讀驗證的批准，應該不用再被問一次；不會執行這個 repo
+的任何安裝程式，收藏、候補與訂位資料都留在你自己的 Muse。
 安裝後開新對話，用你的語言問餐廳即可。
 
 ## 功能
