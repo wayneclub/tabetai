@@ -159,7 +159,7 @@ def add_lookup(sub):
     s.add_argument(
         "--scene", choices=["date", "business", "family", "anniversary", "friends", "solo", "group"]
     )
-    s.add_argument("--sort", help="provider sort preference (e.g. rating, low_price, distance)")
+    s.add_argument("--sort", help="provider sort preference (e.g. rating, low_price, distance, trending for Naver weekly badges)")
     s.add_argument(
         "--provider",
         default=None,

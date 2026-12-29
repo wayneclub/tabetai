@@ -49,6 +49,7 @@ from .plan import RecommendationPlan, Run
 from .reading import Reader
 
 
+DEFAULT_RATING, DEFAULT_REVIEWS = 3.5, 100
 DISH_FIRST = 3  # places of other platforms that lead because they serve the asked dish
 NO_DISH = 2  # below places that serve the asked dish: 0 of the asked cuisine, 1 of another
 SLOT_PROBES = 2  # places elsewhere whose requested time is checked before the final order
@@ -159,8 +160,8 @@ def discover(run: Run):
     page_limit, target_count = plan.page_limit, plan.target_count
     rating_floor = getattr(args, "min_rating", None)
     reviews_floor = getattr(args, "min_reviews", None)
-    base_rating = 3.5 if rating_floor is None else rating_floor
-    base_reviews = 100 if reviews_floor is None else reviews_floor
+    base_rating = DEFAULT_RATING if rating_floor is None else rating_floor
+    base_reviews = DEFAULT_REVIEWS if reviews_floor is None else reviews_floor
     buffered_rating = 3.4 if rating_floor is None else rating_floor
     buffered_reviews = 80 if reviews_floor is None else reviews_floor
     ayce_mode = getattr(args, "ayce", None) or "any"

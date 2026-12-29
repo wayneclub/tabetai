@@ -68,7 +68,7 @@ class DestinationTest(TestCase):
     def test_a_platform_that_is_wrong_for_the_country_is_refused_with_the_right_step(self):
         for area, provider, reason, step in (
             ("New York", "tabelog", "provider_not_in_country", "without --provider"),
-            ("Seoul", "opentable", "provider_not_in_country", "without --provider"),
+            ("Seoul", "inline", "provider_not_in_country", "without --provider"),
             ("New York", "ifoodie", "provider_not_in_country", "without --provider"),
             ("New York", "naver", "provider_not_in_country", "without --provider"),
             ("New York", "kakao", "provider_not_in_country", "without --provider"),

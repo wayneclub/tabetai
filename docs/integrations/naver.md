@@ -32,8 +32,7 @@ on GraphQL.
 `sortingOrder=precision` is the site default. Rating order is applied locally
 after the list is read, because a rating sort was not accepted.
 
-Search, Place and Map are one catalog. Booking stays a separate Naver Booking
-page and is not read here. Photo URLs are kept only when they come from those
+Search, Place and Map are one catalog. Booking remains a separate page. See the handoff below. Photo URLs are kept only when they come from those
 Naver image hosts.
 
 ## Ratings, language and photos
@@ -89,3 +88,28 @@ needs app credentials and returns name, address and coordinates. It does not
 return visitor ratings, visitor reviews, menus or photos, so it cannot replace
 Place GraphQL as the Korea catalog. Naver stays that catalog: Kakao Map joins
 beside it, and only fills in when Naver is paused. A 429 pauses Naver only.
+
+## Signed-out discovery and booking handoff
+
+The [Map chart](https://help.naver.com/service/5637/contents/24329?lang=ko&osType=MOBILE)
+and [personalized themes](https://m.smartplace.naver.com/notices/1126)
+are separate surfaces. Map returned an application shell. Search HTML for
+Seongsu and Gangnam Station included badges. Place lists returned them with
+the business ID in the existing query. A Place HTML read also returned 429.
+
+- `search --area 聖水洞 --sort trending` puts weekly popularity and reservation
+  growth badges first within the fetched candidates. Preserve native order
+  within each group. Local reservation highlights stay separate. Coupons and
+  review counts never establish weekly growth. No complete chart is available.
+  In a staged `search --market KR --area 강남역 --locale kr --limit 20`, two
+  local badges explicitly said Seocho-dong reservations #3 and #5. A translated
+  badge can omit the number. Preserve the source district and metric. The
+  position in a search result is unrelated to that reservation rank.
+- Searches for 성수동 데이트 맛집 and 성수동 혼밥 맛집 each returned 20 places
+  with different leading results. The keyword aliases use these searches.
+  They do not reproduce the personalized feed.
+- Four Seongsu booking pages returned HTTP 200 and matched the listed names.
+  The numeric booking business ID differs from the Place ID. Only hand off
+  the booking page. No date, party size, seat, deposit or confirmation was
+  validated. [Naver booking instructions](https://help.naver.com/service/11713/contents/3751)
+  begin with sign-in.

@@ -10,18 +10,41 @@ rediscover it. Where this page and the connector's own documentation
 disagree at runtime, the connector documentation wins: it is the live
 contract, this page is Tabetai's side of it.
 
+## International discovery
+
+The [All Metros directory](https://www.opentable.com/all-metros?lang=en-us)
+listed 156 country and territory entries. The footer listed 16 regional sites
+in addition to the global site. The [market table](../../src/tabetai/domain/market_directory.py)
+uses two-letter codes including XK for Kosovo. Currency defaults use CLDR.
+A directory entry permits lookup and does not guarantee inventory.
+
+Use `search --provider opentable --area Berlin --market DE --limit 5` or mixed
+`recommend --also all`. Japan uses the Japanese site. Other markets pass their
+country code and location to the global site. Only JP and US use the existing
+price filter bands. Only JP and US retain the automatic OpenTable seat reader.
+Regional links preserve their hosts. No additional transaction support is implied.
+
+The staged Muse bundle ran signed-out CLI searches with a limit of five.
+Each location below is one sample, with no account or booking actions.
+
+| Markets | Areas in the same order | Listings per area |
+| --- | --- | --- |
+| JP, TW, HK, SG, TH | Ginza, Taipei, Hong Kong, Singapore, Bangkok | 5 |
+| AU, AE | Sydney, Dubai | 5 |
+| GB, IE, FR, DE, ES, IT, NL | London, Dublin, Paris, Berlin, Madrid, Rome, Amsterdam | 5 |
+| US, CA, MX | New York, Toronto, Mexico City | 5 |
+| KR | Seoul | 0 |
+
+Seoul returned zero after the distance check rejected a distant namesake.
+Korea therefore keeps OpenTable opt-in. The other 138 directory entries have
+route tests only in this check. Hong Kong and Bangkok also returned five mixed
+recommendations each with Maps, OpenTable and Tripadvisor responding. These
+checks do not establish booking coverage or timing on a Muse device.
+
 ## Current Japan policy
 
-In Japan, OpenTable is **not** a direct source of seats or restaurants for Tabetai, and the
-skill holds no Directory API credentials. `providers/adapters/opentable.py`
-recognizes its links and can read its public pages when a command names
-OpenTable, but its profile has `joins=False` and `compares=False`, so neither
-a combined search nor `booking-check --also all` calls it. Muse holds an official OpenTable connector; the
-host agent calls it and hands Tabetai plain JSON records. Tabetai owns
-identity matching, seat-state normalization, presentation, and the local
-booking record. OpenTable joins at the pick (FLOW State 6) as an alternate
-booking channel for a restaurant Tabetai already found, never as a discovery
-source for the top five.
+OpenTable joins discovery under the local distance and review gates. The
+profile excludes direct comparison. The host can ask its connector after a pick.
 
 ## United States
 

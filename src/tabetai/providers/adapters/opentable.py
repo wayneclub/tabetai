@@ -82,7 +82,7 @@ _LUNCH_WORDS = ("lunch", "ランチ", "午餐", "점심")
 def _region_and_lang(value: str | None = None, locale: str = "tw") -> tuple[str, str, str]:
     """Return ``(host, database_region, accept_language)`` for a URL and locale."""
     host = _host_for(value, locale)
-    region, default_lang = _HOST_SETTINGS.get(host, ("AP", "ja-JP"))
+    region, default_lang = _HOST_SETTINGS.get(host, ("", "en-US"))
     lang = _LOCALE_LANG.get((locale or "").lower(), default_lang)
     return host, region, lang
 
@@ -203,10 +203,13 @@ def price_bounds(band: str | None) -> tuple[int | None, int | None]:
     return amount, amount
 
 
-def price_text(band: str | None) -> str | None:
+def price_text(band: str | None, symbol: str | None = None) -> str | None:
     """OpenTable's price band per person, short enough for a card: "$31 to $50" -> "$31–50"."""
     low, high = price_bounds(band)
-    mark = "¥" if band and ("円" in band or "¥" in band) else "$"
+    prefix = re.match(r"^([A-Z]{2,3}[$]?|[^\w\s\d～〜~]+)", (band or "").strip())
+    mark = "¥" if band and ("円" in band or "¥" in band) else (
+        symbol if symbol and symbol != "?" and symbol != "$" else prefix[1] if prefix else "$"
+    )
     if low is not None and high is not None:
         return f"{mark}{low}" if low == high else f"{mark}{low}–{high}"
     if high is not None:
@@ -278,6 +281,8 @@ def parse_profile_html(html: str) -> dict:
     if result.get("review_count") is None and reviews.get("allTimeTextReviewCount") is not None:
         result["review_count"] = reviews.get("allTimeTextReviewCount")
     price_band = restaurant.get("priceBand")
+    if isinstance(price_band, dict) and price_band.get("currencySymbol"):
+        result["currency_symbol"] = price_band["currencySymbol"]
     if not result.get("price_range") and isinstance(price_band, dict) and price_band.get("name"):
         result["price_range"] = price_band["name"]
     menus = parse_menus(html)
@@ -604,7 +609,7 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
             "dining_style": item.get("diningStyle"),
             "rating": rating if count else None,  # it also gives 5 or 0 to places without a review
             "reviews": count,
-            "price_text": price_text(band_name),
+            "price_text": price_text(band_name, price_band.get("currencySymbol") if isinstance(price_band, dict) else None),
             "budget_min": budget_min,
             "budget_max": budget_max,
             "photo_urls": _listing_photos(item.get("photos")),
@@ -671,7 +676,7 @@ def _search_sort(sort: str | None) -> str:
 
 def _price_ids(market: str, budget_min: int | None, budget_max: int | None) -> list[int] | None:
     """OpenTable price-band ids that can still fit the asked budget."""
-    if budget_min is None and budget_max is None:
+    if market not in ("JP", "US") or (budget_min is None and budget_max is None):
         return None
     bands = ((2, None, 5000), (3, 5001, 10000), (4, 10001, None)) if market == "JP" else (
         (2, None, 30), (3, 31, 50), (4, 51, None)
@@ -851,10 +856,10 @@ class OpenTableCatalog(VenueCatalog):
 
     def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
         """Keyword search with rating and price. None means the listing query did not answer."""
-        site = _SITES.get(query.market, _SITES["JP"])
+        site = _SITES.get(query.market, _SITES["US"])
         term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or query.area or "").strip()
-        country = "US" if site.endswith(".com") else "JP"
-        tld = "com" if country == "US" else "jp"
+        country = query.market
+        tld = site.removeprefix("www.opentable.")
         limit = query.limit or 20
         budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
         wide = bool(
@@ -1008,7 +1013,7 @@ class OpenTableCatalog(VenueCatalog):
 
     def _named(self, term: str, center: dict, market: str) -> list[dict]:
         """Restaurants that OpenTable suggests for a word near a position."""
-        site = _SITES.get(market, _SITES["JP"])
+        site = _SITES.get(market, _SITES["US"])
         variables = {"term": term.strip(), "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True}
         payload, ok = optional(
             lambda: _gql_http(
@@ -1054,7 +1059,7 @@ class OpenTableCatalog(VenueCatalog):
         menus = parse_menus(page)
         return {**row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
                 "rating": facts.get("rating"), "reviews": facts.get("review_count"),
-                "price_text": price_text(facts.get("price_range")),
+                "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 "official_menu_url": menus.get("official_menu_url") or facts.get("menu_url"),
                 **menus}
 
@@ -1129,7 +1134,7 @@ class OpenTableCatalog(VenueCatalog):
                     "name": facts.get("name") or info.get("name"),
                     "telephone": facts.get("phone"),
                     "rating": facts.get("rating"),
-                    "price_text": price_text(facts.get("price_range")),
+                    "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 })
                 if info.get("review_count") is None and facts.get("review_count") is not None:
                     info["review_count"] = facts.get("review_count")
@@ -1248,6 +1253,8 @@ class OpenTableCatalog(VenueCatalog):
         if not rid or not _RID_RE.match(rid):
             return []
         host, region, lang = _region_and_lang(url, locale)
+        if not region:  # The site language does not identify an inventory database.
+            return []
         vars_ = _availability_variables([int(rid)], date, time, people, database_region=region)
         # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
         # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.

@@ -79,3 +79,20 @@ loading the profile and reject a mismatched shop reference. Fetch a menu only
 for a proven identity. A proven menu can fill an empty card even without menu
 photos. Preserve the primary menu and label a supplemental text menu with
 menu_provider. A matching directory entry is never proof of available seats.
+
+## Remote waitlist
+
+The public detail client returned REGISTERED with REMOTE_WAITING_GLOBAL for
+[Haidilao Myeongdong](https://www.catchtable.net/shop/haidilao_myungdong).
+A closed comparison shop returned an empty service list. A standalone page
+request returned 403. Only explicit remote service on a registered shop
+exposes `remote_waitlist_url`. On a partner card require a verified branch.
+The [visitor guide](https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=1590988)
+describes live queue counts in the app. The detail response does not establish
+a current count or admission. No join, cancellation or account action was tried.
+
+A second check compared branches of London Bagel Museum. Incheon listed
+both WAITING_GLOBAL and REMOTE_WAITING_GLOBAL. Busan listed WAITING_GLOBAL
+alone and received no remote link. Two Haidilao branches also listed
+remote waiting. Two Myeongdong restaurants listed DINING_GLOBAL alone.
+Keyword results did not expose the same flags. Check the exact branch detail.

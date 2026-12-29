@@ -376,7 +376,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
                               for x in (info.get("reviews_recent") or [])]
     # Its rules read Japanese. In a translated Google review they take any words for a dish.
-    _dishes = [] if home(r) != MAIN else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
+    _dishes = [] if home(r, provider_names) != MAIN else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:5]
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
     def _dish_rows(items):
         return ('<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(
@@ -402,7 +402,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _course_name = (course.get("name") or "").strip() if course else ""
     rated = ratings(r, provider_names, google)
     _unrated = no_rating_yet(r, info)
-    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated, home(r)))
+    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated, home(r, provider_names)))
     meta_bits = [b for b in [None,
                              _rating_badge if not hero else None,
                              None] if b]
@@ -447,7 +447,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                    + (_stat(_t(args, "stat_heat"), _heat) if _heat else "")
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
                    # Without any rating the badge says so.
-                   + rating_list(args, rated, _unrated, {GOOGLE: _google_link}, home(r)))
+                   + rating_list(args, rated, _unrated, {GOOGLE: _google_link}, home(r, provider_names)))
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):

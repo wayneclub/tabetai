@@ -180,8 +180,10 @@ def combine(main, others):
             continue
         usable.append(row)
         offers.append(_offer(row))
-        if row.get("rating"):
-            ratings[provider] = _fields(row, ("rating", "reviews", "url", "checked_at"))
+        origin = row.get("rating_source") or provider
+        if row.get("rating") and (origin not in ratings or origin == provider):
+            # A direct observation supersedes a syndicated copy, without losing the seller link.
+            ratings[origin] = _fields(row, ("rating", "reviews", "url", "checked_at"))
         if row.get("diet_evidence"):
             evidence[provider] = _fact(row, row["diet_evidence"])
     for key, order in PRIORITY.items():

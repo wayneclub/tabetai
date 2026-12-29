@@ -4,6 +4,7 @@ import re
 import time
 from urllib.parse import unquote, urlencode, urlsplit
 
+from tabetai.domain.market_directory import OPENTABLE_HOSTS
 from tabetai.domain.venue import names, same_place
 from tabetai.providers.clients import google_places
 from tabetai.providers.transport.browser_http import BrowserSession, fetch_plain
@@ -15,9 +16,7 @@ _BOOKING_DOMAINS = (
     "restaurant.ikyu.com",
     "www.hotpepper.jp",
     "omakase.in",
-    "www.opentable.jp",
-    "www.opentable.com",
-    "www.opentable.com.tw",
+    *sorted(OPENTABLE_HOSTS),
     "resy.com",
     "www.resy.com",
     "www.exploretock.com",

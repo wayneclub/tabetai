@@ -15,7 +15,7 @@ FEW, MANY = 20, 100  # bounds for how many reviews make half of a platform's rat
 
 
 def reputation(rows, primary, scales=None):
-    """Rank within one platform's list, together with what its ratings mean.
+    """Rank within one original rating feed, including syndicated observations.
 
     Rank alone would call the lower half of an already good list poor. `scales`
     has (poor, outstanding) ratings per platform. Without one, rank decides
@@ -26,7 +26,7 @@ def reputation(rows, primary, scales=None):
     scales = scales or {}
     groups = defaultdict(list)
     for row in rows:
-        groups[row.get("provider") or primary].append(row)
+        groups[row.get("rating_source") or row.get("provider") or primary].append(row)
     for source, group in groups.items():
 
         def rating(r):
@@ -54,7 +54,9 @@ def reputation(rows, primary, scales=None):
                 standing = (value - low) / (high - low)
                 quality = (quality + 0.5 + (min(1, max(0, standing)) - 0.5) * confidence) / 2
             r["reputation"] = {
-                "source": source,
+                # Discovery diversity counts catalogs, even when two publish the same rating feed.
+                "source": r.get("provider") or primary,
+                "rating_source": source,
                 "rated_sample": len(ratings),
                 "rating": value,
                 "reviews": count,
@@ -80,7 +82,7 @@ def tie_key(row):
     return -known, hashlib.sha256(name.encode()).hexdigest(), row.get("url") or ""
 
 
-def diversify(items, row, score, priority, limit):
+def diversify(items, row, score, priority, limit, *, platform_step=6):
     """Greedy marginal relevance. Never move a lower eligibility tier above a higher one.
 
     The input order never matters: `tie_key` settles equal scores."""
@@ -102,7 +104,7 @@ def diversify(items, row, score, priority, limit):
 
     def key(i):
         tier, points, source, cuisine, tie = features[i]
-        cost = min(18, 6 * sources[source]) + min(8, 4 * cuisines[cuisine])
+        cost = platform_step * min(3, sources[source]) + min(8, 4 * cuisines[cuisine])
         return tier, round(cost - points, 6), tie
 
     while remaining and len(result) < limit:

@@ -154,6 +154,10 @@ class GoogleMapsCatalog:
             rows.sort(key=lambda r: (r["reviews"] or 0, r["rating"] or 0), reverse=True)
         return rows[:query.limit]
 
+    def listing(self, query: SearchQuery) -> list[dict]:
+        """Use the same geographic search when a local catalog leads."""
+        return self.search(query)
+
     def search_page(self, query: SearchQuery):
         """Everything Google gives for one search. It has no second page."""
         return (self.search(query) if query.start_page == 1 else []), False

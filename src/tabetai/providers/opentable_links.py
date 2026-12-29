@@ -2,14 +2,7 @@
 import re
 import urllib.parse
 
-ALLOWED_WEB_HOSTS = {
-    "www.opentable.jp",
-    "opentable.jp",
-    "www.opentable.com",
-    "opentable.com",
-    "www.opentable.com.tw",
-    "opentable.com.tw",
-}
+from tabetai.domain.market_directory import OPENTABLE_HOSTS as ALLOWED_WEB_HOSTS
 
 
 _SLUG_RE = re.compile(r"/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)")

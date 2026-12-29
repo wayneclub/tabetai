@@ -2,6 +2,7 @@
 
 - [Runtime boundaries and extension checklist](decisions/0002-runtime-boundaries.md) covers imports, directory feeds and installation compatibility.
 
+- [Market rating and ranking audit](operations/market-rating-audit.md)
 - [Ten-market evidence and pilot channels](integrations/v21-market-evidence.md) · [Reproducible V2.1 checks](operations/v21-validation.md)
 
 - [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.

@@ -8,6 +8,15 @@ from tabetai.domain.discovery_rank import diversify, reputation
 
 
 class DiscoveryRankTest(TestCase):
+    def test_syndicated_scores_share_a_reference_pool_but_keep_the_catalog(self):
+        rows = [dict(provider="google_maps", rating=4.6, reviews=100),
+                dict(provider="inline", rating_source="google_maps", source_rating=4.6, source_reviews=100)]
+        reputation(rows, "google_maps", {"google_maps": (4.2, 5.0), "inline": (1, 2)})
+        first, copy = (r["reputation"] for r in rows)
+        self.assertEqual(first["rated_sample"], 2)
+        self.assertEqual(copy, {**first, "source": "inline"})
+        self.assertEqual(copy["rating_source"], "google_maps")
+
     def test_different_scales_ties_and_small_samples(self):
         rows = [
             dict(provider=p, rating=offset+grade, reviews=100)

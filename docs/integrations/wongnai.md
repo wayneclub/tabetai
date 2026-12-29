@@ -4,7 +4,7 @@ Wongnai is the default Thailand catalog. Search, named lookup and `recommend`
 read public ratings, reviews, menus and photos. A Wongnai restaurant URL opens
 the same catalog. It does not compare seats or book.
 
-Tripadvisor joins discovery beside it. Google Maps can still be named with
+Google Maps joins named lookup and combined discovery. Tripadvisor and OpenTable also join discovery. To query Maps alone use
 `--provider google_maps`. Wongnai's rating is judged by its own scale, never
 by Tabelog's or Google's.
 

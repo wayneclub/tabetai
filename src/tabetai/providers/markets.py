@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from tabetai.domain.destination import destination
+from tabetai.domain.market_directory import MARKET_DIRECTORY
 
 HOME = "JP"
 
@@ -25,9 +26,9 @@ _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
        for market in ("GB", "AU", "FR", "SG")},
     # Wongnai is the restaurant catalog people in Thailand actually open.
-    "TH": {**_WORLD, "discover": Route(("wongnai", "tripadvisor")), "name": Route(("wongnai",))},
+    "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor")), "name": Route(("wongnai", "google_maps"))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
-    "HK": {**_WORLD, "discover": Route(("openrice", "tripadvisor")), "name": Route(("openrice",))},
+    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor")), "name": Route(("openrice", "google_maps"))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
@@ -52,7 +53,11 @@ def route(market, task):
     policy = _ROUTES.get(market, _WORLD)
     if task not in policy:
         raise ValueError(f"Unsupported task: {task}")
-    return policy[task]
+    selection = policy[task]
+    # Seoul returned a distant namesake only. Keep explicit lookup there.
+    if task == "discover" and market in MARKET_DIRECTORY and market != "KR" and "opentable" not in selection.direct:
+        return Route(selection.direct + ("opentable",), selection.host)
+    return selection
 
 
 def market_of(area, given=None):

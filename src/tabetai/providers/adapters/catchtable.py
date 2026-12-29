@@ -269,6 +269,9 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
     meta = detail.get("shopReviewMetaData") if isinstance(detail.get("shopReviewMetaData"), dict) else {}
     photos = _photos(detail)
     category = detail.get("foodKind")
+    services = detail.get("serviceTypes")
+    remote = (isinstance(services, list) and "REMOTE_WAITING_GLOBAL" in services
+              and detail.get("shopStatus") == "REGISTERED" and alias)
     return {
         "provider": "catchtable",
         "provider_id": f"catchtable:{detail.get('shopRef')}" if detail.get("shopRef") else None,
@@ -292,6 +295,7 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
         "price_text": _price_text(detail),
         "description": detail.get("serviceDesc") or detail.get("shopIntroduce"),
         "google_place_id": detail.get("googleMapsPlaceId"),
+        **({"remote_waitlist_url": client.restaurant_url(alias)} if remote and client.restaurant_url(alias) else {}),
         "reviews_recent": [],
     }
 
@@ -637,6 +641,7 @@ class CatchtableCatalog:
                     "provider": "catchtable",
                     "name": detail.get("name"),
                     "url": detail["url"],
+                    **({"remote_waitlist_url": detail["remote_waitlist_url"]} if detail.get("remote_waitlist_url") else {}),
                     "shop_ref": detail.get("shop_ref"),
                     "alias": detail.get("alias"),
                     "address": detail.get("address"),

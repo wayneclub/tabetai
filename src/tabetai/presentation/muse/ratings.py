@@ -25,9 +25,9 @@ class Rating(NamedTuple):
         return f"{self.platform} ★ {self.value}" + (f" ({self.reviews:,})" if self.reviews else "")
 
 
-def home(row):
+def home(row, provider_names=None):
     """The platform whose rating leads this place. Outside Japan there is no Tabelog to miss."""
-    provider = row.get("provider")
+    provider = row.get("rating_source") or row.get("provider")
     if provider == "google_maps":
         return GOOGLE
     if provider == "naver":
@@ -38,24 +38,35 @@ def home(row):
         return CATCHTABLE
     if provider == "yelp":
         return YELP
+    if provider == "wongnai":
+        return "Wongnai"
+    if provider == "openrice":
+        return "OpenRice"
+    if provider and row.get("market", "JP") != "JP":
+        return (provider_names or {}).get(provider, provider)
     return MAIN
 
 
 def ratings(row, provider_names=None, google=None):
     """The main platform's rating first, then the others in the order they were found, Google last."""
     def read(provider, value, reviews):
-        return Rating(MAIN if provider == "tabelog" else (provider_names or {}).get(provider, provider), value, reviews)
+        label = {"tabelog": MAIN, "google_maps": GOOGLE}.get(provider)
+        return Rating(label or (provider_names or {}).get(provider, provider), value, reviews)
 
     google = google or row.get("google") or {}
     # `rating` is on the main scale; a seller's own number is kept in `source_rating`.
-    found = [Rating(home(row), row.get("rating"), row.get("reviews")),
-             read(row.get("provider") or "", row.get("source_rating"), row.get("source_reviews")),
-             *(read(x["provider"], x.get("rating"), x.get("reviews")) for x in row.get("also_on") or []),
-             Rating(GOOGLE, google.get("rating"), google.get("reviews"))]
+    origin = row.get("rating_source") or row.get("provider") or ""
+    found = [Rating(home(row, provider_names), row.get("rating"), row.get("reviews")),
+             read(origin, row.get("source_rating"), row.get("source_reviews"))]
+    for other in row.get("also_on") or []:
+        found.append(read(other.get("rating_source") or other["provider"], other.get("rating"), other.get("reviews")))
+    found.append(Rating(GOOGLE, google.get("rating"), google.get("reviews")))
     seen = {}
     for rating in found:
         if rating.value:
             seen.setdefault(rating.platform, rating)
+    if row.get("rating_source") == "google_maps" and google.get("rating"):
+        seen[GOOGLE] = found[-1]
     return sorted(seen.values(), key=lambda r: r.platform != MAIN)
 
 
@@ -76,7 +87,7 @@ def rating_list(args, shown, unrated=False, linked=None, main=MAIN):
     `linked` gives a platform's own HTML."""
     if not shown or [r.platform for r in shown] == [main]:
         return ""
-    lines = [] if shown[0].platform == main else [_esc(missing_text(args, unrated))]
+    lines = [] if main != MAIN or shown[0].platform == main else [_esc(missing_text(args, unrated))]
     lines += [(linked or {}).get(r.platform) or _esc(r.counted) for r in shown]
     rows = "".join(f'<div style="padding:3px 0;overflow-wrap:anywhere">{x}</div>' for x in lines)
     return ('<details class="ratemore" style="font-size:12px;line-height:1.5;color:var(--c-muted)">'

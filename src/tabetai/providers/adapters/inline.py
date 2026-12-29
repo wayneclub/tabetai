@@ -243,6 +243,7 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
         "company_id": company_id,
         "branch_id": branch_id,
         "google_place_id": item.get("placeId"),
+        "rating_source": "google_maps",
         "rating": float(rating) if isinstance(rating, (int, float)) else None,
         "reviews": int(rating_count) if isinstance(rating_count, int) else None,
         "address": item.get("address"),

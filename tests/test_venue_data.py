@@ -37,6 +37,15 @@ def place(provider, **extra):
 
 
 class VenueDataTest(TestCase):
+    def test_one_google_rating_survives_both_seller_orders(self):
+        direct = place("google_maps", rating=4.6, reviews=110, proven=True)
+        copy = place("inline", rating=4.5, reviews=100, rating_source="google_maps", proven=True)
+        for lead, other in ((direct, copy), (copy, direct)):
+            merged = combine(lead, [other])
+            self.assertEqual(set(merged["ratings"]), {"google_maps"})
+            self.assertEqual(merged["ratings"]["google_maps"]["reviews"], 110)
+            self.assertEqual(set(merged["sources"]), {"google_maps", "inline"})
+
     def test_explicit_location_conflict_vetoes_shared_phone_and_position(self):
         for key in ("branch", "floor", "ward"):
             with self.subTest(key=key):

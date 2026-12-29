@@ -423,6 +423,8 @@ class OtherSources:
                         continue
                     comparable.append(row)
                 seen.add(row["url"])
+                if row.get("provider") == "inline" and row.get("google_place_id"):
+                    map_ids.add(row["google_place_id"])
                 # Preserve raw seller values separately from the primary rating scale.
                 new.append(
                     {
@@ -548,6 +550,8 @@ class OtherSources:
         return bool(self._seat_reader(row.get("provider")))
 
     def _seat_reader(self, name):
+        if name == "opentable" and self._market not in ("JP", "US"):
+            return None  # Discovery has wider coverage than verified seat reads.
         return getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
 
     def seat_times(self, row, info, locale, day, people, clock):
@@ -598,6 +602,8 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):
             info["additional_photo_urls"] = page["photo_urls"][:5]
+        if page.get("provider") == "catchtable" and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
+            info["remote_waitlist_url"] = page["url"]
         if (page.get("provider") == "catchtable" and page.get("menu")
                 and not any(info.get(k) for k in ("menu", "menus", "dishes"))):
             for key in ("menu", "menus", "dishes"):

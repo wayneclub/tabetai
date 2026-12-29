@@ -1,17 +1,17 @@
 # Outside Japan
 
-The program picks the platforms by the country of the place. Do not add `--provider`.
+The program picks the platforms by the country of the place. Leave out `--provider` for general recommendations.
 Give the city: `--area "East Village, New York"`. If the name does not say the country, add `--market US`.
 
 | Country | Finds places | Seats after a pick |
 |---|---|---|
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
 | United States | Google Maps, OpenTable, Yelp, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy |
-| Taiwan | Google Maps, inline, iFoodie and Tripadvisor where supported | On the card, from inline |
+| Taiwan | Google Maps, inline, iFoodie, OpenTable and Tripadvisor where supported | On the card, from inline |
 | Korea | Naver Place, Kakao Map and Tripadvisor where supported | On the card, from Catchtable |
-| Thailand | Wongnai and Tripadvisor where supported | The restaurant's own page or phone |
-| Hong Kong | OpenRice and Tripadvisor where supported | The restaurant's own page or phone |
-| Any other | Google Maps and, where supported, Tripadvisor | The restaurant's own page or phone |
+| Thailand | Wongnai, Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
+| Hong Kong | OpenRice, Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
+| Any other | Google Maps and, where supported, OpenTable and Tripadvisor | The restaurant's own page or phone |
 
 - Name the source shown for each rating, and never compare it with a Tabelog number.
 - In Taiwan a card gets the inline link, price band and photos when the place books there.
@@ -31,6 +31,10 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `search --provider tripadvisor --area <area> --keyword <words>` lists Tripadvisor ratings and reviews. Use it only when the user names Tripadvisor.
 - `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.
 - In Korea, search and recommend without `--provider`. Kakao Map is already asked. Use `--provider kakao` or `--provider catchtable` only when the user names that platform. Use `--provider google_maps` only when the user names Google.
+- For Korean weekly trends use `search --area <area> --sort trending`. Describe only the returned `naver_badges` as weekly popularity, weekly reservation growth or local reservation highlights. For a local reservation rank use `--locale kr`. Quote the district and rank only when explicit in the badge. Never use the list position.
+- For date night or solo dining use `--keyword "date night"` or `--keyword "solo dining"` with Naver. These are search terms.
+- Offer `naver_booking_url` to check booking options. A link alone says nothing about seats.
+- Offer `remote_waitlist_url` to check Catchtable's queue. The user joins there. Do not infer that entry is open, give an unverified count or claim a queue number.
 - In Korea a card gets the Catchtable link, price band, photos, rating and seats when the place books there. Never guess them.
 - In Thailand, search and recommend without `--provider`. Wongnai is already asked. Use `--provider wongnai` only when the user names Wongnai. Use `--provider google_maps` only when the user names Google.
 - In Hong Kong, search and recommend without `--provider`. OpenRice is already asked. Use `--provider openrice` only when the user names OpenRice. Use `--provider google_maps` only when the user names Google.

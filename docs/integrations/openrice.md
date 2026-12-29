@@ -4,7 +4,7 @@ OpenRice is the default Hong Kong catalog. Search, named lookup and `recommend`
 read public ratings, reviews, menus and photos. An OpenRice restaurant URL
 opens the same catalog. It does not compare seats or book.
 
-Tripadvisor joins discovery beside it. Google Maps can still be named with
+Google Maps joins named lookup and combined discovery. Tripadvisor and OpenTable also join discovery. To query Maps alone use
 `--provider google_maps`. OpenRice's rating is judged by its own scale, never
 by Tabelog's or Google's.
 

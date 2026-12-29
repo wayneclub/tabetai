@@ -83,6 +83,7 @@ LIST_QUERY = """query getRestaurants($input: PlaceListInput) {
       items {
         id name category visitorReviewScore visitorReviewCount blogCafeReviewCount
         imageUrl imageUrls x y roadAddress address phone virtualPhone microReview
+        naverBookingBusinessId listBadges { key text }
         visitorReviews { id review reviewId }
       }
     }

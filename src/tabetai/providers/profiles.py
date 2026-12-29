@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass, field
 
+from tabetai.domain.market_directory import MARKET_DIRECTORY, OPENTABLE_HOSTS
+
 VENUE_COMMANDS = frozenset({"search", "detail", "card", "gallery", "recommend", "vacancy"})
 
 
@@ -133,19 +135,12 @@ PROFILES = (
     Profile(
         "opentable",
         "OpenTable",
-        frozenset({
-            "www.opentable.jp",
-            "opentable.jp",
-            "www.opentable.com",
-            "opentable.com",
-            "www.opentable.com.tw",
-            "opentable.com.tw",
-        }),
+        OPENTABLE_HOSTS,
         commands=VENUE_COMMANDS,
         booking_module="opentable",
-        joins=True,  # where its country's route names it: not in Japan
+        joins=True,
         rating_scale=(4.1, 4.9),
-        markets=("JP", "US"),
+        markets=tuple(MARKET_DIRECTORY),
         images=("resizer.otstatic.com", "images.otstatic.com"),
         compares=False,
         session={
@@ -177,6 +172,7 @@ PROFILES = (
         frozenset(),  # its links keep belonging to no platform
         commands=frozenset({"search", "detail", "recommend"}),
         card_label="Google",
+        joins=True,
         images=("lh3.googleusercontent.com",),
         compares=False,
         own_limits=True,

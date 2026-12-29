@@ -5,12 +5,12 @@ The host makes every call. Nothing here opens a connection, and only the fields 
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_directory import OPENTABLE_HOSTS
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import proven_by_contact, related_names, same_place
 from tabetai.domain.venue_data import seats
 
 MOST_PEOPLE = 20
-_HOSTS = {"www.opentable.jp", "opentable.jp", "www.opentable.com", "opentable.com"}
 _NO_ANSWER = {"not_connected": "not_connected", "declined": "not_connected", "rate_limited": "failed", "error": "failed"}
 
 
@@ -25,7 +25,7 @@ def _page(record, rid):
         parts = urlsplit(str(record.get("profile_url") or ""))
     except ValueError:
         parts = urlsplit("")
-    if parts.scheme == "https" and parts.netloc in _HOSTS and "/r/" in parts.path:
+    if parts.scheme == "https" and parts.netloc in OPENTABLE_HOSTS and "/r/" in parts.path:
         return f"https://{parts.netloc}{parts.path}"
     return f"https://www.opentable.jp/restaurant/profile/{rid}"
 

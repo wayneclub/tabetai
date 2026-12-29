@@ -108,6 +108,21 @@ def _snippet(row: dict[str, Any]) -> list[dict[str, Any]]:
     return snippets
 
 
+_TRENDS = {"POS_WEEKLY_POPULAR", "WEEKLY_SURGE_RESERVATION", "LOCAL_TOP_RESERVATION"}
+
+
+def _signals(row):
+    result = {}
+    business = str(row.get("naverBookingBusinessId") or "")
+    if re.fullmatch(r"[1-9][0-9]{0,14}", business):
+        result["naver_booking_url"] = f"https://booking.naver.com/booking/6/bizes/{business}"
+    badges = [dict(key=b["key"], text=b["text"]) for b in row.get("listBadges") or []
+              if isinstance(b, dict) and b.get("key") in _TRENDS and isinstance(b.get("text"), str)]
+    if badges:
+        result["naver_badges"] = badges
+    return result
+
+
 def _normalize_row(row: dict[str, Any], area: str | None = None) -> dict[str, Any]:
     ident = str(row.get("id") or "")
     category = row["category"] if isinstance(row.get("category"), str) and row.get("category") else None
@@ -128,6 +143,7 @@ def _normalize_row(row: dict[str, Any], area: str | None = None) -> dict[str, An
         "photo_url": _cover(row),
         "reviews_recent": _snippet(row),
         "micro_review": _plain(row.get("microReview")),
+        **_signals(row),
     }
 
 
@@ -242,7 +258,9 @@ class NaverCatalog:
         if not area:
             return []
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
-        text = client.search_text(area, words or None)
+        theme = {"約會": "데이트", "约会": "데이트", "date night": "데이트", "デート": "데이트",
+                 "一人用餐": "혼밥", "獨食": "혼밥", "独食": "혼밥", "solo dining": "혼밥", "一人飯": "혼밥"}
+        text = client.search_text(area, theme[words.casefold()] + " 맛집" if words.casefold() in theme else words or None)
         listed_genre = bool(query.genre and not query.keyword)
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
@@ -284,6 +302,10 @@ class NaverCatalog:
             rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
         elif local_sort in ("reviews", "review_count", "popular"):
             rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
+        elif local_sort == "trending":
+            # Stable partition of the fetched list, never an ordinal Naver ranking.
+            rows.sort(key=lambda row: not any(b["key"].startswith(("POS_WEEKLY", "WEEKLY_"))
+                                              for b in row.get("naver_badges", [])))
         return rows[:limit]
 
     def verify_search_menu(self, query, rows):

@@ -65,6 +65,17 @@ class CardRatingsTest(TestCase):
             self.assertIn("No rating yet", card)
             self.assertNotIn("Tabelog", card)
 
+    def test_local_catalogs_and_republished_ratings(self):
+        for provider, market, label in (("openrice", "HK", "OpenRice"), ("wongnai", "TH", "Wongnai")):
+            for card in self.cards(dict(provider=provider, market=market, rating=4.5, reviews=150)):
+                self.assertIn(label + " ★4.50", card)
+                self.assertNotIn("Tabelog", card)
+        for card in self.cards(dict(provider="inline", market="TW", rating_source="google_maps",
+                                    source_rating=4.5, source_reviews=150, google=GOOGLE)):
+            self.assertIn("Google ★4.40", card)
+            self.assertNotIn("Tabelog", card)
+            self.assertNotIn("Ratings by platform", card)
+
     def test_a_place_in_korea_shows_navers_rating_and_never_names_tabelog(self):
         korea = {"provider": "naver", "rating": 4.9, "reviews": 1740}
         for card in self.cards(korea):

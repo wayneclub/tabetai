@@ -17,7 +17,8 @@ POSSIBLE = 3
 # until PROVEN_S, and never wait past LATE_S; stragglers report as "late".
 PROVEN_S = 1.2  # minimum wait for the other booking pages once Tabelog proves it
 LATE_S = 3.0
-_FIELDS = ("name", "url", "area_genre", "rating", "reviews", "source_rating", "address", "budget_lunch", "budget_dinner")
+_FIELDS = ("name", "url", "area_genre", "rating", "reviews", "source_rating", "address", "budget_lunch", "budget_dinner",
+           "naver_booking_url", "naver_badges")
 
 
 def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="JP", destination=None):

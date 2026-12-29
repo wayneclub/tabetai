@@ -5,6 +5,8 @@ place shares (仁川, 大田, 江南, 高雄, 中国) are left out: they need a 
 import re
 import unicodedata
 
+from tabetai.domain.market_directory import MARKET_DIRECTORY
+
 # Cities count wherever they stand in the text, so "East Village, New York" is found.
 _CITIES = {
     "US": """new york|nyc|manhattan|brooklyn|los angeles|san francisco|san diego|san jose|las vegas|chicago|boston|seattle
@@ -25,6 +27,11 @@ _CITIES = {
     "TH": """bangkok|phuket|chiang mai|chiangmai|chiang rai|pattaya|hua hin|krabi|koh samui|hat yai|ayutthaya
         |sukhumvit|thonglor|thong lor|silom|ekkamai|asok|asoke|曼谷|清邁|清迈|清萊|芭達雅|芭堤雅|華欣|甲米|蘇梅
         |バンコク|プーケット|チェンマイ|방콕""",
+    "DE": "berlin|munich|frankfurt|hamburg|柏林|慕尼黑|法蘭克福|汉堡市|漢堡市",
+    "MX": "mexico city|cancun|墨西哥城|坎昆",
+    "AE": "dubai|abu dhabi|杜拜|迪拜|阿布達比",
+    "IE": "dublin|都柏林",
+    "NL": "amsterdam|rotterdam|阿姆斯特丹|鹿特丹",
     "GB": "london|edinburgh|倫敦|伦敦|ロンドン|런던",
     "FR": "paris|巴黎|パリ|파리",
     "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
@@ -39,6 +46,8 @@ _COUNTRIES = {
     "SG": "", "HK": "", "TH": "thailand|泰國|泰国|タイ|태국", "GB": "uk|united kingdom|england|英國|英国|イギリス|영국",
     "FR": "france|法國|法国|フランス|프랑스", "IT": "italy|義大利|意大利|イタリア|이탈리아",
     "ES": "spain|西班牙|スペイン|스페인", "AU": "australia|澳洲|澳大利亞|澳大利亚|オーストラリア|호주",
+    "DE": "德國|德国|ドイツ|독일", "MX": "墨西哥", "AE": "阿聯|阿拉伯聯合大公國",
+    "IE": "愛爾蘭|爱尔兰", "NL": "荷蘭|荷兰",
     "CA": "canada|加拿大|カナダ|캐나다",
 }
 
@@ -59,6 +68,10 @@ _CITY = {country: _city(_words(text)) for country, text in _CITIES.items()}
 _COUNTRY = {name: country for country, text in _COUNTRIES.items() for name in _words(text)}
 
 
+# A bare Georgia can also be a US state. Use --market GE there.
+_COUNTRY.update({name.casefold(): code for code, (name, _) in MARKET_DIRECTORY.items() if code != "GE"})
+
+
 def destination(area):
     """A two-letter country for a name outside Japan, or None."""
     if local := _locality(area):
@@ -72,9 +85,12 @@ def destination(area):
 
 _ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "Asia/Hong_Kong", "CN": "Asia/Shanghai",
           "SG": "Asia/Singapore", "TH": "Asia/Bangkok", "GB": "Europe/London", "FR": "Europe/Paris",
+          "DE": "Europe/Berlin", "AE": "Asia/Dubai", "IE": "Europe/Dublin", "NL": "Europe/Amsterdam",
           "IT": "Europe/Rome", "ES": "Europe/Madrid"}
 # Countries with several zones are known by city only.
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
+    "America/Mexico_City": "mexico city|墨西哥城",
+    "America/Cancun": "cancun|坎昆",
     "America/New_York": "new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc|atlanta|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴",
     "America/Chicago": "chicago|houston|dallas|austin|芝加哥|シカゴ|시카고",
     "America/Denver": "denver",
@@ -128,8 +144,9 @@ _LOCALITIES = {
 }
 _QUALIFIED = {(key.split(", ")[0], value[1].lower()): value
               for key, value in _LOCALITIES.items() if ", " in key}
-_CURRENCY = dict(JP="JPY", US="USD", CA="CAD", GB="GBP", FR="EUR", ES="EUR", IT="EUR",
-                 SG="SGD", AU="AUD", TW="TWD", CN="CNY", KR="KRW", HK="HKD", TH="THB")
+_CURRENCY = {code: currency for code, (_, currency) in MARKET_DIRECTORY.items()}
+# Do not interpret US state abbreviations or ordinary words as new country hints.
+_AREA_CODES = frozenset("JP US GB FR ES IT SG AU TW CN KR HK TH".split())
 _AMBIGUOUS = {"portland", "springfield", "manchester"}
 _LOCAL_ALIASES = {
     "chiayi": "嘉義", "austin": "奧斯汀", "philadelphia": "費城", "atlanta": "亞特蘭大",
@@ -194,7 +211,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
             if parts[1].upper() != local[1] and not (parts[1] == "ca" and local[0] == "CA"):
                 _clarify("destination_conflict", "The city and subdivision do not agree")
     for part in parts:
-        if part.upper() in _CURRENCY and part != "ca":
+        if part.upper() in _AREA_CODES:
             detected.add(part.upper())
         if part in _COUNTRY:
             detected.add(_COUNTRY[part])

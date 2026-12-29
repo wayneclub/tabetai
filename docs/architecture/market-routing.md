@@ -11,12 +11,16 @@ places require clarification before provider calls. A user's language, location 
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
-| TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
-| GB, AU, FR, SG | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
-| TH | Wongnai, with Tripadvisor beside it | None | The restaurant’s own page or phone |
-| HK | OpenRice, with Tripadvisor beside it | None | The restaurant’s own page or phone |
+| TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
+| GB, AU, FR, SG | Maps plus OpenTable and Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| TH | Wongnai and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
+| HK | OpenRice and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
-| Any other | Google Maps | None | The restaurant's own page or phone |
+| Other supported markets | Google Maps plus OpenTable for discovery | None | The restaurant's own page or phone |
+
+See the [country and currency directory](../../src/tabetai/domain/market_directory.py).
+Pass the city with `--market` when it lacks a local alias. Korea allows explicit
+OpenTable searches only. See [international checks](../integrations/opentable.md).
 
 OpenTable's list (`MultiSearchResults`) brings places that Google did not name. They are ranked by OpenTable's own rating
 on its own scale, and a place on both lists stays one Google row. In Japan it joins the same way, but
