@@ -55,9 +55,6 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 ## Food facts
 
 Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refresh --personalize` with the actual destination and reader’s language. Use the returned directions in place of the table and the chosen local search term as `--keyword`. Respect a request to skip memory with `--no-memory`. Treat these as ideas only. Check restrictions against the actual menu. If no direction fits, ask for a cuisine.
-For a wish in Taiwan, Korea or the United States, add `--topic` with the user's own word, such as `宵夜`, `帶小孩`, `約會` or `late night`.
-`situation.confirm` names what to check at the restaurant, such as its opening hours. The dish fits the wish; the shop may not.
-With fewer than three directions, add ones you know.
 
 In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
@@ -71,10 +68,14 @@ In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
 - Look it up once, for the place and date of the meal, when the user has no cuisine yet and the date is within a week.
   Use a weather tool, or one web search if there is none. Send only the city and the date.
-- Do it at the same time as `food guide`. If it fails or is slow, go by the month. Do not try again.
+- Do it at the same time as `food guide`, or alongside call 1 for a plain any-cuisine search.
+  If it fails or is slow, go by the month. Do not try again, and never hold the search for it.
 - Skip it when the cuisine is known, the date is later or missing, or the chat already gave the weather.
-- Let it choose the row under "Wishes", and mention it in a few words: 「明天札幌零下，先喝口熱湯」.
-  Never invent a temperature. For a later date say what the month is usually like, not a forecast.
+- Pass it to call 1 as `--temp <C>`: cold favours hot soup and nabe, heat favours light and cold food.
+  The hour and season nudge any-cuisine ranking on their own; a named cuisine is never overridden.
+- Mention it in a few human words, not a weather report: 「半夜了，先找還開著的宵夜」,
+  「明天札幌零下，先喝口熱湯」. Never invent a temperature. For a later date say what the month
+  is usually like, not a forecast.
 
 ## Theme parks
 

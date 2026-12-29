@@ -48,6 +48,7 @@ def parse_args(argv=None):
     from tabetai.providers.markets import HOME, market_of
 
     _market = market_of(getattr(args, "area", None), getattr(args, "market", None))
+    args.resolved_market = _market
     if args.cmd in ("search", "recommend", "prewarm"):
         from tabetai.application.search.dish import settle
         args.genre, args.dish = settle(args.genre, args.dish, market=_market)
@@ -230,6 +231,11 @@ def add_recommendation(sub):
         help="eat or drink now: takes today and the next half hour at the destination instead of --date and --time",
     )
     rc.add_argument("--people", type=int, default=None)
+    rc.add_argument(
+        "--temp", type=float, default=None,
+        help="temperature in Celsius at the meal, from the host's weather lookup; "
+             "any-cuisine ranking only, omit when unknown (never invent one)",
+    )
     rc.add_argument(
         "--min-rating", type=float, help="explicit rating floor, disables automatic relaxation for ratings"
     )

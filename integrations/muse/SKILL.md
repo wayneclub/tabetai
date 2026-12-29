@@ -1,6 +1,6 @@
 ---
 name: tabelog-booking
-description: Find and book restaurants in Japan (Tabelog), and find them in other countries (Google Maps, Yelp, Naver, Kakao Map, Catchtable, Wongnai or OpenRice ratings). Also activate when the user calls the mascot by name — "Tabi", "タビ", or "Tabetai" (any case, e.g. "Tabi!", "タビ、銀座で寿司", "Tabetai 幫我訂位") — and respond as Tabi, starting the restaurant/booking flow. Activate automatically when the user mentions a Japanese place name (Japanese cities, districts, stations, or sights such as Tokyo/Osaka/Kyoto/Hakone/Ginza/Ueno/Shinjuku/Shibuya/Namba/Umeda/Hokkaido/Okinawa, in any language) or a Japan-trip context, together with wanting food, finding a restaurant, ranked recommendations, a reservation, or meals arranged into a trip itinerary; the user does not need to mention tabetai or Tabelog. Nearby intent with no area （附近/nearby/近く） in Japan or with Tabi named: resolve area from device location. Examples in the user's language, e.g. "top 5 cafes in Tokyo", "I want sushi in Ginza tomorrow", "推薦東京排名前5咖啡廳", "1/5中午想吃壽司，銀座，5000日幣內", "銀座で寿司が食べたい", "긴자에서 스시 먹고 싶어". Also use it for a named city abroad (New York, Los Angeles, Taipei, Seoul, Bangkok, Hong Kong). If the place is unclear, ask for it first; never assume. Search runs in the background and answers with cards; browser only after a pick, for SSO login/booking/card, submitting after a second confirmation.
+description: Find and book restaurants in Japan (Tabelog), and find them in other countries (Google Maps, Yelp, Naver, Kakao Map, Catchtable, Wongnai or OpenRice ratings). Also activate when the user calls the mascot by name — "Tabi", "タビ", or "Tabetai" (any case, e.g. "Tabi!", "タビ、銀座で寿司", "Tabetai 幫我訂位") — and respond as Tabi, starting the restaurant/booking flow. Activate automatically when the user mentions a Japanese place name (Japanese cities, districts, stations, or sights such as Tokyo/Osaka/Kyoto/Hakone/Ginza/Ueno/Shinjuku/Shibuya/Namba/Umeda/Hokkaido/Okinawa, in any language) or a Japan-trip context, together with wanting food, finding a restaurant, ranked recommendations, a reservation, or meals arranged into a trip itinerary; the user does not need to mention tabetai or Tabelog. Nearby intent with no area （附近/nearby/近く） in Japan or with Tabi named: resolve area from device location. Examples: "top 5 cafes in Tokyo", "推薦東京排名前5咖啡廳", "銀座で寿司が食べたい", "긴자에서 스시 먹고 싶어". Also use it for a named city abroad (New York, Los Angeles, Taipei, Seoul, Bangkok, Hong Kong). If the place is unclear, ask for it first; never assume. Search runs in the background and answers with cards; browser only after a pick, for SSO login/booking/card, submitting after a second confirmation.
 ---
 
 # Tabelog Search & Booking
@@ -28,14 +28,14 @@ One named shop, or its photo: do not recommend. For identity only use
 
 - For a plain place and cuisine, make call 1 your very next action after the waiting line, with no
   thinking. Think first when the user said more.
-- The aim is a place the user wants to go to. Call 1 is fast and bookable. If it cannot meet the wish, use the web (`references/errors.md`).
+- The aim is a place the user wants to go to. Call 1 is fast and bookable; if it cannot meet the wish, use the web (`references/errors.md`).
 - Do not double-check ratings or rewrite card HTML.
 
 ## Recommend
 
 Ask only for a missing place or cuisine. The rest is optional.
 For yakiniku, yakitori, seafood, hot pot, sushi, izakaya, crab, Korean BBQ, churrasco
-or buffets, ask once about all-you-can-eat unless the user already said. "Either is fine" uses the flow below.
+or buffets, ask once about all-you-can-eat unless said. "Either is fine" uses the flow below.
 
 **Is the place certain?** Map a sight to its nearest area or station. Ask first, with places as options, when:
 - two cities share the name (京橋: 東京 or 大阪).
@@ -45,10 +45,12 @@ or buffets, ask once about all-you-can-eat unless the user already said. "Either
 Skip it if the chat already says where. Ask all-you-can-eat in the same message.
 For "nearby" （附近, 近く） or "now", read `references/place.md` first.
 
-**Asking anything else?** Send the question, then at once run
-`tabelog.py prewarm --area 新宿 --genre yakiniku` in the background with call 1's values.
+**Asking anything else?** Send it, then run `tabelog.py prewarm --area 新宿 --genre yakiniku`
+in the background with call 1's values.
 
-Any cuisine welcome? Omit `--genre`. Load `widget` via `tool_search.load_tool_namespace` alongside call 1 if needed.
+Any cuisine? Omit `--genre`; hour/season then nudge ranking (late night:
+ramen/izakaya over kaiseki). Date within a week: add `--temp <C>` from a
+weather lookup; skip if slow, never invent. Load `widget` via `tool_search.load_tool_namespace` beside call 1 if needed.
 
 **Call 1** prints the run and the candidates. Add only the options the user gave
 (`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
@@ -59,10 +61,10 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --det
 
 `--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
 For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
-Saved dietary memory applies itself. For this chat add
+Saved dietary memory applies. For this chat add
 `--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or
 `--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
-Anything else they said goes in word for word: `--wish "帶爸媽，不要觀光客店"`, with
+Anything else goes in word for word: `--wish "帶爸媽，不要觀光客店"`, with
 `--look-for 觀光客,外國,常客,長輩,樓梯`: words reviews would use, in Traditional Chinese.
 Dates use Japan time.
 
@@ -110,11 +112,11 @@ Restaurant names stay original. Ratings and prices come from the output.
 | Nearby, going now, Mt. Fuji, an unknown area, an error that lists `choices` | `references/place.md` |
 | The chosen place is full | `references/full.md` |
 | Favorites: see, share, compare, nearby, taste, Google Maps list | `references/favorites.md` |
-| User picks a place or "Pick for me" (date, time or party size may still be missing), or asks to book, change, cancel, wait, see points or visit history | `FLOW.md` State 6 on, and `references/booking.md` |
+| User picks a place or "Pick for me" (details may still be missing), or asks to book, change, cancel, wait or see points | `FLOW.md` State 6 on, and `references/booking.md` |
 | A trip itinerary, or 「幫我排行程」「把想吃的排進去」 | `FLOW.md` State 13, and `references/itinerary.md` |
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |
 | Tabelog is `limited` or `failed` in `sources`, or another platform is asked about | `references/platforms.md` |
-| A wish but no cuisine (清爽, 暖胃), undecided, rejects a cuisine, or asks what is famous | `FOOD-TOPOLOGY.md` and `tabelog.py food guide --area 福岡` |
+| A wish but no cuisine (清爽, 暖胃), undecided, or asks what is famous | `FOOD-TOPOLOGY.md` and `tabelog.py food guide --area 福岡` |
 | An allergy, diet or disliked food | `references/recommendation.md`, dietary memory. Keep the two calls |
 | Only bookable places (`--available-only`), all-you-can-eat only or excluded, only the exact cuisine | `references/recommendation.md`, ordinary command |
 | An error mentions a known area or flexible discovery | `references/place.md`, then `recommend` in `references/recommendation.md` |

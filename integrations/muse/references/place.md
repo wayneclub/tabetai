@@ -29,7 +29,10 @@ always wins.
 
 - "現在", "馬上", "等一下": add `--now` instead of `--date` and `--time`. The program takes the
   clock at the place and the next half hour. "Tonight" needs a time, so pass that.
-- Places listed as closed then are already left out. `visit` holds the time used and how many were closed.
+- Places listed as closed then, and places whose hours could not be confirmed, are already left out.
+  `visit` holds the time used and how many were closed. Only when nothing could be confirmed open
+  do unconfirmed places appear, with `visit.hours_unconfirmed` true: say plainly that their hours
+  are unconfirmed and to phone first, never present them as open.
 - Say what is known about each card, in a few words. `requested_slot` available: a seat was open when
   checked, so book before going. `open_then` open: open by its listed hours, seats unknown. `open_then`
   unknown: neither is known, so phone first.

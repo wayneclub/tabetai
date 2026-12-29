@@ -12,7 +12,7 @@ from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import at_visit
-from tabetai.domain.market_food import base_drink_evidence, listing_matcher, menu_evidence
+from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.ranking import (
     _meal_budget_low,
     _pick_menu_fallback,
@@ -327,23 +327,33 @@ def enrich(run: Run, candidates: Candidates):
             if found and found.done() and not found.exception() and found.result():
                 row.update(available_times=found.result(), seats_found=True)
 
-    shut = set()
+    shut, unconfirmed = set(), {}
+
+    def _window(info):
+        return at_visit(info.get("hours"), args.date, args.time,
+                        getattr(args, "resolved_market", None) or getattr(args, "market", None))
 
     def _shut(row, info):
-        """Listed as closed at the asked time. A confirmed seat or unclear hours keep the place."""
-        window = at_visit(info.get("hours"), args.date, args.time)
-        if not window or window["status"] != "closed" or matches_slot(row):
+        """Not offered at the asked time: listed closed, or --now with hours
+        nobody could confirm. A confirmed seat keeps the place either way.
+        Unconfirmed places are remembered for the honest fallback below."""
+        window = _window(info)
+        if not window or matches_slot(row):
             return False
-        shut.add(row["url"])
-        return True
+        if window["status"] == "closed":
+            shut.add(row["url"])
+            return True
+        if window["status"] == "unknown" and getattr(args, "now", False):
+            unconfirmed[row["url"]] = (row, info)
+            return True
+        return False
 
     def misses_diet(item):
         """Nothing says that it serves the vegetarian or halal food asked for."""
         return any(key in prefs and not (item[0].get("diet_listed") == key or _pref_matches(item[1], None, [key]))
                    for key in DIET_SEARCHES)
 
-    food_asked = getattr(args, "keyword", None) or args.genre
-    direct_food = listing_matcher(food_asked, getattr(args, "market", "JP"))
+    direct_food = listing_matcher(getattr(args, "keyword", None) or args.genre, getattr(args, "market", "JP"))
 
     def food_rank(item):
         if not direct_food:
@@ -354,9 +364,7 @@ def enrich(run: Run, candidates: Candidates):
             return 0
         if evidence.get("basis") in {"section", "delivery_item", "pickup_item", "option"}:
             return 1
-        if direct_food(row) or direct_food(info):
-            return 2
-        return 3 if evidence or base_drink_evidence(food_asked, getattr(args, "market", "JP"), info) else 4
+        return 2 if direct_food(row) or direct_food(info) else 3
 
     def seat_order(item):
         row, info = item[:2]
@@ -465,13 +473,45 @@ def enrich(run: Run, candidates: Candidates):
         enriched = distinct(enriched, prefer=_prefer, shown=shown)  # a booking page just found may be in the list too
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)
+    if not chosen and getattr(args, "now", False) and len(enriched) < args.limit and unread:
+        # Confirmed-open places are scarce at this hour (many platforms list
+        # no hours): read further down the list before settling for fewer.
+        tried = {row["url"] for row, *_ in enriched} | shut | set(unconfirmed)
+        for start in range(0, min(len(unread), 24), 8):
+            if len(enriched) >= args.limit:
+                break
+            batch = [row for row in unread[start:start + 8] if row["url"] not in tried]
+            if not batch:
+                continue
+            tried.update(row["url"] for row in batch)
+            spare = _read_candidates(batch)
+            read += spare
+            candidate_count += len(spare)
+            candidates.learn(spare)
+            enriched = distinct(
+                enriched + [_assess(row, info) for row, info in spare
+                            if not info.get("_enrich_failed") and not _shut(row, info)],
+                prefer=_prefer, shown=shown)
+        unread = [row for row in unread if row["url"] not in tried]
+    hours_unconfirmed = False
+    if not chosen and getattr(args, "now", False) and not enriched and unconfirmed:
+        # Nothing could be confirmed open. Offer the unconfirmed places as
+        # exactly that (open_then stays unknown), never as open, never empty.
+        hours_unconfirmed = True
+        enriched = distinct(
+            [_assess(row, info) for row, info in unconfirmed.values()
+             if not info.get("_enrich_failed")],
+            prefer=_prefer, shown=shown)
     if chosen:
         enriched = [item for item in enriched if not item[1].get("_enrich_failed")]
         if not enriched:
             raise next(iter(causes.values()), OSError("Restaurant pages unavailable"))
         enriched = [item for item in enriched if not _shut(*item[:2])]
         if not enriched:
-            raise ValueError(f"The remaining places are closed at {args.time}")
+            raise ValueError(
+                f"No remaining place is confirmed open at {args.time}"
+                if getattr(args, "now", False)
+                else f"The remaining places are closed at {args.time}")
         enriched = distinct(enriched, prefer=_prefer, shown=shown)
         if not enriched:
             raise ValueError("The remaining places were already shown")
@@ -551,7 +591,7 @@ def enrich(run: Run, candidates: Candidates):
             # Known seats first, then places listed as open. Unclear hours come last of the asked cuisine.
             enriched.sort(key=lambda x: (
                 group(x[0]), not matches_slot(x[0]),
-                at_visit(x[1].get("hours"), args.date, args.time)["status"] != "open"))
+                _window(x[1])["status"] != "open"))
         start_rest(enriched)
         _look_elsewhere([item[:2] for item in enriched])
         if early_photos is None and prepare_photos:
@@ -584,6 +624,7 @@ def enrich(run: Run, candidates: Candidates):
         enriched_candidates=candidate_count,
         ranked_candidates=len(enriched),
         closed_at_visit=len(shut),
+        hours_unconfirmed=hours_unconfirmed,
         deferred_menus=sum(bool(item[1].get("_menus_deferred")) for item in enriched),
     )
     return Selection(

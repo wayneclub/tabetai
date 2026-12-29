@@ -3,6 +3,7 @@
 import re
 
 from tabetai.domain.awards import held, points
+from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.labels import traditional
 from tabetai.domain.values import budget_low, is_basement, seat_count, smoking_status
 from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _ayce_info, plan_fit
@@ -279,6 +280,9 @@ def _score(r, args, price=None, ctx=None, info=None):
     score -= {"allowed": 3.0, "separated": 1.5}.get(status, 0.0)
     if is_basement((info or {}).get("address") or r.get("address")):
         score -= 2.0
+    # Any-cuisine context (hour, season, temperature): a light nudge, capped
+    # in context_fit, never applied over a named cuisine.
+    score += context_bonus(_genre_tokens(r, info), args)
     seats = seat_count(info, r)  # few seats: harder to get in
     if seats is not None and seats <= 10:
         score -= 2.0

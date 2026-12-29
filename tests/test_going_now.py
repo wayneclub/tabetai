@@ -43,6 +43,17 @@ class HoursTest(TestCase):
         self.assertEqual(at_visit(text, FRIDAY, "23:30")["reason"], "drinks_only")
         self.assertEqual(self.status("17:00 - 23:00 L.O. 料理22:00 飲品22:15", "22:30"), "closed")
 
+    def test_am_pm_hours_are_read(self):
+        text = "Mon 5:00 PM - 11:00 PM; Tue 5:00 PM - 11:00 PM"
+        self.assertEqual(at_visit(text, "2026-12-28", "20:00", "US")["status"], "open")
+        self.assertEqual(at_visit(text, "2026-12-29", "00:30", "US")["status"], "closed")
+
+    def test_year_end_suspends_only_japans_table(self):
+        text = "Mon 17:00 - 23:00; Tue 17:00 - 23:00"
+        self.assertEqual(at_visit(text, "2026-12-29", "20:00", "US")["status"], "open")
+        self.assertEqual(at_visit(text, "2026-12-29", "20:00")["reason"],
+                         "year_end_hours_unconfirmed")
+
     def test_missing_hours_or_time_say_nothing(self):
         self.assertEqual(self.status(None, "20:00"), "unknown")
         self.assertIsNone(at_visit(EVENING, FRIDAY, None))
@@ -55,10 +66,11 @@ class OfferTest(PassCase):
         seats.start()
         self.addCleanup(seats.stop)
 
-    def visit(self, host, closed, seats=(), **options):
+    def visit(self, host, closed, seats=(), unknown=(), **options):
         def detail(args):
             number = int(args.url.rstrip("/").rsplit("/", 1)[1])
-            return {**base.OverlapTest.detail(args), "hours": EVENING if number in closed else "11:00 - 23:00"}
+            hours = None if number in unknown else EVENING if number in closed else "11:00 - 23:00"
+            return {**base.OverlapTest.detail(args), "hours": hours}
 
         rows = [{**base.row(i), "available_times": ["15:00"] if i in seats else []} for i in range(1, 21)]
         with patch("tabetai.providers.adapters.tabelog.TabelogCatalog.availability_slots", return_value=[]):
@@ -73,6 +85,21 @@ class OfferTest(PassCase):
         self.assertEqual(len(cards), 5)
         self.assertGreaterEqual(result["discovery"]["closed_at_visit"], 1)
         self.assertTrue(all(r["open_then"]["status"] == "open" or r["requested_slot"] == "available"
+                            for r in result["restaurants"]))
+
+    def test_unconfirmed_hours_are_left_out_when_going_now(self):
+        host = Host(lambda d: list(range(d["count"])))
+        result = self.visit(host, closed=(), unknown={1, 2, 3})
+        cards = [int(r["name"].split()[-1]) for r in result["restaurants"]]
+        self.assertTrue(cards and not ({1, 2, 3} & set(cards)))
+        self.assertTrue(all(r["open_then"]["status"] == "open" for r in result["restaurants"]))
+
+    def test_all_unconfirmed_falls_back_honestly(self):
+        host = Host(lambda d: list(range(d["count"])))
+        result = self.visit(host, closed=(), unknown=set(range(1, 21)))
+        self.assertTrue(result["restaurants"])
+        self.assertTrue(result["discovery"]["hours_unconfirmed"])
+        self.assertTrue(all(r["open_then"]["status"] == "unknown"
                             for r in result["restaurants"]))
 
     def test_unread_places_with_a_seat_come_before_the_others(self):

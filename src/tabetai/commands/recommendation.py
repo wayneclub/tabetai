@@ -316,7 +316,8 @@ def _run_recommend(options):
                     item["conflicts"] = alerts(data)
         if options.date:
             delivery["visit"] = {"date": options.date, "time": options.time,
-                                 "closed_then": result["discovery"].get("closed_at_visit", 0)}
+                                 "closed_then": result["discovery"].get("closed_at_visit", 0),
+                                 "hours_unconfirmed": bool(result["discovery"].get("hours_unconfirmed"))}
         delivery["pick"] = result.get("pick")
         delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
         delivery["options"] = pick_options(options, rows, delivery["more"], labels)

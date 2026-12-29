@@ -115,7 +115,18 @@ def _label(text):
     return match.group(1).strip(" ・、,，/.-–~〜～:：") if match else None
 
 
-def service_window(text, weekday, minute, day: date | None = None):
+AM_PM = re.compile(r"(\d{1,2}):(\d{2})\s*([ap])\.?m\.?", re.I)
+
+
+def _am_pm(text):
+    """Yelp and friends list 5:00 PM - 11:00 PM; the span reader wants 17:00 - 23:00."""
+    def swap(m):
+        hour = int(m[1]) % 12 + (12 if m[3].lower() == "p" else 0)
+        return f"{hour:02d}:{m[2]}"
+    return AM_PM.sub(swap, text)
+
+
+def service_window(text, weekday, minute, day: date | None = None, market: str | None = None):
     """Classify an arrival minute against listed hours for one weekday.
 
     ``day`` marks national holidays and the year-end period, when ordinary
@@ -128,11 +139,14 @@ def service_window(text, weekday, minute, day: date | None = None):
     unknown = {"status": "unknown", "reason": "hours_not_parsed", "minutes_to_last_order": None}
     if not text or weekday is None:
         return {**unknown, "reason": "hours_missing" if not text else "date_unknown"}
-    if day and (day.month, day.day) >= (12, 28) or day and (day.month, day.day) <= (1, 4):
+    # Japan's year-end and national holidays suspend the ordinary table.
+    # Other markets keep theirs (a Los Angeles place lists plain hours on Dec 29).
+    japan = market in (None, "JP")
+    if japan and day and ((day.month, day.day) >= (12, 28) or (day.month, day.day) <= (1, 4)):
         return {**unknown, "reason": "year_end_hours_unconfirmed"}
-    if day and japan_holiday(day):
+    if japan and day and japan_holiday(day):
         return {**unknown, "reason": "holiday_hours_unconfirmed"}
-    low = HOLIDAY.sub("", DISCLAIMER.sub("", unicodedata.normalize("NFKC", text).lower()))
+    low = HOLIDAY.sub("", DISCLAIMER.sub("", _am_pm(unicodedata.normalize("NFKC", text).lower())))
     # Sections about specific dates say nothing about an ordinary week.
     low = "■".join(part for part in low.split("■") if not DATED.search(part))
     uncertain = any(w in low for w in UNCERTAIN)
@@ -193,13 +207,13 @@ def service_window(text, weekday, minute, day: date | None = None):
 DRINKS_UNTIL = re.compile(r"(?:飲品|飲料|ドリンク|drinks?)[^\d]{0,8}(\d{1,2}):(\d{2})", re.I)
 
 
-def at_visit(text, day, clock):
+def at_visit(text, day, clock, market=None):
     """Whether listed hours cover a visit on `day` (YYYY-MM-DD) at `clock` (HH:MM), or None without both."""
     if not day or not clock:
         return None
     day, minute = date.fromisoformat(day), int(clock[:2]) * 60 + int(clock[3:])
     text = text if isinstance(text, str) else None
-    window = service_window(text, day.weekday(), minute, day)
+    window = service_window(text, day.weekday(), minute, day, market)
     if window["reason"] == "after_last_order":
         ends = [int(m[1]) * 60 + int(m[2]) for m in DRINKS_UNTIL.finditer(unicodedata.normalize("NFKC", text))]
         late = lambda m: m + 1440 if m < 360 else m  # noqa: E731
@@ -238,11 +252,11 @@ def closing_day(text, day) -> bool:
     return holidays if japan_holiday(day) else day.weekday() in weekdays
 
 
-def visit_window(hours, closed, day, clock):
+def visit_window(hours, closed, day, clock, market=None):
     """`at_visit`, after the closing day that a page names apart from its hours."""
     if closing_day(closed, day):
         return {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
-    return at_visit(hours, day, clock)
+    return at_visit(hours, day, clock, market)
 
 
 def next_visit(now):
