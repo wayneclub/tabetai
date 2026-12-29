@@ -8,7 +8,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import google_places as client
 from tabetai.providers.menu_evidence import observation
 from tabetai.providers import opentable_links
-from tabetai.providers.adapters import resy
+from tabetai.providers.adapters import list_workflow, resy
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport.cooldown import optional
 
@@ -147,12 +147,7 @@ class GoogleMapsCatalog:
         if not query.sort and not query.vacancy_date:
             rows.sort(key=lambda r: (r.get("food_match") or {}).get("basis") not in
                       {"item", "section", "delivery_item", "option"})
-        sort_key = (query.sort or "").strip().lower()
-        if sort_key in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda r: (r["rating"] is not None, r["rating"] or 0, r["reviews"] or 0), reverse=True)
-        elif sort_key in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda r: (r["reviews"] or 0, r["rating"] or 0), reverse=True)
-        return rows[:query.limit]
+        return list_workflow.ranked(rows, query)[:query.limit]
 
     def listing(self, query: SearchQuery) -> list[dict]:
         """Use the same geographic search when a local catalog leads."""

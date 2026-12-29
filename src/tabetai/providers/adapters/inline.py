@@ -7,6 +7,7 @@ from typing import Any
 
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import inline as client
 from tabetai.providers.transport.cooldown import optional
 
@@ -335,11 +336,12 @@ class InlineCatalog:
         target = max(1, int(query.limit or 20))
         pages = max(1, int(query.pages or 1))
         start_page = max(1, int(query.start_page or 1))
-        sort_key = (query.sort or "").strip().lower()
+        sort_key = list_workflow.order(query)
+        by_price = sort_key in ("price", "price_asc")
         server_sort = sort_key if sort_key in ("distance", "random") else None
         others = ["familyWithKids"] if query.kid_friendly else None
         has_client_filter = bool(query.min_rating or query.budget_min is not None or query.budget_max is not None)
-        fetch_limit = min(50, max(target * 2, 20)) if (has_client_filter or sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular", "price", "price_asc")) else min(target, 50)
+        fetch_limit = min(50, max(target * 2, 20)) if (has_client_filter or by_price or sort_key in list_workflow.BY_RATING | list_workflow.BY_REVIEWS) else min(target, 50)
 
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -381,13 +383,9 @@ class InlineCatalog:
             if not data.get("hasMore"):
                 break
 
-        if sort_key in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda r: (r.get("rating") is not None, r.get("rating") or 0, r.get("reviews") or 0), reverse=True)
-        elif sort_key in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda r: (r.get("reviews") or 0, r.get("rating") or 0), reverse=True)
-        elif sort_key in ("price", "price_asc"):
-            rows.sort(key=lambda r: (r.get("price_min") is None, r.get("price_min") if r.get("price_min") is not None else 0))
-        return rows[:target]
+        if by_price:
+            rows.sort(key=lambda r: (r.get("price_min") is None, r.get("price_min") or 0))
+        return list_workflow.ranked(rows, query)[:target]
 
     def detail(
         self,

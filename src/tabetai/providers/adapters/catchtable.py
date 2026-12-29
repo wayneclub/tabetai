@@ -8,13 +8,16 @@ never submits, edits, or cancels bookings.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import re
 from typing import Any
 
 from tabetai.domain.market_food import search_word
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import catchtable as client
+from tabetai.providers.clients.listing import passes_rating, point
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -25,16 +28,11 @@ def restaurant_id(value: str | None) -> str | None:
 def booking_link(value: str | None, locale: str = "tw") -> str | None:
     """Return the canonical HTTPS Catchtable shop URL."""
     ident = client.restaurant_id(value)
-    return client.restaurant_url(ident) if ident else None
+    return client.restaurant_url(ident) if ident else None  # an id that is not a plain one gets no link
 
 
 def _geo(row: dict[str, Any]) -> dict[str, float] | None:
-    try:
-        lat = float(row.get("latitude"))
-        lng = float(row.get("longitude"))
-    except (TypeError, ValueError):
-        return None
-    return {"lat": lat, "lng": lng}
+    return point(row.get("latitude"), row.get("longitude"))
 
 
 def _price_text(detail: dict[str, Any]) -> str | None:
@@ -370,13 +368,6 @@ def _area_queries(area: str | None) -> list[str]:
     return queries
 
 
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
-
-
 def _clock(value: str | None) -> str | None:
     digits = "".join(ch for ch in (value or "") if ch.isdigit())
     if len(digits) == 3:
@@ -426,62 +417,44 @@ class CatchtableCatalog:
         if not area:
             return []
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
-        listed_genre = bool(query.genre and not query.keyword)
-        limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
-        local_sort = (query.sort or "").strip().lower()
-        rows: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for text in client.search_queries(area, words or None):
-            for page in range(pages):
-                listed = client.keyword_search(text, page=page, locale=query.locale, opener=self._opener)
-                batch = listed.get("items") or []
-                for item in batch:
-                    row = _normalize_search_row(item, area)
-                    key = row.get("shop_ref") or row.get("url")
-                    if not row.get("name") or not row.get("url") or key in seen:
-                        continue
-                    if text != client.search_text(area, words or None) and not _in_area(row, area):
-                        continue
-                    if words and text != client.search_text(area, words) and not _matches_cuisine(row, words):
-                        continue
-                    if not _passes_rating(row, query.min_rating):
-                        continue
-                    if listed_genre:
-                        row["genre_listed"] = True
-                    seen.add(key)
-                    rows.append(row)
-                if len(batch) < 1 or not listed.get("has_next"):
-                    break
-            if rows:
-                break
+        combined = client.search_text(area, words or None)
+
+        def fits(text: str, row: dict[str, Any]) -> bool:
+            asked_for_both = text == combined
+            return (asked_for_both or _in_area(row, area) and _matches_cuisine(row, words)) and passes_rating(
+                row, query.min_rating)
+
+        rows = self._listed(client.search_queries(area, words or None), query.locale, area, pages=pages, keep=fits)
         # Combined and cuisine-only queries often miss a neighborhood. The area
         # list still names those shops, so keep the ones whose cuisine matches.
         if words and not rows:
-            for text in _area_queries(area):
-                for page in range(max(pages, 10)):
-                    listed = client.keyword_search(text, page=page, locale=query.locale, opener=self._opener)
-                    batch = listed.get("items") or []
-                    for item in batch:
-                        row = _normalize_search_row(item, area)
-                        key = row.get("shop_ref") or row.get("url")
-                        if not row.get("name") or not row.get("url") or key in seen:
-                            continue
-                        if not _in_area(row, area) or not _matches_cuisine(row, words):
-                            continue
-                        if not _passes_rating(row, query.min_rating):
-                            continue
-                        if listed_genre:
-                            row["genre_listed"] = True
-                        seen.add(key)
-                        rows.append(row)
-                    if len(batch) < 1 or not listed.get("has_next"):
-                        break
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        return rows[:limit]
+            rows = self._listed(
+                _area_queries(area), query.locale, area, pages=max(pages, 10), every_text=True,
+                keep=lambda _, row: _in_area(row, area) and _matches_cuisine(row, words) and passes_rating(
+                    row, query.min_rating))
+        mark = list_workflow.genre_mark(query)
+        return [{**row, **mark} for row in list_workflow.ranked(rows, query)[:list_workflow.limit(query)]]
+
+    def _listed(self, texts, locale: str, area: str | None = None, *, pages: int = 1, every_text: bool = False,
+                keep: Callable[[str, dict], bool] = lambda text, row: True) -> list[dict[str, Any]]:
+        """The kept shops of the first text that finds any, or of every text. A shop counts once.
+
+        The site says itself whether there is another page, so its page size is not used."""
+        rows: dict[str, dict[str, Any]] = {}
+        for text in texts:
+            for page in range(pages):
+                listed = client.keyword_search(text, page=page, locale=locale, opener=self._opener)
+                for item in listed.get("items") or []:
+                    row = _normalize_search_row(item, area)
+                    key = row.get("shop_ref") or row.get("url")
+                    if row.get("name") and row.get("url") and key not in rows and keep(text, row):
+                        rows[key] = row
+                if not listed.get("items") or not listed.get("has_next"):
+                    break
+            if rows and not every_text:
+                break
+        return list(rows.values())
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
         ident = client.restaurant_id(url)
@@ -499,10 +472,7 @@ class CatchtableCatalog:
                 if not batch.get("has_next") or not items:
                     break
         info["reviews_recent"] = [row for row in reviews if row.get("excerpt")]
-        try:
-            menu = parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener))
-        except (ValueError, OSError):
-            menu = {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "_menu_failed": True}
+        menu = self._menu(ident, locale)
         info.update(menu)
         for url in menu.get("menu_photos") or []:
             if url not in (info.get("photos") or []):
@@ -520,13 +490,15 @@ class CatchtableCatalog:
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id") or venue.get("shop_ref")
-        if not target:
-            raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = str(list_workflow.target_of(venue, "url", "id", "shop_ref"))
+        info = self.detail(target, locale, max_review_pages=1, per_page=10)
+        return list_workflow.with_gallery(self, info, locale, include_gallery)
+
+    def _menu(self, ident: str, locale: str) -> dict[str, Any]:
+        try:
+            return parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener))
+        except (ValueError, OSError):
+            return {**parse_menu(None), "_menu_failed": True}
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
         target = (
@@ -538,23 +510,10 @@ class CatchtableCatalog:
             ident = str(target)
         if not ident:
             raise ValueError("Catchtable menus need a shop URL, alias or shopRef")
-        if isinstance(info, dict) and info.get("menu") is not None:
-            return {
-                "dishes": info.get("dishes") or info.get("menu") or [],
-                "menu": info.get("menu") or [],
-                "menus": info.get("menus") or [],
-                "menu_photos": info.get("menu_photos") or [],
-                "menu_status": info.get("menu_status") or ("loaded" if info.get("menu") else "unavailable"),
-            }
-        try:
-            return parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener))
-        except (ValueError, OSError):
-            return {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "_menu_failed": True}
+        return list_workflow.known_menu(info, "menus") or self._menu(ident, locale)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id") or venue.get("shop_ref")
-        if not target:
-            raise ValueError("venue must include url or id")
+        target = list_workflow.target_of(venue, "url", "id", "shop_ref")
         ident = client.restaurant_id(str(target)) or str(target)
         detail = venue if venue.get("photos") else _detail_row(client.shop_detail(ident, locale=locale, opener=self._opener))
         photos = list(detail.get("photos") or [])
@@ -603,20 +562,7 @@ class CatchtableCatalog:
         if market != "KR":
             return None
         names = dict.fromkeys(filter(None, (place.get("name_ko"), place.get("korean_name"), place.get("name"))))
-        rows: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for name in names:
-            listed = client.keyword_search(name, locale=locale, opener=self._opener)
-            for item in listed.get("items") or []:
-                row = _normalize_search_row(item)
-                key = row.get("shop_ref") or row.get("url")
-                if not row.get("name") or not row.get("url") or key in seen:
-                    continue
-                seen.add(key)
-                rows.append(row)
-            if rows:
-                break
-        for row in rows:
+        for row in self._listed(names, locale):
             # Apply the existing branch-distance veto before the detail request.
             apart = distance_m(place.get("geo"), row.get("geo"))
             if apart is not None and apart > SAME_BLOCK_M:

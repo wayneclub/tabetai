@@ -9,21 +9,18 @@ from __future__ import annotations
 
 import re
 from typing import Any
-from urllib.parse import urlsplit
 
 from tabetai.domain.market_food import search_word
-from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import naver as client
+from tabetai.providers.clients.listing import point
+from tabetai.providers.menu_evidence import verify_shortlist
 
-WEB_BASE = "https://m.place.naver.com"
 _TAG_RE = re.compile(r"<[^>]+>")
-_EMBED_HOSTS = (
-    "ldb-phinf.pstatic.net",
-    "pup-review-phinf.pstatic.net",
-    "naverbooking-phinf.pstatic.net",
-    "blogfiles.pstatic.net",
-)
+_PAGE = 20
+_THEMES = {"約會": "데이트", "约会": "데이트", "date night": "데이트", "デート": "데이트",
+           "一人用餐": "혼밥", "獨食": "혼밥", "独食": "혼밥", "solo dining": "혼밥", "一人飯": "혼밥"}
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -33,12 +30,7 @@ def restaurant_id(value: str | None) -> str | None:
 
 def booking_link(value: str | None, locale: str = "tw") -> str | None:
     """Return the canonical HTTPS Naver Place restaurant URL."""
-    ident = client.restaurant_id(value)
-    if ident:
-        return client.restaurant_url(ident)
-    if isinstance(value, str) and value.startswith("https://") and client.restaurant_id(value):
-        return value.split("?", 1)[0]
-    return None
+    return client.restaurant_url(value)
 
 
 def _plain(text: Any) -> str | None:
@@ -49,47 +41,16 @@ def _plain(text: Any) -> str | None:
 
 
 def _geo(row: dict[str, Any]) -> dict[str, float] | None:
-    point = row.get("coordinate") if isinstance(row.get("coordinate"), dict) else row
-    try:
-        lng = float(point.get("x"))
-        lat = float(point.get("y"))
-    except (TypeError, ValueError):
-        return None
-    return {"lat": lat, "lng": lng}
+    spot = row.get("coordinate") if isinstance(row.get("coordinate"), dict) else row
+    return point(spot.get("y"), spot.get("x"))
 
 
-def _phone(row: dict[str, Any]) -> str | None:
-    for key in ("phone", "virtualPhone"):
-        value = row.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    base = row.get("base") if isinstance(row.get("base"), dict) else {}
-    for key in ("phone", "virtualPhone"):
-        value = base.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
-
-
-def _address(row: dict[str, Any]) -> str | None:
-    for key in ("roadAddress", "address", "fullAddress"):
-        value = row.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
+def _first_text(row: dict[str, Any], *keys: str) -> str | None:
+    return next((row[key].strip() for key in keys if isinstance(row.get(key), str) and row[key].strip()), None)
 
 
 def _cover(row: dict[str, Any]) -> str | None:
-    candidates = [client.photo_url(row.get("imageUrl"))]
-    for url in row.get("imageUrls") or []:
-        candidates.append(client.photo_url(url))
-    photos = [url for url in candidates if url]
-    return next((url for url in photos if _embeddable(url)), photos[0] if photos else None)
-
-
-def _embeddable(url: str | None) -> bool:
-    host = urlsplit(url or "").hostname or ""
-    return host in _EMBED_HOSTS
+    return next(filter(None, map(client.photo_url, [row.get("imageUrl"), *(row.get("imageUrls") or [])])), None)
 
 
 def _snippet(row: dict[str, Any]) -> list[dict[str, Any]]:
@@ -137,8 +98,8 @@ def _normalize_row(row: dict[str, Any], area: str | None = None) -> dict[str, An
         "categories": [category] if category else [],
         "cuisine": category,
         "area_genre": f"{area} / {category}" if area and category else (category or area),
-        "address": _address(row),
-        "telephone": _phone(row),
+        "address": _first_text(row, "roadAddress", "address", "fullAddress"),
+        "telephone": _first_text(row, "phone", "virtualPhone"),
         "geo": _geo(row),
         "photo_url": _cover(row),
         "reviews_recent": _snippet(row),
@@ -166,13 +127,6 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
         "photos": photos,
         "photo": photos[0] if photos else None,
     }
-
-
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
 
 
 def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
@@ -258,55 +212,27 @@ class NaverCatalog:
         if not area:
             return []
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
-        theme = {"約會": "데이트", "约会": "데이트", "date night": "데이트", "デート": "데이트",
-                 "一人用餐": "혼밥", "獨食": "혼밥", "独食": "혼밥", "solo dining": "혼밥", "一人飯": "혼밥"}
-        text = client.search_text(area, theme[words.casefold()] + " 맛집" if words.casefold() in theme else words or None)
-        listed_genre = bool(query.genre and not query.keyword)
-        limit = max(1, int(query.limit or 10))
+        theme = _THEMES.get(words.casefold())
+        text = client.search_text(area, theme + " 맛집" if theme else words or None)
+        by_rating = list_workflow.order(query) in list_workflow.BY_RATING
         pages = max(1, int(query.pages or 1))
-        page_size = 20
-        start = 1 + max(0, (int(query.start_page or 1) - 1) * page_size)
-        local_sort = (query.sort or "").strip().lower()
-        sort = client.sort_key(query.sort)
-        filtered = query.min_rating is not None
-        max_pages = max(pages, 3) if filtered or local_sort in ("rating", "highest_rated", "score") else pages
-        want = limit * 3 if local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular") else limit
-        rows: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        starts = [start + page * page_size for page in range(max_pages)]
-        listed_pages = (
-            [client.list_restaurants(
-                text, start=starts[0], display=page_size, locale=query.locale, sort=sort, opener=self._opener
-            )]
-            if max_pages == 1
-            else client.list_restaurant_pages(
-                text, starts=starts, display=page_size, locale=query.locale, sort=sort, opener=self._opener
-            )
-        )
-        for listed in listed_pages:
-            batch = listed.get("items") or []
-            for item in batch:
-                row = _normalize_row(item, area)
-                key = row.get("id") or row.get("url")
-                if not row.get("name") or not row.get("url") or key in seen:
-                    continue
-                if not _passes_rating(row, query.min_rating):
-                    continue
-                if listed_genre:
-                    row["genre_listed"] = True
-                seen.add(key)
-                rows.append(row)
-            if len(batch) < page_size or len(rows) >= want:
-                break
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        elif local_sort == "trending":
+        if query.min_rating is not None or by_rating:
+            pages = max(pages, 3)
+        first = max(1, int(query.start_page or 1))
+        asked = dict(display=_PAGE, locale=query.locale, sort=client.sort_key(query.sort), opener=self._opener)
+        starts = [1 + (page - 1) * _PAGE for page in range(first, first + pages)]
+        # Every page comes in one POST, so all are read before the first row is judged.
+        listed = [client.list_restaurants(text, start=starts[0], **asked)] if pages == 1 else (
+            client.list_restaurant_pages(text, starts=starts, **asked))
+        rows = list_workflow.ranked(list_workflow.collect(
+            query, [text], lambda _, page: listed[page - first].get("items") or [],
+            lambda item: {**_normalize_row(item, area), **list_workflow.genre_mark(query)},
+            page_size=_PAGE, pages=len(listed)), query)
+        if list_workflow.order(query) == "trending":
             # Stable partition of the fetched list, never an ordinal Naver ranking.
             rows.sort(key=lambda row: not any(b["key"].startswith(("POS_WEEKLY", "WEEKLY_"))
                                               for b in row.get("naver_badges", [])))
-        return rows[:limit]
+        return rows[:list_workflow.limit(query)]
 
     def verify_search_menu(self, query, rows):
         def read_all(idents):
@@ -346,13 +272,9 @@ class NaverCatalog:
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = str(list_workflow.target_of(venue, "url", "id"))
+        info = self.detail(target, locale, max_review_pages=1, per_page=10)
+        return list_workflow.with_gallery(self, info, locale, include_gallery)
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
@@ -372,10 +294,7 @@ class NaverCatalog:
         return {"menu": dishes, "menu_status": "loaded" if dishes else "unavailable"}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
-        ident = client.restaurant_id(str(target))
+        ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
         if not ident:
             raise ValueError("Naver Place gallery needs a restaurant URL or place id")
         if venue.get("photos") and venue.get("reviews_recent"):

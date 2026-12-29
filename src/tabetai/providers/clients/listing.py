@@ -95,11 +95,16 @@ def contains(text: str, token: str) -> bool:
 
 
 def photo(value: Any, owns: Callable[[str], bool]) -> str | None:
-    """An HTTPS image URL on one of the platform's image hosts."""
-    if not isinstance(value, str) or not value:
+    """An HTTPS image URL on one of the platform's image hosts. A URL with a user name is refused."""
+    if not isinstance(value, str) or not (value := value.strip()):
         return None
     if value.startswith("//"):
         value = "https:" + value
     if value.startswith("http://"):
         value = "https://" + value[len("http://"):]
-    return value if value.startswith("https://") and owns(urlsplit(value).hostname or "") else None
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return None
+    trusted = parts.scheme == "https" and not parts.username and not parts.password and owns(parts.hostname or "")
+    return value if trusted else None

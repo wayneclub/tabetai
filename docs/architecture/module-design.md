@@ -36,8 +36,7 @@ how often a user meets the gap is not measured.
 - **Connections** are kept in `transport/connections.py`, for Tabelog, photos and every platform read
   through `urlopen`. Bookings and account pages open their own: a request that changes something is
   never sent twice.
-- **Disk cache** is `transport/disk_cache.py`: key, age, damage, and `TABETAI_NO_CACHE`. Naver's own
-  copy follows in step 4. Yelp's file of business IDs never expires, so it shares only the safe write.
+- **Disk cache** is `transport/disk_cache.py`: key, age, damage, and `TABETAI_NO_CACHE`. Yelp's file of business IDs never expires, so it shares only the safe write.
 
 ### Knowledge
 
@@ -107,7 +106,7 @@ Each step is its own commit. The uncommitted work of the main folder was taken o
 | 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | **Built** |
 | 2 | One disk cache for `http`, `browser_http` and Google counts, and one safe file write, also for Yelp | **Built** |
 | 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | **Built** |
-| 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Nothing |
+| 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | **Built** |
 | 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Nothing |
 | 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
 | 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
@@ -151,3 +150,8 @@ installed knowledge folder went from 2.5 MB to 1.1 MB. An installed `food resolv
 away: a TLS 1.3 server sends session tickets after the handshake, which looked like a closed connection.
 Against a local TLS server with 60 ms of delay, the first page took 168 instead of 198 ms, six pages
 together 200 instead of 246 ms, and 6 handshakes instead of 11. No live site was measured.
+
+**Step 4.** Naver pages through `collect`. Catchtable, inline and Google Maps page by their own rules,
+so they share only the order, the field readers and the request. Only Naver had a disk cache of its own.
+It now uses `DiskCache`, and the pause files use the same safe write. Catchtable and inline still keep
+no answers on disk.

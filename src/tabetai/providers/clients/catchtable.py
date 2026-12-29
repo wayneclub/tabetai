@@ -14,13 +14,12 @@ import re
 import time
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.clients.listing import photo, place_id, rating as parse_rating
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://www.catchtable.net"
 API_BASE = "https://api.catchtable.net"
@@ -60,25 +59,8 @@ def locale_code(locale: str | None) -> str:
 
 def restaurant_id(value: str | None) -> str | None:
     """Return a Catchtable alias or shopRef from a URL, path, or bare id."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if not text:
-        return None
-    if _ALIAS_RE.fullmatch(text) or _SHOP_REF_RE.fullmatch(text):
-        return text
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    host = (parts.hostname or "").lower()
-    if parts.scheme in ("https", "http"):
-        if parts.username or parts.password or host not in _HOSTS:
-            return None
-        match = _PATH_RE.search(parts.path)
-        return match.group(1) if match else None
-    match = _PATH_RE.search(text if text.startswith("/") else f"/{text}")
-    return match.group(1) if match else None
+    return place_id(value, bare=lambda text: _ALIAS_RE.fullmatch(text) or _SHOP_REF_RE.fullmatch(text),
+                    path=_PATH_RE.search, owns=_HOSTS.__contains__)
 
 
 def restaurant_url(restaurant: str | None) -> str | None:
@@ -86,18 +68,6 @@ def restaurant_url(restaurant: str | None) -> str | None:
     if not ident:
         return None
     return f"{WEB_BASE}/shop/{quote(ident, safe='-_.~')}"
-
-
-def parse_rating(value: Any) -> float | None:
-    if isinstance(value, (int, float)) and value > 0:
-        return float(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            rating = float(value.replace(",", ""))
-        except ValueError:
-            return None
-        return rating if rating > 0 else None
-    return None
 
 
 def parse_count(value: Any) -> int | None:
@@ -111,21 +81,7 @@ def parse_count(value: Any) -> int | None:
 
 
 def photo_url(url: Any) -> str | None:
-    if not isinstance(url, str) or not url.strip():
-        return None
-    text = url.strip()
-    if text.startswith("http://"):
-        text = "https://" + text[len("http://"):]
-    if not text.startswith("https://"):
-        return None
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    host = (parts.hostname or "").lower()
-    if parts.username or parts.password or host not in _PHOTO_HOSTS:
-        return None
-    return text
+    return photo(url, _PHOTO_HOSTS.__contains__)
 
 
 def encode_payload(payload: dict[str, Any], *, now_ms: int | None = None) -> dict[str, str]:
@@ -142,9 +98,7 @@ def encode_payload(payload: dict[str, Any], *, now_ms: int | None = None) -> dic
     return {"data": base64.urlsafe_b64encode(encoded).decode("ascii").rstrip("=")}
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "catchtable") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("catchtable", _MAX_BODY)
 
 
 def _request(
@@ -168,14 +122,7 @@ def _request(
         },
         method="POST" if data is not None else "GET",
     )
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Catchtable HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Catchtable response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Catchtable", _MAX_BODY)
     try:
         return json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:

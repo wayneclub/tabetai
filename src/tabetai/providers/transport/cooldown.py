@@ -11,24 +11,12 @@ from pathlib import Path
 import time
 
 from tabetai.providers.profiles import LABELS
+from tabetai.providers.transport.disk_cache import cache_dir, replace_file
 
 WAITS = (60, 300, 900, 1800, 3600)  # each repeated limit waits longer: asking too early only gets refused again
 FIRST, LONGEST = WAITS[0], WAITS[-1]
 WINDOW = 1800  # A limit this soon after the last pause ended counts as repeated.
 REFUSED = 1800  # Automatic searches leave a provider alone this long after a 401 or 403.
-
-
-def cache_dir():
-    """HTTP pause, pace and page cache. TABETAI_CACHE_DIR wins; else the account home."""
-    asked = os.environ.get("TABETAI_CACHE_DIR")
-    if asked:
-        return asked
-    try:
-        import pwd
-        home = pwd.getpwuid(os.getuid()).pw_dir
-    except (ImportError, AttributeError, KeyError, OSError):
-        home = os.path.expanduser("~")
-    return os.path.join(home, ".cache", "tabetai", "http")
 
 
 def pause_dir():
@@ -63,23 +51,12 @@ class Cooldown:
         else:
             count = state["count"] + 1 if now - max(state["at"], state["until"]) < WINDOW else 1
             until = now + max(asked, WAITS[min(count, len(WAITS)) - 1])
-        try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = self._path.with_suffix(f".{os.getpid()}.tmp")
-            temporary.write_text(json.dumps({"until": until, "at": now, "count": count}), encoding="utf-8")
-            temporary.replace(self._path)
-        except OSError:
-            pass  # This process still stops by itself.
+        # If the file cannot be written, this process still stops by itself.
+        replace_file(self._path, json.dumps({"until": until, "at": now, "count": count}).encode())
 
     def refuse(self):
         """Record a refusal. Only automatic searches heed it: a retry the user asks for still goes out."""
-        try:
-            self._refused.parent.mkdir(parents=True, exist_ok=True)
-            temporary = self._refused.with_suffix(f".{os.getpid()}.tmp")
-            temporary.write_text(str(self._clock() + REFUSED), encoding="utf-8")
-            temporary.replace(self._refused)
-        except OSError:
-            pass
+        replace_file(self._refused, str(self._clock() + REFUSED).encode())
 
     def refused(self):
         try:

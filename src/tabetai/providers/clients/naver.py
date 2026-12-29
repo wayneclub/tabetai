@@ -10,22 +10,19 @@ language they were written in.
 from __future__ import annotations
 
 import gzip
-import hashlib
 import json
-import os
-from pathlib import Path
 import re
 import threading
 import time
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
-from tabetai.providers.transport import keepalive, paced
-from tabetai.providers.transport.cooldown import cache_dir
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.clients.listing import count as parse_count, photo, place_id, rating as parse_rating
+from tabetai.providers.transport import keepalive
+from tabetai.providers.transport.disk_cache import DiskCache
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://m.place.naver.com"
 GQL_URL = "https://api.place.naver.com/graphql"
@@ -49,10 +46,10 @@ _PHOTO_HOSTS = frozenset({
 })
 _ID_RE = re.compile(r"^\d{6,}$")
 _PATH_ID_RE = re.compile(r"/(?:restaurant|place|entry/place)/(\d{6,})(?:/|$)", re.I)
-_COUNT_RE = re.compile(r"[^\d]")
 _LIST_TTL_S = 3600.0
 _REVIEWS_TTL_S = 12 * 3600.0
 _DETAIL_TTL_S = 900.0  # it says whether the place is open now
+_answers = DiskCache("naver-gql")
 
 _GATHER_S = 0.03  # the shortlist's page reads start within 0.03 s of each other
 _GATHER_MOST = 15  # operations in one POST; five places with reviews and gallery
@@ -123,37 +120,14 @@ def is_naver_host(host: str | None) -> bool:
 
 def restaurant_id(value: str | None) -> str | None:
     """Return the numeric Naver Place id from a URL, path, or bare id."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if not text:
-        return None
-    if _ID_RE.fullmatch(text):
-        return text
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    host = (parts.hostname or "").lower()
-    if parts.scheme in ("https", "http"):
-        if parts.username or parts.password:
-            return None
-        if not (is_naver_host(host) or host in _MAP_HOSTS):
-            return None
-        match = _PATH_ID_RE.search(parts.path)
-        return match.group(1) if match else None
-    match = _PATH_ID_RE.search(text if text.startswith("/") else f"/{text}")
-    return match.group(1) if match else None
+    return place_id(value, bare=_ID_RE.fullmatch, path=_PATH_ID_RE.search,
+                    owns=lambda host: host in _HOSTS or host in _MAP_HOSTS)
 
 
 def restaurant_url(restaurant: str | None) -> str | None:
     """Return the canonical HTTPS Naver Place restaurant URL."""
-    ident = restaurant_id(restaurant) if restaurant and not _ID_RE.fullmatch(restaurant or "") else (
-        restaurant if isinstance(restaurant, str) and _ID_RE.fullmatch(restaurant) else restaurant_id(restaurant)
-    )
-    if not ident:
-        return None
-    return f"{WEB_BASE}/restaurant/{ident}/home"
+    ident = restaurant_id(restaurant)
+    return f"{WEB_BASE}/restaurant/{ident}/home" if ident else None
 
 
 def accept_language(locale: str | None) -> str:
@@ -164,29 +138,6 @@ def sort_key(sort: str | None) -> str | None:
     return _SORTS.get((sort or "").strip().lower())
 
 
-def parse_count(value: Any) -> int | None:
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if not isinstance(value, str) or not value.strip():
-        return None
-    digits = _COUNT_RE.sub("", value)
-    return int(digits) if digits else None
-
-
-def parse_rating(value: Any) -> float | None:
-    if isinstance(value, (int, float)) and value > 0:
-        return float(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            rating = float(value.replace(",", ""))
-        except ValueError:
-            return None
-        return rating if rating > 0 else None
-    return None
-
-
 def card_photo(url: str) -> str:
     """Naver's own smaller copy. An original is often too large for a card."""
     if not (urlsplit(url).hostname or "").endswith("-phinf.pstatic.net"):
@@ -195,25 +146,7 @@ def card_photo(url: str) -> str:
 
 
 def photo_url(url: Any) -> str | None:
-    if not isinstance(url, str):
-        return None
-    if url.startswith("http://"):
-        url = "https://" + url[len("http://"):]
-    if not url.startswith("https://"):
-        return None
-    try:
-        parts = urlsplit(url)
-    except ValueError:
-        return None
-    host = (parts.hostname or "").lower()
-    if parts.username or parts.password or host not in _PHOTO_HOSTS:
-        return None
-    return url
-
-
-def _cache_path(key: str) -> Path:
-    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
-    return Path(cache_dir()) / "naver-gql" / digest
+    return photo(url, _PHOTO_HOSTS.__contains__)
 
 
 def _cache_ttl(operations: list[str]) -> float:
@@ -221,41 +154,10 @@ def _cache_ttl(operations: list[str]) -> float:
     return min({"getRestaurants": _LIST_TTL_S, "getDetail": _DETAIL_TTL_S}.get(name, _REVIEWS_TTL_S) for name in operations)
 
 
-def _cache_get(key: str) -> Any | None:
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
-        return None
-    try:
-        raw = _cache_path(key).read_bytes()
-        expiry, _, body = raw.partition(b"\n")
-        if float(expiry) <= time.time():
-            return None
-        return json.loads(body.decode("utf-8"))
-    except (OSError, ValueError, json.JSONDecodeError):
-        return None
-
-
-def _cache_put(key: str, value: Any, ttl: float) -> None:
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
-        return
-    path = _cache_path(key)
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-        temporary.write_bytes(f"{time.time() + ttl:.6f}\n".encode("ascii") + json.dumps(value, ensure_ascii=False).encode("utf-8"))
-        temporary.replace(path)
-    except OSError:
-        pass
-
-
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    """One GraphQL call at a time on this machine, with a short gap between calls."""
-    with paced.urlopen(request, timeout, "naver") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("naver", _MAX_BODY)
 
 
 def _decode(raw: bytes) -> Any:
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Naver Place response exceeded {_MAX_BODY} bytes")
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
         if len(raw) > _MAX_BODY:
@@ -297,13 +199,7 @@ def _post(
         },
         method="POST",
     ))
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(GQL_URL, error.code, f"Naver Place HTTP {error.code}", retry_after) from error
-    return _decode(raw)
+    return _decode(send(request, timeout, opener or _default_open, "Naver Place", _MAX_BODY))
 
 
 class _Gathering:
@@ -382,7 +278,7 @@ def gql_many(
     names = [name for name, _, _ in operations]
     key = json.dumps({"locale": locale, "payload": payload}, ensure_ascii=False, sort_keys=True)
     if opener is None:
-        cached = _cache_get(key)
+        cached = _answers.read_json(key)
         if isinstance(cached, list) and len(cached) == len(operations) and all(isinstance(row, dict) for row in cached):
             return cached
     if together and opener is None:
@@ -394,7 +290,7 @@ def gql_many(
         raise ValueError("Naver Place GraphQL returned an unexpected payload")
     data = [_block_data(block, name) for block, name in zip(blocks, names)]
     if opener is None:
-        _cache_put(key, data, _cache_ttl(names))
+        _answers.write_json(key, data, _cache_ttl(names))
     return data
 
 

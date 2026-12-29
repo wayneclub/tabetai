@@ -110,8 +110,16 @@ def _fetch(
     if content_type:
         headers["Content-Type"] = content_type
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
-    raw = send(request, timeout, opener or _default_open, "inline.app", _MAX_BODY)
-    return raw
+    return send(request, timeout, opener or _default_open, "inline.app", _MAX_BODY)
+
+
+def _dining(path: str, *, timeout: float, opener, body: dict | None = None) -> Any:
+    """JSON from the API behind dining.inline.app."""
+    sent = {} if body is None else {
+        "method": "POST", "body": json.dumps(body).encode("utf-8"), "content_type": "application/json"}
+    return json.loads(_fetch(f"{DINING_API_BASE}/diner-network/{path}", accept="application/json",
+                             referer=f"{DINING_WEB_BASE}/", origin=DINING_WEB_BASE, timeout=timeout,
+                             opener=opener, **sent).decode("utf-8"))
 
 
 def api_language(locale: str | None) -> str:
@@ -138,15 +146,7 @@ def discover_filter_options(
 ) -> dict[str, Any]:
     """Fetch valid filter option values from ``dining.inline.app``."""
     qs = urlencode({"language": api_language(language)})
-    raw = _fetch(
-        f"{DINING_API_BASE}/diner-network/discover-filter-options?{qs}",
-        accept="application/json",
-        referer=f"{DINING_WEB_BASE}/",
-        origin=DINING_WEB_BASE,
-        timeout=timeout,
-        opener=opener,
-    )
-    data = json.loads(raw.decode("utf-8"))
+    data = _dining(f"discover-filter-options?{qs}", timeout=timeout, opener=opener)
     fo = data.get("filterOptions") if isinstance(data, dict) else None
     return fo if isinstance(fo, dict) else {}
 
@@ -213,16 +213,7 @@ def search(
         params["lng"] = str(lng)
     if sort_by in ("distance", "random"):
         params["sortBy"] = sort_by
-    url = f"{DINING_API_BASE}/diner-network/search?{urlencode(params)}"
-    raw = _fetch(
-        url,
-        accept="application/json",
-        referer=f"{DINING_WEB_BASE}/",
-        origin=DINING_WEB_BASE,
-        timeout=timeout,
-        opener=opener,
-    )
-    data = json.loads(raw.decode("utf-8"))
+    data = _dining(f"search?{urlencode(params)}", timeout=timeout, opener=opener)
     return data if isinstance(data, dict) else {"result": [], "hasMore": False, "total": 0}
 
 
@@ -238,15 +229,7 @@ def search_suggestions(
     if not text:
         return []
     qs = urlencode({"query": text, "limit": max(1, min(20, int(limit)))})
-    raw = _fetch(
-        f"{DINING_API_BASE}/diner-network/search-suggestions?{qs}",
-        accept="application/json",
-        referer=f"{DINING_WEB_BASE}/",
-        origin=DINING_WEB_BASE,
-        timeout=timeout,
-        opener=opener,
-    )
-    data = json.loads(raw.decode("utf-8"))
+    data = _dining(f"search-suggestions?{qs}", timeout=timeout, opener=opener)
     result = data.get("result") if isinstance(data, dict) else None
     return [item for item in result if isinstance(item, dict)] if isinstance(result, list) else []
 
@@ -263,15 +246,7 @@ def restaurant_card_preview(
     if not _PLACE_ID_RE.fullmatch(pid):
         raise ValueError(f"Invalid inline Google placeId: {place_id!r}")
     qs = urlencode({"language": api_language(language)})
-    raw = _fetch(
-        f"{DINING_API_BASE}/diner-network/restaurant-card-preview/{quote(pid, safe='-_')}?{qs}",
-        accept="application/json",
-        referer=f"{DINING_WEB_BASE}/",
-        origin=DINING_WEB_BASE,
-        timeout=timeout,
-        opener=opener,
-    )
-    data = json.loads(raw.decode("utf-8"))
+    data = _dining(f"restaurant-card-preview/{quote(pid, safe='-_')}?{qs}", timeout=timeout, opener=opener)
     return data if isinstance(data, dict) else {}
 
 
@@ -289,26 +264,12 @@ def bookable_timeslots(
     bid = (branch_id or "").strip()
     if not _ID_RE.fullmatch(bid):
         raise ValueError(f"Invalid inline branchId: {branch_id!r}")
-    payload = json.dumps(
-        {
-            "branchId": bid,
-            "startTime": f"{date}T00:00:00{tz_offset}",
-            "endTime": f"{end_date or date}T23:59:59{tz_offset}",
-            "flexibleGroupSize": [max(1, int(people))],
-        }
-    ).encode("utf-8")
-    raw = _fetch(
-        f"{DINING_API_BASE}/diner-network/discover/bookable-timeslots",
-        accept="application/json",
-        referer=f"{DINING_WEB_BASE}/",
-        origin=DINING_WEB_BASE,
-        method="POST",
-        body=payload,
-        content_type="application/json",
-        timeout=timeout,
-        opener=opener,
-    )
-    data = json.loads(raw.decode("utf-8"))
+    data = _dining("discover/bookable-timeslots", timeout=timeout, opener=opener, body={
+        "branchId": bid,
+        "startTime": f"{date}T00:00:00{tz_offset}",
+        "endTime": f"{end_date or date}T23:59:59{tz_offset}",
+        "flexibleGroupSize": [max(1, int(people))],
+    })
     return data if isinstance(data, dict) else {}
 
 

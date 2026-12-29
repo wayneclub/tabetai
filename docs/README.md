@@ -18,6 +18,7 @@
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Module design and reduction plan](architecture/module-design.md) (partly built): the whole project, what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.
+- [Handoff of the module refactor](development/handoff.md): state on 2026-12-29, what is left, and what was not verified.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.

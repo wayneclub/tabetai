@@ -9,7 +9,18 @@ from pathlib import Path
 import threading
 import time
 
-from tabetai.providers.transport.cooldown import cache_dir
+
+def cache_dir():
+    """HTTP pause, pace and page cache. TABETAI_CACHE_DIR wins; else the account home."""
+    asked = os.environ.get("TABETAI_CACHE_DIR")
+    if asked:
+        return asked
+    try:
+        import pwd
+        home = pwd.getpwuid(os.getuid()).pw_dir
+    except (ImportError, AttributeError, KeyError, OSError):
+        home = os.path.expanduser("~")
+    return os.path.join(home, ".cache", "tabetai", "http")
 
 
 def replace_file(path, data: bytes) -> bool:
