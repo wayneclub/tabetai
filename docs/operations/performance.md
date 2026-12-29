@@ -954,3 +954,25 @@ The same five restaurants came back each time. With a scripted host that took 4 
 choice fell from 1.0 s to 0.02 s in one pair. The rest of that stage waits for Google's newest reviews.
 Repeated runs with a new cache directory forget the pause after a 429, and Naver refused one such run. Set
 `TABETAI_PAUSE_DIR` to the account cache (`~/.cache/tabetai/http`) for such runs, as the benchmark tools do.
+
+## Persistent directory and date-specific hours, 2026-12-29 UTC
+
+The four-area, eight-genre matrix above used three public reads per area before
+and after the update. The median was 370.5 → 378.5 ms. At least one name was
+present in 11 → 17 cases and at least five in 1 → 2. The five-name groups were
+New York Italian and sushi. The latter contains two brands. Across the four
+areas there were 58 → 70 validated links. Distinct editorial cuisine labels
+in Ginza, Taipei, Seoul and New York changed from 4/8/6/19 to 6/10/8/20.
+This includes an operator bootstrap from two restaurant group sites after the
+first scheduled attempts failed. It is not all automatic growth.
+
+Single mixed runs with Google review enrichment off and one photo link per card
+took 2.95 → 3.42 s in Taipei (steak) and 5.17 → 5.18 s in Seoul (Italian).
+Taipei retained four restaurants and four top-five platforms. Seoul retained
+all five in order and three platforms. All cards were delivered. The same
+four live plus one partial and two live plus one partial slots respectively
+were observed. These are separate network samples, not evidence of a speedup.
+
+For the January 1 visit in the Maps sample of ten Ginza sushi and ten Taipei
+cafe results, two listed a day off, three had special hours, fourteen warned
+of possible changes and one lacked usable date-specific information.

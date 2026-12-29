@@ -451,7 +451,8 @@ class OtherSources:
             **({"operations": operations} if operations else {}),
             **({"coverage": self.freeze()} if self._choice is not None else {}),
             "elsewhere": [
-                {key: row.get(key) for key in ("name", "provider", "url", "area_genre")}
+                {**{key: row.get(key) for key in ("name", "provider", "url", "area_genre")},
+                 **({"link_status": row["link_status"]} if row.get("link_status") else {})}
                 for row in self.new_places(listed, skip, limit=3)
             ],
         }

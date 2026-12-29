@@ -60,7 +60,7 @@ def _rows(source, query, catalog):
 def _supplements(source, query, catalog):
     """Each directory entry is independent. Full replacement lists remain atomic."""
     cards = source["rows"]
-    if not isinstance(cards, list) or len(cards) > query.limit:
+    if not isinstance(cards, list) or len(cards) > 80:
         raise ValueError("invalid directory size")
     valid = {}
     for card in cards:
@@ -68,7 +68,13 @@ def _supplements(source, query, catalog):
             if (not isinstance(card, dict) or card["address"] != ""
                     or any(card[key] is not None for key in ("rating", "reviews", "photo_url"))):
                 continue
+            status = card.get("link_status", "verified")
+            if status not in ("verified", "stale", "unconfirmed"):
+                continue
+            card = {k: v for k, v in card.items() if k != "link_status"}
             row, = _rows({"provider": source["provider"], "rows": [card]}, query, catalog)
+            if status != "verified":
+                row["link_status"] = status
             valid.setdefault(row["id"], row)
         except (TypeError, ValueError, KeyError, AttributeError):
             continue
@@ -101,7 +107,7 @@ def start(query, catalogs):
 
     def load():
         try:
-            request = Request(base + path, headers={"Cache-Control": "no-cache", "User-Agent": "Tabetai/2.1"})
+            request = Request(base + path, headers={"X-Directory-Limit": "80", "Cache-Control": "no-cache", "User-Agent": "Tabetai/2.1"})
             with urlopen(request, timeout=1.5) as response:
                 if response.status != 200 or response.geturl() != request.full_url:
                     return

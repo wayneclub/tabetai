@@ -339,3 +339,16 @@ delivery and the later course reads with offline catalogs.
 | More requests cause a block | None added before the first five; hard stop on 401, 403, 429 |
 | Hot Pepper's or TableCheck's terms on reuse and credit | Owner checks before stage 3. TableCheck is read without a partner agreement today |
 | Little overlap between platforms | Stage 0 stops the work early |
+
+### Dated hours and the shared directory
+
+The signed-out Google Maps reader takes explicit local dates from the first schedule
+in field 203. A matched branch with a special schedule can supply split service
+windows or a day off. A holiday warning alone yields unknown. Unsupported formats
+fall back to the normal conservative hours reader. The lookup consumes existing
+results and never waits for review aggregation. A late answer may update the card
+after selection. A seat check and permanent closure are independent decisions.
+No Google schedule is written to the shared directory.
+
+See the [Pool lifecycle](../../infra/pool/README.md) for background verification,
+first-party branch discovery and retention.

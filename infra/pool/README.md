@@ -29,45 +29,42 @@ category and locale. The edge sees IP for rate limiting. Set TABETAI_NO_CACHE=1
 or TABETAI_POOL_ORIGIN to an empty string to disable reads. The host stores
 no shared DB. A test origin can exercise licensed full lists separately.
 
-Apply directory-job.sql to an existing database before deploying the scheduler.
-Cron checks every five minutes. The first tick of the UTC hour claims its
-six-hour rotation slot in directory_job. Completed runs suppress later ticks.
-A job interrupted for ten minutes can be retried. Only six aggregate records
-are retained. A finished job with zero parsed group rows does not certify
-renewal. Verify individual timestamps in directory. After 12 hours it checks the exact
-outbound link on the official page without redirects. A successful page
-without the link invalidates the candidate. Transport errors never renew it.
-Reads enforce 24 hours even if cron fails. Editorial review expires after 90
-days for the initial batch. The sources.json manifest enrolls reviewed site links with verified=0.
-Only a matching link on the restaurant site makes a candidate visible. A new
-site or link must use a new listing key. Never accept submissions from a client.
-The scheduler handles ten due sites per hour in groups of four. Attempt order
-prevents dead links from monopolizing the queue. Review capacity before 100 sites.
-The five regional feeds have explicit UTC slots 01 Seoul, 02 Mo-Mo-Paradise,
-03 Shinjuku, 04 Kyoto and 05 BELLINI in regional-feeds.mjs,
-repeating every six hours. The asia- prefix is reserved. Taiwan requires a city
-on the same card as the company's branch ID. Shinjuku uses labeled anchors,
-Kyoto uses matching option values and booking URLs, and Seoul requires a hotel
-prefix and matching restaurant title. New links on those pages can enter D1
-without a release. Changed identities require review. Empty or failed reads
-leave the original expiry intact. Check verified timestamps after cron, especially
-for Seoul where an initial CLI fetch succeeded but Node fetch returned 403.
-The review deadline is 2027-03-28 UTC. Within a provider, cycle through origins
-before taking another branch from the same website.
-At hours 00, 06, 12 and 18 UTC a separate feed reads the restaurant group's
-[own directory](https://www.momofuku.com/). It can add previously unseen
-OpenTable handoffs without a release, only for NYC and LA. Both the address
-and link must identify the same city. Failed parsing cannot extend validity.
-A missing branch in a valid snapshot is hidden. Existing identities cannot
-change their name or URL through that feed. Its mf- key prefix is reserved.
+## Lifecycle and deployment
 
-Disable by setting enabled=0. The disabled row remains as a tombstone until
-the review deadline to prevent reenrollment. Review both feed deadlines
-before 2027-03-28 UTC. Each response includes up to 20 per provider and
-80 total, interleaved by provider. The v1 deployment needs only upgrade.sql
-before deploying the current directory Worker. Fresh databases use schema.sql.
-Roll back the Worker if needed. Keep the additive attempts table in place.
-See [storage review](rights.md) for source-specific decisions.
+Apply [lifecycle.sql](lifecycle.sql) to the existing Pool D1 before updating the Worker.
+It adds four metadata tables and leaves all restaurant rows intact. Fresh installations
+use [schema.sql](schema.sql). Older installations also need [directory-job.sql](directory-job.sql)
+if they lack the six job slots. The legacy directory deadline is ignored. Do not roll
+back to a Worker that deletes rows based on it. Commercial pool grants and their
+expiry rules remain separate and unchanged.
+
+A five-minute tick claims a time bucket, handles at most ten due editorial links
+with four concurrent origin reads, and tries two due branch directories. The last
+six job records are diagnostic. Feed leases recover after ten minutes. A group page
+is checked daily at first, backing off to weekly after stable reads. Individual
+links graduate from seven to thirty days. Failure retries start in an hour and
+back off to seven days. The scheduler never runs in a customer request.
+
+- A new editorial link enters with verified=0 and is visible after a successful
+  exact link match. Reviewed group parsers can add branches without a manifest
+  edit. They require a matching destination, location and group. Empty or malformed
+  pages cannot replace a valid snapshot. Changed identities need review.
+- A failed read leaves the last verified identity available. A missing link becomes
+  unconfirmed. A transport error or a check older than 30 days marks it stale.
+  Neither status proves availability. A later exact match restores verification.
+  The one-hour response lease limits reuse of the response only.
+- Record explicit permanent closure in directory_closure using the existing listing
+  and URL, public evidence URL and confirmation timestamp. Review evidence per
+  branch. Remove the closure record on confirmed reopening. A holiday, temporary
+  shutdown, unavailable seats or missing link never count as permanent closure.
+  Administrative removal uses enabled=0, a persistent hold that prevents re-enrollment.
+- Default reads return up to 20 links per provider. Clients requesting X-Directory-Limit
+  80 can consume up to 80 across the area. Sources are interleaved. Never send
+  customer or marketplace search results to this directory.
+
+For monitoring, inspect directory_feed for due times and failures, directory_health
+for link attempts and directory_job for recent completion. A finished job alone
+does not prove individual links were refreshed. See [storage review](rights.md).
 
 ## Data owner
 
@@ -247,3 +244,18 @@ A second alternating market_pilot pass (cache off / on) measured Umeda
 On six Kakao Seoul listings, reusing the same live Catchtable responses for
 both matchers produced 0 / 6 before and 2 / 6 after. Four keyword searches
 returned no items. This measures matches, not independently labeled recall.
+
+### Branch feed operations
+
+Use `node infra/pool/bootstrap-groups.mjs` to preview the release seed from the
+reviewed group sites. With Wrangler on PATH, `--apply` can seed the same links
+when a Worker cannot reach those sites. It does not add arbitrary URLs, change
+an existing identity, clear an administrative hold or set the cron success flag.
+The Worker continues to retry. Check `directory_diagnostic` for the last outcome
+per feed. It stores a bounded category, never an upstream body or error string.
+A failed check older than a successful verification cannot make a link stale.
+
+Run `python3 tools/benchmark_directory.py --samples 3` from the repository root
+for live measurements. The tool reports distinct names, including separate
+branches of a chain, before ranking. It measures eligible directory links, not
+seat availability, independent brands or marketplace completeness.

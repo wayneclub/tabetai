@@ -1,6 +1,7 @@
+import {groups,branches as groupBranches} from "./group-links.mjs";
 import {feeds,locations} from "./regional-feeds.mjs";
 import {branches,syncGroup} from "./momofuku.mjs";
-import {refreshPage} from "./feed-refresh.mjs";
+import {refreshPage,refreshDue} from "./feed-refresh.mjs";
 // Local Wrangler emulator only. No production config or persistent state.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -29,24 +30,33 @@ try {
     {headers:{"Content-Type":"text/html"}});
   await maintain(db,100000,page);
   assert.equal((await directory(db,"demo",100001))[0].mode,"supplement");
-  await maintain(db,150000,async()=>new Response(null,{status:503}));
-  assert.equal((await directory(db,"demo",186400)).length,0);
-  await maintain(db,200000,page);
-  assert.equal((await directory(db,"demo",200001)).length,1);
+  await db.prepare("INSERT INTO directory_feed VALUES ('https://example.org/',99999,110000,0,1)").run();
+  assert.equal((await directory(db,"demo",100002))[0].rows[0].link_status,undefined);
+  await db.prepare("UPDATE directory_feed SET attempted=100001").run();
+  assert.equal((await directory(db,"demo",100002))[0].rows[0].link_status,"stale");
+  await db.prepare("DELETE FROM directory_feed").run();
+  const later=100000+8*86400;
+  const offline=async()=>new Response(null,{status:503});
+  await maintain(db,later,offline);
+  assert.equal((await directory(db,"demo",later+100*86400))[0].rows[0].link_status,"stale");
+  await maintain(db,later+3601,page);
+  assert.equal((await directory(db,"demo",later+3602))[0].rows[0].link_status,undefined);
+  await db.prepare("INSERT INTO directory_closure SELECT listing,url,'https://example.org/closed',? FROM directory").bind(later).run();
+  assert.equal((await directory(db,"demo",later+3603)).length,0);
+  await db.prepare("DELETE FROM directory_closure").run();
+  assert.equal((await directory(db,"demo",later+3604)).length,1);
   await db.prepare("UPDATE directory SET enabled=0 WHERE listing='test'").run();
-  assert.equal((await directory(db,"demo",200001)).length,0);
-  await maintain(db,200002,page);
+  await maintain(db,later+200*86400,page);
   assert.equal((await db.prepare("SELECT enabled FROM directory").first()).enabled,0);
-  await maintain(db,500001,page);
-  assert.equal(await db.prepare("SELECT * FROM directory").first(),null);
+  await db.prepare("DELETE FROM directory").run();
   const trial={scope:"auto",listing:"approved",origin:"https://example.org/",name:"Test",
     cuisine:"Soup",provider:"yelp",url:"https://www.yelp.com/biz/test"};
   await enroll(db,[trial],600000,800000);
   assert.equal((await directory(db,"auto",600000)).length,0);
   await maintain(db,600001,page);
   assert.equal((await directory(db,"auto",600002)).length,1);
-  await maintain(db,650000,async()=>new Response("removed",{headers:{"Content-Type":"text/html"}}));
-  assert.equal((await directory(db,"auto",650001)).length,0);
+  await maintain(db,1600000,async()=>new Response("removed",{headers:{"Content-Type":"text/html"}}));
+  assert.equal((await directory(db,"auto",1600001))[0].rows[0].link_status,"unconfirmed");
   await db.prepare("UPDATE directory SET enabled=0").run();
   await enroll(db,[trial],660000,800000);
   await maintain(db,660001,page);
@@ -64,7 +74,8 @@ try {
   await syncGroup(db,901000,feed(one+two));
   assert.equal((await group(901000)).length,2);
   await syncGroup(db,902000,feed(two));
-  assert.equal((await group(902000)).length,1);
+  assert.equal((await group(902000)).length,2);
+  assert.equal((await group(902000)).find(r=>r.name==="Example").link_status,"unconfirmed");
   await db.prepare("DELETE FROM directory").run();
   const sibling={...trial,listing:"other",url:"https://www.yelp.com/biz/other"};
   await enroll(db,[trial,sibling],1000000,1500000);
@@ -165,19 +176,20 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
   const retired={...preview,area:"retired"};
   await seed(retired,{provider:"example",channel:"listing_en"}).run();
   await db.prepare("UPDATE pool_source SET members='[]',cards='[]' WHERE scope=?1").bind(scope(retired)).run();
-  const realNow=Date.now;
+  const realNow=Date.now, realFetch=globalThis.fetch;
+  globalThis.fetch=offline;
   try {
     Date.now=()=>2000*1000;
     await db.prepare("UPDATE pool_source SET stop_at=1500 WHERE scope=?1").bind(scope(retired)).run();
     await worker.scheduled({}, {DB:db});
-    Date.now=()=>2300*1000;
+    Date.now=()=>2050*1000;
     await worker.scheduled({}, {DB:db});
     assert.deepEqual(await db.prepare("SELECT started,finished FROM directory_job WHERE slot=0").first(),
                      {started:2000,finished:2000});
-    Date.now=()=>3600*1000;
+    Date.now=()=>2300*1000;
     await worker.scheduled({}, {DB:db});
     assert.equal((await db.prepare("SELECT COUNT(*) n FROM directory_job").first()).n,2);
-  } finally { Date.now=realNow; }
+  } finally { Date.now=realNow; globalThis.fetch=realFetch; }
   assert.equal((await db.prepare("SELECT cards,members FROM pool_source WHERE scope=?1").bind(scope(retired)).first()).cards,null);
   const [a,b,c]=slots;
   const read=()=>pool.read(q,slots);
@@ -326,11 +338,22 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     await update("unavailable",700002);
     assert.equal((await lookup("taipei")).length,1);
     await update(two,700003);
-    assert.equal((await lookup("taipei")).length,0);
+    assert.equal((await lookup("taipei"))[0].rows[0].link_status,"unconfirmed");
     await db.prepare("UPDATE directory SET enabled=0 WHERE origin=?").bind(feed.origin).run();
     await update(one+two,700004);
     assert.equal((await lookup("new_taipei")).length,0);
   }
+  const newBranch='<a href="https://resy.com/cities/new-york-ny/venues/sushi-seki-23rd">Chelsea</a>';
+  assert.equal(groupBranches(groups[0],newBranch+newBranch).length,1);
+  assert.equal(groupBranches(groups[0],newBranch.replace("new-york-ny","los-angeles")).length,0);
+  assert.equal(groupBranches(groups[0],"<!--"+newBranch+"-->").length,0);
+  const source="https://example.org/demo";
+  const loadFeed=async()=>1;
+  const task=async t=>refreshDue(db,t,[[source,loadFeed]]);
+  assert.equal(await task(900000),1);
+  assert.equal(await task(900001),0);
+  assert.equal(await task(900000+86400),1);
+  assert.equal((await db.prepare("SELECT outcome FROM directory_diagnostic WHERE origin=?").bind(source).first()).outcome,"parsed");
   console.log("pool invariants OK");
 } finally {
   await local.dispose();

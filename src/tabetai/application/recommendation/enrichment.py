@@ -14,7 +14,7 @@ from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
-from tabetai.domain.food_hours import at_visit
+from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.ranking import (
     _meal_budget_low,
@@ -325,7 +325,11 @@ class _Enrichment:
     def _window(self, info, row=None):
         # A list row can carry the hours its detail page never repeats
         # (Yelp going now, Tripadvisor): either source confirms the visit.
-        return at_visit(info.get("hours") or (row or {}).get("hours"), self.args.date, self.args.time,
+        if row and self.args.date and not info.get("google"):
+            read = getattr(self.run.google, "dated_hours", None)
+            if read and (dates := read(row["url"])):
+                info = {**info, "google": {"dated_hours": dates}}
+        return restaurant_visit(row or {}, info, self.args.date, self.args.time,
                         getattr(self.args, "resolved_market", None) or getattr(self.args, "market", None))
 
     def _shut(self, row, info):

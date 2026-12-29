@@ -8,6 +8,8 @@ from datetime import date, timedelta
 import re
 import unicodedata
 
+from tabetai.domain.platforms import MAP_SOURCE
+
 DAYS = "月火水木金土日"
 CHINESE_DAYS = {"一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6}
 ENGLISH_DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -205,6 +207,41 @@ def service_window(text, weekday, minute, day: date | None = None, market: str |
 
 # Drinks are often served after the kitchen's last order, which a bar guest does not mind.
 DRINKS_UNTIL = re.compile(r"(?:飲品|飲料|ドリンク|drinks?)[^\d]{0,8}(\d{1,2}):(\d{2})", re.I)
+
+
+def restaurant_visit(row, info, day, clock, market=None):
+    """A date-specific Maps report is advisory. Never use it as inventory or permanent closure."""
+    regular = at_visit(info.get("hours") or row.get("hours"), day, clock, market)
+    if not day:
+        return regular
+    google = info.get("google")
+    matched = google.get("dated_hours") if isinstance(google, dict) else None
+    dates = matched or info.get("dated_hours") or row.get("dated_hours")
+    if not isinstance(dates, dict):
+        return regular
+    change = dates.get(day)
+    result = dict(source=MAP_SOURCE, date=day, minutes_to_last_order=None)
+    if clock:
+        minute = int(clock[:2])*60 + int(clock[3:])
+        previous = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+        carry = [[0, end-1440] for _, end in dates.get(previous, {}).get("intervals", []) if end > 1440]
+        if any(minute < end for _, end in carry):
+            if change and change.get("status") != "special":
+                return dict(result, status="unknown", reason="holiday_hours_unconfirmed")
+            return dict(result, status="open", reason="special_hours", intervals=carry)
+    if not change:
+        return regular
+    if change["status"] == "uncertain":
+        return dict(result, status="unknown", reason="holiday_hours_unconfirmed")
+    if change["status"] == "closed":
+        return dict(result, status="closed", reason="special_hours_closed")
+    intervals = change["intervals"]
+    status = "unknown"
+    if clock:
+        status = "open" if any(a <= minute < b for a, b in intervals) else "closed"
+        if status == "open" and regular and regular["reason"] in ("after_last_order", "drinks_only"):
+            return regular
+    return dict(result, status=status, reason="special_hours", intervals=intervals)
 
 
 def at_visit(text, day, clock, market=None):

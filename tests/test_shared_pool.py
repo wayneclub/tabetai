@@ -115,6 +115,20 @@ class PublicPool(TestCase):
         self.assertEqual(others.new_places([])[0]["name"], "Example")
         self.assertEqual(others.new_places([ROW]), [])
 
+    def test_wide_supplements_keep_the_twenty_first_branch(self):
+        rows = [dict(LINK, url=LINK["url"]+str(i)) for i in range(21)]
+        others = self.run_pool(rows, mode="supplement")
+        self.assertEqual(others.freeze()["slots"]["resy"]["directory"]["added"], 21)
+        self.assertEqual(self.read.call_args.args[0].get_header("X-directory-limit"), "80")
+        self.assertNotIn("directory", self.run_pool(rows*4, mode="supplement").freeze()["slots"]["resy"])
+
+    def test_stale_link_is_a_candidate_without_inventory(self):
+        others = self.run_pool([dict(LINK, link_status="unconfirmed")], mode="supplement")
+        others.freeze()
+        row, = others.new_places([])
+        self.assertEqual(row["link_status"], "unconfirmed")
+        self.assertNotIn("available_times", row)
+
     def test_unrelated_bad_supplements_do_not_hide_good_links(self):
         cards = [None, {"url": "bad"}, dict(LINK, people=3), dict(LINK, url="https://bad.invalid/"),
                  dict(ROW, url=ROW["url"]+"-rated"), LINK, LINK]

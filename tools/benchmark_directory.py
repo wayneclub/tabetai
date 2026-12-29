@@ -1,0 +1,57 @@
+"""Read public directory coverage without retaining responses or calling marketplaces."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+from statistics import median
+import sys
+import time
+from urllib.request import Request
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai.domain.market_food import market_genre
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import registry, shared_pool
+
+AREAS = (("JP", "Ginza", "ginza", "tabelog"), ("TW", "Taipei", "taipei", "ifoodie"),
+         ("KR", "Seoul", "seoul", "naver"), ("US", "New York", "nyc", "google_maps"))
+GENRES = "sushi ramen steak italian french pizza cafe seafood".split()
+
+
+def measure(samples):
+    times, results, sizes = [], {}, []
+    for market, area, key, primary in AREAS:
+        query = SearchQuery(area=area, market=market)
+        catalogs, _ = registry.beside(primary, market=market, area=area, locale=query.locale)
+        route = registry.directory_catalogs(market, primary, catalogs, registry.partners(market))
+        path = f"/v2/pool/{market}/{key}/all/{query.locale}"
+        request = Request(shared_pool.ORIGIN + path, headers={
+            "User-Agent": "Tabetai/2.1", "Cache-Control": "no-cache", "X-Directory-Limit": "80"})
+        for _ in range(samples):
+            start = time.monotonic()
+            with shared_pool.urlopen(request, timeout=3) as response:
+                if response.geturl() != request.full_url:
+                    raise ValueError("Unexpected destination")
+                data = json.load(response) if response.status == 200 else {"sources": [], "path": path}
+            times.append(round(1000 * (time.monotonic() - start)))
+            if data["path"] != path:
+                raise ValueError("Unexpected scope")
+        rows = [r for source in data["sources"]
+                if source.get("mode") == "supplement" and source["until"] > time.time()
+                and source["provider"] in route
+                for r in shared_pool._supplements(source, query, route[source["provider"]])]
+        # A common branch name is counted only once. Distinct names can still share a brand.
+        counts = {genre: len({r["name"].casefold() for r in rows
+                              if market_genre(r["cuisine"], market) == genre}) for genre in GENRES}
+        sizes.extend(counts.values())
+        results[key] = dict(read_ms=times[-samples:], links=len(rows), labels=len({r["cuisine"] for r in rows}),
+                            providers=Counter(r["provider"] for r in rows), distinct_names=counts,
+                            needs_review=sum(bool(r.get("link_status")) for r in rows))
+    return dict(areas=results, median_ms=median(times), cases=len(sizes), any_hit=sum(bool(n) for n in sizes),
+                five_names=sum(n >= 5 for n in sizes))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--samples", type=int, choices=range(1, 6), default=3)
+    print(json.dumps(measure(parser.parse_args().samples), indent=2))

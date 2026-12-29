@@ -4,7 +4,8 @@ import json
 import re
 import urllib.parse
 
-from tabetai.domain.platforms import DEFAULT, facts
+from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.localization.i18n import (
     reviews_to_show,
@@ -520,6 +521,17 @@ def _information(info, r, args, _online_booking_val, terms, course):
         'v.favorites=favs;window.hatchWidget.setState(v);};'
         'if(st&&st.then){st.then(apply);}else{apply(st);}}catch(e){btn.classList.toggle("on");}});'
         'load();})();</script>')
+    day = getattr(args, "date", None)
+    if day:
+        visit = restaurant_visit(r, info, day, getattr(args, "time", None), getattr(args, "market", None))
+        if visit and visit.get("source") == MAP_SOURCE:
+            def clock(minute):
+                return f"{minute // 60:02d}:{minute % 60:02d}"
+
+            text = " / ".join(f"{clock(a)}–{clock(b)}" for a, b in visit.get("intervals", []))
+            if not text:
+                text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
+            info_rows.insert(0, ("Google Maps", _esc(f"{day} · {text}")))
     info_html = "".join(f'<div class="irow"><span class="ilabel">{k}</span><span class="ival">{v}</span></div>' for k, v in info_rows)
     return info_html, fav_html
 

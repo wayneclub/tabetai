@@ -9,7 +9,7 @@ from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import country_from_latlng, find_place
 from tabetai.domain.google_reviews import aggregate_union
 
-SHOWN = ("place_id", "url", "rating", "reviews", "about")
+SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours")
 NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
 KEPT_S = 0.2  # enough to read counts kept on disk
 COUNTS_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
@@ -145,6 +145,10 @@ class GoogleFacts:
     @staticmethod
     def _done(job):
         return job.result() if job and job.done() and not job.cancelled() and not job.exception() else None
+
+    def dated_hours(self, url):
+        """Use only a finished branch match, without waiting for reviews."""
+        return (self._done(self._places.get(url)) or {}).get("dated_hours")
 
     def of(self, url):
         """What has arrived for this place, or None."""

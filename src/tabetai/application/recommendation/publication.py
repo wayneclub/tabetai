@@ -9,7 +9,7 @@ from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
-from tabetai.domain.food_hours import at_visit
+from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.dishes import extract_dishes, fruit_signals, recommended_dishes
@@ -175,7 +175,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 if args.date
                 else "not_checked",
                 **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-                   if (visit := at_visit(info.get("hours") or r.get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None))) else {}),
+                   if (visit := restaurant_visit(r, info, args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None))) else {}),
                 "available_times": []
                 if _online_booking(info, r) is False
                 else (r.get("available_times") or []),
@@ -204,7 +204,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "honours": held(r, info) or [],
                 "reason": reason,
                 "url": r["url"],
-                "booking_url": info.get("booking_url"),
+                **({"link_status": r["link_status"]} if r.get("link_status") else {}),
+                "booking_url": None if r.get("link_status") else info.get("booking_url"),
                 "card_html": path,
                 "gallery_status": gallery_status,
                 "menu_url": info.get("menu_url"),

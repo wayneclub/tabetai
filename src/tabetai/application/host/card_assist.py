@@ -8,7 +8,7 @@ from tabetai.application.dietary import dishes, evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
-from tabetai.domain.food_hours import at_visit
+from tabetai.domain.food_hours import restaurant_visit
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
 
 
@@ -355,7 +355,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             samples = texts["summaries"].get(str(candidate["id"] + 1), {})
             if item[1].get("venue_alias"):
                 candidate["venue_alias"] = item[1]["venue_alias"]
-            if visit := at_visit(item[1].get("hours") or item[0].get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None)):
+            if visit := restaurant_visit(item[0], item[1], args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None)):
                 candidate["open_then"] = visit["status"]
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)

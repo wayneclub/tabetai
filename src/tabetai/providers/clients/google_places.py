@@ -481,6 +481,49 @@ def _place_amenities(record):
     return out
 
 
+def _dated_hours(record):
+    """Only explicit local dates. Holiday warnings are not confirmed opening times."""
+    result = {}
+    days = _at(record, 203, 0)
+    if not isinstance(days, list):
+        return result
+    for entry in days[:7]:
+        try:
+            if not isinstance(entry, list) or len(entry) < 6 or not isinstance(entry[2], list):
+                continue
+            day = datetime(*entry[2]).date()
+            if day.isoweekday() != entry[1] or len(entry[2]) != 3:
+                continue
+            key = day.isoformat()
+            note = _at(entry, 6, 2)
+            if note == 2:
+                result[key] = {"status": "uncertain"}
+            elif entry[4] == 1 or note == 1:
+                if entry[5] == 2:
+                    result[key] = {"status": "closed"}
+                elif entry[5] == 1 and entry[3]:
+                    intervals = []
+                    for part in entry[3]:
+                        opening, closing = part[1]
+                        start, end = _minute(opening), _minute(closing)
+                        if end == start:
+                            raise ValueError
+                        intervals.append([start, end if end > start else end + 1440])
+                    result[key] = {"status": "special", "intervals": intervals}
+        except (IndexError, TypeError, ValueError, KeyError, OverflowError):
+            continue
+    return result
+
+
+def _minute(parts):
+    if not isinstance(parts, list) or len(parts) not in (1, 2) or any(type(x) is not int for x in parts):
+        raise ValueError
+    hour, minute = (parts + [0])[:2]
+    if not 0 <= hour <= 24 or not 0 <= minute < 60 or hour == 24 and minute:
+        raise ValueError
+    return hour * 60 + minute
+
+
 def _place(record):
     feature, name = _at(record, 10), _at(record, 11)
     lat, lng = _at(record, 9, 2), _at(record, 9, 3)
@@ -496,6 +539,7 @@ def _place(record):
     price_range = _place_price_range(record)
     amenities = _place_amenities(record)
     return {
+        **({"dated_hours": hours} if (hours := _dated_hours(record)) else {}),
         "name": name, "address": _at(record, 39) or _at(record, 18), "telephone": _at(record, 178, 0, 0),
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,

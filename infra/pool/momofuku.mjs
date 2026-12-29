@@ -1,7 +1,7 @@
 import {refreshPage} from "./feed-refresh.mjs";
 // Only the restaurant group's own location cards are eligible. Match both
 // the city on the card and the handoff slug. Never fetch the marketplace.
-const origin="https://www.momofuku.com/";
+export const origin="https://www.momofuku.com/";
 export function branches(html) {
   const found=new Map();
   for(const block of html.split(/<h3 class="[^"]*card_title[^"]*"[^>]*>/).slice(1)) {

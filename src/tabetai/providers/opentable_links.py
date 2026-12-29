@@ -24,6 +24,10 @@ def restaurant_id(value: str | None) -> str | None:
         match = _SLUG_RE.search(parts.path) or _PROFILE_RE.search(parts.path)
         if match:
             return match.group(1)
+        # The group publishes these legacy branch paths without /r/.
+        if parts.hostname == "www.opentable.com" and (legacy := re.fullmatch(
+                r"/(sushi-of-gari-[a-z0-9-]{2,50})/?", parts.path)):
+            return legacy[1]
         qs = urllib.parse.parse_qs(parts.query)
         rid = (qs.get("rid") or [None])[0]
         return rid if rid and _RID_RE.match(rid) else None
