@@ -706,17 +706,18 @@ if __name__ == "__main__":
 class YelpHoursTest(unittest.TestCase):
     def test_hours_batch_ten_at_a_time(self):
         ids = [f"Ab{n:020d}" for n in range(25)]
-        sizes = []
+        batches = []
 
         def batch(ops, **_):
-            sizes.append(len(ops))
-            return [{"data": {"business": {"operationHours": {"regularHoursMergedWithSpecialHoursForCurrentWeek": []}}}}
-                    for _ in ops]
+            keys = [op["variables"]["BizEncId"] for op in ops]
+            batches.append(keys)
+            return [{"data": {"business": {"operationHours": {"sample_id": key}}}} for key in keys]
 
         with mock.patch.object(yelp, "gql_batch", batch):
             found = yelp.business_hours(ids)
-        self.assertEqual(sizes, [10, 10, 5])
-        self.assertEqual(len(found), 25)
+        # Parallel workers can start in any order. Check every chunk and its result mapping.
+        self.assertCountEqual(batches, [ids[:10], ids[10:20], ids[20:]])
+        self.assertEqual({k: v["operationHours"]["sample_id"] for k, v in found.items()}, {k: k for k in ids})
 
     def test_going_now_list_rows_carry_hours_and_plain_ones_do_not_ask(self):
         hits = [{"encid": SAMPLE_ENC_ID, "name": "Sample Ramen"}]

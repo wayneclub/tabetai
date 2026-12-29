@@ -111,9 +111,12 @@ class CounterpartTest(TestCase):
         with patch.object(yelp.client, "business_list", return_value={
             "businesses": [{"encid": "abcdefghijABCDEFGHIJ12", "alias": "taste-of-japan-chicago", "name": "Sample Grill"}],
             "map": [],
-        }):
+        }), patch.object(yelp.client, "business_hours", return_value={"abcdefghijABCDEFGHIJ12": {"operationHours": {
+                "regularHoursMergedWithSpecialHoursForCurrentWeek": [{"dayIndex": 0, "hours": ["5:00 PM - 11:00 PM"]}]}}}):
             with listing("205 E Houston St, New York"):
-                self.assertEqual(yelp.create_catalog().counterpart(PLACE, "US")["url"], "https://www.yelp.com/biz/taste-of-japan-chicago")
+                found = yelp.create_catalog().counterpart(PLACE, "US")
+                self.assertEqual((found["url"], found["hours"]),
+                                 ("https://www.yelp.com/biz/taste-of-japan-chicago", "Mon 5:00 PM - 11:00 PM"))
             with listing("9 Broadway, New York"):
                 self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
 
@@ -124,6 +127,7 @@ class CounterpartTest(TestCase):
                   "location": {"address": {"addressLine1": "205 E Houston St", "city": "New York"}},
               }]),
               patch.object(yelp.client, "business_list", return_value={"businesses": [], "map": []}) as listed,
+              patch.object(yelp.client, "business_hours", return_value={}),
               patch.object(yelp, "_normalize_business", return_value={"provider": "yelp", "alias": alias, "name": "Sample Grill",
                            "url": f"https://www.yelp.com/biz/{alias}", "rating": 4.1, "reviews": 157, "address": None})):
             listed.return_value = {"businesses": [{"encid": number}], "map": []}
