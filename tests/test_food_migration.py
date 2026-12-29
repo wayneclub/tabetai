@@ -9,7 +9,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import food_fixtures as fx
 from tabetai.application.food.memory import Preferences
-from tabetai.application.food.retrieval import FoodError, plan, verify_plan, Request
+from tabetai.application.food.planning import plan, verify_plan
+from tabetai.application.food.request import FoodError, Request
 from tabetai.application.food.evaluation import evaluate
 from tabetai.commands.food import _route
 from tabetai.domain.market_food import listing_matcher

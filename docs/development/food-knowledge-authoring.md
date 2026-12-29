@@ -63,9 +63,9 @@ python3 tools/build_food_knowledge.py \
 
 Two optional inputs extend the import. Both are machine-drafted and need review:
 
-- `--labels src/tabetai/knowledge/labels/food-labels-draft.json` fills the
+- `--labels editorial/labels/food-labels-draft.json` fills the
   Simplified Chinese and Korean names the legacy graph lacks. Existing names win.
-- `--draft src/tabetai/knowledge/drafts` adds every topic file in the
+- `--draft editorial/drafts` adds every topic file in the
   directory; pass one file to add only that topic. The compact files list names
   and claims; the importer expands them with an `inference` source, so they stay
   unverified and cannot be published until a reviewer attaches real sources.

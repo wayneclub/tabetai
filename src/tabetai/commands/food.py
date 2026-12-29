@@ -8,14 +8,17 @@ from tabetai.application.food import (
     evaluation as food_evaluation,
     guide as food_guide,
     memory as food_memory,
+    planning as food_planning,
     retrieval as food_retrieval,
 )
-from tabetai.application.food.retrieval import FoodError
+from tabetai.application.food.cards import write_cards
+from tabetai.application.food.request import FoodError, envelope
 from tabetai.domain import food_situations, food_trends
 from tabetai.domain.food import parse_instant
 from tabetai.providers.accounts import visits
 from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path, require_one_place
 from tabetai.storage import private_file
+from tabetai.storage.food_catalog import names_index
 from tabetai.storage.food_index import PACKAGED, CorpusError, FoodIndex, corpus_path
 from tabetai.storage.food_knowledge import decode
 
@@ -253,11 +256,15 @@ def _index(options, as_of):
     if directory or not options.allow_draft or (PACKAGED / "manifest.json").exists():
         return FoodIndex.open(directory, as_of=as_of, allow_draft=options.allow_draft)
 
-    # Only an explicit draft run may read the bundled editorial sources.
+    # Only an explicit draft run may read the editorial sources. An installed copy holds the names alone.
+    editorial = Path(__file__).resolve().parents[3] / "editorial"
+    if not (editorial / "drafts").is_dir():
+        if options.food_cmd == "resolve":
+            return names_index()
+        raise CorpusError("corpus_missing", "This copy holds food names only. Draft knowledge stays in the repository")
     from tempfile import TemporaryDirectory
     from tabetai.storage.food_import import import_topology
 
-    knowledge = PACKAGED.parent
     with TemporaryDirectory(prefix="tabetai-food-") as temp:
         path = Path(temp) / "draft"
         # Pin the source snapshot clock so a later evaluation can verify the plan hash.
@@ -266,8 +273,8 @@ def _index(options, as_of):
             [],
             path,
             as_of="2026-12-22T13:40:53Z",
-            labels_path=knowledge / "labels/food-labels-draft.json",
-            draft_paths=[knowledge / "drafts"],
+            labels_path=editorial / "labels/food-labels-draft.json",
+            draft_paths=[editorial / "drafts"],
         )
         return FoodIndex.open(path, as_of=as_of, allow_draft=True)
 
@@ -346,7 +353,7 @@ def run_food(options, *, catalog, area_known, render_card):
             }
             for t in options.term
         ]
-        return food_retrieval.envelope(
+        return envelope(
             "resolve", index, as_of, "ok" if all(r["candidates"] for r in rows) else "partial", terms=rows
         )
     memory, taste = _personal(options)
@@ -361,7 +368,7 @@ def run_food(options, *, catalog, area_known, render_card):
         context = _read(options.context)
         provider, area_known = _route(context, area_known)
         return _emit(
-            food_retrieval.plan(
+            food_planning.plan(
                 index,
                 context,
                 _read(options.directions),
@@ -398,7 +405,7 @@ def run_food(options, *, catalog, area_known, render_card):
     os.chmod(out, 0o700)
     result["trace_file"] = str(out / "decision-trace.json")
     if options.cards:
-        summary, strings = food_evaluation.write_cards(result, picked, args, out, render_card)
+        summary, strings = write_cards(result, picked, args, out, render_card)
         private_file.save(out / "recommend-summary.json", summary)
         private_file.save(out / "strings-to-translate.json", strings)
         result["cards"] = {

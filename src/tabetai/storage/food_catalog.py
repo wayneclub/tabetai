@@ -3,7 +3,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from tabetai.storage.food_index import fold, normalize
+from tabetai.storage.food_index import FoodIndex, fold, normalize
 
 ROOT = Path(__file__).resolve().parents[1] / "knowledge"
 _FOOD = ("dish_variant", "dish_family", "beverage", "ingredient")
@@ -69,6 +69,21 @@ def drink_names():
 def ingredient_names(*languages):
     """Names of the packaged ingredients, in Japanese unless told otherwise."""
     return _names("ingredient", languages=languages or ("ja",))
+
+
+_LABELS = ("en", "ja", "ko", "zh-CN", "zh-TW")  # every draft entity states these, if only as unknown
+
+
+def names_index(entities=None):
+    """Names and IDs without any claim, for lookups where the draft sources are not installed."""
+    records = []
+    for key, item in (_entities() if entities is None else entities).items():
+        languages = sorted({*_LABELS, *item["labels"], *item["aliases"]})  # the order a stored corpus has
+        records.append({
+            "id": key, "kind": key.split(":")[0], "review_status": "draft",
+            "labels": {name: item["labels"].get(name) for name in languages if name in _LABELS or name in item["labels"]},
+            "aliases": {name: item["aliases"].get(name, []) for name in languages}})
+    return FoodIndex({"release": "names-only", "status": "draft"}, {"entity": records})
 
 
 def lexical_matches(terms):

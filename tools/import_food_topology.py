@@ -15,9 +15,9 @@ def main():
     parser.add_argument("--graph", required=True, type=Path)
     parser.add_argument("--prose", action="append", type=Path, default=[])
     parser.add_argument("--labels", type=Path,
-                        help="Draft names for languages the graph lacks, e.g. src/tabetai/knowledge/labels/food-labels-draft.json")
+                        help="Draft names for languages the graph lacks, e.g. editorial/labels/food-labels-draft.json")
     parser.add_argument("--draft", action="append", type=Path, default=[],
-                        help="Unreviewed topic file or directory, e.g. src/tabetai/knowledge/drafts")
+                        help="Unreviewed topic file or directory, e.g. editorial/drafts")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--as-of", required=True, help="Acquisition timestamp, e.g. 2026-12-22T00:00:00Z")
     args = parser.parse_args()

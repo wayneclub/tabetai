@@ -8,19 +8,20 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from tabetai.storage.food_catalog import names_index  # noqa: E402
 from tabetai.storage.food_import import import_topology  # noqa: E402
-from tabetai.storage.food_index import FoodIndex, normalize  # noqa: E402
+from tabetai.storage.food_index import normalize  # noqa: E402
 
 FOOD_NODES = {"dish", "ingredient"}  # places, seasons and moods in the graph are no food
 
 
 def compile_names(checkout):
-    knowledge, muse = checkout / "src/tabetai/knowledge", checkout / "integrations/muse"
+    editorial, muse = checkout / "editorial", checkout / "integrations/muse"
     with TemporaryDirectory() as folder:
         out = Path(folder) / "corpus"
         # The importer owns IDs and joins extra names. The time only stamps records dropped here.
         import_topology(muse / "FOOD-TOPOLOGY.json", [], out, as_of="2026-01-01T00:00:00Z",
-                        labels_path=knowledge / "labels/food-labels-draft.json", draft_paths=[knowledge / "drafts"])
+                        labels_path=editorial / "labels/food-labels-draft.json", draft_paths=[editorial / "drafts"])
         rows = [json.loads(line) for line in (out / "entities.jsonl").read_text(encoding="utf-8").splitlines() if line]
     entities = {}
     for row in rows:
@@ -36,9 +37,7 @@ def compile_names(checkout):
 
 def compile_category_names(checkout, names):
     """Every name that means one category. Compiled here because indexing all names took 160 ms per run."""
-    records = [{"id": key, "kind": key.split(":")[0], "review_status": "draft", **item}
-               for key, item in names["entities"].items()]
-    index = FoodIndex({"release": "lexical-v1", "status": "draft"}, {"entity": records})
+    index = names_index(names["entities"])
     aliases, categories = {}, {}
     source = checkout / "src/tabetai/knowledge/categories.json"
     for key, (labels, _) in json.loads(source.read_text(encoding="utf-8")).items():

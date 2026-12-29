@@ -239,10 +239,12 @@ General descriptions, not venue facts. Use them to offer a direction, then confi
 ## Optional food commands
 
 Use ordinary `recommend` by default. For a food question, resolve a term with
-`food resolve --term 焙茶`. Convert the conversation to a structured context
-for `food retrieve --context ctx.json`. Use `--allow-draft` only for draft
-research. Keep unverified claims tentative. If the corpus is missing or
-unavailable, continue with the ordinary workflow.
+`food resolve --allow-draft --term 焙茶`. It gives names and IDs, never facts.
+
+The rest needs a food corpus (`--corpus`), which an installed skill does not
+carry. If it is missing, continue with the ordinary workflow. Convert the
+conversation to a structured context for `food retrieve --context ctx.json`.
+Keep unverified claims tentative.
 
 Use `food plan --context ctx.json --directions dirs.json --area Ginza --out plan.json`.
 Put the exact Japanese term before a broader alternative. Evaluate read-only

@@ -27,8 +27,12 @@ graph. Its status is `quarantine`. Claims remain unverified. Never use the impor
 to assure allergy safety. `--no-memory` isolates a retrieval, plan or evaluation
 from saved preferences. Use the same corpus through planning and evaluation.
 
-`commands/food.py` wires the optional workflow. `application/food/retrieval.py`
-validates context and directions. `evaluation.py` evaluates offers. `memory.py`
+The drafts live in `editorial/`, which an installed skill does not carry. There
+only `resolve` answers, from the shipped names.
+
+`commands/food.py` wires the optional workflow. In `application/food/`,
+`request.py` validates context, `retrieval.py` finds evidence, `planning.py`
+checks directions and `evaluation.py` ranks what `offers.py` judged. `memory.py`
 owns consent, preferences and feedback. Domain rules live in `food_policy.py`,
 `food_hours.py` and `taste.py`. The storage layer validates files and builds
 the index. See `tests/food_fixtures.py` for synthetic inputs.

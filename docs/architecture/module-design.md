@@ -1,6 +1,6 @@
 # Module design and reduction plan
 
-**Status:** proposal for the whole project. Steps 1 and 2 are built. Rules for new code are in
+**Status:** proposal for the whole project. Steps 1 to 3 are built. Rules for new code are in
 [code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
@@ -46,10 +46,12 @@ how often a user meets the gap is not measured.
   platform codes beside the platform.
 - **Rules are not names.** Allergens, raw food and heat stay in `domain/signals/` and may not be
   merged into search vocabulary: a wrong synonym there is a safety error.
-- **Three jobs, three modules.** `application/food/retrieval.py` finds evidence, plans questions and
-  judges answers. Split it on those lines. `retrieve` has 292 lines, `evaluate` 236, `_build` 225.
-- **Drafts stay out of the installed copy.** `knowledge/drafts` is 1.4 MB of 2.5 MB and no runtime
-  module names it. Check the importer and `food` commands, then leave it out of the bundle.
+- **One job, one module.** In `application/food/`, `request.py` joins a meal intent with the corpus and
+  rules food out, `retrieval.py` finds foods and evidence, `planning.py` makes provider searches,
+  `offers.py` judges one menu item and `evaluation.py` ranks the offers. `cards.py` hands them to the renderer.
+- **Drafts stay out of the installed copy.** An install copies `src/tabetai` as it is, so unreviewed topics
+  and labels live in `editorial/`. `food resolve --allow-draft` reads the shipped names there.
+  `retrieve`, `plan` and `evaluate` need a corpus and otherwise answer `corpus_missing`.
 
 ### Recommendation
 
@@ -101,7 +103,7 @@ Each step is its own commit. "Others' work" means files with uncommitted changes
 | --- | --- | --- |
 | 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | **Built** |
 | 2 | One disk cache for `http`, `browser_http` and Google counts, and one safe file write, also for Yelp | **Built** |
-| 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | Agreement with whoever is changing the knowledge system |
+| 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | **Built** |
 | 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Others' work |
 | 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Others' work |
 | 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
@@ -136,3 +138,8 @@ first, so these show no slowdown and do not prove a gain.
 for damaged files and with the cache off. Writing them took a median 138 and 141 ms, reading 22 and
 24 ms. Four processes writing one file 1,500 times each never read a torn one. Google counts moved
 to a folder beside the pages, so counts kept by an older version are read from Google once more.
+
+**Step 3.** Generated meals gave 3,632 retrievals, plans, evaluations and call lists with no difference
+between old and new code, in the same time. The longest function went from 292 lines to 119. The
+installed knowledge folder went from 2.5 MB to 1.1 MB. An installed `food resolve --allow-draft` takes
+0.5 s instead of 1.9 s. It no longer knows places, seasons and moods, which only `retrieve` used.

@@ -97,6 +97,15 @@ class ArchitectureTest(TestCase):
             for script in ["tabelog.py"]:
                 subprocess.run([sys.executable,str(install/"bin"/script),"--help"], cwd=tmp,
                                capture_output=True, text=True, check=True)
+            self.assertEqual([p.name for p in install.rglob("*draft*") if p.suffix != ".py"], [], "draft knowledge stays in the repository")
+            food = [sys.executable, str(install/"bin"/"tabelog.py"), "food"]
+            found = subprocess.run([*food, "resolve", "--allow-draft", "--term", "焙茶"], cwd=tmp, capture_output=True, text=True, check=True)
+            self.assertIn("beverage:hojicha", found.stdout)
+            context = Path(tmp)/"context.json"
+            context.write_text("{}")
+            missing = subprocess.run([*food, "retrieve", "--allow-draft", "--context", str(context)], cwd=tmp, capture_output=True, text=True)
+            self.assertIn('"corpus_missing"', missing.stdout + missing.stderr)
+            self.assertIn('"recommend"', missing.stdout + missing.stderr)
             second = subprocess.run([sys.executable, str(ROOT/"tools"/"build_muse_bundle.py"), str(install)],
                                     cwd=tmp, capture_output=True, text=True)
             self.assertNotEqual(second.returncode, 0)

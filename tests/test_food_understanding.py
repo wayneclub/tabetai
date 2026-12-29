@@ -8,7 +8,9 @@ import unittest
 import food_fixtures as fx
 from tabetai.providers.transport.errors import status_error
 from tabetai.application.food.evaluation import evaluate
-from tabetai.application.food.retrieval import FoodError, plan, retrieve
+from tabetai.application.food.planning import plan
+from tabetai.application.food.request import FoodError
+from tabetai.application.food.retrieval import retrieve
 from tabetai.domain import food_policy as policy
 from tabetai.domain.food_hours import japan_holiday, service_window
 from tabetai.domain.taste import Taste
@@ -402,7 +404,7 @@ class DraftTopicsTest(unittest.TestCase):
     def setUpClass(cls):
         tmp = TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
-        knowledge = fx.ROOT / "src/tabetai/knowledge"
+        knowledge = fx.ROOT / "editorial"
         files = sorted((knowledge / "drafts").glob("*.json"))
         cls.topics = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in files}
         cls.topic = cls.topics["cafe-sweets-liqueurs"]
@@ -459,6 +461,14 @@ class DraftTopicsTest(unittest.TestCase):
                 ({"destination_id": "place:miyazaki", "meal_at": "2027-07-15T12:00:00+09:00"}, "dish_variant:hiyajiru")):
             self.assertEqual(self.find(**changes)[0][0], expected)
 
+    def test_installed_names_resolve_like_the_drafts(self):
+        from tabetai.storage.food_catalog import names_index
+        names = names_index()
+        for name in names.names:
+            wanted = [hit for hit in self.index.resolve(name) if hit["id"] in names.entities]
+            self.assertEqual(names.resolve(name), wanted, name)
+        self.assertEqual(names.claims, {})
+
     def test_drafts_stay_unverified(self):
         shown = self.find(craving_entity_ids=["dish_family:wagashi"])[2]
         self.assertEqual(shown["status"], "partial")
@@ -487,7 +497,7 @@ class DraftTopicsTest(unittest.TestCase):
 
     def test_every_drink_marked_as_alcohol_is_caught_by_its_name(self):
         unclear = {"黒龍", "マルガリータ"}  # also a place name and a common spelling of the pizza
-        drafts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((fx.ROOT / "src/tabetai/knowledge/drafts").glob("*.json"))]
+        drafts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((fx.ROOT / "editorial/drafts").glob("*.json"))]
         names = {key: item["labels"] for draft in drafts for key, item in draft["entities"].items() if key.startswith("beverage:")}
         alcoholic = {claim["subject"] for draft in drafts for claim in draft["claims"]
                      if claim["predicate"] == "uses_ingredient" and claim.get("object") == "ingredient:alcohol"}
