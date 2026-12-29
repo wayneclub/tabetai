@@ -14,6 +14,7 @@ from tabetai.domain.market_food import search_word
 from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
+from tabetai.providers.adapters.list_workflow import genre_mark, known_menu, limit, ranked, target_of, with_gallery
 from tabetai.providers.clients import kakao as client
 from tabetai.providers.clients.listing import passes_rating, point
 
@@ -303,9 +304,6 @@ class KakaoCatalog:
         if not query.dish and not (query.genre and query.keyword) and not query.vacancy_date:
             words = {"아이스 아메리카노": "아이스아메리카노", "떡볶이": "떡볶이 맛집"}.get(words, words)
         text = client.search_text(area, words or None)
-        listed_genre = bool(query.genre and not query.keyword)
-        limit = max(1, int(query.limit or 10))
-        local_sort = (query.sort or "").strip().lower()
         rows: list[dict[str, Any]] = []
         items = list(client.list_restaurants(text, opener=self._opener))
         # Drink searches may return a whole page without scores. Never relax an explicit floor.
@@ -318,14 +316,8 @@ class KakaoCatalog:
                 row["unrated"] = True
             elif not passes_rating(row, query.min_rating):
                 continue
-            if listed_genre:
-                row["genre_listed"] = True
-            rows.append(row)
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        return rows[:limit]
+            rows.append({**row, **genre_mark(query)})
+        return ranked(rows, query)[:limit(query)]
 
     def verify_search_menu(self, query, rows):
         verify_shortlist(query, rows, "kakao", lambda ident: parse_menus(client.panel(ident, opener=self._opener)))
@@ -365,13 +357,8 @@ class KakaoCatalog:
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10)
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = target_of(venue, "url", "id")
+        return with_gallery(self, self.detail(str(target), locale), locale, include_gallery)
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
@@ -390,23 +377,15 @@ class KakaoCatalog:
         ident = client.restaurant_id(str(target)) if target is not None else None
         if not ident:
             raise ValueError("Kakao Map menus need a place URL or place id")
-        if isinstance(info, dict) and info.get("menu") is not None:
-            return {
-                "dishes": info.get("dishes") or info.get("menu") or [],
-                "menu": info.get("menu") or [],
-                "menus": info.get("menus") or [],
-                "menu_photos": info.get("menu_photos") or [],
-                "menu_status": info.get("menu_status") or ("loaded" if info.get("menu") else "unavailable"),
-            }
+        if (known := known_menu(info, "menus")) is not None:
+            return known
         try:
             return parse_menus(client.panel(ident, opener=self._opener))
         except (ValueError, OSError):
             return {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "_menu_failed": True}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
+        target = target_of(venue, "url", "id")
         ident = client.restaurant_id(str(target))
         if not ident:
             raise ValueError("Kakao Map gallery needs a place URL or place id")

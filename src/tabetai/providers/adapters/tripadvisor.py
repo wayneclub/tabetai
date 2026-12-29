@@ -13,6 +13,9 @@ from typing import Any
 
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.list_workflow import (
+    BY_RATING, BY_REVIEWS, limit, order, ranked, target_of, with_gallery,
+)
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import tripadvisor as client
 from tabetai.providers.clients.listing import passes_rating
@@ -561,15 +564,6 @@ def parse_menus(payload: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
-def _sort_rows(rows: list[dict[str, Any]], sort: str | None) -> list[dict[str, Any]]:
-    key = (sort or "").strip().lower()
-    if key in ("rating", "highest_rated", "score"):
-        return sorted(rows, key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-    if key in ("reviews", "review_count", "popular"):
-        return sorted(rows, key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-    return rows
-
-
 _MEAL_IDS = {"breakfast": 10597, "lunch": 10598, "dinner": 10599, "brunch": 10606}
 _MEAL_WORDS = {
     "breakfast": ("breakfast", "早餐", "아침", "อาหารเช้า", "朝食"),
@@ -623,6 +617,14 @@ _AREAS = {
 _GEOS = {(country, word): geo for (country, geo), words in _AREAS.items() for word in words.split("|")}
 
 
+def _unique_hits(batches) -> list[dict[str, Any]]:
+    rows: dict[Any, dict[str, Any]] = {}
+    for hit in (hit for hits in batches for hit in hits):
+        row = _normalize_search_hit(hit)
+        rows.setdefault(row.get("locationId") or row.get("url"), row)
+    return list(rows.values())
+
+
 class TripadvisorCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for Tripadvisor."""
 
@@ -662,10 +664,10 @@ class TripadvisorCatalog(ReviewList):
                                  client.resolve_geo(area, query.locale, opener=self._opener))
         words = (query.keyword or " ".join(query.dish) or "").strip()
         genre = (search_word(query.genre, "US") or "").strip()
-        limit = max(1, int(query.limit or 10))
+        most = limit(query)
         pages = max(1, int(query.pages or 1))
-        sort_key = (query.sort or "").strip().lower()
-        if sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular"):
+        sorting = order(query) in BY_RATING | BY_REVIEWS
+        if sorting:
             pages = max(pages, 3)
         start = max(0, (int(query.start_page or 1) - 1) * 30)
         rows: list[dict[str, Any]] = []
@@ -673,7 +675,6 @@ class TripadvisorCatalog(ReviewList):
             queries = client.search_queries(words)
             if genre:
                 queries.extend(client.search_queries(f"{words} {genre}"))
-            seen: set[Any] = set()
             texts = list(dict.fromkeys(queries))
 
             def _search_pages(text: str) -> list[dict[str, Any]]:
@@ -692,62 +693,42 @@ class TripadvisorCatalog(ReviewList):
             else:
                 with ThreadPoolExecutor(max_workers=min(4, len(texts))) as pool:
                     batches = list(pool.map(_search_pages, texts))
-            for hits in batches:
-                for hit in hits:
-                    row = _normalize_search_hit(hit)
-                    key = row.get("locationId") or row.get("url")
-                    if key in seen:
-                        continue
-                    seen.add(key)
-                    rows.append(row)
+            rows = _unique_hits(batches)
         else:
             cuisine_id = cuisine_from_url
-            listed = client.list_restaurants(
-                geo, locale=query.locale, limit=30, offset=start,
-                cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
-                card_accepted=query.card_accepted, opener=self._opener,
-            )
+
+            def listed_at(offset):
+                return client.list_restaurants(
+                    geo, locale=query.locale, limit=30, offset=offset,
+                    cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
+                    card_accepted=query.card_accepted, opener=self._opener,
+                )
+
+            listed = listed_at(start)
             listed_pages = True
             if genre and not cuisine_id:
                 cuisine_id = client.match_cuisine(listed.get("facets"), genre)
                 if cuisine_id:
-                    listed = client.list_restaurants(
-                        geo, locale=query.locale, limit=30, offset=start,
-                        cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
-                        card_accepted=query.card_accepted, opener=self._opener,
-                    )
+                    listed = listed_at(start)
                 else:
-                    seen: set[Any] = set()
-                    for text in client.search_queries(genre):
-                        hits = client.search_eateries(text, geo, locale=query.locale, opener=self._opener)
-                        for hit in hits:
-                            row = _normalize_search_hit(hit)
-                            key = row.get("locationId") or row.get("url")
-                            if key in seen:
-                                continue
-                            seen.add(key)
-                            rows.append(row)
+                    rows = _unique_hits(client.search_eateries(text, geo, locale=query.locale, opener=self._opener)
+                                        for text in client.search_queries(genre))
                     listed_pages = False
             if listed_pages:
                 for page in range(pages):
                     if page:
-                        listed = client.list_restaurants(
-                            geo, locale=query.locale, limit=30, offset=start + page * 30,
-                            cuisine_id=cuisine_id, min_rating=query.min_rating, meal=query.meal,
-                            card_accepted=query.card_accepted, opener=self._opener,
-                        )
+                        listed = listed_at(start + page * 30)
                     batch = listed.get("restaurants") or []
                     rows.extend(_normalize_list_row(row) for row in batch if isinstance(row, dict))
                     if len(batch) < 30:
                         break
         kept = [row for row in rows if row.get("name") and row.get("url") and passes_rating(row, query.min_rating)]
-        sorting = sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular")
         if (words and query.meal) or query.card_accepted:
-            window = max(limit * 3, limit)
+            window = most * 3
         elif sorting:
             window = len(kept)
         else:
-            window = limit
+            window = most
         kept = kept[:window]
         list_card_filter = bool(query.card_accepted and not words)
         need_tags = bool((query.card_accepted and words) or (words and query.meal))
@@ -767,8 +748,7 @@ class TripadvisorCatalog(ReviewList):
             kept = [row for row in kept if _matches_meal(row, query.meal)]
         if query.card_accepted:
             kept = [row for row in kept if row.get("card_accepted") is not False]
-        kept = _sort_rows(kept, query.sort)
-        return kept[:limit]
+        return ranked(kept, query)[:most]
 
     def detail(
         self,
@@ -849,13 +829,8 @@ class TripadvisorCatalog(ReviewList):
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("locationId")
-        if not target:
-            raise ValueError("venue must include url or locationId")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10, include_menu=menu_mode != "never")
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = target_of(venue, "url", "locationId")
+        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never"), locale, include_gallery)
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
         target = (info or {}).get("locationId") or venue.get("url") or venue.get("locationId")
@@ -869,9 +844,7 @@ class TripadvisorCatalog(ReviewList):
         return parse_menus(payload)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("locationId")
-        if not target:
-            raise ValueError("venue must include url or locationId")
+        target = target_of(venue, "url", "locationId")
         location = client.location_id(str(target))
         if not location:
             raise ValueError("Tripadvisor gallery needs a restaurant URL or location id")

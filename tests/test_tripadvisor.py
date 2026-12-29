@@ -65,11 +65,6 @@ class TripadvisorHelpersTest(unittest.TestCase):
         self.assertTrue(adapter._matches_meal({"meals": ["午餐"], "meal_ids": [10598]}, "lunch"))
         self.assertFalse(adapter._matches_meal({"meals": ["晚餐"], "meal_ids": [10599]}, "lunch"))
         self.assertTrue(adapter._accepts_card({"features": ["接受使用信用卡"], "feature_ids": [11780]}))
-        ranked = adapter._sort_rows(
-            [{"name": "Low", "rating": 4.1, "reviews": 9}, {"name": "High", "rating": 4.8, "reviews": 3}],
-            "rating",
-        )
-        self.assertEqual([row["name"] for row in ranked], ["High", "Low"])
         self.assertEqual(
             tripadvisor.photo_url("https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w={width}&h={height}"),
             "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=300&h=300",

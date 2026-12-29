@@ -21,7 +21,11 @@ from urllib.parse import quote
 from tabetai.domain.market_food import search_word
 from tabetai.domain.venue import same_listing
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.list_workflow import (
+    BY_RATING, BY_REVIEWS, genre_mark, limit, order, ranked, target_of, with_gallery,
+)
 from tabetai.providers.clients import yelp as client
+from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://www.yelp.com"
 
@@ -198,12 +202,11 @@ class YelpCatalog:
             # own late-night list is nearly all places still open.
             words = "late night"
         words = words or "restaurants"
-        limit = max(1, int(query.limit or 10))
+        most = limit(query)
         pages = max(1, int(query.pages or 1))
         start_page = max(1, int(query.start_page or 1))
-        local_sort = (query.sort or "").strip().lower()
-        want = min(client._SEARCH_MAX, max(limit * pages, limit * start_page, limit))
-        if query.min_rating is not None or local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular"):
+        want = min(client._SEARCH_MAX, max(most * pages, most * start_page))
+        if query.min_rating is not None or order(query) in BY_RATING | BY_REVIEWS:
             want = client._SEARCH_MAX
         hits: list[dict[str, Any]] = []
         try:
@@ -215,23 +218,17 @@ class YelpCatalog:
         if hits:
             rows = self._hydrate_search(hits, query.locale, hours=query.going_now)
         else:
-            rows = self._suggest_search(words, location, query.locale, limit)
-        if query.min_rating is not None:
-            rows = [row for row in rows if isinstance(row.get("rating"), (int, float)) and row["rating"] >= query.min_rating]
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        start = (start_page - 1) * limit
-        listed_genre = bool(query.genre and not query.keyword)
+            rows = self._suggest_search(words, location, query.locale, most)
+        rows = ranked([row for row in rows if passes_rating(row, query.min_rating)], query)
+        start = (start_page - 1) * most
         labeled = []
-        for row in rows[start:start + limit]:
+        for row in rows[start:start + most]:
             kinds = ", ".join(row.get("categories") or [])
             labeled.append({
                 **row,
                 "cuisine": kinds or None,
                 "area_genre": " / ".join(part for part in (location, kinds) if part) or location,
-                **({"genre_listed": True} if listed_genre else {}),
+                **genre_mark(query),
             })
         return labeled
 
@@ -376,20 +373,13 @@ class YelpCatalog:
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("encBizId") or venue.get("url") or venue.get("alias")
-        if not target:
-            raise ValueError("venue must include encBizId, url, or alias")
-        info = self.detail(target, locale, max_review_pages=1, per_page=10)
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = target_of(venue, "encBizId", "url", "alias")
+        return with_gallery(self, self.detail(target, locale), locale, include_gallery)
 
     def enrich_for_ranking(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         """The restaurant page, its rating here, a photo and what its guests wrote."""
-        target = venue.get("encBizId") or venue.get("url") or venue.get("alias")
-        if not target:
-            raise ValueError("venue must include encBizId, url, or alias")
-        info = self.detail(target, locale, max_review_pages=1, per_page=10)
+        target = target_of(venue, "encBizId", "url", "alias")
+        info = self.detail(target, locale)
         photos = [url for url in (info.get("photo_url"), venue.get("photo_url")) if url]
         return {**venue, **info, "hero_photo_urls": photos}
 
@@ -425,9 +415,7 @@ class YelpCatalog:
         }
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
-        target = venue.get("encBizId") or venue.get("url") or venue.get("alias")
-        if not target:
-            raise ValueError("venue must include encBizId, url, or alias")
+        target = target_of(venue, "encBizId", "url", "alias")
         enc_id = client._require_enc_biz_id(target, pool=self._pool, opener=self._opener)
         photo_map = client.scrollable_photos([enc_id], opener=self._opener, pool=self._pool)
         photos: list[str] = []

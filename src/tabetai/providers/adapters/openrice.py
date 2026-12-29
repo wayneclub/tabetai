@@ -12,9 +12,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters.list_workflow import (
+    BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of, with_gallery,
+)
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import openrice as client
-from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://www.openrice.com"
 _PRICE_BANDS = {
@@ -241,6 +243,9 @@ def _photo_urls(detail: dict[str, Any], source: dict[str, Any], reviews: list[di
     return photos
 
 
+_PAGE = 15
+
+
 class OpenRiceCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for OpenRice."""
 
@@ -270,49 +275,18 @@ class OpenRiceCatalog(ReviewList):
         words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
         queries = client.search_queries(words) or [None]
         where = client.place_query(area)
-        limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
-        page_size = 15
-        start = max(0, (int(query.start_page or 1) - 1) * page_size)
-        local_sort = (query.sort or "").strip().lower()
-        filtered = query.min_rating is not None
-        max_pages = max(pages, 3) if filtered or local_sort in ("rating", "highest_rated", "score") else pages
-        want = limit * 3 if local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular") else limit
-        rows: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        listed_genre = bool(query.genre and not query.keyword)
-        for text in queries:
-            for page in range(max_pages):
-                listed = client.search(
-                    what=text,
-                    where=where,
-                    start=start + page * page_size,
-                    rows=page_size,
-                    sort=query.sort,
-                    locale=query.locale,
-                    opener=self._opener,
-                )
-                batch = listed.get("restaurants") or []
-                for item in batch:
-                    row = _normalize_row(item, area, query.locale)
-                    key = row.get("id") or row.get("url")
-                    if not row.get("name") or not row.get("url") or key in seen:
-                        continue
-                    if not passes_rating(row, query.min_rating):
-                        continue
-                    if listed_genre:
-                        row["genre_listed"] = True
-                    seen.add(key)
-                    rows.append(row)
-                if len(batch) < page_size or len(rows) >= want:
-                    break
-            if len(rows) >= want:
-                break
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        return rows[:limit]
+        if query.min_rating is not None or order(query) in BY_RATING:
+            pages = max(pages, 3)
+
+        def fetch(text, page):
+            return client.search(
+                what=text, where=where, start=(page - 1) * _PAGE, rows=_PAGE,
+                sort=query.sort, locale=query.locale, opener=self._opener,
+            ).get("restaurants") or []
+
+        rows = collect(query, queries, fetch, lambda item: _normalize_row(item, area, query.locale), page_size=_PAGE, pages=pages)
+        return [{**row, **genre_mark(query)} for row in ranked(rows, query)[:limit(query)]]
 
     def detail(
         self,
@@ -372,13 +346,8 @@ class OpenRiceCatalog(ReviewList):
         return row
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
-        if isinstance(info, dict) and info.get("menu") is not None:
-            return {
-                "dishes": info.get("dishes") or info.get("menu") or [],
-                "menu": info.get("menu") or [],
-                "menu_photos": info.get("menu_photos") or [],
-                "menu_status": info.get("menu_status") or ("loaded" if info.get("menu") else "unavailable"),
-            }
+        if (known := known_menu(info)) is not None:
+            return known
         target = venue.get("url") or venue.get("id")
         if not target:
             raise ValueError("OpenRice menus need a restaurant URL or restaurant id")
@@ -399,18 +368,11 @@ class OpenRiceCatalog(ReviewList):
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, include_menu=menu_mode != "never")
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = target_of(venue, "url", "id")
+        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never"), locale, include_gallery)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
+        target = target_of(venue, "url", "id")
         ident = client.restaurant_id(str(target))
         if not ident:
             raise ValueError("OpenRice gallery needs a restaurant URL or restaurant id")

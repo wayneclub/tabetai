@@ -16,9 +16,9 @@ from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import taiwan_delivery
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
+from tabetai.providers.adapters.list_workflow import collect, limit, order, ranked, target_of, with_gallery
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import ifoodie as client
-from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://ifoodie.tw"
 
@@ -187,6 +187,9 @@ def _photo_urls(detail: dict[str, Any], gallery: list[dict[str, Any]], reviews: 
     return photos
 
 
+_PAGE = 30
+
+
 class IFoodieCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for iFoodie."""
 
@@ -218,64 +221,34 @@ class IFoodieCatalog(ReviewList):
             return []
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "TW") or "").strip()
         queries = client.search_queries(words) or [None]
-        limit = max(1, int(query.limit or 10))
-        pages = max(1, int(query.pages or 1))
-        page_size = 30
-        start = max(0, (int(query.start_page or 1) - 1) * page_size)
-        local_sort = (query.sort or "").strip().lower()
         sort = client.api_sort(query.sort) or (None if words else "popular")
         price = client.price_level(query.budget_max)
         filtered = query.min_rating is not None or query.budget_min is not None or query.budget_max is not None
-        max_pages = max(pages, 4) if filtered else pages
-        want = limit * 3 if local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular") else limit
-        rows: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for text in queries:
-            for page in range(max_pages):
-                listed = client.explore(
-                    city=city,
-                    area=district,
-                    query=text,
-                    sort=sort,
-                    limit=page_size,
-                    offset=start + page * page_size,
-                    price_level=price,
-                    opener=self._opener,
-                )
-                batch = listed.get("restaurants") or []
-                for item in batch:
-                    row = _normalize_row(item)
-                    key = row.get("id") or row.get("url")
-                    if not row.get("name") or not row.get("url") or key in seen:
-                        continue
-                    if query.budget_min is not None:
-                        amount = item.get("avg_price")
-                        if isinstance(amount, (int, float)) and amount < query.budget_min:
-                            continue
-                    if query.budget_max is not None:
-                        amount = item.get("avg_price")
-                        if isinstance(amount, (int, float)) and amount > query.budget_max:
-                            continue
-                    if not passes_rating(row, query.min_rating):
-                        continue
-                    seen.add(key)
-                    rows.append(row)
-                if len(batch) < page_size or len(rows) >= want:
-                    break
-            if len(rows) >= want:
-                break
+        pages = max(1, int(query.pages or 1))
+
+        def fetch(text, page):
+            return client.explore(
+                city=city, area=district, query=text, sort=sort, limit=_PAGE, offset=(page - 1) * _PAGE,
+                price_level=price, opener=self._opener,
+            ).get("restaurants") or []
+
+        def normalize(item):
+            amount = item.get("avg_price")
+            if isinstance(amount, (int, float)) and (
+                    query.budget_min is not None and amount < query.budget_min
+                    or query.budget_max is not None and amount > query.budget_max):
+                return None
+            return _normalize_row(item)
+
+        rows = collect(query, queries, fetch, normalize, page_size=_PAGE, pages=max(pages, 4) if filtered else pages)
         if words and not (query.dish or query.vacancy_date or (query.keyword and query.genre)):
             food = BUNDLED.identify(words, "TW")
             for row in rows:
                 if evidence := taiwan_delivery(row, food):
                     row["food_match"] = evidence
-            if not local_sort:
+            if not order(query):
                 rows.sort(key=lambda row: not row.get("food_match"))
-        if local_sort in ("rating", "highest_rated", "score"):
-            rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
-        elif local_sort in ("reviews", "review_count", "popular"):
-            rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
-        return rows[:limit]
+        return ranked(rows, query)[:limit(query)]
 
     def detail(
         self,
@@ -363,18 +336,11 @@ class IFoodieCatalog(ReviewList):
         meal: str | None = None,
         menu_mode: str = "always",
     ) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
-        info = self.detail(str(target), locale, max_review_pages=1, per_page=10, include_menu=menu_mode != "never")
-        if include_gallery:
-            info["photos"] = self.gallery(info, locale).get("photos", [])
-        return info
+        target = target_of(venue, "url", "id")
+        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never"), locale, include_gallery)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
-        target = venue.get("url") or venue.get("id")
-        if not target:
-            raise ValueError("venue must include url or id")
+        target = target_of(venue, "url", "id")
         ident = client.restaurant_id(str(target))
         if not ident:
             raise ValueError("iFoodie gallery needs a restaurant URL or restaurant id")
