@@ -162,16 +162,7 @@ def _google_counts(args, google, dishes=()):
             + "<br>".join(map(_esc, lines)) + "</div>")
 
 
-def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
-    provider_names = provider_names or {}
-    hero = next(iter(restaurant_photos(info, r.get("photo_url"))), "")
-    # Hero/thumbs/menu as CSS background-image, not <img>: the chat widget
-    # pre-fetches <img> and downloads fail there leaving blanks (onerror never
-    # fires). The final media pass replaces each URL with verified bytes.
-    times = r.get("available_times") or []
-    price = course["price_jpy"] if course else r.get("budget_lunch_low")
-    note_parts = []
-    _online_booking_val = _online_booking(info, r)
+def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
     # No-online-booking shows exactly once on the card: red bold in the
     # booking info row below. Never in the set note / availability / warning.
     cost = course["price_jpy"] if course else _usual_price(r, _query_meal(args))
@@ -223,6 +214,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if _veg_info(info, course)["has_vegetarian"]: note_parts.append(_t(args, "vegetarian"))
     # dedup recommendation tags against the course name: skip normalized
     # containment either way, try other courses/menu items, omit if none left
+    return time_note, (_svc_charge, _pay, _rules, _allergy_warns, _avoid_warns)
+
+
+def _course_tags(course, info, args):
     def _norm(x): return re.sub(r"[【】\[\]（）()～~・\s]", "", x or "")
     plan_norm = _norm(course["name"]) if course else ""
     tags = []
@@ -235,6 +230,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if not seg or seg in plan_norm or any(seg in t or t in seg for t in tags): continue
         tags.append(translate_dish_cached(seg, _lang(args)))
         if len(tags) >= 2: break
+    return tags
+
+
+def _review_section(info, course, args, r, review_summary, _online_booking_val):
     revs = []
     for x in info.get("reviews_recent") or []:
         t = (x.get("excerpt") or x.get("title") or "").strip()
@@ -293,6 +292,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         revsum_html = (f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0"><div class="revsum-t">{_t(args, "revsum")}</div>'
             f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{counts_html}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>")
+    return revsum_html, google
+
+
+def _availability_section(_online_booking_val, availability_7d, args, r):
     avail_html = ""
     if _online_booking_val is False:
         avail_html = ""  # no availability block; flag lives in the info row
@@ -317,8 +320,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                       + 'box.querySelectorAll(".avchip").forEach(function(c){c.onclick=function(){apply(c.dataset.date,c.dataset.time);'
                       + 'try{var st=window.hatchWidget.getState({favorites:[],selections:{}});st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time};window.hatchWidget.setState(st);}catch(e){}};});})();</script>'
                       + "</div></details>")
-    # photo strip: prefer 640px images (swipe, tap for original), fill with small ones
-    thumbs = _dedup_photos(restaurant_photos(info), exclude=[hero])
+    return avail_html
+
+
+def _menu_entries(course, info, args):
     _rec_name = course["name"] if course else None
     _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")))
     menu_items = [(c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), None) for c in _courses[:10]]
@@ -364,6 +369,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     _links_html = ('<div style="display:flex;gap:8px;width:100%;box-sizing:border-box">' + "".join(
         f'<a href="{_esc(u)}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;text-align:center;padding:12px 8px;border:1.5px solid var(--c-ink,#111);border-radius:12px;font-size:14px;font-weight:800;color:var(--c-ink,#111);text-decoration:underline;text-underline-offset:3px;background:var(--c-surface,#fff);white-space:nowrap">{_esc(label)} ↗</a>'
         for u, label in _menu_links) + '</div>') if _menu_links else ""
+    return menu_items, _menu_content(menu_items, args, _links_html, _mi)
+
+
+def _recommended_dishes(review_summary, info, r, provider_names, args):
     # Recommended dishes/drinks from review evidence, own section at
     # the top of the menu page.
     from tabetai.domain.dishes import extract_dishes, fruit_signals
@@ -387,21 +396,21 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         if _items:
             _dish_html += (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink)">'
                            f'{_t(args, _title_key)}</div>' + _dish_rows(_items))
+    return _dish_html, _dishes
+
+
+def _menu_content(menu_items, args, _links_html, _mi):
     _official_html = ""
     if menu_items:
         _official_html = (f'<div style="font-size:13px;font-weight:800;color:var(--c-ink);margin-top:6px">'
                           f'{_t(args, "official_menu_title")}</div>'
                           + "".join(_mi(n, p, img, summ, src) for n, p, img, summ, src in menu_items))
     menu_html = _official_html + _links_html
-    _course_name = (course.get("name") or "").strip() if course else ""
-    rated = ratings(r, provider_names, google)
-    _unrated = no_rating_yet(r, info)
-    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated, home(r, provider_names)))
-    meta_bits = [b for b in [None,
-                             _rating_badge if not hero else None,
-                             None] if b]
+    return menu_html
+
+
+def _stat_strip(r, info, price, _course_name, meta_bits, args, rated, google, _unrated, provider_names):
     # Same stat strip + honour pills as the compare card.
-    from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
     _walk_min = ((r.get("access_info") or {}).get("segments") or [{}])[0].get("walk_minutes")
     if not _walk_min:
         _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
@@ -442,6 +451,11 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                    + (_stat(_t(args, "stat_avg"), _price_val, _price_sub) if _price_val else "") + "</div>"
                    # Without any rating the badge says so.
                    + rating_list(args, rated, _unrated, {GOOGLE: _google_link}, home(r, provider_names)))
+    return _stats_html, _walk_min
+
+
+def _honour_strip(r, info, meta_bits, args, _walk_min):
+    from tabetai.presentation.muse.compare import _honour_pill, _honour_rank
     _honours = sorted(held(r, info) or [], key=_honour_rank)
     from tabetai.presentation.muse.compare import _PILL_ICONS, _PILL_VARIANTS
     def _pill(text, variant="tag", icon=None):
@@ -463,6 +477,12 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
         meta_bits.insert(0, f'<span data-source-label>{_esc(alias)}</span>'
                         + (f' · {_station_walk_html(args, r)}' if _walk_min else ""))
+    return _honour_html
+
+
+def _information(info, r, args, _online_booking_val, terms, course):
+    _svc_charge, _pay, _rules, _allergy_warns, _avoid_warns = terms
+    alias = info.get("venue_alias")
     _addr = info.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
@@ -501,6 +521,10 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         'if(st&&st.then){st.then(apply);}else{apply(st);}}catch(e){btn.classList.toggle("on");}});'
         'load();})();</script>')
     info_html = "".join(f'<div class="irow"><span class="ilabel">{k}</span><span class="ival">{v}</span></div>' for k, v in info_rows)
+    return info_html, fav_html
+
+
+def _plan_section(note_parts, time_note, tags, _course_name, args, price):
     # Empty-section rule: a block with no real information is omitted
     # entirely -- no lone title, empty box, or placeholder on the card.
     _notes_html = f'<div class="note">{_esc(" · ".join(note_parts))}</div>' if note_parts else ''
@@ -516,12 +540,20 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         plan_block = f'<div>{_notes_html}{_time_html}{_tags_html}</div>'
     else:
         plan_block = ""
+    return plan_block
+
+
+def _menu_section(info, menu_items, _dishes, args, menu_html):
     # Menu block only with real items, or an official-menu link worth
     # opening; a lone Tabelog-menu link to a "No Menu" page is omitted.
     _has_official_link = bool(info.get("official_menu_url") or info.get("official_url"))
     menu_block = (f'<details class="menuwrap"><summary>{_t(args, "menu")}</summary>'
                   f'<div class="menu" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding-top:12px">{menu_html}</div></details>'
                   if (menu_items or _dishes or _has_official_link) else "")
+    return menu_block
+
+
+def _hero_section(hero, rank, _rating_badge, r, args):
     hero_block = ""
     if hero:
         hero_block = (f'<div class="hero" style="height:168px;background-image:url(\'{_esc(hero)}\');background-size:cover;background-position:center"><a href="{_esc(hero)}" style="display:block;height:168px" aria-label="photo"></a>'
@@ -529,6 +561,38 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
                       + f'</span><span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span class="badge" style="position:static;white-space:nowrap;flex:0 0 auto">{_rating_badge}</span></span>'
                       + (f'<span class="qbadges"><span class="qbadge excellent">{_t(args, "excellent")}</span></span>' if 'excellent' in _quality_tags(r) else '')
                       + '</div>')
+    return hero_block
+
+
+def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
+    provider_names = provider_names or {}
+    hero = next(iter(restaurant_photos(info, r.get("photo_url"))), "")
+    # Hero/thumbs/menu as CSS background-image, not <img>: the chat widget
+    # pre-fetches <img> and downloads fail there leaving blanks (onerror never
+    # fires). The final media pass replaces each URL with verified bytes.
+    times = r.get("available_times") or []
+    price = course["price_jpy"] if course else r.get("budget_lunch_low")
+    note_parts = []
+    _online_booking_val = _online_booking(info, r)
+    time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info)
+    tags = _course_tags(course, info, args)
+    revsum_html, google = _review_section(info, course, args, r, review_summary, _online_booking_val)
+    avail_html = _availability_section(_online_booking_val, availability_7d, args, r)
+    # photo strip: prefer 640px images (swipe, tap for original), fill with small ones
+    thumbs = _dedup_photos(restaurant_photos(info), exclude=[hero])
+    menu_items, menu_html = _menu_entries(course, info, args)
+    _dish_html, _dishes = _recommended_dishes(review_summary, info, r, provider_names, args)
+    _course_name = (course.get("name") or "").strip() if course else ""
+    rated = ratings(r, provider_names, google)
+    _unrated = no_rating_yet(r, info)
+    _rating_badge = _esc(rated[0]) if rated else _esc(missing_text(args, _unrated, home(r, provider_names)))
+    meta_bits = [_rating_badge] if not hero and _rating_badge else []
+    _stats_html, _walk_min = _stat_strip(r, info, price, _course_name, meta_bits, args, rated, google, _unrated, provider_names)
+    _honour_html = _honour_strip(r, info, meta_bits, args, _walk_min)
+    info_html, fav_html = _information(info, r, args, _online_booking_val, terms, course)
+    plan_block = _plan_section(note_parts, time_note, tags, _course_name, args, price)
+    menu_block = _menu_section(info, menu_items, _dishes, args, menu_html)
+    hero_block = _hero_section(hero, rank, _rating_badge, r, args)
     return render_template("recommendation.html",
         card_css=CARD_CSS,
         hero_block=hero_block,

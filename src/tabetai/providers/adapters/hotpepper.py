@@ -1162,159 +1162,187 @@ def _marks_until(cat, sid: str, day: str, people: int, wanted: str | None) -> di
 
 def booking_check(args, *, catalog: HotPepperCatalog | None = None) -> dict:
     """Pre-check the day, and the time of the chosen course or of a seat-only booking (never submits)."""
-    cat = catalog or HotPepperCatalog()
-    url = getattr(args, "url", None)
-    sid = getattr(args, "id", None) or hotpepper_id(url)
-    if not sid:
-        raise ValueError("booking-check needs --url or --id for Hot Pepper")
-    locale = getattr(args, "locale", "tw")
-    people = getattr(args, "people", 2) or 2
-    wanted = getattr(args, "time", None)
-    plan_id = getattr(args, "plan_id", None)
-    rdt = args.date.replace("-", "")[:8]
+    return _BookingCheck(args, catalog).execute()
 
-    def read_marks():
+
+class _BookingCheck:
+    """State for one booking_check call. Only values used across stages survive a stage."""
+
+    def __init__(self, args, catalog):
+        self.args = args
+        self.catalog = catalog
+
+    def execute(self):
+        self.identify()
+        self.calendar()
+        self.form()
+        self.stock_check()
+        self.feedback_text()
+        return self.result()
+
+    def identify(self):
+        self.cat = self.catalog or HotPepperCatalog()
+        url = getattr(self.args, "url", None)
+        self.sid = getattr(self.args, "id", None) or hotpepper_id(url)
+        if not self.sid:
+            raise ValueError("booking-check needs --url or --id for Hot Pepper")
+        self.locale = getattr(self.args, "locale", "tw")
+        self.people = getattr(self.args, "people", 2) or 2
+        self.wanted = getattr(self.args, "time", None)
+        self.plan_id = getattr(self.args, "plan_id", None)
+        self.rdt = self.args.date.replace("-", "")[:8]
+
+    def read_marks(self):
         try:
-            return _marks_until(cat, sid, args.date, people, wanted)
+            return _marks_until(self.cat, self.sid, self.args.date, self.people, self.wanted)
         except OnlineBookingClosed:
             return None
 
-    marks, calendar_read = optional(read_marks, {})
-    closed = marks is None
-    marks = marks or {}
-    mark = marks.get(rdt)
-    mark_code, mark_meaning = describe_calendar_mark(mark)
-    date_available = True if mark in ("◎", "○", "△") else (False if mark in ("×", "休") else None)
-    course_list, courses_read = optional(lambda: cat.courses({"id": sid}, locale), [])
-    rtm = wanted.replace(":", "")[:4] if wanted and re.fullmatch(r"\d{2}:\d{2}", wanted) else None
-    form_url = f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}"
-    if rtm:
-        form_url += f"&RTM={rtm}"
-    if plan_id:
-        form_url += f"&{urllib.parse.urlencode({'CN': plan_id})}"
-    slots: list[dict] = []
-    slot_available: bool | None = False if date_available is False else None
-    availability_status = {
-        True: "date_only",
-        False: "unavailable",
-        None: "unknown" if calendar_read else "failed",
-    }[date_available]
-    if closed:
-        availability_status = "unsupported"
-    elif mark == "TEL":  # not full: the shop answers by phone
-        availability_status = "phone_only"
-    # Its calendar has open days and ends earlier: these seats are not on sale yet, which is not full.
-    open_until = max(marks) if set(marks.values()) & set("◎○△□") and rdt > max(marks) else None
-    if open_until:
-        availability_status = "not_open_yet"
-        open_until = f"{open_until[:4]}-{open_until[4:6]}-{open_until[6:8]}"
-    stock = None
-    # Without a chosen course, the seat-only one tells whether a table is free at that time.
-    seat_only = next((c["plan_id"] for c in course_list if c.get("plan_id") and c.get("seat_only")), None)
-    probe = plan_id or seat_only
-    if wanted and probe and not closed and not open_until and mark != "TEL" and date_available is not False:
-        stock, _ = optional(
-            lambda: cat.course_time_stock({"id": sid}, args.date, wanted, people, probe),
-            None,
-        )
-        if isinstance(stock, dict):
-            if stock.get("instant_available"):
-                slot_available = True
-                availability_status = "available"
-                if stock.get("reserve_url"):
-                    form_url = stock["reserve_url"]
-                slots = [{"time": wanted, "seats": stock.get("seats") or [], "form_url": form_url}]
-            elif stock.get("request_available"):
-                slot_available = None
-                availability_status = "request_only"
-            elif plan_id:
-                slot_available = False
-                availability_status = "unavailable"
-            # Seats without a course can be full while a course is still sold: the day's mark stands.
-        if not slots:
-            valid_times, _ = optional(lambda: cat.selectable_times({"id": sid}, args.date, probe), [])
-            if isinstance(valid_times, (list, tuple)):
-                for cand in _nearby_times(wanted, valid_times):
-                    cand_stock, _ = optional(
-                        lambda c=cand: cat.course_time_stock({"id": sid}, args.date, c, people, probe),
-                        None,
-                    )
-                    if isinstance(cand_stock, dict) and cand_stock.get("instant_available"):
-                        cand_rtm = cand.replace(":", "")[:4]
-                        cand_url = cand_stock.get("reserve_url") or (
-                            f"{WEB_BASE}/str{sid}/yoyaku/?RDT={rdt}&RPN={people}&RTM={cand_rtm}"
-                            + (f"&{urllib.parse.urlencode({'CN': plan_id})}" if plan_id else "")
+    def calendar(self):
+        self.marks, self.calendar_read = optional(self.read_marks, {})
+        self.closed = self.marks is None
+        self.marks = self.marks or {}
+        self.mark = self.marks.get(self.rdt)
+        self.mark_code, self.mark_meaning = describe_calendar_mark(self.mark)
+        self.date_available = True if self.mark in ("◎", "○", "△") else (False if self.mark in ("×", "休") else None)
+        self.course_list, self.courses_read = optional(lambda: self.cat.courses({"id": self.sid}, self.locale), [])
+
+    def form(self):
+        rtm = self.wanted.replace(":", "")[:4] if self.wanted and re.fullmatch(r"\d{2}:\d{2}", self.wanted) else None
+        self.form_url = f"{WEB_BASE}/str{self.sid}/yoyaku/?RDT={self.rdt}&RPN={self.people}"
+        if rtm:
+            self.form_url += f"&RTM={rtm}"
+        if self.plan_id:
+            self.form_url += f"&{urllib.parse.urlencode({'CN': self.plan_id})}"
+        self.slots: list[dict] = []
+        self.slot_available: bool | None = False if self.date_available is False else None
+        self.availability_status = {
+            True: "date_only",
+            False: "unavailable",
+            None: "unknown" if self.calendar_read else "failed",
+        }[self.date_available]
+        if self.closed:
+            self.availability_status = "unsupported"
+        elif self.mark == "TEL":  # not full: the shop answers by phone
+            self.availability_status = "phone_only"
+        # Its calendar has open days and ends earlier: these seats are not on sale yet, which is not full.
+        self.open_until = max(self.marks) if set(self.marks.values()) & set("◎○△□") and self.rdt > max(self.marks) else None
+        if self.open_until:
+            self.availability_status = "not_open_yet"
+            self.open_until = f"{self.open_until[:4]}-{self.open_until[4:6]}-{self.open_until[6:8]}"
+
+    def stock_check(self):
+        self.stock = None
+        # Without a chosen course, the seat-only one tells whether a table is free at that time.
+        seat_only = next((c["plan_id"] for c in self.course_list if c.get("plan_id") and c.get("seat_only")), None)
+        probe = self.plan_id or seat_only
+        if self.wanted and probe and not self.closed and not self.open_until and self.mark != "TEL" and self.date_available is not False:
+            self.stock, _ = optional(
+                lambda: self.cat.course_time_stock({"id": self.sid}, self.args.date, self.wanted, self.people, probe),
+                None,
+            )
+            if isinstance(self.stock, dict):
+                if self.stock.get("instant_available"):
+                    self.slot_available = True
+                    self.availability_status = "available"
+                    if self.stock.get("reserve_url"):
+                        self.form_url = self.stock["reserve_url"]
+                    self.slots = [{"time": self.wanted, "seats": self.stock.get("seats") or [], "form_url": self.form_url}]
+                elif self.stock.get("request_available"):
+                    self.slot_available = None
+                    self.availability_status = "request_only"
+                elif self.plan_id:
+                    self.slot_available = False
+                    self.availability_status = "unavailable"
+                # Seats without a course can be full while a course is still sold: the day's mark stands.
+            if not self.slots:
+                valid_times, _ = optional(lambda: self.cat.selectable_times({"id": self.sid}, self.args.date, probe), [])
+                if isinstance(valid_times, (list, tuple)):
+                    for cand in _nearby_times(self.wanted, valid_times):
+                        cand_stock, _ = optional(
+                            lambda c=cand: self.cat.course_time_stock({"id": self.sid}, self.args.date, c, self.people, probe),
+                            None,
                         )
-                        slots.append({"time": cand, "seats": cand_stock.get("seats") or [], "form_url": cand_url})
-    feedback = large_party_feedback(people, slots)
-    nearby = [
-        {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
-        for d, m in sorted(marks.items())
-        if d > rdt and m in ("◎", "○", "△")
-    ][:7] if date_available is False or mark == "TEL" else []
-    nearby_slot_text = (
-        f"附近可即時預約時段：{', '.join(s['time'] for s in slots)}。"
-        if slots and slot_available is not True
-        else ""
-    )
-    if availability_status == "available":
-        note = f"指定時段 {wanted} 有可即時預約座位{'' if plan_id else '（僅訂座位，不含套餐）'}。Pre-check only: nothing was booked."
-    elif availability_status == "request_only":
-        note = f"指定時段 {wanted} 僅支援預約申請（需店家確認）。{nearby_slot_text}Pre-check only: nothing was booked."
-    elif availability_status == "unavailable" and stock is not None:
-        note = f"指定時段 {wanted} 此方案目前無可預約座位。{nearby_slot_text}Pre-check only: nothing was booked."
-    elif closed:
-        note = "這家店目前不受理網路訂位，請打電話詢問。Pre-check only: nothing was booked."
-    elif open_until:
-        note = f"目前只開放訂到 {open_until}，這天還沒開放，不是客滿。Pre-check only: nothing was booked."
-    elif mark == "TEL":
-        note = "這個日期或時段只能打電話向店家詢問。Pre-check only: nothing was booked."
-    elif date_available:
-        note = f"當天{mark_meaning}（標記 {mark}），具體時段未確認，請於官方頁面確認。{nearby_slot_text}Pre-check only: nothing was booked."
-    else:
-        note = f"當天{mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
-    return {
-        "provider": "hotpepper",
-        "id": sid,
-        "date": args.date,
-        "time": wanted,
-        "people": people,
-        "plan_id": plan_id,
-        **({"reason": "online_booking_closed"} if closed else {}),
-        **({"open_until": open_until} if open_until else {}),
-        "telephone_url": f"{WEB_BASE}/str{sid}/tel/",  # shows the number that some shop pages leave out
-        "calendar_mark": mark,
-        "calendar_mark_code": mark_code,
-        "calendar_mark_meaning": mark_meaning,
-        "date_available": date_available,
-        "slots": slots,
-        "slot_available": slot_available,
-        "availability_status": availability_status,
-        **({"large_party": feedback} if feedback else {}),
-        **({"nearby_dates": nearby} if nearby else {}),
-        **(
-            {
-                "read_failed": [
-                    key for key, ok in (("seats", calendar_read), ("courses", courses_read)) if not ok
-                ]
-            }
-            if not (calendar_read and courses_read)
-            else {}
-        ),
-        "form_url": form_url if calendar_read else f"{WEB_BASE}/str{sid}/",
-        "form": {
-            "plans": course_list,
-            "reserve_limits": [c["reserve_limit"] for c in course_list if c.get("reserve_limit")],
-            "login_required": True,
-            "guest_booking_supported": False,
-            "manage_booking": {
-                "change_supported": True,
-                "cancel_supported": True,
-                "url": f"{WEB_BASE}/CSP/yoyaku/",
-                "guide_url": f"{WEB_BASE}/yoyaku/guide/",
+                        if isinstance(cand_stock, dict) and cand_stock.get("instant_available"):
+                            cand_rtm = cand.replace(":", "")[:4]
+                            cand_url = cand_stock.get("reserve_url") or (
+                                f"{WEB_BASE}/str{self.sid}/yoyaku/?RDT={self.rdt}&RPN={self.people}&RTM={cand_rtm}"
+                                + (f"&{urllib.parse.urlencode({'CN': self.plan_id})}" if self.plan_id else "")
+                            )
+                            self.slots.append({"time": cand, "seats": cand_stock.get("seats") or [], "form_url": cand_url})
+
+    def feedback_text(self):
+        self.feedback = large_party_feedback(self.people, self.slots)
+        self.nearby = [
+            {"date": f"{d[:4]}-{d[4:6]}-{d[6:8]}", "mark": m, "available": True}
+            for d, m in sorted(self.marks.items())
+            if d > self.rdt and m in ("◎", "○", "△")
+        ][:7] if self.date_available is False or self.mark == "TEL" else []
+        nearby_slot_text = (
+            f"附近可即時預約時段：{', '.join(s['time'] for s in self.slots)}。"
+            if self.slots and self.slot_available is not True
+            else ""
+        )
+        if self.availability_status == "available":
+            self.note = f"指定時段 {self.wanted} 有可即時預約座位{'' if self.plan_id else '（僅訂座位，不含套餐）'}。Pre-check only: nothing was booked."
+        elif self.availability_status == "request_only":
+            self.note = f"指定時段 {self.wanted} 僅支援預約申請（需店家確認）。{nearby_slot_text}Pre-check only: nothing was booked."
+        elif self.availability_status == "unavailable" and self.stock is not None:
+            self.note = f"指定時段 {self.wanted} 此方案目前無可預約座位。{nearby_slot_text}Pre-check only: nothing was booked."
+        elif self.closed:
+            self.note = "這家店目前不受理網路訂位，請打電話詢問。Pre-check only: nothing was booked."
+        elif self.open_until:
+            self.note = f"目前只開放訂到 {self.open_until}，這天還沒開放，不是客滿。Pre-check only: nothing was booked."
+        elif self.mark == "TEL":
+            self.note = "這個日期或時段只能打電話向店家詢問。Pre-check only: nothing was booked."
+        elif self.date_available:
+            self.note = f"當天{self.mark_meaning}（標記 {self.mark}），具體時段未確認，請於官方頁面確認。{nearby_slot_text}Pre-check only: nothing was booked."
+        else:
+            self.note = f"當天{self.mark_meaning}，請於官方頁面確認。Pre-check only: nothing was booked."
+
+    def result(self):
+        return {
+            "provider": "hotpepper",
+            "id": self.sid,
+            "date": self.args.date,
+            "time": self.wanted,
+            "people": self.people,
+            "plan_id": self.plan_id,
+            **({"reason": "online_booking_closed"} if self.closed else {}),
+            **({"open_until": self.open_until} if self.open_until else {}),
+            "telephone_url": f"{WEB_BASE}/str{self.sid}/tel/",  # shows the number that some shop pages leave out
+            "calendar_mark": self.mark,
+            "calendar_mark_code": self.mark_code,
+            "calendar_mark_meaning": self.mark_meaning,
+            "date_available": self.date_available,
+            "slots": self.slots,
+            "slot_available": self.slot_available,
+            "availability_status": self.availability_status,
+            **({"large_party": self.feedback} if self.feedback else {}),
+            **({"nearby_dates": self.nearby} if self.nearby else {}),
+            **(
+                {
+                    "read_failed": [
+                        key for key, ok in (("seats", self.calendar_read), ("courses", self.courses_read)) if not ok
+                    ]
+                }
+                if not (self.calendar_read and self.courses_read)
+                else {}
+            ),
+            "form_url": self.form_url if self.calendar_read else f"{WEB_BASE}/str{self.sid}/",
+            "form": {
+                "plans": self.course_list,
+                "reserve_limits": [c["reserve_limit"] for c in self.course_list if c.get("reserve_limit")],
                 "login_required": True,
-                "note": "Log in with Recruit ID on Hot Pepper to view, change, or cancel.",
+                "guest_booking_supported": False,
+                "manage_booking": {
+                    "change_supported": True,
+                    "cancel_supported": True,
+                    "url": f"{WEB_BASE}/CSP/yoyaku/",
+                    "guide_url": f"{WEB_BASE}/yoyaku/guide/",
+                    "login_required": True,
+                    "note": "Log in with Recruit ID on Hot Pepper to view, change, or cancel.",
+                },
             },
-        },
-        "note": note,
-    }
+            "note": self.note,
+        }

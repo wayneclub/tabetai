@@ -1,6 +1,6 @@
 # Module design and reduction plan
 
-**Status:** proposal for the whole project. Steps 1 to 6 are built. Rules for new code are in
+**Status:** Steps 1 to 8 are built. Rules for new code are in
 [code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
@@ -61,9 +61,10 @@ how often a user meets the gap is not measured.
 
 ### Recommendation
 
-`plan → discover → enrich → prepare → publish` exists. Inside each, a step becomes a function with
-named inputs and one result, and state shared by steps becomes one small object. Only `reading.py`
-starts parallel reads. The other steps are plain functions that a test can call.
+`plan → discover → enrich → prepare → publish` is the public flow. Each call to `discover` or
+`enrich` creates a fresh object. Read its `execute` method for stage order. Keep candidate
+selection in `candidates.py` and post-selection evidence in `enrichment.py`. Route concurrent
+reads through `reading.py` so these stages share scheduling and timeout behavior.
 
 ### Booking, accounts and personal records
 
@@ -75,9 +76,9 @@ starts parallel reads. The other steps are plain functions that a test can call.
 
 ### Entry points, cards and languages
 
-- `cli.main` and `commands/arguments.py` become one table: a command, its options, its function.
+- `commands/arguments.py` owns `COMMANDS`. Each name pairs a parser builder with a handler in `cli.py`.
   Imports stay inside the functions, because every Muse call starts a new process.
-- `_render_card` and `_write_compare` become one function per section of the card. The snapshot tests
+- `_render_card` and `_write_compare` delegate each card section to a helper. The snapshot tests
   must give the same HTML.
 - Interface text stays in `localization/`. Food names come from the food identity, not a second list.
 
@@ -113,8 +114,8 @@ Each step is its own commit. The uncommitted work of the main folder was taken o
 | 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | **Built** |
 | 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | **Built** |
 | 6 | One food identity: labels first, then one platform table at a time. Then places | **Built** |
-| 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
-| 8 | Booking comparison, card sections, command table | Step 7 |
+| 7 | Split `discover`, then `enrich`, one step at a time | **Built** |
+| 8 | Booking comparison, card sections, command table | **Built** |
 
 Step 6 can change what a search finds, so it is a quality change and not a refactor. It is measured
 on real searches before and after.
@@ -200,3 +201,33 @@ median warm CLI import was 66.89 vs 66.61 ms, decision 114.37 vs 113.08 ms and t
 host. It excludes actual model inference. Delaying detail 6 until the decision is a separate
 regression test. IDs stay with their evidence when the display order changes. Ten distinct
 restaurants may still produce twelve detail reads across two batches.
+
+## Steps 7 and 8 verification
+
+Baseline `f534b48`. The CLI now loads recommendation and account handlers on demand.
+All 32 command help texts and root help matched. Five languages, 17 profiles, with and
+without a photo and a priced course yielded 1,700 individual and 340 comparison HTML
+files with identical hashes. No reservation was made.
+
+| Market and query | Live search seconds, before → after | Five cards seconds, before → after |
+| --- | --- | --- |
+| Bangkok, Wongnai pad thai | 2.248 → 3.880 | 7.693 → 9.198 |
+| Taipei, iFoodie ramen | 1.277 → 1.013 | Not measured |
+| Seoul, Kakao sushi | 2.308 → 1.745 | 7.826 → 7.864 |
+| Hong Kong, OpenRice dim sum | 3.354 → 3.169 | 14.228 → 13.938 |
+
+These are single CLI runs without cache. All 15 recommendations matched by URL and rank,
+rating and review count. One Thai display name varied. The runs used photo links and
+exclude image transfer and Muse inference. They measure consistency, not user preference.
+
+Running Bangkok again in reverse order gave 1.410 → 1.921 s and 7.659 → 8.214 s.
+Replaying the same public responses in alternating processes (16 per version after warm-up)
+gave median search 87.94 → 87.41 ms and recommendation 300.19 → 301.56 ms, including
+parsing and card generation. The request URL sets and counts matched (one and nine).
+The cause of the larger live gap remains unknown.
+
+Using the step 6 scripted fixture for 60 alternating pairs after warm-up, median CLI import
+fell from 67.88 to 54.92 ms. Decision and two batches after import took 113.13 → 115.99
+and 261.94 → 265.11 ms. Including import in each sample gave 180.65 → 170.68 and
+330.13 → 320.29 ms. All ten positions matched in every run. The fixture excludes
+interpreter startup. No live Japanese search or host latency is claimed here.

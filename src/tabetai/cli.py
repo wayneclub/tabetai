@@ -6,8 +6,7 @@ import os
 import sys
 from functools import partial
 
-from tabetai.commands.arguments import parse_args
-from tabetai.commands.recommendation import run_recommendation
+from tabetai.commands.arguments import COMMANDS, parse_args
 from tabetai.providers import registry
 from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
@@ -15,25 +14,25 @@ from tabetai.providers.markets import HOME, resolve_destination, select_provider
 from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
-def main(argv=None):
-    args = parse_args(argv)
-    def _provider(options, command=None):
+class _Commands:
+    """CLI wiring. Load each workflow only for its selected command."""
+
+    def _provider(self, options, command=None):
         provider = registry.resolve(getattr(options, "provider", None), getattr(options, "url", None))
         if command and not provider.supports(command):
             raise ValueError(f"{provider.name} does not support {command}")
         return provider
 
-    def _lookup(command):
-        """Send a shared command to its provider, under that provider's limits."""
-        def run(options):
-            provider = _provider(options, command)
-            with provider.limits():
-                return getattr(provider, command)(options)
-        return run
+    def lookup(self, options, command=None):
+        """Send a shared command to its provider under that provider's limits."""
+        command = command or options.cmd
+        provider = self._provider(options, command)
+        with provider.limits():
+            return getattr(provider, command)(options)
 
-    def check_availability(options):
+    def check_availability(self, options):
         from tabetai.application.search.availability import vacancy
-        provider = _provider(options, "vacancy")
+        provider = self._provider(options, "vacancy")
         with provider.limits():
             catalog = provider.catalog()
             result = vacancy(options, catalog=catalog)
@@ -41,7 +40,7 @@ def main(argv=None):
             result["limited"] = failure(catalog.refused)
         return result
 
-    def _search_name(options):
+    def _search_name(self, options):
         if (not options.explicit_provider and not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
                 and not options.vacancy_time and not options.people):
             from tabetai.providers.venue_index import lookup
@@ -60,40 +59,40 @@ def main(argv=None):
                     destination=options.destination,
                     wider=path.split("/")[0] if "/" in path else None)
 
-    def _search(options):
+    def _search(self, options):
         if options.name:
-            return _search_name(options)
-        provider = _provider(options)
+            return self._search_name(options)
+        provider = self._provider(options)
         if provider.profile.snapshots:
             from tabetai.application.search.snapshot import run_search
             return run_search(options, provider.search)
         if options.snapshot or options.save_snapshot:
             raise ValueError("Directory snapshots are only supported for Tabelog.")
         try:
-            return _lookup("search")(options)
+            return self.lookup(options, "search")
         except OSError as error:
             if (options.explicit_provider or options.market != "KR" or provider.name != "naver"
                     or refusal(error)[0] != 429 or options.vacancy_date or options.vacancy_time or options.people):
                 raise
             # A separate public catalog can answer an undated discovery query during cooldown.
             alternate = argparse.Namespace(**{**vars(options), "provider": "kakao"})
-            result = _lookup("search")(alternate)
+            result = self.lookup(alternate, "search")
             return {**result, "fallback_from": {"provider": provider.name, "status": 429}}
 
-    def _update_cards(options):
+    def _update_cards(self, options):
         from tabetai.application.host.updates import update_cards
         from tabetai.presentation.muse.compare import _write_compare
         from tabetai.presentation.muse.updates import edit_card
         from tabetai.providers.transport.images import fetch_image
         return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=partial(_write_compare, provider_names=registry.card_labels()))
 
-    def _compare(options):
+    def _compare(self, options):
         from tabetai.application.host.updates import compare
         from tabetai.presentation.muse.compare import _write_compare
         from tabetai.providers.transport.images import fetch_image
         return compare(options, write_compare=partial(_write_compare, provider_names=registry.card_labels()), fetch_image=fetch_image)
 
-    def _export_translations(options):
+    def _export_translations(self, options):
         from tabetai.localization.translate import export_local_additions
         data = export_local_additions()
         if options.out:
@@ -101,31 +100,42 @@ def main(argv=None):
                 json.dump(data, f, ensure_ascii=False, indent=2)
         return {"exported_entries": sum(len(v) for v in data.values()),
                 "out": options.out, "translations": data}
-    def _load(module, name):
-        """Account and booking tools load only for their own command."""
-        from importlib import import_module
-        return lambda options: getattr(import_module("tabetai.providers.accounts." + module), name)(options)
 
-    def _finish(options):
+    def _points(self, options):
+        from tabetai.providers.accounts.points import points
+        return points(options)
+
+    def _session_sync(self, options):
+        from tabetai.providers.accounts.session_sync import session_sync
+        return session_sync(options)
+
+    def wait(self, options):
+        return wait(Cooldown(options.provider))
+
+    def recommend(self, options):
+        from tabetai.commands.recommendation import run_recommendation
+        return run_recommendation(options)
+
+    def _finish(self, options):
         from tabetai.application.host.host_exchange import finish
         return finish(options.dir, json.loads(sys.stdin.read(262144)), brief=options.brief)
 
-    def _next(options):
+    def _next(self, options):
         from tabetai.application.host.host_exchange import next_cards
         return next_cards(options.dir)
 
-    def _embed(options):
+    def _embed(self, options):
         from tabetai.application.host.media import embed_images
         from tabetai.providers.transport.images import fetch_image
         return embed_images(options.summary, fetch_image=fetch_image)
 
-    def _favorite(options):
+    def _favorite(self, options):
         from tabetai.application.workspace import favorite
         from tabetai.presentation.muse.favorites import render_favorites
         from tabetai.providers.clients.google_places import search
         return favorite(options, render_favorites=render_favorites, find_google=search)
 
-    def _waitlist(options):
+    def _waitlist(self, options):
         from tabetai.application.integration.booking_compare import compare_booking
         from tabetai.application.workspace import waitlist
         from tabetai.application.workspace.waitlist import one_platform
@@ -148,7 +158,7 @@ def main(argv=None):
             """The booking check knows the time, a course-only seat and a day not on sale yet.
 
             A list knows less, so it answers only when that check could not be read."""
-            provider = _provider(entry)
+            provider = self._provider(entry)
             if entry.url and provider.supports("booking-check"):
                 try:
                     checked = provider.booking_check(entry)
@@ -158,36 +168,36 @@ def main(argv=None):
                     checked = {"availability_status": "failed"}
                 if checked.get("availability_status") != "failed":
                     return one_platform(provider.name, checked, entry)
-            return check_availability(entry)
+            return self.check_availability(entry)
 
         return waitlist(options, check_availability=_check,
                         check_also=_check_also, describe_failure=failure)
 
-    def _success_card(options):
+    def _success_card(self, options):
         from tabetai.presentation.muse.receipt import success_card
         return success_card(options, registry.owner, LABELS)
 
-    def _picker(options):
+    def _picker(self, options):
         from tabetai.presentation.muse.picker import write_picker
         return write_picker(options)
 
-    def _bookings(options):
+    def _bookings(self, options):
         from tabetai.application.workspace import bookings
         return bookings(options, owner=registry.owner)
 
-    def _onboarding(options):
+    def _onboarding(self, options):
         from tabetai.application.onboarding import onboarding
         return onboarding(options)
 
-    def _prewarm(options):
+    def _prewarm(self, options):
         from tabetai.commands.warmup import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
-    def _booking_check(options):
+    def _booking_check(self, options):
         if getattr(options, "also", None) == "all":
             from tabetai.application.integration.booking_compare import compare_booking
             from tabetai.presentation.muse.sellers import write_sellers
-            primary, links = _provider(options).name, {}
+            primary, links = self._provider(options).name, {}
             if options.summary and options.url:
                 rows = json.loads(options.summary.read_text(encoding="utf-8"))
                 rows = rows["restaurants"] + rows["more_restaurants"]
@@ -204,38 +214,38 @@ def main(argv=None):
                                     link_lookup=lookup, links=links)
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found
-        return _provider(options).booking_check(options)
+        return self._provider(options).booking_check(options)
 
-    def _official_check(options):
+    def _official_check(self, options):
         from tabetai.application.integration.official_check import official_check, platform_reader
         from tabetai.providers.adapters import official_site, resty, toreta
         readers = {name: platform_reader(provider.catalog, provider.booking_check)
                    for name in ("tablecheck", "ikyu", "hotpepper") for provider in (registry.resolve(name),)}
-        return official_check(options, place=_lookup("detail")(options), find=official_site.booking_links,
+        return official_check(options, place=self.lookup(options, "detail"), find=official_site.booking_links,
                               readers={**readers, "resty": resty.check, "toreta": toreta.check})
 
-    def _opentable_match(options):
+    def _opentable_match(self, options):
         from tabetai.application.integration.opentable import match
         answer = json.loads(sys.stdin.read(262144))
-        return match(_lookup("detail")(options), answer.get("candidates") if isinstance(answer, dict) else None, options.people)
+        return match(self.lookup(options, "detail"), answer.get("candidates") if isinstance(answer, dict) else None, options.people)
 
-    def _opentable_offer(options):
+    def _opentable_offer(self, options):
         from tabetai.application.integration.opentable import offer
         return offer(json.loads(sys.stdin.read(262144)), date=options.date, time=options.time, people=options.people)
 
-    def _bug_report(options):
+    def _bug_report(self, options):
         from tabetai.application.bug_report import build_bug_report
         return build_bug_report(options)
 
-    def _food(options):
+    def _food(self, options):
         from tabetai.commands.food import execute, run_history
         return run_history(options) if options.cmd == "history" else execute(options)
 
-    def _itinerary(options):
+    def _itinerary(self, options):
         from tabetai.commands.itinerary import run_itinerary
         return run_itinerary(options)
 
-    def _google_reviews(options):
+    def _google_reviews(self, options):
         from tabetai.domain.google_reviews import aggregate_union, parse_review_envelope
         if options.newest or options.union:
             if not options.feature:
@@ -257,28 +267,11 @@ def main(argv=None):
             raise ValueError("google-reviews needs --envelope-stdin, --newest --feature or --union --feature")
         return parse_review_envelope(sys.stdin.read(), target=options.target)
 
-    fn = {
-        "itinerary": _itinerary,
-        "google-reviews": _google_reviews,
-        "prewarm": _prewarm,
-        "search": _search,
-        "detail": _lookup("detail"), "card": _lookup("card"), "gallery": _lookup("gallery"),
-        "vacancy": check_availability,
-        "recommend": run_recommendation, "finish": _finish,
-        "wait": lambda options: wait(Cooldown(options.provider)),
-        "next": _next,
-        "render-summaries": _update_cards, "render-translations": _update_cards,
-        "embed-images": _embed,
-        "export-translations": _export_translations, "compare": _compare,
-        "favorite": _favorite,
-        "waitlist": _waitlist,
-        "success-card": _success_card, "picker": _picker, "points": _load("points", "points"), "history": _food, "food": _food,
-        "booking-check": _booking_check, "official-check": _official_check,
-        "opentable-match": _opentable_match, "opentable-offer": _opentable_offer,
-        "bookings": _bookings, "onboarding": _onboarding,
-        "session-sync": _load("session_sync", "session_sync"),
-        "bug-report": _bug_report,
-    }[args.cmd]
+
+def main(argv=None):
+    args = parse_args(argv)
+    _, handler = COMMANDS[args.cmd]
+    fn = getattr(_Commands(), handler)
     try:
         if args.cmd in ("recommend", "search", "prewarm", "vacancy"):  # before a background run starts
             args.explicit_provider = bool(getattr(args, "provider", None))

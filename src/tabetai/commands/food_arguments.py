@@ -3,9 +3,9 @@
 from argparse import SUPPRESS
 
 
-def add_parsers(sub):
+def add_parsers(sub, name="food"):
     food = sub.add_parser(
-        "food",
+        name,
         help="food understanding (opt-in): offline unless --refresh is requested or evaluating venues; evaluate reads public venue pages",
     )
     actions = food.add_subparsers(dest="food_cmd", required=True)

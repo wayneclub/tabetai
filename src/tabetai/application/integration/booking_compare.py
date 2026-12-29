@@ -190,83 +190,105 @@ def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_looku
     """Compare availability slots and exclusive plans for one restaurant across providers.
 
     `links` are pages that an earlier search matched, by provider. They are proven again, without a new search."""
-    if primary not in providers:
-        raise ValueError(f"Unknown provider: {primary}")
-    primary_cat, _ = providers[primary]
-    args = Namespace(**{**vars(args), "people": getattr(args, "people", None) or 2})
-    locale = getattr(args, "locale", "tw")
-    area = getattr(args, "area", None)
-    url = getattr(args, "url", None)
-    name = getattr(args, "name", None)
+    return _BookingComparison(args, providers, primary, link_lookup, links, patience).execute()
 
-    if not url and not name:
-        raise ValueError("booking-check --also all needs --url or --name")
 
-    lead, failure = primary, None  # the platform whose page says which restaurant this is
-    if url:
-        try:
-            info = primary_cat.detail(url, locale)
-        except (OSError, RuntimeError) as error:
-            failure, known = error, getattr(args, "place", None)
-            # Facts read earlier still prove the same restaurant. A name alone does not.
-            found = (None, known) if known else _stand_in(name, area, providers, primary, locale)
-            if not found:
-                raise
-            lead, info = found
-        target = {
-            "name": info.get("name") or name,
-            "address": info.get("address"),
-            "telephone": info.get("telephone"),
-            "geo": info.get("geo"),
-        }
-        primary_url = info.get("url") or url
-    else:
-        rows = primary_cat.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5))
-        if not rows:
-            raise ValueError(f"Restaurant {name!r} was not found on {primary}")
-        plausible = [row for row in rows if similar_name(row.get("name"), name)]
-        if len(plausible) != 1:
-            raise ValueError("Use a specific restaurant URL to confirm the branch")
-        picked = plausible[0]
-        info = primary_cat.detail(picked["url"], locale)
-        target = {
-            "name": info.get("name") or picked.get("name") or name,
-            "address": info.get("address"),
-            "telephone": info.get("telephone"),
-            "geo": info.get("geo") or picked.get("geo"),
-        }
-        primary_url = info.get("url") or picked["url"]
+class _BookingComparison:
+    """State for one compare_booking call. Only values used across stages survive a stage."""
 
-    target.update(
-        {key: info[key] for key in ("branch", "ward", "floor", "venue_alias", "name_ja") if info.get(key)}
-    )
+    def __init__(self, args, providers, primary, link_lookup, links, patience):
+        self.args = args
+        self.providers = providers
+        self.primary = primary
+        self.link_lookup = link_lookup
+        self.links = links
+        self.patience = patience
 
-    def _run_one(pname, link=None):
-        cat, check_fn = providers[pname]
+    def execute(self):
+        self.identify()
+        self.gather()
+        self.collect_records()
+        self.rank()
+        return self.result()
+
+    def identify(self):
+        if self.primary not in self.providers:
+            raise ValueError(f"Unknown provider: {self.primary}")
+        primary_cat, _ = self.providers[self.primary]
+        self.args = Namespace(**{**vars(self.args), "people": getattr(self.args, "people", None) or 2})
+        self.locale = getattr(self.args, "locale", "tw")
+        self.area = getattr(self.args, "area", None)
+        url = getattr(self.args, "url", None)
+        name = getattr(self.args, "name", None)
+
+        if not url and not name:
+            raise ValueError("booking-check --also all needs --url or --name")
+
+        self.lead, self.failure = self.primary, None  # the platform whose page says which restaurant this is
+        if url:
+            try:
+                self.info = primary_cat.detail(url, self.locale)
+            except (OSError, RuntimeError) as error:
+                self.failure, known = error, getattr(self.args, "place", None)
+                # Facts read earlier still prove the same restaurant. A name alone does not.
+                found = (None, known) if known else _stand_in(name, self.area, self.providers, self.primary, self.locale)
+                if not found:
+                    raise
+                self.lead, self.info = found
+            self.target = {
+                "name": self.info.get("name") or name,
+                "address": self.info.get("address"),
+                "telephone": self.info.get("telephone"),
+                "geo": self.info.get("geo"),
+            }
+            self.primary_url = self.info.get("url") or url
+        else:
+            rows = primary_cat.search(SearchQuery(area=self.area, keyword=name, locale=self.locale, limit=5))
+            if not rows:
+                raise ValueError(f"Restaurant {name!r} was not found on {self.primary}")
+            plausible = [row for row in rows if similar_name(row.get("name"), name)]
+            if len(plausible) != 1:
+                raise ValueError("Use a specific restaurant URL to confirm the branch")
+            picked = plausible[0]
+            self.info = primary_cat.detail(picked["url"], self.locale)
+            self.target = {
+                "name": self.info.get("name") or picked.get("name") or name,
+                "address": self.info.get("address"),
+                "telephone": self.info.get("telephone"),
+                "geo": self.info.get("geo") or picked.get("geo"),
+            }
+            self.primary_url = self.info.get("url") or picked["url"]
+
+        self.target.update(
+            {key: self.info[key] for key in ("branch", "ward", "floor", "venue_alias", "name_ja") if self.info.get(key)}
+        )
+
+    def _run_one(self, pname, link=None):
+        cat, check_fn = self.providers[pname]
         matched = None
         try:
-            if failure and pname == primary:
-                raise failure
-            if pname == lead:
-                own = pname == primary  # a plan id and cookies belong to the page the user asked about
-                matched = {**info, **target, "url": primary_url}
+            if self.failure and pname == self.primary:
+                raise self.failure
+            if pname == self.lead:
+                own = pname == self.primary  # a plan id and cookies belong to the page the user asked about
+                matched = {**self.info, **self.target, "url": self.primary_url}
                 sub = Namespace(
-                    url=primary_url,
-                    venue=_read_page(info),
+                    url=self.primary_url,
+                    venue=_read_page(self.info),
                     provider=pname,
-                    date=args.date,
-                    time=getattr(args, "time", None),
-                    people=args.people,
-                    locale=locale,
-                    plan_id=getattr(args, "plan_id", None) if own else None,
-                    cookie_file=getattr(args, "cookie_file", None) if own else None,
-                    cookie_stdin=getattr(args, "cookie_stdin", False) if own else False,
+                    date=self.args.date,
+                    time=getattr(self.args, "time", None),
+                    people=self.args.people,
+                    locale=self.locale,
+                    plan_id=getattr(self.args, "plan_id", None) if own else None,
+                    cookie_file=getattr(self.args, "cookie_file", None) if own else None,
+                    cookie_stdin=getattr(self.args, "cookie_stdin", False) if own else False,
                 )
             else:
-                known = (links or {}).get(pname)
-                matched = linked_match(target, cat, link or known, locale) if link or known else None
+                known = (self.links or {}).get(pname)
+                matched = linked_match(self.target, cat, link or known, self.locale) if link or known else None
                 if not matched and not link:
-                    matched = _find_match(target, cat, area, locale)
+                    matched = _find_match(self.target, cat, self.area, self.locale)
                 if not matched:
                     return (
                         pname,
@@ -280,10 +302,10 @@ def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_looku
                     url=matched["url"],
                     id=matched.get("id"),
                     venue=_read_page(matched),
-                    date=args.date,
-                    time=getattr(args, "time", None),
-                    people=args.people,
-                    locale=locale,
+                    date=self.args.date,
+                    time=getattr(self.args, "time", None),
+                    people=self.args.people,
+                    locale=self.locale,
                     plan_id=None,
                 )
             started = utc_now_iso()
@@ -307,85 +329,92 @@ def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_looku
                 None,
             )
 
-    ordered = [primary, *(p for p in providers if p != primary)]
-    reads = _gather(ordered, _run_one, patience, required={primary, lead})
-    reads, fallback = _retry_missing(reads, link_lookup, target, area, providers, primary_url, _run_one, patience)
-    results, records, choices = {}, {}, []
-    now = utc_now_iso()
-    # One restaurant, so any platform's number will do. Only without one is another page read.
-    phone = next((m["telephone"] for _, _, m, _ in reads if m and m.get("telephone")), target.get("telephone"))
-    for name, result, matched, checked in reads:
-        results[name] = result
-        if not matched:
-            continue
-        source = record(matched, {}, name, args)
-        if checked is None:
-            source["state"] = result["state"]
-        else:
-            source["id"] = source.get("id") or checked.get("id") or checked.get("rst_id")
-            source = booking_record(source, checked, args, now)
-            result["raw_plan_count"] = (checked.get("form") or {}).get("raw_plan_count", len(result["plans"]))
-            result["plans"] = eligible_plans(
-                result["plans"], args.date, getattr(args, "time", None), args.people
-            )
-            if "phone" in result.get("to_confirm", ()):
-                phone = phone or _ask_phone(providers[name][0], matched, locale)
-                page = checked.get("telephone_url")
-                result.update({"telephone": phone} if phone else {"telephone_url": page} if page else {})
-            observed = source["seat_observation"]
-            result["seats"] = observed
-            result["deadline_state"] = source["rules"].get("deadline_state", "unknown")
-            if "checked_at" not in observed:
-                result.update(plans=[], form_url=None, reserve_limits=[], to_confirm=[], raw_plan_count=0)
-                for key in ("calendar_mark", "calendar_mark_meaning", "open_until", "course_required"):
-                    result.pop(key, None)
-            if observed["state"] in ("not_checked", "failed", "unsupported"):
-                result.update(
-                    slots=[], slot_available=None, date_available=None, availability_status=observed["state"]
+    def gather(self):
+        self.ordered = [self.primary, *(p for p in self.providers if p != self.primary)]
+        self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead})
+        self.reads, self.fallback = _retry_missing(self.reads, self.link_lookup, self.target, self.area, self.providers, self.primary_url, self._run_one, self.patience)
+
+    def collect_records(self):
+        self.results, self.records, self.choices = {}, {}, []
+        now = utc_now_iso()
+        # One restaurant, so any platform's number will do. Only without one is another page read.
+        phone = next((m["telephone"] for _, _, m, _ in self.reads if m and m.get("telephone")), self.target.get("telephone"))
+        for name, result, matched, checked in self.reads:
+            self.results[name] = result
+            if not matched:
+                continue
+            source = record(matched, {}, name, self.args)
+            if checked is None:
+                source["state"] = result["state"]
+            else:
+                source["id"] = source.get("id") or checked.get("id") or checked.get("rst_id")
+                source = booking_record(source, checked, self.args, now)
+                result["raw_plan_count"] = (checked.get("form") or {}).get("raw_plan_count", len(result["plans"]))
+                result["plans"] = eligible_plans(
+                    result["plans"], self.args.date, getattr(self.args, "time", None), self.args.people
                 )
-            choices.append(_choice(name, result, checked, args))
-        records[name] = source
-    if lead is None:
-        lead = next(iter(records), None)
-        if lead is None:
-            raise failure
-    main = records.pop(lead)
-    data = combine(main, records.values())
-    for name in records.keys() - data["sources"].keys():
-        results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
-    # A seat for sure comes before a request, and one without a course before one that needs it.
-    choices = sorted((c for c in choices if c and results[c["provider"]]["status"] == "ok"),
-                     key=lambda c: (c["request"], c.get("course_required", False)))
-    eligible = {"exact_available"} if getattr(args, "time", None) else {"day_available", "exact_available"}
-    available = {offer["provider"] for offer in data["offers"] if offer["seats"]["state"] in eligible}
-    return {
-        **(
-            {
-                "link_fallback": {
-                    **fallback,
-                    "matched": [p for p in fallback["candidates"] if results[p]["status"] == "ok"],
+                if "phone" in result.get("to_confirm", ()):
+                    phone = phone or _ask_phone(self.providers[name][0], matched, self.locale)
+                    page = checked.get("telephone_url")
+                    result.update({"telephone": phone} if phone else {"telephone_url": page} if page else {})
+                observed = source["seat_observation"]
+                result["seats"] = observed
+                result["deadline_state"] = source["rules"].get("deadline_state", "unknown")
+                if "checked_at" not in observed:
+                    result.update(plans=[], form_url=None, reserve_limits=[], to_confirm=[], raw_plan_count=0)
+                    for key in ("calendar_mark", "calendar_mark_meaning", "open_until", "course_required"):
+                        result.pop(key, None)
+                if observed["state"] in ("not_checked", "failed", "unsupported"):
+                    result.update(
+                        slots=[], slot_available=None, date_available=None, availability_status=observed["state"]
+                    )
+                self.choices.append(_choice(name, result, checked, self.args))
+            self.records[name] = source
+
+    def rank(self):
+        if self.lead is None:
+            self.lead = next(iter(self.records), None)
+            if self.lead is None:
+                raise self.failure
+        main = self.records.pop(self.lead)
+        self.data = combine(main, self.records.values())
+        for name in self.records.keys() - self.data["sources"].keys():
+            self.results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
+        # A seat for sure comes before a request, and one without a course before one that needs it.
+        self.choices = sorted((c for c in self.choices if c and self.results[c["provider"]]["status"] == "ok"),
+                         key=lambda c: (c["request"], c.get("course_required", False)))
+        eligible = {"exact_available"} if getattr(self.args, "time", None) else {"day_available", "exact_available"}
+        self.available = {offer["provider"] for offer in self.data["offers"] if offer["seats"]["state"] in eligible}
+
+    def result(self):
+        return {
+            **(
+                {
+                    "link_fallback": {
+                        **self.fallback,
+                        "matched": [p for p in self.fallback["candidates"] if self.results[p]["status"] == "ok"],
+                    }
                 }
-            }
-            if fallback
-            else {}
-        ),
-        "identity": (
-            {
-                "confirmed": False,
-                "source": lead,
-                "note": f"The {primary} page could not be read. This place was found on {lead} by name alone. "
-                "Show the user its address and ask whether it is the right one before any booking.",
-            }
-            if failure and not getattr(args, "place", None)
-            else {"confirmed": True, "source": "earlier_read" if failure else primary}
-        ),
-        "venue": {**target, **data},
-        "date": args.date,
-        "time": getattr(args, "time", None),
-        "people": args.people,
-        "available_providers": [name for name in ordered if name in available],
-        "choices": choices,
-        "not_open_yet": {n: r.get("open_until") for n, r in results.items()
-                         if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
-        "providers": results,
-    }
+                if self.fallback
+                else {}
+            ),
+            "identity": (
+                {
+                    "confirmed": False,
+                    "source": self.lead,
+                    "note": f"The {self.primary} page could not be read. This place was found on {self.lead} by name alone. "
+                    "Show the user its address and ask whether it is the right one before any booking.",
+                }
+                if self.failure and not getattr(self.args, "place", None)
+                else {"confirmed": True, "source": "earlier_read" if self.failure else self.primary}
+            ),
+            "venue": {**self.target, **self.data},
+            "date": self.args.date,
+            "time": getattr(self.args, "time", None),
+            "people": self.args.people,
+            "available_providers": [name for name in self.ordered if name in self.available],
+            "choices": self.choices,
+            "not_open_yet": {n: r.get("open_until") for n, r in self.results.items()
+                             if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
+            "providers": self.results,
+        }

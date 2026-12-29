@@ -13,12 +13,8 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    add_lookup(sub)
-    add_recommendation(sub)
-    add_output(sub)
-    from tabetai.commands.food_arguments import add_parsers
-    add_parsers(sub)
-    add_accounts(sub)
+    for name, (configure, _) in COMMANDS.items():
+        configure(sub, name)
     args = ap.parse_args(argv)
     if args.cmd == "search":
         args.default_rating = args.min_rating is None
@@ -124,9 +120,9 @@ def _country(text):
     return text.upper()
 
 
-def add_lookup(sub):
+def _search_options(sub, command_name):
     s = sub.add_parser(
-        "search", help="search by area/keyword/genre, filter by rating, optional vacancy filter"
+        command_name, help="search by area/keyword/genre, filter by rating, optional vacancy filter"
     )
     s.add_argument("--area", help="area, e.g. Ginza, Shinjuku, Namba (aliases in several languages)")
     s.add_argument("--utc-offset", help="choose a repeated local time, e.g. --utc-offset=-08:00")
@@ -173,7 +169,9 @@ def add_lookup(sub):
         "--save-snapshot", metavar="FILE", help="save a live directory search for later local use"
     )
 
-    d = sub.add_parser("detail", help="one restaurant in detail")
+
+def _detail_options(sub, command_name):
+    d = sub.add_parser(command_name, help="one restaurant in detail")
     d.add_argument("--url", required=True, help="restaurant URL (the url from search results)")
     d.add_argument(
         "--provider",
@@ -183,7 +181,9 @@ def add_lookup(sub):
     )
     d.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
-    c = sub.add_parser("card", help="info-card material: courses/photos/reviews/menu")
+
+def _card_options(sub, command_name):
+    c = sub.add_parser(command_name, help="info-card material: courses/photos/reviews/menu")
     c.add_argument("--url", required=True)
     c.add_argument(
         "--provider",
@@ -194,7 +194,9 @@ def add_lookup(sub):
     c.add_argument("--reviews", type=int, default=3)
     c.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
-    g = sub.add_parser("gallery", help="fetch photos only for a selected restaurant")
+
+def _gallery_options(sub, command_name):
+    g = sub.add_parser(command_name, help="fetch photos only for a selected restaurant")
     g.add_argument("--url", required=True)
     g.add_argument(
         "--provider",
@@ -205,9 +207,9 @@ def add_lookup(sub):
     g.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
 
-def add_recommendation(sub):
+def _recommend_options(sub, command_name):
     rc = sub.add_parser(
-        "recommend", help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary"
+        command_name, help="fixed pipeline: search -> rank -> 5 card HTML files + compact summary"
     )
     rc.add_argument(
         "--provider",
@@ -257,6 +259,12 @@ def add_recommendation(sub):
         action="store_true",
         help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5",
     )
+    _card_options_for_recommend(rc)
+    _selection_options_for_recommend(rc)
+    _preferences_options_for_recommend(rc)
+
+
+def _card_options_for_recommend(rc):
     rc.add_argument("--photos", type=int, choices=(0, 1, 5), default=5, help="embedded photos per card")
     rc.add_argument(
         "--with-gallery",
@@ -306,6 +314,9 @@ def add_recommendation(sub):
         default=4,
         help="maximum speculative venue details while waiting for host selection",
     )
+
+
+def _selection_options_for_recommend(rc):
     selection = rc.add_mutually_exclusive_group()
     rc.add_argument(
         "--all-candidates",
@@ -363,6 +374,9 @@ def add_recommendation(sub):
         action="store_true",
         help="flexible discovery only: emit one JSON batch, wait for one ordered JSON ID array",
     )
+
+
+def _preferences_options_for_recommend(rc):
     rc.add_argument("--out-dir", default="recommend-out", help="output directory for card HTML and summary")
     rc.add_argument(
         "--prefer-view",
@@ -419,8 +433,8 @@ def add_recommendation(sub):
     )
 
 
-def add_output(sub):
-    rs = sub.add_parser("render-summaries", help="inject review-summary JSON into generated cards")
+def _render_summaries_options(sub, command_name):
+    rs = sub.add_parser(command_name, help="inject review-summary JSON into generated cards")
     rs.add_argument("--summary", required=True, help="path to recommend-summary.json")
     rs.add_argument(
         "--summaries",
@@ -437,22 +451,28 @@ def add_output(sub):
         "--translations", help="agent batch-translations JSON (optional; injected together with summaries)"
     )
 
+
+def _render_translations_options(sub, command_name):
     rt = sub.add_parser(
-        "render-translations",
+        command_name,
         help="inject the agent's one batch translation of strings-to-translate.json into cards + local overlay cache (mandatory before presenting full cards)",
     )
     rt.add_argument("--summary", required=True, help="path to recommend-summary.json")
     rt.add_argument("--translations", required=True, help="translations JSON: {source or id: translation}")
     rt.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko"])
 
+
+def _export_translations_options(sub, command_name):
     et = sub.add_parser(
-        "export-translations",
+        command_name,
         help="export local overlay additions in seed format, to contribute back to the repo seed cache",
     )
     et.add_argument("--out", help="output JSON path (default: stdout only)")
 
+
+def _compare_options(sub, command_name):
     cp = sub.add_parser(
-        "compare",
+        command_name,
         help="compare for the user: build one polished compare card from a recommend summary (five rows + best markers + pick-for-me), returns pick = highest-ranked online-bookable place",
     )
     cp.add_argument("--summary", required=True, help="path to recommend-summary.json")
@@ -475,7 +495,9 @@ def add_output(sub):
         help="card UI language; defaults to the language recorded in the summary",
     )
 
-    it = sub.add_parser("itinerary", help="plan the meals of a trip from a draft, or show the saved plan again")
+
+def _itinerary_options(sub, command_name):
+    it = sub.add_parser(command_name, help="plan the meals of a trip from a draft, or show the saved plan again")
     isub = it.add_subparsers(dest="itinerary_cmd", required=True)
     ip = isub.add_parser("plan", help="resolve shops, fill the open meals, schedule, save, and write one card per day")
     ip.add_argument("--draft", required=True, help="draft JSON written from the user's own text")
@@ -497,8 +519,10 @@ def add_output(sub):
     ish.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
                      help="share language; set from the user's chat language")
 
+
+def _favorite_options(sub, command_name):
     fv = sub.add_parser(
-        "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"
+        command_name, help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"
     )
     fv.add_argument("--file", help="favorites file path (default ~/workspace/tabetai-favorites.json)")
     fsub = fv.add_subparsers(dest="fav_cmd", required=True)
@@ -536,7 +560,9 @@ def add_output(sub):
     fe.add_argument("--out", required=True)
     fe.add_argument("--title", default="tabetai favorites")
 
-    v = sub.add_parser("vacancy", help="check seats for a restaurant on a date/time/party size")
+
+def _vacancy_options(sub, command_name):
+    v = sub.add_parser(command_name, help="check seats for a restaurant on a date/time/party size")
     v.add_argument("--name", help="restaurant name")
     v.add_argument("--url", help="restaurant URL (used to match the id)")
     v.add_argument("--id", help="restaurant id")
@@ -561,8 +587,10 @@ def add_output(sub):
         help="catalog provider (auto-detected from URL)",
     )
 
+
+def _success_card_options(sub, command_name):
     sc = sub.add_parser(
-        "success-card",
+        command_name,
         help="booking-success card from booking JSON (fixed template, see integrations/muse/DESIGN.md)",
     )
     sc.add_argument(
@@ -576,8 +604,10 @@ def add_output(sub):
         help="card UI language; set from the user's chat language",
     )
 
+
+def _picker_options(sub, command_name):
     pk = sub.add_parser(
-        "picker",
+        command_name,
         help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people} from widget state after the chat options tap)",
     )
     pk.add_argument("--out", default="picker.html", help="output HTML path")
@@ -595,8 +625,10 @@ def add_output(sub):
         help="picker UI language; set from the user's chat language",
     )
 
+
+def _waitlist_options(sub, command_name):
     wl = sub.add_parser(
-        "waitlist",
+        command_name,
         help="seat watchlist: add/list/check/remove (check is plain-HTTP availability only; on opening, book immediately under the user's upfront authorization, then notify)",
     )
     wl.add_argument("--file", help="watchlist file path (default ~/workspace/tabetai-waitlist.json)")
@@ -620,19 +652,25 @@ def add_output(sub):
     wr.add_argument("--index", type=int)
     wr.add_argument("--name")
 
+
+def _finish_options(sub, command_name):
     fi = sub.add_parser(
-        "finish", help="send one JSON reply on stdin to a --detach run and print the finished cards"
+        command_name, help="send one JSON reply on stdin to a --detach run and print the finished cards"
     )
     fi.add_argument("--brief", action="store_true", help="keep only the picked card reference and reason in stdout")
     fi.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
 
+
+def _next_options(sub, command_name):
     nx = sub.add_parser(
-        "next", help="ranks 6-10 of a --detach run: the finished cards, or the text to send with `finish`"
+        command_name, help="ranks 6-10 of a --detach run: the finished cards, or the text to send with `finish`"
     )
     nx.add_argument("--dir", type=Path, required=True, help="the --muse-assist directory")
 
+
+def _prewarm_options(sub, command_name):
     pw = sub.add_parser(
-        "prewarm",
+        command_name,
         help="cache the list pages while the user answers a question, so the next `recommend` starts sooner",
     )
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
@@ -642,8 +680,10 @@ def add_output(sub):
     pw.add_argument("--keyword", help="same value as the coming `recommend`")
     pw.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
+
+def _wait_options(sub, command_name):
     wt = sub.add_parser(
-        "wait", help="after a request limit: sleep up to 60 s until requests are allowed again"
+        command_name, help="after a request limit: sleep up to 60 s until requests are allowed again"
     )
     wt.add_argument(
         "--provider",
@@ -652,14 +692,18 @@ def add_output(sub):
         help="provider that sent the limit (default: tabelog)",
     )
 
+
+def _embed_images_options(sub, command_name):
     ei = sub.add_parser(
-        "embed-images",
+        command_name,
         help="download and inline up to five raster images per card; run after final card generation",
     )
     ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
 
+
+def _onboarding_options(sub, command_name):
     ob = sub.add_parser(
-        "onboarding",
+        command_name,
         help="first-run guide: check whether to show it (with greeting and five example labels), seen marks it done (local file only)",
     )
     ob.add_argument("--file", help="onboarding state file path (default ~/workspace/tabetai-onboarding.json)")
@@ -673,8 +717,10 @@ def add_output(sub):
     )
     obsub.add_parser("seen")
 
+
+def _bookings_options(sub, command_name):
     bk = sub.add_parser(
-        "bookings",
+        command_name,
         help="local booking records (user workspace only, never uploaded): add/list/reminders/update/remove/check; day-before reminder on by default",
     )
     bk.add_argument("--file", help="bookings file path (default ~/workspace/tabetai-bookings.json)")
@@ -721,9 +767,14 @@ def add_output(sub):
     bsub.add_parser("check", help="count records that may be one booking kept twice; writes nothing")
 
 
-def add_accounts(sub):
+def _food(sub, name):
+    from tabetai.commands.food_arguments import add_parsers
+    add_parsers(sub, name)
+
+
+def _points_options(sub, command_name):
     pt = sub.add_parser(
-        "points",
+        command_name,
         help="Tabelog V-point balance/expiry/history over plain HTTP (needs the user's own session cookie via TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored)",
     )
     pt_src = pt.add_mutually_exclusive_group()
@@ -753,8 +804,10 @@ def add_accounts(sub):
         help="parse a structured browser envelope (JSON pages: final_url/title/visible_text/links/rows) piped on stdin; validated, nothing written to disk",
     )
 
+
+def _history_options(sub, command_name):
     hs = sub.add_parser(
-        "history",
+        command_name,
         help="Tabelog visit-history taste profile over plain HTTP, consent-first (aggregate only, raw history never stored; --revoke deletes the profile)",
     )
     hs.add_argument(
@@ -773,8 +826,10 @@ def add_accounts(sub):
     from tabetai.commands.food_arguments import add_history_actions
     add_history_actions(hs)
 
+
+def _booking_check_options(sub, command_name):
     bc = sub.add_parser(
-        "booking-check",
+        command_name,
         help="plain-HTTP booking pre-check: official vacancy JSON API slots + form URL + cancellation deadline/plans/auth state (never submits; the agent submits only after the final confirmation; login and card entry stay with the user)",
     )
     bc.add_argument("--url", help="restaurant URL (id is extracted)")
@@ -818,8 +873,10 @@ def add_accounts(sub):
         help="host-mediated session handoff via stdin, in memory only, never stored",
     )
 
+
+def _official_check_options(sub, command_name):
     oc = sub.add_parser(
-        "official-check",
+        command_name,
         help="after a pick, when no platform has a seat: seats on the restaurant's own booking page, with the branch "
         "proven by phone or address and a prefilled link (reads only, never submits)",
     )
@@ -829,8 +886,10 @@ def add_accounts(sub):
     oc.add_argument("--people", type=int, default=2)
     oc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
+
+def _opentable_match_options(sub, command_name):
     om = sub.add_parser(
-        "opentable-match",
+        command_name,
         help="which record of the host's OpenTable connector is the picked restaurant. Reads "
         '{"candidates": [{provider_id: "opentable:<rid>", name, name_ja, address, phone, lat, lng, profile_url}]} on stdin',
     )
@@ -838,8 +897,10 @@ def add_accounts(sub):
     om.add_argument("--people", type=int, default=2)
     om.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
 
+
+def _opentable_offer_options(sub, command_name):
     oo = sub.add_parser(
-        "opentable-offer",
+        command_name,
         help="seat state of the connector's availability answer. Reads "
         '{provider_id, requested: {date, time, party}, times: ["YYYY-MM-DDTHH:MM"], no_availability_reasons, cancellation, '
         'checked_at}, or {"status": "not_connected|declined|rate_limited|error"}, on stdin',
@@ -848,8 +909,10 @@ def add_accounts(sub):
     oo.add_argument("--time", help="HH:MM")
     oo.add_argument("--people", type=int, default=2)
 
+
+def _session_sync_options(sub, command_name):
     ss = sub.add_parser(
-        "session-sync",
+        command_name,
         help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)",
     )
     ss.add_argument("--provider", choices=registry.names("session-sync"), default=registry.DEFAULT)
@@ -892,8 +955,10 @@ def add_accounts(sub):
         help="host can pipe tabelog.com cookies on stdin; sync via --cookie-stdin instead of the browser envelope (no host offers this today)",
     )
 
+
+def _bug_report_options(sub, command_name):
     br_rpt = sub.add_parser(
-        "bug-report",
+        command_name,
         help="build a privacy-sanitized bug report preview or submit after explicit user consent",
     )
     br_rpt.add_argument("--title", required=True, help="short bug summary")
@@ -913,8 +978,10 @@ def add_accounts(sub):
         "--consent", action="store_true", help="explicit user consent to send the sanitized report"
     )
 
+
+def _google_reviews_options(sub, command_name):
     gr = sub.add_parser(
-        "google-reviews",
+        command_name,
         help="aggregate Google Maps reviews: signed-in envelope on stdin, or signed-out newest pages / sort-language union for one chosen place",
     )
     gr.add_argument(
@@ -941,3 +1008,50 @@ def add_accounts(sub):
         default=20,
         help="target number of reviews for completeness check (default: 20, max: 30)",
     )
+
+
+# Public spelling, argument builder and method on cli._Commands, in help order.
+COMMANDS = {
+    "search": (_search_options, "_search"),
+    "detail": (_detail_options, "lookup"),
+    "card": (_card_options, "lookup"),
+    "gallery": (_gallery_options, "lookup"),
+    "recommend": (_recommend_options, "recommend"),
+    "render-summaries": (_render_summaries_options, "_update_cards"),
+    "render-translations": (_render_translations_options, "_update_cards"),
+    "export-translations": (_export_translations_options, "_export_translations"),
+    "compare": (_compare_options, "_compare"),
+    "itinerary": (_itinerary_options, "_itinerary"),
+    "favorite": (_favorite_options, "_favorite"),
+    "vacancy": (_vacancy_options, "check_availability"),
+    "success-card": (_success_card_options, "_success_card"),
+    "picker": (_picker_options, "_picker"),
+    "waitlist": (_waitlist_options, "_waitlist"),
+    "finish": (_finish_options, "_finish"),
+    "next": (_next_options, "_next"),
+    "prewarm": (_prewarm_options, "_prewarm"),
+    "wait": (_wait_options, "wait"),
+    "embed-images": (_embed_images_options, "_embed"),
+    "onboarding": (_onboarding_options, "_onboarding"),
+    "bookings": (_bookings_options, "_bookings"),
+    "food": (_food, "_food"),
+}
+
+_ACCOUNT_COMMANDS = {
+    "points": (_points_options, "_points"),
+    "history": (_history_options, "_food"),
+    "booking-check": (_booking_check_options, "_booking_check"),
+    "official-check": (_official_check_options, "_official_check"),
+    "opentable-match": (_opentable_match_options, "_opentable_match"),
+    "opentable-offer": (_opentable_offer_options, "_opentable_offer"),
+    "session-sync": (_session_sync_options, "_session_sync"),
+    "bug-report": (_bug_report_options, "_bug_report"),
+    "google-reviews": (_google_reviews_options, "_google_reviews"),
+}
+COMMANDS.update(_ACCOUNT_COMMANDS)
+
+
+def add_accounts(sub):
+    """Install only the account-related parsers for standalone account tools."""
+    for name, (configure, _) in _ACCOUNT_COMMANDS.items():
+        configure(sub, name)
