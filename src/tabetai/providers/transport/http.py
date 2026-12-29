@@ -22,9 +22,7 @@ import atexit
 import gzip
 import io
 import os
-import queue
 import re
-import ssl
 import threading
 import time
 from contextlib import nullcontext
@@ -35,9 +33,9 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
                             getproxies, proxy_bypass)
 
 from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport import connections
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir as cache_dir_default
 from tabetai.providers.transport.disk_cache import DiskCache, replace_file
-from tabetai.providers.transport.keepalive import hung_up
 from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile, Unneeded
 
@@ -108,14 +106,11 @@ class PublicHTTP:
         self._next_start = 0.0
         self._turns = Turnstile()
         self._last = set()  # addresses whose pages can wait for all others
-        self._pools = {}                       # key -> queue.Queue of conns
-        self._pools_lock = threading.Lock()
+        self._connections = connections.Pool()  # by (host, proxy)
         self._blocked = None
         self._cooldown = cooldown
         self._blocked_lock = threading.Lock()
         self._opener = None
-        self._context = None
-        self._context_lock = threading.Lock()
         # cache: key -> (expires_at_wall, text); in-flight: key -> Event+box
         self._use_cache = (os.environ.get("TABETAI_NO_CACHE") != "1"
                            if use_cache is None else use_cache)
@@ -219,33 +214,18 @@ class PublicHTTP:
             self._sleep(wait)
 
     # ---- connection pool (shared, keep-alive, per host+proxy) ----
-    def _pool(self, key):
-        with self._pools_lock:
-            return self._pools.setdefault(key, queue.Queue())
-
     def _checkout(self, key, host, via):
-        while True:
-            try:
-                conn = self._pool(key).get_nowait()
-            except queue.Empty:
-                break
-            if not hung_up(conn):
-                return conn
-            conn.close()
-        with self._context_lock:
-            if self._context is None:
-                self._context = ssl.create_default_context()
-            context = self._context
-        conn = self._factory(via.hostname if via else host,
-                             (via.port or 80) if via else 443,
-                             timeout=self._timeout, context=context)
-        if via:
-            conn.set_tunnel(host, 443)
+        conn = self._connections.take(key)
+        if conn is None:
+            conn = self._factory(via.hostname if via else host, (via.port or 80) if via else 443,
+                                 timeout=self._timeout, context=connections.context())
+            if via:
+                conn.set_tunnel(host, 443)
         return conn
 
     def _checkin(self, key, conn, reusable):
         if reusable:
-            self._pool(key).put(conn)
+            self._connections.give(key, conn)
         else:
             try:
                 conn.close()
@@ -253,31 +233,21 @@ class PublicHTTP:
                 pass
 
     def close(self):
-        with self._pools_lock:
-            pools = list(self._pools.values())
-            self._pools.clear()
-        for pool in pools:
-            while True:
-                try:
-                    pool.get_nowait().close()
-                except Exception:
-                    break
+        self._connections.close()
 
     def warm(self, host, count):
-        """Open pooled connections in the background. This sends no request."""
+        """Open pooled connections in the background. The requests that follow wait for these. This sends no request."""
+        proxy = self._proxy_for(host)
+        if proxy or host not in self._hosts:
+            return
+
         def connect():
-            try:
-                proxy = self._proxy_for(host)
-                if proxy or host not in self._hosts:
-                    return
-                conn = self._checkout((host, proxy), host, None)
-                if conn.sock is None:
-                    conn.connect()
-                self._checkin((host, proxy), conn, True)
-            except (OSError, HTTPException):
-                pass  # the real read opens its own connection and reports errors
+            conn = self._factory(host, 443, timeout=self._timeout, context=connections.context())
+            conn.connect()
+            return conn
+
         for _ in range(count):
-            threading.Thread(target=connect, daemon=True).start()
+            self._connections.open_soon((host, proxy), connect)
 
     def _can_retry(self, exc, attempt):
         return self._retry_timeouts and attempt == 0 and isinstance(exc, TimeoutError)

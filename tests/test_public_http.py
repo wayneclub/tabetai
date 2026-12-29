@@ -104,9 +104,6 @@ class TransportTest(unittest.TestCase):
     def test_warm_connection_sends_nothing_and_is_reused(self):
         client, starts, conns = self.transport([Response()])
         client.warm("tabelog.com", 1)
-        deadline = time.monotonic() + 2
-        while not any(pool.qsize() for pool in list(client._pools.values())) and time.monotonic() < deadline:
-            time.sleep(0.005)
         self.assertEqual((starts, client.stats["network"]), ([], 0))
         client.fetch(URL, {})
         self.assertEqual((starts, len(conns)), ([0], 1))

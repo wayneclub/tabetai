@@ -7,13 +7,9 @@ marks with ``read_only``, reuse a connection: a request that changes something m
 
 import atexit
 import io
-import select
 import socket
-import ssl
 import threading
 import urllib.request
-from collections import defaultdict, deque
-from concurrent.futures import Future
 from functools import lru_cache
 from http.client import HTTPSConnection
 from urllib.error import URLError
@@ -21,51 +17,22 @@ from urllib.response import addinfourl
 
 from tabetai.providers.markets import route
 from tabetai.providers.profiles import PROFILES
+from tabetai.providers.transport import connections
 from tabetai.providers.transport.cooldown import Cooldown
 
 MOST_BYTES = 32 * 1024 * 1024  # callers set their own, lower limits
-HANDSHAKE_S = 3.0  # how long a request waits for a connection that is already being opened
+HANDSHAKE_S = 3.0  # how long a background handshake may take
 
 
-@lru_cache(maxsize=1)
-def _context():
-    return ssl.create_default_context()
-
-
-def hung_up(conn):
-    """True when the server closed an idle connection. Nothing else makes one readable between requests."""
-    try:
-        return bool(conn.sock and select.select([conn.sock], [], [], 0)[0])
-    except (OSError, TypeError, ValueError):  # closed here, or a stand-in without a real socket
-        return False
-
-
-class Pool:
-    """Idle connections by host. One still being opened counts, so its request does not open another."""
+class Pool(connections.Pool):
+    """Connections by host, for requests that use no proxy."""
 
     def __init__(self, connect=HTTPSConnection):
-        self._connect, self._idle, self._lock = connect, defaultdict(deque), threading.Lock()
+        super().__init__()
+        self._connect = connect
 
     def new(self, host, timeout):
-        return self._connect(host, timeout=timeout, context=_context())
-
-    def take(self, host):
-        while True:
-            with self._lock:
-                waiting = self._idle[host].popleft() if self._idle[host] else None
-            try:
-                connection = waiting.result(HANDSHAKE_S) if waiting else None
-            except (OSError, TimeoutError):
-                return None  # the request opens its own and reports the error
-            if connection is None or not hung_up(connection):
-                return connection
-            connection.close()
-
-    def give(self, host, connection):
-        ready = Future()
-        ready.set_result(connection)
-        with self._lock:
-            self._idle[host].append(ready)
+        return self._connect(host, timeout=timeout, context=connections.context())
 
     def warm(self, host):
         """Have one connection open, starting in the background. This sends no request."""
@@ -75,27 +42,13 @@ class Pool:
             return
         if urllib.request.getproxies().get("https") and not urllib.request.proxy_bypass(host):
             return
-        ready = Future()
-        with self._lock:
-            self._idle[host].append(ready)
 
         def connect():
-            try:
-                connection = self.new(host, HANDSHAKE_S)
-                connection.connect()
-                ready.set_result(connection)
-            except Exception as error:
-                ready.set_exception(error)
+            connection = self.new(host, HANDSHAKE_S)
+            connection.connect()
+            return connection
 
-        threading.Thread(target=connect, daemon=True).start()
-
-    def close(self):
-        with self._lock:
-            idle = [ready for waiting in self._idle.values() for ready in waiting]
-            self._idle.clear()
-        for ready in idle:
-            if ready.done() and not ready.exception():
-                ready.result().close()
+        self.open_soon(host, connect)
 
 
 def read_only(request):
@@ -161,27 +114,30 @@ def _warm_dns(host):
     threading.Thread(target=resolve, daemon=True).start()
 
 
+def _may_ask(provider):
+    pause = Cooldown(provider)
+    return not pause.remaining() and not pause.refused()
+
+
+def _warm(profile, pool):
+    for host in profile.connects:
+        pool.warm(host)
+    if not profile.connects:
+        for host in sorted(profile.hosts)[:1]:
+            _warm_dns(host)
+
+
 def warm_host(provider, host, pool=_pool):
     """Open one connection in the background for a request that is sure to follow, unless the site asked us to stop."""
-    pause = Cooldown(provider)
-    if not pause.remaining() and not pause.refused():
+    if _may_ask(provider):
         pool.warm(host)
 
 
 def warm_provider(name, pool=_pool):
     """Open connections (or warm DNS) for one named provider, unless it asked us to stop."""
     profile = next((p for p in PROFILES if p.name == name), None)
-    if not profile:
-        return
-    pause = Cooldown(profile.name)
-    if pause.remaining() or pause.refused():
-        return
-    if profile.connects:
-        for host in profile.connects:
-            pool.warm(host)
-    elif profile.name != "tabelog":
-        for host in sorted(profile.hosts)[:1]:
-            _warm_dns(host)
+    if profile and _may_ask(name) and (profile.connects or name != "tabelog"):
+        _warm(profile, pool)
 
 
 def warm_sellers(primary, pool=_pool, *, market="JP"):
@@ -191,18 +147,16 @@ def warm_sellers(primary, pool=_pool, *, market="JP"):
         # Speculative warmup has no validated city or locale. Defer restricted adapters.
         if profile.requires_area or profile.discovery_cities or profile.discovery_locales:
             continue
-        if profile.name in allowed and profile.joins and profile.name != primary:
-            pause = Cooldown(profile.name)
-            if not pause.remaining() and not pause.refused():
-                if profile.connects:
-                    for host in profile.connects:
-                        pool.warm(host)
-                else:
-                    for host in sorted(profile.hosts)[:1]:
-                        _warm_dns(host)
+        if profile.name in allowed and profile.joins and profile.name != primary and _may_ask(profile.name):
+            _warm(profile, pool)
+
+
+def opener(*handlers):
+    """An opener with its own rules, such as following no redirect, over the shared connections."""
+    return urllib.request.build_opener(_Handler(_pool), *handlers)
 
 
 @lru_cache(maxsize=1)
 def install():
     """Make later `urlopen` calls reuse connections. Repeating it changes nothing."""
-    urllib.request.install_opener(urllib.request.build_opener(_Handler(_pool)))
+    urllib.request.install_opener(opener())

@@ -14,6 +14,7 @@ is that a behavior has one place, and that the next writer can find it.
 | --- | --- |
 | Send one signed-out request, report a refusal, cap the size | `providers/transport/reading.py` |
 | Host turns and pauses after a 429 | `providers/transport/paced.py`, `cooldown.py` |
+| Keep or open an HTTPS connection | `providers/transport/connections.py`, through `keepalive` or `PublicHTTP` |
 | Keep an answer on disk, or replace a file safely | `providers/transport/disk_cache.py` |
 | Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |
 | Page through a list, drop duplicates, order it, reuse a menu already read | `providers/adapters/list_workflow.py` |

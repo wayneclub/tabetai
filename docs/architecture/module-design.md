@@ -33,6 +33,9 @@ how often a user meets the gap is not measured.
 - **Workflow** is written once, in `adapters/list_workflow.py`. An adapter supplies the request and
   the row. It is composition, not a base class: Tabelog or Ikyu keep a workflow of their own.
 - **Requests** use `transport/reading.py`. Shared field readers are in `clients/listing.py`.
+- **Connections** are kept in `transport/connections.py`, for Tabelog, photos and every platform read
+  through `urlopen`. Bookings and account pages open their own: a request that changes something is
+  never sent twice.
 - **Disk cache** is `transport/disk_cache.py`: key, age, damage, and `TABETAI_NO_CACHE`. Naver's own
   copy follows in step 4. Yelp's file of business IDs never expires, so it shares only the safe write.
 
@@ -97,15 +100,15 @@ starts parallel reads. The other steps are plain functions that a test can call.
 
 ## Order
 
-Each step is its own commit. "Others' work" means files with uncommitted changes in another checkout.
+Each step is its own commit. The uncommitted work of the main folder was taken over on 2026-12-29.
 
 | Step | Work | Waits for |
 | --- | --- | --- |
 | 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | **Built** |
 | 2 | One disk cache for `http`, `browser_http` and Google counts, and one safe file write, also for Yelp | **Built** |
 | 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | **Built** |
-| 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Others' work |
-| 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Others' work |
+| 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Nothing |
+| 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Nothing |
 | 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
 | 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
 | 8 | Booking comparison, card sections, command table | Step 7 |
@@ -143,3 +146,8 @@ to a folder beside the pages, so counts kept by an older version are read from G
 between old and new code, in the same time. The longest function went from 292 lines to 119. The
 installed knowledge folder went from 2.5 MB to 1.1 MB. An installed `food resolve --allow-draft` takes
 0.5 s instead of 1.9 s. It no longer knows places, seasons and moods, which only `retrieve` used.
+
+**Connections.** Two pools and two TLS contexts became one. A connection opened early was often thrown
+away: a TLS 1.3 server sends session tickets after the handshake, which looked like a closed connection.
+Against a local TLS server with 60 ms of delay, the first page took 168 instead of 198 ms, six pages
+together 200 instead of 246 ms, and 6 handshakes instead of 11. No live site was measured.
