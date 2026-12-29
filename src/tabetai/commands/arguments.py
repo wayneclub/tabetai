@@ -484,6 +484,10 @@ def add_output(sub):
     ie.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
     ie.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
                     help="export language; set from the user's chat language")
+    ish = isub.add_parser("share", help="plain text of the saved plan, without private fields. Sends no request")
+    ish.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
+    ish.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+                     help="share language; set from the user's chat language")
 
     fv = sub.add_parser(
         "favorite", help="favorite restaurants: add/list/remove/compare/profile/nearby/share/maps/maps-save/export-kml"

@@ -10,6 +10,7 @@ open meals and makes the schedule.
 | Read the output | What the output means |
 | Swap a meal, add a shop, move a day | Change the plan |
 | Keep a copy of the saved trip | Export |
+| Send the trip to a friend | Share |
 
 ## Write the draft
 
@@ -50,6 +51,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py itinerary plan 
   rest in one spoken message, never with field names, then run it again.
 - `itinerary show --lang <chat language>` writes the cards of the saved plan again and sends no request.
 - `itinerary export --format md|kml --out <file> --lang <chat language>` writes the saved plan. It sends no request.
+- `itinerary share --lang <chat language>` returns paste-ready text and map links. It writes no file and sends no request.
 
 ## What the output means
 
@@ -83,3 +85,9 @@ The user keeps the file. Markdown lists every stop, including sights and lodging
 - Give the absolute path the command returns.
 - Seat status is from the last plan. Never call it booked.
 - Travel times, when written, are estimates.
+
+## Share
+
+Show the returned text to the user before they paste it. The title is kept as written and may hold a person's name.
+
+The text has the title, dates, meals, sights, addresses and links. It leaves out lodging, party, budget, diet, seats, bookings and conflicts.

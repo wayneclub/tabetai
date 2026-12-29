@@ -261,3 +261,34 @@ def export_itinerary(args, found):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
     return {"file": path, "format": args.format, "meals": meals, **({"missing_geo": missing} if missing is not None else {})}
+
+
+def share_itinerary(args, found):
+    """Paste-ready trip text. Only the allowlisted fields, and only sights among the stops that are not meals."""
+    lines, maps = [], []
+    if found.get("title"):
+        lines += [found["title"], ""]
+    for day in found["days"]:
+        lines.append(_day_label(args, day["date"]))
+        for stop in day["stops"]:
+            if stop["kind"] == "base" or (stop["kind"] == "anchor" and stop.get("type") != "sight"):
+                continue
+            if stop["kind"] == "meal":
+                lines.append(f"{stop['time']} {_t(args, _SLOTS[stop['slot']])} {stop['name']}")
+                if stop.get("area_genre"):
+                    lines.append(stop["area_genre"])
+                if stop.get("address"):
+                    lines.append(stop["address"])
+                if stop.get("url"):
+                    lines.append(stop["url"])
+                link = maps_link(stop)
+                lines.append(link)
+                maps.append(link)
+            else:
+                clock = f"{stop['time']} " if stop.get("time") else ""
+                lines.append(f"{clock}{stop['name']}")
+                link = maps_link(stop)
+                lines.append(link)
+                maps.append(link)
+        lines.append("")
+    return {"text": "\n".join(lines).strip() + "\n", "maps": maps}

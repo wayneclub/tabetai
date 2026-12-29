@@ -407,6 +407,9 @@ class _Planner:
                 entry["kind"] = "base"
             else:
                 entry.update(kind="anchor", **({"time": f"{stop.at // 60:02d}:{stop.at % 60:02d}"} if stop.exact else {}))
+                kind = next((anchor["type"] for anchor in day["anchors"] if anchor["name"] == stop.name), None)
+                if kind:
+                    entry["type"] = kind
             order.append(entry)
         empty = [{"id": m.id, "slot": m.slot} for m in self.meals if m.day == day["date"] and m.id not in picks and not m.wishes_only]
         return {"date": day["date"], "stops": order, "travel_minutes": spent, "empty_meals": empty}
@@ -456,9 +459,9 @@ def plan(draft, lookups, *, memory=MEMORY_FILE, today=None):
 
 
 def itinerary(args, *, lookups=None, render):
-    """`plan` saves the trip on this machine and renders it. `show` and `export` read the saved one."""
+    """`plan` saves the trip on this machine and renders it. `show`, `export` and `share` read the saved one."""
     path = os.path.expanduser(args.file or PLAN_FILE)
-    if args.itinerary_cmd in ("show", "export"):
+    if args.itinerary_cmd in ("show", "export", "share"):
         if not os.path.exists(path):
             raise ValueError("No itinerary is saved yet")
         found = load_json(path, {})
