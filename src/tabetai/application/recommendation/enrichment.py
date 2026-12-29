@@ -245,7 +245,9 @@ def enrich(run: Run, candidates: Candidates):
         not arrived yet could still hold a match, so then the search waits for the end."""
         found = list(found)
         if run.google and not chosen:
-            for r, info in found[: args.limit if combined else plan.output_count]:
+            # Muse may pick from further down the list. Start every read candidate
+            # now, so a fast choice still has time for the rating and histogram.
+            for r, info in found:
                 run.google.start(r, info)
         # Optional partner lookups start in preparation, after the final selection.
         if not run.others or chosen or getattr(run.others, "partners", None) or "late" in run.others.report().values():
@@ -519,6 +521,11 @@ def enrich(run: Run, candidates: Candidates):
             items = [_assess(row, info) for row, info in found]
             items = [item for item in items if not _shut(*item[:2])]
             start_rest(item for item in items if not item[1].get("_enrich_failed"))
+            if run.google:
+                for row, info, *_ in items:
+                    if not info.get("_enrich_failed"):
+                        run.google.start(row, info)
+                        run.google.start_union(row["url"])
             return items
 
         if getattr(args, "now", False):
@@ -527,7 +534,7 @@ def enrich(run: Run, candidates: Candidates):
                 group(x[0]), not matches_slot(x[0]),
                 at_visit(x[1].get("hours"), args.date, args.time)["status"] != "open"))
         start_rest(enriched)
-        _look_elsewhere([item[:2] for item in enriched[: args.limit]])
+        _look_elsewhere([item[:2] for item in enriched])
         if early_photos is None and prepare_photos:
             for row, info, *_ in enriched[: args.limit]:
                 prepare_photos(card_photos(info, row.get("photo_url")))

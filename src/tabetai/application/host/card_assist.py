@@ -400,7 +400,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                                       **batch, "translations": texts["translations"]})
         if google:
             # The newest reviews take about 4 s, which the host's own thinking covers.
-            for row, info, *_ in eligible[:args.limit]:
+            # Ratings and newest-review counts start for every offered place: the host may pick past the first `limit`.
+            for row, info, *_ in eligible:
                 google.start(row, info)
                 google.start_union(row["url"])
         reply = exchange.receive("reply", 262144)

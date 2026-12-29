@@ -150,15 +150,18 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
 - The signed-in browser envelope (`google-reviews --envelope-stdin`) remains available when a host
   can hand one JSON page over. Muse's built-in browser cannot keep a Google session, so recommendation
   uses the signed-out HTTP pages. Raw text and hashes are never stored; cookies and tokens are dropped.
-- The cards wait at most 2 s in all for the place match, the review lines and the review counts. The newest feed takes
-  about 4 s for any page size (measured 2026-12-28), so it starts for the leading places when the host is asked to
-  choose. For a place chosen from further down it starts with the cards, and counts that arrive while the host
-  writes about it still reach the card. Later ones leave the line out. Without `--muse-assist` nothing waits that long, so
+- Place match, histogram, review lines and newest-review counts start for every candidate the host can pick,
+  not only the leading places. The cards wait at most 4 s for the ratings. The newest feed takes about 4 s
+  for any page size (measured 2026-12-28), so it uses the host's own thinking time. Counts that arrive while
+  the host writes about a place still reach the card. Later ones leave the line out. Without `--muse-assist` nothing waits that long, so
   only counts kept from an earlier search are used.
 - The card says how many of the newest reviews give 4 stars or more. When those are late or fewer than 10, it says the
   share among all reviews from the `histogram`, which takes about 0.5 s, or only the number when Google has under 10.
 - Google's topics also hold words such as stairs or luggage, and wrong translations. They are read in Japanese, and
-  `localization/food_topics.py` keeps the food and drink it lists and names them in the user's language. A 401, 403 or 429 pauses all Google lookups.
+  `localization/food_topics.py` keeps the food and drink it lists, plus dish and ingredient labels from
+  `FOOD-TOPOLOGY.json` and dish names from the glossary, and names them in the user's language. If every topic
+  is dropped, the card names dishes the Google review lines or the platform reviews already praised.
+  A 401, 403 or 429 pauses all Google lookups.
 - These addresses are not a published API. Google may limit them, change them or object to
   automated reads. A changed answer gives no place, never a guess.
 

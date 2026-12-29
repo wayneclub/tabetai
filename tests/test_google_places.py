@@ -497,6 +497,10 @@ class Beside(unittest.TestCase):
         found = self.facts(lambda q, near: [MAIN])
         self.assertEqual((found["rating"], found["reviews"], found["highlights"][0]["excerpt"]), (4.5, 386, "おいしい"))
 
+    def test_review_lines_name_the_dishes_they_praise(self):
+        found = self.facts(lambda q, near: [MAIN], highlights=lambda feature: [{"rating": 5, "excerpt": "「おでん」が人気でした"}])
+        self.assertEqual(found["dish_mentions"][0]["name"], "おでん")
+
     def test_reviews_dict_is_merged_into_google_field(self):
         payload = {
             "histogram": {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11},

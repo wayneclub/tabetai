@@ -4,6 +4,7 @@ import json
 import re
 import urllib.parse
 
+from tabetai.localization.food_topics import food_topics
 from tabetai.localization.i18n import (
     reviews_to_show,
     food_alternative_label,
@@ -133,7 +134,7 @@ def _platform_badges(r, provider_names):
     return ('<span style="display:flex;flex-wrap:wrap;gap:6px;max-width:100%">'
             + "".join(out) + "</span>") if out else ""
 
-def _google_counts(args, google):
+def _google_counts(args, google, dishes=()):
     """How many Google reviews are good, never a mean: of the newest ones, else of all.
 
     The topics are Google's own count over all reviews, limited to food and drink."""
@@ -152,6 +153,16 @@ def _google_counts(args, google):
     else:
         return ""
     topics = " · ".join(f'{t["label"]} {t["count"]}' for t in (google.get("topics") or ())[:3])
+    if not topics:
+        # Vocabulary missed every Google topic: still name dishes the reviews praised.
+        names = []
+        for item in (*(google.get("dish_mentions") or ()), *dishes):
+            raw = str(item.get("name") if isinstance(item, dict) else item or "").strip()
+            if not raw or raw == "None":
+                continue
+            named = food_topics([{"label": raw, "count": 1}], _lang(args))
+            names.append(named[0]["label"] if named else _translate_dish(raw, _lang(args)))
+        topics = " · ".join(list(dict.fromkeys(names))[:3])
     lines = [said, *([_t(args, "google_topics", topics=topics)] if topics else [])]
     return ('<div style="margin-top:8px;color:var(--c-muted);font-size:12px;line-height:1.5">'
             + "<br>".join(map(_esc, lines)) + "</div>")
@@ -264,7 +275,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         for x in (google.get("highlights") or ())
         if x.get("excerpt")
     ]
-    counts_html = _google_counts(args, google)
+    counts_html = _google_counts(args, google, info.get("dish_signals") or info.get("recommended_dishes") or ())
     if revs or pills_html or review_summary or google_entries or counts_html:
         # No placeholder text on a card: without an agent summary the block
         # shows pills/excerpts only; with nothing at all it is omitted.

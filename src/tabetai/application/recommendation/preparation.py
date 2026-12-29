@@ -42,7 +42,7 @@ from .plan import Run
 
 PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
 REVIEWS_S = 1.5  # for the review page in the guest's language; it starts before the menus
-GOOGLE_S = 2.0  # ratings, review lines and review counts together
+GOOGLE_S = 4.0  # ratings, histogram and review lines; newest-review counts use whatever time is left
 
 
 @dataclass
@@ -259,7 +259,10 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         selected_urls = [row["url"] for row, *_ in emitted]
         settling = time.monotonic()
         run.google.settle(selected_urls, GOOGLE_S)
-        run.google.settle_union(selected_urls, GOOGLE_S - (time.monotonic() - settling))
+        # Newest-review counts take about 4 s and must not hold the rating line.
+        leftover = GOOGLE_S - (time.monotonic() - settling)
+        if leftover > 0:
+            run.google.settle_union(selected_urls, leftover)
         emitted = [
             (r, {**info, "google": found}, *rest) if (found := run.google.of(r["url"])) else (r, info, *rest)
             for r, info, *rest in emitted

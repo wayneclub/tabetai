@@ -2,8 +2,14 @@
 
 Google's topics are single words from all reviews: also "stairs", "luggage" and words it translated
 wrongly ("ホルモン" as hormones). So the Japanese label is looked up here and shown in our own words.
-A label that is not listed is left out. Collected from 127 places on 2026-12-28.
+A label that is not listed is left out, unless it is a dish or ingredient in FOOD-TOPOLOGY.json
+or a dish name in the glossary. Generic glossary words such as lunch or queue stay out.
+The word list was collected from 127 places on 2026-12-28.
 """
+import json
+from pathlib import Path
+
+from tabetai.localization.i18n import GLOSSARY
 from tabetai.localization.translate import to_simplified
 
 # Japanese spellings | Traditional Chinese | English | Korean
@@ -283,11 +289,92 @@ for _line in _WORDS.strip().splitlines():
         _NAMES.setdefault(_word.casefold(), (_spellings.split(",")[0], dict(zip(_LANGS, _shown, strict=True))))
 
 
+def _topology_path():
+    """FOOD-TOPOLOGY.json sits beside the skill files, in the repo or the installed skill."""
+    root = Path(__file__).resolve().parents[3]
+    bundled = root / "integrations/muse/FOOD-TOPOLOGY.json"
+    return bundled if bundled.is_file() else root / "FOOD-TOPOLOGY.json"
+
+
+def _topology_names():
+    """Dish and ingredient labels from the food graph, keyed by every spelling."""
+    path = _topology_path()
+    if not path.is_file():
+        return {}
+    try:
+        nodes = json.loads(path.read_text(encoding="utf-8")).get("nodes") or []
+    except (OSError, ValueError):
+        return {}
+    found = {}
+    for node in nodes:
+        if node.get("type") not in ("dish", "ingredient"):
+            continue
+        labels = node.get("label") or {}
+        japanese = str(labels.get("ja") or "").strip()
+        if not japanese:
+            continue
+        shown = {
+            "zh-TW": str(labels.get("zh-TW") or japanese),
+            "en": str(labels.get("en") or japanese),
+            "ko": str(labels.get("ko") or labels.get("en") or japanese),
+        }
+        entry = (japanese, shown)
+        for spelling in (japanese, *labels.values()):
+            word = str(spelling or "").strip()
+            if word:
+                found.setdefault(word.casefold(), entry)
+    return found
+
+
+_TOPOLOGY = _topology_names()
+# Glossary dish rows also hold taste, portion and service words. Those are not Google food topics.
+_GLOSSARY_SKIP = {
+    "〆", "あっさり", "こってり", "コスパ", "コース", "セット", "ディナー", "ドリンク", "ランチ",
+    "ボリューム満点", "ボリューム満点の", "並ぶ", "並盛り", "中盛", "中盛り", "丼", "丼ぶり", "丼物",
+    "予約", "全部のせ", "全部乗せ", "具材", "単品", "厚切り", "売り切れ", "大盛", "大盛り", "小盛",
+    "小盛り", "店内", "接客", "旨味", "旬", "替え玉", "替え玉無料", "替玉", "汁", "濃さ", "濃厚",
+    "炙り", "焼", "焼き", "現金のみ", "盛り", "盛り付け", "肉汁", "脂の量", "自家製", "自家製麺",
+    "行列", "辛", "辛い", "辛さ", "野菜", "限定", "雰囲気", "食べ放題", "食券", "飲み放題",
+    "食べ飲み放題", "たべごろ", "食べ頃", "麺", "麺の硬さ", "塩", "塩味", "かつ",
+}
+_GLOSSARY_SKIP_SHOWN = {
+    "收尾", "清爽", "濃厚油潤", "性價比", "套餐", "晚餐", "飲料", "午餐", "份量十足", "份量十足的",
+    "排隊", "普通份", "中份", "丼飯", "預約", "全部配料", "配料", "單品", "厚切", "售完", "大份",
+    "小份", "店內", "服務", "鮮味", "當季", "加麵", "免費加麵", "湯汁", "濃度", "濃郁", "炙燒",
+    "燒", "只收現金", "份量", "擺盤", "肉汁", "油脂量", "自製", "自製麵條", "限定", "氛圍",
+    "吃到飽", "餐券", "喝到飽", "吃喝到飽", "最佳品嚐", "辣", "辣度", "麵", "麵條硬度", "鹽味",
+    "豬排",
+}
+
+
+def _glossary_names():
+    """Dish spellings from the glossary, without taste, portion or service words."""
+    found = {}
+    for entry in GLOSSARY:
+        if entry.get("category") != "dish":
+            continue
+        source = str(entry.get("source") or "").strip()
+        shown_tw = str(entry.get("zh-TW") or source)
+        if not source or source in _GLOSSARY_SKIP or shown_tw in _GLOSSARY_SKIP_SHOWN:
+            continue
+        shown = {
+            "zh-TW": shown_tw,
+            "en": str(entry.get("en") or source),
+            "ko": str(entry.get("ko") or entry.get("en") or source),
+        }
+        found.setdefault(source.casefold(), (source, shown))
+    return found
+
+
+_GLOSSARY = _glossary_names()
+
+
 def food_topics(topics, lang):
     """[{label, count}] of the topics that name food or drink, in `lang`, most frequent first."""
     kept = {}
     for topic in topics or ():
-        known = _NAMES.get(str(topic.get("label") or "").strip().casefold())
+        key = str(topic.get("label") or "").strip().casefold()
+        known = _NAMES.get(key) or _TOPOLOGY.get(key) or _GLOSSARY.get(key)
         if not known:
             continue
         word, names = known

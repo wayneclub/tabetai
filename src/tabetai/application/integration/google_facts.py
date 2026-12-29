@@ -6,6 +6,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
+from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import country_from_latlng, find_place
 from tabetai.domain.google_reviews import aggregate_union
 
@@ -192,6 +193,21 @@ class GoogleFacts:
         for key in ("histogram", "topics"):
             if value := result.get(key) or stars.get(key) or union.get(key):
                 result[key] = value
+        mentions = list((union.get("aggregates") or {}).get("dish_mentions") or ())
+        texts = []
+        if isinstance(extra, dict):
+            texts.extend(str(x.get("original_text") or x.get("text") or "") for x in extra.get("items") or ())
+        elif extra:
+            texts.extend(str(x.get("excerpt") or "") for x in extra)
+        if texts:
+            mentions.extend(extract_dishes(texts) + fruit_signals(texts))
+        kept = {}
+        for item in mentions:
+            name = str(item.get("name") if isinstance(item, dict) else item or "").strip()
+            if name and name not in kept:
+                kept[name] = item if isinstance(item, dict) else {"name": name}
+        if kept:
+            result["dish_mentions"] = list(kept.values())[:10]
         return result
 
     def settle(self, urls, timeout):

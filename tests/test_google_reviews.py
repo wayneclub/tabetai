@@ -560,6 +560,13 @@ class CliAndStrings(unittest.TestCase):
         html = card("newest", {"5": 20, "4": 5, "1": 3})
         self.assertIn("最近 28 則 Google 評論中，25 則給 4 星以上", html)
         self.assertIn("調酒&lt; 86 · 水果 28", html)
+        unnamed = {"url": "https://www.google.com/maps/search/?api=1&query=x", "rating": 4.5, "reviews": 386,
+                   "histogram": {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11},
+                   "dish_mentions": [{"name": "おでん", "mentions": 2}]}
+        args = argparse.Namespace(lang="zh-TW", date=None, time=None, people=None, budget=None, meal="dinner")
+        fallback = _render_card(1, {"name": "架空亭", "url": "https://example.invalid/", "rating": 3.61, "reviews": 120},
+                                {"google": unnamed}, None, args, "", None, [])
+        self.assertIn("關東煮", fallback)
         # Too few, or picked by extreme sorts: such a count says nothing about recent visits.
         self.assertNotIn("25 則", card("extreme_sorts_language_subsets", {"5": 20, "4": 5, "1": 3}))
         self.assertNotIn("Google 評論中", card("newest", {"5": 9}))
@@ -581,6 +588,10 @@ class CliAndStrings(unittest.TestCase):
         self.assertEqual([t["label"] for t in food_topics(found, "ja")], ["キムチ", "ホルモン", "ウニ"])
         words = [word for line in _WORDS.strip().splitlines() for word in line.split("|")[0].split(",")]
         self.assertEqual(len(words), len(set(words)))
+        oden = food_topics([{"label": "おでん", "count": 6}, {"label": "階段", "count": 4}], "zh-TW")
+        self.assertEqual([(t["label"], t["count"]) for t in oden], [("關東煮", 6)])
+        tonkatsu = food_topics([{"label": "とんかつ", "count": 5}, {"label": "ランチ", "count": 9}], "zh-TW")
+        self.assertEqual([(t["label"], t["count"]) for t in tonkatsu], [("炸豬排", 5)])
 
     def test_the_distribution_arrives_without_the_newest_reviews(self):
         from tabetai.application.integration.google_facts import GoogleFacts
@@ -627,7 +638,7 @@ class CliAndStrings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stop here"):
             card_assist.combined_choice(items, 2, FoodIntent("sushi", *food_catalog()[:2], {}), Exchange(), args, "zh-TW", google=Google())
         self.assertEqual(events, [("decision", None), ("place", "a"), ("counts", "a"), ("place", "b"), ("counts", "b"),
-                                  ("reply", None)])
+                                  ("place", "c"), ("counts", "c"), ("reply", None)])
 
     def test_card_shows_google_review_read_note_only_when_deep_read_complete(self):
         import argparse
