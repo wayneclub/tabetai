@@ -8,7 +8,8 @@ import unittest
 from unittest import mock
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry, resy
+from tabetai.providers import registry
+from tabetai.providers.clients import resy
 from tabetai.providers.adapters import official_site, resy as resy_adapter
 
 SAMPLE_URL = "https://resy.com/cities/los-angeles-ca/venues/sample-bistro-la?date=2026-12-27&seats=2"

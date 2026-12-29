@@ -14,7 +14,7 @@ The user opens one in Google Maps, presses Save and picks a list. We need no sig
 
 ### Where the ids come from
 
-`providers/google_places.py` calls `/search?tbm=map` and reads each place record by position: 10 feature id,
+`providers/clients/google_places.py` calls `/search?tbm=map` and reads each place record by position: 10 feature id,
 11 name, 9 coordinates, 39 address, 178 phone, 4 rating and review count, 32 description, 78 place id.
 `/maps/preview/place` adds 31, the review lines. A place id is the feature id's two numbers in
 base64. The program computes it and drops a place whose own id differs, since the positions have then moved.

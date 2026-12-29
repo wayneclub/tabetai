@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from tabetai.domain.venue import same_listing
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import yelp as client
+from tabetai.providers.clients import yelp as client
 
 WEB_BASE = "https://www.yelp.com"
 

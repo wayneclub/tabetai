@@ -21,7 +21,7 @@ from tabetai.application.integration.google_facts import GoogleFacts
 from tabetai.application.workspace.favorites import favorite
 from tabetai.domain.google_place import find_place, place_id, shortlist_links
 from tabetai.presentation.muse.recommendation import _render_card
-from tabetai.providers import google_places
+from tabetai.providers.clients import google_places
 
 FEATURE = "0x60188bef15f63c2f:0x8256cf183245f561"
 PLACE_ID = "ChIJLzz2Fe-LGGARYfVFMhjPVoI"

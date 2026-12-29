@@ -12,7 +12,7 @@ from tabetai.providers.adapters.review_list import ReviewList
 
 from tabetai.domain.venue import linked_listing
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import resy as client
+from tabetai.providers.clients import resy as client
 
 
 def restaurant_id(value: str | None) -> str | None:

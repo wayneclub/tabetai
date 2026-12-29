@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import naver as client
+from tabetai.providers.clients import naver as client
 
 WEB_BASE = "https://m.place.naver.com"
 _TAG_RE = re.compile(r"<[^>]+>")

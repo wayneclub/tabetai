@@ -13,7 +13,7 @@ from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.review_list import ReviewList
-from tabetai.providers import tripadvisor as client
+from tabetai.providers.clients import tripadvisor as client
 
 WEB_BASE = "https://www.tripadvisor.com"
 

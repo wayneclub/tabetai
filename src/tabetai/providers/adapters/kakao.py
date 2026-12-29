@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
-from tabetai.providers import kakao as client
+from tabetai.providers.clients import kakao as client
 
 _EMBED_HOSTS = (
     "t1.kakaocdn.net",

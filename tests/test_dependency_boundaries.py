@@ -17,8 +17,8 @@ def dependencies(path):
     root = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     for node in ast.walk(root):
         if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            if node.module == "tabetai":
-                yield from (f"tabetai.{name.name}" for name in node.names)
+            if (ROOT / "src" / Path(*node.module.split("."))).is_dir():
+                yield from (f"{node.module}.{name.name}" for name in node.names)
             else:
                 yield node.module
         elif isinstance(node, ast.Import):
@@ -62,6 +62,21 @@ class ArchitectureTest(TestCase):
                     with self.subTest(file=file.relative_to(ROOT), dependency=dep):
                         if dep.startswith("tabetai."):
                             self.assertIn(dep.split(".")[1],allowed)
+
+    def test_platform_clients_stay_below_adapters_and_apart(self):
+        """A client talks to one platform. Shared words and formats get a module of their own."""
+        providers = PKG / "providers"
+        platforms = {p.stem for p in (providers / "adapters").glob("*.py")} - {"__init__"}
+        self.assertEqual(platforms & {p.stem for p in providers.glob("*.py")}, set(),
+                         "put a platform's network client in providers/clients/")
+        for file in (providers / "clients").glob("*.py"):
+            for dep in dependencies(file):
+                if not dep.startswith("tabetai.providers"):
+                    continue
+                with self.subTest(file=file.name, dependency=dep):
+                    part, _, name = dep.removeprefix("tabetai.providers.").partition(".")
+                    self.assertIn(part, {"clients", "geography", "transport"})
+                    self.assertFalse(part == "clients" and name.split(".")[0] in platforms, "one platform per client")
 
     def test_bundle_runs_outside_the_repository(self):
         with TemporaryDirectory() as tmp:

@@ -22,7 +22,7 @@ clients. The same signed-out visit can still query the site GraphQL gateway:
 `TAUnique` is an anonymous visitor id. The adapter mints one 180-character
 token per process and never stores a login session.
 
-Persisted query hashes live in `providers/tripadvisor.py` `QUERIES`. They come
+Persisted query hashes live in `providers/clients/tripadvisor.py` `QUERIES`. They come
 from the public web bundles and can rotate on a frontend deploy.
 
 ## What each query returns

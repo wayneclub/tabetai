@@ -159,7 +159,7 @@ def _run_recommend(options):
         from functools import partial
         from tabetai.application.integration.google_facts import GoogleFacts
         from tabetai.localization.food_topics import food_topics
-        from tabetai.providers import google_places
+        from tabetai.providers.clients import google_places
 
         def stars(feature):
             """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""

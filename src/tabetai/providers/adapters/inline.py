@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import inline as client
+from tabetai.providers.clients import inline as client
 from tabetai.providers.transport.cooldown import optional
 
 

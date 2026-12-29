@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.google_place import feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import google_places as client
+from tabetai.providers.clients import google_places as client
 from tabetai.providers import opentable_links
 from tabetai.providers.adapters import resy
 from tabetai.providers.geography.places import area_point

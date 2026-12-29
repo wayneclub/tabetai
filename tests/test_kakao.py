@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import kakao, registry
+from tabetai.providers import registry
+from tabetai.providers.clients import kakao
 from tabetai.providers.adapters import kakao as adapter
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "kakao"

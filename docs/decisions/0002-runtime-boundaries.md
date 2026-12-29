@@ -45,12 +45,19 @@ The local Python worker is optional and distinct from the Cloudflare Worker.
 Google Maps and OpenTable share a URL parser in `providers/opentable_links.py`.
 Keep URL parsing independent of search and network initialization.
 
+Inside `providers/` imports go one way: registry, then `adapters/`, then
+`clients/`, then `transport/` and `geography/`. A client serves one platform and
+never imports another platform's client, an adapter or the registry. Move what
+several clients share to a module named for its purpose, as
+`clients/korean_query.py` does. A caller passes in registry lookups a client
+needs. `tests/test_dependency_boundaries.py` checks this.
+
 ## Where to extend
 
 | Change | Owner | Required evidence |
 | --- | --- | --- |
 | New country or city | Market routes, geography and public area aliases | Native and alternate spellings, district isolation, unavailable provider |
-| Cross-border platform | Provider profile and per-market task routes | Test search, detail, matching and seats independently |
+| Cross-border platform | Adapter, client, provider profile and per-market task routes | Test search, detail, matching and seats independently |
 | Single restaurant | Search and verified venue identity | Branch, floor, conflicting IDs, phone and distance controls |
 | Broad recommendations | Candidate discovery, enrichment, preparation, publication | Top five, distinct labels, live coverage and per-stage latency |
 | Official branch | Pool sources.json and public-directory.mjs | Exact link from the official page, expiry and withdrawal |

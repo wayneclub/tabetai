@@ -13,7 +13,7 @@ from typing import Any
 
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import catchtable as client
+from tabetai.providers.clients import catchtable as client
 
 
 def restaurant_id(value: str | None) -> str | None:

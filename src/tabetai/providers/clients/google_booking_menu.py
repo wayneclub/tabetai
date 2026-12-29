@@ -5,7 +5,7 @@ import time
 from urllib.parse import unquote, urlencode, urlsplit
 
 from tabetai.domain.venue import names, same_place
-from tabetai.providers import google_places
+from tabetai.providers.clients import google_places
 from tabetai.providers.transport.browser_http import BrowserSession, fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown
 
@@ -155,7 +155,7 @@ def lookup(target, area):
         session.close()
 
 
-def booking_links(target, area, providers, primary, primary_url):
+def booking_links(target, area, providers, primary, primary_url, *, resolve):
     """Return at most one verified-domain candidate per seller. Never follow redirects."""
     cooldown = Cooldown("google_maps")
     if cooldown.remaining():
@@ -166,12 +166,11 @@ def booking_links(target, area, providers, primary, primary_url):
         return "blocked", {}
     if not links:
         return status, {}
-    return seller_links(links, providers, primary, primary_url)
+    return seller_links(links, providers, primary, primary_url, resolve=resolve)
 
 
-def seller_links(links, providers, primary, primary_url):
-    from tabetai.providers.registry import resolve
-
+def seller_links(links, providers, primary, primary_url, *, resolve):
+    """Keep links whose seller `resolve(url=...)` knows. The caller supplies the registry lookup."""
     primary_seen = False
     unknown = False
     candidates = {}

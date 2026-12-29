@@ -6,7 +6,8 @@ import json
 import unittest
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import google_maps, inline, registry
+from tabetai.providers import registry
+from tabetai.providers.clients import google_booking_menu, inline
 from tabetai.providers.adapters import inline as inline_adapter
 
 SAMPLE_COMPANY = "-SampleCompanyId:inline-live-2"
@@ -173,7 +174,7 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         self.assertTrue(provider.supports("search"))
         self.assertFalse(provider.supports("booking-check"))
         self.assertNotIn("inline", registry.booking_sources("tabelog"))
-        found = google_maps.extract_booking_links(f'["{SAMPLE_URL}"]')
+        found = google_booking_menu.extract_booking_links(f'["{SAMPLE_URL}"]')
         self.assertEqual(len(found), 1)
         self.assertIn("inline.app/booking/", found[0])
 

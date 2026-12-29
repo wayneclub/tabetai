@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import catchtable, registry
+from tabetai.providers import registry
+from tabetai.providers.clients import catchtable
 from tabetai.providers.adapters import catchtable as adapter
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "catchtable"

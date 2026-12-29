@@ -16,7 +16,7 @@ from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
-from tabetai.providers import google_places
+from tabetai.providers.clients import google_places
 from tabetai.providers.opentable_links import ALLOWED_WEB_HOSTS, _RID_RE, _host_for, booking_link, restaurant_id
 from tabetai.providers.geography.places import area_point, exact_point
 from tabetai.providers.geography.tabelog_areas import area_path

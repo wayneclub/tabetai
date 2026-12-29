@@ -19,7 +19,7 @@ query the site GraphQL gateway:
 | `GET /menu/{alias}` | 200 HTML with a schema.org `Menu` when Yelp publishes the full menu. 403 when that page does not exist |
 | Photo CDN `s3-media0.fl.yelpcdn.com` … `s3-media4.fl.yelpcdn.com` | 200 |
 
-Persisted query `documentId` hashes live in `providers/yelp.py` `DOCUMENTS`.
+Persisted query `documentId` hashes live in `providers/clients/yelp.py` `DOCUMENTS`.
 They come from the public web bundles and can rotate on a frontend deploy.
 
 ## What each query returns

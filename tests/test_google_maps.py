@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tabetai.application.integration.booking_compare import compare_booking
 from tabetai.domain.venue import same_place
-from tabetai.providers import google_maps as maps
+from tabetai.providers.clients import google_booking_menu as maps
 from tabetai.providers import registry
 from tabetai.providers.adapters.ikyu import parse_detail
 
@@ -29,7 +29,7 @@ class MapsLinksTest(TestCase):
         self.providers = registry.booking_sources()
 
     def links(self, *urls):
-        return maps.seller_links(urls, self.providers, "tabelog", PRIMARY)
+        return maps.seller_links(urls, self.providers, "tabelog", PRIMARY, resolve=registry.resolve)
 
     def test_seller_heading_and_phone_support_a_shorter_name(self):
         page = """<h1 itemProp="name" class="shop">架空亭</h1>
@@ -97,7 +97,7 @@ class MapsLinksTest(TestCase):
         cooldown.return_value.remaining.side_effect = [0, 120]
         for state in ("blocked", "paused"):
             self.assertEqual(
-                maps.booking_links(PLACE, "銀座", self.providers, "tabelog", PRIMARY), (state, {})
+                maps.booking_links(PLACE, "銀座", self.providers, "tabelog", PRIMARY, resolve=registry.resolve), (state, {})
             )
         cooldown.return_value.start.assert_called_once()
         lookup.assert_called_once()

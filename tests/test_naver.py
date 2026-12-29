@@ -8,7 +8,8 @@ from pathlib import Path
 
 from tabetai.localization.i18n import in_traditional_script
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import naver, registry
+from tabetai.providers import registry
+from tabetai.providers.clients import naver
 from tabetai.providers.adapters import naver as adapter
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "naver"

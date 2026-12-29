@@ -18,7 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request
 
-from tabetai.providers.naver import cuisine_query, place_query, search_text
+from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
 from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://place.map.kakao.com"

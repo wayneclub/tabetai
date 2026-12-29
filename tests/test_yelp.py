@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry, yelp
+from tabetai.providers import registry
+from tabetai.providers.clients import yelp
 from tabetai.providers.adapters import yelp as yelp_adapter
 
 SAMPLE_ENC_ID = "AbCdEfGhIjKlMnOpQrStUv"

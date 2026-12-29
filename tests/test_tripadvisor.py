@@ -8,7 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry, tripadvisor
+from tabetai.providers import registry
+from tabetai.providers.clients import tripadvisor
 from tabetai.providers.adapters import tripadvisor as adapter
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tripadvisor"

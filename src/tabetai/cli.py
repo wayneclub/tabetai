@@ -113,7 +113,7 @@ def main(argv=None):
     def _favorite(options):
         from tabetai.application.workspace import favorite
         from tabetai.presentation.muse.favorites import render_favorites
-        from tabetai.providers.google_places import search
+        from tabetai.providers.clients.google_places import search
         return favorite(options, render_favorites=render_favorites, find_google=search)
 
     def _waitlist(options):
@@ -188,9 +188,9 @@ def main(argv=None):
 
             lookup = None
             if os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":
-                from tabetai.providers.google_maps import booking_links
+                from tabetai.providers.clients.google_booking_menu import booking_links
 
-                lookup = booking_links
+                lookup = partial(booking_links, resolve=registry.resolve)
             found = compare_booking(options, providers=registry.booking_sources(primary), primary=primary,
                                     link_lookup=lookup, links=links)
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
@@ -231,7 +231,7 @@ def main(argv=None):
         if options.newest or options.union:
             if not options.feature:
                 raise ValueError("google-reviews --union/--newest needs --feature")
-            from tabetai.providers.google_places import reviews_chosen, reviews_union
+            from tabetai.providers.clients.google_places import reviews_chosen, reviews_union
             found = (reviews_chosen(options.feature, lang=options.lang, country=options.country)
                      if options.newest else
                      reviews_union(options.feature, lang=options.lang, country=options.country))

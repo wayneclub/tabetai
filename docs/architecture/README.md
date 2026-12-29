@@ -48,7 +48,10 @@ lives in `commands/recommendation.py`. Keep search independent of the number of 
 | `application/host/` | Host exchange, card assistance, media and updates |
 | `application/workspace/` | Selection, favorites, waitlist and bookings. Muse owns calendar actions. |
 | `application/itinerary.py` | A trip draft to a plan. Lookups are injected by `commands/itinerary.py`. The draft rules and the scheduler are pure functions in `domain/itinerary_draft.py` and `domain/itinerary.py`. |
-| `providers/` | Profiles and registry select adapters. Transport, accounts and geography own shared HTTP, sessions and area resolution respectively. |
+| `providers/` | Profiles and registry select adapters, markets routes by destination, and the pool readers use the shared directory. |
+| `providers/adapters/` | One module per platform: the catalog the registry loads. It turns platform answers into the shared row contract. |
+| `providers/clients/` | One module per platform for requests, URL checks and response parsing, when an adapter needs that apart. `korean_query.py` holds the search words Korean platforms share. |
+| `providers/transport/`, `providers/accounts/`, `providers/geography/` | Shared HTTP and pauses, signed-in sessions, and area resolution |
 | `domain/signals/` | Diet, preferences, text, offers and policies. Ranking consumes these signals. |
 | `knowledge/`, `storage/` | Curated inputs and persistence. Workspace writes use `storage/workspace.py`. Hold `locked(path)` from read to save. |
 | `localization/`, `presentation/muse/` | Language resources, translation access and linting, then host-specific HTML and images |

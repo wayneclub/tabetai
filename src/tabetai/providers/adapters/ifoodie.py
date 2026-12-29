@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.review_list import ReviewList
-from tabetai.providers import ifoodie as client
+from tabetai.providers.clients import ifoodie as client
 
 WEB_BASE = "https://ifoodie.tw"
 

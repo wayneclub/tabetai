@@ -125,7 +125,7 @@ uses its district search. A district-only listing reads one page.
 
 ## Google Maps ratings
 
-`providers/google_places.py` reads the public answers behind the Maps page over plain HTTP, without a
+`providers/clients/google_places.py` reads the public answers behind the Maps page over plain HTTP, without a
 browser, key or sign-in. `application/integration/google_facts.py` starts a lookup once a leading
 place's page is read, and `domain/google_place.py` accepts only a proven match. An unsure or late one leaves its line out.
 
@@ -133,7 +133,7 @@ place's page is read, and `domain/google_place.py` accepts only a proven match. 
   `histogram`, `topics`, and `items` (plus `highlights` for legacy callers).
 - It is shown under its own name and scale. It never enters the ranking, the platform rating or the review sample.
 - The legacy `/maps/rpc/listugcposts` endpoint answers signed-out clients with HTTP 403. For unauthenticated
-  candidate signals, `providers/google_places.py` reads `/maps/_/MapsWizUi/data/batchexecute?rpcids=qv9Egd`
+  candidate signals, `providers/clients/google_places.py` reads `/maps/_/MapsWizUi/data/batchexecute?rpcids=qv9Egd`
   (single-call, no cookies, no `sig`, no pagination loop) and `/maps/preview/place` with an expanded `pb`
   (rating `histogram` and `topics`). Reviewers' names, avatars, profile links and account IDs are never kept.
 - Signed-out `qv9Egd` caps at 5 reviews with no page token. Candidate ranking stays on that one call.
@@ -181,7 +181,7 @@ never start this browser lookup. A successful primary check and a clean `not_fou
 every secondary seller are required. Any direct match, provider error or
 refusal skips the extra lookup.
 
-1. `providers/google_maps.py` opens a temporary signed-out Chrome session
+1. `providers/clients/google_booking_menu.py` opens a temporary signed-out Chrome session
    with the original name and district (address if no district). The query
    contains no party, date, booking record, cookie or account information.
    Verify the place using the shared name, phone, address and position rules
