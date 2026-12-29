@@ -155,7 +155,7 @@ def _rank(url: str) -> int:
     """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
     path = urllib.parse.urlsplit(url).path
     if "GetLocalBoqProxy" in path:
-        return 1  # Google's newest reviews take several pages each, and every rating comes before them
+        return 1  # Google takes 4 s for its newest reviews, and every rating comes before them
     return 2 if re.search(r"/bgn\d+/$", path) else 1 if "/report/" in path else 0
 
 

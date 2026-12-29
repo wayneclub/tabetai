@@ -10,6 +10,8 @@ from tabetai.domain.google_place import country_from_latlng, find_place
 from tabetai.domain.google_reviews import aggregate_union
 
 SHOWN = ("place_id", "url", "rating", "reviews", "about")
+NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
+KEPT_S = 0.2  # enough to read counts kept on disk
 UNION_CACHE_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
 
 
@@ -72,7 +74,7 @@ class GoogleFacts:
         # The newest reviews take 4 s each, so they never hold up the ratings.
         self._slow = ThreadPoolExecutor(max_workers=5, thread_name_prefix="google-newest")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
-        self._countries, self._stars = {}, {}
+        self._countries, self._stars, self._asked = {}, {}, {}
 
     def start(self, row, info):
         if row["url"] in self._places or info.get("_enrich_failed"):
@@ -99,8 +101,11 @@ class GoogleFacts:
         self._lines[url] = self._submit(reader, feature)
         return {key: found[0][key] for key in SHOWN if found[0].get(key) is not None}
 
-    def start_union(self, url):
-        """Run signed-out review union for one already-selected place (counts only)."""
+    def start_union(self, url, *, read=True):
+        """Run signed-out review union for one already-selected place (counts only).
+
+        Without `read` only counts kept from an earlier search are used: a request that cannot arrive before the
+        cards would still hold the command open until it ends."""
         if not self._union_reader or url in self._unions or not self._places.get(url):
             return
         # The feature id is known only after the place match. Do not occupy a
@@ -115,6 +120,9 @@ class GoogleFacts:
                 feature = self._features.get(url)
                 if not feature:
                     ready.set_result(None)
+                    return
+                if not read:
+                    ready.set_result(_union_cache_get(feature))
                     return
                 inner = self._submit(self._read_union, feature, self._countries.get(url), self._stars.get(url), pool=self._slow)
                 if inner is None:
@@ -137,6 +145,7 @@ class GoogleFacts:
         cached = _union_cache_get(feature)
         if cached is not None:
             return cached
+        self._asked[feature] = time.monotonic()
         found = self._union_reader(feature, country=country)
         if not isinstance(found, dict):
             return None
@@ -157,8 +166,12 @@ class GoogleFacts:
         return result
 
     def settle_union(self, urls, timeout):
-        """Wait up to `timeout` s for the unions that have started."""
-        wait([job for url in urls if (job := self._unions.get(url))], timeout=max(0, timeout))
+        """Wait up to `timeout` s for the unions that have started and can still arrive by then."""
+        end = time.monotonic() + max(0, timeout)
+        jobs = {url: job for url in urls if (job := self._unions.get(url))}
+        wait(jobs.values(), timeout=min(KEPT_S, max(0, timeout)))
+        wait([job for url, job in jobs.items() if self._asked.get(self._features.get(url), end) + NEWEST_S <= end],
+             timeout=max(0, end - time.monotonic()))
 
     @staticmethod
     def _done(job):

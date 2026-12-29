@@ -144,7 +144,8 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if run.google:
         for r, info, *_ in emitted:
             run.google.start(r, info)
-            run.google.start_union(r["url"])  # may arrive while the host writes about a place chosen from further down
+            # May arrive while the host writes about a place chosen from further down. Without a host nothing waits so long.
+            run.google.start_union(r["url"], read=bool(assist))
     guest_reviews = {}
     for r, info, *_ in emitted:
         source = catalog.of(r.get("provider") or "tabelog") if isinstance(catalog, Routed) else catalog

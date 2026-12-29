@@ -340,6 +340,47 @@ class UnionAggregation(unittest.TestCase):
         finally:
             facts.stop()
 
+    def test_the_cards_never_wait_for_reviews_that_cannot_arrive(self):
+        import threading
+        import time
+        from unittest import mock
+        from tabetai.application.integration import google_facts
+        place = {"name": "架空バー", "address": "架空市1-2-3", "telephone": "03-0000-0000", "lat": 35.67, "lng": 139.76,
+                 "feature": "0x1:0x2", "place_id": "p1", "url": "https://www.google.com/maps", "rating": 4.4, "reviews": 100}
+        row, info = {"name": "架空バー", "url": "https://example.invalid/bar"}, {
+            "address": "架空市1-2-3", "telephone": "03-0000-0000", "geo": {"lat": 35.67, "lng": 139.76}}
+        answer, asked = threading.Event(), []
+
+        def reader(feature, country=None):
+            asked.append(feature)
+            answer.wait(5)
+            return {"items": [], "union": {"unique": 0}}
+
+        def facts():
+            made = google_facts.GoogleFacts(lambda *_a: [place], lambda f: [], union=reader)
+            self.addCleanup(made.stop)
+            made.start(row, info)
+            made.settle([row["url"]], 2)
+            return made
+        with mock.patch.dict("os.environ", {"TABETAI_NO_CACHE": "1"}):
+            late = facts()
+            late.start_union(row["url"])
+            begun = time.monotonic()
+            late.settle_union([row["url"]], 2)
+            self.assertLess(time.monotonic() - begun, 1)
+            # One that was asked for early enough is waited for.
+            late._asked["0x1:0x2"] = time.monotonic() - google_facts.NEWEST_S
+            threading.Timer(0.4, answer.set).start()
+            late.settle_union([row["url"]], 3)
+            self.assertIn("review_union", late.of(row["url"]))
+            self.assertEqual(1, len(asked))
+            kept = facts()
+            with mock.patch.object(google_facts, "_union_cache_get", return_value={"union": {"unique": 9}}):
+                kept.start_union(row["url"], read=False)
+                kept.settle_union([row["url"]], 2)
+            self.assertEqual(9, kept.of(row["url"])["review_union"]["union"]["unique"])
+            self.assertEqual(1, len(asked))  # nothing was sent
+
     def test_counts_are_kept_only_when_whole(self):
         import tempfile
         from unittest import mock
@@ -569,7 +610,7 @@ class CliAndStrings(unittest.TestCase):
             def start(self, row, info):
                 events.append(("place", row["url"]))
 
-            def start_union(self, url):
+            def start_union(self, url, read=True):
                 events.append(("counts", url))
 
         class Exchange:

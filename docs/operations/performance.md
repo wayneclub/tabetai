@@ -876,5 +876,16 @@ old run (9.7 s) weighs on the mean.
 | Mean time (7 pairs) | 7.5 s | 6.6 s |
 | Places with Google's star distribution (last 4 pairs) | 8 of 20 | 13 of 20 |
 
-Google's newest reviews now wait behind the ratings. They take several pages a place, and in 18 traced runs none
-arrived within the 2 s that the cards wait for Google, while they held up the ratings.
+Google's newest reviews now wait behind the ratings. Google takes about 4.1 s for them, for 5
+reviews as for 30, and in 18 traced runs none arrived within the 2 s that the cards wait for Google.
+
+### The end of a recommendation
+
+A command that had printed its cards stayed open until those reviews arrived, and a host that waits for the command
+waited too. Without `--muse-assist` they are no longer requested: only counts kept from an earlier search are shown.
+With it they are read as before, and the cards wait only for those that can still arrive.
+
+| Five areas, one pair each, no disk cache | Before | After |
+| --- | ---: | ---: |
+| Last output | 7.1 s | 6.9 s |
+| Command ends | 12.3 s | 7.4 s |
