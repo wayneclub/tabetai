@@ -12,7 +12,9 @@ places require clarification before provider calls. A user's language, location 
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
-| GB, AU, FR, HK, SG, TH | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| GB, AU, FR, SG | Maps plus Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| TH | Wongnai, with Tripadvisor beside it | None | The restaurant’s own page or phone |
+| HK | OpenRice, with Tripadvisor beside it | None | The restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
 | Any other | Google Maps | None | The restaurant's own page or phone |
 
@@ -56,6 +58,9 @@ position, phone or street agree.
 Google Maps can still be named in Korea with `--provider google_maps`. Kakao Map and Catchtable can be named
 with `--provider kakao` and `--provider catchtable`. Naver's rating is judged by its own scale, never by Tabelog's or Google's.
 Kakao Map and Catchtable ratings are judged the same way, each on its own scale.
+Wongnai is the default in Thailand. OpenRice is the default in Hong Kong. Tripadvisor joins discovery in both.
+`Sukhumvit` and `Pattaya` count as Thailand. `Causeway Bay`, `中環` and `銅鑼灣` count as Hong Kong.
+Google Maps can still be named there with `--provider google_maps`. Wongnai and OpenRice ratings are judged on their own scales.
 `西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 

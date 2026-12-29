@@ -32,6 +32,8 @@
 - [Naver Place integration](integrations/naver.md): signed-out GraphQL search, ratings, reviews, locales and photos.
 - [Kakao Map integration](integrations/kakao.md): signed-out Daum search and place API, ratings, reviews, menus and photos.
 - [Catchtable integration](integrations/catchtable.md): signed-out keyword search, ratings, reviews, menus, photos and seats.
+- [Wongnai integration](integrations/wongnai.md): signed-out HTML search, ratings, reviews, menus and photos.
+- [OpenRice integration](integrations/openrice.md): signed-out JSON search, ratings, reviews, menus and photos.
 - [Official-site booking](integrations/official-site-booking.md): seats on the restaurant's own booking page when the platforms are full.
 - [Google Maps favorites](integrations/google-maps-favorites.md): batch save into a named list from the signed-in tab, and what is verified.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.

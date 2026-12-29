@@ -23,7 +23,11 @@ _WORLD = {
 }
 _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
-       for market in ("GB", "AU", "FR", "HK", "SG", "TH")},
+       for market in ("GB", "AU", "FR", "SG")},
+    # Wongnai is the restaurant catalog people in Thailand actually open.
+    "TH": {**_WORLD, "discover": Route(("wongnai", "tripadvisor")), "name": Route(("wongnai",))},
+    # OpenRice is the restaurant catalog people in Hong Kong actually open.
+    "HK": {**_WORLD, "discover": Route(("openrice", "tripadvisor")), "name": Route(("openrice",))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),

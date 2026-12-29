@@ -18,9 +18,13 @@ class Markets(TestCase):
         self.assertEqual(route("TW", "discover").direct, ("google_maps", "inline", "ifoodie", "tripadvisor"))
         self.assertEqual(set(registry.beside("google_maps", market="TW")[0]), {"inline", "ifoodie", "tripadvisor"})
         self.assertEqual(route("BR", "discover").direct, ("google_maps",))
-        for market in ("GB", "AU", "FR", "HK", "SG", "TH"):
+        for market in ("GB", "AU", "FR", "SG"):
             self.assertEqual(route(market, "discover").direct, ("google_maps", "tripadvisor"))
         self.assertEqual(route("KR", "discover").direct, ("naver", "kakao", "tripadvisor"))
+        self.assertEqual(route("TH", "discover").direct, ("wongnai", "tripadvisor"))
+        self.assertEqual(route("HK", "discover").direct, ("openrice", "tripadvisor"))
+        self.assertEqual(route("TH", "name").direct, ("wongnai",))
+        self.assertEqual(route("HK", "name").direct, ("openrice",))
         for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
@@ -55,3 +59,7 @@ class Markets(TestCase):
         self.assertNotIn("opentable", registry.beside("tabelog", market="JP", task="name")[0])
         self.assertEqual(set(registry.beside("naver", market="KR")[0]), {"kakao", "tripadvisor"})
         self.assertEqual(set(registry.beside("naver", market="KR", task="name")[0]), {"kakao"})
+        self.assertEqual(set(registry.beside("wongnai", market="TH")[0]), {"tripadvisor"})
+        self.assertEqual(set(registry.beside("openrice", market="HK")[0]), {"tripadvisor"})
+        self.assertEqual(registry.beside("wongnai", market="TH", task="name")[0], {})
+        self.assertEqual(registry.beside("openrice", market="HK", task="name")[0], {})

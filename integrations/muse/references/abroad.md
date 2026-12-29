@@ -9,6 +9,8 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | United States | Google Maps, OpenTable, Yelp, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy |
 | Taiwan | Google Maps, inline, iFoodie and Tripadvisor where supported | On the card, from inline |
 | Korea | Naver Place, Kakao Map and Tripadvisor where supported | On the card, from Catchtable |
+| Thailand | Wongnai and Tripadvisor where supported | The restaurant's own page or phone |
+| Hong Kong | OpenRice and Tripadvisor where supported | The restaurant's own page or phone |
 | Any other | Google Maps and, where supported, Tripadvisor | The restaurant's own page or phone |
 
 - Name the source shown for each rating, and never compare it with a Tabelog number.
@@ -30,3 +32,5 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `search --provider ifoodie --area <area> --keyword <words>` lists iFoodie ratings and reviews in Taiwan. Use it only when the user names iFoodie.
 - In Korea, search and recommend without `--provider`. Kakao Map is already asked. Use `--provider kakao` or `--provider catchtable` only when the user names that platform. Use `--provider google_maps` only when the user names Google.
 - In Korea a card gets the Catchtable link, price band, photos, rating and seats when the place books there. Never guess them.
+- In Thailand, search and recommend without `--provider`. Wongnai is already asked. Use `--provider wongnai` only when the user names Wongnai. Use `--provider google_maps` only when the user names Google.
+- In Hong Kong, search and recommend without `--provider`. OpenRice is already asked. Use `--provider openrice` only when the user names OpenRice. Use `--provider google_maps` only when the user names Google.

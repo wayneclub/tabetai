@@ -16,10 +16,15 @@ _CITIES = {
         |台南|臺南|台南市|臺南市|桃園|桃園市|基隆|基隆市|西門町|新竹|嘉義|花蓮|宜蘭|墾丁|九份|타이베이""",
     "KR": """seoul|busan|incheon|jeju|seongsu|hongdae|itaewon|myeongdong|首爾|首尔|釜山|濟州|济州|聖水|聖水洞|弘大|梨泰院|明洞
         |ソウル|プサン|チェジュ|서울|부산|인천|제주|명동|홍대|성수|성수동|이태원""",
-    "HK": "hong kong|kowloon|香港|九龍塘|尖沙咀|홍콩",
+    "HK": """hong kong|kowloon|hongkong|香港|九龍|九龙|九龍塘|尖沙咀|尖沙嘴|銅鑼灣|铜锣湾|中環|中环|旺角|灣仔|湾仔
+        |上環|上环|金鐘|金钟|causeway bay|mong kok|mongkok|wan chai|wanchai|sheung wan|admiralty|north point
+        |quarry bay|sha tin|tsuen wan|tsuenwan|tuen mun|yuen long|kwun tong|hung hom|yau ma tei|sham shui po
+        |sai kung|kennedy town|sai ying pun|tin hau|happy valley|홍콩""",
     "CN": "shanghai|beijing|shenzhen|guangzhou|chengdu|上海|北京|深圳|廣州|广州|成都|상하이|베이징",
     "SG": "singapore|新加坡|シンガポール|싱가포르",
-    "TH": "bangkok|phuket|chiang mai|曼谷|清邁|清迈|バンコク|プーケット|チェンマイ|방콕",
+    "TH": """bangkok|phuket|chiang mai|chiangmai|chiang rai|pattaya|hua hin|krabi|koh samui|hat yai|ayutthaya
+        |sukhumvit|thonglor|thong lor|silom|ekkamai|asok|asoke|曼谷|清邁|清迈|清萊|芭達雅|芭堤雅|華欣|甲米|蘇梅
+        |バンコク|プーケット|チェンマイ|방콕""",
     "GB": "london|edinburgh|倫敦|伦敦|ロンドン|런던",
     "FR": "paris|巴黎|パリ|파리",
     "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",

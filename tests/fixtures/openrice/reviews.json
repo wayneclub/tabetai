@@ -1,0 +1,51 @@
+{
+  "count": 1,
+  "results": [
+    {
+      "reviewId": 900001,
+      "poiId": 100001,
+      "scoreOverall": 46,
+      "rating": 1,
+      "title": "",
+      "body": "The salmon was fresh and the rice was warm. [IMG:1]",
+      "submitTime": "2026-12-01T12:00:00+08:00",
+      "language": "en",
+      "user": {"username": "Sample Guest"},
+      "photos": [
+        {
+          "url": "https://static8.orstatic.com/userphoto3/photo/review.jpg",
+          "urls": {"standard": "https://static8.orstatic.com/userphoto3/photo/review.jpg"}
+        }
+      ],
+      "reviewRecommendDishes": [{"name": "Salmon Set", "price": 320}],
+      "poi": {
+        "poiId": 100001,
+        "name": "Sample Sushi",
+        "nameUI": "Sample Sushi",
+        "address": "1 Sample Street",
+        "district": {"districtId": 1019, "name": "Causeway Bay"},
+        "scoreOverall": 4.6,
+        "reviewCount": 88,
+        "priceUI": "$201-400",
+        "mapLatitude": 22.28,
+        "mapLongitude": 114.18,
+        "phones": ["2000 0000"],
+        "categories": [{"name": "Japanese"}, {"name": "Sushi/Sashimi"}],
+        "doorPhoto": {
+          "url": "https://static6.orstatic.com/userphoto2/photo/sample.jpg",
+          "urls": {"standard": "https://static6.orstatic.com/userphoto2/photo/sample.jpg"}
+        },
+        "photos": [
+          {
+            "url": "https://static7.orstatic.com/userphoto3/photo/sample-2.jpg",
+            "urls": {"standard": "https://static7.orstatic.com/userphoto3/photo/sample-2.jpg"}
+          }
+        ],
+        "poiHours": [
+          {"dayOfWeek": 2, "period1Start": "12:00:00", "period1End": "15:00:00", "period2Start": "18:00:00", "period2End": "22:00:00", "isClose": false}
+        ],
+        "popularDishes": [{"name": "Salmon Set", "price": 320}]
+      }
+    }
+  ]
+}

@@ -319,6 +319,34 @@ PROFILES = (
         rating_scale=(4.2, 4.9),
         connects=("api.catchtable.net", "www.catchtable.net"),
     ),
+    Profile(
+        "wongnai",
+        "Wongnai",
+        frozenset({"www.wongnai.com", "wongnai.com"}),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="Wongnai",
+        images=("img.wongnai.com", "img1.wongnai.com"),
+        joins=False,
+        compares=False,
+        markets=("TH",),
+        # Bangkok popular sample on 2026-12-28: 3.56-5.0, median 4.25.
+        rating_scale=(3.8, 4.8),
+        connects=("www.wongnai.com",),
+    ),
+    Profile(
+        "openrice",
+        "OpenRice",
+        frozenset({"www.openrice.com", "openrice.com"}),
+        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        card_label="OpenRice",
+        images=tuple(f"static{n}.orstatic.com" for n in range(1, 9)),
+        joins=False,
+        compares=False,
+        markets=("HK",),
+        # Hong Kong sushi sample on 2026-12-28: 3.95-4.78, median 4.55.
+        rating_scale=(4.1, 4.8),
+        connects=("www.openrice.com",),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

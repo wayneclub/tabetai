@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import catchtable, google_maps, hotpepper, ifoodie, ikyu, inline, kakao, naver, opentable, resy, tablecheck, tabelog, tripadvisor, yelp
+from tabetai.providers.adapters import catchtable, google_maps, hotpepper, ifoodie, ikyu, inline, kakao, naver, openrice, opentable, resy, tablecheck, tabelog, tripadvisor, wongnai, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -84,6 +84,24 @@ def samples():
         "previewImage": "https://ugc-images.catchtable.co.kr/shop/manager/images/sample.jpg",
         "review": {"totalCount": 88, "totalScoreAvg": 4.6},
     })]
+    yield "wongnai", [wongnai._normalize_row({
+        "publicId": "100001Aa", "name": "Sample Sushi", "displayName": "Sample Sushi",
+        "lat": 13.73, "lng": 100.56, "rating": 4.4,
+        "priceRange": {"name": "THB 301-500"},
+        "categories": [{"internationalName": "Sushi"}],
+        "defaultPhoto": {"contentUrl": "https://img.wongnai.com/p/sample.jpg"},
+        "statistic": {"rating": 4.4, "numberOfReviews": 88},
+        "contact": {"address": {"street": "1 Sample Soi", "city": {"name": "Bangkok"}},
+                    "phoneno": "02-000-0000"},
+    })]
+    yield "openrice", [openrice._normalize_row({
+        "poiId": 100001, "name": "Sample Sushi", "nameUI": "Sample Sushi",
+        "urlUI": "/en/hongkong/r-sample-sushi-r100001",
+        "address": "1 Sample Street", "scoreOverall": 4.6, "reviewCount": 88,
+        "priceUI": "$201-400", "mapLatitude": 22.28, "mapLongitude": 114.18,
+        "phones": ["2000 0000"], "categories": [{"name": "Sushi"}],
+        "doorPhoto": {"url": "https://static6.orstatic.com/userphoto2/photo/sample.jpg"},
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -113,7 +131,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

@@ -1,0 +1,36 @@
+{
+  "paginationResult": {
+    "count": 1,
+    "results": [
+      {
+        "poiId": 100001,
+        "name": "Sample Sushi",
+        "nameUI": "Sample Sushi",
+        "urlUI": "/en/hongkong/r-sample-sushi-r100001",
+        "address": "1 Sample Street",
+        "addressUI": "1 Sample Street",
+        "district": {"districtId": 1019, "name": "Causeway Bay"},
+        "scoreOverall": 4.6,
+        "reviewCount": 88,
+        "priceUI": "$201-400",
+        "mapLatitude": 22.28,
+        "mapLongitude": 114.18,
+        "phones": ["2000 0000"],
+        "categories": [{"name": "Japanese"}, {"name": "Sushi/Sashimi"}],
+        "doorPhoto": {
+          "url": "https://static6.orstatic.com/userphoto2/photo/sample.jpg",
+          "urls": {"standard": "https://static6.orstatic.com/userphoto2/photo/sample.jpg"}
+        },
+        "photos": [
+          {
+            "url": "https://static7.orstatic.com/userphoto3/photo/sample-2.jpg",
+            "urls": {"standard": "https://static7.orstatic.com/userphoto3/photo/sample-2.jpg"}
+          }
+        ],
+        "poiHours": [
+          {"dayOfWeek": 2, "period1Start": "12:00:00", "period1End": "15:00:00", "period2Start": "18:00:00", "period2End": "22:00:00", "isClose": false}
+        ]
+      }
+    ]
+  }
+}
