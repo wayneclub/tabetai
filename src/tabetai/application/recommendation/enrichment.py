@@ -102,6 +102,7 @@ def enrich(run: Run, candidates: Candidates):
 
     reader = candidates.reader
     reader.on_photos = early_photos
+    reader.leading = leading
     reader.photos_for = lambda row: not combined or row["url"] in leading
     causes, menus_can_wait, _enrich = reader.causes, reader.menus_can_wait, reader.read
 
@@ -250,7 +251,7 @@ def enrich(run: Run, candidates: Candidates):
             # now, so a fast choice still has time for the rating and histogram.
             for r, info in found:
                 run.google.start(r, info)
-        # Optional partner lookups start in preparation, after the final selection.
+        # Other partner lookups start with the pages (Korea) or in preparation, after the final selection.
         if not run.others or chosen or getattr(run.others, "partners", None) or "late" in run.others.report().values():
             return
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: plan.output_count]:

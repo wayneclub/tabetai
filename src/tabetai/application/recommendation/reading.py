@@ -13,6 +13,7 @@ from tabetai.localization.i18n import _lang, in_traditional_script
 
 REVIEWS_S = 1.0  # for the newest list page of every place together, once the restaurant pages have arrived
 OLDER_S = 0.5  # for the older pages, which only sharpen the sample
+EARLY_PARTNERS = {"catchtable"}  # the only partner of its country. Its spaced calls take seconds for five places
 EXTRA_S = 0.15  # for other platforms and lists behind a page that already holds the newest reviews
 
 
@@ -39,6 +40,7 @@ class Reader:
         self.links = {}  # url -> the search for its other booking pages, started with its page
         self.on_photos = run.prepare_photos
         self.photos_for = lambda row: True
+        self.leading = frozenset()  # urls that are nearly always chosen
         # Menus on a page already in the user's language need no host translation,
         # so they load while the host decides. Dietary needs and all-you-can-eat are proven by them.
         self._meal = requested_meal
@@ -298,8 +300,14 @@ class Reader:
         run, url = self._run, row["url"]
         if getattr(run, "google", None) and url not in self._dropped and self.photos_for(row):
             run.google.start(row, info)
+        partners = getattr(getattr(run, "others", None), "partners", None)
+        if (partners and set(partners) <= EARLY_PARTNERS and url in self.leading
+                and url not in self._dropped and url not in self.links
+                and "late" not in run.others.report().values()):
+            self.links[url] = run.seat_pool.submit(run.others.matches, row, info, run.args.locale)
+            return
         if (not getattr(run.args, "muse_assist", None) or not getattr(run, "others", None) or url in self._dropped
-                or getattr(run.others, "partners", None)
+                or partners
                 or url in self.links or not self.photos_for(row) or "late" in run.others.report().values()):
             return
         self.links[url] = found = run.background.submit(run.others.matches, row, info, run.args.locale)

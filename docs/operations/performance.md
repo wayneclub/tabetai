@@ -892,3 +892,22 @@ With it they are read as before, and the cards wait only for those that can stil
 
 Two staged runs with a scripted host that took 6 s to answer (`tools/benchmark_muse_assist.py --also all`) showed the
 newest reviews on 9 of 10 cards. The program itself took 5.0 and 6.1 s.
+
+### Korea's partner lookups: 2026-12-29
+
+Catchtable calls start at least 0.5 s apart, so looking up five cards takes about 4 s. The lookups began after the
+final ranking and the cards waited for them. They now begin as each leading place's page arrives. The spacing and
+the number of calls did not change. Countries with other partners still wait for the choice.
+
+Seoul, five cards, `--also all`, empty cache, no host, two alternating pairs on a machine under heavy load:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Total | 8.2 s, 7.4 s | 6.1 s, 5.9 s |
+| Waiting for photos and availability | 4.2 s, 3.7 s | 2.0 s, 1.8 s |
+| Catchtable calls | 8, 8 | 8, 8 |
+
+The same five restaurants came back each time. With a scripted host that took 4 s to answer, the wait after the
+choice fell from 1.0 s to 0.02 s in one pair. The rest of that stage waits for Google's newest reviews.
+Repeated runs with a new cache directory forget the pause after a 429, and Naver refused one such run. Keep one
+cache directory for a series, or leave time between runs.

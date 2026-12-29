@@ -51,7 +51,7 @@ Tripadvisor can also be named in any country: it lists restaurants, ratings, rev
 iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
 Kakao Map's Daum listing brings places that Naver did not name. They are ranked by Kakao Map's own rating
 on its own scale, and a place already on the Naver list stays one Naver row. In Korea Kakao Map joins
-default discovery and `recommend`. Catchtable is the Korea partner: after a pick it finds its own page
+default discovery and `recommend`. Catchtable is the Korea partner: once a leading place's page is read it finds its own page
 and can add the booking link, price band, photos, rating and seats. The match counts only when name and
 position, phone or street agree.
 

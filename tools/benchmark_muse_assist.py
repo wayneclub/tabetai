@@ -42,7 +42,7 @@ def host_flow(command, env, args, root):
               "source_labels": summary["translation"].get("source_labels"), "images": result["images"],
               "sources": result.get("sources"),
               "also_on_counts": [len(r.get("also_on") or []) for r in summary.get("restaurants", [])],
-              "requests": result["transport"]["pages"]["network"],
+              "requests": result["transport"]["pages"].get("network"),
               "blocked": [v["blocked_status"] for v in result["transport"].values()],
               "verified": verify_inline_cards(summary["restaurants"], result.get("comparison"))}
     (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
