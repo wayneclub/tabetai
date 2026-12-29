@@ -23437,7 +23437,7 @@
   },
   "dish_variant:malatang": {
    "labels": {
-    "ja": "麻辣烫",
+    "ja": "麻辣湯",
     "en": "Malatang",
     "zh-TW": "麻辣燙",
     "zh-CN": "麻辣烫",
@@ -23445,7 +23445,6 @@
    },
    "aliases": {
     "ja": [
-     "麻辣湯",
      "マーラータン"
     ],
     "en": [],

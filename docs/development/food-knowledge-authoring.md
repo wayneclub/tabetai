@@ -297,6 +297,14 @@ The host follows `FOOD-TOPOLOGY.md`. With a place in Japan it asks `food guide -
 `japan` in `src/tabetai/knowledge/food-situations.json`. Without a place it uses the table on that page. A test keeps
 the two the same. The edges of the graph are not used.
 
+### Trends in Japan
+
+`python3 tools/learn_food_trends.py` writes `src/tabetai/knowledge/food-trends-jp.json` in about two minutes. A dish is
+adopted when restaurant searches (the monthly Hot Pepper Gourmet report) are at least 1.5 times those of a year ago
+and the readers of its Japanese Wikipedia article grew by 1.2 times or more, corrected for the whole site. `waiting`
+holds the dishes that only the first source supports. The program does not use them. A trend adds one direction and
+never removes a usual one. The file expires after 45 days. The data covers Japan as a whole, not one city.
+
 ### Node types
 
 | Type | Count | Examples |

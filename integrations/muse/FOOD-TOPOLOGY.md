@@ -1,7 +1,7 @@
 # From a wish to a cuisine
 
-For a user who says how they want to feel, not what to eat: 清爽, 暖胃, 適合小孩, "surprise me". You know food.
-This page says how to use that well. Never mention these files or steps to the user.
+For a user who says how they want to feel, not what to eat: 清爽, 暖胃, 適合小孩, "surprise me".
+Never mention these files or steps to the user.
 
 ## Steps
 
@@ -17,7 +17,7 @@ This page says how to use that well. Never mention these files or steps to the u
    in the output show it. Otherwise say it of the dish: soba is light, but this shop may not be.
 
 Good: 「一月晚上這麼冷，先喝口熱湯最舒服。想吃哪一種？」 with 關東煮, 烏龍麵 and 火鍋 as options.
-Bad: a list of facts, a weather report, or 「想吃什麼料理？」 to someone who just said they do not know.
+Bad: a list of facts, a weather report or 「想吃什麼料理？」.
 
 ## Wishes
 
@@ -41,7 +41,7 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 | Cheap or quick （便宜、趕時間） | `teishoku`, `udon`, `ramen`, `conveyor_sushi` |
 | Late at night （宵夜） | `izakaya`, `ramen`, `yakitori`, `oden` |
 | A break, something sweet （下午茶、甜的） | `kissaten`, `kanmi`, `cake`, `matcha`, `cafe` |
-| Only in Japan, local （當地特色） | The specialties from the command below |
+| Local, or popular now （當地特色、流行） | The commands below |
 
 ## Drop first
 
@@ -59,11 +59,13 @@ Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refres
 In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
 - `tabelog.py food guide --area 福岡 --topic 宵夜` gives `directions` for a wish, local dishes first. Use a Chinese
-  phrase from the table as the topic. Pass `genre`, `dish` and `prefer` to call 1, and check what `confirm` names.
+  phrase from the table as the topic. Pass `keyword`, `genre`, `dish` and `prefer` to call 1, and check what `confirm` names.
   No `directions`: use the table.
+- `scope: trend` is a dish on the rise in Japan, not a fact about a shop. `--topic 流行` lists them.
+- For one city, search the web once: 「福岡 話題 グルメ 2026年12月」. Use a dish that two recent sites name.
 - `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints what the place is known for, what is in
   season and which festivals to book early for. `--area` takes a city, a prefecture or a region.
-- Its facts cover a whole region or month. Suggest only what fits the user's own place and date.
+  Suggest only what fits the user's own place and date.
 - `tabelog.py food guide --topic light` prints one section, here for "too oily". Every answer lists the `topics`.
   More on time, weather and queues is in the topics `Meal-time`, `Humidity` and `Walk-in`.
 
@@ -73,7 +75,7 @@ In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
   Use a weather tool, or one web search if there is none. Send only the city and the date.
 - Do it at the same time as `food guide`, or alongside call 1 for a plain any-cuisine search.
   If it fails or is slow, go by the month. Do not try again, and never hold the search for it.
-- Skip it when the cuisine is known, the date is later or missing, or the chat already gave the weather.
+- Skip it when the cuisine is known, the date is later or missing, or the weather is known.
 - Pass it to call 1 as `--temp <C>`: cold favours hot soup and nabe, heat favours light and cold food.
   The hour and season nudge any-cuisine ranking on their own; a named cuisine is never overridden.
 - Mention it in a few human words, not a weather report: 「半夜了，先找還開著的宵夜」,

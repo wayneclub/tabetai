@@ -1,0 +1,154 @@
+{
+ "schema_version": 1,
+ "market": "JP",
+ "learned": "2026-12-30",
+ "expires": "2027-02-13",
+ "trends": [
+  {
+   "dish": "麻辣湯",
+   "genre": "sichuan",
+   "searches": 2.83,
+   "month": "2026-08",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
+   "readers": 3.48,
+   "months": 1
+  }
+ ],
+ "waiting": [
+  {
+   "dish": "タコス",
+   "genre": "mexican",
+   "searches": 4.13,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 0.8,
+   "months": 2
+  },
+  {
+   "dish": "コーヒー",
+   "genre": "coffee",
+   "searches": 3.83,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 0.89,
+   "months": 1
+  },
+  {
+   "dish": "すき焼き",
+   "genre": "sukiyaki",
+   "searches": 2.72,
+   "month": "2026-11",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
+   "readers": 0.7,
+   "months": 1
+  },
+  {
+   "dish": "ふぐ料理",
+   "genre": "fugu",
+   "searches": 2.72,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 1.09,
+   "months": 1
+  },
+  {
+   "dish": "日本料理",
+   "genre": "washoku",
+   "searches": 2.52,
+   "month": "2026-11",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
+   "readers": 0.85,
+   "months": 1
+  },
+  {
+   "dish": "ハンバーガー",
+   "genre": "hamburger",
+   "searches": 2.35,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 0.75,
+   "months": 1
+  },
+  {
+   "dish": "創作料理",
+   "genre": "creative",
+   "searches": 2.04,
+   "month": "2026-11",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
+   "readers": null,
+   "months": 1
+  },
+  {
+   "dish": "馬刺し",
+   "genre": "sashimi",
+   "searches": 2.04,
+   "month": "2026-11",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
+   "readers": 0.81,
+   "months": 1
+  },
+  {
+   "dish": "ケーキ",
+   "genre": "cake",
+   "searches": 2.0,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 1.02,
+   "months": 1
+  },
+  {
+   "dish": "パフェ",
+   "genre": "dessert",
+   "searches": 1.89,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 0.85,
+   "months": 1
+  },
+  {
+   "dish": "骨付鳥",
+   "genre": "izakaya",
+   "searches": 1.74,
+   "month": "2026-11",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
+   "readers": 0.94,
+   "months": 2
+  },
+  {
+   "dish": "のどぐろ",
+   "genre": "seafood",
+   "searches": 1.66,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": null,
+   "months": 1
+  },
+  {
+   "dish": "パン",
+   "genre": "bakery",
+   "searches": 1.66,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": 0.84,
+   "months": 1
+  },
+  {
+   "dish": "フレンチ",
+   "genre": "french",
+   "searches": 1.54,
+   "month": "2026-08",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
+   "readers": null,
+   "months": 1
+  },
+  {
+   "dish": "豆腐",
+   "genre": "tofu",
+   "searches": 1.5,
+   "month": "2026-09",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202609",
+   "readers": 0.91,
+   "months": 1
+  }
+ ]
+}

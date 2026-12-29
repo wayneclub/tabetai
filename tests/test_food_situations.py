@@ -101,7 +101,7 @@ ROWS = {"Light": ["light"], "Warming": ["warming"], "Hot or muggy": ["hot_day"],
 
 class JapanTest(unittest.TestCase):
     def genres(self, wish, place=None):
-        return [row["genre"] for row in food_situations.in_japan(wish, place)[1]]
+        return [row["genre"] for row in food_situations.in_japan(wish, place)[1] if "genre" in row]
 
     def test_the_command_and_the_page_give_the_same_cuisines(self):
         rows = [line for line in PAGE.splitlines() if line.startswith("| ") and "`" in line]
@@ -147,11 +147,16 @@ class JapanTest(unittest.TestCase):
 
     def test_a_city_leads_with_its_own_dish(self):
         self.assertEqual(food_situations.in_japan("宵夜", "fukuoka")[1][0],
-                         {"genre": "ramen", "dish": "豚骨ラーメン", "scope": "local"})
-        self.assertEqual(self.genres("宵夜", "hokkaido")[0], "ramen")
+                         {"keyword": "豚骨ラーメン", "scope": "local"})
+        self.assertEqual(food_situations.in_japan("宵夜", "hokkaido")[1][0]["keyword"], "味噌ラーメン")
         self.assertEqual(self.genres("宵夜", "gifu"), self.genres("宵夜"))
 
     def test_what_the_page_says_to_drop_stays_out(self):
+        rich = {"yakiniku", "sukiyaki", "tonkatsu", "ramen"}
+        for place, dishes in DATA["japan"]["local"].items():
+            for dish in dishes:
+                self.assertFalse(dish["genre"] in rich and "light" in dish["fits"], (place, dish))
+                self.assertFalse(dish["genre"] in ("kaiseki", "omakase") and "late_night" in dish["fits"], (place, dish))
         for place in (None, *DATA["japan"]["local"]):
             self.assertFalse({"yakiniku", "sukiyaki", "tonkatsu", "ramen"} & set(self.genres("清爽", place)), place)
             self.assertFalse({"kaiseki", "omakase"} & set(self.genres("宵夜", place)), place)
@@ -159,6 +164,6 @@ class JapanTest(unittest.TestCase):
     def test_the_command_keeps_the_prose_and_adds_directions(self):
         light = guide("--topic", "light", "--area", "京都")
         self.assertIn("Offer from the light list first", light["text"])
-        self.assertEqual(light["directions"][0], {"genre": "tofu", "dish": "湯豆腐", "scope": "local"})
+        self.assertEqual(light["directions"][0], {"keyword": "湯豆腐", "scope": "local"})
         self.assertEqual(guide("--topic", "帶小孩")["situation"]["prefer"], ["child_friendly"])
         self.assertNotIn("directions", guide("--topic", "Walk-in"))

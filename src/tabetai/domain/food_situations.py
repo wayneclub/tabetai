@@ -36,10 +36,12 @@ def in_japan(topic, prefecture=None):
     wish = data["japan"]["wishes"].get(key)
     if not wish:
         return None, []
-    local = [{name: value for name, value in dish.items() if name != "fits"} | {"scope": "local"}
-             for dish in data["japan"]["local"].get(prefecture, ()) if key in dish["fits"]][:2]
+    known_for = [dish for dish in data["japan"]["local"].get(prefecture, ()) if key in dish["fits"]][:2]
+    # A dish is a keyword: the best izakaya of Nagoya are not the ones known for 手羽先.
+    local = [{"scope": "local", **({"keyword": dish["dish"]} if "dish" in dish else {"genre": dish["genre"]})}
+             for dish in known_for]
     # A local soba shop answers "soba" too, but Hakata ramen does not replace other ramen.
-    plain = {dish["genre"] for dish in local if "dish" not in dish}
+    plain = {dish["genre"] for dish in local if "genre" in dish}
     usual = [{"genre": genre, "scope": "japan"} for genre in wish["genres"] if genre not in plain]
     return {"id": key, "scope": data["scope"], "confirm": data["situations"][key]["confirm"],
             **({"prefer": wish["prefer"]} if wish["prefer"] else {})}, local + usual

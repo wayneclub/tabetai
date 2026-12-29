@@ -11,7 +11,7 @@ from tabetai.application.food import (
     retrieval as food_retrieval,
 )
 from tabetai.application.food.retrieval import FoodError
-from tabetai.domain import food_situations
+from tabetai.domain import food_situations, food_trends
 from tabetai.domain.food import parse_instant
 from tabetai.providers.accounts import visits
 from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path, require_one_place
@@ -225,6 +225,11 @@ def _guide(options):
     text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
     if options.topic:
         require_one_place(options.area)
+        today = datetime.now(timezone(timedelta(hours=9))).date()
+        trends = food_trends.current(food_trends.bundled(), today)
+        if food_trends.asked(options.topic):
+            return {"situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
+                    "directions": [food_trends.direction(row) for row in trends[:5]]}
         situation, directions = food_situations.in_japan(
             options.topic, (area_path(options.area) or "").split("/")[0] or None)
         if not situation:
@@ -233,7 +238,7 @@ def _guide(options):
             section = food_guide.topic(text, options.topic)
         except food_guide.GuideError:
             section = {}
-        return {"situation": situation, "directions": directions, **section}
+        return {"situation": situation, "directions": food_trends.join(situation["id"], directions, trends), **section}
     day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
     require_one_place(options.area)
     prefecture = (area_path(options.area) or "").split("/")[0] or None
