@@ -23,6 +23,7 @@ def build(out: Path, *, host: str) -> None:
     # Refuse to touch existing skill installs or owned data.
     out.mkdir(parents=True, exist_ok=False)
     copy2(ROOT / "LICENSE", out / "LICENSE")
+    copy2(ROOT / "requirements.txt", out / "requirements.txt")
     # FLOW.md is the process after a pick; FOOD files are referenced by
     # SKILL.md, so the bundle must carry them.
     filenames = ("SKILL.md", "FLOW.md", "FOOD-KNOWLEDGE.md",
@@ -30,6 +31,9 @@ def build(out: Path, *, host: str) -> None:
     for filename in filenames:
         copy2(ROOT / "integrations" / host / filename, out / filename)
     copytree(ROOT / "integrations" / host / "references", out / "references")
+    # Whole assets tree: the first-run greeting GIF (.gif.b64) lives here,
+    # and a pattern list is how it once got left out of installs.
+    copytree(ROOT / "integrations" / host / "assets", out / "assets")
     copytree(ROOT / "src" / "tabetai", out / "lib" / "tabetai",
              ignore=ignore_patterns("__pycache__", "*.pyc"))
     bin_dir = out / "bin"

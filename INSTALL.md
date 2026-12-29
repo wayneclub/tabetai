@@ -10,9 +10,11 @@ Verification is the one exception, and only with the user's explicit
 approval: when the user's install command already approves read-only
 verification (the command on the website and in the README does), you may
 run read-only checks after copying — `--help` and a syntax compile of the
-copied Python files — and nothing else. Without that approval, do not
-execute the copied code as an install/verification step; the code first
-runs when the user actually asks for restaurant recommendations.
+copied Python files — and nothing else, apart from the first-run guide
+check at the end of the install (see "After installing" below). Without
+that approval, do not execute the copied code as an install/verification
+step; the code first runs when the user actually asks for restaurant
+recommendations.
 
 Repository layout: shared code in `src/tabetai/`, host packaging in
 `integrations/` (Muse), docs in `docs/`, tests in `tests/`,
@@ -49,6 +51,7 @@ cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
 cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
    /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
+   /tmp/tabetai-src/integrations/muse/assets/tabi/*.gif.b64 \
    ~/workspace/custom-skills/tabelog-booking/assets/tabi/
 ```
 
@@ -59,12 +62,17 @@ That is the whole install:
 - The Python package is copied as-is to `lib/tabetai/`.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand.
-- `assets/tabi/` holds Tabi mascot assets for the website/brand and
-  Lottie-player surfaces (`tabi-bounce.json`). The skill does **not** send
-  Tabi images or animations in chat (mobile gray-bubble rendering).
+- `assets/tabi/` holds Tabi mascot assets: website/brand and
+  Lottie-player surfaces (`tabi-bounce.json`), plus the greeting GIF
+  (`tabi-inline-v3.gif.b64`, base64 text so every install carries it) that
+  the first-run guide embeds inline. Outside that one greeting, the skill
+  does **not** send Tabi images or animations in chat (mobile gray-bubble
+  rendering). Copy every file in that folder — a missing `.gif.b64`
+  silently downgrades the greeting to plain text.
 - Nothing is executed or compiled by the copy itself; the only code that
   may run during install is the read-only verification the user explicitly
-  approved (see above). No MCP server is needed. Python 3.12+ is required.
+  approved (see above) and the first-run guide check at the end. No MCP
+  server is needed. Python 3.12+ is required.
   See Dependencies below: one third-party package is needed for the full
   multi-platform search.
 - Copying only these paths preserves existing favorites, waitlist, and
@@ -109,9 +117,50 @@ third-party package that is not listed, or a listed package is no longer
 imported. Run it after adding or removing an import so this section cannot
 drift from the code again.
 
-Then start a **new conversation** (so the skill loads) and say e.g.
-"Recommend good sushi in Ginza" in your language — no date, party size,
-or budget required; if people/time are assumed, the summary says so.
+## After installing: show the first-run guide
+
+Right after reporting the install is done, in the **same conversation**,
+show the first-run guide so a new user immediately sees what Tabi can do.
+The skill itself only loads in a new conversation, so do not wait for it;
+run the installed launcher directly:
+
+```sh
+python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py onboarding check --lang <chat language>
+```
+
+`<chat language>` is the language the user is speaking: `zh-TW`, `zh-CN`,
+`en`, `ja`, or `ko`. Then, by the result:
+
+- `show: false` — an existing user (favorites, bookings, waitlist, or
+  preferences already on this machine) or the guide was already seen.
+  Show nothing and do not mention the guide.
+- `show: true` — present the guide exactly like this, then mark it seen:
+  1. The whole greeting is the `greeting_widget` HTML file. Build it with
+     `widget.create_html_file_widget` (short `fallback_text`, e.g. "Tabi")
+     and embed the token as the message. The first line carries the Tabi
+     GIF inline at text size inside that one widget.
+  2. Never split the greeting between a widget and chat text (two bubbles
+     with a gap), never a markdown image in text (it renders as a bare
+     link), never a separate large attachment. Only if `greeting_widget`
+     is null, send `greeting` as plain text.
+  3. Right after it, send its five labels as `muse.create_options` in
+     order, unchanged, then the returned `note` as one small line after
+     the options. The note never goes inside the greeting widget or its
+     bullets.
+  4. Then run
+     `python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py onboarding seen`
+     so the guide never repeats.
+
+Each label is an example scenario, not the user's real situation. If one
+is tapped in this conversation, read the installed
+`~/workspace/custom-skills/tabelog-booking/references/first-run.md` and
+follow its tapped-label rules (ask once whether to try the example as
+written or swap in their own details; never save the example's details as
+preferences, never treat them as a real booking).
+
+After the guide, start a **new conversation** (so the skill loads) and say
+e.g. "Recommend good sushi in Ginza" in your language — no date, party
+size, or budget required; if people/time are assumed, the summary says so.
 
 ## First search: Muse network permission prompts
 

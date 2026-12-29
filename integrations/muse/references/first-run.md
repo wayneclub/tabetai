@@ -1,6 +1,9 @@
 # First run
 
 Open this when the user only calls the name, before their first request.
+The guide is also shown right after installing (INSTALL.md, "After
+installing"); the seen flag keeps it to once, so a `show: false` here
+usually means it already appeared there.
 
 - Name only, no request yet: run `tabelog.py onboarding check --lang <chat language>`.
 - `show: true`: the whole greeting is the `greeting_widget` HTML file. Build it with

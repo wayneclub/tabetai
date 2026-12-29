@@ -1,6 +1,8 @@
 """First-run guide: shown once to new users, skipped for everyone else."""
 import argparse
+import fnmatch
 import html
+import re
 import json
 import os
 import sys
@@ -103,6 +105,37 @@ class OnboardingTest(unittest.TestCase):
                          if ln.strip()]
                 self.assertIn(html.escape(lines[-1]), page, lang)  # closing stays inside
                 self.assertIn("<li>", page, lang)
+
+    def test_install_copy_list_covers_every_asset(self):
+        # The greeting GIF ships as .gif.b64 under integrations/muse/assets;
+        # the INSTALL copy list once named only *.svg + *.json, so installed
+        # skills silently lost the GIF and greeting_widget came back null.
+        # Every asset file must match a copy pattern in INSTALL.md.
+        install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        patterns = re.findall(r"assets/tabi/(\*\.[A-Za-z0-9.]+)", install)
+        self.assertTrue(patterns, "no asset copy patterns in INSTALL.md")
+        assets = sorted((ROOT / "integrations/muse/assets/tabi").iterdir())
+        self.assertTrue(assets)
+        for asset in assets:
+            self.assertTrue(
+                any(fnmatch.fnmatch(asset.name, p) for p in patterns),
+                f"{asset.name} not covered by INSTALL copy patterns {patterns}")
+        # The bundle builder is the other install path; it must carry the
+        # whole assets tree too, not a pattern list that can drift.
+        builder = (ROOT / "tools/build_skill_bundle.py").read_text(encoding="utf-8")
+        self.assertIn('"assets"', builder)
+
+    def test_install_shows_guide_right_after_installing(self):
+        # A new user sees the guide in the install conversation itself,
+        # not only after calling Tabi in a new one; existing users
+        # (show: false) are not nagged.
+        install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        for marker in ("After installing: show the first-run guide",
+                       "onboarding check", "onboarding seen",
+                       "greeting_widget", "show: false",
+                       "widget.create_html_file_widget",
+                       "muse.create_options"):
+            self.assertIn(marker, install, marker)
 
     def test_state_file_holds_no_personal_data(self):
         with tempfile.TemporaryDirectory() as d:
