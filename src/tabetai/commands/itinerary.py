@@ -89,7 +89,7 @@ class Lookups:
         args.genre, args.dish = request.genre, request.dish
         for name in ("allergy", "avoid", "prefer", "no_raw", "prefer_vegetarian"):
             setattr(args, name, getattr(request.options, name))
-        run = Run(args=args, catalog=self.main, background=self.pool, started=time.monotonic(), availability=_availability_7d,
+        run = Run(args=args, catalog=self.main, background=self.pool, seat_pool=self.pool, started=time.monotonic(), availability=_availability_7d,
                   first_rank=1, chosen=None, selector=None, assist=None, others=None, prepare_photos=None)
         return [{**row, "provider": registry.DEFAULT} for row in recommend_with_retry(lambda: discover(run)).pool[:request.limit]]
 

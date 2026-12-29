@@ -159,7 +159,7 @@ def _google_counts(args, google):
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
-    hero = info.get("hero_photo_url") or r.get("photo_url") or ""
+    hero = next(iter(restaurant_photos(info, r.get("photo_url"))), "")
     # Hero/thumbs/menu as CSS background-image, not <img>: the chat widget
     # pre-fetches <img> and downloads fail there leaving blanks (onerror never
     # fires). The final media pass replaces each URL with verified bytes.
@@ -291,7 +291,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     avail_html = ""
     if _online_booking_val is False:
         avail_html = ""  # no availability block; flag lives in the info row
-    elif availability_7d:
+    elif any(day["times"] for day in availability_7d or ()):  # else a line above says to check when booking
         def _avrow(a):
             target = " target" if a["date"] == args.date else ""
             none = "" if a["times"] else " none"

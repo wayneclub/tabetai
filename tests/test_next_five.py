@@ -109,6 +109,34 @@ class NextFiveTest(PassCase):
         self.assertEqual(found(["21:00"], **visit)[0], "Shop 1")
         self.assertEqual(found(["19:00"])[0], "Shop 1")
 
+    def test_a_place_below_the_ones_read_comes_first_when_only_it_has_a_seat(self):
+        def seats(*with_seat, fail=()):
+            asked = []
+
+            def times(page, *_):
+                asked.append(page["name"])
+                if page["name"] in fail:
+                    raise OSError("booking page down")
+                return ["19:00"] if page["name"] in with_seat else []
+
+            partner = SimpleNamespace(counterpart=lambda place, *_: {"url": place["name"], "name": place["name"]}, seats=times)
+            others = OtherSources({}, SearchQuery(area="Ueno"), partners={"inline": partner})
+            host = Host(lambda d: list(range(d["count"])))
+            with patch.object(tabelog.TabelogCatalog, "availability_slots", return_value=[]), \
+                    patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={}), \
+                    patch.object(OtherSources, "sells_seats", return_value=True):
+                result, read = self.run_pass(host, others=others, date="2099-01-05", time="19:00", availability_days=1)
+            return [card["name"] for card in result["restaurants"]], read, asked
+
+        names, read, asked = seats("Shop 9")
+        self.assertEqual((names[0], len(names)), ("Shop 9", 5))
+        self.assertIn(9, read)
+        self.assertNotIn(10, read)  # no seat, so its page is not worth a read
+        self.assertLessEqual(len(set(asked)), 15)
+        self.assertEqual(seats("Shop 2", fail=("Shop 9",))[0][0], "Shop 2")
+        # Places already read that have a seat fill the cards, so nothing further down is needed.
+        self.assertNotIn("Shop 9", seats(*(f"Shop {n}" for n in (1, 2, 3, 4, 5, 9)))[0])
+
     def test_unsure_places_stay_as_gaps_when_few_surely_fit(self):
         rows = [{"id": n, "category": "ramen" if n < 11 else "unclear"} for n in range(40)]
         self.assertEqual(len(card_assist.in_reach(rows, 10, "ramen", 7)), 15)

@@ -9,7 +9,7 @@ from tabetai.application.integration.combined import Routed
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.reviews import ENOUGH, digest, pages_wanted
 from tabetai.domain.values import card_photos
-from tabetai.localization.i18n import _lang
+from tabetai.localization.i18n import _lang, in_traditional_script
 
 REVIEWS_S = 1.0  # for the newest list page of every place together, once the restaurant pages have arrived
 OLDER_S = 0.5  # for the older pages, which only sharpen the sample
@@ -51,6 +51,14 @@ class Reader:
     def start(self, row):
         if row["url"] not in self._started:
             self._started[row["url"]] = self._run.background.submit(self._read, row)
+
+    def within(self, row, seconds):
+        """The page of a row that `start` began, or None when it takes longer or cannot be read."""
+        read = self._started.get(row["url"])
+        if not read or not wait([read], timeout=max(0, seconds)).done or read.cancelled():
+            return None
+        info = read.result()
+        return None if info.get("_enrich_failed") else info
 
     def keep_only(self, urls):
         """Drop the reads that turned out to be needless. One under way stops after its current page."""
@@ -162,6 +170,9 @@ class Reader:
         try:
             self._start_reviews(r)
             info = self._load_page(r)
+            if _provider(r) in ("naver", "inline") and _lang(self._run.args) == "zh-TW":
+                # Naver writes Simplified Chinese only, and so do some addresses on inline.
+                r["name"], info = in_traditional_script(r["name"]), in_traditional_script(info)
             try:
                 self._start_second(r, info.get("reviews_read"))
                 self._start_elsewhere(r, info)

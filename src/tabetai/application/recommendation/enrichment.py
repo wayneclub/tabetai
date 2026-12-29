@@ -8,6 +8,7 @@ from typing import Callable
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen, start_mentions, words_of
 from tabetai.application.integration.combined import distinct
+from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import at_visit
@@ -41,7 +42,8 @@ from .plan import Run
 
 OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
 SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
-SEATS_S = 2.0  # for the seats that only a booking page shows, before the host chooses
+SEATS_S = 2.0  # for seats still missing once the pages are read. The lookups start with the lists, long before
+SEATS_ASKED = 15  # places whose booking pages are asked, about twice the ones read
 
 
 @dataclass
@@ -252,13 +254,62 @@ def enrich(run: Run, candidates: Candidates):
             if r["url"] not in links:
                 links[r["url"]] = background.submit(run.others.matches, r, info, args.locale)
 
-    seats_asked = {}  # by url
+    seats_asked, spare_rows = {}, []  # lookups by url, and the asked places below the ones read
 
     def _ask_seats(row, info):
         if args.date and args.people and run.others and not row.get("available_times") and row["url"] not in seats_asked:
             clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
-            seats_asked[row["url"]] = background.submit(
+            seats_asked[row["url"]] = run.seat_pool.submit(
                 run.others.seat_times, row, info, args.locale, args.date, args.people, clock)
+
+    def _fits(times):
+        return classify_slot([{"available_times": times}], args.time)[0] == "available"
+
+    def _start_seats():
+        """Ask booking pages while the restaurant pages load, further down the list than those are read.
+
+        Only rows that need nothing from their page: the platform sells the seats itself, or Google
+        names the place exactly. A place below the ones read that has a seat gets its page read at once."""
+        if not (args.date and args.people and run.others):
+            return
+        in_pool = {row["url"] for row in pool}
+        below = sorted((row for row in unread if row["url"] not in in_pool),
+                       key=lambda row: (candidates.tier(row), -(row.get("reputation") or {}).get("quality", 0)))
+        rows = [row for row in [*pool, *below]
+                if run.others.sells_seats(row) or run.others.partners and row.get("provider") == "google_maps"]
+        for row in rows[:SEATS_ASKED]:
+            _ask_seats(row, {})
+            if row["url"] in in_pool or row["url"] not in seats_asked:
+                continue
+            spare_rows.append(row)
+
+            def read(done, row=row):
+                if not done.cancelled() and not done.exception() and _fits(done.result()) and seat_rank(row, True) == 0:
+                    try:
+                        reader.start(row)
+                    except RuntimeError:
+                        pass  # the search has ended
+
+            seats_asked[row["url"]].add_done_callback(read)
+
+    def _seated_spares(room, deadline):
+        """Places from further down that have a seat, with their pages, to fill the cards nobody else can."""
+        found = []
+        if room > 0:
+            wait([seats_asked[row["url"]] for row in spare_rows], timeout=max(0, deadline - time.monotonic()))
+        for row in spare_rows:
+            if len(found) >= room:
+                break
+            asked = seats_asked[row["url"]]
+            if not asked.done() or asked.exception() or not _fits(asked.result()) or seat_rank(row, True):
+                continue
+            info = reader.within(row, deadline - time.monotonic())
+            if info is None or _online_booking(info, row) is False or direction and not meal_compatible(row, requested_meal, info):
+                continue
+            row.update(available_times=asked.result(), seats_found=True)
+            if not _shut(row, info):
+                found.append((row, info))
+        return found
 
     def _find_seats(items):
         """Seats of places whose list shows none, so that a place with a seat can come first."""
@@ -326,9 +377,7 @@ def enrich(run: Run, candidates: Candidates):
         if ayce_mode == "any":
             batch = batch + candidates.probes
         if combined:
-            for row in batch:
-                if run.others and run.others.sells_seats(row):  # needs nothing from the page that loads now
-                    _ask_seats(row, {})
+            _start_seats()
         read = _read_candidates(batch)
         if combined or chosen:
             # The choice waits for what reviews say about a wish, so every review page that arrives meanwhile counts.
@@ -386,7 +435,14 @@ def enrich(run: Run, candidates: Candidates):
         if ayce_mode != "any" and len(enriched) >= _want:
             break
     if combined and not chosen:
+        deadline = time.monotonic() + SEATS_S
         _find_seats(enriched)
+        seated = sum(matches_slot(row) for row, *_ in enriched)
+        spare = _seated_spares(args.limit - seated, deadline)
+        read += spare
+        candidate_count += len(spare)
+        candidates.learn(spare)
+        enriched += [_assess(row, info) for row, info in spare]
         enriched = distinct(enriched, prefer=_prefer, shown=shown)  # a booking page just found may be in the list too
     # relaxed sibling cuisines only fill ranks after strict places, never
     # outrank them (spec: excluded from top 10, disclosed when mixed in)

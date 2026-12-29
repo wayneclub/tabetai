@@ -140,6 +140,7 @@ class Run:
     args: object
     catalog: Catalog
     background: ThreadPoolExecutor
+    seat_pool: ThreadPoolExecutor  # a slow booking page never holds up a restaurant page
     started: float
     availability: Callable
     first_rank: int

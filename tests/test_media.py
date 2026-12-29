@@ -160,6 +160,15 @@ class InlineMediaTest(unittest.TestCase):
                     images.fetch_image(small)
                 self.assertEqual(client.fetch.call_count, 1)
 
+    def test_a_photo_with_a_chinese_file_name_is_fetched(self):
+        client = Mock()
+        client.fetch.return_value = PNG
+        with patch.object(images, "image_client", client):
+            images.fetch_image("https://inline.imgix.net/a:b_\u5927\u66dc7.jpg?w=640")
+            images.fetch_image("https://img.example/a%20b.jpg?x=1&y=(2)")
+        self.assertEqual([c.args[0] for c in client.fetch.call_args_list],
+                         ["https://inline.imgix.net/a:b_%E5%A4%A7%E6%9B%9C7.jpg?w=640", "https://img.example/a%20b.jpg?x=1&y=(2)"])
+
     def test_image_transport_rejects_non_image_hosts_before_network(self):
         client = PublicHTTP(allowed_hosts={"tblg.k-img.com"}, binary=True,
                             factory=Mock(side_effect=AssertionError("network called")))

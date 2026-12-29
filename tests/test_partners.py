@@ -318,6 +318,14 @@ class PartnerPagesTest(TestCase):
         self.assertEqual(found([], []), days[0])
 
 
+class InlinePhotoTest(TestCase):
+    def test_a_card_leads_with_the_smaller_copy_of_a_photo(self):
+        page = {"photos": ["https://inline.imgix.net/a.jpg", "https://inline.imgix.net/b.jpg"]}
+        with patch.object(inline.InlineCatalog, "enrich", return_value=page):
+            info = inline.InlineCatalog().enrich_shortlist({"url": "https://inline.app/booking/a/b"})
+        self.assertEqual(info["hero_photo_url"], "https://inline.imgix.net/a.jpg?w=640")
+
+
 class RepeatedPlaceTest(TestCase):
     def test_a_place_and_the_booking_page_it_names_are_one_restaurant(self):
         page = {"provider": "opentable", "url": "https://p.example/1", "name": "Sample Chop House - Downtown"}

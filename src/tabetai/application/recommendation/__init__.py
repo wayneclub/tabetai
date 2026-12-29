@@ -45,12 +45,13 @@ def recommend(
             "Specify a Fuji area or station: 河口湖, 河口湖站, 富士吉田, 富士山站 or another exact area"
         )
 
-    background = ThreadPoolExecutor(max_workers=8)
+    background, seat_pool = ThreadPoolExecutor(max_workers=8), ThreadPoolExecutor(max_workers=8)
     try:
         run = Run(
             args=args,
             catalog=catalog,
             background=background,
+            seat_pool=seat_pool,
             started=_t0,
             availability=_availability_7d,
             first_rank=first_rank,
@@ -67,5 +68,6 @@ def recommend(
         return publish(run, candidates, selection, cards, render_card, write_compare)
     finally:
         background.shutdown(wait=False, cancel_futures=True)
+        seat_pool.shutdown(wait=False, cancel_futures=True)
         if google:
             google.stop()

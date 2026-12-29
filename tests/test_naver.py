@@ -6,6 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
+from tabetai.localization.i18n import in_traditional_script
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import naver, registry
 from tabetai.providers.adapters import naver as adapter
@@ -135,6 +136,14 @@ class NaverCatalogTest(unittest.TestCase):
         self.assertEqual(seen, info["hero_photo_urls"])
         self.assertEqual(info["hero_photo_url"], seen[0])
         self.assertIn("menu", catalog.menus({"url": SAMPLE_URL}, "en", info))
+
+    def test_simplified_text_is_shown_in_traditional_characters(self):
+        shown = in_traditional_script({
+            "name": "海洋生鱼片爱弘大店", "address": "首尔特别市 松坡区 西面里 1", "url": "https://x.example/鱼",
+            "dishes": [{"name": "平壤冷面"}, {"name": "石锅拌饭"}], "note": "国産の魚", "rating": 4.5, "body": "맛있어요"})
+        self.assertEqual(shown, {
+            "name": "海洋生魚片愛弘大店", "address": "首爾特別市 松坡區 西面里 1", "url": "https://x.example/鱼",
+            "dishes": [{"name": "平壤冷麵"}, {"name": "石鍋拌飯"}], "note": "国産の魚", "rating": 4.5, "body": "맛있어요"})
 
     def test_registry_resolves_naver_urls(self):
         provider = registry.resolve(name="naver")

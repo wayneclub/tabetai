@@ -2,6 +2,7 @@
 import atexit
 import os
 from urllib.error import HTTPError
+from urllib.parse import quote
 
 from tabetai.providers.transport.http import PublicHTTP
 from tabetai.providers.profiles import PROFILES
@@ -15,6 +16,7 @@ atexit.register(image_client.close)
 
 
 def fetch_image(url):
+    url = quote(url, safe="%/:?#[]@!$&'()*+,;=~")  # restaurants name their files in Chinese too
     headers = {"User-Agent": "restaurant-lookup/1.0", "Accept": "image/jpeg,image/png,image/webp"}
     try:
         return image_client.fetch(url, headers)

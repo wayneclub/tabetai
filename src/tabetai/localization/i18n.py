@@ -27,6 +27,35 @@ def to_simplified(text):
     return text.translate(_T2S) if text else text
 
 
+def _common(char):
+    """Whether this is one of the 5401 characters in everyday Traditional Chinese (Big5 level 1)."""
+    try:
+        return 0xA4 <= char.encode("big5")[0] <= 0xC6
+    except UnicodeEncodeError:
+        return False
+
+
+# Simplified -> traditional. A character that Traditional Chinese uses too (里, 面, 松) stays as it is, since
+# one character cannot tell. Of several traditional forms the common one wins, or the one named here.
+_S2T = {}
+for _trad, _simp in zip(_T2S_PAIRS[::2], _T2S_PAIRS[1::2], strict=True):
+    if not _common(_simp) and (ord(_simp) not in _S2T or _common(_trad) and not _common(_S2T[ord(_simp)])):
+        _S2T[ord(_simp)] = _trad
+_S2T.update(str.maketrans("尽当历纤恶复钟鸡须汇签发脏线", "盡當歷纖惡復鐘雞須匯籤發髒線"))
+_NOODLES_RE = re.compile(r"(?<=[冷拉汤湯炒酱醬拌凉涼泡])面(?!包)|面(?=[条條馆館])")
+
+
+def in_traditional_script(value):
+    """The same record with its Simplified Chinese text in Traditional characters. Japanese text stays."""
+    if isinstance(value, dict):
+        return {key: item if "url" in str(key) else in_traditional_script(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [in_traditional_script(item) for item in value]
+    if not isinstance(value, str) or re.search(r"[\u3040-\u30ff]", value):
+        return value
+    return _NOODLES_RE.sub("麵", value).translate(_S2T)
+
+
 DEFAULT_LANG = "en"  # UI fallback; agents pass --lang from the user's chat language.
 
 
