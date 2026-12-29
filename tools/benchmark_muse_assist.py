@@ -25,11 +25,16 @@ def host_flow(command, env, args, root):
     reply = {"selection": ids, "summaries": {str(i): "測試" for i in ids[:decision["show"]] if chosen[i].get("reviews_sample")}}
     cli = command[:3] + ["finish", "--dir", str(root / "exchange")]
     sent = time.monotonic()
-    done = subprocess.run(cli, input=json.dumps(reply), cwd=REPO, env=env, capture_output=True, text=True, timeout=60)
+    while True:
+        done = subprocess.run(cli, input=json.dumps(reply), cwd=REPO, env=env, capture_output=True, text=True, timeout=60)
+        result = json.loads(done.stdout)
+        if done.returncode:
+            raise SystemExit(result["error"])
+        if result["stage"] != "text":
+            break
+        # Places that needed more text ask once more. Labels keep their source text.
+        reply = {"summaries": {key: "測試" for key in result["summaries"]}, "translations": {}}
     end = time.monotonic()
-    result = json.loads(done.stdout)
-    if done.returncode:
-        raise SystemExit(result["error"])
     summary = json.loads(Path(result["summary"]).read_text())
     report = {"stage": result["stage"], "decision_s": round(ready, 3), "finish_s": round(end - sent, 3),
               "program_s": round(end - start - args.delay, 3), "delay": args.delay, "scripted_host": True,
@@ -54,7 +59,7 @@ def main():
     parser.add_argument("--lang", default="zh-TW", choices=("zh-TW", "zh-CN", "ja", "ko", "en"))
     parser.add_argument("--locale", default="tw", choices=("tw", "en"))
     parser.add_argument("--provider", choices=["tabelog", "tablecheck", "ikyu", "hotpepper"], default="tabelog")
-    parser.add_argument("--also", choices=["all"])
+    parser.add_argument("--also", choices=["all"], help="mix every seller; --provider is then not used")
     parser.add_argument("--mode", choices=("host", "split", "once", "all"), default="host",
                         help="host runs the shipped two-call flow")
     parser.add_argument("--interval", type=float, choices=(0.075, 0.1, 0.2), default=0.1)
@@ -71,7 +76,7 @@ def main():
                TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
     env.pop("TABETAI_NO_CACHE", None)
     cli = "import sys;sys.path.insert(0, 'src');from tabetai.cli import main;main()"
-    command = [sys.executable, "-c", cli, "recommend", "--provider", args.provider, "--area", args.area, *(["--genre", args.genre] if args.genre else []),
+    command = [sys.executable, "-c", cli, "recommend", *([] if args.also else ["--provider", args.provider]), "--area", args.area, *(["--genre", args.genre] if args.genre else []),
                "--regional-alternatives", "--people", "2", "--lang", args.lang, "--locale", args.locale,
                "--muse-assist", str(exchange), "--out-dir", str(root / "cards"),
                "--prefetch-limit", str(args.prefetch)]

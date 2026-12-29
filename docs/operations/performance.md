@@ -889,3 +889,6 @@ With it they are read as before, and the cards wait only for those that can stil
 | --- | ---: | ---: |
 | Last output | 7.1 s | 6.9 s |
 | Command ends | 12.3 s | 7.4 s |
+
+Two staged runs with a scripted host that took 6 s to answer (`tools/benchmark_muse_assist.py --also all`) showed the
+newest reviews on 9 of 10 cards. The program itself took 5.0 and 6.1 s.
