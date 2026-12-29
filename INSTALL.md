@@ -22,7 +22,7 @@ developer tools in `tools/`.
 
 Paste this to your Muse, or do the same steps yourself:
 
-> Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, and running read-only verification (--help / syntax compile).
+> Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).
 
 ```sh
 rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
@@ -98,7 +98,10 @@ the search `sources` and its restaurants are simply missing, while the other
 platforms keep working. The only alternative is a local Chrome/Chromium
 with `TABETAI_ALLOW_CHROME=1` set (headless-Chrome fallback, off by
 default). Installing the package is a separate step from the copy-only
-skill install; ask the user before installing anything on their machine.
+skill install. When the user's install command already approves
+installing the dependencies listed here (the command on the website and
+in the README does), install them without asking again; otherwise ask
+the user before installing anything on their machine.
 
 `requirements.txt` is the complete list — it is checked against the code by
 `tools/check_requirements.py`, which fails when runtime code imports a
