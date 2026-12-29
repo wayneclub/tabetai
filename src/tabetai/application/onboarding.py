@@ -29,7 +29,7 @@ EXISTING_DATA = (
 COPY = {
     "zh-TW": {
         "greeting": "嗨嗨，我是 Tabi 🍣\n你也餓了嗎？我剛剛才在想等一下要吃什麼欸。\n想吃什麼跟我說就好，『附近有好吃的嗎』這種也可以，不用想得很完整，剩下的交給我。\n- 你去哪個國家，我就用那邊的訂位平台自動一起比，你不用自己開好幾個網站慢慢看\n- 每家店我都會把重點整理成小卡：評分、大家常點的菜和酒、價錢和位置，一眼就看完\n- 沒登入也能先找店、看有沒有位，要訂的時候再處理就好\n下面挑一個情境玩玩看，或直接告訴我想吃什麼，都可以喔。",
-        "note": "※ 目前先支援美國和日本",
+        "note": "※ 目前支援日本、韓國、台灣和美國",
         "options": [
             ("preference", "我不吃辣和生食、喜歡安靜禁菸的店，先記住，之後推薦自動避開"),
             ("seasonal", "冬天在金澤，什麼季節料理最好吃？順便幫我找店"),
@@ -40,7 +40,7 @@ COPY = {
     },
     "zh-CN": {
         "greeting": "嗨嗨，我是 Tabi 🍣\n你也饿了吗？我刚刚才在想等一下要吃什么欸。\n想吃什么跟我说就好，『附近有好吃的吗』这种也可以，不用想得很完整，剩下的交给我。\n- 你去哪个国家，我就用那边的订位平台自动一起比，你不用自己开好几个网站慢慢看\n- 每家店我都会把重点整理成小卡：评分、大家常点的菜和酒、价钱和位置，一眼就看完\n- 没登录也能先找店、看有没有位，要订的时候再处理就好\n下面挑一个情境玩玩看，或直接告诉我想吃什么，都可以哦。",
-        "note": "※ 目前先支持美国和日本",
+        "note": "※ 目前支持日本、韩国、台湾和美国",
         "options": [
             ("preference", "我不吃辣和生食、喜欢安静禁烟的店，先记住，之后推荐自动避开"),
             ("seasonal", "冬天在金泽，什么季节料理最好吃？顺便帮我找店"),
@@ -51,7 +51,7 @@ COPY = {
     },
     "en": {
         "greeting": "Hey hey, I'm Tabi 🍣\nHungry too? I was literally just thinking about what to eat next.\nJust tell me what you're craving. \"Anything good nearby?\" totally works, no need to have it all figured out. Leave the rest to me.\n- Whichever country you're in, I automatically compare that country's booking platforms together, so you don't have to open several sites yourself\n- Every place comes as a tidy card with the essentials: rating, the dishes and drinks people actually order, price and location, all at a glance\n- No login needed to browse and check seats first; we only deal with that when you actually book\nPick a scenario below to play with, or just tell me what you feel like eating.",
-        "note": "※ Currently supporting the US and Japan",
+        "note": "※ Currently supporting Japan, Korea, Taiwan and the US",
         "options": [
             ("preference", "I don't eat spicy food or raw fish and I like quiet, non-smoking places — remember that and steer clear in recommendations"),
             ("seasonal", "Winter in Kanazawa: what's the best seasonal food? Find me a place too"),
@@ -62,7 +62,7 @@ COPY = {
     },
     "ja": {
         "greeting": "やっほー、Tabiだよ 🍣\nお腹すいてない？私もちょうど次何食べようか考えてたところ。\n食べたいもの、そのまま言ってくれれば大丈夫。「近くにおいしい店ある？」みたいな感じでOK、完璧に考えなくていいよ。あとは任せて。\n- どの国に行っても、その国の予約サイトを自動でまとめて比べるから、自分でいくつもサイトを開かなくて大丈夫\n- お店は要点をカードに整理するよ：評価、みんながよく頼む料理とお酒、値段と場所がひと目で分かる\n- ログインなしでも先にお店探しと空席チェックができる。予約のときに考えればOK\n下のシナリオで遊んでみてもいいし、食べたいものをそのまま言ってくれてもいいよ。",
-        "note": "※ 現在はアメリカと日本に対応しています",
+        "note": "※ 現在、日本・韓国・台湾・アメリカに対応しています",
         "options": [
             ("preference", "辛いものと生ものが苦手で、静かで禁煙の店が好き。覚えておいて、おすすめでは避けて"),
             ("seasonal", "冬の金沢、季節料理で一番おいしいのは？お店も探して"),
@@ -73,7 +73,7 @@ COPY = {
     },
     "ko": {
         "greeting": "안녕안녕, Tabi예요 🍣\n배고프죠? 저도 방금 다음에 뭐 먹을지 생각하고 있었어요.\n뭐 먹고 싶은지 그냥 말해줘요. \"근처에 맛있는 거 있어?\" 이런 것도 돼요, 다 정해서 말 안 해도 돼요. 나머지는 저한테 맡겨요.\n- 어느 나라에 가든 그 나라 예약 플랫폼을 자동으로 같이 비교해요. 사이트 여러 개를 직접 열 필요 없어요\n- 가게마다 핵심만 카드로 정리해줘요: 평점, 사람들이 자주 시키는 음식과 술, 가격과 위치를 한눈에 볼 수 있어요\n- 로그인 없이도 먼저 가게 찾고 자리 있는지 볼 수 있어요. 예약할 때 처리하면 돼요\n아래 상황 중 하나 골라서 놀아봐도 좋고, 먹고 싶은 걸 그냥 말해줘도 돼요.",
-        "note": "※ 현재 미국과 일본을 지원해요",
+        "note": "※ 현재 일본, 한국, 대만, 미국을 지원합니다",
         "options": [
             ("preference", "매운 거랑 날것은 못 먹고 조용하고 금연인 곳을 좋아해요. 기억해두고 추천할 때 피해줘요"),
             ("seasonal", "겨울 가나자와, 계절 요리 중 뭐가 제일 맛있어요? 가게도 찾아줘요"),

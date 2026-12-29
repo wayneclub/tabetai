@@ -13,7 +13,7 @@ usually means it already appeared there.
   markdown image in text (it renders as a bare link), never a separate large attachment.
   Only if `greeting_widget` is null, send `greeting` as plain text.
 - Right after it, send its five labels as `muse.create_options` in order, then the returned
-  `note` as one small line after the options (currently the US and Japan only). The note never
+  `note` as one small line after the options (currently Japan, Korea, Taiwan and the US). The note never
   goes inside the greeting widget or its bullets. Then run `tabelog.py onboarding seen`.
 - `show: false`, or the first message already has a request (place, cuisine, shop,
   date): skip the guide, run `tabelog.py onboarding seen` once, and just do the request.

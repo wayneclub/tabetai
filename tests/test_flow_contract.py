@@ -177,7 +177,7 @@ class FlowContractTest(unittest.TestCase):
                        "Never split the greeting",
                        "never a markdown image in text",
                        "one small line after the options",
-                       "US and Japan only"):
+                       "Japan, Korea, Taiwan and the US"):
             self.assertIn(marker, skill, marker)
         self.assertNotIn("![Tabi](sandbox://", skill)
         self.assertIn("`references/first-run.md`", self.flow)

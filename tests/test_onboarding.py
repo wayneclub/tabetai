@@ -16,10 +16,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from tabetai.application.onboarding import COPY, onboarding
 
 INTENTS = ["preference", "seasonal", "seats_only", "waitlist", "favorites"]
-NOTE_MARKERS = {  # currently supporting the US and Japan, per language
-    "zh-TW": ("美國", "日本"), "zh-CN": ("美国", "日本"),
-    "en": ("US", "Japan"), "ja": ("アメリカ", "日本"),
-    "ko": ("미국", "일본"),
+NOTE_MARKERS = {  # currently supporting Japan, Korea, Taiwan and the US
+    "zh-TW": ("日本", "韓國", "台灣", "美國"),
+    "zh-CN": ("日本", "韩国", "台湾", "美国"),
+    "en": ("Japan", "Korea", "Taiwan", "US"),
+    "ja": ("日本", "韓国", "台湾", "アメリカ"),
+    "ko": ("일본", "한국", "대만", "미국"),
 }
 
 
