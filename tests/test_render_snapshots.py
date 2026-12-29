@@ -57,6 +57,20 @@ def snapshots(recommend_card, compare_card, favorites_card, receipt_card):
 
 
 class RenderSnapshotTest(unittest.TestCase):
+    def receipt(self):
+        booking = json.loads((ROOT / "examples/booking-example.json").read_text(encoding="utf-8"))
+        return render_success_card(Namespace(lang="zh-TW"), booking)
+
+    def test_the_booking_example_is_what_the_card_prints_now(self):
+        shown = (ROOT / "examples/booking-success-example.html").read_text(encoding="utf-8")
+        self.assertTrue(shown == self.receipt(), "The example is out of date. Run: python3 tools/tabetai_cli.py "
+                        "success-card --booking-json examples/booking-example.json "
+                        "--out examples/booking-success-example.html --lang zh-TW")
+
+    def test_a_narrow_receipt_never_splits_the_time_zone(self):
+        value = self.receipt().split(" 日本時間</b>")[0].rsplit("<b ", 1)[1]
+        self.assertIn("word-break:keep-all", value)
+
     def test_all_representative_cards_match_pre_split_bytes(self):
         expected = json.loads(FIXTURE.read_text())
         actual = snapshots(_render_card, _write_compare, render_favorites, render_success_card)

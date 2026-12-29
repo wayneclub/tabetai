@@ -107,7 +107,7 @@ def render_success_card(args, b, labels=None):
     row = ('display:flex;justify-content:space-between;align-items:flex-start;'
            'gap:16px;padding:9px 0;border-bottom:1px solid var(--c-line);font-size:14px;'
            'line-height:1.55;box-sizing:border-box;width:100%')
-    def info_row(label, value_html, last=False):
+    def info_row(label, value_html, last=False, wrap="break-word"):
         if not value_html: return ""
         st = row.replace("border-bottom:1px solid var(--c-line);", "") if last else row
         # Every row aligns the same way: label left, value right-aligned,
@@ -122,12 +122,13 @@ def render_success_card(args, b, labels=None):
         return (f'<div style="{st}"><span style="color:var(--c-muted);flex:0 0 84px;'
                 f'overflow-wrap:anywhere">{_esc(label)}</span>'
                 f'<b style="flex:1 1 auto;min-width:0;text-align:right;'
-                f'overflow-wrap:anywhere;word-break:break-word">{value_html}</b></div>')
+                f'overflow-wrap:anywhere;word-break:{wrap}">{value_html}</b></div>')
     red = lambda x: f'<span style="color:var(--c-bad);font-weight:700">{_esc(x)}</span>'
     maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" +
         urllib.parse.quote_plus(b.get("name") or ""))
     rows = "".join([
-        info_row(_t(args, "date_time"), _esc(b.get("datetime"))),
+        # Break at spaces only: 日本時間 must not end up as 日本時 / 間.
+        info_row(_t(args, "date_time"), _esc(b.get("datetime")), wrap="keep-all"),
         info_row(_t(args, "party_seat"), _esc(b.get("party_seat"))),
         info_row(_t(args, "booked_on"), _esc(_booked_on(args, b, labels))),
         info_row(_t(args, "booker"), _esc(b.get("booker_name"))),
