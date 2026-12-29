@@ -38,7 +38,7 @@ flowchart TD
   edge --> D1
 ```
 
-Arrows describe principal calls. The [module map](../architecture/README.md)
+Arrows describe principal calls. The module map in `docs/architecture/README.md`
 lists additional responsibilities. Command composition owns provider selection,
 language and host callbacks. Lightweight warmup must not load the CLI.
 The local Python worker is optional and distinct from the Cloudflare Worker.
