@@ -24,9 +24,9 @@ def load(path, default):
         data = decode(path.read_text(encoding="utf-8"))
     except ValueError as error:
         raise ValueError(f"corrupt data file {path}: fix or delete it; nothing was overwritten") from error
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
-        raise ValueError(f"unsupported data file {path}: expected schema_version 1; nothing was overwritten")
-    return {**default, **data}
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] not in (1, 2):
+        raise ValueError(f"unsupported data file {path}: expected schema_version 1 or 2; nothing was overwritten")
+    return {**default, **data, "schema_version": 2}
 
 
 def save(path, data):

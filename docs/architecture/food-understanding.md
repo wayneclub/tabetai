@@ -1,6 +1,9 @@
-# Japanese food understanding system
+# Food understanding system
 
 ## Implementation status
+
+Version 2 uses language-tagged records and the destination's time zone.
+The original Japan pilot examples below illustrate the evidence model.
 
 The ordinary recommendation path reads curated categories and the compact
 names-only index. All source topics, import tools and tests now live in this
@@ -135,7 +138,7 @@ local store exists. Keep live source-specific extraction under providers.
 
 ### 4.1 Entity taxonomy
 
-Use stable namespaced IDs, Japanese canonical names, language-tagged aliases,
+Use stable namespaced IDs, language-tagged names, language-tagged aliases,
 and explicit disambiguation. Never use a translated display string as an ID.
 
 | Entity kind | Examples and purpose |
@@ -178,7 +181,7 @@ second authoritative fact. Minimum serialized Claim fields:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "claim:demo:001",
   "subject": "dish_variant:demo-clear-broth",
   "predicate": "has_sensory_profile",
@@ -338,7 +341,7 @@ feasibility unconfirmed rather than confidently open or closed.
 MealContext is separate from public food knowledge. It contains:
 
 - Request ID, schema version, intent, user language, and original utterance.
-- Destination and origin separately; date/time with `Asia/Tokyo` and an
+- Destination and origin separately; date/time with the destination IANA timezone and an
   explicit distinction between dining now and planning a future meal.
 - Party members with separate needs; budget with currency/per-person or
   total, hard/soft mode, tax/service scope and known versus assumed values.
@@ -393,7 +396,7 @@ match. It cannot replace exact matching for restrictions or named dishes.
 ### 7.2 Food directions and query planning
 
 Host proposes up to three FoodDirections with concept IDs, intended sensory
-qualities, claim-backed fit, tradeoffs, unknowns and Japanese search terms.
+qualities, claim-backed fit, tradeoffs, unknowns and destination search terms.
 Python checks evidence references, distinguishes observed facts from
 hypotheses, and constrains query breadth. No requirement for one light, one
 local and one seasonal direction. If a cuisine is explicit, remain within it
@@ -556,11 +559,11 @@ Proposed result envelope:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "mode": "food_understanding",
   "status": "partial",
-  "corpus_version": "food-v1",
-  "policy_version": "food-rank-v1",
+  "corpus_version": "food-v2",
+  "policy_version": "food-rank-v2",
   "offers": [],
   "conditional_offers": [],
   "excluded": [],

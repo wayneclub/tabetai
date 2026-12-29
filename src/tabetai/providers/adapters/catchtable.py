@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tabetai.domain.market_food import search_word
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import catchtable as client
@@ -420,7 +421,7 @@ class CatchtableCatalog:
         area = (query.area or "").strip()
         if not area:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
         listed_genre = bool(query.genre and not query.keyword)
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))

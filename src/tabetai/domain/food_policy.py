@@ -18,7 +18,7 @@ from tabetai.domain.signals.diet import (
     _RAW_WORDS,
 )
 
-POLICY_VERSION = "food-rank-v1"
+POLICY_VERSION = "food-rank-v2"
 DIMENSIONS = (
     "sweetness",
     "saltiness",
@@ -244,7 +244,7 @@ _LOOKALIKES = {
     "nuts": re.compile(r"ココナッツ"),
     "milk": re.compile(r"ココナッツミルク|アーモンドミルク|オーツミルク"),
 }
-_NOT_ALCOHOL = re.compile(r"サワー(?:クリーム|ドウ)|(?:シュリンプ|フルーツ)カクテル|사케동|スコッチエッグ")
+_NOT_ALCOHOL = re.compile(r"サワー(?:クリーム|ドウ)|(?:シュリンプ|フルーツ)カクテル|사케동|スコッチエッグ|(?<!hard )\broot beer float\b")
 
 
 # Most drinks are named by a pattern (杏子酒, 緑茶割り); the rest are drinks no pattern covers.
@@ -265,16 +265,16 @@ _ALCOHOL_NAME = re.compile(
     r"|竹鶴|角瓶|獺祭|獭祭|八海山|十四代|[飛飞]露喜|〆[張张][鶴鹤]|[鳳凤]凰美田|九平次|越乃寒梅|久保田[千萬万]寿|[黒赤白]霧島|黑霧島|黑雾岛|森伊蔵|一刻者|いいちこ|百年の孤独"
     r"|(?:ホワイト|ブラック)・?ルシアン|コスモポリタン|シンガポール・?スリング|ホワイト・?レディー?|アイリッシュ・?コーヒー|フレンチ75|サイドカーカクテル|ベリーニ|ジンフィズ|アイラモルト|ラフロイグ|ボウモア"
     r"|(?<!ジンジャー)(?<!ジンジャ)エール(?:ビール)?(?![ァ-ヶー])|ピルス(?:ナー)?(?![ァ-ヶー])|ラガー(?![ァ-ヶー])|ホットワイン|ヴァンショー|グリューワイン|マンハッタン(?=$|[^ァ-ヶー])"
-    r"|莫吉托|琴[湯费費][尼寧斯士]|金[費菲汤][士力]|曼哈頓|尼格[羅罗]尼|瑪格麗特調酒|[黑白]色俄[羅罗]斯|白色佳人|柯夢波丹|新加坡司令|法式75|法蘭西75|[鹹咸]狗|貝里尼|贝里尼|椰林[飄飘]香|黛克瑞|戴克瑞|阿佩[羅罗]"
+    r"|莫吉托|琴[湯费費][尼寧斯士]|金[費菲汤][士力]|曼哈[頓顿]|尼格[羅罗]尼|瑪格麗特調酒|[黑白]色俄[羅罗]斯|白色佳人|柯夢波丹|新加坡司令|法式75|法蘭西75|[鹹咸]狗|貝里尼|贝里尼|椰林[飄飘]香|黛克瑞|戴克瑞|阿佩[羅罗]"
     r"|[愛爱][爾尔][蘭兰]咖啡|波本|自由古巴|白[蘇苏][維维][翁濃浓]|卡本[內内]|赤霞珠|(?<![A-Za-z])[Ii][Pp][Aa](?![A-Za-z])|[單单]一[麥麦]芽|單一純麥|拉弗格|波摩|艾雷[島岛]|司陶特|世涛|皮[爾尔]森|普[羅罗][賽塞][克柯]"
     r"|香[檳槟]|威士忌|伏特加|[龍龙]舌[蘭兰]|白[蘭兰]地|干邑|蘇格[蘭兰]|馬丁尼|马丁尼|莫希托|[內内]格[羅罗]尼|黛[綺绮]莉|琴通[寧宁]|金巴利|血腥[瑪玛]"
     r"|莫斯科[騾骡]|[長长][島岛]冰茶|[樂乐][達达]|姆可[樂乐]|黑醋栗(?:[調调]|柳橙|[烏乌])|卡[魯鲁]哇|夏多[內内]|[維维][濃浓]|[麗丽][絲丝]玲|夏布利|梅洛|黑皮[諾诺]|奇[揚扬]地"
-    r"|艾碧斯|淡色艾[爾尔]|香甜調酒"
+    r"|台啤|올드 패션드|사제락|[薩萨][澤泽]拉克|[馬马]格利|艾碧斯|淡色艾[爾尔]|香甜調酒"
     r"|\b(?:gin|vodka|rum|tequila|mezcal|whiske?y|bourbon|scotch|single malt|brandy|grappa|cognac|sherry|vermouth|absinthe|champagne|prosecco"
     r"|sangria|cider|chardonnay|cabernet|merlot|pinot noir|sauvignon blanc|riesling|chablis|chianti|port wine|kir|mojito|daiquiri|martini|negroni"
     r"|aperol|gimlet|moscow mule|pina colada|bloody mary|screwdriver|long island|cassis (?:oolong|orange|soda)|campari|bellini|kahlua milk"
     r"|shandy|stout|guinness|heineken|pale ale|super dry|kirin ichiban|(?:junmai )?(?:dai)?ginjo|junmai|honjozo|namazake|awamori|shochu|chuhai|sour cocktail"
-    r"|highball|makgeolli|soju|baijiu|shaoxing|hoppy|dassai|hakkaisan|limoncello)\b"
+    r"|boozy|sazerac|highball|makgeolli|soju|baijiu|shaoxing|hoppy|dassai|hakkaisan|limoncello)\b"
     r"|맥주|와인|소주|막걸리|하이볼|사케(?!동)|위스키|샴페인|칵테일|보드카|데킬라|테킬라|브랜디|버번|코냑|리큐어|진토닉|모히토|마티니|네그로니"
     r"|추하이|사와(?!디)|긴조|준마이|아와모리|쇼추|상그리아|고량주"
     r"|(?:매실|과실|살구|딸기|레몬|망고|멜론|귤|복숭아|사과|파인애플|유자|리치|블루베리)주(?!스)"

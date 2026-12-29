@@ -1,0 +1,125 @@
+"""Culinary examples and restaurant observations have separate trust boundaries."""
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tabetai.application.food.world import describe, suggestions
+from tabetai.domain.market_food import BUNDLED, listing_matcher, menu_evidence
+from tabetai.domain.regional_profiles import concerns
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import kakao
+from tabetai.providers.transport.errors import status_error
+
+
+class ProfileTest(unittest.TestCase):
+    def test_every_market_pick_has_an_independent_example(self):
+        for market in ("TW", "US", "KR"):
+            for key in BUNDLED.markets[market]["picks"]:
+                row = describe(BUNDLED, key, market, "zh-TW")["recipe"]
+                self.assertEqual(row["market"], market)
+                self.assertEqual(row["dietary_status"], "unverified")
+                for field in ("ingredients", "method", "flavor", "check"):
+                    self.assertTrue(row[field], (key, field))
+                row["check"].clear()
+                self.assertTrue(concerns(key))
+
+    def test_topics_and_precautions(self):
+        for market, topic, expected, rule in (
+            ("TW", "食材：花生", "gua_bao", "peanut"),
+            ("TW", "三杯雞", "three_cup_chicken", "no_alcohol"),
+            ("US", "風味：煙香", "bbq_brisket", "vegetarian"),
+            ("US", "milkshake", "milkshake", "vegan"),
+            ("KR", "製法：醃漬", "ganjang_gejang", "crustacean"),
+            ("KR", "甜米露", "sikhye", "gluten"),
+            ("KR", "醬油蟹", "ganjang_gejang", "no_raw"),
+        ):
+            def guide(rules):
+                return suggestions(BUNDLED, {"market": market}, "zh-TW", topic=topic, rules=rules)
+            self.assertIn(expected, [d["id"] for d in guide([])["directions"]])
+            restricted = guide([{"hard": True, "key": rule}])
+            self.assertTrue(restricted["requires_menu_check"])
+            self.assertNotIn(expected, [d["id"] for d in restricted["directions"]])
+        self.assertFalse(guide([{"hard": True, "key": "seafood"}])["directions"])
+
+
+class EvidenceTest(unittest.TestCase):
+    def test_channels_and_review_exclusions(self):
+        match = listing_matcher("떡볶이", "KR")
+        for channel, basis in (("menus", "menu"), ("yogiyo_menus", "delivery_item"),
+                               ("yogiyo_pickup_menus", "pickup_item")):
+            panel = {"menu": {channel: {"items": [{"name": "떡볶이"}]}}}
+            info = kakao.parse_menus(panel)
+            self.assertEqual(menu_evidence(match, info)["basis"], basis)
+            self.assertIsNone(menu_evidence(match, dict(info, menu_hints_only=True)))
+            self.assertIsNone(menu_evidence(match, dict(info, menu_source="popular_dishes")))
+        self.assertIsNone(menu_evidence(match, {"menu": [{"name": "떡볶이", "source": "review"}]}))
+
+    def test_shortlist_is_bounded_and_refusals_stop_reads(self):
+        query = SearchQuery(market="KR", keyword="아이스 아메리카노")
+        rows = [{"id": str(i), "name": "Cafe", "url": "https://example.org"} for i in range(5)]
+        panel = {"menu": {"menus": {"items": [{"name": "아이스아메리카노"}]}}}
+        with patch.object(kakao.client, "panel", return_value=panel) as read:
+            kakao.KakaoCatalog().verify_search_menu(query, rows)
+            self.assertEqual(read.call_count, 5)  # Listings of cafes seldom name a drink.
+            self.assertEqual(rows[0]["food_match"]["provider"], "kakao")
+        rows = [{"id": str(i), "name": "Diner", "url": "https://example.org"} for i in range(5)]
+        with patch.object(kakao.client, "panel", return_value=panel) as read:
+            kakao.KakaoCatalog().verify_search_menu(SearchQuery(market="KR", keyword="떡볶이"), rows)
+            self.assertEqual(read.call_count, 3)
+            self.assertNotIn("food_match", rows[3])
+        with patch.object(kakao.client, "panel", side_effect=status_error("", 429, "limited")) as read:
+            with self.assertRaises(OSError):
+                kakao.KakaoCatalog().verify_search_menu(query, rows[3:])
+            read.assert_called_once()
+
+    def test_coffee_drinks_keep_their_own_identity(self):
+        def hit(asked, title):
+            return listing_matcher(asked, "KR")({"name": title})
+        for asked, title in (("冰拿鐵", "카페라떼(ICE)"), ("아아", "아메리카노 (아이스)"),
+                             ("香草拿鐵", "바닐라라떼"), ("維也納咖啡", "아인슈페너"),
+                             ("아이스 아메리카노", "아이스 카페 아메리카노")):
+            self.assertTrue(hit(asked, title), (asked, title))
+        for asked, title in (("아이스 아메리카노", "아메리카노 (HOT)"), ("冰拿鐵", "카페라떼"),
+                             ("冰拿鐵", "아이스 아메리카노"), ("아아", "아아 카페"),
+                             ("바닐라 라떼", "카페라떼")):
+            self.assertFalse(hit(asked, title), (asked, title))
+
+    def test_naver_menus_in_simplified_chinese_match(self):
+        for asked, title in (("바닐라 라떼", "香草拿铁"), ("아인슈페너", "维也纳奶油咖啡"),
+                             ("아이스 카페라떼", "冰拿铁"), ("카페라떼", "拿铁"), ("醬油蟹", "酱油蟹"),
+                             ("春川辣炒雞", "春川辣炒鸡")):
+            self.assertTrue(listing_matcher(asked, "KR")({"name": title}), (asked, title))
+        for asked, title in (("카페라떼", "抹茶拿铁"), ("카페라떼", "抹茶拿鐵"), ("冰拿鐵", "녹차 라떼 (ICE)"),
+                             ("冰拿鐵", "抹茶拿铁（冰）"), ("冰拿鐵", "拿铁")):
+            self.assertFalse(listing_matcher(asked, "KR")({"name": title}), (asked, title))
+
+    def test_naver_detail_carries_the_menu_into_ranking(self):
+        from tabetai.providers.adapters import naver
+        data = {"base": {"id": "1", "name": "Cafe"}, "placeMenus": {"items": [{"name": "维也纳奶油咖啡"}]}}
+        evidence = menu_evidence(listing_matcher("아인슈페너", "KR"), naver._detail_row(data))
+        self.assertEqual((evidence or {}).get("item"), "维也纳奶油咖啡")
+
+    def test_ifoodie_delivery_menu_needs_the_same_branch(self):
+        from datetime import timedelta
+        from tabetai.providers import menu_evidence as source
+        for ident, (food, name, address, title, url) in source._IFOODIE.items():
+            row = {"id": ident, "name": name, "address": "臺北市" + address}
+            evidence = source.taiwan_delivery(row, food, source._OBSERVED)
+            self.assertEqual((evidence["basis"], evidence["item"], evidence["source"]), ("delivery_item", title, url))
+            for other, key, day in ((dict(row, address="臺北市中正區"), food, 0), (dict(row, id="x"), food, 0),
+                                    (dict(row, name="Other"), food, 0), (row, "sushi", 0), (row, food, 91)):
+                self.assertIsNone(source.taiwan_delivery(other, key, source._OBSERVED + timedelta(days=day)))
+
+    def test_naver_source_must_be_the_same_place(self):
+        from tabetai.providers.adapters import naver
+        query = SearchQuery(market="KR", keyword="아이스 아메리카노")
+        rows = [{"id": "123", "name": "Cafe", "url": "https://example.org"}]
+        data = {"base": {"id": "321"}, "placeMenus": {"items": [{"name": "아이스 아메리카노"}]}}
+        with patch.object(naver.client, "restaurant", return_value=data):
+            naver.NaverCatalog().verify_search_menu(query, rows)
+            self.assertNotIn("food_match", rows[0])
+            data["base"]["id"] = "123"
+            naver.NaverCatalog().verify_search_menu(query, rows)
+            self.assertEqual(rows[0]["food_match"]["provider"], "naver")

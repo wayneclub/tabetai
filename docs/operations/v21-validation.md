@@ -1,5 +1,62 @@
 # V2.1 evidence and reproduction
 
+## Knowledge V2 live trials on 512769b with local changes
+
+2026-12-29 UTC. The baseline and final runs each used one area and one
+keyword per market, a fresh CLI process and temporary home per request,
+no application cache, five requested results and two markets at a time.
+Recommendations used all available catalogs, one page and no backup or
+prefetch slots. No booking or dated availability request was made.
+Run `python3 tools/food_market_audit.py --live` to repeat the current
+queries sequentially. The script prints aggregates only.
+
+Every number in the table is out of five. Food means a match in the
+listing name or category using the terms in the audit script. Location
+means an address match, with station text also accepted for the Ginza
+search. Both requires both signals on the same recommendation. Missing
+evidence counts as a miss. A roast duck name is only a proxy for the
+Beijing request. No result here proves current menu availability.
+
+| Market | Area | Keyword | Search food | Earlier recommendation food | Final recommendation food | Location | Both |
+|---|---|---|---:|---:|---:|---:|---:|
+| JP | 銀座 | 寿司 | 5 | 4 | 4 | 4 | 3 |
+| TW | Taipei | 牛肉麵 | 3 | 4 | 5 | 5 | 5 |
+| KR | Seoul | 삼계탕 | 4 | 4 | 5 | 5 | 5 |
+| US | New York | steak | 1 | 3 | 5 | 3 | 3 |
+| HK | Hong Kong | 點心 | 3 | 1 | 5 | 5 | 5 |
+| SG | Singapore | Hainanese chicken rice | 5 | 5 | 5 | 5 | 5 |
+| TH | Bangkok | ผัดไทย | 3 | 4 | 5 | 5 | 5 |
+| FR | Paris | crêpe | 5 | 2 | 5 | 5 | 5 |
+| GB | London | fish and chips | 3 | 4 | 5 | 5 | 5 |
+| AU | Sydney | brunch | 1 | 0 | 1 | 5 | 1 |
+| IT | Rome | pizza | 3 | 4 | 4 | 5 | 4 |
+| ES | Barcelona | tapas | 3 | 2 | 2 | 5 | 2 |
+| CA | Toronto | poutine | 1 | 1 | 1 | 5 | 1 |
+| CN | Beijing | 北京烤鸭 | 5 | 5 | 5 | 4 | 4 |
+
+All 28 final calls returned five links each, with distinct URLs within
+each list. URLs alone cannot rule out duplicate businesses across sellers.
+The final searches had 45/70 food matches and 69/70 location matches.
+The recommendations had 57/70 food matches and 66/70 location matches.
+53/70 had both. First-result food matches rose from 8/14 to 14/14.
+The earlier recommendation sample had 43/70 food matches. Live lists
+changed between runs, so this comparison cannot isolate a ranking effect.
+Median CLI wall times were 1.1 seconds for search and 5.2 seconds for
+recommendation, from samples rounded to tenths. These are local CLI
+measurements and exclude Muse interaction.
+
+Toronto poutine and Sydney brunch each had one explicit recommendation
+match. Barcelona tapas had two. In these cases check menus before relying
+on the remaining cards. One Ginza recommendation had a Shimbashi address.
+Two New York results lacked addresses. A Beijing result lacked an explicit
+city in its address.
+
+The public Worker version `80530672-b6e9-419e-a4cc-1be73a101f77` served
+revision 2. An older validator received the exact packaged JSON and the
+current validator received 304. The empty grants table was added using
+the existing schema. A missing Japanese identity returned 204. This
+deployment added no venue permissions or private records.
+
 ## All-platform discovery review on 7f16a9a
 
 2026-12-28. This shipping baseline includes the two adapter changes after de9970b. Run from the repository root with project dependencies. These text specimens use fixtures and an in-memory database. No deployment or real reservation is involved.
@@ -438,3 +495,206 @@ values, canonical branch identity, complete inventory or availability. Eatigo's
 city home pages exposed zero HK and two Bangkok branch paths. Use a common
 adapter with market-specific category mappings and validate each branch.
 No attempt to bypass refused listings. Keep R8 release gates in place.
+
+## Knowledge V2 follow-up — listing and menu evidence
+
+One live query per market via `python3 tools/food_market_audit.py --live`
+with temporary homes and cache disabled. Each cell counts matches among the
+first five. The arrows compare separate live runs before and after the change.
+Provider inventories vary. The audit checks independent spelling patterns in
+names and category labels. A later brunch category can now be displayed in
+Sydney, so some gains reflect better visibility of existing evidence.
+City checks use address text or the Japanese area label. Menu titles are
+counted separately and can overlap listing matches.
+
+|Market and query|Search labels|Recommended labels|City search / recommend|Recommended menu titles|
+|---|---:|---:|---:|---:|
+|Ginza sushi|5|4|5 / 4|0|
+|Taipei beef noodles|3|5|5 / 5|0|
+|Seoul samgyetang|command failed|5|— / 5|2|
+|New York steak|1|5|5 / 3|1|
+|Hong Kong dim sum|3|5|5 / 5|0|
+|Singapore chicken rice|5|5|5 / 5|0|
+|Bangkok pad thai|3|5|5 / 5|0|
+|Paris crêpe|5|5|5 / 5|0|
+|London fish and chips|3|5|5 / 5|0|
+|Sydney brunch|1 → 5|1 → 5|5 / 5|0|
+|Rome pizza|3|5|5 / 5|0|
+|Barcelona tapas|3 → 4|2 → 5|5 / 5|0|
+|Toronto poutine|1 → 3|1 → 2|5 / 5|0|
+|Beijing roast duck|5|5|4 / 4|0|
+
+Both city and food labels matched 47/65 search results across 13 successful
+commands and 62/70 recommendations across 14. All 14 first recommendations
+matched the food pattern. A separate staged bundle run returned five Seoul
+search results with four food matches and five city matches. The bundle
+excluded concurrent provider changes. A follow-up in the shared checkout
+returned HTTP 429 from Naver Place. An explicit Kakao search returned four
+distinct results, all matching both checks. Neither rerun enters the totals.
+
+The three paired markets used at most one supplemental list when evidence
+was sparse. Median local CLI time went from 1.49 to 1.57 seconds for search
+and 5.50 to 6.03 seconds for recommendations. Three samples per action cannot
+establish a stable latency change or Muse host timing.
+
+The staged Toronto recommendation marked BIGBELLY unverified. A manual
+[official menu check](https://www.bigbellygreek.com/) found a poutine
+section. External menus are outside the automatic score. An unverified
+result can still serve the dish, and a listing match cannot confirm today's menu.
+
+## Food vocabulary revision 3 and live menu checks
+
+The public Worker version `fa6af7ee-a4da-4152-9e0a-50c91ab3ffcd` returned
+all 192 entities, matching the local JSON. Revision 2 clients received the
+new body. Revision 3 conditional reads returned 304. The unpacked Muse CLI
+resolved one alias per expanded market against the current version.
+The menu observations and ranking logic ship with the client.
+
+Run `python3 tools/food_market_audit.py --live --expanded` with network access.
+Each query requests up to five results. The table uses the last four-market
+rerun for TW, US, KR and CA after integrating fa9d558, and the preceding
+14-market run for the other ten. The final staged client repeated the two
+new Korean searches after the rating fix. Each cell shows search / recommendation.
+The audit checks address strings, so an absent city is inconclusive.
+Supported counts a row once if its name, category, menu title, section or
+explicit menu option matches the independent query pattern. Title counts
+include delivery titles. Options and sections never count as item titles.
+Brand-wide claims alone do not count. These samples do not measure complete
+menus, guaranteed availability or user satisfaction.
+
+|Market and query|Returned|Labels|Titles|Of which delivery|Sections|Options|Supported|Supported with city|
+|---|---|---|---|---|---|---|---|---|
+|AU brunch|5 / 5|5 / 5|0 / 0|0 / 0|0 / 0|0 / 0|5 / 5|5 / 4|
+|CA poutine|5 / 5|1 / 2|2 / 2|1 / 1|1 / 2|0 / 0|3 / 4|3 / 4|
+|CN 北京烤鸭|5 / 5|5 / 5|0 / 0|0 / 0|0 / 0|0 / 0|5 / 5|4 / 4|
+|ES tapas|5 / 5|4 / 5|0 / 0|0 / 0|1 / 1|0 / 0|4 / 5|4 / 5|
+|FR crêpe|5 / 5|5 / 5|0 / 0|0 / 0|1 / 0|0 / 0|5 / 5|5 / 5|
+|GB fish and chips|5 / 5|3 / 4|1 / 1|0 / 0|0 / 0|0 / 0|4 / 5|4 / 5|
+|HK 點心|5 / 5|3 / 5|0 / 0|0 / 0|0 / 0|0 / 0|3 / 5|3 / 5|
+|IT pizza|5 / 5|3 / 5|0 / 0|0 / 0|1 / 1|0 / 0|3 / 5|3 / 5|
+|JP 寿司|5 / 5|5 / 4|0 / 0|0 / 0|0 / 0|0 / 0|5 / 4|5 / 3|
+|KR 떡볶이|1 / 5|1 / 5|0 / 2|0 / 0|0 / 0|0 / 0|1 / 5|1 / 4|
+|KR 삼계탕|4 / 5|4 / 5|0 / 2|0 / 0|0 / 0|0 / 0|4 / 5|4 / 5|
+|KR 아이스 아메리카노|5 / 5|0 / 0|0 / 3|0 / 0|0 / 0|0 / 0|0 / 3|0 / 3|
+|SG Hainanese chicken rice|5 / 5|5 / 5|0 / 0|0 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|TH ผัดไทย|5 / 5|3 / 5|0 / 0|0 / 0|0 / 0|0 / 0|3 / 5|3 / 5|
+|TW 牛肉麵|5 / 5|3 / 5|0 / 0|0 / 0|0 / 0|0 / 0|3 / 5|3 / 5|
+|TW 珍珠奶茶|5 / 5|5 / 5|1 / 0|1 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|TW 鹽酥雞|5 / 5|4 / 5|0 / 0|0 / 0|0 / 0|0 / 0|4 / 5|4 / 5|
+|US Buffalo wings|5 / 5|0 / 3|0 / 0|0 / 0|0 / 0|2 / 2|2 / 5|2 / 5|
+|US milkshake|5 / 5|1 / 1|1 / 2|1 / 1|0 / 0|0 / 0|2 / 3|1 / 3|
+|US steak|5 / 5|4 / 5|1 / 1|0 / 0|0 / 0|0 / 0|5 / 5|5 / 3|
+|Total|95 / 100|64 / 84|6 / 13|3 / 2|4 / 4|2 / 2|71 / 94|69 / 88|
+
+KR 삼계탕 used kakao after naver returned 429.
+KR 떡볶이 used kakao after naver returned 429.
+KR 아이스 아메리카노 used kakao after naver returned 429.
+
+Toronto search varied from five supported rows in the initial run to three
+in the rerun. Both recommendation runs had four. The branch checks include
+[Jaffna's menu](https://jaffnastreetfood.com/), [BIGBELLY's section](https://www.bigbellygreek.com/),
+[Nom Nom Nom's menu](https://nomnomnom.ca/) and
+[Poutine Hub's delivery listing](https://www.ubereats.com/ca/store/poutine-hub-%C2%B7-dundas/IHf4zjWrU1StJAZNMyuWlA).
+The five Seoul iced Americano search results had no scores and no direct
+food labels. Only a page with no ratings can bypass the implicit rating
+floor on Kakao. An explicit minimum still excludes unknown scores.
+Five of six tteokbokki results were below the default floor. The alternate
+provider does not promise the requested result count.
+
+## Regional recipes and branch evidence, 2026-12-29 UTC
+
+The CLI audit used two market workers with the cases from
+`python3 tools/food_market_audit.py --live --expanded`. We repeated the three
+Korean searches with the final Naver menu lookup. The remaining results
+come from the working checkout at 25b7f8e plus the Knowledge changes.
+Each pair is search / recommendation out of five. A title can overlap a
+listing match. Delivery is a subset of titles. Supported counts distinct
+rows with a matching title, listing label, menu section or option. City
+requires a matching address string as well. Unmatched addresses can be
+incomplete. Medians were 1.92 s and 11.76 s on the local CLI.
+
+|Query|Labels|Menu titles|Delivery|Sections|Options|Supported|Supported with city|
+|---|---|---|---|---|---|---|---|
+|AU brunch|5 / 2|0 / 0|0 / 0|0 / 0|0 / 0|5 / 2|5 / 2|
+|CA poutine|2 / 2|4 / 3|3 / 2|1 / 2|0 / 0|5 / 5|5 / 5|
+|CN 北京烤鸭|5 / 5|0 / 0|0 / 0|0 / 0|0 / 0|5 / 5|4 / 4|
+|ES tapas|4 / 5|0 / 0|0 / 0|1 / 1|0 / 0|4 / 5|4 / 5|
+|FR crêpe|5 / 5|0 / 0|0 / 0|1 / 0|0 / 0|5 / 5|5 / 5|
+|GB fish and chips|3 / 4|1 / 1|0 / 0|0 / 0|0 / 0|4 / 5|4 / 5|
+|HK 點心|3 / 5|0 / 0|0 / 0|0 / 0|0 / 0|3 / 5|3 / 5|
+|IT pizza|3 / 5|0 / 0|0 / 0|1 / 1|0 / 0|3 / 5|3 / 5|
+|JP 寿司|5 / 4|0 / 0|0 / 0|0 / 0|0 / 0|5 / 4|5 / 3|
+|KR 떡볶이|5 / 5|0 / 4|0 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|KR 삼계탕|4 / 5|1 / 4|0 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|KR 아이스 아메리카노|0 / 0|0 / 2|0 / 0|0 / 0|0 / 0|0 / 2|0 / 2|
+|SG Hainanese chicken rice|5 / 5|1 / 0|1 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|TH ผัดไทย|3 / 5|1 / 0|0 / 0|0 / 0|0 / 0|4 / 5|4 / 5|
+|TW 牛肉麵|4 / 5|1 / 0|1 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|TW 珍珠奶茶|5 / 5|1 / 0|1 / 0|0 / 0|0 / 0|5 / 5|5 / 5|
+|TW 鹽酥雞|4 / 5|1 / 1|1 / 1|0 / 0|0 / 0|4 / 5|4 / 5|
+|US Buffalo wings|0 / 3|0 / 0|0 / 0|0 / 0|2 / 2|2 / 5|2 / 5|
+|US milkshake|0 / 1|1 / 2|1 / 1|0 / 0|0 / 0|1 / 3|1 / 3|
+|US steak|2 / 5|2 / 2|0 / 0|0 / 0|0 / 0|3 / 5|3 / 5|
+|Total|67 / 81|14 / 19|8 / 4|4 / 4|2 / 2|78 / 91|77 / 89|
+
+The separate unpacked bundle check included remote changes through 7153868.
+Sydney brunch rose from two label matches to five in that run, still with
+zero matching menu titles. Toronto poutine repeated five supported results
+including two delivery titles, one restaurant item and two menu sections.
+The reruns do not replace the first observations. Different platform
+responses, pacing and client versions prevent a controlled ranking comparison.
+Seoul iced Americano had no direct search matches and two menu matches in
+recommendations. A subsequent diagnostic Naver detail request returned 429
+and stopped. A venue category, menu option or delivery item does not establish
+current dine-in availability.
+
+Seven additional scoped observations link a place ID, name prefix, market
+and food to a public URL. Examples include
+[Sin and Redemption](https://www.skipthedishes.com/sin-and-redemption),
+[Poutine Delight](https://www.skipthedishes.com/poutine-delight-415-parliament-street),
+[Wuxing Street popcorn chicken](https://www.foodpanda.com.tw/restaurant/l231/zhong-ji-suan-xiang-xian-su-ji-tai-bei-wu-xing-dian),
+[Brooklyn Chop House Downtown](https://www.brooklynchophouse.com/brooklyn-chop-house/),
+[Hao Ji at Empress Market](https://www.foodpanda.sg/restaurant/cogx/hao-ji-hainanese-chicken-rice-empress-market)
+and [Thipsamai](https://thipsamai.com/). These are dated observations. The
+Korean search adapters can additionally read up to three place pages for
+missing evidence. Popular dish hints and review text are excluded.
+
+## Branch menus, Korean coffee and official pages, 2026-12-29 UTC
+
+The same 20 queries ran again on the working checkout at 25b7f8e plus the
+Knowledge changes and other uncommitted provider work. Hong Kong and Thailand
+therefore used OpenRice and Wongnai as their search source. Counts are out of 100.
+
+|Evidence|Search before|Search now|Recommendation before|Recommendation now|
+|---|---|---|---|---|
+|Named menu item|14|16|19|28|
+|Any food evidence|78|77|91|96|
+
+Taiwan, US and iced Americano recommendations come from the final code. Iced
+Americano search and both samgyetang and tteokbokki rows predate the last Naver
+fix. Results still vary between runs and by provider limits, so this is an
+observation and not a controlled comparison. Hong Kong dim sum search had no
+direct evidence, because OpenRice labels those venues as Cantonese only.
+
+Korean coffee recommendations, menu items out of five, before and after two fixes:
+
+|Query|Before|After|
+|---|---|---|
+|아이스 아메리카노|2|3|
+|아이스 카페라떼|0|2|
+|바닐라 라떼|2|5|
+|아인슈페너|0|1|
+
+- Naver answers `tw` readers in Simplified Chinese. The vocabulary had
+  Traditional names only, so real menu items never matched. Every entity
+  now has both scripts.
+- Naver detail rows had `dishes` without `menu`. The ranking could not see them.
+  The items appeared only after the order was final.
+- Coffee search on Naver stays weak: iced Americano and iced latte had no
+  match in the first three places read. One later run received a 429. The reader
+  stopped, and Kakao answered.
+
+`python3 tools/check_official_menus.py --live` read seven New York restaurant
+pages and found every cited title. foodpanda answered 403 to a direct read.
+Its entries rest on search-engine page text, and the Dazhi shop is matched by
+name and district because that text showed no street address.

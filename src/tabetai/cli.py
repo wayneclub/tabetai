@@ -69,7 +69,16 @@ def main(argv=None):
             return run_search(options, provider.search)
         if options.snapshot or options.save_snapshot:
             raise ValueError("Directory snapshots are only supported for Tabelog.")
-        return _lookup("search")(options)
+        try:
+            return _lookup("search")(options)
+        except OSError as error:
+            if (options.explicit_provider or options.market != "KR" or provider.name != "naver"
+                    or refusal(error)[0] != 429 or options.vacancy_date or options.vacancy_time or options.people):
+                raise
+            # A separate public catalog can answer an undated discovery query during cooldown.
+            alternate = argparse.Namespace(**{**vars(options), "provider": "kakao"})
+            result = _lookup("search")(alternate)
+            return {**result, "fallback_from": {"provider": provider.name, "status": 429}}
 
     def _update_cards(options):
         from tabetai.application.host.updates import update_cards

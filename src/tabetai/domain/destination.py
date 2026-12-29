@@ -93,6 +93,19 @@ def time_zone(area, country):
 
 # Explicit subdivisions override a namesake city, never an incompatible country.
 _LOCALITIES = {
+    "chiayi": ("TW", None, "Chiayi", "Asia/Taipei"),
+    "austin": ("US", "TX", "Austin", "America/Chicago"),
+    "philadelphia": ("US", "PA", "Philadelphia", "America/New_York"),
+    "atlanta": ("US", "GA", "Atlanta", "America/New_York"),
+    "new orleans": ("US", "LA", "New Orleans", "America/Chicago"),
+    "suwon": ("KR", None, "Suwon", "Asia/Seoul"),
+    "changhua": ("TW", None, "Changhua", "Asia/Taipei"),
+    "jiufen": ("TW", None, "Jiufen", "Asia/Taipei"),
+    "nashville": ("US", "TN", "Nashville", "America/Chicago"),
+    "buffalo": ("US", "NY", "Buffalo", "America/New_York"),
+    "chuncheon": ("KR", None, "Chuncheon", "Asia/Seoul"),
+    "jeonju": ("KR", None, "Jeonju", "Asia/Seoul"),
+    "uijeongbu": ("KR", None, "Uijeongbu", "Asia/Seoul"),
     "paris, texas": ("US", "TX", "Paris", "America/Chicago"),
     "london, ontario": ("CA", "ON", "London", "America/Toronto"),
     "portland, oregon": ("US", "OR", "Portland", "America/Los_Angeles"),
@@ -114,6 +127,10 @@ _CURRENCY = dict(JP="JPY", US="USD", CA="CAD", GB="GBP", FR="EUR", ES="EUR", IT=
                  SG="SGD", AU="AUD", TW="TWD", CN="CNY", KR="KRW", HK="HKD", TH="THB")
 _AMBIGUOUS = {"portland", "springfield", "manchester"}
 _LOCAL_ALIASES = {
+    "chiayi": "嘉義", "austin": "奧斯汀", "philadelphia": "費城", "atlanta": "亞特蘭大",
+    "new orleans": "紐奧良", "suwon": "수원",
+    "changhua": "彰化", "jiufen": "九份", "nashville": "納許維爾", "buffalo": "水牛城",
+    "chuncheon": "春川|춘천", "jeonju": "전주", "uijeongbu": "議政府|의정부",
     "melbourne": "墨爾本|墨尔本|メルボルン|멜버른",
     "sydney": "雪梨|悉尼|シドニー|시드니",
     "new york": "nyc|manhattan|brooklyn|紐約|纽约|ニューヨーク|뉴욕",

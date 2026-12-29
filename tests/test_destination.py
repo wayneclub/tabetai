@@ -132,7 +132,8 @@ class CommandTest(TestCase):
             cli.main(["search", "--area", "Taipei", "--name", "Sample"])
         self.assertEqual(asked, [("New York", "US"), ("Taipei", "TW")])
 
-    def test_a_search_in_korea_asks_naver(self):
+    @patch("tabetai.providers.registry.Cooldown.remaining", return_value=0)
+    def test_a_search_in_korea_asks_naver(self, _ready):
         asked, out = [], io.StringIO()
 
         class Catalog:

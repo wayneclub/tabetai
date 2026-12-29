@@ -5,12 +5,13 @@ reason codes, intent paths, claim IDs and explicit unknowns for the host.
 """
 
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 import json
 
 from tabetai.domain import food_policy as policy
 from tabetai.domain.food import claim_readiness, parse_instant
 from tabetai.storage.food_index import relation
-from tabetai.storage.food_knowledge import canonical, validate_record
+from tabetai.storage.food_knowledge import canonical, upgrade, validate_record
 
 DISH_KINDS = {"dish_family", "dish_variant"}
 FOOD_KINDS = DISH_KINDS | {"ingredient", "ingredient_variant", "beverage", "pairing", "venue_format"}
@@ -64,7 +65,7 @@ class FoodError(ValueError):
     def __init__(self, code, message, **details):
         super().__init__(message)
         self.payload = {
-            "schema_version": 1,
+            "schema_version": 2,
             "mode": "food_understanding",
             "status": "unavailable",
             "error": code,
@@ -75,7 +76,7 @@ class FoodError(ValueError):
 
 def envelope(operation, index, as_of, status="ok", **fields):
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "mode": "food_understanding",
         "operation": operation,
         "status": status,
@@ -128,7 +129,7 @@ def load_context(context, index):
         raise FoodError(
             "invalid_context", "Context failed validation; nothing was searched", issues=issues[:20]
         )
-    return context
+    return upgrade("context", context)
 
 
 class Request:
@@ -137,7 +138,8 @@ class Request:
     def __init__(self, index, context, *, as_of, memory=()):
         self.index, self.context, self.as_of = index, load_context(context, index), as_of
         self.unknowns, self.unresolved = [], []
-        meal = policy.japan_time(context["meal_at"]) if context["meal_at"] else None
+        self.zone = ZoneInfo(self.context["timezone"])
+        meal = parse_instant(context["meal_at"]).astimezone(self.zone) if context["meal_at"] else None
         self.meal, self.month, self.year = meal, meal.month if meal else None, meal.year if meal else None
         self.regions = self._regions(context["destination_id"])
         self.preferences, self.conflicts = policy.active_preferences(context["preferences"], as_of)
@@ -166,7 +168,7 @@ class Request:
         labels = self.index.entities[key]["labels"]
         names = [name for _, name in self.index.entity_names(key)]
         rule = policy.constraint(
-            "allergy", labels["en"] or key, source="context", names=names, label_ja=labels["ja"], path=path
+            "allergy", labels.get("en") or key, source="context", names=names, label_ja=labels.get("ja"), path=path
         )
         return {**rule, "entity_id": key}
 
@@ -350,7 +352,7 @@ class Request:
             add("/party_size", ["context_concept:solo"])
         weather = context.get("weather")
         if weather:
-            same_day = self.meal and policy.japan_time(weather["target_at"]).date() == self.meal.date()
+            same_day = self.meal and parse_instant(weather["target_at"]).astimezone(self.zone).date() == self.meal.date()
             if not same_day:
                 self.unknowns.append("weather_not_for_meal_date")
             else:
@@ -882,8 +884,8 @@ def _directions(request, directions):
                 }
             )
         else:
-            accepted.append(row)
-    return accepted, rejected
+            accepted.append(upgrade("direction", row))
+    return accepted, rejected, [upgrade("direction", row) for row in directions]
 
 
 def plan(index, context, directions, *, as_of, area=None, area_known=None, memory=(), provider="tabelog"):
@@ -892,12 +894,21 @@ def plan(index, context, directions, *, as_of, area=None, area_known=None, memor
     if request.meal and parse_instant(context["meal_at"]) <= parse_instant(as_of):
         raise FoodError(
             "invalid_context",
-            "Meal time is already past in Japan",
+            "Meal time is already past at the destination",
             issues=[{"path": "/meal_at", "code": "in_past", "message": context["meal_at"]}],
         )
-    accepted, rejected = _directions(request, directions)
+    context = request.context
+    market = context["market"]
+    accepted, rejected, directions = _directions(request, directions)
     destination = index.entities.get(context["destination_id"])
-    place = area or (destination and (destination["labels"]["ja"] or "").split("・")[0]) or None
+    from tabetai.domain.market_food import BUNDLED
+    language = BUNDLED.markets.get(market, {}).get("language", "en")
+
+    def local_name(entity):
+        labels = entity["labels"]
+        return labels.get(language) or labels.get("en") or next(filter(None, labels.values()), None)
+
+    place = area or (destination and (local_name(destination) or "").split("・")[0]) or None
     warnings, omitted, queries = [], [], []
     clarification, status = None, "ok"
     known = bool(place and (area_known is None or area_known(place)))
@@ -912,21 +923,22 @@ def plan(index, context, directions, *, as_of, area=None, area_known=None, memor
             "details": [place] if place else [],
         }
     else:
-        dated = bool(request.meal and context["party_size"])
+        dated = bool(market == "JP" and request.meal and context["party_size"])
         if request.meal and not context["party_size"]:
             omitted.append({"code": "dated_search_needs_party_size"})
 
         def query(row, with_date, position=0):
-            terms = row["search_terms_ja"] or [index.entities[row["entity_ids"][0]]["labels"]["ja"]]
+            terms = row["search_terms"] or [local_name(index.entities[row["entity_ids"][0]])]
             if not terms[0]:
                 raise FoodError(
                     "invalid_directions",
-                    "A Japanese search term is required",
-                    issues=[{"path": "/search_terms_ja", "code": "missing_term", "message": row["id"]}],
+                    "A local search term is required",
+                    issues=[{"path": "/search_terms", "code": "missing_term", "message": row["id"]}],
                 )
             return {
                 "direction_id": row["id"],
                 "area": place,
+                "market": market,
                 "keyword": terms[position],
                 "vacancy_date": request.meal.date().isoformat() if with_date else None,
                 "vacancy_time": request.meal.strftime("%H:%M") if with_date else None,
@@ -938,7 +950,7 @@ def plan(index, context, directions, *, as_of, area=None, area_known=None, memor
         limit = SEARCH_BUDGET["directory_searches"]
         wanted = [query(r, False) for r in accepted] + ([query(r, True) for r in accepted] if dated else [])
         # A broader second term uses leftover budget; its venues prove nothing.
-        wanted += [query(r, False, 1) for r in accepted if len(r["search_terms_ja"]) > 1]
+        wanted += [query(r, False, 1) for r in accepted if len(r["search_terms"]) > 1]
         queries = wanted[:limit]
         omitted += [
             {"code": "search_budget", "direction_id": q["direction_id"], "dated": bool(q["vacancy_date"])}

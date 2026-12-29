@@ -69,3 +69,12 @@ def drink_names():
 def ingredient_names(*languages):
     """Names of the packaged ingredients, in Japanese unless told otherwise."""
     return _names("ingredient", languages=languages or ("ja",))
+
+
+def lexical_matches(terms):
+    """Read all existing names into the v2 lookup without rewriting their IDs."""
+    matches = {normalize(term): [] for term in terms}
+    for key, item in _entities().items():
+        for name in {normalize(word) for word in _every_name(item)} & matches.keys():
+            matches[name].append(key)
+    return {term: sorted(matches[normalize(term)]) for term in terms}

@@ -217,7 +217,45 @@ groups original choices before alternatives, then ranks within each group.
 Run `python3 tools/sync_food_names.py` after any change to a draft topic. It
 compiles `food_names.json` and `category_names.json`, so a run never indexes
 every name. Both hold draft names and aliases only.
-`application/search/dish.py` turns a dish the user names into a cuisine, its
+For search, recommend and prewarm, resolve the destination before interpreting
+food aliases. Outside Japan, `domain/market_food.py` keeps explicit styles
+distinct from local defaults. For example, 火鍋 maps to hot_pot in Taiwan,
+while 日式火鍋 maps to nabe. Providers render these IDs as search terms.
+Tripadvisor uses English facets across markets. Unknown local terms stay intact.
+These mappings describe search vocabulary only. They do not certify regional
+origin, menu availability or dietary suitability. The V2 record contract covers
+claims, sources, retrieval, plans, evaluation and local preferences. The
+authoring guide describes
+migration and review. Vocabulary entries never become reviewed claims.
+
+### Global food vocabulary
+
+`knowledge/food-v2.json` holds stable IDs, sparse language labels, aliases,
+parents, discovery tags and market packs. Add a locale to a label without
+changing the schema. Each pack declares its search language, suggestions,
+city-specific priorities and defaults for ambiguous terms. Display labels
+fall back from locale to language to English. Keep explicit styles distinct.
+The offline Japanese guide still owns seasons and festivals.
+
+- `food resolve --market TW --term 火鍋 --language en` returns the global
+  entity and separate matches across the original lexical corpus.
+- `food guide --area Seoul --language zh-TW --topic light` produces local
+  search words. Use the chosen word as the recommendation keyword. Pass
+  `--market JP` for V2 in Japan. Omit V2 options for the seasonal guide.
+- `--personalize` reads active preferences, restrictions and consented
+  taste data locally. `--no-memory` bypasses all personal reads. Unknown
+  ingredients and cross-contact still require confirmation with the venue.
+
+Increment the positive integer revision with every published change.
+The index Worker packages the same public file at `GET /v2/food`.
+`--refresh` sends only a revision validator. A 304 reuses the bundled data.
+A newer validated pack applies for the current command. Invalid graphs,
+older versions, missing IDs, timeouts and unsupported responses fall back
+to the bundle. There is no persistent client copy or personal upload.
+Run `node infra/index/check.mjs` and the market food tests before deployment.
+Deploy the Worker separately. Omit `--refresh` to bypass the service.
+
+In Japan, `application/search/dish.py` turns a dish the user names into a cuisine, its
 Japanese name and evidence. `dish_cuisines.json` maps name endings to cuisines:
 add an ending, not each dish. `--genre` from the host overrides that guess.
 A dish is a food of its own, never an alias of its cuisine.

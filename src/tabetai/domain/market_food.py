@@ -1,0 +1,181 @@
+"""Search identities, with market defaults independent of the reader's language."""
+import json
+from pathlib import Path
+import re
+import unicodedata
+
+from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
+
+
+def _fold(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def _require(ok, field):
+    if not ok:
+        raise ValueError(f"Invalid food vocabulary: {field}")
+
+
+class Vocabulary:
+    """Compile exact aliases and the transitive parent graph once per release."""
+
+    def __init__(self, data):
+        _require(data["schema_version"] == 2 and data["status"] == "search_only", "version")
+        self.revision = data["revision"]
+        self.entities = data["entities"]
+        self.markets = data["markets"]
+        self.index = {}
+        self.lineage = {}
+        _require(self.entities and self.markets, "empty vocabulary")
+        for key, row in self.entities.items():
+            _require(re.fullmatch("[a-z][a-z0-9_]{0,63}", key), "id")
+            _require("en" in row["labels"], "English fallback")
+            for language in row["labels"]:
+                _require(re.fullmatch("[a-z]{2,3}(-[A-Za-z0-9]{2,8})*", language), "language")
+            for name in (key, *row["labels"].values(), *row["aliases"]):
+                _require(name.isprintable() and self.index.setdefault(_fold(name), key) == key, "alias")
+
+        def visit(key, path):
+            _require(key in self.entities and key not in path and len(path) < 32, "parent")
+            if key not in self.lineage:
+                ids = {key}
+                for parent in self.entities[key]["parents"]:
+                    ids.update(visit(parent, path | {key}))
+                self.lineage[key] = frozenset(ids)
+            return self.lineage[key]
+
+        for key in self.entities:
+            visit(key, set())
+        for market, pack in self.markets.items():
+            _require(re.fullmatch("[A-Z]{2}", market), "market")
+            _require(set(pack["picks"]) <= self.entities.keys(), "picks")
+            for city, ids in pack["cities"].items():
+                _require(city.strip() and city.isprintable() and set(ids) <= set(pack["picks"]), "city")
+            for word, key in pack["defaults"].items():
+                _require(word and word.isprintable() and word == _fold(word) and key in self.entities and word not in self.entities, "default")
+
+    def identify(self, text, market):
+        word = _fold(text)
+        defaults = self.markets.get(market, {}).get("defaults", {})
+        return defaults.get(word) or self.index.get(word) or cuisine_id(text)
+
+    def label(self, key, language):
+        labels = self.entities[key]["labels"]
+        return labels.get(language) or labels.get(language.split("-")[0]) or labels["en"]
+
+    def word(self, key, market):
+        if key in self.entities:
+            return self.label(key, self.markets.get(market, {}).get("language", "en"))
+        return key.replace("_", " ") if key in CUISINES else key
+
+    def features(self, key):
+        return self.lineage[key].union(*(self.entities[k]["tags"] for k in self.lineage[key]))
+
+
+PACK_PATH = Path(__file__).resolve().parents[1] / "knowledge/food-v2.json"
+BUNDLED = Vocabulary(json.loads(PACK_PATH.read_text(encoding="utf-8")))
+
+
+def market_genre(text, market):
+    """Keep ambiguous Taiwanese 燒肉 broad and preserve the historical CLI value."""
+    if not text or market == "JP":
+        return cuisine_id(text)
+    key = BUNDLED.identify(text, market)
+    if market == "TW" and key == "grilled_meat" and text in ("燒肉", "烧肉"):
+        return BUNDLED.word(key, market)
+    return key
+
+
+def known_genre(genre):
+    return genre in BUNDLED.entities or genre in CUISINES
+
+
+def search_word(genre, market):
+    if not genre:
+        return genre
+    return japanese_word(genre) if market == "JP" else BUNDLED.word(genre, market)
+
+
+def matches_label(genre, label):
+    return bool(genre in BUNDLED.entities and label and BUNDLED.index.get(_fold(label)) == genre)
+
+
+def listing_matcher(keyword, market):
+    """Prefer direct lexical evidence for a known dish, never query echoes or reviews."""
+    if not keyword or not market or market == "JP":
+        return None
+    key = BUNDLED.identify(keyword, market)
+    if key not in BUNDLED.entities:
+        return None
+    entity = BUNDLED.entities[key]
+    forms = set()
+    for name in (*entity["labels"].values(), *entity["aliases"]):
+        text = _fold(name)
+        # The colloquial shorthand is a valid query but too ambiguous inside a title.
+        if len(text) < 2 or text == "아아":
+            continue
+        pattern = r"[\s-]*".join(map(re.escape, text.split()))
+        if text.isascii():
+            pattern = r"(?<![a-z])" + pattern + r"(?![a-z])"
+        forms.add(pattern)
+    if not forms:
+        return None
+    if key in ("caffe_latte", "iced_latte"):
+        # A bare "latte" is coffee, but a matcha latte is not. The flavor precedes the word.
+        forms -= {"拿鐵", "拿铁"}
+        bare = r"(?<![^\W\d_])(?<![^\W\d_] )(?:라떼|latte|拿[鐵铁])"
+        if key == "caffe_latte":
+            forms.add(bare)
+    if key in ("iced_americano", "iced_latte"):
+        americano = key == "iced_americano"
+        drink = r"(?:카페 *)?아메리카노|americano|美式(?:咖啡)?" if americano else r"(?:카페 *)?라떼|latte|拿[鐵铁]"
+        served = drink if americano else rf"카페 *라떼|caff?[eè] latte|{bare}"
+        ice = r"(?:아이스|ice(?:d)?|冰)"
+        sep = r"[\s()（）/·-]*"
+        forms.update((rf"{ice}{sep}(?:{drink})", rf"(?:{served}){sep}{ice}(?![a-z])"))
+    matcher = re.compile("|".join(sorted(forms)))
+
+    plain_drink = "drink" in entity["tags"] and "alcohol" not in entity["tags"]
+
+    def matches(row):
+        evidence = row.get("food_match") or {}
+        if (evidence.get("food") == key and evidence.get("market") == market and
+                evidence.get("basis") in {"item", "section", "delivery_item", "option"}):
+            return True
+        if plain_drink and row.get("name"):
+            from tabetai.domain.food_policy import contains_alcohol
+            if isinstance(row["name"], str) and contains_alcohol(row["name"]):
+                return False
+        return any(matcher.search(_fold(value)) for value in
+                   (row.get("name"), row.get("cuisine"), *(row.get("genres") or []))
+                   if isinstance(value, str))
+
+    return matches
+
+
+def menu_evidence(matches, info):
+    """Keep the actual item title and channel. Prefer regular menu items to delivery."""
+    if (not matches or info.get("menu_hints_only") or info.get("menu_source") == "popular_dishes"
+            or info.get("_menu_failed") or info.get("_enrich_failed")):
+        return None
+    alternate = None
+    for field in ("menu", "lunch_menu"):
+        for item in info.get(field) or ():
+            if not isinstance(item, dict) or item.get("source") in ("review", "dish_hint"):
+                continue
+            for name in (item.get("name_original"), item.get("name")):
+                if not isinstance(name, str) or not matches({"name": name}):
+                    continue
+                basis = {"delivery": "delivery_item", "pickup": "pickup_item"}.get(item.get("source"), "menu")
+                evidence = {"basis": basis, "item": name}
+                provider = info.get("menu_provider") or info.get("provider")
+                if provider:
+                    evidence["provider"] = provider
+                if basis == "menu":
+                    return evidence
+                alternate = alternate or evidence
+    return alternate
+
+
+def menu_match(matches, info):
+    return (menu_evidence(matches, info) or {}).get("item")

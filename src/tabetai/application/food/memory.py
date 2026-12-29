@@ -37,6 +37,7 @@ def _checked(kind, record):
     issues = validate_record(kind, record)
     if issues:
         raise ValueError(json.dumps({"code": f"invalid_{kind}", "issues": issues[:10]}, ensure_ascii=False))
+    record["schema_version"] = 2
     return record
 
 
@@ -78,7 +79,7 @@ def _hand_written(path, now):
         # An old meal/trip note has no end date; keep it until someone removes it.
         rows.append(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "id": _identifier("dietary", row.get("person") or "user", kind, key, scope),
                 "type": kind,
                 "ingredient": key,
@@ -91,14 +92,14 @@ def _hand_written(path, now):
                 "status": row.get("status") or "active",
             }
         )
-    return {"schema_version": 1, "dietary": rows, "preferences": []}
+    return {"schema_version": 2, "dietary": rows, "preferences": []}
 
 
 class Preferences:
     def __init__(self, path=None, now=None):
         self.path, self.now = _path(path, PREFERENCES), now or _now()
         self.data = _hand_written(self.path, self.now) or private.load(
-            self.path, {"schema_version": 1, "dietary": [], "preferences": []}
+            self.path, {"schema_version": 2, "dietary": [], "preferences": []}
         )
         for kind, rows in (("dietary_entry", self.data["dietary"]), ("preference", self.data["preferences"])):
             for row in rows:
@@ -155,7 +156,7 @@ class Preferences:
             kind = record.get("type")
             key = "no_raw" if kind == "no_raw" else record.get("ingredient")
             record = {
-                "schema_version": 1,
+                "schema_version": 2,
                 "label_ja": None,
                 "scope": "long_term",
                 "person": "user",
@@ -277,7 +278,7 @@ class Feedback:
     def __init__(self, path=None, today=None):
         self.path, self.today = _path(path, FEEDBACK), today or _today_jp()
         self.data = private.load(
-            self.path, {"schema_version": 1, "opted_out": False, "feedback": [], "asked": []}
+            self.path, {"schema_version": 2, "opted_out": False, "feedback": [], "asked": []}
         )
         for row in self.data["feedback"]:
             _checked("feedback", row)
@@ -319,7 +320,7 @@ class Feedback:
 
     def record(self, record):
         record = {
-            "schema_version": 1,
+            "schema_version": 2,
             "source": "post_visit_feedback",
             "outcome": "answered",
             "overall": None,
@@ -376,7 +377,7 @@ class History:
         self.today, self.now = today or _today_jp(), now or _now()
 
     def consent(self):
-        return private.load(self.consent_path, {"schema_version": 1, "status": "not_asked", "at": None})
+        return private.load(self.consent_path, {"schema_version": 2, "status": "not_asked", "at": None})
 
     def granted(self):
         return self.consent()["status"] == "granted"
@@ -385,7 +386,7 @@ class History:
         if status != "granted":
             # Delete first: a failure must not leave a profile without consent.
             deleted = private.delete(self.profile_path)
-        private.save(self.consent_path, {"schema_version": 1, "status": status, "at": self.now})
+        private.save(self.consent_path, {"schema_version": 2, "status": status, "at": self.now})
         if status == "granted":
             return self.status()
         return {**self.status(), "profile_deleted": deleted}

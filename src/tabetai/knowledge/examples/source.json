@@ -13,7 +13,7 @@
     "status": "redistribution_approved",
     "terms_url": null
   },
-  "schema_version": 1,
+  "schema_version": 2,
   "title": "legacy.json",
   "url": "https://example.invalid/fixture"
 }

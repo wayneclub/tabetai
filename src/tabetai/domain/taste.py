@@ -6,6 +6,7 @@ numbers or amounts. It can nudge a ranking but cannot filter anything.
 
 from datetime import date
 
+from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.ranking import GENRE_CATEGORIES
 from tabetai.domain.food_policy import plain
 
@@ -47,7 +48,12 @@ def price_band(price):
 
 def cuisines_in(*texts):
     text = plain(" ".join(str(t or "") for t in texts))
-    return sorted(name for name, words in CUISINES.items() if any(plain(w) in text for w in words))
+    known = {name for name, words in CUISINES.items() if any(plain(w) in text for w in words)}
+    # Match complete labels only. Short fragments in venue names are ambiguous.
+    for value in texts:
+        if value and (key := BUNDLED.index.get(plain(value).strip())):
+            known.add(key)
+    return sorted(known)
 
 
 def _decay(day, today):
@@ -102,7 +108,7 @@ def derive_profile(visits, today, *, excluded=()):
         clock = visit.get("time")
         add("meal", None if not clock else "lunch" if clock < "15:00" else "dinner")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "derived_at": today.isoformat(),
         "visits_analyzed": used,
         "skipped": skipped,

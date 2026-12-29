@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from tabetai.domain.cuisines import CUISINES, cuisine_id
+from tabetai.domain.cuisines import CUISINES
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
@@ -20,11 +20,10 @@ def parse_args(argv=None):
     add_parsers(sub)
     add_accounts(sub)
     args = ap.parse_args(argv)
-    if args.cmd in ("search", "recommend", "prewarm"):
-        from tabetai.application.search.dish import settle
-        args.genre, args.dish = settle(args.genre, args.dish)
-        if args.cmd == "search" and args.dish:
-            args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))
+    if args.cmd == "search":
+        args.default_rating = args.min_rating is None
+        if args.default_rating:
+            args.min_rating = 3.6
     # input validation: fail with a clear message, never silently misrun
     import re as _re
 
@@ -49,6 +48,11 @@ def parse_args(argv=None):
     from tabetai.providers.markets import HOME, market_of
 
     _market = market_of(getattr(args, "area", None), getattr(args, "market", None))
+    if args.cmd in ("search", "recommend", "prewarm"):
+        from tabetai.application.search.dish import settle
+        args.genre, args.dish = settle(args.genre, args.dish, market=_market)
+        if args.cmd == "search" and args.dish:
+            args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))
     _zone = time_zone(getattr(args, "area", None), _market)
     _there = "in Japan" if _market == HOME else "there"
     # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
@@ -131,11 +135,10 @@ def add_lookup(sub):
     s.add_argument("--keyword", help="word to search for. For a restaurant use --name, which has no rating floor")
     s.add_argument(
         "--genre",
-        type=cuisine_id,
         help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
-    s.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Its Japanese name is looked up")
-    s.add_argument("--min-rating", type=float, default=3.6)
+    s.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Japanese names are looked up in Japan")
+    s.add_argument("--min-rating", type=float)
     s.add_argument("--vacancy-date", help="YYYY-MM-DD, enables the vacancy filter")
     s.add_argument("--vacancy-time", help="HH:MM")
     s.add_argument("--people", type=int)
@@ -217,10 +220,9 @@ def add_recommendation(sub):
     rc.add_argument("--keyword", help="keyword")
     rc.add_argument(
         "--genre",
-        type=cuisine_id,
         help=f"genre: {'/'.join(CUISINES)}, or the same word in Chinese, Japanese or Korean (strict: yakiniku excludes yakitori/Korean/churrasco/gyutan specialists)",
     )
-    rc.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Its Japanese name is looked up")
+    rc.add_argument("--dish", help="a dish in any language, e.g. 小籠包 or lu rou fan. Japanese names are looked up in Japan")
     rc.add_argument("--date", help="YYYY-MM-DD")
     rc.add_argument("--time", help="HH:MM")
     rc.add_argument(
@@ -629,7 +631,7 @@ def add_output(sub):
     )
     pw.add_argument("--area", required=True, help="same value as the coming `recommend`")
     pw.add_argument("--market", type=_country, help="two-letter country of the area, when its name does not say (JP)")
-    pw.add_argument("--genre", type=cuisine_id, help="same value as the coming `recommend`")
+    pw.add_argument("--genre", help="same value as the coming `recommend`")
     pw.add_argument("--dish", help="same value as the coming `recommend`")
     pw.add_argument("--keyword", help="same value as the coming `recommend`")
     pw.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)

@@ -12,6 +12,8 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_food import BUNDLED, search_word
+from tabetai.providers.menu_evidence import taiwan_delivery
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.review_list import ReviewList
@@ -224,7 +226,7 @@ class IFoodieCatalog(ReviewList):
         city, district = client.resolve_place(area)
         if not city:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "TW") or "").strip()
         queries = client.search_queries(words) or [None]
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
@@ -272,6 +274,13 @@ class IFoodieCatalog(ReviewList):
                     break
             if len(rows) >= want:
                 break
+        if words and not (query.dish or query.vacancy_date or (query.keyword and query.genre)):
+            food = BUNDLED.identify(words, "TW")
+            for row in rows:
+                if evidence := taiwan_delivery(row, food):
+                    row["food_match"] = evidence
+            if not local_sort:
+                rows.sort(key=lambda row: not row.get("food_match"))
         if local_sort in ("rating", "highest_rated", "score"):
             rows.sort(key=lambda row: (row.get("rating") is not None, row.get("rating") or 0, row.get("reviews") or 0), reverse=True)
         elif local_sort in ("reviews", "review_count", "popular"):
@@ -331,13 +340,15 @@ class IFoodieCatalog(ReviewList):
                 photos = _menu_photo_urls(images.result())
             except (OSError, RuntimeError, ValueError):
                 failed = True
-        if not dishes:
+        hints_only = not dishes
+        if hints_only:
             dishes = _named_dishes(info)
         menu_url = info.get("menu_url") if isinstance(info.get("menu_url"), str) and info.get("menu_url").startswith("https://") else None
         loaded = bool(dishes or photos or menu_url)
         return {
             "dishes": dishes,
             "menu": dishes,
+            **({"menu_hints_only": True} if hints_only and dishes else {}),
             "menu_photos": photos,
             "menu_url": menu_url,
             "official_menu_url": menu_url,

@@ -11,6 +11,7 @@ from tabetai.storage.food_knowledge import (
     MAX_RECORDS,
     canonical,
     decode,
+    upgrade,
     validate_record,
 )
 
@@ -64,7 +65,7 @@ def _source(raw, title, as_of):
     digest = _hash(raw)
     key = "source:legacy:" + digest[:24]
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "id": key,
         "kind": "legacy",
         "publisher": None,
@@ -84,12 +85,12 @@ def _labels(path):
     if path is None:
         return {}
     content = decode(_read(path).decode("utf-8"))
-    if content.get("schema_version") != 1 or not isinstance(content.get("labels"), dict):
+    if content.get("schema_version") not in (1, 2) or not isinstance(content.get("labels"), dict):
         raise ValueError("Invalid label supplement")
     for key, names in content["labels"].items():
         if (
             not isinstance(names, dict)
-            or set(names) - set(LANGUAGES)
+            or (content["schema_version"] == 1 and set(names) - set(LANGUAGES))
             or not all(isinstance(name, str) and name.strip() for name in names.values())
         ):
             raise ValueError(f"Invalid label supplement entry: {key}")
@@ -105,7 +106,7 @@ def _drafts(paths, entities, as_of):
         content, source = decode(raw), _source(raw, path.name, as_of)
         if (
             not isinstance(content, dict)
-            or content.get("schema_version") != 1
+            or content.get("schema_version") not in (1, 2)
             or content.get("status") != "draft"
         ):
             raise ValueError(f"Invalid draft topic file: {path}")
@@ -121,11 +122,11 @@ def _drafts(paths, entities, as_of):
             known.add(key)
             entities.append(
                 {
-                    "schema_version": 1,
+                    "schema_version": 2,
                     "id": key,
                     "kind": key.split(":")[0],
                     "labels": row["labels"],
-                    "aliases": {lang: row["aliases"].get(lang, []) for lang in LANGUAGES},
+                    "aliases": {lang: row["aliases"].get(lang, []) for lang in dict.fromkeys((*LANGUAGES, *row["aliases"]))},
                     "source_ids": [source["id"]],
                     "review_status": "draft",
                     "classification_candidates": [],
@@ -135,10 +136,10 @@ def _drafts(paths, entities, as_of):
     rows = {e["id"]: e for e in entities}
     for content, _ in topics:  # extra names for entities defined elsewhere
         for key, names in content.get("extra_names", {}).items():
-            if key not in rows or set(names) - set(LANGUAGES):
+            if key not in rows or (content["schema_version"] == 1 and set(names) - set(LANGUAGES)):
                 raise ValueError(f"Extra names for an unknown entity or language: {key}")
             for lang, extra in names.items():
-                aliases = rows[key]["aliases"][lang]
+                aliases = rows[key]["aliases"].setdefault(lang, [])
                 aliases += [name for name in extra if name not in aliases]
     for content, source in topics:  # topics may refer to one another
         for index, row in enumerate(content["claims"]):
@@ -164,7 +165,7 @@ def _drafts(paths, entities, as_of):
                 }
             key = "claim:draft:" + _hash(canonical([row["subject"], row["predicate"], value]).encode())[:24]
             claims[key] = {
-                "schema_version": 1,
+                "schema_version": 2,
                 "id": key,
                 "subject": row["subject"],
                 "predicate": row["predicate"],
@@ -210,6 +211,7 @@ def write_corpus(out, records, *, release, changelog, status="quarantine"):
             issues = validate_record(kind, row)
             if issues:
                 raise ValueError(f"Invalid generated {kind}: {issues}")
+            row = upgrade(kind, row)
             line = (canonical(row) + "\n").encode("utf-8")
             if len(line) > MAX_RECORD_BYTES:
                 raise ValueError("Generated record exceeds byte limit")
@@ -222,7 +224,7 @@ def write_corpus(out, records, *, release, changelog, status="quarantine"):
         payloads[name] = raw
         files.append({"path": name, "kind": kind, "sha256": _hash(raw), "records": len(rows)})
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "release": release,
         "status": status,
         "files": files,
@@ -282,10 +284,10 @@ def import_topology(graph_path, prose_paths, out, *, as_of, labels_path=None, dr
             reclassifications.append({"legacy_id": original, "entity_id": key, "candidates": candidates})
         # Drafted names only fill gaps; they never replace the original label.
         extra = supplement.get(key, {})
-        labels = {lang: node.get("label", {}).get(lang) or extra.get(lang) for lang in LANGUAGES}
+        labels = {lang: node.get("label", {}).get(lang) or extra.get(lang) for lang in dict.fromkeys((*LANGUAGES, *extra, *node.get("label", {})))}
         entities.append(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "id": key,
                 "kind": kind,
                 "labels": labels,
@@ -353,7 +355,7 @@ def import_topology(graph_path, prose_paths, out, *, as_of, labels_path=None, dr
         # No legacy weight is interpreted as confidence or taste intensity.
         claims.append(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "id": key,
                 "subject": mapping[origin],
                 "predicate": predicate,
@@ -390,7 +392,7 @@ def import_topology(graph_path, prose_paths, out, *, as_of, labels_path=None, dr
     metadata = {key: value for key, value in graph.items() if key not in {"nodes", "edges"}}
     fragments.append(
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "id": "fragment:legacy:" + digest[:24],
             "source_id": source_id,
             "locator": "/meta-and-inference",
@@ -404,7 +406,7 @@ def import_topology(graph_path, prose_paths, out, *, as_of, labels_path=None, dr
         sources[item["id"]] = item
         fragments.append(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "id": "fragment:legacy:" + item["content_hash"][:24],
                 "source_id": item["id"],
                 "locator": "/document",
@@ -414,7 +416,7 @@ def import_topology(graph_path, prose_paths, out, *, as_of, labels_path=None, dr
         )
     fragments = list({row["id"]: row for row in fragments}.values())
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "input_hash": digest,
         "nodes": legacy_nodes,
         "edges": len(graph["edges"]),

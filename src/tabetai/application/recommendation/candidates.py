@@ -18,6 +18,7 @@ from tabetai.application.search.regional import (
     strong,
 )
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
+from tabetai.domain.market_food import listing_matcher, search_word
 from tabetai.domain.ranking import (
     VIEW_BONUS,
     _genre_class,
@@ -244,7 +245,7 @@ def discover(run: Run):
             area=args.area, keyword=word, genre=args.genre, pages=1, limit=20, locale=args.locale, market=market,
             destination=getattr(args, "destination", None))))
             for diet in _pref_list(args) if diet in DIET_SEARCHES
-            for word in (DIET_SEARCHES[diet] if market == "JP" else (f"{diet} {args.genre or 'restaurant'}",))]
+            for word in (DIET_SEARCHES[diet] if market == "JP" else (f"{diet} {search_word(args.genre, market) or 'restaurant'}",))]
 
     pool_all, page_history, direction, regional_rows, regional = discover_with_region(
         catalog,
@@ -332,7 +333,7 @@ def discover(run: Run):
             extra = catalog.search(
                 SearchQuery(
                     area=args.area,
-                    keyword="食べ放題" if market == "JP" else f"all you can eat {args.genre or ''}".strip(),
+                    keyword="食べ放題" if market == "JP" else f"all you can eat {search_word(args.genre, market) or ''}".strip(),
                     genre=args.genre,
                     market=market, destination=getattr(args, "destination", None),
                     pages=search_pages,
@@ -412,7 +413,11 @@ def discover(run: Run):
             - _avoid_penalty(r, None, None, args)
         )
 
+    direct_food = listing_matcher(getattr(args, "keyword", None) or args.genre, market)
     pool.sort(key=list_rank)
+    if direct_food:
+        # A single catalog can bypass mix(). Keep strong matches in the detail batch.
+        pool.sort(key=lambda row: not direct_food(row))
     if ayce_mode == "only":
         # enrich AYCE candidates first (final ranking still by score)
         pool.sort(
@@ -475,7 +480,7 @@ def discover(run: Run):
             other = max(1, direction.nearness(r))
         budget = plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
-        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0
+        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, slot_rank(r) if args.date else 0, bool(direct_food and not direct_food(r))
 
     additions = set()
 
@@ -527,7 +532,7 @@ def discover(run: Run):
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -list_rank(r, shared),
-                lambda r: (1, 0, 0, 0, False) if r.get("rival") else tier(r),
+                lambda r: (1, 0, 0, 0, False, False) if r.get("rival") else tier(r),
                 args.limit,
             )
             for r in order[: args.limit]:

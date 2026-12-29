@@ -45,7 +45,11 @@ class Provider:
         custom = getattr(self.module, "search", None)
         if custom:
             return custom(args)
-        rows = self.catalog().search(SearchQuery.from_args(args))
+        catalog = self.catalog()
+        query = SearchQuery.from_args(args)
+        rows = catalog.search(query)
+        if verify := getattr(catalog, "verify_search_menu", None):
+            verify(query, rows)
         return {"provider": self.name, "status": "ok", "results": rows, "count": len(rows)}
 
     def detail(self, args):

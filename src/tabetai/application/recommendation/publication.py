@@ -9,6 +9,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.food_hours import at_visit
+from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.dishes import extract_dishes, fruit_signals, recommended_dishes
 from tabetai.domain.facilities import facility_signals
@@ -90,11 +91,19 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     prefs = summary["query"]["preferences"]
     ranks_ten, combined_reply = candidates.ranks_ten, selection.combined_reply
     pool_all, regional_rows = candidates.pool_all, candidates.regional_rows
+    match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
+                            getattr(args, "market", "JP"))
     for i, (
         (r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos),
         (info, gallery_status, avail7),
     ) in enumerate(zip(emitted, prefetched), first_rank):
         reasons = []
+        food_match = {}
+        if match:
+            food_details = menu_evidence(match, info) or r.get("food_match")
+            if not food_details:
+                food_details = {"basis": "listing" if match(r) or match(info) else "unverified"}
+            food_match = {"food_match": food_details}
         if args.budget and price and price <= args.budget:
             reasons.append(_t(args, "within"))
         if args.time and args.time in (r.get("available_times") or []):
@@ -151,6 +160,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "also_on": r.get("also_on") or [],
                 **({"venue": r["venue"]} if "venue" in r else {}),
                 "food_evidence": r.get("food_evidence"),
+                **food_match,
                 "regional_dish": r.get("regional_dish"),
                 "category_evidence": r.get("category_evidence"),
                 "requested_slot": (

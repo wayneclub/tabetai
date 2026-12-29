@@ -309,7 +309,7 @@ class HistoryTest(MemoryCase):
         self.assertIsNone(state.profile())
         self.assertEqual(state.status()["personalization"], "current_information_only")
         self.assertEqual(state.analyze(history.parse_page(PAGE), {})["status"], "ok")
-        self.assertEqual(state.profile()["schema_version"], 1)
+        self.assertEqual(state.profile()["schema_version"], 2)
 
     def test_history_link_comes_from_the_points_page(self):
         link = '<a href="/setting/reservation/history/">予約履歴</a>'

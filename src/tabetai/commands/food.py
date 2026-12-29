@@ -186,7 +186,41 @@ def _assets():
     return root / "integrations/muse" if (root / "integrations/muse").is_dir() else root
 
 
+def _world(options):
+    from tabetai.application.food import world
+    from tabetai.domain.food_policy import active_preferences
+    from tabetai.providers import food_release, markets
+
+    area = getattr(options, "area", None)
+    destination = markets.resolve_destination(area, options.market)
+    market = destination["market"]
+    if getattr(options, "date", None):
+        date.fromisoformat(options.date)
+    book, source = world.release(food_release.read if options.refresh else None)
+    language = options.language or book.markets.get(market, {}).get("language", "en")
+    result = {"schema_version": 2, "revision": book.revision, "source": source, "market": market,
+              "evidence": "search_only", "operation": options.food_cmd}
+    if options.food_cmd == "resolve":
+        return result | world.resolve(book, market, options.term, language)
+    events, rules, taste = [], [], None
+    if options.personalize and not options.no_memory:
+        people = {person.removeprefix("member:") for person in options.person or ["user"]}
+        store = food_memory.Preferences(options.preferences)
+        events, conflicts = active_preferences(
+            [e for e in store.show()["preferences"] if e["member_id"].removeprefix("member:") in people], store.now)
+        if conflicts:
+            return result | {"status": "conflicting_preferences", "directions": []}
+        rules = store.constraints(tuple(people), options.override_dislike)
+        if "user" in people:
+            taste = food_memory.taste(_history(options), food_memory.Feedback(options.feedback_file))
+    return result | world.suggestions(book, destination, language, events=events, rules=rules,
+                                      taste=taste, topic=options.topic)
+
+
 def _guide(options):
+    from tabetai.domain.destination import destination
+    if options.market or options.language or options.refresh or options.personalize or destination(options.area):
+        return _world(options)
     text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
     if options.topic:
         return food_guide.topic(text, options.topic)
@@ -223,9 +257,33 @@ def _index(options, as_of):
         return FoodIndex.open(path, as_of=as_of, allow_draft=True)
 
 
+def _route(context, japan_known):
+    from tabetai.providers.markets import resolve_destination, route
+
+    if not isinstance(context, dict):
+        raise FoodError("invalid_context", "Expected a meal context")
+    market = context.get("market", "JP")
+    if market == "JP":
+        return "tabelog", japan_known
+    if not isinstance(market, str):
+        raise FoodError("invalid_context", "Expected a destination market")
+
+    def known(area):
+        destination = resolve_destination(area, market)
+        if destination["timezone"] and context.get("timezone") != destination["timezone"]:
+            raise FoodError("invalid_context", "Meal time zone does not match the destination")
+        return True
+
+    return route(market, "discover").direct[0], known
+
+
 def run_food(options, *, catalog, area_known, render_card):
     if options.food_cmd == "guide":
         return _guide(options)
+    if options.food_cmd == "resolve" and (options.market or options.language or options.refresh):
+        if options.corpus or options.allow_draft or options.as_of:
+            raise ValueError("Public vocabulary lookup cannot use editorial corpus flags")
+        return _world(options)
     if options.food_cmd == "preference":
         store = food_memory.Preferences(options.file)
         if options.action == "record":
@@ -285,11 +343,14 @@ def run_food(options, *, catalog, area_known, render_card):
             options.out,
         )
     if options.food_cmd == "plan":
+        context = _read(options.context)
+        provider, area_known = _route(context, area_known)
         return _emit(
             food_retrieval.plan(
                 index,
-                _read(options.context),
+                context,
                 _read(options.directions),
+                provider=provider,
                 as_of=as_of,
                 area=options.area,
                 area_known=area_known,
@@ -297,9 +358,18 @@ def run_food(options, *, catalog, area_known, render_card):
             ),
             options.out,
         )
+    supplied = _read(options.plan)
+    if not isinstance(supplied, dict) or supplied.get("schema_version") != 2:
+        raise FoodError("plan_stale", "Rebuild the plan with food plan before evaluation")
+    provider, area_known = _route(supplied.get("context"), area_known)
+    if supplied.get("provider") != provider:
+        raise FoodError("plan_stale", "Destination provider changed. Rebuild the plan")
+    if provider != "tabelog":
+        from tabetai.providers import registry
+        catalog = registry.resolve(provider).catalog
     result, trace, picked, args = food_evaluation.evaluate(
         index,
-        _read(options.plan),
+        supplied,
         catalog=catalog(),
         as_of=as_of,
         memory=memory,

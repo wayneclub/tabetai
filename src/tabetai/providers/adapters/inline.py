@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import inline as client
 from tabetai.providers.transport.cooldown import optional
@@ -324,7 +325,7 @@ class InlineCatalog:
         """Search restaurants via ``dining.inline.app`` with server-side filters and sorting."""
         city = _city_code(query.area)
         parts: list[str] = []
-        for raw in (None if city else query.area, query.keyword, query.genre, query.dish[0] if query.dish else None):
+        for raw in (None if city else query.area, query.keyword, search_word(query.genre, "TW"), query.dish[0] if query.dish else None):
             text = (raw or "").strip()
             if text and text not in parts:
                 parts.append(text)

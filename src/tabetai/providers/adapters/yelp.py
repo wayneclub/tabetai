@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from urllib.parse import quote
 
+from tabetai.domain.market_food import search_word
 from tabetai.domain.venue import same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import yelp as client
@@ -178,7 +179,7 @@ class YelpCatalog:
         location = (query.area or "").strip()
         if not location:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip() or "restaurants"
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip() or "restaurants"
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
         start_page = max(1, int(query.start_page or 1))

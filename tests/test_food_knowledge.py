@@ -116,7 +116,7 @@ class FoodContractTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             records = reviewed_records(tmp)
             claim = records["claim"][0]
-            for mutation in ({"schema_version": 2}, {"confidence": .9}, {"verified_at": "2026-12-22"}, {"secret_override": True}):
+            for mutation in ({"schema_version": 3}, {"confidence": .9}, {"verified_at": "2026-12-22"}, {"secret_override": True}):
                 item = {**claim, **mutation}
                 self.assertTrue(validate_record("claim", item), mutation)
             claim["value"]["dimensions"]["body"] = [True, 4]

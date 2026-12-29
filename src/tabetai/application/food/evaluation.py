@@ -164,7 +164,7 @@ def _match(request, direction, text, venue_text):
     """How the offer relates to the direction, strongest evidence first."""
     index = request.index
     names = {name for key in direction["entity_ids"] for _, name in index.entity_names(key)}
-    names |= set(direction["search_terms_ja"][:1])  # later terms only widen the search
+    names |= set(direction["search_terms"][:1])  # later terms only widen the search
     names = [n for n in names if len(n) > 1]
     if policy.word_hit(text, names)[0] and not policy.word_hit(text, names)[1]:
         return "item_name"
@@ -582,7 +582,7 @@ def evaluate(
 
     for key in keys:
         offers += build(key)
-    if request.meal and context["party_size"] and probe and not denied:
+    if context["market"] == "JP" and request.meal and context["party_size"] and probe and not denied:
         ranked = sorted(
             (o for o in offers if o["status"] in {"eligible", "requires_confirmation"}),
             key=lambda o: (o["tier"], -o["score"], o["offer_id"]),

@@ -11,6 +11,8 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_food import search_word
+from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import naver as client
 
@@ -191,6 +193,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
         "description": business.get("description"),
         "hours": " / ".join(hours) if hours else None,
         "dishes": menus,
+        "menu": menus,
         "photos": photos,
         "photo_url": photos[0] if photos else row.get("photo_url"),
     })
@@ -238,7 +241,7 @@ class NaverCatalog:
         area = (query.area or "").strip()
         if not area:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
         text = client.search_text(area, words or None)
         listed_genre = bool(query.genre and not query.keyword)
         limit = max(1, int(query.limit or 10))
@@ -280,6 +283,15 @@ class NaverCatalog:
         elif local_sort in ("reviews", "review_count", "popular"):
             rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
         return rows[:limit]
+
+    def verify_search_menu(self, query, rows):
+        def read(ident):
+            business = client.restaurant(ident, locale=query.locale, opener=self._opener)
+            if str((business.get("base") or {}).get("id")) != str(ident):
+                return {}
+            return {"menu": (business.get("placeMenus") or {}).get("items") or []}
+
+        verify_shortlist(query, rows, "naver", read)
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
         ident = client.restaurant_id(url)

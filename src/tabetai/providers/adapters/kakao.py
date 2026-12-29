@@ -10,6 +10,8 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_food import search_word
+from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.clients import kakao as client
@@ -154,6 +156,8 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
             row = _menu_item(item, section=title)
             if not row:
                 continue
+            if title in ("Delivery", "Pickup"):
+                row["source"] = title.lower()
             key = (row["name"].casefold(), row.get("price"))
             if key in seen:
                 continue
@@ -305,17 +309,25 @@ class KakaoCatalog:
         area = (query.area or "").strip()
         if not area:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
+        # Kakao tokenizes the spaced drink as two filters. Preserve compound requests.
+        if not query.dish and not (query.genre and query.keyword) and not query.vacancy_date:
+            words = {"아이스 아메리카노": "아이스아메리카노", "떡볶이": "떡볶이 맛집"}.get(words, words)
         text = client.search_text(area, words or None)
         listed_genre = bool(query.genre and not query.keyword)
         limit = max(1, int(query.limit or 10))
         local_sort = (query.sort or "").strip().lower()
         rows: list[dict[str, Any]] = []
-        for item in client.list_restaurants(text, opener=self._opener):
+        items = list(client.list_restaurants(text, opener=self._opener))
+        # Drink searches may return a whole page without scores. Never relax an explicit floor.
+        unrated = query.default_rating and all(client.parse_rating(i.get("rating")) is None for i in items)
+        for item in items:
             row = _normalize_list_row(item, area)
             if not row.get("name") or not row.get("url"):
                 continue
-            if not _passes_rating(row, query.min_rating):
+            if unrated:
+                row["unrated"] = True
+            elif not _passes_rating(row, query.min_rating):
                 continue
             if listed_genre:
                 row["genre_listed"] = True
@@ -325,6 +337,9 @@ class KakaoCatalog:
         elif local_sort in ("reviews", "review_count", "popular"):
             rows.sort(key=lambda row: (row.get("reviews") or 0, row.get("rating") or 0), reverse=True)
         return rows[:limit]
+
+    def verify_search_menu(self, query, rows):
+        verify_shortlist(query, rows, "kakao", lambda ident: parse_menus(client.panel(ident, opener=self._opener)))
 
     def listing(self, query: SearchQuery) -> list[dict[str, Any]]:
         """Restaurants for the asked food as a second list, wide enough to compare ratings in."""

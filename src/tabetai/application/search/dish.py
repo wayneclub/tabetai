@@ -59,8 +59,17 @@ def find_dish(term):
     return _served_as(names[:japanese]), list(dict.fromkeys((*names, typed)))
 
 
-def settle(genre, dish=None):
+def settle(genre, dish=None, *, market="JP"):
     """(cuisine, dish names). A dish given as the genre works too: a site would ignore the unknown word."""
+    if market != "JP":
+        from tabetai.domain.market_food import known_genre, market_genre
+        # Japanese suffix inference and transliteration do not apply abroad.
+        if genre and dish:
+            return market_genre(genre, market), (dish,)
+        kind = market_genre(genre or dish, market)
+        if dish and not known_genre(kind):
+            return None, (dish,)
+        return kind, ()
     genre = cuisine_id(genre)
     if genre and not dish and genre not in CUISINES and not _SITE_CODE.fullmatch(genre):
         genre, dish = None, genre

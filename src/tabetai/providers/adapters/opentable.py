@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from urllib.error import HTTPError
 
+from tabetai.domain.market_food import search_word
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
@@ -469,6 +470,9 @@ def parse_menus(html: str) -> dict:
         flat.extend(rows)
         if title and any(word in title.casefold() for word in _LUNCH_WORDS):
             lunch.extend(rows)
+    if not flat:
+        from tabetai.providers.official_menu import parse_items
+        flat = parse_items(html)
     loaded = bool(flat or menu_url)
     return {
         "menu_url": menu_url,
@@ -653,9 +657,7 @@ _JAPANESE_COURSES = {"kaiseki", "kappo", "kyoto_cuisine", "obanzai"}  # filed un
 def _food_word(query: SearchQuery) -> str:
     """The asked cuisine in the words of the country's site: hot_pot -> "hot pot", sushi -> "寿司" in Japan."""
     kind = query.genre or ""
-    if kind in CUISINES:
-        return CUISINES[kind][0] if query.market == "JP" else kind.replace("_", " ")
-    return kind.replace("_", " ")
+    return search_word(kind, query.market).replace("_", " ")
 
 
 def _search_sort(sort: str | None) -> str:

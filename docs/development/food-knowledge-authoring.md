@@ -1,6 +1,6 @@
 # Food knowledge authoring
 
-**Status:** authoring contract v1. The runtime commands (F3–F5) read this
+**Status:** authoring contract v2. The runtime commands (F3–F5) read this
 corpus; see [architecture](../architecture/food-understanding.md#implementation-status).
 No reviewed release exists yet. This guide owns runnable authoring steps, schema interpretation
 and verification. [Architecture](../architecture/food-understanding.md) owns
@@ -9,7 +9,7 @@ record the original input and its resolved conflicts.
 
 ## Start here for Karina
 
-1. Use `src/tabetai/knowledge/schemas/food-v1.schema.json` as the executable
+1. Use `src/tabetai/knowledge/schemas/food-records-v2.schema.json` as the executable
    contract. Select `#/$defs/entity`, `claim`, `source`, `explanation`, `case`,
    `context`, `direction`, or `preference` for that record. `fragment` and
    `manifest` are tooling records. No external schema lookup is needed.
@@ -46,19 +46,19 @@ python3 tools/import_food_topology.py \
   --prose integrations/muse/FOOD-KNOWLEDGE.md \
   --prose integrations/muse/FOOD-TOPOLOGY.md \
   --as-of 2026-12-22T12:00:00Z \
-  --out /tmp/food-import-karina-v1
+  --out /tmp/food-import-karina-v2
 
 python3 tools/validate_food_knowledge.py \
   --record src/tabetai/knowledge/examples/claim.json --kind claim \
   --as-of 2026-12-22T12:00:00Z
 
 python3 tools/validate_food_knowledge.py \
-  --corpus /tmp/food-import-karina-v1 \
+  --corpus /tmp/food-import-karina-v2 \
   --as-of 2026-12-22T12:00:00Z
 
 python3 tools/build_food_knowledge.py \
-  --input /tmp/food-import-karina-v1 --out /tmp/food-draft-karina-v1 \
-  --release karina-draft-v1 --as-of 2026-12-22T12:00:00Z
+  --input /tmp/food-import-karina-v2 --out /tmp/food-draft-karina-v2 \
+  --release karina-draft-v2 --as-of 2026-12-22T12:00:00Z
 ```
 
 Two optional inputs extend the import. Both are machine-drafted and need review:
@@ -101,13 +101,32 @@ paths and reason codes. No HTTP calls, LLM calls, browser use or booking
 actions occur. The runtime `food` commands accept an unpublished directory
 only with `--allow-draft`, and label every claim from it `unverified`.
 
+## Migrating earlier records
+
+Keep the original release. Validate its manifest, checksums and references
+with `tools/validate_food_knowledge.py` before loading it. Readers accept
+version 1 and convert validated records in memory. To persist a new release,
+use the build command above with a fresh output directory and release name.
+Review status, rights and claim locators survive conversion. Publication
+still requires the existing review gate.
+
+A version 1 context defaults to JP. Its preferences and nested case contexts
+are upgraded too. Directions use `search_terms` in place of `search_terms_ja`.
+Rebuild old plans before evaluation. The policy version and corpus digest
+protect the new plan against stale decisions. A local memory read does not
+rewrite a file. The next user-authorized write stores version 2.
+
+The public search pack uses `food-v2.schema.json` and a separate revision
+counter. Only this vocabulary goes to the Worker. Never send an editorial
+corpus, a case, meal context, or preference record to the release endpoint.
+
 ## Record definitions
 
-Objects reject unknown fields. Major version is `schema_version: 1`; new
+Objects reject unknown fields. Major version is `schema_version: 2`; new
 schema versions need a migration and tests. IDs are stable namespaced ASCII
-strings (e.g. `dish_variant:example-clear-broth`). Labels and aliases always
-contain keys `ja`, `en`, `zh-TW`, `zh-CN`, `ko`; missing translations are null
-and empty lists, never invented. Alias collision/disambiguation search is a
+strings (e.g. `dish_variant:example-clear-broth`). Labels and aliases use language tags such as
+`fr`, `th` or `zh-TW`. Omit missing translations or preserve null labels and
+empty alias lists. Alias collision/disambiguation search is a
 later retrieval concern, not solved by a shape validator.
 
 ### Entity
@@ -207,12 +226,15 @@ release. The host's full 120 cases are still outstanding.
 
 ### Context, directions and private preferences
 
-Context fixes Japan timezone, six meal periods and explicit unknown values.
+Context carries a two-letter destination `market`, an IANA `timezone`,
+one of six meal periods and explicit unknown values. Only Japan accepts
+the yen budget and runs dated seat checks. Elsewhere the destination
+directory receives an undated search and availability stays unconfirmed.
 It carries structured budget, party, travel/wait limits, recent/rejected food
 IDs and restrictions. Optional craving/occasion/member IDs, departure deadline
 and attributed weather are supported. `restriction:no_alcohol` covers
 abstention and driving. A direction supplies entity/claim IDs,
-intent paths, unknowns and Japanese search terms.
+intent paths, unknowns and local `search_terms`.
 
 Preference records include member, target, direction, strength, hard/soft,
 meal/trip/persistent scope, explicit/inferred source, evidence turn and dates.
@@ -306,3 +328,69 @@ edges. Keep `FOOD-KNOWLEDGE.md` for the prose detail behind an edge
 (hours, last order, ramen schools, crab varieties, fruit seasons).
 Festival dates shift yearly — the graph stores months only; verify the
 specific year's dates before stating them.
+
+### Regional vocabulary and branch menu observations
+
+Revision 3 adds 16 food and eight drink search concepts in each of Taiwan,
+the US and Korea. English, Traditional Chinese and Korean names resolve to
+the same ID. Use the destination's search term even if the display language
+differs. These are discovery terms. They do not establish origin, ingredients,
+allergen absence or a restaurant's current inventory.
+
+Examples for the staged CLI:
+
+```sh
+python3 bin/tabelog.py food guide --area 台中 --topic 飲品 --language zh-TW
+python3 bin/tabelog.py food resolve --market US --term 水牛城雞翅
+python3 bin/tabelog.py food guide --area 서울 --topic 음료 --language zh-TW
+```
+
+For regional terminology, consult [Taiwan Tourism](https://eng.taiwan.net.tw/m1.aspx?sNo=0024013),
+[Visit the USA](https://www.visittheusa.com/trip/low-slow-delicious-regional-guide-to-u-s-barbecue-styles/),
+and the Korea Tourism Organization's [street food](https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=205&vcontsId=140730)
+and [drinks](https://english.visitkorea.or.kr/svc/contents/infoBscView.do?menuSn=206&vcontsId=140731)
+guides. These references are starting points for editorial review.
+
+For an observed menu in `providers/menu_evidence.py`, check the exact store,
+market, place ID, name and dish. Preserve the source URL, scope and actual
+observation date. The first batch expires after 90 days. Keep future batches
+on their own dates. Never extend the whole batch when reviewing one entry.
+Distinguish a named item, selectable option, section, delivery listing and
+brand menu. A brand menu alone cannot promote an individual branch. Never
+construct menu rows, prices or dietary guarantees from a section heading.
+
+Restaurant pages in `OFFICIAL_LAYOUTS` can be read again with
+`python3 tools/check_official_menus.py --live`. Add a page only after its layout
+returns the cited title. The parser accepts schema.org menus anywhere, and
+the other layouts only for these known pages. The tool never renews a date.
+
+Give each entity a `zh-CN` label and simplified aliases beside the Traditional
+ones. Naver serves Simplified Chinese menus to Taiwanese readers. A test
+checks both scripts. A new alcoholic drink also needs both scripts in
+`domain/food_policy.py`, or the no-alcohol rule misses it.
+
+### Regional recipe examples
+
+The bundled `regional-profiles.json` joins by the public vocabulary ID.
+Use `food resolve --market KR --term 甜米露` or
+`food guide --market US --topic 風味：煙香`. Topic prefixes include
+`食材`, `製法`, `風味` and the field names `ingredients`, `method`, `flavor`.
+Search the Traditional Chinese field text. The recipe language stays explicit
+when the name or local search term is in another language.
+
+These 109 examples are editorial drafts. A check is a possible concern
+across variants. It only helps exclude suggestions. It cannot establish
+presence, absence, cross-contact, medical suitability or religious certification.
+Check the actual menu and preparation with the venue. Keep the source of a
+restaurant item separate from this material. The profile file stays local to
+the public client bundle and does not change the Worker vocabulary contract.
+
+Examples of reference material for further review include
+[Taiwanese braised pork rice](https://thewoksoflife.com/lu-rou-fan-taiwanese-braised-pork-rice-bowl/),
+[three cup chicken](https://thewoksoflife.com/three-cup-chicken-san-bei-ji/),
+[American pancakes](https://www.kingarthurbaking.com/recipes/simply-perfect-pancakes-recipe),
+[Japchae](https://www.maangchi.com/recipe/japchae),
+[Sweet Rice Punch](https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=180000)
+and [FDA allergen guidance](https://www.fda.gov/consumers/consumer-updates/have-food-allergies-read-label).
+Coverage tests check the shape of every record. Individual recipes still
+require source-by-source editorial review before promotion.

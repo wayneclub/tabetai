@@ -54,7 +54,9 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 
 ## Food facts
 
-Read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
+Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refresh --personalize` with the actual destination and reader’s language. Use the returned directions in place of the table and the chosen local search term as `--keyword`. Respect a request to skip memory with `--no-memory`. Treat these as ideas only. Check restrictions against the actual menu. If no direction fits, ask for a cuisine.
+
+In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
 - `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints what the place is known for, what is in
   season and which festivals to book early for. `--area` takes a city, a prefecture or a region.

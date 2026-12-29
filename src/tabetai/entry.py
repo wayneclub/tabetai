@@ -72,7 +72,7 @@ def _handoff(argv):
         if market == HOME:
             require_one_place(area)
         from tabetai.application.search.dish import settle
-        genre, dish = settle(_value(argv, "--genre"), _value(argv, "--dish"))
+        genre, dish = settle(_value(argv, "--genre"), _value(argv, "--dish"), market=market)
         abroad = {} if market == HOME else {"market": market}
         return lambda: prewarm(area, genre, _value(argv, "--keyword"), _value(argv, "--locale") or "tw", dish, **abroad)
     return None

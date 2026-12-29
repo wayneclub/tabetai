@@ -37,6 +37,7 @@ class SearchQuery:
     spend: int | None = None  # what the user will pay a person. A hint for `listing`, not a filter
 
     destination: dict | None = field(default=None, hash=False)
+    default_rating: bool = False
 
     @classmethod
     def from_args(cls, args) -> "SearchQuery":
@@ -52,6 +53,7 @@ class SearchQuery:
             limit=getattr(args, "limit", 10),
             locale=getattr(args, "locale", "tw"),
             min_rating=getattr(args, "min_rating", None),
+            default_rating=getattr(args, "default_rating", False),
             max_lunch_budget=getattr(args, "max_lunch_budget", None),
             budget_min=getattr(args, "budget_min", None),
             budget_max=getattr(args, "budget_max", None),

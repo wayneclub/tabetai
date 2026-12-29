@@ -1,0 +1,101 @@
+"""Destination food suggestions. Search terms never certify a menu or an allergy."""
+from tabetai.domain import food_policy
+from tabetai.domain.regional_profiles import concerns, profile, recipe_topic
+from tabetai.domain.market_food import BUNDLED, Vocabulary
+from tabetai.storage.food_knowledge import decode, validate_search_pack
+from tabetai.storage.food_catalog import lexical_matches
+
+
+def release(fetch=None):
+    if not fetch:
+        return BUNDLED, "bundled"
+    raw = fetch(BUNDLED.revision)
+    if raw == b"":
+        return BUNDLED, "current"
+    if raw:
+        try:
+            data = decode(raw.decode("utf-8"))
+            validate_search_pack(data)
+            updated = Vocabulary(data)
+            if updated.revision > BUNDLED.revision and BUNDLED.entities.keys() <= updated.entities.keys() and (
+                BUNDLED.markets.keys() <= updated.markets.keys()
+            ):
+                return updated, "shared"
+        except (ValueError, RecursionError, OverflowError):
+            pass
+    return BUNDLED, "fallback"
+
+
+def describe(book, key, market, language):
+    row = book.entities[key]
+    return {**profile(key), "id": key, "name": book.label(key, language), "parents": row["parents"],
+            "search": book.word(key, market), "tags": sorted(book.features(key) - book.lineage[key])}
+
+
+def resolve(book, market, terms, language):
+    """Expose imported lexical matches separately. A name match never promotes a draft claim."""
+    legacy = lexical_matches(terms)
+    results = []
+    for term in terms:
+        key = book.identify(term, market)
+        match = describe(book, key, market, language) if key in book.entities else None
+        results.append({"term": term, "entity": match, "legacy_ids": legacy[term]})
+    return {"matches": results}
+
+
+def suggestions(book, destination, language, *, events=(), rules=(), taste=None, topic=None):
+    market = destination["market"]
+    pack = book.markets.get(market)
+    if not pack:
+        return {"status": "unsupported_market", "directions": []}
+    area = {str(destination.get(field) or "").casefold() for field in ("area", "city")}
+    local = {key for city, ids in pack["cities"].items() if city.casefold() in area for key in ids}
+    topics = {"飲品": "drink", "飲料": "drink", "饮品": "drink", "饮料": "drink", "drinks": "drink",
+              "beverages": "drink", "음료": "drink", "甜點": "dessert", "甜點心": "dessert", "디저트": "dessert",
+              "早餐": "breakfast", "小吃": "snack", "咖啡": "coffee", "茶飲": "tea", "酒類": "alcohol"}
+    recipe_query = topic.replace("：", ":") if topic and (":" in topic or "：" in topic) else None
+    if topic and not recipe_query:
+        topic = topics.get(topic.strip().casefold()) or book.identify(topic, market)
+        topic = {"清淡": "light", "清爽": "light", "暖胃": "warming", "濃郁": "rich",
+                 "辣": "spicy"}.get(topic, topic)
+    avoid = {"no_pork": "pork", "no_raw": "raw", "no_alcohol": "alcohol", "no_alliums": "alliums", "dairy": "milk"}
+    blocked = {avoid.get(rule["key"], rule["key"]) for rule in rules}
+    if blocked & {"vegetarian", "vegan"}:
+        blocked.update({"meat", "beef", "chicken", "pork", "seafood", "grilled_meat"})
+    if "vegan" in blocked:
+        blocked.update({"milk", "egg", "honey", "dairy"})
+    if blocked & {"halal", "pregnancy_guidance"}:
+        blocked.add("alcohol")
+    if "halal" in blocked:
+        blocked.add("pork")
+    pending = any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
+    ranked = []
+    for key in pack["picks"]:
+        features = book.features(key)
+        if recipe_query and not recipe_topic(key, recipe_query):
+            continue
+        if (topic and not recipe_query and topic not in features) or (features | concerns(key)) & blocked:
+            continue
+        if "alcohol" in features and topic not in (key, "alcohol", "cocktail"):
+            continue
+        score = 1 if key in local else 0
+        if taste:
+            score += taste.bonus(sorted(book.lineage[key]))[0]
+        rejected = False
+        for event in events:
+            target = event["target"].removeprefix("food:")
+            matched = book.identify(target, market) in features or target in features
+            wants = event["direction"] != "avoid"
+            if food_policy.is_hard(event) and matched != wants:
+                rejected = True
+                break
+            if matched:
+                score += (1 if wants else -1) * food_policy.STRENGTH[event["strength"]]
+        if not rejected:
+            item = describe(book, key, market, language)
+            item["scope"] = "city" if key in local else "market"
+            ranked.append((score, item))
+    ranked.sort(key=lambda pair: -pair[0])
+    return {"status": "ok" if ranked else "no_match", "requires_menu_check": pending,
+            "dietary_status": "unverified",
+            "directions": [item for _, item in ranked[:4]]}

@@ -6,7 +6,7 @@ from argparse import SUPPRESS
 def add_parsers(sub):
     food = sub.add_parser(
         "food",
-        help="food understanding (opt-in): resolve/retrieve/plan are offline; evaluate reads public venue pages",
+        help="food understanding (opt-in): offline unless --refresh is requested or evaluating venues; evaluate reads public venue pages",
     )
     actions = food.add_subparsers(dest="food_cmd", required=True)
 
@@ -45,11 +45,20 @@ def add_parsers(sub):
         p.add_argument("--profile-file")
         p.add_argument("--consent-file")
 
-    p = actions.add_parser("guide", help="offline: what one place is known for, in season on that date, and festivals to book for")
+    def vocabulary(p):
+        p.add_argument("--market", type=str.upper, help="destination country, e.g. TW, KR or US. Selects V2")
+        p.add_argument("--language", help="display language tag, e.g. zh-TW, th or fr")
+        p.add_argument("--refresh", action="store_true", help="check the public V2 vocabulary for this run")
+
+    p = actions.add_parser("guide", help="local food suggestions, with seasonal notes for Japan")
+    vocabulary(p)
+    personal(p)
+    p.add_argument("--personalize", action="store_true", help="apply local preferences and consented taste history")
     p.add_argument("--area", help="city, prefecture or region, e.g. 福岡 or 九州; omit for the season alone")
     p.add_argument("--date", help="YYYY-MM-DD of the meal (default: today in Japan)")
     p.add_argument("--topic", help="one section instead, by a word of its heading, e.g. ramen, crab, light")
     p = knowledge("resolve", "find entity IDs for names in any supported language")
+    vocabulary(p)
     p.add_argument("--term", action="append", required=True)
     p = knowledge("retrieve", "ranked food directions with evidence for a structured context")
     p.add_argument("--context", required=True)

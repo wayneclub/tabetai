@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 
+from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import tripadvisor as client
@@ -666,7 +667,7 @@ class TripadvisorCatalog(ReviewList):
         geo, cuisine_from_url = ((listing_geo, None) if listing_geo else
                                  client.resolve_geo(area, query.locale, opener=self._opener))
         words = (query.keyword or " ".join(query.dish) or "").strip()
-        genre = (query.genre or "").strip()
+        genre = (search_word(query.genre, "US") or "").strip()
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
         sort_key = (query.sort or "").strip().lower()

@@ -1,5 +1,5 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "status": "draft",
  "note": "Machine-drafted Simplified Chinese and Korean names for legacy entity IDs. Names only, not food facts; native-speaker review required before entity review.",
  "labels": {

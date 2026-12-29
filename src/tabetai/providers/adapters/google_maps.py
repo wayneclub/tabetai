@@ -1,10 +1,12 @@
 """Google Maps as a list of places, in any country. Read-only: no menus or seats."""
 from concurrent.futures import ThreadPoolExecutor
 
-from tabetai.domain.cuisines import CUISINES
+from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, search_word
+from tabetai.domain.venue import distance_m
 from tabetai.domain.google_place import feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import google_places as client
+from tabetai.providers.menu_evidence import observation
 from tabetai.providers import opentable_links
 from tabetai.providers.adapters import resy
 from tabetai.providers.geography.places import area_point
@@ -13,9 +15,14 @@ from tabetai.providers.transport.cooldown import optional
 _READERS = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}  # by the locales of the lists
 
 
-def _row(place, area=None):
+def _row(place, area=None, matches=None):
     # "Sushi restaurant" names a cuisine that the food catalog knows as "Sushi".
     kinds = [kind.removesuffix(" restaurant") for kind in place.get("kinds") or []]
+    # Only a requested meal service may use a later label. Preserve primary cuisine rules.
+    if matches and len(kinds) > 3 and not matches({"genres": kinds[:3]}):
+        hit = next((kind for kind in kinds[3:] if matches({"cuisine": kind})), None)
+        if hit:
+            kinds = [*kinds[:2], hit]
     site = place.get("site")
     # Where Google sends guests to book. It names the page of exactly this restaurant.
     pages = [site, *place.get("booking", ())]
@@ -42,6 +49,20 @@ def _spoken(market):
     return {"lang": "ja" if market == "JP" else "en", "country": market.lower()}
 
 
+# A second list is useful only for tested local food queries. Require the
+# requested food on every additional listing, even if Maps ranks it first.
+_FOOD_QUERIES = {
+    ("TW", "beef_noodle_soup"): "牛肉麵專賣店",
+    ("TW", "bubble_tea"): "珍珠奶茶專賣店",
+    ("TW", "popcorn_chicken"): "鹹酥雞",
+    ("US", "milkshake"): "milkshake shop",
+    ("US", "buffalo_wings"): "Buffalo wings {area}",
+    ("CA", "poutine"): "poutine shop",
+    ("AU", "brunch"): "brunch restaurants {area}",
+    ("ES", "tapas"): "tapas {area}",
+}
+
+
 class GoogleMapsCatalog:
     """A place is found by position, because words alone find an area and not its restaurants."""
 
@@ -52,6 +73,30 @@ class GoogleMapsCatalog:
     def speak(self, lang):
         """Read reviews in the guest's language. A list's `locale` is only tw or en, and tw by default."""
         self._reader = lang
+
+    def _food_list(self, rows, query, near, template, matches, service, key):
+        target = min(query.limit, 5)
+        if sum(map(matches, rows[:target])) < target and not query.vacancy_date:
+            extra, _ = optional(lambda: self._find(template.format(area=query.area), near,
+                                                   **_spoken(query.market)), [])
+            seen = {row["id"] for row in rows}
+            for place in extra:
+                distance = distance_m(near, place)
+                if distance is None or distance > 5000 or place["place_id"] in seen:
+                    continue
+                # A radius around lower Manhattan also covers New Jersey.
+                if (query.market == "US" and query.area.casefold() in {"new york", "nyc", "紐約", "纽约"}
+                        and ", NJ " in (place.get("address") or "")):
+                    continue
+                row = _row(place, query.area, service)
+                if evidence := observation(row, query.market, key):
+                    row["food_match"] = evidence
+                if matches(row) and (not query.min_rating or (row["rating"] or 0) >= query.min_rating):
+                    seen.add(row["id"])
+                    rows.append(row)
+        if not query.sort:
+            rows.sort(key=lambda row: not matches(row))
+        return rows
 
     def search(self, query: SearchQuery, more: str = "") -> list[dict]:
         """Places for the asked food. `more` is said beside it, such as the platform that they should book on."""
@@ -64,9 +109,7 @@ class GoogleMapsCatalog:
             if not places:
                 raise ValueError(f"Google Maps does not know the area {query.area!r}.")
             near = {"lat": places[0]["lat"], "lng": places[0]["lng"]}
-        cuisine = query.genre
-        if cuisine in CUISINES:
-            cuisine = CUISINES[cuisine][0] if japan else cuisine.replace("_", " ")
+        cuisine = search_word(query.genre, query.market)
         words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
         words, local = f"{words} {more}".strip(), _LOCAL.get(query.market)
         with ThreadPoolExecutor(max_workers=1) as pool:
@@ -74,15 +117,36 @@ class GoogleMapsCatalog:
             named = pool.submit(optional, lambda: self._find(words, near, lang=local, country=spoken["country"]), []) if local else None
             places = self._find(words, near, **spoken)
             at_home = {place["place_id"]: place for place in named.result()[0] or []} if named else {}
+        term = query.keyword or query.genre
+        template = service = key = None
+        if term and not (more or query.dish or (query.keyword and query.genre)):
+            key = BUNDLED.identify(term, query.market)
+            template = _FOOD_QUERIES.get((query.market, key))
+            if template:
+                matches = listing_matcher(term, query.market)
+                if key == "brunch" and query.keyword:
+                    service = matches
         rows = [_row({**place, **{key: at_home[place["place_id"]][key] for key in ("name", "address", "url")
-                                 if place["place_id"] in at_home}}, query.area) for place in places]
+                                 if place["place_id"] in at_home}}, query.area, service) for place in places]
         if query.genre and not query.keyword:
             for row in rows:
                 row["genre_listed"] = True
                 # Google also answers "sushi" with a poke bar. One of its first labels has to say it.
-                if cuisine.casefold() in (row["cuisine"] or "").casefold():
+                labels = row["cuisine"] or ""
+                if cuisine.casefold() in labels.casefold() or (
+                    not japan and any(matches_label(query.genre, label) for label in labels.split(", "))
+                ):
                     row["word_listed"] = True
         rows = [r for r in rows if not (query.min_rating and r["rating"] and r["rating"] < query.min_rating)]
+        if key:
+            for row in rows:
+                if evidence := observation(row, query.market, key):
+                    row["food_match"] = evidence
+        if template:
+            rows = self._food_list(rows, query, near, template, matches, service, key)
+        if not query.sort and not query.vacancy_date:
+            rows.sort(key=lambda r: (r.get("food_match") or {}).get("basis") not in
+                      {"item", "section", "delivery_item", "option"})
         sort_key = (query.sort or "").strip().lower()
         if sort_key in ("rating", "highest_rated", "score"):
             rows.sort(key=lambda r: (r["rating"] is not None, r["rating"] or 0, r["reviews"] or 0), reverse=True)

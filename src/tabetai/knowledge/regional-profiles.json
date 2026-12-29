@@ -1,0 +1,1721 @@
+{
+  "beef_noodle_soup": {
+    "market": "TW",
+    "ingredients": [
+      "牛肉",
+      "麵條",
+      "牛骨湯"
+    ],
+    "method": "牛肉燉軟，另煮麵後沖湯",
+    "flavor": "醇厚、鹹鮮",
+    "check": [
+      "beef",
+      "wheat",
+      "soy",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "braised_pork_rice": {
+    "market": "TW",
+    "ingredients": [
+      "豬肉",
+      "醬油",
+      "米飯"
+    ],
+    "method": "肉丁慢滷，連汁澆飯",
+    "flavor": "甘鹹、油潤",
+    "check": [
+      "pork",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "xiaolongbao": {
+    "market": "TW",
+    "ingredients": [
+      "麵皮",
+      "豬肉",
+      "皮凍"
+    ],
+    "method": "摺包後蒸至凍化成湯",
+    "flavor": "鮮甜、多汁",
+    "check": [
+      "pork",
+      "wheat",
+      "soy",
+      "sesame"
+    ]
+  },
+  "taiwanese_stir_fry": {
+    "market": "TW",
+    "ingredients": [
+      "肉片或海鮮",
+      "蔥蒜",
+      "醬料"
+    ],
+    "method": "大火快炒，依品項調味",
+    "flavor": "鍋香、鹹鮮",
+    "check": [
+      "pork",
+      "seafood",
+      "soy",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "hot_pot": {
+    "market": "TW",
+    "ingredients": [
+      "湯底",
+      "蔬菜",
+      "肉片或豆腐"
+    ],
+    "method": "滾湯分批涮煮",
+    "flavor": "依湯底清鮮或麻辣",
+    "check": [
+      "beef",
+      "pork",
+      "seafood",
+      "soy",
+      "sesame"
+    ]
+  },
+  "oyster_omelette": {
+    "market": "TW",
+    "ingredients": [
+      "蚵仔",
+      "蛋",
+      "地瓜粉",
+      "青菜"
+    ],
+    "method": "蚵仔煎香，加粉漿與蛋再淋醬",
+    "flavor": "海味、軟黏帶脆",
+    "check": [
+      "shellfish",
+      "egg",
+      "soy",
+      "wheat"
+    ]
+  },
+  "turkey_rice": {
+    "market": "TW",
+    "ingredients": [
+      "火雞肉",
+      "米飯",
+      "雞油"
+    ],
+    "method": "熟肉撕絲，淋肉汁與油蔥",
+    "flavor": "肉香、油潤",
+    "check": [
+      "poultry",
+      "soy",
+      "wheat",
+      "alliums",
+      "pork"
+    ]
+  },
+  "milkfish": {
+    "market": "TW",
+    "ingredients": [
+      "虱目魚",
+      "薑絲"
+    ],
+    "method": "魚肚煎香或入湯煮熟",
+    "flavor": "細嫩、油脂豐富",
+    "check": [
+      "fish",
+      "soy",
+      "alliums"
+    ]
+  },
+  "pepper_bun": {
+    "market": "TW",
+    "ingredients": [
+      "麵皮",
+      "豬肉",
+      "黑胡椒",
+      "蔥"
+    ],
+    "method": "包餡貼爐壁高溫烘烤",
+    "flavor": "辛香、外酥多汁",
+    "check": [
+      "wheat",
+      "pork",
+      "sesame",
+      "alliums",
+      "soy"
+    ]
+  },
+  "danzi_noodles": {
+    "market": "TW",
+    "ingredients": [
+      "油麵",
+      "肉燥",
+      "蝦湯"
+    ],
+    "method": "燙麵後澆蝦湯與肉燥",
+    "flavor": "蝦香、鹹甜",
+    "check": [
+      "wheat",
+      "shrimp",
+      "pork",
+      "soy",
+      "alliums"
+    ]
+  },
+  "dan_bing": {
+    "market": "TW",
+    "ingredients": [
+      "餅皮",
+      "蛋"
+    ],
+    "method": "煎餅覆蛋，捲起切段",
+    "flavor": "蛋香、柔韌",
+    "check": [
+      "egg",
+      "wheat",
+      "soy",
+      "alliums"
+    ]
+  },
+  "fan_tuan": {
+    "market": "TW",
+    "ingredients": [
+      "糯米",
+      "油條",
+      "肉鬆",
+      "菜脯"
+    ],
+    "method": "蒸米攤平，包餡握緊",
+    "flavor": "糯黏、鹹脆",
+    "check": [
+      "wheat",
+      "pork",
+      "soy",
+      "egg"
+    ]
+  },
+  "scallion_pancake": {
+    "market": "TW",
+    "ingredients": [
+      "麵粉",
+      "蔥",
+      "油"
+    ],
+    "method": "抹油捲層，擀平煎脆",
+    "flavor": "蔥香、酥鬆",
+    "check": [
+      "wheat",
+      "alliums",
+      "pork"
+    ]
+  },
+  "gua_bao": {
+    "market": "TW",
+    "ingredients": [
+      "麵製刈包皮",
+      "滷肉",
+      "酸菜",
+      "花生粉"
+    ],
+    "method": "蒸軟餅皮後夾滷肉配料",
+    "flavor": "甘鹹、酸甜",
+    "check": [
+      "wheat",
+      "pork",
+      "peanut",
+      "soy"
+    ]
+  },
+  "stinky_tofu": {
+    "market": "TW",
+    "ingredients": [
+      "豆腐",
+      "發酵滷水"
+    ],
+    "method": "浸漬後油炸或蒸煮",
+    "flavor": "發酵香強、內嫩",
+    "check": [
+      "soy",
+      "seafood",
+      "alliums"
+    ]
+  },
+  "oyster_vermicelli": {
+    "market": "TW",
+    "ingredients": [
+      "紅麵線",
+      "蚵仔",
+      "高湯"
+    ],
+    "method": "熬煮麵線，加入裹粉燙蚵",
+    "flavor": "濃滑、鮮甜",
+    "check": [
+      "wheat",
+      "shellfish",
+      "fish",
+      "pork",
+      "alliums"
+    ]
+  },
+  "popcorn_chicken": {
+    "market": "TW",
+    "ingredients": [
+      "雞肉",
+      "地瓜粉",
+      "九層塔"
+    ],
+    "method": "醃肉裹粉炸酥後撒胡椒鹽",
+    "flavor": "酥脆、蒜香",
+    "check": [
+      "chicken",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "ji_pai": {
+    "market": "TW",
+    "ingredients": [
+      "雞胸肉",
+      "裹粉",
+      "香辛料"
+    ],
+    "method": "整片拍平醃漬後油炸",
+    "flavor": "外酥、胡椒香",
+    "check": [
+      "chicken",
+      "wheat",
+      "soy",
+      "egg",
+      "alliums"
+    ]
+  },
+  "ba_wan": {
+    "market": "TW",
+    "ingredients": [
+      "澱粉皮",
+      "豬肉",
+      "竹筍"
+    ],
+    "method": "包餡蒸熟，部分店家再油泡",
+    "flavor": "皮彈、醬甜",
+    "check": [
+      "pork",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "pork_chop_rice": {
+    "market": "TW",
+    "ingredients": [
+      "帶骨豬排",
+      "米飯",
+      "配菜"
+    ],
+    "method": "豬排醃後炸或滷，配飯",
+    "flavor": "鹹香、肉味濃",
+    "check": [
+      "pork",
+      "soy",
+      "wheat",
+      "egg"
+    ]
+  },
+  "sesame_noodles": {
+    "market": "TW",
+    "ingredients": [
+      "麵條",
+      "芝麻醬",
+      "醬油"
+    ],
+    "method": "芝麻醬調開拌熟麵",
+    "flavor": "濃稠、堅果香",
+    "check": [
+      "sesame",
+      "peanut",
+      "wheat",
+      "soy"
+    ]
+  },
+  "three_cup_chicken": {
+    "market": "TW",
+    "ingredients": [
+      "雞肉",
+      "麻油",
+      "米酒",
+      "醬油",
+      "九層塔"
+    ],
+    "method": "薑蒜爆香，燜煮收汁",
+    "flavor": "醬香、甘鹹",
+    "check": [
+      "chicken",
+      "sesame",
+      "alcohol",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "douhua": {
+    "market": "TW",
+    "ingredients": [
+      "黃豆",
+      "凝固劑",
+      "糖水"
+    ],
+    "method": "豆漿凝結後舀片淋糖水",
+    "flavor": "豆香、滑嫩",
+    "check": [
+      "soy",
+      "peanut"
+    ]
+  },
+  "pineapple_cake": {
+    "market": "TW",
+    "ingredients": [
+      "麵粉",
+      "奶油",
+      "鳳梨餡"
+    ],
+    "method": "果餡炒乾包入酥皮烘烤",
+    "flavor": "酸甜、酥鬆",
+    "check": [
+      "wheat",
+      "milk",
+      "egg"
+    ]
+  },
+  "mango_ice": {
+    "market": "TW",
+    "ingredients": [
+      "芒果",
+      "刨冰",
+      "糖漿"
+    ],
+    "method": "冰磚刨細後鋪果肉及淋醬",
+    "flavor": "果香、冰甜",
+    "check": [
+      "milk"
+    ]
+  },
+  "taro_balls": {
+    "market": "TW",
+    "ingredients": [
+      "芋頭",
+      "地瓜粉",
+      "糖水"
+    ],
+    "method": "蒸芋壓泥拌粉，搓粒煮熟",
+    "flavor": "芋香、Q彈",
+    "check": [
+      "milk",
+      "peanut"
+    ]
+  },
+  "bubble_tea": {
+    "market": "TW",
+    "ingredients": [
+      "茶",
+      "牛奶或奶精",
+      "木薯珍珠"
+    ],
+    "method": "珍珠煮透拌糖，再加入奶茶",
+    "flavor": "茶香、甜潤有嚼感",
+    "check": [
+      "milk",
+      "soy",
+      "caffeine"
+    ]
+  },
+  "papaya_milk": {
+    "market": "TW",
+    "ingredients": [
+      "木瓜",
+      "牛奶"
+    ],
+    "method": "熟果與牛奶攪打",
+    "flavor": "果甜、濃滑",
+    "check": [
+      "milk"
+    ]
+  },
+  "winter_melon_tea": {
+    "market": "TW",
+    "ingredients": [
+      "冬瓜",
+      "糖",
+      "水"
+    ],
+    "method": "糖漬冬瓜熬濃，稀釋飲用",
+    "flavor": "焦糖香、清甜",
+    "check": [
+      "sugar",
+      "caffeine"
+    ]
+  },
+  "oolong_tea": {
+    "market": "TW",
+    "ingredients": [
+      "烏龍茶葉",
+      "水"
+    ],
+    "method": "茶葉部分氧化後乾燥沖泡",
+    "flavor": "花香或焙火香、回甘",
+    "check": [
+      "caffeine"
+    ]
+  },
+  "soy_milk": {
+    "market": "TW",
+    "ingredients": [
+      "黃豆",
+      "水"
+    ],
+    "method": "浸豆磨漿，過濾煮熟",
+    "flavor": "豆香、滑順",
+    "check": [
+      "soy"
+    ]
+  },
+  "black_sugar_milk": {
+    "market": "TW",
+    "ingredients": [
+      "黑糖",
+      "木薯珍珠",
+      "鮮奶"
+    ],
+    "method": "珍珠拌黑糖漿後加奶",
+    "flavor": "焦糖香、濃甜",
+    "check": [
+      "milk",
+      "sugar"
+    ]
+  },
+  "fruit_tea": {
+    "market": "TW",
+    "ingredients": [
+      "茶",
+      "水果",
+      "果汁"
+    ],
+    "method": "泡茶後混合果汁與果肉",
+    "flavor": "果酸、清香",
+    "check": [
+      "caffeine",
+      "sugar"
+    ]
+  },
+  "taiwan_beer": {
+    "market": "TW",
+    "ingredients": [
+      "麥芽",
+      "啤酒花",
+      "酵母"
+    ],
+    "method": "糖化、煮沸後發酵熟成",
+    "flavor": "麥香、微苦帶氣泡",
+    "check": [
+      "alcohol",
+      "barley",
+      "gluten"
+    ]
+  },
+  "american_bbq": {
+    "market": "US",
+    "ingredients": [
+      "牛肉或豬肉",
+      "乾香料",
+      "木煙"
+    ],
+    "method": "低溫長時間煙燻或間接燒烤",
+    "flavor": "煙香、肉汁濃",
+    "check": [
+      "beef",
+      "pork",
+      "soy",
+      "wheat"
+    ]
+  },
+  "hamburger": {
+    "market": "US",
+    "ingredients": [
+      "漢堡麵包",
+      "絞牛肉",
+      "生菜"
+    ],
+    "method": "肉排煎烤後夾入麵包",
+    "flavor": "焦香、多汁",
+    "check": [
+      "beef",
+      "wheat",
+      "milk",
+      "egg",
+      "sesame"
+    ]
+  },
+  "steak": {
+    "market": "US",
+    "ingredients": [
+      "牛排",
+      "鹽",
+      "胡椒"
+    ],
+    "method": "高溫煎烤後靜置，熟度另選",
+    "flavor": "焦香、肉味濃",
+    "check": [
+      "beef",
+      "milk",
+      "raw"
+    ]
+  },
+  "pizza": {
+    "market": "US",
+    "ingredients": [
+      "小麥麵糰",
+      "番茄醬",
+      "起司"
+    ],
+    "method": "麵糰發酵展開後鋪料烘烤",
+    "flavor": "酸鹹、起司香",
+    "check": [
+      "wheat",
+      "milk",
+      "pork"
+    ]
+  },
+  "clam_chowder": {
+    "market": "US",
+    "ingredients": [
+      "蛤蜊",
+      "馬鈴薯",
+      "洋蔥",
+      "鮮奶油"
+    ],
+    "method": "以新英格蘭式為例，煮軟蔬菜後加蛤蜊和乳品",
+    "flavor": "奶香、海味濃",
+    "check": [
+      "shellfish",
+      "milk",
+      "wheat",
+      "pork",
+      "alliums"
+    ]
+  },
+  "lobster_roll": {
+    "market": "US",
+    "ingredients": [
+      "龍蝦肉",
+      "長麵包",
+      "奶油或美乃滋"
+    ],
+    "method": "熟龍蝦拌醬或淋熱奶油，夾入烤麵包",
+    "flavor": "鮮甜、柔嫩",
+    "check": [
+      "shellfish",
+      "crustacean",
+      "milk",
+      "egg",
+      "wheat"
+    ]
+  },
+  "cheesesteak": {
+    "market": "US",
+    "ingredients": [
+      "薄切牛肉",
+      "起司",
+      "長麵包"
+    ],
+    "method": "鐵板炒肉，融化起司後夾入麵包",
+    "flavor": "濃鹹、肉香",
+    "check": [
+      "beef",
+      "milk",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "gumbo": {
+    "market": "US",
+    "ingredients": [
+      "深色麵糊",
+      "高湯",
+      "蔬菜",
+      "海鮮或肉類"
+    ],
+    "method": "油炒麵粉至深褐色，再加湯慢燉",
+    "flavor": "烘烤香、辛香濃稠",
+    "check": [
+      "wheat",
+      "shrimp",
+      "crab",
+      "chicken",
+      "pork",
+      "alliums"
+    ]
+  },
+  "deep_dish": {
+    "market": "US",
+    "ingredients": [
+      "厚麵皮",
+      "起司",
+      "番茄醬"
+    ],
+    "method": "深盤鋪皮，分層填餡後烘烤",
+    "flavor": "厚實、濃郁",
+    "check": [
+      "wheat",
+      "milk",
+      "pork"
+    ]
+  },
+  "bagel": {
+    "market": "US",
+    "ingredients": [
+      "高筋麵粉",
+      "酵母",
+      "麥芽"
+    ],
+    "method": "麵糰整成環狀，先煮再烤",
+    "flavor": "外韌內密、麥香",
+    "check": [
+      "wheat",
+      "barley",
+      "sesame",
+      "egg"
+    ]
+  },
+  "ny_pizza": {
+    "market": "US",
+    "ingredients": [
+      "薄麵皮",
+      "番茄醬",
+      "莫札瑞拉起司"
+    ],
+    "method": "大張薄餅高溫烤後切片",
+    "flavor": "底脆、柔韌可折",
+    "check": [
+      "wheat",
+      "milk",
+      "pork"
+    ]
+  },
+  "buffalo_wings": {
+    "market": "US",
+    "ingredients": [
+      "雞翅",
+      "辣椒醋醬",
+      "奶油"
+    ],
+    "method": "雞翅炸熟拌上奶油辣醬",
+    "flavor": "酸辣、奶油香",
+    "check": [
+      "chicken",
+      "milk",
+      "wheat",
+      "egg"
+    ]
+  },
+  "hot_chicken": {
+    "market": "US",
+    "ingredients": [
+      "雞肉",
+      "麵粉",
+      "辣椒粉"
+    ],
+    "method": "裹粉炸雞再刷辣椒油",
+    "flavor": "辛辣、酥脆",
+    "check": [
+      "chicken",
+      "wheat",
+      "milk",
+      "egg"
+    ]
+  },
+  "bbq_brisket": {
+    "market": "US",
+    "ingredients": [
+      "牛胸肉",
+      "黑胡椒",
+      "鹽"
+    ],
+    "method": "低溫煙燻至結締組織軟化",
+    "flavor": "煙香、柔嫩",
+    "check": [
+      "beef",
+      "soy",
+      "wheat"
+    ]
+  },
+  "pulled_pork": {
+    "market": "US",
+    "ingredients": [
+      "豬肩肉",
+      "香料",
+      "烤肉醬"
+    ],
+    "method": "慢烤或煙燻後撕絲拌汁",
+    "flavor": "酸甜、肉香",
+    "check": [
+      "pork",
+      "soy",
+      "wheat"
+    ]
+  },
+  "bbq_ribs": {
+    "market": "US",
+    "ingredients": [
+      "豬肋排或牛肋排",
+      "香料"
+    ],
+    "method": "慢烤或煙燻，依風格刷醬",
+    "flavor": "焦香、甜鹹",
+    "check": [
+      "pork",
+      "beef",
+      "soy",
+      "wheat"
+    ]
+  },
+  "chicago_dog": {
+    "market": "US",
+    "ingredients": [
+      "牛肉熱狗",
+      "罌粟籽麵包",
+      "酸黃瓜",
+      "黃芥末"
+    ],
+    "method": "蒸熱狗與麵包後加蔬菜和醬料",
+    "flavor": "酸鹹、爽脆",
+    "check": [
+      "beef",
+      "wheat",
+      "alliums",
+      "mustard"
+    ]
+  },
+  "pastrami_rye": {
+    "market": "US",
+    "ingredients": [
+      "醃燻牛肉",
+      "黑麥麵包",
+      "芥末"
+    ],
+    "method": "醃牛肉裹香料煙燻蒸軟，切片夾麵包",
+    "flavor": "辛香、鹹鮮",
+    "check": [
+      "beef",
+      "wheat",
+      "rye",
+      "gluten",
+      "mustard"
+    ]
+  },
+  "po_boy": {
+    "market": "US",
+    "ingredients": [
+      "法式長棍",
+      "炸海鮮或烤牛肉",
+      "生菜"
+    ],
+    "method": "長棍剖開夾主料和醬汁",
+    "flavor": "外脆、餡料豐厚",
+    "check": [
+      "wheat",
+      "shrimp",
+      "shellfish",
+      "beef",
+      "egg"
+    ]
+  },
+  "mac_cheese": {
+    "market": "US",
+    "ingredients": [
+      "通心粉",
+      "起司",
+      "牛奶"
+    ],
+    "method": "煮麵拌起司醬，可再焗烤",
+    "flavor": "乳香、濃滑",
+    "check": [
+      "milk",
+      "wheat"
+    ]
+  },
+  "chicken_waffles": {
+    "market": "US",
+    "ingredients": [
+      "炸雞",
+      "格子鬆餅",
+      "糖漿"
+    ],
+    "method": "炸雞配烤鬆餅，淋糖漿",
+    "flavor": "甜鹹、酥脆",
+    "check": [
+      "chicken",
+      "wheat",
+      "egg",
+      "milk"
+    ]
+  },
+  "biscuits_gravy": {
+    "market": "US",
+    "ingredients": [
+      "美式比司吉",
+      "香腸",
+      "牛奶",
+      "麵粉"
+    ],
+    "method": "烘烤鬆餅，淋香腸白醬",
+    "flavor": "奶香、胡椒味濃",
+    "check": [
+      "pork",
+      "wheat",
+      "milk"
+    ]
+  },
+  "pancakes": {
+    "market": "US",
+    "ingredients": [
+      "麵粉",
+      "蛋",
+      "牛奶",
+      "泡打粉"
+    ],
+    "method": "麵糊分次倒入平鍋煎蓬",
+    "flavor": "鬆軟、微甜",
+    "check": [
+      "wheat",
+      "egg",
+      "milk"
+    ]
+  },
+  "key_lime_pie": {
+    "market": "US",
+    "ingredients": [
+      "萊姆汁",
+      "煉乳",
+      "蛋黃",
+      "餅乾底"
+    ],
+    "method": "酸奶餡倒入餅底，烘烤冷藏",
+    "flavor": "酸甜、綿密",
+    "check": [
+      "milk",
+      "egg",
+      "wheat"
+    ]
+  },
+  "ny_cheesecake": {
+    "market": "US",
+    "ingredients": [
+      "奶油乳酪",
+      "蛋",
+      "糖",
+      "餅乾底"
+    ],
+    "method": "乳酪糊低溫烤凝後冷藏",
+    "flavor": "乳香、濃厚微酸",
+    "check": [
+      "milk",
+      "egg",
+      "wheat"
+    ]
+  },
+  "beignets": {
+    "market": "US",
+    "ingredients": [
+      "麵粉",
+      "酵母",
+      "糖粉"
+    ],
+    "method": "發酵麵糰切塊炸蓬，撒糖粉",
+    "flavor": "外酥內軟、甜香",
+    "check": [
+      "wheat",
+      "milk",
+      "egg"
+    ]
+  },
+  "sweet_tea": {
+    "market": "US",
+    "ingredients": [
+      "紅茶",
+      "糖",
+      "水"
+    ],
+    "method": "熱泡茶時溶糖再加冰",
+    "flavor": "甜味明顯、茶香",
+    "check": [
+      "caffeine",
+      "sugar"
+    ]
+  },
+  "root_beer_float": {
+    "market": "US",
+    "ingredients": [
+      "沙士",
+      "香草冰淇淋"
+    ],
+    "method": "冰淇淋加入沙士起泡",
+    "flavor": "香草甜香、綿密氣泡",
+    "check": [
+      "milk",
+      "egg",
+      "caffeine"
+    ]
+  },
+  "milkshake": {
+    "market": "US",
+    "ingredients": [
+      "冰淇淋",
+      "牛奶",
+      "風味糖漿"
+    ],
+    "method": "低溫高速攪打",
+    "flavor": "冰涼、濃甜",
+    "check": [
+      "milk",
+      "egg",
+      "nuts",
+      "peanut"
+    ]
+  },
+  "cold_brew": {
+    "market": "US",
+    "ingredients": [
+      "咖啡粉",
+      "水"
+    ],
+    "method": "冷水或室溫長時浸泡再過濾",
+    "flavor": "醇厚、冷飲順口",
+    "check": [
+      "caffeine"
+    ]
+  },
+  "lemonade": {
+    "market": "US",
+    "ingredients": [
+      "檸檬汁",
+      "水",
+      "糖"
+    ],
+    "method": "現榨檸檬調糖水冷飲",
+    "flavor": "酸甜、清爽",
+    "check": [
+      "sugar"
+    ]
+  },
+  "egg_cream": {
+    "market": "US",
+    "ingredients": [
+      "牛奶",
+      "巧克力糖漿",
+      "氣泡水"
+    ],
+    "method": "注入氣泡水快速攪出泡沫",
+    "flavor": "可可香、輕盈帶氣泡",
+    "check": [
+      "milk"
+    ]
+  },
+  "old_fashioned": {
+    "market": "US",
+    "ingredients": [
+      "威士忌",
+      "糖",
+      "苦精",
+      "橙皮"
+    ],
+    "method": "加冰攪拌降溫，以橙皮增香",
+    "flavor": "酒感強、苦甜",
+    "check": [
+      "alcohol"
+    ]
+  },
+  "sazerac": {
+    "market": "US",
+    "ingredients": [
+      "裸麥威士忌",
+      "苦精",
+      "糖",
+      "苦艾酒"
+    ],
+    "method": "冰攪基酒，倒入以苦艾酒潤過的杯中",
+    "flavor": "八角香、辛口",
+    "check": [
+      "alcohol"
+    ]
+  },
+  "korean_bbq": {
+    "market": "KR",
+    "ingredients": [
+      "牛肉或豬肉",
+      "生菜",
+      "沾醬"
+    ],
+    "method": "桌邊炙烤後包生菜食用",
+    "flavor": "炭香、鹹鮮",
+    "check": [
+      "beef",
+      "pork",
+      "soy",
+      "sesame",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "bibimbap": {
+    "market": "KR",
+    "ingredients": [
+      "米飯",
+      "拌菜",
+      "辣椒醬",
+      "蛋"
+    ],
+    "method": "配料分別調理，食用前拌勻",
+    "flavor": "香辣、口感多層",
+    "check": [
+      "egg",
+      "beef",
+      "sesame",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "samgyetang": {
+    "market": "KR",
+    "ingredients": [
+      "全雞",
+      "糯米",
+      "人蔘",
+      "紅棗",
+      "蒜"
+    ],
+    "method": "雞腹填米和香料後慢燉",
+    "flavor": "湯醇、蔘香",
+    "check": [
+      "chicken",
+      "alliums",
+      "nuts"
+    ]
+  },
+  "samgyeopsal": {
+    "market": "KR",
+    "ingredients": [
+      "五花豬肉",
+      "生菜",
+      "包飯醬"
+    ],
+    "method": "厚片五花烤出油脂後剪塊",
+    "flavor": "焦香、油潤",
+    "check": [
+      "pork",
+      "soy",
+      "sesame",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "juk": {
+    "market": "KR",
+    "ingredients": [
+      "米",
+      "水或高湯",
+      "配料"
+    ],
+    "method": "米粒慢熬至綿稠",
+    "flavor": "溫潤、清淡或濃鮮",
+    "check": [
+      "chicken",
+      "beef",
+      "seafood",
+      "sesame"
+    ]
+  },
+  "gukbap": {
+    "market": "KR",
+    "ingredients": [
+      "米飯",
+      "肉湯",
+      "蔥"
+    ],
+    "method": "熱湯澆飯或同煮",
+    "flavor": "湯鮮、暖胃",
+    "check": [
+      "beef",
+      "pork",
+      "seafood",
+      "alliums"
+    ]
+  },
+  "naengmyeon": {
+    "market": "KR",
+    "ingredients": [
+      "蕎麥或澱粉麵",
+      "冷湯或辣醬"
+    ],
+    "method": "麵煮後冰鎮，配湯或拌醬",
+    "flavor": "冰涼、酸爽有嚼勁",
+    "check": [
+      "buckwheat",
+      "wheat",
+      "beef",
+      "egg",
+      "soy"
+    ]
+  },
+  "galbi": {
+    "market": "KR",
+    "ingredients": [
+      "牛肋排或豬肋排",
+      "醬油",
+      "梨"
+    ],
+    "method": "醃漬後烤至表面焦糖化",
+    "flavor": "甜鹹、炭香",
+    "check": [
+      "beef",
+      "pork",
+      "soy",
+      "wheat",
+      "sesame",
+      "alliums"
+    ]
+  },
+  "dwaeji_gukbap": {
+    "market": "KR",
+    "ingredients": [
+      "豬骨",
+      "豬肉",
+      "米飯",
+      "蝦醬"
+    ],
+    "method": "熬豬骨湯，加入肉片與飯",
+    "flavor": "濃厚、肉香",
+    "check": [
+      "pork",
+      "shrimp",
+      "alliums"
+    ]
+  },
+  "sundubu": {
+    "market": "KR",
+    "ingredients": [
+      "嫩豆腐",
+      "辣椒粉",
+      "湯底",
+      "蛋"
+    ],
+    "method": "炒香辣油後入湯煮豆腐",
+    "flavor": "辛辣、滑嫩",
+    "check": [
+      "soy",
+      "egg",
+      "shellfish",
+      "fish",
+      "pork",
+      "alliums"
+    ]
+  },
+  "kalguksu": {
+    "market": "KR",
+    "ingredients": [
+      "手切小麥麵",
+      "高湯",
+      "蔬菜"
+    ],
+    "method": "麵皮切條直接入湯煮",
+    "flavor": "湯稠、麵滑",
+    "check": [
+      "wheat",
+      "chicken",
+      "fish",
+      "shellfish",
+      "alliums"
+    ]
+  },
+  "tteokbokki": {
+    "market": "KR",
+    "ingredients": [
+      "年糕",
+      "辣椒醬",
+      "魚板"
+    ],
+    "method": "醬汁煮滾後燴年糕至收稠",
+    "flavor": "甜辣、軟糯有彈性",
+    "check": [
+      "fish",
+      "wheat",
+      "soy",
+      "egg",
+      "alliums"
+    ]
+  },
+  "gimbap": {
+    "market": "KR",
+    "ingredients": [
+      "海苔",
+      "米飯",
+      "醃蘿蔔",
+      "蛋皮"
+    ],
+    "method": "鋪飯排餡，捲緊切片",
+    "flavor": "麻油香、清脆",
+    "check": [
+      "sesame",
+      "egg",
+      "fish",
+      "pork",
+      "beef",
+      "soy",
+      "wheat"
+    ]
+  },
+  "korean_chicken": {
+    "market": "KR",
+    "ingredients": [
+      "雞肉",
+      "裹粉",
+      "醬料"
+    ],
+    "method": "裹粉油炸，可回炸拌醬",
+    "flavor": "酥脆、鹹香或甜辣",
+    "check": [
+      "chicken",
+      "wheat",
+      "soy",
+      "peanut",
+      "milk",
+      "alliums"
+    ]
+  },
+  "kimchi_jjigae": {
+    "market": "KR",
+    "ingredients": [
+      "熟成泡菜",
+      "豆腐",
+      "高湯"
+    ],
+    "method": "炒泡菜後加入湯底燉煮",
+    "flavor": "酸辣、發酵香",
+    "check": [
+      "pork",
+      "fish",
+      "shrimp",
+      "soy",
+      "alliums"
+    ]
+  },
+  "doenjang_jjigae": {
+    "market": "KR",
+    "ingredients": [
+      "大醬",
+      "豆腐",
+      "櫛瓜",
+      "高湯"
+    ],
+    "method": "湯中化開大醬，放入蔬菜豆腐煮滾",
+    "flavor": "豆香、濃鹹",
+    "check": [
+      "soy",
+      "wheat",
+      "fish",
+      "shellfish",
+      "beef",
+      "alliums"
+    ]
+  },
+  "budae_jjigae": {
+    "market": "KR",
+    "ingredients": [
+      "火腿",
+      "香腸",
+      "泡菜",
+      "泡麵"
+    ],
+    "method": "加工肉品與泡菜煮鍋，加入麵條",
+    "flavor": "鹹辣、濃厚",
+    "check": [
+      "pork",
+      "beef",
+      "wheat",
+      "milk",
+      "soy",
+      "fish",
+      "alliums"
+    ]
+  },
+  "bulgogi": {
+    "market": "KR",
+    "ingredients": [
+      "薄切肉片",
+      "醬油",
+      "梨",
+      "蒜"
+    ],
+    "method": "甜醬醃肉後快炒或炙烤",
+    "flavor": "甘鹹、蒜香",
+    "check": [
+      "beef",
+      "pork",
+      "soy",
+      "wheat",
+      "sesame",
+      "alliums"
+    ]
+  },
+  "japchae": {
+    "market": "KR",
+    "ingredients": [
+      "地瓜冬粉",
+      "蔬菜",
+      "醬油",
+      "麻油"
+    ],
+    "method": "分炒配料後與熟冬粉拌勻",
+    "flavor": "微甜、滑韌",
+    "check": [
+      "soy",
+      "wheat",
+      "sesame",
+      "beef",
+      "egg",
+      "alliums"
+    ]
+  },
+  "haemul_pajeon": {
+    "market": "KR",
+    "ingredients": [
+      "蔥",
+      "海鮮",
+      "麵糊",
+      "蛋"
+    ],
+    "method": "平底鍋鋪蔥和海鮮，淋麵糊煎脆",
+    "flavor": "海味、外酥內軟",
+    "check": [
+      "wheat",
+      "egg",
+      "shrimp",
+      "shellfish",
+      "alliums"
+    ]
+  },
+  "ganjang_gejang": {
+    "market": "KR",
+    "ingredients": [
+      "生蟹",
+      "醬油",
+      "蒜"
+    ],
+    "method": "生蟹以冷卻醬汁醃漬，未經加熱",
+    "flavor": "鮮鹹、膏滑",
+    "check": [
+      "raw",
+      "crab",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "dakgalbi": {
+    "market": "KR",
+    "ingredients": [
+      "雞腿肉",
+      "高麗菜",
+      "地瓜",
+      "辣椒醬"
+    ],
+    "method": "醃雞與蔬菜在鐵盤拌炒",
+    "flavor": "辛甜、醬香",
+    "check": [
+      "chicken",
+      "soy",
+      "wheat",
+      "sesame",
+      "alliums"
+    ]
+  },
+  "milmyeon": {
+    "market": "KR",
+    "ingredients": [
+      "小麥麵",
+      "冷高湯",
+      "辣醬"
+    ],
+    "method": "麵煮後沖冷，配冰湯或拌醬",
+    "flavor": "酸甜、冰爽",
+    "check": [
+      "wheat",
+      "beef",
+      "pork",
+      "egg",
+      "soy"
+    ]
+  },
+  "seolleongtang": {
+    "market": "KR",
+    "ingredients": [
+      "牛骨",
+      "牛肉",
+      "蔥"
+    ],
+    "method": "長時間滾煮牛骨至湯色乳白",
+    "flavor": "醇厚、牛骨香",
+    "check": [
+      "beef",
+      "alliums",
+      "wheat"
+    ]
+  },
+  "hotteok": {
+    "market": "KR",
+    "ingredients": [
+      "麵糰",
+      "黑糖",
+      "肉桂",
+      "堅果"
+    ],
+    "method": "發麵包糖餡，在煎盤上壓平煎熟",
+    "flavor": "焦糖甜香、外酥內黏",
+    "check": [
+      "wheat",
+      "nuts",
+      "peanut",
+      "milk"
+    ]
+  },
+  "bingsu": {
+    "market": "KR",
+    "ingredients": [
+      "刨冰",
+      "紅豆",
+      "水果或年糕"
+    ],
+    "method": "冰磚刨細再鋪甜料",
+    "flavor": "冰涼、綿細",
+    "check": [
+      "milk",
+      "nuts",
+      "soy"
+    ]
+  },
+  "yakgwa": {
+    "market": "KR",
+    "ingredients": [
+      "小麥粉",
+      "蜂蜜",
+      "麻油"
+    ],
+    "method": "麵糰壓模油炸，浸糖漿回潤",
+    "flavor": "蜜香、酥軟",
+    "check": [
+      "wheat",
+      "sesame",
+      "honey",
+      "alcohol"
+    ]
+  },
+  "sikhye": {
+    "market": "KR",
+    "ingredients": [
+      "米飯",
+      "麥芽",
+      "水"
+    ],
+    "method": "以麥芽水糖化米飯後煮沸冷卻",
+    "flavor": "穀香、甘甜",
+    "check": [
+      "barley",
+      "gluten",
+      "sugar"
+    ]
+  },
+  "sujeonggwa": {
+    "market": "KR",
+    "ingredients": [
+      "肉桂",
+      "薑",
+      "糖",
+      "乾柿"
+    ],
+    "method": "熬煮薑與肉桂，調甜後冷飲",
+    "flavor": "辛甜、香料味濃",
+    "check": [
+      "nuts",
+      "sugar"
+    ]
+  },
+  "yuja_tea": {
+    "market": "KR",
+    "ingredients": [
+      "柚子皮",
+      "果肉",
+      "糖或蜂蜜"
+    ],
+    "method": "糖漬果皮果肉後沖水",
+    "flavor": "柑橘香、酸甜",
+    "check": [
+      "honey",
+      "sugar"
+    ]
+  },
+  "omija_tea": {
+    "market": "KR",
+    "ingredients": [
+      "五味子",
+      "水",
+      "糖"
+    ],
+    "method": "乾果浸泡萃取後調味",
+    "flavor": "酸甜、微澀",
+    "check": [
+      "sugar",
+      "honey"
+    ]
+  },
+  "barley_tea": {
+    "market": "KR",
+    "ingredients": [
+      "大麥",
+      "水"
+    ],
+    "method": "焙炒大麥後煮水或浸泡",
+    "flavor": "焙穀香、清爽",
+    "check": [
+      "barley",
+      "gluten"
+    ]
+  },
+  "iced_americano": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "水",
+      "冰塊"
+    ],
+    "method": "萃取濃縮咖啡後加水和冰",
+    "flavor": "清爽、微苦",
+    "check": [
+      "caffeine"
+    ]
+  },
+  "makgeolli": {
+    "market": "KR",
+    "ingredients": [
+      "米",
+      "麴",
+      "水"
+    ],
+    "method": "穀物糖化發酵後粗濾",
+    "flavor": "乳濁、微酸甜",
+    "check": [
+      "alcohol",
+      "wheat",
+      "gluten"
+    ]
+  },
+  "soju": {
+    "market": "KR",
+    "ingredients": [
+      "穀物或薯類",
+      "水"
+    ],
+    "method": "發酵蒸餾，部分以食用酒精調和稀釋",
+    "flavor": "酒香、清冽或微甜",
+    "check": [
+      "alcohol"
+    ]
+  },
+  "americano": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "水"
+    ],
+    "method": "萃取濃縮咖啡後加水，冷熱另選",
+    "flavor": "清爽、帶烘焙香",
+    "check": [
+      "caffeine"
+    ]
+  },
+  "caffe_latte": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "牛奶"
+    ],
+    "method": "咖啡與牛奶調和，熱飲常打奶泡",
+    "flavor": "奶香、柔和",
+    "check": [
+      "caffeine",
+      "milk"
+    ]
+  },
+  "iced_latte": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "牛奶",
+      "冰塊"
+    ],
+    "method": "在冰牛奶中加入濃縮咖啡",
+    "flavor": "冰涼、奶香",
+    "check": [
+      "milk",
+      "caffeine"
+    ]
+  },
+  "vanilla_latte": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "牛奶",
+      "香草糖漿"
+    ],
+    "method": "以香草糖漿調和咖啡後加奶",
+    "flavor": "香草甜香、滑順",
+    "check": [
+      "milk",
+      "caffeine",
+      "sugar"
+    ]
+  },
+  "caffe_mocha": {
+    "market": "KR",
+    "ingredients": [
+      "濃縮咖啡",
+      "牛奶",
+      "巧克力"
+    ],
+    "method": "巧克力與濃縮咖啡調勻後加入牛奶",
+    "flavor": "可可香、苦甜",
+    "check": [
+      "milk",
+      "caffeine",
+      "soy"
+    ]
+  },
+  "einspanner": {
+    "market": "KR",
+    "ingredients": [
+      "咖啡",
+      "鮮奶油",
+      "糖"
+    ],
+    "method": "在咖啡上覆一層打發鮮奶油",
+    "flavor": "上層綿甜、底層微苦",
+    "check": [
+      "milk",
+      "caffeine",
+      "sugar"
+    ]
+  }
+}

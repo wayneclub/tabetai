@@ -22,7 +22,7 @@
   },
   "legacy": null,
   "review_status": "draft",
-  "schema_version": 1,
+  "schema_version": 2,
   "source_ids": [
     "source:legacy:10e95b5ec26c3a0245f354f5"
   ]

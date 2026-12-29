@@ -12,6 +12,7 @@ from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import at_visit
+from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.ranking import (
     _meal_budget_low,
     _pick_menu_fallback,
@@ -341,6 +342,19 @@ def enrich(run: Run, candidates: Candidates):
         return any(key in prefs and not (item[0].get("diet_listed") == key or _pref_matches(item[1], None, [key]))
                    for key in DIET_SEARCHES)
 
+    direct_food = listing_matcher(getattr(args, "keyword", None) or args.genre, getattr(args, "market", "JP"))
+
+    def food_rank(item):
+        if not direct_food:
+            return False
+        row, info = item[:2]
+        evidence = menu_evidence(direct_food, info) or row.get("food_match") or {}
+        if evidence.get("basis") in {"menu", "item"}:
+            return 0
+        if evidence.get("basis") in {"section", "delivery_item", "pickup_item", "option"}:
+            return 1
+        return 2 if direct_food(row) or direct_food(info) else 3
+
     def seat_order(item):
         row, info = item[:2]
         return seat_rank(row, matches_slot(row) and _online_booking(info, row) is not False) if args.date else 0
@@ -481,6 +495,7 @@ def enrich(run: Run, candidates: Candidates):
                 misses_diet(x),
                 not cuisine_match(x[0]),
                 seat_order(x),
+                food_rank(x),
             ),
             plan.output_count,
         )
@@ -492,6 +507,7 @@ def enrich(run: Run, candidates: Candidates):
                 misses_diet(x),
                 quality_band(x[0]) == "local_alternative",
                 seat_order(x),
+                food_rank(x),
                 -x[4],
             )
         )

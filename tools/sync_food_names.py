@@ -31,7 +31,7 @@ def compile_names(checkout):
             lang: [name for name in names if name != labels.get(lang)] for lang, names in row["aliases"].items()}}
     if not entities:
         raise ValueError("Missing food names")
-    return {"schema_version": 1, "status": "names_only", "entities": entities}
+    return {"schema_version": 2, "status": "names_only", "entities": entities}
 
 
 def compile_category_names(checkout, names):

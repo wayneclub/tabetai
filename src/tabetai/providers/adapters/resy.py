@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from tabetai.domain.market_food import search_word
 from tabetai.providers.adapters.review_list import ReviewList
 
 from tabetai.domain.venue import linked_listing
@@ -133,7 +134,7 @@ class ResyCatalog(ReviewList):
         if not center:
             raise ValueError("Resy venue search supports New York and Los Angeles")
         city, state, slug, lat, lng = center
-        text = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        text = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip()
         hits = client.search_venues(text, lat, lng, query.limit, api_key=self._api_key, opener=self._opener)
         rows = {}
         for hit in hits:

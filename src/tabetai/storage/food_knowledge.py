@@ -45,9 +45,25 @@ def decode(text):
     return json.loads(text, object_pairs_hook=_pairs, parse_constant=invalid)
 
 
-@lru_cache(maxsize=1)
-def schema():
-    return decode(SCHEMA_PATH.read_text(encoding="utf-8"))
+@lru_cache(maxsize=2)
+def schema(version=2):
+    path = SCHEMA_PATH if version == 1 else SCHEMA_PATH.with_name("food-records-v2.schema.json")
+    return decode(path.read_text(encoding="utf-8"))
+
+
+def upgrade(kind, record):
+    """Normalize a validated legacy input without changing its original file or evidence."""
+    if not isinstance(record, dict) or record.get("schema_version") != 1:
+        return record
+    result = {**record, "schema_version": 2}
+    if kind == "case":
+        result["context"] = upgrade("context", record["context"])
+    if kind == "context":
+        result["market"] = "JP"
+        result["preferences"] = [upgrade("preference", row) for row in record["preferences"]]
+    if kind == "direction":
+        result["search_terms"] = result.pop("search_terms_ja")
+    return result
 
 
 def _instant(value):
@@ -114,6 +130,9 @@ def _check(value, spec, root, path):
         if spec.get("additionalProperties") is False:
             for key in sorted(set(value) - set(properties)):
                 issue("additionalProperties", f"Unknown field: {key}")
+        elif isinstance(spec.get("additionalProperties"), dict):
+            for key in sorted(set(value) - set(properties)):
+                errors.extend(_check(value[key], spec["additionalProperties"], root, f"{path}/{key}"))
         for key in sorted(set(value) & set(properties)):
             errors.extend(_check(value[key], properties[key], root, f"{path}/{key}"))
     if isinstance(value, list):
@@ -151,7 +170,7 @@ VALUE_KINDS = {"has_sensory_profile": "sensory", "seasonal_window": "season",
 
 def validate_record(kind, record):
     """Return stable-path issues, including semantic rules beyond JSON Schema."""
-    root = schema()
+    root = schema(1 if isinstance(record, dict) and record.get("schema_version") == 1 else 2)
     if kind not in root["$defs"]:
         raise ValueError(f"Unknown record kind: {kind}")
     errors = _check(record, root["$defs"][kind], root, "")
@@ -159,6 +178,22 @@ def validate_record(kind, record):
         return errors
     def issue(path, code, message):
         errors.append({"path": path, "code": code, "message": message})
+    if kind == "entity" and record["schema_version"] == 2:
+        for field in ("labels", "aliases"):
+            if any(not re.fullmatch(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})*", name) for name in record[field]):
+                issue("/" + field, "language", "Expected a language tag")
+        if not record["labels"]:
+            issue("/labels", "empty", "At least one label field is required")
+    if kind == "context" and record["schema_version"] == 2:
+        from zoneinfo import ZoneInfo
+        try:
+            ZoneInfo(record["timezone"])
+        except (ValueError, KeyError):
+            issue("/timezone", "timezone", "Expected an IANA time zone")
+        if record["market"] == "JP" and record["timezone"] != "Asia/Tokyo":
+            issue("/timezone", "timezone", "Japan uses Asia/Tokyo")
+        if record["market"] != "JP" and record["budget"] is not None:
+            issue("/budget", "currency", "JPY budget is only supported in Japan")
     if kind == "claim":
         expected = VALUE_KINDS.get(record["predicate"], "entity_ref")
         value = record["value"]
@@ -252,11 +287,18 @@ def load_corpus(directory):
             count += 1
             if count > MAX_RECORDS:
                 raise ValueError("Corpus exceeds record limit")
-            rows.append(decode(line))
+            row = decode(line)
+            if isinstance(row, dict) and row.get("schema_version") != manifest["schema_version"]:
+                raise ValueError(f"Mixed record versions: {name}:{number}")
+            if manifest["schema_version"] == 1:
+                if validate_record(entry["kind"], row):
+                    raise ValueError(f"Invalid legacy record: {name}:{number}")
+                row = upgrade(entry["kind"], row)
+            rows.append(row)
         if len(rows) != entry["records"]:
             raise ValueError(f"Record count mismatch: {name}")
         records.setdefault(entry["kind"], []).extend(rows)
-    return manifest, records
+    return upgrade("manifest", manifest), records
 
 
 def validate_corpus(directory, *, as_of, publish=False):
@@ -350,3 +392,11 @@ def validate_corpus(directory, *, as_of, publish=False):
             errors.append({"code": "release_not_publishable", "message": "Published manifest and nonempty reviewed corpus required"})
     return {"valid": not errors, "errors": errors, "warnings": warnings,
             "counts": {kind: len(rows) for kind, rows in records.items()}}
+
+
+def validate_search_pack(data):
+    """Validate the public v2 vocabulary separately from reviewed claims."""
+    schema = decode(SCHEMA_PATH.with_name("food-v2.schema.json").read_text(encoding="utf-8"))
+    errors = _check(data, schema, schema, "")
+    if errors:
+        raise ValueError(f"Invalid food search pack: {errors[0]}")
