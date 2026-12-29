@@ -7,8 +7,8 @@ This page says how to use that well. Never mention these files or steps to the u
 
 1. **Take what they said**: place, date, meal time, who is coming, the wish, and what they refused or cannot eat.
    Do not ask again for any of it.
-2. **Choose three directions** from the table, different from each other. Drop everything under "Drop first".
-   When the place is known, make one of them its own specialty, from the command under "Food facts".
+2. **Choose three directions**, different from each other: from the wish command under "Food facts" when the place in
+   Japan is known, else from the table. Drop everything under "Drop first".
 3. **Ask once** with `muse.create_options`: one warm sentence, then the directions as options. Each is a cuisine or
    dish and a reason of a few words, such as 「蕎麥麵：冰涼、不油」. Ask for a missing place in the same message.
 4. **Search the one they pick** with call 1, using its `--genre`, `--dish` and `--prefer`. A typed answer counts too.
@@ -58,6 +58,9 @@ Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refres
 
 In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
+- `tabelog.py food guide --area 福岡 --topic 宵夜` gives `directions` for a wish, local dishes first. Use a Chinese
+  phrase from the table as the topic. Pass `genre`, `dish` and `prefer` to call 1, and check what `confirm` names.
+  No `directions`: use the table.
 - `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints what the place is known for, what is in
   season and which festivals to book early for. `--area` takes a city, a prefecture or a region.
 - Its facts cover a whole region or month. Suggest only what fits the user's own place and date.

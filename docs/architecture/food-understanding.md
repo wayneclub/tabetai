@@ -12,7 +12,7 @@ through `tools/tabetai_cli.py food` and the Muse bundle launcher.
 
 | Command | Current behavior |
 | --- | --- |
-| `food guide --area 福岡 --date 2027-01-05` | Print one region, month and its festivals from `FOOD-KNOWLEDGE.md`, or one section with `--topic`. |
+| `food guide --area 福岡 --date 2027-01-05` | Print one region, month and its festivals from `FOOD-KNOWLEDGE.md`, or one section with `--topic`. A wish such as `宵夜` also gives `directions`, with local dishes first. |
 | `food resolve --allow-draft --term 抹茶` | Resolve a name offline. An explicit corpus or the environment overrides the bundled sources. |
 | `food retrieve --context context.json` | Return directions and evidence for a validated meal context. |
 | `food plan --context context.json --directions directions.json --area Ginza` | Check host directions and produce a bounded search plan. |

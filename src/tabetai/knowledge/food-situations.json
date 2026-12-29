@@ -11,7 +11,7 @@
       "confirm": "menu"
     },
     "hot_day": {
-      "words": ["很熱", "很热", "天氣熱", "天气热", "沒胃口", "没胃口", "hot weather", "no appetite", "더운 날", "暑い日"],
+      "words": ["悶熱", "很熱", "很热", "天氣熱", "天气热", "沒胃口", "没胃口", "hot weather", "no appetite", "더운 날", "暑い日"],
       "confirm": "menu"
     },
     "tired": {
@@ -31,7 +31,7 @@
       "confirm": "opening_hours"
     },
     "group": {
-      "words": ["聚餐", "多人", "朋友聚會", "朋友聚会", "group dinner", "회식", "모임", "宴会"],
+      "words": ["忘年會", "聚餐", "多人", "朋友聚會", "朋友聚会", "group dinner", "회식", "모임", "宴会"],
       "confirm": "party_size"
     },
     "with_children": {
@@ -39,7 +39,7 @@
       "confirm": "seating"
     },
     "with_elders": {
-      "words": ["帶長輩", "带长辈", "長輩", "长辈", "爸媽", "爸妈", "with parents", "부모님", "어르신", "高齢"],
+      "words": ["with older people", "帶長輩", "带长辈", "長輩", "长辈", "爸媽", "爸妈", "with parents", "부모님", "어르신", "高齢"],
       "confirm": "seating"
     },
     "date": {
@@ -67,8 +67,12 @@
       "confirm": "opening_hours"
     },
     "special": {
-      "words": ["高檔", "高档", "慶祝", "庆祝", "大餐", "splurge", "celebration", "기념일", "お祝い"],
+      "words": ["無菜單料理", "高檔", "高档", "慶祝", "庆祝", "大餐", "splurge", "celebration", "기념일", "お祝い"],
       "confirm": "price"
+    },
+    "sweet_break": {
+      "words": ["下午茶", "甜的", "想吃甜的", "something sweet", "디저트", "甘いもの"],
+      "confirm": "opening_hours"
     }
   },
   "markets": {
@@ -128,6 +132,328 @@
       "late_night": ["ny_pizza", "hamburger", "buffalo_wings", "chicago_dog"],
       "breakfast": ["pancakes", "bagel", "biscuits_gravy", "chicken_waffles"],
       "special": ["steak", "lobster_roll", "bbq_brisket"]
+    }
+  },
+  "japan": {
+    "wishes": {
+      "light": {
+        "genres": ["soba", "sushi", "udon", "washoku", "tofu"],
+        "prefer": []
+      },
+      "warming": {
+        "genres": ["oden", "nabe", "udon", "ramen", "soup_curry"],
+        "prefer": []
+      },
+      "hot_day": {
+        "genres": ["soba", "sushi", "tsukemen", "unagi", "kanmi"],
+        "prefer": []
+      },
+      "tired": {
+        "genres": ["udon", "soba", "teishoku", "tofu"],
+        "prefer": []
+      },
+      "rich": {
+        "genres": ["yakiniku", "tonkatsu", "ramen", "curry", "sukiyaki"],
+        "prefer": []
+      },
+      "spicy": {
+        "genres": ["sichuan", "korean", "thai", "curry"],
+        "prefer": []
+      },
+      "with_drinks": {
+        "genres": ["izakaya", "yakitori", "robatayaki", "kushiage", "standing_bar"],
+        "prefer": []
+      },
+      "group": {
+        "genres": ["izakaya", "nabe", "yakiniku", "yakitori"],
+        "prefer": ["ayce_drink", "private_room"]
+      },
+      "with_children": {
+        "genres": ["conveyor_sushi", "udon", "yoshoku", "okonomiyaki"],
+        "prefer": ["child_friendly"]
+      },
+      "with_elders": {
+        "genres": ["washoku", "soba", "shabu", "tofu"],
+        "prefer": ["quiet"]
+      },
+      "date": {
+        "genres": ["kaiseki", "sushi", "teppanyaki", "french"],
+        "prefer": ["date"]
+      },
+      "special": {
+        "genres": ["omakase", "kaiseki", "sushi", "teppanyaki", "french"],
+        "prefer": ["celebration"]
+      },
+      "solo": {
+        "genres": ["ramen", "soba", "conveyor_sushi", "tempura"],
+        "prefer": ["counter"]
+      },
+      "budget": {
+        "genres": ["teishoku", "udon", "ramen", "conveyor_sushi"],
+        "prefer": []
+      },
+      "quick": {
+        "genres": ["teishoku", "udon", "ramen", "conveyor_sushi"],
+        "prefer": []
+      },
+      "late_night": {
+        "genres": ["izakaya", "ramen", "yakitori", "oden"],
+        "prefer": []
+      },
+      "breakfast": {
+        "genres": ["teishoku", "udon", "kissaten", "bakery"],
+        "prefer": []
+      },
+      "sweet_break": {
+        "genres": ["kissaten", "kanmi", "cake", "matcha", "cafe"],
+        "prefer": []
+      }
+    },
+    "local": {
+      "tokyo": [
+        {
+          "genre": "sushi",
+          "fits": ["date", "special"]
+        },
+        {
+          "genre": "soba",
+          "fits": ["light", "hot_day", "with_elders", "solo", "quick"]
+        },
+        {
+          "genre": "monjayaki",
+          "fits": ["group", "with_children"]
+        },
+        {
+          "genre": "chanko",
+          "fits": ["warming", "group"]
+        },
+        {
+          "genre": "unagi",
+          "fits": ["hot_day", "with_elders", "special"]
+        }
+      ],
+      "osaka": [
+        {
+          "genre": "okonomiyaki",
+          "fits": ["with_children", "group", "budget"]
+        },
+        {
+          "genre": "takoyaki",
+          "fits": ["budget", "quick", "with_children"]
+        },
+        {
+          "genre": "kushiage",
+          "dish": "串カツ",
+          "fits": ["with_drinks", "group", "rich"]
+        }
+      ],
+      "kyoto": [
+        {
+          "genre": "tofu",
+          "dish": "湯豆腐",
+          "fits": ["light", "warming", "tired", "with_elders"]
+        },
+        {
+          "genre": "kaiseki",
+          "fits": ["date", "special"]
+        },
+        {
+          "genre": "obanzai",
+          "fits": ["light", "with_elders", "with_drinks"]
+        },
+        {
+          "genre": "matcha",
+          "fits": ["sweet_break"]
+        }
+      ],
+      "aichi": [
+        {
+          "genre": "unagi",
+          "dish": "ひつまぶし",
+          "fits": ["hot_day", "special", "with_elders"]
+        },
+        {
+          "genre": "tonkatsu",
+          "dish": "味噌カツ",
+          "fits": ["rich"]
+        },
+        {
+          "genre": "izakaya",
+          "dish": "手羽先",
+          "fits": ["with_drinks", "group", "late_night"]
+        },
+        {
+          "genre": "kissaten",
+          "dish": "モーニング",
+          "fits": ["breakfast"]
+        }
+      ],
+      "hiroshima": [
+        {
+          "genre": "okonomiyaki",
+          "dish": "広島風お好み焼き",
+          "fits": ["budget", "group", "with_children"]
+        }
+      ],
+      "fukuoka": [
+        {
+          "genre": "ramen",
+          "dish": "豚骨ラーメン",
+          "fits": ["rich", "late_night", "solo", "budget", "quick"]
+        },
+        {
+          "genre": "motsunabe",
+          "fits": ["warming", "group", "rich", "with_drinks"]
+        },
+        {
+          "genre": "mizutaki",
+          "fits": ["warming", "with_elders", "group"]
+        },
+        {
+          "genre": "udon",
+          "fits": ["tired", "quick", "light", "budget"]
+        }
+      ],
+      "hokkaido": [
+        {
+          "genre": "ramen",
+          "dish": "味噌ラーメン",
+          "fits": ["warming", "rich", "solo", "late_night"]
+        },
+        {
+          "genre": "soup_curry",
+          "fits": ["warming", "spicy"]
+        },
+        {
+          "genre": "jingisukan",
+          "fits": ["group", "rich", "with_drinks"]
+        },
+        {
+          "genre": "kaisendon",
+          "fits": ["light", "hot_day", "breakfast"]
+        }
+      ],
+      "kanagawa": [
+        {
+          "genre": "ramen",
+          "dish": "家系ラーメン",
+          "fits": ["rich", "late_night", "solo"]
+        },
+        {
+          "genre": "chinese",
+          "fits": ["group", "with_children"]
+        }
+      ],
+      "miyagi": [
+        {
+          "genre": "gyutan",
+          "fits": ["solo", "with_drinks", "group"]
+        }
+      ],
+      "hyogo": [
+        {
+          "genre": "steak",
+          "dish": "神戸牛",
+          "fits": ["date", "special"]
+        }
+      ],
+      "nagasaki": [
+        {
+          "genre": "champon",
+          "fits": ["warming", "solo", "budget", "with_children"]
+        },
+        {
+          "genre": "hamburger",
+          "dish": "佐世保バーガー",
+          "fits": ["quick", "with_children"]
+        }
+      ],
+      "kumamoto": [
+        {
+          "genre": "izakaya",
+          "dish": "馬刺し",
+          "fits": ["with_drinks"]
+        }
+      ],
+      "kagoshima": [
+        {
+          "genre": "shabu",
+          "dish": "黒豚しゃぶしゃぶ",
+          "fits": ["warming", "group", "with_elders"]
+        }
+      ],
+      "miyazaki": [
+        {
+          "genre": "teishoku",
+          "dish": "チキン南蛮",
+          "fits": ["rich", "budget", "with_children"]
+        }
+      ],
+      "okinawa": [
+        {
+          "genre": "okinawan",
+          "dish": "沖縄そば",
+          "fits": ["light", "tired", "budget", "solo"]
+        },
+        {
+          "genre": "okinawan",
+          "fits": ["with_drinks", "group"]
+        }
+      ],
+      "ehime": [
+        {
+          "genre": "washoku",
+          "dish": "鯛めし",
+          "fits": ["light", "with_elders"]
+        }
+      ],
+      "kochi": [
+        {
+          "genre": "izakaya",
+          "dish": "カツオのたたき",
+          "fits": ["with_drinks"]
+        }
+      ],
+      "nara": [
+        {
+          "genre": "washoku",
+          "dish": "そうめん",
+          "fits": ["light", "hot_day"]
+        }
+      ],
+      "nagano": [
+        {
+          "genre": "soba",
+          "fits": ["light", "hot_day", "solo", "with_elders"]
+        }
+      ],
+      "kagawa": [
+        {
+          "genre": "udon",
+          "dish": "讃岐うどん",
+          "fits": ["light", "tired", "quick", "budget", "solo", "breakfast"]
+        }
+      ],
+      "akita": [
+        {
+          "genre": "nabe",
+          "dish": "きりたんぽ鍋",
+          "fits": ["warming", "group", "with_elders"]
+        }
+      ],
+      "iwate": [
+        {
+          "genre": "soba",
+          "dish": "わんこそば",
+          "fits": ["group"]
+        }
+      ],
+      "yamanashi": [
+        {
+          "genre": "hoto",
+          "fits": ["warming", "with_elders", "with_children"]
+        }
+      ]
     }
   }
 }

@@ -1,16 +1,23 @@
 """A wish such as "late at night" gives dishes to look for abroad, never a fact about a restaurant."""
 import json
 from pathlib import Path
+import re
 import unittest
 
 from tabetai.application.food.world import suggestions
 from tabetai.domain import food_situations
+from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.regional_profiles import concerns, profile
+from tabetai.domain.signals.preferences import _PREF_DEFS
+from tabetai.providers.geography.tabelog_areas import PREFECTURES
+from tabetai.storage.food_catalog import names_of
+from tests.test_food_guide import guide
 
 DATA = json.loads((Path(food_situations.__file__).resolve().parents[1] /
                    "knowledge/food-situations.json").read_text(encoding="utf-8"))
 MARKETS = ("TW", "KR", "US")
+WISHES = set(DATA["situations"]) - {"sweet_break"}  # Abroad the dessert topic answers it.
 
 
 def ask(market, topic, area=None, **more):
@@ -25,8 +32,8 @@ class SituationTest(unittest.TestCase):
     def test_every_wish_has_directions_in_each_market(self):
         self.assertEqual(set(DATA["markets"]), set(MARKETS))
         for market in MARKETS:
-            self.assertEqual(set(DATA["markets"][market]), set(DATA["situations"]))
-            for wish in DATA["situations"]:
+            self.assertEqual(set(DATA["markets"][market]), WISHES)
+            for wish in WISHES:
                 self.assertGreaterEqual(len(ids(ask(market, wish))), 2, (market, wish))
 
     def test_dishes_come_from_the_checked_local_list(self):
@@ -62,7 +69,7 @@ class SituationTest(unittest.TestCase):
 
     def test_exclusions_still_win(self):
         for market in MARKETS:
-            for wish in DATA["situations"]:
+            for wish in WISHES:
                 for key, unwanted in (("no_pork", "pork"), ("shellfish", "shellfish"), ("beef", "beef")):
                     result = ask(market, wish, rules=[{"key": key, "hard": True}])
                     self.assertTrue(result["requires_menu_check"])
@@ -83,3 +90,75 @@ class SituationTest(unittest.TestCase):
     def test_a_market_without_wishes_answers_as_before(self):
         self.assertEqual(ask("FR", "宵夜")["status"], "no_match")
         self.assertTrue(ids(ask("FR", "暖胃")))
+
+
+PAGE = (Path(__file__).resolve().parents[1] / "integrations/muse/FOOD-TOPOLOGY.md").read_text(encoding="utf-8")
+ROWS = {"Light": ["light"], "Warming": ["warming"], "Hot or muggy": ["hot_day"], "Tired": ["tired"], "Rich": ["rich"],
+        "Spicy": ["spicy"], "With drinks": ["with_drinks"], "Group": ["group"], "With children": ["with_children"],
+        "With older": ["with_elders"], "Date or": ["date"], "High-end": ["special"], "Alone": ["solo"],
+        "Cheap": ["budget", "quick"], "Late at night": ["late_night"], "A break": ["sweet_break"]}
+
+
+class JapanTest(unittest.TestCase):
+    def genres(self, wish, place=None):
+        return [row["genre"] for row in food_situations.in_japan(wish, place)[1]]
+
+    def test_the_command_and_the_page_give_the_same_cuisines(self):
+        rows = [line for line in PAGE.splitlines() if line.startswith("| ") and "`" in line]
+        for start, wishes in ROWS.items():
+            row = next(line for line in rows if line.startswith(f"| {start}"))
+            page = re.findall(r"`([a-z_]+)`", row.split("--prefer")[0])
+            for wish in wishes:
+                self.assertEqual(self.genres(wish), page, wish)
+
+    def test_every_chinese_phrase_on_the_page_is_a_topic(self):
+        rows = [line for line in PAGE.splitlines() if line.startswith("| ") and "`" in line]
+        self.assertEqual(len(rows), len(ROWS))
+        for start, wishes in ROWS.items():
+            row = next(line for line in rows if line.startswith(f"| {start}"))
+            for phrase in re.search(r"（(.+?)）", row)[1].split("、"):
+                self.assertIn(food_situations.identify(phrase), {*wishes, "special" if start == "Date or" else None} - {None}, phrase)
+
+    def test_the_example_on_the_page_works(self):
+        area, topic = re.search(r"food guide --area (\S+) --topic (\S+)`", PAGE).groups()
+        found = guide("--area", area, "--topic", topic)
+        self.assertEqual(found["directions"][0]["scope"], "local")
+
+    def test_no_place_loses_a_usual_cuisine(self):
+        for place in DATA["japan"]["local"]:
+            for wish in DATA["japan"]["wishes"]:
+                found = self.genres(wish, place)
+                self.assertLessEqual(set(self.genres(wish)), set(found), (place, wish))
+                self.assertLessEqual(len(found), len(self.genres(wish)) + 2)
+
+    def test_every_value_can_be_searched(self):
+        self.assertEqual(set(DATA["japan"]["wishes"]), set(DATA["situations"]))
+        self.assertLessEqual(set(DATA["japan"]["local"]), set(PREFECTURES))
+        for wish in DATA["japan"]["wishes"].values():
+            self.assertLessEqual(set(wish["genres"]), set(CUISINES))
+            self.assertLessEqual(set(wish["prefer"]), set(_PREF_DEFS))
+        for place, dishes in DATA["japan"]["local"].items():
+            for dish in dishes:
+                self.assertIn(dish["genre"], CUISINES)
+                self.assertLessEqual(set(dish["fits"]), set(DATA["japan"]["wishes"]))
+                if "dish" in dish:
+                    # The last two are not in the name list and are searched as written.
+                    self.assertTrue(names_of(dish["dish"])[0] or dish["dish"] in ("モーニング", "神戸牛"), (place, dish))
+
+    def test_a_city_leads_with_its_own_dish(self):
+        self.assertEqual(food_situations.in_japan("宵夜", "fukuoka")[1][0],
+                         {"genre": "ramen", "dish": "豚骨ラーメン", "scope": "local"})
+        self.assertEqual(self.genres("宵夜", "hokkaido")[0], "ramen")
+        self.assertEqual(self.genres("宵夜", "gifu"), self.genres("宵夜"))
+
+    def test_what_the_page_says_to_drop_stays_out(self):
+        for place in (None, *DATA["japan"]["local"]):
+            self.assertFalse({"yakiniku", "sukiyaki", "tonkatsu", "ramen"} & set(self.genres("清爽", place)), place)
+            self.assertFalse({"kaiseki", "omakase"} & set(self.genres("宵夜", place)), place)
+
+    def test_the_command_keeps_the_prose_and_adds_directions(self):
+        light = guide("--topic", "light", "--area", "京都")
+        self.assertIn("Offer from the light list first", light["text"])
+        self.assertEqual(light["directions"][0], {"genre": "tofu", "dish": "湯豆腐", "scope": "local"})
+        self.assertEqual(guide("--topic", "帶小孩")["situation"]["prefer"], ["child_friendly"])
+        self.assertNotIn("directions", guide("--topic", "Walk-in"))

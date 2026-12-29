@@ -293,7 +293,9 @@ as verified knowledge.
 
 `integrations/muse/FOOD-TOPOLOGY.json` is a source for the import above and for a draft run of
 `food retrieve`. The host does not read it: at 139 KB it is too large for a chat, and weights are for the program.
-The host follows `FOOD-TOPOLOGY.md`, which maps a wish to supported cuisines.
+The host follows `FOOD-TOPOLOGY.md`. With a place in Japan it asks `food guide --area 福岡 --topic 宵夜`, which reads
+`japan` in `src/tabetai/knowledge/food-situations.json`. Without a place it uses the table on that page. A test keeps
+the two the same. The edges of the graph are not used.
 
 ### Node types
 

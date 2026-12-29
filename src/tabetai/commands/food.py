@@ -11,6 +11,7 @@ from tabetai.application.food import (
     retrieval as food_retrieval,
 )
 from tabetai.application.food.retrieval import FoodError
+from tabetai.domain import food_situations
 from tabetai.domain.food import parse_instant
 from tabetai.providers.accounts import visits
 from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path, require_one_place
@@ -223,7 +224,16 @@ def _guide(options):
         return _world(options)
     text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
     if options.topic:
-        return food_guide.topic(text, options.topic)
+        require_one_place(options.area)
+        situation, directions = food_situations.in_japan(
+            options.topic, (area_path(options.area) or "").split("/")[0] or None)
+        if not situation:
+            return food_guide.topic(text, options.topic)
+        try:
+            section = food_guide.topic(text, options.topic)
+        except food_guide.GuideError:
+            section = {}
+        return {"situation": situation, "directions": directions, **section}
     day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
     require_one_place(options.area)
     prefecture = (area_path(options.area) or "").split("/")[0] or None

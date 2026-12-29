@@ -25,3 +25,21 @@ def dishes(topic, market):
     if not listed:
         return None, ()
     return {"id": key, "scope": data["scope"], "confirm": data["situations"][key]["confirm"]}, tuple(listed)
+
+
+def in_japan(topic, prefecture=None):
+    """Return (what the wish means, directions as search values), or (None, []) for words that are no wish.
+
+    Every usual cuisine stays. At most two dishes that the prefecture is known for go before them.
+    """
+    data, key = _data()[0], identify(topic or "")
+    wish = data["japan"]["wishes"].get(key)
+    if not wish:
+        return None, []
+    local = [{name: value for name, value in dish.items() if name != "fits"} | {"scope": "local"}
+             for dish in data["japan"]["local"].get(prefecture, ()) if key in dish["fits"]][:2]
+    # A local soba shop answers "soba" too, but Hakata ramen does not replace other ramen.
+    plain = {dish["genre"] for dish in local if "dish" not in dish}
+    usual = [{"genre": genre, "scope": "japan"} for genre in wish["genres"] if genre not in plain]
+    return {"id": key, "scope": data["scope"], "confirm": data["situations"][key]["confirm"],
+            **({"prefer": wish["prefer"]} if wish["prefer"] else {})}, local + usual
