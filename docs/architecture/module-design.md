@@ -1,6 +1,6 @@
 # Module design and reduction plan
 
-**Status:** proposal for the whole project. Step 1 is built. Rules for new code are in
+**Status:** proposal for the whole project. Steps 1 and 2 are built. Rules for new code are in
 [code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
@@ -33,7 +33,8 @@ how often a user meets the gap is not measured.
 - **Workflow** is written once, in `adapters/list_workflow.py`. An adapter supplies the request and
   the row. It is composition, not a base class: Tabelog or Ikyu keep a workflow of their own.
 - **Requests** use `transport/reading.py`. Shared field readers are in `clients/listing.py`.
-- **Disk cache** becomes one module in `transport/`: key, age, damage, and `TABETAI_NO_CACHE`.
+- **Disk cache** is `transport/disk_cache.py`: key, age, damage, and `TABETAI_NO_CACHE`. Naver's own
+  copy follows in step 4. Yelp's file of business IDs never expires, so it shares only the safe write.
 
 ### Knowledge
 
@@ -99,7 +100,7 @@ Each step is its own commit. "Others' work" means files with uncommitted changes
 | Step | Work | Waits for |
 | --- | --- | --- |
 | 1 | Shared list workflow for iFoodie, OpenRice, Wongnai, Kakao, Yelp and Tripadvisor | **Built** |
-| 2 | One disk cache for `http`, `browser_http`, Yelp and Google facts | Nothing |
+| 2 | One disk cache for `http`, `browser_http` and Google counts, and one safe file write, also for Yelp | **Built** |
 | 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | Agreement with whoever is changing the knowledge system |
 | 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | Others' work |
 | 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Others' work |
@@ -130,3 +131,8 @@ and new code. One real search per platform gave the same list and the same numbe
 Single timings, old then new: Yelp 0.83 and 0.78 s, iFoodie 1.12 and 0.60, Kakao 1.71 and 1.42,
 Wongnai 2.00 and 1.35, OpenRice 2.47 and 2.31, Tripadvisor 6.76 and 6.83. The old code always ran
 first, so these show no slowdown and do not prove a gain.
+
+**Step 2.** Old and new code wrote the same 460 files and read each other's, with the same results
+for damaged files and with the cache off. Writing them took a median 138 and 141 ms, reading 22 and
+24 ms. Four processes writing one file 1,500 times each never read a torn one. Google counts moved
+to a folder beside the pages, so counts kept by an older version are read from Google once more.

@@ -20,7 +20,6 @@ to tune pacing.
 """
 import atexit
 import gzip
-import hashlib
 import io
 import os
 import queue
@@ -37,6 +36,7 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir as cache_dir_default
+from tabetai.providers.transport.disk_cache import DiskCache, replace_file
 from tabetai.providers.transport.keepalive import hung_up
 from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile, Unneeded
@@ -122,6 +122,7 @@ class PublicHTTP:
         if binary:
             self._use_cache = False  # text cache format is intentionally not used for media
         self._cache_dir = cache_dir or cache_dir_default()
+        self._disk = DiskCache(directory=self._cache_dir, enabled=self._use_cache)
         self._mem = {}
         self._inflight = {}
         self._cache_lock = threading.Lock()
@@ -212,15 +213,7 @@ class PublicHTTP:
                 start = max(now, next_t)
                 self._next_start = start + interval
                 if persist and host:
-                    try:
-                        path = self._pace_file(host)
-                        os.makedirs(os.path.dirname(path), exist_ok=True)
-                        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-                        with open(tmp, "w", encoding="utf-8") as f:
-                            f.write(f"{now_wall + (self._next_start - now):.6f}")
-                        os.replace(tmp, path)
-                    except OSError:
-                        pass
+                    replace_file(self._pace_file(host), f"{now_wall + (self._next_start - now):.6f}".encode())
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)
@@ -398,7 +391,7 @@ class PublicHTTP:
     # ---- cache (memory + disk, TTL by page volatility) ----
     def _cache_key(self, url, headers):
         lang = (headers or {}).get("Accept-Language", "")
-        return hashlib.sha256(f"{lang}\n{url}".encode()).hexdigest()
+        return f"{lang}\n{url}"
 
     def _cache_get(self, key):
         now = time.time()
@@ -407,33 +400,20 @@ class PublicHTTP:
             if hit and hit[0] > now:
                 self._bump("mem_hits")
                 return hit[1]
-        try:
-            path = os.path.join(self._cache_dir, key)
-            with open(path, "rb") as f:
-                head, _, body = f.read().partition(b"\n")
-            if float(head) > now:
-                text = body.decode("utf-8", "ignore")
-                with self._cache_lock:
-                    self._mem[key] = (float(head), text)
-                self._bump("disk_hits")
-                return text
-        except Exception:
-            pass
-        return None
-
-    def _cache_put(self, key, url, text):
-        expires = time.time() + _ttl_for(url)
+        kept = self._disk.read(key)
+        if kept is None:
+            return None
+        text, expires = kept
         with self._cache_lock:
             self._mem[key] = (expires, text)
-        try:
-            os.makedirs(self._cache_dir, exist_ok=True)
-            tmp = os.path.join(self._cache_dir, f".{key}.{threading.get_ident()}.tmp")
-            with open(tmp, "wb") as f:
-                f.write(f"{expires}\n".encode())
-                f.write(text.encode("utf-8", "ignore"))
-            os.replace(tmp, os.path.join(self._cache_dir, key))
-        except Exception:
-            pass
+        self._bump("disk_hits")
+        return text
+
+    def _cache_put(self, key, url, text):
+        ttl = _ttl_for(url)
+        with self._cache_lock:
+            self._mem[key] = (time.time() + ttl, text)
+        self._disk.write(key, text, ttl)
 
     def fetch(self, url, headers):
         _validate(url, self._hosts)

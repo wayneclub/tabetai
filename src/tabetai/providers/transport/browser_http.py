@@ -5,7 +5,6 @@ Hot Pepper uses ``fetch_plain``. Only Ikyu still needs ``BrowserSession``.
 import atexit
 import base64
 import gzip
-import hashlib
 import http.client
 import json
 import os
@@ -22,7 +21,8 @@ import urllib.request
 from contextlib import contextmanager, nullcontext
 from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
-from tabetai.providers.transport.cooldown import cache_dir, pause_dir
+from tabetai.providers.transport.cooldown import pause_dir
+from tabetai.providers.transport.disk_cache import DiskCache, replace_file
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile
@@ -51,6 +51,7 @@ _HOST_NEXT_START: dict[str, float] = {}
 _HOST_TURNS: dict[str, Turnstile] = {}
 _HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
 _MEM_CACHE: dict[str, tuple[float, str]] = {}
+_DISK = DiskCache("browser")
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _MIN_INTERVAL_S = 0.5
 # Measured without a refusal or slower answers: docs/operations/performance.md, "Request spacing".
@@ -67,15 +68,6 @@ def _cache_ttl(url: str) -> float:
     if "/search" in url or "doBasic" in url or "/api/v2/restaurants" in url or "/api/v2/t/suggestions" in url:
         return 300.0
     return 900.0
-
-
-def _cache_dir() -> str:
-    return cache_dir()
-
-
-def _disk_cache_path(key: str) -> str:
-    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
-    return os.path.join(_cache_dir(), "browser", digest)
 
 
 def _pace_path(host: str) -> str:
@@ -99,15 +91,7 @@ def _read_disk_next_start(host: str, now_wall: float) -> float:
 
 
 def _write_disk_next_start(host: str, next_wall: float) -> None:
-    try:
-        path = _pace_path(host)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(f"{next_wall:.6f}")
-        os.replace(tmp, path)
-    except OSError:
-        pass
+    replace_file(_pace_path(host), f"{next_wall:.6f}".encode())
 
 
 def _cache_get(url: str) -> str | None:
@@ -116,40 +100,20 @@ def _cache_get(url: str) -> str | None:
         cached = _MEM_CACHE.get(url)
         if cached and cached[0] > now_mono:
             return cached[1]
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
+    kept = _DISK.read(url)
+    if kept is None:
         return None
-    try:
-        path = _disk_cache_path(url)
-        with open(path, "rb") as f:
-            head, _, body = f.read().partition(b"\n")
-        expires = float(head)
-        if expires > time.time():
-            text = body.decode("utf-8", "replace")
-            remaining = max(0.0, expires - time.time())
-            with _HOST_STATE_LOCK:
-                _MEM_CACHE[url] = (time.monotonic() + remaining, text)
-            return text
-    except Exception:
-        pass
-    return None
+    text, expires = kept
+    with _HOST_STATE_LOCK:
+        _MEM_CACHE[url] = (time.monotonic() + max(0.0, expires - time.time()), text)
+    return text
 
 
 def _cache_put(url: str, text: str) -> None:
     ttl = _cache_ttl(url)
     with _HOST_STATE_LOCK:
         _MEM_CACHE[url] = (time.monotonic() + ttl, text)
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
-        return
-    try:
-        path = _disk_cache_path(url)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-        with open(tmp, "wb") as f:
-            f.write(f"{time.time() + ttl}\n".encode("ascii"))
-            f.write(text.encode("utf-8", "replace"))
-        os.replace(tmp, path)
-    except Exception:
-        pass
+    _DISK.write(url, text, ttl)
 
 
 def resume() -> None:

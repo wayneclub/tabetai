@@ -39,6 +39,7 @@ from typing import Any, Callable
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from tabetai.providers.transport import paced
+from tabetai.providers.transport.disk_cache import replace_file
 from tabetai.providers.transport.reading import send
 
 GQL_URL = "https://www.yelp.com/gql/batch"
@@ -231,14 +232,8 @@ class EncBizIdPool:
                 }
 
     def _save(self) -> None:
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
-            payload = {"schema": 1, "by_alias": self._by_alias}
-            tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
-            os.replace(tmp, self.path)
-        except OSError:
-            pass
+        payload = {"schema": 1, "by_alias": self._by_alias}
+        replace_file(self.path, json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8"))
 
     def get(self, alias_or_url: str) -> str | None:
         """Return the cached ``encBizId`` for a Yelp alias or URL, or ``None``."""

@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai import cli
 from tabetai.domain.google_reviews import (
     MAX_ENVELOPE_BYTES,
@@ -356,8 +357,8 @@ class UnionAggregation(unittest.TestCase):
             answer.wait(5)
             return {"items": [], "union": {"unique": 0}}
 
-        def facts():
-            made = google_facts.GoogleFacts(lambda *_a: [place], lambda f: [], union=reader)
+        def facts(counts=None):
+            made = google_facts.GoogleFacts(lambda *_a: [place], lambda f: [], union=reader, counts=counts)
             self.addCleanup(made.stop)
             made.start(row, info)
             made.settle([row["url"]], 2)
@@ -374,10 +375,9 @@ class UnionAggregation(unittest.TestCase):
             late.settle_union([row["url"]], 3)
             self.assertIn("review_union", late.of(row["url"]))
             self.assertEqual(1, len(asked))
-            kept = facts()
-            with mock.patch.object(google_facts, "_union_cache_get", return_value={"union": {"unique": 9}}):
-                kept.start_union(row["url"], read=False)
-                kept.settle_union([row["url"]], 2)
+            kept = facts(mock.Mock(read_json=lambda feature: {"union": {"unique": 9}}))
+            kept.start_union(row["url"], read=False)
+            kept.settle_union([row["url"]], 2)
             self.assertEqual(9, kept.of(row["url"])["review_union"]["union"]["unique"])
             self.assertEqual(1, len(asked))  # nothing was sent
 
@@ -394,7 +394,8 @@ class UnionAggregation(unittest.TestCase):
                 "os.environ", {"TABETAI_CACHE_DIR": folder, "TABETAI_NO_CACHE": ""}):
             def reads(answer):
                 calls = []
-                facts = GoogleFacts(None, None, union=lambda f, country=None: calls.append(f) or answer)
+                facts = GoogleFacts(None, None, union=lambda f, country=None: calls.append(f) or answer,
+                                    counts=DiskCache("google-counts"))
                 self.addCleanup(facts.stop)
                 facts._read_union("0x1:0x2")
                 return len(calls)
@@ -452,7 +453,7 @@ class UnionAggregation(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp, "TABETAI_NO_CACHE": "0"}):
-                facts = google_facts.GoogleFacts(None, None, union=reader)
+                facts = google_facts.GoogleFacts(None, None, union=reader, counts=DiskCache("google-counts"))
                 try:
                     first = facts._read_union("0x1:0x2", "JP")
                     second = facts._read_union("0x1:0x2", "JP")

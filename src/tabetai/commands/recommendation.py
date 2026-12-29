@@ -163,6 +163,7 @@ def _run_recommend(options):
         from tabetai.application.integration.google_facts import GoogleFacts
         from tabetai.localization.food_topics import food_topics
         from tabetai.providers.clients import google_places
+        from tabetai.providers.transport.disk_cache import DiskCache
 
         def stars(feature):
             """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
@@ -177,6 +178,7 @@ def _run_recommend(options):
             partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
             union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
             stars=stars,
+            counts=DiskCache("google-counts"),
         )
 
     assist = exchange if options.muse_assist else None

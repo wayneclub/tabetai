@@ -1,5 +1,4 @@
 """Google's own rating and reviews beside the platforms' ones. Never mixed into them or the ranking."""
-import hashlib
 import json
 import os
 import time
@@ -13,41 +12,7 @@ from tabetai.domain.google_reviews import aggregate_union
 SHOWN = ("place_id", "url", "rating", "reviews", "about")
 NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
 KEPT_S = 0.2  # enough to read counts kept on disk
-UNION_CACHE_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
-
-
-def _union_cache_dir():
-    return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
-
-
-def _union_cache_path(feature):
-    digest = hashlib.sha256(feature.encode()).hexdigest()
-    return os.path.join(_union_cache_dir(), "google-counts", digest + ".json")
-
-
-def _union_cache_get(feature):
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
-        return None
-    try:
-        with open(_union_cache_path(feature), encoding="utf-8") as handle:
-            entry = json.load(handle)
-        if time.time() - entry["saved_at"] <= UNION_CACHE_TTL:
-            return entry["result"]
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    return None
-
-
-def _union_cache_put(feature, result):
-    if os.environ.get("TABETAI_NO_CACHE") == "1":
-        return
-    try:
-        path = _union_cache_path(feature)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump({"saved_at": time.time(), "result": result}, handle)
-    except OSError:
-        pass
+COUNTS_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
 
 
 def _record_yield(country, union):
@@ -55,8 +20,9 @@ def _record_yield(country, union):
     if os.environ.get("TABETAI_NO_CACHE") == "1":
         return
     try:
-        os.makedirs(_union_cache_dir(), exist_ok=True)
-        with open(os.path.join(_union_cache_dir(), "google-union-yield.jsonl"),
+        folder = os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "google-union-yield.jsonl"),
                   "a", encoding="utf-8") as handle:
             handle.write(json.dumps({"country": country, "variants": [
                 {"sort": v.get("sort"), "language": v.get("language"), "new": v.get("new")}
@@ -68,7 +34,9 @@ def _record_yield(country, union):
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None, stars=None):
+    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None):
+        """`counts` keeps review counts between commands: `read_json(feature)` and `write_json(feature, value, ttl)`."""
+        self._counts = counts
         self._search, self._highlights, self._reviews = search, highlights, reviews
         self._union_reader, self._stars_reader = union, stars
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
@@ -123,7 +91,7 @@ class GoogleFacts:
                     ready.set_result(None)
                     return
                 if not read:
-                    ready.set_result(_union_cache_get(feature))
+                    ready.set_result(self._counts.read_json(feature) if self._counts else None)
                     return
                 inner = self._submit(self._read_union, feature, self._countries.get(url), self._stars.get(url), pool=self._slow)
                 if inner is None:
@@ -143,7 +111,7 @@ class GoogleFacts:
         place_job.add_done_callback(after_place)
 
     def _read_union(self, feature, country=None, stars=None):
-        cached = _union_cache_get(feature)
+        cached = self._counts.read_json(feature) if self._counts else None
         if cached is not None:
             return cached
         self._asked[feature] = time.monotonic()
@@ -161,8 +129,8 @@ class GoogleFacts:
         }
         # A partial answer would hide the real one for a week.
         whole = "histogram" in result and not any(v.get("failed") for v in result["union"].get("variants") or [])
-        if found.get("items") and whole:
-            _union_cache_put(feature, result)
+        if self._counts and found.get("items") and whole:
+            self._counts.write_json(feature, result, COUNTS_TTL)
         _record_yield(country, result["union"])
         return result
 
