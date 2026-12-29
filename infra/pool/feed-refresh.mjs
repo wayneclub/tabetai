@@ -28,4 +28,5 @@ export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
       AND directory.cuisine=excluded.cuisine AND directory.url=excluded.url AND directory.scope=excluded.scope AND directory.verified<?2`)
       .bind(origin,now,deadline,input)
   ]);
+  return rows.length;
 }

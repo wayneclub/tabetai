@@ -12,21 +12,32 @@ export default {
   // Maintenance only. Reads enforce expiry even if this job has not run yet.
   async scheduled(_event,env) {
     const now=Math.floor(Date.now()/1000);
+    // A missed tick can recover within the hour. Six rows describe one rotation.
+    const hour=Math.floor(now/3600);
+    const slot=hour%6;
+    const claim=await env.DB.prepare(`INSERT INTO directory_job(slot,started) VALUES (?1,?2)
+      ON CONFLICT(slot) DO UPDATE SET started=excluded.started,finished=NULL,feed_rows=NULL
+      WHERE directory_job.started<?3 OR
+        (directory_job.finished IS NULL AND directory_job.started<=?2-600)
+      RETURNING slot`).bind(slot,now,hour*3600).first();
+    if(!claim) return;
+    let count=0;
     await enroll(env.DB,sites,now,deadline);
     await maintain(env.DB,now);
     // One page per hour keeps the fetch and D1 budget independent of branch count.
-    const slot=new Date(_event.scheduledTime ?? now*1000).getUTCHours()%6;
     const feed=feeds.find(site=>site.slot===slot);
     if(feed) {
-      try { await refreshPage(env.DB,now,feed.origin,"asia-*",html=>locations(feed,html)); }
+      try { count=await refreshPage(env.DB,now,feed.origin,"asia-*",html=>locations(feed,html)); }
       catch { console.warn("Regional directory unavailable"); }
     } else if(slot===0) {
-      try { await syncGroup(env.DB,now); }
+      try { count=await syncGroup(env.DB,now); }
       catch { console.warn("Directory feed unavailable"); }
     }
     await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL
       WHERE (expires<=?1 OR stop_at<=?1) AND (cards IS NOT NULL OR members IS NOT NULL)`)
       .bind(now).run();
+    await env.DB.prepare(`UPDATE directory_job SET finished=?1,feed_rows=?2
+      WHERE slot=?3 AND started=?4`).bind(Math.floor(Date.now()/1000),count || 0,slot,now).run();
   },
   async fetch(request,env) {
     if(request.method!=="GET") return empty(405);

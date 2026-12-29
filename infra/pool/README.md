@@ -26,7 +26,12 @@ category and locale. The edge sees IP for rate limiting. Set TABETAI_NO_CACHE=1
 or TABETAI_POOL_ORIGIN to an empty string to disable reads. The host stores
 no shared DB. A test origin can exercise licensed full lists separately.
 
-Cron runs at minute 25 of every UTC hour. After 12 hours it checks the exact
+Apply directory-job.sql to an existing database before deploying the scheduler.
+Cron checks every five minutes. The first tick of the UTC hour claims its
+six-hour rotation slot in directory_job. Completed runs suppress later ticks.
+A job interrupted for ten minutes can be retried. Only six aggregate records
+are retained. A finished job with zero parsed group rows does not certify
+renewal. Verify individual timestamps in directory. After 12 hours it checks the exact
 outbound link on the official page without redirects. A successful page
 without the link invalidates the candidate. Transport errors never renew it.
 Reads enforce 24 hours even if cron fails. Editorial review expires after 90

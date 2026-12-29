@@ -170,6 +170,13 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     Date.now=()=>2000*1000;
     await db.prepare("UPDATE pool_source SET stop_at=1500 WHERE scope=?1").bind(scope(retired)).run();
     await worker.scheduled({}, {DB:db});
+    Date.now=()=>2300*1000;
+    await worker.scheduled({}, {DB:db});
+    assert.deepEqual(await db.prepare("SELECT started,finished FROM directory_job WHERE slot=0").first(),
+                     {started:2000,finished:2000});
+    Date.now=()=>3600*1000;
+    await worker.scheduled({}, {DB:db});
+    assert.equal((await db.prepare("SELECT COUNT(*) n FROM directory_job").first()).n,2);
   } finally { Date.now=realNow; }
   assert.equal((await db.prepare("SELECT cards,members FROM pool_source WHERE scope=?1").bind(scope(retired)).first()).cards,null);
   const [a,b,c]=slots;

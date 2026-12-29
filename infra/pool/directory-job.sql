@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS directory_job (
+ slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 0 AND 5),
+ started INTEGER NOT NULL, finished INTEGER, feed_rows INTEGER
+);

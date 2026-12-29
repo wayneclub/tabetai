@@ -44,3 +44,8 @@ CREATE TABLE IF NOT EXISTS directory_attempt (
  listing TEXT PRIMARY KEY REFERENCES directory(listing) ON DELETE CASCADE,
  attempted INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS directory_job (
+ slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 0 AND 5),
+ started INTEGER NOT NULL, finished INTEGER, feed_rows INTEGER
+);
