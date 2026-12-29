@@ -2,6 +2,8 @@
 
 The pause lives on disk, so a new command does not send requests while an
 earlier one was just limited. Standard library only: handoff commands use it.
+The cache belongs to the user account, so a command that overrides HOME still
+sees the same pause.
 """
 import json
 import os
@@ -15,11 +17,23 @@ WINDOW = 1800  # A limit this soon after the last one counts as repeated.
 REFUSED = 1800  # Automatic searches leave a provider alone this long after a 401 or 403.
 
 
+def cache_dir():
+    """HTTP pause, pace and page cache. TABETAI_CACHE_DIR wins; else the account home."""
+    asked = os.environ.get("TABETAI_CACHE_DIR")
+    if asked:
+        return asked
+    try:
+        import pwd
+        home = pwd.getpwuid(os.getuid()).pw_dir
+    except (ImportError, AttributeError, KeyError, OSError):
+        home = os.path.expanduser("~")
+    return os.path.join(home, ".cache", "tabetai", "http")
+
+
 class Cooldown:
     def __init__(self, provider="tabelog", *, directory=None, clock=time.time):
-        self._path = Path(directory or os.environ.get("TABETAI_CACHE_DIR")
-                          or os.path.expanduser("~/.cache/tabetai/http")) / (
-                              "cooldown.json" if provider == "tabelog" else f"cooldown-{provider}.json")
+        self._path = Path(directory or cache_dir()) / (
+            "cooldown.json" if provider == "tabelog" else f"cooldown-{provider}.json")
         self._refused = self._path.with_name(f"refused-{provider}.json")
         self._clock = clock
 

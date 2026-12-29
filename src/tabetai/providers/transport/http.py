@@ -28,6 +28,11 @@ import re
 import ssl
 import threading
 import time
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
 from http.client import HTTPSConnection, HTTPException, RemoteDisconnected
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -35,7 +40,7 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
                             getproxies, proxy_bypass)
 
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers.transport.cooldown import Cooldown, cache_dir as cache_dir_default
 from tabetai.providers.transport.keepalive import hung_up
 from tabetai.providers.transport.turnstile import Turnstile, Unneeded
 
@@ -119,8 +124,7 @@ class PublicHTTP:
                            if use_cache is None else use_cache)
         if binary:
             self._use_cache = False  # text cache format is intentionally not used for media
-        self._cache_dir = (cache_dir or os.environ.get("TABETAI_CACHE_DIR")
-                           or os.path.expanduser("~/.cache/tabetai/http"))
+        self._cache_dir = cache_dir or cache_dir_default()
         self._mem = {}
         self._inflight = {}
         self._cache_lock = threading.Lock()
@@ -168,6 +172,10 @@ class PublicHTTP:
         safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
         return os.path.join(self._cache_dir, f"pace-{safe}.json")
 
+    def _pace_lock_file(self, host):
+        safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
+        return os.path.join(self._cache_dir, f"pace-{safe}.lock")
+
     def forget(self, urls):
         """Skip the queued requests for these pages. One already sent goes on."""
         self._turns.forget(urls)
@@ -191,30 +199,43 @@ class PublicHTTP:
         interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
         persist = interval > 0 and self._clock is time.monotonic
         host = urlsplit(url).hostname if (persist and url) else ""
-        with self._pace_lock:
-            now = self._clock()
-            now_wall = time.time() if persist else 0.0
-            next_t = self._next_start
+        lock = None
+        start = self._clock()
+        try:
             if persist and host:
-                try:
-                    with open(self._pace_file(host), encoding="utf-8") as f:
-                        disk_next = float(f.read().strip())
-                    if now_wall < disk_next <= now_wall + max(5.0, interval * 4):
-                        next_t = max(next_t, now + (disk_next - now_wall))
-                except (OSError, ValueError):
-                    pass
-            start = max(now, next_t)
-            self._next_start = start + interval
-            if persist and host:
-                try:
-                    path = self._pace_file(host)
-                    os.makedirs(os.path.dirname(path), exist_ok=True)
-                    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-                    with open(tmp, "w", encoding="utf-8") as f:
-                        f.write(f"{now_wall + (self._next_start - now):.6f}")
-                    os.replace(tmp, path)
-                except OSError:
-                    pass
+                os.makedirs(self._cache_dir, exist_ok=True)
+                lock = open(self._pace_lock_file(host), "a+")
+                if fcntl is not None:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            with self._pace_lock:
+                now = self._clock()
+                now_wall = time.time() if persist else 0.0
+                next_t = self._next_start
+                if persist and host:
+                    try:
+                        with open(self._pace_file(host), encoding="utf-8") as f:
+                            disk_next = float(f.read().strip())
+                        if now_wall < disk_next <= now_wall + max(5.0, interval * 4):
+                            next_t = max(next_t, now + (disk_next - now_wall))
+                    except (OSError, ValueError):
+                        pass
+                start = max(now, next_t)
+                self._next_start = start + interval
+                if persist and host:
+                    try:
+                        path = self._pace_file(host)
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            f.write(f"{now_wall + (self._next_start - now):.6f}")
+                        os.replace(tmp, path)
+                    except OSError:
+                        pass
+        finally:
+            if lock is not None:
+                if fcntl is not None:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+                lock.close()
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)

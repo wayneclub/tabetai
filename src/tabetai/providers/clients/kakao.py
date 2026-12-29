@@ -19,6 +19,7 @@ from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://place.map.kakao.com"
@@ -189,7 +190,7 @@ def parse_list(page: str) -> list[dict[str, Any]]:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with paced.urlopen(request, timeout, "kakao") as response:
         return response.read(_MAX_BODY + 1)
 
 

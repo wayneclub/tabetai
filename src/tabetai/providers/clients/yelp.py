@@ -38,6 +38,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 
 GQL_URL = "https://www.yelp.com/gql/batch"
@@ -383,7 +384,7 @@ def _decode_body(raw: bytes, encoding: str | None) -> bytes:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with paced.urlopen(request, timeout, "yelp") as response:
         raw = response.read(_MAX_BODY + 1)
         return _decode_body(raw, response.headers.get("Content-Encoding"))
 

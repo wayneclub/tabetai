@@ -121,7 +121,12 @@ sleeps until it is ready. A 401 or 403 stops the command and is left to the
 user. Searches and comparisons that only add this provider beside another then
 leave it out for 30 minutes; a command that names it still goes out. A mixed
 `recommend` does the same: if the main catalog is paused or returns 429, the
-other lists still answer. Tabelog does the same inside its own HTTP client. A catalog method that
+other lists still answer. Tabelog does the same inside its own HTTP client.
+Signed-out catalogs that used to open a raw `urlopen` now take one machine-wide
+turn per host: a lock, the shared gap, the provider pause, and a reused HTTPS
+connection. Unmeasured hosts wait 0.5 s. Naver Place GraphQL keeps its measured
+0.1 s gap. Hot Pepper, TableCheck pages, Ikyu and Google Maps keep the measured
+spacing in `browser_http`. A catalog method that
 catches its own errors hides a limit from this wrapper. Read a part that may
 fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.

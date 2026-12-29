@@ -76,3 +76,8 @@ Simplified Chinese. `--locale kr` and `--locale th` overview names follow
 `search`, `detail`, `card` and `gallery` are enabled. `recommend` stays off
 the profile so a named Tripadvisor lookup does not become a ranking source
 outside Japan. There is no booking check.
+
+Each Tripadvisor host is asked one call at a time on the whole machine,
+0.5 s apart. The pace lock and the 429 pause live in the account cache
+(`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`). GraphQL POSTs are
+marked read-only, so this process reuses the HTTPS connection.

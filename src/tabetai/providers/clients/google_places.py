@@ -15,6 +15,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from tabetai.domain.google_place import feature_id, place_id, place_link
+from tabetai.providers.transport import browser_http, keepalive
 from tabetai.providers.transport.browser_http import fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 from tabetai.providers.transport.errors import status_error
@@ -131,7 +132,7 @@ def _read(path, fetch, **query):
 
 
 def _post_plain(url, body, *, timeout=8):
-    req = urllib.request.Request(
+    req = keepalive.read_only(urllib.request.Request(
         url,
         data=body,
         headers={
@@ -139,9 +140,9 @@ def _post_plain(url, body, *, timeout=8):
             "User-Agent": _USER_AGENT,
             "Accept-Encoding": "gzip",
         },
-    )
+    ))
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as reply:
+        with browser_http.paced(url), urllib.request.urlopen(req, timeout=timeout) as reply:
             raw = reply.read(_MAX_BODY)
             if reply.headers.get("Content-Encoding") == "gzip":
                 raw = gzip.decompress(raw)

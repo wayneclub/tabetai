@@ -16,6 +16,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://inline.app"
@@ -86,7 +87,7 @@ def canonical_url(company_id: str, branch_id: str, *, language: str | None = Non
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with paced.urlopen(request, timeout, "inline") as response:
         return response.read(_MAX_BODY + 1)
 
 

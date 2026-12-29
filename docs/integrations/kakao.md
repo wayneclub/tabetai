@@ -64,3 +64,9 @@ dishes with prices, descriptions and photos.
 booking check. `--provider kakao` names this catalog. Without `--provider`,
 Korea still starts from Naver Place and asks Kakao Map beside it. Detail and
 `menus` keep every menu item, price, description and menu photo.
+
+Each Daum or Kakao host is asked one call at a time on the whole machine,
+0.5 s apart. The pace lock and the 429 pause live in the account cache
+(`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`), so a second command
+or a process that overrides `HOME` waits for the same turn. This process
+reuses the HTTPS connection instead of opening a new one for every call.

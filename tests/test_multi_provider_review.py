@@ -233,7 +233,13 @@ class PackedListTest(TestCase):
             sent.append(request.get_header("Accept-encoding"))
             return Reply(gzip.compress(plain))
 
-        with patch("urllib.request.urlopen", side_effect=reply):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        with (
+            patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
+            patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+            patch("urllib.request.urlopen", side_effect=reply),
+        ):
             catalog = tablecheck.TableCheckCatalog(api_key="")
             self.assertEqual(len(catalog._request("https://example.test/", {}, 5)["shops"]), 500)
         self.assertEqual(sent, ["gzip"])

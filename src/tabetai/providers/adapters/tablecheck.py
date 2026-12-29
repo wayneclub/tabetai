@@ -28,7 +28,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.tablecheck_terms import terms
 from tabetai.providers.geography.places import city_point, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
-from tabetai.providers.transport import keepalive
+from tabetai.providers.transport import keepalive, paced
 from tabetai.providers.transport.cooldown import optional, refusal
 
 keepalive.install()
@@ -216,7 +216,7 @@ def _body(resp, most):
 def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
     req = urllib.request.Request(url, headers={**headers, "Accept-Encoding": "gzip"}, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with paced.urlopen(req, timeout, "tablecheck") as resp:
             # A busy area lists every line of every station: 18 MB for 50 shops around Tokyo station, 0.3 MB packed.
             raw = _body(resp, 64 * 1024 * 1024).decode("utf-8")
             return json.loads(raw) if raw.strip() else {}

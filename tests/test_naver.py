@@ -3,14 +3,21 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
+import time
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 from tabetai.localization.i18n import in_traditional_script
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.clients import naver
 from tabetai.providers.adapters import naver as adapter
+from tabetai.providers.transport.cooldown import Cooldown, cache_dir
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "naver"
 SAMPLE_ID = "1000000001"
@@ -33,8 +40,11 @@ def _fake_opener(capture=None):
         if capture is not None:
             capture.append((request, timeout))
         payload = json.loads(request.data.decode("utf-8"))
-        operation = payload[0]["operationName"]
-        return json.dumps(routes[operation], ensure_ascii=False).encode("utf-8")
+        blocks = []
+        for item in payload:
+            fixture = routes[item["operationName"]]
+            blocks.extend(fixture if isinstance(fixture, list) else [fixture])
+        return json.dumps(blocks, ensure_ascii=False).encode("utf-8")
 
     return opener
 
@@ -98,6 +108,7 @@ class NaverHelpersTest(unittest.TestCase):
         self.assertEqual(request.get_header("Accept-language"), "en-US,en;q=0.9")
         self.assertIsNone(request.get_header("Cookie"))
         self.assertEqual(timeout, 20.0)
+        self.assertTrue(getattr(request, "read_only", False))
 
 
 class NaverCatalogTest(unittest.TestCase):
@@ -157,3 +168,93 @@ class NaverCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("recommend"))
         self.assertIn("naver", registry.names("search"))
         self.assertIn("naver", registry.names("recommend"))
+
+    def test_detail_asks_for_the_page_and_reviews_together(self):
+        calls = []
+        info = adapter.NaverCatalog(opener=_fake_opener(calls)).detail(SAMPLE_URL, "en")
+        self.assertEqual(len(calls), 1)
+        payload = json.loads(calls[0][0].data.decode("utf-8"))
+        self.assertEqual([item["operationName"] for item in payload], ["getDetail", "getVisitorReviews"])
+        self.assertEqual(info["reviews_recent"][0]["excerpt"], "The broth was clear and the noodles were firm.")
+
+    def test_search_asks_for_planned_pages_together(self):
+        calls = []
+        adapter.NaverCatalog(opener=_fake_opener(calls)).search(
+            SearchQuery(area="Seongsu", genre="ramen", locale="en", pages=3, limit=60)
+        )
+        self.assertEqual(len(calls), 1)
+        payload = json.loads(calls[0][0].data.decode("utf-8"))
+        self.assertEqual([item["operationName"] for item in payload], ["getRestaurants"] * 3)
+        self.assertEqual([item["variables"]["input"]["start"] for item in payload], [1, 21, 41])
+
+
+class NaverTransportTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cache = tmp.name
+        env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache, "TABETAI_NO_CACHE": ""})
+        env.start()
+        self.addCleanup(env.stop)
+        warm = patch("tabetai.providers.transport.paced.keepalive.warm_host")
+        warm.start()
+        self.addCleanup(warm.stop)
+
+    def test_home_override_keeps_the_account_pause_directory(self):
+        with patch.dict(os.environ, {"HOME": self.cache, "TABETAI_CACHE_DIR": ""}):
+            os.environ.pop("TABETAI_CACHE_DIR", None)
+            self.assertNotEqual(cache_dir(), os.path.join(self.cache, ".cache", "tabetai", "http"))
+            self.assertTrue(cache_dir().endswith(os.path.join(".cache", "tabetai", "http")))
+
+    def test_a_paused_naver_does_not_send_another_graphql_call(self):
+        Cooldown("naver").start()
+        with patch("urllib.request.urlopen", side_effect=AssertionError("paused Naver must not be asked")):
+            with self.assertRaises(HTTPError) as raised:
+                naver.gql("getRestaurants", naver.LIST_QUERY, {"input": {"query": "서울 맛집"}})
+        self.assertEqual(raised.exception.code, 429)
+
+    def test_a_cached_list_does_not_ask_naver_again(self):
+        body = json.dumps(_load("list.json"), ensure_ascii=False).encode("utf-8")
+
+        class Response:
+            def read(self, _limit):
+                return body
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+
+        with patch("urllib.request.urlopen", return_value=Response()) as opened:
+            first = naver.list_restaurants("성수동 라멘", locale="en")
+            second = naver.list_restaurants("성수동 라멘", locale="en")
+        self.assertEqual(opened.call_count, 1)
+        self.assertEqual(first["items"][0]["name"], second["items"][0]["name"])
+
+    def test_two_callers_keep_the_machine_gap(self):
+        body = json.dumps(_load("list.json"), ensure_ascii=False).encode("utf-8")
+        starts = []
+
+        class Response:
+            def read(self, _limit):
+                return body
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+
+        def ask():
+            with patch.dict(os.environ, {"TABETAI_NO_CACHE": "1"}):
+                naver.list_restaurants("성수동 라멘", locale="en")
+
+        def opened(_request, timeout=None):
+            starts.append(time.monotonic())
+            return Response()
+
+        with patch("urllib.request.urlopen", side_effect=opened):
+            workers = [threading.Thread(target=ask) for _ in range(2)]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join()
+        self.assertEqual(len(starts), 2)
+        self.assertGreaterEqual(max(starts) - min(starts), naver._GAP_S * 0.8)

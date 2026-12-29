@@ -22,8 +22,14 @@ import urllib.request
 from contextlib import contextmanager, nullcontext
 from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
+from tabetai.providers.transport.cooldown import cache_dir
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.turnstile import Turnstile
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
 
 try:
     from curl_cffi import requests as _curl_requests
@@ -68,7 +74,7 @@ def _cache_ttl(url: str) -> float:
 
 
 def _cache_dir() -> str:
-    return os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai/http")
+    return cache_dir()
 
 
 def _disk_cache_path(key: str) -> str:
@@ -79,6 +85,11 @@ def _disk_cache_path(key: str) -> str:
 def _pace_path(host: str) -> str:
     safe = re.sub(r"[^a-z0-9.-]", "_", host)
     return os.path.join(_cache_dir(), f"pace-{safe}.json")
+
+
+def _pace_lock_path(host: str) -> str:
+    safe = re.sub(r"[^a-z0-9.-]", "_", host)
+    return os.path.join(_cache_dir(), f"pace-{safe}.lock")
 
 
 def _read_disk_next_start(host: str, now_wall: float) -> float:
@@ -182,25 +193,38 @@ def paced(url: str):
 
 def _wait_for_start(host: str, url: str) -> None:
     interval = min(_MIN_INTERVAL_S, _MEASURED_INTERVAL_S.get(host, _MIN_INTERVAL_S))
-    now = time.monotonic()
-    now_wall = time.time()
-    with _HOST_STATE_LOCK:
-        blocked = _HOST_BLOCKED.get(host)
-        if blocked:
-            status, until = blocked
-            if until == 0.0 or now < until:
-                raise status_error(url, status, f"{host} refused earlier requests", None)
-            _HOST_BLOCKED.pop(host, None)
-        next_t = _HOST_NEXT_START.get(host, 0.0)
+    lock = None
+    wait = 0.0
+    try:
         if interval > 0:
-            disk_next = _read_disk_next_start(host, now_wall)
-            if disk_next > now_wall:
-                next_t = max(next_t, now + (disk_next - now_wall))
-        wait = next_t - now - (interval if host in _PAIRED_HOSTS else 0)
-        scheduled = max(now, next_t) + interval
-        _HOST_NEXT_START[host] = scheduled
-        if interval > 0:
-            _write_disk_next_start(host, now_wall + (scheduled - now))
+            os.makedirs(_cache_dir(), exist_ok=True)
+            lock = open(_pace_lock_path(host), "a+")
+            if fcntl is not None:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        now = time.monotonic()
+        now_wall = time.time()
+        with _HOST_STATE_LOCK:
+            blocked = _HOST_BLOCKED.get(host)
+            if blocked:
+                status, until = blocked
+                if until == 0.0 or now < until:
+                    raise status_error(url, status, f"{host} refused earlier requests", None)
+                _HOST_BLOCKED.pop(host, None)
+            next_t = _HOST_NEXT_START.get(host, 0.0)
+            if interval > 0:
+                disk_next = _read_disk_next_start(host, now_wall)
+                if disk_next > now_wall:
+                    next_t = max(next_t, now + (disk_next - now_wall))
+            wait = next_t - now - (interval if host in _PAIRED_HOSTS else 0)
+            scheduled = max(now, next_t) + interval
+            _HOST_NEXT_START[host] = scheduled
+            if interval > 0:
+                _write_disk_next_start(host, now_wall + (scheduled - now))
+    finally:
+        if lock is not None:
+            if fcntl is not None:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+            lock.close()
     if wait > 0:
         time.sleep(wait)
         with _HOST_STATE_LOCK:  # another request may have been refused meanwhile

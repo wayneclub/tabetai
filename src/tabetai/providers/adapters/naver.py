@@ -255,15 +255,17 @@ class NaverCatalog:
         want = limit * 3 if local_sort in ("rating", "highest_rated", "score", "reviews", "review_count", "popular") else limit
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for page in range(max_pages):
-            listed = client.list_restaurants(
-                text,
-                start=start + page * page_size,
-                display=page_size,
-                locale=query.locale,
-                sort=sort,
-                opener=self._opener,
+        starts = [start + page * page_size for page in range(max_pages)]
+        listed_pages = (
+            [client.list_restaurants(
+                text, start=starts[0], display=page_size, locale=query.locale, sort=sort, opener=self._opener
+            )]
+            if max_pages == 1
+            else client.list_restaurant_pages(
+                text, starts=starts, display=page_size, locale=query.locale, sort=sort, opener=self._opener
             )
+        )
+        for listed in listed_pages:
             batch = listed.get("items") or []
             for item in batch:
                 row = _normalize_row(item, area)
@@ -297,16 +299,20 @@ class NaverCatalog:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("Naver Place detail needs a restaurant URL or place id")
-        info = _detail_row(client.restaurant(ident, locale=locale, opener=self._opener))
+        business, batch, _ = client.place_page(
+            ident, size=per_page, locale=locale, opener=self._opener)
+        info = _detail_row(business)
         reviews: list[dict[str, Any]] = []
-        after = None
-        for _ in range(max(1, int(max_review_pages))):
+        items = batch.get("items") or []
+        reviews.extend(_normalize_review(row) for row in items)
+        after = items[-1].get("cursor") if items else None
+        for _ in range(max(0, int(max_review_pages) - 1)):
+            if len(items) < per_page or not after:
+                break
             batch = client.reviews(ident, size=per_page, after=after, locale=locale, opener=self._opener)
             items = batch.get("items") or []
             reviews.extend(_normalize_review(row) for row in items)
             after = items[-1].get("cursor") if items else None
-            if len(items) < per_page or not after:
-                break
         info["reviews_recent"] = reviews
         return info
 
@@ -351,11 +357,17 @@ class NaverCatalog:
         ident = client.restaurant_id(str(target))
         if not ident:
             raise ValueError("Naver Place gallery needs a restaurant URL or place id")
-        detail = venue if venue.get("photos") else _detail_row(client.restaurant(ident, locale=locale, opener=self._opener))
-        gallery = client.photos(ident, locale=locale, opener=self._opener)
-        reviews = venue.get("reviews_recent") if venue.get("reviews_recent") else [
-            _normalize_review(row) for row in client.reviews(ident, size=20, locale=locale, opener=self._opener).get("items") or []
-        ]
+        if venue.get("photos") and venue.get("reviews_recent"):
+            detail = venue
+            gallery = client.photos(ident, locale=locale, opener=self._opener)
+            reviews = venue.get("reviews_recent")
+        else:
+            business, batch, gallery = client.place_page(
+                ident, size=20, locale=locale, opener=self._opener, gallery=True)
+            detail = venue if venue.get("photos") else _detail_row(business)
+            reviews = venue.get("reviews_recent") or [
+                _normalize_review(row) for row in batch.get("items") or []
+            ]
         photos = _photo_urls(detail, gallery, reviews)
         return {
             "provider": "naver",

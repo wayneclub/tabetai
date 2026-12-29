@@ -20,6 +20,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://resy.com"
@@ -147,7 +148,7 @@ def canonical_url(
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
     request.add_header("Accept-Encoding", "gzip")
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with paced.urlopen(request, timeout, "resy") as response:
         body = response
         if response.headers.get("Content-Encoding", "").lower() == "gzip":
             body = gzip.GzipFile(fileobj=response)

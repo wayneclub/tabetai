@@ -15,6 +15,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://ifoodie.tw"
@@ -193,7 +194,7 @@ def price_level(budget_max: int | None) -> str | None:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with paced.urlopen(request, timeout, "ifoodie") as response:
         return response.read(_MAX_BODY + 1)
 
 

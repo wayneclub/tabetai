@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
@@ -81,10 +82,16 @@ class ResyClientTest(unittest.TestCase):
         import io
         import urllib.request
         data = b"x" * 65534 + b'apiKey:"SamplePublicKey1234567890"' + b"y" * 200000
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
         for suffix in ("js", "json"):
             stream = io.BytesIO(gzip.compress(data))
             stream.headers = {"Content-Encoding": "gzip"}
-            with mock.patch("urllib.request.urlopen", return_value=stream):
+            with (
+                mock.patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
+                mock.patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+                mock.patch("urllib.request.urlopen", return_value=stream),
+            ):
                 raw = resy._default_open(urllib.request.Request("https://resy.com/app." + suffix), 1)
             self.assertEqual(raw, data[:131072] if suffix == "js" else data)
         self.assertEqual(resy._configuration_prefix(io.BytesIO(b"other")), b"other")

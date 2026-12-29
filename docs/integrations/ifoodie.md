@@ -58,3 +58,8 @@ median 4.3. The profile scale is `(3.8, 4.8)`.
 the priced dish list, menu photos and `menu_url`. `recommend` stays off
 the profile so a named iFoodie lookup does not become a ranking source
 outside Japan. There is no booking check.
+
+`ifoodie.tw` is asked one call at a time on the whole machine, 0.5 s apart.
+The pace lock and the 429 pause live in the account cache
+(`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`). This process
+reuses the HTTPS connection instead of opening a new one for every call.

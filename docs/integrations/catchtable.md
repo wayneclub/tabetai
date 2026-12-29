@@ -67,6 +67,11 @@ Without `--provider`, Korea still starts from Naver Place. With a date, a
 card can show the times Catchtable sells. Detail and `menus` keep every menu
 item, price, description and menu photo.
 
+`api.catchtable.net` is asked one call at a time on the whole machine, 0.5 s
+apart. The pace lock and the 429 pause live in the account cache
+(`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`). Read-only
+availability POSTs reuse the HTTPS connection.
+
 ### Mixed recommendation detail checks
 
 Match Korean aliases using name_ko. Reject distant candidate pins before

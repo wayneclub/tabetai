@@ -2,8 +2,10 @@
 from argparse import Namespace
 import io
 import json
+import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -119,7 +121,13 @@ class ProviderAreaTest(unittest.TestCase):
 
     def test_tablecheck_reads_the_large_reply_of_a_busy_area(self):
         body = json.dumps({"root": {}, "padding": "x" * (5 * 1024 * 1024)}).encode()
-        with patch("urllib.request.urlopen", return_value=io.BytesIO(body)):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        with (
+            patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
+            patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+            patch("urllib.request.urlopen", return_value=io.BytesIO(body)),
+        ):
             self.assertEqual(tablecheck._default_request("https://example.test/", {}, 1)["root"], {})
 
 

@@ -65,6 +65,22 @@ A Seongsu sample of 50 restaurants on 2026-12-28 had visitor ratings from
 `search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is no
 booking check. Kakao Map joins beside it. Catchtable completes a card after
 a pick. `--provider google_maps` still works in Korea when the user asks for
-Google. GraphQL is asked one call at a time, 0.1 s apart. Naver stays the
-Korea catalog: Kakao Map joins beside it, and only fills in when Naver is
-paused. A 429 pauses Naver only.
+Google.
+
+GraphQL is asked one call at a time on the whole machine, 0.1 s apart. The
+pace lock, the 429 pause and the GraphQL cache live in the account cache
+(`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`), so a second command
+or a process that overrides `HOME` waits for the same turn and sees the same
+pause. A successful list is reused for 1 hour; a place page for 12 hours.
+`TABETAI_NO_CACHE=1` skips that reuse and still keeps the gap. Detail reads
+the place page and visitor reviews in one POST, and a gallery read adds the
+photo operation to that same POST. A search that needs several pages asks
+for those `getRestaurants` pages in one POST. GraphQL POSTs are marked
+read-only, so this process reuses the HTTPS connection to
+`api.place.naver.com` instead of opening a new one for every call.
+
+The [official local search](https://developers.naver.com/docs/serviceapi/search/local/local.md)
+needs app credentials and returns name, address and coordinates. It does not
+return visitor ratings, visitor reviews, menus or photos, so it cannot replace
+Place GraphQL as the Korea catalog. Naver stays that catalog: Kakao Map joins
+beside it, and only fills in when Naver is paused. A 429 pauses Naver only.

@@ -423,7 +423,14 @@ class TableCheckAuthorizedApiTest(unittest.TestCase):
         def fake_request_429(url, headers, timeout):
             return tablecheck._default_request(url, headers, timeout)
 
-        with patch("urllib.request.urlopen", side_effect=raise_429):
+        from tempfile import TemporaryDirectory
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        with (
+            patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
+            patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+            patch("urllib.request.urlopen", side_effect=raise_429),
+        ):
             cat = tablecheck.TableCheckCatalog(api_key="tc_test_key", request_fn=fake_request_429)
             with self.assertRaises(tablecheck.TableCheckAPIError) as ctx:
                 cat.search(SearchQuery(area="Ginza"))
