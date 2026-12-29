@@ -192,7 +192,21 @@ first search, in their language, so the cards are not a surprise. The
 user-facing Q&A (same explanation, five languages) is at
 https://tabetai.wayneclub.com/#faq.
 
-Hosts a search may connect to:
+Hosts a search may connect to depend on the destination. A search in one
+country does not reach the platforms of another.
+
+Every destination:
+
+- Tabetai's own read-only index and shared lists:
+  `tabetai-index.throbbing-morning-8c2b.workers.dev`,
+  `tabetai-pool.throbbing-morning-8c2b.workers.dev`
+- Tripadvisor: `www.tripadvisor.com`, `www.tripadvisor.com.tw`,
+  `www.tripadvisor.jp`, `www.tripadvisor.co.kr`, `th.tripadvisor.com`,
+  `dynamic-media-cdn.tripadvisor.com`, `media-cdn.tripadvisor.com` (photos)
+- Google Maps (outside Japan, or as a fallback): `www.google.com`,
+  `lh3.googleusercontent.com` (photos)
+
+Japan:
 
 - Tabelog: `tabelog.com`, `s.tabelog.com`, `tblg.k-img.com` (photos)
 - TableCheck: `www.tablecheck.com`, `tablecheck.com`,
@@ -204,6 +218,41 @@ Hosts a search may connect to:
 - Hot Pepper: `www.hotpepper.jp`, `hotpepper.jp`, `imgfp.hotp.jp` (photos)
 - OMAKASE (counter seats / high budgets only): `omakase.in`,
   `www.omakase.in`
+- OpenTable: `www.opentable.jp`, `resizer.otstatic.com`,
+  `images.otstatic.com` (photos)
+
+Taiwan:
+
+- inline (also Singapore, Hong Kong and Japan): `inline.app`,
+  `dining.inline.app`, `diner-network-api.inline.app`,
+  `inline.imgix.net` (photos)
+- iFoodie: `ifoodie.tw`, `lh1`–`lh6` of `googleusercontent.com` and
+  `ggpht.com`, `pic.pimg.tw` (photos)
+
+South Korea:
+
+- Naver Place: `m.place.naver.com`, `api.place.naver.com`,
+  `*.pstatic.net` (photos)
+- Kakao Map: `search.daum.net`, `place.map.kakao.com`,
+  `place-api.map.kakao.com`, `t1.kakaocdn.net`, `img1.kakaocdn.net`,
+  `t1.daumcdn.net` (photos)
+- Catchtable: `www.catchtable.net`, `api.catchtable.net`,
+  `ugc-images.catchtable.co.kr`, `images.catchtable.co.kr` (photos)
+
+Hong Kong:
+
+- OpenRice: `www.openrice.com`, `static1`–`static8` of `orstatic.com` (photos)
+
+Thailand:
+
+- Wongnai: `www.wongnai.com`, `img.wongnai.com`, `img1.wongnai.com` (photos)
+
+United States:
+
+- OpenTable: `www.opentable.com` and the photo hosts above
+- Yelp: `www.yelp.com`, `s3-media0`–`s3-media4` of `fl.yelpcdn.com` (photos)
+- Resy: `resy.com`, `api.resy.com`, `blog-live.offload-resy.com`,
+  `image.resy.com` (photos)
 
 After a pick, booking and official-site checks may also reach
 `yoyaku.tabelog.com`, `production.tablecheck.com`, `yoyaku.toreta.in`,
