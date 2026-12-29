@@ -103,6 +103,7 @@ class KoreaRecommendFallbackTest(TestCase):
             patch.object(kakao_adapter.KakaoCatalog, "enrich", side_effect=page),
             patch.object(trip_adapter.TripadvisorCatalog, "search", return_value=[]),
             patch.object(trip_adapter.TripadvisorCatalog, "listing", return_value=[]),
+            patch("tabetai.providers.adapters.catchtable.CatchtableCatalog.counterpart", return_value=None),
             patch("tabetai.providers.transport.images.fetch_image", side_effect=OSError("offline")),
         )
 
