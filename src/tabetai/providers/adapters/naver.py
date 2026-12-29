@@ -12,7 +12,6 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers import naver as client
 
 WEB_BASE = "https://m.place.naver.com"
@@ -286,14 +285,11 @@ class NaverCatalog:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("Naver Place detail needs a restaurant URL or place id")
-        info, first = detail_and_reviews(
-            lambda: _detail_row(client.restaurant(ident, locale=locale, opener=self._opener)),
-            lambda: client.reviews(ident, size=per_page, after=None, locale=locale, opener=self._opener),
-        )
+        info = _detail_row(client.restaurant(ident, locale=locale, opener=self._opener))
         reviews: list[dict[str, Any]] = []
         after = None
-        for page in range(max(1, int(max_review_pages))):
-            batch = first if page == 0 else client.reviews(ident, size=per_page, after=after, locale=locale, opener=self._opener)
+        for _ in range(max(1, int(max_review_pages))):
+            batch = client.reviews(ident, size=per_page, after=after, locale=locale, opener=self._opener)
             items = batch.get("items") or []
             reviews.extend(_normalize_review(row) for row in items)
             after = items[-1].get("cursor") if items else None
