@@ -1,3 +1,4 @@
+import {officialPage} from "./official-page.mjs";
 // The response lease expires, the restaurant does not. Only operator-reviewed
 // evidence of permanent closure or an explicit administrative hold hides it.
 export const DAY=86400;
@@ -43,7 +44,7 @@ export function retry(failures) {
 async function linksAt(origin,request) {
   const site=new URL(origin);
   if(site.protocol!=="https:" || site.port || site.username || site.password) return;
-  const res=await request(site,{redirect:"manual",signal:AbortSignal.timeout(6000)});
+  const res=await officialPage(site,request,6000);
   if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
     await res.body?.cancel();
     return;

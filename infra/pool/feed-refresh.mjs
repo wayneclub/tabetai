@@ -1,8 +1,9 @@
+import {officialPage} from "./official-page.mjs";
 // Only a validated origin snapshot may renew the corresponding branch identities.
 import {DAY,retry} from "./public-directory.mjs";
 
 export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
-  const res=await request(origin,{redirect:"manual",signal:AbortSignal.timeout(7000)});
+  const res=await officialPage(origin,request);
   if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
     await res.body?.cancel();
     throw new Error(res.ok?"not_html":"http_"+res.status);
@@ -54,7 +55,7 @@ export async function refreshDue(db,now,tasks) {
     } catch(error) {
       // Never store a URL, body, exception message or stack from the upstream.
       const message=String(error?.message || "");
-      outcome=/^(http_\d{3}|not_html|oversized)$/.test(message)?message:
+      outcome=/^(http_\d{3}|redirect_denied|redirect_loop|not_html|oversized)$/.test(message)?message:
         message.includes("D1_")?"database":message.includes("ambiguous")?"ambiguous":
         error?.name==="TimeoutError"?"timeout":"transport";
     }

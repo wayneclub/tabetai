@@ -45,7 +45,7 @@ is checked daily at first, backing off to weekly after stable reads. Individual
 links graduate from seven to thirty days. Failure retries start in an hour and
 back off to seven days. The scheduler never runs in a customer request.
 
-- A new editorial link enters with verified=0 and is visible after a successful
+- Official pages may take up to two HTTPS redirects within the reviewed host or its www alias, with no change in query string. A new editorial link enters with verified=0 and is visible after a successful
   exact link match. Reviewed group parsers can add branches without a manifest
   edit. They require a matching destination, location and group. Empty or malformed
   pages cannot replace a valid snapshot. Changed identities need review.

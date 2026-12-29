@@ -1,3 +1,4 @@
+import {officialPage} from "./official-page.mjs";
 import {groups,branches as groupBranches} from "./group-links.mjs";
 import {feeds,locations} from "./regional-feeds.mjs";
 import {branches,syncGroup} from "./momofuku.mjs";
@@ -354,6 +355,17 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
   assert.equal(await task(900001),0);
   assert.equal(await task(900000+86400),1);
   assert.equal((await db.prepare("SELECT outcome FROM directory_diagnostic WHERE origin=?").bind(source).first()).outcome,"parsed");
+  const redirect=location=>new Response(null,{status:308,headers:{location}});
+  const canonical=await officialPage("https://www.example.org/",async site=>
+    site==="https://example.org/home"?page():redirect("https://example.org/home"));
+  assert.equal(canonical.status,200);
+  for(const url of ["http://example.org/","https://example.org.invalid/","https://admin@example.org/",
+                    "https://example.org:444/","https://example.org/?new=1"]) {
+    let calls=0;
+    await assert.rejects(officialPage("https://example.org/",async()=>{calls++;return redirect(url);}),/redirect_denied/);
+    assert.equal(calls,1);
+  }
+  await assert.rejects(officialPage("https://example.org/",async()=>redirect("/again")),/redirect_loop/);
   console.log("pool invariants OK");
 } finally {
   await local.dispose();

@@ -1,3 +1,4 @@
+import {officialPage} from "./official-page.mjs";
 // Release-time seed for reviewed branch feeds. No submitted URLs or credentials.
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -6,7 +7,7 @@ import sites from "./sources.json" with {type:"json"};
 
 const rows=[];
 for(const group of groups) {
-  const response=await fetch(group.origin,{redirect:"error",signal:AbortSignal.timeout(10000)});
+  const response=await officialPage(group.origin,fetch,10000);
   if(!response.ok || !response.headers.get("content-type")?.includes("text/html"))
     throw Error("Unavailable group "+group.origin);
   let html="";
