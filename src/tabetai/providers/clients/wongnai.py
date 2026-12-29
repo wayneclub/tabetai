@@ -14,6 +14,8 @@ import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, urlencode
 
+from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_places import aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import reader, send
 
@@ -41,62 +43,21 @@ _LOCALE = {
 }
 
 # Wongnai region ids measured from public list pages.
-_REGIONS = (
-    ("bangkok", 1), ("曼谷", 1), ("กรุงเทพ", 1), ("กรุงเทพมหานคร", 1), ("バンコク", 1), ("방콕", 1),
-    ("chiang mai", 373), ("chiangmai", 373), ("清邁", 373), ("清迈", 373), ("เชียงใหม่", 373),
-    ("チェンマイ", 373),
-    ("phuket", 843), ("普吉", 843), ("ภูเก็ต", 843), ("プーケット", 843),
-    ("pattaya", 269), ("chonburi", 269), ("chon buri", 269), ("芭達雅", 269), ("芭堤雅", 269),
-    ("พัทยา", 269), ("ชลบุรี", 269),
-    ("hua hin", 351), ("hua-hin", 351), ("華欣", 351), ("หัวหิน", 351),
-    ("chiang rai", 567), ("清萊", 567), ("เชียงราย", 567),
-    ("krabi", 842), ("甲米", 842), ("กระบี่", 842),
-    ("samui", 844), ("koh samui", 844), ("蘇梅", 844), ("เกาะสมุย", 844),
-    ("hat yai", 860), ("hatyai", 860), ("合艾", 860), ("หาดใหญ่", 860),
-    ("ayutthaya", 360), ("大城", 360), ("อยุธยา", 360),
-    ("khon kaen", 568), ("孔敬", 568), ("ขอนแก่น", 568),
-    ("nakhon ratchasima", 566), ("korat", 566), ("呵叻", 566),
-    ("udon thani", 569), ("烏隆", 569),
-    ("sukhumvit", 1), ("thonglor", 1), ("thong lor", 1), ("silom", 1), ("siam", 1),
-    ("ari", 1), ("ekkamai", 1), ("thonglo", 1), ("asok", 1), ("asoke", 1),
-)
-_CITY_TOKENS = frozenset({
-    "bangkok", "曼谷", "กรุงเทพ", "กรุงเทพมหานคร", "バンコク", "방콕",
-    "chiang mai", "chiangmai", "清邁", "清迈", "เชียงใหม่", "チェンマイ",
-    "phuket", "普吉", "ภูเก็ต", "プーケット",
-    "pattaya", "chonburi", "chon buri", "芭達雅", "芭堤雅", "พัทยา", "ชลบุรี",
-    "hua hin", "hua-hin", "華欣", "หัวหิน",
-    "chiang rai", "清萊", "เชียงราย",
-    "krabi", "甲米", "กระบี่",
-    "samui", "koh samui", "蘇梅", "เกาะสมุย",
-    "hat yai", "hatyai", "合艾", "หาดใหญ่",
-    "ayutthaya", "大城", "อยุธยา",
-    "khon kaen", "孔敬", "ขอนแก่น",
-    "nakhon ratchasima", "korat", "呵叻",
-    "udon thani", "烏隆",
-    "thailand", "泰國", "泰国", "タイ", "태국",
-})
+_REGION_IDS = {
+    "bangkok": 1, "chiang_mai": 373, "phuket": 843, "pattaya": 269, "chonburi": 269,
+    "hua_hin": 351, "chiang_rai": 567, "krabi": 842, "samui": 844, "hat_yai": 860,
+    "ayutthaya": 360, "khon_kaen": 568, "nakhon_ratchasima": 566, "udon_thani": 569,
+}
+_DISTRICT_IDS = dict.fromkeys(("sukhumvit", "thonglor", "silom", "siam", "ari", "ekkamai", "asok"), 1)
+_IDS = _REGION_IDS | _DISTRICT_IDS
+_REGIONS = [(token, _IDS[key]) for token, key in aliases("TH", _IDS).items()]
+_CITY_TOKENS = frozenset(aliases("TH", (*_REGION_IDS, "thailand")))
 
-_CUISINE_ALIASES = {
-    "sushi": "sushi", "壽司": "ซูชิ", "寿司": "ซูชิ", "초밥": "ซูชิ", "ซูชิ": "ซูชิ",
-    "ramen": "ramen", "拉麵": "ราเมน", "拉面": "ราเมน", "ラーメン": "ราเมน", "라면": "ราเมน",
-    "ราเมน": "ราเมน",
-    "som tam": "ส้มตำ", "somtum": "ส้มตำ", "ส้มตำ": "ส้มตำ", "青木瓜沙拉": "ส้มตำ",
-    "pad thai": "ผัดไทย", "ผัดไทย": "ผัดไทย", "泰式炒河粉": "ผัดไทย",
-    "boat noodles": "ก๋วยเตี๋ยวเรือ", "ก๋วยเตี๋ยวเรือ": "ก๋วยเตี๋ยวเรือ",
-    "khao soi": "ข้าวซอย", "ข้าวซอย": "ข้าวซอย", "泰北咖哩麵": "ข้าวซอย",
-    "mango sticky rice": "ข้าวเหนียวมะม่วง", "ข้าวเหนียวมะม่วง": "ข้าวเหนียวมะม่วง",
-    "seafood": "อาหารทะเล", "海鮮": "อาหารทะเล", "อาหารทะเล": "อาหารทะเล",
-    "steak": "สเต๊ก", "牛排": "สเต๊ก", "สเต๊ก": "สเต๊ก",
-    "cafe": "คาเฟ่", "咖啡": "คาเฟ่", "คาเฟ่": "คาเฟ่",
-    "japanese": "อาหารญี่ปุ่น", "日本料理": "อาหารญี่ปุ่น", "อาหารญี่ปุ่น": "อาหารญี่ปุ่น",
-    "thai": "อาหารไทย", "泰式": "อาหารไทย", "อาหารไทย": "อาหารไทย",
-    "korean": "อาหารเกาหลี", "韓式": "อาหารเกาหลี",
-    "italian": "อาหารอิตาเลียน", "義式": "อาหารอิตาเลียน",
-    "vegetarian": "อาหารมังสวิรัติ", "素食": "อาหารมังสวิรัติ",
-    "dessert": "ของหวาน", "甜點": "ของหวาน",
-    "hot pot": "ชาบู", "hotpot": "ชาบู", "火鍋": "ชาบู", "ชาบู": "ชาบู",
-    "izakaya": "อิซากายะ", "居酒屋": "อิซากายะ",
+_CUISINE_ALIASES = BUNDLED.query_aliases("TH") | {
+    "sushi": "sushi",
+    "ramen": "ramen",
+    # The Thai term brings a much wider list dominated by low-review delivery shops.
+    "pad_thai": "pad_thai",
 }
 
 _SORTS = {

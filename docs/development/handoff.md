@@ -6,8 +6,8 @@ Written on 2026-12-29 for the agent that continues. Delete this file when step 8
 
 - A large refactor: more modular, less code, simpler steps. The quality of the final result may not
   drop, connection speed and returned data may only get better, and the limits of Muse count.
-- The plan is [module-design.md](../architecture/module-design.md), eight steps. The last request was:
-  "請依序執行以下步驟，然後停止", steps 4 and 5. Steps 4 and 5 are done. Stop before step 6.
+- Steps 1 through 6 of [module-design.md](../architecture/module-design.md) are complete.
+  The user requested integration into main. Step 7 has not started.
 - "現在都交給你改 其他agent 已停工 pooling 架構等應該也要一起優化": the whole project is open to change,
   and connection pooling was added to the work.
 - The user writes Traditional Chinese.
@@ -15,11 +15,9 @@ Written on 2026-12-29 for the agent that continues. Delete this file when step 8
 ## Where the code is
 
 - Worktree `/Users/wayneclub/tabetai/.claude/worktrees/architecture`, branch `claude/architecture-layout`.
-- `origin/main` is `c90aa79`. Everything after it is local and not pushed. The user has not yet answered
-  whether to push these commits. Earlier work was pushed with `git push origin HEAD:main` after "推上 main".
-- The main folder `/Users/wayneclub/tabetai` still has 53 uncommitted entries from other agents. Commit
-  `6ef332f` took that work over, and `domain/market_price.py` became `tools/market_price.py`. The folder
-  itself was not touched, so it will conflict when `main` is pulled there.
+- Main baseline before integration was `c90aa79`. Commit `6ef332f` incorporated the 53 local
+  entries, including the move of `domain/market_price.py` to `tools/market_price.py`. Keep any local
+  pre-merge backup separate. Reapplying it would undo later fixes.
 
 | Commit | Content |
 | --- | --- |
@@ -30,6 +28,8 @@ Written on 2026-12-29 for the agent that continues. Delete this file when step 8
 | `6ef332f` | Work taken over from the main folder |
 | `392135c` | One connection pool |
 | `dad8c77`, `b1cd9cd` | Step 4: Naver, Catchtable, inline and Google Maps |
+| `a3c1bc6` | Step 5: shared platform facts and guard |
+| `c13a66d` and follow-up | Late backup order and faster file exchange |
 
 ## Step 4 result
 
@@ -53,19 +53,25 @@ Written on 2026-12-29 for the agent that continues. Delete this file when step 8
   dedicated handlers and homonyms. It does not detect constructed strings.
 - The staged Muse bundle started outside the checkout and resolved facts for all 17 profiles.
 
-Steps 6 to 8 are in the plan. Step 6 can change what a search finds, so the user was told that it needs
-their agreement before it starts.
+## Step 6 result
+
+- Market search rules live in `food-v2.json` revision 5. Keep query expansion out of menu evidence.
+  Search results support the existing Wongnai spelling for Pad Thai and the local OpenRice term for dim sum.
+- `market_places.py` owns shared aliases. Keep inference narrower than recognition inside an explicit
+  market. Pool paths use only keys in the public allowlist. District names alone never become Pool paths.
+- The two-batch test releases detail 6 only after the decision. The host sees the original order and
+  retains the right IDs for reviews and translations. Date and diet priorities remain separate.
+- See the design results for live comparisons. Do not infer actual Muse response time from the fixture.
 
 ## Not verified
 
-- No real search was run after steps 3 through 5, the takeover or the pool. All checks used simulated answers.
+- The step 6 trials used individual providers. Full multi-platform live fan-out remains unmeasured.
 - On 2026-12-29 Tabelog answered 403 to six requests of a timing script. That script used the HTTP client
   directly, so no pause was recorded. It is not known whether normal searches are refused too.
 - The pool was measured only against a local TLS server.
 
 ## Waiting for the user
 
-- Pushing the local commits to `main`.
 - One line for `AGENTS.md`, shown to the user and not answered. Their own rules ask to see the text before
   a change to `AGENTS.md`, `CLAUDE.md` or a memory file:
   a list item that links `docs/development/code-standards.md` as "Code standards", then: "read before changing

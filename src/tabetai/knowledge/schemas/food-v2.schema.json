@@ -111,6 +111,27 @@
               "pattern": "^[a-z][a-z0-9_]*$",
               "maxLength": 100
             }
+          },
+          "queries": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "aliases": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
           }
         },
         "required": [

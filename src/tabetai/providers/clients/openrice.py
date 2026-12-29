@@ -13,6 +13,8 @@ import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
+from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import reader, send
 
@@ -39,65 +41,37 @@ _LOCALE = {
     "jp": "ja",
 }
 
-_CITY_PLACES = frozenset({
-    "hong kong", "香港", "hongkong", "hong kong", "kowloon", "九龍", "九龙", "홍콩",
-})
+_CITY_PLACES = frozenset(aliases("HK", ("hong_kong", "kowloon")))
+# OpenRice accepts both scripts. Keep a Chinese district in Traditional Chinese.
 _PLACE_ALIASES = {
-    "hong kong": "Hong Kong", "香港": "香港", "hongkong": "Hong Kong", "홍콩": "Hong Kong",
-    "kowloon": "Kowloon", "九龍": "九龍", "九龙": "九龍",
-    "central": "Central", "中環": "中環", "中环": "中環",
-    "causeway bay": "Causeway Bay", "銅鑼灣": "銅鑼灣", "铜锣湾": "銅鑼灣",
-    "tsim sha tsui": "Tsim Sha Tsui", "尖沙咀": "尖沙咀", "尖沙嘴": "尖沙咀",
-    "tst": "Tsim Sha Tsui",
-    "wan chai": "Wan Chai", "wanchai": "Wan Chai", "灣仔": "灣仔", "湾仔": "灣仔",
-    "mong kok": "Mong Kok", "mongkok": "Mong Kok", "旺角": "旺角",
-    "sheung wan": "Sheung Wan", "上環": "上環", "上环": "上環",
-    "admiralty": "Admiralty", "金鐘": "金鐘", "金钟": "金鐘",
-    "north point": "North Point", "北角": "北角",
-    "quarry bay": "Quarry Bay", "鰂魚涌": "鰂魚涌",
-    "tai koo": "Tai Koo", "太古": "太古",
-    "sha tin": "Sha Tin", "沙田": "沙田",
-    "tsuen wan": "Tsuen Wan", "荃灣": "荃灣", "荃湾": "荃灣",
-    "tuen mun": "Tuen Mun", "屯門": "屯門",
-    "yuen long": "Yuen Long", "元朗": "元朗",
-    "kwun tong": "Kwun Tong", "觀塘": "觀塘",
-    "hung hom": "Hung Hom", "紅磡": "紅磡",
-    "jordan": "Jordan", "佐敦": "佐敦",
-    "yau ma tei": "Yau Ma Tei", "油麻地": "油麻地",
-    "prince edward": "Prince Edward", "太子": "太子",
-    "sham shui po": "Sham Shui Po", "深水埗": "深水埗",
-    "sai kung": "Sai Kung", "西貢": "西貢",
-    "stanley": "Stanley", "赤柱": "赤柱",
-    "aberdeen": "Aberdeen", "香港仔": "香港仔",
-    "kennedy town": "Kennedy Town", "堅尼地城": "堅尼地城",
-    "sai ying pun": "Sai Ying Pun", "西營盤": "西營盤",
-    "tin hau": "Tin Hau", "天后": "天后",
-    "fortress hill": "Fortress Hill", "炮台山": "炮台山",
-    "tai hang": "Tai Hang", "大坑": "大坑",
-    "happy valley": "Happy Valley", "跑馬地": "跑馬地",
-    "lan kwai fong": "Central", "蘭桂坊": "中環",
+    token: names[1] if "\u4e00" <= token[0] <= "\u9fff" else names[0]
+    for key, names in PLACES["HK"].items() for token in aliases("HK", [key])
 }
 
-_CUISINE_ALIASES = {
-    "sushi": "sushi", "壽司": "壽司", "寿司": "壽司", "초밥": "sushi",
-    "ramen": "ramen", "拉麵": "拉麵", "拉面": "拉麵", "ラーメン": "ramen", "라면": "ramen",
-    "dim sum": "dim sum", "點心": "點心", "点心": "點心",
-    "hot pot": "hot pot", "hotpot": "hot pot", "火鍋": "火鍋", "火锅": "火鍋",
-    "yum cha": "yum cha", "飲茶": "飲茶", "饮茶": "飲茶",
-    "cha chaan teng": "cha chaan teng", "茶餐廳": "茶餐廳", "茶餐厅": "茶餐廳",
-    "wonton": "wonton", "雲吞": "雲吞", "云吞": "雲吞",
-    "roast goose": "roast goose", "燒鵝": "燒鵝", "烧鹅": "燒鵝",
-    "claypot": "claypot rice", "煲仔飯": "煲仔飯",
-    "dessert": "dessert", "甜品": "甜品", "甜點": "甜品",
-    "vegetarian": "vegetarian", "素食": "素食",
-    "japanese": "Japanese", "日本料理": "日本菜", "日本菜": "日本菜",
-    "cantonese": "Cantonese", "粵菜": "粵菜", "粤菜": "粵菜",
-    "sichuan": "Sichuan", "川菜": "川菜",
-    "korean": "Korean", "韓式": "韓國菜",
-    "italian": "Italian", "義式": "意大利菜",
-    "thai": "Thai", "泰式": "泰國菜",
-    "steak": "steak", "牛排": "扒房",
-    "cafe": "cafe", "咖啡": "咖啡店",
+_CUISINE_ALIASES = BUNDLED.query_aliases("HK") | {
+    "sushi": "sushi",
+    "초밥": "sushi",
+    "ramen": "ramen",
+    "ラーメン": "ramen",
+    "라면": "ramen",
+    "dim sum": "dim sum",
+    "hot pot": "hot pot",
+    "hotpot": "hot pot",
+    "yum cha": "yum cha",
+    "cha chaan teng": "cha chaan teng",
+    "wonton": "wonton",
+    "roast goose": "roast goose",
+    "claypot": "claypot rice",
+    "dessert": "dessert",
+    "vegetarian": "vegetarian",
+    "japanese": "Japanese",
+    "cantonese": "Cantonese",
+    "sichuan": "Sichuan",
+    "korean": "Korean",
+    "italian": "Italian",
+    "thai": "Thai",
+    "steak": "steak",
+    "cafe": "cafe"
 }
 
 _SORTS = {

@@ -19,7 +19,9 @@ is that a behavior has one place, and that the next writer can find it.
 | Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |
 | Page through a list, drop duplicates, order it, reuse a menu already read | `providers/adapters/list_workflow.py` |
 | Turn a food word into an ID, or an ID into a market's word | `domain/market_food.py` |
-| Korean search words | `providers/clients/korean_query.py` |
+| Market search labels and search-only synonyms | `knowledge/food-v2.json` via `domain/market_food.py` |
+| City and district aliases | `domain/market_places.py` with country inference restricted in `domain/destination.py` |
+| Korean phrase boundaries and token rewriting | `providers/clients/korean_query.py` |
 | Whether two listings are one restaurant | `domain/venue.py` |
 | Which platforms a country uses | `providers/markets.py` |
 | A fixed fact about a platform | `providers/profiles.py` for adapters, `knowledge/platforms.json` for shared decisions via `domain/platforms.py` |

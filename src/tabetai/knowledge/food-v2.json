@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "revision": 4,
+  "revision": 5,
   "status": "search_only",
   "entities": {
     "hot_pot": {
@@ -152,7 +152,8 @@
         "zh-TW": "日本料理",
         "ko": "일식",
         "ja": "和食",
-        "zh-CN": "日本料理"
+        "zh-CN": "日本料理",
+        "th": "อาหารญี่ปุ่น"
       },
       "aliases": [],
       "parents": [],
@@ -189,7 +190,8 @@
       "labels": {
         "en": "noodles",
         "zh-TW": "麵食",
-        "zh-CN": "面食"
+        "zh-CN": "面食",
+        "ko": "국수"
       },
       "aliases": [],
       "parents": [],
@@ -291,7 +293,8 @@
         "en": "steak",
         "zh-TW": "牛排",
         "ko": "스테이크",
-        "zh-CN": "牛排"
+        "zh-CN": "牛排",
+        "th": "สเต๊ก"
       },
       "aliases": [
         "steakhouse"
@@ -337,7 +340,8 @@
         "zh-TW": "壽司",
         "ja": "寿司",
         "ko": "초밥",
-        "zh-CN": "寿司"
+        "zh-CN": "寿司",
+        "th": "ซูชิ"
       },
       "aliases": [],
       "parents": [],
@@ -351,7 +355,8 @@
         "zh-TW": "拉麵",
         "ja": "ラーメン",
         "ko": "라멘",
-        "zh-CN": "拉面"
+        "zh-CN": "拉面",
+        "th": "ราเมน"
       },
       "aliases": [],
       "parents": [
@@ -3112,6 +3117,81 @@
       "defaults": {
         "燒肉": "grilled_meat",
         "烧肉": "grilled_meat"
+      },
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "寿司",
+            "초밥"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉面",
+            "ラーメン",
+            "라면"
+          ]
+        },
+        "hot_pot": {
+          "aliases": [
+            "hot pot",
+            "hotpot",
+            "火锅"
+          ]
+        },
+        "grilled_meat": {
+          "aliases": [
+            "yakiniku",
+            "烧肉",
+            "焼肉"
+          ]
+        },
+        "izakaya": {
+          "word": "居酒屋"
+        },
+        "dumplings": {
+          "aliases": [
+            "dumpling",
+            "饺子"
+          ]
+        },
+        "beef_noodle_soup": {
+          "aliases": [
+            "beef noodle",
+            "牛肉面"
+          ]
+        },
+        "brunch": {},
+        "dessert": {
+          "word": "甜點",
+          "aliases": [
+            "甜点"
+          ]
+        },
+        "vegetarian": {
+          "word": "素食"
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日本菜"
+          ]
+        },
+        "italian": {
+          "word": "義式料理",
+          "aliases": [
+            "意大利"
+          ]
+        },
+        "korean": {
+          "word": "韓式",
+          "aliases": [
+            "韩式"
+          ]
+        },
+        "thai": {
+          "word": "泰式"
+        }
       }
     },
     "KR": {
@@ -3257,6 +3337,98 @@
       "defaults": {
         "燒肉": "korean_bbq",
         "烧肉": "korean_bbq"
+      },
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "스시",
+            "壽司",
+            "寿司",
+            "寿司屋"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉麵",
+            "拉面",
+            "ラーメン"
+          ]
+        },
+        "ramyeon": {
+          "word": "라면"
+        },
+        "korean_bbq": {
+          "aliases": [
+            "korean bbq",
+            "korean barbecue",
+            "烤肉",
+            "焼肉",
+            "barbecue",
+            "bbq",
+            "구이"
+          ]
+        },
+        "cafe": {
+          "word": "카페",
+          "aliases": [
+            "咖啡",
+            "咖啡廳",
+            "カフェ"
+          ]
+        },
+        "dessert": {
+          "word": "디저트",
+          "aliases": [
+            "甜點",
+            "デザート"
+          ]
+        },
+        "korean_chicken": {
+          "aliases": [
+            "chicken",
+            "炸雞"
+          ]
+        },
+        "noodles": {
+          "aliases": [
+            "noodle",
+            "麵"
+          ]
+        },
+        "korean": {
+          "word": "한식",
+          "aliases": [
+            "韓式",
+            "韩式",
+            "韓国料理"
+          ]
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日式"
+          ]
+        },
+        "chinese": {
+          "word": "중식",
+          "aliases": [
+            "中式"
+          ]
+        },
+        "western": {
+          "word": "양식",
+          "aliases": [
+            "西式"
+          ]
+        },
+        "restaurant": {
+          "word": "맛집",
+          "aliases": [
+            "美食",
+            "餐廳",
+            "餐厅"
+          ]
+        }
       }
     },
     "US": {
@@ -3398,7 +3570,110 @@
         "pineapple_bun"
       ],
       "cities": {},
-      "defaults": {}
+      "defaults": {},
+      "queries": {
+        "sushi": {
+          "word": "壽司",
+          "aliases": [
+            "寿司"
+          ]
+        },
+        "ramen": {
+          "word": "拉麵",
+          "aliases": [
+            "拉面"
+          ]
+        },
+        "dimsum": {
+          "aliases": [
+            "点心"
+          ]
+        },
+        "hot_pot": {
+          "aliases": [
+            "火锅"
+          ]
+        },
+        "yum_cha": {
+          "word": "飲茶",
+          "aliases": [
+            "饮茶"
+          ]
+        },
+        "cha_chaan_teng": {
+          "word": "茶餐廳",
+          "aliases": [
+            "茶餐厅"
+          ]
+        },
+        "wonton": {
+          "word": "雲吞",
+          "aliases": [
+            "云吞"
+          ]
+        },
+        "roast_goose": {
+          "word": "燒鵝",
+          "aliases": [
+            "烧鹅"
+          ]
+        },
+        "claypot_rice": {},
+        "dessert": {
+          "word": "甜品",
+          "aliases": [
+            "甜點"
+          ]
+        },
+        "vegetarian": {
+          "word": "素食"
+        },
+        "washoku": {
+          "word": "日本菜",
+          "aliases": [
+            "日本料理"
+          ]
+        },
+        "cantonese": {
+          "word": "粵菜",
+          "aliases": [
+            "粤菜"
+          ]
+        },
+        "sichuan": {
+          "word": "川菜"
+        },
+        "korean": {
+          "word": "韓國菜",
+          "aliases": [
+            "韓式"
+          ]
+        },
+        "italian": {
+          "word": "意大利菜",
+          "aliases": [
+            "義式"
+          ]
+        },
+        "thai": {
+          "word": "泰國菜",
+          "aliases": [
+            "泰式"
+          ]
+        },
+        "steak": {
+          "word": "扒房",
+          "aliases": [
+            "牛排"
+          ]
+        },
+        "cafe": {
+          "word": "咖啡店",
+          "aliases": [
+            "咖啡"
+          ]
+        }
+      }
     },
     "SG": {
       "language": "en",
@@ -3441,7 +3716,120 @@
           "boat_noodles"
         ]
       },
-      "defaults": {}
+      "defaults": {},
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "壽司",
+            "寿司",
+            "초밥"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉麵",
+            "拉面",
+            "ラーメン",
+            "라면"
+          ]
+        },
+        "som_tam": {
+          "aliases": [
+            "som tam",
+            "somtum",
+            "青木瓜沙拉"
+          ]
+        },
+        "pad_thai": {
+          "aliases": [
+            "pad thai",
+            "泰式炒河粉"
+          ]
+        },
+        "boat_noodles": {
+          "aliases": [
+            "boat noodles"
+          ]
+        },
+        "khao_soi": {
+          "aliases": [
+            "khao soi",
+            "泰北咖哩麵"
+          ]
+        },
+        "mango_rice": {
+          "aliases": [
+            "mango sticky rice"
+          ]
+        },
+        "seafood": {
+          "word": "อาหารทะเล",
+          "aliases": [
+            "海鮮"
+          ]
+        },
+        "steak": {
+          "aliases": [
+            "牛排"
+          ]
+        },
+        "cafe": {
+          "word": "คาเฟ่",
+          "aliases": [
+            "咖啡"
+          ]
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日本料理"
+          ]
+        },
+        "thai": {
+          "word": "อาหารไทย",
+          "aliases": [
+            "泰式"
+          ]
+        },
+        "korean": {
+          "word": "อาหารเกาหลี",
+          "aliases": [
+            "韓式"
+          ]
+        },
+        "italian": {
+          "word": "อาหารอิตาเลียน",
+          "aliases": [
+            "義式"
+          ]
+        },
+        "vegetarian": {
+          "word": "อาหารมังสวิรัติ",
+          "aliases": [
+            "素食"
+          ]
+        },
+        "dessert": {
+          "word": "ของหวาน",
+          "aliases": [
+            "甜點"
+          ]
+        },
+        "hot_pot": {
+          "word": "ชาบู",
+          "aliases": [
+            "hot pot",
+            "hotpot",
+            "火鍋"
+          ]
+        },
+        "izakaya": {
+          "word": "อิซากายะ",
+          "aliases": [
+            "居酒屋"
+          ]
+        }
+      }
     },
     "FR": {
       "language": "fr",

@@ -284,7 +284,7 @@ class WongnaiCatalog(ReviewList):
         area = (query.area or "").strip()
         if not area:
             return []
-        words = (query.keyword or " ".join(query.dish) or query.genre or "").strip()
+        words = (query.keyword or " ".join(query.dish) or client.cuisine_query(query.genre) or "").strip()
         queries = client.search_queries(words) or [None]
         pages = max(1, int(query.pages or 1))
         if query.min_rating is not None or order(query) in BY_RATING:

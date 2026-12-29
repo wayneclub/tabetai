@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 
+from tabetai.domain.market_places import aliases
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
@@ -599,22 +600,14 @@ def _matches_meal(row: dict[str, Any], meal: str | None) -> bool:
 
 # Match the requested area, not just a parent city. Umeda resolves to
 # Osaka on the provider, so require district evidence on each row below.
-_AREAS = {
-    ("JP", 298184): "tokyo",
-    ("JP", 14129573): "ginza|銀座",
-    ("JP", 298566): "osaka|大阪|umeda|梅田",
-    ("US", 60763): "new york|new york city|nyc|紐約|纽约|ニューヨーク|뉴욕",
-    ("US", 32655): "los angeles|洛杉磯|洛杉矶|ロサンゼルス|로스앤젤레스",
-    ("TW", 293913): "taipei|台北|臺北|台北市|臺北市|타이베이",
-    ("KR", 294197): "seoul|서울|首爾|首尔|ソウル",
-    ("GB", 186338): "london|倫敦|伦敦|ロンドン|런던",
-    ("AU", 255060): "sydney|雪梨|悉尼|シドニー|시드니",
-    ("FR", 187147): "paris|巴黎|パリ|파리",
-    ("HK", 294217): "hong kong|香港|홍콩",
-    ("SG", 294265): "singapore|新加坡|싱가포르",
-    ("TH", 293916): "bangkok|曼谷|방콕",
+_GEO_IDS = {
+    "JP": {"tokyo": 298184, "ginza": 14129573, "osaka": 298566, "umeda": 298566},
+    "US": {"nyc": 60763, "la": 32655}, "TW": {"taipei": 293913}, "KR": {"seoul": 294197},
+    "GB": {"london": 186338}, "AU": {"sydney": 255060}, "FR": {"paris": 187147},
+    "HK": {"hong_kong": 294217}, "SG": {"singapore": 294265}, "TH": {"bangkok": 293916},
 }
-_GEOS = {(country, word): geo for (country, geo), words in _AREAS.items() for word in words.split("|")}
+_GEOS = {(market, word): codes[key] for market, codes in _GEO_IDS.items()
+         for word, key in aliases(market, codes).items()}
 
 
 def _unique_hits(batches) -> list[dict[str, Any]]:

@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 from tabetai.domain.market_food import search_word
+from tabetai.domain.market_places import aliases
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import list_workflow
@@ -298,6 +299,9 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_KOREAN_PLACES = aliases("KR")
+
+
 def _area_tokens(area: str | None) -> set[str]:
     raw = (area or "").strip()
     if not raw:
@@ -306,12 +310,8 @@ def _area_tokens(area: str | None) -> set[str]:
     tokens = {raw.casefold(), mapped.casefold()}
     if mapped.endswith("동") and len(mapped) > 1:
         tokens.add(mapped[:-1].casefold())
-    english = {
-        "성수동": "seongsu", "성수": "seongsu", "홍대": "hongdae", "강남": "gangnam",
-        "명동": "myeongdong", "이태원": "itaewon", "서울": "seoul", "부산": "busan",
-    }
-    if mapped in english:
-        tokens.add(english[mapped])
+    if key := _KOREAN_PLACES.get(mapped.casefold()):
+        tokens.add(key.replace("_", " "))
     return {token for token in tokens if token}
 
 

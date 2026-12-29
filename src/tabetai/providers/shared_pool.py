@@ -7,24 +7,19 @@ from threading import Event, Thread
 from urllib.parse import urlsplit
 from urllib.request import Request
 
+from tabetai.domain.market_places import aliases
 from tabetai.providers import registry
 from tabetai.providers.venue_index import urlopen
 
 # Only canonical public areas. Never encode an arbitrary destination or keyword.
-_AREAS = {
-    "US": {"new york": "nyc", "los angeles": "la"},
-    "KR": dict.fromkeys(("seoul", "서울", "서울특별시", "首爾", "首尔", "ソウル"), "seoul"),
-    "TW": {alias: key for key, city in (
-        ("taipei", "台北"), ("new_taipei", "新北"), ("taichung", "台中"), ("tainan", "台南"),
-        ("kaohsiung", "高雄"), ("hsinchu", "新竹"), ("taoyuan", "桃園"), ("chiayi", "嘉義"))
-        for label in (city, city.replace("台", "臺"))
-        for alias in (key.replace("_", " "), label, label+"市")},
-    "JP": {"銀座": "ginza", "梅田": "umeda", "ginza": "ginza", "umeda": "umeda",
-           "京都": "kyoto", "kyoto": "kyoto", "新宿": "shinjuku", "shinjuku": "shinjuku"},
-    **{country: {city: city.replace(" ", "_")} for country, city in (
-        ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
-        ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
+_PUBLIC = {
+    "US": ("nyc", "la"), "KR": ("seoul",),
+    "TW": ("taipei", "new_taipei", "taichung", "tainan", "kaohsiung", "hsinchu", "taoyuan", "chiayi"),
+    "JP": ("ginza", "umeda", "kyoto", "shinjuku"), "GB": ("london",), "FR": ("paris",),
+    "AU": ("sydney",), "HK": ("hong_kong",), "SG": ("singapore",), "TH": ("bangkok",),
 }
+_AREAS = {market: aliases(market, keys) for market, keys in _PUBLIC.items()}
+
 ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
 _PROVIDERS = {"catchtable", "tripadvisor", "resy", "ifoodie", "opentable", "yelp", "inline", "tablecheck", "ikyu", "hotpepper", "omakase"}
 _FIELDS = set("listing name url address cuisine rating reviews photo_url".split())

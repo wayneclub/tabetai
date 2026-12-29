@@ -6,39 +6,50 @@ import re
 import unicodedata
 
 from tabetai.domain.market_directory import MARKET_DIRECTORY
+from tabetai.domain.market_places import aliases
 
 # Cities count wherever they stand in the text, so "East Village, New York" is found.
+# An alias can identify a place inside a market without identifying the country.
+# Never infer a country from shared names, a short abbreviation or a generic district.
+_SHARED_NAMES = {"仁川", "高雄", "江南", "大田", "中国"}
+_CITY_KEYS = {
+    "US": "nyc la",
+    "TW": "taipei new_taipei taichung tainan kaohsiung hsinchu taoyuan keelung chiayi yilan hualien",
+    "KR": "seoul busan incheon jeju seongsu hongdae itaewon myeongdong",
+    "HK": ("hong_kong kowloon causeway_bay mong_kok wan_chai sheung_wan admiralty north_point quarry_bay"
+           " sha_tin tsuen_wan tuen_mun yuen_long kwun_tong hung_hom yau_ma_tei sham_shui_po sai_kung"
+           " kennedy_town sai_ying_pun tin_hau happy_valley"),
+    "TH": "bangkok phuket chiang_mai chiang_rai pattaya hua_hin krabi samui hat_yai ayutthaya sukhumvit thonglor silom ekkamai asok",
+    "SG": "singapore",
+    "GB": "london",
+    "FR": "paris",
+    "AU": "sydney",
+}
+_ROUTING = {market: aliases(market, keys.split()) for market, keys in _CITY_KEYS.items()}
+# Extra country hints without a shared platform place.
 _CITIES = {
-    "US": """new york|nyc|manhattan|brooklyn|los angeles|san francisco|san diego|san jose|las vegas|chicago|boston|seattle
-        |houston|dallas|austin|miami|orlando|philadelphia|washington dc|washington d.c.|atlanta|denver|honolulu|waikiki
-        |紐約|纽约|洛杉磯|洛杉矶|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山
-        |ニューヨーク|ロサンゼルス|サンフランシスコ|ラスベガス|シカゴ|ボストン|シアトル|ホノルル|ワイキキ|ハワイ
-        |뉴욕|로스앤젤레스|샌프란시스코|라스베이거스|시카고|보스턴|시애틀|하와이|호놀룰루""",
-    "TW": """taipei|kaohsiung|taichung|tainan|hsinchu|taoyuan|keelung|台北|臺北|新北|新北市|高雄市|台中|臺中|台中市|臺中市
-        |台南|臺南|台南市|臺南市|桃園|桃園市|基隆|基隆市|西門町|新竹|嘉義|花蓮|宜蘭|墾丁|九份|타이베이""",
-    "KR": """seoul|busan|incheon|jeju|seongsu|hongdae|itaewon|myeongdong|首爾|首尔|釜山|濟州|济州|聖水|聖水洞|弘大|梨泰院|明洞
-        |ソウル|プサン|チェジュ|서울|부산|인천|제주|명동|홍대|성수|성수동|이태원""",
-    "HK": """hong kong|kowloon|hongkong|香港|九龍|九龙|九龍塘|尖沙咀|尖沙嘴|銅鑼灣|铜锣湾|中環|中环|旺角|灣仔|湾仔
-        |上環|上环|金鐘|金钟|causeway bay|mong kok|mongkok|wan chai|wanchai|sheung wan|admiralty|north point
-        |quarry bay|sha tin|tsuen wan|tsuenwan|tuen mun|yuen long|kwun tong|hung hom|yau ma tei|sham shui po
-        |sai kung|kennedy town|sai ying pun|tin hau|happy valley|홍콩""",
+    "US": ("manhattan|brooklyn|san francisco|san diego|san jose|las vegas|chicago|boston|seattle|houston"
+           "|dallas|austin|miami|orlando|philadelphia|washington dc|washington d.c.|atlanta|denver"
+           "|honolulu|waikiki|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山|サンフランシスコ|ラスベガス|シカゴ|ボストン"
+           "|シアトル|ホノルル|ワイキキ|ハワイ|샌프란시스코|라스베이거스|시카고|보스턴|시애틀|하와이|호놀룰루"),
+    "TW": "西門町|墾丁|九份",
+    "KR": "チェジュ",
+    "HK": "九龍塘|尖沙咀|尖沙嘴|中環|中环|tsuenwan",
     "CN": "shanghai|beijing|shenzhen|guangzhou|chengdu|上海|北京|深圳|廣州|广州|成都|상하이|베이징",
-    "SG": "singapore|新加坡|シンガポール|싱가포르",
-    "TH": """bangkok|phuket|chiang mai|chiangmai|chiang rai|pattaya|hua hin|krabi|koh samui|hat yai|ayutthaya
-        |sukhumvit|thonglor|thong lor|silom|ekkamai|asok|asoke|曼谷|清邁|清迈|清萊|芭達雅|芭堤雅|華欣|甲米|蘇梅
-        |バンコク|プーケット|チェンマイ|방콕""",
     "DE": "berlin|munich|frankfurt|hamburg|柏林|慕尼黑|法蘭克福|汉堡市|漢堡市",
     "MX": "mexico city|cancun|墨西哥城|坎昆",
     "AE": "dubai|abu dhabi|杜拜|迪拜|阿布達比",
     "IE": "dublin|都柏林",
     "NL": "amsterdam|rotterdam|阿姆斯特丹|鹿特丹",
-    "GB": "london|edinburgh|倫敦|伦敦|ロンドン|런던",
-    "FR": "paris|巴黎|パリ|파리",
+    "GB": "edinburgh",
     "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
     "ES": "madrid|barcelona|巴塞隆納|巴塞罗那|バルセロナ|マドリード|바르셀로나",
-    "AU": "sydney|melbourne|雪梨|悉尼|墨爾本|墨尔本|シドニー|メルボルン|시드니",
+    "AU": "melbourne|墨爾本|墨尔本|メルボルン",
     "CA": "toronto|vancouver|montreal|多倫多|多伦多|溫哥華|温哥华|トロント|バンクーバー|밴쿠버",
 }
+for _market, _aliases in _ROUTING.items():
+    _safe = [word for word in _aliases if word not in _SHARED_NAMES and word not in ("大城", "普吉")]
+    _CITIES[_market] = "|".join([*_safe, _CITIES.get(_market, "")])
 # Countries count only as a whole part: "Little Korea" and "China Town Yokohama" are in Japan.
 _COUNTRIES = {
     "US": "usa|u.s.a.|united states|united states of america|america|美國|美国|アメリカ|미국|la|l.a.|sf",
@@ -91,10 +102,12 @@ _ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "As
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
     "America/Mexico_City": "mexico city|墨西哥城",
     "America/Cancun": "cancun|坎昆",
-    "America/New_York": "new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc|atlanta|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴",
+    "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc"
+           "|atlanta|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴"),
     "America/Chicago": "chicago|houston|dallas|austin|芝加哥|シカゴ|시카고",
     "America/Denver": "denver",
-    "America/Los_Angeles": "los angeles|la|san francisco|sf|san diego|san jose|las vegas|seattle|洛杉磯|洛杉矶|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀",
+    "America/Los_Angeles": ("los angeles|la|san francisco|sf|san diego|san jose|las vegas|seattle|洛杉磯|洛杉矶"
+           "|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀"),
     "Pacific/Honolulu": "honolulu|waikiki|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",
     "Australia/Sydney": "sydney|melbourne|雪梨|悉尼|墨爾本|墨尔本|シドニー|メルボルン|시드니",
     "America/Toronto": "toronto|montreal|多倫多|多伦多|トロント",
@@ -163,14 +176,10 @@ _LOCAL_ALIASES = {
 for _name, _aliases in _LOCAL_ALIASES.items():
     for _alias in _words(_aliases):
         _LOCALITIES[_alias] = _LOCALITIES[_name]
-_CITY_LABELS = {
-    "Taipei": "台北|臺北|타이베이", "Seoul": "首爾|首尔|ソウル|서울",
-    "London": "倫敦|伦敦|ロンドン|런던", "Paris": "巴黎|パリ|파리",
-    "Bangkok": "曼谷|バンコク|방콕", "Hong Kong": "香港|홍콩|kowloon|尖沙咀",
-    "Singapore": "新加坡|シンガポール|싱가포르",
-}
-_CITY_NAME = {alias: city for city, aliases in _CITY_LABELS.items() for alias in _words(aliases)}
-_SHARED_NAMES = {"仁川", "高雄", "江南", "大田", "中国"}
+_CITY_NAME = {name: key.replace("_", " ").title() for market, names in _ROUTING.items()
+              for name, key in names.items() if key in {"taipei", "seoul", "london", "paris", "bangkok",
+                                                       "hong_kong", "singapore"}}
+_CITY_NAME.update({"kowloon": "Hong Kong", "尖沙咀": "Hong Kong"})
 
 
 def _parts(area):

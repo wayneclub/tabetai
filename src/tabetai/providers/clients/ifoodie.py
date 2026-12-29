@@ -14,6 +14,8 @@ import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, urlencode, urlsplit
 
+from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import reader, send
 
@@ -28,58 +30,16 @@ _HOSTS = frozenset({"ifoodie.tw", "www.ifoodie.tw"})
 _ID_RE = re.compile(r"^[0-9a-f]{24}$", re.I)
 _PATH_ID_RE = re.compile(r"^/restaurant/([0-9a-f]{24})(?:-|$)", re.I)
 
-_CITIES = (
-    ("台北市", "台北市"), ("臺北市", "台北市"), ("台北", "台北市"), ("臺北", "台北市"),
-    ("taipei", "台北市"), ("타이베이", "台北市"),
-    ("新北市", "新北市"), ("新北", "新北市"), ("new taipei", "新北市"),
-    ("桃園市", "桃園市"), ("桃園", "桃園市"), ("taoyuan", "桃園市"),
-    ("台中市", "台中市"), ("臺中市", "台中市"), ("台中", "台中市"), ("臺中", "台中市"),
-    ("taichung", "台中市"),
-    ("台南市", "台南市"), ("臺南市", "台南市"), ("台南", "台南市"), ("臺南", "台南市"),
-    ("tainan", "台南市"),
-    ("高雄市", "高雄市"), ("高雄", "高雄市"), ("kaohsiung", "高雄市"),
-    ("基隆市", "基隆市"), ("基隆", "基隆市"), ("keelung", "基隆市"),
-    ("新竹市", "新竹市"), ("新竹縣", "新竹縣"), ("新竹", "新竹市"), ("hsinchu", "新竹市"),
-    ("嘉義市", "嘉義市"), ("嘉義縣", "嘉義縣"), ("嘉義", "嘉義市"),
-    ("宜蘭縣", "宜蘭縣"), ("宜蘭", "宜蘭縣"), ("yilan", "宜蘭縣"),
-    ("花蓮縣", "花蓮縣"), ("花蓮", "花蓮縣"), ("hualien", "花蓮縣"),
-    ("台東縣", "台東縣"), ("臺東縣", "台東縣"), ("台東", "台東縣"),
-    ("屏東縣", "屏東縣"), ("屏東", "屏東縣"),
-    ("彰化縣", "彰化縣"), ("彰化", "彰化縣"),
-    ("南投縣", "南投縣"), ("南投", "南投縣"),
-    ("苗栗縣", "苗栗縣"), ("苗栗", "苗栗縣"),
-    ("雲林縣", "雲林縣"), ("雲林", "雲林縣"),
-    ("澎湖縣", "澎湖縣"), ("澎湖", "澎湖縣"),
-    ("金門縣", "金門縣"), ("金門", "金門縣"),
-)
+_NAMES = local_names("TW")
 
-_DISTRICTS = (
-    "中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區",
-    "北投區", "內湖區", "南港區", "文山區", "板橋區", "三重區", "中和區", "永和區",
-    "新莊區", "新店區", "土城區", "蘆洲區", "汐止區", "樹林區", "淡水區",
-)
 
-_AREA_ALIASES = {
-    "ximending": "萬華區", "西門町": "萬華區", "西門": "萬華區",
-    "xinyi": "信義區", "daan": "大安區", "da'an": "大安區",
-}
+def _place(text, district):
+    # Longest wins: New Taipei contains Taipei, and 新竹縣 contains 新竹.
+    return max(((len(token), name) for token, name in _NAMES.items()
+                if name.endswith("區") == district and listing.contains(text, token)), default=(0, None))[1]
 
-_CUISINE_ALIASES = {
-    "sushi": "壽司", "壽司": "壽司", "寿司": "壽司", "초밥": "壽司",
-    "ramen": "拉麵", "拉麵": "拉麵", "拉面": "拉麵", "ラーメン": "拉麵", "라면": "拉麵",
-    "hot pot": "火鍋", "hotpot": "火鍋", "火鍋": "火鍋", "火锅": "火鍋",
-    "yakiniku": "燒肉", "燒肉": "燒肉", "烧肉": "燒肉", "焼肉": "燒肉",
-    "izakaya": "居酒屋", "居酒屋": "居酒屋",
-    "dumpling": "餃子", "dumplings": "餃子", "餃子": "餃子", "饺子": "餃子",
-    "beef noodle": "牛肉麵", "牛肉麵": "牛肉麵", "牛肉面": "牛肉麵",
-    "brunch": "早午餐", "早午餐": "早午餐",
-    "dessert": "甜點", "甜點": "甜點", "甜点": "甜點",
-    "vegetarian": "素食", "素食": "素食",
-    "japanese": "日本料理", "日本料理": "日本料理", "日本菜": "日本料理",
-    "italian": "義式料理", "義式料理": "義式料理", "意大利": "義式料理",
-    "korean": "韓式", "韓式": "韓式", "韩式": "韓式",
-    "thai": "泰式", "泰式": "泰式",
-}
+
+_CUISINE_ALIASES = BUNDLED.query_aliases("TW")
 
 _SORTS = {
     "rating": "rating",
@@ -143,17 +103,9 @@ def resolve_place(area: str | None) -> tuple[str | None, str | None]:
     text = (area or "").strip()
     if not text:
         return None, None
-    low = text.casefold()
-    city = None
-    for token, name in _CITIES:
-        if token.casefold() in low or token in text:
-            city = name
-            break
-    district = next((name for name in _DISTRICTS if name in text), None)
-    if district is None:
-        district = next((mapped for alias, mapped in _AREA_ALIASES.items() if alias in low or alias in text), None)
+    city, district = _place(text, False), _place(text, True)
     if city is None and district:
-        city = "台北市"
+        city = district_city(district)
     return city, district
 
 

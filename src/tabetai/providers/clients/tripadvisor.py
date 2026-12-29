@@ -25,6 +25,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_places import aliases
 from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.reading import send
@@ -99,23 +100,15 @@ _ACCEPT_LANGUAGE = {
 
 # SERP referral answers English place names. These aliases cover the locales
 # Tabetai already accepts when the guest types a local name.
+_DESTINATIONS = {
+    "JP": ("tokyo", "ginza", "osaka", "kyoto", "shibuya", "shinjuku"),
+    "US": ("nyc",), "FR": ("paris",), "GB": ("london",), "TW": ("taipei", "wanhua"),
+    "KR": ("seoul", "gangnam"), "HK": ("hong_kong",), "SG": ("singapore",), "TH": ("bangkok",),
+}
 _AREA_ALIASES = {
-    "東京": "Tokyo", "东京": "Tokyo", "とうきょう": "Tokyo", "도쿄": "Tokyo",
-    "銀座": "Ginza", "银座": "Ginza", "ぎんざ": "Ginza", "긴자": "Ginza",
-    "紐約": "New York", "纽约": "New York", "ニューヨーク": "New York", "뉴욕": "New York",
-    "巴黎": "Paris", "パリ": "Paris", "파리": "Paris",
-    "倫敦": "London", "伦敦": "London", "ロンドン": "London", "런던": "London",
-    "台北": "Taipei", "臺北": "Taipei", "타이베이": "Taipei",
-    "大阪": "Osaka", "おおさか": "Osaka", "오사카": "Osaka",
-    "京都": "Kyoto", "きょうと": "Kyoto", "교토": "Kyoto",
-    "首爾": "Seoul", "首尔": "Seoul", "ソウル": "Seoul", "서울": "Seoul",
-    "香港": "Hong Kong", "ホンコン": "Hong Kong", "홍콩": "Hong Kong",
-    "新加坡": "Singapore", "シンガポール": "Singapore", "싱가포르": "Singapore",
-    "曼谷": "Bangkok", "バンコク": "Bangkok", "방콕": "Bangkok", "กรุงเทพ": "Bangkok",
-    "渋谷": "Shibuya", "涉谷": "Shibuya", "涩谷": "Shibuya", "시부야": "Shibuya",
-    "新宿": "Shinjuku", "신주쿠": "Shinjuku",
-    "西門町": "Wanhua", "西门町": "Wanhua", "Ximending": "Wanhua", "萬華": "Wanhua", "万华": "Wanhua",
-    "강남": "Gangnam", "江南": "Gangnam",
+    name: "New York" if key == "nyc" else key.replace("_", " ").title()
+    for market, keys in _DESTINATIONS.items() for name, key in aliases(market, keys).items()
+    if not name.isascii() or name == "ximending"
 }
 
 # Neighbourhoods Tripadvisor does not always resolve by name. Proximity still
@@ -205,7 +198,7 @@ def photo_url(template: str | None, width: int = 300, height: int = 300) -> str 
 
 def area_query(area: str | None) -> str:
     text = (area or "").strip()
-    return _AREA_ALIASES.get(text, text)
+    return _AREA_ALIASES.get(text.casefold(), text)
 
 
 def cuisine_query(name: str | None) -> str:

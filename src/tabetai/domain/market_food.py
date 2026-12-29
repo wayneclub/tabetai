@@ -26,6 +26,7 @@ class Vocabulary:
         self.markets = data["markets"]
         self.index = {}
         self.lineage = {}
+        self.query_ids = {}
         _require(self.entities and self.markets, "empty vocabulary")
         for key, row in self.entities.items():
             _require(re.fullmatch("[a-z][a-z0-9_]{0,63}", key), "id")
@@ -49,10 +50,29 @@ class Vocabulary:
         for market, pack in self.markets.items():
             _require(re.fullmatch("[A-Z]{2}", market), "market")
             _require(set(pack["picks"]) <= self.entities.keys(), "picks")
+            # Search-only words can be broader than a dish. Never add them to menu evidence.
+            ids = self.query_ids[market] = {}
+            for key, rule in pack.get("queries", {}).items():
+                _require(re.fullmatch("[a-z][a-z0-9_]{0,63}", key), "query id")
+                _require(rule.get("word") or key in self.entities, "missing query word")
+                for term in (key, self.query_word(key, market), *rule.get("aliases", ())):
+                    _require(term.strip() and ids.setdefault(_fold(term), key) == key, "ambiguous query")
             for city, ids in pack["cities"].items():
                 _require(city.strip() and city.isprintable() and set(ids) <= set(pack["picks"]), "city")
             for word, key in pack["defaults"].items():
                 _require(word and word.isprintable() and word == _fold(word) and key in self.entities and word not in self.entities, "default")
+
+    def query_word(self, key, market):
+        rule = self.markets[market].get("queries", {}).get(key, {})
+        return rule.get("word") or self.word(key, market)
+
+    def query_aliases(self, market):
+        """Market spellings for text clients, including known translations of the same food."""
+        ids = self.query_ids[market]
+        words = {key: self.query_word(key, market) for key in set(ids.values())}
+        aliases = {name: words[key] for name, key in self.index.items() if key in words}
+        aliases.update({name: words[key] for name, key in ids.items()})
+        return aliases
 
     def identify(self, text, market):
         word = _fold(text)
@@ -66,7 +86,8 @@ class Vocabulary:
     def word(self, key, market):
         if key in self.entities:
             return self.label(key, self.markets.get(market, {}).get("language", "en"))
-        return key.replace("_", " ") if key in CUISINES else key
+        rule = self.markets.get(market, {}).get("queries", {}).get(key, {})
+        return rule.get("word") or (key.replace("_", " ") if key in CUISINES else key)
 
     def features(self, key):
         return self.lineage[key].union(*(self.entities[k]["tags"] for k in self.lineage[key]))
@@ -81,6 +102,8 @@ def market_genre(text, market):
     if not text or market == "JP":
         return cuisine_id(text)
     key = BUNDLED.identify(text, market)
+    if key == text.strip() and key not in BUNDLED.entities and key not in CUISINES:
+        key = BUNDLED.query_ids.get(market, {}).get(_fold(text), key)
     if market == "TW" and key == "grilled_meat" and text in ("燒肉", "烧肉"):
         return BUNDLED.word(key, market)
     return key

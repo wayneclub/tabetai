@@ -1,6 +1,6 @@
 # Module design and reduction plan
 
-**Status:** proposal for the whole project. Steps 1 to 5 are built. Rules for new code are in
+**Status:** proposal for the whole project. Steps 1 to 6 are built. Rules for new code are in
 [code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
@@ -43,10 +43,13 @@ how often a user meets the gap is not measured.
 
 - **One food identity.** A word becomes a food ID in `domain/market_food.py`, and the ID becomes the
   market's word from `knowledge/food-v2.json`. A platform keeps only the words that differ from its
-  market's: a facet name, a page code. Fill the Thai and Korean labels first, from words the platform
-  tables already hold, so that nothing known is lost.
+  market's, such as a facet name or page code. The optional market `queries` section holds local
+  aliases and search words, including broad cuisine terms. Only entity labels and aliases enter
+  the lexical menu matcher.
 - **One place identity.** The same for cities and districts: names and aliases in one table,
-  platform codes beside the platform.
+  platform codes beside the platform. `domain/market_places.py` indexes 337 names for 121 places
+  in ten markets. Dispatch uses a conservative subset. Ambiguous names, Japanese station geometry,
+  account history and public Pool eligibility retain their own rules.
 - **Rules are not names.** Allergens, raw food and heat stay in `domain/signals/` and may not be
   merged into search vocabulary: a wrong synonym there is a safety error.
 - **One job, one module.** In `application/food/`, `request.py` joins a meal intent with the corpus and
@@ -109,7 +112,7 @@ Each step is its own commit. The uncommitted work of the main folder was taken o
 | 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | **Built** |
 | 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | **Built** |
 | 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | **Built** |
-| 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
+| 6 | One food identity: labels first, then one platform table at a time. Then places | **Built** |
 | 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
 | 8 | Booking comparison, card sections, command table | Step 7 |
 
@@ -165,3 +168,35 @@ for warm CLI import, 114.31 and 114.23 to decision, 300.30 and 304.01 to command
 The last measure includes file polling at 10 and 20 ms intervals. No speedup or strict timing
 parity is established. In a separate run ranks 6 and 7 swapped. Delaying detail 6 by 75 ms
 reproduced the swap on both versions. These checks do not cover live HTTP headers or Muse latency.
+
+**Step 6.** Search vocabulary revision 5 includes 64 market query rules across TW, KR, HK and TH.
+A replay of 633 existing cuisine, place, region, Tripadvisor and Pool lookups against `a3c1bc6`
+matched 621. All 12 differences corrected New Taipei or one of its eleven supported districts.
+Live iFoodie search for ramen in New Taipei went from zero correct addresses out of five to five
+(0.86 to 1.25 seconds). Country inference still excludes names shared with Japanese places.
+
+Live CLI recommendation on 2026-12-29, cache disabled, one provider per run, five HTML cards
+with one photo requested, old and selected implementation in seconds:
+
+| Query | Before | After | Observed results |
+| --- | ---: | ---: | --- |
+| Bangkok Pad Thai, Wongnai | 7.716 | 7.917 | Same five in order. Keep the original provider spelling |
+| Seoul sushi, Kakao | 7.655 | 7.486 | Same five in order |
+| Hong Kong dim sum, OpenRice | 29.875 | 15.384 | One shared result. Two Western and one Japanese listing left the top five. One failed enrichment became zero |
+
+The Thai-only trial took 18.928 seconds and the two-term trial took 21.379 seconds. The Thai-only
+top five had a median of eight reviews against 28 for the original spelling. The shared Thai
+translation remains available while Wongnai uses its proven spelling for this genre.
+The selected runs returned 15 distinct names, all with ratings, review counts and photo links.
+None returned recommended dish entries. Cuisine labels cannot prove a dish is on the menu.
+These single trials include changing network and catalog conditions. They do not establish typical
+latency, the cause of the OpenRice speed difference or a user preference for the new recommendations.
+
+For a repeatable offline comparison, alternate clean Python processes using `a3c1bc6` and the
+new source. Set hash seed zero, disable Google and caches, and run the `test_pick_options`
+two-batch fixture with a fresh directory. Discard one warm-up per version. Across 24 runs each,
+median warm CLI import was 66.89 vs 66.61 ms, decision 114.37 vs 113.08 ms and two batches
+303.76 vs 263.33 ms. All ten ranks agreed. The fixture includes file polling and a scripted
+host. It excludes actual model inference. Delaying detail 6 until the decision is a separate
+regression test. IDs stay with their evidence when the display order changes. Ten distinct
+restaurants may still produce twelve detail reads across two batches.
