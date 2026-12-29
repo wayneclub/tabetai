@@ -78,7 +78,8 @@ their agreement before it starts.
 - Pushing the local commits to `main`.
 - One line for `AGENTS.md`, shown to the user and not answered. Their own rules ask to see the text before
   a change to `AGENTS.md`, `CLAUDE.md` or a memory file:
-  `- [Code standards](docs/development/code-standards.md): read before changing src/tabetai/. What to reuse, and rules for modules, functions and refactors.`
+  a list item that links `docs/development/code-standards.md` as "Code standards", then: "read before changing
+  `src/tabetai/`. What to reuse, and rules for modules, functions and refactors."
 
 ## How to check
 
