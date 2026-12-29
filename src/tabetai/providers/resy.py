@@ -10,6 +10,7 @@ never submits, changes, or cancels reservations or polls availability.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -145,8 +146,29 @@ def canonical_url(
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
+    request.add_header("Accept-Encoding", "gzip")
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read(_MAX_BODY + 1)
+        body = response
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            body = gzip.GzipFile(fileobj=response)
+        # Only the public configuration bundle needs a prefix. JSON and
+        # ordinary pages must always be read completely, within the size cap.
+        if request.host in _RESY_HOSTS and urlsplit(request.full_url).path.endswith(".js"):
+            return _configuration_prefix(body)
+        return body.read(_MAX_BODY + 1)
+
+
+def _configuration_prefix(body):
+    chunks = bytearray()
+    while len(chunks) < _MAX_BODY:
+        start = max(0, len(chunks) - 256)
+        part = body.read(min(65536, _MAX_BODY - len(chunks)))
+        if not part:
+            break
+        chunks.extend(part)
+        if _WEB_API_KEY_RE.search(chunks[start:].decode("utf-8", "replace")):
+            break
+    return bytes(chunks)
 
 
 _ACCEPT_LANGUAGES: dict[str, str] = {

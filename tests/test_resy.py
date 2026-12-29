@@ -75,6 +75,19 @@ class ResyClientTest(unittest.TestCase):
             with self.assertRaises(resy.ResyConfigError):
                 resy.venue("sample-bistro-la", "los-angeles-ca", opener=_fake_opener(SAMPLE_VENUE))
 
+    def test_configuration_prefix_handles_boundary_and_complete_gzip_json(self):
+        import gzip
+        import io
+        import urllib.request
+        data = b"x" * 65534 + b'apiKey:"SamplePublicKey1234567890"' + b"y" * 200000
+        for suffix in ("js", "json"):
+            stream = io.BytesIO(gzip.compress(data))
+            stream.headers = {"Content-Encoding": "gzip"}
+            with mock.patch("urllib.request.urlopen", return_value=stream):
+                raw = resy._default_open(urllib.request.Request("https://resy.com/app." + suffix), 1)
+            self.assertEqual(raw, data[:131072] if suffix == "js" else data)
+        self.assertEqual(resy._configuration_prefix(io.BytesIO(b"other")), b"other")
+
     def test_discover_web_api_key_from_public_bundle(self):
         html = b'<script src="modules/app.deadbeef.js"></script>'
         js = b'const cfg={apiKey:"SamplePublicKey1234567890"};'

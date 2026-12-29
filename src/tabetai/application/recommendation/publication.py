@@ -199,6 +199,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "access_info": parse_access(info.get("access")),
                 "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
                 **({"menu_photos": list(info["menu_photos"])} if info.get("menu_photos") else {}),
+                **({"menu_provider": info["menu_provider"]} if info.get("menu_provider") else {}),
                 "menu_status": "unavailable"
                 if info.get("_menu_failed")
                 else info.get("menu_status", "loaded"),

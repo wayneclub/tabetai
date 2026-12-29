@@ -38,9 +38,15 @@ export async function maintain(db,now,request=fetch) {
   if(!results.length) return;
   await db.batch(results.map(({listing})=>db.prepare(`INSERT INTO directory_attempt VALUES (?,?)
     ON CONFLICT(listing) DO UPDATE SET attempted=excluded.attempted`).bind(listing,now)));
-  async function check(row) {
+  // A hotel or group may publish many distinct restaurant links on one page.
+  const pages = new Map();
+  for (const row of results) {
+    if (!pages.has(row.origin)) pages.set(row.origin, []);
+    pages.get(row.origin).push(row);
+  }
+  async function check([origin, rows]) {
     try {
-      const site=new URL(row.origin);
+      const site=new URL(origin);
       if(site.protocol!=="https:" || site.port || site.username || site.password) return;
       const res=await request(site,{redirect:"manual",signal:AbortSignal.timeout(6000)});
       if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
@@ -52,12 +58,13 @@ export async function maintain(db,now,request=fetch) {
         html+=chunk;
         if(html.length>1500000) return;
       }
-      const found=[...html.matchAll(/\bhref\s*=\s*["']([^"'?#]+)/gi)].some(m=>m[1]===row.url);
-      await db.prepare(`UPDATE directory SET verified=?1,revision=revision+1
+      const links=new Set([...html.matchAll(/(?:^|\s)href\s*=\s*["']([^"'?#]+)(?=["'?#])/gi)].map(m=>m[1]));
+      await db.batch(rows.map(row=>db.prepare(`UPDATE directory SET verified=?1,revision=revision+1
         WHERE listing=?2 AND revision=?3 AND enabled=1 AND deadline>?4`)
-        .bind(found?now:0,row.listing,row.revision,now).run();
+        .bind(links.has(row.url)?now:0,row.listing,row.revision,now)));
     } catch { /* Transient failure never extends the last verification. */ }
   }
   // Bound active response buffers and connections.
-  for(let i=0;i<results.length;i+=4) await Promise.all(results.slice(i,i+4).map(check));
+  const groups=[...pages];
+  for(let i=0;i<groups.length;i+=4) await Promise.all(groups.slice(i,i+4).map(check));
 }

@@ -68,6 +68,28 @@ class CatchtableHelpersTest(unittest.TestCase):
 
 
 class CatchtableCatalogTest(unittest.TestCase):
+    def test_verified_cross_listing_reuses_menu_and_unrelated_places_skip_it(self):
+        from tabetai.application.integration.combined import completed
+        calls = []
+        catalog = adapter.CatchtableCatalog(opener=_fake_opener(calls))
+        self.assertIsNone(catalog.counterpart({"name": "Sample Ramen", "geo": {"lat": 37, "lng": 128}}, "KR"))
+        self.assertFalse(any("/shop/detail" in req.full_url for req, _ in calls))
+        place = {"name": "Other", "geo": {"lat": 37.54, "lng": 127.05}}
+        self.assertIsNone(catalog.counterpart(place, "KR"))
+        self.assertFalse(any("/detail/menu" in req.full_url for req, _ in calls))
+        place["name_ko"] = "샘플 라멘"
+        self.assertIsNone(catalog.counterpart(place, "JP"))
+        found = catalog.counterpart(place, "KR")
+        self.assertEqual(found["shop_ref"], SAMPLE_REF)
+        self.assertTrue(found["menu"])
+        self.assertEqual(sum("/detail/menu" in req.full_url for req, _ in calls), 1)
+        self.assertNotIn("menu", completed({}, [found]))
+        proven = dict(found, proven=True)
+        info = completed({"_menu_failed": True}, [proven])
+        self.assertEqual(info["menu_provider"], "catchtable")
+        self.assertNotIn("_menu_failed", info)
+        self.assertEqual(completed({"menu": ["own"]}, [proven])["menu"], ["own"])
+
     def test_search_uses_catchtable_rating_and_count(self):
         rows = adapter.CatchtableCatalog(opener=_fake_opener()).search(
             SearchQuery(area="Seongsu", genre="ramen", locale="en", min_rating=4.0)

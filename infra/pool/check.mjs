@@ -64,6 +64,13 @@ try {
   await syncGroup(db,902000,feed(two));
   assert.equal((await group(902000)).length,1);
   await db.prepare("DELETE FROM directory").run();
+  const sibling={...trial,listing:"other",url:"https://www.yelp.com/biz/other"};
+  await enroll(db,[trial,sibling],1000000,1500000);
+  let requests=0;
+  await maintain(db,1000001,async()=>{requests++;return page();});
+  assert.equal(requests,1);
+  assert.deepEqual((await directory(db,"auto",1000001))[0].rows.map(x=>x.listing),["approved"]);
+  await maintain(db,1500001,page);
   let now=1000;
   const pool=new Pool(db,()=>now);
   const markets="JP US TW KR GB AU FR HK SG TH".split(" ");

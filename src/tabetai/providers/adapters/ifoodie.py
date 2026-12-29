@@ -7,6 +7,7 @@ This adapter exposes iFoodie through Tabetai's ``VenueCatalog`` interface so
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
@@ -315,14 +316,17 @@ class IFoodieCatalog(ReviewList):
         dishes: list[dict[str, Any]] = []
         photos: list[str] = []
         failed = False
-        try:
-            dishes = [item for row in client.dishes(ident, opener=self._opener) if (item := _normalize_dish(row))]
-        except (OSError, RuntimeError, ValueError):
-            failed = True
-        try:
-            photos = _menu_photo_urls(client.menu_photos(ident, opener=self._opener))
-        except (OSError, RuntimeError, ValueError):
-            failed = True
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            images = executor.submit(client.menu_photos, ident, opener=self._opener)
+            try:
+                dishes = [item for row in client.dishes(ident, opener=self._opener)
+                          if (item := _normalize_dish(row))]
+            except (OSError, RuntimeError, ValueError):
+                failed = True
+            try:
+                photos = _menu_photo_urls(images.result())
+            except (OSError, RuntimeError, ValueError):
+                failed = True
         if not dishes:
             dishes = _named_dishes(info)
         menu_url = info.get("menu_url") if isinstance(info.get("menu_url"), str) and info.get("menu_url").startswith("https://") else None

@@ -13,7 +13,7 @@ it goes out.
 
 Third parties:
 
-- Broad mixed discovery in New York, Los Angeles and Taipei sends a canonical
+- Broad mixed discovery in New York, Los Angeles, Taipei, Ginza and Umeda sends a canonical
   market, city code, category and locale to the Cloudflare Pool. IP is visible
   to the edge rate limiter. No host results or personal records are uploaded.
   See [directory retention and controls](../../infra/pool/README.md).

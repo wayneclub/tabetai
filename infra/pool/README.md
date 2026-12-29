@@ -2,7 +2,7 @@
 
 The production tabetai-pool Worker and APAC D1 are separate from the v1 JP
 single-restaurant index. The bundled reader enables broad mixed recommendations
-in New York, Los Angeles and Taipei. Other cities and filtered requests stay
+in New York, Los Angeles, Taipei, Ginza and Umeda. Other cities and filtered requests stay
 live. The development route matrix covers ten markets. It is not a data license.
 
 ## Production scope
@@ -13,7 +13,7 @@ official site and outbound link without tracking parameters, provider, internal
 id and verification metadata. No marketplace result lists, prices, photos,
 reviews, ratings, availability, personal records or preferences are stored.
 No commercial source has a full-list grant. Yelp, Resy and OpenTable in NYC,
-Yelp in LA and inline in Taipei are link destinations only. All eligible
+Yelp, Resy and OpenTable in LA, TableCheck in Japan and inline in Taipei are link destinations only. All eligible
 catalogs still run live. Directory hits enter ranking by URL at freeze and are
 reported separately in coverage.slots[provider].directory. Late reads are
 discarded. A hit cannot certify coverage, dietary safety or availability.
@@ -154,3 +154,39 @@ general speedup or estimate tail latency.
 All nine outputs had five distinct provider/URL pairs and five cuisine labels.
 Resy arrived late once in each of the latter two modes. Do not treat a
 directory link as proof of live reach or a confirmed restaurant identity.
+
+## Japan and Taiwan expansion, 2026-12-29 UTC
+
+The 15 added handoffs use the same 24-hour verification rule as the US
+directory. Each scheduled batch reads each distinct origin URL once, then
+validates each individual link independently. A removed link cannot invalidate
+a sibling on the same page. English Ginza and Umeda map to their respective
+districts. Tokyo and Osaka as whole cities never map to these district pools.
+The launch snapshot has three Ginza restaurants, seven Umeda hotel venues
+and five additional Taipei restaurants. Seven venues in a single hotel do
+not establish district coverage. Do not count directory hits as live slots.
+
+Korean discovery stays live with Naver, Kakao and Tripadvisor. Catchtable
+is for cross-listing matches and is excluded from the discovery denominator.
+A forced Naver 429 with live secondary catalogs produced five cards from
+Kakao and Tripadvisor, with Naver marked limited. A named Naver request
+does not opt into fallback. No Seoul venue is seeded from marketplace data.
+
+Worker d67ea727-0a17-49f7-b444-6dd3b4449d8a. Production returned 53 fresh
+links at acceptance. Each city below is a single live CLI observation before
+and after, using tools/market_pilot.py --pool. Wall time includes process
+startup. Inference, mobile delivery and embedded images are excluded.
+Concurrent upstream changes and network variance preclude a causal claim.
+
+| Area | Seconds before / after | Live responses before / after | Cuisine labels before / after | Pool after |
+| --- | --- | --- | --- | ---: |
+| Ginza | 4.164 / 4.063 | 6/7 / 6/7 | 4 / 4 | 3 |
+| Umeda | 3.454 / 3.559 | 6/7 / 6/7 | 5 / 5 | 7 |
+| Taipei | 2.177 / 2.295 | 4/4 / 4/4 | 5 / 5 | 6 |
+| New York | 5.061 / 3.802 | 4/5 / 5/5 | 5 / 5 | 32 |
+| Seoul | 9.231 / 8.150 | 3/3 / 3/3 | 5 / 5 | 0 |
+
+OMAKASE lacked a cuisine on both Japan requests. OpenTable returned an empty
+list in Umeda. Resy was late in the baseline. In a further live Seoul run Naver
+was limited. Kakao and Tripadvisor still returned five recommendations in
+5.403 seconds. The matched Catchtable menu path was tested with fixtures.

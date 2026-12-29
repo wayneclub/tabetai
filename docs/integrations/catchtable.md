@@ -66,3 +66,11 @@ booking check and no submit. `--provider catchtable` names this catalog.
 Without `--provider`, Korea still starts from Naver Place. With a date, a
 card can show the times Catchtable sells. Detail and `menus` keep every menu
 item, price, description and menu photo.
+
+### Mixed recommendation detail checks
+
+Match Korean aliases using name_ko. Reject distant candidate pins before
+loading the profile and reject a mismatched shop reference. Fetch a menu only
+for a proven identity. A proven menu can fill an empty card even without menu
+photos. Preserve the primary menu and label a supplemental text menu with
+menu_provider. A matching directory entry is never proof of available seats.

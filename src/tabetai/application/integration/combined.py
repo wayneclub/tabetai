@@ -465,7 +465,7 @@ class OtherSources:
 
         if not partners:
             return listed()
-        if self._market == "US" and self._catalogs:
+        if self._market in ("US", "KR") and self._catalogs:
             with ThreadPoolExecutor(max_workers=1) as executor:
                 local = executor.submit(listed)
                 pages = self._partner_pages(row, info, place, locale, partners)
@@ -587,6 +587,13 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):
             info["additional_photo_urls"] = page["photo_urls"][:5]
+        if (page.get("provider") == "catchtable" and page.get("menu")
+                and not any(info.get(k) for k in ("menu", "menus", "dishes"))):
+            for key in ("menu", "menus", "dishes"):
+                if page.get(key):
+                    info[key] = list(page[key])
+            info.pop("_menu_failed", None)
+            info.update(menu_status="loaded", menu_provider="catchtable")
         if page.get("menu_photos") and not info.get("menu_photos"):
             info["menu_photos"] = list(page["menu_photos"])
             if page.get("menus") and not info.get("menus"):

@@ -154,6 +154,24 @@ class IFoodieApiTest(unittest.TestCase):
         self.assertTrue(all(url.startswith("https://") for url in gallery["photos"]))
         self.assertEqual(gallery["menu_photos"][0], "https://lh3.googleusercontent.com/sample-menu=s600")
 
+    def test_menu_reads_overlap_and_a_failed_photo_does_not_erase_dishes(self):
+        from threading import Barrier
+        from unittest.mock import patch
+        gate = Barrier(2, timeout=3)
+
+        def photos(*args, **kwargs):
+            gate.wait()
+            raise OSError("unavailable")
+
+        def dishes(*args, **kwargs):
+            gate.wait()
+            return [{"name": "Soup", "price": 100}]
+
+        with patch.object(ifoodie, "menu_photos", photos), patch.object(ifoodie, "dishes", dishes):
+            data = adapter.IFoodieCatalog()._menu_fields(SAMPLE_ID, {})
+        self.assertEqual(data["menu"][0]["name"], "Soup")
+        self.assertEqual(data["menu_status"], "loaded")
+
     def test_menu_request_sends_the_public_web_token(self):
         calls = []
         ifoodie.menu_photos(SAMPLE_ID, opener=_fake_opener(calls))

@@ -14,7 +14,7 @@ from tabetai.providers.venue_index import urlopen
 _AREAS = {
     "US": {"new york": "nyc", "los angeles": "la"},
     "TW": {"taipei": "taipei", "台北": "taipei", "臺北": "taipei"},
-    "JP": {"銀座": "ginza", "梅田": "umeda"},
+    "JP": {"銀座": "ginza", "梅田": "umeda", "ginza": "ginza", "umeda": "umeda"},
     **{country: {city: city.replace(" ", "_")} for country, city in (
         ("KR", "seoul"), ("GB", "london"), ("FR", "paris"), ("AU", "sydney"),
         ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
@@ -86,7 +86,7 @@ def start(query, catalogs):
             or query.limit != 20 or query.pages != 1 or query.start_page != 1):
         return None
     if base == ORIGIN and (query.genre or (query.market, area) not in {
-            ("US", "nyc"), ("US", "la"), ("TW", "taipei")}):
+            ("US", "nyc"), ("US", "la"), ("TW", "taipei"), ("JP", "ginza"), ("JP", "umeda")}):
         return None
     path = f"/v2/pool/{query.market}/{area}/{query.genre or 'all'}/{query.locale}"
     ready, hits, extras = Event(), {}, {}

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from tabetai.domain.venue import same_listing
+from tabetai.domain.venue import SAME_BLOCK_M, distance_m, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import catchtable as client
 
@@ -227,6 +227,7 @@ def _normalize_search_row(row: dict[str, Any], area: str | None = None) -> dict[
         "alias": row.get("alias"),
         "name": name,
         "korean_name": row.get("shopNameKo"),
+        "name_ko": row.get("shopNameKo"),
         "url": client.restaurant_url(alias) if alias else None,
         "rating": client.parse_rating(review.get("totalScoreAvg")),
         "reviews": client.parse_count(review.get("totalCount")),
@@ -274,6 +275,7 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
         "alias": detail.get("alias"),
         "name": detail.get("shopName") or detail.get("shopNameEn") or detail.get("shopNameKo"),
         "korean_name": detail.get("shopNameKo"),
+        "name_ko": detail.get("shopNameKo"),
         "url": client.restaurant_url(alias) if alias else None,
         "rating": client.parse_rating(meta.get("avgScore")),
         "reviews": client.parse_count(meta.get("reviewCount")),
@@ -569,7 +571,9 @@ class CatchtableCatalog:
 
     def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
         """Catchtable's page of a known restaurant, when name and street or phone agree."""
-        names = dict.fromkeys(filter(None, (place.get("korean_name"), place.get("name"))))
+        if market != "KR":
+            return None
+        names = dict.fromkeys(filter(None, (place.get("name_ko"), place.get("korean_name"), place.get("name"))))
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
         for name in names:
@@ -584,18 +588,30 @@ class CatchtableCatalog:
             if rows:
                 break
         for row in rows:
+            # Apply the existing branch-distance veto before the detail request.
+            apart = distance_m(place.get("geo"), row.get("geo"))
+            if apart is not None and apart > SAME_BLOCK_M:
+                continue
             detail = row
             if row.get("url"):
                 try:
-                    detail = {**row, **self.detail(row["url"], locale, max_review_pages=0, per_page=1)}
+                    ident = client.restaurant_id(row["url"])
+                    if not ident:
+                        continue
+                    raw = client.shop_detail(ident, locale=locale, opener=self._opener)
+                    if row.get("shop_ref") and raw.get("shopRef") != row["shop_ref"]:
+                        continue
+                    detail = {**row, **_detail_row(raw)}
                 except (ValueError, OSError):
                     detail = row
             if detail.get("url") and same_listing(place, detail):
-                bookable = True
+                # Never read a menu for an unverified candidate.
+                menu = self.menus(detail, locale)
                 return {
+                    **menu,
                     "provider": "catchtable",
                     "name": detail.get("name"),
-                    "url": detail.get("url") if bookable else None,
+                    "url": detail["url"],
                     "shop_ref": detail.get("shop_ref"),
                     "alias": detail.get("alias"),
                     "address": detail.get("address"),
