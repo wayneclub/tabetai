@@ -123,6 +123,7 @@ def _run_recommend(options):
             locale=options.locale,
             spend=options.budget,
         )
+        partners = {} if explicit else registry.partners(market)
         routed = dict(catalogs)
         shared = None
         if not (explicit or options.date or options.time or options.budget or options.next_batch
@@ -130,7 +131,10 @@ def _run_recommend(options):
             public = replace(query, destination=None, people=None if getattr(options, "people_assumed", False) else query.people)
             # Seoul hotel links are directory-only. Never dispatch a Japan search.
             if market == "KR" and catalogs and options.provider != "tablecheck":
-                routed.setdefault("tablecheck", registry.resolve("tablecheck").catalog())
+                if not (Cooldown("tablecheck").remaining() or Cooldown("tablecheck").refused()):
+                    routed.setdefault("tablecheck", registry.resolve("tablecheck").catalog())
+                if "catchtable" in partners:
+                    routed.setdefault("catchtable", partners["catchtable"])
             shared = shared_pool.start(public, routed)
         others = OtherSources(
             catalogs, query, shared=shared,
@@ -140,7 +144,7 @@ def _run_recommend(options):
             shown=getattr(options, "shown_places", ()),
             scales=registry.rating_scales(),
             near=exact_point(options.area),
-            partners={} if explicit else registry.partners(market),
+            partners=partners,
         )
         for source in (catalog, *catalogs.values()):
             if options.lang and callable(speak := getattr(source, "speak", None)):

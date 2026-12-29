@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers import ifoodie as client
 
@@ -289,11 +290,14 @@ class IFoodieCatalog(ReviewList):
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("iFoodie detail needs a restaurant URL or restaurant id")
-        info = client.restaurant(ident, opener=self._opener)
+        info, first = detail_and_reviews(
+            lambda: client.restaurant(ident, opener=self._opener),
+            lambda: client.checkins(ident, limit=per_page, offset=0, opener=self._opener),
+        )
         reviews: list[dict[str, Any]] = []
         raw_reviews: list[dict[str, Any]] = []
         for page in range(max(1, int(max_review_pages))):
-            batch = client.checkins(ident, limit=per_page, offset=page * per_page, opener=self._opener)
+            batch = first if page == 0 else client.checkins(ident, limit=per_page, offset=page * per_page, opener=self._opener)
             raw_reviews.extend(batch)
             reviews.extend(_normalize_review(row) for row in batch)
             if len(batch) < per_page:

@@ -14,10 +14,10 @@ official site and outbound link without tracking parameters, provider, internal
 id and verification metadata. No marketplace result lists, prices, photos,
 reviews, ratings, availability, personal records or preferences are stored.
 No commercial source has a full-list grant. Yelp, Resy and OpenTable in NYC,
-Yelp, Resy and OpenTable in LA, TableCheck in Japan and Seoul and inline in Taiwan are link destinations only. All eligible
+Yelp, Resy and OpenTable in LA, TableCheck in Japan and Seoul, Ikyu in Japan, Catchtable in Seoul and inline in Taiwan are link destinations only. All eligible
 catalogs still run live. Directory hits enter ranking by URL at freeze and are
 reported separately in coverage.slots[provider].directory. Late reads are
-discarded. Seoul TableCheck entries appear in coverage.directory_only without
+discarded. Seoul TableCheck and Catchtable entries appear in coverage.directory_only without
 adding a live slot or initiating a Japanese discovery search. A hit cannot certify coverage, dietary safety or availability.
 
 The GET endpoint /v2/pool/US/nyc/all/tw returns 200 with sources, 204 for
@@ -26,7 +26,7 @@ category and locale. The edge sees IP for rate limiting. Set TABETAI_NO_CACHE=1
 or TABETAI_POOL_ORIGIN to an empty string to disable reads. The host stores
 no shared DB. A test origin can exercise licensed full lists separately.
 
-Cron runs at minute 17 of every UTC hour. After 12 hours it checks the exact
+Cron runs at minute 25 of every UTC hour. After 12 hours it checks the exact
 outbound link on the official page without redirects. A successful page
 without the link invalidates the candidate. Transport errors never renew it.
 Reads enforce 24 hours even if cron fails. Editorial review expires after 90
@@ -35,7 +35,8 @@ Only a matching link on the restaurant site makes a candidate visible. A new
 site or link must use a new listing key. Never accept submissions from a client.
 The scheduler handles ten due sites per hour in groups of four. Attempt order
 prevents dead links from monopolizing the queue. Review capacity before 100 sites.
-The five feeds in asia.mjs run at hours 01 through 05 UTC, respectively,
+The five regional feeds have explicit UTC slots 01 Seoul, 02 Mo-Mo-Paradise,
+03 Shinjuku, 04 Kyoto and 05 BELLINI in regional-feeds.mjs,
 repeating every six hours. The asia- prefix is reserved. Taiwan requires a city
 on the same card as the company's branch ID. Shinjuku uses labeled anchors,
 Kyoto uses matching option values and booking URLs, and Seoul requires a hotel

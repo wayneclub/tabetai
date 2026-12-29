@@ -171,7 +171,7 @@ def main(argv=None):
         return onboarding(options)
 
     def _prewarm(options):
-        from tabetai.entry import prewarm
+        from tabetai.commands.warmup import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(options):

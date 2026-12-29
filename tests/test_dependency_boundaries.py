@@ -1,5 +1,7 @@
 """Enforce inward dependencies and portability of the source/host split."""
 import ast
+from graphlib import TopologicalSorter
+from importlib.util import resolve_name
 import re
 from pathlib import Path
 import subprocess
@@ -24,6 +26,25 @@ def dependencies(path):
 
 
 class ArchitectureTest(TestCase):
+    def test_package_imports_are_acyclic(self):
+        # Include function-local imports and resolve package attributes that are submodules.
+        modules = {".".join(p.relative_to(ROOT / "src").with_suffix("").parts).removesuffix(".__init__"): p
+                   for p in PKG.rglob("*.py")}
+        graph = TopologicalSorter()
+        for name, path in modules.items():
+            package = name if path.name == "__init__.py" else name.rpartition(".")[0]
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.ImportFrom):
+                    base = resolve_name("." * node.level + (node.module or ""), package)
+                    imports = [f"{base}.{item.name}" if f"{base}.{item.name}" in modules else base
+                               for item in node.names]
+                elif isinstance(node, ast.Import):
+                    imports = [item.name for item in node.names]
+                else:
+                    continue
+                graph.add(name, *(target for target in imports if target in modules and target != name))
+        graph.prepare()  # CycleError includes the path for the next contributor.
+
     def test_dependency_directions(self):
         rules = {
             "domain": {"domain"},

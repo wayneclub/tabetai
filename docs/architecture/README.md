@@ -5,6 +5,10 @@ future clients are hosts. Neither a provider nor a host owns the shared
 application. The repository checkout and host-installable bundles are
 separate layouts.
 
+See [runtime boundaries](../decisions/0002-runtime-boundaries.md) for the current
+dependency graph, migration rules and release checks. Historical V2 plans
+describe design intent. Use the module map here for changes to shipped code.
+
 ## Ownership and imports
 
 | Directory | Responsibility | Does not own |

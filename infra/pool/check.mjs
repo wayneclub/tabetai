@@ -1,5 +1,6 @@
-import {feeds,locations} from "./asia.mjs";
-import {branches,refreshPage,syncGroup} from "./group.mjs";
+import {feeds,locations} from "./regional-feeds.mjs";
+import {branches,syncGroup} from "./momofuku.mjs";
+import {refreshPage} from "./feed-refresh.mjs";
 // Local Wrangler emulator only. No production config or persistent state.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -8,7 +9,7 @@ import {createRequire} from "node:module";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {directory,maintain,enroll} from "./directory.mjs";
+import {directory,maintain,enroll} from "./public-directory.mjs";
 import worker from "./worker.mjs";
 import {Pool,scope,refresh} from "./service.mjs";
 
@@ -292,6 +293,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     console.log({hours,loads});
   }
   {
+    assert.deepEqual(feeds.map(f=>f.slot).sort(),[1,2,3,4,5]);
     const feed=feeds[0];
     const seoul=feeds.find(f=>f.area==="KR/seoul");
     const venue='<div class="AnimatedCardCarousel-Card-body"><p class="heading--eyebrow ty-h4">Italian</p>'+

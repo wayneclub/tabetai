@@ -33,7 +33,7 @@ def snapshots(recommend_card, compare_card, favorites_card, receipt_card):
         "hero_photo_url": "https://tblg.k-img.com/sample.jpg",
         "lunch_menu": [{"name": "Sample Lunch", "price_jpy": 4500}],
     }
-    booking = json.loads((ROOT / "tabelog/examples/booking-example.json").read_text())
+    booking = json.loads((ROOT / "examples/booking-example.json").read_text())
     date = "2027-01-05"
     out = {}
     for lang in LANGUAGES:

@@ -26,7 +26,7 @@ _AREAS = {
         ("HK", "hong kong"), ("SG", "singapore"), ("TH", "bangkok"))},
 }
 ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
-_PROVIDERS = {"tripadvisor", "resy", "ifoodie", "opentable", "yelp", "inline", "tablecheck", "ikyu", "hotpepper", "omakase"}
+_PROVIDERS = {"catchtable", "tripadvisor", "resy", "ifoodie", "opentable", "yelp", "inline", "tablecheck", "ikyu", "hotpepper", "omakase"}
 _FIELDS = set("listing name url address cuisine rating reviews photo_url".split())
 _MAX = 384000
 

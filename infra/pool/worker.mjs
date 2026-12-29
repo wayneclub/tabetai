@@ -1,8 +1,9 @@
-import {feeds,locations} from "./asia.mjs";
-import {refreshPage,syncGroup} from "./group.mjs";
+import {feeds,locations} from "./regional-feeds.mjs";
+import {syncGroup} from "./momofuku.mjs";
+import {deadline,refreshPage} from "./feed-refresh.mjs";
 import sites from "./sources.json" with { type: "json" };
 // Isolated read-only Worker. No credentials, user context or client writes.
-import {directory,maintain,enroll} from "./directory.mjs";
+import {directory,maintain,enroll} from "./public-directory.mjs";
 import {Pool,scope} from "./service.mjs";
 
 const headers={"Cache-Control":"private, no-store"};
@@ -11,14 +12,15 @@ export default {
   // Maintenance only. Reads enforce expiry even if this job has not run yet.
   async scheduled(_event,env) {
     const now=Math.floor(Date.now()/1000);
-    await enroll(env.DB,sites,now,Date.parse("2027-03-28T00:00:00Z")/1000);
+    await enroll(env.DB,sites,now,deadline);
     await maintain(env.DB,now);
     // One page per hour keeps the fetch and D1 budget independent of branch count.
-    const feed=feeds[new Date(now*1000).getUTCHours()%6-1];
+    const slot=new Date(_event.scheduledTime ?? now*1000).getUTCHours()%6;
+    const feed=feeds.find(site=>site.slot===slot);
     if(feed) {
       try { await refreshPage(env.DB,now,feed.origin,"asia-*",html=>locations(feed,html)); }
       catch { console.warn("Regional directory unavailable"); }
-    } else {
+    } else if(slot===0) {
       try { await syncGroup(env.DB,now); }
       catch { console.warn("Directory feed unavailable"); }
     }

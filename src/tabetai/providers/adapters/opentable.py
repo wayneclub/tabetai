@@ -17,6 +17,7 @@ from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, related_names, same_listing
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers import google_places
+from tabetai.providers.opentable_links import ALLOWED_WEB_HOSTS, _RID_RE, _host_for, booking_link, restaurant_id
 from tabetai.providers.geography.places import area_point, exact_point
 from tabetai.providers.geography.tabelog_areas import area_path
 from tabetai.providers.transport import browser_http
@@ -25,14 +26,6 @@ from tabetai.providers.transport.errors import status_error
 
 WEB_BASE = "https://www.opentable.jp"
 GQL_URL = f"{WEB_BASE}/dapi/fe/gql"
-ALLOWED_WEB_HOSTS = {
-    "www.opentable.jp",
-    "opentable.jp",
-    "www.opentable.com",
-    "opentable.com",
-    "www.opentable.com.tw",
-    "opentable.com.tw",
-}
 ORIGIN_URL = f"{WEB_BASE}/tokyo-restaurants"
 _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -74,9 +67,6 @@ _PRIVILEGED_ACCESS = [
     "ChaseDiningProgram",
     "VIP",
 ]
-_SLUG_RE = re.compile(r"/(?:[a-z]{2}(?:-[A-Z]{2})?/)?r/([\w-]+)")
-_PROFILE_RE = re.compile(r"/restaurant/profile/(\d+)")
-_RID_RE = re.compile(r"^\d{3,10}$")
 _JSONLD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
 _OT_PHOTO_RE = re.compile(r'https://(?:resizer|images|media)\.otstatic\.com/v\d+/photos/[A-Za-z0-9_/?=&.-]+')
 _MENU_LINK_RE = re.compile(r'href=["\'](https?://[^"\']+menu[^"\']*)["\']', re.I)
@@ -88,52 +78,12 @@ _FROM_PRICE_LABELS = {"から", "from", "starting at"}
 _LUNCH_WORDS = ("lunch", "ランチ", "午餐", "점심")
 
 
-def restaurant_id(value: str | None) -> str | None:
-    """Extract an OpenTable restaurant id or slug from a URL or bare id."""
-    if not value:
-        return None
-    raw = str(value).strip()
-    if _RID_RE.match(raw):
-        return raw
-    if raw.startswith(("http://", "https://")):
-        parts = urllib.parse.urlsplit(raw)
-        if parts.scheme != "https" or parts.hostname not in ALLOWED_WEB_HOSTS or parts.username is not None:
-            return None
-        match = _SLUG_RE.search(parts.path) or _PROFILE_RE.search(parts.path)
-        if match:
-            return match.group(1)
-        qs = urllib.parse.parse_qs(parts.query)
-        rid = (qs.get("rid") or [None])[0]
-        return rid if rid and _RID_RE.match(rid) else None
-    return raw if re.match(r"^[\w-]{3,80}$", raw) else None
-
-
-def _host_for(value: str | None = None, locale: str = "tw") -> str:
-    """Resolve the OpenTable hostname from an explicit URL, defaulting to JP."""
-    if value and value.startswith(("http://", "https://")):
-        host = urllib.parse.urlsplit(value).hostname
-        if host in ALLOWED_WEB_HOSTS:
-            return host if host.startswith("www.") else f"www.{host}"
-    return "www.opentable.jp"
-
-
 def _region_and_lang(value: str | None = None, locale: str = "tw") -> tuple[str, str, str]:
     """Return ``(host, database_region, accept_language)`` for a URL and locale."""
     host = _host_for(value, locale)
     region, default_lang = _HOST_SETTINGS.get(host, ("AP", "ja-JP"))
     lang = _LOCALE_LANG.get((locale or "").lower(), default_lang)
     return host, region, lang
-
-
-def booking_link(value: str | None, locale: str = "tw") -> str | None:
-    """Return the canonical HTTPS OpenTable restaurant URL, preserving the source host."""
-    rid = restaurant_id(value)
-    if not rid:
-        return None
-    base = f"https://{_host_for(value, locale)}"
-    if _RID_RE.match(rid):
-        return f"{base}/restaurant/profile/{rid}"
-    return f"{base}/r/{rid}"
 
 
 # The site of each country. Restaurant numbers are the same on all of them.
@@ -1041,7 +991,7 @@ class OpenTableCatalog(VenueCatalog):
 
     def _places(self):
         if self._google is None:
-            from tabetai.providers.adapters.google_maps import create_catalog  # it reads this module's links
+            from tabetai.providers.adapters.google_maps import create_catalog
 
             self._google = create_catalog()
         return self._google

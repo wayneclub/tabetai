@@ -1,10 +1,10 @@
 // Only group-owned pages, exact branch links and broad public geography.
 export const feeds=[
-  {origin:"https://www.bellinipasta.com.tw/",brand:"BELLINI Pasta Pasta",company:"-Kjs-HcWr46kJ4XVkjtK",food:"Italian"},
-  {origin:"https://www.mo-mo.com.tw/",brand:"Mo-Mo-Paradise",company:"-KlcGro3QpVV0OQ_gRcI",food:"Shabu-shabu"},
-  {origin:"https://www.keioplaza.co.jp/restaurant/",area:"JP/shinjuku",prefix:"keioplaza-"},
-  {origin:"https://jrwest-hotels.jp/granvia-kyoto/restaurant/",area:"JP/kyoto",prefix:"granvia-kyoto-"},
-  {origin:"https://www.fourseasons.com/seoul/dining/",area:"KR/seoul",prefix:"four-seasons-hotel-seoul-"}
+  {slot:5,origin:"https://www.bellinipasta.com.tw/",brand:"BELLINI Pasta Pasta",company:"-Kjs-HcWr46kJ4XVkjtK",food:"Italian"},
+  {slot:2,origin:"https://www.mo-mo.com.tw/",brand:"Mo-Mo-Paradise",company:"-KlcGro3QpVV0OQ_gRcI",food:"Shabu-shabu"},
+  {slot:3,origin:"https://www.keioplaza.co.jp/restaurant/",area:"JP/shinjuku",prefix:"keioplaza-"},
+  {slot:4,origin:"https://jrwest-hotels.jp/granvia-kyoto/restaurant/",area:"JP/kyoto",prefix:"granvia-kyoto-"},
+  {slot:1,origin:"https://www.fourseasons.com/seoul/dining/",area:"KR/seoul",prefix:"four-seasons-hotel-seoul-"}
 ];
 const cities={"台北市":"taipei","新北市":"new_taipei","台中市":"taichung","台南市":"tainan",
   "高雄市":"kaohsiung","新竹市":"hsinchu","桃園市":"taoyuan","嘉義市":"chiayi"};

@@ -225,7 +225,7 @@ def _load():
     import tabetai.presentation.muse.compare  # noqa: F401
     import tabetai.presentation.muse.recommendation  # noqa: F401
     from tabetai.cli import main
-    from tabetai.entry import warm
+    from tabetai.commands.warmup import warm
     from tabetai.providers import registry
     from tabetai.providers.transport.keepalive import warm_sellers
     registry.resolve("tabelog").catalog()

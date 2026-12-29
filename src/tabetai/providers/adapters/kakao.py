@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers import kakao as client
 
 _EMBED_HOSTS = (
@@ -337,10 +338,13 @@ class KakaoCatalog:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("Kakao Map detail needs a place URL or place id")
-        info = _detail_row(client.panel(ident, opener=self._opener))
+        info, first = detail_and_reviews(
+            lambda: _detail_row(client.panel(ident, opener=self._opener)),
+            lambda: client.reviews(ident, page=1, opener=self._opener),
+        )
         reviews: list[dict[str, Any]] = []
         for page in range(1, max(1, int(max_review_pages)) + 1):
-            batch = client.reviews(ident, page=page, opener=self._opener)
+            batch = first if page == 1 else client.reviews(ident, page=page, opener=self._opener)
             items = batch.get("items") or []
             reviews.extend(_normalize_review(row) for row in items)
             if not batch.get("has_next") or len(items) < 1:

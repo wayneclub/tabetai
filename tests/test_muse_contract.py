@@ -35,7 +35,7 @@ class MuseContractTest(unittest.TestCase):
     def test_booking_receipt_is_local_and_display_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "booking-success-card.html"
-            booking = json.loads((ROOT / "tabelog/examples/booking-example.json").read_text())
+            booking = json.loads((ROOT / "examples/booking-example.json").read_text())
             source = Path(tmp) / "booking.json"
             source.write_text(json.dumps(booking))
             result = json.loads(run_cli("success-card", "--booking-json",
