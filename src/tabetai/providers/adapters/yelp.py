@@ -84,11 +84,17 @@ def _normalize_hours(hours_biz: dict[str, Any] | None) -> list[dict[str, Any]]:
     for day in week:
         if not isinstance(day, dict):
             continue
+        # The week names its days ("Mon") where the current day numbers them.
+        index = day.get("dayIndex")
+        if not isinstance(index, int) and day.get("dayOfWeekShort") in _DAY_LABELS:
+            index = _DAY_LABELS.index(day["dayOfWeekShort"])
+        slots = ["00:00 - 24:00" if slot.strip().lower() == "open 24 hours" else slot
+                 for slot in day.get("hours") or [] if isinstance(slot, str)]
         result.append(
             {
-                "dayIndex": day.get("dayIndex"),
-                "hours": day.get("hours") or [],
-                "isClosed": bool(day.get("isClosed")),
+                "dayIndex": index,
+                "hours": slots,
+                "isClosed": bool(day.get("isClosed")) or slots == ["Closed"],
             }
         )
     return result
@@ -162,6 +168,13 @@ def _normalize_business(
     return venue
 
 
+def _late(clock: str | None) -> bool:
+    if not clock:
+        return False
+    minute = int(clock[:2]) * 60 + int(clock[3:5])
+    return minute >= 22 * 60 or minute < 4 * 60
+
+
 class YelpCatalog:
     """Read-only ``VenueCatalog`` implementation for Yelp."""
 
@@ -179,7 +192,12 @@ class YelpCatalog:
         location = (query.area or "").strip()
         if not location:
             return []
-        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip() or "restaurants"
+        words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip()
+        if not words and query.going_now and _late(query.vacancy_time):
+            # At 01:00 a plain restaurant list is mostly closed doors; Yelp's
+            # own late-night list is nearly all places still open.
+            words = "late night"
+        words = words or "restaurants"
         limit = max(1, int(query.limit or 10))
         pages = max(1, int(query.pages or 1))
         start_page = max(1, int(query.start_page or 1))
@@ -195,7 +213,7 @@ class YelpCatalog:
         except (client.YelpQueryError, ValueError, OSError):
             hits = []
         if hits:
-            rows = self._hydrate_search(hits, query.locale)
+            rows = self._hydrate_search(hits, query.locale, hours=query.going_now)
         else:
             rows = self._suggest_search(words, location, query.locale, limit)
         if query.min_rating is not None:
@@ -222,25 +240,36 @@ class YelpCatalog:
         return self.search(SearchQuery(
             area=query.area, genre=query.genre, dish=query.dish, keyword=query.keyword,
             people=query.people, locale=query.locale, market=query.market, limit=client._SEARCH_MAX,
+            going_now=query.going_now, vacancy_time=query.vacancy_time,
         ))
 
-    def _hydrate_search(self, hits: list[dict[str, Any]], locale: str) -> list[dict[str, Any]]:
+    def _hydrate_search(self, hits: list[dict[str, Any]], locale: str, *, hours: bool = False) -> list[dict[str, Any]]:
         ids = [hit["encid"] for hit in hits if client.is_enc_biz_id(hit.get("encid"))]
         listed = {"businesses": [], "map": []}
-        if ids:
+        # Going now, the list itself must say who is open: a detail page per
+        # place is too slow to screen the pool, and hours batch ten at a time.
+        # They load beside the list, not after it.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            asking = (executor.submit(client.business_hours, ids, opener=self._opener, pool=self._pool)
+                      if hours and ids else None)
+            if ids:
+                try:
+                    listed = client.business_list(
+                        ids, include_map=True, locale=locale, opener=self._opener, pool=self._pool
+                    )
+                except (KeyError, client.YelpQueryError, ValueError, OSError):
+                    listed = {"businesses": [], "map": []}
             try:
-                listed = client.business_list(
-                    ids, include_map=True, locale=locale, opener=self._opener, pool=self._pool
-                )
+                hours_by_id = asking.result() if asking else {}
             except (KeyError, client.YelpQueryError, ValueError, OSError):
-                listed = {"businesses": [], "map": []}
+                hours_by_id = {}
         by_id = {biz.get("encid"): biz for biz in listed.get("businesses") or [] if isinstance(biz, dict)}
         map_by_id = {biz.get("encid"): biz for biz in listed.get("map") or [] if isinstance(biz, dict)}
         rows: list[dict[str, Any]] = []
         for hit in hits:
             enc_id = hit.get("encid")
             facts = by_id.get(enc_id) or hit
-            row = _normalize_business(facts, map_biz=map_by_id.get(enc_id))
+            row = _normalize_business(facts, map_biz=map_by_id.get(enc_id), hours_biz=hours_by_id.get(enc_id))
             if not row.get("address"):
                 row["address"] = _format_address(hit.get("location"))
             if not row.get("photo_url"):
@@ -302,11 +331,11 @@ class YelpCatalog:
         return results
 
     def counterpart(self, place: dict[str, Any], market: str, locale: str = "tw") -> dict[str, Any] | None:
-        """Yelp's page of a known restaurant, including its rating when the alias resolves."""
+        """Yelp's page of a known restaurant, with its rating and opening hours."""
         city = ", ".join(part.strip() for part in (place.get("address") or "").split(",")[-2:])
         # Google adds the city to some names: "Sushi Nova - Chicago".
         names = dict.fromkeys((place["name"], place["name"].split(" - ")[0].strip()))
-        rows = next((found for name in names if (found := self.search(SearchQuery(area=city, keyword=name, limit=5)))), [])
+        rows = next((found for name in names if (found := self.search(SearchQuery(area=city, keyword=name, limit=5, going_now=True)))), [])
         for row in rows:
             if row.get("url") and same_listing(place, {**row, "address": row.get("address") or row.get("area")}):
                 return row

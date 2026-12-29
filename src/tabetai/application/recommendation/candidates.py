@@ -541,7 +541,10 @@ def discover(run: Run):
 
         # The host flow starts its own reads, and other orders are not settled by this score alone.
         guess = not combined and not selector and plan.shortlist and ayce_mode == "any"
-        others.arrived(SHORT_LIST_S, meanwhile=start_certain if guess else None)
+        # Going now, a list carrying opening hours is worth a longer wait:
+        # without it every place on it is unconfirmed and left out.
+        others.arrived(4.5 if getattr(args, "now", False) else SHORT_LIST_S,
+                       meanwhile=start_certain if guess else None)
         others.dish_arrived(DISH_LIST_S)
         others.freeze()
         lists_at_choice.update(others.report())

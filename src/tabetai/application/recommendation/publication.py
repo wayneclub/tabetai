@@ -169,7 +169,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 if args.date
                 else "not_checked",
                 **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-                   if (visit := at_visit(info.get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None))) else {}),
+                   if (visit := at_visit(info.get("hours") or r.get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None))) else {}),
                 "available_times": []
                 if _online_booking(info, r) is False
                 else (r.get("available_times") or []),

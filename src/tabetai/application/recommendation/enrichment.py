@@ -7,9 +7,10 @@ from typing import Callable
 
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen, start_mentions, words_of
-from tabetai.application.integration.combined import distinct
+from tabetai.application.integration.combined import completed, distinct
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
+from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import at_visit
 from tabetai.domain.market_food import listing_matcher, menu_evidence
@@ -330,15 +331,21 @@ def enrich(run: Run, candidates: Candidates):
 
     shut, unconfirmed = set(), {}
 
-    def _window(info):
-        return at_visit(info.get("hours"), args.date, args.time,
+    def _labels(row):
+        return [row.get("name"), row.get("area_genre"), row.get("cuisine"),
+                *(row.get("categories") or ())]
+
+    def _window(info, row=None):
+        # A list row can carry the hours its detail page never repeats
+        # (Yelp going now, Tripadvisor): either source confirms the visit.
+        return at_visit(info.get("hours") or (row or {}).get("hours"), args.date, args.time,
                         getattr(args, "resolved_market", None) or getattr(args, "market", None))
 
     def _shut(row, info):
         """Not offered at the asked time: listed closed, or --now with hours
         nobody could confirm. A confirmed seat keeps the place either way.
         Unconfirmed places are remembered for the honest fallback below."""
-        window = _window(info)
+        window = _window(info, row)
         if not window or matches_slot(row):
             return False
         if window["status"] == "closed":
@@ -477,13 +484,29 @@ def enrich(run: Run, candidates: Candidates):
     if not chosen and getattr(args, "now", False) and len(enriched) < args.limit and unread:
         # Confirmed-open places are scarce at this hour (many platforms list
         # no hours): read further down the list before settling for fewer.
+        # A row that already lists its hours is screened before its page is
+        # read, so the reads go to places confirmed open, then to unknowns;
+        # a row listed closed is never read at all.
         tried = {row["url"] for row, *_ in enriched} | shut | set(unconfirmed)
-        for start in range(0, min(len(unread), 24), 8):
+        ranked = []
+        for row in unread:
+            if row["url"] in tried:
+                continue
+            window = _window({}, row)
+            status = window["status"] if window else "unknown"
+            if status == "closed":
+                shut.add(row["url"])
+                tried.add(row["url"])
+            else:
+                ranked.append((status != "open", row))
+        # Confirmed open first; among the rest, the hour's kind of place
+        # (a bar at 01:00) is likelier open than a tasting menu.
+        ranked.sort(key=lambda item: (item[0], -context_bonus(_labels(item[1]), args)))
+        queue = [row for _, row in ranked[:24]]
+        for start in range(0, len(queue), 8):
             if len(enriched) >= args.limit:
                 break
-            batch = [row for row in unread[start:start + 8] if row["url"] not in tried]
-            if not batch:
-                continue
+            batch = queue[start:start + 8]
             tried.update(row["url"] for row in batch)
             spare = _read_candidates(batch)
             read += spare
@@ -494,6 +517,34 @@ def enrich(run: Run, candidates: Candidates):
                             if not info.get("_enrich_failed") and not _shut(row, info)],
                 prefer=_prefer, shown=shown)
         unread = [row for row in unread if row["url"] not in tried]
+    if not chosen and getattr(args, "now", False) and len(enriched) < args.limit and unconfirmed and run.others:
+        # Its own platform lists no hours, but a proven page elsewhere may:
+        # ask the partners (Yelp carries hours) before settling for fewer.
+        # Bounded and parallel; a place still unconfirmed stays unconfirmed.
+        asking = sorted(((row, info) for row, info in unconfirmed.values()
+                         if not info.get("_enrich_failed")),
+                        key=lambda pair: -context_bonus(_labels(pair[0]), args))[:12]
+
+        def elsewhere(pair):
+            row, info = pair
+            try:
+                return row, completed(info, run.others.matches(row, info, args.locale))
+            except Exception:
+                return row, info
+
+        with ThreadPoolExecutor(max_workers=max(1, len(asking))) as asking_pool:
+            answered = list(asking_pool.map(elsewhere, asking))
+        rescued = []
+        for row, info in answered:
+            window = _window(info, row)
+            if window and window["status"] == "open":
+                unconfirmed.pop(row["url"], None)
+                rescued.append(_assess(row, info))
+            elif window and window["status"] == "closed":
+                unconfirmed.pop(row["url"], None)
+                shut.add(row["url"])
+        if rescued:
+            enriched = distinct(enriched + rescued, prefer=_prefer, shown=shown)
     hours_unconfirmed = False
     if not chosen and getattr(args, "now", False) and not enriched and unconfirmed:
         # Nothing could be confirmed open. Offer the unconfirmed places as
@@ -592,7 +643,7 @@ def enrich(run: Run, candidates: Candidates):
             # Known seats first, then places listed as open. Unclear hours come last of the asked cuisine.
             enriched.sort(key=lambda x: (
                 group(x[0]), not matches_slot(x[0]),
-                _window(x[1])["status"] != "open"))
+                _window(x[1], x[0])["status"] != "open"))
         start_rest(enriched)
         _look_elsewhere([item[:2] for item in enriched])
         if early_photos is None and prepare_photos:

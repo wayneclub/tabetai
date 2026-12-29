@@ -35,6 +35,7 @@ class SearchQuery:
     scene: str | None = None
     market: str = "JP"  # the country the area is in
     spend: int | None = None  # what the user will pay a person. A hint for `listing`, not a filter
+    going_now: bool = False  # leaving now: a list that can carry opening hours should
 
     destination: dict | None = field(default=None, hash=False)
     default_rating: bool = False
@@ -69,6 +70,7 @@ class SearchQuery:
             sort=getattr(args, "sort", None),
             market=getattr(args, "market", None) or "JP",
             destination=getattr(args, "destination", None),
+            going_now=bool(getattr(args, "now", False)),
         )
 
 

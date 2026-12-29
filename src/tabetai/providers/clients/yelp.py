@@ -33,6 +33,7 @@ import time
 import unicodedata
 import urllib.request
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError
@@ -696,6 +697,36 @@ def business_list(
         "businesses": responses[0].get("data", {}).get("businesses", []),
         "map": responses[1].get("data", {}).get("businesses", []) if include_map else [],
     }
+
+
+def business_hours(
+    enc_biz_ids: list[str],
+    *,
+    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
+    pool: EncBizIdPool | None = None,
+    timeout: float = 20.0,
+) -> dict[str, dict[str, Any]]:
+    """Opening hours of several businesses, ten to a batch: Yelp refuses a larger one.
+
+    Keyed by encBizId. A business Yelp lists no hours for is simply absent."""
+    ids = [i for i in dict.fromkeys(enc_biz_ids) if is_enc_biz_id(i)]
+    chunks = [ids[start:start + 10] for start in range(0, len(ids), 10)]
+
+    def ask(chunk):
+        ops = [_make_operation("GetBusinessHours", {"BizEncId": i}) for i in chunk]
+        return chunk, gql_batch(ops, timeout=timeout, opener=opener, pool=pool)
+
+    found: dict[str, dict[str, Any]] = {}
+    if not chunks:
+        return found
+    # The batches overlap; the host turn still spaces their starts.
+    with ThreadPoolExecutor(max_workers=len(chunks)) as executor:
+        for chunk, responses in executor.map(ask, chunks):
+            for enc_id, resp in zip(chunk, responses):
+                business = (resp.get("data") or {}).get("business")
+                if isinstance(business, dict) and business.get("operationHours"):
+                    found[enc_id] = business
+    return found
 
 
 def scrollable_photos(

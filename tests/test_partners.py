@@ -213,6 +213,21 @@ class GuestFactsTest(TestCase):
             {"proven": True, "menu_photos": ["https://inline.imgix.net/menus/m1.jpg"]}])["menu_photos"],
             ["https://own.example/menu.jpg"])
 
+    def test_hours_from_a_proven_page_fill_only_a_gap(self):
+        page = {"proven": True, "provider": "yelp", "hours": "Mon 5:00 PM - 2:00 AM"}
+        self.assertEqual(completed({}, [page])["hours"], page["hours"])
+        self.assertEqual(completed({"hours": "Mon 17:00 - 23:00"}, [page])["hours"],
+                         "Mon 17:00 - 23:00")
+        self.assertNotIn("hours", completed({}, [{**page, "proven": False}]))
+
+    def test_a_repeated_place_keeps_the_hours_either_page_listed(self):
+        first = ({**ROW, "url": "https://opentable.example/1", "provider": "opentable"}, {})
+        second = ({**ROW, "url": "https://www.yelp.com/biz/sample-grill", "provider": "yelp"},
+                  {"hours": "Mon 5:00 PM - 2:00 AM"})
+        kept = distinct([first, second])
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0][1]["hours"], "Mon 5:00 PM - 2:00 AM")
+
     def test_google_reads_them_from_the_page_of_the_place(self):
         venue = {"name": "Sample", "id": "ChIJx", "url": "u"}
         page = {"price_range": "$50–60", "photos": ["https://lh3.googleusercontent.com/a=w1200"]}

@@ -702,3 +702,53 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class YelpHoursTest(unittest.TestCase):
+    def test_hours_batch_ten_at_a_time(self):
+        ids = [f"Ab{n:020d}" for n in range(25)]
+        sizes = []
+
+        def batch(ops, **_):
+            sizes.append(len(ops))
+            return [{"data": {"business": {"operationHours": {"regularHoursMergedWithSpecialHoursForCurrentWeek": []}}}}
+                    for _ in ops]
+
+        with mock.patch.object(yelp, "gql_batch", batch):
+            found = yelp.business_hours(ids)
+        self.assertEqual(sizes, [10, 10, 5])
+        self.assertEqual(len(found), 25)
+
+    def test_going_now_list_rows_carry_hours_and_plain_ones_do_not_ask(self):
+        hits = [{"encid": SAMPLE_ENC_ID, "name": "Sample Ramen"}]
+        listed = {"businesses": [{"encid": SAMPLE_ENC_ID, "alias": SAMPLE_ALIAS, "name": "Sample Ramen",
+                                  "rating": 4.5, "reviewCount": 120}], "map": []}
+        hours = {SAMPLE_ENC_ID: {"isClosed": False, "operationHours": {
+            "regularHoursMergedWithSpecialHoursForCurrentWeek": [
+                {"dayIndex": 0, "hours": ["5:00 PM - 2:00 AM"]}]}}}
+        catalog = yelp_adapter.YelpCatalog()
+        with mock.patch.object(yelp_adapter.client, "search_businesses", return_value=hits), \
+                mock.patch.object(yelp_adapter.client, "business_list", return_value=listed), \
+                mock.patch.object(yelp_adapter.client, "business_hours", return_value=hours) as asked:
+            now = catalog.search(SearchQuery(area="Los Angeles", going_now=True))
+            plain = catalog.search(SearchQuery(area="Los Angeles"))
+        self.assertEqual(now[0]["hours"], "Mon 5:00 PM - 2:00 AM")
+        self.assertIsNone(plain[0].get("hours"))
+        asked.assert_called_once()
+
+    def test_going_now_late_asks_yelp_for_late_night_places(self):
+        seen = []
+
+        def search(words, location, **_):
+            seen.append(words)
+            return []
+
+        catalog = yelp_adapter.YelpCatalog()
+        with mock.patch.object(yelp_adapter.client, "search_businesses", search), \
+                mock.patch.object(catalog, "_suggest_search", return_value=[]):
+            catalog.search(SearchQuery(area="Los Angeles", going_now=True, vacancy_time="01:00"))
+            catalog.search(SearchQuery(area="Los Angeles", going_now=True, vacancy_time="19:00"))
+            catalog.search(SearchQuery(area="Los Angeles", going_now=True, vacancy_time="01:00",
+                                       keyword="sushi"))
+            catalog.search(SearchQuery(area="Los Angeles", vacancy_time="01:00"))
+        self.assertEqual(seen, ["late night", "restaurants", "sushi", "restaurants"])
+

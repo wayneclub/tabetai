@@ -336,7 +336,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             samples = texts["summaries"].get(str(candidate["id"] + 1), {})
             if item[1].get("venue_alias"):
                 candidate["venue_alias"] = item[1]["venue_alias"]
-            if visit := at_visit(item[1].get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None)):
+            if visit := at_visit(item[1].get("hours") or item[0].get("hours"), args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None)):
                 candidate["open_then"] = visit["status"]
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)

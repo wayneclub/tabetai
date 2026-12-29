@@ -104,7 +104,12 @@ def distinct(items, *, prefer=None, shown=()):
             kept.append(item)
             places.append(place)
         elif prefer and prefer(row) > prefer(kept[twin][0]):
+            # The page taking over may list no hours where the other did.
+            if not info.get("hours") and kept[twin][1].get("hours"):
+                info["hours"] = kept[twin][1]["hours"]
             kept[twin], places[twin] = item, place
+        elif not kept[twin][1].get("hours") and info.get("hours"):
+            kept[twin][1]["hours"] = info["hours"]
     return kept
 
 
@@ -588,7 +593,7 @@ def completed(info, pages):
     for page in pages:
         if not page.get("proven"):
             continue
-        for key in ("price_text", "official_menu_url", "telephone"):
+        for key in ("price_text", "official_menu_url", "telephone", "hours"):
             if page.get(key) and not info.get(key):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):

@@ -49,6 +49,7 @@ class RecommendationPlan:
             locale=args.locale,
             sort="rating" if self.shortlist else None,
             ayce_food=getattr(args, "ayce", None) == "only",  # a condition, so every provider gets it
+            going_now=bool(getattr(args, "now", False)),
         )
         if not getattr(catalog, "accepts_preferences", False):
             return query

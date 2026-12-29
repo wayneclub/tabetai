@@ -122,6 +122,9 @@ def _run_recommend(options):
             people=options.people,
             locale=options.locale,
             spend=options.budget,
+            going_now=bool(getattr(options, "now", False)),
+            vacancy_date=options.date,
+            vacancy_time=options.time,
         )
         partners = {} if explicit else registry.partners(market)
         routed = dict(catalogs)
