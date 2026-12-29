@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Condition, Event, Lock, Thread
 from copy import deepcopy
 
+from tabetai.domain.platforms import LISTING_LINKS, MAP_SOURCE, ORDERED_READS, facts
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.values import restaurant_photos, utc_now_iso
@@ -67,7 +68,7 @@ def identity(row, info):
 
 def _names_page(row, other):
     """Whether this row names the page of the other as its own, as Google does with a booking page."""
-    return other.get("url") in {row.get("opentable_url"), row.get("resy_url"), *(row.get("proven_urls") or ())}
+    return other.get("url") in {*(row.get(key) for key in LISTING_LINKS), *(row.get("proven_urls") or ())}
 
 
 def distinct(items, *, prefer=None, shown=()):
@@ -408,7 +409,7 @@ class OtherSources:
         seen = set(skip)
         seen.update(r.get("url") for r in listed)
         # A verified Maps place ID on an inline row refers to the same branch.
-        map_ids = {r["id"] for r in listed if r.get("provider") == "google_maps" and r.get("id")}
+        map_ids = {r["id"] for r in listed if r.get("provider") == MAP_SOURCE and r.get("id")}
         comparable = [r for r in (*self._shown, *listed) if can_prove_same_place(r)]
         new = []
         for row in self._listed() if self._choice_rows is None else self._choice_rows:
@@ -416,14 +417,14 @@ class OtherSources:
             if (
                 row.get("area_genre")
                 and row["url"] not in seen
-                and not (row.get("provider") == "inline" and row.get("google_place_id") in map_ids)
+                and not (facts(row.get("provider")).verified_map_link and row.get("google_place_id") in map_ids)
             ):
                 if can_prove_same_place(row):
                     if any(same_place(row, known) is True for known in comparable):
                         continue
                     comparable.append(row)
                 seen.add(row["url"])
-                if row.get("provider") == "inline" and row.get("google_place_id"):
+                if facts(row.get("provider")).verified_map_link and row.get("google_place_id"):
                     map_ids.add(row["google_place_id"])
                 # Preserve raw seller values separately from the primary rating scale.
                 new.append(
@@ -468,7 +469,7 @@ class OtherSources:
             if name == row.get("provider"):
                 continue
             if quick and not (row.get(name + "_url") or
-                              (name == "resy" and (row.get("official_url") or info.get("official_url")))):
+                              (facts(name).official_lookup and (row.get("official_url") or info.get("official_url")))):
                 self.operation(name, "counterpart", "deferred")
                 continue
             partners.append(name)
@@ -516,8 +517,8 @@ class OtherSources:
     def _partner_pages(self, row, info, place, locale, partners):
         """The page of this place on each partner, looked up once for a search."""
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
-                 **{key: row[key] for key in ("opentable_url", "resy_url") if row.get(key)},
-                 **({"google_place_id": row["id"]} if row.get("provider") == "google_maps" and row.get("id") else {})}
+                 **{key: row[key] for key in LISTING_LINKS if row.get(key)},
+                 **({"google_place_id": row["id"]} if row.get("provider") == MAP_SOURCE and row.get("id") else {})}
 
         def ask(name):
             try:
@@ -550,7 +551,7 @@ class OtherSources:
         return bool(self._seat_reader(row.get("provider")))
 
     def _seat_reader(self, name):
-        if name == "opentable" and self._market not in ("JP", "US"):
+        if (markets := facts(name).seat_markets) and self._market not in markets:
             return None  # Discovery has wider coverage than verified seat reads.
         return getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
 
@@ -602,15 +603,16 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):
             info["additional_photo_urls"] = page["photo_urls"][:5]
-        if page.get("provider") == "catchtable" and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
+        platform = facts(page.get("provider"))
+        if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]
-        if (page.get("provider") == "catchtable" and page.get("menu")
+        if (platform.partner_menu and page.get("menu")
                 and not any(info.get(k) for k in ("menu", "menus", "dishes"))):
             for key in ("menu", "menus", "dishes"):
                 if page.get(key):
                     info[key] = list(page[key])
             info.pop("_menu_failed", None)
-            info.update(menu_status="loaded", menu_provider="catchtable")
+            info.update(menu_status="loaded", menu_provider=page["provider"])
         if page.get("menu_photos") and not info.get("menu_photos"):
             info["menu_photos"] = list(page["menu_photos"])
             if page.get("menus") and not info.get("menus"):
@@ -635,17 +637,19 @@ class Routed:
         return self._others.get(provider, self._main)
 
     def order_shop_reads(self, rows):
-        """Ask Ikyu to take mixed shop pages in this list's order."""
-        order = getattr(self._others.get("ikyu"), "order_shop_reads", None)
-        if callable(order):
-            order(rows)
+        """Reserve the requested order for catalogs that serialize shop reads."""
+        for provider in ORDERED_READS:
+            order = getattr(self._others.get(provider), "order_shop_reads", None)
+            if callable(order):
+                order(rows)
 
     def finish_shop_reads(self, rows):
-        """Release any mixed Ikyu shop that did not finish its own page."""
-        done = getattr(self._others.get("ikyu"), "finish_shop_read", None)
-        if callable(done):
-            for row in rows:
-                done(row)
+        """Release canceled reads so the next shop can run."""
+        for provider in ORDERED_READS:
+            done = getattr(self._others.get(provider), "finish_shop_read", None)
+            if callable(done):
+                for row in rows:
+                    done(row)
 
     def __getattr__(self, name):
         main = getattr(self._main, name)

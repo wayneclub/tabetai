@@ -1,6 +1,6 @@
 # Module design and reduction plan
 
-**Status:** proposal for the whole project. Steps 1 to 3 are built. Rules for new code are in
+**Status:** proposal for the whole project. Steps 1 to 5 are built. Rules for new code are in
 [code standards](../development/code-standards.md). Counts were measured on 2026-12-29.
 
 ## What is wrong, measured
@@ -27,9 +27,10 @@ how often a user meets the gap is not measured.
 
 ### Platforms
 
-- **Facts** go in `providers/profiles.py`: rating label and scale, which facts it is trusted for,
-  whether dish pages are separate, whether reviews can be mined for dishes. Shared code asks for the
-  fact, never for the name. Layers that may not import `providers` receive facts from `commands/`.
+- **Facts** shared across layers live in `knowledge/platforms.json`. Both `Profile.facts` and
+  `domain.platforms.facts` read the same immutable record. Adapter metadata, rating scales and
+  directory readers live in `providers/profiles.py`. Commands resolve readers through the registry.
+  Shared decisions use capabilities and priorities without importing adapters.
 - **Workflow** is written once, in `adapters/list_workflow.py`. An adapter supplies the request and
   the row. It is composition, not a base class: Tabelog or Ikyu keep a workflow of their own.
 - **Requests** use `transport/reading.py`. Shared field readers are in `clients/listing.py`.
@@ -107,7 +108,7 @@ Each step is its own commit. The uncommitted work of the main folder was taken o
 | 2 | One disk cache for `http`, `browser_http` and Google counts, and one safe file write, also for Yelp | **Built** |
 | 3 | Split `retrieval.py` and `evaluation.py`. Leave drafts out of the bundle | **Built** |
 | 4 | Steps 1 and 2 for Naver, Catchtable, inline and Google Maps | **Built** |
-| 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | Nothing |
+| 5 | Platform facts into profiles, then a test that refuses a new platform name in shared code | **Built** |
 | 6 | One food identity: labels first, then one platform table at a time. Then places | Steps 3 and 5 |
 | 7 | Split `discover`, then `enrich`, one step at a time | Step 5 |
 | 8 | Booking comparison, card sections, command table | Step 7 |
@@ -155,3 +156,12 @@ together 200 instead of 246 ms, and 6 handshakes instead of 11. No live site was
 so they share only the order, the field readers and the request. Only Naver had a disk cache of its own.
 It now uses `DiskCache`, and the pause files use the same safe write. Catchtable and inline still keep
 no answers on disk.
+
+**Step 5.** Against `b1cd9cd`, 2,592 synthetic cases (17 platforms plus an unknown, paired across
+JP, TW, KR and US with two rating-source settings) matched for ratings, badges, points and merged
+fields. In 24 alternating runs per version of the two-batch `WholeRunTest` fixture with hash seed
+zero, all ten names and ranks matched. Median times in ms, before and after, were 65.77 and 65.37
+for warm CLI import, 114.31 and 114.23 to decision, 300.30 and 304.01 to command completion.
+The last measure includes file polling at 10 and 20 ms intervals. No speedup or strict timing
+parity is established. In a separate run ranks 6 and 7 swapped. Delaying detail 6 by 75 ms
+reproduced the swap on both versions. These checks do not cover live HTTP headers or Muse latency.

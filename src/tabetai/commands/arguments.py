@@ -647,7 +647,7 @@ def add_output(sub):
     )
     wt.add_argument(
         "--provider",
-        default="tabelog",
+        default=registry.DEFAULT,
         choices=registry.names(),
         help="provider that sent the limit (default: tabelog)",
     )
@@ -852,7 +852,7 @@ def add_accounts(sub):
         "session-sync",
         help="automatic browser session-sync flow planner: check login in the browser, ask the user to log in only if logged out, then sync account data or booking state (--host-cookie-handoff switches to --cookie-stdin when the host supports it)",
     )
-    ss.add_argument("--provider", choices=registry.names("session-sync"), default="tabelog")
+    ss.add_argument("--provider", choices=registry.names("session-sync"), default=registry.DEFAULT)
     ss.add_argument(
         "--purpose",
         choices=[

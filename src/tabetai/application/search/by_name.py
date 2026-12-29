@@ -3,6 +3,7 @@ import time
 from dataclasses import replace
 from threading import Condition, Thread
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.integration.combined import _state
 from tabetai.domain.venue import identity_conflict, names, similar_name
 from tabetai.ports.catalog import SearchQuery
@@ -29,8 +30,8 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
     query = SearchQuery(area=area, keyword=japanese_form(name) if market == "JP" else name, locale=locale, limit=10,
                         market=market, destination=destination)
     asks = [(provider, catalog, query) for provider, catalog in catalogs.items()]
-    if wider and wider != area and "tabelog" in catalogs:
-        asks.append(("tabelog", catalogs["tabelog"], replace(query, area=wider)))
+    if wider and wider != area and DEFAULT in catalogs:
+        asks.append((DEFAULT, catalogs[DEFAULT], replace(query, area=wider)))
 
     def sure_row(catalog, rows):
         return any(similar_name(label, text) for row in rows for label in names(row)
@@ -113,13 +114,13 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
                 for job, answer in zip(asks, answers) if answer)
             # Tabelog is the primary: once it has answered and a name is
             # proven, the other platforms are only extra booking pages.
-            primary_done = any(job[0] == "tabelog" and answer
+            primary_done = any(job[0] == DEFAULT and answer
                                for job, answer in zip(asks, answers))
             # Fully proven (a sure Tabelog row, or a translated row whose
             # page already confirmed it): return at once, no minimum wait.
             # On a warm cache this is the whole answer in ~0.2 s.
             fully_proven = bool(proofs) or any(
-                job[0] == "tabelog" and answer and sure_row(job[1], answer[0])
+                job[0] == DEFAULT and answer and sure_row(job[1], answer[0])
                 for job, answer in zip(asks, answers))
             if (len(done) == len(asks) or elapsed >= LATE_S
                     or (fully_proven and primary_done)

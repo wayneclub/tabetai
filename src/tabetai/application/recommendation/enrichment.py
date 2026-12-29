@@ -5,6 +5,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen, start_mentions, words_of
 from tabetai.application.integration.combined import completed, distinct
@@ -281,7 +282,7 @@ def enrich(run: Run, candidates: Candidates):
         below = sorted((row for row in unread if row["url"] not in in_pool),
                        key=lambda row: (candidates.tier(row), -(row.get("reputation") or {}).get("quality", 0)))
         rows = [row for row in [*pool, *below]
-                if run.others.sells_seats(row) or run.others.partners and row.get("provider") == "google_maps"]
+                if run.others.sells_seats(row) or run.others.partners and row.get("provider") == MAP_SOURCE]
         for row in rows[:SEATS_ASKED]:
             _ask_seats(row, {})
             if row["url"] in in_pool or row["url"] not in seats_asked:

@@ -5,6 +5,7 @@ from argparse import Namespace
 from threading import Condition, Thread
 from time import monotonic
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.integration.records import (
     booking_record,
     plans_from_check,
@@ -184,7 +185,7 @@ def _choice(name, result, checked, args):
     }
 
 
-def compare_booking(args, *, providers: dict, primary: str = "tabelog", link_lookup=None, links=None,
+def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_lookup=None, links=None,
                     patience=PATIENCE_S) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers.
 

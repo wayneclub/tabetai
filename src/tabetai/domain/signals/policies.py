@@ -4,6 +4,8 @@ import re
 from .offers import _CHILD_WORDS
 
 
+from tabetai.domain.platforms import MAP_SOURCE
+
 def _child_warning(info, course=None):
     """Detect age restrictions / not-suitable-for-children in detail fields and
     course name/summary/rules text. Returns the matched original snippet or None."""
@@ -257,6 +259,6 @@ def _payment_info(info=None, genre=None, name=None):
     hay = " ".join(str(x) for x in (genre, name, info.get("cuisine"), info.get("name")) if x).lower()
     ramen = any(w.lower() in hay for w in _RAMEN_WORDS)
     warning = ("cash_only" if cash_only else "no_cards" if no_cards and not card_ok else
-               "maybe_cash_only" if (ramen and cash_only is None and info.get("provider") != "google_maps") else None)  # a habit in Japan
+               "maybe_cash_only" if (ramen and cash_only is None and info.get("provider") != MAP_SOURCE) else None)  # a habit in Japan
     return {"cash_only": cash_only, "card_accepted": card_ok, "ramen": ramen,
             "cash_warning": warning, "evidence": joined[:200] or None}

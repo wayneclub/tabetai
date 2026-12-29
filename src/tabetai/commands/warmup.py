@@ -35,6 +35,7 @@ def warm(argv):
     """Open the connections this command will need. Handshakes overlap loading the application.
 
     Returns the country of the request, or None when it will be answered without one."""
+    from tabetai.domain.platforms import DEFAULT
     from tabetai.providers.markets import HOME, choose
     market, main = HOME, None
     if argv[0] in ("search", "recommend", "prewarm", "vacancy"):
@@ -59,8 +60,8 @@ def warm(argv):
         from tabetai.providers.profiles import PROFILES
         host = (urlsplit(url).hostname or "").lower()
         provider = next((p.name for p in PROFILES if host in p.hosts), None)
-    provider = provider or "tabelog"
-    if provider == "tabelog":
+    provider = provider or DEFAULT
+    if provider == DEFAULT:
         from tabetai.providers.transport.http import client
         client.warm("tabelog.com", 5)
     else:

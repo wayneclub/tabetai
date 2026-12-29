@@ -6,6 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import (
     TEXT_SHAPE,
@@ -148,7 +149,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             run.google.start_union(r["url"], read=bool(assist))
     guest_reviews = {}
     for r, info, *_ in emitted:
-        source = catalog.of(r.get("provider") or "tabelog") if isinstance(catalog, Routed) else catalog
+        source = catalog.of(r.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
         read = getattr(source, "reviews_in", None)
         if callable(read) and _lang(args) in ("en", "ko") and info.get("reviews_recent"):
             guest_reviews[r["url"]] = background.submit(read, r, _lang(args))

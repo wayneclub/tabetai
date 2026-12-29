@@ -2,11 +2,19 @@
 
 from datetime import datetime
 
+from tabetai.domain.platforms import PLATFORMS
 from tabetai.domain.values import restaurant_photos
 from tabetai.domain.venue import identity_conflict, related_names, same_fact, same_place
 
-CONTACT = ("tabelog", "ikyu", "hotpepper", "tablecheck")
-BUDGET = ("tabelog", "tablecheck", "ikyu")
+
+def _ordered(key):
+    ranks = ((key(profile), name) for name, profile in PLATFORMS.items())
+    return tuple(name for rank, name in sorted(ranks) if rank)
+
+
+CONTACT = _ordered(lambda p: p.contact)
+BUDGET = _ordered(lambda p: p.budget)
+HOURS = tuple(name for name, p in PLATFORMS.items() if p.hours)
 PRIORITY = {
     "name": (),
     "cuisine": (),
@@ -15,8 +23,8 @@ PRIORITY = {
     "telephone": CONTACT,
     "access": CONTACT,
     "geo": CONTACT,
-    "hours": ("tabelog",),
-    "closing_days": ("tabelog",),
+    "hours": HOURS,
+    "closing_days": HOURS,
     "budget_lunch": BUDGET,
     "budget_dinner": BUDGET,
 }
@@ -49,7 +57,7 @@ COURSE = (
     "unparsed_days",
 )
 # Confirmed duplicates show the best maintained source first, whichever seller was picked.
-MAINTAINED = {"address": ("tabelog",)}
+MAINTAINED = {"address": tuple(name for name, p in PLATFORMS.items() if p.maintains_address)}
 STATES = {"ok", "not_read", "failed", "refused", "paused"}
 
 

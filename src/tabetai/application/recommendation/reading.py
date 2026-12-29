@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from threading import Lock
 from time import monotonic, sleep
 
+from tabetai.domain.platforms import DEFAULT, facts
 from tabetai.application.integration.combined import Routed
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.reviews import ENOUGH, digest, pages_wanted
@@ -13,12 +14,11 @@ from tabetai.localization.i18n import _lang, in_traditional_script
 
 REVIEWS_S = 1.0  # for the newest list page of every place together, once the restaurant pages have arrived
 OLDER_S = 0.5  # for the older pages, which only sharpen the sample
-EARLY_PARTNERS = {"catchtable"}  # the only partner of its country. Its spaced calls take seconds for five places
 EXTRA_S = 0.15  # for other platforms and lists behind a page that already holds the newest reviews
 
 
 def _provider(row):
-    return row.get("provider") or "tabelog"
+    return row.get("provider") or DEFAULT
 
 
 def _today():
@@ -105,7 +105,7 @@ class Reader:
 
     def _start_course(self, row, info):
         """Ask for this shop's missing course page. The shop is already being read."""
-        if _provider(row) not in {"tabelog", "hotpepper"}:
+        if not facts(_provider(row)).menu_page:
             return
         catalog = self._catalog(_provider(row))
         if not callable(getattr(catalog, "courses", None)):
@@ -132,13 +132,13 @@ class Reader:
         if job.cancelled() or job.exception() or row["url"] in self._dropped or row["url"] in self._course_dropped:
             return
         found = {**info, "courses": job.result() or [], "_courses_deferred": False}
-        if (_provider(row) in {"tabelog", "hotpepper"} and found.get("_menus_deferred")
+        if (facts(_provider(row)).menu_page and found.get("_menus_deferred")
                 and not self._plan.can_defer_menu(row, found)):
             self._start_menu(row, found)
 
     def _start_menu(self, row, info):
         """Ask for the menu page the card needs. Courses that can fill the card skip it."""
-        if _provider(row) not in {"tabelog", "hotpepper"}:
+        if not facts(_provider(row)).menu_page:
             return
         if not callable(getattr(self._catalog(_provider(row)), "menus", None)):
             return
@@ -172,7 +172,7 @@ class Reader:
         try:
             self._start_reviews(r)
             info = self._load_page(r)
-            if _provider(r) in ("naver", "inline") and _lang(self._run.args) == "zh-TW":
+            if facts(_provider(r)).traditional_text and _lang(self._run.args) == "zh-TW":
                 # Naver writes Simplified Chinese only, and so do some addresses on inline.
                 r["name"], info = in_traditional_script(r["name"]), in_traditional_script(info)
             try:
@@ -265,7 +265,7 @@ class Reader:
             try:
                 return catalog.reviews_on(row, run.args.locale, page)
             except Exception as error:
-                if run.others and provider != "tabelog":
+                if run.others and provider != DEFAULT:
                     run.others.note(provider, error)
                 raise
 
@@ -301,7 +301,7 @@ class Reader:
         if getattr(run, "google", None) and url not in self._dropped and self.photos_for(row):
             run.google.start(row, info)
         partners = getattr(getattr(run, "others", None), "partners", None)
-        if (partners and set(partners) <= EARLY_PARTNERS and url in self.leading
+        if (partners and all(facts(name).early_partner for name in partners) and url in self.leading
                 and url not in self._dropped and url not in self.links
                 and "late" not in run.others.report().values()):
             self.links[url] = run.seat_pool.submit(run.others.matches, row, info, run.args.locale)
@@ -334,7 +334,7 @@ class Reader:
             wait_for_menu = self.menus_can_wait and not r.get("category_unclear") and not dish_open
             if wait_for_menu:
                 reuse["defer_courses"] = True
-            elif plan.menu_required and _provider(r) == "hotpepper":
+            elif plan.menu_required and facts(_provider(r)).menu_page == "independent":
                 self._start_menu(r, {})  # its dishes have a page of their own, needed whatever the others say
             photos_now = self.on_photos if self.photos_for(r) else None
             info = catalog.enrich_shortlist(r, locale, on_photos=photos_now, **reuse)
@@ -361,7 +361,7 @@ class Reader:
                     "menu_scope": "online_courses",
                 }
             elif (wait_for_menu and info.get("_menus_deferred") and not info.get("_courses_deferred")
-                  and _provider(r) in {"tabelog", "hotpepper"}):
+                  and facts(_provider(r)).menu_page):
                 # The shop page already shows that courses cannot fill the card.
                 self._start_menu(r, info)
             elif not wait_for_menu:

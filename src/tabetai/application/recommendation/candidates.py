@@ -5,6 +5,7 @@ from concurrent.futures import TimeoutError as NotReady
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application import dietary
 from tabetai.application.dietary import built_around
 from tabetai.application.recommendation.plan import plan_recommendation
@@ -165,7 +166,7 @@ def discover(run: Run):
     buffered_rating = 3.4 if rating_floor is None else rating_floor
     buffered_reviews = 80 if reviews_floor is None else reviews_floor
     ayce_mode = getattr(args, "ayce", None) or "any"
-    primary_name = getattr(args, "provider", None) or "tabelog"
+    primary_name = getattr(args, "provider", None) or DEFAULT
     market = getattr(args, "market", None) or "JP"
     discovery_query = plan.discovery_query(args, catalog)
 
@@ -399,7 +400,7 @@ def discover(run: Run):
     threshold_relaxed = (threshold, reviews_threshold) != (base_rating, base_reviews)
     if rating_floor is None and reviews_floor is None:
         pool += [r for r in pool_all if r.get("diet_listed") and r not in pool]
-    if others and primary_name != "tabelog":
+    if others and primary_name != DEFAULT:
         reputation(pool_all, primary_name, others.scales)  # the plain score reads a rating as Tabelog's
     ctx = _score_ctx(pool_all, meal)
     compared = []  # every place that competed, for as long as this choice lasts

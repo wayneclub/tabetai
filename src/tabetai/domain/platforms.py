@@ -1,0 +1,49 @@
+"""Read shared platform facts without loading an adapter or a host."""
+import json
+from pathlib import Path
+from types import MappingProxyType
+from typing import NamedTuple
+
+
+class Facts(NamedTuple):
+    primary: bool = False
+    rating: str = ""
+    badge: str = ""
+    icon: str | None = None
+    contact: int = 0
+    budget: int = 0
+    hours: bool = False
+    maintains_address: bool = False
+    menu_page: str = ""
+    mine_reviews: bool = True
+    traditional_text: bool = False
+    early_partner: bool = False
+    map_identity: bool = False
+    verified_map_link: bool = False
+    official_lookup: bool = False
+    listing_link: str = ""
+    seat_markets: tuple[str, ...] = ()
+    partner_menu: bool = False
+    partner_waitlist: bool = False
+    ordered_reads: bool = False
+    points: str = ""
+    per_person: tuple[int, ...] = ()
+    some_shops: bool = False
+
+
+def _load():
+    path = Path(__file__).parents[1] / "knowledge" / "platforms.json"
+    return {name: Facts(**{k: tuple(v) if isinstance(v, list) else v for k, v in fields.items()})
+            for name, fields in json.loads(path.read_text(encoding="utf-8")).items()}
+
+
+PLATFORMS = MappingProxyType(_load())
+_UNKNOWN = Facts()
+DEFAULT, = (name for name, value in PLATFORMS.items() if value.primary)
+MAP_SOURCE, = (name for name, value in PLATFORMS.items() if value.map_identity)
+LISTING_LINKS = tuple(value.listing_link for value in PLATFORMS.values() if value.listing_link)
+ORDERED_READS = tuple(name for name, value in PLATFORMS.items() if value.ordered_reads)
+
+
+def facts(provider):
+    return PLATFORMS.get(provider, _UNKNOWN)

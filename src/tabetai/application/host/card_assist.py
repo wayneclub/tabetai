@@ -2,6 +2,7 @@
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
 from tabetai.application.search.dish import found_in
@@ -290,7 +291,7 @@ def words_of(args):
 
 def start_mentions(rows, words, read):
     """Begin reading what reviews of the leading places say, beside their other pages."""
-    rows = [row for row in rows if row.get("provider") in (None, "tabelog")][:MENTIONS]
+    rows = [row for row in rows if row.get("provider") in (None, DEFAULT)][:MENTIONS]
     pool = ThreadPoolExecutor(max_workers=MENTIONS)
     jobs = {row["url"]: pool.submit(read, row["url"], words) for row in rows}
     pool.shutdown(wait=False)

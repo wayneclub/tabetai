@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.food.request import FoodError, Request, alternatives, envelope, judge
 from tabetai.domain import food_policy as policy
 from tabetai.domain.food import parse_instant
@@ -65,7 +66,7 @@ def _directions(request, directions):
     return accepted, rejected, [upgrade("direction", row) for row in directions]
 
 
-def plan(index, context, directions, *, as_of, area=None, area_known=None, memory=(), provider="tabelog"):
+def plan(index, context, directions, *, as_of, area=None, area_known=None, memory=(), provider=DEFAULT):
     """Turn host directions into bounded provider queries; never calls out."""
     request = Request(index, context, as_of=as_of, memory=memory)
     if request.meal and parse_instant(context["meal_at"]) <= parse_instant(as_of):

@@ -4,6 +4,7 @@ import json
 import os
 import time
 
+from tabetai.domain.platforms import facts
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
@@ -88,6 +89,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     _tstats, _pending_path, _lint = cards.stats, cards.pending_path, cards.lint
     quality_band, cuisine_match = candidates.quality_band, candidates.cuisine_match
     primary_name, meal = candidates.primary_name, candidates.plan.meal
+    mine_reviews = facts(primary_name).mine_reviews
     prefs = summary["query"]["preferences"]
     ranks_ten, combined_reply = candidates.ranks_ten, selection.combined_reply
     pool_all, regional_rows = candidates.pool_all, candidates.regional_rows
@@ -145,8 +147,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),
                 # Its rules read Japanese. In a translated review they take any words for a dish.
-                "recommended_dishes": [] if primary_name in ("google_maps", "naver", "kakao", "catchtable", "yelp", "wongnai", "openrice") else recommended_dishes([_texts]),
-                "dish_signals": [] if primary_name in ("google_maps", "naver", "kakao", "catchtable", "yelp", "wongnai", "openrice") else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
+                "recommended_dishes": [] if not mine_reviews else recommended_dishes([_texts]),
+                "dish_signals": [] if not mine_reviews else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
                 "facilities": facility_signals(info),
                 "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
                                   or budget_midpoint(r.get("budget_lunch")) or price),

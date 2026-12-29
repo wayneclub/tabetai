@@ -4,6 +4,7 @@ import json
 import re
 import urllib.parse
 
+from tabetai.domain.platforms import DEFAULT, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.localization.i18n import (
     reviews_to_show,
@@ -104,20 +105,13 @@ def _house_rules_html(args, rules):
 
 # Name and logo. Ikyu, OMAKASE and OpenTable refuse to serve their logo to another
 # site, which leaves an empty button, so they show their name instead.
-_PLATFORM_LOGO = {
-    "tabelog": ("Tabelog", "https://tabelog.com/favicon.ico"),
-    "tablecheck": ("TableCheck", "https://www.tablecheck.com/favicon.ico"),
-    "ikyu": ("一休", None),
-    "hotpepper": ("Hot Pepper", "https://www.hotpepper.jp/favicon.ico"),
-    "omakase": ("OMAKASE", None),
-    "opentable": ("OpenTable", None),
-}
-
 def _platform_badges(r, provider_names):
     """Other-platform links: the logo alone, or the name when there is no logo to load."""
     out = []
     for x in r.get("also_on") or []:
-        name, icon = _PLATFORM_LOGO.get(x["provider"], (provider_names.get(x["provider"], x["provider"]), None))
+        platform = facts(x["provider"])
+        name = platform.badge or provider_names.get(x["provider"], x["provider"])
+        icon = platform.icon
         label = _esc(name) + (_esc(f' ★{x["rating"]}') if x.get("rating") else "")
         if icon:
             size, body = "width:48px", (
@@ -548,5 +542,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         availability=avail_html,
         information=info_html,
         source_url=_esc(r['url']),
-        source_label=_platform_badges({"also_on": [{"provider": r.get("provider") or "tabelog", "url": r["url"]}] + (r.get("also_on") or [])}, provider_names),
+        source_label=_platform_badges({"also_on": [{"provider": r.get("provider") or DEFAULT, "url": r["url"]}] + (r.get("also_on") or [])}, provider_names),
     )

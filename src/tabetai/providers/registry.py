@@ -216,6 +216,22 @@ def beside(name, *, market="JP", task="discover", city=None, locale=None, area=N
     return catalogs, states
 
 
+def directory_catalogs(market, primary, catalogs, partners):
+    """Resolve extra link readers without adding live discovery slots."""
+    routed = dict(catalogs)
+    readers = [p.name for p in PROFILES if market in p.directory_markets]
+    if not catalogs or not readers or primary in readers:
+        return routed
+    for name in readers:
+        pause = Cooldown(name)
+        if name not in routed and not (pause.remaining() or pause.refused()):
+            routed[name] = resolve(name).catalog()
+    for profile in PROFILES:
+        if profile.directory_partner and profile.name in partners:
+            routed.setdefault(profile.name, partners[profile.name])
+    return routed
+
+
 def partners(market):
     """Catalogs that find their own page of a known place (`counterpart`), except those that stopped us lately."""
     return {name: _PROVIDERS[name].catalog() for name in route(market, "partners").direct

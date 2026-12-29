@@ -1,14 +1,11 @@
 """Which ratings a card shows. Scales differ: an unnamed rating is Tabelog's, and any other one carries its platform."""
 from typing import NamedTuple
 
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.presentation.muse.common import _esc, _t
 
-MAIN = "Tabelog"
-GOOGLE = "Google"
-NAVER = "Naver"
-KAKAO = "Kakao"
-CATCHTABLE = "Catchtable"
-YELP = "Yelp"
+MAIN = facts(DEFAULT).rating
+GOOGLE = facts(MAP_SOURCE).rating
 
 
 class Rating(NamedTuple):
@@ -28,20 +25,8 @@ class Rating(NamedTuple):
 def home(row, provider_names=None):
     """The platform whose rating leads this place. Outside Japan there is no Tabelog to miss."""
     provider = row.get("rating_source") or row.get("provider")
-    if provider == "google_maps":
-        return GOOGLE
-    if provider == "naver":
-        return NAVER
-    if provider == "kakao":
-        return KAKAO
-    if provider == "catchtable":
-        return CATCHTABLE
-    if provider == "yelp":
-        return YELP
-    if provider == "wongnai":
-        return "Wongnai"
-    if provider == "openrice":
-        return "OpenRice"
+    if provider != DEFAULT and (label := facts(provider).rating):
+        return label
     if provider and row.get("market", "JP") != "JP":
         return (provider_names or {}).get(provider, provider)
     return MAIN
@@ -50,7 +35,7 @@ def home(row, provider_names=None):
 def ratings(row, provider_names=None, google=None):
     """The main platform's rating first, then the others in the order they were found, Google last."""
     def read(provider, value, reviews):
-        label = {"tabelog": MAIN, "google_maps": GOOGLE}.get(provider)
+        label = facts(provider).rating if provider in (DEFAULT, MAP_SOURCE) else None
         return Rating(label or (provider_names or {}).get(provider, provider), value, reviews)
 
     google = google or row.get("google") or {}
@@ -65,7 +50,7 @@ def ratings(row, provider_names=None, google=None):
     for rating in found:
         if rating.value:
             seen.setdefault(rating.platform, rating)
-    if row.get("rating_source") == "google_maps" and google.get("rating"):
+    if row.get("rating_source") == MAP_SOURCE and google.get("rating"):
         seen[GOOGLE] = found[-1]
     return sorted(seen.values(), key=lambda r: r.platform != MAIN)
 

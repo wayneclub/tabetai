@@ -5,6 +5,7 @@ import os
 import re
 import urllib.parse
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.domain.booking_points import points
 from tabetai.localization.i18n import _t
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
@@ -69,7 +70,7 @@ def v_points_earned(b):
     compute only when eligibility, party size, and visit time are
     all known -- never invent points for ineligible restaurants.
     """
-    if b.get("provider") not in (None, "tabelog"):
+    if b.get("provider") not in (None, DEFAULT):
         return None
     explicit = b.get("v_points_earned")
     if isinstance(explicit, (int, float)) and explicit > 0:
@@ -83,7 +84,7 @@ def v_points_earned(b):
     m = re.search(r"(\d{1,2}):(\d{2})", when)
     if not m:
         return None
-    return points("tabelog", party, m.group(0))["amount"]
+    return points(DEFAULT, party, m.group(0))["amount"]
 
 
 def _booked_on(args, b, labels):

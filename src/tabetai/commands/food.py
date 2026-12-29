@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 import os
 from pathlib import Path
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.food import (
     evaluation as food_evaluation,
     guide as food_guide,
@@ -286,7 +287,7 @@ def _route(context, japan_known):
         raise FoodError("invalid_context", "Expected a meal context")
     market = context.get("market", "JP")
     if market == "JP":
-        return "tabelog", japan_known
+        return DEFAULT, japan_known
     if not isinstance(market, str):
         raise FoodError("invalid_context", "Expected a destination market")
 
@@ -386,7 +387,7 @@ def run_food(options, *, catalog, area_known, render_card):
     provider, area_known = _route(supplied.get("context"), area_known)
     if supplied.get("provider") != provider:
         raise FoodError("plan_stale", "Destination provider changed. Rebuild the plan")
-    if provider != "tabelog":
+    if provider != DEFAULT:
         from tabetai.providers import registry
         catalog = registry.resolve(provider).catalog
     result, trace, picked, args = food_evaluation.evaluate(

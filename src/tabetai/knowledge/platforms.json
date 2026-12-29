@@ -1,0 +1,30 @@
+{
+  "tabelog": {
+    "primary": true, "rating": "Tabelog", "badge": "Tabelog", "icon": "https://tabelog.com/favicon.ico",
+    "contact": 1, "budget": 1, "hours": true, "maintains_address": true,
+    "menu_page": "after_courses", "points": "V Point", "per_person": [6,16,10,50], "some_shops": true
+  },
+  "tablecheck": {
+    "badge": "TableCheck", "icon": "https://www.tablecheck.com/favicon.ico",
+    "contact": 4, "budget": 2, "points": "TC Points", "some_shops": true
+  },
+  "ikyu": {"badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true},
+  "hotpepper": {
+    "badge": "Hot Pepper", "icon": "https://www.hotpepper.jp/favicon.ico",
+    "contact": 3, "menu_page": "independent", "points": "Ponta / d Point", "per_person": [7,15,10,50]
+  },
+  "omakase": {"badge": "OMAKASE"},
+  "opentable": {"badge": "OpenTable", "seat_markets": ["JP","US"], "listing_link": "opentable_url"},
+  "resy": {"official_lookup": true, "listing_link": "resy_url"},
+  "google_maps": {"map_identity": true, "rating": "Google", "mine_reviews": false},
+  "inline": {"verified_map_link": true, "traditional_text": true},
+  "naver": {"rating": "Naver", "mine_reviews": false, "traditional_text": true},
+  "kakao": {"rating": "Kakao", "mine_reviews": false},
+  "catchtable": {
+    "rating": "Catchtable", "mine_reviews": false, "early_partner": true,
+    "partner_menu": true, "partner_waitlist": true
+  },
+  "yelp": {"rating": "Yelp", "mine_reviews": false},
+  "wongnai": {"rating": "Wongnai", "mine_reviews": false},
+  "openrice": {"rating": "OpenRice", "mine_reviews": false}
+}

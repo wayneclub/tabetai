@@ -22,7 +22,7 @@ is that a behavior has one place, and that the next writer can find it.
 | Korean search words | `providers/clients/korean_query.py` |
 | Whether two listings are one restaurant | `domain/venue.py` |
 | Which platforms a country uses | `providers/markets.py` |
-| A fixed fact about a platform | `providers/profiles.py` |
+| A fixed fact about a platform | `providers/profiles.py` for adapters, `knowledge/platforms.json` for shared decisions via `domain/platforms.py` |
 
 ## Rules
 

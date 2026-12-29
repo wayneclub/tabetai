@@ -13,6 +13,7 @@ from threading import Thread
 import time
 from zoneinfo import ZoneInfo
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import apply_memory, evidence
 from tabetai.domain.itinerary import (LATE_KINDS, LUNCH_KINDS, SNACK_KINDS, Meal, Place, Stop, room_for_wishes, route, schedule, stops_of,
                                       takes, travel)
@@ -439,7 +440,7 @@ def _seat_of(place, meal, clock):
 
 def _shop(place):
     row, info = place.data.get("row") or {}, place.data.get("info") or {}
-    found = {"name": place.name, "url": row.get("url"), "provider": row.get("provider") or ("tabelog" if row else None),
+    found = {"name": place.name, "url": row.get("url"), "provider": row.get("provider") or (DEFAULT if row else None),
              "area_genre": row.get("area_genre"), "rating": row.get("rating"), "reviews": row.get("reviews"),
              "address": info.get("address")}
     return {key: value for key, value in found.items() if value is not None}

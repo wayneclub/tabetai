@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 import html as htmlmod
 import re
 
+from tabetai.domain.platforms import DEFAULT
+
 
 def utc_now_iso() -> str:
     """Return current UTC timestamp in ISO-8601 Z format."""
@@ -188,5 +190,5 @@ def large_party_feedback(people, slots):
 
 def no_rating_yet(row, info):
     """The Tabelog page was read and gives no rating, which is not the same as a rating that was not found."""
-    return bool((row.get("provider") or "tabelog") == "tabelog" and info.get("name") and not info.get("_enrich_failed")
+    return bool((row.get("provider") or DEFAULT) == DEFAULT and info.get("name") and not info.get("_enrich_failed")
                 and not row.get("rating") and not info.get("rating"))

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from tabetai.domain.platforms import Facts, facts
 from tabetai.domain.market_directory import MARKET_DIRECTORY, OPENTABLE_HOSTS
 
 VENUE_COMMANDS = frozenset({"search", "detail", "card", "gallery", "recommend", "vacancy"})
@@ -27,6 +28,12 @@ class Profile:
     rating_scale: tuple[float, float] | None = None  # their middle is the usual rating in its lists
     connects: tuple[str, ...] = ()  # hosts of its list and pages, opened early for a combined search
     session: dict | None = field(default=None, hash=False)
+    directory_markets: tuple[str, ...] = ()
+    directory_partner: bool = False
+
+    @property
+    def facts(self) -> Facts:
+        return facts(self.name)
 
 
 PROFILES = (
@@ -66,6 +73,7 @@ PROFILES = (
             *(f"cdn{n}.tablecheck.com" for n in range(4)),
         ),
         booking_module="tablecheck",
+        directory_markets=("KR",),
         joins=True,
         connects=("search-v4.production.ap-northeast-1.aws.tablecheck.net", "www.tablecheck.com"),
         session={
@@ -307,6 +315,7 @@ PROFILES = (
         }),
         commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
         card_label="Catchtable",
+        directory_partner=True,
         images=("ugc-images.catchtable.co.kr", "images.catchtable.co.kr"),
         joins=False,
         compares=False,
