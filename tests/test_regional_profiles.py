@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.food.world import describe, suggestions
-from tabetai.domain.market_food import BUNDLED, listing_matcher, menu_evidence
+from tabetai.domain.market_food import BUNDLED, base_drink_evidence, listing_matcher, menu_evidence
 from tabetai.domain.regional_profiles import concerns
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import kakao
@@ -95,6 +95,71 @@ class EvidenceTest(unittest.TestCase):
                              ("冰拿鐵", "抹茶拿铁（冰）"), ("冰拿鐵", "拿铁")):
             self.assertFalse(listing_matcher(asked, "KR")({"name": title}), (asked, title))
 
+    def test_a_plain_drink_never_confirms_the_iced_one(self):
+        for asked, titles in (("아이스 아메리카노", ("아메리카노", "美式咖啡", "아메리카노 (싱글)")),
+                              ("冰拿鐵", ("카페라떼", "拿铁", "Caffe Latte"))):
+            for title in titles:
+                info = {"menu": [{"name": title}]}
+                self.assertIsNone(menu_evidence(listing_matcher(asked, "KR"), info), title)
+                self.assertEqual(base_drink_evidence(asked, "KR", info),
+                                 {"basis": "base_item", "item": title, "unstated": "iced"})
+        for asked, title in (("아이스 아메리카노", "아메리카노 HOT"), ("아이스 아메리카노", "美式咖啡 热"),
+                             ("아이스 아메리카노", "아메리카노 (따뜻한)"), ("아이스 아메리카노", "화이트아메리카노"),
+                             ("아이스 아메리카노", "카페라떼"), ("冰拿鐵", "抹茶拿铁"), ("冰拿鐵", "바닐라 라떼"),
+                             ("아메리카노", "아메리카노"), ("떡볶이", "아메리카노")):
+            self.assertIsNone(base_drink_evidence(asked, "KR", {"menu": [{"name": title}]}), (asked, title))
+        for extra in ({"menu_hints_only": True}, {"menu_source": "popular_dishes"}):
+            self.assertIsNone(base_drink_evidence("冰拿鐵", "KR", {"menu": [{"name": "拿铁"}], **extra}))
+
+    def test_naver_checks_five_cafes_in_one_request(self):
+        import json
+        from tabetai.providers.adapters import naver
+        titles = [["파이"], ["아메리카노"], ["아메리카노 HOT"], ["아메리카노", "아메리카노 ICE"], []]
+        rows = [{"id": str(i), "name": f"Cafe {i}", "url": "https://example.org"} for i in range(6)]
+        sent = []
+
+        def block(ident):
+            return {"data": {"business": {"base": {"id": ident}, "placeMenus": {
+                "items": [{"name": name} for name in titles[int(ident)]]}}}}
+
+        def opener(request, _timeout):
+            asked = json.loads(request.data)
+            sent.append([part["variables"]["id"] for part in asked])
+            return json.dumps([block(ident) for ident in sent[-1]]).encode()
+
+        naver.NaverCatalog(opener=opener).verify_search_menu(
+            SearchQuery(market="KR", keyword="아이스 아메리카노"), rows)
+        self.assertEqual(sent, [["0", "1", "2", "3", "4"]])
+        self.assertEqual([row["id"] for row in rows], ["3", "1", "0", "2", "4", "5"])
+        self.assertEqual([(row.get("food_match") or {}).get("basis") for row in rows[:3]], ["menu", "base_item", None])
+
+    def test_one_unreadable_naver_page_does_not_hide_the_others(self):
+        import json
+        from tabetai.providers.adapters import naver
+        rows = [{"id": str(i), "name": "Cafe", "url": "https://example.org"} for i in range(2)]
+
+        def opener(request, _timeout):
+            return json.dumps([
+                {"errors": [{}]} if part["variables"]["id"] == "0" else
+                {"data": {"business": {"base": {"id": "1"}, "placeMenus": {"items": [{"name": "떡볶이 세트"}]}}}}
+                for part in json.loads(request.data)]).encode()
+
+        naver.NaverCatalog(opener=opener).verify_search_menu(SearchQuery(market="KR", keyword="떡볶이"), rows)
+        self.assertEqual(rows[0]["food_match"]["item"], "떡볶이 세트")
+
+    def test_a_naver_refusal_is_not_retried_place_by_place(self):
+        from tabetai.providers.adapters import naver
+        sent = []
+
+        def opener(_request, _timeout):
+            sent.append(1)
+            raise status_error("", 429, "limited")
+
+        rows = [{"id": str(i), "name": "Cafe", "url": "https://example.org"} for i in range(5)]
+        with self.assertRaises(OSError):
+            naver.NaverCatalog(opener=opener).verify_search_menu(SearchQuery(market="KR", keyword="떡볶이"), rows)
+        self.assertEqual(len(sent), 1)
+
     def test_naver_detail_carries_the_menu_into_ranking(self):
         from tabetai.providers.adapters import naver
         data = {"base": {"id": "1", "name": "Cafe"}, "placeMenus": {"items": [{"name": "维也纳奶油咖啡"}]}}
@@ -117,7 +182,7 @@ class EvidenceTest(unittest.TestCase):
         query = SearchQuery(market="KR", keyword="아이스 아메리카노")
         rows = [{"id": "123", "name": "Cafe", "url": "https://example.org"}]
         data = {"base": {"id": "321"}, "placeMenus": {"items": [{"name": "아이스 아메리카노"}]}}
-        with patch.object(naver.client, "restaurant", return_value=data):
+        with patch.object(naver.client, "restaurants", side_effect=lambda *_a, **_k: {"123": data}):
             naver.NaverCatalog().verify_search_menu(query, rows)
             self.assertNotIn("food_match", rows[0])
             data["base"]["id"] = "123"

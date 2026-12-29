@@ -698,3 +698,22 @@ Korean coffee recommendations, menu items out of five, before and after two fixe
 pages and found every cited title. foodpanda answered 403 to a direct read.
 Its entries rest on search-engine page text, and the Dazhi shop is matched by
 name and district because that text showed no street address.
+
+## Iced coffee and wishes abroad, 2026-12-29 UTC
+
+Naver Seoul search, five results, old and new code run in turn with gaps, one run each:
+
+|Query|Old: confirmed|New: confirmed|New: plain drink, iced not stated|
+|---|---|---|---|
+|아이스 아메리카노|0|1|2|
+|아이스 카페라떼|0|0|4|
+
+Most cafes print one "아메리카노" and no temperature. Such a title is now `base_item`,
+which ranks below a listing match and never counts as confirmed. Naver reads five
+places in one request. An earlier audit with many reads in a row received a 429, and
+Kakao answered. That run says nothing about Naver.
+
+`food guide --topic` gave no direction for late night, children, dates, solo meals
+or low prices in Taiwan, Korea and the United States. `food-situations.json` now
+gives two or more for each of 17 wishes. These are editorial choices of dishes. No
+restaurant was checked against them.

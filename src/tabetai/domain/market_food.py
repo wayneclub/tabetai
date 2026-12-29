@@ -177,5 +177,31 @@ def menu_evidence(matches, info):
     return alternate
 
 
+_ICED_BASE = {
+    "iced_americano": r"(?:카페 *)?아메리카노|(?:caff?[eè] )?americano|美式(?:咖啡)?",
+    "iced_latte": r"(?:카페 *)?라떼|(?:caff?[eè] )?latte|拿[鐵铁](?:咖啡)?|咖啡拿[鐵铁]",
+}
+
+
+def base_drink_evidence(keyword, market, info):
+    """The menu has the coffee but does not say iced. A lead to ask about, never a confirmation.
+
+    Korean cafes usually print one "아메리카노" and take the temperature at the counter.
+    """
+    base = _ICED_BASE.get(BUNDLED.identify(keyword, market)) if keyword and market else None
+    if not base:
+        return None
+
+    def plain(row):
+        title = _fold(row["name"])
+        return bool(re.fullmatch(rf"(?:{base})(?: *\([^)]*\))?", title)
+                    and not re.search(r"hot|핫|따뜻|뜨거|[熱热]", title))
+
+    evidence = menu_evidence(plain, info)
+    if not evidence or evidence["basis"] != "menu":
+        return None
+    return {**evidence, "basis": "base_item", "unstated": "iced"}
+
+
 def menu_match(matches, info):
     return (menu_evidence(matches, info) or {}).get("item")

@@ -9,7 +9,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.food_hours import at_visit
-from tabetai.domain.market_food import listing_matcher, menu_evidence
+from tabetai.domain.market_food import base_drink_evidence, listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.dishes import extract_dishes, fruit_signals, recommended_dishes
 from tabetai.domain.facilities import facility_signals
@@ -91,8 +91,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     prefs = summary["query"]["preferences"]
     ranks_ten, combined_reply = candidates.ranks_ten, selection.combined_reply
     pool_all, regional_rows = candidates.pool_all, candidates.regional_rows
-    match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
-                            getattr(args, "market", "JP"))
+    food_asked, food_market = getattr(args, "keyword", None) or getattr(args, "genre", None), getattr(args, "market", "JP")
+    match = listing_matcher(food_asked, food_market)
     for i, (
         (r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos),
         (info, gallery_status, avail7),
@@ -101,8 +101,10 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         food_match = {}
         if match:
             food_details = menu_evidence(match, info) or r.get("food_match")
-            if not food_details:
-                food_details = {"basis": "listing" if match(r) or match(info) else "unverified"}
+            if not food_details or food_details["basis"] == "base_item":
+                food_details = ({"basis": "listing"} if match(r) or match(info) else
+                                food_details or base_drink_evidence(food_asked, food_market, info) or
+                                {"basis": "unverified"})
             food_match = {"food_match": food_details}
         if args.budget and price and price <= args.budget:
             reasons.append(_t(args, "within"))

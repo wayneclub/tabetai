@@ -45,7 +45,7 @@ EXPANSION = {
 def measure(market, data, case=None):
     _, _, city, dish = case or CASES[market]
     rows = (data.get("restaurants") or data.get("results") or [])[:5]
-    result = dict(count=len(rows), food=0, location=0, both=0, links=0, first=False, menu_titles=0, delivery=0, sections=0, options=0, supported=0, supported_local=0)
+    result = dict(count=len(rows), food=0, location=0, both=0, links=0, first=False, menu_titles=0, delivery=0, sections=0, options=0, supported=0, supported_local=0, base=0)
     for i, row in enumerate(rows):
         area, _, category = (row.get("area_genre") or "").partition("/")
         address = row.get("address") or (area if market == "JP" else "")
@@ -58,6 +58,7 @@ def measure(market, data, case=None):
         option = evidence.get("basis") == "option" and bool(re.search(
             dish, f"{evidence.get('option')} {evidence.get('item')}", re.I))
         result["options"] += option
+        result["base"] += evidence.get("basis") == "base_item"  # The plain drink only, so never "supported".
         result["menu_titles"] += title
         result["delivery"] += title and evidence.get("basis") == "delivery_item"
         result["sections"] += section

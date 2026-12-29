@@ -34,3 +34,8 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - In Korea a card gets the Catchtable link, price band, photos, rating and seats when the place books there. Never guess them.
 - In Thailand, search and recommend without `--provider`. Wongnai is already asked. Use `--provider wongnai` only when the user names Wongnai. Use `--provider google_maps` only when the user names Google.
 - In Hong Kong, search and recommend without `--provider`. OpenRice is already asked. Use `--provider openrice` only when the user names OpenRice. Use `--provider google_maps` only when the user names Google.
+
+## Iced coffee
+
+- `food_match.basis: base_item` means the menu lists `item` but does not say it is `unstated` (iced).
+  Tell the user, for example "the menu has an Americano; ask whether it comes iced". It is not confirmed.

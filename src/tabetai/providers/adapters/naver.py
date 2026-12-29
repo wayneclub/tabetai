@@ -287,13 +287,12 @@ class NaverCatalog:
         return rows[:limit]
 
     def verify_search_menu(self, query, rows):
-        def read(ident):
-            business = client.restaurant(ident, locale=query.locale, opener=self._opener)
-            if str((business.get("base") or {}).get("id")) != str(ident):
-                return {}
-            return {"menu": (business.get("placeMenus") or {}).get("items") or []}
+        def read_all(idents):
+            pages = client.restaurants(idents, locale=query.locale, opener=self._opener)
+            return {ident: {"menu": (page.get("placeMenus") or {}).get("items") or []} for ident, page in pages.items()
+                    if str((page.get("base") or {}).get("id")) == str(ident)}
 
-        verify_shortlist(query, rows, "naver", read)
+        verify_shortlist(query, rows, "naver", read_all=read_all)
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
         ident = client.restaurant_id(url)

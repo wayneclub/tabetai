@@ -429,6 +429,21 @@ def restaurant(ident: str, *, locale: str = "tw", opener: Callable | None = None
     return business
 
 
+def restaurants(idents: list[str], *, locale: str = "tw", opener: Callable | None = None) -> dict[str, dict[str, Any]]:
+    """Read several place pages in one POST, by id. A page that cannot be read is left out."""
+    try:
+        blocks = gql_many([("getDetail", DETAIL_QUERY, {"id": ident, "deviceType": "mobile"}) for ident in idents],
+                          locale=locale, opener=opener)
+    except ValueError:
+        if len(idents) < 2:
+            return {}
+        # One bad page spoils the whole answer. A refusal is an OSError and does not come here.
+        half = len(idents) // 2
+        return {**restaurants(idents[:half], locale=locale, opener=opener),
+                **restaurants(idents[half:], locale=locale, opener=opener)}
+    return {ident: data["business"] for ident, data in zip(idents, blocks) if isinstance(data.get("business"), dict)}
+
+
 def _review_payload(ident: str, size: int, after: str | None) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "businessId": ident,

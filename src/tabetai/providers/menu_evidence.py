@@ -124,12 +124,14 @@ def observation(row, market, food, today=None):
     return {**option, "food": food, "market": market, "basis": scope, field: title, "source": url, "observed": _OBSERVED.isoformat()}
 
 
-def verify_shortlist(query, rows, provider, read):
-    """Check up to three search hits, or five Kakao hits for coffee. Skip those already labeled.
+def verify_shortlist(query, rows, provider, read=None, *, read_all=None):
+    """Check up to three search hits, or five for coffee. Skip those already labeled.
+
+    `read` takes one id. `read_all` takes every id at once and returns the pages by id.
 
     Recommendations read their own detail panels.
     """
-    from tabetai.domain.market_food import listing_matcher, menu_evidence
+    from tabetai.domain.market_food import base_drink_evidence, listing_matcher, menu_evidence
     from tabetai.providers.transport.cooldown import optional
 
     if query.vacancy_date or query.dish or (query.keyword and query.genre):
@@ -141,12 +143,14 @@ def verify_shortlist(query, rows, provider, read):
     from tabetai.domain.market_food import BUNDLED
     key = BUNDLED.identify(query.keyword or query.genre, query.market)
     coffee = key in BUNDLED.entities and "coffee" in BUNDLED.features(key)
-    for row in rows[:5 if coffee and provider == "kakao" else 3]:
-        if match(row) or not row.get("id"):
-            continue
-        info, _ = optional(lambda: read(row["id"]), {})
-        evidence = menu_evidence(match, info)
+    asked = [row for row in rows[:5 if coffee else 3] if row.get("id") and not match(row)]
+    if read_all and asked:
+        pages, _ = optional(lambda: read_all([row["id"] for row in asked]), {})
+    for row in asked:
+        info = pages.get(row["id"]) or {} if read_all else optional(lambda: read(row["id"]), {})[0]
+        evidence = menu_evidence(match, info) or base_drink_evidence(query.keyword or query.genre, query.market, info)
         if evidence:
             row["food_match"] = {**evidence, "provider": provider, "source": row["url"]}
     if not query.sort:
-        rows.sort(key=lambda r: not (r.get("food_match") or match(r)))
+        rows.sort(key=lambda r: 1 if (r.get("food_match") or {}).get("basis") == "base_item"
+                  else 0 if r.get("food_match") or match(r) else 2)
