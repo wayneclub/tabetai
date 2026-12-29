@@ -1,5 +1,5 @@
 """Destination food suggestions. Search terms never certify a menu or an allergy."""
-from tabetai.domain import food_policy
+from tabetai.domain import food_policy, food_situations
 from tabetai.domain.regional_profiles import concerns, profile, recipe_topic
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
@@ -54,7 +54,8 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
               "beverages": "drink", "음료": "drink", "甜點": "dessert", "甜點心": "dessert", "디저트": "dessert",
               "早餐": "breakfast", "小吃": "snack", "咖啡": "coffee", "茶飲": "tea", "酒類": "alcohol"}
     recipe_query = topic.replace("：", ":") if topic and (":" in topic or "：" in topic) else None
-    if topic and not recipe_query:
+    situation, fitting = food_situations.dishes(topic, market)
+    if topic and not recipe_query and not situation:
         topic = topics.get(topic.strip().casefold()) or book.identify(topic, market)
         topic = {"清淡": "light", "清爽": "light", "暖胃": "warming", "濃郁": "rich",
                  "辣": "spicy"}.get(topic, topic)
@@ -70,11 +71,11 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         blocked.add("pork")
     pending = any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
     ranked = []
-    for key in pack["picks"]:
+    for key in fitting or pack["picks"]:
         features = book.features(key)
         if recipe_query and not recipe_topic(key, recipe_query):
             continue
-        if (topic and not recipe_query and topic not in features) or (features | concerns(key)) & blocked:
+        if (topic and not recipe_query and not situation and topic not in features) or (features | concerns(key)) & blocked:
             continue
         if "alcohol" in features and topic not in (key, "alcohol", "cocktail"):
             continue
@@ -97,5 +98,5 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
             ranked.append((score, item))
     ranked.sort(key=lambda pair: -pair[0])
     return {"status": "ok" if ranked else "no_match", "requires_menu_check": pending,
-            "dietary_status": "unverified",
+            "dietary_status": "unverified", **({"situation": situation} if situation else {}),
             "directions": [item for _, item in ranked[:4]]}

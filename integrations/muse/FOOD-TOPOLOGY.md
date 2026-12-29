@@ -55,6 +55,9 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 ## Food facts
 
 Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refresh --personalize` with the actual destination and reader’s language. Use the returned directions in place of the table and the chosen local search term as `--keyword`. Respect a request to skip memory with `--no-memory`. Treat these as ideas only. Check restrictions against the actual menu. If no direction fits, ask for a cuisine.
+For a wish in Taiwan, Korea or the United States, add `--topic` with the user's own word, such as `宵夜`, `帶小孩`, `約會` or `late night`.
+`situation.confirm` names what to check at the restaurant, such as its opening hours. The dish fits the wish; the shop may not.
+With fewer than three directions, add ones you know.
 
 In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 

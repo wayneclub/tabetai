@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "scope": "typical_dish",
+  "situations": {
+    "light": {
+      "words": ["清爽", "清淡", "不油膩", "不油腻", "not oily", "담백한", "가벼운", "さっぱり"],
+      "confirm": "menu"
+    },
+    "warming": {
+      "words": ["暖胃", "天氣冷", "天气冷", "cold day", "따뜻한", "추운 날", "温まる"],
+      "confirm": "menu"
+    },
+    "hot_day": {
+      "words": ["很熱", "很热", "天氣熱", "天气热", "沒胃口", "没胃口", "hot weather", "no appetite", "더운 날", "暑い日"],
+      "confirm": "menu"
+    },
+    "tired": {
+      "words": ["累", "很累", "宿醉", "胃不舒服", "hangover", "해장", "숙취", "二日酔い"],
+      "confirm": "menu"
+    },
+    "rich": {
+      "words": ["濃郁", "浓郁", "重口味", "吃飽", "吃饱", "comforting", "hearty", "진한", "こってり"],
+      "confirm": "menu"
+    },
+    "spicy": {
+      "words": ["辣", "想吃辣", "매운", "辛い"],
+      "confirm": "menu"
+    },
+    "with_drinks": {
+      "words": ["下酒", "下酒菜", "小酌", "喝酒", "안주", "bar food", "with drinks", "おつまみ"],
+      "confirm": "opening_hours"
+    },
+    "group": {
+      "words": ["聚餐", "多人", "朋友聚會", "朋友聚会", "group dinner", "회식", "모임", "宴会"],
+      "confirm": "party_size"
+    },
+    "with_children": {
+      "words": ["帶小孩", "带小孩", "親子", "亲子", "小孩", "with kids", "with children", "아이와", "아이랑", "子連れ"],
+      "confirm": "seating"
+    },
+    "with_elders": {
+      "words": ["帶長輩", "带长辈", "長輩", "长辈", "爸媽", "爸妈", "with parents", "부모님", "어르신", "高齢"],
+      "confirm": "seating"
+    },
+    "date": {
+      "words": ["約會", "约会", "date night", "데이트", "デート"],
+      "confirm": "seating"
+    },
+    "solo": {
+      "words": ["一個人", "一个人", "獨自", "独自", "alone", "혼밥", "혼자", "一人"],
+      "confirm": "seating"
+    },
+    "budget": {
+      "words": ["便宜", "平價", "平价", "省錢", "省钱", "cheap", "저렴한", "가성비", "安い"],
+      "confirm": "price"
+    },
+    "quick": {
+      "words": ["趕時間", "赶时间", "快速", "in a hurry", "간단히", "빨리", "急いで"],
+      "confirm": "waiting_time"
+    },
+    "late_night": {
+      "words": ["宵夜", "消夜", "夜宵", "深夜", "late night", "late at night", "야식", "夜食"],
+      "confirm": "opening_hours"
+    },
+    "breakfast": {
+      "words": ["早餐", "早飯", "早饭", "아침", "아침식사", "朝食"],
+      "confirm": "opening_hours"
+    },
+    "special": {
+      "words": ["高檔", "高档", "慶祝", "庆祝", "大餐", "splurge", "celebration", "기념일", "お祝い"],
+      "confirm": "price"
+    }
+  },
+  "markets": {
+    "TW": {
+      "light": ["milkfish", "danzi_noodles", "turkey_rice"],
+      "warming": ["beef_noodle_soup", "hot_pot", "milkfish", "danzi_noodles", "oyster_vermicelli"],
+      "hot_day": ["sesame_noodles", "turkey_rice", "milkfish", "mango_ice", "douhua"],
+      "tired": ["milkfish", "danzi_noodles", "turkey_rice", "douhua"],
+      "rich": ["braised_pork_rice", "pork_chop_rice", "beef_noodle_soup", "three_cup_chicken", "gua_bao"],
+      "spicy": ["hot_pot", "beef_noodle_soup", "stinky_tofu"],
+      "with_drinks": ["taiwanese_stir_fry", "popcorn_chicken", "three_cup_chicken", "stinky_tofu"],
+      "group": ["hot_pot", "taiwanese_stir_fry", "xiaolongbao", "three_cup_chicken"],
+      "with_children": ["xiaolongbao", "pork_chop_rice", "turkey_rice", "douhua", "hot_pot"],
+      "with_elders": ["xiaolongbao", "milkfish", "hot_pot", "turkey_rice"],
+      "date": ["hot_pot", "xiaolongbao", "mango_ice"],
+      "solo": ["beef_noodle_soup", "braised_pork_rice", "danzi_noodles", "pork_chop_rice", "turkey_rice"],
+      "budget": ["braised_pork_rice", "turkey_rice", "danzi_noodles", "gua_bao", "scallion_pancake"],
+      "quick": ["braised_pork_rice", "pepper_bun", "gua_bao", "danzi_noodles", "turkey_rice"],
+      "late_night": ["popcorn_chicken", "taiwanese_stir_fry", "stinky_tofu", "hot_pot", "oyster_vermicelli"],
+      "breakfast": ["dan_bing", "fan_tuan", "soy_milk"],
+      "special": ["hot_pot", "xiaolongbao"]
+    },
+    "KR": {
+      "light": ["juk", "naengmyeon", "bibimbap"],
+      "warming": ["juk", "gukbap", "samgyetang", "kalguksu", "seolleongtang", "doenjang_jjigae"],
+      "hot_day": ["naengmyeon", "milmyeon", "samgyetang", "bingsu"],
+      "tired": ["juk", "seolleongtang", "gukbap", "kalguksu"],
+      "rich": ["samgyeopsal", "korean_chicken", "budae_jjigae", "dwaeji_gukbap"],
+      "spicy": ["tteokbokki", "sundubu", "kimchi_jjigae", "dakgalbi", "budae_jjigae"],
+      "with_drinks": ["samgyeopsal", "korean_chicken", "haemul_pajeon", "dakgalbi"],
+      "group": ["korean_bbq", "samgyeopsal", "dakgalbi", "budae_jjigae", "korean_chicken"],
+      "with_children": ["bulgogi", "seolleongtang", "kalguksu", "gimbap", "galbi"],
+      "with_elders": ["samgyetang", "galbi", "juk", "bulgogi", "seolleongtang"],
+      "date": ["galbi", "korean_bbq", "dakgalbi", "bingsu"],
+      "solo": ["gukbap", "seolleongtang", "bibimbap", "kalguksu", "gimbap"],
+      "budget": ["gimbap", "tteokbokki", "kalguksu", "gukbap"],
+      "quick": ["gimbap", "gukbap", "tteokbokki", "bibimbap"],
+      "late_night": ["korean_chicken", "gukbap", "tteokbokki", "samgyeopsal"],
+      "breakfast": ["juk", "gukbap", "seolleongtang", "gimbap"],
+      "special": ["galbi", "ganjang_gejang", "korean_bbq", "samgyetang"]
+    },
+    "US": {
+      "light": ["lobster_roll", "bagel"],
+      "warming": ["clam_chowder", "gumbo"],
+      "hot_day": ["lobster_roll", "bagel", "lemonade"],
+      "tired": ["bagel", "pancakes", "gumbo"],
+      "rich": ["american_bbq", "deep_dish", "bbq_brisket", "hamburger", "mac_cheese"],
+      "spicy": ["hot_chicken", "buffalo_wings"],
+      "with_drinks": ["buffalo_wings", "hamburger", "pizza", "american_bbq"],
+      "group": ["pizza", "american_bbq", "deep_dish", "buffalo_wings"],
+      "with_children": ["pizza", "hamburger", "mac_cheese", "pancakes"],
+      "with_elders": ["clam_chowder", "steak", "pancakes", "bagel"],
+      "date": ["steak", "pizza", "lobster_roll"],
+      "solo": ["bagel", "ny_pizza", "hamburger", "pastrami_rye"],
+      "budget": ["ny_pizza", "chicago_dog", "bagel", "hamburger"],
+      "quick": ["bagel", "ny_pizza", "chicago_dog", "hamburger"],
+      "late_night": ["ny_pizza", "hamburger", "buffalo_wings", "chicago_dog"],
+      "breakfast": ["pancakes", "bagel", "biscuits_gravy", "chicken_waffles"],
+      "special": ["steak", "lobster_roll", "bbq_brisket"]
+    }
+  }
+}

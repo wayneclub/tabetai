@@ -371,6 +371,11 @@ checks both scripts. A new alcoholic drink also needs both scripts in
 
 ### Regional recipe examples
 
+The bundled `food-situations.json` lists typical dishes for a wish (late at night, with children, a date) in
+Taiwan, Korea and the United States. Best comes first, except that a dish of the user's city leads. Use only
+that market's `picks`, because each has a checked profile and exclusions depend on it. A list describes dishes,
+never a restaurant. It ships with the program, so the Worker contract stays the same.
+
 The bundled `regional-profiles.json` joins by the public vocabulary ID.
 Use `food resolve --market KR --term 甜米露` or
 `food guide --market US --topic 風味：煙香`. Topic prefixes include
