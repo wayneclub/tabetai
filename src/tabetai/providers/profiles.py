@@ -310,6 +310,7 @@ PROFILES = (
         frozenset({
             "www.catchtable.net",
             "catchtable.net",
+            "app.catchtable.co.kr",
             "www.catchtable.co.kr",
             "catchtable.co.kr",
         }),

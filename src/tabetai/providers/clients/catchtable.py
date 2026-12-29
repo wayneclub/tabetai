@@ -31,6 +31,7 @@ _MAX_BODY = 8 * 1024 * 1024
 _HOSTS = frozenset({
     "www.catchtable.net",
     "catchtable.net",
+    "app.catchtable.co.kr",
     "www.catchtable.co.kr",
     "catchtable.co.kr",
 })

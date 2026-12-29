@@ -46,6 +46,10 @@ def _fake_opener(capture=None):
 
 class CatchtableHelpersTest(unittest.TestCase):
     def test_shop_ids_from_urls(self):
+        app = "https://app.catchtable.co.kr/ct/shop/" + SAMPLE_ALIAS
+        self.assertEqual(catchtable.restaurant_id(app), SAMPLE_ALIAS)
+        self.assertEqual(registry.resolve(url=app).name, "catchtable")
+        self.assertIsNone(catchtable.restaurant_id("https://app.catchtable.co.kr/ct/map/search-map"))
         self.assertEqual(catchtable.restaurant_id(SAMPLE_URL), SAMPLE_ALIAS)
         self.assertEqual(catchtable.restaurant_id("https://www.catchtable.net/zh-TW/shop/" + SAMPLE_ALIAS), SAMPLE_ALIAS)
         self.assertEqual(catchtable.restaurant_id(SAMPLE_ALIAS), SAMPLE_ALIAS)

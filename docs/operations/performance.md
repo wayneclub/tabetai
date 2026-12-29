@@ -36,6 +36,13 @@ pizza, cafe, seafood) per area. A hit means at least one validated matching link
 before live deduplication. Hits went from 0/32 to 11/32 (2, 2, 1, 6 in area order).
 This is a fixed test matrix, not a traffic-weighted hit rate.
 
+A separate local D1 trial enrolled eight more official links from `infra/pool/sources.json`,
+verified the exact outbound URLs against the restaurant sites and checked expiry after
+24 hours. Combining those results with the 58-link snapshot gave 17/32 matches
+(4, 4, 2, 7). Only New York Italian reached five links. This trial deliberately
+targeted gaps in that matrix. It is neither independent validation nor a production
+count. The Worker must pick up the new manifest and verify links before serving them.
+
 Live mixed recommendations with `--also all` added one inline link for Taipei
 steak and one TableCheck link for Seoul Italian. Both retained all five ranks.
 Taipei had four live slots plus partial Google Maps, Seoul two live slots plus
