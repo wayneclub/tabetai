@@ -1,10 +1,12 @@
 """Read the page of one candidate, once, whenever its place in the choice is clear enough."""
 
-from concurrent.futures import CancelledError, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, CancelledError, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from threading import Lock
 from time import monotonic, sleep
 
+from tabetai.application.dietary import needs
+from tabetai.application.host.card_assist import start_mentions, words_of
 from tabetai.domain.platforms import DEFAULT, facts
 from tabetai.application.integration.combined import Routed
 from tabetai.domain.regional import meal_compatible
@@ -23,6 +25,12 @@ def _provider(row):
 
 def _today():
     return datetime.now(timezone(timedelta(hours=9))).date()
+
+
+def parallel_reads(read, rows):
+    """Check the small set of uncertain opening hours together, retaining input order."""
+    with ThreadPoolExecutor(max_workers=max(1, len(rows))) as pool:
+        return list(pool.map(read, rows))
 
 
 class Reader:
@@ -49,6 +57,56 @@ class Reader:
             and not plan.dishes_decide
             and _lang(run.args) in {"tw": ("zh-TW", "zh-CN"), "en": ("en",)}.get(run.args.locale, ())
         )
+
+    def _order_shops(self, rows):
+        """Keep the same mixed shops, and let Ikyu take those pages in mix-rank order."""
+        if self._combined and callable(order := getattr(self._run.catalog, "order_shop_reads", None)):
+            order(rows)
+
+    def _finish_shops(self, rows):
+        if self._combined and callable(done := getattr(self._run.catalog, "finish_shop_reads", None)):
+            done(rows)
+
+    def batch(self, rows, pool, unread, mentions, ranks_ten):
+        """Load the candidates. A stalled backup may miss the decision, the leading rows never do."""
+        args, catalog = self._run.args, self._run.catalog
+        executor = ThreadPoolExecutor(max_workers=8)
+        reads = []
+        try:
+            self._order_shops(rows)
+            reads = [executor.submit(self.read, row) for row in rows]
+            if self._combined and not mentions and (words := words_of(args)) and hasattr(catalog, "review_mentions"):
+                listed = {row["url"]: row for row in [*pool, *unread]}
+                mentions.update(start_mentions(
+                    list(listed.values()), words, lambda url, words: catalog.review_mentions(url, args.locale, words)))
+            if self._combined and not args.date and args.limit + 1 < len(rows) <= args.limit + 2:
+                wait(reads[: args.limit])
+                backups = reads[args.limit :]
+                failed = any(read.result().get("_enrich_failed") for read in reads[: args.limit])
+                if failed or needs(args) or not ranks_ten:
+                    # Only then is a backup likely to replace a leading place.
+                    wait(backups, return_when=FIRST_COMPLETED)
+                    wait(backups, timeout=0.15)
+                kept = [(row, read.result()) for row, read in zip(rows, reads) if read.done()]
+                if sum(not info.get("_enrich_failed") for _, info in kept) >= args.limit:
+                    return kept
+            return [(row, read.result()) for row, read in zip(rows, reads)]
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+            self._finish_shops([row for row, read in zip(rows, reads) if read.cancelled()])
+
+    def choices(self, rows):
+        self._order_shops(rows)
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            return self.with_reviews(list(zip(rows, executor.map(self.read, rows))))
+
+    def background(self, read, *args):
+        return self._run.background.submit(read, *args)
+
+    def seat_times(self, row, info, clock):
+        args = self._run.args
+        return self._run.seat_pool.submit(
+            self._run.others.seat_times, row, info, args.locale, args.date, args.people, clock)
 
     def start(self, row):
         if row["url"] not in self._started:
