@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -112,6 +112,30 @@ class WholeRunTest(TestCase):
             cli.main()
         muse.join(20)
         return self.first, self.later
+
+    def test_slow_sixth_does_not_let_seventh_jump_the_queue(self):
+        release = Event()
+        original, wait = base.OverlapTest.detail, await_file
+        reads = []
+
+        def delayed(args):
+            reads.append(args.url)
+            if args.url.endswith("00000006/"):
+                release.wait(5)
+            return original(args)
+
+        def decision(*args, **kwargs):
+            result = wait(*args, **kwargs)
+            release.set()
+            return result
+
+        with TemporaryDirectory() as tmp, patch.object(base.OverlapTest, "detail", delayed), \
+                patch(__name__ + ".await_file", decision):
+            first, later = self.run_command(Path(tmp))
+        self.assertEqual([r["name"] for r in first["restaurants"] + later["restaurants"]],
+                         [f"Shop {i}" for i in range(1, 11)])
+        self.assertEqual(len(set(reads)), 10)
+        self.assertLessEqual(len(reads), 12)  # two backups can be read in both batches
 
     def test_both_batches_can_be_compared_and_a_new_search_skips_them(self):
         with TemporaryDirectory() as tmp:

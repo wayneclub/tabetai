@@ -38,12 +38,14 @@ class Exchange:
     def receive(self, name, limit=4096):
         path = self.root / (name + ".json")
         deadline = time.monotonic() + self.timeout
+        delay = 0.002
         while not path.exists():
             if time.monotonic() >= deadline:
                 raise ValueError("Timed out waiting for " + name)
             if not self.root.exists() or (self.root / "cancel").exists():
                 raise ValueError("Host cancelled " + name)
-            time.sleep(0.02)
+            time.sleep(delay)
+            delay = min(delay * 2, 0.02)
         with path.open(encoding="utf-8") as stream:
             data = stream.read(limit + 1)
         if len(data) > limit:
@@ -118,6 +120,7 @@ def died(directory):
 def await_file(directory, *names, process=None, timeout=60):
     """Return the first published document of `names`, or raise what the run reported."""
     deadline = time.monotonic() + timeout
+    delay = 0.002
     while time.monotonic() < deadline:
         ended = process.poll() is not None if process is not None else died(directory)
         for candidate in (*names, "error"):
@@ -130,7 +133,8 @@ def await_file(directory, *names, process=None, timeout=60):
         if ended:
             raise RunFailed({"error": "The recommendation run ended without a result", "next_step":
                              "Tell the user now that the search stopped, then repeat the first command once."})
-        time.sleep(0.01)
+        time.sleep(delay)
+        delay = min(delay * 2, 0.01)
     raise ValueError("Timed out waiting for the recommendation run")
 
 

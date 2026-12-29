@@ -656,6 +656,10 @@ def enrich(run: Run, candidates: Candidates):
         if args.date:
             # The host takes them in order, so places with a seat come first within each group.
             unread.sort(key=lambda row: (group(row), candidates.slot_rank(row)))
+        # Keep late backups in pool order without delaying the first decision or losing evidence.
+        backup_order = {}
+        if ranks_ten and not args.date and not needs(args) and any(r["url"] not in read_urls for r in pool):
+            backup_order = {r["url"]: i for i, r in enumerate(pool[args.limit:])}
         enriched, combined_reply = combined_choice(
             enriched,
             args.limit,
@@ -665,7 +669,7 @@ def enrich(run: Run, candidates: Candidates):
             _lang(args),
             mentions=mentions,
             google=run.google,
-            **({"listed": unread, "load": load_choices} if ranks_ten else {}),
+            **({"listed": unread, "load": load_choices, "backup_order": backup_order} if ranks_ten else {}),
         )
         kept = {item[0]["url"] for item in enriched}
         kept.update(row["url"] for row in getattr(combined_reply, "later", ()) or ())

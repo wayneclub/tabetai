@@ -315,7 +315,8 @@ def known_text(texts, request, items, first_rank=1):
                              for key, (_, source) in request["translations"].items()}}
 
 
-def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(), load=None, mentions=None, google=None):
+def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(), load=None, mentions=None, google=None,
+                    backup_order=None):
     """Map one decision and text response to the renderer's rank-based input.
 
     With `load`, the host also ranks the unread `listed` rows and names up to
@@ -363,10 +364,11 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 }
             sources = dict.fromkeys((s or "").strip() for s, _ in visible_items([item]))
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
-        if mentions:
+        if mentions or backup_order:
             places = {}
             for row in rows + list(listed):  # the batch holds each place once
                 places.setdefault((row.get("provider"), row.get("id") or row["url"]), row)
+        if mentions:
             add_mentions(places.values(), mentions, timeout=0)  # the caller has waited for them
             for candidate, row in zip(batch["candidates"], places.values()):
                 candidate.update({key: row[key] for key in ("read", "said") if key in row})
@@ -379,6 +381,14 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         hint = TASK_NEEDS if wanted else AT_ONCE if load and not dish and not wish and fits >= batch["count"] else ""
         if hint is AT_ONCE:
             batch = {**batch, "candidates": in_reach(batch["candidates"], batch["count"], intent.requested, len(eligible))}
+        if backup_order:
+            # Reorder the display only. The IDs still index the original reviews and translations.
+            candidates = batch["candidates"]
+            slots = {i: backup_order[row["url"]] for i, row in enumerate(places.values())
+                     if limit <= i < len(candidates) and row["url"] in backup_order}
+            ordered = [candidates[i] for i in sorted(slots, key=slots.get)]
+            for i, candidate in zip(slots, ordered):
+                candidates[i] = candidate
         if dish:
             context["dish"] = dish[0]
             hint = TASK_DISH + hint
