@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.application.onboarding import COPY, onboarding
 
-INTENTS = ["preference", "seasonal", "seats_only", "waitlist", "favorites"]
+INTENTS = ["preference", "seasonal", "bookable_waitlist", "favorites", "faq"]
 NOTE_MARKERS = {  # currently supporting Japan, Korea, Taiwan and the US
     "zh-TW": ("日本", "韓國", "台灣", "美國"),
     "zh-CN": ("日本", "韩国", "台湾", "美国"),
@@ -59,7 +59,7 @@ class OnboardingTest(unittest.TestCase):
             self.assertEqual([i for i, _ in copy["options"]], INTENTS, lang)
             self.assertTrue(all(label.strip() for _, label in copy["options"]), lang)
             labels = dict(copy["options"])
-            self.assertIn("19:00", labels["waitlist"], lang)  # concrete detail, not general
+            self.assertIn("Q&A", labels["faq"], lang)  # permission-card help, last
             self.assertIn("Tabi", copy["greeting"], lang)
             # Platforms differ by country (Tabelog and friends are Japan),
             # so the greeting names none and never fixes a count.
@@ -80,8 +80,9 @@ class OnboardingTest(unittest.TestCase):
                          "先跟我說你不吃什麼", "只推訂得到的"):
             self.assertNotIn(repeated, greeting)
         labels = dict(COPY["zh-TW"]["options"])
-        self.assertIn("不要候補", labels["seats_only"])   # book now, no waiting
-        self.assertIn("背景盯著", labels["waitlist"])      # full shop, watch it
+        self.assertIn("只推現在訂得到的", labels["bookable_waitlist"])  # bookable first
+        self.assertIn("候補盯位", labels["bookable_waitlist"])          # full shop, watch it
+        self.assertIn("允許卡", labels["faq"])                          # first-search help
         self.assertIn("自動避開", labels["preference"])    # remembered limits
         self.assertIn("收藏", labels["favorites"])          # saved shop, nearby
 

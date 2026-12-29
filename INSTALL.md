@@ -158,6 +158,16 @@ follow its tapped-label rules (ask once whether to try the example as
 written or swap in their own details; never save the example's details as
 preferences, never treat them as a real booking).
 
+When `show: true`, right after the guide add one advance heads-up in the
+user's language, so the first search does not surprise them. Say it once,
+in your own words or like this:
+
+- zh-TW: 「小提醒：第一次找店時，Muse 可能會跳出幾個網站的允許確認，選『這個網站一律允許』就好，之後同一個網站不再問。這是正常的，不是壞掉喔。」
+- zh-CN: 「小提醒：第一次找店时，Muse 可能会跳出几个网站的允许确认，选『这个网站一律允许』就好，之后同一个网站不再问。这是正常的，不是坏掉哦。」
+- en: "One heads-up: on your first search, Muse may show a few website permission cards. Choose 'always allow this website' and that site won't ask again. That's normal, nothing is broken."
+- ja: 「ひとつだけ先に。初めてお店を探すとき、Muse がいくつかのサイトの許可確認を出すことがあります。「このサイトは常に許可」を選べば、同じサイトではもう聞かれません。故障じゃないので安心してください。」
+- ko: 「미리 알려드릴게요. 처음 가게를 찾을 때 Muse가 몇 개 웹사이트의 허용 확인을 띄울 수 있어요. '이 웹사이트는 항상 허용'을 고르면 같은 사이트는 다시 묻지 않아요. 고장 난 게 아니니 걱정 마세요."
+
 After the guide, start a **new conversation** (so the skill loads) and say
 e.g. "Recommend good sushi in Ginza" in your language — no date, party
 size, or budget required; if people/time are assumed, the summary says so.
@@ -178,7 +188,9 @@ simply be missing. Grants can be reviewed or revoked later under
 Settings > Permissions > Websites.
 
 If you are installing Tabetai for someone, tell them this before their
-first search, in their language, so the cards are not a surprise.
+first search, in their language, so the cards are not a surprise. The
+user-facing Q&A (same explanation, five languages) is at
+https://tabetai.wayneclub.com/#faq.
 
 Hosts a search may connect to:
 

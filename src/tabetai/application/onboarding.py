@@ -33,9 +33,9 @@ COPY = {
         "options": [
             ("preference", "我不吃辣和生食、喜歡安靜禁菸的店，先記住，之後推薦自動避開"),
             ("seasonal", "冬天在金澤，什麼季節料理最好吃？順便幫我找店"),
-            ("seats_only", "明天晚上新宿兩個人，只推薦現在就能訂的，不要候補"),
-            ("waitlist", "銀座那家八席板前壽司週六 19:00 兩個人滿了，你在背景盯著，有位子直接幫我訂"),
+            ("bookable_waitlist", "明天晚上新宿兩個人，只推現在訂得到的，滿了就幫我候補盯位"),
             ("favorites", "這家銀座燒肉先幫我收藏起來，下次去銀座提醒我附近有這家"),
+            ("faq", "第一次用會跳允許卡？先看常見問題 Q&A"),
         ],
     },
     "zh-CN": {
@@ -44,9 +44,9 @@ COPY = {
         "options": [
             ("preference", "我不吃辣和生食、喜欢安静禁烟的店，先记住，之后推荐自动避开"),
             ("seasonal", "冬天在金泽，什么季节料理最好吃？顺便帮我找店"),
-            ("seats_only", "明天晚上新宿两个人，只推荐现在就能订的，不要候补"),
-            ("waitlist", "银座那家八席板前寿司周六 19:00 两个人满了，你在后台盯着，有位子直接帮我订"),
+            ("bookable_waitlist", "明天晚上新宿两个人，只推现在订得到的，满了就帮我候补盯位"),
             ("favorites", "这家银座烧肉先帮我收藏起来，下次去银座提醒我附近有这家"),
+            ("faq", "第一次用会跳允许卡？先看常见问题 Q&A"),
         ],
     },
     "en": {
@@ -55,9 +55,9 @@ COPY = {
         "options": [
             ("preference", "I don't eat spicy food or raw fish and I like quiet, non-smoking places — remember that and steer clear in recommendations"),
             ("seasonal", "Winter in Kanazawa: what's the best seasonal food? Find me a place too"),
-            ("seats_only", "Tomorrow night in Shinjuku, two people — only places I can book right now, no waitlist"),
-            ("waitlist", "The eight-seat counter sushi place in Ginza is full Saturday 19:00 for two — keep watch in the background and book it the moment a seat opens"),
+            ("bookable_waitlist", "Tomorrow night in Shinjuku, two people — only places I can book now, and if the one I want is full, watch for a seat"),
             ("favorites", "Save this Ginza yakiniku place to my favorites and remind me when I'm near Ginza next time"),
+            ("faq", "First search asks to allow websites? See the Q&A first"),
         ],
     },
     "ja": {
@@ -66,9 +66,9 @@ COPY = {
         "options": [
             ("preference", "辛いものと生ものが苦手で、静かで禁煙の店が好き。覚えておいて、おすすめでは避けて"),
             ("seasonal", "冬の金沢、季節料理で一番おいしいのは？お店も探して"),
-            ("seats_only", "明日の夜、新宿で2人。今すぐ予約できる店だけ、キャンセル待ちはなしで"),
-            ("waitlist", "銀座の8席カウンター寿司、土曜19:00に2人が満席。裏で見張って、空席が出たらそのまま予約して"),
+            ("bookable_waitlist", "明日の夜、新宿で2人。今すぐ予約できる店だけ。行きたい店が満席なら、空席を裏で見張って"),
             ("favorites", "この銀座の焼肉店をお気に入りに保存して、次に銀座へ行くとき近くにあるって教えて"),
+            ("faq", "初めての検索で許可カードが出る？まずQ&Aを見て"),
         ],
     },
     "ko": {
@@ -77,9 +77,9 @@ COPY = {
         "options": [
             ("preference", "매운 거랑 날것은 못 먹고 조용하고 금연인 곳을 좋아해요. 기억해두고 추천할 때 피해줘요"),
             ("seasonal", "겨울 가나자와, 계절 요리 중 뭐가 제일 맛있어요? 가게도 찾아줘요"),
-            ("seats_only", "내일 밤 신주쿠 두 명, 지금 바로 예약 가능한 곳만요. 대기는 안 할래요"),
-            ("waitlist", "긴자의 8석 카운터 스시집 토요일 19:00 두 명 자리가 꽉 찼어요. 뒤에서 지켜보다가 자리 나면 바로 예약해줘요"),
+            ("bookable_waitlist", "내일 밤 신주쿠 두 명, 지금 예약 가능한 곳만요. 가고 싶은 곳이 꽉 차면 자리 나는지 지켜봐줘요"),
             ("favorites", "이 긴자 야키니쿠 가게 즐겨찾기에 저장하고, 다음에 긴자 가면 근처에 있다고 알려줘요"),
+            ("faq", "처음 검색할 때 허용 카드가 떠요? 먼저 Q&A를 봐요"),
         ],
     },
 }
