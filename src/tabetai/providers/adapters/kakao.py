@@ -15,6 +15,7 @@ from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.clients import kakao as client
+from tabetai.providers.clients.listing import passes_rating, point
 
 _EMBED_HOSTS = (
     "t1.kakaocdn.net",
@@ -42,13 +43,8 @@ def _embeddable(url: str | None) -> bool:
 
 
 def _geo(summary: dict[str, Any]) -> dict[str, float] | None:
-    point = summary.get("point") if isinstance(summary.get("point"), dict) else {}
-    try:
-        lat = float(point.get("lat"))
-        lng = float(point.get("lon"))
-    except (TypeError, ValueError):
-        return None
-    return {"lat": lat, "lng": lng}
+    where = summary.get("point") if isinstance(summary.get("point"), dict) else {}
+    return point(where.get("lat"), where.get("lon"))
 
 
 def _phone(summary: dict[str, Any]) -> str | None:
@@ -286,13 +282,6 @@ def _detail_row(panel: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
-
-
 class KakaoCatalog:
     """Read-only ``VenueCatalog`` implementation for Kakao Map."""
 
@@ -327,7 +316,7 @@ class KakaoCatalog:
                 continue
             if unrated:
                 row["unrated"] = True
-            elif not _passes_rating(row, query.min_rating):
+            elif not passes_rating(row, query.min_rating):
                 continue
             if listed_genre:
                 row["genre_listed"] = True

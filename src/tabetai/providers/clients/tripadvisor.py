@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 
 from tabetai.providers.transport import paced
 from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import send
 
 WEB_BASE = "https://www.tripadvisor.com"
 GQL_PATH = "/data/graphql/ids"
@@ -298,14 +299,7 @@ def gql_many(
         "X-Requested-By": token,
     }
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Tripadvisor GraphQL HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Tripadvisor GraphQL response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Tripadvisor GraphQL", _MAX_BODY)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, list) or len(parsed) != len(operations):
         raise TripadvisorQueryError("Tripadvisor GraphQL returned no result")

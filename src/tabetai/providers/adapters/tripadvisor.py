@@ -15,6 +15,7 @@ from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import tripadvisor as client
+from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://www.tripadvisor.com"
 
@@ -245,13 +246,6 @@ def _display_name(localized: str | None, english: str | None) -> str | None:
     if text.startswith("日本") and text[2:].isascii():
         text = text[2:].strip()
     return text or base or None
-
-
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
 
 
 def _same_id(left: Any, right: Any) -> bool:
@@ -746,7 +740,7 @@ class TripadvisorCatalog(ReviewList):
                     rows.extend(_normalize_list_row(row) for row in batch if isinstance(row, dict))
                     if len(batch) < 30:
                         break
-        kept = [row for row in rows if row.get("name") and row.get("url") and _passes_rating(row, query.min_rating)]
+        kept = [row for row in rows if row.get("name") and row.get("url") and passes_rating(row, query.min_rating)]
         sorting = sort_key in ("rating", "highest_rated", "score", "reviews", "review_count", "popular")
         if (words and query.meal) or query.card_accepted:
             window = max(limit * 3, limit)

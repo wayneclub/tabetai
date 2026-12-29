@@ -12,15 +12,13 @@ from __future__ import annotations
 import html
 import json
 import re
-import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request
 
+from tabetai.providers.clients import listing
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://place.map.kakao.com"
 SEARCH_URL = "https://search.daum.net/search"
@@ -54,7 +52,6 @@ _ADDR_RE = re.compile(r'class="txt_addr"[^>]*>\s*([^<]+?)\s*</', re.S)
 _PHOTO_RE = re.compile(r'data-original-src="([^"]+)"')
 _FNAME_RE = re.compile(r"[?&]fname=([^&]+)")
 _TAG_RE = re.compile(r"<[^>]+>")
-_COUNT_RE = re.compile(r"[^\d]")
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -98,27 +95,8 @@ def restaurant_url(restaurant: str | None) -> str | None:
     return f"{WEB_BASE}/{ident}"
 
 
-def parse_count(value: Any) -> int | None:
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if not isinstance(value, str) or not value.strip():
-        return None
-    digits = _COUNT_RE.sub("", value)
-    return int(digits) if digits else None
-
-
-def parse_rating(value: Any) -> float | None:
-    if isinstance(value, (int, float)) and value > 0:
-        return float(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            rating = float(value.replace(",", ""))
-        except ValueError:
-            return None
-        return rating if rating > 0 else None
-    return None
+parse_count = listing.count
+parse_rating = listing.rating
 
 
 def card_photo(url: str) -> str:
@@ -189,22 +167,12 @@ def parse_list(page: str) -> list[dict[str, Any]]:
     return rows
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "kakao") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("kakao", _MAX_BODY)
 
 
 def _read(url: str, *, headers: dict[str, str], timeout: float, opener: Callable | None) -> bytes:
     request = Request(url, headers=headers, method="GET")
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Kakao Map HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Kakao Map response exceeded {_MAX_BODY} bytes")
-    return raw
+    return send(request, timeout, opener or _default_open, "Kakao Map", _MAX_BODY)
 
 
 def search_page(query: str, *, timeout: float = 20.0, opener: Callable | None = None) -> str:

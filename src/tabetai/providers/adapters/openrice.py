@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import openrice as client
+from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://www.openrice.com"
 _PRICE_BANDS = {
@@ -221,13 +222,6 @@ def _normalize_row(row: dict[str, Any], area: str | None = None, locale: str = "
     }
 
 
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
-
-
 def _photo_urls(detail: dict[str, Any], source: dict[str, Any], reviews: list[dict[str, Any]]) -> list[str]:
     photos: list[str] = []
 
@@ -304,7 +298,7 @@ class OpenRiceCatalog(ReviewList):
                     key = row.get("id") or row.get("url")
                     if not row.get("name") or not row.get("url") or key in seen:
                         continue
-                    if not _passes_rating(row, query.min_rating):
+                    if not passes_rating(row, query.min_rating):
                         continue
                     if listed_genre:
                         row["genre_listed"] = True

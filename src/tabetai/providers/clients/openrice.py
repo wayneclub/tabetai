@@ -11,11 +11,10 @@ import json
 import re
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.clients import listing
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://www.openrice.com"
 _USER_AGENT = (
@@ -121,24 +120,7 @@ def is_openrice_host(host: str | None) -> bool:
 
 def restaurant_id(value: str | None) -> str | None:
     """Return the OpenRice poi id from a URL, path, or bare id."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if not text:
-        return None
-    if _ID_RE.fullmatch(text):
-        return text
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    if parts.scheme in ("https", "http"):
-        if parts.username or parts.password or not is_openrice_host(parts.hostname):
-            return None
-        match = _PATH_ID_RE.search(parts.path)
-        return match.group(1) if match else None
-    match = _PATH_ID_RE.search(text if text.startswith("/") else f"/{text}")
-    return match.group(1) if match else None
+    return listing.place_id(value, bare=_ID_RE.fullmatch, path=_PATH_ID_RE.search, owns=is_openrice_host)
 
 
 def restaurant_url(restaurant: str | None, name: str | None = None, locale: str = "tw") -> str | None:
@@ -154,40 +136,15 @@ def photo_url(value: Any) -> str | None:
     if isinstance(value, dict):
         urls = value.get("urls") if isinstance(value.get("urls"), dict) else {}
         value = urls.get("standard") or urls.get("full") or value.get("url")
-    if not isinstance(value, str) or not value:
-        return None
-    if value.startswith("//"):
-        value = "https:" + value
-    if value.startswith("http://"):
-        value = "https://" + value[len("http://"):]
-    if not value.startswith("https://"):
-        return None
-    host = urlsplit(value).hostname or ""
-    return value if host in _PHOTO_HOSTS or host.endswith(".orstatic.com") else None
+    return listing.photo(value, lambda host: host in _PHOTO_HOSTS or host.endswith(".orstatic.com"))
 
 
 def cuisine_query(name: str | None) -> str:
-    text = (name or "").strip()
-    if not text:
-        return text
-    return _CUISINE_ALIASES.get(text.casefold(), _CUISINE_ALIASES.get(text, text))
+    return listing.alias(name, _CUISINE_ALIASES)
 
 
 def search_queries(text: str | None) -> list[str]:
-    raw = (text or "").strip()
-    if not raw:
-        return []
-    queries = [raw]
-    translated = cuisine_query(raw)
-    if translated and translated.casefold() != raw.casefold():
-        queries.append(translated)
-    return queries
-
-
-def _contains(text: str, token: str) -> bool:
-    if token.isascii():
-        return bool(re.search(rf"(?<![a-z0-9]){re.escape(token.casefold())}(?![a-z0-9])", text.casefold()))
-    return token in text
+    return listing.with_alias(text, _CUISINE_ALIASES)
 
 
 def place_query(area: str | None) -> str | None:
@@ -196,7 +153,7 @@ def place_query(area: str | None) -> str | None:
     if not text:
         return None
     matched = [(len(token), token.casefold() in _CITY_PLACES or token in _CITY_PLACES, name)
-               for token, name in _PLACE_ALIASES.items() if _contains(text, token)]
+               for token, name in _PLACE_ALIASES.items() if listing.contains(text, token)]
     if not matched:
         return text
     districts = [item for item in matched if not item[1]]
@@ -234,9 +191,7 @@ def review_rating(value: Any) -> float | None:
     return score / 10.0 if score > 5 else score
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "openrice") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("openrice", _MAX_BODY)
 
 
 def api_get(
@@ -260,14 +215,7 @@ def api_get(
         },
         method="GET",
     )
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"OpenRice HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"OpenRice response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "OpenRice", _MAX_BODY)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict):
         raise ValueError(f"OpenRice API rejected {path}")

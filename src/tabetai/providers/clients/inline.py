@@ -13,11 +13,10 @@ import urllib.request
 from datetime import datetime, timezone
 from html import unescape
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import reader, send
+
 
 WEB_BASE = "https://inline.app"
 API_BASE = "https://inline.app/api"
@@ -86,9 +85,7 @@ def canonical_url(company_id: str, branch_id: str, *, language: str | None = Non
     return url
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "inline") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("inline", _MAX_BODY)
 
 
 def _fetch(
@@ -113,14 +110,7 @@ def _fetch(
     if content_type:
         headers["Content-Type"] = content_type
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
-    fetch = opener or _default_open
-    try:
-        raw = fetch(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"inline.app HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"inline.app response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "inline.app", _MAX_BODY)
     return raw
 
 

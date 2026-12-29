@@ -13,6 +13,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.clients import yelp
 from tabetai.providers.adapters import yelp as yelp_adapter
+from tabetai.providers.transport.errors import status_error
 
 SAMPLE_ENC_ID = "AbCdEfGhIjKlMnOpQrStUv"
 SAMPLE_ENC_ID_2 = "ZyXwVuTsRqPoNmLkJiHgFe"
@@ -685,7 +686,7 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
     def test_menus_fall_back_to_popular_dishes_when_the_menu_page_is_missing(self):
         def opener(req, timeout):
             if "/menu/" in req.full_url:
-                raise yelp.status_error(req.full_url, 403, "Yelp HTML HTTP 403")
+                raise status_error(req.full_url, 403, "Yelp HTML HTTP 403")
             return json.dumps(POPULAR_MENU, ensure_ascii=False).encode("utf-8")
 
         with tempfile.TemporaryDirectory() as tmp:

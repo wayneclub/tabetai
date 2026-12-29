@@ -18,6 +18,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import ifoodie as client
+from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://ifoodie.tw"
 
@@ -30,11 +31,7 @@ def restaurant_id(value: str | None) -> str | None:
 def booking_link(value: str | None, locale: str = "tw") -> str | None:
     """Return the canonical HTTPS iFoodie restaurant URL."""
     ident = client.restaurant_id(value)
-    if ident:
-        return client.restaurant_url(ident)
-    if isinstance(value, str) and value.startswith("https://") and client.restaurant_id(value):
-        return value.split("?", 1)[0]
-    return None
+    return client.restaurant_url(ident) if ident else None
 
 
 def _rating(row: dict[str, Any]) -> float | None:
@@ -169,13 +166,6 @@ def _menu_photo_urls(rows: list[dict[str, Any]]) -> list[str]:
     return photos
 
 
-def _passes_rating(row: dict[str, Any], minimum: float | None) -> bool:
-    if minimum is None:
-        return True
-    rating = row.get("rating")
-    return isinstance(rating, (int, float)) and rating >= minimum
-
-
 def _photo_urls(detail: dict[str, Any], gallery: list[dict[str, Any]], reviews: list[dict[str, Any]]) -> list[str]:
     photos: list[str] = []
 
@@ -266,7 +256,7 @@ class IFoodieCatalog(ReviewList):
                         amount = item.get("avg_price")
                         if isinstance(amount, (int, float)) and amount > query.budget_max:
                             continue
-                    if not _passes_rating(row, query.min_rating):
+                    if not passes_rating(row, query.min_rating):
                         continue
                     seen.add(key)
                     rows.append(row)

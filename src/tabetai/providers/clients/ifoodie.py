@@ -12,11 +12,10 @@ import json
 import re
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.clients import listing
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://ifoodie.tw"
 API_BASE = "https://ifoodie.tw/api"
@@ -131,22 +130,12 @@ def restaurant_url(restaurant: str | None, name: str | None = None) -> str | Non
 
 
 def cuisine_query(name: str | None) -> str:
-    text = (name or "").strip()
-    if not text:
-        return text
-    return _CUISINE_ALIASES.get(text.casefold(), _CUISINE_ALIASES.get(text, text))
+    return listing.alias(name, _CUISINE_ALIASES)
 
 
 def search_queries(text: str | None) -> list[str]:
     """Return the typed words, plus a Chinese cuisine label when they name one."""
-    raw = (text or "").strip()
-    if not raw:
-        return []
-    queries = [raw]
-    translated = cuisine_query(raw)
-    if translated and translated.casefold() != raw.casefold():
-        queries.append(translated)
-    return queries
+    return listing.with_alias(text, _CUISINE_ALIASES)
 
 
 def resolve_place(area: str | None) -> tuple[str | None, str | None]:
@@ -193,9 +182,7 @@ def price_level(budget_max: int | None) -> str | None:
     return "4"
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "ifoodie") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("ifoodie", _MAX_BODY)
 
 
 def api_get(
@@ -219,14 +206,7 @@ def api_get(
         },
         method="GET",
     )
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"iFoodie HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"iFoodie response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "iFoodie", _MAX_BODY)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict) or not parsed.get("success"):
         raise ValueError(f"iFoodie API rejected {path}")

@@ -17,11 +17,10 @@ import re
 import threading
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 
 from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import send
 
 WEB_BASE = "https://resy.com"
 API_BASE = "https://api.resy.com"
@@ -217,14 +216,7 @@ def _request_json(
         headers["Content-Type"] = "application/json"
         data = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    fetch = opener or _default_open
-    try:
-        raw = fetch(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Resy HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Resy response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Resy", _MAX_BODY)
     return json.loads(raw.decode("utf-8"))
 
 

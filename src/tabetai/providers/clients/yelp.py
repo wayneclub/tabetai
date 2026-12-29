@@ -36,11 +36,10 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
-from urllib.error import HTTPError
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import send
 
 GQL_URL = "https://www.yelp.com/gql/batch"
 ORIGIN = "https://www.yelp.com"
@@ -411,14 +410,7 @@ def fetch_html(
 ) -> str:
     """GET a public Yelp HTML page and return decoded text."""
     request = urllib.request.Request(url, headers=_html_headers(locale=locale, referer=url), method="GET")
-    fetch = opener or _default_open
-    try:
-        raw = fetch(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Yelp HTML HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Yelp HTML response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Yelp HTML", _MAX_BODY)
     return raw.decode("utf-8", "replace")
 
 
@@ -446,14 +438,7 @@ def gql_batch(
         headers=_gql_headers(op_names, referer=referer, origin=base, accept_language=accept_lang),
         method="POST",
     )
-    fetch = opener or _default_open
-    try:
-        raw = fetch(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(gql_url, error.code, f"Yelp GraphQL HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Yelp GraphQL response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Yelp GraphQL", _MAX_BODY)
     results = json.loads(raw.decode("utf-8"))
     if not isinstance(results, list) or len(results) != len(operations):
         raise ValueError("Unexpected Yelp GraphQL batch response shape")

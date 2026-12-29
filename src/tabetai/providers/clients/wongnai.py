@@ -12,11 +12,10 @@ import json
 import re
 import urllib.request
 from typing import Any, Callable
-from urllib.error import HTTPError
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode
 
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.errors import status_error
+from tabetai.providers.clients import listing
+from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://www.wongnai.com"
 _USER_AGENT = (
@@ -121,24 +120,7 @@ def is_wongnai_host(host: str | None) -> bool:
 
 def restaurant_id(value: str | None) -> str | None:
     """Return the Wongnai public id or slug from a URL, path, or bare id."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if not text:
-        return None
-    if _PUBLIC_ID_RE.fullmatch(text):
-        return text
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    if parts.scheme in ("https", "http"):
-        if parts.username or parts.password or not is_wongnai_host(parts.hostname):
-            return None
-        match = _PATH_RE.match(parts.path)
-        return match.group(1) if match else None
-    match = _PATH_RE.match(text if text.startswith("/") else f"/{text}")
-    return match.group(1) if match else None
+    return listing.place_id(value, bare=_PUBLIC_ID_RE.fullmatch, path=_PATH_RE.match, owns=is_wongnai_host)
 
 
 def restaurant_url(restaurant: str | None) -> str | None:
@@ -152,40 +134,15 @@ def restaurant_url(restaurant: str | None) -> str | None:
 def photo_url(value: Any) -> str | None:
     if isinstance(value, dict):
         value = value.get("contentUrl") or value.get("url") or value.get("photoUrl")
-    if not isinstance(value, str) or not value:
-        return None
-    if value.startswith("//"):
-        value = "https:" + value
-    if value.startswith("http://"):
-        value = "https://" + value[len("http://"):]
-    if not value.startswith("https://"):
-        return None
-    host = urlsplit(value).hostname or ""
-    return value if host in _PHOTO_HOSTS or host.endswith(".wongnai.com") else None
+    return listing.photo(value, lambda host: host in _PHOTO_HOSTS or host.endswith(".wongnai.com"))
 
 
 def cuisine_query(name: str | None) -> str:
-    text = (name or "").strip()
-    if not text:
-        return text
-    return _CUISINE_ALIASES.get(text.casefold(), _CUISINE_ALIASES.get(text, text))
+    return listing.alias(name, _CUISINE_ALIASES)
 
 
 def search_queries(text: str | None) -> list[str]:
-    raw = (text or "").strip()
-    if not raw:
-        return []
-    queries = [raw]
-    translated = cuisine_query(raw)
-    if translated and translated.casefold() != raw.casefold():
-        queries.append(translated)
-    return queries
-
-
-def _contains(text: str, token: str) -> bool:
-    if token.isascii():
-        return bool(re.search(rf"(?<![a-z0-9]){re.escape(token.casefold())}(?![a-z0-9])", text.casefold()))
-    return token in text
+    return listing.with_alias(text, _CUISINE_ALIASES)
 
 
 def resolve_region(area: str | None) -> int | None:
@@ -193,7 +150,7 @@ def resolve_region(area: str | None) -> int | None:
     text = (area or "").strip()
     if not text:
         return None
-    matched = [(len(token), region) for token, region in _REGIONS if _contains(text, token)]
+    matched = [(len(token), region) for token, region in _REGIONS if listing.contains(text, token)]
     return max(matched)[1] if matched else None
 
 
@@ -249,9 +206,7 @@ def extract_wn(html: str) -> dict[str, Any]:
     raise ValueError("Wongnai payload is truncated")
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "wongnai") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("wongnai", _MAX_BODY)
 
 
 def fetch_html(
@@ -276,14 +231,7 @@ def fetch_html(
         },
         method="GET",
     )
-    open_request = opener or _default_open
-    try:
-        raw = open_request(request, timeout)
-    except HTTPError as error:
-        retry_after = error.headers.get("Retry-After") if error.headers else None
-        raise status_error(url, error.code, f"Wongnai HTTP {error.code}", retry_after) from error
-    if len(raw) > _MAX_BODY:
-        raise ValueError(f"Wongnai response exceeded {_MAX_BODY} bytes")
+    raw = send(request, timeout, opener or _default_open, "Wongnai", _MAX_BODY)
     return raw.decode("utf-8", "replace")
 
 
