@@ -90,7 +90,7 @@ def _run_file(name: str) -> tuple[str, int, int, float, str]:
         with TemporaryDirectory(prefix="tabetai-tests-", ignore_cleanup_errors=True) as cache:
             done = subprocess.run(
                 [sys.executable, str(Path(__file__).resolve()), "--child", name],
-                cwd=ROOT, env={**os.environ, "PYTHONPATH": path, "TABETAI_CACHE_DIR": cache},
+                cwd=ROOT, env={**os.environ, "PYTHONPATH": path, "TABETAI_CACHE_DIR": cache, "TABETAI_PAUSE_DIR": ""},
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=FILE_TIMEOUT,
             )
         code, output = done.returncode, done.stdout

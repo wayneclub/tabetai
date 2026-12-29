@@ -12,8 +12,9 @@ import time
 
 from tabetai.providers.profiles import LABELS
 
-FIRST, LATER, LONGEST = 60, 300, 3600
-WINDOW = 1800  # A limit this soon after the last one counts as repeated.
+WAITS = (60, 300, 900, 1800, 3600)  # each repeated limit waits longer: asking too early only gets refused again
+FIRST, LONGEST = WAITS[0], WAITS[-1]
+WINDOW = 1800  # A limit this soon after the last pause ended counts as repeated.
 REFUSED = 1800  # Automatic searches leave a provider alone this long after a 401 or 403.
 
 
@@ -30,9 +31,14 @@ def cache_dir():
     return os.path.join(home, ".cache", "tabetai", "http")
 
 
+def pause_dir():
+    """Pauses and request spacing. A test with an empty cache sets TABETAI_PAUSE_DIR to keep heeding real limits."""
+    return os.environ.get("TABETAI_PAUSE_DIR") or cache_dir()
+
+
 class Cooldown:
     def __init__(self, provider="tabelog", *, directory=None, clock=time.time):
-        self._path = Path(directory or cache_dir()) / (
+        self._path = Path(directory or pause_dir()) / (
             "cooldown.json" if provider == "tabelog" else f"cooldown-{provider}.json")
         self._refused = self._path.with_name(f"refused-{provider}.json")
         self._clock = clock
@@ -47,16 +53,20 @@ class Cooldown:
     def start(self, retry_after=None):
         """Record one limit. The server's own wait wins when it is longer."""
         now, state = self._clock(), self._state()
-        count = state["count"] + 1 if now - state["at"] < WINDOW else 1
         try:
-            asked = int(retry_after)
+            asked = min(LONGEST, int(retry_after))
         except (TypeError, ValueError):
             asked = 0
-        wait = min(LONGEST, max(asked, FIRST if count == 1 else LATER))
+        if self.remaining():
+            # Sent before the pause began: the same limit, not a new one.
+            count, until = state["count"], max(state["until"], now + asked)
+        else:
+            count = state["count"] + 1 if now - max(state["at"], state["until"]) < WINDOW else 1
+            until = now + max(asked, WAITS[min(count, len(WAITS)) - 1])
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             temporary = self._path.with_suffix(f".{os.getpid()}.tmp")
-            temporary.write_text(json.dumps({"until": now + wait, "at": now, "count": count}), encoding="utf-8")
+            temporary.write_text(json.dumps({"until": until, "at": now, "count": count}), encoding="utf-8")
             temporary.replace(self._path)
         except OSError:
             pass  # This process still stops by itself.

@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import urllib.request
 
 from tabetai.providers.transport import keepalive
-from tabetai.providers.transport.cooldown import Cooldown, cache_dir, refusal
+from tabetai.providers.transport.cooldown import Cooldown, pause_dir, refusal
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.machine_lock import machine_lock
 
@@ -42,11 +42,11 @@ def _safe(host: str) -> str:
 
 
 def pace_path(host: str) -> Path:
-    return Path(cache_dir()) / f"pace-{_safe(host)}.json"
+    return Path(pause_dir()) / f"pace-{_safe(host)}.json"
 
 
 def lock_path(host: str) -> Path:
-    return Path(cache_dir()) / f"pace-{_safe(host)}.lock"
+    return Path(pause_dir()) / f"pace-{_safe(host)}.lock"
 
 
 def _wait_for_gap(host: str) -> None:

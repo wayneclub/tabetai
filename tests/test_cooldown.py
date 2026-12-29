@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.application.host.host_exchange import RunFailed, await_file
-from tabetai.providers.transport.cooldown import Cooldown, failure
+from tabetai.providers.transport.cooldown import Cooldown, cache_dir, failure
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.http import PublicHTTP
 
 
@@ -82,6 +84,44 @@ class CooldownTest(TestCase):
         self.now += 3600
         cooldown.start()
         self.assertEqual(cooldown.remaining(), 60)
+
+    def test_a_provider_that_keeps_limiting_is_left_alone_for_longer(self):
+        cooldown, waits = self.cooldown(), []
+        for _ in range(6):
+            cooldown.start()
+            waits.append(cooldown.remaining())
+            self.now += waits[-1] + 1
+        self.assertEqual(waits, [60, 300, 900, 1800, 3600, 3600])
+
+    def test_the_wait_itself_does_not_make_the_next_limit_look_new(self):
+        cooldown = self.cooldown()
+        cooldown.start(3600)
+        self.now += 3601
+        cooldown.start()
+        self.assertEqual(cooldown.remaining(), 300)
+
+    def test_requests_limited_together_count_once(self):
+        cooldown = self.cooldown()
+        cooldown.start()
+        self.now += 1
+        cooldown.start()
+        self.assertEqual((cooldown.repeated, cooldown.remaining()), (False, 59))
+        cooldown.start(120)
+        self.assertEqual((cooldown.repeated, cooldown.remaining()), (False, 120))
+
+    def test_a_damaged_pause_does_not_hide_a_new_limit(self):
+        (self.dir / "cooldown.json").write_text(json.dumps({"until": self.now + 10**9, "at": 0, "count": 1}))
+        cooldown = self.cooldown()
+        cooldown.start()
+        self.assertGreater(cooldown.remaining(), 0)
+
+    def test_an_empty_cache_can_still_share_the_pause(self):
+        with TemporaryDirectory() as empty, patch.dict(os.environ, {
+                "TABETAI_CACHE_DIR": empty, "TABETAI_PAUSE_DIR": str(self.dir)}):
+            Cooldown("naver").start()
+            self.assertEqual(paced.pace_path("api.place.naver.com").parent, self.dir)
+            self.assertEqual(cache_dir(), empty)
+        self.assertEqual(Cooldown("naver", directory=self.dir).remaining(), 60)
 
     def test_wrapped_errors_keep_their_status(self):
         try:

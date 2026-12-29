@@ -22,7 +22,7 @@ import urllib.request
 from contextlib import contextmanager, nullcontext
 from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
-from tabetai.providers.transport.cooldown import cache_dir
+from tabetai.providers.transport.cooldown import cache_dir, pause_dir
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile
@@ -80,12 +80,12 @@ def _disk_cache_path(key: str) -> str:
 
 def _pace_path(host: str) -> str:
     safe = re.sub(r"[^a-z0-9.-]", "_", host)
-    return os.path.join(_cache_dir(), f"pace-{safe}.json")
+    return os.path.join(pause_dir(), f"pace-{safe}.json")
 
 
 def _pace_lock_path(host: str) -> str:
     safe = re.sub(r"[^a-z0-9.-]", "_", host)
-    return os.path.join(_cache_dir(), f"pace-{safe}.lock")
+    return os.path.join(pause_dir(), f"pace-{safe}.lock")
 
 
 def _read_disk_next_start(host: str, now_wall: float) -> float:

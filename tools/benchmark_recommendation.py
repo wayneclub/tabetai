@@ -13,6 +13,9 @@ import sys
 import time
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from tabetai.providers.transport.cooldown import pause_dir
 
 
 def verify_inline_cards(rows, compare_path):
@@ -75,6 +78,7 @@ finally:
         run_root = root / f"cold-{number}"
         run_root.mkdir()
         env = dict(os.environ, TABETAI_CACHE_DIR=str(run_root / "http-cache"),
+                   TABETAI_PAUSE_DIR=pause_dir(),  # an empty cache must not hide a real request limit
                    TABETAI_HTTP_INTERVAL="0.2", TABETAI_HTTP_CONCURRENCY="6",
                    TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")
         env.pop("TABETAI_NO_CACHE", None)

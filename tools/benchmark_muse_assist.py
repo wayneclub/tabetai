@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 
-from benchmark_recommendation import REPO, verify_inline_cards
+from benchmark_recommendation import REPO, pause_dir, verify_inline_cards
 
 
 def host_flow(command, env, args, root):
@@ -71,6 +71,7 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     exchange = root / "exchange"
     env = dict(os.environ, TABETAI_CACHE_DIR=str(root / "cache"),
+               TABETAI_PAUSE_DIR=pause_dir(),  # an empty cache must not hide a real request limit
                TABETAI_TRANSLATION_CACHE=str(root / "translations.json"),
                TABETAI_HTTP_INTERVAL=str(args.interval), TABETAI_HTTP_CONCURRENCY="12",
                TABETAI_IMAGE_INTERVAL="0.025", TABETAI_IMAGE_CONCURRENCY="6")

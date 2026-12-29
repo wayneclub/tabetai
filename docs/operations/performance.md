@@ -88,8 +88,9 @@ No run met two seconds and none was throttled. The vacancy API returned HTTP
 One 429 followed about six searches within a few minutes of testing, at the usual
 pace. Its cause and the real limit are unknown. The next search, a few seconds
 later in a new process, was answered. A 429 now starts a pause on disk that every
-command respects: 60 s, then 300 s when it happens again within 30 minutes, or the
-server's longer `Retry-After`. These lengths are choices, not measured limits.
+command respects: 60 s, then 5, 15, 30 and 60 minutes while limits keep coming within
+30 minutes of the last pause, or the server's longer `Retry-After`. Requests limited
+together count once. These lengths are choices, not measured limits.
 
 ### One choice for ranks 1-10: 2026-12-22
 
@@ -611,7 +612,7 @@ the run keeps waiting. A run without a reply ends after 15 minutes.
   sampled after that wait, so every page that arrived meanwhile counts.
 - With a diet or a preference, the dish names load at the start, beside the
   lists. The first dish check took up to a second of computing before.
-- To time a first use, give each run an empty `TABETAI_CACHE_DIR`.
+- To time a first use, give each run an empty `TABETAI_CACHE_DIR`, and keep `TABETAI_PAUSE_DIR` on the account cache.
   `TABETAI_NO_CACHE=1` also stops requests for the same page from being shared,
   so runs with `--look-for` look slower than they are.
 - Unclear labels in those late menus show provider text and
@@ -909,5 +910,5 @@ Seoul, five cards, `--also all`, empty cache, no host, two alternating pairs on 
 
 The same five restaurants came back each time. With a scripted host that took 4 s to answer, the wait after the
 choice fell from 1.0 s to 0.02 s in one pair. The rest of that stage waits for Google's newest reviews.
-Repeated runs with a new cache directory forget the pause after a 429, and Naver refused one such run. Keep one
-cache directory for a series, or leave time between runs.
+Repeated runs with a new cache directory forget the pause after a 429, and Naver refused one such run. Set
+`TABETAI_PAUSE_DIR` to the account cache (`~/.cache/tabetai/http`) for such runs, as the benchmark tools do.

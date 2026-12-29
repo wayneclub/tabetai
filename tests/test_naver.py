@@ -236,6 +236,72 @@ class NaverTransportTest(unittest.TestCase):
         self.assertEqual(naver._cache_ttl(["getDetail", "getVisitorReviews"]), 900)
         self.assertEqual(naver._cache_ttl(["getVisitorReviews"]), 12 * 3600)
 
+    def _read_pages(self, idents, answer):
+        """Read these places at the same time. Returns the results by id and the ids in each request."""
+        sent, found = [], {}
+
+        class Response:
+            def __init__(self, body): self.body = body
+            def read(self, _limit): return self.body
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+
+        def opened(request, timeout=None):
+            operations = json.loads(request.data)
+            ids = [o["variables"]["id"] for o in operations if o["operationName"] == "getDetail"]
+            sent.append(ids)
+            return Response(json.dumps(answer(ids, operations)).encode("utf-8"))
+
+        def ask(ident):
+            try:
+                found[ident] = naver.place_page(ident)
+            except (OSError, ValueError) as error:
+                found[ident] = error
+
+        with patch("urllib.request.urlopen", side_effect=opened):
+            workers = [threading.Thread(target=ask, args=(ident,)) for ident in idents]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join()
+        return found, sent
+
+    @staticmethod
+    def _pages(operations):
+        return [{"data": {"business": {"base": {"id": o["variables"]["id"]}}}} if o["operationName"] == "getDetail"
+                else {"data": {"visitorReviews": {"total": 1, "items": [{"id": o["variables"]["input"]["businessId"]}]}}}
+                for o in operations]
+
+    def test_places_read_at_the_same_time_share_one_request(self):
+        idents = [f"100000000{n}" for n in range(5)]
+        with patch.object(naver, "_GATHER_S", 0.3):
+            found, sent = self._read_pages(idents, lambda ids, operations: self._pages(operations))
+        self.assertEqual([sorted(ids) for ids in sent], [idents])
+        for ident in idents:
+            business, reviews, _ = found[ident]
+            self.assertEqual((business["base"]["id"], reviews["items"][0]["id"]), (ident, ident))
+        with patch("urllib.request.urlopen", side_effect=AssertionError("each place is kept on its own")):
+            self.assertEqual(naver.place_page(idents[3])[0]["base"]["id"], idents[3])
+
+    def test_one_unreadable_place_does_not_cost_the_others(self):
+        def answer(ids, operations):
+            return {"errors": ["bad"]} if len(ids) > 1 else self._pages(operations)
+
+        idents = ["1000000001", "1000000002"]
+        with patch.object(naver, "_GATHER_S", 0.3):
+            found, _ = self._read_pages(idents, answer)
+        self.assertEqual([found[ident][0]["base"]["id"] for ident in idents], idents)
+
+    def test_a_limit_on_a_shared_request_stops_every_reader(self):
+        def answer(ids, operations):
+            raise HTTPError(naver.GQL_URL, 429, "limited", None, None)
+
+        with patch.object(naver, "_GATHER_S", 0.3):
+            found, sent = self._read_pages(["1000000001", "1000000002", "1000000003"], answer)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual({error.code for error in found.values()}, {429})
+        self.assertFalse(Cooldown("naver").repeated)
+
     def test_two_callers_keep_the_machine_gap(self):
         body = json.dumps(_load("list.json"), ensure_ascii=False).encode("utf-8")
         starts = []

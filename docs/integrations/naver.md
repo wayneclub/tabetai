@@ -71,11 +71,15 @@ GraphQL is asked one call at a time on the whole machine, 0.1 s apart. The
 pace lock, the 429 pause and the GraphQL cache live in the account cache
 (`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`), so a second command
 or a process that overrides `HOME` waits for the same turn and sees the same
-pause. A successful list is reused for 1 hour, reviews and photos for 12 hours,
+pause. When Naver keeps limiting, the pause grows from 60 s to 5, 15, 30 and
+60 minutes. On 2026-12-29 it was still limiting after a 5-minute pause, four
+times in a row. A test with an empty cache sets `TABETAI_PAUSE_DIR` to keep
+heeding the pause. A successful list is reused for 1 hour, reviews and photos for 12 hours,
 and a place page for 15 minutes because it says whether the place is open now.
 `TABETAI_NO_CACHE=1` skips that reuse and still keeps the gap. Detail reads
 the place page and visitor reviews in one POST, and a gallery read adds the
-photo operation to that same POST. A search that needs several pages asks
+photo operation to that same POST. Places read at the same moment share one
+POST, so a shortlist of five costs one request instead of five. A search that needs several pages asks
 for those `getRestaurants` pages in one POST. GraphQL POSTs are marked
 read-only, so this process reuses the HTTPS connection to
 `api.place.naver.com` instead of opening a new one for every call.

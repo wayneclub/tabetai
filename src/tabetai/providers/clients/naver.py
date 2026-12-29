@@ -54,6 +54,11 @@ _LIST_TTL_S = 3600.0
 _REVIEWS_TTL_S = 12 * 3600.0
 _DETAIL_TTL_S = 900.0  # it says whether the place is open now
 
+_GATHER_S = 0.03  # the shortlist's page reads start within 0.03 s of each other
+_GATHER_MOST = 15  # operations in one POST; five places with reviews and gallery
+_GATHER_LOCK = threading.Lock()
+_GATHERING: dict[str, _Gathering] = {}
+
 _ACCEPT_LANGUAGE = {
     "tw": "zh-TW,zh;q=0.9",
     "cn": "zh-CN,zh;q=0.9",
@@ -300,6 +305,51 @@ def _post(
     return _decode(raw)
 
 
+class _Gathering:
+    """Reads that start together and leave in one POST."""
+
+    def __init__(self) -> None:
+        self.payload: list[dict[str, Any]] = []
+        self.answered = threading.Event()
+        self.blocks: list[Any] | None = None  # None: the shared answer was unusable
+        self.error: OSError | None = None
+
+
+def _post_together(payload: list[dict[str, Any]], *, locale: str, timeout: float) -> Any:
+    """Join the reads of other threads that start within a moment, so that five places cost one request."""
+    with _GATHER_LOCK:
+        shared = _GATHERING.get(locale)
+        leads = shared is None or len(shared.payload) + len(payload) > _GATHER_MOST
+        if leads:
+            shared = _GATHERING[locale] = _Gathering()
+        first = len(shared.payload)
+        shared.payload.extend(payload)
+    if leads:
+        time.sleep(_GATHER_S)
+        with _GATHER_LOCK:
+            if _GATHERING.get(locale) is shared:
+                del _GATHERING[locale]
+        try:
+            answer = _post(shared.payload, locale=locale, timeout=timeout, opener=None)
+            if isinstance(answer, list) and len(answer) == len(shared.payload):
+                shared.blocks = answer
+        except OSError as error:
+            shared.error = error
+        except ValueError:
+            pass
+        finally:
+            shared.answered.set()
+    else:
+        shared.answered.wait()
+    if shared.error is not None:
+        raise shared.error
+    if shared.blocks is None:
+        if len(shared.payload) == len(payload):
+            raise ValueError("Naver Place GraphQL returned an unexpected payload")
+        return _post(payload, locale=locale, timeout=timeout, opener=None)  # one bad place spoils a shared answer
+    return shared.blocks[first:first + len(payload)]
+
+
 def gql(
     operation: str,
     query: str,
@@ -319,8 +369,12 @@ def gql_many(
     locale: str = "tw",
     timeout: float = 20.0,
     opener: Callable | None = None,
+    together: bool = False,
 ) -> list[dict[str, Any]]:
-    """POST one or more GraphQL operations. A cached answer skips the network."""
+    """POST one or more GraphQL operations. A cached answer skips the network.
+
+    `together` lets reads of other threads share the POST. Each caller still gets and keeps its own answer.
+    """
     if not operations:
         return []
     payload = [{"operationName": name, "variables": variables, "query": query} for name, query, variables in operations]
@@ -330,7 +384,10 @@ def gql_many(
         cached = _cache_get(key)
         if isinstance(cached, list) and len(cached) == len(operations) and all(isinstance(row, dict) for row in cached):
             return cached
-    parsed = _post(payload, locale=locale, timeout=timeout, opener=opener)
+    if together and opener is None:
+        parsed = _post_together(payload, locale=locale, timeout=timeout)
+    else:
+        parsed = _post(payload, locale=locale, timeout=timeout, opener=opener)
     blocks = parsed if isinstance(parsed, list) else [parsed]
     if len(blocks) != len(operations):
         raise ValueError("Naver Place GraphQL returned an unexpected payload")
@@ -486,7 +543,7 @@ def place_page(
             {"input": {"businessId": ident, "businessType": "restaurant", "type": "FLAT"}},
         ))
     try:
-        blocks = gql_many(operations, locale=locale, opener=opener)
+        blocks = gql_many(operations, locale=locale, opener=opener, together=True)
     except ValueError:
         business = restaurant(ident, locale=locale, opener=opener)
         review_block = reviews(ident, size=size, locale=locale, opener=opener)
