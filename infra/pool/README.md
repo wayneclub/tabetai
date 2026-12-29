@@ -202,3 +202,39 @@ OMAKASE lacked a cuisine on both Japan requests. OpenTable returned an empty
 list in Umeda. Resy was late in the baseline. In a further live Seoul run Naver
 was limited. Kakao and Tripadvisor still returned five recommendations in
 5.403 seconds. The matched Catchtable menu path was tested with fixtures.
+
+## Regional directory verification, 2026-12-29 UTC
+
+D1 and the 15 production endpoints agreed on 109 unique links, up from 53.
+Japan has 23 across four areas, Taiwan 44 across eight, Seoul five from a
+single site, and the US 37 across two cities. This is link coverage. Multiple
+sites can still describe one restaurant. No full-list grant was added.
+Check the Seoul verification timestamp after a scheduled run before relying
+on unattended refresh. The initial five entries came from the public hotel
+HTML fetched separately and processed by the same parser and D1 emulator.
+
+One run per area before and after, five cards, one page, no embedded photos,
+no backups or prefetch. Times use CLI elapsed_s, excluding process startup
+and Muse. The after run for Seoul used the built bundle with Naver cooling
+down. A slot is current if live, empty or shared. The number of distinct
+primary cuisine labels in the top five and current slots were unchanged.
+
+| Area | Seconds before | Seconds after | Additional listings before / after | Labels | Current slots |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seoul | 5.587 | 4.406 | 26 / 31 | 5 | 2/3 |
+| Taipei | 1.600 | 1.777 | 66 / 76 | 5 | 4/4 |
+| Taichung | 2.104 | 1.628 | 39 / 44 | 4 | 3/3 |
+| Kaohsiung | 1.850 | 1.972 | 39 / 42 | 5 | 3/3 |
+| Ginza | 3.989 | 3.940 | 87 / 87 | 4 | 6/7 |
+| Umeda | 3.045 | 5.071 | 71 / 69 | 5 | 6/7 |
+| Kyoto | 2.701 | 3.527 | 40 / 44 | 5 | 4/6 |
+| Shinjuku | 3.162 | 3.530 | 63 / 72 | 5 | 5/6 |
+
+Median elapsed time rose from 2.873 to 3.529 s. In Umeda the enrichment
+stage rose from 0.940 to 3.084 s while discovery fell from 1.300 to 1.254 s.
+A second alternating market_pilot pass (cache off / on) measured Umeda
+2.776 / 2.810, Kyoto 3.360 / 2.651, Shinjuku 3.219 / 3.381 and Taipei
+1.971 / 2.003 s. These small, time-varying samples cannot establish speedup.
+On six Kakao Seoul listings, reusing the same live Catchtable responses for
+both matchers produced 0 / 6 before and 2 / 6 after. Four keyword searches
+returned no items. This measures matches, not independently labeled recall.
