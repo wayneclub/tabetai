@@ -71,7 +71,8 @@ GraphQL is asked one call at a time on the whole machine, 0.1 s apart. The
 pace lock, the 429 pause and the GraphQL cache live in the account cache
 (`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`), so a second command
 or a process that overrides `HOME` waits for the same turn and sees the same
-pause. A successful list is reused for 1 hour; a place page for 12 hours.
+pause. A successful list is reused for 1 hour, reviews and photos for 12 hours,
+and a place page for 15 minutes because it says whether the place is open now.
 `TABETAI_NO_CACHE=1` skips that reuse and still keeps the gap. Detail reads
 the place page and visitor reviews in one POST, and a gallery read adds the
 photo operation to that same POST. A search that needs several pages asks

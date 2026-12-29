@@ -17,6 +17,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.clients import naver
 from tabetai.providers.adapters import naver as adapter
+from tabetai.providers.transport import paced
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "naver"
@@ -230,6 +231,11 @@ class NaverTransportTest(unittest.TestCase):
         self.assertEqual(opened.call_count, 1)
         self.assertEqual(first["items"][0]["name"], second["items"][0]["name"])
 
+    def test_answers_are_kept_as_long_as_their_shortest_lived_part(self):
+        self.assertEqual(naver._cache_ttl(["getRestaurants"] * 3), 3600)
+        self.assertEqual(naver._cache_ttl(["getDetail", "getVisitorReviews"]), 900)
+        self.assertEqual(naver._cache_ttl(["getVisitorReviews"]), 12 * 3600)
+
     def test_two_callers_keep_the_machine_gap(self):
         body = json.dumps(_load("list.json"), ensure_ascii=False).encode("utf-8")
         starts = []
@@ -257,4 +263,4 @@ class NaverTransportTest(unittest.TestCase):
             for worker in workers:
                 worker.join()
         self.assertEqual(len(starts), 2)
-        self.assertGreaterEqual(max(starts) - min(starts), naver._GAP_S * 0.8)
+        self.assertGreaterEqual(max(starts) - min(starts), paced.interval_for("api.place.naver.com") * 0.8)

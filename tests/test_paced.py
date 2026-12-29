@@ -6,17 +6,19 @@ import os
 import threading
 import time
 import unittest
+from email.message import Message
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.error import HTTPError
 import urllib.request
 
-from tabetai.providers.transport import paced
-from tabetai.providers.transport.cooldown import Cooldown, cache_dir
+from tabetai.providers import registry
+from tabetai.providers.transport import browser_http, http, paced
+from tabetai.providers.transport.cooldown import Cooldown, cache_dir, refusal
 
 
-class PacedTurnTest(unittest.TestCase):
+class PacedCase(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -28,6 +30,8 @@ class PacedTurnTest(unittest.TestCase):
         warm.start()
         self.addCleanup(warm.stop)
 
+
+class PacedTurnTest(PacedCase):
     def test_home_override_keeps_the_account_pace_directory(self):
         with patch.dict(os.environ, {"HOME": self.cache, "TABETAI_CACHE_DIR": ""}):
             os.environ.pop("TABETAI_CACHE_DIR", None)
@@ -97,3 +101,91 @@ class PacedTurnTest(unittest.TestCase):
             with paced.urlopen(request, 1, "tripadvisor") as response:
                 self.assertEqual(response.read(), b"[]")
         self.assertEqual(seen, [True])
+
+
+class Reply:
+    def __init__(self, body=b"{}", wait=0.0):
+        self.body, self.wait = body, wait
+
+    def read(self, _limit=None):
+        time.sleep(self.wait)
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+
+class PacedOverlapTest(PacedCase):
+    def ask(self, url, provider):
+        with paced.urlopen(urllib.request.Request(url), 1, provider) as response:
+            response.read()
+
+    def together(self, *calls):
+        workers = [threading.Thread(target=self.ask, args=call) for call in calls]
+        began = time.monotonic()
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join()
+        return time.monotonic() - began
+
+    def test_a_slow_platform_does_not_hold_up_another(self):
+        with patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Reply(wait=0.4)):
+            took = self.together(*((f"https://{name}.test/", name) for name in ("yelp", "kakao", "ifoodie", "resy")))
+        self.assertLess(took, 1.0)
+
+    def test_reads_of_one_host_overlap_after_the_gap(self):
+        with patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Reply(wait=1.0)):
+            took = self.together(*[("https://place-api.map.kakao.com/", "kakao")] * 2)
+        self.assertGreaterEqual(took, 1.0 + paced.DEFAULT_INTERVAL_S * 0.8)
+        self.assertLess(took, 1.9)
+
+    def test_naver_is_still_asked_one_call_at_a_time(self):
+        busy, most = [], []
+
+        class Watched(Reply):
+            def read(self, _limit=None):
+                busy.append(1)
+                most.append(len(busy))
+                time.sleep(0.2)
+                busy.pop()
+                return b"{}"
+
+        with patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Watched()):
+            self.together(*[("https://api.place.naver.com/graphql", "naver")] * 3)
+        self.assertEqual(most, [1, 1, 1])
+
+    def test_a_cache_that_cannot_be_written_does_not_stop_a_read(self):
+        blocker = Path(self.cache) / "file"
+        blocker.write_text("")
+        with patch.dict(os.environ, {"TABETAI_CACHE_DIR": str(blocker / "below")}), \
+             patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Reply()):
+            self.ask("https://ifoodie.tw/", "ifoodie")
+            browser_http._wait_for_start("unwritable.test", "https://unwritable.test/")
+            http.PublicHTTP(use_cache=False)._pace("https://tabelog.com/")
+
+
+class RateLimitTest(PacedCase):
+    """A platform that names its wait is left alone for that long."""
+
+    def test_every_signed_out_client_records_the_wait(self):
+        pages = {
+            "naver": "https://m.place.naver.com/restaurant/1234567/home",
+            "kakao": "https://place.map.kakao.com/1234567",
+            "yelp": "https://www.yelp.com/biz/some-place",
+            "ifoodie": "https://ifoodie.tw/restaurant/5f0b0a0a2756dd1a2b3c4d5e",
+            "tripadvisor": "https://www.tripadvisor.com/Restaurant_Review-g60763-d425358-Reviews-X-New_York.html",
+        }
+        for name, url in pages.items():
+            headers = Message()
+            headers["Retry-After"] = "240"
+            limited = HTTPError(url, 429, "limited", headers, None)
+            self.addCleanup(limited.close)
+            with self.subTest(provider=name), patch("urllib.request.urlopen", side_effect=limited):
+                with self.assertRaises(HTTPError) as raised:
+                    registry.resolve(name).catalog().detail(url, "tw")
+                self.assertEqual(refusal(raised.exception)[0], 429)
+                self.assertGreater(Cooldown(name).remaining(), 200)

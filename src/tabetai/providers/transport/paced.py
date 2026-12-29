@@ -1,34 +1,34 @@
 """One machine-wide turn for a signed-out provider host.
 
-urllib opens a new HTTPS connection for every answer unless the caller reuses
-one. Concurrent commands also used to ignore each other's gaps. This turn
-holds a lock for the host, waits out the shared gap, and refuses to send
-while that provider is paused.
+A turn spaces the starts of requests to one host across threads and Tabetai
+processes, and sends nothing while that provider is paused. Hosts never wait
+for each other. A 429 pauses the provider here, so an adapter that carries on
+without a part cannot hide it.
 """
 
+from collections import defaultdict
 from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
 import threading
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 import urllib.request
 
 from tabetai.providers.transport import keepalive
-from tabetai.providers.transport.cooldown import Cooldown, cache_dir
+from tabetai.providers.transport.cooldown import Cooldown, cache_dir, refusal
 from tabetai.providers.transport.errors import status_error
-
-try:
-    import fcntl
-except ImportError:  # Windows
-    fcntl = None
+from tabetai.providers.transport.machine_lock import machine_lock
 
 DEFAULT_INTERVAL_S = 0.5  # unmeasured signed-out hosts; same floor as browser_http
 INTERVALS = {
     "api.place.naver.com": 0.1,  # 24 serial GraphQL calls on 2026-12-28 all answered
 }
-_GATE = threading.Lock()
+ONE_AT_A_TIME = {"api.place.naver.com"}  # its short gap was only measured without overlap
+_HOST_LOCKS = defaultdict(threading.Lock)
+_NEXT_START: dict[str, float] = {}  # for a cache that cannot be written
 
 keepalive.install()
 
@@ -50,52 +50,49 @@ def lock_path(host: str) -> Path:
 
 
 def _wait_for_gap(host: str) -> None:
-    interval = interval_for(host)
-    now = time.time()
     try:
-        nxt = float(pace_path(host).read_text(encoding="utf-8").strip())
+        shared = float(pace_path(host).read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
-        nxt = 0.0
-    wait = nxt - now
-    if 0 < wait <= max(5.0, interval * 4):
+        shared = 0.0
+    longest = max(5.0, interval_for(host) * 4)  # a later time means that the clock was changed
+    now = time.time()
+    wait = max((start - now for start in (shared, _NEXT_START.get(host, 0.0)) if start - now <= longest), default=0.0)
+    if wait > 0:
         time.sleep(wait)
 
 
 def _mark_gap(host: str) -> None:
+    _NEXT_START[host] = time.time() + interval_for(host)
     try:
         path = pace_path(host)
-        path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(f".{os.getpid()}.tmp")
-        temporary.write_text(f"{time.time() + interval_for(host):.6f}", encoding="utf-8")
+        temporary.write_text(f"{_NEXT_START[host]:.6f}", encoding="utf-8")
         temporary.replace(path)
     except OSError:
         pass
 
 
+def _stop_while_paused(url: str, provider: str | None) -> None:
+    if provider and Cooldown(provider).remaining():
+        raise status_error(url, 429, "Waiting after a recent request limit", None)
+
+
 @contextmanager
 def turn(url: str, provider: str | None = None):
-    """Hold this host for one request, including other Tabetai processes."""
+    """Wait for this host's next start, including starts of other Tabetai processes."""
     host = (urlsplit(url).hostname or "").lower()
-    root = Path(cache_dir())
-    root.mkdir(parents=True, exist_ok=True)
-    handle = open(lock_path(host), "a+")
-    try:
-        if fcntl is not None:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        with _GATE:
-            if provider:
-                pause = Cooldown(provider, directory=str(root))
-                if pause.remaining():
-                    raise status_error(url, 429, "Waiting after a recent request limit", None)
-            _wait_for_gap(host)
+    with _HOST_LOCKS[host], machine_lock(lock_path(host)):
+        _stop_while_paused(url, provider)
+        _wait_for_gap(host)
+        _stop_while_paused(url, provider)  # another request may have been limited meanwhile
+        _mark_gap(host)
+        if host in ONE_AT_A_TIME:
             try:
                 yield host
             finally:
                 _mark_gap(host)
-    finally:
-        if fcntl is not None:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-        handle.close()
+            return
+    yield host
 
 
 @contextmanager
@@ -107,5 +104,10 @@ def urlopen(request: urllib.request.Request, timeout: float, provider: str | Non
     if provider and host:
         keepalive.warm_host(provider, host)
     with turn(request.full_url, provider):
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            yield response
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                yield response
+        except HTTPError as error:
+            if provider and error.code == 429 and not Cooldown(provider).remaining():
+                Cooldown(provider).start(refusal(error)[1])
+            raise

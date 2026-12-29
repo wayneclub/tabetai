@@ -57,7 +57,7 @@ wider page. Detail and `menus` keep every item from the Yelp menu page.
 When that page is missing, they keep the popular dishes Yelp lists for the
 restaurant. There is no booking check.
 
-Each Yelp host is asked one call at a time on the whole machine, 0.5 s
-apart. The pace lock and the 429 pause live in the account cache
+Each Yelp host starts at most one call every 0.5 s on
+the whole machine. The pace lock and the 429 pause live in the account cache
 (`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`). GraphQL POSTs are
 marked read-only, so this process reuses the HTTPS connection.

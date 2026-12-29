@@ -28,11 +28,7 @@ import re
 import ssl
 import threading
 import time
-
-try:
-    import fcntl
-except ImportError:  # Windows
-    fcntl = None
+from contextlib import nullcontext
 from http.client import HTTPSConnection, HTTPException, RemoteDisconnected
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -42,6 +38,7 @@ from urllib.request import (HTTPRedirectHandler, Request, build_opener,
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir as cache_dir_default
 from tabetai.providers.transport.keepalive import hung_up
+from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile, Unneeded
 
 HOSTS = {"tabelog.com", "s.tabelog.com"}
@@ -199,14 +196,7 @@ class PublicHTTP:
         interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
         persist = interval > 0 and self._clock is time.monotonic
         host = urlsplit(url).hostname if (persist and url) else ""
-        lock = None
-        start = self._clock()
-        try:
-            if persist and host:
-                os.makedirs(self._cache_dir, exist_ok=True)
-                lock = open(self._pace_lock_file(host), "a+")
-                if fcntl is not None:
-                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        with machine_lock(self._pace_lock_file(host)) if persist and host else nullcontext():
             with self._pace_lock:
                 now = self._clock()
                 now_wall = time.time() if persist else 0.0
@@ -231,11 +221,6 @@ class PublicHTTP:
                         os.replace(tmp, path)
                     except OSError:
                         pass
-        finally:
-            if lock is not None:
-                if fcntl is not None:
-                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-                lock.close()
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)

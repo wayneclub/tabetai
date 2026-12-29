@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import threading
 import time
 import urllib.request
 from typing import Any, Callable
@@ -49,9 +50,9 @@ _PHOTO_HOSTS = frozenset({
 _ID_RE = re.compile(r"^\d{6,}$")
 _PATH_ID_RE = re.compile(r"/(?:restaurant|place|entry/place)/(\d{6,})(?:/|$)", re.I)
 _COUNT_RE = re.compile(r"[^\d]")
-_GAP_S = 0.1  # 24 signed-out GraphQL calls at this gap on 2026-12-28 all answered
 _LIST_TTL_S = 3600.0
-_PAGE_TTL_S = 12 * 3600.0
+_REVIEWS_TTL_S = 12 * 3600.0
+_DETAIL_TTL_S = 900.0  # it says whether the place is open now
 
 _ACCEPT_LANGUAGE = {
     "tw": "zh-TW,zh;q=0.9",
@@ -210,7 +211,8 @@ def _cache_path(key: str) -> Path:
 
 
 def _cache_ttl(operations: list[str]) -> float:
-    return _LIST_TTL_S if operations == ["getRestaurants"] else _PAGE_TTL_S
+    """A batch is kept as long as its shortest-lived part."""
+    return min({"getRestaurants": _LIST_TTL_S, "getDetail": _DETAIL_TTL_S}.get(name, _REVIEWS_TTL_S) for name in operations)
 
 
 def _cache_get(key: str) -> Any | None:
@@ -232,7 +234,7 @@ def _cache_put(key: str, value: Any, ttl: float) -> None:
     path = _cache_path(key)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(f".{os.getpid()}.tmp")
+        temporary = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
         temporary.write_bytes(f"{time.time() + ttl:.6f}\n".encode("ascii") + json.dumps(value, ensure_ascii=False).encode("utf-8"))
         temporary.replace(path)
     except OSError:

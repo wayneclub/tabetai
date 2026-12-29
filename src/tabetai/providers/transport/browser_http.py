@@ -24,12 +24,8 @@ from urllib.error import HTTPError
 from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.cooldown import cache_dir
 from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.machine_lock import machine_lock
 from tabetai.providers.transport.turnstile import Turnstile
-
-try:
-    import fcntl
-except ImportError:  # Windows
-    fcntl = None
 
 try:
     from curl_cffi import requests as _curl_requests
@@ -193,14 +189,7 @@ def paced(url: str):
 
 def _wait_for_start(host: str, url: str) -> None:
     interval = min(_MIN_INTERVAL_S, _MEASURED_INTERVAL_S.get(host, _MIN_INTERVAL_S))
-    lock = None
-    wait = 0.0
-    try:
-        if interval > 0:
-            os.makedirs(_cache_dir(), exist_ok=True)
-            lock = open(_pace_lock_path(host), "a+")
-            if fcntl is not None:
-                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+    with machine_lock(_pace_lock_path(host)) if interval > 0 else nullcontext():
         now = time.monotonic()
         now_wall = time.time()
         with _HOST_STATE_LOCK:
@@ -220,11 +209,6 @@ def _wait_for_start(host: str, url: str) -> None:
             _HOST_NEXT_START[host] = scheduled
             if interval > 0:
                 _write_disk_next_start(host, now_wall + (scheduled - now))
-    finally:
-        if lock is not None:
-            if fcntl is not None:
-                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-            lock.close()
     if wait > 0:
         time.sleep(wait)
         with _HOST_STATE_LOCK:  # another request may have been refused meanwhile
