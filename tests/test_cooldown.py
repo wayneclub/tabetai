@@ -123,6 +123,16 @@ class CooldownTest(TestCase):
             self.assertEqual(cache_dir(), empty)
         self.assertEqual(Cooldown("naver", directory=self.dir).remaining(), 60)
 
+    def test_the_market_pilot_heeds_a_real_limit_with_its_empty_cache(self):
+        with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
+            import market_pilot
+        with patch.dict(os.environ, {"TABETAI_CACHE_DIR": str(self.dir), "TABETAI_PAUSE_DIR": ""}), \
+                patch.object(market_pilot.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)) as run:
+            market_pilot.measure("Seoul", pool=True)
+        env = run.call_args.kwargs["env"]
+        self.assertNotEqual(env["TABETAI_CACHE_DIR"], str(self.dir))
+        self.assertEqual(env["TABETAI_PAUSE_DIR"], str(self.dir))
+
     def test_wrapped_errors_keep_their_status(self):
         try:
             try:

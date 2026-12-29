@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tabetai.domain.cuisines import cuisine_id
 from tabetai.providers.markets import route
-from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers.transport.cooldown import Cooldown, pause_dir
 
 CASES = {"Tokyo": ("JP", "銀座"), "Osaka": ("JP", "梅田"), "New York": ("US", "New York"),
          "Los Angeles": ("US", "Los Angeles"), "Taipei": ("TW", "Taipei"), "Seoul": ("KR", "Seoul"),
@@ -104,6 +104,7 @@ def measure(city, genre=None, photos=None, paired=False, pool=False):
     env.update(PYTHONPATH=str(ROOT / "src"), TABETAI_NO_CACHE="1", TABETAI_GOOGLE="0")
     if pool:
         env["TABETAI_NO_CACHE"] = "0"
+        env["TABETAI_PAUSE_DIR"] = pause_dir()  # the empty cache must not hide a real request limit
     with tempfile.TemporaryDirectory() as folder:
         if pool:
             env["TABETAI_CACHE_DIR"] = folder + "/empty-cache"
