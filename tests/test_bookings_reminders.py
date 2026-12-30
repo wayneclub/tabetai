@@ -52,7 +52,7 @@ class BookingsTest(unittest.TestCase):
         out = self.add()
         self.assertIn("added", out)
         self.assertTrue(out["added"]["reminder"]["day_before"])
-        self.assertEqual(out["added"]["reminder"]["remind_on_jst"], "2027-01-04")
+        self.assertEqual(out["added"]["reminder"]["remind_on"], "2027-01-04")
         self.assertTrue(out["added"]["reminder"]["due"])
         due = bookings(ns(self.path, "reminders"), today=TODAY)
         self.assertEqual(due["count"], 1)
@@ -68,7 +68,7 @@ class BookingsTest(unittest.TestCase):
         ahead = bookings(ns(self.path, "reminders", within_days=7), today=TODAY)
         self.assertEqual(ahead["count"], 1)
         self.assertFalse(ahead["reminders"][0]["reminder"]["due_now"])
-        self.assertEqual(ahead["reminders"][0]["reminder"]["remind_on_jst"],
+        self.assertEqual(ahead["reminders"][0]["reminder"]["remind_on"],
                          "2027-01-09")
 
     def test_add_from_booking_json_and_dedupe(self):

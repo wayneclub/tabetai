@@ -40,9 +40,13 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 def _format_address(location: dict[str, Any] | None) -> str | None:
     if not isinstance(location, dict):
         return None
+    first, second = (str(location.get(key) or "") for key in ("address_1", "address_2"))
+    number = first.split(" ")[0]
+    if number.isdigit() and second.split(" ")[0] == number:
+        second = ""  # the same street written out again
     parts = [
-        location.get("address_1"),
-        location.get("address_2"),
+        first,
+        second,
         location.get("neighborhood"),
         location.get("locality"),
         location.get("region"),
@@ -161,6 +165,8 @@ class ResyCatalog(ReviewList):
                        rating=rating.get("average"), reviews=rating.get("count"))
             if not isinstance(row["rating"], (int, float)) or not 0 < row["rating"] <= 5:
                 row["rating"] = None
+            else:
+                row["rating"] = round(row["rating"], 2)
             if not isinstance(row["reviews"], int) or row["reviews"] < 0:
                 row["reviews"] = None
             rows.setdefault(row["resy_id"], row)

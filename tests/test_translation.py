@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from tabetai.localization import i18n
 from tabetai.localization import translate as tr
 from tabetai.localization.i18n import GLOSSARY, _translate_dish, _translate_text
 
@@ -44,6 +45,9 @@ class AccessTemplateTest(unittest.TestCase):
             with self.subTest(source):
                 self.assertEqual(tr.render_access(source, "zh-TW"), expected)
         self.assertEqual(tr.render_access("從澀谷站15號出口步行3分鐘", "en"), "澀谷 Station (Exit 15), 3 min walk")
+        self.assertEqual(tr.render_station("澀谷車站 236m", "ja"), "渋谷駅")
+        self.assertEqual(tr.render_station("薄野車站", "ja"), "すすきの駅")
+        self.assertNotRegex(tr.render_access("從地鐵禦堂筋線難波站14號出口步行3分鐘", "ja"), "禦|號|鐵")
 
     def test_hot_pepper_access_keeps_each_station_to_its_own_walk(self):
         for source, expected in {
@@ -88,6 +92,30 @@ class AccessTemplateTest(unittest.TestCase):
     def test_station_template(self):
         self.assertEqual(tr.render_station("東銀座車站 199m", "zh-TW"), "東銀座站")
         self.assertEqual(tr.render_station("銀座車站", "en"), "銀座 Station")
+
+    def test_chinese_words_keep_their_characters(self):
+        for text in ("醬汁濃郁，肉汁飽滿", "湯汁鮮甜", "上旬去的，排隊很辛苦", "蜜汁叉燒包"):
+            self.assertEqual(i18n._translate_text(text, "zh-TW"), text)
+        self.assertEqual(tr.translate_dish_cached("蜜汁叉燒包", "en"), "蜜汁叉燒包")
+        self.assertEqual(i18n._translate_text("味噌汁", "zh-TW"), "味噌湯")
+        self.assertEqual(tr.translate_dish_cached("汁", "zh-TW"), "湯汁")
+
+    def test_short_terms_do_not_break_longer_words(self):
+        for text, shown in (("鐵板會席料理", "鐵板會席料理"), ("蕎麥粉", "蕎麥粉"), ("席料550円", "席料（座位費）550円"),
+                            ("刺身盛り合わせ", "生魚片拼盤"), ("握り寿司", "握壽司"), ("平日ブランチ", "平日早午餐")):
+            self.assertEqual(i18n._translate_dish(text, "zh-TW"), shown)
+
+    def test_chinese_sentences_stay_whole_for_other_readers(self):
+        text = "週日烤肉品質極佳，這肉汁太好吃了，你可以把它當飲料喝掉。"
+        for lang in ("en", "ko"):
+            self.assertEqual(i18n._translate_text(text, lang), text)
+        self.assertEqual(i18n._translate_text("肉汁", "en"), "meat juices")
+
+    def test_genres_alone_are_not_a_station(self):
+        from tabetai.providers.adapters.tabelog import _area_genre
+        self.assertEqual(tr.place_label({"area_genre": _area_genre("牛排, 葡萄酒酒吧")}, "zh-CN"), "")
+        for text in ("銀座站 199m / 壽司", "銀座站", "銀座 199m"):
+            self.assertEqual(_area_genre(text), text)
 
 
 class BatchCacheTest(unittest.TestCase):

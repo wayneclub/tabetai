@@ -10,7 +10,14 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.ranking import within_budget
+from tabetai.domain.signals import _ayce_offer, guests_say_ayce
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
+
+NO_BUFFET = "No page here confirms all-you-can-eat. Say so, and offer to search without that condition"
+
+NO_PRICE_FITS = ("No place here has a known price within the budget. Say so before the cards, name the lowest known price, and offer "
+                 "a higher budget, another cuisine or lunch")
 
 
 def basis_of(info):
@@ -358,6 +365,12 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 candidate["venue_alias"] = item[1]["venue_alias"]
             if visit := restaurant_visit(item[0], item[1], args.date, args.time, destination_for(args)):
                 candidate["open_then"] = visit["status"]
+            if getattr(args, "ayce", None) == "only":
+                offer = _ayce_offer(item[1], None, item[0]["name"])
+                if offer["food"]:
+                    candidate["ayce"] = offer["evidence"][:80]  # what the shop calls it
+                elif guests_say_ayce(item[1]):
+                    candidate["ayce"] = "guests say so"
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)
                 candidate["dishes"] = dishes(item[1], args)
@@ -384,6 +397,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         context = dict(lang=lang, area=args.area, genre=intent.requested, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
+        if getattr(args, "budget", None) and not any(within_budget(row, args) for row in [*rows, *listed]):
+            context["budget_note"] = NO_PRICE_FITS
         if getattr(args, "destination", None):
             context["destination"] = args.destination
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
@@ -438,6 +453,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         response.update(reply)
         return reply["selection"]
 
+    if not rows and not listed and getattr(args, "ayce", None) == "only":
+        raise ValueError(NO_BUFFET)
     chosen, _ = choose_batch(rows, list(listed), (limit * 2 + (SPARES if wanted else 0)) if load else limit, intent, ask,
                              **({"show": limit, "least": 1 if wanted else limit} if load else {}))
     ids = {row["url"]: str(i) for row, i in zip(chosen, response["selection"])}
@@ -476,6 +493,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         if unread:
             by_url.update((item[0]["url"], item) for item in load(unread) if not item[1].get("_enrich_failed"))
         first = distinct(first + [by_url[row["url"]] for row in batch if row["url"] in by_url], shown=shown)
+    if not first and by_url and getattr(args, "ayce", None) == "only":
+        raise ValueError(NO_BUFFET)
     if not first:
         raise OSError("Restaurant pages unavailable")
     # Restaurants whose text the decision did not cover.

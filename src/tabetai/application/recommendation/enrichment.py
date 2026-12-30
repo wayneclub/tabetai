@@ -16,7 +16,7 @@ from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import restaurant_visit
-from tabetai.domain.market_food import listing_matcher, menu_evidence
+from tabetai.domain.market_food import menu_evidence, ranking_matcher
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     _meal_budget_low,
@@ -31,6 +31,7 @@ from tabetai.domain.signals import (
     _avoid_list,
     _ayce_info,
     _ayce_offer,
+    guests_say_ayce,
     _no_raw,
     _online_booking,
     _pref_bonus,
@@ -375,7 +376,7 @@ class _Enrichment:
                    for key in DIET_SEARCHES)
 
     def match_food(self):
-        self.direct_food = listing_matcher(getattr(self.args, "keyword", None) or self.args.genre, getattr(self.args, "market", "JP"))
+        self.direct_food = ranking_matcher(getattr(self.args, "keyword", None), self.args.genre, getattr(self.args, "market", "JP"))
 
     def food_rank(self, item):
         if not self.direct_food:
@@ -415,9 +416,25 @@ class _Enrichment:
         for r in spare:
             self.reader.start(r)
 
+    def _ayce_fits(self, row, info):
+        """The hard filter: all-you-can-eat has to be seen, or not be there. An unread page confirms neither."""
+        mode = self.candidates.ayce_mode
+        if mode == "any":
+            return True
+        # One guest is enough for a place that the platform listed for it. Anywhere else it takes two.
+        food = (_ayce_offer(info, None, row.get("name"))["food"]
+                or len(guests_say_ayce(info)) >= (1 if row.get("_ayce_candidate") else 2))
+        return food if mode == "only" else not food and not info.get("_enrich_failed")
+
+    def _ayce_likely(self, row):
+        """Whether a place that nobody has read yet may be offered."""
+        mode = self.candidates.ayce_mode
+        named = mode != "any" and _ayce_offer({}, None, row.get("name"))["food"]
+        return mode == "any" or (bool(named or row.get("_ayce_candidate")) if mode == "only" else not named)
+
     def assess_batches(self):
         _want = self.plan.output_count  # the pool is in list order, so later pages seldom win a card
-        _batch_starts = [0] if self.candidates.ayce_mode == "any" else list(range(0, min(len(self.pool), 48), 12))
+        _batch_starts = [0] if self.combined or self.candidates.ayce_mode == "any" else list(range(0, min(len(self.pool), 48), 12))
         _kept = 0
         for _bs in _batch_starts:
             batch = (
@@ -459,11 +476,8 @@ class _Enrichment:
             for r, info in self.read:
                 if self.candidates.direction and not meal_compatible(r, self.candidates.requested_meal, info):
                     continue
-                _offer = _ayce_offer(info, None, r.get("name"))
-                if self.candidates.ayce_mode == "only" and not _offer["food"]:
-                    continue  # hard filter: ranking contains ONLY food-AYCE places
-                if self.candidates.ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
-                    continue  # hard filter; unknown (enrich failed) is not compliant
+                if not self._ayce_fits(r, info):
+                    continue
                 self.enriched.append(self._assess(r, info))
             if not self.combined and not self.run.chosen and self.candidates.ayce_mode == "any":
                 spare = self._read_spares(self._over_budget(self.enriched), tried, failed)
@@ -505,7 +519,15 @@ class _Enrichment:
     def extend_open(self):
         # relaxed sibling cuisines only fill ranks after strict places, never
         # outrank them (spec: excluded from top 10, disclosed when mixed in)
-        if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unread:
+        now = getattr(self.args, "now", False)
+        near = set()
+        if self.shut and not now and not self.run.chosen and not self.run.selector and len(self.enriched) < self.args.limit:
+            known = {row["url"] for row in [*self.pool, *self.unread]} | self.shut
+            below = self.candidates.near_misses(known)
+            near = {row["url"] for row in below}
+            self.unread = [*self.unread, *below]
+        if not self.run.chosen and (now or self.shut) and len(self.enriched) < self.args.limit and self.unread:
+            # Places that turned out closed at the asked time leave gaps.
             # Confirmed-open places are scarce at this hour (many platforms list
             # no hours): read further down the list before settling for fewer.
             # A row that already lists its hours is screened before its page is
@@ -525,8 +547,10 @@ class _Enrichment:
                     ranked.append((status != "open", row))
             # Confirmed open first; among the rest, the hour's kind of place
             # (a bar at 01:00) is likelier open than a tasting menu.
-            ranked.sort(key=lambda item: (item[0], -context_bonus(self._labels(item[1]), self.args)))
-            queue = [row for _, row in ranked[:24]]
+            # On a later day hours are only a filter, so the order of the list stays.
+            if now:
+                ranked.sort(key=lambda item: (item[0], -context_bonus(self._labels(item[1]), self.args)))
+            queue = [row for _, row in ranked[:24 if now else 8]]
             for start in range(0, len(queue), 8):
                 if len(self.enriched) >= self.args.limit:
                     break
@@ -541,6 +565,8 @@ class _Enrichment:
                                 if not info.get("_enrich_failed") and not self._shut(row, info)],
                     prefer=self._prefer, shown=self.shown)
             self.unread = [row for row in self.unread if row["url"] not in tried]
+        if any(row["url"] in near for row, *_ in self.enriched):
+            self.candidates.relax_to_near()
 
     def confirm_hours(self):
         if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unconfirmed and self.run.others:
@@ -660,7 +686,7 @@ class _Enrichment:
             def load_choices(rows):
                 found = self.reader.choices(rows)
                 items = [self._assess(row, info) for row, info in found]
-                items = [item for item in items if not self._shut(*item[:2])]
+                items = [item for item in items if not self._shut(*item[:2]) and self._ayce_fits(*item[:2])]
                 start_rest(item for item in items if not item[1].get("_enrich_failed"))
                 if self.run.google:
                     for row, info, *_ in items:
@@ -681,7 +707,8 @@ class _Enrichment:
                     self.run.prepare_photos(card_photos(completed(info, []), row.get("photo_url")))
             # A backup that missed the decision is still a choice.
             read_urls = {row["url"] for row, _ in self.read}
-            self.unread = [row for row in self.pool if row["url"] not in read_urls] + self.unread
+            self.unread = [row for row in [row for row in self.pool if row["url"] not in read_urls] + self.unread
+                           if self._ayce_likely(row)]
             if self.args.date:
                 # The host takes them in order, so places with a seat come first within each group.
                 self.unread.sort(key=lambda row: (group(row), self.candidates.slot_rank(row)))

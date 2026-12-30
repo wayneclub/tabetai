@@ -26,6 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Generate PNG favicons from the SVG logo
+        run: |
+          pip install --quiet cairosvg pillow
+          python3 tools/make_favicons.py
       - name: Check required site parts
         run: python3 tools/check_site.py
       - uses: actions/configure-pages@v5

@@ -8,9 +8,10 @@ from urllib.parse import urlsplit
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.domain.booking_steps import to_confirm
+from tabetai.domain.destination import time_zone
 from tabetai.domain.google_place import linked_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.markets import route
+from tabetai.providers.markets import HOME, place_country, route
 from tabetai.providers.profiles import PROFILES, Profile
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 
@@ -114,6 +115,10 @@ class Provider:
         return error
 
 
+# These read no page, so a paused provider still answers them and the other sources can take over.
+_TEXT_ONLY = frozenset(("restaurant_id", "booking_link", "area_scope", "area_known", "landmark"))
+
+
 class _Watched:
     """A catalog that remembers a refusal, even when the workflow handles the error."""
 
@@ -126,9 +131,9 @@ class _Watched:
             return value
 
         def call(*args, **kwargs):
-            if self.refused and name not in ("restaurant_id", "booking_link"):  # these only build text
+            if self.refused and name not in _TEXT_ONLY:
                 raise self.refused
-            if name not in ("restaurant_id", "booking_link") and Cooldown(self._provider.name).remaining():
+            if name not in _TEXT_ONLY and Cooldown(self._provider.name).remaining():
                 self.refused = self._provider._named(
                     status_error("", 429, "Waiting after a recent request limit", None)
                 )
@@ -256,6 +261,19 @@ def owner(url):
         from tabetai.providers.clients.kakao import restaurant_id
         return "kakao" if restaurant_id(url) else None
     return None
+
+
+def zone(row):
+    """The IANA time zone of a saved place: from its area or address, else from the one country its platform covers.
+
+    None when neither settles it, as for most of the United States."""
+    for text in (row.get("area"), row.get("address")):
+        if text and (country := place_country(text)):
+            return time_zone(text, country)
+    markets = _PROVIDERS[name].profile.markets if (name := row.get("provider") or owner(row.get("url"))) in _PROVIDERS else None
+    if not name and not linked_place(row.get("url")):
+        return time_zone(None, HOME)  # only a name: records from before other countries
+    return time_zone(None, markets[0]) if markets and len(markets) == 1 else None
 
 
 def resolve(name=None, url=None):

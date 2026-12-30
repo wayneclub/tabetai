@@ -22,6 +22,8 @@ from .diet import plan_fit as plan_fit
 from .diet import says_diet as says_diet
 from .diet import says_vegetarian as says_vegetarian
 from .diet import sells_sweets as sells_sweets
+from .offers import AYCE_SEARCH as AYCE_SEARCH
+from .offers import guests_say_ayce as guests_say_ayce
 from .offers import _ayce_info as _ayce_info
 from .offers import _ayce_offer as _ayce_offer
 from .offers import _ayce_pill as _ayce_pill

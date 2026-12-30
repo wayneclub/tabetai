@@ -25,6 +25,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - US candidates arrive one to two seconds sooner: OpenTable photos load while the host is choosing.
 - A Korean restaurant without a stated price shows the usual prices of its menu, marked as menu prices.
 - The first cards follow the choice up to about two seconds sooner: Google's slow newest reviews are asked for first, while the host is still choosing.
+- The card that compares booking platforms also lists one that has seats that day but does not show whether the asked time is free, last and marked as such.
 
 ### Fixed
 
@@ -54,6 +55,31 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A dish that is past its craze is no longer called popular in any country, even when it is above last year.
 - A search for a dish on the rise in Taiwan, Korea or the US puts places that serve it first and says when nothing confirms it.
 - Asking what is popular in Japan, or for a group or late-night dish there, works in every language instead of finding nothing.
+- Someone with an allergy or a diet no longer gets unsuitable dish ideas such as chilli crab in Singapore or roast pork in Hong Kong: dishes in every country now list what they may contain.
+- A diet noted as 素食, 清真 or 不吃牛 now counts, like "vegetarian" or "halal" did, and so do allergies to lamb, lobster, oysters or squid. "No seafood" covers shrimp and crab too.
+- Hong Kong and Thailand give recommendations again. Every search there ended in an error.
+- Macau, Kuala Lumpur, Hanoi, Bali, Istanbul and 16 more cities are known without naming the country.
+- "All you can eat" searches in the local language in Korea, Taiwan, Hong Kong and Thailand, and what guests wrote counts as evidence.
+- When Naver or Tabelog asks for a pause, a search in Muse goes on with the other sources, and an error names the right platform.
+- Allergy warnings read menus in Korean, Thai, Vietnamese, French, Italian, Spanish, German and Portuguese, simplified Chinese and Taiwanese seafood names, and a platform's "Seafood" label.
+- A search without a cuisine no longer puts bakeries and cake shops first for lunch or dinner.
+- Reminders, watches and visit feedback follow the date at the restaurant, so a place in the United States is no longer a day early.
+- When no known price fits the budget, Tabi says so first.
+- The date picker shows the date and time of the restaurant's own country.
+- A Tabelog search where no place reaches 3.6 shows the best ones instead of nothing.
+- Food ideas understand rain, cold, birthdays, business dinners and brunch in five languages, and the greeting names more countries.
+- The waiting list refuses a page that shows no seats, and errors say what to do next.
+- Japanese cards show a restaurant's original Japanese name instead of its Chinese translation, and write stations in Japanese characters.
+- Favorites keep the rating and price of places outside Japan, and every favorite command takes `--lang`.
+- OpenRice's visitor check counts as a request limit: Tabi pauses and other platforms answer.
+- Cards no longer show `<br />`, five-digit ratings, a street written twice, or a Chinese full stop after English.
+- Kakao Map lists places named after the dish again (부산 돼지국밥, 제주 흑돼지), with their ratings.
+- A Korean dish lists the places that serve it before cafes and grills of the same area.
+- A search without a cuisine works for someone with a saved diet, allergy or wish instead of ending in an error.
+- "All you can eat" and "not all you can eat" work in Muse again, and only places whose page shows it are listed.
+- 吃素, 全素 and 蛋奶素 look for vegetarian places like 素食 does.
+- The dish ideas say which dislikes could not be checked.
+- Wishes such as late-night food, a group dinner or a date give local dishes in Thailand, Hong Kong, Singapore, China, France, Italy, Spain, Britain, Australia and Canada too.
 - Dishes on the rise show their name in the reader's language next to the local one.
 - A search for steak no longer counts tartare, steak fries or a steak sandwich, and one for an iced latte no longer counts a "Spice Latte".
 - Dishes such as ラムしゃぶ, 海老 and ユッケ now have a cuisine, so they can be trends and be searched by name alone.
@@ -62,6 +88,39 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Cards show "24 hours" and comma-separated opening days as a tidy table, and Hong Kong price bands say HK$.
 - Hours that a page lists apart for lunch and dinner are shown by day, with its closing day and last orders.
 - Closing dates that a shop writes in its notes, such as those of the new year, are shown on the card, marked with a moon in its calendar, and count as closed for a visit.
+- When some of the best places are closed at the asked time, the next ones on the list take their cards instead of leaving fewer. If the list runs out, places just under the usual rating fill in, and the result says so.
+- A preference that is not understood is reported instead of dropped.
+- A place with a table on sale at the asked time no longer says that its hours are unconfirmed.
+- A shop whose weekly day off falls on January 1 to 3 counts as closed that day instead of leading the list as "hours not confirmed".
+- A shop that is open 24 hours counts as open late at night.
+- A search for lunch shows and compares lunch prices. It used to take the dinner budget, which made a good lunch look like poor value.
+- Trip cards show the price range of the meal instead of only its lower end.
+- A place that one platform lists with its hotel or area, such as "Chef Zone @ Tsim Sha Tsui", is no longer shown twice.
+- Outside Japan the reason on a card names the platform and its score, such as "Rated 4.63 on OpenRice", instead of the "3.6+" that only fits Tabelog.
+- "We do not accept vegetarians" and vegetarian menus cooked in bonito stock no longer count as vegetarian. The same goes for refusals of halal guests.
+- The comparison no longer calls a place over budget when the course on its card fits the budget.
+- A course sold on other dates only, such as 僅限12/28～1/3 or ～12/31止, is no longer recommended for another day.
+- A single plate of sashimi is no longer the recommended plan of a hot pot place.
+- A place that is never open at the asked hour, such as a lunch-only ramen counter in the evening, is left out on holidays and at the year end too.
+- A place whose map listing gives hours for the asked day is no longer shown as "hours not confirmed".
+- Chinese reviews on English and Korean cards stay whole instead of getting single translated words.
+- A restaurant is no longer marked "lunch only" just because it lists a lunch menu.
+- Dishes without a price on Kakao and CatchTable no longer show "-1 KRW".
+- A dinner is no longer called "within budget" because of one lunch dish, and lunch menus are not suggested for dinner.
+- A place that the map lists as closed at the asked time no longer comes first.
+- Tea merchants, supermarkets and other shops without meals are left out of Google results.
+- 會席料理, 盛り合わせ, ブランチ and similar words are translated whole, not piece by piece.
+- Words such as 醬汁, 肉汁 and 辛苦 in reviews and menus are no longer rewritten as 醬湯汁 or 辣苦.
+- A card without a photo still shows its rank and match score.
+- Seat times after midnight read 01:15 +1 instead of 25:15.
+- Restaurants in Thailand no longer show "hours not confirmed" on Children's Day, which is not a day off.
+- A dish that is not in the food list, such as 牛肉湯 or 흑돼지, puts places named after it first instead of any bar or hot pot place.
+- A place found to be closed at the asked time says so on its card and is no longer the pick.
+- 高雄 alone is understood as Kaohsiung for readers of Chinese.
+- "Chili crab" is found in both spellings.
+- Yelp photos on cards are sharp, and one photo is not shown twice.
+- A Tabelog place far from any station no longer shows its cuisine as a station name.
+- The comparison names awards in the reader's language.
 - Naver places with one line for every day, or with a holiday this week, show their weekly hours, and a day they close for the holiday is marked.
 - inline places name their cuisine in words, not in codes such as "sichuanCuisine".
 - A Korean guest in Korea gets the Korean names, addresses, hours and reviews of a place, not a Chinese translation.
@@ -86,6 +145,11 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Simplified Chinese text turns into the right Traditional characters in many more words.
 - Taiwanese addresses that Google gives backwards, and Ikyu addresses that repeat the prefecture, are written properly.
 - A link that opens a booking page is no longer called a menu, and one menu is linked once.
+- Districts, suburbs and tourist towns in about 40 countries (강남, 信義區, Santa Monica, Calgary) are known without naming the country, and "Naples, FL" is no longer taken for the city in Italy.
+- Areas in Japan can be written in Simplified Chinese or Korean (涩谷, 하코네), and airports such as 關西機場 are found.
+- Everyday words for food (烤肉, 早午餐, 한식, 고기, BBQ) find a cuisine at once, and a wish typed as a cuisine (素食, 吃到飽, 夜景餐廳) becomes the right condition. More wishes are read in Japanese, Korean and Simplified Chinese.
+- English and Korean cards show a restaurant's own Japanese name instead of its Chinese translation, and Japanese, English and Korean cards name the kind of food in the guest's language.
+- A trip plan outside Japan says that it is not supported instead of returning empty days.
 
 ## [1.0.0] - 2026-12-29
 

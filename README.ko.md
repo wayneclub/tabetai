@@ -102,3 +102,9 @@ Tabetai는 비공식 프로젝트이며 Tabelog, Kakaku.com 및 다른 레스토
 ## 문서
 
 개발자·agent 문서는 [docs/](docs/README.md)(영어)에 있습니다.
+
+## 후원
+
+Tabetai는 언제나 무료이며, 순위는 후원에 영향을 받지 않습니다.
+Tabi가 좋은 식당을 찾는 데 도움이 되었다면
+[Tabi에게 초밥을 사주세요](https://buymeacoffee.com/wayneclub).

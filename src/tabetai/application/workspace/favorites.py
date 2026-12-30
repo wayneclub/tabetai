@@ -4,7 +4,9 @@ import json
 import os
 from operator import itemgetter
 
-from tabetai.domain.favorites import kml, nearby, share_payload, taste_profile
+from tabetai.domain.favorites import kml, nearby, rating, share_payload, taste_profile
+from tabetai.localization.i18n import _lang, _translate_text
+from tabetai.localization.kinds import kind_name
 from tabetai.storage.workspace import data_file, load_json, save_json
 
 from .maps_links import choices_of, known_id, look_up, maps_links, remember
@@ -75,9 +77,10 @@ def favorite(args, *, render_favorites, find_google=None):
                     "index": i + 1,
                     "name": x.get("name"),
                     "area": x.get("area") or (x.get("query") or {}).get("area"),
-                    "cuisine": x.get("cuisine") or x.get("genre_primary"),
-                    "rating": x.get("rating"),
+                    "cuisine": kind_name(_translate_text(x.get("cuisine") or x.get("genre_primary") or "", _lang(args)), _lang(args)) or None,
+                    **rating(x),
                     "price_jpy": x.get("avg_price_jpy") or x.get("price_jpy"),
+                    **({"price": x["price_text"]} if x.get("price_text") else {}),
                     "url": x.get("url"),
                 }
                 for i, x in enumerate(favs)
@@ -103,7 +106,7 @@ def favorite(args, *, render_favorites, find_google=None):
     if args.fav_cmd == "nearby":
         found = nearby(favs, args.lat, args.lng, within_km=args.within_km)
         return {"count": len(found), "within_km": args.within_km, "favorites": [
-            {"name": x.get("name"), "distance_km": x["distance_km"], "rating": x.get("rating"),
+            {"name": x.get("name"), "distance_km": x["distance_km"], **rating(x),
              "url": x.get("url")} for x in found]}
     if args.fav_cmd == "share":
         return {"count": len(favs), "favorites": share_payload(favs)}
@@ -131,7 +134,7 @@ def favorite(args, *, render_favorites, find_google=None):
             "count": len(favs),
             "compare_html": cpath,
             "favorites": [
-                {"name": x.get("name"), "rating": x.get("rating"), "price_jpy": x.get("price_jpy")}
+                {"name": x.get("name"), **rating(x), "price_jpy": x.get("price_jpy")}
                 for x in favs
             ],
         }

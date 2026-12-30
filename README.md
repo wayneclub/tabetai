@@ -81,13 +81,13 @@ for seats that open up.
 
 ## Supported countries and platforms
 
-- **Japan**: Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, inline, Google Maps
-- **Korea**: Naver Place, Kakao Map, Catchtable, Google Maps
-- **Taiwan**: inline, iFoodie, Google Maps
-- **United States**: OpenTable, Resy, Yelp, Google Maps
-- **Hong Kong**: OpenRice, inline, Eatigo, Google Maps
-- **Singapore**: inline, Eatigo, Google Maps
-- **Thailand**: Wongnai, Eatigo, Google Maps
+- **Japan**: Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE (find, ratings, seats and course prices, booking, waitlist watching); OpenTable (find, ratings, seats, booking); Tripadvisor (ratings)
+- **Korea**: Naver Place, Kakao Map (find, ratings); Catchtable (ratings, seats and waitlist link); Tripadvisor (ratings)
+- **Taiwan**: inline (find, ratings, seats, booking link); iFoodie, Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **United States**: OpenTable (find, ratings, seats, booking); Resy (find, seats); Yelp, Google Maps, Tripadvisor (find, ratings)
+- **Hong Kong**: OpenRice, Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **Singapore**: Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **Thailand**: Wongnai, Google Maps, Tripadvisor, OpenTable (find, ratings)
 
 Optional food-note supplement: RedNote (public note lookup).
 
@@ -123,3 +123,9 @@ from [OpenCC](https://github.com/BYVoid/OpenCC) under the
 ## Documentation
 
 Developer and agent documentation lives in [docs/](docs/README.md).
+
+## Support
+
+Tabetai is free and always will be, and sponsorship never affects the
+rankings. If Tabi helped you find a great meal, you can
+[buy Tabi a sushi](https://buymeacoffee.com/wayneclub).

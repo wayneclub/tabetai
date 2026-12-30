@@ -116,8 +116,8 @@ def _price_label(item: dict[str, Any]) -> str | None:
     def amount(value: Any) -> str | None:
         if isinstance(value, str) and value.strip():
             text = value.strip().replace(",", "")
-            return f"{int(text):,}" if text.isdigit() else value.strip()
-        if isinstance(value, (int, float)):
+            return f"{int(text):,}" if text.isdigit() else None if re.fullmatch(r"-\d+", text) else value.strip()
+        if isinstance(value, (int, float)) and value >= 0:  # -1 stands for a price that is not given
             return f"{int(value):,}"
         return None
     start, stop = amount(low), amount(high)

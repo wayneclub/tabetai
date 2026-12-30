@@ -8,14 +8,14 @@ button as the trigger, and reads the choice back from widget state
 that button. There is no in-picker CTA: the widget bridge has no
 trigger API and widget fetch is blocked (both verified live
 2026-12-22), so the chat button is the reliable trigger. Past dates
-are disabled in Japan time.
+are disabled by the date at the restaurant.
 """
 import json
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
-from zoneinfo import ZoneInfo
 
+from tabetai.domain.local_day import HOME_ZONE, today_in
 from tabetai.localization.i18n import I18N, WEEKDAYS, _lang, _t
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc
@@ -26,11 +26,11 @@ MAX_PEOPLE = 12
 
 
 def _today_japan():
-    return datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    return today_in(HOME_ZONE)
 
 
 def render_picker(lang="en", date=None, time=None, people=2, today=None,
-                  name=None, rating=None):
+                  name=None, rating=None, abroad=False):
     """Render the picker HTML fragment for one language.
 
     No date is preselected unless a valid future `date` is given (the
@@ -78,10 +78,10 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
         lang=lang,
         header_name=header_name,
         rating_pill=rating_pill,
-        meta_label=_esc(_t(args, "picker_meta")),
+        meta_label=_esc(_t(args, "picker_meta_local" if abroad else "picker_meta")),
         date_label=_esc(_t(args, "picker_date")),
         time_label=_esc(_t(args, "picker_time")),
-        time_title=_esc(_t(args, "picker_time_title")),
+        time_title=_esc(_t(args, "picker_time_title_local" if abroad else "picker_time_title")),
         people_label=_esc(_t(args, "picker_people")),
         lunch_label=_esc(_t(args, "picker_lunch")),
         dinner_label=_esc(_t(args, "picker_dinner")),
@@ -101,19 +101,20 @@ def render_picker(lang="en", date=None, time=None, people=2, today=None,
     )
 
 
-def write_picker(args):
-    """CLI entry: write the picker HTML and report where it went."""
-    today = _today_japan()
+def write_picker(args, zone=HOME_ZONE):
+    """CLI entry: write the picker HTML and report where it went. `zone` is the restaurant's, None when unknown."""
+    today = today_in(zone)
     html = render_picker(lang=getattr(args, "lang", None),
                          date=getattr(args, "date", None),
                          time=getattr(args, "time", None),
                          people=getattr(args, "people", None) or 2,
                          today=today,
                          name=getattr(args, "name", None),
-                         rating=getattr(args, "rating", None))
+                         rating=getattr(args, "rating", None),
+                         abroad=zone != HOME_ZONE)
     out = Path(getattr(args, "out", None) or "picker.html")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     return {"picker_html": str(out), "lang": _lang(args),
-            "today_japan": today.isoformat(),
+            "today": today.isoformat(),
             "state_keys": ["date", "time", "people"]}

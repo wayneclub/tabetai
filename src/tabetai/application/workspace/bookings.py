@@ -15,6 +15,7 @@ from tabetai.domain.booking_record import (
     same_booking,
     with_reminder,
 )
+from tabetai.domain.local_day import HOME_ZONE, today_in
 from tabetai.storage.workspace import data_file, load_json, locked, save_json
 
 from .selection import _remove_unique
@@ -56,10 +57,7 @@ def _save(path, data):
 
 
 def _today_jp():
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
-    return datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    return today_in(HOME_ZONE)
 
 
 def _annotate_booking(entry, index, today):
@@ -77,7 +75,7 @@ def _annotate_booking(entry, index, today):
             "days_until": (visit - today).days,
             "reminder": {
                 "day_before": bool(entry.get("reminder_day_before", True)),
-                "remind_on_jst": remind_on.isoformat(),
+                "remind_on": remind_on.isoformat(),
                 "due": bool(
                     entry.get("status") == "confirmed"
                     and entry.get("reminder_day_before", True)
@@ -139,30 +137,33 @@ def _by_id(items, wanted):
     return pos
 
 
-def bookings(args, today=None, owner=None):
+def bookings(args, today=None, owner=None, zone=None):
     """Local booking records: add/list/reminders/update/remove/check.
 
     `reminders` returns confirmed bookings whose day-before reminder is
-    due (Japan time), including same-day bookings made after the
+    due (at the restaurant), including same-day bookings made after the
     reminder date; --within-days N also returns reminders due within N
     days so a schedule can be set ahead. --mark records that the
     reminder was sent, so it is not repeated. Nothing here uploads,
     books, or contacts Tabelog.
     """
     path = args.file or BOOKINGS_DEFAULT
+
+    def day_at(row):
+        return today or (today_in(zone(row)) if zone else _today_jp())
+
     if args.bookings_cmd in ("list", "check") or args.bookings_cmd == "reminders" and not getattr(args, "mark", False):
-        return _run(args, path, today, owner)
+        return _run(args, path, day_at, owner)
     with locked(path):
-        return _run(args, path, today, owner)
+        return _run(args, path, day_at, owner)
 
 
-def _run(args, path, today, owner):
+def _run(args, path, day_at, owner):
     from datetime import timedelta
 
     data, unnamed = _bookings_load(path)
     items = data["bookings"]
     known = [_known(x, owner) for x in items]
-    today = today or _today_jp()
     note = (
         "Local record only (user's own Muse, never uploaded). "
         "Day-before reminder is on by default; schedule it when the "
@@ -184,7 +185,7 @@ def _run(args, path, today, owner):
         past = next((i for i, x in enumerate(items) if identity(row) in map(identity, x.get("replaced") or [])), None)
         if pos is None and past is not None:
             return {
-                "unchanged": _annotate_booking(items[past], past + 1, today),
+                "unchanged": _annotate_booking(items[past], past + 1, day_at(items[past])),
                 "count": len(items),
                 "file": path,
                 "note": "This number was replaced by the one shown. Nothing was saved.",
@@ -200,7 +201,7 @@ def _run(args, path, today, owner):
             items[pos] = saved
         _save(path, data)
         return {
-            action: _annotate_booking(saved, _position(items, saved) + 1, today),
+            action: _annotate_booking(saved, _position(items, saved) + 1, day_at(saved)),
             **({"possible_duplicates": doubts} if doubts else {}),
             **({"not_changed": differs, "next_step": "The saved record says otherwise. If the receipt is newer, use "
                 f"update --id {saved['record_id']}."} if differs else {}),
@@ -209,7 +210,7 @@ def _run(args, path, today, owner):
             "note": f"{note} Ask the user whether possible_duplicates are this same booking; both were kept." if doubts else note,
         }
     if args.bookings_cmd == "list":
-        rows = [_annotate_booking(x, i + 1, today) for i, x in enumerate(items)]
+        rows = [_annotate_booking(x, i + 1, day_at(x)) for i, x in enumerate(items)]
         if getattr(args, "upcoming", False):
             rows = [r for r in rows if r["days_until"] >= 0 and r["status"] in ("requested", "confirmed")]
         return {"count": len(rows), "bookings": rows, "file": path, "note": note}
@@ -232,8 +233,9 @@ def _run(args, path, today, owner):
         for i, x in enumerate(items):
             if chosen and x["record_id"] not in chosen:
                 continue
+            today = day_at(x)
             row = _annotate_booking(x, i + 1, today)
-            remind_on = today.fromisoformat(row["reminder"]["remind_on_jst"])
+            remind_on = today.fromisoformat(row["reminder"]["remind_on"])
             if x.get("status") == "requested" and row["days_until"] >= 0:
                 waiting.append(row)
             if (
@@ -255,8 +257,8 @@ def _run(args, path, today, owner):
             "count": len(due),
             "reminders": due,
             "waiting": waiting,
-            "today_jst": today.isoformat(),
-            "note": "Remind proactively (restaurant, Japan date/time, "
+            "today_jst": day_at({}).isoformat(),
+            "note": "Remind proactively (restaurant, date and local time, "
             "party, cancellation deadline, arrive 10 minutes "
             "early, watch email/phone for restaurant-side "
             "changes); then mark sent so it is not repeated.",
@@ -288,7 +290,7 @@ def _run(args, path, today, owner):
         saved = items[pos] = _stored(row, old, replaced)
         _save(path, data)
         return {
-            "updated": _annotate_booking(saved, _position(items, saved) + 1, today),
+            "updated": _annotate_booking(saved, _position(items, saved) + 1, day_at(saved)),
             "count": len(items),
             "file": path,
             "note": note,

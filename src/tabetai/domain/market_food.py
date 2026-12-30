@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
-from tabetai.domain.market_trends import dish_matcher
+from tabetai.domain.market_trends import dish_matcher, word_matcher
 
 
 def _fold(text):
@@ -178,6 +178,16 @@ def listing_matcher(keyword, market):
                    if isinstance(value, str))
 
     return matches
+
+
+def ranking_matcher(keyword, genre, market):
+    """`listing_matcher`, or for a word the vocabulary lacks (牛肉湯, 흑돼지) whether a place names that word itself.
+
+    It only orders places. A wish such as 約會 is in no name, so it changes nothing, and no card says it is missing."""
+    known = listing_matcher(keyword or genre, market)
+    if known or not keyword or not market or market == "JP" or len(_fold(keyword)) < 2:
+        return known
+    return None if BUNDLED.identify(keyword, market) in CUISINES else word_matcher(keyword)
 
 
 def menu_evidence(matches, info):

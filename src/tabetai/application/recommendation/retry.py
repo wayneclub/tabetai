@@ -43,8 +43,10 @@ def recommend_with_retry(run, *, max_attempts=MAX_RECOMMEND_ATTEMPTS, sleep=time
         except Exception as exc:
             errors.append(str(exc) or exc.__class__.__name__)
             if attempt >= max_attempts or not _is_retryable(exc):
+                told = getattr(exc, "payload", None) or {}
                 raise RecommendFailed(
                     {
+                        **{key: told[key] for key in ("provider", "reason", "choices", "next_step") if told.get(key)},
                         "error": errors[-1],
                         "failure_reason": errors[-1],
                         "attempts": attempt,

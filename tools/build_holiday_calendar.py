@@ -12,9 +12,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from tabetai.domain.market_places import PLACES
 
 
+# Days that the package lists and that nobody has off. Children's Day in Thailand is always a Saturday.
+_NO_DAY_OFF = {"TH": ("Children's Day", "วันเด็กแห่งชาติ")}
+
+
 def calendar(country, years, region=None):
     days = holidays.country_holidays(country, subdiv=region, observed=True, years=years, expand=False)
-    return {str(y): " ".join(sorted(d.strftime("%m%d") for d in days if d.year == y)) for y in years}
+    return {str(y): " ".join(sorted(d.strftime("%m%d") for d, name in days.items()
+                                   if d.year == y and name not in _NO_DAY_OFF.get(country, ()))) for y in years}
 
 
 def build(year):

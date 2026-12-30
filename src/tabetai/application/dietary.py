@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 
+from tabetai.domain import food_policy
 from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
@@ -44,18 +45,24 @@ def apply_memory(args, path):
         return
     for entry in entries:
         kind, ingredient = entry.get("type"), str(entry.get("ingredient") or "").strip()
+        if kind == "religious_ethical":  # 吃素, 清真 or 不吃牛, in the words of the person
+            ingredient = {"no_pork": "pork"}.get(food_policy.diet(ingredient), food_policy.diet(ingredient))
         own = str(entry.get("person") or "").strip().lower() in SELF and entry.get("scope") != "meal"
         if own and kind == "no_raw":
+            args.no_raw = True
+        elif own and kind == "religious_ethical" and ingredient == "no_raw":
             args.no_raw = True
         elif own and ingredient and kind == "allergy":
             args.allergy = ",".join(filter(None, (args.allergy, ingredient)))
         elif own and _PREF_ALIASES.get(ingredient.lower()) == "vegetarian":
             args.prefer_vegetarian = True
+            if ingredient == "vegan":  # No search looks for egg and milk, so the shop has to say.
+                args.saved_needs.append({k: entry[k] for k in SHOWN if entry.get(k)})
         elif own and _PREF_ALIASES.get(ingredient.lower()) == "halal":
             # It is food to look for. As a refused food it would remove the halal places.
             args.prefer = ",".join(filter(None, (getattr(args, "prefer", None), "halal")))
             args.avoid = ",".join(filter(None, (args.avoid, "pork")))
-        elif own and ingredient and kind in ("dislike", "religious_ethical"):
+        elif own and ingredient and kind in ("dislike", "religious_ethical") and ingredient not in food_policy.RESTRICTIONS:
             args.avoid = ",".join(filter(None, (args.avoid, ingredient)))
         else:
             args.saved_needs.append({k: entry[k] for k in SHOWN if entry.get(k)})

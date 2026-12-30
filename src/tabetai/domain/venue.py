@@ -38,6 +38,9 @@ def _parts(name):
     text = (re.sub(r"【[^】]*】|\([^)]*\)", " ", text).strip() or text).strip()
     # A separator may mark the start of a branch even when there is no space.
     text = re.sub(r"[|｜]+", " ", text).strip()
+    if re.search(r"[\u4e00-\u9fff]", text):
+        # The Korean name beside the Chinese one is the same name again: 兩餐 두끼.
+        text = re.sub(r"[\uac00-\ud7a3]+", " ", text).strip()
     found = _BRANCH.search(text)
     branch = (found.group(1) or found.group(2)) if found and found.start() > 0 else ""
     core = text[: found.start()] if branch else text
@@ -59,9 +62,11 @@ def _names(a, b):
     (left, left_branch), (right, right_branch) = _parts(a), _parts(b)
     if not left or not right or bool(_JAPANESE.search(left)) != bool(_JAPANESE.search(right)):
         return "unknown"
+    if left + left_branch == right + right_branch:
+        return "equal"  # the whole name is the same, wherever each page puts its spaces
     if _two_branches(left_branch, right_branch):
         return "different"
-    if left == right or left + left_branch == right + right_branch:
+    if left == right:
         return "equal"
     short, long = sorted((left, right), key=len)
     return "similar" if len(short) >= 2 and short in long else "different"
@@ -147,12 +152,13 @@ def _own_names(row):
 
 @lru_cache(maxsize=2048)
 def _own_labels(names):
-    """Labels without the hotel or kind some listings add: 花暦／ホテル, 和食「花暦」."""
+    """Labels without the hotel, area or kind some listings add: 花暦／ホテル, 和食「花暦」, Edge @ Pan Pacific."""
     found = list(names)
     for label in names:
         head = re.split(r"\s*／\s*|\s+/\s+", label)[0]
         quoted = re.findall(r"「([^」]+)」", head)
         found += [head, *quoted] if len(quoted) == 1 else [head]
+        found.append(re.split(r"\s+@|@\s+", label.strip())[0])  # "Eat@ease" is one name
     return tuple(dict.fromkeys(name for name in found if len(_label(name)) >= 2))
 
 

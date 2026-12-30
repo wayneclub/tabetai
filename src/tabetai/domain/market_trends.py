@@ -92,7 +92,12 @@ def dish_matcher(keyword, market):
     dish, row = _entry(keyword, market)
     if not dish:
         return None
-    found = _finder((dish, *row["names"]))
+    return word_matcher(dish, *row["names"])
+
+
+def word_matcher(*names):
+    """Whether a row has one of these words in its name or its kind of food."""
+    found = _finder(names)
 
     def matches(place):
         return any(found.search(_folded(text)) for text in

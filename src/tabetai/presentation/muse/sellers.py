@@ -30,6 +30,8 @@ def _row(args, found, choice, label):
     times = _slot_times(found, provider)
     if choice.get("request"):
         state = _pill(_t(args, "seller_request"), "caution")
+    elif choice.get("day_only"):
+        state = _pill(_t(args, "seller_day_only", t=wanted, name=label), "caution")
     elif times and (not wanted or wanted in times):
         state = ""  # the times below say it
     else:

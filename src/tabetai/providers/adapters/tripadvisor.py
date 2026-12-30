@@ -13,6 +13,7 @@ from typing import Any
 
 from tabetai.domain.market_places import aliases
 from tabetai.domain.market_food import search_word
+from tabetai.domain.values import clean_html
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, BY_REVIEWS, limit, order, ranked, target_of, with_gallery,
@@ -199,7 +200,7 @@ def _normalize_detail(
         "telephone": detail.get("telephone"),
         "geo": None,
         "photo_url": client.photo_url(photo.get("urlTemplate")),
-        "description": detail.get("description"),
+        "description": clean_html(detail.get("description")) or None,
         "hours": hours,
         "reviews_recent": [_normalize_review(row) for row in reviews or []],
         "review_counts_by_rating": (ratings or {}).get("reviewCountByRating"),
@@ -244,11 +245,13 @@ def _hours(value: Any) -> str | None:
 
 
 def _display_name(localized: str | None, english: str | None) -> str | None:
-    """Keep a real localized name, and drop a country prefix glued onto English."""
+    """Keep a real localized name, and drop the place glued onto English (台灣Yangtse River)."""
     text = (localized or "").strip()
     base = (english or "").strip()
     if text.startswith("日本") and text[2:].isascii():
         text = text[2:].strip()
+    if base and base.isascii() and text.endswith(base) and not text[:-len(base)].isascii():
+        text = base
     return text or base or None
 
 
@@ -498,7 +501,7 @@ def _price_jpy(prices: Any, currency: str | None) -> int | None:
 
 def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | None, path: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     title = str(section.get("title") or "").strip() or None
-    description = str(section.get("description") or "").strip() or None
+    description = clean_html(section.get("description")) or None
     here = path + ([title] if title else [])
     items = []
     flat = []
@@ -509,7 +512,7 @@ def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | No
         if not name:
             continue
         price = _price_text(item.get("prices"), currency)
-        desc = str(item.get("description") or "").strip() or None
+        desc = clean_html(item.get("description")) or None
         yen = _price_jpy(item.get("prices"), currency)
         row = {
             "name": name, "description": desc, "desc": desc, "price": price,

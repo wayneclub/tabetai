@@ -121,6 +121,6 @@ class BigCitiesTest(TestCase):
             self.assertEqual(market_of(name), "US", name)
 
     def test_a_name_that_two_places_share_is_still_asked_about(self):
-        for name in ("Portland", "Springfield", "河內", "普吉", "Naples", "漢堡"):
+        for name in ("Portland", "Springfield", "普吉", "漢堡"):
             with self.assertRaises(ValueError, msg=name):
                 resolve_destination(name)

@@ -6,6 +6,7 @@ as the large cities when they stand alone, so 京都 高雄 stays in Japan."""
 import re
 import unicodedata
 
+from tabetai.domain.known_places import PLACES, STATE_ZONES
 from tabetai.domain.market_directory import MARKET_DIRECTORY, TIME_ZONES
 from tabetai.domain.market_places import aliases
 
@@ -170,30 +171,19 @@ _COUNTRY = {name: country for country, text in _COUNTRIES.items() for name in _w
 _COUNTRY.update({name.casefold(): code for code, (name, _) in MARKET_DIRECTORY.items() if code != "GE"})
 
 
-_STATES = frozenset("""alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois
-|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada
-|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island
-|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming""".replace("\n", "").split("|"))
-_STATE_CODES = frozenset("""al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok
-or pa ri sc sd tn tx ut vt va wa wv wi wy""".split())
-
-
-def _american(parts, hinted):
-    """Whether a state follows the city, so that Vienna, Virginia is not in Austria. "Berlin, DE" names the country."""
-    return any((part in _STATES and not (part == "georgia" and hinted == "GE"))
-               or (part in _STATE_CODES and part.upper() != hinted) for part in parts[1:])
-
-
 def destination(area):
     """A two-letter country for a name outside Japan, or None."""
     if local := _locality(area):
         return local[0]
+    if _in_a_state(area):
+        return "US"
     text = unicodedata.normalize("NFKC", area or "").casefold().strip()
     for part in reversed(re.split(r"\s*[,、/]\s*", text)):
         if part in _COUNTRY:
             return _COUNTRY[part]
-    hinted = next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
-    return "US" if hinted and _american(_parts(area), hinted) else hinted
+    if known := _known(area):
+        return known[0]
+    return next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
 
 
 # Countries with several zones are known by city only.
@@ -224,10 +214,15 @@ def time_zone(area, country):
     """The IANA time zone of a place, or None when its name does not settle it."""
     if local := _locality(area):
         return local[3] if country == local[0] else None
+    if country == "US" and _in_a_state(area):
+        return (known[1] if (known := _known(area)) and known[0] == "US" else None) or STATE_ZONES[_state(area)]
     if country in TIME_ZONES:
         return TIME_ZONES[country]
+    if (known := _known(area)) and known[0] == country:
+        return known[1]
     text = unicodedata.normalize("NFKC", area or "").casefold()
-    return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text) and destination(area) == country), None)
+    return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text) and destination(area) == country),
+                STATE_ZONES.get(_parts(area)[-1]) if country == "US" else None)
 
 
 # Explicit subdivisions override a namesake city, never an incompatible country.
@@ -260,6 +255,27 @@ _LOCALITIES = {
     "lyon": ("FR", None, "Lyon", "Europe/Paris"),
     "jurong": ("SG", None, "Singapore", "Asia/Singapore"),
     "new taipei": ("TW", None, "New Taipei", "Asia/Taipei"),
+    "macau": ("MO", None, "Macau", "Asia/Macau"),
+    "kuala lumpur": ("MY", None, "Kuala Lumpur", "Asia/Kuala_Lumpur"),
+    "penang": ("MY", None, "Penang", "Asia/Kuala_Lumpur"),
+    "hanoi": ("VN", None, "Hanoi", "Asia/Ho_Chi_Minh"),
+    "ho chi minh city": ("VN", None, "Ho Chi Minh City", "Asia/Ho_Chi_Minh"),
+    "da nang": ("VN", None, "Da Nang", "Asia/Ho_Chi_Minh"),
+    "jakarta": ("ID", None, "Jakarta", "Asia/Jakarta"),
+    "bali": ("ID", None, "Bali", "Asia/Makassar"),
+    "manila": ("PH", None, "Manila", "Asia/Manila"),
+    "cebu": ("PH", None, "Cebu", "Asia/Manila"),
+    "daegu": ("KR", None, "Daegu", "Asia/Seoul"),
+    "florence": ("IT", None, "Florence", "Europe/Rome"),
+    "madrid": ("ES", None, "Madrid", "Europe/Madrid"),
+    "lisbon": ("PT", None, "Lisbon", "Europe/Lisbon"),
+    "vienna": ("AT", None, "Vienna", "Europe/Vienna"),
+    "prague": ("CZ", None, "Prague", "Europe/Prague"),
+    "budapest": ("HU", None, "Budapest", "Europe/Budapest"),
+    "zurich": ("CH", None, "Zurich", "Europe/Zurich"),
+    "copenhagen": ("DK", None, "Copenhagen", "Europe/Copenhagen"),
+    "istanbul": ("TR", None, "Istanbul", "Europe/Istanbul"),
+    "auckland": ("NZ", None, "Auckland", "Pacific/Auckland"),
     "manchester, england": ("GB", "ENG", "Manchester", "Europe/London"),
 }
 _QUALIFIED = {(key.split(", ")[0], value[1].lower()): value
@@ -269,6 +285,8 @@ _NAMESAKES = {("US", "CR"): "san jose"}
 _CURRENCY = {code: currency for code, (_, currency) in MARKET_DIRECTORY.items()}
 # Do not interpret US state abbreviations or ordinary words as new country hints.
 _AREA_CODES = frozenset("JP US GB FR ES IT SG AU TW CN KR HK TH".split())
+_US_STATES = frozenset("al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or"
+                       " pa ri sc sd tn tx ut vt va wa wv wi wy".split())
 _AMBIGUOUS = {"portland", "springfield", "manchester"}
 _LOCAL_ALIASES = {
     "kaohsiung": "高雄|高雄市|가오슝", "incheon": "仁川|인천",
@@ -281,6 +299,27 @@ _LOCAL_ALIASES = {
     "new york": "nyc|manhattan|brooklyn|紐約|纽约|ニューヨーク|뉴욕",
     "los angeles": "la|l.a.|洛杉磯|洛杉矶|ロサンゼルス|로스앤젤레스",
     "perth": "伯斯|珀斯", "brisbane": "布里斯本|布里斯班",
+    "macau": "澳門|澳门|マカオ|마카오",
+    "kuala lumpur": "吉隆坡|クアラルンプール|쿠알라룸푸르",
+    "penang": "檳城|槟城|ペナン|페낭",
+    "hanoi": "河內|ハノイ|하노이",
+    "ho chi minh city": "saigon|胡志明市|胡志明|西貢|西贡|ホーチミン|호치민",
+    "da nang": "danang|峴港|岘港|ダナン|다낭",
+    "jakarta": "雅加達|雅加达|ジャカルタ|자카르타",
+    "bali": "峇里島|峇里|巴厘岛|バリ島|발리",
+    "manila": "馬尼拉|马尼拉|マニラ|마닐라",
+    "cebu": "宿霧|宿务|セブ島|세부",
+    "daegu": "大邱|テグ|대구",
+    "florence": "佛羅倫斯|佛罗伦萨|フィレンツェ|피렌체",
+    "madrid": "馬德里|马德里|マドリード|마드리드",
+    "lisbon": "里斯本|リスボン|리스본",
+    "vienna": "維也納|维也纳|ウィーン|빈",
+    "prague": "布拉格|プラハ|프라하",
+    "budapest": "布達佩斯|布达佩斯|ブダペスト|부다페스트",
+    "zurich": "zürich|蘇黎世|苏黎世|チューリッヒ|취리히",
+    "copenhagen": "哥本哈根|コペンハーゲン|코펜하겐",
+    "istanbul": "伊斯坦堡|伊斯坦布尔|イスタンブール|이스탄불",
+    "auckland": "奧克蘭|オークランド|오클랜드",
     "lyon": "里昂", "new taipei": "新北|新北市|new taipei city",
 }
 for _name, _aliases in _LOCAL_ALIASES.items():
@@ -305,13 +344,62 @@ def _locality(area):
             return _LOCALITIES[key]
         if (parts[0], parts[1]) in _QUALIFIED:
             return _QUALIFIED[parts[0], parts[1]]
-    return next((_LOCALITIES[p] for p in parts if p in _LOCALITIES), None)
+    place = next((_LOCALITIES[p] for p in parts if p in _LOCALITIES), None)
+    if place and place[0] != "US" and (state := _state(area)) and state.upper() not in place[:2]:
+        return None  # Melbourne, FL
+    return place
+
+
+_STOP = re.compile(r"(?:車站|车站|駅|站|역| station)$")
+
+
+def _known(area):
+    """(country, its zone or None) of a district that settles them as a whole part of the name, or None.
+
+    "Athens, GA" is not the Greek one."""
+    parts = _parts(area)
+    found = {PLACES.get(part) or PLACES.get(_STOP.sub("", part)) for part in (*parts, ", ".join(parts[:2]))} - {None}
+    if len({country for country, _ in found}) != 1:
+        return None
+    place = min(found, key=lambda known: known[1] is None)
+    return None if place[0] not in ("US", "CA") and _US_STATES & set(parts[1:]) - {place[0].lower()} else place
+
+
+_STATE_NAMES = dict(pair.split("=") for pair in (
+    "alabama=al alaska=ak arizona=az arkansas=ar california=ca colorado=co connecticut=ct delaware=de florida=fl hawaii=hi illinois=il "
+    "iowa=ia louisiana=la maine=me maryland=md massachusetts=ma michigan=mi minnesota=mn mississippi=ms missouri=mo montana=mt "
+    "nevada=nv ohio=oh oklahoma=ok oregon=or pennsylvania=pa texas=tx utah=ut vermont=vt virginia=va washington=wa wisconsin=wi "
+    "wyoming=wy").split())
+_GEORGIA_US = frozenset(("athens", "atlanta", "savannah", "augusta", "macon", "columbus"))
+
+
+def _state(area):
+    """The postal code of the US state that ends a name, or None."""
+    city, *rest = _parts(area) or [""]
+    if not rest:
+        return None
+    if rest[-1] == "georgia":
+        return "ga" if city in _GEORGIA_US else None
+    code = _STATE_NAMES.get(rest[-1], rest[-1])
+    return code if code in STATE_ZONES else None
+
+
+def _in_a_state(area):
+    """A US state after the city decides: "Naples, FL" is not in Italy. "Berlin, DE" and "Perth, WA" are not in the US."""
+    code = _state(area)
+    if not code:
+        return False
+    city, last = _parts(area)[0], _parts(area)[-1]
+    abroad = {country for country, pattern in _CITY.items() if pattern.search(city)} | {(PLACES.get(city) or ("",))[0]}
+    return last.upper() not in abroad and not (last == "wa" and "AU" in abroad)
 
 
 def _clarify(reason, message):
     error = ValueError(message)
     error.payload = {"error": message, "reason": reason,
-                     "next_step": "Confirm the country, city and state or province before searching."}
+                     "next_step": ("Run it again with --market and the country's two letters if you know the country. Ask only when unsure."
+                                   if reason == "unknown_area" else
+                                   "Confirm the country, city and state or province before searching.")}
     raise error
 
 
@@ -319,14 +407,22 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     """Build a JSON-safe run context. The country hint alone never authorizes a call."""
     parts = _parts(area)
     local = _locality(area)
-    detected = {country for country, pattern in _CITY.items() if pattern.search(", ".join(parts))}
-    detected = {"US" if _american(parts, country) else country for country in detected}
+    known = _known(area)
+    rest = ", ".join(part for part in parts if not (known and part in PLACES))  # Venice Beach is not in Italy
+    detected = {country for country, pattern in _CITY.items() if pattern.search(rest)}
+    # The country the guest names decides between two places of one name.
+    if local and local[0] == "US" and len(parts) > 1 and parts[0] not in _LOCALITIES or not local and _in_a_state(area):
+        detected = {"US"}  # Rome, New York and Naples, FL
+    elif known and (given or known[0]) == known[0] and not any(_COUNTRY.get(part, known[0]) != known[0] for part in parts):
+        detected.add(known[0])
     if len({_LOCALITIES[p][0:3] for p in parts if p in _LOCALITIES}) > 1:
         _clarify("destination_conflict", "More than one city was given")
     if local:
         if local[2] in ("Paris", "London"):
             detected.discard("FR" if local[2] == "Paris" else "GB")
         detected.add(local[0])
+        if len(parts) > 1 and not local[1] and parts[1].upper() != local[0] and parts[1] in _US_STATES:
+            _clarify("destination_conflict", "The city and subdivision do not agree")
         if len(parts) > 1 and local[1] and parts[1] in {"tx", "ny", "ca", "or", "me", "on", "nsw", "qld", "vic", "wa"}:
             if parts[1].upper() != local[1] and not (parts[1] == "ca" and local[0] == "CA"):
                 _clarify("destination_conflict", "The city and subdivision do not agree")
@@ -348,7 +444,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
         detected.add(given)
     if len(detected) > 1:
         _clarify("destination_conflict", "The destination and country do not agree")
-    if (parts[0] in ("portland", "springfield") or parts[0] == "manchester" and "GB" not in detected) and not local:
+    if (parts[0] in ("portland", "springfield") or parts[0] == "manchester" and "GB" not in detected) and not local and not _state(area):
         _clarify("ambiguous_area", "A state or province is needed for this city")
     if not detected and area:
         _clarify("ambiguous_area" if parts[0] in _AMBIGUOUS | _SHARED_NAMES else "unknown_area",

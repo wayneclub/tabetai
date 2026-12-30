@@ -66,7 +66,7 @@ Wongnai is the default in Thailand. OpenRice is the default in Hong Kong. Tripad
 `Sukhumvit` and `Pattaya` count as Thailand. `Causeway Bay`, `中環` and `銅鑼灣` count as Hong Kong.
 Google Maps can still be named there with `--provider google_maps`. Wongnai and OpenRice ratings are judged on their own scales.
 `西門町`, `台中` and `新北` count as Taiwan. `高雄` and `仁川` alone mean Kaohsiung and
-Incheon. With a Japanese place beside them, as in `京都 高雄` or `宝塚 仁川`, they stay in Japan. `台東` and `河內` are still asked about.
+Incheon. With a Japanese place beside them, as in `京都 高雄` or `宝塚 仁川`, they stay in Japan.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an

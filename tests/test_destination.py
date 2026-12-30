@@ -2,21 +2,30 @@
 import contextlib
 import io
 import json
+import os
+import tempfile
 from datetime import datetime
 from unittest import TestCase
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from tabetai import cli, entry
-from tabetai.domain.destination import destination, time_zone
+from tabetai.domain.destination import _LOCALITIES, destination, time_zone
 from tabetai.commands.arguments import parse_args
 from tabetai.providers import registry
 from tabetai.providers.geography.places import PLACES
-from tabetai.providers.geography.tabelog_areas import AREA_NAMES
-from tabetai.providers.markets import choose, market_of
+from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path
+from tabetai.providers.markets import choose, market_of, resolve_destination
 
 
 class DestinationTest(TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_places_abroad_in_several_languages(self):
         for country, names in {"US": ("New York", "East Village, New York, NY", "紐約東村", "ニューヨーク", "뉴욕", "LA", "洛杉磯"),
                                "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北", "高雄", "屏東"), "KR": ("Seoul", "仁川", "釜山", "ソウル", "首爾", "성수동", "弘大"),
@@ -40,6 +49,13 @@ class DestinationTest(TestCase):
             self.assertEqual((found["market"], found["timezone"]), (market, zone), area)
         with self.assertRaises(ValueError):
             resolve("San Jose, Mexico")
+
+    def test_kaohsiung_alone_is_the_city_in_taiwan(self):
+        from tabetai.providers.markets import resolve_destination
+        found = resolve_destination("高雄")
+        self.assertEqual((found["market"], found["timezone"]), ("TW", "Asia/Taipei"))
+        with self.assertRaises(ValueError):
+            resolve_destination("京都 高雄")
 
     def test_a_place_on_another_continent_is_not_an_answer(self):
         from tabetai.ports.catalog import SearchQuery
@@ -130,6 +146,25 @@ class DestinationTest(TestCase):
             self.assertIn(step, refused.exception.payload["next_step"])
 
 
+class BigCityTest(TestCase):
+    def test_cities_people_travel_to_need_no_country(self):
+        for area, market in {"澳門": "MO", "吉隆坡": "MY", "胡志明市": "VN", "河內": "VN", "峇里島": "ID", "宿霧": "PH", "大邱": "KR",
+                             "里斯本": "PT", "布拉格": "CZ", "伊斯坦堡": "TR", "Kuta, Bali": "ID", "Vienna": "AT"}.items():
+            found = resolve_destination(area)
+            self.assertEqual(found["market"], market, area)
+            self.assertTrue(found["timezone"] and found["city"], area)
+
+    def test_no_new_name_takes_over_a_place_in_japan(self):
+        for name in _LOCALITIES:
+            self.assertFalse(area_path(name) or name in PLACES, name)
+        self.assertEqual(resolve_destination("Vienna, VA")["market"], "US")
+
+    def test_an_unknown_name_says_how_to_go_on(self):
+        with self.assertRaises(ValueError) as caught:
+            resolve_destination("Gotham")
+        self.assertIn("--market", caught.exception.payload["next_step"])
+
+
 class LocalTimeTest(TestCase):
     def test_zones_follow_the_city(self):
         for area, country, zone in (("銀座", "JP", "Asia/Tokyo"), ("East Village, New York", "US", "America/New_York"),
@@ -158,6 +193,12 @@ class LocalTimeTest(TestCase):
 
 
 class CommandTest(TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
     def test_a_search_abroad_asks_google_only(self):
         asked, out = [], io.StringIO()
 

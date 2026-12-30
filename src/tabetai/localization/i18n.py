@@ -128,6 +128,24 @@ def _counter(text, lang):
     return re.sub(r"(\d+)\s*品", r"\1" + unit, text)
 
 
+# These are Chinese characters too: 醬汁, 上旬 and 辛苦 are whole words, and only the character alone is the Japanese term.
+_ALONE = {"汁", "旬", "辛"}
+_NOT_BEFORE = {"席料": "理", "蕎麥": "粉"}  # 會席料理 is a cuisine and 蕎麥粉 is flour
+_HAN = r"[々㐀-鿿ぁ-ヿ]"
+
+
+def _swap_words(text, lang):
+    """Glossary terms in `text` in the reader's language, the longest first."""
+    for ja, tr in sorted(DISH_I18N.get(lang or DEFAULT_LANG, []), key=lambda e: len(e[0]), reverse=True):
+        if ja in _ALONE:
+            text = re.sub(f"(?<!{_HAN}){ja}(?!{_HAN})", lambda _: tr, text)
+        elif ja in _NOT_BEFORE:
+            text = re.sub(f"{ja}(?!{_NOT_BEFORE[ja]})", lambda _: tr, text)
+        else:
+            text = text.replace(ja, tr)
+    return text
+
+
 def _translate_dish(name, lang):
     """Translate a course/dish name fully into the user language.
 
@@ -139,10 +157,7 @@ def _translate_dish(name, lang):
     original course name for booking. No dictionary hit keeps the
     original, never invented."""
     if not name or lang == "ja": return name
-    out = name
-    for ja, tr in sorted(DISH_I18N.get(lang or DEFAULT_LANG, []),
-                         key=lambda e: len(e[0]), reverse=True):
-        out = out.replace(ja, tr)
+    out = _swap_words(name, lang)
     out = _counter(out, lang)
     out = re.sub(r"^[）)]\s*", "", out).strip()
     out = out.replace("蕎麥麵麵", "蕎麥麵").replace("麵麵", "麵").replace("丼飯飯", "丼飯")
@@ -154,6 +169,11 @@ def _japanese_prose(text):
     """Whole sentences in Japanese. Chinese reviews quote Japanese names, so a little hiragana is not enough."""
     letters = len(re.findall(r"[^\W\d_]", text))
     return len(re.findall(r"[ぁ-ゖ]", text)) * 4 >= letters > 0
+
+
+def _chinese_prose(text):
+    """Whole sentences in Chinese, not a dish or a list of dishes."""
+    return len(re.findall(r"[㐀-鿿]", text)) >= 12 and bool(re.search(r"[，。！？]", text))
 
 
 def readable(text, lang):
@@ -190,10 +210,8 @@ def _translate_text(text, lang):
     Japanese sentences stay as written: swapping words inside them turns
     丁寧かつ上質 into 丁寧Cutlet上質, which nobody can read."""
     if not text or lang == "ja" or _japanese_prose(text): return text
-    out = text
-    for ja, tr in sorted(DISH_I18N.get(lang or DEFAULT_LANG, []),
-                         key=lambda e: len(e[0]), reverse=True):
-        out = out.replace(ja, tr)
+    if not str(lang or DEFAULT_LANG).startswith("zh") and _chinese_prose(text): return text  # 這肉汁 is not "這meat juices"
+    out = _swap_words(text, lang)
     out = out.replace("蕎麥麵麵", "蕎麥麵").replace("麵麵", "麵").replace("丼飯飯", "丼飯")
     out = _normalize_place(_counter(out, lang), lang)
     return to_simplified(out) if lang == "zh-CN" else out

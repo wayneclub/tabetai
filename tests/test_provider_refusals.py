@@ -196,9 +196,21 @@ class CurlRefusalTest(Offline):
                     browser_http._take_turn(url)
             self.assertEqual([round(x, 2) for x in slept], [x for x in waits if x])
 
+    @staticmethod
+    def queued(waiting):
+        """Whether one request has the turn and this many stand behind it."""
+        turns = host_turn._TURNS.get("www.hotpepper.jp")
+        return bool(turns and turns._busy and len(turns._waiting) == waiting)
+
     def test_a_waiting_shop_page_goes_before_more_reviews_and_the_next_list_page(self):
         import threading
         import time
+
+        first_may_go, start = threading.Event(), host_turn._wait
+
+        def wait_for_start(host, rule):
+            first_may_go.wait(5)  # until every request stands in the queue
+            start(host, rule)
 
         site, sent = "https://www.hotpepper.jp", []
 
@@ -208,12 +220,16 @@ class CurlRefusalTest(Offline):
 
         with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.2), patch.object(host_turn, "_NEXT_START", {}), \
                 patch.object(host_turn, "_shared_start", return_value=0.0), \
-                patch.object(host_turn, "replace_file"):
+                patch.object(host_turn, "replace_file"), patch.object(host_turn, "_TURNS", {}), \
+                patch.object(host_turn, "_wait", wait_for_start):
             asked = ["/strJ001/", "/strJ002/", "/strJ003/", "/SA11/Y015/G013/bgn2/", "/strJ001/report/", "/strJ001/food/"]
             threads = [threading.Thread(target=ask, args=(path,)) for path in asked]
-            for thread in threads:
+            for n, thread in enumerate(threads):
                 thread.start()
-                time.sleep(0.01)
+                until = time.monotonic() + 5
+                while time.monotonic() < until and not self.queued(n):
+                    time.sleep(0.001)
+            first_may_go.set()
             for thread in threads:
                 thread.join(5)
         self.assertEqual(sent, [*asked[:3], "/strJ001/food/", "/strJ001/report/", "/SA11/Y015/G013/bgn2/"])

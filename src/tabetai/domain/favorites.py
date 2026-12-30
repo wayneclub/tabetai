@@ -9,6 +9,18 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from tabetai.domain.platforms import DEFAULT
+
+
+def rating(item):
+    """The rating to show. `rating_from` names the platform unless it is the main one: scales differ."""
+    if item.get("rating"):
+        platform = item.get("rating_source") or item.get("provider") or DEFAULT
+        value = item["rating"]
+    else:
+        platform, value = item.get("provider"), item.get("source_rating")
+    return {"rating": value, **({"rating_from": platform} if value and platform != DEFAULT else {})}
+
 
 def load(path):
     p = Path(path)
@@ -108,7 +120,7 @@ def by_area(items, area):
 def share_payload(items):
     """Portable list a friend's Tabi can import: names and links only."""
     return [{"name": x.get("name"), "area": _area(x), "cuisine": _cuisine(x),
-             "address": x.get("address"), "rating": x.get("rating"),
+             "address": x.get("address"), **rating(x),
              "provider": x.get("provider"), "url": x.get("url"), "maps": maps_link(x)}
             for x in items]
 

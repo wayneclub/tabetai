@@ -1,6 +1,12 @@
 // Version both the job name and this list together. The runner may confirm
 // these exact identities only. It cannot supply a URL or add any listing.
 export const checks={
+  mercerie:{origin:"https://romanandwilliams.com/pages/lamercerie-homepage/",
+    ids:{"ind-resy-la-mercerie-at-the-guild":"https://resy.com/cities/new-york-ny/venues/la-mercerie-at-the-guild"}},
+  tairroir:{origin:"https://tairroir.com/reservation/",
+    ids:{"ind-inline-tairroir":"https://inline.app/booking/tairroir/tairroir"}},
+  howlin:{origin:"https://howlinrays.com/",
+    ids:{howlinla:"https://www.yelp.com/biz/howlin-rays-los-angeles-7"}},
   seki:{origin:"https://www.sushiseki.com/",page:"https://www.sushiseki.com/reservations",
     ids:{"group-resy-23rd":"sushi-seki-23rd","nyc-seki-ues":"sushi-seki-ues"}},
   seoul:{origin:"https://www.fourseasons.com/seoul/dining/",page:"https://www.fourseasons.com/kr/seoul/dining/",
@@ -8,6 +14,7 @@ export const checks={
       .map(slug=>["asia-tablecheck-four-seasons-hotel-seoul-"+slug,"four-seasons-hotel-seoul-"+slug]))}
 };
 export function matches(key,id,url) {
+  if(["mercerie","howlin","tairroir"].includes(key)) return url===id;
   if(key==="seki") return url==="https://resy.com/cities/new-york-ny/venues/"+id;
   const shop=/^https:\/\/www\.tablecheck\.com\/{1,2}(?:(?:ko|en)\/)?shops\/([a-z0-9-]+)\/reserve$/.exec(url);
   return key==="seoul" && shop?.[1]===id;
@@ -35,7 +42,7 @@ async function individualChecks(now,request) {
   const {jobs}=await github("runs/"+run.id+"/jobs",request);
   const results={};
   for(const [key,site] of Object.entries(checks)) {
-    if(jobs.some(j=>j.run_id===run.id && j.name==="verify-v1-"+key && j.conclusion==="success"))
+    if(jobs.some(j=>j.run_id===run.id && j.name==="verify-v2-"+key && j.conclusion==="success"))
       results[site.origin]={key,at};
   }
   return results;
@@ -44,22 +51,22 @@ async function individualChecks(now,request) {
 export async function renewChecked(db,origin,proof) {
   if(!proof || checks[proof.key]?.origin!==origin) return 0;
   const {key,at}=proof;
-  const {results}=await db.prepare("SELECT listing,url,verified FROM directory WHERE origin=? AND enabled=1")
+  const {results}=await db.prepare("SELECT listing,url,verified,revision FROM directory WHERE origin=? AND enabled=1")
     .bind(origin).all();
   const ids=checks[key].ids;
   const verified=results.filter(r=>Object.hasOwn(ids,r.listing) && matches(key,ids[r.listing],r.url));
-  if(!verified.length || verified.length!==results.length) return 0;
+  if(!verified.length) return 0;
   const updates=verified.filter(r=>r.verified<at).map(r=>db.prepare(
     `UPDATE directory SET verified=?1,revision=revision+1 WHERE listing=?2 AND url=?3
-      AND origin=?4 AND enabled=1 AND verified<?1 AND NOT EXISTS
-      (SELECT 1 FROM directory_closure WHERE listing=?2 AND url=?3)`).bind(at,r.listing,r.url,origin));
+      AND origin=?4 AND revision=?5 AND enabled=1 AND verified<?1 AND NOT EXISTS
+      (SELECT 1 FROM directory_closure WHERE listing=?2 AND url=?3)`).bind(at,r.listing,r.url,origin,r.revision));
   if(!updates.length) return 0;
   const changed=await db.batch(updates);
   return changed.reduce((n,r)=>n+r.meta.changes,0);
 }
 
 // GitHub's public workflow page also publishes the aggregate result. When the
-// API is unavailable, require BOTH jobs to have passed. Fail closed on markup
+// API is unavailable, require all jobs to have passed. Fail closed on markup
 // changes, redirects, other branches, pull requests or an older workflow.
 export async function latestChecks(now,request=fetch) {
   try { return await individualChecks(now,request); }
@@ -80,7 +87,7 @@ export async function latestChecks(now,request=fetch) {
     if(!(at<=now && at>now-36*3600) || !/^\d+$/.test(run.id) ||
       run.runUrl!==root+"runs/"+run.id || run.workflowFilePath!==".github/workflows/directory-check.yml" ||
       run.name!==run.title || run.branch?.name!=="refs/heads/main" ||
-      !["verify-v1-schedule","verify-v1-workflow_dispatch"].includes(run.title) ||
+      !["verify-v2-schedule","verify-v2-workflow_dispatch"].includes(run.title) ||
       run.state?.status!=="WORKFLOW_RUN_STATUS_COMPLETED" ||
       run.state?.conclusion!=="WORKFLOW_RUN_CONCLUSION_SUCCESS") return {};
     return Object.fromEntries(Object.entries(checks).map(([key,site])=>[site.origin,{key,at}]));

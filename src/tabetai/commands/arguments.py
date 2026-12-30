@@ -1,6 +1,7 @@
 """Command arguments and destination-time validation."""
 
 import argparse
+import json
 from pathlib import Path
 
 from tabetai.domain.cuisines import CUISINES
@@ -9,8 +10,16 @@ from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
 
 
+class _Parser(argparse.ArgumentParser):
+    """A wrong option is answered like any other error: in JSON, without the list of every command."""
+
+    def error(self, message):
+        print(json.dumps({"error": message}, ensure_ascii=False))
+        self.exit(2, f"{self.prog}: error: {message}\n")
+
+
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
+    ap = _Parser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     for name, (configure, _) in COMMANDS.items():
@@ -51,7 +60,9 @@ def parse_args(argv=None):
         if args.cmd == "search" and args.dish:
             args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))
     _zone = time_zone(getattr(args, "area", None), _market)
-    _there = "in Japan" if _market == HOME else "there"
+    if not any(getattr(args, key, None) for key in ("area", "market")) and (getattr(args, "url", None) or getattr(args, "provider", None)):
+        _zone = registry.zone({"url": getattr(args, "url", None), "provider": getattr(args, "provider", None)})
+    _there = "in Japan" if _zone == "Asia/Tokyo" else "there"
     # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
     _local_now = _dt.now(_ZI(_zone or "Etc/GMT+12"))
     yen_filters = ("budget", "max_lunch_budget", "budget_min", "budget_max")
@@ -535,12 +546,6 @@ def _favorite_options(sub, command_name):
     fr.add_argument("--name")
     fc = fsub.add_parser("compare")
     fc.add_argument("--out-dir", default="recommend-out")
-    fc.add_argument(
-        "--lang",
-        default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
-        help="card UI language; set from the user's chat language",
-    )
 
     fsub.add_parser("profile")
     fn = fsub.add_parser("nearby")
@@ -559,6 +564,13 @@ def _favorite_options(sub, command_name):
     fe = fsub.add_parser("export-kml")
     fe.add_argument("--out", required=True)
     fe.add_argument("--title", default="tabetai favorites")
+    for command in fsub.choices.values():
+        command.add_argument(
+            "--lang",
+            default=DEFAULT_LANG,
+            choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+            help="card UI language; set from the user's chat language",
+        )
 
 
 def _vacancy_options(sub, command_name):
@@ -612,7 +624,9 @@ def _picker_options(sub, command_name):
         help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people} from widget state after the chat options tap)",
     )
     pk.add_argument("--out", default="picker.html", help="output HTML path")
-    pk.add_argument("--date", help="preselected date YYYY-MM-DD (Japan time; default none, CTA idle)")
+    pk.add_argument("--date", help="preselected date YYYY-MM-DD (at the restaurant; default none, CTA idle)")
+    pk.add_argument("--url", help="restaurant page, for the local date there")
+    pk.add_argument("--area", help="its city, when the page does not tell the country")
     pk.add_argument("--name", help="restaurant name for the picker header (original name)")
     pk.add_argument("--rating", type=float, help="restaurant rating for the header pill")
     pk.add_argument("--time", help="preselected time HH:MM (default 19:00)")

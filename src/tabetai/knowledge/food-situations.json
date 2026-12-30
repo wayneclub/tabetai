@@ -7,11 +7,11 @@
       "confirm": "menu"
     },
     "warming": {
-      "words": ["暖胃", "天氣冷", "天气冷", "cold day", "따뜻한", "추운 날", "温まる"],
+      "words": ["暖胃", "天氣冷", "天气冷", "cold day", "따뜻한", "추운 날", "温まる", "天冷", "很冷", "寒流", "下雨", "下雨天", "rainy", "rainy day", "cold", "cold weather", "寒い", "寒い日", "雨の日", "비 오는 날", "비오는 날", "추워"],
       "confirm": "menu"
     },
     "hot_day": {
-      "words": ["悶熱", "很熱", "很热", "天氣熱", "天气热", "沒胃口", "没胃口", "hot weather", "no appetite", "더운 날", "暑い日"],
+      "words": ["悶熱", "很熱", "很热", "天氣熱", "天气热", "沒胃口", "没胃口", "hot weather", "no appetite", "더운 날", "暑い日", "天熱", "天热", "hot day", "暑い", "더워"],
       "confirm": "menu"
     },
     "tired": {
@@ -23,7 +23,7 @@
       "confirm": "menu"
     },
     "spicy": {
-      "words": ["辣", "想吃辣", "매운", "辛い"],
+      "words": ["辣", "想吃辣", "매운", "辛い", "吃辣", "spicy food", "辛いもの", "매운 음식"],
       "confirm": "menu"
     },
     "with_drinks": {
@@ -31,11 +31,11 @@
       "confirm": "opening_hours"
     },
     "group": {
-      "words": ["忘年會", "聚餐", "多人", "朋友聚會", "朋友聚会", "group dinner", "회식", "모임", "宴会"],
+      "words": ["忘年會", "聚餐", "多人", "朋友聚會", "朋友聚会", "group dinner", "회식", "모임", "宴会", "飲み会", "聚會", "聚会", "party", "尾牙", "春酒"],
       "confirm": "party_size"
     },
     "with_children": {
-      "words": ["帶小孩", "带小孩", "親子", "亲子", "小孩", "with kids", "with children", "아이와", "아이랑", "子連れ"],
+      "words": ["帶小孩", "带小孩", "親子", "亲子", "小孩", "with kids", "with children", "아이와", "아이랑", "子連れ", "帶孩子", "带孩子", "kids", "children", "family", "家庭", "子ども", "家族", "아이", "가족"],
       "confirm": "seating"
     },
     "with_elders": {
@@ -43,39 +43,203 @@
       "confirm": "seating"
     },
     "date": {
-      "words": ["約會", "约会", "date night", "데이트", "デート"],
+      "words": ["約會", "约会", "date night", "데이트", "デート", "浪漫", "romantic", "カップル"],
       "confirm": "seating"
     },
     "solo": {
-      "words": ["一個人", "一个人", "獨自", "独自", "alone", "혼밥", "혼자", "一人"],
+      "words": ["一個人", "一个人", "獨自", "独自", "alone", "혼밥", "혼자", "一人", "單人", "单人", "ひとり", "一人で", "혼자서"],
       "confirm": "seating"
     },
     "budget": {
-      "words": ["便宜", "平價", "平价", "省錢", "省钱", "cheap", "저렴한", "가성비", "安い"],
+      "words": ["便宜", "平價", "平价", "省錢", "省钱", "cheap", "저렴한", "가성비", "安い", "划算", "inexpensive"],
       "confirm": "price"
     },
     "quick": {
-      "words": ["趕時間", "赶时间", "快速", "in a hurry", "간단히", "빨리", "急いで"],
+      "words": ["趕時間", "赶时间", "快速", "in a hurry", "간단히", "빨리", "急いで", "fast", "快一點", "早く", "빠른"],
       "confirm": "waiting_time"
     },
     "late_night": {
-      "words": ["宵夜", "消夜", "夜宵", "深夜", "late night", "late at night", "야식", "夜食"],
+      "words": ["宵夜", "消夜", "夜宵", "深夜", "late night", "late at night", "야식", "夜食", "半夜", "midnight", "深夜食堂", "심야"],
       "confirm": "opening_hours"
     },
     "breakfast": {
-      "words": ["早餐", "早飯", "早饭", "아침", "아침식사", "朝食"],
+      "words": ["早餐", "早飯", "早饭", "아침", "아침식사", "朝食", "モーニング"],
       "confirm": "opening_hours"
     },
     "special": {
-      "words": ["無菜單料理", "高檔", "高档", "慶祝", "庆祝", "大餐", "splurge", "celebration", "기념일", "お祝い"],
+      "words": ["無菜單料理", "高檔", "高档", "慶祝", "庆祝", "大餐", "splurge", "celebration", "기념일", "お祝い", "紀念日", "纪念日", "生日", "birthday", "anniversary", "過生日", "过生日", "慶生", "庆生", "求婚", "誕生日", "記念日", "생일", "接待", "商務", "商务", "應酬", "应酬", "business dinner", "접대"],
       "confirm": "price"
     },
     "sweet_break": {
-      "words": ["下午茶", "甜的", "想吃甜的", "something sweet", "디저트", "甘いもの"],
+      "words": ["下午茶", "甜的", "想吃甜的", "something sweet", "디저트", "甘いもの", "甜點", "甜点", "dessert", "スイーツ", "おやつ", "간식"],
       "confirm": "opening_hours"
     }
   },
   "markets": {
+    "TH": {
+      "warming": ["tom_yum", "boat_noodles", "khao_soi", "green_curry"],
+      "hot_day": ["som_tam", "mango_rice"],
+      "rich": ["khao_soi", "green_curry", "boat_noodles"],
+      "spicy": ["tom_yum", "green_curry", "som_tam", "pad_krapow"],
+      "with_drinks": ["som_tam", "pad_krapow"],
+      "group": ["tom_yum", "som_tam", "green_curry"],
+      "with_children": ["pad_thai", "mango_rice"],
+      "with_elders": ["pad_thai", "boat_noodles"],
+      "date": ["pad_thai", "tom_yum", "mango_rice"],
+      "solo": ["pad_krapow", "boat_noodles", "pad_thai", "khao_soi"],
+      "budget": ["boat_noodles", "pad_thai", "pad_krapow", "som_tam"],
+      "quick": ["pad_krapow", "boat_noodles", "pad_thai"],
+      "late_night": ["pad_thai", "pad_krapow", "boat_noodles"],
+      "special": ["tom_yum", "green_curry"]
+    },
+    "HK": {
+      "light": ["wonton_noodles", "dimsum"],
+      "warming": ["claypot_rice", "hot_pot", "wonton_noodles"],
+      "tired": ["wonton_noodles"],
+      "rich": ["roast_meat", "char_siu", "claypot_rice"],
+      "with_drinks": ["roast_meat", "hot_pot"],
+      "group": ["hot_pot", "dimsum", "roast_meat"],
+      "with_children": ["dimsum", "char_siu", "egg_tart"],
+      "with_elders": ["dimsum", "claypot_rice", "wonton_noodles"],
+      "date": ["dimsum", "hot_pot", "claypot_rice"],
+      "solo": ["wonton_noodles", "char_siu", "cart_noodles"],
+      "budget": ["cart_noodles", "wonton_noodles", "char_siu", "pineapple_bun"],
+      "quick": ["wonton_noodles", "cart_noodles", "pineapple_bun"],
+      "late_night": ["hot_pot", "claypot_rice", "cart_noodles"],
+      "breakfast": ["dimsum", "pineapple_bun", "egg_tart"],
+      "special": ["roast_meat", "dimsum", "hot_pot"]
+    },
+    "SG": {
+      "light": ["chicken_rice"],
+      "warming": ["bak_kut_teh", "laksa"],
+      "tired": ["bak_kut_teh", "chicken_rice"],
+      "rich": ["laksa", "char_kway_teow", "chilli_crab"],
+      "spicy": ["laksa", "chilli_crab"],
+      "with_drinks": ["satay", "chilli_crab"],
+      "group": ["chilli_crab", "satay", "bak_kut_teh"],
+      "with_children": ["chicken_rice", "satay", "kaya_toast"],
+      "with_elders": ["chicken_rice", "bak_kut_teh"],
+      "date": ["chilli_crab", "satay", "laksa"],
+      "solo": ["chicken_rice", "laksa", "bak_kut_teh", "char_kway_teow"],
+      "budget": ["chicken_rice", "roti_prata", "kaya_toast", "char_kway_teow"],
+      "quick": ["chicken_rice", "kaya_toast", "roti_prata"],
+      "late_night": ["roti_prata", "bak_kut_teh", "char_kway_teow", "satay"],
+      "breakfast": ["kaya_toast", "roti_prata"],
+      "special": ["chilli_crab"]
+    },
+    "FR": {
+      "light": ["galette"],
+      "warming": ["onion_soup", "beef_bourguignon", "bouillabaisse"],
+      "tired": ["onion_soup"],
+      "rich": ["duck_confit", "steak_frites", "beef_bourguignon"],
+      "with_drinks": ["duck_confit", "steak_frites"],
+      "group": ["steak_frites", "crepe"],
+      "with_children": ["crepe", "steak_frites", "croissant"],
+      "with_elders": ["onion_soup", "duck_confit", "beef_bourguignon"],
+      "date": ["duck_confit", "steak_frites", "bouillabaisse"],
+      "solo": ["crepe", "galette", "steak_frites"],
+      "budget": ["crepe", "galette", "croissant"],
+      "quick": ["crepe", "croissant", "galette"],
+      "late_night": ["onion_soup", "crepe"],
+      "breakfast": ["croissant"],
+      "special": ["duck_confit", "bouillabaisse"]
+    },
+    "GB": {
+      "warming": ["shepherds_pie", "sunday_roast", "meat_pie"],
+      "rich": ["sunday_roast", "meat_pie", "shepherds_pie", "full_english"],
+      "with_drinks": ["fish_chips", "meat_pie", "sunday_roast"],
+      "group": ["sunday_roast", "fish_chips"],
+      "with_children": ["fish_chips", "shepherds_pie", "sunday_roast"],
+      "with_elders": ["sunday_roast", "afternoon_tea", "shepherds_pie"],
+      "date": ["afternoon_tea", "sunday_roast"],
+      "solo": ["fish_chips", "cornish_pasty", "meat_pie"],
+      "budget": ["cornish_pasty", "fish_chips", "meat_pie"],
+      "quick": ["cornish_pasty", "fish_chips"],
+      "late_night": ["fish_chips"],
+      "breakfast": ["full_english"],
+      "special": ["afternoon_tea", "sunday_roast"]
+    },
+    "AU": {
+      "light": ["barramundi"],
+      "warming": ["meat_pie"],
+      "hot_day": ["barramundi", "seafood_platter"],
+      "rich": ["chicken_parma", "meat_pie"],
+      "with_drinks": ["chicken_parma", "fish_chips"],
+      "group": ["seafood_platter", "chicken_parma"],
+      "with_children": ["fish_chips", "chicken_parma", "lamington"],
+      "with_elders": ["barramundi"],
+      "date": ["brunch", "seafood_platter", "barramundi"],
+      "solo": ["brunch", "meat_pie", "fish_chips"],
+      "budget": ["meat_pie", "fish_chips"],
+      "quick": ["meat_pie", "fish_chips"],
+      "breakfast": ["brunch"],
+      "special": ["seafood_platter", "barramundi"]
+    },
+    "IT": {
+      "warming": ["risotto", "ossobuco"],
+      "hot_day": ["gelato"],
+      "rich": ["carbonara", "cacio_pepe", "ossobuco"],
+      "with_drinks": ["pizza"],
+      "group": ["pizza", "pasta"],
+      "with_children": ["pizza", "pasta", "gelato"],
+      "with_elders": ["risotto", "pasta"],
+      "date": ["pasta", "risotto", "ossobuco"],
+      "solo": ["pasta", "pizza", "carbonara"],
+      "budget": ["pizza", "pasta"],
+      "quick": ["pizza"],
+      "late_night": ["pizza"],
+      "special": ["ossobuco", "risotto"]
+    },
+    "ES": {
+      "light": ["gazpacho"],
+      "hot_day": ["gazpacho"],
+      "spicy": ["patatas_bravas"],
+      "with_drinks": ["tapas", "pintxos", "patatas_bravas"],
+      "group": ["tapas", "paella", "pintxos"],
+      "with_children": ["tortilla_es", "paella", "churros"],
+      "with_elders": ["paella", "tortilla_es"],
+      "date": ["tapas", "paella", "pintxos"],
+      "solo": ["tapas", "tortilla_es", "pintxos"],
+      "budget": ["tortilla_es", "patatas_bravas", "tapas"],
+      "quick": ["pintxos", "tortilla_es"],
+      "late_night": ["tapas", "churros"],
+      "breakfast": ["churros", "tortilla_es"],
+      "special": ["paella"]
+    },
+    "CA": {
+      "light": ["salmon"],
+      "warming": ["poutine"],
+      "rich": ["poutine", "smoked_meat"],
+      "with_drinks": ["poutine", "smoked_meat"],
+      "group": ["smoked_meat", "poutine"],
+      "with_children": ["poutine", "montreal_bagel", "brunch"],
+      "with_elders": ["salmon", "brunch"],
+      "date": ["brunch", "salmon"],
+      "solo": ["smoked_meat", "montreal_bagel", "poutine"],
+      "budget": ["montreal_bagel", "poutine"],
+      "quick": ["montreal_bagel", "peameal", "poutine"],
+      "late_night": ["poutine", "smoked_meat"],
+      "breakfast": ["brunch", "montreal_bagel", "peameal"],
+      "special": ["salmon"]
+    },
+    "CN": {
+      "light": ["rice_rolls"],
+      "warming": ["hot_pot", "lanzhou_noodles", "dumplings"],
+      "tired": ["rice_rolls", "lanzhou_noodles"],
+      "rich": ["peking_duck", "shengjian"],
+      "spicy": ["mapo_tofu", "xiaomian"],
+      "with_drinks": ["hot_pot", "mapo_tofu", "dumplings"],
+      "group": ["hot_pot", "peking_duck", "dumplings"],
+      "with_children": ["dumplings", "rice_rolls", "shengjian"],
+      "with_elders": ["dumplings", "rice_rolls", "lanzhou_noodles"],
+      "date": ["hot_pot", "peking_duck"],
+      "solo": ["lanzhou_noodles", "xiaomian", "dumplings"],
+      "budget": ["lanzhou_noodles", "xiaomian", "shengjian", "dumplings"],
+      "quick": ["xiaomian", "lanzhou_noodles", "shengjian"],
+      "late_night": ["hot_pot", "xiaomian", "dumplings"],
+      "breakfast": ["shengjian", "rice_rolls", "xiaomian"],
+      "special": ["peking_duck", "hot_pot"]
+    },
     "TW": {
       "light": ["milkfish", "danzi_noodles", "turkey_rice"],
       "warming": ["beef_noodle_soup", "hot_pot", "milkfish", "danzi_noodles", "oyster_vermicelli"],

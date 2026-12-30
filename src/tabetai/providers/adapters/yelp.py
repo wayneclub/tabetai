@@ -15,6 +15,7 @@ the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -72,8 +73,14 @@ def _categories(biz: dict[str, Any]) -> list[str]:
 def _photo_url(biz: dict[str, Any]) -> str | None:
     primary = biz.get("primaryPhoto") or {}
     photo_url = primary.get("photoUrl") or {}
-    url = photo_url.get("url")
-    return url if isinstance(url, str) and url else None
+    return _large(photo_url.get("url"))
+
+
+def _large(url: Any) -> str | None:
+    """The 600 px file of a photo. Search answers name thumbnails such as 90s.jpg, which blur on a card."""
+    if not isinstance(url, str) or not url:
+        return None
+    return re.sub(r"(/bphoto/[^/]+/)(?:\d+s|ss|ms|s|m)\.jpg$", r"\1l.jpg", url)
 
 
 _DAY_LABELS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -381,7 +388,7 @@ class YelpCatalog:
         target = target_of(venue, "encBizId", "url", "alias")
         info = self.detail(target, locale)
         # Yelp does not say who took its cover, so `photo_url` stays a last resort.
-        return {**venue, **info, "photo_url": info.get("photo_url") or venue.get("photo_url")}
+        return {**venue, **info, "photo_url": _large(info.get("photo_url")) or _large(venue.get("photo_url"))}
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         info = self.enrich_for_ranking(venue, locale)
@@ -420,8 +427,8 @@ class YelpCatalog:
         photo_map = client.scrollable_photos([enc_id], opener=self._opener, pool=self._pool)
         photos: list[str] = []
         for item in photo_map.get(enc_id, []):
-            url = (item.get("photoUrl") or {}).get("url")
-            if isinstance(url, str) and url and url not in photos:
+            url = _large((item.get("photoUrl") or {}).get("url"))
+            if url and url not in photos:
                 photos.append(url)
         alias = venue.get("alias")
         return {

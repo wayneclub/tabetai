@@ -2711,6 +2711,86 @@
       "ja": "地元客に人気",
       "ko": "현지인 단골",
       "key": "Local favourite"
+    },
+    {
+      "source": "盛り合わせ",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "拼盤",
+      "en": "assorted platter",
+      "ko": "모둠"
+    },
+    {
+      "source": "握り寿司",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "握壽司",
+      "en": "nigiri sushi",
+      "ko": "니기리 초밥"
+    },
+    {
+      "source": "昆布〆",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "昆布漬",
+      "en": "kombu-cured",
+      "ko": "다시마 숙성"
+    },
+    {
+      "source": "酢〆",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "醋漬",
+      "en": "vinegar-cured",
+      "ko": "초절임"
+    },
+    {
+      "source": "塩辛",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "鹽漬海鮮",
+      "en": "salted fermented seafood",
+      "ko": "젓갈"
+    },
+    {
+      "source": "赤出汁",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "赤味噌湯",
+      "en": "red miso soup",
+      "ko": "붉은 된장국"
+    },
+    {
+      "source": "ブランチ",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "早午餐",
+      "en": "Brunch",
+      "ko": "브런치"
+    },
+    {
+      "source": "ソフトドリンク",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "無酒精飲料",
+      "en": "soft drinks",
+      "ko": "무알코올 음료"
+    },
+    {
+      "source": "ポロネギ",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "韭蔥",
+      "en": "leek",
+      "ko": "리크"
+    },
+    {
+      "source": "ネギマ鍋",
+      "category": "dish",
+      "why": "較短的詞條會把這個詞拆壞",
+      "zh-TW": "蔥鮪鍋",
+      "en": "tuna and leek hot pot",
+      "ko": "파 참치 전골"
     }
   ]
 }

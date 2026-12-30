@@ -5,10 +5,11 @@ import os
 import urllib.parse
 import xml.sax.saxutils as sx
 
-from tabetai.localization.i18n import _food_label, _t, _weekday
+from tabetai.localization.i18n import _food_label, _lang, _t, _translate_text, _weekday
+from tabetai.localization.kinds import kinds_text
 from tabetai.localization.translate import place_label
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc
+from tabetai.presentation.muse.common import _esc, price_label
 
 _SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
 _SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking",
@@ -46,7 +47,7 @@ def _link(shop):
 
 def _meta(args, shop):
     parts = [f"★ {shop['rating']}" if shop.get("rating") else "", place_label(shop, args.lang) if shop.get("area_genre") else "",
-             f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else ""]
+             price_label(shop.get("budget_range")) or (f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else "")]
     return _esc(" · ".join(part for part in parts if part))
 
 
@@ -290,6 +291,15 @@ def export_itinerary(args, found):
     return {"file": path, "format": args.format, "meals": meals, **({"missing_geo": missing} if missing is not None else {})}
 
 
+def _place_and_kind(args, stop):
+    """The station and the kinds of food in the reader's language, for people who read Chinese as the listing has them."""
+    if _lang(args) == "zh-TW":
+        return stop["area_genre"]
+    _, found, kind = stop["area_genre"].rpartition("/")
+    kind = kinds_text(_translate_text(kind.strip(), _lang(args)), _lang(args)) if found else ""
+    return " · ".join(part for part in (place_label(stop, _lang(args)), kind) if part)
+
+
 def share_itinerary(args, found):
     """Paste-ready trip text. Only the allowlisted fields, and only sights among the stops that are not meals."""
     lines, maps = [], []
@@ -303,7 +313,7 @@ def share_itinerary(args, found):
             if stop["kind"] == "meal":
                 lines.append(f"{stop['time']} {_t(args, _SLOTS[stop['slot']])} {stop['name']}")
                 if stop.get("area_genre"):
-                    lines.append(stop["area_genre"])
+                    lines.append(_place_and_kind(args, stop))
                 if stop.get("address"):
                     lines.append(stop["address"])
                 if stop.get("url"):

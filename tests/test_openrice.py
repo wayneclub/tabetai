@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from tabetai.ports.catalog import SearchQuery
@@ -79,6 +81,11 @@ class OpenRiceCatalogTest(unittest.TestCase):
         self.assertEqual(query["uiCity"], ["hongkong"])
         self.assertEqual(query["what"], ["sushi"])
 
+    def test_a_verification_page_is_a_refusal(self):
+        with self.assertRaises(HTTPError) as refused:
+            openrice.search(what="sushi", opener=lambda request, timeout: b"\n<html>checking</html>")
+        self.assertEqual(refused.exception.code, 429)
+
     def test_search_uses_openrice_rating_and_review_count(self):
         rows = adapter.OpenRiceCatalog(opener=_fake_opener()).search(
             SearchQuery(area="Hong Kong", genre="sushi", locale="en", min_rating=4.0, market="HK")
@@ -148,3 +155,17 @@ class OpenRiceCatalogTest(unittest.TestCase):
         self.assertEqual(info["name"], "Sample Sushi")
         self.assertEqual(info["rating"], 4.6)
         self.assertEqual(info["hours"], "Mon 12:00–15:00, 18:00–22:00")
+
+
+class OpenRiceShortlistTest(unittest.TestCase):
+    def test_the_host_can_choose_from_this_list(self):
+        """Without these two the whole country ended in an error."""
+        catalog = adapter.OpenRiceCatalog(opener=_fake_opener())
+        self.assertTrue(catalog.area_scope("x"))
+        self.assertIsNone(catalog.area_scope(""))
+        seen = []
+        with patch.object(catalog, "detail", return_value={"name": "A", "photo_url": "https://example.invalid/1.jpg"}) as read:
+            info = catalog.enrich_shortlist({"url": "https://example.invalid/a"}, "en", on_photos=seen.extend)
+        self.assertEqual(info["hero_photo_urls"], ["https://example.invalid/1.jpg"])
+        self.assertEqual(seen, info["hero_photo_urls"])
+        self.assertFalse(read.call_args.kwargs["include_menu"])

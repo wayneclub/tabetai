@@ -66,6 +66,11 @@ def page_honours(page):
     return _honours(page, "rdheader-badge-(?:award|hyakumeiten)__target")
 
 
+def _area_genre(text):
+    """"station / genres". A place far from any station lists its genres alone, which must not read as a station."""
+    return f" / {text}" if text and "/" not in text and not re.search(r"(?:站|駅|역|Station)(?:\s|$)|\d\s*m\b", text) else text
+
+
 def parse_list(page):
     """Parse an rstLst list page into a list of restaurant dicts."""
     out = []
@@ -89,7 +94,7 @@ def parse_list(page):
             "url": m.group(1),
             "rating": float(rating.group(1)) if rating else None,
             "reviews": int(reviews.group(1).replace(",", "")) if reviews else None,
-            "area_genre": clean(area_genre.group(1)) if area_genre else None,
+            "area_genre": _area_genre(clean(area_genre.group(1))) if area_genre else None,
             "budget_dinner": budgets[0].strip() if len(budgets) > 0 else None,
             "budget_lunch": budgets[1].strip() if len(budgets) > 1 else None,
             "online_booking": "list-rst__calendar-title" in b,
@@ -182,8 +187,15 @@ def search(args):
             if r["url"] not in seen:
                 seen.add(r["url"]); results.append(r)
     total = len(results)
-    if getattr(args, "min_rating", None):
-        results = [r for r in results if (r["rating"] or 0) >= args.min_rating]
+    floor = getattr(args, "min_rating", None)
+    if floor:
+        # The usual floor is only a default. An area where no place reaches it still has a best one.
+        steps = (floor, 3.4, 3.0) if getattr(args, "default_rating", False) else (floor,)
+        for floor in steps:
+            rated = [r for r in results if (r["rating"] or 0) >= floor]
+            if rated:
+                break
+        results = rated
     if getattr(args, "max_lunch_budget", None):
         results = [r for r in results
                    if (budget_low(r.get("budget_lunch")) or 10**9) <= args.max_lunch_budget]
@@ -205,6 +217,7 @@ def search(args):
     has_next = bool(re.search(r"""<a\b[^>]*(?:rel=["']next["']|c-pagination__arrow--next)""",
                               pages[-1], re.I))
     return {"query": params, "area_path": apath, "has_next": has_next, "parsed": total, "kept": len(results),
+            **({"min_rating_used": floor} if floor and floor != args.min_rating else {}),
             "results": results[:args.limit]}
 
 # ---------- detail ----------

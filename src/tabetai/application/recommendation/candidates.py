@@ -18,9 +18,9 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
-from tabetai.domain.cuisines import CUISINES, cuisine_id
+from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
-from tabetai.domain.market_food import listing_matcher, search_word
+from tabetai.domain.market_food import ranking_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     VIEW_BONUS,
@@ -32,10 +32,12 @@ from tabetai.domain.ranking import (
 )
 from tabetai.domain.regional import compose, local_candidates, meal_compatible
 from tabetai.domain.signals import (
+    AYCE_SEARCH,
     PREF_BONUS_CAP,
     _allergy_list,
     _avoid_list,
     _avoid_penalty,
+    _is_ayce,
     _no_raw,
     _pref_list,
     _quality_tags,
@@ -44,6 +46,7 @@ from tabetai.domain.signals import (
     says_diet,
     sells_sweets,
 )
+from tabetai.domain.signals.preferences import unknown_preferences
 from tabetai.domain.venue import distance_m
 from tabetai.localization.i18n import _lang
 from tabetai.ports.catalog import Catalog, SearchQuery
@@ -83,6 +86,8 @@ class Candidates:
     matches_slot: Callable
     slot_rank: Callable
     tier: Callable
+    near_misses: Callable
+    relax_to_near: Callable
     read_slots: Callable
     confirmed_days: Callable
     selection_time: float
@@ -229,6 +234,32 @@ class _Discovery:
             (row for row in self.unseen(rows) if self.cuisine_match(row)), self.buffered_rating, self.buffered_reviews
         )
 
+    def near_misses(self, known):
+        """Listed places just under the usual rating, best first, for when the ones above it are closed."""
+        rows = [row for row in self.buffer_rows(self.pool_all)
+                if row["url"] not in known and meal_compatible(row, self.requested_meal) and not built_around(row, self.args)]
+        return sorted(rows, key=lambda row: (self.plan.budget_rank(row), self.list_rank(row)))
+
+    def thresholds(self):
+        return {
+            "rating_threshold_used": self.threshold,
+            "reviews_threshold_used": self.reviews_threshold,
+            "threshold_default": {"min_rating": self.base_rating, "min_reviews": self.base_reviews},
+            "threshold_relaxed": self.threshold_relaxed,
+            "threshold_note": (
+                f"default {self.base_rating} stars/{self.base_reviews} reviews not met; relaxed to {self.threshold} stars/{self.reviews_threshold} reviews"
+                if self.threshold_relaxed
+                else f"applied {self.base_rating} stars/{self.base_reviews} reviews"
+            ),
+        }
+
+    def relax_to_near(self):
+        """Say that near misses are among the cards."""
+        self.threshold = min(self.threshold, self.buffered_rating)
+        self.reviews_threshold = min(self.reviews_threshold, self.buffered_reviews)
+        self.threshold_relaxed = (self.threshold, self.reviews_threshold) != (self.base_rating, self.base_reviews)
+        self.summary.update(self.thresholds())
+
     def quality_band(self, row):
         if self.qualified([row]):
             return "standard"
@@ -324,6 +355,11 @@ class _Discovery:
             # Other platforms leave these out as well. A cuisine the user named, or an empty list, says otherwise.
             self.pool_all = [r for r in self.pool_all if not built_around(r, self.args)] or self.pool_all
         if self.run.selector and not self.direction:
+            if not self.args.area:
+                error = ValueError("A search needs an area")
+                error.payload = {"error": str(error), "next_step": "Ask once which area or station, then run it again with --area. "
+                                 "references/place.md tells how to find the area near the user."}
+                raise error
             raise ValueError(
                 "Host selection requires flexible discovery in a known area without menu constraints or backups"
             )
@@ -371,7 +407,8 @@ class _Discovery:
                 extra = self.catalog.search(
                     SearchQuery(
                         area=self.args.area,
-                        keyword="食べ放題" if self.market == "JP" else f"all you can eat {search_word(self.args.genre, self.market) or ''}".strip(),
+                        keyword="食べ放題" if self.market == "JP" else " ".join(filter(None, (
+                            AYCE_SEARCH.get(self.market, "all you can eat"), search_word(self.args.genre, self.market)))),
                         genre=self.args.genre,
                         market=self.market, destination=getattr(self.args, "destination", None),
                         pages=self.search_pages,
@@ -461,7 +498,7 @@ class _Discovery:
         return 1 if likely_shop(getattr(self.args, "keyword", None), self.market, row) else 2
 
     def rank_pool(self):
-        self.direct_food = listing_matcher(getattr(self.args, "keyword", None) or self.args.genre, self.market)
+        self.direct_food = ranking_matcher(getattr(self.args, "keyword", None), self.args.genre, self.market)
         self.pool.sort(key=self.list_rank)
         if self.direct_food:
             # A single catalog can bypass mix(). Keep strong matches in the detail batch.
@@ -519,6 +556,17 @@ class _Discovery:
         if self.threshold_relaxed:
             self.pool.sort(key=lambda row: self.quality_band(row) == "local_alternative")
 
+    def only_sweets(self, row):
+        """A bakery or cake shop, and in the evening a cafe, when the user named no food and it is time for a meal."""
+        asked, time = self.args, getattr(self.args, "time", None)
+        if asked.genre or getattr(asked, "dish", None) or getattr(asked, "keyword", None):
+            return False
+        if time and not getattr(asked, "meal", None) and not ("11:00" <= time < "14:00" or time >= "17:00"):
+            return False
+        labels = _genre_tokens(row)
+        dinner = getattr(asked, "meal", None) == "dinner" or not getattr(asked, "meal", None) and (time or "") >= "17:00"
+        return bool(labels) and (sweet_shop(labels[0]) or dinner and cuisine_id(labels[0]) in ("cafe", "kissaten", "coffee"))
+
     def tier(self, r):
         # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
         # its mark. The host flow has settled each label by then.
@@ -527,9 +575,12 @@ class _Discovery:
         seated_now = getattr(self.args, "now", False) and self.matches_slot(r)
         if self.direction and (other or self.direction.on_the_side(r) and not seated_now):
             other = max(1, self.direction.nearness(r))
+        other = int(other) + (3 if self.only_sweets(r) else 0)  # after every meal place, whichever platform lists it
         budget = self.plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
-        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
+        # Only these are likely to pass the all-you-can-eat check, so they are read first.
+        buffet = self.ayce_mode == "only" and not (r.get("_ayce_candidate") or _is_ayce(r.get("name")))
+        return max(1, budget), buffet, r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
 
     def mix(self, rows):
         if not self.others or self.run.chosen:
@@ -579,7 +630,7 @@ class _Discovery:
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -self.list_rank(r, shared),
-                lambda r: (1, 0, 0, 0, False, False) if r.get("rival") else self.tier(r),
+                lambda r: (1, False, 0, 0, 0, False, False) if r.get("rival") else self.tier(r),
                 self.args.limit,
             )
             for r in order[: self.args.limit]:
@@ -825,6 +876,7 @@ class _Discovery:
                 "budget": self.args.budget,
                 "prefer_view": bool(getattr(self.args, "prefer_view", False)),
                 "preferences": prefs,
+                **({"preferences_not_understood": unknown} if (unknown := unknown_preferences(self.args)) else {}),
                 "allergies": _allergy_list(self.args),
                 "no_raw": _no_raw(self.args),
                 "avoid_foods": _avoid_list(self.args),
@@ -870,15 +922,7 @@ class _Discovery:
                 }[self.ayce_mode],
             },
             "more_restaurants": [],
-            "rating_threshold_used": self.threshold,
-            "reviews_threshold_used": self.reviews_threshold,
-            "threshold_default": {"min_rating": self.base_rating, "min_reviews": self.base_reviews},
-            "threshold_relaxed": self.threshold_relaxed,
-            "threshold_note": (
-                f"default {self.base_rating} stars/{self.base_reviews} reviews not met; relaxed to {self.threshold} stars/{self.reviews_threshold} reviews"
-                if self.threshold_relaxed
-                else f"applied {self.base_rating} stars/{self.base_reviews} reviews"
-            ),
+            **self.thresholds(),
             "score_ctx": {
                 "mean_rating": round(self.ctx["mean_rating"], 3),
                 "price_median": self.ctx["price_median"],
@@ -940,6 +984,8 @@ class _Discovery:
             matches_slot=self.matches_slot,
             slot_rank=self.slot_rank,
             tier=self.tier,
+            near_misses=self.near_misses,
+            relax_to_near=self.relax_to_near,
             read_slots=self.read_slots,
             confirmed_days=self.confirmed_days,
             selection_time=self.selection_time,

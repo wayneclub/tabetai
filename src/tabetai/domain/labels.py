@@ -204,6 +204,21 @@ def traditional(label):
     return _TRADITIONAL.get(_key(label), label)
 
 
+_JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+
+
+def guest_name(name, original, lang):
+    """The one of a place's two names that a guest reads best. The first is the platform's, in Chinese or Latin letters.
+
+    A Japanese guest knows its own name. Others read Latin letters, else the name on the sign: a Chinese translation of
+    it is found on no map."""
+    if not original or not name or (lang or "").startswith("zh"):
+        return name
+    if lang == "ja":
+        return original if _JAPANESE.search(original) else name
+    return original if _JAPANESE.search(name) else name
+
+
 def in_traditional(labels):
     """A line of labels, with those from another language of Tabelog replaced."""
     return ", ".join(traditional(label.strip()) for label in re.split(r"[,、/]", labels or "") if label.strip())

@@ -71,6 +71,12 @@ def market_of(area, given=None):
     return HOME if area_path(area) else destination(area) or HOME
 
 
+def place_country(text):
+    """The country an area or address names, or None."""
+    from tabetai.providers.geography.tabelog_areas import area_path
+    return HOME if area_path(text) else destination(text)
+
+
 def resolve_destination(area, given=None):
     from tabetai.domain.destination import resolve
     from tabetai.providers.geography.tabelog_areas import area_path, require_one_place

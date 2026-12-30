@@ -339,6 +339,13 @@ class YelpGraphQLTest(unittest.TestCase):
 
 
 class YelpAdapterAndRegistryTest(unittest.TestCase):
+    def test_thumbnails_become_the_large_file(self):
+        base = "https://s3-media0.fl.yelpcdn.com/bphoto/p1/"
+        for name in ("90s", "258s", "ms", "l"):
+            self.assertEqual(yelp_adapter._large(f"{base}{name}.jpg"), f"{base}l.jpg")
+        self.assertEqual(yelp_adapter._large(f"{base}o.jpg"), f"{base}o.jpg")
+        self.assertIsNone(yelp_adapter._large(None))
+
     def test_resolved_details_overlap_reviews_without_crossing_businesses(self):
         from threading import Barrier
 

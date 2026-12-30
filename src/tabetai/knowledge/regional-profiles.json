@@ -29,7 +29,9 @@
       "pork",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "egg"
     ]
   },
   "xiaolongbao": {
@@ -45,7 +47,10 @@
       "pork",
       "wheat",
       "soy",
-      "sesame"
+      "sesame",
+      "alcohol",
+      "alliums",
+      "chicken"
     ]
   },
   "taiwanese_stir_fry": {
@@ -80,7 +85,15 @@
       "pork",
       "seafood",
       "soy",
-      "sesame"
+      "sesame",
+      "chicken",
+      "lamb",
+      "wheat",
+      "egg",
+      "peanut",
+      "milk",
+      "alliums",
+      "alcohol"
     ]
   },
   "oyster_omelette": {
@@ -128,7 +141,9 @@
     "check": [
       "fish",
       "soy",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "sesame"
     ]
   },
   "pepper_bun": {
@@ -163,7 +178,9 @@
       "shrimp",
       "pork",
       "soy",
-      "alliums"
+      "alliums",
+      "egg",
+      "fish"
     ]
   },
   "dan_bing": {
@@ -178,7 +195,9 @@
       "egg",
       "wheat",
       "soy",
-      "alliums"
+      "alliums",
+      "pork",
+      "milk"
     ]
   },
   "fan_tuan": {
@@ -195,7 +214,11 @@
       "wheat",
       "pork",
       "soy",
-      "egg"
+      "egg",
+      "sesame",
+      "peanut",
+      "alliums",
+      "fish"
     ]
   },
   "scallion_pancake": {
@@ -210,7 +233,10 @@
     "check": [
       "wheat",
       "alliums",
-      "pork"
+      "pork",
+      "soy",
+      "egg",
+      "sesame"
     ]
   },
   "gua_bao": {
@@ -227,7 +253,10 @@
       "wheat",
       "pork",
       "peanut",
-      "soy"
+      "soy",
+      "alcohol",
+      "alliums",
+      "sesame"
     ]
   },
   "stinky_tofu": {
@@ -241,7 +270,9 @@
     "check": [
       "soy",
       "seafood",
-      "alliums"
+      "alliums",
+      "wheat",
+      "sesame"
     ]
   },
   "oyster_vermicelli": {
@@ -258,7 +289,9 @@
       "shellfish",
       "fish",
       "pork",
-      "alliums"
+      "alliums",
+      "soy",
+      "sesame"
     ]
   },
   "popcorn_chicken": {
@@ -274,7 +307,9 @@
       "chicken",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "egg",
+      "alcohol"
     ]
   },
   "ji_pai": {
@@ -307,7 +342,9 @@
       "pork",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "shrimp",
+      "sesame"
     ]
   },
   "pork_chop_rice": {
@@ -323,7 +360,9 @@
       "pork",
       "soy",
       "wheat",
-      "egg"
+      "egg",
+      "alliums",
+      "alcohol"
     ]
   },
   "sesame_noodles": {
@@ -339,7 +378,9 @@
       "sesame",
       "peanut",
       "wheat",
-      "soy"
+      "soy",
+      "alliums",
+      "egg"
     ]
   },
   "three_cup_chicken": {
@@ -388,7 +429,9 @@
     "check": [
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "pork",
+      "nuts"
     ]
   },
   "mango_ice": {
@@ -539,7 +582,11 @@
       "beef",
       "pork",
       "soy",
-      "wheat"
+      "wheat",
+      "chicken",
+      "alliums",
+      "mustard",
+      "milk"
     ]
   },
   "hamburger": {
@@ -556,7 +603,10 @@
       "wheat",
       "milk",
       "egg",
-      "sesame"
+      "sesame",
+      "soy",
+      "alliums",
+      "pork"
     ]
   },
   "steak": {
@@ -571,7 +621,11 @@
     "check": [
       "beef",
       "milk",
-      "raw"
+      "raw",
+      "wheat",
+      "soy",
+      "alliums",
+      "alcohol"
     ]
   },
   "pizza": {
@@ -586,7 +640,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "soy",
+      "fish"
     ]
   },
   "clam_chowder": {
@@ -604,7 +661,8 @@
       "milk",
       "wheat",
       "pork",
-      "alliums"
+      "alliums",
+      "fish"
     ]
   },
   "lobster_roll": {
@@ -621,7 +679,9 @@
       "crustacean",
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "soy",
+      "mustard"
     ]
   },
   "cheesesteak": {
@@ -637,7 +697,9 @@
       "beef",
       "milk",
       "wheat",
-      "alliums"
+      "alliums",
+      "soy",
+      "egg"
     ]
   },
   "gumbo": {
@@ -656,7 +718,10 @@
       "crab",
       "chicken",
       "pork",
-      "alliums"
+      "alliums",
+      "shellfish",
+      "fish",
+      "beef"
     ]
   },
   "deep_dish": {
@@ -671,7 +736,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "beef",
+      "egg"
     ]
   },
   "bagel": {
@@ -687,7 +755,10 @@
       "wheat",
       "barley",
       "sesame",
-      "egg"
+      "egg",
+      "milk",
+      "fish",
+      "soy"
     ]
   },
   "ny_pizza": {
@@ -702,7 +773,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "beef",
+      "soy"
     ]
   },
   "buffalo_wings": {
@@ -718,7 +792,9 @@
       "chicken",
       "milk",
       "wheat",
-      "egg"
+      "egg",
+      "alliums",
+      "soy"
     ]
   },
   "hot_chicken": {
@@ -734,7 +810,10 @@
       "chicken",
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "pork",
+      "soy",
+      "alliums"
     ]
   },
   "bbq_brisket": {
@@ -749,7 +828,9 @@
     "check": [
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "pulled_pork": {
@@ -764,7 +845,9 @@
     "check": [
       "pork",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "bbq_ribs": {
@@ -779,7 +862,9 @@
       "pork",
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "chicago_dog": {
@@ -796,7 +881,10 @@
       "beef",
       "wheat",
       "alliums",
-      "mustard"
+      "mustard",
+      "soy",
+      "pork",
+      "milk"
     ]
   },
   "pastrami_rye": {
@@ -813,7 +901,9 @@
       "wheat",
       "rye",
       "gluten",
-      "mustard"
+      "mustard",
+      "milk",
+      "egg"
     ]
   },
   "po_boy": {
@@ -830,7 +920,13 @@
       "shrimp",
       "shellfish",
       "beef",
-      "egg"
+      "egg",
+      "milk",
+      "fish",
+      "soy",
+      "pork",
+      "alliums",
+      "mustard"
     ]
   },
   "mac_cheese": {
@@ -844,7 +940,10 @@
     "flavor": "乳香、濃滑",
     "check": [
       "milk",
-      "wheat"
+      "wheat",
+      "egg",
+      "mustard",
+      "pork"
     ]
   },
   "chicken_waffles": {
@@ -860,7 +959,8 @@
       "chicken",
       "wheat",
       "egg",
-      "milk"
+      "milk",
+      "soy"
     ]
   },
   "biscuits_gravy": {
@@ -876,7 +976,8 @@
     "check": [
       "pork",
       "wheat",
-      "milk"
+      "milk",
+      "egg"
     ]
   },
   "pancakes": {
@@ -908,7 +1009,8 @@
     "check": [
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "nuts"
     ]
   },
   "ny_cheesecake": {
@@ -924,7 +1026,9 @@
     "check": [
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "nuts",
+      "soy"
     ]
   },
   "beignets": {
@@ -939,7 +1043,9 @@
     "check": [
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "soy",
+      "nuts"
     ]
   },
   "sweet_tea": {
@@ -983,7 +1089,9 @@
       "milk",
       "egg",
       "nuts",
-      "peanut"
+      "peanut",
+      "soy",
+      "wheat"
     ]
   },
   "cold_brew": {
@@ -1067,7 +1175,10 @@
       "soy",
       "sesame",
       "wheat",
-      "alliums"
+      "alliums",
+      "fish",
+      "shrimp",
+      "alcohol"
     ]
   },
   "bibimbap": {
@@ -1086,7 +1197,10 @@
       "sesame",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "raw",
+      "fish",
+      "pork"
     ]
   },
   "samgyetang": {
@@ -1103,7 +1217,9 @@
     "check": [
       "chicken",
       "alliums",
-      "nuts"
+      "nuts",
+      "alcohol",
+      "sesame"
     ]
   },
   "samgyeopsal": {
@@ -1120,7 +1236,10 @@
       "soy",
       "sesame",
       "wheat",
-      "alliums"
+      "alliums",
+      "fish",
+      "shrimp",
+      "alcohol"
     ]
   },
   "juk": {
@@ -1136,7 +1255,11 @@
       "chicken",
       "beef",
       "seafood",
-      "sesame"
+      "sesame",
+      "soy",
+      "egg",
+      "nuts",
+      "wheat"
     ]
   },
   "gukbap": {
@@ -1152,7 +1275,10 @@
       "beef",
       "pork",
       "seafood",
-      "alliums"
+      "alliums",
+      "soy",
+      "sesame",
+      "wheat"
     ]
   },
   "naengmyeon": {
@@ -1168,7 +1294,13 @@
       "wheat",
       "beef",
       "egg",
-      "soy"
+      "soy",
+      "sesame",
+      "alliums",
+      "mustard",
+      "pork",
+      "chicken",
+      "fish"
     ]
   },
   "galbi": {
@@ -1186,7 +1318,9 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "nuts"
     ]
   },
   "dwaeji_gukbap": {
@@ -1202,7 +1336,11 @@
     "check": [
       "pork",
       "shrimp",
-      "alliums"
+      "alliums",
+      "wheat",
+      "soy",
+      "fish",
+      "sesame"
     ]
   },
   "sundubu": {
@@ -1221,7 +1359,10 @@
       "shellfish",
       "fish",
       "pork",
-      "alliums"
+      "alliums",
+      "beef",
+      "shrimp",
+      "sesame"
     ]
   },
   "kalguksu": {
@@ -1238,7 +1379,10 @@
       "chicken",
       "fish",
       "shellfish",
-      "alliums"
+      "alliums",
+      "soy",
+      "egg",
+      "shrimp"
     ]
   },
   "tteokbokki": {
@@ -1255,7 +1399,10 @@
       "wheat",
       "soy",
       "egg",
-      "alliums"
+      "alliums",
+      "beef",
+      "sesame",
+      "shrimp"
     ]
   },
   "gimbap": {
@@ -1275,7 +1422,10 @@
       "pork",
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "shrimp",
+      "crab",
+      "milk"
     ]
   },
   "korean_chicken": {
@@ -1293,7 +1443,11 @@
       "soy",
       "peanut",
       "milk",
-      "alliums"
+      "alliums",
+      "egg",
+      "sesame",
+      "alcohol",
+      "nuts"
     ]
   },
   "kimchi_jjigae": {
@@ -1310,7 +1464,11 @@
       "fish",
       "shrimp",
       "soy",
-      "alliums"
+      "alliums",
+      "wheat",
+      "beef",
+      "sesame",
+      "shellfish"
     ]
   },
   "doenjang_jjigae": {
@@ -1329,7 +1487,9 @@
       "fish",
       "shellfish",
       "beef",
-      "alliums"
+      "alliums",
+      "pork",
+      "shrimp"
     ]
   },
   "budae_jjigae": {
@@ -1349,7 +1509,11 @@
       "milk",
       "soy",
       "fish",
-      "alliums"
+      "alliums",
+      "sesame",
+      "shrimp",
+      "egg",
+      "chicken"
     ]
   },
   "bulgogi": {
@@ -1368,7 +1532,8 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "alcohol"
     ]
   },
   "japchae": {
@@ -1387,7 +1552,8 @@
       "sesame",
       "beef",
       "egg",
-      "alliums"
+      "alliums",
+      "pork"
     ]
   },
   "haemul_pajeon": {
@@ -1405,7 +1571,9 @@
       "egg",
       "shrimp",
       "shellfish",
-      "alliums"
+      "alliums",
+      "fish",
+      "soy"
     ]
   },
   "ganjang_gejang": {
@@ -1422,7 +1590,10 @@
       "crab",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "sesame",
+      "alcohol",
+      "fish"
     ]
   },
   "dakgalbi": {
@@ -1440,7 +1611,9 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "milk",
+      "alcohol"
     ]
   },
   "milmyeon": {
@@ -1457,7 +1630,11 @@
       "beef",
       "pork",
       "egg",
-      "soy"
+      "soy",
+      "chicken",
+      "mustard",
+      "alliums",
+      "sesame"
     ]
   },
   "seolleongtang": {
@@ -1472,7 +1649,11 @@
     "check": [
       "beef",
       "alliums",
-      "wheat"
+      "wheat",
+      "soy",
+      "shrimp",
+      "fish",
+      "egg"
     ]
   },
   "hotteok": {
@@ -1489,7 +1670,9 @@
       "wheat",
       "nuts",
       "peanut",
-      "milk"
+      "milk",
+      "sesame",
+      "soy"
     ]
   },
   "bingsu": {
@@ -1504,7 +1687,10 @@
     "check": [
       "milk",
       "nuts",
-      "soy"
+      "soy",
+      "peanut",
+      "sesame",
+      "wheat"
     ]
   },
   "yakgwa": {
@@ -1520,7 +1706,8 @@
       "wheat",
       "sesame",
       "honey",
-      "alcohol"
+      "alcohol",
+      "nuts"
     ]
   },
   "sikhye": {
@@ -1716,6 +1903,1653 @@
       "milk",
       "caffeine",
       "sugar"
+    ]
+  },
+  "sushi": {
+    "market": "JP",
+    "ingredients": [
+      "醋飯",
+      "生魚片或熟料",
+      "海苔"
+    ],
+    "method": "醋飯捏製或捲起配料",
+    "flavor": "清爽、鮮甜",
+    "check": [
+      "seafood",
+      "raw",
+      "egg",
+      "soy",
+      "wheat",
+      "sesame",
+      "alcohol"
+    ]
+  },
+  "ramen": {
+    "market": "JP",
+    "ingredients": [
+      "麵條",
+      "湯底",
+      "叉燒",
+      "蔥"
+    ],
+    "method": "湯底久熬，煮麵後組合",
+    "flavor": "濃厚、鹹鮮",
+    "check": [
+      "pork",
+      "chicken",
+      "fish",
+      "shellfish",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "soba": {
+    "market": "JP",
+    "ingredients": [
+      "蕎麥麵",
+      "柴魚醬汁",
+      "蔥"
+    ],
+    "method": "煮後冰鎮沾汁或入熱湯",
+    "flavor": "清香、鹹鮮",
+    "check": [
+      "buckwheat",
+      "wheat",
+      "fish",
+      "soy",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "yakitori": {
+    "market": "JP",
+    "ingredients": [
+      "雞肉",
+      "蔥",
+      "醬汁或鹽"
+    ],
+    "method": "串起後炭火燒烤",
+    "flavor": "炭香、鹹甜",
+    "check": [
+      "chicken",
+      "pork",
+      "soy",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "nabe": {
+    "market": "JP",
+    "ingredients": [
+      "高湯",
+      "蔬菜",
+      "肉或海鮮",
+      "豆腐"
+    ],
+    "method": "同鍋燉煮，邊煮邊吃",
+    "flavor": "溫潤、鹹鮮",
+    "check": [
+      "beef",
+      "pork",
+      "chicken",
+      "seafood",
+      "soy",
+      "wheat",
+      "egg",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "yakiniku": {
+    "market": "JP",
+    "ingredients": [
+      "牛肉",
+      "內臟",
+      "醬汁"
+    ],
+    "method": "桌邊網烤薄切肉",
+    "flavor": "炭香、油潤",
+    "check": [
+      "beef",
+      "pork",
+      "chicken",
+      "soy",
+      "wheat",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "okonomiyaki": {
+    "market": "JP",
+    "ingredients": [
+      "麵糊",
+      "高麗菜",
+      "豬肉",
+      "蛋",
+      "柴魚"
+    ],
+    "method": "拌勻或層疊後鐵板煎熟",
+    "flavor": "鹹甜、醬香",
+    "check": [
+      "pork",
+      "seafood",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "milk",
+      "alliums"
+    ]
+  },
+  "takoyaki": {
+    "market": "JP",
+    "ingredients": [
+      "麵糊",
+      "章魚",
+      "蔥",
+      "柴魚"
+    ],
+    "method": "在圓模中翻烤成球",
+    "flavor": "外酥內軟、醬香",
+    "check": [
+      "shellfish",
+      "fish",
+      "shrimp",
+      "wheat",
+      "egg",
+      "soy",
+      "milk",
+      "alliums"
+    ]
+  },
+  "unagi": {
+    "market": "JP",
+    "ingredients": [
+      "鰻魚",
+      "醬汁",
+      "米飯"
+    ],
+    "method": "剖開後蒸烤並反覆刷醬",
+    "flavor": "鹹甜、油潤",
+    "check": [
+      "fish",
+      "soy",
+      "wheat",
+      "alcohol"
+    ]
+  },
+  "udon": {
+    "market": "JP",
+    "ingredients": [
+      "小麥麵",
+      "高湯",
+      "蔥"
+    ],
+    "method": "煮麵後入湯或拌醬",
+    "flavor": "柔和、有嚼勁",
+    "check": [
+      "wheat",
+      "fish",
+      "soy",
+      "egg",
+      "shrimp",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "tempura": {
+    "market": "JP",
+    "ingredients": [
+      "蝦",
+      "魚",
+      "蔬菜",
+      "麵糊"
+    ],
+    "method": "裹薄麵糊油炸",
+    "flavor": "酥脆、清爽",
+    "check": [
+      "seafood",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "alcohol"
+    ]
+  },
+  "dimsum": {
+    "market": "HK",
+    "ingredients": [
+      "蝦",
+      "豬肉",
+      "澱粉皮"
+    ],
+    "method": "小份蒸、煎或炸",
+    "flavor": "鮮甜、多樣",
+    "check": [
+      "shrimp",
+      "crab",
+      "shellfish",
+      "pork",
+      "chicken",
+      "beef",
+      "wheat",
+      "egg",
+      "milk",
+      "soy",
+      "sesame",
+      "peanut",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "roast_meat": {
+    "market": "HK",
+    "ingredients": [
+      "豬肉、鴨或鵝",
+      "醃料"
+    ],
+    "method": "掛爐燒烤後斬件",
+    "flavor": "皮脆、鹹甜",
+    "check": [
+      "pork",
+      "chicken",
+      "poultry",
+      "soy",
+      "wheat",
+      "honey",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "wonton_noodles": {
+    "market": "HK",
+    "ingredients": [
+      "鮮蝦雲吞",
+      "鹼水蛋麵",
+      "大地魚湯"
+    ],
+    "method": "雲吞與麵分別煮後入湯",
+    "flavor": "鮮甜、彈牙",
+    "check": [
+      "shrimp",
+      "fish",
+      "shellfish",
+      "pork",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "alliums"
+    ]
+  },
+  "char_siu": {
+    "market": "HK",
+    "ingredients": [
+      "豬肉",
+      "蜜汁"
+    ],
+    "method": "醃漬後掛爐烤並刷蜜汁",
+    "flavor": "甜鹹、焦香",
+    "check": [
+      "pork",
+      "soy",
+      "wheat",
+      "honey",
+      "sesame",
+      "shellfish",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "claypot_rice": {
+    "market": "HK",
+    "ingredients": [
+      "米飯",
+      "臘味或肉類",
+      "醬油"
+    ],
+    "method": "砂鍋生米煮熟再鋪料焗香",
+    "flavor": "鍋巴香、鹹鮮",
+    "check": [
+      "pork",
+      "chicken",
+      "beef",
+      "fish",
+      "shellfish",
+      "egg",
+      "soy",
+      "wheat",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "egg_tart": {
+    "market": "HK",
+    "ingredients": [
+      "雞蛋",
+      "牛奶",
+      "酥皮"
+    ],
+    "method": "蛋漿倒入塔皮烘烤",
+    "flavor": "蛋香、滑嫩",
+    "check": [
+      "egg",
+      "milk",
+      "wheat",
+      "pork",
+      "sugar"
+    ]
+  },
+  "cart_noodles": {
+    "market": "HK",
+    "ingredients": [
+      "麵條",
+      "湯底",
+      "自選配料"
+    ],
+    "method": "選料後燙麵加湯",
+    "flavor": "鹹鮮、隨配料變化",
+    "check": [
+      "pork",
+      "beef",
+      "chicken",
+      "seafood",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "peanut",
+      "alliums"
+    ]
+  },
+  "pineapple_bun": {
+    "market": "HK",
+    "ingredients": [
+      "麵粉",
+      "糖",
+      "雞蛋",
+      "奶油"
+    ],
+    "method": "麵包覆酥皮後烘烤",
+    "flavor": "甜香、外酥內軟",
+    "check": [
+      "wheat",
+      "egg",
+      "milk",
+      "pork",
+      "sugar"
+    ]
+  },
+  "chicken_rice": {
+    "market": "SG",
+    "ingredients": [
+      "雞肉",
+      "雞油飯",
+      "薑蒜辣醬"
+    ],
+    "method": "雞浸煮，以雞湯煮飯",
+    "flavor": "清鮮、薑香",
+    "check": [
+      "chicken",
+      "soy",
+      "wheat",
+      "sesame",
+      "shellfish",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "laksa": {
+    "market": "SG",
+    "ingredients": [
+      "米粉",
+      "椰奶",
+      "蝦",
+      "香料"
+    ],
+    "method": "香料醬炒香後加椰奶煮湯",
+    "flavor": "辛香、濃郁",
+    "check": [
+      "shrimp",
+      "shellfish",
+      "fish",
+      "crab",
+      "chicken",
+      "egg",
+      "soy",
+      "wheat",
+      "peanut",
+      "nuts",
+      "alliums"
+    ]
+  },
+  "bak_kut_teh": {
+    "market": "SG",
+    "ingredients": [
+      "豬肋排",
+      "蒜",
+      "胡椒或藥材"
+    ],
+    "method": "排骨與香料長時間熬湯",
+    "flavor": "胡椒香、醇厚",
+    "check": [
+      "pork",
+      "soy",
+      "wheat",
+      "shellfish",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "chilli_crab": {
+    "market": "SG",
+    "ingredients": [
+      "螃蟹",
+      "番茄辣醬",
+      "蛋"
+    ],
+    "method": "炒醬後燜煮螃蟹再加蛋",
+    "flavor": "甜辣、海味",
+    "check": [
+      "crab",
+      "shrimp",
+      "shellfish",
+      "fish",
+      "egg",
+      "soy",
+      "wheat",
+      "peanut",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "kaya_toast": {
+    "market": "SG",
+    "ingredients": [
+      "吐司",
+      "咖椰醬",
+      "奶油",
+      "雞蛋"
+    ],
+    "method": "吐司烤脆夾醬與奶油",
+    "flavor": "椰香、甜",
+    "check": [
+      "wheat",
+      "egg",
+      "milk",
+      "soy",
+      "sugar"
+    ]
+  },
+  "char_kway_teow": {
+    "market": "SG",
+    "ingredients": [
+      "粿條",
+      "蝦",
+      "蛤",
+      "臘腸",
+      "蛋"
+    ],
+    "method": "大火快炒並加深色醬油",
+    "flavor": "鍋香、鹹甜",
+    "check": [
+      "pork",
+      "shrimp",
+      "shellfish",
+      "fish",
+      "egg",
+      "soy",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "satay": {
+    "market": "SG",
+    "ingredients": [
+      "雞、牛或羊肉",
+      "花生醬"
+    ],
+    "method": "香料醃漬後串烤",
+    "flavor": "炭香、花生甜香",
+    "check": [
+      "chicken",
+      "beef",
+      "lamb",
+      "pork",
+      "peanut",
+      "nuts",
+      "shrimp",
+      "fish",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "roti_prata": {
+    "market": "SG",
+    "ingredients": [
+      "麵團",
+      "酥油",
+      "咖哩"
+    ],
+    "method": "麵團甩薄摺疊後煎",
+    "flavor": "酥香、層次多",
+    "check": [
+      "wheat",
+      "milk",
+      "egg",
+      "lamb",
+      "fish",
+      "chicken",
+      "nuts",
+      "alliums"
+    ]
+  },
+  "pad_thai": {
+    "market": "TH",
+    "ingredients": [
+      "米粉",
+      "蝦",
+      "蛋",
+      "花生",
+      "羅望子"
+    ],
+    "method": "大火炒米粉後加醬與花生",
+    "flavor": "酸甜、鹹香",
+    "check": [
+      "shrimp",
+      "fish",
+      "shellfish",
+      "chicken",
+      "egg",
+      "peanut",
+      "soy",
+      "wheat",
+      "alliums"
+    ]
+  },
+  "tom_yum": {
+    "market": "TH",
+    "ingredients": [
+      "蝦",
+      "香茅",
+      "檸檬葉",
+      "辣椒"
+    ],
+    "method": "香草煮湯後加海鮮與檸檬汁",
+    "flavor": "酸辣、草本香",
+    "check": [
+      "shrimp",
+      "fish",
+      "shellfish",
+      "chicken",
+      "milk",
+      "soy",
+      "alliums"
+    ]
+  },
+  "green_curry": {
+    "market": "TH",
+    "ingredients": [
+      "雞肉",
+      "椰奶",
+      "綠咖哩醬"
+    ],
+    "method": "炒香咖哩醬後加椰奶燉煮",
+    "flavor": "辛香、椰香",
+    "check": [
+      "chicken",
+      "beef",
+      "pork",
+      "shrimp",
+      "fish",
+      "shellfish",
+      "soy",
+      "alliums"
+    ]
+  },
+  "khao_soi": {
+    "market": "TH",
+    "ingredients": [
+      "雞蛋麵",
+      "椰奶咖哩",
+      "雞肉"
+    ],
+    "method": "咖哩湯淋麵並放炸麵",
+    "flavor": "濃郁、辛香",
+    "check": [
+      "chicken",
+      "beef",
+      "pork",
+      "wheat",
+      "egg",
+      "shrimp",
+      "fish",
+      "shellfish",
+      "soy",
+      "alliums"
+    ]
+  },
+  "som_tam": {
+    "market": "TH",
+    "ingredients": [
+      "青木瓜",
+      "魚露",
+      "蝦米",
+      "花生"
+    ],
+    "method": "以臼搗拌",
+    "flavor": "酸辣、爽脆",
+    "check": [
+      "fish",
+      "shrimp",
+      "crab",
+      "shellfish",
+      "peanut",
+      "raw",
+      "soy",
+      "sugar",
+      "alliums"
+    ]
+  },
+  "boat_noodles": {
+    "market": "TH",
+    "ingredients": [
+      "米粉",
+      "豬或牛肉",
+      "香料湯"
+    ],
+    "method": "香料熬湯並可加血提味",
+    "flavor": "濃厚、鹹香",
+    "check": [
+      "pork",
+      "beef",
+      "soy",
+      "wheat",
+      "egg",
+      "fish",
+      "shellfish",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "mango_rice": {
+    "market": "TH",
+    "ingredients": [
+      "芒果",
+      "糯米",
+      "椰奶"
+    ],
+    "method": "糯米蒸熟拌椰奶配芒果",
+    "flavor": "甜、椰香",
+    "check": [
+      "soy",
+      "sesame",
+      "sugar"
+    ]
+  },
+  "pad_krapow": {
+    "market": "TH",
+    "ingredients": [
+      "碎肉",
+      "打拋葉",
+      "辣椒",
+      "蛋"
+    ],
+    "method": "大火快炒後配飯",
+    "flavor": "香辣、鹹鮮",
+    "check": [
+      "pork",
+      "chicken",
+      "beef",
+      "shellfish",
+      "fish",
+      "egg",
+      "soy",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "steak_frites": {
+    "market": "FR",
+    "ingredients": [
+      "牛排",
+      "薯條",
+      "醬汁"
+    ],
+    "method": "牛排煎烤，配炸薯條",
+    "flavor": "肉香、酥脆",
+    "check": [
+      "beef",
+      "milk",
+      "egg",
+      "mustard",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "onion_soup": {
+    "market": "FR",
+    "ingredients": [
+      "洋蔥",
+      "牛高湯",
+      "麵包",
+      "起司"
+    ],
+    "method": "洋蔥慢炒上色後煮湯焗烤",
+    "flavor": "甜香、濃郁",
+    "check": [
+      "beef",
+      "chicken",
+      "wheat",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "crepe": {
+    "market": "FR",
+    "ingredients": [
+      "麵粉",
+      "雞蛋",
+      "牛奶"
+    ],
+    "method": "麵糊攤薄煎成餅",
+    "flavor": "奶香、輕軟",
+    "check": [
+      "wheat",
+      "egg",
+      "milk",
+      "nuts",
+      "soy",
+      "sugar",
+      "alcohol"
+    ]
+  },
+  "duck_confit": {
+    "market": "FR",
+    "ingredients": [
+      "鴨腿",
+      "鴨油",
+      "蒜"
+    ],
+    "method": "鹽醃後以鴨油低溫慢煮再煎",
+    "flavor": "皮脆、油潤",
+    "check": [
+      "poultry",
+      "pork",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "bouillabaisse": {
+    "market": "FR",
+    "ingredients": [
+      "多種魚",
+      "貝類",
+      "番茄",
+      "番紅花"
+    ],
+    "method": "魚骨熬湯後分批煮海鮮",
+    "flavor": "海味、番茄香",
+    "check": [
+      "seafood",
+      "wheat",
+      "egg",
+      "mustard",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "beef_bourguignon": {
+    "market": "FR",
+    "ingredients": [
+      "牛肉",
+      "紅酒",
+      "培根",
+      "蘑菇"
+    ],
+    "method": "牛肉以紅酒慢燉",
+    "flavor": "醇厚、酒香",
+    "check": [
+      "beef",
+      "pork",
+      "wheat",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "croissant": {
+    "market": "FR",
+    "ingredients": [
+      "麵粉",
+      "奶油",
+      "酵母"
+    ],
+    "method": "麵團包奶油摺疊後烘烤",
+    "flavor": "奶油香、酥",
+    "check": [
+      "wheat",
+      "milk",
+      "egg",
+      "nuts",
+      "sugar"
+    ]
+  },
+  "galette": {
+    "market": "FR",
+    "ingredients": [
+      "蕎麥粉",
+      "火腿",
+      "起司",
+      "蛋"
+    ],
+    "method": "蕎麥糊攤薄煎後包料",
+    "flavor": "堅果香、鹹",
+    "check": [
+      "buckwheat",
+      "wheat",
+      "pork",
+      "milk",
+      "egg",
+      "fish",
+      "alliums"
+    ]
+  },
+  "fish_chips": {
+    "market": "GB",
+    "ingredients": [
+      "白身魚",
+      "麵糊",
+      "馬鈴薯"
+    ],
+    "method": "裹麵糊油炸，配薯條",
+    "flavor": "酥脆、鹹",
+    "check": [
+      "fish",
+      "shellfish",
+      "wheat",
+      "milk",
+      "egg",
+      "beef",
+      "mustard",
+      "alcohol"
+    ]
+  },
+  "sunday_roast": {
+    "market": "GB",
+    "ingredients": [
+      "烤肉",
+      "馬鈴薯",
+      "約克夏布丁",
+      "肉汁"
+    ],
+    "method": "整塊肉烤熟配蔬菜與肉汁",
+    "flavor": "肉香、鹹鮮",
+    "check": [
+      "beef",
+      "lamb",
+      "pork",
+      "chicken",
+      "wheat",
+      "egg",
+      "milk",
+      "mustard",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "meat_pie": {
+    "market": "GB",
+    "ingredients": [
+      "碎肉或肉塊",
+      "肉汁",
+      "酥皮"
+    ],
+    "method": "餡料煮稠後包酥皮烘烤",
+    "flavor": "鹹香、酥",
+    "check": [
+      "beef",
+      "lamb",
+      "pork",
+      "chicken",
+      "wheat",
+      "milk",
+      "egg",
+      "soy",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "full_english": {
+    "market": "GB",
+    "ingredients": [
+      "蛋",
+      "培根",
+      "香腸",
+      "豆子",
+      "吐司"
+    ],
+    "method": "分別煎烤後拼盤",
+    "flavor": "鹹香、油潤",
+    "check": [
+      "pork",
+      "beef",
+      "egg",
+      "wheat",
+      "milk",
+      "soy",
+      "mustard"
+    ]
+  },
+  "cornish_pasty": {
+    "market": "GB",
+    "ingredients": [
+      "牛肉",
+      "馬鈴薯",
+      "洋蔥",
+      "麵皮"
+    ],
+    "method": "生餡包入麵皮後烘烤",
+    "flavor": "胡椒香、紮實",
+    "check": [
+      "beef",
+      "pork",
+      "wheat",
+      "milk",
+      "egg",
+      "alliums"
+    ]
+  },
+  "afternoon_tea": {
+    "market": "GB",
+    "ingredients": [
+      "三明治",
+      "司康",
+      "蛋糕",
+      "茶"
+    ],
+    "method": "分層擺放冷食與糕點",
+    "flavor": "甜鹹並陳",
+    "check": [
+      "wheat",
+      "milk",
+      "egg",
+      "fish",
+      "pork",
+      "chicken",
+      "nuts",
+      "mustard",
+      "soy",
+      "sesame",
+      "sugar",
+      "caffeine"
+    ]
+  },
+  "haggis": {
+    "market": "GB",
+    "ingredients": [
+      "羊內臟",
+      "燕麥",
+      "洋蔥",
+      "香料"
+    ],
+    "method": "餡料填入腸衣後水煮",
+    "flavor": "胡椒香、濃厚",
+    "check": [
+      "lamb",
+      "beef",
+      "gluten",
+      "wheat",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "shepherds_pie": {
+    "market": "GB",
+    "ingredients": [
+      "羊絞肉",
+      "馬鈴薯泥",
+      "洋蔥"
+    ],
+    "method": "肉餡鋪薯泥後烘烤",
+    "flavor": "鹹香、綿密",
+    "check": [
+      "lamb",
+      "beef",
+      "wheat",
+      "milk",
+      "egg",
+      "fish",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "brunch": {
+    "market": "AU",
+    "ingredients": [
+      "蛋",
+      "麵包",
+      "酪梨",
+      "培根"
+    ],
+    "method": "現點現做拼盤",
+    "flavor": "鹹香、清爽",
+    "check": [
+      "egg",
+      "wheat",
+      "milk",
+      "pork",
+      "fish",
+      "nuts",
+      "sesame",
+      "soy",
+      "caffeine",
+      "alliums"
+    ]
+  },
+  "barramundi": {
+    "market": "AU",
+    "ingredients": [
+      "尖吻鱸",
+      "檸檬",
+      "奶油"
+    ],
+    "method": "魚皮朝下煎脆",
+    "flavor": "清鮮、奶油香",
+    "check": [
+      "fish",
+      "milk",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "chicken_parma": {
+    "market": "AU",
+    "ingredients": [
+      "雞胸",
+      "麵包粉",
+      "番茄醬",
+      "起司"
+    ],
+    "method": "裹粉炸後鋪醬與起司焗烤",
+    "flavor": "酥脆、番茄香",
+    "check": [
+      "chicken",
+      "pork",
+      "wheat",
+      "milk",
+      "egg",
+      "alliums"
+    ]
+  },
+  "lamington": {
+    "market": "AU",
+    "ingredients": [
+      "海綿蛋糕",
+      "巧克力",
+      "椰絲"
+    ],
+    "method": "蛋糕沾巧克力再裹椰絲",
+    "flavor": "甜、椰香",
+    "check": [
+      "wheat",
+      "egg",
+      "milk",
+      "soy",
+      "nuts",
+      "sugar"
+    ]
+  },
+  "pavlova": {
+    "market": "AU",
+    "ingredients": [
+      "蛋白",
+      "糖",
+      "鮮奶油",
+      "水果"
+    ],
+    "method": "蛋白霜低溫烘烤後鋪奶油水果",
+    "flavor": "甜、外脆內軟",
+    "check": [
+      "egg",
+      "milk",
+      "sugar"
+    ]
+  },
+  "seafood_platter": {
+    "market": "AU",
+    "ingredients": [
+      "蝦",
+      "生蠔",
+      "魚",
+      "螃蟹"
+    ],
+    "method": "冷盤或炸烤拼盤",
+    "flavor": "海味、鮮甜",
+    "check": [
+      "seafood",
+      "raw",
+      "wheat",
+      "egg",
+      "milk",
+      "mustard",
+      "soy"
+    ]
+  },
+  "pasta": {
+    "market": "IT",
+    "ingredients": [
+      "麵食",
+      "醬汁",
+      "起司"
+    ],
+    "method": "煮至彈牙後拌醬",
+    "flavor": "隨醬汁變化",
+    "check": [
+      "wheat",
+      "egg",
+      "milk",
+      "pork",
+      "beef",
+      "seafood",
+      "nuts",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "risotto": {
+    "market": "IT",
+    "ingredients": [
+      "米",
+      "高湯",
+      "白酒",
+      "起司"
+    ],
+    "method": "分次加高湯拌煮",
+    "flavor": "濃滑、奶香",
+    "check": [
+      "milk",
+      "alcohol",
+      "chicken",
+      "beef",
+      "seafood",
+      "alliums"
+    ]
+  },
+  "carbonara": {
+    "market": "IT",
+    "ingredients": [
+      "麵食",
+      "蛋黃",
+      "豬頰肉",
+      "起司"
+    ],
+    "method": "離火以餘溫拌成蛋醬",
+    "flavor": "鹹香、濃滑",
+    "check": [
+      "wheat",
+      "egg",
+      "pork",
+      "milk",
+      "raw"
+    ]
+  },
+  "cacio_pepe": {
+    "market": "IT",
+    "ingredients": [
+      "麵食",
+      "羊奶起司",
+      "黑胡椒"
+    ],
+    "method": "以煮麵水乳化起司",
+    "flavor": "胡椒香、鹹",
+    "check": [
+      "wheat",
+      "milk",
+      "egg"
+    ]
+  },
+  "ossobuco": {
+    "market": "IT",
+    "ingredients": [
+      "小牛膝",
+      "白酒",
+      "蔬菜"
+    ],
+    "method": "煎香後以酒與高湯慢燉",
+    "flavor": "醇厚、骨髓香",
+    "check": [
+      "beef",
+      "wheat",
+      "milk",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "neapolitan_pizza": {
+    "market": "IT",
+    "ingredients": [
+      "麵團",
+      "番茄",
+      "莫札瑞拉"
+    ],
+    "method": "高溫柴窯短時間烘烤",
+    "flavor": "麥香、奶香",
+    "check": [
+      "wheat",
+      "milk",
+      "pork",
+      "fish",
+      "alliums"
+    ]
+  },
+  "gelato": {
+    "market": "IT",
+    "ingredients": [
+      "牛奶",
+      "糖",
+      "水果或堅果"
+    ],
+    "method": "低空氣量攪拌冷凍",
+    "flavor": "綿密、香甜",
+    "check": [
+      "milk",
+      "egg",
+      "nuts",
+      "peanut",
+      "soy",
+      "wheat",
+      "sugar",
+      "alcohol"
+    ]
+  },
+  "tapas": {
+    "market": "ES",
+    "ingredients": [
+      "火腿",
+      "海鮮",
+      "馬鈴薯",
+      "橄欖"
+    ],
+    "method": "小份冷熱食分享",
+    "flavor": "鹹香、多樣",
+    "check": [
+      "pork",
+      "beef",
+      "chicken",
+      "seafood",
+      "wheat",
+      "egg",
+      "milk",
+      "nuts",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "paella": {
+    "market": "ES",
+    "ingredients": [
+      "米",
+      "番紅花",
+      "海鮮或雞肉"
+    ],
+    "method": "寬鍋不攪拌煮至收乾",
+    "flavor": "番紅花香、鍋巴香",
+    "check": [
+      "seafood",
+      "chicken",
+      "pork",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "gazpacho": {
+    "market": "ES",
+    "ingredients": [
+      "番茄",
+      "黃瓜",
+      "甜椒",
+      "麵包"
+    ],
+    "method": "生蔬菜打成冷湯",
+    "flavor": "清爽、微酸",
+    "check": [
+      "wheat",
+      "alliums"
+    ]
+  },
+  "patatas_bravas": {
+    "market": "ES",
+    "ingredients": [
+      "馬鈴薯",
+      "辣番茄醬",
+      "蒜味美乃滋"
+    ],
+    "method": "馬鈴薯炸後淋醬",
+    "flavor": "微辣、蒜香",
+    "check": [
+      "egg",
+      "wheat",
+      "milk",
+      "alliums"
+    ]
+  },
+  "tortilla_es": {
+    "market": "ES",
+    "ingredients": [
+      "蛋",
+      "馬鈴薯",
+      "洋蔥"
+    ],
+    "method": "馬鈴薯油煮後與蛋煎成厚餅",
+    "flavor": "蛋香、綿密",
+    "check": [
+      "egg",
+      "milk",
+      "alliums"
+    ]
+  },
+  "churros": {
+    "market": "ES",
+    "ingredients": [
+      "麵糊",
+      "糖",
+      "巧克力"
+    ],
+    "method": "擠成條狀油炸",
+    "flavor": "酥脆、甜",
+    "check": [
+      "wheat",
+      "milk",
+      "egg",
+      "soy",
+      "nuts",
+      "sugar"
+    ]
+  },
+  "pintxos": {
+    "market": "ES",
+    "ingredients": [
+      "麵包",
+      "海鮮或火腿",
+      "橄欖"
+    ],
+    "method": "配料以竹籤固定在麵包上",
+    "flavor": "鹹香、多樣",
+    "check": [
+      "pork",
+      "beef",
+      "seafood",
+      "wheat",
+      "egg",
+      "milk",
+      "nuts",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "poutine": {
+    "market": "CA",
+    "ingredients": [
+      "薯條",
+      "起司塊",
+      "肉汁"
+    ],
+    "method": "薯條趁熱鋪起司淋肉汁",
+    "flavor": "鹹香、濃郁",
+    "check": [
+      "beef",
+      "chicken",
+      "pork",
+      "milk",
+      "wheat",
+      "soy",
+      "alliums"
+    ]
+  },
+  "montreal_bagel": {
+    "market": "CA",
+    "ingredients": [
+      "麵粉",
+      "蜂蜜",
+      "芝麻"
+    ],
+    "method": "蜂蜜水煮後柴窯烘烤",
+    "flavor": "微甜、紮實",
+    "check": [
+      "wheat",
+      "egg",
+      "sesame",
+      "honey",
+      "milk"
+    ]
+  },
+  "smoked_meat": {
+    "market": "CA",
+    "ingredients": [
+      "牛胸肉",
+      "香料",
+      "黑麥麵包"
+    ],
+    "method": "醃漬煙燻後蒸軟切片",
+    "flavor": "煙香、胡椒香",
+    "check": [
+      "beef",
+      "wheat",
+      "rye",
+      "mustard",
+      "alliums"
+    ]
+  },
+  "butter_tart": {
+    "market": "CA",
+    "ingredients": [
+      "奶油",
+      "糖",
+      "蛋",
+      "塔皮"
+    ],
+    "method": "糖餡填入塔皮烘烤",
+    "flavor": "甜、焦糖香",
+    "check": [
+      "wheat",
+      "milk",
+      "egg",
+      "nuts",
+      "pork",
+      "sugar"
+    ]
+  },
+  "peameal": {
+    "market": "CA",
+    "ingredients": [
+      "豬里肌",
+      "玉米粉",
+      "麵包"
+    ],
+    "method": "醃豬肉裹玉米粉煎後夾麵包",
+    "flavor": "鹹香、多汁",
+    "check": [
+      "pork",
+      "wheat",
+      "mustard",
+      "egg",
+      "milk"
+    ]
+  },
+  "salmon": {
+    "market": "CA",
+    "ingredients": [
+      "鮭魚",
+      "檸檬"
+    ],
+    "method": "煎、烤或煙燻",
+    "flavor": "油潤、鮮甜",
+    "check": [
+      "fish",
+      "raw",
+      "milk",
+      "soy",
+      "wheat",
+      "alcohol"
+    ]
+  },
+  "dumplings": {
+    "market": "CN",
+    "ingredients": [
+      "麵皮",
+      "豬肉或蔬菜",
+      "蔥薑"
+    ],
+    "method": "包餡後水煮、蒸或煎",
+    "flavor": "鹹鮮、多汁",
+    "check": [
+      "pork",
+      "beef",
+      "lamb",
+      "chicken",
+      "shrimp",
+      "shellfish",
+      "wheat",
+      "egg",
+      "soy",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "peking_duck": {
+    "market": "CN",
+    "ingredients": [
+      "鴨",
+      "薄餅",
+      "甜麵醬",
+      "蔥"
+    ],
+    "method": "吹氣風乾後掛爐烤，片皮捲餅",
+    "flavor": "皮脆、甜鹹",
+    "check": [
+      "poultry",
+      "wheat",
+      "soy",
+      "sesame",
+      "sugar",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "xiaomian": {
+    "market": "CN",
+    "ingredients": [
+      "麵條",
+      "辣油",
+      "花椒",
+      "碎米芽菜"
+    ],
+    "method": "調料打底後加麵與湯",
+    "flavor": "麻辣、鹹香",
+    "check": [
+      "pork",
+      "beef",
+      "wheat",
+      "soy",
+      "sesame",
+      "peanut",
+      "alliums"
+    ]
+  },
+  "mapo_tofu": {
+    "market": "CN",
+    "ingredients": [
+      "豆腐",
+      "牛或豬絞肉",
+      "豆瓣醬"
+    ],
+    "method": "炒香豆瓣後燒豆腐勾芡",
+    "flavor": "麻辣、滑嫩",
+    "check": [
+      "beef",
+      "pork",
+      "soy",
+      "wheat",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "shengjian": {
+    "market": "CN",
+    "ingredients": [
+      "發酵麵皮",
+      "豬肉",
+      "皮凍"
+    ],
+    "method": "平底鍋加水煎燜",
+    "flavor": "底脆、多汁",
+    "check": [
+      "pork",
+      "shrimp",
+      "wheat",
+      "soy",
+      "sesame",
+      "alcohol",
+      "alliums"
+    ]
+  },
+  "rice_rolls": {
+    "market": "CN",
+    "ingredients": [
+      "米漿",
+      "蝦、牛或叉燒",
+      "醬油"
+    ],
+    "method": "米漿蒸成薄皮後捲餡",
+    "flavor": "滑嫩、鹹甜",
+    "check": [
+      "shrimp",
+      "beef",
+      "pork",
+      "egg",
+      "soy",
+      "wheat",
+      "shellfish",
+      "sesame",
+      "alliums"
+    ]
+  },
+  "lanzhou_noodles": {
+    "market": "CN",
+    "ingredients": [
+      "拉麵",
+      "牛肉",
+      "牛骨湯",
+      "辣油"
+    ],
+    "method": "手拉麵煮後沖牛骨清湯",
+    "flavor": "清鮮、辣香",
+    "check": [
+      "beef",
+      "wheat",
+      "egg",
+      "soy",
+      "alliums"
     ]
   }
 }

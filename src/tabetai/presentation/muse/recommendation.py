@@ -6,10 +6,11 @@ import re
 import urllib.parse
 
 from tabetai.domain.local_calendar import destination_for, market_of
-from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.domain.labels import in_language
+from tabetai.localization.kinds import kinds_text
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.domain.seat_days import week_from
 from tabetai.localization.i18n import (
@@ -57,7 +58,7 @@ from tabetai.domain.values import (
 )
 from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
 from tabetai.domain.week_hours import runs, week_hours
-from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
+from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price, visit_budget
 from tabetai.domain.signals import (
     WARN_PILLS,
     _allergy_list,
@@ -99,7 +100,8 @@ def _strip_no_online(text):
     text = re.sub(r"[。．.、,，;；]\s*(?=[。．.、,，;；]|$)", "", text)
     text = re.sub(r"^\s*[。．.、,，;；]\s*", "", text)
     cleaned = text.strip(" 。．.、,，;；")
-    return cleaned + ("。" if cleaned and (cleaned.endswith("!!") or not cleaned.endswith(("。", ".", "!", "！", "?", "？"))) else "")
+    stop = "。" if _CJK.search(cleaned) else "."
+    return cleaned + (stop if cleaned and (cleaned.endswith("!!") or not cleaned.endswith(("。", ".", "!", "！", "?", "？"))) else "")
 
 
 def _house_rules_html(args, rules):
@@ -344,6 +346,12 @@ _SEATS_SCRIPT = (
 )
 
 
+def _clock_label(time):
+    """A booking page may count past midnight: 25:15 is 01:15 on the next day."""
+    hour, _, minute = time.partition(":")
+    return f"{int(hour) - 24:02d}:{minute} +1" if hour.isdigit() and int(hour) >= 24 else _esc(time)
+
+
 def _availability_section(_online_booking_val, availability_7d, args, r, info):
     """The week as a calendar strip, and the times of the chosen day.
 
@@ -363,7 +371,7 @@ def _availability_section(_online_booking_val, availability_7d, args, r, info):
     rows = ""
     for day, state in states.items():
         chips = "".join(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
-                        f'data-date="{day}" data-time="{t}">{t}</button>' for t in read.get(day) or ())
+                        f'data-date="{day}" data-time="{t}">{_clock_label(t)}</button>' for t in read.get(day) or ())
         rows += (f'<div class="avrow" data-day="{day}"{"" if day == chosen else " hidden"}>'
                  + (f'<div class="avchips">{chips}</div>' if chips
                     else f'<span class="avnone">{_esc(_t(args, words.get(state, "avail_tbc")))}</span>') + "</div>")
@@ -605,15 +613,16 @@ def _sub_line(r, info, args):
     if r.get("regional_dish"):
         bits.append(_esc(food_alternative_label(args, r)))
     _, found, kind = str(r.get("area_genre") or "").rpartition("/")
-    kind = _translate_text(in_language(kind.strip(), _lang(args)), _lang(args)) if found else ""
-    unread = {"ja": None, "en": _CJK, "ko": _CJK}.get(_lang(args), _KANA)
-    if kind and not (unread and unread.search(kind)):
+    lang = _lang(args)
+    kind = in_language(kinds_text(_translate_text(kind.strip(), lang), lang), lang) if found else ""
+    kind = _translate_text(kind, lang)  # the names above are in Traditional Chinese
+    if kind and not (lang.startswith("zh") and _KANA.search(kind)):
         bits.append(_esc(kind))
     return f'<div class="sub-line">{" · ".join(bits)}</div>' if bits else ""
 
 
 def _price_range(r, info, args, course):
-    text = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
+    text = r.get("budget_range") or visit_budget(r, args)
     stated = stated_price(r, info)
     text = price_label(text) or price_label(stated) or foreign_price(stated)
     if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
@@ -749,7 +758,7 @@ def _information(info, r, args, _online_booking_val, terms, course):
         'load();})();</script>')
     day = getattr(args, "date", None)
     if day:
-        visit = restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args))
+        visit = with_seat(restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args)), r, getattr(args, "time", None))
         def clock(minute):
             return f"{minute // 60 % 24:02d}:{minute % 60:02d}"
 
@@ -758,6 +767,9 @@ def _information(info, r, args, _online_booking_val, terms, course):
             if not text:
                 text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
             info_rows.insert(0, ("clock", "Google Maps", _esc(f"{day} · {text}")))
+        elif visit and visit.get("reason") == "outside_listed_hours":
+            info_rows.insert(0, ("clock", _esc(f"{day[5:].replace('-', '/')} {args.time}"),
+                                 f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "closed_at_time"))}</span>'))
         elif text:  # the shop's own page gives this day hours of its own
             info_rows.insert(0, ("clock", _esc(day), _esc(text)))
         elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
@@ -784,8 +796,6 @@ _DOTS_SCRIPT = (
 
 
 def _hero_section(photos, rank, rated, r, args):
-    if not photos:
-        return ""
     score = r.get("score")
     if isinstance(score, (int, float)):
         label = _esc(_t(args, "rec_score", n=round(score)))
@@ -793,6 +803,9 @@ def _hero_section(photos, rank, rated, r, args):
     else:  # the figures below say when there is no rating
         badge = f'<span class="h-badge rec">{_esc(rated[0])}</span>' if rated else ""
     overlays = f'<div class="h-shade"></div><span class="h-badge rank">#{rank}</span>{badge}'
+    if not photos:  # the rank and the score are said with or without a picture
+        return ('<div class="no-photo" style="position:relative;height:44px">'
+                f'<span class="h-badge rank">#{rank}</span>{badge}</div>')
     if len(photos) == 1:
         hero = photos[0]
         return (

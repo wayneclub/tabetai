@@ -155,6 +155,8 @@ def render_access(text, lang):
                    .replace("分鐘", "分").replace("車站", "駅")
                    .replace("地鐵", "地下鉄").replace("距離", "距離"))
         out = _normalize_place(out, lang)
+        if lang == "ja":
+            return _japanese_place(out)
         return to_simplified(out) if lang == "zh-CN" else out
     parts = []
     for seg in parsed["segments"]:
@@ -177,7 +179,19 @@ def render_access(text, lang):
                                exit=exit_part, n=seg["walk_minutes"]).strip())
     sep = "；" if lang in ("zh-TW", "zh-CN", "ja") else "; "
     out = _normalize_place(sep.join(parts), lang)
+    if lang == "ja":
+        return _japanese_place(out)
     return to_simplified(out) if lang == "zh-CN" else out
+
+
+# Tabelog's Chinese pages write Japanese places in Chinese characters. A Japanese reader takes those for misprints.
+_JAPANESE_KANJI = str.maketrans(
+    "澀鐵號國澤濱廣區櫻惠淺藏學會寶德條應橫關龜與島邊榮樂靜圓戶豐萬兩發團黑麥齋總縣灣莊圖黃驛壽",
+    "渋鉄号国沢浜広区桜恵浅蔵学会宝徳条応横関亀与島辺栄楽静円戸豊万両発団黒麦斎総県湾荘図黄駅寿")
+
+
+def _japanese_place(text):
+    return text.replace("禦堂筋", "御堂筋").replace("薄野", "すすきの").translate(_JAPANESE_KANJI)
 
 
 def render_station(name, lang):
@@ -192,6 +206,8 @@ def render_station(name, lang):
     if lang == "zh-TW":
         base = to_traditional(base)
     out = _normalize_place(_template(lang, "station_name", station=base), lang)
+    if lang == "ja":
+        return _japanese_place(out)
     return to_simplified(out) if lang == "zh-CN" else out
 
 

@@ -4,11 +4,17 @@ import re
 # 放題 alone is ambiguous (food? drink?) and must never count as food AYCE:
 # 食べ放題 = all-you-can-eat (food), 飲み放題 = all-you-can-drink,
 # 食べ飲み放題 = both. A drink-only plan is not an eat-all-you-can plan.
-_AYCE_FOOD_WORDS = ("食べ放題", "吃到飽", "無限暢吃", "all you can eat", "all-you-can-eat")
+_AYCE_FOOD_WORDS = ("食べ放題", "吃到飽", "吃到饱", "無限暢吃", "无限畅吃", "無限供應", "无限供应", "任食", "all you can eat", "all-you-can-eat",
+                    "무한리필", "무한 리필", "บุฟเฟ")
+# What a platform is asked for. Its own language finds more than English.
+AYCE_SEARCH = {"JP": "食べ放題", "TW": "吃到飽", "HK": "放題", "KR": "무한리필", "TH": "บุฟเฟ่ต์"}
 _AYCE_DRINK_WORDS = ("飲み放題", "喝到飽", "飲到飽", "無限暢飲", "飲料暢飲", "all you can drink", "all-you-can-drink")
 _AYCE_BOTH_WORDS = ("食べ飲み放題", "飲み食べ放題", "吃喝到飽", "吃喝無限暢享", "all you can eat and drink")
 # side-only AYCE (rice/salad) is not a food-AYCE course
 _AYCE_LIMITED = ("白飯吃到飽", "米飯吃到飽", "沙拉吃到飽", "ご飯食べ放題", "ライス食べ放題", "サラダ食べ放題", "野菜食べ放題")
+_AYCE_SIDE = re.compile(r"(?:밥|반찬|음료|커피|샐러드|야채|쌈|사리|육수|국물|라면|소주|맥주)\s*무한\s*리필"
+                        r"|(?:白飯|白饭|米飯|米饭|小菜|青菜|蔬菜|菜菜|沙拉|飲料|饮料|咖啡|冰淇淋|甜點|湯|汤)[^，。,.!！\s]{0,4}?(?:無限供應|无限供应|吃到飽|吃到饱|任食)"
+                        r"|吃到飽的(?:青菜|蔬菜|小菜|沙拉|飲料|甜點)")
 
 
 def _ayce_info(*texts):
@@ -21,6 +27,7 @@ def _ayce_info(*texts):
         t = t.replace(neg, "")
     for w in _AYCE_LIMITED:
         t = t.replace(w.lower(), "")
+    t = _AYCE_SIDE.sub("", t)
     both = any(w.lower() in t for w in _AYCE_BOTH_WORDS)
     return {"food": both or any(w.lower() in t for w in _AYCE_FOOD_WORDS),
             "drink": both or any(w.lower() in t for w in _AYCE_DRINK_WORDS)}
@@ -110,6 +117,12 @@ def _ayce_offer(info=None, course=None, name=None):
     return {"food": food, "drink": drink, "evidence": evidence}
 
 
+def guests_say_ayce(info):
+    """What guests wrote about eating all you can. Most pages abroad never say it themselves."""
+    texts = [str(r.get("excerpt") or "") for r in (info or {}).get("reviews_recent") or () if isinstance(r, dict)]
+    return [text for text in texts if _ayce_info(text)["food"]]
+
+
 def _ayce_pill(info=None, course=None, name=None):
     """Canonical summary pill for the AYCE offer, or None. Mixed display
     must label AYCE places in the summary pills with the correct term:
@@ -127,8 +140,10 @@ def pick_for_me(restaurants):
     cannot be booked online at all. Unknown booking status does not
     demote it below a lower-ranked confirmed-bookable place — a tiny
     price gap or confirmed booking never outweighs rank, view and
-    honours the ranking already weighed."""
+    honours the ranking already weighed. Hours can arrive after the ranking, so a place that turned out
+    to be closed at the asked time is passed over too."""
     rests = restaurants or []
+    rests = [r for r in rests if (r.get("open_then") or {}).get("status") != "closed"] or rests
     if not rests:
         return None
     return (next((r for r in rests if r.get("online_booking") is not False), None)

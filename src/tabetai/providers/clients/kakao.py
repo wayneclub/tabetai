@@ -45,9 +45,10 @@ _PHOTO_HOSTS = frozenset({
 _ID_RE = re.compile(r"^\d{5,}$")
 _PATH_ID_RE = re.compile(r"/(\d{5,})(?:/|$|#|\?)")
 _ITEM_RE = re.compile(r'<li>\s*<div class="cont_info">(.*?)</li>', re.S)
-_NAME_RE = re.compile(r'class="fn_tit"[^>]*>\s*([^<]+?)\s*</a>', re.S)
+# The words of the search are in bold inside a name: 영진<b>돼지국밥</b> 본점.
+_NAME_RE = re.compile(r'class="fn_tit"[^>]*>\s*(.*?)\s*</a>', re.S)
 _CATEGORY_RE = re.compile(r'class="f_nb">\s*([^<]+?)\s*</span>')
-_RATING_RE = re.compile(r'class="f_red">\s*([0-9.]+)\s*</span>\s*\((\d[\d,]*)\)')
+_RATING_RE = re.compile(r'(?:class="f_red">|star_on"></span>)\s*([0-9.]+)\s*(?:</span>)?\s*\((\d[\d,]*)\+?\)')
 _ADDR_RE = re.compile(r'class="txt_addr"[^>]*>\s*([^<]+?)\s*</', re.S)
 _PHOTO_RE = re.compile(r'data-original-src="([^"]+)"')
 _FNAME_RE = re.compile(r"[?&]fname=([^&]+)")

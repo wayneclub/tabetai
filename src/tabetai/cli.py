@@ -117,8 +117,8 @@ class _Commands:
         return run_recommendation(options)
 
     def _finish(self, options):
-        from tabetai.application.host.host_exchange import finish
-        return finish(options.dir, json.loads(sys.stdin.read(262144)), brief=options.brief)
+        from tabetai.application.host.host_exchange import finish, read_reply
+        return finish(options.dir, read_reply(sys.stdin), brief=options.brief)
 
     def _next(self, options):
         from tabetai.application.host.host_exchange import next_cards
@@ -133,12 +133,20 @@ class _Commands:
         from tabetai.application.workspace import favorite
         from tabetai.presentation.muse.favorites import render_favorites
         from tabetai.providers.clients.google_places import search
-        return favorite(options, render_favorites=render_favorites, find_google=search)
+        return favorite(options, render_favorites=partial(render_favorites, provider_names=registry.card_labels()), find_google=search)
 
     def _waitlist(self, options):
         from tabetai.application.integration.booking_compare import compare_booking
         from tabetai.application.workspace import waitlist
         from tabetai.application.workspace.waitlist import one_platform
+
+        if options.wait_cmd == "add" and options.url and options.also != "all":
+            provider = registry.resolve(options.provider, options.url)
+            if not provider.supports("vacancy"):
+                refused = ValueError(f"{LABELS[provider.name]} shows no seats, so this page cannot be watched. Nothing was saved")
+                refused.payload = {"error": str(refused), "next_step": "Look for the same place on a booking platform with search "
+                                   "--name and its area, and watch that page. Without one, say so and give its phone number."}
+                raise refused
 
         def _check_also(entry, locale):
             primary = registry.resolve(entry.get("provider"), entry.get("url")).name
@@ -171,7 +179,7 @@ class _Commands:
             return self.check_availability(entry)
 
         return waitlist(options, check_availability=_check,
-                        check_also=_check_also, describe_failure=failure)
+                        check_also=_check_also, describe_failure=failure, zone=registry.zone)
 
     def _success_card(self, options):
         from pathlib import Path
@@ -186,11 +194,11 @@ class _Commands:
 
     def _picker(self, options):
         from tabetai.presentation.muse.picker import write_picker
-        return write_picker(options)
+        return write_picker(options, registry.zone({"url": options.url, "area": options.area}))
 
     def _bookings(self, options):
         from tabetai.application.workspace import bookings
-        return bookings(options, owner=registry.owner)
+        return bookings(options, owner=registry.owner, zone=registry.zone)
 
     def _onboarding(self, options):
         from tabetai.application.onboarding import onboarding
@@ -412,7 +420,10 @@ def main(argv=None):
             args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
                                                   provider=getattr(args, "provider", None))
             if not args.destination["timezone"] and (getattr(args, "date", None) or getattr(args, "vacancy_date", None)):
-                raise ValueError("A city with a known time zone is required for a dated search")
+                error = ValueError("A city with a known time zone is required for a dated search")
+                error.payload = {"error": str(error), "next_step": "Run the same command again at once with the city and its state, province "
+                                 "or country in --area, e.g. 'Venice Beach, Los Angeles, CA'. Do not ask the user when you know the city."}
+                raise error
             if getattr(args, "visit_utc", None):
                 args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):

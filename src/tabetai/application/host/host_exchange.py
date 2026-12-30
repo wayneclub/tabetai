@@ -5,6 +5,7 @@ start in tens of milliseconds while the detached run loads the application.
 """
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -160,7 +161,7 @@ def detach(directory, command):
                 raise
             errors.seek(0)
             lines = errors.read().decode("utf-8", "replace").strip().split("\n")
-            raise ValueError(lines[-1] or str(error)) from error
+            raise ValueError(re.sub(r"^\S+: error: ", "", lines[-1]) or str(error)) from error
 
 
 # What a run may ask, in order, and the file that answers it.
@@ -174,6 +175,18 @@ def brief_delivery(data):
         return data
     fields = ("rank", "name", "provider", "reason", "card_html", "url", "booking_url")
     return {**data, "pick": {k: pick[k] for k in fields if k in pick}}
+
+
+def read_reply(stream):
+    """The host's JSON. A line break left bare inside a text is accepted; anything else is explained."""
+    text = stream.read(262144)
+    try:
+        return json.loads(text, strict=False)
+    except json.JSONDecodeError as error:
+        failed = ValueError(f"The reply on stdin is not valid JSON: {error}")
+        failed.payload = {"error": str(failed), "next_step": "Send the same reply again as one JSON object on stdin. Write a quote "
+                          'inside a text as \\". The search is still waiting.'}
+        raise failed from error
 
 
 def finish(directory, reply, *, brief=False):

@@ -375,6 +375,23 @@ AREA_PATHS = {
     "天神": "fukuoka/A4001/A400103",
     **{name: path for path, names in AREA_NAMES.items() for name in names},
 }
+# Airports by the area they stand in. The titles of Tabelog's area pages were read on 2026-12-30.
+AREA_PATHS.update({name: path for path, names in {
+    "hokkaido/A0107/A010701": "新千歳空港|新千歲機場|新千岁机场|new chitose airport|신치토세공항|千歳市",
+    "osaka/A2705/A270503": "関西空港|関西国際空港|關西機場|关西机场|kansai airport|간사이공항|泉佐野",
+    "aichi/A2304/A230402": "中部国際空港|中部機場|中部机场|chubu airport",
+}.items() for name in names.split("|")})
+# Other spellings of the names above, in Simplified Chinese and Korean, and airports named after their town.
+_SPELLINGS = dict(pair.split("=") for pair in """
+    広岛=広島 広岛县=広島縣 徳岛=徳島 徳岛县=徳島縣 鹿児岛=鹿児島 鹿児岛县=鹿児島縣 冲縄=沖縄 冲縄县=沖縄縣 河口湖车站=河口湖車站 富士山车站=富士山車站 银座=銀座 有乐町=有楽町 新桥=新橋 丸之内=丸之內
+    涩谷=澀谷 难波=難波 祇园四条=祇園四条 东京车站=東京車站 明治神宫前=明治神宮前 お台场=お台場 御台场=御台場 横浜中华街=横浜中華街 心斎桥=心斎橋 飞騨高山=飛騨高山 国际通り=国際通り 锦系町=錦系町
+    西荻洼=西荻窪 大冢=大塚 巣鸭=巣鴨 巢鸭=巢鴨 绫瀬=綾瀬 绫濑=綾瀨 叶山=葉山 千叶市=千葉市 鬼怒川温泉=鬼怒川溫泉 円山公园=円山公園 圆山公园=圓山公園 洞爷=洞爺 室兰=室蘭 北见=北見 纹别=紋別
+    豊桥=豊橋 下吕温泉=下呂溫泉 飞騨市=飛騨市 长野市=長野市 小诸=小諸 静冈市=静岡市 亀冈=亀岡 丰中=豐中 糸岛=糸島 丝岛=絲島 江の岛=江の島 江ノ岛=江ノ島 新潟车站=新潟車站 越后汤沢=越後湯沢
+    冈山车站=岡山車站 冈山市=岡山市 德岛车站=德島車站 徳岛市=徳島市 德岛市=德島市 东京铁塔=東京鐵塔 东京タワー=東京タワー 伏见稻荷=伏見稻荷 伏见稲荷=伏見稲荷 东京晴空塔=東京晴空塔
+    东京スカイツリー=東京スカイツリー 涩谷十字路口=澀谷十字路口 明治神宫=明治神宮 筑地市场=築地市場 筑地场外市场=築地場外市場 道顿堀=道頓堀 通天阁=通天閣 金阁寺=金閣寺 奈良公园=奈良公園 镰仓大佛=鎌倉大佛
+    镰仓大仏=鎌倉大仏 札幌大通公园=札幌大通公園 大通公园=大通公園 福冈天神=福岡天神 严岛神社=嚴島神社 厳岛神社=厳島神社 富士河口湖=河口湖 富士河口湖町=河口湖 아사쿠사=浅草 키치조지=吉祥寺 신바시=新橋
+    쓰키지=築地 텐노지=天王寺 기온=祇園 하코네=箱根 가마쿠라=鎌倉 成田空港=成田 成田機場=成田 成田机场=成田 나리타공항=成田""".split())
+_SPELLINGS.update({'narita airport': '成田'})
 _STATION = re.compile(r"(?:車站|车站|駅|站|역| station)$", re.I)
 
 
@@ -469,6 +486,7 @@ def landmark_info(area):
     """Mapping disclosure for a landmark --area, else None."""
     if not area: return None
     key = area.strip()
+    key = _SPELLINGS.get(key.lower(), key)
     hit = LANDMARKS.get(key) or LANDMARKS.get(key.lower())
     if not hit: return None
     return {"landmark": key, "area_path": hit[0], "area_name": hit[1],
@@ -498,6 +516,7 @@ def area_path(area):
     area = area.strip()
     if "/" in area:  # explicit code path, e.g. tokyo/A1301/A130101; validated
         return area.strip("/") if _AREA_PATH_RE.match(area.strip("/")) else None
+    area = _SPELLINGS.get(area.lower()) or _SPELLINGS.get(_STATION.sub("", area).lower(), area)
     hit = AREA_PATHS.get(area) or AREA_PATHS.get(area.lower())
     if hit: return hit
     lm = landmark_info(area)

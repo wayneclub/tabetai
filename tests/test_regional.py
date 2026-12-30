@@ -10,14 +10,18 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
-from tabetai.application.recommendation.plan import RecommendationPlan
-from tabetai.application.search.regional import choose_batch, discover_with_region
+from tabetai.application.recommendation.enrichment import _Enrichment
+from tabetai.application.recommendation.plan import RecommendationPlan, plan_recommendation
+from tabetai.application.search.regional import _scope, choose_batch, discover_with_region
 from tabetai.domain.regional import FoodIntent, local_candidates, compose
 from tabetai.storage.food_catalog import food_catalog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.ports.catalog import SearchQuery
+from tabetai.domain.market_directory import MARKET_DIRECTORY
+from tabetai.providers import registry
 from tabetai.providers.adapters import tabelog
+from tabetai.providers.markets import route
 
 
 def venue(i, genre, rating=3.6, reviews=180):
@@ -340,3 +344,60 @@ class RegionalTest(TestCase):
         pending, _ = collect_pending([(item[2]["name"], "course") for item in chosen], "zh-TW")
         result = remap(text_request(chosen, pending, "zh-TW"))
         self.assertEqual(result["translations"], {"1": "試作献立丙", "2": "first"})
+
+
+class OpenSearchTest(TestCase):
+    """No cuisine named: a saved diet, a wish or all-you-can-eat must not end the search."""
+
+    def test_a_condition_keeps_the_open_search(self):
+        catalog = Namespace(area_scope=lambda area: "fukuoka", enrich_shortlist=print, menus=print,
+                            search=lambda query: {"results": [], "has_next": False})
+        for given in ({}, {"avoid": "beef"}, {"allergy": "羊肉"}, {"prefer": "quiet"}, {"prefer_vegetarian": True},
+                      {"no_raw": True}, {"ayce": "only"}, {"ayce": "exclude"}):
+            args = Namespace(**{**dict(allergy=None, avoid=None, no_raw=False, prefer=None, prefer_vegetarian=False, ayce=None,
+                                       next_batch=True, muse_once=True, regional_alternatives=True, limit=5, meal=None,
+                                       time=None, budget=None), **given})
+            with patch("tabetai.application.search.regional.discover_pages", return_value=([], [])):
+                intent = discover_with_region(catalog, SearchQuery(area="福岡"), plan_recommendation(args, catalog),
+                                              list, list, args, args.ayce or "any")[2]
+            self.assertIsNotNone(intent, given)
+
+    def test_all_you_can_eat_has_to_be_seen_on_the_page(self):
+        def ask(mode, method, *values):
+            return getattr(_Enrichment, method)(Namespace(candidates=Namespace(ayce_mode=mode)), *values)
+        buffet, plain = {"courses": [{"name": "焼肉食べ放題 90分"}]}, {"courses": [{"name": "飲み放題付き宴会"}]}
+        shop, failed = {"name": "焼肉 甲"}, {"_enrich_failed": True}
+        self.assertEqual([ask("only", "_ayce_fits", shop, info) for info in (buffet, plain, failed)], [True, False, False])
+        self.assertEqual([ask("exclude", "_ayce_fits", shop, info) for info in (buffet, plain, failed)], [False, True, False])
+        self.assertTrue(ask("any", "_ayce_fits", shop, failed))
+        listed, named = {**shop, "_ayce_candidate": True}, {"name": "火鍋吃到飽 乙"}
+        self.assertEqual([ask("only", "_ayce_likely", row) for row in (shop, listed, named)], [False, True, True])
+        self.assertEqual([ask("exclude", "_ayce_likely", row) for row in (shop, named)], [True, False])
+
+    def test_what_guests_wrote_counts_when_the_page_is_silent(self):
+        def fits(mode, row, *said):
+            info = {"reviews_recent": [{"excerpt": text} for text in said]}
+            return _Enrichment._ayce_fits(Namespace(candidates=Namespace(ayce_mode=mode)), row, info)
+        listed, other = {"name": "辛殿", "_ayce_candidate": True}, {"name": "辛殿"}
+        self.assertTrue(fits("only", listed, "麻辣火鍋吃到飽，很划算"))
+        self.assertFalse(fits("only", other, "麻辣火鍋吃到飽，很划算"))
+        self.assertTrue(fits("only", other, "麻辣火鍋吃到飽", "삼겹살 무한리필"))
+        self.assertFalse(fits("only", listed, "青菜吃到飽很讚", "공기밥 무한리필"))
+        self.assertFalse(fits("exclude", other, "麻辣火鍋吃到飽", "吃到飽 599 元"))
+        self.assertTrue(fits("exclude", other, "湯頭很好"))
+
+
+class EveryCountryTest(TestCase):
+    def test_the_first_platform_of_every_country_lets_the_host_choose(self):
+        for market in (*MARKET_DIRECTORY, "JP"):
+            name = route(market, "discover").direct[0]
+            catalog = registry.resolve(name).catalog()
+            self.assertTrue(_scope(catalog, "somewhere") or getattr(catalog, "area_scope", None), (market, name))
+            for needed in ("enrich_shortlist", "menus"):
+                self.assertTrue(callable(getattr(catalog, needed, None)), (market, name, needed))
+
+    def test_a_dish_without_a_wider_kind_puts_its_own_list_before_the_rest_of_the_area(self):
+        features, aliases, _ = food_catalog()
+        intent = FoodIntent("dwaeji_gukbap", features, aliases, {})
+        self.assertLess(intent.nearness({"name": "안목", "area_genre": "釜山 / 汤饭", "genre_listed": True}),
+                        intent.nearness({"name": "B", "area_genre": "釜山 / 咖啡厅"}))
