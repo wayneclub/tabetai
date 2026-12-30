@@ -17,6 +17,7 @@ from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.market_food import listing_matcher, menu_evidence
+from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     _meal_budget_low,
     _pick_menu_fallback,
@@ -365,7 +366,10 @@ class _Enrichment:
             return 0
         if evidence.get("basis") in {"section", "delivery_item", "pickup_item", "option"}:
             return 1
-        return 2 if self.direct_food(row) or self.direct_food(info) else 3
+        if self.direct_food(row) or self.direct_food(info):
+            return 2
+        # Text search also gives an Indian restaurant for a chocolate. A shop of another kind comes last.
+        return 3 if likely_shop(getattr(self.args, "keyword", None), self.args.market, row, info) else 4
 
     def seat_order(self, item):
         row, info = item[:2]

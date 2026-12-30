@@ -3,15 +3,5 @@
  "market": "KR",
  "learned": "2026-12-30",
  "expires": "2027-02-13",
- "trends": [
-  {
-   "dish": "버터떡",
-   "searches": 1.85,
-   "parts": [
-    1.75,
-    2.0,
-    1.8
-   ]
-  }
- ]
+ "trends": []
 }

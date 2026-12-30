@@ -39,6 +39,11 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - In Thailand, search and recommend without `--provider`. Wongnai is already asked. Use `--provider wongnai` only when the user names Wongnai. Use `--provider google_maps` only when the user names Google.
 - In Hong Kong, search and recommend without `--provider`. OpenRice is already asked. Use `--provider openrice` only when the user names OpenRice. Use `--provider google_maps` only when the user names Google.
 
+## Whether the place serves the dish
+
+- `food_match.item` is the dish on its menu. `basis: listing` means only its name or kind of food says so.
+- `basis: unverified` means nothing says that it serves the dish. Say so, and offer to check the menu. Never call it known for the dish.
+
 ## Iced coffee
 
 - `food_match.basis: base_item` means the menu lists `item` but does not say it is `unstated` (iced).

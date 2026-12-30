@@ -39,14 +39,14 @@ class GoogleTrends:
                     raise Refused(f"http_{error.code}") from None
                 time.sleep(wait)
 
-    def _widget(self, word, country, span, name):
-        request = {"comparisonItem": [{"keyword": word, "geo": country, "time": span}], "category": FOOD, "property": ""}
+    def _widget(self, word, country, span, name, category=FOOD):
+        request = {"comparisonItem": [{"keyword": word, "geo": country, "time": span}], "category": category, "property": ""}
         found = self._read("explore", req=json.dumps(request))["widgets"]
         return next((widget for widget in found if widget["id"] == name), None)
 
-    def weeks(self, word, country):
+    def weeks(self, word, country, category=FOOD):
         """[(start of the week in seconds, 0 to 100)] of the last five years, whole weeks only."""
-        widget = self._widget(word, country, "today 5-y", "TIMESERIES")
+        widget = self._widget(word, country, "today 5-y", "TIMESERIES", category)
         if not widget:
             return []
         data = self._read("widgetdata/multiline", req=json.dumps(widget["request"]), token=widget["token"])

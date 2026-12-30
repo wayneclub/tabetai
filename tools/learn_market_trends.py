@@ -4,7 +4,7 @@
 Google Trends gives the weekly searches of a word in one country. The words are the dishes in
 `src/tabetai/knowledge/food-watch.json`. Dishes among this year's rising food searches are measured and printed, for a
 person to list there: rolled omelette rose five times in Korea, and people cook that at home.
-One market takes about four minutes, because Google asks for a break after quick reads.
+One market takes about five minutes, because Google asks for a break after quick reads.
 """
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -15,7 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
-from google_trends import GoogleTrends, Refused
+from google_trends import FOOD, GoogleTrends, Refused
 from tabetai.domain.market_trends import MARKETS, adopt, current, growth, watched
 from tabetai.storage.food_catalog import lexical_matches
 
@@ -35,10 +35,15 @@ def new_dishes(words):
 def learn(market, source, today):
     words = [word for seed in SEEDS[market] for word in source.rising(seed, market)]
     found, unknown = new_dishes(words)
-    measured = {}
+    measured, everywhere = {}, set()
     for dish in dict.fromkeys([*watched()[market], *found]):
-        measured[dish] = [value for _, value in source.weeks(dish, market)]
-    return measured, [word for word in unknown if word not in measured]
+        for category in (FOOD, 0):  # Google files few searches for a new word under food.
+            measured[dish] = [value for _, value in source.weeks(dish, market, category)]
+            if growth(measured[dish]):
+                break
+        if category != FOOD and growth(measured[dish]):
+            everywhere.add(dish)
+    return measured, everywhere, [word for word in unknown if word not in measured]
 
 
 def main():
@@ -48,11 +53,11 @@ def main():
     options = parser.parse_args()
     today, started = datetime.now(timezone(timedelta(hours=9))).date(), time.monotonic()
     try:
-        measured, unknown = learn(options.market, GoogleTrends(), today)
+        measured, everywhere, unknown = learn(options.market, GoogleTrends(), today)
     except Refused as error:
         raise SystemExit(f"Google Trends refused ({error}). The last file stays as it is.")
     usable = {dish: found for dish, weeks in measured.items() if (found := growth(weeks))}
-    result = adopt(options.market, measured, today)
+    result = adopt(options.market, measured, today, everywhere)
     if len(usable) * 3 < len(measured):
         raise SystemExit("Too few dishes have numbers. The last file stays as it is.")
     if len(result["trends"]) * 2 > len(usable):
@@ -61,8 +66,8 @@ def main():
     out = options.out or FOLDER / f"food-trends-{options.market.lower()}.json"
     out.write_text(json.dumps({**result, "trends": kept}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     names = {row["dish"] for row in kept}
-    for dish, (quarter, parts) in sorted(usable.items(), key=lambda item: -item[1][0]):
-        print("TREND" if dish in names else "     " if dish in watched()[options.market] else "NEW? ", dish, quarter, parts)
+    for dish, (quarter, parts, of_peak) in sorted(usable.items(), key=lambda item: -item[1][0]):
+        print("TREND" if dish in names else "     " if dish in watched()[options.market] else "NEW? ", dish, quarter, parts, "of peak", of_peak, "all searches" if dish in everywhere else "")
     print("too few searches:", *(dish for dish in measured if dish not in usable), sep=" | ")
     print("rising but not a known dish:", *unknown, sep=" | ")
     print(f"{time.monotonic() - started:.0f} s")

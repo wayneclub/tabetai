@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
+from tabetai.domain.market_trends import dish_matcher
 
 
 def _fold(text):
@@ -129,7 +130,7 @@ def listing_matcher(keyword, market):
         return None
     key = BUNDLED.identify(keyword, market)
     if key not in BUNDLED.entities:
-        return None
+        return dish_matcher(keyword, market)
     entity = BUNDLED.entities[key]
     forms = set()
     for name in (*entity["labels"].values(), *entity["aliases"]):

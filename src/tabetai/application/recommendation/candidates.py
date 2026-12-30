@@ -20,6 +20,7 @@ from tabetai.application.search.regional import (
 )
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import listing_matcher, search_word
+from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     VIEW_BONUS,
     _genre_class,
@@ -440,12 +441,18 @@ class _Discovery:
             - _avoid_penalty(r, None, None, self.args)
         )
 
+    def food_tier(self, row):
+        """0 names the asked dish, 1 may serve it, 2 is another kind of shop."""
+        if not self.direct_food or self.direct_food(row):
+            return 0
+        return 1 if likely_shop(getattr(self.args, "keyword", None), self.market, row) else 2
+
     def rank_pool(self):
         self.direct_food = listing_matcher(getattr(self.args, "keyword", None) or self.args.genre, self.market)
         self.pool.sort(key=self.list_rank)
         if self.direct_food:
             # A single catalog can bypass mix(). Keep strong matches in the detail batch.
-            self.pool.sort(key=lambda row: not self.direct_food(row))
+            self.pool.sort(key=self.food_tier)
         if self.ayce_mode == "only":
             # enrich AYCE candidates first (final ranking still by score)
             self.pool.sort(
@@ -509,7 +516,7 @@ class _Discovery:
             other = max(1, self.direction.nearness(r))
         budget = self.plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
-        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, bool(self.direct_food and not self.direct_food(r))
+        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
 
     def mix(self, rows):
         if not self.others or self.run.chosen:
