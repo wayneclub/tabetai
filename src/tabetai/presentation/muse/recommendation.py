@@ -725,14 +725,16 @@ def _information(info, r, args, _online_booking_val, terms, course):
     day = getattr(args, "date", None)
     if day:
         visit = restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args))
-        if visit and visit.get("source") == MAP_SOURCE:
-            def clock(minute):
-                return f"{minute // 60:02d}:{minute % 60:02d}"
+        def clock(minute):
+            return f"{minute // 60 % 24:02d}:{minute % 60:02d}"
 
-            text = " / ".join(f"{clock(a)}–{clock(b)}" for a, b in visit.get("intervals", []))
+        text = " / ".join(f"{clock(a)}–{clock(b)}" for a, b in (visit or {}).get("intervals", []))
+        if visit and visit.get("source") == MAP_SOURCE:
             if not text:
                 text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
             info_rows.insert(0, ("clock", "Google Maps", _esc(f"{day} · {text}")))
+        elif text:  # the shop's own page gives this day hours of its own
+            info_rows.insert(0, ("clock", _esc(day), _esc(text)))
         elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
             info_rows.insert(0, ("clock", _esc(day), _esc(_t(args, "trip_hours_unknown"))))
     rows = "".join(f'<div class="irow"><span class="ilabel">{icon(mark)}<span>{k}</span></span><span class="ival">{v}</span></div>' for mark, k, v in info_rows)

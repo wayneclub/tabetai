@@ -202,7 +202,7 @@ def restaurant_visit(row, info, day, clock, market=None):
     if not isinstance(dates, dict):
         return regular
     change = dates.get(day)
-    result = dict(source=MAP_SOURCE, date=day, minutes_to_last_order=None)
+    result = dict(source=MAP_SOURCE if matched else row.get("provider") or MAP_SOURCE, date=day, minutes_to_last_order=None)
     if clock:
         minute = int(clock[:2])*60 + int(clock[3:])
         previous = (date.fromisoformat(day) - timedelta(days=1)).isoformat()

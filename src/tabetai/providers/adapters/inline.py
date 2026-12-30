@@ -37,6 +37,27 @@ _CITY_CODES = (
 )
 
 
+# The search answer names cuisines by code, in every language.
+_CUISINES = {
+    "japanese": "日本料理", "chinese": "中式料理", "taiwanese": "台灣菜", "european": "歐式料理", "american": "美式料理",
+    "korean": "韓式料理", "southeastAsian": "東南亞料理", "fusion": "創意料理", "any": "",
+    "sichuanCuisine": "四川料理", "cantonese": "粵菜", "hakkaCuisine": "客家菜", "mongolianCuisine": "蒙古料理",
+    "italianCuisine": "義式料理", "frenchCuisine": "法式料理", "britishCuisine": "英式料理", "russianCuisine": "俄式料理",
+    "spanishCuisine": "西班牙料理", "thaiStyleCuisine": "泰式料理", "kantoCuisine": "關東料理", "kansaiCuisine": "關西料理",
+    "kyushuCuisine": "九州料理", "hokkaidoCuisine": "北海道料理",
+}
+
+
+def _cuisines(codes) -> list[str]:
+    """Cuisine names for codes. An unknown code is split into words: "germanCuisine" reads "German Cuisine"."""
+    names = []
+    for code in codes or ():
+        if isinstance(code, str) and (code := code.strip()):
+            plain = re.fullmatch(r"[a-z]+(?:[A-Z][a-z]+)*", code)
+            names.append(_CUISINES.get(code, re.sub(r"(?<=[a-z])(?=[A-Z])", " ", code[0].upper() + code[1:]) if plain else code))
+    return list(dict.fromkeys(filter(None, names)))
+
+
 def _city_code(area: str | None) -> str | None:
     if not area:
         return None
@@ -229,7 +250,7 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
     thumbnail = item.get("thumbnail") if isinstance(item.get("thumbnail"), str) and item.get("thumbnail") else None
     photo_url = photos[0] if photos else thumbnail
 
-    genres = [g for g in (item.get("mainCuisineType"), item.get("subCuisineType")) if isinstance(g, str) and g.strip()]
+    genres = _cuisines([item.get("mainCuisineType"), item.get("subCuisineType")])
     rating = item.get("rating")
     rating_count = item.get("ratingCount")
 
@@ -440,7 +461,7 @@ class InlineCatalog:
                 info["photos"] = photos
                 info["photo_url"] = photos[0]
             if profile.get("cuisineTypes"):
-                info["genres"] = [profile["cuisineTypes"]] if isinstance(profile["cuisineTypes"], str) else list(profile["cuisineTypes"])
+                info["genres"] = _cuisines([profile["cuisineTypes"]] if isinstance(profile["cuisineTypes"], str) else profile["cuisineTypes"])
         if not info.get("name"):
             meta, ok = optional(lambda: client.page_metadata(company_id, branch_id, opener=self._opener), None)
             if ok and isinstance(meta, dict):

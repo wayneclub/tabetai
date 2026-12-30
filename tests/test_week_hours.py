@@ -188,10 +188,27 @@ class SourceFieldsTest(TestCase):
             return {"day": name, "description": note, "businessHours": {"start": "11:00", "end": end} if end else None,
                     "breakHours": [{"start": "15:00", "end": "17:00"}]}
         names = "周一 周二 周三 周四 周五 周六".split()
-        week = lambda last: naver._week_hours({"newBusinessHours": [{"businessHours": [*map(day, names), last]}]})
-        self.assertTrue(week(day("周日", None, "每周周日休息")).endswith("Sat 11:00-15:00, 17:00-22:00 / Sun closed"))
-        self.assertIsNone(week(day("周日", None, "元旦")))
-        self.assertIsNone(naver._week_hours({}))
+        week = lambda *rows, today=date(2026, 12, 28): naver._week_hours({"newBusinessHours": [{"businessHours": [*rows]}]}, today)
+        six = [*map(day, names)]
+        self.assertTrue(week(*six, day("周日", None, "每周周日休息"))["hours"].endswith("Sat 11:00-15:00, 17:00-22:00 / Sun closed"))
+        # A holiday does not tell the usual Sunday, but its own date is known.
+        found = week(*six, day("周日", None, "元旦"))
+        self.assertEqual((found["some_hours"].count("/"), "Sun" in found["some_hours"], "hours" in found), (5, False, False))
+        self.assertEqual(found["dated_hours"], {"2027-01-03": {"status": "closed"}})
+        self.assertNotIn("dated_hours", week(*six, day("周日", None, "元旦"), today=date(2026, 12, 29)))  # kept from yesterday
+        self.assertEqual(week(*six, day("일(1/3)", "01:00", "새해"), today=date(2026, 12, 29))["dated_hours"],
+                         {"2027-01-03": {"status": "special", "intervals": [[660, 900], [1020, 1500]]}})
+        # Closed on Saturdays does not make a holiday on Sunday a closing day of every week.
+        self.assertNotIn("Sun", week(*six[:5], day("周六", None, "每周周六休息"), day("周日", None, "元旦"))["some_hours"])
+        filler = {"day": "周日", "description": None, "businessHours": {"start": "00:00", "end": "00:05"}, "breakHours": None}
+        self.assertEqual({k: "Sun" in v for k, v in week(*six, filler).items()}, {"some_hours": False})
+        self.assertEqual(naver._week_hours({}), {})
+
+    def test_naver_reads_one_row_for_every_day(self):
+        for label in ("매일", "每天"):
+            found = naver._week_hours({"newBusinessHours": [{"businessHours": [
+                {"day": label, "businessHours": {"start": "13:00", "end": "24:00"}, "breakHours": None}]}]})
+            self.assertEqual(week_hours(found["hours"])[0], [(ALL, [("13:00", "24:00")])])
 
     def test_omakase_reads_the_shops_table(self):
         rows = {"席数": "カウンター:4席", "営業時間": "<p>12:00～、19:00～</p>", "お支払い方法": "現金、カード", "喫煙の可否": "不可",

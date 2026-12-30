@@ -16,6 +16,11 @@ SAMPLE_URL = f"https://inline.app/booking/-SampleCompanyId%3Ainline-live-2/{SAMP
 
 
 class InlineClientTest(unittest.TestCase):
+    def test_cuisine_codes_are_named(self):
+        from tabetai.providers.adapters.inline import _cuisines
+        self.assertEqual(_cuisines(["chinese", "sichuanCuisine"]), ["中式料理", "四川料理"])
+        self.assertEqual(_cuisines(["any", "", None, "germanCuisine", "餐酒館, 義式料理"]), ["German Cuisine", "餐酒館, 義式料理"])
+
     def test_parse_and_canonical_url(self):
         self.assertEqual(inline.parse_booking_url(SAMPLE_URL), (SAMPLE_COMPANY, SAMPLE_BRANCH))
         self.assertEqual(inline.photo_url("https://inline.imgix.net/menus/m1.jpg"), "https://inline.imgix.net/menus/m1.jpg")

@@ -32,6 +32,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Cards show "24 hours" and comma-separated opening days as a tidy table, and Hong Kong price bands say HK$.
 - Hours that a page lists apart for lunch and dinner are shown by day, with its closing day and last orders.
 - Closing dates that a shop writes in its notes, such as those of the new year, are shown on the card, marked with a moon in its calendar, and count as closed for a visit.
+- Naver places with one line for every day, or with a holiday this week, show their weekly hours, and a day they close for the holiday is marked.
+- inline places name their cuisine in words, not in codes such as "sichuanCuisine".
 - A Korean guest in Korea gets the Korean names, addresses, hours and reviews of a place, not a Chinese translation.
 - English and Korean reviews give strengths and weaknesses too, not only Chinese ones.
 - Ramen shops outside Japan are no longer said to be cash only, and their cards no longer say that a Tabelog rating is missing.

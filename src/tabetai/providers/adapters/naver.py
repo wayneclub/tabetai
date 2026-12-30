@@ -8,6 +8,7 @@ This adapter exposes Naver Place through Tabetai's ``VenueCatalog`` interface so
 from __future__ import annotations
 
 import re
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from tabetai.domain.market_food import search_word
@@ -137,31 +138,71 @@ _DAYS = {name: day for day, names in {
 _WEEKLY = re.compile(r"每周|每週|매주|every week|weekly|毎週", re.I)  # a closing day of every week, not a holiday
 
 
-def _week_hours(business: dict[str, Any]) -> str | None:
-    """The usual hours of each day with the breaks taken out, or None when a day of the week is not certain."""
+_EVERY_DAY = ("매일", "每天", "每日", "毎日", "daily", "everyday", "every day")
+_KOREA = timezone(timedelta(hours=9))
+
+
+def _minutes(clock: str) -> int:
+    return int(clock[:2]) * 60 + int(clock[3:5])
+
+
+def _spans(row: dict[str, Any]) -> list[tuple[str, str]]:
+    """The open times of one day with the breaks taken out."""
+    span, parts = row.get("businessHours") or {}, []
+    start, end = span.get("start"), span.get("end")
+    if not start or not end:
+        return []
+    for pause in sorted(row.get("breakHours") or [], key=lambda x: x.get("start") or ""):
+        if pause.get("start") and pause.get("end"):
+            parts.append((start, pause["start"]))
+            start = pause["end"]
+    return [*parts, (start, end)]
+
+
+def _date_of(row: dict[str, Any], index: int, first: str, today: date) -> date | None:
+    """The date of a row: the one in its label, else its place in a list that starts today."""
+    if stated := re.search(r"\((\d{1,2})/(\d{1,2})\)", str(row.get("day") or "")):
+        for ahead in range(-1, 8):
+            day = today + timedelta(days=ahead)
+            if (day.month, day.day) == (int(stated[1]), int(stated[2])):
+                return day
+        return None
+    return today + timedelta(days=index) if first == f"{today:%a}" else None  # an answer kept from yesterday has no dates
+
+
+def _week_hours(business: dict[str, Any], today: date | None = None) -> dict[str, Any]:
+    """`hours` of a whole week, or `some_hours` when a holiday hides what is usual on its weekday, and `dated_hours`."""
+    today = today or datetime.now(_KOREA).date()
     lists = [item.get("businessHours") for item in business.get("newBusinessHours") or [] if isinstance(item, dict)]
     rows = next((x for x in lists if isinstance(x, list) and x), [])
-    week, noted = {}, {}
-    for row in rows:
+    write = lambda spans: ", ".join(f"{a}-{b}" for a, b in spans) or "closed"  # noqa: E731
+    names = list(dict.fromkeys(_DAYS.values()))
+    if len(rows) == 1 and str(rows[0].get("day") or "").lower() in _EVERY_DAY:
+        spans = _spans(rows[0])
+        return {"hours": " / ".join(f"{day} {write(spans)}" for day in names)} if spans else {}
+    week, special, dated, first = {}, {}, {}, ""
+    for index, row in enumerate(rows):
         label = str(row.get("day") or "").lower()
         day = _DAYS.get(label[:3]) or _DAYS.get(label[:2]) or _DAYS.get(label[:1])
-        span = row.get("businessHours") or {}
-        start, end = span.get("start"), span.get("end")
         if not day:
-            return None
-        parts = []
-        if start and end:
-            for pause in sorted(row.get("breakHours") or [], key=lambda x: x.get("start") or ""):
-                if pause.get("start") and pause.get("end"):
-                    parts.append(f"{start}-{pause['start']}")
-                    start = pause["end"]
-            parts.append(f"{start}-{end}")
-        (noted if row.get("description") and not _WEEKLY.search(str(row["description"])) else week)[day] = ", ".join(parts) or "closed"
-    # A named day, such as a holiday, counts only when its hours are those of an ordinary day.
-    if len(rows) != 7 or any(text not in week.values() for text in noted.values()):
-        return None
-    week.update(noted)
-    return " / ".join(f"{day} {week[day]}" for day in dict.fromkeys(_DAYS.values())) if len(week) == 7 else None
+            return {}
+        first = first or day
+        if (spans := _spans(row)) and sum((_minutes(b) - _minutes(a)) % 1440 or 1440 for a, b in spans) < 30:
+            special[day] = []  # 00:00-00:05 only fills a field that the shop had to fill
+            continue
+        if not row.get("description") or _WEEKLY.search(str(row["description"])):
+            week[day] = _spans(row)
+            continue
+        special[day] = _spans(row)
+        if when := _date_of(row, index, first, today):
+            opens = [[a := _minutes(start), b if (b := _minutes(end)) > a else b + 1440] for start, end in special[day]]
+            dated[when.isoformat()] = {"status": "special", "intervals": opens} if opens else {"status": "closed"}
+    if len(rows) != 7 or len({*week, *special}) != 7 or not any(week.values()):
+        return {}
+    # A holiday tells the usual hours of its weekday only when it is open as on an ordinary day.
+    week.update({day: spans for day, spans in special.items() if spans and spans in week.values()})
+    text = " / ".join(f"{day} {write(week[day])}" for day in names if day in week)
+    return {"hours" if len(week) == 7 else "some_hours": text, **({"dated_hours": dated} if dated else {})}
 
 
 def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
@@ -196,7 +237,8 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
             photos.append(url)
     row.update({
         "description": business.get("description"),
-        "hours": week or (" / ".join(hours) if hours else None),
+        "hours": None if week else " / ".join(hours) or None,  # what holds now, when no table is given
+        **week,
         "dishes": menus,
         "menu": menus,
         "photos": photos,
