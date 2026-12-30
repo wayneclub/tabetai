@@ -20,6 +20,7 @@
 - [Development](development/README.md): naming, tests, and documentation rules.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
+- [Releasing](development/releasing.md): version numbers, the changelog and the steps of a release.
 - [Project and skill discovery](development/discoverability.md): repository topics and agent entry points.
 - [Muse acceptance](integrations/muse-acceptance.md): install and iPhone verification.
 - [TableCheck integration](integrations/tablecheck.md): current adapter and original handoff plan.
