@@ -59,6 +59,7 @@ _GENERIC_TITLES = frozenset({
 DEFAULT_TIMEOUT_S = 15
 DEFAULT_WORKERS = 4
 _PROVIDER = "rednote"
+_NOTE_HOSTS = ("www.rednote.com", "rednote.com", "www.xiaohongshu.com", "xiaohongshu.com")
 _YAHOO_SEARCH_URL = "https://search.yahoo.co.jp/search"
 _THREAD_LOCAL = threading.local()
 
@@ -207,13 +208,18 @@ def parse_note_html(
 
 
 def _target_fetch_url(url_or_id: str) -> str | None:
-    """Keep ``xsec_token`` when fetching if the caller provided it, else canonical URL."""
+    """Keep ``xsec_token`` on a link to RedNote itself. Any other host gives the canonical URL."""
     raw = (url_or_id or "").strip()
     note_id = extract_note_id(raw)
     if not note_id:
         return None
-    if raw.startswith(("http://", "https://")) and "xsec_token=" in raw:
-        return raw
+    try:
+        link = urllib.parse.urlsplit(raw)
+        host = link.hostname or ""
+    except ValueError:
+        return clean_note_url(note_id)
+    if "xsec_token=" in link.query and host in _NOTE_HOSTS:
+        return f"https://{host}{link.path}?{link.query}"  # rebuilt, so nothing else of the address is used
     return clean_note_url(note_id)
 
 

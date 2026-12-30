@@ -352,6 +352,16 @@ class TestRedNoteHttpClient(unittest.TestCase):
         self.assertEqual(seen, [token_url])
         self.assertEqual(result["url"], "https://www.rednote.com/discovery/item/6afbc2ba0000000022038a2e")
 
+    def test_a_link_with_a_token_is_read_only_from_rednote(self):
+        from tabetai.providers.clients.rednote import _target_fetch_url
+
+        path = "/explore/6afbc2ba0000000022038a2e?xsec_token=tok"
+        for host in ("www.rednote.com", "rednote.com", "www.xiaohongshu.com"):
+            self.assertEqual(_target_fetch_url(f"http://{host}{path}"), f"https://{host}{path}")
+        for bad in ("example.com", "rednote.com.example.com", "notrednote.com", "www.rednote.com@example.com", "localhost:8080", "[bad"):
+            self.assertEqual(_target_fetch_url(f"https://{bad}{path}"),
+                             "https://www.rednote.com/discovery/item/6afbc2ba0000000022038a2e")
+
     def test_fetch_and_select_notes_skips_404_and_ranks(self):
         def fake_fetch(url):
             if "000000000000000000000009" in url:
