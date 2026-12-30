@@ -2,6 +2,7 @@
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
@@ -355,7 +356,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             samples = texts["summaries"].get(str(candidate["id"] + 1), {})
             if item[1].get("venue_alias"):
                 candidate["venue_alias"] = item[1]["venue_alias"]
-            if visit := restaurant_visit(item[0], item[1], args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None)):
+            if visit := restaurant_visit(item[0], item[1], args.date, args.time, destination_for(args)):
                 candidate["open_then"] = visit["status"]
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)

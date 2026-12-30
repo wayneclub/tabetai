@@ -73,3 +73,22 @@ Use the dependency boundary and registry tests to check a new adapter before the
 Combined JSON consumers can read `venue.facts` and iterate `venue.offers` by seller.
 Existing booking records need no migration. Legacy calendar fields are omitted from
 display and Muse handles calendar requests. Reminders remain available.
+
+### Destination calendars
+
+Use the restaurant's local service date and resolved destination, including its
+subdivision. A dated branch schedule takes precedence over a public holiday.
+Ordinary hours alone cannot confirm holiday service. A missing market calendar
+or year leaves the visit unconfirmed. An unknown subdivision uses national
+dates only. Calendar uncertainty never retires a Pool entry. Customary periods
+and city-to-region defaults live in `knowledge/calendar-policy.json` under
+`src/tabetai`. Neither the user's language nor the booking provider selects a
+calendar.
+
+The monthly read-only calendar workflow checks for changed dates and rollover.
+In a build environment install `holidays>=0.111,<1` and run
+`python3 tools/build_holiday_calendar.py`. Review changed dates before committing
+the bundle. It contains the previous two years, the current year and seven
+future years, including observed days. A subdivision entry replaces the whole
+national year when different. Future dates are estimates subject to local
+announcements. The runtime needs no calendar library or network call.

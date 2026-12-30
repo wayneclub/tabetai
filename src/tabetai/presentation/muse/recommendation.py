@@ -4,6 +4,7 @@ import json
 import re
 import urllib.parse
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
@@ -326,7 +327,7 @@ def _availability_section(_online_booking_val, availability_7d, args, r):
 
 def _menu_entries(course, info, args):
     _rec_name = course["name"] if course else None
-    _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")))
+    _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")), market=destination_for(args))
     menu_items = [(c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), None) for c in _courses[:10]]
     menu_items += [(m["name"], m.get("price_jpy"), m.get("photo_url"), m.get("desc"), m.get("source")) for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]]
     if course and all(n != _rec_name for n, *_ in menu_items):
@@ -523,7 +524,7 @@ def _information(info, r, args, _online_booking_val, terms, course):
         'load();})();</script>')
     day = getattr(args, "date", None)
     if day:
-        visit = restaurant_visit(r, info, day, getattr(args, "time", None), getattr(args, "market", None))
+        visit = restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args))
         if visit and visit.get("source") == MAP_SOURCE:
             def clock(minute):
                 return f"{minute // 60:02d}:{minute % 60:02d}"
@@ -532,6 +533,8 @@ def _information(info, r, args, _online_booking_val, terms, course):
             if not text:
                 text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
             info_rows.insert(0, ("Google Maps", _esc(f"{day} · {text}")))
+        elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
+            info_rows.insert(0, (_esc(day), _esc(_t(args, "trip_hours_unknown"))))
     info_html = "".join(f'<div class="irow"><span class="ilabel">{k}</span><span class="ival">{v}</span></div>' for k, v in info_rows)
     return info_html, fav_html
 

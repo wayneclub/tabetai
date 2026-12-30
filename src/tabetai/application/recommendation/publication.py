@@ -4,6 +4,7 @@ import json
 import os
 import time
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import facts
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
@@ -175,7 +176,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 if args.date
                 else "not_checked",
                 **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-                   if (visit := restaurant_visit(r, info, args.date, args.time, getattr(args, "resolved_market", None) or getattr(args, "market", None))) else {}),
+                   if (visit := restaurant_visit(r, info, args.date, args.time, destination_for(args))) else {}),
                 "available_times": []
                 if _online_booking(info, r) is False
                 else (r.get("available_times") or []),
@@ -240,7 +241,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                         "ayce": _ayce_info(c.get("name"), c.get("summary")),
                     }
                     for c in shown_courses(
-                        info.get("courses") or [], args.date, getattr(args, "time", None), args.people)[:10]
+                        info.get("courses") or [], args.date, getattr(args, "time", None), args.people, market=destination_for(args))[:10]
                 ],
                 "lunch_menu": [
                     {"name": m.get("name"), "price_jpy": m.get("price_jpy")}

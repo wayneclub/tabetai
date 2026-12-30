@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.course_rules import pick_course
 from tabetai.domain.ranking import _meal_service, _usual_price
 from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_list
@@ -31,6 +32,7 @@ class RecommendationPlan:
     output_count: int
     target_count: int
     candidate_count: int
+    calendar_location: str | dict | None = None
     visit: tuple = (None, None, None)  # day, time and party size
     dishes_decide: bool = False  # only a menu can prove what was asked for
 
@@ -90,7 +92,7 @@ class RecommendationPlan:
         return (
             not self.menu_required
             and _meal_service(row, info) in ("only_lunch", "both")
-            and bool(pick_course(info.get("courses") or [], self.meal, self.budget, *self.visit))
+            and bool(pick_course(info.get("courses") or [], self.meal, self.budget, *self.visit, market=self.calendar_location))
         )
 
 
@@ -130,6 +132,7 @@ def plan_recommendation(args, catalog):
         else output
         if shortlist
         else args.limit + 5,
+        calendar_location=destination_for(args),
         visit=tuple(getattr(args, key, None) for key in ("date", "time", "people")),
     )
 

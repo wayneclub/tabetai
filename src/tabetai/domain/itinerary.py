@@ -64,7 +64,7 @@ class Place:
     data: dict = field(default_factory=dict)
 
     def window(self, day, clock):
-        return visit_window(self.hours, self.closed, day, clock)
+        return visit_window(self.hours, self.closed, day, clock, self.data.get("destination") or self.data.get("market"))
 
 
 @dataclass(eq=False)
@@ -178,7 +178,7 @@ def options_for(meal, place, budget=None, stops=()):
     for clock in clocks:
         state, free = _seat(place, meal, clock)
         # A seat on sale is better proof than the page's general rule.
-        window = at_visit(place.hours, meal.day, clock) if state == "open" and free else place.window(meal.day, clock)
+        window = at_visit(place.hours, meal.day, clock, place.data.get("destination") or place.data.get("market")) if state == "open" and free else place.window(meal.day, clock)
         if window["status"] == "closed":
             continue
         score = WEIGHTS["filled"] + WEIGHTS["quality"] * place.quality

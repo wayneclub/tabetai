@@ -5,6 +5,7 @@ from argparse import Namespace
 from threading import Condition, Thread
 from time import monotonic
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.integration.records import (
     booking_record,
@@ -351,7 +352,7 @@ class _BookingComparison:
                 source = booking_record(source, checked, self.args, now)
                 result["raw_plan_count"] = (checked.get("form") or {}).get("raw_plan_count", len(result["plans"]))
                 result["plans"] = eligible_plans(
-                    result["plans"], self.args.date, getattr(self.args, "time", None), self.args.people
+                    result["plans"], self.args.date, getattr(self.args, "time", None), self.args.people, market=destination_for(self.args)
                 )
                 if "phone" in result.get("to_confirm", ()):
                     phone = phone or _ask_phone(self.providers[name][0], matched, self.locale)

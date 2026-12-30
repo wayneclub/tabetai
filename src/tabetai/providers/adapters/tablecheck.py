@@ -11,6 +11,7 @@ import zlib
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
@@ -1468,7 +1469,7 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
     shown = bool(times) or reason == "sold_out"
     not_open = reason == "not_open_yet"
     raw_menus = parse_reserve_menus(page, slug=slug, locale=locale)
-    menus = eligible_plans(raw_menus, args.date, wanted, people)
+    menus = eligible_plans(raw_menus, args.date, wanted, people, market=destination_for(args))
     slots = [
         {
             "time": t,

@@ -5,7 +5,7 @@ import re
 from datetime import date
 from unicodedata import normalize
 
-from tabetai.domain.food_hours import japan_holiday
+from tabetai.domain.local_calendar import public_holiday
 from tabetai.domain.ranking import _pick_course, course_meal
 
 # When a course names its season but no dates. Each has a month to spare: shops start early and end late.
@@ -30,7 +30,7 @@ def _usual_months(name):
     return {month for months in found for month in months} or None
 
 
-def exclusion(plan, day, clock, people):
+def exclusion(plan, day, clock, people, market=None):
     if plan.get("non_meal"):
         return "non_meal"
     if people and (people < (plan.get("min_people") or 1) or people > (plan.get("max_people") or 999)):
@@ -39,7 +39,7 @@ def exclusion(plan, day, clock, people):
         when = date.fromisoformat(day)
         limited = plan.get("weekdays") or plan.get("holidays")
         if limited and when.weekday() not in (plan.get("weekdays") or ()):
-            if not (plan.get("holidays") and japan_holiday(when)):
+            if not (plan.get("holidays") and public_holiday(when, market or plan.get("market"))):
                 return "weekday"
         ranges = plan.get("date_ranges")
         if ranges and not any(
@@ -62,23 +62,23 @@ def exclusion(plan, day, clock, people):
     return None
 
 
-def pick_course(courses, meal, budget, day, clock, people, **avoiding):
+def pick_course(courses, meal, budget, day, clock, people, market=None, **avoiding):
     """The course that says what this visit costs. A course sold for other visits says nothing about it."""
-    open_to_us = [c for c in courses if not exclusion(c, day, clock, people)]
+    open_to_us = [c for c in courses if not exclusion(c, day, clock, people, market)]
     return _pick_course(open_to_us, meal, budget, **avoiding)
 
 
-def shown_courses(courses, day, clock, people):
+def shown_courses(courses, day, clock, people, market=None):
     """The courses this visit can book, or all of them when none fits."""
-    return [c for c in courses if not exclusion(c, day, clock, people)] or list(courses)
+    return [c for c in courses if not exclusion(c, day, clock, people, market)] or list(courses)
 
 
-def eligible_plans(plans, day, clock, people):
+def eligible_plans(plans, day, clock, people, market=None):
     """Deduplicate within a seller only, preserving distinct prices, terms and plan IDs."""
     seen = set()
     kept = []
     for plan in plans:
-        if exclusion(plan, day, clock, people):
+        if exclusion(plan, day, clock, people, market):
             continue
         title = "".join(normalize("NFKC", plan.get("name") or "").casefold().split())
         key = json.dumps({**plan, "name": title}, sort_keys=True, ensure_ascii=False)

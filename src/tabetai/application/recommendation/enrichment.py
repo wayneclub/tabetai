@@ -6,6 +6,7 @@ from .reading import parallel_reads
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen
@@ -173,7 +174,7 @@ class _Enrichment:
 
     def _assess(self, r, info):
         if info.get("courses"):  # what this visit can book comes first, wherever the list is cut
-            info["courses"] = sorted(info["courses"], key=lambda c: bool(exclusion(c, *self.plan.visit)))
+            info["courses"] = sorted(info["courses"], key=lambda c: bool(exclusion(c, *self.plan.visit, market=destination_for(self.args))))
         _courses = info.get("courses") or []
         if self.candidates.ayce_mode == "only":
             _ac = [c for c in _courses if _ayce_info(c.get("name"), c.get("summary"))["food"]]
@@ -188,7 +189,7 @@ class _Enrichment:
             "vegetarian": "vegetarian" in self.prefs,
         }
         usual = budget_low(r.get(f"budget_{self.meal}"))
-        course = pick_course(_courses, self.meal, self.args.budget, *self.plan.visit, usual=usual,
+        course = pick_course(_courses, self.meal, self.args.budget, *self.plan.visit, market=destination_for(self.args), usual=usual,
                              dish=getattr(self.args, "dish", None) or dish_names(self.args.genre),
                              drinks="ayce_drink" in self.prefs, **eats)
         if not course:  # no online course: menu-set fallback, handled for the user
@@ -330,7 +331,7 @@ class _Enrichment:
             if read and (dates := read(row["url"])):
                 info = {**info, "google": {"dated_hours": dates}}
         return restaurant_visit(row or {}, info, self.args.date, self.args.time,
-                        getattr(self.args, "resolved_market", None) or getattr(self.args, "market", None))
+                        destination_for(self.args))
 
     def _shut(self, row, info):
         """Not offered at the asked time: listed closed, or --now with hours

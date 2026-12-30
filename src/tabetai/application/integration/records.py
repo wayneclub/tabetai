@@ -1,6 +1,7 @@
 """Build short-lived source records from existing reads and project safe card fields."""
 
 from tabetai.application.dietary import evidence, needs
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.awards import held, joined
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
@@ -78,7 +79,7 @@ def booking_record(row, checked, args, now):
         "offer_checked_at": checked["checked_at"],
         "booking_url": checked.get("form_url") or row.get("booking_url") or row["url"],
         "courses": eligible_plans(
-            plans or row.get("courses") or [], args.date, getattr(args, "time", None), args.people
+            plans or row.get("courses") or [], args.date, getattr(args, "time", None), args.people, market=destination_for(args)
         ),
         "rules": rules,
         "read_failed": checked.get("read_failed") or [],

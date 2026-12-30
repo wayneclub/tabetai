@@ -8,6 +8,7 @@ from datetime import date, timedelta
 import re
 import unicodedata
 
+from tabetai.domain.local_calendar import public_holiday, year_end
 from tabetai.domain.platforms import MAP_SOURCE
 
 DAYS = "月火水木金土日"
@@ -44,42 +45,7 @@ DATED = re.compile(r"年末|年始|年初|\d\s*月\s*\d")
 
 
 def japan_holiday(day):
-    """National holidays under the current law, including substitutes."""
-
-    def named(d):
-        monday = lambda nth: d.weekday() == 0 and (d.day - 1) // 7 == nth - 1
-        spring = int(20.8431 + 0.242194 * (d.year - 1980)) - (d.year - 1980) // 4
-        autumn = int(23.2488 + 0.242194 * (d.year - 1980)) - (d.year - 1980) // 4
-        return (
-            (d.month, d.day)
-            in {
-                (1, 1),
-                (2, 11),
-                (2, 23),
-                (3, spring),
-                (4, 29),
-                (5, 3),
-                (5, 4),
-                (5, 5),
-                (8, 11),
-                (9, autumn),
-                (11, 3),
-                (11, 23),
-            }
-            or d.month in (1, 10)
-            and monday(2)
-            or d.month in (7, 9)
-            and monday(3)
-        )
-
-    if named(day):
-        return True
-    back = day - timedelta(1)
-    while named(back):  # a Sunday holiday moves to the next free day
-        if back.weekday() == 6:
-            return True
-        back -= timedelta(1)
-    return named(day - timedelta(1)) and named(day + timedelta(1))
+    return bool(public_holiday(day, "JP"))
 
 
 def _days(text):
@@ -128,7 +94,7 @@ def _am_pm(text):
     return AM_PM.sub(swap, text)
 
 
-def service_window(text, weekday, minute, day: date | None = None, market: str | None = None):
+def service_window(text, weekday, minute, day: date | None = None, market: str | dict | None = None):
     """Classify an arrival minute against listed hours for one weekday.
 
     ``day`` marks national holidays and the year-end period, when ordinary
@@ -141,12 +107,9 @@ def service_window(text, weekday, minute, day: date | None = None, market: str |
     unknown = {"status": "unknown", "reason": "hours_not_parsed", "minutes_to_last_order": None}
     if not text or weekday is None:
         return {**unknown, "reason": "hours_missing" if not text else "date_unknown"}
-    # Japan's year-end and national holidays suspend the ordinary table.
-    # Other markets keep theirs (a Los Angeles place lists plain hours on Dec 29).
-    japan = market in (None, "JP")
-    if japan and day and ((day.month, day.day) >= (12, 28) or (day.month, day.day) <= (1, 4)):
+    if day and year_end(day, market):
         return {**unknown, "reason": "year_end_hours_unconfirmed"}
-    if japan and day and japan_holiday(day):
+    if day and public_holiday(day, market) is not False:
         return {**unknown, "reason": "holiday_hours_unconfirmed"}
     low = HOLIDAY.sub("", DISCLAIMER.sub("", _am_pm(unicodedata.normalize("NFKC", text).lower())))
     # Sections about specific dates say nothing about an ordinary week.
@@ -211,7 +174,12 @@ DRINKS_UNTIL = re.compile(r"(?:飲品|飲料|ドリンク|drinks?)[^\d]{0,8}(\d{
 
 def restaurant_visit(row, info, day, clock, market=None):
     """A date-specific Maps report is advisory. Never use it as inventory or permanent closure."""
+    market = market or row.get("destination") or row.get("market") or info.get("market")
     regular = at_visit(info.get("hours") or row.get("hours"), day, clock, market)
+    if day and (not regular or regular["reason"] == "hours_missing"):
+        local_day = date.fromisoformat(day)
+        if year_end(local_day, market) or public_holiday(local_day, market):
+            regular = {"status": "unknown", "reason": "holiday_hours_unconfirmed", "minutes_to_last_order": None}
     if not day:
         return regular
     google = info.get("google")
@@ -264,12 +232,12 @@ _OTHER_CLOSINGS = re.compile(r"第[\d一二三四五]+(?:[月火水木金土日]
 _REOPENS = re.compile(r"営業|場合|除|翌|無休|異な|振替|変更|貸切|open|except", re.I)
 
 
-def closing_day(text, day) -> bool:
+def closing_day(text, day, market=None) -> bool:
     """Whether a page's own closing-day field closes `day` (YYYY-MM-DD). Only a rule that is understood whole counts."""
     if not isinstance(text, str) or not day:
         return False
     day = date.fromisoformat(day)
-    if (day.month, day.day) >= (12, 28) or (day.month, day.day) <= (1, 4):
+    if year_end(day, market):
         return False
     text = unicodedata.normalize("NFKC", text).strip()
     rule, *notes = text.split("※")
@@ -286,12 +254,13 @@ def closing_day(text, day) -> bool:
                 return False
             weekdays |= days
     # Many places open on a holiday that falls on their closing day.
-    return holidays if japan_holiday(day) else day.weekday() in weekdays
+    holiday = public_holiday(day, market)
+    return holidays if holiday else holiday is False and day.weekday() in weekdays
 
 
 def visit_window(hours, closed, day, clock, market=None):
     """`at_visit`, after the closing day that a page names apart from its hours."""
-    if closing_day(closed, day):
+    if closing_day(closed, day, market):
         return {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
     return at_visit(hours, day, clock, market)
 

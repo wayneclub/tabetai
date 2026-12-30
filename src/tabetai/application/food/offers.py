@@ -119,6 +119,7 @@ def _feasibility(request, info, row):
         when.weekday() if when else None,
         when.hour * 60 + when.minute if when else None,
         when.date() if when else None,
+        row.get("destination") or row.get("market") or getattr(request, "market", None),
     )
     if window["status"] == "unknown":
         unknowns.append(window["reason"])
