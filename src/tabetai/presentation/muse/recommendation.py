@@ -8,6 +8,8 @@ from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
+from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
+from tabetai.domain.seat_days import week_from
 from tabetai.localization.i18n import (
     reviews_to_show,
     food_alternative_label,
@@ -19,25 +21,36 @@ from tabetai.localization.i18n import (
     _translate_dish,
     _translate_text,
     _weekday,
+    weekday_name,
 )
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
 from tabetai.presentation.muse.common import (
+    CHEVRON,
+    COPY_SCRIPT,
+    SPARKLES,
+    day_strip,
     _access_walk,
     _esc,
     _markup_summary,
     _reviews_plus,
     _service_charge_note,
     _service_charge_text,
+    _station_walk,
     _station_walk_html,
     price_label,
     _tel_html,
     _no_booking_text,
     face_svg,
+    icon,
+    share_button,
+    cancel_terms,
 )
+from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon
 from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, ratings
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
-from tabetai.domain.values import no_rating_yet, restaurant_photos, small_photo
+from tabetai.domain.values import no_rating_yet, restaurant_photos, small_photo, stated_price
+from tabetai.domain.week_hours import runs, week_hours
 from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
 from tabetai.domain.signals import (
     WARN_PILLS,
@@ -63,6 +76,8 @@ from tabetai.domain.signals import (
 from tabetai.localization.translate import translate_dish_cached, translate_title_cached
 
 
+_KANA = re.compile(r"[ぁ-ゖァ-ヺ]")
+_CJK = re.compile(r"[ぁ-ゖァ-ヺ一-鿿]")
 _NO_ONLINE_PHRASES = ("不可網路訂位", "不可網絡訂位", "No online booking",
                       "ネット予約不可", "온라인 예약 불가")
 
@@ -126,14 +141,7 @@ def _good_share(histogram):
 
 def _google_good_pill(args, google):
     share = _good_share(google.get("histogram") or {})
-    if share is None:
-        return ""
-    return (
-        f'<span style="display:inline-flex;align-items:center;height:19px;padding:0 6px;'
-        f'border-radius:999px;font-size:12px;font-weight:700;background:var(--c-accent-bg);'
-        f'color:var(--c-accent);border:.5px solid var(--c-accent-bd);white-space:nowrap">'
-        f'{_esc(_t(args, "google_good", share=share))}</span>'
-    )
+    return "" if share is None else f'<span class="mp-ctx">{_esc(_t(args, "google_good", share=share))}</span>'
 
 
 def _google_note(args, google, share_shown):
@@ -168,8 +176,7 @@ def _google_note(args, google, share_shown):
         topics = " · ".join(list(dict.fromkeys(names))[:3])
     if topics:
         lines.append(_t(args, "google_topics", topics=topics))
-    return ('<div style="margin-top:8px;color:var(--c-muted);font-size:12px;line-height:1.5">'
-            + "<br>".join(map(_esc, lines)) + "</div>") if lines else ""
+    return f'<div class="rev-note">{"<br>".join(map(_esc, lines))}</div>' if lines else ""
 
 
 def _has_ledger(rated, main):
@@ -178,57 +185,33 @@ def _has_ledger(rated, main):
 
 
 def _rating_ledger(args, r, rated, google, _unrated, provider_names):
-    """Collapsed multi-platform rating ledger with overlapping real logos & flat hairline rows."""
+    """The closed line under the figures. It opens every platform's rating with its logo and exact count."""
     main = home(r, provider_names)
     if not _has_ledger(rated, main):
         return ""
-
-    stack = []
-    for i, x in enumerate(rated[:4]):
-        ml = "margin-left:-5px;" if i else ""
-        stack.append(f'<span style="display:inline-flex;{ml}border-radius:6px;box-shadow:0 0 0 1.5px var(--c-surface)">'
-                     f'{platform_logo_html(x.provider, x.platform, size=18, radius=5)}</span>')
-
-    ledger_rows = []
+    stack = "".join(f'<span>{platform_logo_html(x.provider, x.platform, size=20, radius=6)}</span>' for x in rated[:4])
+    rows = []
     if main == MAIN and rated[0].platform != main:
-        ledger_rows.append(f'<div style="padding:8px 0;font-size:12px;color:var(--c-muted)">{_esc(missing_text(args, _unrated))}</div>')
+        rows.append(f'<div class="mp-note">{_esc(missing_text(args, _unrated))}</div>')
     read = (google.get("completeness") or {}).get("collected") if google.get("deep_read_complete") else None
-    for i, x in enumerate(rated):
-        logo = platform_logo_html(x.provider, x.platform, size=18, radius=5)
+    for x in rated:
         is_g = x.platform == GOOGLE
-        good_pill = _google_good_pill(args, google) if is_g else ""
-        cnt = f"{x.reviews:,}" if x.reviews else ""
-        name_html = _esc(x.platform)
-        if is_g and google.get("url"):
-            name_html = f'<a href="{_esc(google["url"])}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">{name_html}</a>'
-        b_top = "border-top:1px solid var(--c-line-soft);" if ledger_rows else ""
-        ledger_rows.append(
-            f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;'
-            f'padding:8px 0;{b_top}font-size:12.5px;line-height:1.35">'
-            f'<span style="display:inline-flex;align-items:center;gap:7px;min-width:0;color:var(--c-ink-2);font-weight:600">'
-            f'{logo}<span style="overflow-wrap:anywhere">{name_html}</span>{good_pill}</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums">'
-            + (f'<span style="color:var(--c-muted);font-size:12px">{_esc(cnt)}</span>' if cnt else "")
-            + f'<b style="color:var(--c-ink)">★ {x.value:.2f}</b></span></div>'
+        link = google.get("url") if is_g else None
+        tag, href = ("a", f' href="{_esc(link)}" target="_blank" rel="noopener"') if link else ("div", "")
+        rows.append(
+            f'<{tag} class="mp-item"{href}><span class="mp-l">{platform_logo_html(x.provider, x.platform, size=18, radius=5)}'
+            f'<span>{_esc(x.platform)}</span>{_google_good_pill(args, google) if is_g else ""}</span>'
+            f'<span class="mp-r"><b>{x.value:.2f}</b>'
+            + (f'<span>{_esc(_t(args, "reviews_n", n=f"{x.reviews:,}"))}</span>' if x.reviews else "")
+            + f'</span></{tag}>'
         )
         if is_g and read:
-            ledger_rows.append(f'<div style="padding:0 0 8px 25px;font-size:12px;color:var(--c-muted)">'
-                               f'{_esc(_t(args, "google_reviews_read_note", n=read))}</div>')
-
-    expand_lbl = _esc(_t(args, "expand"))
-    collapse_lbl = _esc(_t(args, "collapse"))
+            rows.append(f'<div class="mp-note" style="padding-top:0">{_esc(_t(args, "google_reviews_read_note", n=read))}</div>')
     return (
-        f'<details class="ratemore" style="margin:6px -16px 0;border-top:1px solid var(--c-line-soft)">'
-        f'<summary style="display:flex;align-items:center;justify-content:space-between;gap:8px;'
-        f'list-style:none;cursor:pointer;padding:8px 16px;background:transparent;color:var(--c-muted);font-size:12px;font-weight:650">'
-        f'<span style="display:inline-flex;align-items:center;gap:7px">'
-        f'<span style="display:inline-flex;align-items:center">{"".join(stack)}</span>'
-        f'<span>{_esc(_t(args, "platform_ratings", n=len(rated)))}</span></span>'
-        f'<span style="display:inline-flex;align-items:center;gap:4px">'
-        f'<span class="t-exp">{expand_lbl}</span><span class="t-col">{collapse_lbl}</span>'
-        f'<svg class="t-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
-        f'</span></summary>'
-        f'<div style="padding:0 16px 6px">{"".join(ledger_rows)}</div></details>'
+        f'<details class="ratemore"><summary><span><span class="logo-stack">{stack}</span>'
+        f'{_esc(_t(args, "platform_ratings", n=len(rated)))}</span><span><span class="t-exp">{_esc(_t(args, "expand"))}</span>'
+        f'<span class="t-col">{_esc(_t(args, "collapse"))}</span>{CHEVRON}</span></summary>'
+        f'<div class="mp-panel">{"".join(rows)}</div></details>'
     )
 
 
@@ -283,24 +266,11 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
         if t and t not in revs: revs.append(t)
         if len(revs) >= 3: break
     pills = _review_pills(info, course, _pref_list(args), r.get("name"))
-    from tabetai.presentation.muse.compare import _PILL_ICONS
-    def _feat_pill(t):
-        _icon_map = {"view": "view", "fresh": "sparkle", "delicious": "utensils", "quiet": "moon",
-                     "lively": "sparkle", "returning": "sparkle", "tourists": "camera", "local": "sparkle"}
-        icon = _PILL_ICONS.get(_icon_map.get(t, t), "")
-        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px;'
-                f'border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;'
-                f'background:var(--c-pill-tag-bg);border:.5px solid var(--c-pill-tag-bd);color:var(--c-ink)">'
-                f'{icon}<span style="transform:translateY(.5px)">{_esc(_pill_text(args, t))}</span></span>')
-    _pros = [t for t in pills if t not in WARN_PILLS]
-    _cons = [t for t in pills if t in WARN_PILLS]
-    def _row(face, items):
-        return (f'<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px">{face}'
-                f'{"".join(_feat_pill(t) for t in items)}</div>') if items else ""
-    pills_html = (
-        _row(face_svg("smile"), _pros)
-        + _row(face_svg("frown"), _cons)
-    )
+    def _row(face, items, variant):
+        shown = "".join(_compare_pill(_pill_text(args, t), variant, _tag_icon(t)) for t in items)
+        return f'<div class="face-row">{face_svg(face)}{shown}</div>' if items else ""
+    pills_html = (_row("smile", [t for t in pills if t not in WARN_PILLS], "tag")
+                  + _row("frown", [t for t in pills if t in WARN_PILLS], "caution"))
     google = info.get("google") or {}
     google_note = _google_note(args, google, share_shown)
     google_entries = [
@@ -338,55 +308,60 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
             + f'<div class="revitem-b">{_esc(_translate_text(x["text"], _lang(args)))}</div></div>'
             for x in shown if not x.get("own")
         )
-        raw_toggle = ""
-        if shown:
-            raw_toggle = (
-                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;'
-                f'font-weight:600;color:var(--c-muted)">{_esc(_t(args, "raw_reviews", n=len(shown)))}'
-                f'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>'
-            )
+        raw_toggle = f'<span>{_esc(_t(args, "raw_reviews", n=len(shown)))}{CHEVRON}</span>' if shown else ""
         revsum_html = (
-            f'<details class="revsum"><summary style="display:block;list-style:none;background:transparent;color:inherit;text-align:left;padding:0">'
-            f'<div class="revsum-t"><span>{_esc(_t(args, "revsum"))}</span>{raw_toggle}</div>'
+            f'<details class="revsum"><summary><div class="sec-title"><span>{_esc(_t(args, "revsum"))}</span>{raw_toggle}</div>'
             f'<!--rs-start-->{f"<div class=\"rev\">{body}</div>" if body else ""}<!--rs-end-->{pills_html}{google_note}</summary>'
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>"
         )
     return revsum_html
 
 
+_SEATS_SCRIPT = (
+    '<script>(function(){var box=document.currentScript.parentElement,name=$name;'
+    'function all(q,f){box.querySelectorAll(q).forEach(f);}'
+    'function day(d){all(".cal-day",function(b){var on=b.dataset.day===d;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);});'
+    'all(".avrow",function(row){row.hidden=row.dataset.day!==d;});}'
+    'function pick(d,t){all(".avchip",function(c){c.classList.toggle("sel",c.dataset.date===d&&c.dataset.time===t);});}'
+    'function read(){return window.hatchWidget.getState({favorites:[],selections:{}});}'
+    'try{var s=(read().selections||{})[name];if(s&&box.querySelector(\'.cal-day[data-day="\'+s.date+\'"]\')){day(s.date);pick(s.date,s.time);}}catch(e){}'
+    'all(".cal-day",function(b){b.onclick=function(){day(b.dataset.day);};});'
+    'all(".avchip",function(c){c.onclick=function(){pick(c.dataset.date,c.dataset.time);'
+    'try{var st=read();st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time};'
+    'window.hatchWidget.setState(st);}catch(e){}};});})();</script>'
+)
+
+
 def _availability_section(_online_booking_val, availability_7d, args, r):
-    avail_html = ""
-    if _online_booking_val is False:
+    """The week as a calendar strip, and the times of the chosen day.
+
+    Times come from the days that were read. The platform's own calendar gives the state of the others."""
+    read = {day["date"]: day["times"] for day in availability_7d or ()}
+    known = r.get("day_states") or {}
+    if _online_booking_val is False or not read:
         return ""
-    if any(day["times"] for day in availability_7d or ()):
-        def _avrow(a):
-            target = " target" if a["date"] == args.date else ""
-            none = "" if a["times"] else " none"
-            _ts = a["times"]
-            chips = (f'<span class="avchips">{"".join(f'<button type="button" class="avchip{" sel" if t == args.time and target else ""}" data-date="{a["date"]}" data-time="{t}">{t}</button>' for t in _ts)}</span>'
-                     if _ts else f'<span class="avnone">{_t(args, "avail_tbc")}</span>')
-            return (f'<div class="avrow{target}{none}"><span class="avday">{int(a["date"][5:7])}/{int(a["date"][8:10])}'
-                    f' <span class="wd">{_weekday(args, a["date"])}</span></span>{chips}</div>')
-        _more = availability_7d[3:]
-        avail_html = (f'<details class="availwrap"><summary>{_t(args, "avail_title")}</summary>'
-                      + '<div class="availbox">'
-                      + "".join(_avrow(a) for a in availability_7d[:3])
-                      + (f'<details class="avmore"><summary>{_t(args, "more_dates")}</summary>'
-                         + "".join(_avrow(a) for a in _more) + "</details>" if _more else "")
-                      + '<script>(function(){var box=document.currentScript.parentElement;var name=' + json.dumps(r["name"], ensure_ascii=False).replace("<","\\u003c") + ';'
-                      + 'function apply(d,t){box.querySelectorAll(".avchip").forEach(function(c){c.classList.toggle("sel",c.dataset.date===d&&c.dataset.time===t)});}'
-                      + 'try{var st=window.hatchWidget.getState({favorites:[],selections:{}});var sel=(st.selections||{})[name];if(sel)apply(sel.date,sel.time);}catch(e){}'
-                      + 'box.querySelectorAll(".avchip").forEach(function(c){c.onclick=function(){apply(c.dataset.date,c.dataset.time);'
-                      + 'try{var st=window.hatchWidget.getState({favorites:[],selections:{}});st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time};window.hatchWidget.setState(st);}catch(e){}};});})();</script>'
-                      + "</div></details>")
-    return avail_html
+    # A read day without times for this meal is not called open, whatever the calendar says of the whole day.
+    states = {day: "open" if read.get(day) else known.get(day) if day not in read or known.get(day) != "open" else None
+              for day in week_from(min(read)) if day in read or day in known}
+    if "open" not in states.values() and "few" not in states.values():
+        return ""
+    chosen = args.date if args.date in states else next(day for day, state in states.items() if state in ("open", "few"))
+    words = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "closed": "seats_closed"}
+    rows = ""
+    for day, state in states.items():
+        chips = "".join(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
+                        f'data-date="{day}" data-time="{t}">{t}</button>' for t in read.get(day) or ())
+        rows += (f'<div class="avrow" data-day="{day}"{"" if day == chosen else " hidden"}>'
+                 + (f'<div class="avchips">{chips}</div>' if chips
+                    else f'<span class="avnone">{_esc(_t(args, words.get(state, "avail_tbc")))}</span>') + "</div>")
+    script = _SEATS_SCRIPT.replace("$name", json.dumps(r["name"], ensure_ascii=False).replace("<", "\\u003c"))
+    return (f'<details class="availwrap"><summary>{_t(args, "avail_title")}</summary><div class="availbox">'
+            f'{day_strip(args, states, chosen, pressable=True)}{rows}{script}</div></details>')
 
 
-def _item_pills(args, name, price, summ, *, rec=False, meal=None):
-    """Unified ordered pill row: 推薦 → 預算內/超預算 → 喝到飽/吃到飽 → 時段/屬性."""
+def _item_pills(args, name, price, summ, *, meal=None):
+    """Pills of one menu row: budget, all-you-can-eat, meal."""
     pills = []
-    if rec:
-        pills.append(f'<span class="mflag rec">{_esc(_t(args, "recommended"))}</span>')
     if price and price >= 1000 and args.budget:
         if price <= args.budget:
             pills.append(f'<span class="mflag within">{_esc(_t(args, "within"))}</span>')
@@ -404,6 +379,12 @@ def _item_pills(args, name, price, summ, *, rec=False, meal=None):
     return "".join(pills)
 
 
+def _price_words(item):
+    """The price of a dish in a currency other than the yen, as its menu writes it."""
+    text = next((x for x in (item.get("price_text"), item.get("price")) if isinstance(x, str) and re.search(r"\d", x)), None)
+    return re.sub(r"^([\d,]+(?:\s*[-–~]\s*[\d,]+)?)\s*KRW$", r"₩\1", text.strip()) if text and len(text) <= 24 else None
+
+
 def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names):
     """Unified featured recommended course + collapsed other menu items (zero duplication)."""
     _rec_name = (course.get("name") or "").strip() if course else ""
@@ -413,7 +394,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         for c in _courses[:10]
     ]
     all_items += [
-        (m["name"], m.get("price_jpy"), m.get("photo_url"), m.get("desc"), m.get("meal"))
+        (m["name"], m.get("price_jpy") or _price_words(m), m.get("photo_url"), m.get("desc") or m.get("description"), m.get("meal"))
         for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]
     ]
     if _rec_name and all(n != _rec_name for n, *_ in all_items):
@@ -435,23 +416,24 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         disp = translate_dish_cached(n, _lang(args))
         ref = (f'<small data-source-label style="display:block;font-size:12px;color:var(--c-muted);'
                f'overflow-wrap:anywhere">{_esc(source)}</small>') if (getattr(args, "muse_assist", None) and disp != source) else ""
-        pills_html = _item_pills(args, source, p, summ, rec=rec, meal=meal)
-        desc_html = (f'<div style="font-size:12.5px;line-height:1.45;color:var(--c-muted);'
+        pills_html = _item_pills(args, source, None if isinstance(p, str) else p, summ, meal=meal)
+        desc_html = (f'<div style="font-size:12px;line-height:1.45;color:var(--c-muted);'
                      f'margin-top:3px;overflow-wrap:anywhere">{_esc(summ)}</div>') if summ else ""
         row_style = (
             "display:flex;align-items:center;gap:12px;width:100%;max-width:100%;"
             "box-sizing:border-box;padding:12px 16px;"
-            + ("box-shadow:inset 3px 0 0 var(--c-accent);background:transparent;" if rec else "border-bottom:1px solid var(--c-line-soft);")
+            + ("box-shadow:inset 3px 0 0 var(--c-accent);" if rec else "")
         )
         photo_html = (
             f'<div role="img" aria-label="{_esc(disp)}" style="flex:0 0 54px;width:54px;height:54px;border-radius:8px;'
             f'background-image:url(\'{_esc(img)}\');background-size:cover;background-position:center"></div>'
             if img else ""
         )
+        rec_label = f' <span class="m-rec">{_esc(_t(args, "recommended"))}</span>' if rec else ""
         # 3 unified rows: title full-width, description, [pills left | price right]
         price_html = (
             f'<b style="flex:0 0 auto;margin-left:auto;font-size:13.5px;font-weight:800;white-space:nowrap;'
-            f'color:var(--c-ink);font-variant-numeric:tabular-nums">¥{p:,}</b>'
+            f'color:var(--c-ink);font-variant-numeric:tabular-nums">{_esc(p) if isinstance(p, str) else f"¥{p:,}"}</b>'
             if p else ""
         )
         bottom_html = (
@@ -464,7 +446,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         return (
             f'<div style="{row_style}">{photo_html}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
-            f'<div style="font-size:14px;font-weight:750;line-height:1.35;color:var(--c-ink);overflow-wrap:anywhere">{_esc(disp)}</div>'
+            f'<div style="font-size:14px;font-weight:750;line-height:1.35;color:var(--c-ink);overflow-wrap:anywhere">{_esc(disp)}{rec_label}</div>'
             f'{ref}{desc_html}{bottom_html}</div></div>'
         )
 
@@ -477,26 +459,8 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
                                      course.get("summary") if course else None,
                                      course.get("meal") if course else None, rec=True)
 
-    _notes_html = (f'<div style="padding:0 16px 10px;font-size:12px;color:var(--c-muted);line-height:1.45">'
-                   f'{_esc(" · ".join(note_parts))}</div>') if note_parts else ""
-    _time_html = (f'<div style="padding:0 16px 10px;font-size:12px;color:var(--c-muted)">'
-                  f'{_esc(time_note)}</div>') if time_note else ""
-
-    expand_lbl = _esc(_t(args, "expand"))
-    collapse_lbl = _esc(_t(args, "collapse"))
-    others_html = ""
-    if others:
-        others_html = (
-            f'<details class="menuwrap" style="margin:0;border-top:1px dashed var(--c-line-soft)">'
-            f'<summary style="list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;'
-            f'min-height:38px;padding:0 16px;background:transparent;color:var(--c-ink-2);font-size:12.5px;font-weight:650;cursor:pointer">'
-            f'<span>{_esc(_t(args, "other_menu"))}（{len(others)}）</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;color:var(--c-muted);font-size:12px">'
-            f'<span class="t-exp">{expand_lbl}</span><span class="t-col">{collapse_lbl}</span>'
-            f'<svg class="t-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
-            f'</span></summary>'
-            f'<div class="menu">{"".join(_render_item(*it, rec=False) for it in others)}</div></details>'
-        )
+    _notes_html = f'<div class="m-note">{_esc(" · ".join(note_parts))}</div>' if note_parts else ""
+    _time_html = f'<div class="m-note">{_esc(time_note)}</div>' if time_note else ""
 
     _menu_links = []
     if info.get("official_menu_url") or info.get("official_url"):
@@ -507,34 +471,38 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         _menu_links.append((info["menu_url"], label, platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)))
     links_html = ""
     if _menu_links and (featured or others or info.get("official_menu_url") or info.get("official_url")):
-        cells = []
-        for i, (u, lbl, logo) in enumerate(_menu_links):
-            bl = "border-left:1px solid var(--c-line-soft);" if i else ""
-            cells.append(
-                f'<a href="{_esc(u)}" target="_blank" rel="noopener" '
-                f'style="flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;'
-                f'padding:10px 8px;{bl}font-size:12.5px;font-weight:700;color:var(--c-ink-2);text-decoration:none;'
-                f'white-space:nowrap">{logo}<span>{_esc(lbl)} ↗</span></a>'
-            )
-        links_html = (
-            f'<div style="display:flex;width:100%;border-top:1px solid var(--c-line-soft);box-sizing:border-box">'
-            f'{"".join(cells)}</div>'
+        links_html = '<div class="m-actions">' + "".join(
+            f'<a class="m-action" href="{_esc(u)}" target="_blank" rel="noopener">{logo or icon("utensils")}<span>{_esc(lbl)} ↗</span></a>'
+            for u, lbl, logo in _menu_links
+        ) + "</div>"
+    if others:  # the links close the opened list, or stand alone when there is no list
+        others_html = (
+            f'<details class="menuwrap"><summary>{icon("utensils")}<span>{_esc(_t(args, "other_menu"))}（{len(others)}）</span>{CHEVRON}</summary>'
+            f'<div class="menu">{"".join(_render_item(*it, rec=False) for it in others)}</div>{links_html}</details>'
         )
+    else:
+        others_html = links_html
 
-    if not (featured_html or _notes_html or _time_html or others_html or links_html):
-        return ""
-    return (
-        f'<div style="margin:12px -16px 0;border-top:1px solid var(--c-line-soft){"" if featured_html else ";padding-top:10px"}">'
-        f'{featured_html}{_notes_html}{_time_html}{others_html}{links_html}</div>'
-    )
+    content = featured_html + _notes_html + _time_html + others_html
+    return f'<div class="menu-box">{content}</div>' if content else ""
 
 
 def _must_order_section(review_summary, info, r, provider_names, args):
-    """2-column Food | Drink must-order mention bars (above 評價). Uses 2-color sentiment split only when real counts exist."""
-    from tabetai.domain.dishes import extract_dishes, fruit_signals
-    _dish_texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}"
-                                      for x in (info.get("reviews_recent") or [])]
-    _dishes = [] if home(r, provider_names) != MAIN else (extract_dishes(_dish_texts) + fruit_signals(_dish_texts))[:6]
+    """2-column Food | Drink must-order mention bars (below 評價). The two colours are the rated reviews that name the dish."""
+    _dishes = []
+    if home(r, provider_names) == MAIN:
+        recent = info.get("reviews_recent") or []
+        texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}" for x in recent]
+        stars = [None] + [x.get("rating") for x in recent]
+        _dishes = extract_dishes(texts, stars) + fruit_signals(texts, stars)
+    for x in (info.get("google") or {}).get("dish_mentions") or ():
+        # Google's reviews join only with their ratings, and under a name the guest can read.
+        if isinstance(x, dict) and "positive" in x:
+            named = food_topics([{"label": x["name"], "count": 1}], _lang(args))
+            name = named[0]["label"] if named else _translate_dish(x["name"], _lang(args))
+            if _lang(args) == "ja" or not _KANA.search(name):
+                _dishes.append({**x, "name": name})
+    _dishes = merge_dishes(_dishes)[:6]
     if not _dishes:
         return ""
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
@@ -555,71 +523,30 @@ def _must_order_section(review_summary, info, r, provider_names, args):
     ), default=1)
     max_n = max(max_n, 1)
 
-    def _col(title, items):
-        if not items:
-            return ""
-        rows = []
-        for x in items[:4]:
-            sc = _sentiment_counts(x)
-            if sc is not None:
-                pos, neg = sc
-                n = pos + neg
-                pct = max(14, min(100, round(100 * n / max_n)))
-                pos_w = round(100 * pos / n) if n > 0 else 100
-                neg_w = 100 - pos_w
-                bar = (
-                    f'<div style="display:flex;height:100%;width:{pct}%;border-radius:999px;overflow:hidden;gap:1px">'
-                    + (f'<div style="width:{pos_w}%;background:var(--c-pos)"></div>' if pos_w > 0 else "")
-                    + (f'<div style="width:{neg_w}%;background:var(--c-neg)"></div>' if neg_w > 0 else "")
-                    + '</div>'
-                )
-                neg_cls = "var(--c-neg)" if neg > 0 else "var(--c-muted)"
-                rows.append(
-                    f'<details style="margin-top:5px">'
-                    f'<summary style="list-style:none;cursor:pointer">'
-                    f'<div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.5px">'
-                    f'<span style="color:var(--c-ink);font-weight:600;overflow-wrap:anywhere;min-width:0">{_esc(x["name"])}</span>'
-                    f'<span style="color:var(--c-muted);font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums">{n}</span></div>'
-                    f'<div style="height:4px;border-radius:999px;background:var(--c-soft);overflow:hidden;margin-top:3px">{bar}</div>'
-                    f'</summary>'
-                    f'<div style="margin-top:3px;font-size:12px;color:var(--c-muted);font-variant-numeric:tabular-nums">'
-                    f'{_esc(_t(args, "said_good"))} <b style="color:var(--c-pos)">{pos}</b> · '
-                    f'{_esc(_t(args, "said_mixed"))} <b style="color:{neg_cls}">{neg}</b></div>'
-                    f'</details>'
-                )
-            else:
-                n = x.get("mentions", 1)
-                pct = max(14, min(100, round(100 * n / max_n)))
-                bar = f'<div style="height:100%;width:{pct}%;border-radius:999px;background:var(--c-pos)"></div>'
-                rows.append(
-                    f'<div style="margin-top:5px">'
-                    f'<div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.5px">'
-                    f'<span style="color:var(--c-ink);font-weight:600;overflow-wrap:anywhere;min-width:0">{_esc(x["name"])}</span>'
-                    f'<span style="color:var(--c-muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums">{n}</span></div>'
-                    f'<div style="height:4px;border-radius:999px;background:var(--c-soft);overflow:hidden;margin-top:3px">{bar}</div></div>'
-                )
-        return (
-            f'<div style="flex:1 1 0;min-width:0">'
-            f'<div style="font-size:12px;font-weight:700;color:var(--c-muted)">{_esc(title)}</div>'
-            f'{"".join(rows)}</div>'
-        )
+    def _item(x):
+        counts = _sentiment_counts(x)
+        n = sum(counts) if counts else x.get("mentions", 1)
+        if counts:
+            good, mixed = (round(100 * part / max_n, 1) for part in counts)
+            bar = (f'<i style="width:{good}%"></i>' if good else "") + (f'<i class="neg" style="width:{mixed}%"></i>' if mixed else "")
+        else:
+            bar = f'<i style="width:{max(14, round(100 * n / max_n))}%"></i>'
+        face = f'<div class="mo-top"><span>{_esc(x["name"])}</span><b>{n}</b></div><div class="mo-bar">{bar}</div>'
+        if not counts:
+            return f'<div class="mo-item">{face}</div>'
+        good, mixed = counts
+        return (f'<details class="mo-item"><summary>{face}</summary><div class="mo-detail">{_esc(_t(args, "rated_good"))} {good} · '
+                f'{_esc(_t(args, "rated_mixed"))} {mixed}</div></details>')
 
-    cols = [c for c in (_col(_t(args, "food"), foods), _col(_t(args, "drink"), drinks)) if c]
-    if not cols:
-        return ""
-    legend = (
-        f'<span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--c-muted)">'
-        f'<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:var(--c-pos)"></span>{_esc(_t(args, "said_good"))}</span>'
-        f'<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:var(--c-neg)"></span>{_esc(_t(args, "said_mixed"))}</span></span>'
-        if has_sentiment else ""
+    cols = "".join(
+        f'<div class="must-col"><div class="must-cat">{icon(mark)}{_esc(_t(args, title))}</div>{"".join(map(_item, items[:4]))}</div>'
+        for title, mark, items in (("food", "utensils", foods), ("drink", "glass", drinks)) if items
     )
-    return (
-        f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--c-line-soft)">'
-        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">'
-        f'<span style="font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--c-muted)">{_esc(_t(args, "must_order"))}</span>'
-        f'{legend}</div>'
-        f'<div style="display:flex;gap:14px;align-items:flex-start">{"".join(cols)}</div></div>'
-    )
+    legend = "".join(f'<span style="display:inline-flex;align-items:center;gap:4px;margin-left:8px"><i style="background:var(--c-{color})"></i>'
+                     f'{_esc(_t(args, key))}</span>' for color, key in (("pos", "rated_good"), ("neg", "rated_mixed")))
+    return (f'<div class="must-order"><div class="sec-title"><span>{_esc(_t(args, "must_order"))}</span>'
+            + (f'<span class="must-legend">{legend}</span>' if has_sentiment else "")
+            + f'</div><div class="must-grid">{cols}</div></div>')
 
 
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
@@ -628,97 +555,107 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     _count = rated[0].reviews if rated else r.get("reviews")
     _heat = heat_score(r)
 
-    def _stat(label, val, *, first=False):
-        bl = "" if first else "border-left:1px solid var(--c-line-soft);"
-        return (
-            f'<div style="flex:1 1 0;min-width:0;text-align:center;padding:8px 4px;{bl}">'
-            f'<div style="font-size:12px;color:var(--c-muted);line-height:1.25;white-space:nowrap">{_esc(label)}</div>'
-            f'<div style="font-size:14px;font-weight:800;color:var(--c-ink);line-height:1.3;margin-top:2px;'
-            f'font-variant-numeric:tabular-nums;white-space:nowrap">{_esc(val)}</div></div>'
-        )
-
     items = [
-        (rating_cell(args, rated), f'★{rated[0].value:.2f}' if rated else "—"),
+        (rating_cell(args, rated), f"{rated[0].value:.2f}" if rated else "—"),
         (_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—"),
     ]
     if _heat:
         items.append((_t(args, "stat_heat"), str(_heat)))
     if _avg:
         items.append((_t(args, "avg_short"), f"¥{_avg:,}"))
-
-    strip = (
-        f'<div style="display:flex;align-items:stretch;margin:10px -16px 0;'
-        f'border-top:1px solid var(--c-line-soft)">'
-        + "".join(_stat(lbl, val, first=(i == 0)) for i, (lbl, val) in enumerate(items))
-        + "</div>"
-    )
+    cells = "".join(f'<div class="st"><span class="st-k">{_esc(k)}</span><span class="st-v">{_esc(v)}</span></div>' for k, v in items)
+    missing = "" if rated else f'<div class="st-none">{_esc(missing_text(args, _unrated, home(r, provider_names)))}</div>'
     ledger = _rating_ledger(args, r, rated, google, _unrated, provider_names)
-    if not rated:
-        strip += (f'<div style="padding:0 0 8px;text-align:center;font-size:12px;color:var(--c-muted)">'
-                  f'{_esc(missing_text(args, _unrated, home(r, provider_names)))}</div>')
-    return strip + ledger
+    return f'<div class="metrics-box"><div class="stat-strip">{cells}</div>{missing}{ledger}</div>'
 
 
-def _meta_and_honours(r, info, args, _walk_min, course):
-    """Meta (station+walk + price range) → Honour pills → optional 1-line expandable intro."""
-    from tabetai.presentation.muse.compare import _honour_pill, _honour_rank, _PILL_ICONS, _PILL_VARIANTS
+def _sub_line(r, info, args):
+    """The shop's other name, the regional dish and the kind of food, under the name."""
     bits = []
-    if r.get("regional_dish"):
-        bits.append(_esc(food_alternative_label(args, r)))
     alias = info.get("venue_alias")
     if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
         bits.append(f'<span data-source-label>{_esc(alias)}</span>')
-    if _walk_min:
-        bits.append(_station_walk_html(args, r))
-    _range_raw = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
-    _range = price_label(_range_raw) or info.get("price_text") or r.get("price_text")
-    if not _range and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
-        _range = _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
-    if _range:
-        bits.append(_esc(_range))
-    meta_html = (f'<div class="meta">{" · ".join(bits)}</div>') if bits else ""
+    if r.get("regional_dish"):
+        bits.append(_esc(food_alternative_label(args, r)))
+    _, found, kind = str(r.get("area_genre") or "").rpartition("/")
+    kind = _translate_text(kind.strip(), _lang(args)) if found else ""
+    unread = {"ja": None, "en": _CJK, "ko": _CJK}.get(_lang(args), _KANA)
+    if kind and not (unread and unread.search(kind)):
+        bits.append(_esc(kind))
+    return f'<div class="sub-line">{" · ".join(bits)}</div>' if bits else ""
 
-    _honours = sorted(held(r, info) or [], key=_honour_rank)
-    def _pill(text, variant="tag", icon=None):
-        bg, fg, bd = _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
-        return (f'<span style="display:inline-flex;align-items:center;gap:4px;height:20px;'
-                f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
-                f'border:.5px solid {bd};font-size:12px;font-weight:700;'
-                f'white-space:nowrap;flex:0 0 auto">{_PILL_ICONS.get(icon, "")}'
-                f'<span>{_esc(text)}</span></span>')
-    honour_html = (
-        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">'
-        + "".join(_honour_pill(args, h, _pill) for h in _honours) + "</div>"
-    ) if _honours else ""
 
+def _price_range(r, info, args, course):
+    text = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
+    stated = stated_price(r, info)
+    text = price_label(text) or price_label(stated) or stated
+    if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
+        return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
+    return text
+
+
+def _meta_and_honours(r, info, args, _walk_min, price):
+    """Station with walk and price range, then honours, then the shop's own introduction."""
+    bits = [_station_walk_html(args, r)] if _walk_min else []
+    if price:
+        bits.append(f"<b>{_esc(price)}</b>")
+    meta_html = f'<div class="meta">{" · ".join(bits)}</div>' if bits else ""
+    honours = sorted(held(r, info) or [], key=_honour_rank)
+    honour_html = f'<div class="honours-row">{"".join(_honour_pill(args, h, _compare_pill) for h in honours)}</div>' if honours else ""
     intro = str(info.get("description") or r.get("description") or "").strip()
     # The dictionary cannot translate a Japanese sentence, so only a Japanese card shows one.
     intro = "" if _lang(args) != "ja" and _japanese_prose(intro) else _translate_text(intro, _lang(args))
-    intro_html = ""
-    if intro:
-        intro_html = (
-            f'<details class="intro" style="margin-top:8px"><summary style="list-style:none;cursor:pointer;'
-            f'border-left:2px solid var(--c-accent);padding-left:8px;font-size:12.5px;'
-            f'line-height:1.5;color:var(--c-muted)">{_esc(intro)}</summary></details>'
-        )
+    intro_html = f'<details class="intro"><summary><span>{_esc(intro)}</span>{CHEVRON}</summary></details>' if intro else ""
     return meta_html + honour_html + intro_html
+
+
+def _week_text(args, rows):
+    """One line per group of days with the same hours, in the guest's language."""
+    lines = []
+    for days, spans in rows:
+        names = _t(args, "every_day") if len(days) == 7 else (", " if _lang(args) in ("en", "ko") else "、").join(
+            "–".join(weekday_name(args, day) for day in dict.fromkeys(run)) for run in runs(days))
+        lines.append(f'{names} {", ".join("–".join(x) for x in spans) or _t(args, "day_off")}')
+    if sum(len(days) for days, _ in rows) < 7:
+        lines.append(_t(args, "other_days"))
+    return "<br>".join(map(_esc, lines))
+
+
+def _opening_hours(info, args, row=None):
+    """The hours of the week in the guest's words, else as the page states them when they are short and readable."""
+    sources = info, row or {}, info.get("google") or {}
+    text = next((x[key] for key in ("hours", "some_hours") for x in sources if x.get(key)), None)
+    rows, whole = week_hours(text, market=destination_for(args)) or (None, False)
+    foreign = _lang(args) in ("en", "ko") and _CJK.search(str(text))
+    return _week_text(args, rows) if rows and (whole or foreign) else _stated_hours(text, args) or (_week_text(args, rows) if rows else None)
+
+
+def _stated_hours(text, args):
+    text = " ".join(text.split()) if isinstance(text, str) else ""
+    text = _translate_text(text, _lang(args)) if text else ""
+    return _esc(text) if text and len(text) <= 120 and (_lang(args) == "ja" or not _KANA.search(text)) else None
+
+
+def _booking_terms(info, args):
+    """The cancellation fees the platform states. Without them the guest is told to check."""
+    terms = cancel_terms(args, info.get("cancel_policy"))
+    return f'{_esc(_t(args, "cancel_terms"))} · {" · ".join(terms)}' if terms else _esc(_t(args, "booking_unknown"))
 
 
 def _information(info, r, args, _online_booking_val, terms, course):
     _svc_charge, _pay, _rules, _allergy_warns, _avoid_warns = terms
     alias = info.get("venue_alias")
-    _addr = info.get("address")
+    _addr = info.get("address") or r.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
-    info_rows = [(k, v) for k, v in [
-        (_t(args, "address"), _addr_html),
-        (_t(args, "phone"), _tel_html(info.get("telephone"))),
-        (_t(args, "access"), _esc(_access_walk(args, info.get("access"))) if info.get("access") else None),
-        (_t(args, "booking"), f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _esc(_t(args, "booking_unknown"))),
-        (_t(args, "service_charge"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
-        (_t(args, "payment"), (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"] else None)),
-        (_t(args, "rules"), _house_rules_html(args, _rules)),
-        (_t(args, "warning"), _esc("；".join(x for x in [] +
+    info_rows = [(mark, _t(args, key), v) for mark, key, v in [
+        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args)),
+        ("info", "service_charge", (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
+        ("card", "payment", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"]
+         else _esc(_t(args, "pay_card")) if _pay["card_accepted"] else None),
+        ("shield", "rules", _house_rules_html(args, _rules)),
+        ("clock", "hours", _opening_hours(info, args, r)),
+        ("alert", "warning", _esc("；".join(x for x in [] +
             [_t(args, "allergy_seafood" if _aw["level"] == "category" else "allergy_warn", food=_food_label(args, _aw["allergen"], _aw["label"]))
              + (f"（{_aw['evidence']}）" if _aw.get("evidence") else "") for _aw in _allergy_warns] +
             ([_t(args, "raw_warn") + (f"（{_raw_info(r, info, course)['evidence']}）" if _raw_info(r, info, course).get("evidence") else "")]
@@ -727,10 +664,13 @@ def _information(info, r, args, _online_booking_val, terms, course):
             [_t(args, "avoid_warn" if _vw["level"] == "primary" else "avoid_present", food=_food_label(args, _vw["food"], _vw["label"]))
              + (f"（{_vw['evidence']}）" if _vw.get("evidence") else "")
              for _vw in _avoid_warns if _vw["level"] in ("primary", "present")] if x)) or None),
+        ("train", "access", _esc(_access_walk(args, info.get("access"))) if info.get("access") else None),
+        ("pin", "address", _addr_html),
+        ("phone", "phone", _tel_html(info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"))),
     ] if v]
 
     fav_html = ('<button type="button" class="favbtn" aria-label="favorite">'
-        '<svg width="19" height="19" style="width:19px;height:19px;flex:0 0 auto;display:block" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>'
+        + icon("heart", 16) + '</button>'
         '<script>(function(){var name=' + json.dumps(r["name"], ensure_ascii=False).replace("<","\\u003c") + ';'
         'var btn=document.currentScript.parentElement.querySelector(".favbtn");'
         'function paint(favs){btn.classList.toggle("on",favs.indexOf(name)>=0);}'
@@ -753,10 +693,10 @@ def _information(info, r, args, _online_booking_val, terms, course):
             text = " / ".join(f"{clock(a)}–{clock(b)}" for a, b in visit.get("intervals", []))
             if not text:
                 text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
-            info_rows.insert(0, ("Google Maps", _esc(f"{day} · {text}")))
+            info_rows.insert(0, ("clock", "Google Maps", _esc(f"{day} · {text}")))
         elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
-            info_rows.insert(0, (_esc(day), _esc(_t(args, "trip_hours_unknown"))))
-    rows = "".join(f'<div class="irow"><span class="ilabel">{k}</span><span class="ival">{v}</span></div>' for k, v in info_rows)
+            info_rows.insert(0, ("clock", _esc(day), _esc(_t(args, "trip_hours_unknown"))))
+    rows = "".join(f'<div class="irow"><span class="ilabel">{icon(mark)}<span>{k}</span></span><span class="ival">{v}</span></div>' for mark, k, v in info_rows)
     info_block = f'<div class="info">{rows}</div>' if rows else ""
     return info_block, fav_html
 
@@ -767,7 +707,13 @@ _DOTS_SCRIPT = (
     'for(var i=0;i<n;i++){d.appendChild(document.createElement("span"));}'
     'function p(){var k=Math.round(t.scrollLeft/(t.clientWidth||1));'
     'for(var i=0;i<n;i++){d.children[i].className=i===k?"on":"";}}'
-    'd.style.display="flex";p();t.addEventListener("scroll",p,{passive:true});})();</script>'
+    'd.style.display="flex";p();t.addEventListener("scroll",p,{passive:true});'
+    # Turns the pages until the guest touches them.
+    'if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){return;}'
+    'var go=setInterval(function(){var w=t.clientWidth,k=Math.round(t.scrollLeft/(w||1));'
+    't.scrollTo({left:(k+1)%n*w,behavior:"smooth"});},4000);'
+    '["pointerdown","touchstart","wheel","focusin"].forEach(function(e){h.addEventListener(e,function(){clearInterval(go);},{passive:true});});'
+    '})();</script>'
 )
 
 
@@ -776,36 +722,32 @@ def _hero_section(photos, rank, rated, r, args):
         return ""
     score = r.get("score")
     if isinstance(score, (int, float)):
-        badge = _t(args, "rec_score", n=round(score))
-    else:
-        badge = str(rated[0]) if rated else ""  # the strip below says when there is none
-    overlays = (
-        f'<span class="hero-tl" style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;z-index:3">'
-        f'<span class="badge badge-rank" style="position:static;white-space:nowrap;flex:0 0 auto">#{rank}</span></span>'
-        + (f'<span class="hero-tr" style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;z-index:3">'
-           f'<span class="badge badge-rec" style="position:static;white-space:nowrap;flex:0 0 auto">{_esc(badge)}</span></span>' if badge else "")
-    )
+        label = _esc(_t(args, "rec_score", n=round(score)))
+        badge = f'<span class="h-badge rec" role="img" title="{label}" aria-label="{label}">{SPARKLES}{round(score)}</span>'
+    else:  # the figures below say when there is no rating
+        badge = f'<span class="h-badge rec">{_esc(rated[0])}</span>' if rated else ""
+    overlays = f'<div class="h-shade"></div><span class="h-badge rank">#{rank}</span>{badge}'
     if len(photos) == 1:
         hero = photos[0]
         return (
-            f'<div class="hero" style="height:178px;background-image:url(\'{_esc(hero)}\');'
+            f'<div class="hero" style="height:186px;background-image:url(\'{_esc(hero)}\');'
             f'background-size:cover;background-position:center">'
-            f'<a href="{_esc(hero)}" target="_blank" rel="noopener" style="display:block;height:178px" aria-label="photo"></a>'
+            f'<a href="{_esc(hero)}" target="_blank" rel="noopener" style="display:block;height:186px" aria-label="photo"></a>'
             f'{overlays}</div>'
         )
     # Each slide paints a `div role="img"`, the form the media pass embeds or removes together with its link.
     # The dots count the slides that are left, so they are drawn in the browser.
     slides = "".join(
         f'<a href="{_esc(u)}" target="_blank" rel="noopener" aria-label="photo {i}" '
-        f'style="flex:0 0 100%;width:100%;height:178px;scroll-snap-align:start;display:block">'
-        f'<div role="img" style="height:178px;background-image:url(\'{_esc(u if i == 1 else small_photo(u))}\');'
+        f'style="flex:0 0 100%;width:100%;height:186px;scroll-snap-align:start;display:block">'
+        f'<div role="img" style="height:186px;background-image:url(\'{_esc(u if i == 1 else small_photo(u))}\');'
         f'background-size:cover;background-position:center"></div></a>'
         for i, u in enumerate(photos, 1)
     )
     return (
-        f'<div class="hero" style="position:relative;height:178px;overflow:hidden;background-color:var(--c-soft)">'
+        f'<div class="hero" style="position:relative;height:186px;overflow:hidden;background-color:var(--c-soft)">'
         f'<div class="hc-track" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;'
-        f'scrollbar-width:none;height:178px">{slides}</div>'
+        f'scrollbar-width:none;height:186px">{slides}</div>'
         f'{overlays}<div class="hc-dots" aria-hidden="true"></div>{_DOTS_SCRIPT}</div>'
     )
 
@@ -832,18 +774,23 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         _m = re.search(r"(\d+)\s*(?:分鐘|分|minutes|min)", str(info.get("access") or r.get("access") or ""))
         _walk_min = int(_m.group(1)) if _m else None
 
+    price = _price_range(r, info, args, course)
     meta_block = (
-        _meta_and_honours(r, info, args, _walk_min, course)
+        _meta_and_honours(r, info, args, _walk_min, price)
         + _stat_strip(r, info, args, rated, google, _unrated, provider_names)
     )
     info_block, fav_html = _information(info, r, args, _online_booking_val, terms, course)
     hero_block = _hero_section(photos, rank, rated, r, args)
+    score = r.get("score")
+    shared = " · ".join(filter(None, (r["name"], _station_walk(args, r) if _walk_min else None, price,
+                                      _t(args, "rec_score", n=round(score)) if isinstance(score, (int, float)) else None)))
 
     return render_template("recommendation.html",
         card_css=CARD_CSS,
         hero_block=hero_block,
         venue_name=_esc(r['name']),
-        favorite_control=fav_html,
+        sub_line=_sub_line(r, info, args),
+        title_actions=share_button(args, r["name"], shared, r["url"]) + fav_html,
         meta_block=meta_block,
         must_order_block=must_order_html,
         review_summary=revsum_html,
@@ -854,4 +801,5 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
             {"also_on": [{"provider": r.get("provider") or DEFAULT, "url": r["url"]}] + (r.get("also_on") or [])},
             provider_names,
         ),
+        copy_script=COPY_SCRIPT,
     )

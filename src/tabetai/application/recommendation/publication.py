@@ -48,7 +48,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import budget_midpoint, is_basement, no_rating_yet, restaurant_photos, seat_count, smoking_status
+from tabetai.domain.values import budget_midpoint, is_basement, no_rating_yet, restaurant_photos, seat_count, smoking_status, stated_price
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -143,7 +143,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 **({"google": info["google"]} if info.get("google") else {}),
                 "price_jpy": price,
                 "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
-                **({"price_text": info["price_text"]} if info.get("price_text") else {}),
+                **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
                 "smoking": smoking_status(info, r),
                 "basement": is_basement(info.get("address") or r.get("address")),
                 "seats": seat_count(info, r),
@@ -212,7 +212,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 "menu_url": info.get("menu_url"),
                 "official_url": info.get("official_url"),
                 "official_menu_url": info.get("official_menu_url"),
-                "phone": info.get("telephone"),
+                "phone": info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"),
                 "access": render_access(info.get("access"), _lang(args)),
                 "access_info": parse_access(info.get("access")),
                 "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
@@ -259,7 +259,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 ],
                 **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
                 **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),
-                "address": info.get("address"),
+                "address": info.get("address") or r.get("address"),
                 "station": place_label(r, _lang(args)),
                 "distance_m": _dist(r),
                 "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),

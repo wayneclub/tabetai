@@ -95,7 +95,8 @@ def restaurant_url(restaurant: str | None) -> str | None:
 def photo_url(value: Any) -> str | None:
     if isinstance(value, dict):
         value = value.get("contentUrl") or value.get("url") or value.get("photoUrl")
-    return listing.photo(value, lambda host: host in _PHOTO_HOSTS or host.endswith(".wongnai.com"))
+    url = listing.photo(value, lambda host: host in _PHOTO_HOSTS or host.endswith(".wongnai.com"))
+    return url and url.replace("/p/_-x_/", "/p/800x0/")  # the page leaves the size open; without one it is a 404
 
 
 def cuisine_query(name: str | None) -> str:

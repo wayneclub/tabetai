@@ -83,8 +83,8 @@ class OneRestaurantTest(TestCase):
         self.assertEqual([(r["provider"], len(r["also_on"])) for r in same], [("tabelog", 1)])
         self.assertEqual({k: same[0]["also_on"][0].get(k) for k in ("rating", "reviews")}, {"rating": 4.5, "reviews": 30})
         html = Path(same[0]["card_html"]).read_text(encoding="utf-8")
-        self.assertRegex(html, r">30</span><b[^>]*>★ 4\.50<")
-        self.assertRegex(html, r">(?:Match|推薦度) \d+<")
+        self.assertRegex(html, r"<b>4\.50</b><span>30 ")
+        self.assertRegex(html, r'aria-label="(?:Match|推薦度) \d+"')
         self.assertEqual(len(found), 5)
 
     def test_a_place_shown_before_stays_away_under_another_address(self):
@@ -204,7 +204,7 @@ class ComparableRatingsTest(TestCase):
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, args, provider_names=labels)
             shown = re.sub(r"<[^>]+>", "", Path(path).read_text(encoding="utf-8").split("</style>")[-1])
-        self.assertEqual(re.findall(r"(?:一休.com )?★\d\.\d\d", shown), ["一休.com ★4.70", "★3.70"])
+        self.assertEqual(re.findall(r"(?:一休.com )?\d\.\d\d", shown), ["一休.com 4.70", "3.70"])
         self.assertEqual(shown.count("Tabelog 評分未查到"), 1)
 
     def test_the_same_label_settles_the_cuisine_on_every_platform(self):

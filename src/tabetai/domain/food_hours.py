@@ -34,7 +34,7 @@ ONLY_CLOSES = re.compile(r"不定(?:期)?休|不定期の?休業?|irregular(?:ly
 CLOSED = r"(?:定休日|店休日|公休日|休業日|定休|公休|closed)"
 SPAN = re.compile(r"(\d{1,2}):(\d{2})\s*[-–—~〜～]\s*(翌日?|隔日|次日)?\s*(\d{1,2}):(\d{2})")
 LAST_ORDER = re.compile(
-    r"(?:L\.?\s?O\.?|ラストオーダー|最後點餐|last order)[^\d]{0,12}(\d{1,2}):(\d{2})", re.I
+    r"(?:(?<![a-z])L\.?\s?O\.?(?![a-z])|ラストオーダー|最後點餐|last order)[^\d]{0,12}(\d{1,2}):(\d{2})", re.I
 )
 
 # Holiday columns are handled by date; "節假日" must not be read as Sunday.

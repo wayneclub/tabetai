@@ -94,7 +94,10 @@ DETAIL_QUERY = """query getDetail($id: String!, $deviceType: String) {
     images { totalImages images { origin } }
     placeMenus { items { name price { displayText } description images { url } } }
     description
-    newBusinessHours { name businessStatusDescription { status description } }
+    newBusinessHours {
+      name businessStatusDescription { status description }
+      businessHours { day description businessHours { start end } breakHours { start end } }
+    }
   }
 }"""
 

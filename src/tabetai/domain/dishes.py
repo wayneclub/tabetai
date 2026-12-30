@@ -12,6 +12,7 @@ Design:
   dietary limits: wish keywords boost, avoided ingredients drop out.
 """
 import re
+from itertools import zip_longest
 
 _SIGNATURE = [
     re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:是|為)?(?:招牌|名物|看板メニュー|看板|必點|必吃|必点)"),
@@ -19,12 +20,13 @@ _SIGNATURE = [
     re.compile(r"[「『]([^」』]{2,20})[」』](?:が|は)?(?:人気|おすすめ|名物|看板)"),
 ]
 _PRAISED = [
-    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:受好評|大受好評|好評|人気|大人気)"),
+    re.compile(r"([\w\u4e00-\u9fffぁ-んァ-ヶー・]{2,16}?)(?:受好評|大受好評|好評|人気|大人気)(?!の?(?:お店|店))"),
 ]
 _STOP = ("氛圍", "氣氛", "服務", "店內", "這間", "這家", "世界", "冠軍", "調酒師",
          "老字號", "隱藏", "正宗", "新鮮", "季節", "當季", "特別", "非常",
          "ここ", "そこ", "あそこ", "こちら", "これ", "それ", "あれ", "みんな",
-         "場所", "お店", "店内", "料理", "メニュー", "サービス", "値段", "価格", "コスパ")
+         "場所", "お店", "店内", "料理", "メニュー", "サービス", "値段", "価格", "コスパ",
+         "あまり", "とても", "かなり", "すごく", "いつも", "やはり", "さすが", "今", "一番")
 # Portion, spice, and option words that machine translation often flattens to
 # "普通" (looking like a lukewarm/negative verdict when it only names a size
 # or default option such as 普通盛り / 並盛り).
@@ -54,10 +56,34 @@ def _clean(dish):
     return dish
 
 
-def extract_dishes(texts):
-    """[{name, mentions, strength}] sorted by evidence, strongest first."""
+GOOD_REVIEW = 3.5  # of 5. Platforms with half points give this to a good meal; whole stars start at 4.
+
+
+def _count_rating(row, rating):
+    """Whether the review that names the dish rated the visit well. The rating is of the visit, not of the dish."""
+    if isinstance(rating, (int, float)) and rating > 0:
+        for key in ("positive", "mixed"):
+            row.setdefault(key, 0)
+        row["positive" if rating >= GOOD_REVIEW else "mixed"] += 1
+
+
+def merge_dishes(rows):
+    """One row per dish name, with its mentions and rated reviews added up."""
     found = {}
-    for text in texts or []:
+    for row in rows:
+        kept = found.setdefault(row["name"], {"name": row["name"]})
+        for key in ("mentions", "positive", "mixed"):
+            if key in row:
+                kept[key] = kept.get(key, 0) + row[key]
+    return sorted(found.values(), key=lambda row: -row.get("mentions", 1))
+
+
+def extract_dishes(texts, ratings=()):
+    """[{name, mentions, strength}] sorted by evidence, strongest first.
+
+    With the rating of each text, a dish also has how many of those reviews were `positive` or `mixed`."""
+    found = {}
+    for text, rating in zip_longest(texts or [], ratings):
         if not text:
             continue
         seen_here = set()
@@ -73,6 +99,7 @@ def extract_dishes(texts):
                     row["strength"] = max(row["strength"], strength)
                     if dish not in seen_here:
                         row["mentions"] += 1
+                        _count_rating(row, rating)
                         seen_here.add(dish)
     for d in found.values():
         # Dish score: signature wording beats praise, repeated praise
@@ -145,11 +172,11 @@ _FRUITS = {
 }
 
 
-def fruit_signals(texts):
+def fruit_signals(texts, ratings=()):
     """Which fruits diners actually mention drinking, counted per text.
     Only counts a fruit near drink wording (調酒/雞尾酒/カクテル/酒)."""
-    counts = {}
-    for text in texts or []:
+    counts, rated = {}, {}
+    for text, rating in zip_longest(texts or [], ratings):
         if not text:
             continue
         for fruit, aliases in _FRUITS.items():
@@ -158,10 +185,11 @@ def fruit_signals(texts):
                     window = str(text)[max(0, m.start() - 12):m.end() + 12]
                     if any(w in window for w in ("調酒", "雞尾酒", "カクテル", "酒", "ドリンク")):
                         counts[fruit] = counts.get(fruit, 0) + 1
+                        _count_rating(rated.setdefault(fruit, {}), rating)
                         break
                 else:
                     continue
                 break
     return [{"name": f"{fruit}調酒", "mentions": n, "strength": 1,
-             "score": round(3 + min(n, 5) ** 0.5 * 2, 2)}
+             "score": round(3 + min(n, 5) ** 0.5 * 2, 2), **rated[fruit]}
             for fruit, n in sorted(counts.items(), key=lambda kv: -kv[1])]

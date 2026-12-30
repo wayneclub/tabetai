@@ -45,10 +45,10 @@ def _card(course=None, info_extra=None, summary="**招牌菜**好吃。", lang="
 class EmptySectionTest(unittest.TestCase):
     def test_no_menu_no_recommended_box_no_menu_button(self):
         html = _card(course=None)
-        self.assertNotIn('class="mflag rec"', html)
+        self.assertNotIn('class="m-rec"', html)
         self.assertNotIn('class="menuwrap"', html)
         self.assertIn("預算約¥999", html)  # budget moves to meta line
-        self.assertIn(">摘要<", html)
+        self.assertIn(">評價<", html)
         self.assertNotIn("評論摘要", html)
         self.assertNotIn("推薦套餐", html)
 
@@ -63,7 +63,7 @@ class EmptySectionTest(unittest.TestCase):
 
     def test_with_course_shows_recommended_box(self):
         html = _card(course={"name": "中華拉麵", "price_jpy": 1200})
-        self.assertIn('class="mflag rec">推薦<', html)
+        self.assertIn('class="m-rec">推薦<', html)
         self.assertNotIn('class="menuwrap"', html)  # the course is not listed twice
         self.assertNotIn("預算約", html)
 
@@ -83,13 +83,13 @@ class EmptySectionTest(unittest.TestCase):
         self.assertNotIn("不明", html)
 
     def test_short_labels_all_languages(self):
-        self.assertEqual(I18N["zh-TW"]["revsum"], "摘要")
+        self.assertEqual(I18N["zh-TW"]["revsum"], "評價")
         self.assertEqual(I18N["zh-TW"]["plan"], "推薦")
-        self.assertEqual(I18N["en"]["revsum"], "Summary")
+        self.assertEqual(I18N["en"]["revsum"], "Reviews")
         self.assertEqual(I18N["en"]["plan"], "Recommended")
-        self.assertEqual(I18N["ja"]["revsum"], "要約")
+        self.assertEqual(I18N["ja"]["revsum"], "評価")
         self.assertEqual(I18N["ja"]["plan"], "おすすめ")
-        self.assertEqual(I18N["ko"]["revsum"], "요약")
+        self.assertEqual(I18N["ko"]["revsum"], "평가")
         self.assertEqual(I18N["ko"]["plan"], "추천")
 
 

@@ -31,6 +31,8 @@ class Facts(NamedTuple):
     some_shops: bool = False
     logo_bg: str = ""
     logo_size: str = ""
+    map_search: str = ""  # its own map, for the guest in its country
+    map_country: tuple[str, ...] = ()  # market code and phone prefix of that country
 
 
 def _load():
@@ -49,3 +51,10 @@ ORDERED_READS = tuple(name for name, value in PLATFORMS.items() if value.ordered
 
 def facts(provider):
     return PLATFORMS.get(provider, _UNKNOWN)
+
+
+def country_maps(market=None, phone=None):
+    """(name, search address) of the maps people use in the country of this place."""
+    number = (phone or "").replace(" ", "")
+    return [(value.rating, value.map_search) for value in PLATFORMS.values()
+            if value.map_search and (market == value.map_country[0] or number.startswith(value.map_country[1]))]

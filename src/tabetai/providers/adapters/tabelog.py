@@ -16,7 +16,8 @@ from tabetai.domain.signals import _ayce_info, _online_booking
 from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.seat_sale import unlisted_reason
-from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, restaurant_photos, sort_by_low_price
+from tabetai.domain.seat_days import iso_days
+from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, phone_number, restaurant_photos, sort_by_low_price
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -272,7 +273,7 @@ def detail(args):
         info["name"] = data.get("name")
         info["cuisine"] = data.get("servesCuisine")
         info["price_range"] = data.get("priceRange")
-        info["telephone"] = data.get("telephone")
+        info["telephone"] = phone_number(data.get("telephone"))
         agg = data.get("aggregateRating") or {}
         if agg.get("ratingValue"):
             info["rating"] = float(agg["ratingValue"])
@@ -752,6 +753,14 @@ def batch_availability_status(rst_ids, locale="tw"):
     return result
 
 
+_DAY_STATES = {0: "full", 1: "open", 2: "open", 3: "closed", 4: "closed"}
+
+
+def day_states(statuses):
+    """The batch statuses of one restaurant in the shared words of `domain.seat_days`."""
+    return iso_days(statuses, _DAY_STATES)
+
+
 def after_calendar(rst_id_value, day, locale="tw"):
     """sold_out, not_open_yet or None for a day without seats that lies after the date calendar.
 
@@ -760,13 +769,22 @@ def after_calendar(rst_id_value, day, locale="tw"):
     return unlisted_reason(day, lambda near: bool(availability_slots(rst_id_value, near, 2, locale)), selling=True)
 
 
+def _calendar_marks(rst_id_value, locale):
+    params = {"rst_id": rst_id_value}
+    text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy_date_with_status?" + urllib.parse.urlencode(params), locale)
+    return {f"{row['year']:04d}-{row['month']:02d}-{row['day']:02d}": row.get("available") for row in json.loads(text).get("list") or []}
+
+
+def calendar_states(rst_id_value, locale="tw"):
+    """One restaurant's days up to the end of the month after next, in the shared words. The batch has two weeks."""
+    return {day: _DAY_STATES[mark] for day, mark in _calendar_marks(rst_id_value, locale).items() if mark in _DAY_STATES}
+
+
 def seat_state(rst_id_value, day, locale="tw"):
     """Why a day without listed seats has none: sold_out, no_booking_day, not_open_yet, or None when unclear.
 
     The calendar marks 0 as full, 1 and 2 as bookable, 3 as a closed day and 4 as past the deadline."""
-    params = {"rst_id": rst_id_value}
-    text = fetch(f"{BASE}/{locale}/booking/calendar/find_vacancy_date_with_status?" + urllib.parse.urlencode(params), locale)
-    marks = {f"{row['year']:04d}-{row['month']:02d}-{row['day']:02d}": row.get("available") for row in json.loads(text).get("list") or []}
+    marks = _calendar_marks(rst_id_value, locale)
     if not {1, 2} & set(marks.values()):
         return None  # nothing is sold online now, which may have many reasons
     if day in marks:
@@ -953,6 +971,8 @@ class TabelogCatalog:
 
     def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         return seat_state(venue.get("id") or rst_id(venue.get("url")), day, locale)
+
+    day_states = staticmethod(day_states)
 
     def batch_availability_status(self, rst_ids, locale: str = "tw") -> dict[str, dict[str, int]]:
         return batch_availability_status(rst_ids, locale)

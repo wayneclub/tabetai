@@ -114,6 +114,7 @@ class KakaoCatalogTest(unittest.TestCase):
     def test_a_card_uses_the_smaller_copy_of_a_photo(self):
         self.assertEqual(kakao.card_photo("https://t1.kakaocdn.net/mystore/A1"),
                          "https://img1.kakaocdn.net/cthumb/local/R736x0.q50/?fname=https%3A%2F%2Ft1.kakaocdn.net%2Fmystore%2FA1")
+        self.assertIn("/R400x0.q50/", kakao.card_photo("https://t1.kakaocdn.net/local/kakaomapPhoto/review/A1"))
         self.assertEqual(kakao.card_photo("https://other.example/a.jpg"), "https://other.example/a.jpg")
 
     def test_a_candidate_brings_its_photos_reviews_and_menu(self):

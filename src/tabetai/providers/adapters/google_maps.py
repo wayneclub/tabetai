@@ -36,6 +36,8 @@ def _row(place, area=None, matches=None):
         "cuisine": ", ".join(kinds[:3]) or None,
         "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or site,  # a Resy link may hold an old date
         **({"dated_hours": place["dated_hours"]} if place.get("dated_hours") else {}),
+        **{key: place[key] for key in ("hours", "some_hours") if place.get(key)},
+        **({"price_text": place["price_range"]} if place.get("price_range") else {}),
         "time_zone": place.get("time_zone"), "description": place.get("about"),
         **({"amenities": place["amenities"]} if place.get("amenities") else {}),
         **booking,

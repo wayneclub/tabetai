@@ -174,8 +174,15 @@ class _Commands:
                         check_also=_check_also, describe_failure=failure)
 
     def _success_card(self, options):
+        from pathlib import Path
         from tabetai.presentation.muse.receipt import success_card
-        return success_card(options, registry.owner, LABELS)
+        result = success_card(options, registry.owner, LABELS)
+        out = Path(options.out)
+        if "background-image:url('http" in out.read_text(encoding="utf-8"):  # Muse blocks remote photos
+            from tabetai.application.host.media import inline_files
+            from tabetai.providers.transport.images import fetch_image
+            inline_files(out.parent, [out], fetch_image=fetch_image, photos=2)
+        return result
 
     def _picker(self, options):
         from tabetai.presentation.muse.picker import write_picker

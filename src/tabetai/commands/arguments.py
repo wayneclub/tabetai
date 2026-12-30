@@ -596,6 +596,7 @@ def _success_card_options(sub, command_name):
     sc.add_argument(
         "--booking-json", required=True, help="booking JSON file (fields documented in render_success_card)"
     )
+    sc.add_argument("--summary", type=Path, help="summary.json of the recommendation: fills the photo, rating, address and phone")
     sc.add_argument("--out", default="booking-success-card.html", help="output HTML path")
     sc.add_argument(
         "--lang",

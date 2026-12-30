@@ -1,0 +1,173 @@
+"""Hours, prices and phone numbers of every platform reach the card in one form."""
+from argparse import Namespace
+from datetime import date
+from unittest import TestCase
+
+from tabetai.domain.dishes import extract_dishes
+from tabetai.domain.values import phone_number, stated_price
+from tabetai.domain.week_hours import runs, week_hours
+from tabetai.presentation.muse.recommendation import _booking_terms, _opening_hours, _price_words
+from tabetai.providers.adapters import naver, omakase
+from tabetai.providers.clients.google_places import _week_hours
+
+TODAY = date(2026, 11, 4)
+ALL = list(range(7))
+NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def read(text, market="JP"):
+    return week_hours(text, market=market, today=TODAY)
+
+
+class WeekHoursTest(TestCase):
+    def test_every_platform_format(self):
+        lunch, dinner = ("12:00", "15:00"), ("18:30", "22:00")
+        cases = {
+            "openrice": (" / ".join(f"{d} 12:00–15:00, 18:30–22:00" for d in NAMES), [(ALL, [lunch, dinner])]),
+            "two rows a day": (" / ".join(f"{d} 12:00–15:00 / {d} 18:30–22:00" for d in NAMES), [(ALL, [lunch, dinner])]),
+            "am and pm": ("Mon 11:30 AM - 10:00 PM; Tue 11:30 AM - 11:00 PM", [([0], [("11:30", "22:00")]), ([1], [("11:30", "23:00")])]),
+            "list": (["星期一 11:30-23:00", "星期四 休息"], [([0], [("11:30", "23:00")]), ([3], [])]),
+            "lines": ("星期一: 休息\n星期二: 12:00 – 14:30", [([0], []), ([1], [("12:00", "14:30")])]),
+            "korean": ("수(11/4) 11:00 ~ 21:30 / 목(11/5) 휴무", [([2], [("11:00", "21:30")]), ([3], [])]),
+        }
+        for name, (text, rows) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(read(text, "KR" if name == "korean" else "JP"), (rows, True))
+
+    def test_closed_is_not_a_last_order(self):
+        rows, whole = read("Mon closed / Tue 17:00-22:30")
+        self.assertEqual((rows, whole), ([([0], []), ([1], [("17:00", "22:30")])], True))
+
+    def test_a_break_splits_the_day(self):
+        self.assertEqual(read("수(11/4) 11:30 ~ 22:00 14:30 ~ 18:00 브레이크타임", "KR")[0],
+                         [([2], [("11:30", "14:30"), ("18:00", "22:00")])])
+
+    def test_a_holiday_says_nothing_about_its_weekday(self):
+        self.assertEqual(week_hours("금(1/1) 11:00 ~ 21:00 / 화(1/5) 11:00 ~ 21:00", market="KR", today=date(2026, 12, 30))[0],
+                         [([1], [("11:00", "21:00")])])
+
+    def test_left_out_notes_are_told(self):
+        rows, whole = read("星期一，星期二 11:00 - 14:30 L.O. 14:00 星期六，節假日 17:00 - 22:00 ■ 店休日 盂蘭盆節")
+        self.assertEqual(rows, [([0, 1], [("11:00", "14:30")]), ([5], [("17:00", "22:00")])])
+        self.assertFalse(whole)
+
+    def test_what_is_not_understood_gives_nothing(self):
+        for text in (None, "", "营业中 21:30最后一份订单", "12:00～、19:00～", "平日 17:30 ～ 21:30", "祝日 11:00-15:00",
+                     "星期一 11:00 - 14:30 ■ 店休日 星期三", "Mon 11:00-15:00 members only"):
+            self.assertIsNone(read(text), text)
+
+    def test_runs(self):
+        self.assertEqual(runs([0, 1, 2, 4]), [(0, 2), (4, 4)])
+
+
+class CardHoursTest(TestCase):
+    def shown(self, info, lang="en", row=None):
+        return _opening_hours(info, Namespace(lang=lang, market="US"), row)
+
+    def test_the_card_groups_days_in_the_guests_language(self):
+        info = {"hours": "Mon closed; " + "; ".join(f"{d} 5:00 PM - 10:00 PM" for d in NAMES[1:])}
+        self.assertEqual(self.shown(info), "Mon Closed<br>Tue–Sun 17:00–22:00")
+        self.assertEqual(self.shown(info, "zh-TW"), "週一 公休<br>週二–週日 17:00–22:00")
+
+    def test_google_fills_a_page_without_hours_and_unknown_days_are_said(self):
+        google = {"google": {"some_hours": "Tue 17:00-22:00"}}
+        self.assertEqual(self.shown(google), "Tue 17:00–22:00<br>Ask the restaurant about other days")
+        self.assertEqual(self.shown({**google, "hours": "Mon 11:00-12:00, 13:00-14:00"}).count("Tue"), 0)
+        self.assertIsNone(self.shown({}))
+
+
+class SourceFieldsTest(TestCase):
+    def test_google_needs_all_seven_days_to_state_the_week(self):
+        def day(n, note=None):
+            return ["", n, [2026, 11, 1 + n], [["", [[11, 30], [22]]]], 0, 1, *([["", "", note]] if note else [])]
+        record = [None] * 203 + [[[day(n) for n in range(1, 8)]]]
+        self.assertEqual(week_hours(_week_hours(record)["hours"])[0], [(ALL, [("11:30", "22:00")])])
+        record[203] = [[day(1), day(2, note=1)]]
+        self.assertEqual(_week_hours(record), {"some_hours": "Mon 11:30-22:00"})
+        self.assertEqual(_week_hours([]), {})
+
+    def test_naver_takes_breaks_out_and_doubts_a_holiday(self):
+        def day(name, end="22:00", note=None):
+            return {"day": name, "description": note, "businessHours": {"start": "11:00", "end": end} if end else None,
+                    "breakHours": [{"start": "15:00", "end": "17:00"}]}
+        names = "周一 周二 周三 周四 周五 周六".split()
+        week = lambda last: naver._week_hours({"newBusinessHours": [{"businessHours": [*map(day, names), last]}]})
+        self.assertTrue(week(day("周日", None, "每周周日休息")).endswith("Sat 11:00-15:00, 17:00-22:00 / Sun closed"))
+        self.assertIsNone(week(day("周日", None, "元旦")))
+        self.assertIsNone(naver._week_hours({}))
+
+    def test_omakase_reads_the_shops_table(self):
+        rows = {"席数": "カウンター:4席", "営業時間": "<p>12:00～、19:00～</p>", "お支払い方法": "現金、カード", "喫煙の可否": "不可",
+                "最寄り駅": "銀座駅", "キャンセルポリシー": "予約時以降 5% <br>7日前からのキャンセル 30% <br>前日からのキャンセル 100%"}
+        page = "".join(f"<tr><th scope='row'>{k}</th> <td>{v}</td></tr>" for k, v in rows.items())
+        self.assertEqual(omakase._parse_table(page), {
+            "seats": "カウンター:4席", "hours": "12:00～、19:00～", "payment_methods": "現金、カード", "non_smoking": "禁煙",
+            "access": "銀座駅", "cancel_policy": "予約時以降: 5% / 7日前: 30% / 前日: 100%"})
+
+    def test_stated_fees_replace_the_advice_to_check(self):
+        args = Namespace(lang="en")
+        self.assertEqual(_booking_terms({"cancel_policy": "予約時以降: 5% / 前日: 100%"}, args).count('<b class="fee">'), 2)
+        self.assertNotIn("fee", _booking_terms({}, args))
+
+    def test_prices_as_the_platform_states_them(self):
+        for info, text in (({"price_range": "$401-800"}, "$401-800"), ({"price_range": "¥29,700 - 29,700"}, "¥29,700"),
+                           ({"price_text": "10,000–29,999 KRW / 10,000–29,999 KRW"}, "₩10,000–29,999"),
+                           ({"price_range": "501 - 1,000 baht"}, "THB 501 - 1,000"),
+                           ({"google": {"price_range": "₩20,000–30,000"}}, "₩20,000–30,000"), ({}, None)):
+            self.assertEqual(stated_price({}, info), text)
+        self.assertEqual([_price_words(x) for x in ({"price": "1,500 KRW"}, {"price_text": "THB 594", "price": 594}, {"price": "免费"}, {})],
+                         ["₩1,500", "THB 594", None, None])
+
+    def test_a_note_is_not_a_phone_number(self):
+        self.assertIsNone(phone_number("+81-不明の為情報お待ちしております"))
+        self.assertEqual(phone_number("+81-3-3342-8889"), "+81-3-3342-8889")
+
+    def test_a_popular_shop_is_not_a_dish(self):
+        self.assertEqual(extract_dishes(["あまり人気店になられては困ります"]), [])
+
+
+class DetailTest(TestCase):
+    def test_only_the_places_shown_have_their_own_page_read(self):
+        from tempfile import TemporaryDirectory
+
+        from tabetai.application.recommendation import recommend
+        from tabetai.presentation.muse.compare import _write_compare
+        from tabetai.presentation.muse.recommendation import _render_card
+        from tabetai.providers.adapters.review_list import ReviewList
+
+        class Catalog(ReviewList):
+            read = []
+
+            def search_page(self, query):
+                return [{"id": str(i), "name": f"Sample {i}", "url": f"https://example.invalid/{i}/", "rating": 4.0,
+                         "reviews": 500, "address": "Ginza"} for i in range(12)], False
+
+            def search(self, query):
+                return self.search_page(query)[0]
+
+            def menus(self, *_):
+                return {}
+
+            def enrich(self, row, locale, **_):
+                self.read.append(row["id"])
+                if row["id"] == "1":
+                    raise OSError("late")
+                return {"name": "Other", "address": "Ginza 1-1", "hours": "Mon closed / Tue 17:00-22:00", "rating": 1.0}
+
+        with TemporaryDirectory() as tmp:
+            args = Namespace(area=None, keyword=None, genre=None, date=None, time=None, people=2, budget=None, meal=None, limit=2,
+                             prefer=None, backup_limit=0, availability_days=1, out_dir=tmp, locale="en", lang="en")
+            rows = recommend(args, catalog=Catalog(), render_card=_render_card, write_compare=_write_compare)["restaurants"]
+            pages = [open(row["card_html"], encoding="utf-8").read() for row in rows]
+        self.assertEqual(sorted(Catalog.read), ["0", "1"])
+        self.assertEqual([(row["name"], row["rating"], row["address"]) for row in rows],
+                         [("Sample 0", 4.0, "Ginza 1-1"), ("Sample 1", 4.0, "Ginza")])
+        self.assertEqual(["Tue 17:00–22:00" in page for page in pages], [True, False])
+
+    def test_details_come_in_a_form_the_card_can_use(self):
+        from tabetai.providers.adapters.ifoodie import _hours_text
+        from tabetai.providers.clients.wongnai import photo_url
+
+        self.assertEqual(_hours_text(["星期一: 休息", "", "星期二: 12:00-14:00"]), "星期一: 休息 / 星期二: 12:00-14:00")
+        self.assertEqual((_hours_text("12:00-14:00"), _hours_text([]), _hours_text(None)), ("12:00-14:00", None, None))
+        self.assertEqual(photo_url("https://img.wongnai.com/p/_-x_/2020/03/09/a.jpg"), "https://img.wongnai.com/p/800x0/2020/03/09/a.jpg")

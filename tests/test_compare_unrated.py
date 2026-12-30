@@ -15,19 +15,17 @@ class CompareUnratedTest(TestCase):
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
             rated, unrated = Path(path).read_text(encoding="utf-8").split(">Unrated<")
-        self.assertIn("★</span><span>3.60<", rated.split(">Rated<")[1])
-        self.assertIn(">80<", rated.split(">Rated<")[1])
+        self.assertIn("3.60</span>", rated.split(">Rated<")[1])
         self.assertIn("Tabelog rating not found", unrated)
-        self.assertNotIn("★", unrated)
+        self.assertNotIn('class="cmp-st"', unrated)
 
-    def test_the_card_shows_no_score_and_names_one_top_pick(self):
+    def test_the_card_shows_each_score_and_marks_one_pick(self):
         rows = [{"rank": 1, "name": "First", "score": 47.0}, {"rank": 2, "name": "Second", "score": 71.0}]
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
-            card = re.sub(r"<[^>]+>", " ", Path(path).read_text(encoding="utf-8").split("</style>")[-1])
-        for shown in ("74", "93", " 47", " 71", "Score"):
-            self.assertNotIn(shown, card)
-        self.assertEqual(card.count("Top pick"), 1)
+            card = Path(path).read_text(encoding="utf-8").split("</style>")[-1]
+        self.assertEqual(re.findall(r'aria-label="([^"]+)">', card.split("cmp-verdict")[1]), ["Match 47", "Match 71"])
+        self.assertEqual(card.count('class="cmp-row pick"'), 1)
 
     def test_a_pick_below_the_first_says_why(self):
         first, pick = {"rank": 1, "name": "First", "online_booking": False}, {"rank": 2, "name": "Second", "online_booking": True}

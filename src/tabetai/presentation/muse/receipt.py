@@ -5,57 +5,21 @@ import os
 import re
 import urllib.parse
 
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, country_maps, facts
 from tabetai.domain.booking_points import points
 from tabetai.localization.i18n import _t
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
-from tabetai.presentation.muse.common import _esc, _tel_html
+from tabetai.presentation.muse.common import COPY_SCRIPT, _esc, _tel_html, copy_button, icon, share_button
 
 
 # ---------- booking receipt card (fixed template; never hand-write it) ----------
-# Supports four states sharing one Obsidian × Champagne Gold receipt shell:
-#   - "booked"    (default): champagne bottom border + 已確認
-#   - "requested"          : neutral slate bottom border + 待確認
-#   - "changed"            : amber bottom border + 已變更 + inline strikethrough diff
-#   - "cancelled"          : crimson bottom border + 已取消 + strikethrough venue name
-# Zero JS. No in-card Cancel/Change buttons (chat reply buttons are the only triggers).
-# All styles inline so widget-environment CSS overrides cannot break the layout.
+# One shell for four states: booked (default), requested, changed and cancelled. The state sets the colour of
+# the line under the head and of its dot. The card has no button that changes a booking: that is asked in chat.
 
 _KANA = re.compile(r"[\u3040-\u30fa\u30fc-\u30ff\u31f0-\u31ff]")  # ・ exempt
 _JP_WORDS = re.compile(r"混雜|混雑|時間制|小時制|予約|キャンセル|コース|席のみ|名様|食べ頃|\d+\s*品")
 
-_STATUS_STYLE = {
-    "booked": ("var(--c-accent)", "#d4b16a", "booked", ""),
-    "requested": ("var(--c-muted)", "#cfd6e2", "requested", ""),
-    "changed": ("#c9973e", "#e5b869", "changed", ""),
-    "cancelled": ("#b42318", "#f97066", "cancelled", "text-decoration:line-through;opacity:.72;"),
-}
-_STATUS_FALLBACK = {
-    "booked": "Booking confirmed",
-    "requested": "Pending confirmation",
-    "changed": "Booking changed",
-    "cancelled": "Booking cancelled",
-}
-_LABEL_FALLBACK = {
-    "zh-TW": {"changed": "已變更", "cancelled": "已取消", "cancelled_at": "取消時間",
-              "cancellation_fee": "取消費", "refund_note": "退款說明", "contact": "聯絡方式"},
-    "zh-CN": {"changed": "已变更", "cancelled": "已取消", "cancelled_at": "取消时间",
-              "cancellation_fee": "取消费", "refund_note": "退款说明", "contact": "联系方式"},
-    "ja": {"changed": "予約変更完了", "cancelled": "予約キャンセル完了", "cancelled_at": "キャンセル日時",
-           "cancellation_fee": "キャンセル料", "refund_note": "返金について", "contact": "連絡先"},
-    "ko": {"changed": "예약 변경 완료", "cancelled": "예약 취소 완료", "cancelled_at": "취소 일시",
-           "cancellation_fee": "취소 수수료", "refund_note": "환불 안내", "contact": "연락처"},
-    "en": {"changed": "Booking changed", "cancelled": "Booking cancelled", "cancelled_at": "Cancelled at",
-           "cancellation_fee": "Cancellation fee", "refund_note": "Refund", "contact": "Contact"},
-}
-
-
-def _label(args, key):
-    try:
-        return _t(args, key)
-    except KeyError:
-        lang = getattr(args, "lang", None) or "en"
-        return _LABEL_FALLBACK.get(lang, _LABEL_FALLBACK["en"]).get(key, _STATUS_FALLBACK.get(key, key))
+_STATES = ("booked", "requested", "changed", "cancelled")
 
 
 def _check_translated(args, b):
@@ -113,148 +77,155 @@ def _booked_on(args, b, labels):
     return (labels or {}).get(b.get("provider"))
 
 
-def _diff_html(old_val, new_val):
-    if old_val and new_val and str(old_val) != str(new_val):
-        return (f'<span style="color:var(--c-muted);font-weight:500;'
-                f'text-decoration:line-through;margin-right:6px">{_esc(old_val)}</span>'
-                f'<span style="color:var(--c-muted);margin-right:6px">→</span>'
-                f'<span>{_esc(new_val)}</span>')
-    return _esc(new_val or old_val)
+def _row(args, mark, key, value, kind="", *, wrap="break-word"):
+    """One line of the card, or None without a value. Layout is inline, because the widget can override classes."""
+    if not value:
+        return None
+    return (
+        '<div style="display:flex;align-items:flex-start;gap:12px;padding:6px 0;width:100%;box-sizing:border-box">'
+        f'<span class="rlbl" style="display:flex;align-items:flex-start;gap:6px;flex:0 0 84px;overflow-wrap:anywhere">{icon(mark, 14)}'
+        f'<span>{_esc(_t(args, key))}</span></span>'
+        f'<b class="rval {kind}" style="flex:1 1 auto;min-width:0;text-align:left;line-height:1.45;overflow-wrap:anywhere;word-break:{wrap}">'
+        + value.replace("\n", "<br>") + "</b></div>"
+    )
+
+
+def _beside(value, button):
+    return f'<span style="display:flex;align-items:flex-start;gap:8px"><span style="min-width:0">{value}</span>{button}</span>'
+
+
+def _changed(old, new, between):
+    """The new value, after the old one when it differs."""
+    if old and new and str(old) != str(new):
+        return f'<span class="r-old">{_esc(old)}</span>{between}{_esc(new)}'
+    return _esc(new or old) if new or old else ""
+
+
+def _emphasis(text):
+    marked = re.sub(r"!!(.+?)!!", r"<b>\1</b>", _esc(text))
+    return re.sub(r"\*\*(.+?)\*\*", r'<b class="gold">\1</b>', marked)
+
+
+def _listed(value):
+    return [value] if isinstance(value, str) else list(value or ())
+
+
+def _maps(args, b, maps_url):
+    """Map links: the two that work everywhere, then the ones people use in the country of the place."""
+    query = urllib.parse.quote(" ".join(filter(None, (b.get("name"), b.get("address")))))
+    links = [(facts(MAP_SOURCE).rating, maps_url), ("Apple", f"https://maps.apple.com/?q={query}")]
+    links += [(name, address.format(q=query)) for name, address in country_maps(b.get("market"), b.get("phone"))]
+    return '<div class="map-dock">' + "".join(
+        f'<a href="{_esc(url)}" target="_blank" rel="noopener">{icon("pin", 14)}<span>{_esc(_t(args, "map_app", name=name))}</span></a>'
+        for name, url in links) + "</div>"
+
+
+def _head(args, b, state):
+    name, number = b.get("name") or "", b.get("booking_number")
+    gloss = [b.get("name_gloss"), f'★ {b["rating"]}' if b.get("rating") else None]
+    if state == "cancelled" and b.get("cancelled_at"):
+        gloss.append(f'{_t(args, "cancelled_at")} {b["cancelled_at"]}')
+    gloss = " · ".join(filter(None, gloss))
+    photo = ""
+    if b.get("photo_url"):
+        photo = (f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(b["photo_url"])}\');'
+                 'background-size:cover;background-position:center"></div><div class="rcpt-shade"></div>')
+    share = ""
+    if state != "cancelled":  # the booking number stays with the guest
+        visit = " · ".join(str(b[key]) for key in ("datetime", "party_seat", "address") if b.get(key))
+        share = share_button(args, name, f"{name} · {visit}", b.get("maps_url") or "")
+    numbered = (f'<span class="rcpt-num-wrap"><span class="rcpt-num-lbl">{_esc(_t(args, "booking_number"))}</span>'
+                f'<span class="rcpt-num">{_esc(number)}</span>{copy_button(args, number, _t(args, "booking_number"))}</span>') if number else ""
+    return (
+        f'<div class="rcpt-head {state}">{photo}<div class="rcpt-in">'
+        f'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="min-width:0">'
+        f'<h2 class="rcpt-name">{_esc(name)}</h2>' + (f'<div class="rcpt-gloss">{_esc(gloss)}</div>' if gloss else "")
+        + f'</div>{share}</div><div class="rcpt-divider"></div><div class="rcpt-num-row">'
+        f'<span class="rcpt-status {state}"><span class="pdot"></span>{_esc(_t(args, state))}</span>{numbered}</div></div></div>'
+    )
 
 
 def render_success_card(args, b, labels=None):
     """Render booking receipt HTML for booked / requested / changed / cancelled states.
 
     `b` is the booking dict with localized values. For changed bookings,
-    optional `old_datetime` and `old_party_seat` render inline strikethrough diffs.
+    optional `old_datetime` and `old_party_seat` show before the new value.
     For cancelled bookings, optional `cancelled_at`, `cancellation_fee`, and
-    `refund_note` are rendered cleanly above the original booking details.
+    `refund_note` are shown above the original booking details.
+    Optional `photo_url` is a photo of the place behind the head.
     """
     _check_translated(args, b)
-    status = b.get("status") if b.get("status") in _STATUS_STYLE else "booked"
-    accent_border, status_color, status_key, title_style = _STATUS_STYLE[status]
-    status_label = _label(args, status_key)
+    state = b.get("status") if b.get("status") in _STATES else "booked"
+    cancelled = state == "cancelled"
+    maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" + urllib.parse.quote_plus(b.get("name") or ""))
 
-    row_base = (
-        'display:flex;justify-content:space-between;align-items:flex-start;'
-        'gap:16px;padding:9px 0;border-bottom:1px solid var(--c-line-soft);font-size:14px;'
-        'line-height:1.55;box-sizing:border-box;width:100%'
-    )
+    platform = _booked_on(args, b, labels)
+    if platform:
+        logo = "" if b["provider"] == "official_site" else platform_logo_html(b["provider"], platform, size=18)
+        platform = f'<span style="display:inline-flex;align-items:center;gap:6px">{logo}<span>{_esc(platform)}</span></span>'
+    contact = " · ".join(str(x).strip() for x in (b.get("guest_phone"), b.get("guest_email")) if x and str(x).strip())
+    earned = v_points_earned(b)
+    old = b if state == "changed" else {}
+    fee = b.get("cancellation_fee") if cancelled else None
+    address, phone = b.get("address"), b.get("phone")
+    text = lambda key: _esc(b[key]) if b.get(key) else ""
 
-    def info_row(label, value_html, wrap="break-word"):
-        if not value_html:
-            return None
-        value_html = value_html.replace("\n", "<br>")
-        return (label, value_html, wrap)
-
-    red = lambda x: f'<span style="color:var(--c-bad);font-weight:700">{_esc(x)}</span>'
-    maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" +
-        urllib.parse.quote_plus(b.get("name") or ""))
-
-    provider_name = _booked_on(args, b, labels)
-    provider_html = ""
-    if provider_name:
-        logo = "" if b["provider"] == "official_site" else platform_logo_html(b["provider"], provider_name, size=18)
-        provider_html = (f'<span style="display:inline-flex;align-items:center;gap:6px;'
-                         f'justify-content:flex-end">{logo}<span>{_esc(provider_name)}</span></span>')
-
-    guest_contact = " · ".join(
-        str(x).strip() for x in (b.get("guest_phone"), b.get("guest_email")) if x and str(x).strip()
-    )
-    raw_rows = [
-        info_row(_label(args, "cancelled_at"), _esc(b.get("cancelled_at")), wrap="keep-all")
-        if status == "cancelled" else None,
-        info_row(_label(args, "cancellation_fee"),
-                 red(b["cancellation_fee"]) if b.get("cancellation_fee") else "")
-        if status == "cancelled" else None,
-        info_row(_label(args, "refund_note"), _esc(b.get("refund_note")))
-        if status == "cancelled" else None,
-        info_row(_t(args, "date_time"),
-                 _diff_html(b.get("old_datetime"), b.get("datetime"))
-                 if status == "changed" else _esc(b.get("datetime")),
-                 wrap="keep-all"),
-        info_row(_t(args, "party_seat"),
-                 _diff_html(b.get("old_party_seat"), b.get("party_seat"))
-                 if status == "changed" else _esc(b.get("party_seat"))),
-        info_row(_t(args, "booked_on"), provider_html),
-        info_row(_t(args, "booker"), _esc(b.get("booker_name"))),
-        info_row(_label(args, "contact"), _esc(guest_contact)) if guest_contact else None,
-        info_row(_t(args, "course"), _esc(b.get("course"))),
-        info_row(_t(args, "total"), _esc(b.get("total"))),
-        info_row(_t(args, "deposit"), _esc(b.get("deposit"))),
-        info_row(_t(args, "v_points_earned"),
-                 _esc(_t(args, "v_points_earned_value", points=v_points_earned(b)))
-                 if v_points_earned(b) else ""),
-        info_row(_t(args, "cancellation_policy"),
-                 red(b["cancellation"]) if b.get("cancellation") and status != "cancelled" else _esc(b.get("cancellation")) if b.get("cancellation") else ""),
-        info_row(_t(args, "change_policy"),
-                 red(b["change_policy"]) if b.get("change_policy") and status != "cancelled" else ""),
-        info_row(_t(args, "service_charge"),
-                 red(b["service_charge"]) if b.get("service_charge") else ""),
-        info_row(_t(args, "rules"),
-                 "；".join(red(x) for x in ([b["house_rules"]] if isinstance(b.get("house_rules"), str) else (b.get("house_rules") or [])))),
-        info_row(_t(args, "dining_time"), _esc(b.get("dining_duration"))),
-        info_row(_t(args, "address"),
-                 f'<a href="{_esc(maps_url)}" target="_blank" style="color:var(--c-ink);text-decoration:underline;text-underline-offset:3px">{_esc(b.get("address"))}</a>'
-                 if b.get("address") else ""),
-        info_row(_t(args, "phone"), _tel_html(b.get("phone")) or ""),
+    groups = [
+        [
+            _row(args, "yen", "cancellation_fee", _esc(fee) if fee else "", "warn" if re.search(r"[1-9]", str(fee)) else "good"),
+            _row(args, "info", "refund_note", text("refund_note") if cancelled else ""),
+        ],
+        [
+            _row(args, "calendar", "was_booked" if cancelled else "date_time", _changed(old.get("old_datetime"), b.get("datetime"), "<br>"),
+                 "dim" if cancelled else "b", wrap="keep-all"),
+            _row(args, "users", "party_seat", _changed(old.get("old_party_seat"), b.get("party_seat"), " → "),
+                 "dim" if cancelled else "key"),
+            _row(args, "out", "booked_on", platform),
+            _row(args, "user", "booker", text("booker_name")),
+            _row(args, "phone", "contact", _esc(contact) if contact else ""),
+        ],
+        [
+            _row(args, "utensils", "course", text("course")),
+            _row(args, "yen", "total", text("total"), "key"),
+            _row(args, "card", "deposit", text("deposit")),
+            _row(args, "gift", "v_points_earned", _esc(_t(args, "v_points_earned_value", points=earned)) if earned else "", "good"),
+        ],
+        [
+            _row(args, "shield", "cancellation_policy", text("cancellation"), "" if cancelled else "warn"),
+            _row(args, "calendar", "change_policy", "" if cancelled else text("change_policy"), "warn"),
+            _row(args, "info", "service_charge", text("service_charge")),
+            _row(args, "alert", "rules", "；".join(_esc(x) for x in _listed(b.get("house_rules"))), "warn"),
+            _row(args, "clock", "dining_time", text("dining_duration")),
+        ],
+        [
+            _row(args, "pin", "address", _beside(
+                f'<a href="{_esc(maps_url)}" target="_blank" rel="noopener">{_esc(address)}</a>',
+                copy_button(args, address, _t(args, "address"))) if address else ""),
+            _row(args, "phone", "phone", _beside(_tel_html(phone), copy_button(args, phone, _t(args, "phone"))) if phone else ""),
+        ],
     ]
-    valid_rows = [r for r in raw_rows if r]
-    rows_html = ""
-    for i, (label, value_html, wrap) in enumerate(valid_rows):
-        st = row_base.replace("border-bottom:1px solid var(--c-line-soft);", "") if i == len(valid_rows) - 1 else row_base
-        rows_html += (
-            f'<div style="{st}"><span style="color:var(--c-muted);flex:0 0 84px;'
-            f'overflow-wrap:anywhere;font-size:13px">{_esc(label)}</span>'
-            f'<b style="flex:1 1 auto;min-width:0;text-align:right;'
-            f'overflow-wrap:anywhere;word-break:{wrap}">{value_html}</b></div>'
-        )
-
-    notes_html = ""
+    details = '<div class="rdash"></div>'.join("".join(filter(None, rows)) for rows in groups if any(rows))
+    notes = ""
     if b.get("notes"):
-        items = "<br>".join("・" + re.sub(r"!!(.+?)!!",
-            r'<span style="color:var(--c-bad);font-weight:700">\1</span>',
-            re.sub(r"\*\*(.+?)\*\*",
-            r'<span style="font-weight:800;background:linear-gradient(transparent 58%,var(--c-hl) 58%)">\1</span>',
-            _esc(n))) for n in ([b["notes"]] if isinstance(b["notes"], str) else b["notes"]))
-        notes_html = (f'<div style="background:var(--c-soft);border-left:2px solid {accent_border};'
-                      f'padding:10px 12px;margin:12px -16px -14px;font-size:12px;'
-                      f'color:var(--c-ink);line-height:1.7">'
-                      f'<b style="color:var(--c-muted);letter-spacing:.04em">{_esc(_t(args, "notes"))}</b>'
-                      f'<br>{items}</div>')
+        title = {"changed": "notes_changed", "cancelled": "notes_cancelled"}.get(state, "notes")
+        items = "".join(f"<li>{_emphasis(note)}</li>" for note in _listed(b["notes"]))
+        notes = f'<div class="r-notes"><div class="r-notes-h">{icon("info")}{_esc(_t(args, title))}</div><ul>{items}</ul></div>'
+    return render_template("receipt.html", card_css=CARD_CSS, head=_head(args, b, state), details=details,
+                           maps="" if cancelled else _maps(args, b, maps_url), notes=notes, copy_script=COPY_SCRIPT)
 
-    gloss = " ・ ".join(x for x in [b.get("name_gloss"),
-                     (f'★ {b["rating"]}' if b.get("rating") else None)] if x)
-    badge = ""
-    if b.get("booking_number"):
-        badge = (f'<span style="margin-left:auto;font-size:13.5px;font-weight:800;'
-                 f'letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap;'
-                 f'color:#f6f4ef">{_esc(b["booking_number"])}</span>')
 
-    map_button = ""
-    if status != "cancelled":
-        map_button = (
-            f'<a href="{_esc(maps_url)}" target="_blank" rel="noopener" '
-            f'style="display:flex;align-items:center;justify-content:center;gap:6px;'
-            f'margin-top:12px;padding:11px 14px;border-radius:10px;'
-            f'background:var(--c-btn-bg);color:var(--c-btn-fg);font-size:13.5px;'
-            f'font-weight:750;text-decoration:none;box-sizing:border-box;width:100%">'
-            f'{_esc(_t(args, "maps_open"))}</a>'
-        )
-
-    return render_template("receipt.html",
-        card_css=CARD_CSS,
-        accent_border=accent_border,
-        booking_badge=badge,
-        status_class=status if status != "booked" else "",
-        status_label=_esc(status_label),
-        title_style=title_style,
-        venue_name=_esc(b.get('name')),
-        venue_gloss=f'<div style="font-size:13px;margin-top:5px;color:#cfd6e2">{_esc(gloss)}</div>' if gloss else '',
-        details=rows_html,
-        map_button=map_button,
-        notes=notes_html,
-    )
+def _from_summary(b, path):
+    """Fill what the booking leaves out from the recommendation of the same page: photo, rating, address and phone."""
+    with open(path, encoding="utf-8") as f: summary = json.load(f)
+    rows = (summary.get("restaurants") or []) + (summary.get("more_restaurants") or [])
+    row = next((r for r in rows if b.get("url") and r.get("url") == b["url"]), None)
+    if not row:
+        return
+    place = row.get("place") or {}
+    for key, value in (("photo_url", row.get("hero_photo_url")), ("rating", row.get("rating")), ("market", row.get("market")),
+                       ("address", place.get("address")), ("phone", place.get("telephone") or place.get("phone"))):
+        if value and not b.get(key):
+            b[key] = value
 
 
 def success_card(args, owner=None, labels=None):
@@ -262,6 +233,8 @@ def success_card(args, owner=None, labels=None):
     with open(args.booking_json, encoding="utf-8") as f: b = json.load(f)
     b.setdefault("_booking_json_dir", os.path.dirname(os.path.abspath(args.booking_json)))
     b["provider"] = b.get("provider") or (owner(b.get("url")) if owner else None)
+    if getattr(args, "summary", None):
+        _from_summary(b, args.summary)
     html = render_success_card(args, b, labels)
     with open(args.out, "w", encoding="utf-8") as f: f.write(html)
     return {"success_html": args.out, "booking_number": b.get("booking_number")}

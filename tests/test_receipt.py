@@ -32,12 +32,12 @@ class ReceiptTest(unittest.TestCase):
         legacy = dict(BASE, calendar_added=True, calendar_name="Example Calendar",
                       apple_url="https://example.com/x.ics", calendar_id="demo")
         self.assertEqual(_render(legacy), _render(BASE))
-        for text in ("行事曆", "Example Calendar", "BEGIN:VCALENDAR", "example.com/x.ics", "<script"):
+        for text in ("行事曆", "Example Calendar", "BEGIN:VCALENDAR", "example.com/x.ics", "hatchWidget"):
             self.assertNotIn(text, _render(legacy))
 
     def test_change_policy_row_red(self):
         html = _render(BASE)
-        self.assertIn("變更規定", html)
+        self.assertIn('<span>變更</span>', html)
         self.assertIn("可改日期／時間／人數，費用未顯示", html)
 
     def test_untranslated_kana_rejected(self):

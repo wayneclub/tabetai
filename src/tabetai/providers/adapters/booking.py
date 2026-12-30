@@ -318,4 +318,8 @@ def booking_check(args):
             result["read_failed"] = ["nearby_dates"]
     if not slots and not result.get("nearby_dates"):
         return empty_calendar() or result
+    if getattr(args, "calendar", False):  # one more request, only for a card that draws the week
+        states, _ = optional(lambda: tabelog.calendar_states(rst_id, locale), {})
+        if states:
+            result["day_states"] = states
     return result

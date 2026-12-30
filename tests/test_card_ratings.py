@@ -26,7 +26,7 @@ NOT_YET = "No Tabelog rating yet"
 
 
 def words(html):
-    html = re.sub(r"<style>.*?</style>|<svg.*?</svg>", "", html, flags=re.S)
+    html = re.sub(r"<style>.*?</style>|<svg.*?</svg>|<script>.*?</script>", "", html, flags=re.S)
     return " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
 
@@ -39,7 +39,7 @@ class CardRatingsTest(TestCase):
         for photo in (None, "https://p.example/a.jpg"):
             info = {**({"photos": [photo]} if photo else {}), **({"google": row["google"]} if "google" in row else {}), **page}
             yield words(_render_card(1, {**row, "hero_photo_url": photo}, info, None, ARGS, "", provider_names=NAMES))
-        yield words(compared).replace("★ ", "★")
+        yield words(compared)
 
     def closed_and_open(self, row):
         *recommended, compared = self.cards(row)
@@ -51,16 +51,16 @@ class CardRatingsTest(TestCase):
 
     def test_the_closed_card_shows_tabelog_alone(self):
         for closed, opened in self.closed_and_open({**BOTH, "google": GOOGLE}):
-            self.assertIn("Rating ★3.70 Reviews 200+", closed)
+            self.assertIn("Rating 3.70 Reviews 200+", closed)
             for name in ("Tabelog", "一休.com", "Google"):
                 self.assertNotIn(name, closed)
-            self.assertTrue(opened.startswith(" (3) Show Hide Tabelog 230 ★ 3.70 一休.com 30 ★ 4.50 Google 812 ★ 4.40"), opened)
+            self.assertTrue(opened.startswith(" (3) Show Hide Tabelog 3.70 230 reviews 一休.com 4.50 30 reviews Google 4.40 812 reviews"), opened)
 
     def test_a_place_abroad_shows_googles_rating_and_never_names_tabelog(self):
         abroad = {"provider": "google_maps", "rating": 4.8, "reviews": 868}
         for row in (abroad, {**abroad, "google": {**GOOGLE, "rating": 4.8, "reviews": 868}}):
             for card in self.cards(row):
-                self.assertIn("Google ★4.80", card)
+                self.assertIn("Google 4.80", card)
                 self.assertNotIn("Tabelog", card)
                 self.assertNotIn("Ratings by platform", card)
         for card in self.cards({**abroad, "rating": None, "reviews": None}):
@@ -70,36 +70,36 @@ class CardRatingsTest(TestCase):
     def test_local_catalogs_and_republished_ratings(self):
         for provider, market, label in (("openrice", "HK", "OpenRice"), ("wongnai", "TH", "Wongnai")):
             for card in self.cards(dict(provider=provider, market=market, rating=4.5, reviews=150)):
-                self.assertIn(label + " ★4.50", card)
+                self.assertIn(label + " 4.50", card)
                 self.assertNotIn("Tabelog", card)
         for card in self.cards(dict(provider="inline", market="TW", rating_source="google_maps",
                                     source_rating=4.5, source_reviews=150, google=GOOGLE)):
-            self.assertIn("Google ★4.40", card)
+            self.assertIn("Google 4.40", card)
             self.assertNotIn("Tabelog", card)
             self.assertNotIn("Ratings by platform", card)
 
     def test_a_place_in_korea_shows_navers_rating_and_never_names_tabelog(self):
         korea = {"provider": "naver", "rating": 4.9, "reviews": 1740}
         for card in self.cards(korea):
-            self.assertIn("Naver ★4.90", card)
+            self.assertIn("Naver 4.90", card)
             self.assertNotIn("Tabelog", card)
 
     def test_a_place_from_kakao_shows_kakaos_rating_and_never_names_tabelog(self):
         kakao = {"provider": "kakao", "rating": 4.6, "reviews": 129}
         for card in self.cards(kakao):
-            self.assertIn("Kakao ★4.60", card)
+            self.assertIn("Kakao 4.60", card)
             self.assertNotIn("Tabelog", card)
 
     def test_a_place_from_catchtable_shows_catchtables_rating_and_never_names_tabelog(self):
         catchtable = {"provider": "catchtable", "rating": 4.7, "reviews": 88}
         for card in self.cards(catchtable):
-            self.assertIn("Catchtable ★4.70", card)
+            self.assertIn("Catchtable 4.70", card)
             self.assertNotIn("Tabelog", card)
 
     def test_a_place_from_yelp_shows_yelps_rating_and_never_names_tabelog(self):
         yelp = {"provider": "yelp", "rating": 4.3, "reviews": 1297}
         for card in self.cards(yelp):
-            self.assertIn("Yelp ★4.30", card)
+            self.assertIn("Yelp 4.30", card)
             self.assertNotIn("Tabelog", card)
 
     def test_a_translated_review_abroad_names_no_dish(self):
@@ -115,31 +115,31 @@ class CardRatingsTest(TestCase):
 
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):
-            self.assertIn("★3.70", card)
+            self.assertIn("3.70", card)
             self.assertNotIn("Ratings by platform", card)
 
     def test_another_platform_fills_in_under_its_name(self):
         for row, score, count in ((SELLER, "4.70", "41"), (LINKED, "4.50", "30"), ({**SELLER, "google": GOOGLE}, "4.70", "41")):
             for closed, opened in self.closed_and_open(row):
-                self.assertIn(f"一休.com ★{score} Reviews {count}", closed)
+                self.assertIn(f"一休.com {score} Reviews {count}", closed)
                 self.assertNotIn(MISSING, closed)
-                self.assertTrue(opened.startswith(f" ({opened[2]}) Show Hide {MISSING} 一休.com {count} ★ {score}"), opened)
+                self.assertTrue(opened.startswith(f" ({opened[2]}) Show Hide {MISSING} 一休.com {score} {count} reviews"), opened)
 
     def test_google_leads_only_when_no_platform_has_a_rating(self):
         for closed, opened in self.closed_and_open({**NONE, "google": GOOGLE}):
-            self.assertIn("Google ★4.40 Reviews 800+", closed)
-            self.assertTrue(opened.startswith(f" (1) Show Hide {MISSING} Google 812 ★ 4.40"), opened)
+            self.assertIn("Google 4.40 Reviews 800+", closed)
+            self.assertTrue(opened.startswith(f" (1) Show Hide {MISSING} Google 4.40 812 reviews"), opened)
 
     def test_a_tabelog_rating_found_later_leads(self):
         for closed, opened in self.closed_and_open(FOUND_LATER):
-            self.assertIn("Rating ★3.60 Reviews 100+", closed)
-            self.assertIn("一休.com 41 ★ 4.70", opened)
+            self.assertIn("Rating 3.60 Reviews 100+", closed)
+            self.assertIn("一休.com 4.70 41 reviews", opened)
             self.assertNotIn(MISSING, closed + opened)
 
     def test_no_rating_anywhere_is_said_on_the_closed_card(self):
         for card in self.cards(NONE):
             self.assertIn(MISSING, card)
-            self.assertNotIn("★", card)
+            self.assertNotRegex(card, r"\d\.\d\d")
             self.assertNotIn("Ratings by platform", card)
 
     def test_no_rating_yet_is_said_only_when_the_tabelog_page_was_read(self):

@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 
 from tabetai.domain.cuisines import cuisine_id, japanese_keyword, japanese_word
 from tabetai.domain.ranking import course_meal
+from tabetai.domain.seat_days import iso_days
 from tabetai.domain.values import clean_html as _clean
 from tabetai.domain.values import budget_low, join_address, large_party_feedback
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -168,6 +169,9 @@ _CALENDAR_MARKS = {
     "TEL": ("phone_only", "僅限電話預約"),
     "休": ("closed", "公休日"),
 }
+
+
+_DAY_STATES = {"◎": "open", "○": "open", "△": "few", "×": "full", "休": "closed"}
 
 
 def describe_calendar_mark(mark: str | None) -> tuple[str, str]:
@@ -1315,6 +1319,7 @@ class _BookingCheck:
             "calendar_mark_code": self.mark_code,
             "calendar_mark_meaning": self.mark_meaning,
             "date_available": self.date_available,
+            **({"day_states": states} if (states := iso_days(self.marks, _DAY_STATES)) else {}),
             "slots": self.slots,
             "slot_available": self.slot_available,
             "availability_status": self.availability_status,

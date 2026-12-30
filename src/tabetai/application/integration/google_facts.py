@@ -9,7 +9,7 @@ from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import country_from_latlng, find_place
 from tabetai.domain.google_reviews import aggregate_union
 
-SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours")
+SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
 NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
 KEPT_S = 0.2  # enough to read counts kept on disk
 COUNTS_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
@@ -166,13 +166,14 @@ class GoogleFacts:
             if value := result.get(key) or stars.get(key) or union.get(key):
                 result[key] = value
         mentions = list((union.get("aggregates") or {}).get("dish_mentions") or ())
-        texts = []
+        texts, ratings = [], []
         if isinstance(extra, dict):
             texts.extend(str(x.get("original_text") or x.get("text") or "") for x in extra.get("items") or ())
+            ratings = [x.get("rating") for x in extra.get("items") or ()]
         elif extra:
             texts.extend(str(x.get("excerpt") or "") for x in extra)
         if texts:
-            mentions.extend(extract_dishes(texts) + fruit_signals(texts))
+            mentions.extend(extract_dishes(texts, ratings) + fruit_signals(texts, ratings))
         kept = {}
         for item in mentions:
             name = str(item.get("name") if isinstance(item, dict) else item or "").strip()

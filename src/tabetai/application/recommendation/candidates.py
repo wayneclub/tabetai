@@ -732,6 +732,7 @@ class _Discovery:
             def seats(row):
                 if known := days and days.result().get(str(row["id"])):
                     row["_day_statuses"] = known
+                    row["day_states"] = self.catalog.day_states(known) if hasattr(self.catalog, "day_states") else {}
                 return self.run.availability(row, self.args, self.catalog)
 
             for row in pending:

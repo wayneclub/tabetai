@@ -28,8 +28,8 @@ def card(lang="zh-TW", **fields):
 
 class CardTest(TestCase):
     def test_a_request_is_not_shown_as_booked(self):
-        for lang, booked, asked in (("zh-TW", "訂位成功", "等店家確認"), ("en", "Booking confirmed", "waiting for the restaurant"),
-                                    ("ja", "予約完了", "お店の確認待ち"), ("ko", "예약 완료", "매장 확인 대기"), ("zh-CN", "预订成功", "等店家确认")):
+        for lang, booked, asked in (("zh-TW", "已確認", "等店家確認"), ("en", ">Confirmed<", "waiting for the restaurant"),
+                                    ("ja", "予約確定", "お店の確認待ち"), ("ko", "예약 확정", "매장 확인 대기"), ("zh-CN", "已确认", "等店家确认")):
             page = card(lang, status="requested")
             self.assertNotIn(booked, page)
             self.assertIn(asked, page)
@@ -95,9 +95,9 @@ class CommandTest(TestCase):
             return page.read_text(encoding="utf-8")
 
     def test_the_card_names_the_platform_that_holds_the_booking(self):
-        self.assertRegex(self.run_main({**CARD, "url": HOTPEPPER}), r"訂位平台</span><b[^>]*>.*?<span>Hot Pepper<")
-        self.assertRegex(self.run_main({**CARD, "provider": "opentable"}), r"訂位平台</span><b[^>]*>.*?<span>OpenTable<")
-        self.assertRegex(self.run_main({**CARD, "provider": "official_site"}), r"訂位平台</span><b[^>]*><span[^>]*><span>餐廳官網<")
+        self.assertRegex(self.run_main({**CARD, "url": HOTPEPPER}), r"平台</span></span><b[^>]*>.*?<span>Hot Pepper<")
+        self.assertRegex(self.run_main({**CARD, "provider": "opentable"}), r"平台</span></span><b[^>]*>.*?<span>OpenTable<")
+        self.assertRegex(self.run_main({**CARD, "provider": "official_site"}), r"平台</span></span><b[^>]*><span[^>]*><span>餐廳官網<")
         self.assertNotIn("V 點", self.run_main({**CARD, "url": HOTPEPPER}))
         self.assertNotIn("訂位平台", self.run_main({**CARD, "url": "https://example.com/"}))
 

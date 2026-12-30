@@ -114,6 +114,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     # Finish only the winners' deferred menus before translation collection.
     # The gate above proves they cannot change the score or selected course.
     def _finish_menus(item):
+        item = _with_detail(item)
         r, info, course, *_ = item
         if not info.get("_menus_deferred"):
             return item
@@ -130,12 +131,29 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         result[8] = _raw_penalty(r, info, course, args)[1]
         return tuple(result)
 
+    def _with_detail(item):
+        """A place shown from its list row alone, with what its own page adds. A late or failed page adds nothing."""
+        r, info, *rest = item
+        if not info.get("_detail_deferred"):
+            return item
+        page = details.get(r["url"])
+        try:
+            page = page.result(timeout=max(0, partner_deadline - time.monotonic())) if page else {}
+        except Exception:
+            page = {}
+        added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and not info.get(k)}
+        return (r, {**info, **added, "address": page.get("address") or info.get("address")}, *rest)
+
     links = {}
     later = bool(chosen and getattr(args, "also_courses", False))
     partner_deadline = time.monotonic() + PARTNER_S
     match_options = {"courses": later}
     if _preview(args, chosen):
         match_options["preview"] = True
+    details = {
+        r["url"]: background.submit(catalog.enrich, r, args.locale, include_gallery=False, menu_mode="quick")
+        for r, info, *_ in emitted if info.get("_detail_deferred")
+    }
     if others:  # overlaps the text and photos below
         links = {
             r["url"]: selection.links.get(r["url"])

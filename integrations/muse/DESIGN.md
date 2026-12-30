@@ -33,24 +33,24 @@ This file covers looks only, not when a card is shown or which options follow it
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--c-ink` | `#111318` | `#f2f4f8` | Text |
-| `--c-muted` | `#5d6673` | `#9aa4b2` | Labels, unknown values |
-| `--c-line` | `#dfe3ea` | `#323742` | Borders |
-| `--c-surface` | `#ffffff` | `#14171d` | Card |
-| `--c-soft` | `#f4f6f9` | `#1c212a` | Inner box |
-| `--c-accent` | `#82642e` | `#d4b16a` | Price, chosen course, selected slot, pick outline |
-| `--c-accent-bg` | `#f6f3ec` | `#2a2519` | Pick row, notes box |
-| `--c-warn` | `#9a4a08` | `#fbbf24` | Caution text |
+| `--c-ink` | `#111317` | `#f4f6f9` | Text |
+| `--c-muted` | `#606876` | `#9da6b5` | Labels, unknown values |
+| `--c-line` | `#e8e9eb` | `#31343a` | Borders |
+| `--c-surface` | `#ffffff` | `#181b22` | Card |
+| `--c-soft` | `#f5f6f8` | `#22262f` | Inner box |
+| `--c-accent` | `#82642e` | `#d4b87c` | Price, chosen course, selected slot, pick outline |
+| `--c-accent-bg` | `#f6f3ec` | `#2b2b2b` | Pick row, notes box |
+| `--c-warn` | `#9a4a08` | `#ffb86b` | Caution text |
 | `--c-warn-bg` | `#fdf0e2` | `#3d2a12` | Caution pill |
-| `--c-bad` | `#b42318` | `#f97066` | Known fee, rule or no online booking |
-| `--c-pos` | `#16a34a` | `#4ade80` | Must-order recommended mentions (`推薦`) |
-| `--c-neg` | `#dc2626` | `#f87171` | Must-order mixed/reserved mentions (`保留`) |
-| `--c-hl` | `#efe2bd` | `#614d20` | Marker behind a strength |
+| `--c-bad` | `#b42318` | `#ff9d94` | Known fee, rule or no online booking |
+| `--c-pos` | `#16a34a` | `#4ade80` | Seats, and rated reviews of a dish at 3.5 or more |
+| `--c-neg` | `#dc2626` | `#f87171` | Full, and rated reviews below 3.5 |
+| `--c-hl` | `#f3e4b8` | `#614d20` | Marker behind a strength |
 
 - **Color**: black, white and gray with one champagne-gold accent. Pale gold is also the text marker.
   Green and red carry meaning only. Orange belongs to the picker.
 - **Text**: title 20, plan 16, body 14, small 12, price 24. Nothing under 12px.
-- **Space**: 16, 12, 8. **Radius**: card 16, box and button 12, pill 999.
+- **Space**: 16, 12, 8. **Radius**: card 18, box and button 12, pill 999.
 - **Contrast**: text is at least 4.5:1 on its background in both themes.
 - **Touch**: a new control is at least 36px high, with a visible pressed or selected state.
 - **Theme**: surface, text and border read `--hatch-widget-*` first, with the values above as fallback.
@@ -60,12 +60,12 @@ This file covers looks only, not when a card is shown or which options follow it
 - **Layout**: menu rows, compare rows and the success card use inline styles, because
   the widget can override classes. Width 100%, `border-box`, long names `min-width:0`
   and `overflow-wrap:anywhere`.
-- **Icons**: inline SVG with width and height set inline. Flame and walking 14px, heart 19px.
+- **Icons**: inline SVG with width and height set inline. `icon(name)` in `common.py` draws the shared set.
 - **Images**: CSS `background-image`, never `<img>`. `--embed-images` embeds up to five
   photos, a 640 px main photo and 320 px for the rest, within 900 KiB per card file. A failed photo is left out and counted, so paint
   photos as `<div role="img">`: the media pass knows no other form. Hiding a broken image is not a fix. No proxy.
-- **Script**: only the heart, slot selection, the picker (through
-  `window.hatchWidget.getState/setState`) and the photo dots use JavaScript. The rest is `<details>`.
+- **Script**: the heart, day and slot selection, the picker (through `window.hatchWidget.getState/setState`), the photo pages,
+  and share and copy (`share_button()`, `copy_button()`, `COPY_SCRIPT`). A tick shows only after a real copy. The rest is `<details>`.
 - **Selectable text**: `user-select:text` on the card. Only controls opt out, so
   people can copy names, addresses and booking numbers.
 - **Words**: fixed text comes from `strings.json` in all five languages. Restaurant names and
@@ -80,62 +80,44 @@ This file covers looks only, not when a card is shown or which options follow it
 
 In this order:
 
-1. **Photos**, 178px, up to five to swipe, tap opens the original. Rank top left. Top right the match score, or the
+1. **Photos**, 186px, up to five, turning every 4 seconds until touched. Tap opens the original. Rank top left. Top right the match score, or the
    rating when there is no score. A recommended course with a photo takes the fifth place.
-2. **Name** with the favorite heart on the right.
-3. **Meta**: station, walking icon with minutes (80m a minute, red over 20) and price range. Without a range or a
-   course, the lowest known budget. Then honours, and the shop's own introduction on one line, tap for all of it. It is left out
-   when it is Japanese and the card is not.
-4. **Figures**: rating, reviews (rounded down to hundreds with "+"), heat, and average spend only when a platform gives one.
-   A missing rating is said below. The line under them opens every platform's rating with its logo and exact count.
-   Google's row links to Maps and carries the share of 4 stars or more.
-5. **Must-order**: food left, drinks right, a bar per dish with how many reviews praise it. A row with
-   positive and negative counts splits into `--c-pos` and `--c-neg`. No reader supplies those yet.
-6. **Summary** (摘要 / Summary / 要約 / 요약): one or two sentences, then pills with
-   strengths first and cautions last, then what the newest Google reviews say and mention. Tap to open the original excerpts;
-   Japanese ones stay as written. A strength has the marker, a weakness is red.
-7. **Recommended course and menu**: the course with a gold edge, then its note (over budget, meal, all-you-can-eat, allergy, raw,
-   avoided food, service charge, view, vegetarian). The course is reference only, because booking is seat-only by default. Other items open below and never
-   repeat it. Every row: photo 54px left if there is one, full-width title, description, then pills left and price right.
-   Official and platform menu links side by side with ↗.
-8. **Availability**, black button, only for places with online booking. One row per day with
-   slot pills. The requested day is highlighted and the chosen slot is gold.
-9. **Details**: address (map link), phone (`tel:` with +81), access, booking, service charge,
-   payment, house rules, warnings. Label left.
+2. **Name**, with other name, regional dish and cuisine below, share and heart on the right.
+3. **Meta**: station, walk (80m a minute, red over 20) and price range, or the lowest known budget. Then honours, centered, and the
+   shop's own introduction on two lines, tap for all. It is left out when it is Japanese and the card is not.
+4. **Figures**: rating, reviews (rounded down to hundreds with "+"), heat, average spend. A missing rating is said below. The line
+   under them opens every platform's rating with logo and count. Google's row links to Maps and carries the share of 4 stars or more.
+5. **Reviews** (評價): one or two sentences, strengths with the marker and weaknesses red, then pills by a smile and a frown, then what
+   Google reviews mention. Tap to open the original excerpts.
+6. **Must-order**: food left, drinks right, a bar per dish. `extract_dishes()` counts the reviews that name it; with their ratings the bar splits
+   into `--c-pos` and `--c-neg`. The rating is of the visit, so the legend says high-rated and low-rated, never "recommended".
+7. **Course and menu**: the course with a gold edge and "Recommended" by its name, then its note. It is reference only, because booking is seat-only by
+   default. The full menu opens below without repeating it, closed by the official and platform links. Row: photo 54px if any, title,
+   description, then pills left and price right.
+8. **Availability**, only for places with online booking: a week with a dot per day (`day_states`: open, few, full, closed) and the times of the
+   chosen day. Times come only from days that were read. An open day without times says to ask in chat.
+9. **Details**, icon and label left: booking, service charge, payment, rules, hours (short, readable ones only), warnings, access, address, phone.
 10. **Platforms**: logos alone, centered, each a link.
 
 - **No online booking** appears once, in the booking row, bold red.
-- **Unknown card or cancellation terms** use 「是否需綁卡與取消規定，訂位時確認」 in
-  muted text. It says whether a card is needed is still open, not that one is.
-- **Cash only** appears once, in the payment row, red.
+- **Unknown card or cancellation terms** use 「是否需綁卡與取消規定，訂位時確認」 in muted text. It does not say a card is needed.
+- **Cash only** is red in the payment row.
 - **House rules** are red: no perfume, no pets, age limit, dress code, no outside food, no photos. Pets allowed is neutral.
 - **All-you-can-eat** labels are 吃到飽, 喝到飽 or 吃喝到飽 in the card's language, never 放題 alone.
 
 ## Compare card
 
-- Title and up to five rows. No date line, banner or note at the bottom.
-- The pick has a gold edge and tint and the "Top pick" label, nothing else.
-- Photo fills the row height. Rank is a tab in its corner, radius `0 0 8px 0`.
-- No recommendation score. The order and one "Top pick" label say it, and the box at the bottom gives the reason
-  in facts the cards show. A place ranked above the pick is named with why it was passed over.
-- One stat strip: rating, reviews, walk and average spend. On both cards a range is short, `¥8k–10k`,
-  and a budget text that is not one price or range gives way to the average.
-- Ratings, on this card and the recommendation card: the closed card shows one. Tabelog leads without a name;
-  without it another platform fills the cell under its own name, and Google only when nothing else has a rating.
-  Google never affects the order.
-- Logos beside the name are the platforms that list the place.
-- Only the recommendation card opens into every rating, and says there that Tabelog has none. The list is left out when Tabelog is the only one.
-  That line says "no rating yet" when the Tabelog page was read and gives none, and "not found" in every other case.
-  A place without any rating says so on the closed card.
-- Pill system: one shape for every pill (at least 20px high, full radius, 12px/700, .5px border,
-  13px line icon), identity colour per kind, labels localized to the chat language.
-- Pill order: honours (at most two), best marker (one), value, feature (one), cautions,
-  "No online booking"; at most four pills, the warning always kept.
-- Honours keep their source's identity: Michelin solid red with the star-flower, World's/Asia's 50 Best Bars black-gold with a trophy,
-  competition champion solid gold with a medal, Tabelog Award metallic gold/silver/bronze
-  gradients, 百名店 solid Tabelog orange with a rosette.
-- Other pills are neutral grey. Only the view and vegetarian icons are colored. Best markers carry a crown, value a coin.
-- Value is a word, from `price_value`: 80+ 極高, 60+ 高, 40+ 中, 20+ 低, lower 極低.
+- Title with the area, share, then the verdict beside a gold line: facts the cards show, and why a place ranked above the pick was passed over.
+- Up to five rows. The pick has a gold edge, tint and rank tab, nothing else. The name links to the place.
+- The photo is 78px, flush left and as high as the row. Rank is a tab in its corner.
+- Match score at the right: gold from 90, green from 80, else grey.
+- One line: rating, walk, price. A range is short, `¥8k–10k`, and a budget text that is not one price or range gives way to the average. Over budget is red.
+- Ratings, on this card and the recommendation card: the closed card shows one. Tabelog leads without a name; without it another platform
+  takes its place under its own name, and Google only when nothing else has a rating. Google never affects the order.
+  "No rating yet" needs a Tabelog page that was read and gives none; every other case is "not found".
+- Pills, one shape: 22px, 12px/700, 13px line icon. Rows: honours (at most two) with value, strengths by a smile, cautions by a frown.
+- Honours keep their source's identity: Michelin red, 50 Best Bars black-gold, champion gold, Tabelog Award metal gradients, 百名店 orange.
+- Value is a word from `price_value`: 80+ 極高, 60+ 高 (both black), 40+ 中, 20+ 低, lower 極低. "Only n seats" needs a real count.
 - The reason wraps in full. It does not repeat "No online booking" or mention cash.
 
 ## Favorites table
@@ -144,21 +126,22 @@ It scrolls sideways with the label column fixed on the left. Cells wrap. A row w
 
 ## Booking-success card
 
-1. **Header**: `--c-receipt-head`, venue name, gloss and rating, then a divider, the status (dot and label: booked green, requested slate, changed amber, cancelled red) left and the booking number right, never repeated below.
-2. **Rows**: every row aligns identically, label left (84px) and value right. Long values wrap
-   in the right column. Order: date and time, party and seating, platform, booker, optional guest contact (`guest_phone`, `guest_email`), course, total, deposit, points to earn,
-   cancellation, change policy, service charge, house rules, dining time, address, phone.
-   - Cancellation, change policy, service charge and house rules are red, short phrases only.
-     A new line in the value starts a new line on the card.
-3. **Map**: black full-width button.
-4. **Notes**: muted box, 12px. The cancellation fee is red.
+1. **Header**: a photo (`photo_url`) under a dark layer, or `--c-receipt-head`. Name, gloss, rating, share. Then the status (dot, label and
+   bottom line: booked green, requested slate, changed amber, cancelled red) and the booking number with a copy button.
+   The shared text never has the number, and a cancelled card has no share.
+2. **Rows**: icon and label left (84px), value beside it, dashed lines between groups: visit, money, rules, place. Red is for cancellation, change
+   and house rules, short phrases only. A new line in the value starts a new line on the card.
+   Changed: the old value struck through before the new. Cancelled: the fee first, gold when it is free, and the visit muted.
+3. **Maps**: Google and Apple, and in Korea also the `map_search` platforms. None when cancelled.
+4. **Notes**: muted box, 12px, titled by the state.
 
 Cancel and Change are chat options, never buttons on the card.
 
 ## Platform card
 
-Name, visit, then one block per platform: name left, seat state right (`--c-warn` for a request), and below in 13px
-course, points, login and free-cancellation time. Platforms not open yet come last in 12px. No controls: the choice is a chat option.
+Name, visit and party. A week of dots, the best state over the platforms that show a calendar. Then per platform: name left; points, login, course or request
+right; the times it listed, the asked one gold; cancellation with fees red, read by `cancel_steps()`. Platforms not open yet come last.
+No controls: the choice, another day and the party are chat.
 
 ## Itinerary card
 
@@ -209,8 +192,7 @@ dark. Look for sideways overflow, squeezed columns and cut text.
 
 ## Preview
 
-`examples/muse-cards-preview.html` is the design reference: light and dark, 390px and 358px, invented data. The generators do not make its seat calendar,
-share and copy buttons or row of map buttons yet.
+`examples/muse-cards-preview.html` is the design reference: light and dark, 390px and 358px, invented data. The generators follow it, except where a widget cannot read again: no party stepper, month view or meal filter.
 
 ## Changing a design
 

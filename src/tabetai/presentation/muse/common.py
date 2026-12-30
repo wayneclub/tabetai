@@ -3,7 +3,8 @@
 import html as htmlmod
 import re
 
-from tabetai.localization.i18n import _lang, _normalize_place, _t
+from tabetai.domain.cancel_fees import cancel_steps
+from tabetai.localization.i18n import _weekday, _lang, _normalize_place, _t
 from tabetai.localization.translate import parse_access, render_access, place_label
 from tabetai.domain.ranking import _dist
 from tabetai.domain.signals.offers import walk_in_only
@@ -49,9 +50,98 @@ def _station_walk(args, r):
     return f"{base} {_walk_text(args, d)}" if d else base
 
 
-_WALK_SVG = ('<svg width="14" height="14" style="width:14px;height:14px;flex:0 0 auto;display:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.2-2.1.6-3A7.3 7.3 0 0 0 19 13v-2a5.3 5.3 0 0 1-4.3-2.4l-1-1.6a2 2 0 0 0-1.7-1 2 2 0 0 0-1.2.4L6 9.6V15h2V11l1.8-2.1z"/></svg>')
+_ICONS = {
+    "star": '<path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17l-5.5 3 1-6.2L3 9.4l6.2-.9L12 2.8z"/>',
+    "walk": '<circle cx="13" cy="4.2" r="1.8"/><path d="M12.5 7.5l-2 5.5 4 3 1.2 4.8M10.5 13l-3.5 3-1 4.8M9 9.5l4-1 3 2.8"/>',
+    "chevron": '<path d="M6 9l6 6 6-6"/>',
+    "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    "card": '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19"/>',
+    "yen": '<path d="M7 4l5 7 5-7M12 11v9M8 14h8M8 17.5h8"/>',
+    "shield": '<path d="M12 3l7.5 3v6c0 4.5-3.2 7.8-7.5 9-4.3-1.2-7.5-4.5-7.5-9V6L12 3z"/>',
+    "pin": '<path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+    "phone": '<path d="M21 16.5v3a2 2 0 0 1-2.2 2A19 19 0 0 1 3 5.2 2 2 0 0 1 5 3h3l2 5-2.2 1.4a14 14 0 0 0 6.8 6.8L16 14l5 2.5z"/>',
+    "users": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3 2.7-5 6-5s6 2 6 5M16 11a2.6 2.6 0 1 0 0-5.2M17.5 14.8c2.1.6 3.5 2.3 3.5 4.7"/>',
+    "user": '<circle cx="12" cy="8" r="3.8"/><path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/>',
+    "check": '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.8-5.1"/>',
+    "alert": '<path d="M12 3.5L2.8 19.5h18.4L12 3.5zM12 10v4.5M12 17h.01"/>',
+    "gift": '<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18"/>',
+    "out": '<path d="M14 4h6v6M20 4l-9.5 9.5"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    "glass": '<path d="M8 3h8l-1 8a3 3 0 0 1-6 0L8 3zM12 14v7M9 21h6"/>',
+    "utensils": '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 0 3.5 2.5 3.5 6.5S19.5 14 17 14"/>',
+    "heart": '<path d="M20.4 5.2a5.2 5.2 0 0 0-7.4 0L12 6.2l-1-1a5.2 5.2 0 1 0-7.4 7.4L12 21l8.4-8.4a5.2 5.2 0 0 0 0-7.4z"/>',
+    "train": '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14.5h.01M15 14.5h.01M8 17l-2 4M16 17l2 4"/>',
+    "share": '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
+    "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+}
 
-_DOUBLE_STAR_SVG = (
+
+def icon(name, size=12, *, filled=False):
+    """One line icon of the set all cards share. Its size is also inline, because the widget can override classes."""
+    paint = 'fill="currentColor"' if filled else ('fill="none" stroke="currentColor" stroke-width="1.85" '
+                                                  'stroke-linecap="round" stroke-linejoin="round"')
+    return (f'<svg class="i" width="{size}" height="{size}" style="width:{size}px;height:{size}px;flex:0 0 auto" '
+            f'viewBox="0 0 24 24" {paint} aria-hidden="true">{_ICONS[name]}</svg>')
+
+
+CHEVRON = ('<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+           'stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           f'{_ICONS["chevron"]}</svg>')
+
+
+def share_button(args, title, text, url=""):
+    """Share through the phone, or copy the same text where the widget has no share sheet. Needs `COPY_SCRIPT`."""
+    label = _esc(_t(args, "share"))
+    return (f'<button type="button" class="share-btn" data-title="{_esc(title)}" data-copy="{_esc(text)}" '
+            f'data-url="{_esc(url)}" aria-label="{label}" title="{label}">{icon("share", 16)}</button>')
+
+
+def copy_button(args, text, what):
+    """Copy one value. The value is on the card too, so it can be selected where the widget blocks copying."""
+    label = _esc(_t(args, "copy", what=what.rstrip("：:")))
+    return (f'<button type="button" class="copy-btn" data-copy="{_esc(text)}" aria-label="{label}" title="{label}">'
+            f'<span>{icon("copy")}</span></button>')
+
+
+def day_strip(args, states, chosen, *, pressable=False):
+    """One week of days, each with a dot for its seats, and the legend of the dots shown.
+
+    `states` maps each day in order to a state of `domain.seat_days`, or None where nothing was read."""
+    cells = ""
+    for day, state in states.items():
+        kind = f"{'' if state in ('open', 'few') else ' none'}{' sel' if day == chosen else ''}"
+        words = _esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc")))
+        inner = (f'<span class="dw">{_weekday(args, day)}</span><span class="dn">{int(day[8:10])}</span>'
+                 f'<i class="dot {state or "none"}"></i><span class="sr-only">{words}</span>')
+        cells += (f'<button type="button" class="cal-day{kind}" data-day="{day}" aria-pressed="{str(day == chosen).lower()}">{inner}</button>'
+                  if pressable else f'<div class="cal-day{kind}">{inner}</div>')
+    legend = "".join(f'<span><i class="dot {state or "none"}"></i>{_esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc")))}</span>'
+                     for state in (*_SEAT_WORDS, None) if state in states.values())
+    months = "–".join(dict.fromkeys(f"{day[:4]}/{int(day[5:7])}" for day in (min(states), max(states))))
+    return (f'<div class="sec-title"><span>{months}</span></div>'
+            f'<div class="cal-strip" style="display:grid;grid-template-columns:repeat({len(states)},minmax(0,1fr))">{cells}</div>'
+            f'<div class="cal-legend">{legend}</div>')
+
+
+_SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "closed": "seats_closed"}
+
+
+# The last element of a card. A tick appears only when the text really was copied.
+COPY_SCRIPT = (
+    '<script>(function(){var c=document.currentScript.parentElement;'
+    'function old(t){var a=document.createElement("textarea"),ok=false;a.value=t;a.style.cssText="position:fixed;opacity:0";'
+    'document.body.appendChild(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove();return ok;}'
+    'c.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){'
+    'var t=b.dataset.copy,u=b.dataset.url,all=u?t+"\\n"+u:t;'
+    'function done(){b.classList.add("copied");setTimeout(function(){b.classList.remove("copied");},1600);}'
+    'function copy(){var p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(all):Promise.reject();'
+    'p.then(done,function(){if(old(all)){done();}});}'
+    'if(b.dataset.title&&navigator.share){var s={title:b.dataset.title,text:t};if(u){s.url=u;}'
+    'navigator.share(s).catch(function(e){if(!e||e.name!=="AbortError"){copy();}});}else{copy();}});});})();</script>'
+)
+
+SPARKLES = (
     '<svg width="13" height="13" style="width:13px;height:13px;flex:0 0 auto;opacity:.9" '
     'viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
     '<path d="M9.5 3.5l1.6 4.7 4.9 1.6-4.9 1.6-1.6 4.7-1.6-4.7-4.9-1.6 4.9-1.6zm'
@@ -108,7 +198,7 @@ def _station_walk_html(args, r):
     if not d: return _esc(base)
     mins = max(1, round(d/80))
     far = " far" if mins > 20 else ""  # walks over 20 minutes are shown in red
-    return (f'{_esc(base)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap" title="{_esc(_walk_text(args, d))}">{_WALK_SVG}'
+    return (f'{_esc(base)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap" title="{_esc(_walk_text(args, d))}">{icon("walk")}'
             f'{_esc(_t(args, "walk_short", n=mins))}</span>')
 
 
@@ -172,3 +262,18 @@ def price_label(text):
     if not low:
         return f"～¥{short(high)}" if high else None
     return f"¥{short(low)}–{short(high)}" if high else f"¥{short(low)}～"
+
+
+def _when(args, when, days, clock):
+    if when == "before":
+        text = _t(args, "cancel_eve") if days == 1 else _t(args, "cancel_before", n=days)
+    else:
+        text = _t(args, f"cancel_{when}")
+    return f"{text} {clock}" if clock else text
+
+
+def cancel_terms(args, text):
+    """The cancellation fees a platform states, one piece of html each. Empty when it states none."""
+    steps, whole = cancel_steps(text)
+    terms = [f'{_esc(_when(args, when, days, clock))} <b class="fee">{_esc(fee)}</b>' for when, days, clock, fee in steps]
+    return terms + [_esc(_t(args, "avail_tbc"))] if steps and not whole else terms

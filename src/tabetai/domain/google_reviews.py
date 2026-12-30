@@ -203,7 +203,7 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
     recent_ratings = []
     sub_sums = {key: 0 for key in SUBRATING_KEYS}
     sub_counts = {key: 0 for key in SUBRATING_KEYS}
-    dish_texts = []
+    dish_texts, dish_ratings = [], []
     collected = 0
 
     for item in raw_reviews:
@@ -265,6 +265,7 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
         elif not degraded_truncated:
             usable_text_count += 1
             dish_texts.append(candidate_text)
+            dish_ratings.append(rating)
 
     if stop_reason in FAILURE_STATUSES:
         status = stop_reason
@@ -291,7 +292,7 @@ def parse_review_envelope(raw, *, target=DEFAULT_TARGET):
         for key in SUBRATING_KEYS
         if sub_counts[key] > 0
     }
-    dish_mentions = (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10] if dish_texts else []
+    dish_mentions = (extract_dishes(dish_texts, dish_ratings) + fruit_signals(dish_texts, dish_ratings))[:10] if dish_texts else []
     recent_avg = round(sum(recent_ratings) / len(recent_ratings), 2) if recent_ratings else None
 
     return {
@@ -419,7 +420,7 @@ def aggregate_union(items, *, today=None, histogram=None):
     script_counts = {}
     sub_sums = {key: 0 for key in SUBRATING_KEYS}
     sub_counts = {key: 0 for key in SUBRATING_KEYS}
-    dish_texts = []
+    dish_texts, dish_ratings = [], []
     rows = []
     rating_sample = {}
     collected = 0
@@ -462,6 +463,7 @@ def aggregate_union(items, *, today=None, histogram=None):
         else:
             usable += 1
             dish_texts.append(text)
+            dish_ratings.append(rating)
             if isinstance(rating, int) and 1 <= rating <= 5:
                 rows.append((rating, recent, text))
             script = _script_bucket(text)
@@ -493,7 +495,7 @@ def aggregate_union(items, *, today=None, histogram=None):
         **({"script_counts": script_counts} if script_counts else {}),
         **({"ordinary_option_count": ordinary_option_count} if ordinary_option_count else {}),
         **({"subratings_avg": subratings_avg} if subratings_avg else {}),
-        **({"dish_mentions": (extract_dishes(dish_texts) + fruit_signals(dish_texts))[:10]}
+        **({"dish_mentions": (extract_dishes(dish_texts, dish_ratings) + fruit_signals(dish_texts, dish_ratings))[:10]}
            if dish_texts else {}),
         **({"honor_mentions": honors} if (honors := honor_mentions(dish_texts)) else {}),
     }

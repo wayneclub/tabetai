@@ -599,7 +599,7 @@ def completed(info, pages):
     for page in pages:
         if not page.get("proven"):
             continue
-        for key in ("price_text", "official_menu_url", "telephone", "hours"):
+        for key in ("price_text", "official_menu_url", "telephone", "hours", "address"):
             if page.get(key) and not info.get(key):
                 info[key] = page[key]
         if page.get("photo_urls") and not restaurant_photos(info):

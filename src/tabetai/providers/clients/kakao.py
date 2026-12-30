@@ -103,7 +103,8 @@ def card_photo(url: str) -> str:
     """Kakao's own smaller copy. An original is often over 1 MB, too large for a card."""
     if urlsplit(url).hostname != "t1.kakaocdn.net":
         return url
-    return "https://img1.kakaocdn.net/cthumb/local/R736x0.q50/?fname=" + quote(url, safe="")
+    size = "R400x0.q50" if "/kakaomapPhoto/" in url else "R736x0.q50"  # a guest's photo comes as PNG, 1 MB at 736 px
+    return f"https://img1.kakaocdn.net/cthumb/local/{size}/?fname=" + quote(url, safe="")
 
 
 def photo_url(url: Any) -> str | None:

@@ -1,5 +1,6 @@
 """A price range fits its cell on both cards, whichever way the platform writes it."""
 from argparse import Namespace
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -16,7 +17,8 @@ class CardPriceTest(TestCase):
         row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "budget_range": budget, "avg_price_jpy": avg}
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": [row]}, tmp, ARGS)
-            yield Path(path).read_text(encoding="utf-8")
+            # The compare card has a yen icon in place of the sign.
+            yield re.sub(r"</svg>(?=\d)", "</svg><i>¥</i>", Path(path).read_text(encoding="utf-8")).replace("<i>¥</i>", ">¥")
         yield _render_card(1, row, {}, None, ARGS, "")
 
     def test_every_platform_gets_the_same_short_range(self):

@@ -86,6 +86,7 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
         "name": data.get("name"),
         "cuisine": data.get("type"),
         "price_range_id": data.get("price_range_id"),
+        "price_text": _price_text(data.get("price_range_id")),
         "rating": resy_rater.get("score"),
         "rating_scale": resy_rater.get("scale"),
         "reviews": resy_rater.get("total"),
@@ -113,6 +114,10 @@ _NYC = ("New York", "NY", "new-york-ny", 40.7128, -74.006)
 _LA = ("Los Angeles", "CA", "los-angeles-ca", 34.0522, -118.2437)
 _CENTERS = dict.fromkeys(("new york", "new york city", "new york, ny", "nyc", "紐約", "纽约", "ニューヨーク", "뉴욕"), _NYC)
 _CENTERS.update(dict.fromkeys(("los angeles", "los angeles, ca", "la", "洛杉磯", "洛杉矶", "ロサンゼルス", "로스앤젤레스"), _LA))
+
+
+def _price_text(band) -> str | None:
+    return "$" * band if band in (1, 2, 3, 4) else None
 
 
 class ResyCatalog(ReviewList):
@@ -216,10 +221,9 @@ class ResyCatalog(ReviewList):
             found = {}
         if found and not linked_listing(place, found):
             return None
-        band = found.get("price_range_id")
         return {**found, "provider": "resy", "name": found.get("name") or place["name"], "url": found.get("url") or url,
                 "rating": round(found["rating"], 1) if found.get("rating") else None,
-                "price_text": "$" * band if band in (1, 2, 3, 4) else None,
+                "price_text": found.get("price_text"),
                 "official_menu_url": found.get("menu_url"), "photo_urls": found.get("images") or []}
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:

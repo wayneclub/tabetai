@@ -237,6 +237,32 @@ def _parse_price_range(text: str | None) -> tuple[int | None, int | None]:
     return min(nums), max(nums)
 
 
+_ROW_RE = re.compile(r"<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", re.S)
+_ROWS = {"seats": ("席数", "seats"), "hours": ("営業時間", "hours"), "closed": ("定休日", "closed"), "children": ("お子様連れ", "children"),
+         "payment_methods": ("お支払い方法", "payment"), "non_smoking": ("喫煙の可否", "smoking"), "access": ("最寄り駅", "nearest station"),
+         "cancel_policy": ("キャンセルポリシー", "cancellation policy")}
+
+
+def _parse_table(page: str) -> dict:
+    """The shop's own table: seats, hours, closing days, payment, smoking, station and cancellation fees."""
+    found = {}
+    for label, cell in _ROW_RE.findall(page or ""):
+        name = _plain(label).lower()
+        key = next((k for k, names in _ROWS.items() if name in names), None)
+        if key and (value := _plain(cell)):
+            found.setdefault(key, value)
+    if smoking := found.pop("non_smoking", None):
+        found["non_smoking"] = "禁煙" if smoking in ("不可", "Not allowed", "No") else smoking
+    if policy := found.get("cancel_policy"):
+        steps = re.findall(r"(\d+日前|前日|当日|予約時以降)(?:からのキャンセル)?\s*([\d.]+\s*[%％])", policy)
+        found["cancel_policy"] = " / ".join(f"{when}: {fee}" for when, fee in steps) or policy
+    return found
+
+
+def _plain(markup: str) -> str:
+    return " ".join(htmlmod.unescape(re.sub(r"<[^>]+>", " ", markup)).split())
+
+
 def _parse_detail(page: str, url: str, *, locale: str = "tw") -> dict:
     """Parse an OMAKASE restaurant detail page from its schema.org JSON-LD."""
     slug = restaurant_id(url)
@@ -253,6 +279,7 @@ def _parse_detail(page: str, url: str, *, locale: str = "tw") -> dict:
     budget_min, budget_max = _parse_price_range(price_text)
     canonical = booking_link(slug, locale) if slug else url
     return {
+        **_parse_table(page),
         "provider": "omakase",
         "id": slug,
         "provider_id": f"omakase:{slug}" if slug else None,
@@ -464,6 +491,7 @@ def booking_check(args) -> dict:
         "form_url": target,
         "courses": detail.get("courses") or [],
         "price_range": detail.get("price_range"),
+        **({"form": {"cancel_policy": detail["cancel_policy"]}} if detail.get("cancel_policy") else {}),
         "checked_at": _utc_now_iso(),
     }
     if isinstance(api_data, dict):

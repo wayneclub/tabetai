@@ -89,6 +89,12 @@ def _snippet(row: dict[str, Any]) -> list[dict[str, Any]]:
     return []
 
 
+def _hours_text(value: Any) -> str | None:
+    """One line of text, as every other platform gives its hours."""
+    days = [str(day).strip() for day in value if day] if isinstance(value, list) else [value] if isinstance(value, str) else []
+    return " / ".join(filter(None, days)) or None
+
+
 def _normalize_row(row: dict[str, Any]) -> dict[str, Any]:
     ident = row.get("id")
     name = row.get("name") or row.get("store_name")
@@ -258,6 +264,7 @@ class IFoodieCatalog(ReviewList):
         max_review_pages: int = 1,
         per_page: int = 10,
         include_menu: bool = True,
+        menu_images: bool = True,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -277,30 +284,31 @@ class IFoodieCatalog(ReviewList):
         row = _normalize_row(info)
         row.update({
             "description": info.get("ai_intro") or info.get("ai_long"),
-            "hours": info.get("opening_hours_list") or info.get("opening_hours"),
+            "hours": _hours_text(info.get("opening_hours_list") or info.get("opening_hours")),
             "reviews_recent": reviews,
             "review_counts_by_rating": info.get("rating_distribution"),
             "photo_url": _cover(info),
         })
         if include_menu:
-            row.update(self._menu_fields(ident, info))
+            row.update(self._menu_fields(ident, info, images=menu_images))
         else:
             row["dishes"] = info.get("dishes") or info.get("dish_names")
         return row
 
-    def _menu_fields(self, ident: str, info: dict[str, Any]) -> dict[str, Any]:
+    def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True) -> dict[str, Any]:
         dishes: list[dict[str, Any]] = []
         photos: list[str] = []
         failed = False
         with ThreadPoolExecutor(max_workers=1) as executor:
-            images = executor.submit(client.menu_photos, ident, opener=self._opener)
+            # The list of menu photos takes about 6 s, and a card being drawn cannot wait for it.
+            listed = executor.submit(client.menu_photos, ident, opener=self._opener) if images else None
             try:
                 dishes = [item for row in client.dishes(ident, opener=self._opener)
                           if (item := _normalize_dish(row))]
             except (OSError, RuntimeError, ValueError):
                 failed = True
             try:
-                photos = _menu_photo_urls(images.result())
+                photos = _menu_photo_urls(listed.result()) if listed else []
             except (OSError, RuntimeError, ValueError):
                 failed = True
         hints_only = not dishes
@@ -337,7 +345,8 @@ class IFoodieCatalog(ReviewList):
         menu_mode: str = "always",
     ) -> dict[str, Any]:
         target = target_of(venue, "url", "id")
-        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never"), locale, include_gallery)
+        return with_gallery(self, self.detail(str(target), locale, include_menu=menu_mode != "never",
+                                               menu_images=menu_mode != "quick"), locale, include_gallery)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         target = target_of(venue, "url", "id")

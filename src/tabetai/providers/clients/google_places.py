@@ -515,6 +515,31 @@ def _dated_hours(record):
     return result
 
 
+def _week_hours(record):
+    """The ordinary hours by day. `hours` has all seven days. A week with a changed day does not tell that day's usual
+    hours, so it gives `some_hours`, which can be shown but cannot prove that a place is closed."""
+    lines = []
+    for entry in _at(record, 203, 0) or []:
+        try:
+            if _at(entry, 6, 2) == 1 or entry[4] == 1:
+                continue
+            spans = []
+            for part in entry[3] or [] if entry[5] == 1 else []:
+                start, end = (_minute(x) for x in part[1])
+                end = 1440 if end == start == 0 else end
+                spans.append("-".join(f"{x // 60:02d}:{x % 60:02d}" for x in (start, end)))
+            if entry[5] == 1 and not spans or entry[5] not in (1, 2):
+                continue
+            lines.append((entry[1], f"{_DAY_NAMES[entry[1] - 1]} {', '.join(spans) or 'closed'}"))
+        except (IndexError, TypeError, ValueError, KeyError):
+            continue
+    text = " / ".join(text for _, text in sorted(lines))
+    return {"hours" if sorted(day for day, _ in lines) == list(range(1, 8)) else "some_hours": text} if lines else {}
+
+
+_DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
 def _minute(parts):
     if not isinstance(parts, list) or len(parts) not in (1, 2) or any(type(x) is not int for x in parts):
         raise ValueError
@@ -540,6 +565,7 @@ def _place(record):
     amenities = _place_amenities(record)
     return {
         **({"dated_hours": hours} if (hours := _dated_hours(record)) else {}),
+        **_week_hours(record),
         "name": name, "address": _at(record, 39) or _at(record, 18), "telephone": _at(record, 178, 0, 0),
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,

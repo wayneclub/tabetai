@@ -59,6 +59,24 @@ def smoking_status(info=None, r=None):
     return None
 
 
+def phone_number(text):
+    """The number, or None for a note such as +81-不明の為情報お待ちしております."""
+    return text if len(re.findall(r"\d", str(text or ""))) >= 6 else None
+
+
+def stated_price(row, info):
+    """What the platform itself says a meal costs, once: "10 / 10" and "10 - 10" are one price."""
+    text = next((x for x in (info.get("price_text"), row.get("price_text"), info.get("price_range"), row.get("price_range"),
+                             (info.get("google") or {}).get("price_range"))
+                 if isinstance(x, str) and x.strip()), "")
+    text = re.sub(r"([\d,]+(?:\s*[-–]\s*[\d,]+)?)\s*(?:baht|บาท)", r"THB \1", text)
+    text = re.sub(r"([\d,]+(?:\s*[-–]\s*[\d,]+)?)\s*KRW", r"₩\1", text)
+    text = re.sub(r"มากกว่า\s*", "> ", re.sub(r"ต่ำกว่า\s*", "< ", text))
+    text = " / ".join(dict.fromkeys(x.strip() for x in text.split(" / ")))
+    same = re.fullmatch(r"(\D*)([\d,]+)\s*[-–]\s*\D*([\d,]+)", text)
+    return (same[1] + same[2] if same and same[2] == same[3] else text) or None
+
+
 def is_basement(address):
     """Basement floor from an address: B1F, Ｂ２Ｆ, 地下1階."""
     return bool(re.search(r"[BＢ]\s*\d+\s*[FＦ階]|地下\s*\d+\s*[階FＦ]", address or ""))

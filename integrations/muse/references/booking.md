@@ -176,7 +176,8 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Success card
 
-- `success-card --booking-json <booking.json> --out booking-success-card.html --lang <lang>`.
+- `success-card --booking-json <booking.json> --summary <summary.json> --lang <lang>`.
+  By `url`, it adds photo, rating, address and phone.
 - Fill in values only. Take `booker_name` from the confirmation page. Leave out
   a value you could not read, so no row is invented.
 - Translate every value: course by meaning (たべごろコース is "at its best"), policy,

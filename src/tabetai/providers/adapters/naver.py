@@ -129,6 +129,41 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_DAYS = {name: day for day, names in {
+    "Mon": ("周一", "월", "mon"), "Tue": ("周二", "화", "tue"), "Wed": ("周三", "수", "wed"), "Thu": ("周四", "목", "thu"),
+    "Fri": ("周五", "금", "fri"), "Sat": ("周六", "토", "sat"), "Sun": ("周日", "일", "sun")}.items() for name in names}
+
+
+_WEEKLY = re.compile(r"每周|每週|매주|every week|weekly|毎週", re.I)  # a closing day of every week, not a holiday
+
+
+def _week_hours(business: dict[str, Any]) -> str | None:
+    """The usual hours of each day with the breaks taken out, or None when a day of the week is not certain."""
+    lists = [item.get("businessHours") for item in business.get("newBusinessHours") or [] if isinstance(item, dict)]
+    rows = next((x for x in lists if isinstance(x, list) and x), [])
+    week, noted = {}, {}
+    for row in rows:
+        label = str(row.get("day") or "").lower()
+        day = _DAYS.get(label[:3]) or _DAYS.get(label[:2]) or _DAYS.get(label[:1])
+        span = row.get("businessHours") or {}
+        start, end = span.get("start"), span.get("end")
+        if not day:
+            return None
+        parts = []
+        if start and end:
+            for pause in sorted(row.get("breakHours") or [], key=lambda x: x.get("start") or ""):
+                if pause.get("start") and pause.get("end"):
+                    parts.append(f"{start}-{pause['start']}")
+                    start = pause["end"]
+            parts.append(f"{start}-{end}")
+        (noted if row.get("description") and not _WEEKLY.search(str(row["description"])) else week)[day] = ", ".join(parts) or "closed"
+    # A named day, such as a holiday, counts only when its hours are those of an ordinary day.
+    if len(rows) != 7 or any(text not in week.values() for text in noted.values()):
+        return None
+    week.update(noted)
+    return " / ".join(f"{day} {week[day]}" for day in dict.fromkeys(_DAYS.values())) if len(week) == 7 else None
+
+
 def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
     base = business.get("base") if isinstance(business.get("base"), dict) else {}
     stats = ((business.get("visitorReviewStats") or {}).get("review") or {})
@@ -138,7 +173,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
         "visitorReviewCount": stats.get("totalCount"),
         "imageUrl": ((((business.get("images") or {}).get("images") or [{}])[0] or {}).get("origin")),
     })
-    hours = []
+    week, hours = _week_hours(business), []
     for item in business.get("newBusinessHours") or []:
         if not isinstance(item, dict):
             continue
@@ -161,7 +196,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
             photos.append(url)
     row.update({
         "description": business.get("description"),
-        "hours": " / ".join(hours) if hours else None,
+        "hours": week or (" / ".join(hours) if hours else None),
         "dishes": menus,
         "menu": menus,
         "photos": photos,

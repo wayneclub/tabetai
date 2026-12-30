@@ -212,6 +212,12 @@ def _t(args, key, **kw):
 WEEKDAYS = _STRINGS["WEEKDAYS"]
 
 
+def weekday_name(args, day):
+    """A weekday, 0 for Monday, as it stands alone in a line of text."""
+    name = WEEKDAYS[_lang(args)][day]
+    return {"zh-TW": "週", "zh-CN": "周"}.get(_lang(args), "") + name
+
+
 def _weekday(args, iso_date):
     import datetime
     return WEEKDAYS[_lang(args)][datetime.date.fromisoformat(iso_date).weekday()]
