@@ -20,7 +20,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Changed
 
-- Cards show only photos that the restaurant itself keeps on a platform. Photos from reviews, diners and blogs are gone, so some cards have fewer.
+- Cards show only photos that the restaurant itself keeps on a platform. Photos from reviews, diners and blogs are gone, so some cards have fewer. A platform's cover photo is used only when there is no official one.
 - Cards in the US and Taiwan follow the choice two to four seconds sooner: other platforms are asked while the host is choosing.
 - US candidates arrive one to two seconds sooner: OpenTable photos load while the host is choosing.
 - A Korean restaurant without a stated price shows the usual prices of its menu, marked as menu prices.

@@ -22,7 +22,7 @@ class ReviewList:
         if on_photos:
             on_photos(images)
         # `_detail_deferred`: the pages of the few places shown are read later.
-        return dict(venue, _detail_deferred=True, hero_photo_urls=images, rating=venue.get("source_rating", venue.get("rating")),
+        return dict(venue, _detail_deferred=True, rating=venue.get("source_rating", venue.get("rating")),
                     reviews=venue.get("source_reviews", venue.get("reviews")))
 
     enrich_for_ranking = enrich_shortlist

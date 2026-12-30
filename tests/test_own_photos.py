@@ -1,8 +1,10 @@
 """A card shows only photos from the pages that the restaurant keeps itself, never one from a review."""
 from unittest import TestCase
 
+from tabetai.application.integration.combined import completed
 from tabetai.domain.values import by_guest, restaurant_photos
 from tabetai.providers.adapters import catchtable, kakao, openrice, tabelog
+from tabetai.providers.adapters.review_list import ReviewList
 
 IMAGES = "https://tblg.k-img.com"
 PAGE = f"""
@@ -34,8 +36,15 @@ class OwnPhotosTest(TestCase):
         guest, own = "https://pup-review-phinf.pstatic.net/{}.jpg", "https://ldb-phinf.pstatic.net/{}.jpg"
         info = {"hero_photo_url": guest.format(1), "hero_photo_urls": [guest.format(2), own.format(2)],
                 "additional_photo_urls": [guest.format(3), own.format(3)], "food_photo_urls": [own.format(4)]}
-        self.assertEqual(restaurant_photos(info, own.format(1)), [own.format(n) for n in (1, 2, 3)])
+        self.assertEqual(restaurant_photos(info, own.format(1)), [own.format(n) for n in (2, 3)])
         self.assertEqual(restaurant_photos({}, guest.format(1)), [])
+
+    def test_the_cover_of_a_list_is_used_only_without_an_official_photo(self):
+        page = {"proven": True, "photo_urls": ["https://resizer.otstatic.com/v4/photos/1-1"]}
+        for row in ({"photo_url": "https://s3-media0.fl.yelpcdn.com/bphoto/a/258s.jpg"},
+                    ReviewList().enrich_shortlist({"photo_url": "https://dynamic-media-cdn.tripadvisor.com/a.jpg"})):
+            self.assertEqual(restaurant_photos(completed(row, []), row["photo_url"]), [row["photo_url"]])
+            self.assertEqual(restaurant_photos(completed(row, [page]), row["photo_url"]), page["photo_urls"])
 
     def test_platforms_that_mix_them_leave_the_guests_out(self):
         own = "https://ugc-images.catchtable.co.kr/shop/manager/images/a.jpg"

@@ -165,10 +165,12 @@ def by_guest(url):
 def restaurant_photos(info, fallback=None):
     """Ordered, unique photos of one restaurant from the pages it keeps itself, never from a review.
 
-    Every photo of a card passes here. A platform that names the uploader is filtered in its adapter."""
-    hero = next((url for url in (info.get("hero_photo_url"), fallback) if url and not by_guest(url)), None)
-    return _dedup_photos(url for url in (hero, *(info.get("hero_photo_urls") or ()), *(info.get("additional_photo_urls") or ()))
-                         if not by_guest(url))
+    Every photo of a card passes here. A platform that names the uploader is filtered in its adapter.
+    `fallback` is the cover in a list, which may be a guest's: it is used only when nothing else is known."""
+    own = _dedup_photos(url for url in (info.get("hero_photo_url"), *(info.get("hero_photo_urls") or ()),
+                                        *(info.get("additional_photo_urls") or ())) if not by_guest(url))
+    cover = fallback or info.get("photo_url")
+    return own or ([cover] if cover and not by_guest(cover) else [])
 
 
 def small_photo(url):

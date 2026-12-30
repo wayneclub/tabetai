@@ -380,13 +380,13 @@ class YelpCatalog:
         """The restaurant page, its rating here, a photo and what its guests wrote."""
         target = target_of(venue, "encBizId", "url", "alias")
         info = self.detail(target, locale)
-        photos = [url for url in (info.get("photo_url"), venue.get("photo_url")) if url]
-        return {**venue, **info, "hero_photo_urls": photos}
+        # Yelp does not say who took its cover, so `photo_url` stays a last resort.
+        return {**venue, **info, "photo_url": info.get("photo_url") or venue.get("photo_url")}
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         info = self.enrich_for_ranking(venue, locale)
         if on_photos:
-            on_photos(info["hero_photo_urls"])
+            on_photos([info["photo_url"]] if info["photo_url"] else [])
         return info
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
