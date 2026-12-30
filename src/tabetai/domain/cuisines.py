@@ -4,6 +4,7 @@ The first word is Japanese, because text-search providers need it. The rest are
 words travellers say and labels providers print. A word must name one cuisine
 only: leave out anything a cook could read two ways.
 """
+import re
 import unicodedata
 
 CUISINES = {
@@ -193,3 +194,26 @@ def dish_names(cuisine):
 def sweet_shop(label):
     """Whether a platform's label names a shop for bread, cake or a sweet drink. Nobody means that by "dinner"."""
     return cuisine_id(label) in _SWEET_SHOPS or (label or "").strip().casefold() in _SWEET_LABELS
+
+
+# What people say when they ask, never a platform's label: a label "Meat" is no yakiniku shop, but a wish for 고기 is.
+_ASKED = {word: cuisine for cuisine, words in {
+    "yakiniku": "烤肉 bbq barbecue 고기 고깃집 고기집 wagyu 和牛 와규", "korean": "한식 韓式 韩式 韓食", "chinese": "중식 中式 中菜",
+    "washoku": "日式 日料 日本料裡 高級日料 일식 和風", "yoshoku": "양식 western", "italian": "義式 意式 이탈리안", "thai": "泰式 태국음식",
+    "tonkatsu": "돈까스 돈가스 炸豬排飯 豬排飯", "sashimi": "회 생선회", "seafood": "fish 魚 鱼 魚料理 생선", "izakaya": "술집 선술집", "mizutaki": "水炊",
+    "karaage": "炸雞 炸鸡 치킨 닭튀김", "cafe": "brunch 早午餐 브런치 ブランチ breakfast 早餐 朝食 朝ごはん 아침식사 モーニング", "dessert": "donuts donut 甜甜圈 ドーナツ",
+    "gyutan": "규탄 우설", "french": "法式", "spanish": "西班牙式", "vietnamese": "越式 베트남음식", "indian": "印式",
+}.items() for word in words.split()}
+_SHOP = re.compile(r"(?:餐廳|餐厅|專賣店|专卖店|専門店|料理店|屋さん|店|屋|집| restaurants?| shops?| places?)$", re.I)
+
+
+def asked_cuisine(text):
+    """The cuisine that a guest's own word asks for, or the word unchanged."""
+    if not text:
+        return text
+    word = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    for spelling in (word, _SHOP.sub("", word)):
+        found = _ASKED.get(spelling) or cuisine_id(spelling)
+        if found in CUISINES:
+            return found
+    return cuisine_id(text)

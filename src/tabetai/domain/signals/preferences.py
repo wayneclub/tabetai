@@ -128,10 +128,23 @@ _PREF_ALIASES = {"景觀": "view", "夜景": "view", "view": "view",
  "吧台": "counter", "counter": "counter",
  "約會": "date", "date": "date",
  "慶祝": "celebration", "celebration": "celebration",
+ **{word: key for key, words in {
+     "view": "야경 전망 뷰 眺望 夜景餐廳 景觀餐廳", "quiet": "安静 静か 조용한 조용 隠れ家", "private_room": "個室 包間 包间 包房 룸 개인실 privateroom",
+     "non_smoking": "禁煙 금연 無菸 smoke-free", "counter": "カウンター 吧檯 板前 카운터 바자리", "date": "約会 约会 デート 데이트 romantic 浪漫",
+     "celebration": "庆祝 生日 誕生日 記念日 紀念日 纪念日 お祝い 생일 기념일 birthday anniversary",
+     "child_friendly": "亲子 儿童 小孩 帶小孩 带小孩 子連れ 子供 子ども キッズ 아이 어린이 kids kid family kid-friendly",
+     "ayce": "吃到饱 食べ放題 무한리필", "ayce_drink": "喝到饱 畅饮 무제한주류", "vegetarian": "ベジタリアン ヴィーガン ビーガン 비건 plant-based", "halal": "할랄",
+ }.items() for word in words.split()},
  "親子": "child_friendly", "兒童": "child_friendly", "child": "child_friendly", "child_friendly": "child_friendly"}
 
 
 PREF_BONUS_CAP = 8
+
+
+def preference(word):
+    """The condition that a word names, or None."""
+    return _PREF_ALIASES.get(word.lower()) or _PREF_ALIASES.get(word)
+
 
 
 _PREF_SCALE = (1.0, 0.75, 0.5, 0.35)

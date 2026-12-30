@@ -5,7 +5,8 @@ import os
 import urllib.parse
 import xml.sax.saxutils as sx
 
-from tabetai.localization.i18n import _food_label, _t, _weekday
+from tabetai.localization.i18n import _food_label, _lang, _t, _translate_text, _weekday
+from tabetai.localization.kinds import kinds_text
 from tabetai.localization.translate import place_label
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
 from tabetai.presentation.muse.common import _esc
@@ -290,6 +291,15 @@ def export_itinerary(args, found):
     return {"file": path, "format": args.format, "meals": meals, **({"missing_geo": missing} if missing is not None else {})}
 
 
+def _place_and_kind(args, stop):
+    """The station and the kinds of food in the reader's language, for people who read Chinese as the listing has them."""
+    if _lang(args) == "zh-TW":
+        return stop["area_genre"]
+    _, found, kind = stop["area_genre"].rpartition("/")
+    kind = kinds_text(_translate_text(kind.strip(), _lang(args)), _lang(args)) if found else ""
+    return " · ".join(part for part in (place_label(stop, _lang(args)), kind) if part)
+
+
 def share_itinerary(args, found):
     """Paste-ready trip text. Only the allowlisted fields, and only sights among the stops that are not meals."""
     lines, maps = [], []
@@ -303,7 +313,7 @@ def share_itinerary(args, found):
             if stop["kind"] == "meal":
                 lines.append(f"{stop['time']} {_t(args, _SLOTS[stop['slot']])} {stop['name']}")
                 if stop.get("area_genre"):
-                    lines.append(stop["area_genre"])
+                    lines.append(_place_and_kind(args, stop))
                 if stop.get("address"):
                     lines.append(stop["address"])
                 if stop.get("url"):

@@ -3,9 +3,10 @@ from functools import lru_cache
 import re
 import unicodedata
 
-from tabetai.domain.cuisines import BROAD, CUISINES, cuisine_id
+from tabetai.domain.cuisines import BROAD, CUISINES, asked_cuisine, cuisine_id
 from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
+from tabetai.domain.signals.preferences import preference
 from tabetai.storage.food_catalog import cuisine_endings, food_catalog, names_of
 from tabetai.storage.food_index import fold, japanese_form
 
@@ -70,7 +71,7 @@ def settle(genre, dish=None, *, market="JP"):
         if dish and not known_genre(kind):
             return None, (dish,)
         return kind, ()
-    genre = cuisine_id(genre)
+    genre = asked_cuisine(genre)
     if genre and not dish and genre not in CUISINES and not _SITE_CODE.fullmatch(genre):
         genre, dish = None, genre
     if not dish:
@@ -81,10 +82,28 @@ def settle(genre, dish=None, *, market="JP"):
     return genre or cuisine, tuple(names)
 
 
+_AYCE = frozenset("吃到飽 吃到饱 放題 食べ放題 무한리필 뷔페 all-you-can-eat ayce".split()) | {"all you can eat"}
+
+
+def condition(word):
+    """The option for a word that names no cuisine but a wish about the place, or None."""
+    word = fold(word).strip()
+    word = word if word in _AYCE else re.sub(r"(?:餐廳|餐厅|레스토랑)$", "", word)
+    if word in _AYCE:
+        return "--ayce only"
+    key = {"素食": "vegetarian", "吃素": "vegetarian", "vegan": "vegetarian", "ビーガン": "vegetarian", "清真": "halal"}.get(word) or preference(word)
+    return f"--prefer {key}" if key else None
+
+
 def require_cuisine(genre, dish):
     """A recommendation reads the list of one cuisine, so a dish alone is not enough."""
     if dish and not genre:
         error = ValueError(f"No cuisine is known for {dish[-1]!r}")
+        if option := condition(dish[-1]):
+            error.payload = {"error": f"{dish[-1]!r} is a condition, not a cuisine", "next_step":
+                             f"Run the same command again at once with {option} in its place. Add --genre only when the user "
+                             "named a cuisine too. Do not ask the user."}
+            raise error
         error.payload = {"error": str(error), "next_step":
                          "Run the same command again at once with --genre set to the closest cuisine and "
                          f"--dish {dish[-1]!r}. Do not ask the user."}

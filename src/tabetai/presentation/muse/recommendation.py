@@ -9,6 +9,7 @@ from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
+from tabetai.localization.kinds import kinds_text
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.domain.seat_days import week_from
 from tabetai.localization.i18n import (
@@ -583,9 +584,8 @@ def _sub_line(r, info, args):
     if r.get("regional_dish"):
         bits.append(_esc(food_alternative_label(args, r)))
     _, found, kind = str(r.get("area_genre") or "").rpartition("/")
-    kind = _translate_text(kind.strip(), _lang(args)) if found else ""
-    unread = {"ja": None, "en": _CJK, "ko": _CJK}.get(_lang(args), _KANA)
-    if kind and not (unread and unread.search(kind)):
+    kind = kinds_text(_translate_text(kind.strip(), _lang(args)), _lang(args)) if found else ""
+    if kind and not (_lang(args).startswith("zh") and _KANA.search(kind)):
         bits.append(_esc(kind))
     return f'<div class="sub-line">{" · ".join(bits)}</div>' if bits else ""
 

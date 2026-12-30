@@ -5,6 +5,8 @@ import os
 from operator import itemgetter
 
 from tabetai.domain.favorites import kml, nearby, rating, share_payload, taste_profile
+from tabetai.localization.i18n import _lang, _translate_text
+from tabetai.localization.kinds import kind_name
 from tabetai.storage.workspace import data_file, load_json, save_json
 
 from .maps_links import choices_of, known_id, look_up, maps_links, remember
@@ -75,7 +77,7 @@ def favorite(args, *, render_favorites, find_google=None):
                     "index": i + 1,
                     "name": x.get("name"),
                     "area": x.get("area") or (x.get("query") or {}).get("area"),
-                    "cuisine": x.get("cuisine") or x.get("genre_primary"),
+                    "cuisine": kind_name(_translate_text(x.get("cuisine") or x.get("genre_primary") or "", _lang(args)), _lang(args)) or None,
                     **rating(x),
                     "price_jpy": x.get("avg_price_jpy") or x.get("price_jpy"),
                     **({"price": x["price_text"]} if x.get("price_text") else {}),

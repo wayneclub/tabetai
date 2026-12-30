@@ -411,10 +411,14 @@ def _compare_row(r, args, provider_names, best, cp, pick):
 
 def _compare_verdict(args, pick, text):
     """The verdict under the title. The pick and the dish to try stand out."""
-    shown = _esc(text)
-    for name, mark in ((pick.get("name"), "<b>{}</b>"), (getattr(args, "try_item", None), '<span class="hl">{}</span>')):
-        if name:
-            shown = shown.replace(_esc(name), mark.format(_esc(name)), 1)
+    marks = {name: mark for name, mark in ((getattr(args, "try_item", None), '<span class="hl">{}</span>'), (pick.get("name"), "<b>{}</b>")) if name}
+    # Cut before escaping: a short name could match inside an escaped character.
+    parts, seen = re.split("(" + "|".join(map(re.escape, sorted(marks, key=len, reverse=True))) + ")", text) if marks else [text], set()
+    shown = ""
+    for part in parts:
+        mark = marks.get(part) if part not in seen else None
+        seen.add(part)
+        shown += mark.format(_esc(part)) if mark else _esc(part)
     lead = "" if pick.get("name") and pick["name"] in text else f'<b>#{pick["rank"]} {_esc(pick.get("name"))}</b> · '
     return f'<div class="cmp-verdict">{lead}{shown}</div>'
 

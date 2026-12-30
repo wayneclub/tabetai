@@ -14,6 +14,7 @@ from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
+from tabetai.domain.labels import guest_name
 from tabetai.domain.dishes import extract_dishes, fruit_signals, recommended_dishes
 from tabetai.domain.facilities import facility_signals
 from tabetai.domain.course_rules import shown_courses
@@ -130,8 +131,8 @@ def _shown(args, match, summaries, rank, item, prefetched):
     food_match, reason = _food_match(match, row, info), _reason(args, row, price)
     online = _online_booking(info, row)
     review = summaries.get(str(rank)) or summaries.get(row["name"])
-    if getattr(args, "lang", None) == "ja" and (original := info.get("venue_alias")):
-        row = {**row, "name": original}  # a Japanese guest knows the place by its own name, not a translation of it
+    if (name := guest_name(row["name"], info.get("venue_alias"), getattr(args, "lang", None))) != row["name"]:
+        row = {**row, "name": name}
     # Deeper review samples arrive after scoring; a competition title
     # found only there still earns its bonus and honour here, once.
     texts = " ".join(str(x) for x in [

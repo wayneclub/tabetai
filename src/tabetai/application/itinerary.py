@@ -13,6 +13,7 @@ from threading import Thread
 import time
 from zoneinfo import ZoneInfo
 
+from tabetai.domain.labels import guest_name
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import apply_memory, evidence
 from tabetai.domain.itinerary import (LATE_KINDS, LUNCH_KINDS, SNACK_KINDS, Meal, Place, Stop, room_for_wishes, route, schedule, stops_of,
@@ -79,7 +80,8 @@ def _diet(row, info, options):
 
 
 class _Planner:
-    def __init__(self, draft, lookups, options):
+    def __init__(self, draft, lookups, options, lang=None):
+        self.lang = lang
         self.draft, self.lookups, self.options = draft, lookups, options
         self.started = time.monotonic()
         self.conflicts, self.timings, self.unplaced_anchors = [], {}, []
@@ -280,7 +282,7 @@ class _Planner:
             state, words = _diet(row, info, self.options)
             prices = {meal: budget_low(row.get(f"budget_{meal}")) for meal in ("lunch", "dinner")}
             hours, closed = info.get("hours"), info.get("closed")
-            place = Place(row["url"], row.get("name_ja") or row["name"], info.get("geo") or row.get("geo"), hours,
+            place = Place(row["url"], row.get("name_ja") or guest_name(row["name"], info.get("venue_alias"), self.lang), info.get("geo") or row.get("geo"), hours,
                           self.lookups.kind(row), {k: v for k, v in prices.items() if v}, quality, caution=state == "caution",
                           closed=None if closed and closed in (hours or "") else closed,  # read with the hours already
                           data={"row": row, "info": info, "diet": words})
@@ -446,13 +448,25 @@ def _shop(place):
     return {key: value for key, value in found.items() if value is not None}
 
 
-def plan(draft, lookups, *, memory=MEMORY_FILE, today=None):
+def _abroad(draft):
+    """The first place of the draft that is in another country, or None."""
+    from tabetai.domain.destination import destination
+    names = (draft.get("city"), draft.get("base_area"), *(day.get("city") for day in draft.get("days") or ()))
+    return next((name for name in names if (destination(name) or "JP") != "JP"), None)
+
+
+def plan(draft, lookups, *, memory=MEMORY_FILE, today=None, lang=None):
     """The finished plan. A draft that cannot be used raises ValueError with every problem in its payload."""
     clean, errors = check_draft(draft, today or datetime.now(ZoneInfo("Asia/Tokyo")).date())
     if errors:
         raise _invalid(errors, "The draft has problems", "Fix what the conversation answers. Ask the user the rest in one "
                        "spoken message, without field names. Then run plan again.")
-    planner = _Planner(clean, lookups, _diet_options(clean, memory))
+    if place := _abroad(clean):
+        error = ValueError(f"The trip planner covers Japan only, and {place} is in another country")
+        error.payload = {"error": str(error), "next_step": "Tell the user briefly. Then offer the meals one by one: run recommend with "
+                         "--area, --date and --time for the first meal, and go on when the user is ready."}
+        raise error
+    planner = _Planner(clean, lookups, _diet_options(clean, memory), lang)
     planner.read_draft()
     planner.search()
     planner.pages()
@@ -472,6 +486,6 @@ def itinerary(args, *, lookups=None, render):
         source = os.path.expanduser(args.draft)
         if not os.path.exists(source):
             raise ValueError(f"No draft at {source}")
-        found = plan(load_json(source, {}), lookups, memory=args.dietary_memory or MEMORY_FILE)
+        found = plan(load_json(source, {}), lookups, memory=args.dietary_memory or MEMORY_FILE, lang=getattr(args, "lang", None))
         save_json(path, found)
     return {"file": path, **render(args, found)}

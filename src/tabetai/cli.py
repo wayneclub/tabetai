@@ -418,7 +418,10 @@ def main(argv=None):
             args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
                                                   provider=getattr(args, "provider", None))
             if not args.destination["timezone"] and (getattr(args, "date", None) or getattr(args, "vacancy_date", None)):
-                raise ValueError("A city with a known time zone is required for a dated search")
+                error = ValueError("A city with a known time zone is required for a dated search")
+                error.payload = {"error": str(error), "next_step": "Run the same command again at once with the city and its state, province "
+                                 "or country in --area, e.g. 'Venice Beach, Los Angeles, CA'. Do not ask the user when you know the city."}
+                raise error
             if getattr(args, "visit_utc", None):
                 args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):

@@ -76,6 +76,11 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Dishes that reviews praise are names of food. Pieces of sentences no longer appear among them.
 - Hot Pepper and OMAKASE hours are shown by day, with the closing day that the page gives apart and the last orders.
 - Tabelog shops that list closing dates show their week and those dates. Holiday hours are no longer mixed into the days before them.
+- Districts, suburbs and tourist towns in about 40 countries (강남, 信義區, Santa Monica, Calgary) are known without naming the country, and "Naples, FL" is no longer taken for the city in Italy.
+- Areas in Japan can be written in Simplified Chinese or Korean (涩谷, 하코네), and airports such as 關西機場 are found.
+- Everyday words for food (烤肉, 早午餐, 한식, 고기, BBQ) find a cuisine at once, and a wish typed as a cuisine (素食, 吃到飽, 夜景餐廳) becomes the right condition. More wishes are read in Japanese, Korean and Simplified Chinese.
+- English and Korean cards show a restaurant's own Japanese name instead of its Chinese translation, and Japanese, English and Korean cards name the kind of food in the guest's language.
+- A trip plan outside Japan says that it is not supported instead of returning empty days.
 
 ## [1.0.0] - 2026-12-29
 
