@@ -16,12 +16,13 @@ from tabetai.commands.arguments import parse_args
 from tabetai.commands.food import execute
 from tabetai.domain.market_food import BUNDLED, PACK_PATH, Vocabulary
 from tabetai.domain.taste import cuisines_in
-from tabetai.providers import food_release
+from tabetai.providers import food_release, food_trend_feed
 from tabetai.storage.food_knowledge import decode, validate_search_pack
 
 
 def run(*args):
-    return execute(parse_args(["food", *args]))
+    with patch.object(food_trend_feed, "read", return_value=None):
+        return execute(parse_args(["food", *args]))
 
 
 class VocabularyTest(unittest.TestCase):

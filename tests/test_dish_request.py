@@ -38,6 +38,13 @@ class SettleTest(TestCase):
             genre, names = settle(word)
             self.assertEqual((genre, names[0]), (cuisine, japanese), word)
 
+    def test_dishes_that_search_reports_name_have_a_cuisine(self):
+        for word, cuisine in (("ラムしゃぶ", "shabu"), ("ぶりしゃぶ", "shabu"), ("海老", "seafood"), ("カツオ", "seafood"),
+                              ("馬肉", "sashimi"), ("くじら", "gibier"), ("ユッケ", "korean"), ("牛かつ", "tonkatsu"),
+                              ("チーズフォンデュ", "french"), ("松茸", "washoku"), ("焼きしゃぶ", "yakiniku")):
+            self.assertEqual(settle(word)[0], cuisine, word)
+        self.assertNotEqual(settle("どんぶり")[0], "seafood")  # ends like ぶり, but is a bowl of rice
+
     def test_a_cuisine_stays_a_cuisine_and_reads_no_names(self):
         with patch.object(dish, "names_of", side_effect=AssertionError):
             self.assertEqual(settle("拉麵"), ("ramen", ()))

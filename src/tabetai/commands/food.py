@@ -14,7 +14,7 @@ from tabetai.application.food import (
 )
 from tabetai.application.food.cards import write_cards
 from tabetai.application.food.request import FoodError, envelope
-from tabetai.domain import food_situations, food_trends
+from tabetai.domain import food_situations, food_trends, market_trends
 from tabetai.domain.food import parse_instant
 from tabetai.providers.accounts import visits
 from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path, require_one_place
@@ -194,7 +194,7 @@ def _assets():
 def _world(options):
     from tabetai.application.food import world
     from tabetai.domain.food_policy import active_preferences
-    from tabetai.providers import food_release, markets
+    from tabetai.providers import food_release, food_trend_feed, markets
 
     area = getattr(options, "area", None)
     destination = markets.resolve_destination(area, options.market)
@@ -218,8 +218,13 @@ def _world(options):
         rules = store.constraints(tuple(people), options.override_dislike)
         if "user" in people:
             taste = food_memory.taste(_history(options), food_memory.Feedback(options.feedback_file))
+    trends = []
+    if market in market_trends.MARKETS and options.topic:
+        # The trends count weeks up to today in the country, and learning runs on the clock of Japan.
+        today = datetime.now(timezone(timedelta(hours=9))).date()
+        trends = market_trends.latest(market, [market_trends.bundled(market), food_trend_feed.read(market)], today)
     return result | world.suggestions(book, destination, language, events=events, rules=rules,
-                                      taste=taste, topic=options.topic)
+                                      taste=taste, topic=options.topic, trends=trends)
 
 
 def _guide(options):

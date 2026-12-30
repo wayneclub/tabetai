@@ -54,14 +54,14 @@ Typical matches, not limits. Use another cuisine when it fits better. `tofu` has
 
 ## Food facts
 
-Outside Japan, run `tabelog.py food guide --area Seoul --language zh-TW --refresh --personalize` with the actual destination and reader’s language. Use the returned directions in place of the table and the chosen local search term as `--keyword`. Respect a request to skip memory with `--no-memory`. Treat these as ideas only. Check restrictions against the actual menu. If no direction fits, ask for a cuisine.
+Outside Japan, run `tabelog.py food guide --area Seoul --topic 宵夜 --language zh-TW --refresh --personalize` with the actual place, wish and reader’s language. Use its directions in place of the table and the chosen `search` word as `--keyword`. Skip memory with `--no-memory`. These are ideas only. Check restrictions against the actual menu. If no direction fits, ask for a cuisine.
 
 In Japan, read facts with the command, never the whole `FOOD-KNOWLEDGE.md`:
 
 - `tabelog.py food guide --area 福岡 --topic 宵夜` gives `directions` for a wish, local dishes first. Use a Chinese
   phrase from the table as the topic. Pass `keyword`, `genre`, `dish` and `prefer` to call 1, and check what `confirm` names.
   No `directions`: use the table.
-- `scope: trend` is a dish on the rise in Japan, not a fact about a shop. `--topic 流行` lists them.
+- `scope: trend` is a dish on the rise in that country, not a fact about a shop. `--topic 流行` lists them.
 - For one city, search the web once: 「福岡 話題 グルメ 2026年12月」. Use a dish that two recent sites name.
 - `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints what the place is known for, what is in
   season and which festivals to book early for. `--area` takes a city, a prefecture or a region.

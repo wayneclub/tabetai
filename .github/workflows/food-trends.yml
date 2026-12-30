@@ -10,7 +10,7 @@ concurrency:
 jobs:
   learn:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -20,7 +20,19 @@ jobs:
           python-version: "3.14"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Learn from the public reports
-        run: python tools/learn_food_trends.py --out "$RUNNER_TEMP/food-trends-jp.json"
+      - name: Learn each market
+        # One market that fails keeps its last file and does not stop the others. The run still ends red.
+        run: |
+          mkdir "$RUNNER_TEMP/learned"
+          python tools/learn_food_trends.py --out "$RUNNER_TEMP/learned/food-trends-jp.json" || echo JP >> "$RUNNER_TEMP/failed"
+          for market in TW KR US; do
+            python tools/learn_market_trends.py "$market" --out "$RUNNER_TEMP/learned/food-trends-$(echo "$market" | tr A-Z a-z).json" \
+              || echo "$market" >> "$RUNNER_TEMP/failed"
+          done
       - name: Publish the result on its own branch
-        run: tools/publish_food_trends.sh "$RUNNER_TEMP/food-trends-jp.json" "$RUNNER_TEMP/data"
+        run: |
+          if ls "$RUNNER_TEMP"/learned/food-trends-*.json; then
+            tools/publish_food_trends.sh "$RUNNER_TEMP/learned" "$RUNNER_TEMP/data"
+          fi
+      - name: Report a market that failed
+        run: test ! -e "$RUNNER_TEMP/failed" || { cat "$RUNNER_TEMP/failed"; exit 1; }

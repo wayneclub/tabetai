@@ -309,6 +309,18 @@ never removes a usual one. The file expires after 45 days. The data covers Japan
 `main`. An installed copy reads that file at most once a day, checks every row and uses the newer of it and the
 packaged file. To stop it, disable the workflow: the trends are gone after 45 days.
 
+### Trends in Taiwan, Korea and the US
+
+`python3 tools/learn_market_trends.py TW` (or `KR`, `US`) writes `food-trends-tw.json`. It reads the weekly Google
+Trends numbers in the food category for each dish in `src/tabetai/knowledge/food-watch.json`. A dish is adopted when the last 13 weeks are at least 1.5 times the
+same weeks of a year ago, the last five weeks are too, and so is an earlier part. So a winter dish, one loud week and
+a fading fad stay out. The run also prints dishes among the rising food searches that are not listed
+(`NEW?`). The program does not use them, because some are home cooking: add a restaurant dish to `food-watch.json` with
+the wishes it suits. Google is the only source, and it offers no promise that these pages keep working. A run
+that is refused changes nothing. Someone with a food restriction or a disliked food gets no trend here, because
+nobody has checked what these dishes contain. The same weekly workflow runs all markets, and one that fails does not
+stop the others.
+
 ### Node types
 
 | Type | Count | Examples |

@@ -23,6 +23,15 @@
    "months": 1
   },
   {
+   "dish": "ラムしゃぶ",
+   "genre": "shabu",
+   "searches": 1.95,
+   "month": "2026-08",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
+   "readers": null,
+   "months": 2
+  },
+  {
    "dish": "骨付鳥",
    "genre": "izakaya",
    "searches": 1.74,
@@ -40,6 +49,15 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.89,
+   "months": 1
+  },
+  {
+   "dish": "海老",
+   "genre": "seafood",
+   "searches": 3.22,
+   "month": "2026-10",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
+   "readers": null,
    "months": 1
   },
   {
@@ -112,6 +130,15 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.85,
+   "months": 1
+  },
+  {
+   "dish": "カツオ",
+   "genre": "seafood",
+   "searches": 1.67,
+   "month": "2026-09",
+   "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202609",
+   "readers": 0.88,
    "months": 1
   },
   {

@@ -103,7 +103,7 @@ class Answer(io.BytesIO):
     status = 200
 
     def geturl(self):
-        return food_trend_feed.URL
+        return food_trend_feed.URL.format("jp")
 
 
 class FeedTest(TestCase):
@@ -115,7 +115,7 @@ class FeedTest(TestCase):
                     food_trend_feed, "urlopen", side_effect=lambda *a, **k: Answer(body)) as send:
                 self.assertEqual([food_trend_feed.read() for _ in range(3)], [kept] * 3)
                 self.assertEqual(send.call_count, 1)
-                expires = food_trend_feed._ANSWERS.read(food_trend_feed.URL)[1]
+                expires = food_trend_feed._ANSWERS.read(food_trend_feed.URL.format("jp"))[1]
                 self.assertAlmostEqual(expires - time.time(), seconds, delta=60)
 
     def test_no_connection_leaves_the_packaged_trends(self):
@@ -139,13 +139,16 @@ class PublishTest(TestCase):
             git("commit", "-qm", "code", cwd=root / "work")
             git("push", "-q", "origin", "HEAD:main", cwd=root / "work")
             main = git("rev-parse", "main", cwd=root / "origin")
-            for turn, text in enumerate(("one", "one", "two")):
-                (root / "new.json").write_text(text)
-                subprocess.run(["sh", str(script), str(root / "new.json"), str(root / f"out{turn}")],
+            for turn, (market, text) in enumerate((("jp", "one"), ("jp", "one"), ("jp", "two"), ("tw", "three"))):
+                learned = root / f"learned{turn}"
+                learned.mkdir()
+                (learned / f"food-trends-{market}.json").write_text(text)
+                subprocess.run(["sh", str(script), str(learned), str(root / f"out{turn}")],
                                cwd=root / "work", check=True, capture_output=True)
             self.assertEqual(git("show", "food-trends:food-trends-jp.json", cwd=root / "origin"), "two")
-            self.assertEqual(git("ls-tree", "--name-only", "food-trends", cwd=root / "origin"), "food-trends-jp.json")
-            self.assertEqual(git("rev-list", "--count", "food-trends", cwd=root / "origin"), "2")
+            self.assertEqual(git("ls-tree", "--name-only", "food-trends", cwd=root / "origin"),
+                             "food-trends-jp.json\nfood-trends-tw.json")
+            self.assertEqual(git("rev-list", "--count", "food-trends", cwd=root / "origin"), "3")
             self.assertEqual(git("rev-parse", "main", cwd=root / "origin"), main)
 
 

@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "market": "TW",
+ "learned": "2026-12-30",
+ "expires": "2027-02-13",
+ "trends": [
+  {
+   "dish": "杜拜巧克力",
+   "searches": 3.91,
+   "parts": [
+    9.4,
+    3.29,
+    2.75
+   ]
+  },
+  {
+   "dish": "抹茶",
+   "searches": 1.73,
+   "parts": [
+    1.66,
+    1.86,
+    1.7
+   ]
+  }
+ ]
+}
