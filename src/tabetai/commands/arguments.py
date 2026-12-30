@@ -1,6 +1,7 @@
 """Command arguments and destination-time validation."""
 
 import argparse
+import json
 from pathlib import Path
 
 from tabetai.domain.cuisines import CUISINES
@@ -9,8 +10,16 @@ from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
 
 
+class _Parser(argparse.ArgumentParser):
+    """A wrong option is answered like any other error: in JSON, without the list of every command."""
+
+    def error(self, message):
+        print(json.dumps({"error": message}, ensure_ascii=False))
+        self.exit(2, f"{self.prog}: error: {message}\n")
+
+
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
+    ap = _Parser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     for name, (configure, _) in COMMANDS.items():

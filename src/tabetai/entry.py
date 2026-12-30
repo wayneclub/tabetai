@@ -53,8 +53,8 @@ def _handoff(argv):
         return lambda: detach(Path(directory), detached_command())
     if argv[:1] == ["finish"] and _value(argv, "--dir"):
         from pathlib import Path
-        from tabetai.application.host.host_exchange import finish
-        return lambda: finish(Path(_value(argv, "--dir")), json.loads(sys.stdin.read(262144)), brief="--brief" in argv)
+        from tabetai.application.host.host_exchange import finish, read_reply
+        return lambda: finish(Path(_value(argv, "--dir")), read_reply(sys.stdin), brief="--brief" in argv)
     if argv == ["wait"]:
         from tabetai.providers.transport.cooldown import Cooldown, wait
         return lambda: wait(Cooldown())

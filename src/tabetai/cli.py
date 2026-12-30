@@ -117,8 +117,8 @@ class _Commands:
         return run_recommendation(options)
 
     def _finish(self, options):
-        from tabetai.application.host.host_exchange import finish
-        return finish(options.dir, json.loads(sys.stdin.read(262144)), brief=options.brief)
+        from tabetai.application.host.host_exchange import finish, read_reply
+        return finish(options.dir, read_reply(sys.stdin), brief=options.brief)
 
     def _next(self, options):
         from tabetai.application.host.host_exchange import next_cards
@@ -139,6 +139,14 @@ class _Commands:
         from tabetai.application.integration.booking_compare import compare_booking
         from tabetai.application.workspace import waitlist
         from tabetai.application.workspace.waitlist import one_platform
+
+        if options.wait_cmd == "add" and options.url and options.also != "all":
+            provider = registry.resolve(options.provider, options.url)
+            if not provider.supports("vacancy"):
+                refused = ValueError(f"{LABELS[provider.name]} shows no seats, so this page cannot be watched. Nothing was saved")
+                refused.payload = {"error": str(refused), "next_step": "Look for the same place on a booking platform with search "
+                                   "--name and its area, and watch that page. Without one, say so and give its phone number."}
+                raise refused
 
         def _check_also(entry, locale):
             primary = registry.resolve(entry.get("provider"), entry.get("url")).name

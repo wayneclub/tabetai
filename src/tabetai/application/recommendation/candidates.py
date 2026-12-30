@@ -18,7 +18,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
-from tabetai.domain.cuisines import CUISINES, cuisine_id
+from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import listing_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
@@ -326,6 +326,11 @@ class _Discovery:
             # Other platforms leave these out as well. A cuisine the user named, or an empty list, says otherwise.
             self.pool_all = [r for r in self.pool_all if not built_around(r, self.args)] or self.pool_all
         if self.run.selector and not self.direction:
+            if not self.args.area:
+                error = ValueError("A search needs an area")
+                error.payload = {"error": str(error), "next_step": "Ask once which area or station, then run it again with --area. "
+                                 "references/place.md tells how to find the area near the user."}
+                raise error
             raise ValueError(
                 "Host selection requires flexible discovery in a known area without menu constraints or backups"
             )
@@ -522,6 +527,17 @@ class _Discovery:
         if self.threshold_relaxed:
             self.pool.sort(key=lambda row: self.quality_band(row) == "local_alternative")
 
+    def only_sweets(self, row):
+        """A bakery or cake shop, and in the evening a cafe, when the user named no food and it is time for a meal."""
+        asked, time = self.args, getattr(self.args, "time", None)
+        if asked.genre or getattr(asked, "dish", None) or getattr(asked, "keyword", None):
+            return False
+        if time and not getattr(asked, "meal", None) and not ("11:00" <= time < "14:00" or time >= "17:00"):
+            return False
+        labels = _genre_tokens(row)
+        dinner = getattr(asked, "meal", None) == "dinner" or not getattr(asked, "meal", None) and (time or "") >= "17:00"
+        return bool(labels) and (sweet_shop(labels[0]) or dinner and cuisine_id(labels[0]) in ("cafe", "kissaten", "coffee"))
+
     def tier(self, r):
         # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
         # its mark. The host flow has settled each label by then.
@@ -530,6 +546,7 @@ class _Discovery:
         seated_now = getattr(self.args, "now", False) and self.matches_slot(r)
         if self.direction and (other or self.direction.on_the_side(r) and not seated_now):
             other = max(1, self.direction.nearness(r))
+        other = max(int(other), int(self.only_sweets(r)))
         budget = self.plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
         # Only these are likely to pass the all-you-can-eat check, so they are read first.

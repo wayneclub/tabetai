@@ -32,6 +32,9 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Macau, Kuala Lumpur, Hanoi, Bali, Istanbul and 16 more cities are known without naming the country.
 - "All you can eat" searches in the local language in Korea, Taiwan, Hong Kong and Thailand, and what guests wrote counts as evidence.
 - When Naver or Tabelog asks for a pause, a search in Muse goes on with the other sources, and an error names the right platform.
+- Allergy warnings read menus in Korean, Thai, Vietnamese, French, Italian, Spanish, German and Portuguese, simplified Chinese and Taiwanese seafood names, and a platform's "Seafood" label.
+- A search without a cuisine no longer puts bakeries and cake shops first for lunch or dinner.
+- The waiting list refuses a page that shows no seats, and errors say what to do next.
 - Japanese cards show a restaurant's original Japanese name instead of its Chinese translation, and write stations in Japanese characters.
 - Favorites keep the rating and price of places outside Japan, and every favorite command takes `--lang`.
 - OpenRice's visitor check counts as a request limit: Tabi pauses and other platforms answer.

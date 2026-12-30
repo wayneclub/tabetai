@@ -146,6 +146,9 @@ LABELLED_AS = {
 WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "washoku"),
          **dict.fromkeys(("cantonese", "shanghai", "beijing", "sichuan"), "chinese"),
          "whisky_bar": "bar", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
+# Shops for a break and not for a meal. A platform's label for one of them may have no cuisine of its own.
+_SWEET_SHOPS = frozenset("dessert kanmi cake pancakes bakery afternoon_tea bubble_tea juice matcha".split())
+_SWEET_LABELS = frozenset("巧克力 朱古力 チョコレート 초콜릿 chocolate 冰淇淋 アイスクリーム 아이스크림 和菓子 日式甜點 西式甜點 洋菓子 patisserie 베이커리".split())
 DRINK_PLACES = _BARS | _CAFES | {"standing_bar", "dining_bar", "bubble_tea", "juice"}
 # The drink itself, for a keyword: "wine" asks for the drink, not for shops called wine bar.
 _DRINKS = {
@@ -184,3 +187,8 @@ _ONE_DISH = set("""gyutan churrasco jingisukan nabe shabu sukiyaki crab teppanya
 def dish_names(cuisine):
     """The names of a cuisine that is one dish, such as sukiyaki. Empty for the others."""
     return tuple(w for w in CUISINES[cuisine] if not (w.isascii() and len(w) < 4)) if cuisine in _ONE_DISH else ()
+
+
+def sweet_shop(label):
+    """Whether a platform's label names a shop for bread, cake or a sweet drink. Nobody means that by "dinner"."""
+    return cuisine_id(label) in _SWEET_SHOPS or (label or "").strip().casefold() in _SWEET_LABELS

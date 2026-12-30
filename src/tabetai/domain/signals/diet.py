@@ -4,6 +4,7 @@ import re
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
+from .allergen_words import ABROAD, without_lookalikes
 from .preferences import _HALAL_WORDS, _VEG_WORDS
 from .text import _info_blob, _word_hit
 
@@ -29,12 +30,16 @@ _ALLERGENS = {
  "chicken": ("chicken", "鶏肉", ("鶏肉", "鶏", "雞肉", "鸡肉", "chicken", "焼鳥", "燒鳥"), None),
  "buckwheat": ("buckwheat", "そば", ("そば", "蕎麦", "蕎麥", "荞麦", "ソバ", "ガレット", "buckwheat", "soba"), None),
 }
+for _key, _words in ABROAD.items():
+    if _key in _ALLERGENS:
+        _en, _ja, _known, _kitchens = _ALLERGENS[_key]
+        _ALLERGENS[_key] = (_en, _ja, tuple(dict.fromkeys((*_known, *_words))), _kitchens)
 # "Seafood" and "crustacean" are how people state these allergies.
-_ALLERGENS["crustacean"] = ("crustacean", "甲殻類", (*_ALLERGENS["shrimp"][2], *_ALLERGENS["crab"][2], "甲殻類", "甲殼類", "シャコ", "ロブスター", "lobster"),
+_ALLERGENS["crustacean"] = ("crustacean", "甲殻類", (*_ALLERGENS["shrimp"][2], *_ALLERGENS["crab"][2], "甲殻類", "甲殼類", "シャコ", "ロブスター", "lobster", *ABROAD["crustacean"]),
                             _ALLERGENS["shrimp"][3])
 _ALLERGENS["seafood"] = ("seafood", "魚介類", (*_ALLERGENS["crustacean"][2], *_ALLERGENS["shellfish"][2], *_ALLERGENS["fish"][2],
                          "イカ", "いか", "烏賊", "タコ", "たこ", "蛸", "octopus", "squid",
-                         "うに", "ウニ", "雲丹", "いくら", "イクラ", "海鮮", "魚介", "seafood"), _ALLERGENS["shrimp"][3])
+                         "うに", "ウニ", "雲丹", "いくら", "イクラ", "海鮮", "魚介", "seafood", *ABROAD["seafood"]), _ALLERGENS["shrimp"][3])
 
 
 _ALLERGY_ALIASES = {"蝦": "shrimp", "虾": "shrimp", "海老": "shrimp", "shrimp": "shrimp", "prawn": "shrimp",
@@ -73,7 +78,7 @@ def _allergy_warnings(info, course, allergies):
     direct = menu/courses/cuisine contain the ingredient; category = category
     risk such as a seafood/sushi restaurant for a shrimp allergy."""
     if not allergies: return []
-    texts = _info_blob(info, course)
+    texts = [without_lookalikes(text) for text in _info_blob(info, course)]
     out = []
     for key in allergies:
         if key in _ALLERGENS:
@@ -178,6 +183,8 @@ _AVOID_FOODS = {
             ("海老", "えび", "エビ", "蝦", "shrimp", "prawn", "車海老", "甘えび", "桜えび", "伊勢海老")),
 }
 
+for _key, (_en, _ja, _focus, _contains) in list(_AVOID_FOODS.items()):
+    _AVOID_FOODS[_key] = (_en, _ja, _focus, tuple(dict.fromkeys((*_contains, *ABROAD.get(_key, ())))))
 _AVOID_FOODS["seafood"] = ("seafood", "魚介類", tuple(dict.fromkeys((*_AVOID_FOODS["fish"][2], *_AVOID_FOODS["shrimp"][2], "蟹", "かに", "カニ", "crab"))),
                            tuple(dict.fromkeys((*_AVOID_FOODS["fish"][3], *_ALLERGENS["seafood"][2]))))
 _ALLERGENS["lamb"] = ("lamb", "羊肉", _AVOID_FOODS["lamb"][3], _AVOID_FOODS["lamb"][2])

@@ -9,6 +9,7 @@ import re
 import unicodedata
 
 from tabetai.domain.food import parse_instant
+from tabetai.domain.signals.allergen_words import without_lookalikes
 from tabetai.domain.signals.diet import (
     _ALLERGENS,
     _ALLERGY_ALIASES,
@@ -157,7 +158,7 @@ def whole_word(name, text):
 
 def word_hit(text, words):
     """Return (snippet, stated_exclusion) for the first affirmative mention."""
-    value, excluded = plain(text), None
+    value, excluded = plain(without_lookalikes(text or "")), None
     for word in words:
         needle = plain(word)
         if not needle:

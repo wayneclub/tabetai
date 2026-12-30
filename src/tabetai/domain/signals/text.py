@@ -7,6 +7,8 @@ def _info_blob(info, course=None):
     texts = [in_traditional(info.get("cuisine"))]  # 해물 must warn of seafood as 海鮮 does
     texts += [info.get(k) for k in ("name", "cuisine", "view_text", "remarks", "seats",
              "hours", "access", "reservation_policy", "budget")]
+    texts += [", ".join(label for label in info.get(key) or () if isinstance(label, str)) for key in ("categories", "genres")
+              if isinstance(info.get(key), list)]  # "French, Seafood"
     for c in (info.get("courses") or []):
         texts += [c.get("name"), c.get("summary"), c.get("summary_original"), c.get("rule")]
     for m in (info.get("lunch_menu") or []) + (info.get("menu") or []):
