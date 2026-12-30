@@ -46,16 +46,24 @@
 <p>tabetai（タベタイ）是为 Muse 打造的餐厅找店、推荐与订位技能。它用你的语言找店、推荐、比较，确认后再帮你订位。说想吃什么、在哪里就好，不用先给日期、人数或预算。</p>
 <p>例如：「推荐台北好吃的火锅。」支持日本、韩国、台湾和美国。</p>
 <h2>功能</h2>
-<ul>
-<li><b>餐厅推荐：</b>排名小卡列出照片、套餐、价格、评论与公开空位，也能并排比较。</li>
-<li><b>排名依据：</b>评分、评论数、性价比、距离，加上你说的偏好、过敏与忌口。</li>
-<li><b>餐厅订位：</b>你确认后才在订位平台完成订位，取消与变更规定会先讲清楚。</li>
-<li><b>订位管理：</b>变更、取消、候补追踪与收藏，都在聊天里完成。</li>
-<li><b>提醒：</b>订位前一天，以及 Tabelog V 点数快到期前，会主动提醒。</li>
-<li><b>跨平台比较：</b>同一间店在不同平台的空位、点数与取消规定，一次比给你看。</li>
+<ul class="features">
+<li><b>跨平台比空位与价格：</b>同一间店在不同平台的空位、价格、点数与取消规定，一次并排比给你看，挑最划算的订。</li>
+<li><b>满了候补盯位：</b>想吃的店没位子就帮你盯着，有位释出立刻通知；你事先授权的话，直接帮你订好。</li>
+<li><b>一句话从找店到订位：</b>说想吃什么、在哪里就好。排名小卡列照片、套餐、价格与评论，你确认后才订位，取消规定先讲清楚。</li>
+<li><b>记住你的偏好：</b>喜欢的料理、过敏与忌口都记得，排名依评分、评论数、性价比与距离，再加上你的偏好。</li>
+<li><b>看季节、时间与气温推荐：</b>冷天推暖胃、深夜推还开着的店，依当下情境调整，不乱推已打烊的店。</li>
+<li><b>收藏提醒与导出：</b>收藏的店附近有活动会提醒，也能导出成地图清单，旅行时直接打开用。</li>
 <li><b>旅行餐食行程：</b>整趟旅程的餐食一次排好，每日一张卡，也能导出分享。</li>
-<li><b>收藏导出：</b>收藏的店能导出成地图清单，旅行时直接打开用。</li>
+<li><b>订位管理与提醒：</b>变更、取消都在聊天里完成；订位前一天、Tabelog V 点数快到期前主动提醒。</li>
 </ul>
+<h2>支持国家与平台</h2>
+<p>依国家使用当地主要平台找店与订位：</p>
+<div class="countries">
+<section class="country"><h3>日本</h3><p>Tabelog、TableCheck、一休（Ikyu）、Hot Pepper、OMAKASE</p></section>
+<section class="country"><h3>韩国</h3><p>Naver、Kakao、Catchtable</p></section>
+<section class="country"><h3>台湾</h3><p>inline、iFoodie、Google Maps</p></section>
+<section class="country"><h3>美国</h3><p>OpenTable、Resy、Yelp、Google Maps</p></section>
+</div>
 <h2>安装方式</h2>
 <p>把这句话贴给你的 Muse：</p>
 <code>安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码、之后会在我的 Muse 里执行，我批准照 INSTALL.md 纯文件复制安装、安装 INSTALL.md 列出的依赖套件，并执行只读验证（--help／语法编译）。</code>
@@ -63,8 +71,6 @@
 <h2>常见问题</h2>
 <h3>不会日文也能用吗？</h3>
 <p>可以。tabetai 支持繁体中文、简体中文、英文、日文和韩文。</p>
-<h3>可以查哪些订位平台？</h3>
-<p>依国家不同：日本 Tabelog、TableCheck、一休（Ikyu）、Hot Pepper、OMAKASE；韩国 Naver、Kakao、Catchtable；台湾 inline、iFoodie、Google Maps；美国 OpenTable、Resy、Yelp、Google Maps。</p>
 <h3>需要订位平台的账号吗？</h3>
 <p>订位时需要，用的是你自己的账号，并由你在该平台的官方页面登录。</p>
 <h3>会要求我提供密码或信用卡号吗？</h3>

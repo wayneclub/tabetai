@@ -16,3 +16,9 @@ ul,ol{padding-left:1.3em}
 li{margin-bottom:6px}
 code{display:block;padding:12px 16px;border-radius:10px;background:var(--code);font-size:15px;line-height:1.65;overflow-wrap:anywhere}
 footer{margin-top:56px;padding-top:20px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+.features li{margin-bottom:10px}
+.countries{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
+.country{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.country h3{margin:0 0 4px;font-size:17px}
+.country p{margin:0;color:var(--sub);font-size:15px;line-height:1.6}
+@media(max-width:560px){.countries{grid-template-columns:1fr}}
