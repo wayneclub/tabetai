@@ -49,6 +49,11 @@ def _parts(name):
     return tuple(known.get(part, part).translate(_ONE_SPELLING) for known, part in ((BRANDS, core), (BRANCHES, branch)))
 
 
+def brand(name):
+    """The name without its branch: one value for every shop of a chain that names its branches."""
+    return _parts(name)[0]
+
+
 # 台中北屯店 is 北屯店 with its city. 西新宿店 is not 新宿店, so only these cities may be left out.
 _CITY_FIRST = re.compile(r"^(台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義)(?=..+店)")
 

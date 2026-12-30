@@ -613,6 +613,9 @@ _GEOS = {(market, word): codes[key] for market, codes in _GEO_IDS.items()
          for word, key in aliases(market, codes).items()}
 
 
+FEW_HITS = 5  # with fewer places named after a dish, the list of its cuisine is read too
+
+
 def _unique_hits(batches) -> list[dict[str, Any]]:
     rows: dict[Any, dict[str, Any]] = {}
     for hit in (hit for hits in batches for hit in hits):
@@ -709,7 +712,9 @@ class TripadvisorCatalog(ReviewList):
                 else:
                     rows = _unique_hits(client.search_eateries(text, geo, locale=query.locale, opener=self._opener)
                                         for text in client.search_queries(genre))
-                    listed_pages = False
+                    cuisine_id = client.match_cuisine(listed.get("facets"), genre, broader=True) if len(rows) < FEW_HITS else None
+                    listed_pages = bool(cuisine_id)
+                    listed = listed_at(start) if cuisine_id else listed
             if listed_pages:
                 for page in range(pages):
                     if page:

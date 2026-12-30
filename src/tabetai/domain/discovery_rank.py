@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from tabetai.domain.awards import implied_quality
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, _token_category
+from tabetai.domain.venue import brand
 
 
 UNRATED = 0.4  # slightly below the middle: no rating is not proof of a good place
@@ -82,12 +83,26 @@ def tie_key(row):
     return -known, hashlib.sha256(name.encode()).hexdigest(), row.get("url") or ""
 
 
+BRANCH_STEP = 15  # points a further branch of a chain loses, so other restaurants of its kind come first
+
+
+def branches_last(items, row, tier):
+    """Sorted `items`, with further branches of a chain at the end of their own tier."""
+    seen, places = set(), {}
+    for item in items:
+        chain, level = brand(row(item).get("name")), tier(item)
+        first, further = places.setdefault(level, ([], []))
+        (further if chain and chain in seen else first).append(item)
+        seen.add(chain)
+    return [item for first, further in places.values() for item in first + further]
+
+
 def diversify(items, row, score, priority, limit, *, platform_step=6):
     """Greedy marginal relevance. Never move a lower eligibility tier above a higher one.
 
     The input order never matters: `tie_key` settles equal scores."""
     remaining = list(items)
-    sources, cuisines = Counter(), Counter()
+    sources, cuisines, brands = Counter(), Counter(), Counter()
     result = []
 
     def labels(item):
@@ -100,18 +115,20 @@ def diversify(items, row, score, priority, limit, *, platform_step=6):
             cuisine = _token_category(label) or label.casefold()
         return r["reputation"]["source"], cuisine
 
-    features = [(priority(item), score(item), *labels(item), tie_key(row(item))) for item in remaining]
+    features = [(priority(item), score(item), *labels(item), brand(row(item).get("name")), tie_key(row(item))) for item in remaining]
 
     def key(i):
-        tier, points, source, cuisine, tie = features[i]
-        cost = platform_step * min(3, sources[source]) + min(8, 4 * cuisines[cuisine])
+        tier, points, source, cuisine, chain, tie = features[i]
+        cost = platform_step * min(3, sources[source]) + min(8, 4 * cuisines[cuisine]) + (BRANCH_STEP if brands[chain] else 0)
         return tier, round(cost - points, 6), tie
 
     while remaining and len(result) < limit:
         index = min(range(len(remaining)), key=key)
         selected = remaining.pop(index)
-        _, _, source, cuisine, _ = features.pop(index)
+        _, _, source, cuisine, chain, _ = features.pop(index)
         sources[source] += 1
+        if chain:
+            brands[chain] += 1
         if cuisine:
             cuisines[cuisine] += 1
         result.append(selected)

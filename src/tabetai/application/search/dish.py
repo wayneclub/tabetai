@@ -99,6 +99,24 @@ def settle(genre, dish=None, *, market="JP"):
     return genre or cuisine, tuple(names)
 
 
+def named_food(word, market="JP"):
+    """The word is a listed dish or a cuisine, so shops that serve it matter, not only shops named after it.
+
+    Wine and sake stay words: they are as often a wish for a restaurant as for a bar."""
+    word = word.strip()
+    if market != "JP":
+        return bool(settle(None, word, market=market)[0])
+    cuisine = settle(None, word)[0]
+    return bool(cuisine and cuisine not in ("wine_bar", "sake_bar") and (cuisine_id(word) in CUISINES or names_of(word)[0]))
+
+
+def split_wishes(text):
+    """(the words that name no condition, the conditions) of a search text. As text, 個室 only finds shops with it in their name."""
+    words = text.split()
+    wishes = [word for word in words if preference(word)]
+    return " ".join(word for word in words if word not in wishes) or None, wishes
+
+
 _AYCE = frozenset("吃到飽 吃到饱 放題 食べ放題 무한리필 뷔페 all-you-can-eat ayce".split()) | {"all you can eat"}
 
 

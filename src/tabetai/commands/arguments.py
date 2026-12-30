@@ -55,7 +55,12 @@ def parse_args(argv=None):
     _market = market_of(getattr(args, "area", None), getattr(args, "market", None))
     args.resolved_market = _market
     if args.cmd in ("search", "recommend", "prewarm"):
-        from tabetai.application.search.dish import settle
+        from tabetai.application.search.dish import named_food, settle, split_wishes
+        if args.cmd == "recommend" and _market == HOME and args.keyword:
+            args.keyword, wishes = split_wishes(args.keyword)
+            args.prefer = ",".join(filter(None, (args.prefer, *wishes))) or None
+        if args.cmd != "search" and args.keyword and not (args.genre or args.dish) and named_food(args.keyword, _market):
+            args.dish, args.keyword = args.keyword, None
         args.genre, args.dish = settle(args.genre, args.dish, market=_market)
         if args.cmd == "search" and args.dish:
             args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))

@@ -451,7 +451,8 @@ def geo_from_point(lat: float, lng: float, *, opener=None) -> int | None:
     return int(location) if location else None
 
 
-def match_cuisine(facets: dict[str, Any] | None, name: str | None) -> str | None:
+def match_cuisine(facets: dict[str, Any] | None, name: str | None, *, broader: bool = False) -> str | None:
+    """The site's id of a cuisine. `broader` also takes the one that a dish belongs to by its name: Thai for pad thai."""
     wanted = cuisine_query(name).strip().lower()
     if not wanted or not isinstance(facets, dict):
         return None
@@ -461,7 +462,9 @@ def match_cuisine(facets: dict[str, Any] | None, name: str | None) -> str | None
             continue
         label = str(((item.get("tag") or {}).get("localizedName") or "")).strip().lower()
         ident = item.get("id")
-        if ident and (wanted == label or wanted in label or label in wanted):
+        # "steak" is the start of Steakhouse, but "bar" is no Barbecue.
+        named = re.search(rf"\b{re.escape(wanted)}" + (r"\b" if len(wanted) < 4 else ""), label)
+        if ident and label and (named or broader and re.search(rf"\b{re.escape(label)}\b", wanted)):
             return str(ident)
     return None
 

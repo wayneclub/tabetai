@@ -157,7 +157,8 @@ def render_success_card(args, b, labels=None):
     _check_translated(args, b)
     state = b.get("status") if b.get("status") in _STATES else "booked"
     cancelled = state == "cancelled"
-    maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" + urllib.parse.quote_plus(b.get("name") or ""))
+    maps_url = b.get("maps_url") or ("https://maps.google.com/?q=" + urllib.parse.quote_plus(
+        " ".join(filter(None, (b.get("name"), b.get("address"))))))
 
     platform = _booked_on(args, b, labels)
     if platform:

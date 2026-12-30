@@ -284,8 +284,8 @@ def detail(args):
             if not data: continue
         if not isinstance(data, dict) or data.get("@type") != "Restaurant":
             continue
-        info["name"] = data.get("name")
-        info["cuisine"] = data.get("servesCuisine")
+        info["name"] = clean(data.get("name")) or None
+        info["cuisine"] = clean(data.get("servesCuisine")) or None
         info["price_range"] = data.get("priceRange")
         info["telephone"] = phone_number(data.get("telephone"))
         agg = data.get("aggregateRating") or {}

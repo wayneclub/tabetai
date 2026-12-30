@@ -5,6 +5,7 @@ import re
 from tabetai.domain.platforms import DEFAULT
 from tabetai.domain.awards import held, points
 from tabetai.domain.context_fit import context_bonus
+from tabetai.domain.cuisines import cuisine_id
 from tabetai.domain.labels import traditional
 from tabetai.domain.values import budget_low, is_basement, seat_count, smoking_status
 from tabetai.domain.signals import _COOKED_WORDS, _RAW_PRIMARY_WORDS, _RAW_WORDS, _ayce_info, plan_fit
@@ -52,6 +53,9 @@ GENRE_CATEGORIES = {
   "dessert": ("甜點", "スイーツ", "dessert"),
   "izakaya": ("居酒屋", "izakaya"),
 }
+# With one of these as its main label a place is no izakaya, although Tabelog lists it as one too.
+_FROM_ABROAD = frozenset("""chinese sichuan beijing cantonese shanghai dimsum taiwanese korean thai vietnamese indian indonesian singaporean
+    italian french spanish german russian turkish mexican hawaiian pizza pasta""".split())
 _GENERIC_GENRES = ("居酒屋", "日本料理", "和食", "餐吧", "酒館", "料理", "washoku", "izakaya")
 
 
@@ -114,6 +118,9 @@ def _genre_verdict(r, genre, tokens):
     if primary_cat and primary_cat != genre and primary_cat not in ("izakaya", "washoku") and not any(primary.startswith(g) for g in _GENERIC_GENRES):
         return {"primary": primary, "tokens": tokens, "category": primary_cat,
                 "sibling": primary_cat, "strict_ok": False}
+    if genre == "izakaya" and cuisine_id(primary) in _FROM_ABROAD:
+        return {"primary": primary, "tokens": tokens, "category": primary_cat,
+                "sibling": cuisine_id(primary), "strict_ok": False}
     # primary is generic (izakaya/washoku/...): keep only when the asked
     # cuisine is present and no sibling cuisine is; a yakitori place filed
     # under izakaya with yakiniku as a minor token is still yakitori.

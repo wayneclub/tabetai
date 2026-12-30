@@ -24,6 +24,7 @@ from tabetai.domain.ranking import (
     _score,
 )
 from tabetai.domain.awards import held, with_text_honours
+from tabetai.domain.discovery_rank import branches_last
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.signals import (
     _allergy_list,
@@ -648,17 +649,18 @@ class _Enrichment:
                 self.plan.output_count,
             )
         elif not self.run.selector:
-            self.enriched.sort(
-                key=lambda x: (
+            def tier(x):
+                return (
                     bool(x[0].get("regional_dish")),
                     0 if self.candidates.cuisine_match(x[0]) else 1,
                     self.misses_diet(x),
                     self.candidates.quality_band(x[0]) == "local_alternative",
                     self.seat_order(x),
                     self.food_rank(x),
-                    -x[4],
                 )
-            )
+
+            self.enriched.sort(key=lambda x: (tier(x), -x[4]))
+            self.enriched = branches_last(self.enriched, lambda x: x[0], tier)
 
     def choose(self):
         self.enrichment_elapsed = time.monotonic() - self.enrichment_started

@@ -29,6 +29,13 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- A dish or cuisine given as a keyword, such as 味噌ラーメン in Sapporo or 參雞湯 in Seoul, finds the well-known places that serve it, not only shops with the word in their name.
+- A wish given as a keyword in Japan, such as 個室 or 夜景, counts as a condition instead of a word in the shop's name.
+- An izakaya search no longer lists Chinese or Italian restaurants that carry izakaya as a second label.
+- A search abroad for a dish such as pad thai lists places known for it on Tripadvisor, not the best-rated places of the whole cuisine.
+- A further branch of a chain comes after other comparable restaurants.
+- Restaurant names with "&" no longer show as "&amp;".
+- The map link on a booking card looks for the booked branch by its address, not by the name alone.
 - When Tabelog asks for a pause, points, visit history and booking checks heed it too, instead of asking again.
 - Ranks 6 to 10 of a search without a cuisine are now the places that were chosen, not the first ones of a list.
 - Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A place without either shows Google's picture of its storefront.
