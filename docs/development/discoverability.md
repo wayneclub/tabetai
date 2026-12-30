@@ -3,20 +3,24 @@
 There are three separate paths. None automatically installs the skill.
 
 1. **GitHub search**: use an accurate repository description and topics.
-   Suggested description: “AI Japanese restaurant finder and Tabelog
-   booking assistant for Meta Muse — ranked cards, honest recommendations,
-   guided reservations.” Suggested topics: `agent-skills`, `meta-muse`,
-   `tabelog`, `japan-travel`, `japanese-restaurants`,
-   `restaurant-reservations`, `ai-assistant`, and `python`.
+   Repository description (set manually in GitHub settings, the connector
+   cannot change it): “Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends and compares restaurants across local platforms in Japan, Korea, Taiwan, the US, Thailand, Hong Kong, Singapore and most regions worldwide, and books in your language where local platforms allow.”
+   Homepage: `https://tabetai.wayneclub.com/`
+   Topics (set manually, at most 20): `agent-skills, meta-muse, ai-assistant, restaurant-reservations, restaurant-recommendations, foodie, travel, japan-travel, korea-travel, taiwan-travel, tabelog, opentable, naver, catchtable, google-maps, python`.
+   Coverage is tiered and must stay honest: Japan, Korea, Taiwan and the US
+   are the most complete; Thailand (Wongnai), Hong Kong (OpenRice) and Singapore use their local
+   catalogs; most other regions can still find and compare restaurants, with
+   booking only where a local platform allows it. Never promise a booking.
    [GitHub uses repository topics for discovery](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics).
-   Do not advertise Dot, MCP, or TableCheck as supported.
+   Do not advertise Dot or MCP as supported.
 2. **Coding-agent navigation**: keep root `AGENTS.md` short and canonical.
    `CLAUDE.md` links to it instead of repeating instructions. Use the
    documentation index and descriptive file names for deeper navigation.
 3. **Runtime skill activation**: provide the Muse `SKILL.md` with an
-   explicit name and intent-based description. Mention Japanese restaurants,
+   explicit name and intent-based description. Mention restaurants worldwide,
    location, cuisine, menus, and preliminary availability instead of just the
-   product name. See the [Agent Skills discovery model](https://agentskills.io/home).
+   product name, with Japan, Korea, Taiwan and the US as the most complete
+   regions. See the [Agent Skills discovery model](https://agentskills.io/home).
 
 When releases are introduced, publish the complete Muse bundle from the same
 tag. Pushing to `main` alone does not install or update host skills.
