@@ -7,12 +7,12 @@ export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
   const rows=parse(html,fallback);
   if(!rows.length || rows.length>60) return; // a broken parser cannot renew any rows
   const input=JSON.stringify(rows);
-  await db.batch([
+  const [,write]=await db.batch([
     db.prepare(`INSERT OR REPLACE INTO directory_health
       SELECT listing,revision,?4,?4,0,0,1 FROM directory WHERE origin=?1
       AND listing GLOB ?3 AND verified>0 AND NOT EXISTS
       (SELECT 1 FROM json_each(?2) WHERE value->>'$.listing'=directory.listing
-        AND value->>'$.name'=directory.name AND value->>'$.scope'=directory.scope
+        AND value->>'$.provider'=directory.provider AND value->>'$.name'=directory.name AND value->>'$.scope'=directory.scope
         AND value->>'$.cuisine'=directory.cuisine AND value->>'$.url'=directory.url)`).bind(origin,input,pattern,now),
     db.prepare(`INSERT INTO directory(scope,provider,listing,origin,url,name,cuisine,verified,deadline)
       SELECT value->>'$.scope',value->>'$.provider',value->>'$.listing',?1,value->>'$.url',
@@ -25,7 +25,7 @@ export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
       AND directory.cuisine=excluded.cuisine AND directory.url=excluded.url AND directory.scope=excluded.scope AND directory.verified<?2`)
       .bind(origin,now,0,input)
   ]);
-  return rows.length;
+  return write.meta.changes;
 }
 
 // Pick the oldest due origin. A short lease lets a later tick recover on interruption.

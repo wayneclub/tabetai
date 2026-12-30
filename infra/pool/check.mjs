@@ -336,7 +336,8 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     assert.equal(locations(feed,one.replace("inline.app","inline.app.invalid")).length,0);
     assert.throws(()=>locations(feed,one+one.replace("臺北市","新北市")));
     await update(one,700000);
-    await update(one+two,700001);
+    assert.equal(await update(one+two,700001),2);
+    assert.equal(await update(one+two,700001),0);
     const lookup=city=>directory(db,"TW/"+city+"/1/all/any/1",700010);
     assert.equal((await lookup("new_taipei"))[0].rows.length,1);
     await update("unavailable",700002);
@@ -344,7 +345,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     await update(two,700003);
     assert.equal((await lookup("taipei"))[0].rows[0].link_status,"unconfirmed");
     await db.prepare("UPDATE directory SET enabled=0 WHERE origin=?").bind(feed.origin).run();
-    await update(one+two,700004);
+    assert.equal(await update(one+two,700004),0);
     assert.equal((await lookup("new_taipei")).length,0);
   }
   {
@@ -386,10 +387,10 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     const origin=checks.seki.origin;
     const run={status:"completed",head_branch:"main",path:".github/workflows/directory-check.yml",
       head_repository:{full_name:"wayneclub/tabetai"},event:"schedule",id:123,created_at:new Date(900000000).toISOString()};
-    const job={run_id:123,name:"verify-v1-seki",conclusion:"success"};
+    const job={run_id:123,name:"verify-v2-seki",conclusion:"success"};
     const api=async url=>Response.json(url.endsWith("/jobs")?{jobs:[job]}:{workflow_runs:[run]});
     const entry={id:"123",runUrl:"https://github.com/wayneclub/tabetai/actions/runs/123",
-      name:"verify-v1-schedule",title:"verify-v1-schedule",workflowFilePath:run.path,
+      name:"verify-v2-schedule",title:"verify-v2-schedule",workflowFilePath:run.path,
       createdAt:{timestamp:run.created_at},branch:{name:"refs/heads/main"},
       state:{status:"WORKFLOW_RUN_STATUS_COMPLETED",conclusion:"WORKFLOW_RUN_CONCLUSION_SUCCESS"}};
     const pageOnly=async (url,options)=>{
@@ -399,7 +400,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
       return new Response('<script type="application/json" data-target="react-app.embeddedData">'+json+'</script>',
         {headers:{"content-type":"text/html"}});
     };
-    assert.equal(Object.keys(await latestChecks(900010,pageOnly)).length,2);
+    assert.equal(Object.keys(await latestChecks(900010,pageOnly)).length,Object.keys(checks).length);
     assert.deepEqual(await latestChecks(1100000,pageOnly),{});
     entry.branch.name="refs/heads/other";
     assert.deepEqual(await latestChecks(900010,pageOnly),{});
@@ -407,8 +408,18 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     entry.state.conclusion="WORKFLOW_RUN_CONCLUSION_FAILURE";
     assert.deepEqual(await latestChecks(900010,pageOnly),{});
     entry.state.conclusion="WORKFLOW_RUN_CONCLUSION_SUCCESS";
-    entry.title="verify-v1-pull_request";
+    entry.title="verify-v2-pull_request";
     assert.deepEqual(await latestChecks(900010,pageOnly),{});
+    for(const key of ["howlin","mercerie","tairroir"]) {
+      const site=checks[key];
+      const [listing,url]=Object.entries(site.ids)[0];
+      const row={listing,url,origin:site.origin,provider:"example",name:"Test",scope:"test",cuisine:"Example"};
+      await enroll(db,[row,{...row,listing:listing+"-other",url:url+"-other"}]);
+      assert.equal(await renewChecked(db,site.origin,{key,at:100001}),1);
+      const other=await db.prepare("SELECT verified FROM directory WHERE listing=?").bind(listing+"-other").first();
+      assert.equal(other.verified,0);
+      await db.prepare("DELETE FROM directory WHERE origin=?").bind(site.origin).run();
+    }
     const proof=(await latestChecks(900010,api))[origin];
     assert.deepEqual(proof,{key:"seki",at:900000});
     assert.deepEqual(await latestChecks(1100000,api),{});
@@ -424,6 +435,9 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     const listing="group-resy-23rd";
     const url="https://resy.com/cities/new-york-ny/venues/sushi-seki-23rd";
     await enroll(db,[{origin,listing,url,name:"Example",provider:"resy",scope:"test",cuisine:"Sushi"}]);
+    let calls=0;
+    await maintain(db,900000,async url=>{if(url===origin) calls++;return new Response(null,{status:403});},[origin]);
+    assert.equal(calls,0);
     assert.equal(await renewChecked(db,origin,proof),1);
     assert.equal(await renewChecked(db,origin,proof),0);
     assert.equal(await renewChecked(db,origin,{key:"seoul",at:900001}),0);

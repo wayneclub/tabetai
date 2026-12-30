@@ -6,7 +6,7 @@ import {origin,syncGroup} from "./momofuku.mjs";
 import {refreshDue,refreshPage} from "./feed-refresh.mjs";
 import sites from "./sources.json" with { type: "json" };
 // Isolated read-only Worker. No credentials, user context or client writes.
-import {directory,maintain,enroll} from "./public-directory.mjs";
+import {directory,maintain,enroll,pageLinks} from "./public-directory.mjs";
 import {Pool,scope} from "./service.mjs";
 
 const headers={"Cache-Control":"private, no-store"};
@@ -25,9 +25,19 @@ export default {
     if(!claim) return;
     if(slot===0 || !(await env.DB.prepare("SELECT 1 FROM directory_health LIMIT 1").first()))
       await enroll(env.DB,sites);
-    await maintain(env.DB,now);
+    // One owner per source. Never let an independent health check overwrite
+    // a successful group verification on the next tick.
+    const managed=[checks.seki.origin,checks.howlin.origin];
+    await maintain(env.DB,now,fetch,managed);
+    const editorial=(origin,html)=>{
+      const links=pageLinks(html);
+      return sites.filter(s=>s.origin===origin && links.has(s.url));
+    };
     const tasks=[
-      ...groups.map(g=>[g.origin,()=>refreshPage(env.DB,now,g.origin,"group-*",html=>branches(g,html))]),
+      [checks.howlin.origin,()=>refreshPage(env.DB,now,checks.howlin.origin,"howlinla",
+        html=>editorial(checks.howlin.origin,html))],
+      ...groups.map(g=>[g.origin,()=>refreshPage(env.DB,now,g.origin,"*",html=>
+        [...branches(g,html),...editorial(g.origin,html)])]),
       ...[...feeds,...expansion].map(f=>[f.origin,()=>refreshPage(env.DB,now,f.origin,"asia-*",(html,alt)=>locations(f,html,alt))]),
       [origin,()=>syncGroup(env.DB,now)],
       ...independents.map(site=>[site.origin,()=>refreshPage(env.DB,now,site.origin,"ind-*",html=>discover(site,html))])

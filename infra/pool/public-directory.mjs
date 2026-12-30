@@ -41,21 +41,25 @@ export function retry(failures) {
   return Math.min(7*DAY,3600*2**Math.min(8,failures-1));
 }
 
+export function pageLinks(html) {
+  const clean=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
+  return new Set([...clean.matchAll(/<a(?=\s)[^>]*?\shref\s*=\s*["']([^"'?#]+)(?=["'?#])/gi)].map(m=>m[1]));
+}
+
 async function linksAt(origin,request) {
   const site=new URL(origin);
   if(site.protocol!=="https:" || site.port || site.username || site.password) return;
-  let {html}=await readPage(origin,request,1500000);
-  html=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
-  return new Set([...html.matchAll(/(?:^|\s)href\s*=\s*["']([^"'?#]+)(?=["'?#])/gi)].map(m=>m[1]));
+  const {html}=await readPage(origin,request,1500000);
+  return pageLinks(html);
 }
 
-export async function maintain(db,now,request=fetch) {
+export async function maintain(db,now,request=fetch,managed=[]) {
   const {results}=await db.prepare(`SELECT d.listing,d.origin,d.url,d.revision,h.successes,h.failures,h.missing
     FROM directory d LEFT JOIN directory_health h ON h.listing=d.listing AND h.revision=d.revision
-    WHERE enabled=1 AND d.listing NOT GLOB 'mf-*' AND d.listing NOT GLOB 'asia-*'
+    WHERE enabled=1 AND d.origin NOT IN (SELECT value FROM json_each(?2)) AND d.listing NOT GLOB 'mf-*' AND d.listing NOT GLOB 'asia-*'
       AND d.listing NOT GLOB 'ind-*' AND d.listing NOT GLOB 'group-*' AND coalesce(h.due,0)<=?1
       AND NOT EXISTS (SELECT 1 FROM directory_closure c WHERE c.listing=d.listing AND c.url=d.url)
-    ORDER BY coalesce(h.due,0),d.verified,d.listing LIMIT 10`).bind(now).all();
+    ORDER BY coalesce(h.due,0),d.verified,d.listing LIMIT 10`).bind(now,JSON.stringify(managed)).all();
   const pages=new Map();
   for(const row of results) {
     if(!pages.has(row.origin)) pages.set(row.origin,[]);

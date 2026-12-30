@@ -1,5 +1,5 @@
 name: Verify restaurant links
-run-name: verify-v1-${{ github.event_name }}
+run-name: verify-v2-${{ github.event_name }}
 on:
   schedule:
     - cron: "23 6 * * *"
@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [seki, seoul]
-    name: verify-v1-${{ matrix.site }}
+        site: [seki, seoul, mercerie, tairroir, howlin]
+    name: verify-v2-${{ matrix.site }}
     steps:
       - uses: actions/checkout@v4
         with:

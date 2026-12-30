@@ -84,12 +84,34 @@ class NextFiveTest(PassCase):
         host = Host(lambda d: list(range(d["count"])))
         self.run_pass(host, shops=30)
         offered = host.asked["decision"]["candidates"]
-        self.assertEqual([c["id"] for c in offered], list(range(15)))
+        self.assertEqual([c["name"] for c in offered], [f"Shop {n}" for n in range(1, 16)])
+        self.assertCountEqual([c["id"] for c in offered], range(15))
         for left_out in ("reputation", "available_times"):
             self.assertNotIn(left_out, offered[0])
         host = Host(lambda d: list(range(d["count"])))
         self.run_pass(host, shops=30, wish="quiet, with my parents")
         self.assertEqual(len(host.asked["decision"]["candidates"]), 30)
+
+    def test_late_sixth_detail_keeps_list_order_and_selection_identity(self):
+        release = Event()
+
+        def detail(args):
+            if int(args.url.rstrip("/").rsplit("/", 1)[1]) == 6:
+                release.wait(3)
+            return base.OverlapTest.detail(args)
+
+        def pick(decision):
+            release.set()
+            return [c["id"] for c in decision["candidates"][:decision["count"]]]
+
+        host = Host(pick)
+        try:
+            result, _ = self.run_pass(host, shops=30, detail=detail)
+        finally:
+            release.set()
+        offered = host.asked["decision"]["candidates"]
+        self.assertEqual([c["name"] for c in offered[5:7]], ["Shop 6", "Shop 7"])
+        self.assertEqual([r["name"] for r in result["next_rows"][:2]], ["Shop 6", "Shop 7"])
 
     def test_a_place_whose_booking_page_has_a_seat_is_offered_first(self):
         def found(times, **options):
