@@ -27,7 +27,9 @@ Paste this to your Muse, or do the same steps yourself:
 > Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).
 
 ```sh
-rm -rf /tmp/tabetai-src && git clone https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
+rm -rf /tmp/tabetai-src && git clone -q https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
+tag="$(git -C /tmp/tabetai-src tag -l 'v[0-9]*' --sort=-v:refname | head -n 1)"
+git -C /tmp/tabetai-src checkout -q "${tag:-main}"
 mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
          ~/workspace/custom-skills/tabelog-booking/lib \
          ~/workspace/custom-skills/tabelog-booking/assets/tabi
@@ -62,6 +64,8 @@ cp /tmp/tabetai-src/VERSION \
 
 That is the whole install:
 
+- It installs the newest release. `main` can hold work that is not released yet. If
+  `/tmp/tabetai-src/INSTALL.md` differs from this page after the checkout, follow that file.
 - `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
   `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.

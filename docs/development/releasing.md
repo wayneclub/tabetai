@@ -13,23 +13,16 @@ reaches users.
 - MINOR: new features or new countries/platforms.
 - PATCH: fixes and copy changes only.
 
+## Between releases
+
+Add one line to `[Unreleased]` in `CHANGELOG.md` for each change that a user notices, in the same
+commit as the change. Use plain words, under Added, Changed or Fixed. Leave out refactors.
+
 ## Steps
 
-1. Pull `main`; confirm the tree is the state to ship and relevant tests
-   pass. Privacy-scan the diff (no real booking records, tokens, cookies).
-2. Write the changelog entry in `CHANGELOG.md`: move `[Unreleased]` notes
-   under `## [X.Y.Z] - YYYY-MM-DD`, grouped Added / Changed / Fixed.
-3. Set `VERSION` (repo root) to `X.Y.Z`.
-4. Commit (e.g. `Release vX.Y.Z`), push to `main`.
-5. Tag and publish the GitHub Release on that commit:
-
-   ```sh
-   git tag vX.Y.Z && git push origin vX.Y.Z
-   gh release create vX.Y.Z --title "Tabetai vX.Y.Z" --notes-file notes.md
-   ```
-
-6. Release notes must include one summary line per language — the update
-   reminder shows the line matching the user's language:
+1. Read `[Unreleased]`. Check that every line is true and that nothing private is in it. Never promise
+   guaranteed seats or platform partnerships.
+2. Add one summary line for each language to it. The update notice shows the line of the reader:
 
    ```
    Summary (zh-TW): 一句話講這版新增或修了什麼。
@@ -39,11 +32,17 @@ reaches users.
    Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로.
    ```
 
-   Below the summaries, list the highlights in plain user language (no
-   implementation terms). Never promise guaranteed seats or platform
-   partnerships.
-7. Verify: `releases/latest` returns the new tag, and an install from
-   `main` carries the new `VERSION`. Users on older versions get the
-   reminder on their next daily check (or via the opt-in hook, once per
-   version); tapping "Update Tabi" reinstalls by plain file copy,
-   preserving favorites, waitlist, and translations.
+3. Push to `main`. Run a few real searches, because the tests use no network.
+4. On GitHub open **Actions → Release → Run workflow** and choose the kind of change:
+   `fix`, `feature` or `breaking`. `current` releases the number already in `VERSION`: use it for the
+   first release, or when the last step failed.
+
+   ```sh
+   gh workflow run release.yml -f kind=fix
+   ```
+
+The workflow writes the version, runs every test, commits `Release vX.Y.Z` and only then publishes.
+It stops before the commit when the notes are incomplete, a test fails, or `main` moved during the run.
+
+An install and an update take the newest `v*` tag, so users never get work from `main` that is not
+released. A bad release is repaired with a new `fix` release: a published number is never used again.

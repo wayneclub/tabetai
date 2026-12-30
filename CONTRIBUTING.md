@@ -9,6 +9,10 @@ The repository keeps `main` as its only long-lived remote branch. Stage and
 test local changes before pushing; do not force-push. Do not deploy a provider
 or publish a host plugin merely because the source is merged.
 
+When users will notice a change, add one line for it to `[Unreleased]` in
+[CHANGELOG.md](CHANGELOG.md) in the same commit. Merging to `main` reaches no user: see
+[Releasing](docs/development/releasing.md).
+
 Multiple AIs and humans contribute in parallel, so **always pull before
 pushing**: fetch the latest remote `main` before editing and again
 immediately before pushing. If the remote moved, reconcile on top of the

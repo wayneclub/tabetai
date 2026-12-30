@@ -56,7 +56,7 @@ guide also shows right after installing (INSTALL.md); `seen` keeps it once.
 - Cards output carrying `update`: its option is already in `options`
   unchanged; add nothing of your own, never update without the tap.
 - Tapped (approval text arrives as their message): reinstall the latest
-  version per the repo INSTALL.md — same plain copy, preserving
+  release (not `main`) per the repo INSTALL.md — same plain copy, preserving
   favorites/waitlist/translations, rewriting `VERSION`, read-only
   verification — then say the new version loads in a new conversation.
 - Hook opt-in/wake: INSTALL.md "Optional: proactive update notices".

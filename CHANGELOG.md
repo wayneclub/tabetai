@@ -9,9 +9,19 @@ update check compares it against the latest GitHub Release.
 
 ## [Unreleased]
 
+<!-- Add one line for each change that a user notices, under Added, Changed or Fixed.
+Before a release, add one line for each language:
+Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
+
 ## [1.0.0] - 2026-12-29
 
 First public release.
+
+Summary (zh-TW): 第一個正式版本：在日本、韓國、台灣和美國找餐廳、比較平台、查空位與候補。
+Summary (zh-CN): 第一个正式版本：在日本、韩国、台湾和美国找餐厅、比较平台、查空位与候补。
+Summary (en): The first release: find restaurants, compare platforms, and check seats and waitlists in Japan, Korea, Taiwan and the US.
+Summary (ja): 最初の正式版です。日本・韓国・台湾・アメリカのお店探し、サイト比較、空席確認とキャンセル待ちに対応しています。
+Summary (ko): 첫 정식 버전입니다. 일본, 한국, 대만, 미국에서 식당을 찾고 플랫폼을 비교하고 빈자리와 대기를 확인할 수 있어요.
 
 ### Added
 
