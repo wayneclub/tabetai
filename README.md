@@ -87,9 +87,9 @@ for seats that open up.
 - **Korea**: Naver Place, Kakao Map (find, ratings); Catchtable (ratings, seats and waitlist link); Tripadvisor (ratings)
 - **Taiwan**: inline (find, ratings, seats, booking link); iFoodie, Google Maps, Tripadvisor, OpenTable (find, ratings)
 - **United States**: OpenTable (find, ratings, seats, booking); Resy (find, seats); Yelp, Google Maps, Tripadvisor (find, ratings)
-- **Hong Kong**: OpenRice, Google Maps, Tripadvisor, OpenTable (find, ratings)
-- **Singapore**: Google Maps, Tripadvisor, OpenTable (find, ratings)
-- **Thailand**: Wongnai, Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **Hong Kong**: OpenRice (find, ratings); Eatigo (find, ratings, booking link); Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **Singapore**: Hungry Hub, Chope (find, ratings, seats, booking link); Eatigo, Grab Dine Out (find, ratings, booking link); Google Maps, Tripadvisor, OpenTable (find, ratings)
+- **Thailand**: Wongnai (find, ratings); Hungry Hub, Chope (find, ratings, seats, booking link); Eatigo, Grab Dine Out (find, ratings, booking link); Google Maps, Tripadvisor, OpenTable (find, ratings)
 
 Optional food-note supplement: RedNote (public note lookup).
 

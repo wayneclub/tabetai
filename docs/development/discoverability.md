@@ -8,7 +8,8 @@ There are three separate paths. None automatically installs the skill.
    Homepage: `https://tabetai.wayneclub.com/`
    Topics (set manually, at most 20): `muse-skill, agent-skills, restaurant-booking, waitlist, tabelog, tablecheck, ikyu, hot-pepper, omakase, opentable, resy, yelp, catchtable, naver-map, kakao-map, inline-booking, ifoodie, wongnai, openrice, tripadvisor`.
    Coverage is tiered and must stay honest: Japan, Korea, Taiwan and the US
-   are the most complete; Thailand (Wongnai), Hong Kong (OpenRice) and Singapore use their local
+   are the most complete; Thailand (Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out), Hong Kong
+   (OpenRice, Eatigo) and Singapore (Hungry Hub, Chope, Eatigo, Grab Dine Out) use their local
    catalogs; most other regions can still find and compare restaurants, with
    booking only where a local platform allows it. Never promise a booking.
    [GitHub uses repository topics for discovery](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics).
