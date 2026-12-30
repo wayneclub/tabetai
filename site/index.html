@@ -815,16 +815,6 @@ html[data-theme="dark"] .iconbtn{color:var(--ink);background:var(--glass-strong)
 /* ===== v33: install command + copy button + GitHub icon + footer ===== */
 .installhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .installhead b{font-size:15.5px}
-.ghicon{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
-  color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line);
-  box-shadow:0 6px 16px rgba(111,101,91,.12),inset 0 1px 0 rgba(255,255,255,.9);
-  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
-  transition:transform .18s ease,color .18s ease}
-.ghicon svg{width:22px;height:22px;display:block}
-.ghicon:hover{color:var(--salmon-600);transform:translateY(-1px)}
-.ghicon:active{transform:scale(.94)}
-.ghicon:focus-visible{outline:2px solid rgba(255,122,26,.65);outline-offset:2px}
-html[data-theme="dark"] .ghicon{box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}html[data-theme="dark"] .ghicon:hover{color:var(--salmon-300)}
 .installbox p.installhint{margin:4px 0 12px;color:var(--sub);font-size:13.5px;line-height:1.6}
 .cmdbar{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 15px;border-radius:18px;
   background:rgba(53,48,44,.055);border:1px solid var(--line)}
@@ -860,7 +850,7 @@ html[data-theme="dark"] .sitefoot a:hover{color:var(--salmon-300)}
   .intro #introExtra{width:100%;max-width:440px;text-align:left}
   .chatwrap{margin-top:20px}
 }
-@media (prefers-reduced-motion: reduce){.ghicon,.copybtn{transition:none}}
+@media (prefers-reduced-motion: reduce){.copybtn{transition:none}}
 /* ===== v34: cold pearl background + ambient orbs, centered intro,
    in-page multilingual privacy =====
    Canvas: pearl white #f4f6f9 (dark #0c0e12) so the glass keeps its edge.
@@ -975,14 +965,6 @@ html.privacy-open,body.privacy-open{overflow:hidden}
 .privacy-card li{margin:4px 0}
 .privacy-card a{color:var(--salmon-600);font-weight:700;overflow-wrap:anywhere}
 html[data-theme="dark"] .privacy-card a{color:var(--salmon-300)}
-.faq-item{border-top:1px solid var(--line)}
-.faq-item:last-of-type{border-bottom:1px solid var(--line)}
-.faq-item summary{cursor:pointer;list-style:none;padding:15px 2px;font-size:15.5px;font-weight:700;line-height:1.55;color:var(--ink)}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:"+";float:right;margin-left:12px;color:var(--sub);font-weight:400}
-.faq-item[open] summary::after{content:"−"}
-.faq-item p{margin:0 0 16px;font-size:15px;line-height:1.82;color:var(--ink)}
-.faq-item:first-of-type summary{font-size:16.5px}
 .privacy-sitefoot{max-width:784px;margin:0 auto 36px;padding:18px 20px 8px;border-top:1px solid var(--line)}
 @media (max-width:640px){.privacy-sitefoot{margin:0 12px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:16px 12px 6px}}
 @media (max-width:640px){
@@ -1389,17 +1371,6 @@ body.install-first .pinbar,body.installing .pinbar{display:none!important}
 body.install-first .chat,body.install-first .chatfoot{display:flex}
 body.install-first .chatfoot{display:block}
 .installstep{display:none!important}
-/* guide pill above the input while the command waits to be sent */
-.install-guide{display:none;width:fit-content;max-width:100%;margin:0 auto 9px;
-  align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
-  font-size:13.5px;font-weight:800;color:var(--ink);
-  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
-body.install-first .install-guide{display:flex}
-.install-guide svg{width:15px;height:15px;flex:0 0 auto;color:var(--orange-d);
-  animation:guideBob 1.1s ease-in-out infinite}
-html[data-theme="dark"] .install-guide svg{color:var(--salmon-300)}
-@keyframes guideBob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(2.5px)}}
 /* pre-typed command + flashing send */
 body.install-first .inputbar{opacity:1;
   box-shadow:0 18px 40px rgba(74,60,45,.16),0 0 0 2px rgba(255,122,26,.45),inset 0 1px 0 rgba(255,255,255,.95)}
@@ -2493,7 +2464,6 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   <aside class="intro">
     <img class="logo logo-light wordmark-logo" data-tabetai-img="38" alt="tabetai タベタイ">
     <img class="logo logo-dark wordmark-logo" data-tabetai-img="37" alt="tabetai タベタイ">
-    <span class="m-wordmark" aria-hidden="true">タベタ<span class="ai">イ</span></span>
     <div class="topbar-actions" id="topbarActions"><a class="nav-about" id="navAbout" href="/about/">關於</a></div>
     <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div class="muse-mark" role="img" aria-label="Tabi × Muse"><img class="mm-tabi" data-tabetai-img="36" alt="" aria-hidden="true" draggable="false"><span class="mm-name" aria-hidden="true">Tabi</span><span class="mm-x" aria-hidden="true">×</span><img class="mm-logo mm-logo-light" data-tabetai-img="40" alt="" aria-hidden="true" draggable="false"><img class="mm-logo mm-logo-dark" data-tabetai-img="39" alt="" aria-hidden="true" draggable="false"></div>
@@ -3652,7 +3622,6 @@ function ensureInstallTabi(){ /* centre-stage Tabi (official mascotSVG);
   if(it&&!it.firstChild)it.innerHTML=mascotSVG(false)}
 function syncInstallStep(){ /* language sync for the install step */
   var L=INSTALL_L10N[lang]||INSTALL_L10N.en;
-  var g=document.getElementById('installGuideText');if(g)g.textContent=L.guide;
   if(installState==='pending'){var inp=document.getElementById('input');
     if(inp)inp.value=installCmd()}
   /* five-language label stays in sync mid-install too */
