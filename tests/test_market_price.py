@@ -123,11 +123,12 @@ class MarketPriceTests(TestCase):
             args = SimpleNamespace(market=code, budget=20, lang="zh-TW")
             amount = _over_budget(args, {"budget_evidence": {"currency": currency, "low": 31.25}})
             self.assertEqual(amount, 11.25)
-            self.assertIn(("¥" if currency == "JPY" else currency + " ") + "11.25",
+            from tabetai.presentation.muse.common import _CURRENCY_SIGNS
+            self.assertIn(_CURRENCY_SIGNS.get(currency, currency + " ") + "11.25",
                           over_budget_text(args, amount))
         for lang in ("zh-TW", "zh-CN", "ja", "en", "ko"):
             message = over_budget_text(SimpleNamespace(market="SG", lang=lang), 10)
-            self.assertIn("SGD 10", message)
+            self.assertIn("S$10", message)
             self.assertNotIn("¥", message)
 
     def test_detail_budget_changes_only_its_own_assessment(self):

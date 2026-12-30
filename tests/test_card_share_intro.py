@@ -28,7 +28,7 @@ class IntroTest(TestCase):
         items = visible_items([({"name": "Shop", "description": INTRO}, {}, None)])
         self.assertIn((INTRO, "description"), items)
         pending, _ = translate.collect_pending(items, "zh-TW")
-        self.assertEqual([p["source"] for p in pending], [INTRO])
+        self.assertEqual([p["source"] for p in pending], ["Shop", INTRO])
 
     def test_the_card_shows_the_translated_introduction(self):
         with tempfile.TemporaryDirectory() as tmp:

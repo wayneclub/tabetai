@@ -5,7 +5,7 @@ import re
 from tabetai.domain.seat_days import best_of, week_from
 from tabetai.localization.i18n import _t, _weekday
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
-from tabetai.presentation.muse.common import _esc, cancel_terms, day_strip, icon
+from tabetai.presentation.muse.common import _esc, cancel_terms, day_strip, icon, venue_title
 
 
 def _points(args, earned):
@@ -79,7 +79,9 @@ def render_sellers(args, found, labels):
         for name, until in (found.get("not_open_yet") or {}).items()
     )
     day = f'{found["date"].replace("-", "/")} ({_weekday(args, found["date"])})'
-    return render_template("sellers.html", card_css=CARD_CSS, venue_name=_esc(found["venue"].get("name")),
+    main, other = venue_title(args, found["venue"].get("name"), found["venue"].get("venue_alias"))
+    return render_template("sellers.html", card_css=CARD_CSS,
+                           venue_name=_esc(main) + (f'<div data-source-label style="font-size:12px;font-weight:500;color:var(--c-muted)">{_esc(other)}</div>' if other else ""),
                            visit=_esc(" ".join(filter(None, (day, found.get("time"))))), people_icon=icon("users", 14),
                            people=_esc(_t(args, "people", n=found["people"])), week=_week(args, found), rows=rows, closed=closed)
 

@@ -9,7 +9,7 @@ from tabetai.localization.i18n import _food_label, _lang, _t, _translate_text, _
 from tabetai.localization.kinds import kinds_text
 from tabetai.localization.translate import place_label
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, price_label
+from tabetai.presentation.muse.common import _esc, market_currency, price_label, venue_title
 
 _SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
 _SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking",
@@ -40,14 +40,15 @@ def _leg(args, leg):
     return f'<div class="tleg">{_esc(_t(args, "trip_leg_" + leg["mode"], n=leg["minutes"]))}</div>'
 
 
-def _link(shop):
-    name = _esc(shop["name"])
+def _link(shop, args=None):
+    main, other = venue_title(args, shop["name"], shop.get("venue_alias")) if args else (shop["name"], None)
+    name = _esc(main) + (f'<span data-source-label style="display:block;font-size:12px;font-weight:500;color:var(--c-muted)">{_esc(other)}</span>' if other else "")
     return f'<a href="{_esc(shop["url"])}" target="_blank">{name}</a>' if shop.get("url") else name
 
 
 def _meta(args, shop):
     parts = [f"★ {shop['rating']}" if shop.get("rating") else "", place_label(shop, args.lang) if shop.get("area_genre") else "",
-             price_label(shop.get("budget_range")) or (f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else "")]
+             price_label(shop.get("budget_range"), market_currency(args)) or price_label(shop.get("price_text"), market_currency(args)) or (f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else "")]
     return _esc(" · ".join(part for part in parts if part))
 
 
@@ -70,7 +71,7 @@ def _meal(args, stop):
     backups = "".join(f'<li>{_link(b)} <span>{_esc(" · ".join(filter(None, (f"★ {b["rating"]}" if b.get("rating") else "", b["time"]))))}</span></li>'
                       for b in stop["backups"])
     return (f'<div class="tstop tmeal"><div class="ttime">{_esc(stop["time"])}</div><div class="twhat">'
-            f'<div class="tslot">{_esc(_t(args, _SLOTS[stop["slot"]]))}</div><div class="tname">{_link(stop)}</div>'
+            f'<div class="tslot">{_esc(_t(args, _SLOTS[stop["slot"]]))}</div><div class="tname">{_link(stop, args)}</div>'
             + (f'<div class="meta">{meta}</div>' if meta else "") + f'<div class="pills">{marks}</div>'
             + (f'<details class="tback"><summary>{_esc(_t(args, "trip_backup"))} {len(stop["backups"])}</summary><ul>{backups}</ul></details>'
                if backups else "") + "</div></div>")

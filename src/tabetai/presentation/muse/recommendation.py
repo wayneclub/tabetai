@@ -43,7 +43,10 @@ from tabetai.presentation.muse.common import (
     _station_walk,
     _station_walk_html,
     foreign_price,
+    market_currency,
+    money_label,
     price_label,
+    venue_title,
     _tel_html,
     _no_booking_text,
     face_row,
@@ -406,10 +409,12 @@ def _item_pills(args, name, price, summ, *, meal=None):
     return "".join(pills)
 
 
-def _price_words(item):
-    """The price of a dish in a currency other than the yen, as its menu writes it."""
+def _price_words(item, args=None):
+    """The price of a dish in a currency other than the yen, in the card money style."""
     text = next((x for x in (item.get("price_text"), item.get("price")) if isinstance(x, str) and re.search(r"\d", x)), None)
-    return re.sub(r"^([\d,]+(?:\s*[-–~]\s*[\d,]+)?)\s*KRW$", r"₩\1", text.strip()) if text and len(text) <= 24 else None
+    if not text or len(text) > 24:
+        return None
+    return money_label(text, market_currency(args) if args else None) or text.strip()
 
 
 def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names):
@@ -421,7 +426,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         for c in _courses[:10]
     ]
     all_items += [
-        (m["name"], m.get("price_jpy") or _price_words(m), m.get("photo_url"), m.get("desc") or m.get("description"), m.get("meal"))
+        (m["name"], m.get("price_jpy") or _price_words(m, args), m.get("photo_url"), m.get("desc") or m.get("description"), m.get("meal"))
         for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]
     ]
     if _rec_name and all(n != _rec_name for n, *_ in all_items):
@@ -621,9 +626,9 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
 def _sub_line(r, info, args):
     """The shop's other name, the regional dish and the kind of food, under the name."""
     bits = []
-    alias = info.get("venue_alias")
-    if alias and alias != r["name"] and getattr(args, "lang", None) != "ja":
-        bits.append(f'<span data-source-label>{_esc(alias)}</span>')
+    _main, other = venue_title(args, r["name"], info.get("venue_alias"))
+    if other:
+        bits.append(f'<span data-source-label>{_esc(other)}</span>')
     if r.get("regional_dish"):
         bits.append(_esc(food_alternative_label(args, r)))
     _, found, kind = str(r.get("area_genre") or "").rpartition("/")
@@ -638,12 +643,13 @@ def _sub_line(r, info, args):
 def _price_range(r, info, args, course):
     text = r.get("budget_range") or visit_budget(r, args)
     stated = stated_price(r, info)
-    text = price_label(text) or price_label(stated) or foreign_price(stated)
+    code = market_currency(args)
+    text = price_label(text, code) or price_label(stated, code) or foreign_price(stated, code)
     if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low") and (
             not getattr(args, "budget", None) or _query_meal(args) == "lunch"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
     if not text and not course and not r.get("avg_price_jpy") and (dishes := menu_price_range(info)):
-        return _t(args, "menu_prices", n=dishes)
+        return _t(args, "menu_prices", n=money_label(dishes, market_currency(args)) or dishes)
     return text
 
 
@@ -891,7 +897,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     return render_template("recommendation.html",
         card_css=CARD_CSS,
         hero_block=hero_block,
-        venue_name=_esc(r['name']),
+        venue_name=_esc(venue_title(args, r['name'], info.get('venue_alias'))[0]),
         sub_line=_sub_line(r, info, args),
         title_actions=share_button(args, r["name"], shared, r["url"]) + fav_html,
         meta_block=meta_block,

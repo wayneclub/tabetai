@@ -2,11 +2,12 @@
 
 import html as htmlmod
 import re
+import unicodedata
 import urllib.parse
 
 from tabetai.domain.cancel_fees import cancel_steps
 from tabetai.localization.i18n import _weekday, _lang, _normalize_place, _t
-from tabetai.localization.translate import parse_access, render_access, place_label
+from tabetai.localization.translate import lookup, parse_access, render_access, place_label
 from tabetai.domain.ranking import _dist
 from tabetai.domain.signals.offers import walk_in_only
 
@@ -277,45 +278,142 @@ def _service_charge_text(args, svc):
     return "；".join(parts)
 
 
-_YEN = r"(?:(?:JPY\s*|[¥￥])?(\d[\d,]*)\s*円?)"
-_BAND = re.compile(rf"{_YEN}?\s*(?:([-–~～〜])\s*{_YEN}?)?")
+# One money style on every card, whatever the platform wrote: the sign
+# first with no space (¥ ₩ NT$ US$ HK$ S$ ฿), a range with an en dash and
+# the sign once (S$50–60), an upper end alone as ≤S$40, a lower end alone
+# as S$40+, thousands with commas. Yen and won range edges drop their
+# last yen: 8,000 to 9,999 reads ¥8k–10k.
+_CURRENCY_SIGNS = {
+    "JPY": "¥", "KRW": "₩", "TWD": "NT$", "USD": "US$", "HKD": "HK$",
+    "SGD": "S$", "THB": "฿", "EUR": "€", "GBP": "£", "CNY": "CN¥",
+    "AUD": "A$", "CAD": "C$", "NZD": "NZ$", "MYR": "RM", "IDR": "Rp",
+    "VND": "₫", "PHP": "₱", "INR": "₹",
+}
+_SIGN_CODES = {
+    "NT$": "TWD", "HK$": "HKD", "S$": "SGD", "US$": "USD", "A$": "AUD",
+    "AU$": "AUD", "NZ$": "NZD", "C$": "CAD", "CA$": "CAD", "¥": "JPY",
+    "￥": "JPY", "₩": "KRW", "฿": "THB", "€": "EUR", "£": "GBP",
+    "RM": "MYR", "Rp": "IDR", "₫": "VND", "₱": "PHP", "₹": "INR",
+    "円": "JPY", "원": "KRW", "บาท": "THB", "baht": "THB",
+}
+_NUM = r"\d[\d,]*(?:\.\d+)?"
+_MONEY = re.compile(
+    rf"(?P<bound>≤|≥|<|>|under|below|up to|over|above|ต่ำกว่า|ไม่เกิน|มากกว่า)?\s*"
+    rf"(?P<first>{_NUM})?\s*(?P<sep>[-–—~～〜]|\bto\b)?\s*(?P<second>{_NUM})?\s*"
+    rf"(?P<tail>\+|以上|以下|から)?\s*(?P<unit>/\s*(?:person|人)|per person|每人|一人)?",
+    re.I)
+
+
+def market_currency(args):
+    """The destination's currency code, for prices a platform wrote with a bare sign."""
+    from tabetai.domain.market_directory import MARKET_DIRECTORY
+    market = getattr(args, "market", None) or getattr(args, "resolved_market", None)
+    return MARKET_DIRECTORY.get(market, (None, None))[1]
+
+
+def _amount(value, code, *, edge=False):
+    number = float(value)
+    if edge and code in ("JPY", "KRW") and number == int(number):
+        whole = int(number) + {99: 1, 1: -1}.get(int(number) % 100, 0)
+        if whole >= 1000 and whole % 100 == 0:
+            return f"{whole / 1000:g}k"
+        return f"{whole:,}"
+    return f"{number:,.2f}" if number != int(number) else f"{int(number):,}"
+
+
+def money_label(text, currency=None):
+    """A platform price in the one card style, or None when it is not one price.
+
+    `currency` is the destination's code, used only when the text carries
+    a bare "$" or no sign at all; an explicit sign or code always wins."""
+    if not isinstance(text, str):
+        return None
+    value = unicodedata.normalize("NFKC", text).strip()
+    for word, sign in (("ต่ำกว่า", "≤"), ("ไม่เกิน", "≤"), ("มากกว่า", "≥")):
+        value = value.replace(unicodedata.normalize("NFKC", word), sign)
+    if not value:
+        return None
+    if re.fullmatch(r"[$€£¥฿₩]+", value):
+        return value  # a price level ($$), not an amount
+    code = None
+    for mark in sorted(_SIGN_CODES, key=len, reverse=True):
+        if mark in value:
+            if code and code != _SIGN_CODES[mark]:
+                return None
+            code = _SIGN_CODES[mark]
+            value = value.replace(mark, " ")
+    for found in re.findall(r"(?<![A-Z])[A-Z]{3}(?![A-Z])", value):
+        if code and code != found:
+            return None
+        code = found
+        value = value.replace(found, " ")
+    if "$" in value:
+        code = code or currency or "USD"
+        value = value.replace("$", " ")
+    found = _MONEY.fullmatch(value.strip())
+    if not found or not (found["first"] or found["second"]):
+        return None
+    code = code or currency
+    if not code:
+        return None
+    sign = _CURRENCY_SIGNS.get(code, code + " ")
+    first = float(found["first"].replace(",", "")) if found["first"] else None
+    second = float(found["second"].replace(",", "")) if found["second"] else None
+    bound, tail = (found["bound"] or "").lower(), found["tail"]
+    upper = bound in ("≤", "<", "under", "below", "up to", "ต่ำกว่า", "ไม่เกิน") or tail == "以下"
+    lower = bound in ("≥", ">", "over", "above", "มากกว่า") or tail in ("+", "以上", "から")
+    unit = " /person" if found["unit"] and "person" in found["unit"] else found["unit"] or ""
+    if found["sep"] and not first and second:
+        upper, first = True, None  # "- JPY 999", "0円〜1,999円"
+    elif found["sep"] and second is None and first:
+        lower = True  # "JPY 100,000 -"
+    if first and second:
+        if second < first or upper or lower:
+            return None
+        if first == second:
+            return f"{sign}{_amount(first, code)}{unit}"
+        return f"{sign}{_amount(first, code, edge=True)}–{_amount(second, code, edge=True)}{unit}"
+    amount = first or second
+    if not amount:
+        return None
+    if upper and not lower:
+        return f"≤{sign}{_amount(amount, code, edge=True)}{unit}"
+    if lower and not upper:
+        return f"{sign}{_amount(amount, code, edge=True)}+{unit}"
+    if upper or lower:
+        return None
+    return f"{sign}{_amount(amount, code)}{unit}"
+
+
+def price_label(text, currency=None):
+    """One price or range in the card style, or None when the text is something else."""
+    return money_label(text, currency)
+
+
+def foreign_price(text, currency=None):
+    """The same normalization, for a stated price that may not parse."""
+    return money_label(text, currency) or text
 
 
 def over_budget_text(args, amount, currency=None):
     """The currency follows the destination, independently of the reader's language."""
-    from tabetai.domain.market_directory import MARKET_DIRECTORY
-    market = getattr(args, "market", None) or getattr(args, "resolved_market", None) or "JP"
-    code = currency or MARKET_DIRECTORY[market][1]
+    code = currency or market_currency(args) or "JPY"
     number = f"{amount:,.2f}".rstrip("0").rstrip(".")
-    prefix = "¥" if code == "JPY" else code + " "
-    return _t(args, "over_budget", n=number).replace("¥", prefix)
+    return _t(args, "over_budget", n=number).replace("¥", _CURRENCY_SIGNS.get(code, code + " "))
 
 
-def foreign_price(text):
-    """A price in Taiwan dollars as people write it: "TWD 800-1400" reads NT$800–1,400. Other text is unchanged."""
-    if not text or not text.startswith("TWD "):
-        return text
-    return "NT$" + re.sub(r"\d{4,}", lambda m: f"{int(m[0]):,}", text[4:]).replace("-", "–")
+def venue_title(args, name, alias=None):
+    """A shop's two names: the reader's language first, the sign's own under it.
 
-
-def price_label(text):
-    """One price or range in a form that fits a narrow cell, or None when the text is something else.
-
-    The edges of a range drop their one yen: 8,000 to 9,999 reads ¥8k–10k."""
-    found = _BAND.fullmatch((text or "").strip())
-    if not found or not (found[1] or found[3]):
-        return None
-    low, high = (int(x.replace(",", "")) if x else 0 for x in (found[1], found[3]))
-    if not found[2]:
-        return f"¥{low:,}"
-
-    def short(yen):
-        yen += {99: 1, 1: -1}.get(yen % 100, 0)
-        return f"{yen / 1000:g}k" if yen >= 1000 and yen % 100 == 0 else f"{yen:,}"
-
-    if not low:
-        return f"～¥{short(high)}" if high else None
-    return f"¥{short(low)}–{short(high)}" if high else f"¥{short(low)}～"
+    The translated name comes from the host batch translation; without one
+    the platform name leads and a differing alias (the other name sellers
+    list it under) sits under it. The same name twice shows once."""
+    name = str(name or "").strip()
+    translated = lookup(name, _lang(args)) if name else None
+    if translated and translated.strip() and translated.strip() != name:
+        return translated.strip(), name
+    alias = str(alias or "").strip()
+    return name, alias if alias and alias != name else None
 
 
 def _when(args, when, days, clock):

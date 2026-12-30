@@ -25,7 +25,7 @@ class CardPriceTest(TestCase):
         for text, shown in (("JPY 10,000 - JPY 14,999", "¥10k–15k"), ("JPY 3,001～JPY 4,000", "¥3k–4k"),
                             ("6,000円〜7,999円", "¥6k–8k"), ("¥8,000～¥9,999", "¥8k–10k"), ("JPY 1,001～JPY 1,500", "¥1k–1.5k"),
                             ("JPY 501～JPY 1,000", "¥500–1k"), ("920円～1530円", "¥920–1,530"), ("JPY 1,500", "¥1,500"),
-                            ("0円〜1,999円", "～¥2k"), ("- JPY 999", "～¥1k"), ("JPY 100,000 -", "¥100k～")):
+                            ("0円〜1,999円", "≤¥2k"), ("- JPY 999", "≤¥1k"), ("JPY 100,000 -", "¥100k+")):
             self.assertEqual(price_label(text), shown)
             for card in self.cards(text):
                 self.assertIn(f">{shown}<", card)

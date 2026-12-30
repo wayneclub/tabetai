@@ -17,7 +17,10 @@ from tabetai.presentation.muse.common import (
     face_row,
     foreign_price,
     icon,
+    market_currency,
+    money_label,
     price_label,
+    venue_title,
     share_button,
 )
 from tabetai.presentation.muse.ratings import MAIN, home, missing_text, ratings
@@ -383,9 +386,10 @@ def _comparison_stats(r, args, rated):
     """Rating, walk and price. Scales differ, so any rating but the main one says whose it is."""
     walk = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None
     usual = r.get("avg_price_jpy") or r.get("price_jpy")
-    price = price_label(r.get("budget_range")) or price_label(r.get("price_text")) or foreign_price(r.get("price_text")) or (f"¥{usual:,}" if usual else None)
+    code = market_currency(args)
+    price = price_label(r.get("budget_range"), code) or price_label(r.get("price_text"), code) or foreign_price(r.get("price_text"), code) or (f"¥{usual:,}" if usual else None)
     if not price and r.get("menu_price_range"):
-        price = _t(args, "menu_prices", n=r["menu_price_range"])
+        price = _t(args, "menu_prices", n=money_label(r["menu_price_range"], code) or r["menu_price_range"])
     star = f'<span style="color:var(--c-accent)">{icon("star", filled=True)}</span>'
     parts = []
     if rated:
@@ -410,7 +414,10 @@ def _compare_row(r, args, provider_names, best, cp, pick):
         tier = " top" if score >= 90 else " good" if score >= 80 else ""
         mark = f'<span class="cmp-score{tier}" role="img" title="{words}" aria-label="{words}">{SPARKLES}{round(score)}</span>'
     line = "display:flex;align-items:flex-start;justify-content:space-between;gap:8px"
-    name = f'<span class="cmp-name" style="min-width:0">{_esc(r.get("name"))}</span>'
+    main, other = venue_title(args, r.get("name"), r.get("venue_alias"))
+    name = (f'<span class="cmp-name" style="min-width:0">{_esc(main)}'
+            + (f'<span data-source-label style="display:block;font-size:12px;font-weight:500;color:var(--c-muted)">{_esc(other)}</span>' if other else "")
+            + "</span>")
     if r.get("url"):
         top = (f'<a class="cmp-top" href="{_esc(r["url"])}" target="_blank" rel="noopener" style="{line};color:inherit;text-decoration:none">{name}'
                f'<span style="display:inline-flex;align-items:center;gap:4px;flex:0 0 auto">{mark}'

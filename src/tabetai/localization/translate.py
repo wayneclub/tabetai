@@ -175,6 +175,28 @@ def glossary(lang, limit=40):
     return out
 
 
+_NAME_SCRIPTS = {
+    "zh-TW": r"[一-鿿]", "zh-CN": r"[一-鿿]", "ja": r"[一-鿿ぁ-ゖァ-ヺ]",
+    "ko": r"[가-힣]", "en": r"[A-Za-z]",
+}
+_FOREIGN_SCRIPTS = r"[ぁ-ゖァ-ヺ가-힣฀-๿Ѐ-ӿ]"
+
+
+def _name_in_language(name, lang):
+    """A shop name already written the way the reader reads needs no translation."""
+    import re
+    script = _NAME_SCRIPTS.get(lang)
+    if not script or not re.search(script, name):
+        return False
+    if lang == "en":
+        return not re.search(r"[^\x00-\x7f]", name)
+    if lang == "ja":
+        return not re.search(r"[가-힣฀-๿Ѐ-ӿ]", name)
+    if lang == "ko":
+        return not re.search(r"[ぁ-ゖァ-ヺ฀-๿Ѐ-ӿ]", name) and not re.search(r"[A-Za-z]{3,}", name)
+    return not re.search(_FOREIGN_SCRIPTS, name) and not re.search(r"[A-Za-z]{3,}", name)
+
+
 def collect_pending(items, lang):
     """items: [(source, context)]. Dedup; drop seed/local hits and strings
     needing no translation. Pending entries carry the dictionary fallback
@@ -188,6 +210,9 @@ def collect_pending(items, lang):
         seen[source] = context
         if lookup(source, lang):
             cached += 1
+            continue
+        if context == "venue_name" and _name_in_language(source, lang):
+            kept["target"] += 1
             continue
         reason = displayable(source, lang)
         if not reason and context == "review_title" and localized_prose(source, lang):

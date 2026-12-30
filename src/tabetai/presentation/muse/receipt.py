@@ -9,7 +9,7 @@ from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, country_maps, facts
 from tabetai.domain.booking_points import points
 from tabetai.localization.i18n import _t
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
-from tabetai.presentation.muse.common import COPY_SCRIPT, _esc, _tel_html, copy_button, icon, share_button
+from tabetai.presentation.muse.common import COPY_SCRIPT, _esc, _tel_html, copy_button, icon, share_button, venue_title
 
 
 # ---------- booking receipt card (fixed template; never hand-write it) ----------
@@ -122,7 +122,9 @@ def _maps(args, b, maps_url):
 
 def _head(args, b, state):
     name, number = b.get("name") or "", b.get("booking_number")
-    gloss = [b.get("name_gloss"), f'★ {b["rating"]}' if b.get("rating") else None]
+    main, other = venue_title(args, name, b.get("venue_alias"))
+    name = main
+    gloss = [b.get("name_gloss") or other, f'★ {b["rating"]}' if b.get("rating") else None]
     if state == "cancelled" and b.get("cancelled_at"):
         gloss.append(f'{_t(args, "cancelled_at")} {b["cancelled_at"]}')
     gloss = " · ".join(filter(None, gloss))

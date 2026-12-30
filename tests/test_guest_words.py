@@ -67,7 +67,7 @@ class FavoriteLanguageTest(unittest.TestCase):
         self.assertEqual(favorites.rating({"provider": "opentable"}), {"rating": None})
         page = render_favorites(argparse.Namespace(lang="en"), [self.ABROAD], {"opentable": "OpenTable"})
         self.assertIn("OpenTable ★ 4.8", page)
-        self.assertIn("$31-50", page)
+        self.assertIn("US$31–50", page)
         self.assertNotIn("Sample District Station", page)
 
     def test_a_district_with_a_slash_is_not_a_cuisine(self):
