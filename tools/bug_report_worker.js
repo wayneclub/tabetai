@@ -27,6 +27,16 @@ export default {
       return Response.json({ error: "title and body are required" }, { status: 400 });
     }
 
+    // Auto-classification labels from the client, strictly allowlisted so a
+    // report can never attach arbitrary labels to the repo.
+    const LABEL_RE = /^(user-report|(provider|area|type|severity):[a-z0-9][a-z0-9-]{0,40})$/;
+    const labels = [...new Set(
+      (Array.isArray(payload?.labels) ? payload.labels : [])
+        .map((l) => String(l).trim().toLowerCase())
+        .filter((l) => LABEL_RE.test(l))
+    )].slice(0, 8);
+    if (!labels.includes("user-report")) labels.unshift("user-report");
+
     const ghResp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/issues`, {
       method: "POST",
       headers: {
@@ -38,7 +48,7 @@ export default {
       body: JSON.stringify({
         title,
         body,
-        labels: ["user-report"],
+        labels,
       }),
     });
 
