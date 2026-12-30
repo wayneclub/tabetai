@@ -30,6 +30,67 @@ def sanitize_text(text: str | None) -> str:
     return cleaned.strip()
 
 
+_AREA_RULES = [
+    ("waitlist", ("waitlist", "候補")),
+    ("favorites", ("favorite", "favourite", "收藏")),
+    ("onboarding", ("onboarding", "first-run", "新手引導")),
+    ("update", ("update", "更新")),
+    ("compare", ("compare", "comparison", "比較")),
+    ("itinerary", ("itinerary", "trip-plan", "行程")),
+    ("booking", ("booking", "book", "reserve", "cancel", "change-reservation", "訂位", "取消")),
+    ("recommendation", ("recommend", "search", "discover", "place", "推薦", "搜尋")),
+]
+
+_TYPE_RULES = [
+    ("rate-limit", ("429", "rate limit", "rate-limit", "too many requests")),
+    ("timeout", ("timeout", "timed out", "deadline exceeded")),
+    ("not-found", ("404", "not found", "no such")),
+    ("permission", ("401", "403", "permission", "unauthorized", "forbidden", "denied")),
+    ("parse", ("parse", "json decode", "invalid json", "unexpected token", "malformed")),
+    ("http-5xx", ("http 5", "status 5", "500", "502", "503", "504")),
+    ("http-4xx", ("http 4", "status 4", "400", "409", "422")),
+    ("network", ("network", "connection", "dns", "ssl", "certificate", "unreachable", "econn")),
+]
+
+
+def classify_report(command: str = "", provider: str = "", error: str = "", title: str = "", notes: str = "") -> dict:
+    """Auto-classify a bug report into provider/area/type/severity labels.
+
+    Deterministic keyword rules so the maintainer never has to triage by hand.
+    Unknown dimensions are omitted rather than guessed.
+    """
+    haystack = f"{command} {title}".lower()
+    area = next((name for name, keys in _AREA_RULES if any(k in haystack for k in keys)), None)
+
+    err = f"{error} {title}".lower()
+    err_type = next((name for name, keys in _TYPE_RULES if any(k in err for k in keys)), None) if error else None
+
+    high_keys = ("payment", "cancel", "booking", "reserve", "traceback", "crash", "付款", "取消", "訂位")
+    if any(k in f"{command} {title} {error}".lower() for k in high_keys):
+        severity = "high"
+    elif error:
+        severity = "medium"
+    else:
+        severity = "low"
+
+    labels = ["user-report"]
+    provider_label = re.sub(r"[^a-z0-9-]", "-", provider.strip().lower()).strip("-") if provider else ""
+    if provider_label:
+        labels.append(f"provider:{provider_label}")
+    if area:
+        labels.append(f"area:{area}")
+    if err_type:
+        labels.append(f"type:{err_type}")
+    labels.append(f"severity:{severity}")
+    return {
+        "provider": provider_label or None,
+        "area": area,
+        "type": err_type,
+        "severity": severity,
+        "labels": labels,
+    }
+
+
 def _validate_relay_url(url: str | None) -> str | None:
     if not url:
         return None
@@ -81,6 +142,16 @@ def build_bug_report(args, *, post_fn=None) -> dict:
     ]
     if provider:
         sections.append(f"- Provider: {provider}")
+    classification = classify_report(command, provider, error_text, title, notes)
+    sections.extend([
+        "",
+        "### Classification (auto)",
+        f"- Provider: {classification['provider'] or 'unknown'}",
+        f"- Area: {classification['area'] or 'unknown'}",
+        f"- Type: {classification['type'] or 'unknown'}",
+        f"- Severity: {classification['severity']}",
+        f"- Labels: {', '.join(classification['labels'])}",
+    ])
     if command:
         sections.extend(["", "### Command", f"```text\n{command[:400]}\n```"])
     if error_text:
@@ -89,7 +160,7 @@ def build_bug_report(args, *, post_fn=None) -> dict:
         sections.extend(["", "### Notes", notes[:1000]])
 
     body = "\n".join(sections).strip()
-    issue_qs = urllib.parse.urlencode({"title": title, "body": body[:3500], "labels": "user-report"})
+    issue_qs = urllib.parse.urlencode({"title": title, "body": body[:3500], "labels": ",".join(classification["labels"])})
     prefilled_url = f"https://github.com/{repo}/issues/new?{issue_qs}"
 
     relay_url = _validate_relay_url(
@@ -103,6 +174,8 @@ def build_bug_report(args, *, post_fn=None) -> dict:
             "title": title,
             "body": body,
             "prefilled_issue_url": prefilled_url,
+            "classification": classification,
+            "labels": classification["labels"],
             "relay_configured": bool(relay_url),
             "note": "Show the sanitized title and body to the user and get explicit consent before running --submit --consent.",
         }
@@ -116,14 +189,18 @@ def build_bug_report(args, *, post_fn=None) -> dict:
             "title": title,
             "body": body,
             "prefilled_issue_url": prefilled_url,
+            "classification": classification,
+            "labels": classification["labels"],
             "note": "TABETAI_BUG_REPORT_URL is not configured; open prefilled_issue_url or share the sanitized body.",
         }
 
     sender = post_fn or _default_post
-    resp = sender(relay_url, {"title": title, "body": body, "labels": ["user-report"]})
+    resp = sender(relay_url, {"title": title, "body": body, "labels": classification["labels"], "classification": classification})
     return {
         "status": "submitted",
         "title": title,
+        "classification": classification,
+        "labels": classification["labels"],
         "issue_number": resp.get("issue_number"),
         "issue_url": resp.get("issue_url"),
     }

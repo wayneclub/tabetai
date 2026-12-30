@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tabetai.application.bug_report import build_bug_report, sanitize_text
+from tabetai.application.bug_report import build_bug_report, classify_report, sanitize_text
 
 
 class BugReportTest(unittest.TestCase):
@@ -75,7 +75,26 @@ class BugReportTest(unittest.TestCase):
         )
         self.assertEqual(submitted["status"], "submitted")
         self.assertEqual(submitted["issue_number"], 99)
-        self.assertEqual(sent["payload"]["labels"], ["user-report"])
+        self.assertEqual(sent["payload"]["labels"], ["user-report", "provider:ikyu", "area:booking", "type:http-5xx", "severity:high"])
+        self.assertIn("### Classification (auto)", sent["payload"]["body"])
+
+    def test_classification_by_area_type_severity(self):
+        c = classify_report("recommend --area LA", "yelp", "HTTP 429 too many requests", "search failed")
+        self.assertEqual(c["labels"], ["user-report", "provider:yelp", "area:recommendation", "type:rate-limit", "severity:medium"])
+        c = classify_report("waitlist check", "tabelog", "connection timeout", "候補失敗")
+        self.assertEqual((c["area"], c["type"], c["severity"]), ("waitlist", "timeout", "medium"))
+        c = classify_report("favorites list", "", "", "suggestion")
+        self.assertEqual((c["area"], c["type"], c["severity"]), ("favorites", None, "low"))
+        self.assertNotIn("provider:", " ".join(c["labels"]))
+        c = classify_report("booking cancel", "tablecheck", "Traceback crash", "cancel failed")
+        self.assertEqual((c["area"], c["severity"]), ("booking", "high"))
+        for cmd, area in [("onboarding check", "onboarding"), ("update check", "update"),
+                          ("compare places", "compare"), ("itinerary plan", "itinerary")]:
+            self.assertEqual(classify_report(cmd, "", "HTTP 404 not found", "x")["area"], area)
+        for err, typ in [("DNS failure", "network"), ("invalid JSON parse", "parse"),
+                         ("403 permission denied", "permission"), ("HTTP 422", "http-4xx"),
+                         ("HTTP 503", "http-5xx"), ("404 not found", "not-found")]:
+            self.assertEqual(classify_report("recommend", "", err, "x")["type"], typ)
 
 
 if __name__ == "__main__":
