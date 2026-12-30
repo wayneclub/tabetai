@@ -4,6 +4,7 @@
 Google Trends gives the weekly searches of a word in one country. The words are the dishes in
 `src/tabetai/knowledge/food-watch.json`. Dishes among this year's rising food searches are measured and printed, for a
 person to list there: rolled omelette rose five times in Korea, and people cook that at home.
+Korea is counted by Naver, which most people there search with. Google steps in when Naver cannot be read.
 One market takes about five minutes, because Google asks for a break after quick reads.
 """
 import argparse
@@ -16,11 +17,13 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 from google_trends import FOOD, GoogleTrends, Refused
-from tabetai.domain.market_trends import MARKETS, adopt, current, growth, watched
+from naver_trends import NaverTrends, Unavailable
+from tabetai.domain.market_trends import MARKETS, adopt, current, growth, usual_growth, watched
 from tabetai.storage.food_catalog import lexical_matches
 
 FOLDER = ROOT / "src/tabetai/knowledge"
 SEEDS = {"TW": ("", "美食"), "KR": ("", "음식"), "US": ("", "food")}
+NAVER_LEVEL = 0.02  # searches against malatang, a common dish: below this a few people look like a wave
 DISHES = ("dish_family:", "dish_variant:")
 
 
@@ -30,6 +33,13 @@ def new_dishes(words):
     known = lexical_matches(joined)
     dishes = [word for word in joined if any(key.startswith(DISHES) for key in known[word])]
     return dishes, [word for word in joined if word not in dishes]
+
+
+def learn_naver(source):
+    """{dish: weekly searches with its own peak at 100}. A dish that few people search has no numbers."""
+    counted = source.weeks({dish: [dish, *row.get("searched", ())] for dish, row in watched()["KR"].items()})
+    return {dish: [round(100 * value / max(weeks), 2) for value in weeks] if sum(weeks[-13:]) / 13 >= NAVER_LEVEL else []
+            for dish, weeks in counted.items()}
 
 
 def learn(market, source, today):
@@ -52,12 +62,21 @@ def main():
     parser.add_argument("--out", type=Path)
     options = parser.parse_args()
     today, started = datetime.now(timezone(timedelta(hours=9))).date(), time.monotonic()
+    measured, source = None, "google"
+    if options.market == "KR":
+        try:
+            measured, everywhere, unknown, source = learn_naver(NaverTrends(today)), (), (), "datalab"
+        except Unavailable as error:
+            print(f"Naver cannot be read ({error}). Google counts instead.")
     try:
-        measured, everywhere, unknown = learn(options.market, GoogleTrends(), today)
+        if measured is None:
+            measured, everywhere, unknown = learn(options.market, GoogleTrends(), today)
     except Refused as error:
         raise SystemExit(f"Google Trends refused ({error}). The last file stays as it is.")
-    usable = {dish: found for dish, weeks in measured.items() if (found := growth(weeks))}
-    result = adopt(options.market, measured, today, everywhere)
+    # Koreans search Naver less than a year ago, for almost every dish. Google shows no such fall.
+    everyone = usual_growth(measured) if source == "datalab" else 1
+    usable = {dish: found for dish, weeks in measured.items() if (found := growth(weeks, everyone))}
+    result = adopt(options.market, measured, today, everywhere, source, everyone)
     if len(usable) * 3 < len(measured):
         raise SystemExit("Too few dishes have numbers. The last file stays as it is.")
     if len(result["trends"]) * 2 > len(usable):
@@ -68,6 +87,7 @@ def main():
     names = {row["dish"] for row in kept}
     for dish, (quarter, parts, of_peak) in sorted(usable.items(), key=lambda item: -item[1][0]):
         print("TREND" if dish in names else "     " if dish in watched()[options.market] else "NEW? ", dish, quarter, parts, "of peak", of_peak, "all searches" if dish in everywhere else "")
+    print("counted by", source, "a usual dish grew", everyone)
     print("too few searches:", *(dish for dish in measured if dish not in usable), sep=" | ")
     print("rising but not a known dish:", *unknown, sep=" | ")
     print(f"{time.monotonic() - started:.0f} s")

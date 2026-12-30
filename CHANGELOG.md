@@ -16,7 +16,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 ### Added
 
 - RedNote (Xiaohongshu) notes about a shop can be read next to its platform reviews.
-- Dishes on the rise in Taiwan, Korea and the US, learned every week from Google Trends, next to those in Japan.
+- Dishes on the rise in Taiwan, Korea and the US, learned every week from Google Trends and Naver, next to those in Japan.
 
 ### Fixed
 

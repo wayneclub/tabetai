@@ -3,5 +3,28 @@
  "market": "KR",
  "learned": "2026-12-30",
  "expires": "2027-02-13",
- "trends": []
+ "trends": [
+  {
+   "dish": "아부라소바",
+   "searches": 2.03,
+   "parts": [
+    1.59,
+    1.6,
+    2.65
+   ],
+   "of_peak": 1.4,
+   "source": "datalab"
+  },
+  {
+   "dish": "훠궈",
+   "searches": 1.92,
+   "parts": [
+    1.45,
+    1.67,
+    2.47
+   ],
+   "of_peak": 1.33,
+   "source": "datalab"
+  }
+ ]
 }

@@ -11,21 +11,23 @@ from tabetai.domain.food_trends import KEEP_DAYS, OF_PEAK, of_peak
 
 _FOLDER = Path(__file__).resolve().parents[1] / "knowledge"
 MARKETS = ("TW", "KR", "US")
-GROWN = 1.5        # Google searches of the last 13 weeks against the same weeks of last year
+GROWN = 1.5        # searches of the last 13 weeks against the same weeks of last year
 QUARTER = 13
 PARTS = ((0, 4), (4, 8), (8, 13))
 MAX_EMPTY = 1      # weeks without a number in the quarter: a rarely searched word jumps by chance
 
 
-def growth(weeks):
-    """(growth of the quarter, growth of its three parts, share of the best quarter), or None for too few searches."""
+def growth(weeks, everyone=1):
+    """(growth of the quarter, growth of its three parts, share of the best quarter), or None for too few searches.
+
+    `everyone` is the growth of a usual dish. One that holds its searches while all others lose some has grown."""
     if len(weeks) < 52 + QUARTER:
         return None
     new, old = weeks[-QUARTER:], weeks[-QUARTER - 52:-52]
     if new.count(0) > MAX_EMPTY:
         return None
     # A dish that nobody searched a year ago has zeros there. One point a week keeps the ratio finite.
-    ratio = lambda start, end: round(sum(new[start:end]) / max(sum(old[start:end]), end - start), 2)
+    ratio = lambda start, end: round(sum(new[start:end]) / max(sum(old[start:end]), end - start) / everyone, 2)
     return ratio(0, QUARTER), [ratio(*part) for part in PARTS], of_peak(weeks)
 
 
@@ -36,14 +38,22 @@ def _holds(row):
             and parts[-1] >= GROWN and max(parts[:-1]) >= GROWN and OF_PEAK <= row["of_peak"] <= 10)
 
 
-def adopt(market, measured, today, everywhere=()):
+def usual_growth(measured):
+    """The middle growth of all counted dishes: how much more or less people search for food at all."""
+    found = sorted(row[0] for weeks in measured.values() if (row := growth(weeks)))
+    return min(1.5, max(0.5, found[len(found) // 2])) if len(found) >= 20 else 1
+
+
+def adopt(market, measured, today, everywhere=(), source="google", everyone=1):
     """`measured` is {dish: weekly numbers}. Those of `everywhere` count all searches, not only the food category. A fad that already fades and a single loud week both stay out."""
     trends = []
     for dish, weeks in measured.items():
-        if found := growth(weeks):
+        if found := growth(weeks, everyone):
             row = {"dish": dish, "searches": found[0], "parts": found[1], "of_peak": found[2]}
             if dish in everywhere:
                 row["everywhere"] = True
+            if source != "google":
+                row["source"] = source
             if _holds(row):
                 trends.append(row)
     return {"schema_version": 1, "market": market, "learned": today.isoformat(),
@@ -53,7 +63,7 @@ def adopt(market, measured, today, everywhere=()):
 
 @lru_cache(maxsize=1)
 def watched():
-    """{market: {dish: {"fits": wishes, "names": other names}}}: dishes that may rise and a usual local list lacks."""
+    """{market: {dish: {"fits": wishes, "names": other names, "searched": other spellings}}}: dishes that may rise and a usual local list lacks."""
     return json.loads((_FOLDER / "food-watch.json").read_text(encoding="utf-8"))
 
 
@@ -132,9 +142,15 @@ def bundled(market):
 
 
 def direction(row, market):
+    if row.get("source") == "datalab":  # The page has no address for one word.
+        return _direction(row, "https://datalab.naver.com/keyword/trendSearch.naver")
     link = {"geo": market, **({} if row.get("everywhere") is True else {"cat": 71}), "date": "today 5-y", "q": row["dish"]}
+    return _direction(row, "https://trends.google.com/trends/explore?" + urlencode(link))
+
+
+def _direction(row, url):
     return {"keyword": row["dish"], "search": row["dish"], "scope": "trend",
-            "why": {"searches": row["searches"], "url": "https://trends.google.com/trends/explore?" + urlencode(link)}}
+            "why": {"searches": row["searches"], "url": url}}
 
 
 def join(wish, directions, trends, market):

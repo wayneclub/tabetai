@@ -1,11 +1,13 @@
 """A dish is on the rise abroad when Google searches stay high against the same weeks of last year."""
 from datetime import date, datetime, timedelta, timezone
+import html
 import importlib.util
 import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.parse import parse_qs
 
 from tabetai.application.food.world import suggestions
 from tabetai.application.recommendation.candidates import _Discovery
@@ -16,6 +18,16 @@ from tests.test_food_guide import guide
 
 TODAY = date(2026, 12, 29)
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"tools/{name}.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    return tool
+
+
+naver = load("naver_trends")
 
 
 def weeks(old, new):
@@ -162,11 +174,78 @@ class ShopTest(TestCase):
         self.assertEqual([candidates.food_tier({"name": name}) for name in names], [0, 0, 0])
 
 
+def naver_page(groups, days):
+    rows = [{"title": name, "data": [{"period": day.strftime("%Y%m%d"), "value": value}
+                                     for day, value in zip(days, values) if value]} for name, values in groups.items()]
+    return f'<div id="graph_data" style="display:none" data-timedimension="week">{html.escape(json.dumps(rows))}</div>'
+
+
+class NaverTest(TestCase):
+    today = date(2026, 12, 30)  # the week from Monday 28 December is not over
+    days = [date(2026, 12, 28) - timedelta(weeks=69 - n) for n in range(70)]
+
+    def reader(self, *answers):
+        """Each answer is a page, or an error. Requests are kept in `self.sent`."""
+        self.sent, pages = [], iter(answers)
+
+        def send(path, data=None):
+            self.sent.append(parse_qs((data or b"").decode()))
+            if data:
+                return '{"success": true, "hashKey": "N_1"}'
+            page = next(pages)
+            if isinstance(page, Exception):
+                raise page
+            return page
+        return naver.NaverTrends(self.today, send=send, sleep=lambda seconds: None)
+
+    def test_batches_share_one_scale_and_missing_weeks_are_zero(self):
+        first = naver_page({"마라탕": [50] * 70, "가": [100] * 70, "나": [0] * 60 + [25] * 10,
+                            "다": [1] * 70, "라": [1] * 70}, self.days)
+        second = naver_page({"마라탕": [10] * 70, "마": [20] * 70}, self.days)
+        found = self.reader(first, second).weeks({"가": ["가", "옛가"], "나": ["나"], "다": ["다"], "라": ["라"], "마": ["마"]})
+        self.assertEqual({len(weeks) for weeks in found.values()}, {69})
+        self.assertEqual((found["가"][-1], found["마"][-1], found["나"][0], found["나"][-1]), (2, 2, 0, 0.5))
+        self.assertIn("가__SZLIG__가,옛가", self.sent[0]["queryGroups"][0])
+        self.assertNotIn("마라탕", found)
+
+    def test_a_short_failure_is_tried_again_and_a_changed_page_stops(self):
+        good = naver_page({"마라탕": [50] * 70, "가": [50] * 70}, self.days)
+        self.assertEqual(self.reader(OSError("502"), good).weeks({"가": ["가"]})["가"][-1], 1)
+        with self.assertRaises(naver.Unavailable):
+            self.reader("<html>").weeks({"가": ["가"]})
+        with self.assertRaises(naver.Unavailable):
+            self.reader(*[OSError("502")] * 4).weeks({"가": ["가"]})
+
+    def test_the_learner_scales_to_the_own_peak_and_drops_rare_dishes(self):
+        tool = load("learn_market_trends")
+        listed = {"KR": {"가": {"fits": ["solo"], "names": [], "searched": ["옛가"]}, "나": {"fits": ["solo"], "names": []}}}
+
+        class Source:
+            def weeks(source, dishes):
+                self.assertEqual(dishes, {"가": ["가", "옛가"], "나": ["나"]})
+                return {"가": [0.5] * 60 + [1] * 13, "나": [0.001] * 73}
+
+        with patch.object(tool, "watched", return_value=listed):
+            measured = tool.learn_naver(Source())
+        self.assertEqual((measured["가"][0], measured["가"][-1], measured["나"]), (50, 100, []))
+
+    def test_a_fall_of_the_whole_site_is_not_held_against_a_dish(self):
+        measured = {f"菜{n}": weeks([50] * 13, [40] * 13) for n in range(20)} | {"훠궈": weeks([50] * 13, [65] * 13)}
+        everyone = market_trends.usual_growth(measured)
+        self.assertEqual(everyone, 0.8)
+        self.assertEqual(market_trends.adopt("KR", measured, TODAY)["trends"], [])
+        found = market_trends.adopt("KR", measured, TODAY, everyone=everyone)["trends"]
+        self.assertEqual([(row["dish"], row["searches"]) for row in found], [("훠궈", 1.62)])
+        self.assertEqual(market_trends.usual_growth({"훠궈": weeks(FLAT, UP)}), 1)  # one dish is no measure
+
+    def test_the_link_says_where_the_number_is_from(self):
+        row = market_trends.adopt("KR", {"훠궈": weeks(FLAT, UP)}, TODAY, source="datalab")["trends"][0]
+        self.assertTrue(market_trends.direction(row, "KR")["why"]["url"].startswith("https://datalab.naver.com/"))
+
+
 class LearnTest(TestCase):
     def test_rising_searches_give_only_known_dishes(self):
-        spec = importlib.util.spec_from_file_location("learn_market_trends", ROOT / "tools/learn_market_trends.py")
-        tool = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(tool)
+        tool = load("learn_market_trends")
 
         class Source:
             def rising(self, word, country):

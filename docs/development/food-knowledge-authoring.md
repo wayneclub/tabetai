@@ -320,7 +320,13 @@ year but at a fifth of its spring peak, so it is no trend. So a winter dish, one
 a fading fad stay out. The run also prints dishes among the rising food searches that are not listed
 (`NEW?`). The program does not use them, because some are home cooking: add a restaurant dish to `food-watch.json` with
 the wishes it suits, and the `names` that shops and menus use. Those names also decide whether a place serves the dish.
-A word with too few searches in the food category is counted over all searches. Google is the only source, and it offers no promise that these pages keep working. A run
+Korea is counted by the public Naver DataLab page instead, without a key, and by Google when that page fails. Its
+robots.txt allows only the front page, so the tool sends about 35 requests a week with pauses. List every spelling and
+former name of a Korean dish under `searched`: 두쫀쿠 alone looked like a new craze, and with its old name it was at 1% of
+its peak. Every request carries 마라탕, so that all dishes share one scale. The growth
+of a dish is divided by the middle growth of all listed dishes, because people search Naver for food less than before:
+0.78 in December 2026, while Google showed no fall.
+A word with too few searches in Google's food category is counted over all searches. Google is the only source, and it offers no promise that these pages keep working. A run
 that is refused changes nothing. Someone with a food restriction or a disliked food gets no trend here, because
 nobody has checked what these dishes contain. The same weekly workflow runs all markets, and one that fails does not
 stop the others.
