@@ -2189,8 +2189,10 @@ body .intro .sitefoot a[data-privacy]:focus-visible{outline:3px solid var(--focu
 .herocities span,.herocities a{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.35;white-space:nowrap;text-decoration:none}
 .herocities span{color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line)}
 .herocities a.citymore{color:var(--sub);border:1px dashed var(--glass-line)}
-.installbox .cmdtext{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-.installbox .cmdbar.expanded .cmdtext{-webkit-line-clamp:unset;display:block}
+.installbox .cmdtext,.pinbar .cmdtext{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.installbox .cmdbar.expanded .cmdtext,.pinbar.expanded .cmdtext{-webkit-line-clamp:unset;display:block}
+body.installed .pinbar{align-items:center}
+body.installed .pinbar.expanded{align-items:flex-start}
 .herofeats{margin:9px auto 0;max-width:560px;font-size:13px;font-weight:700;line-height:1.55;color:var(--sub);text-align:center}
 @media (max-width:760px){
   .intro{grid-template-areas:"word slogan" "badge badge" "meta meta";grid-template-rows:34px auto auto}
@@ -3483,7 +3485,7 @@ document.addEventListener('click',function(e){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}
 });
-document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.installbox .cmdtext');if(c)c.parentNode.classList.toggle('expanded')});
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.installbox .cmdtext,.pinbar .cmdtext');if(c)c.parentNode.classList.toggle('expanded')});
 /* ===== privacy page: written for this site, all five languages ===== */
 var PRIVACY={
 'zh-TW':{title:'隱私政策',updated:'最後更新：2026 年 12 月 22 日',close:'關閉',sections:[
