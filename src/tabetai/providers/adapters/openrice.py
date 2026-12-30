@@ -8,6 +8,7 @@ This adapter exposes OpenRice through Tabetai's ``VenueCatalog`` interface so
 from __future__ import annotations
 
 from dataclasses import replace
+import re
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -60,11 +61,11 @@ def _reviews(row: dict[str, Any]) -> int | None:
 
 
 def _price(row: dict[str, Any]) -> str | None:
-    value = row.get("priceUI")
-    if isinstance(value, str) and value.strip():
-        return value.strip()
-    band = row.get("priceRangeId")
-    return _PRICE_BANDS.get(band) if isinstance(band, int) else None
+    """The price band. The site writes "$", which next to other places could be read as US dollars."""
+    value, band = row.get("priceUI"), row.get("priceRangeId")
+    text = value.strip() if isinstance(value, str) else ""
+    text = text or (_PRICE_BANDS.get(band) if isinstance(band, int) else None)
+    return re.sub(r"(?<![A-Za-z$])\$(?=\d)", "HK$", text) if text else None
 
 
 def _geo(row: dict[str, Any]) -> dict[str, float] | None:

@@ -42,6 +42,7 @@ _CITIES = {
     "IE": "dublin|都柏林",
     "NL": "amsterdam|rotterdam|阿姆斯特丹|鹿特丹",
     "GB": "edinburgh",
+    "GE": "tbilisi|batumi|第比利斯|巴統|トビリシ|트빌리시",
     "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
     "ES": "madrid|barcelona|巴塞隆納|巴塞罗那|バルセロナ|マドリード|바르셀로나",
     "AU": "melbourne|墨爾本|墨尔本|メルボルン",
@@ -97,7 +98,7 @@ def destination(area):
 _ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "Asia/Hong_Kong", "CN": "Asia/Shanghai",
           "SG": "Asia/Singapore", "TH": "Asia/Bangkok", "GB": "Europe/London", "FR": "Europe/Paris",
           "DE": "Europe/Berlin", "AE": "Asia/Dubai", "IE": "Europe/Dublin", "NL": "Europe/Amsterdam",
-          "IT": "Europe/Rome", "ES": "Europe/Madrid"}
+          "IT": "Europe/Rome", "ES": "Europe/Madrid", "GE": "Asia/Tbilisi", "CR": "America/Costa_Rica"}
 # Countries with several zones are known by city only.
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
     "America/Mexico_City": "mexico city|墨西哥城",
@@ -157,6 +158,8 @@ _LOCALITIES = {
 }
 _QUALIFIED = {(key.split(", ")[0], value[1].lower()): value
               for key, value in _LOCALITIES.items() if ", " in key}
+# A city hint of one country that is also a city of another. The country the guest names decides.
+_NAMESAKES = {("US", "CR"): "san jose"}
 _CURRENCY = {code: currency for code, (_, currency) in MARKET_DIRECTORY.items()}
 # Do not interpret US state abbreviations or ordinary words as new country hints.
 _AREA_CODES = frozenset("JP US GB FR ES IT SG AU TW CN KR HK TH".split())
@@ -226,6 +229,9 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
             detected.add(_COUNTRY[part])
         if part in ("japan", "日本", "일본"):
             detected.add("JP")
+    for (hinted, named), city in _NAMESAKES.items():
+        if city in parts and (given == named or any(_COUNTRY.get(part) == named for part in parts)):
+            detected.discard(hinted)
     if japanese or japan_path:
         detected.add("JP")
     if given and given not in _CURRENCY:

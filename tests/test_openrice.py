@@ -63,7 +63,7 @@ class OpenRiceHelpersTest(unittest.TestCase):
         self.assertEqual(openrice.sort_key("rating"), "ORScoreDesc")
         self.assertEqual(openrice.review_rating(46), 4.6)
         self.assertEqual(openrice.plain("Good [IMG:1] rice"), "Good rice")
-        self.assertEqual(adapter._price({"priceRangeId": 4}), "$201-400")
+        self.assertEqual(adapter._price({"priceRangeId": 4}), "HK$201-400")
 
 
 class OpenRiceCatalogTest(unittest.TestCase):

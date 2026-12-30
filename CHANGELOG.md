@@ -24,6 +24,9 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A search for a dish on the rise in Taiwan, Korea or the US puts places that serve it first and says when nothing confirms it.
 - A search for steak no longer counts tartare, steak fries or a steak sandwich, and one for an iced latte no longer counts a "Spice Latte".
 - Dishes such as ラムしゃぶ, 海老 and ユッケ now have a cuisine, so they can be trends and be searched by name alone.
+- A search in a small country no longer recommends a shop on another continent.
+- San Jose in Costa Rica, and Tbilisi and Batumi in Georgia, are recognised.
+- Cards show "24 hours" and comma-separated opening days as a tidy table, and Hong Kong price bands say HK$.
 
 ## [1.0.0] - 2026-12-29
 

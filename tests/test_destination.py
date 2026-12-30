@@ -31,6 +31,30 @@ class DestinationTest(TestCase):
         known = {*PLACES, *(name for group in AREA_NAMES.values() for name in group)}
         self.assertEqual([name for name in known if destination(name)], [])
 
+    def test_the_named_country_decides_for_a_city_that_two_countries_have(self):
+        from tabetai.domain.destination import resolve
+
+        for area, market, zone in (("San Jose, Costa Rica", "CR", "America/Costa_Rica"), ("San Jose", "US", "America/Los_Angeles"),
+                                   ("Tbilisi, Georgia", "GE", "Asia/Tbilisi"), ("Atlanta, Georgia", "US", "America/New_York")):
+            found = resolve(area)
+            self.assertEqual((found["market"], found["timezone"]), (market, zone), area)
+        with self.assertRaises(ValueError):
+            resolve("San Jose, Mexico")
+
+    def test_a_place_on_another_continent_is_not_an_answer(self):
+        from tabetai.ports.catalog import SearchQuery
+        from tabetai.providers.adapters.google_maps import GoogleMapsCatalog
+
+        def place(name, lat, lng):
+            return {"place_id": name, "name": name, "url": None, "rating": 4.5, "reviews": 50, "address": name, "telephone": None,
+                    "lat": lat, "lng": lng, "kinds": ["Pizza restaurant"]}
+        near, far = place("Djibouti", 11.59, 43.15), place("Midland, United States", 43.61, -84.24)
+        other = place("Second in Djibouti", 11.6, 43.14)
+        answers = {"Djibouti": [near], "pizza": [far, near], "pizza Djibouti": [near, other, far]}
+        catalog = GoogleMapsCatalog(find=lambda words, *_, **__: answers[words])
+        rows = catalog.search(SearchQuery(area="Djibouti", keyword="pizza", market="DJ", limit=5))
+        self.assertEqual([row["name"] for row in rows], ["Djibouti", "Second in Djibouti"])
+
     def test_a_given_country_decides(self):
         self.assertEqual(market_of("Springfield", "US"), "US")
         self.assertEqual(market_of("Paris", "JP"), "JP")

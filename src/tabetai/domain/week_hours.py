@@ -15,6 +15,9 @@ _CLOSED = re.compile(r"closed|休息|休み|定休日?|公休日?|店休日?|休
 _ON_DATE = re.compile(r"\(\s*(\d{1,2})/(\d{1,2})\s*\)")
 _WEEKDAY = re.compile(r"(?:星期|週|周)[一二三四五六日]|[月火水木金土日]曜|\b(?:mon|tue|wed|thu|fri|sat|sun)")
 _PAUSE = re.compile(SPAN.pattern + r"\s*(?:브레이크타임|휴게시간|break(?:\s*time)?)")
+_ALL_DAY = re.compile(r"(?:open\s*)?24\s*(?:小時|小时|時間|시간|hours?)\s*(?:營業|营业|営業|영업|open)?")
+# A page's own notice that hours can change. It changes no day of the table.
+_NOTICE = re.compile(r"[營营]業時間[和及]節假日可能[^。\n]*。?|营业时间[和及]节假日可能[^。\n]*。?")
 _NOTE = re.compile(r"\([^()]*\)")
 
 
@@ -39,6 +42,7 @@ def week_hours(text, *, market=None, today=None):
     share their hours are one row. `whole` is False when a note such as the last order was left out."""
     lines = text if isinstance(text, (list, tuple)) else [text]
     value = _am_pm(unicodedata.normalize("NFKC", "\n".join(str(x) for x in lines if x)).lower())
+    value = _ALL_DAY.sub("0:00-24:00", _NOTICE.sub(" ", value))
     # A date of a holiday must go with its hours, so it is looked at before the notes are dropped.
     # Sections such as "■ closing days" follow the table. One that names a weekday could change it.
     table, _, after = value.partition("■")

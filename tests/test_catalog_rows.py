@@ -14,6 +14,7 @@ BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.
 PLACE = {"place_id": "ChIJsample", "name": "Sample", "url": "https://www.google.com/maps/place/?q=place_id:ChIJsample",
          "rating": 4.6, "reviews": 109, "address": "1 Sample Ave", "telephone": "+1 212-555-0100",
          "lat": 40.7, "lng": -73.9, "feature": "0x1:0x2"}
+GINZA = {**PLACE, "lat": 35.67, "lng": 139.76}
 
 
 def samples():
@@ -39,7 +40,7 @@ def samples():
         "id": {"resy": 1}, "name": "Sample", "url_slug": "sample", "contact": {"phone_number": "+12125550100"},
         "rater": [{"name": "Resy", "score": 4.8, "total": 212}],
         "location": {"url_slug": "new-york-ny", "geo": {"lat": 40.7, "lon": -73.9}}})]
-    yield "google_maps", google_maps.GoogleMapsCatalog(lambda *a, **k: [PLACE]).search(SearchQuery(area="銀座"))
+    yield "google_maps", google_maps.GoogleMapsCatalog(lambda *a, **k: [GINZA]).search(SearchQuery(area="銀座"))
     yield "inline", [inline._normalize_venue({
         "name": "Sample", "branchId": "-SampleBranchId", "placeId": "ChIJsample",
         "bookingLink": "https://inline.app/booking/-SampleCompanyId%3Ainline-live-2/-SampleBranchId",
@@ -153,7 +154,7 @@ class GoogleListTest(TestCase):
         self.assertEqual(rows[0]["reviews"], 109)
 
     def test_a_japanese_area_needs_no_request_for_its_position(self):
-        _, asked = self.found(SearchQuery(area="銀座", genre="sushi"), [PLACE])
+        _, asked = self.found(SearchQuery(area="銀座", genre="sushi"), [GINZA])
         self.assertEqual(len(asked), 1)
         self.assertEqual(asked[0][0], "寿司")
         self.assertEqual(asked[0][2], {"lang": "ja", "country": "jp"})
@@ -164,7 +165,7 @@ class GoogleListTest(TestCase):
 
     def test_a_cuisine_counts_as_listed_only_when_the_first_labels_say_it(self):
         kinds = [["Sushi restaurant", "Japanese restaurant"], ["Poke bar", "Caterer", "Salad shop", "Sushi restaurant"]]
-        rows, _ = self.found(SearchQuery(area="銀座", genre="sushi"), [{**PLACE, "kinds": k} for k in kinds])
+        rows, _ = self.found(SearchQuery(area="銀座", genre="sushi"), [{**GINZA, "kinds": k} for k in kinds])
         self.assertEqual([bool(r.get("word_listed")) for r in rows], [False, False])  # Japanese words, English labels
         rows, _ = self.found(SearchQuery(area="New York", genre="sushi", market="US"), [PLACE], [{**PLACE, "kinds": k} for k in kinds])
         self.assertEqual([bool(r.get("word_listed")) for r in rows], [True, False])
@@ -194,7 +195,7 @@ class GoogleListTest(TestCase):
 
     def test_a_resy_page_loses_its_old_date(self):
         site = "https://resy.com/cities/new-york-ny/venues/sample?date=2024-05-23&seats=2"
-        rows, _ = self.found(SearchQuery(area="銀座"), [{**PLACE, "site": site}])
+        rows, _ = self.found(SearchQuery(area="銀座"), [{**GINZA, "site": site}])
         self.assertEqual(rows[0]["official_url"], "https://resy.com/cities/new-york-ny/venues/sample")
 
     def test_a_card_link_leads_back_to_its_place(self):
@@ -210,14 +211,14 @@ class GoogleListTest(TestCase):
         self.assertIsNone(feature_id("ChIJbroken"))
 
     def test_the_rating_floor_keeps_unrated_places(self):
-        rows, _ = self.found(SearchQuery(area="銀座", min_rating=4.0), [{**PLACE, "rating": 3.1}, {**PLACE, "rating": None}])
+        rows, _ = self.found(SearchQuery(area="銀座", min_rating=4.0), [{**GINZA, "rating": 3.1}, {**GINZA, "rating": None}])
         self.assertEqual([r["rating"] for r in rows], [None])
 
     def test_sort_by_rating_and_reviews(self):
         places = [
-            {**PLACE, "name": "A", "rating": 4.2, "reviews": 500},
-            {**PLACE, "name": "B", "rating": 4.9, "reviews": 40},
-            {**PLACE, "name": "C", "rating": 4.6, "reviews": 200},
+            {**GINZA, "name": "A", "rating": 4.2, "reviews": 500},
+            {**GINZA, "name": "B", "rating": 4.9, "reviews": 40},
+            {**GINZA, "name": "C", "rating": 4.6, "reviews": 200},
         ]
         by_rating, _ = self.found(SearchQuery(area="銀座", sort="rating"), places)
         self.assertEqual([r["name"] for r in by_rating], ["B", "C", "A"])

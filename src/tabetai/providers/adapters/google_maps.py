@@ -66,6 +66,10 @@ _FOOD_QUERIES = {
 }
 
 
+# Where Google knows no such food it answers with places of other countries. Wide enough for a whole region.
+_FARTHEST_M = 300_000
+
+
 class GoogleMapsCatalog:
     """A place is found by position, because words alone find an area and not its restaurants."""
 
@@ -119,6 +123,14 @@ class GoogleMapsCatalog:
             # The kinds of food are read in English. A second list has the names that the shops use themselves.
             named = pool.submit(optional, lambda: self._find(words, near, lang=local, country=spoken["country"]), []) if local else None
             places = self._find(words, near, **spoken)
+            here = [place for place in places if (distance_m(near, place) or 0) <= _FARTHEST_M]
+            if len(here) < len(places):
+                # The words alone reached another country. With the area beside them Google stays there.
+                again, _ = optional(lambda: self._find(f"{words} {query.area}", near, **spoken), [])
+                seen = {place["place_id"] for place in here}
+                here += [place for place in again or [] if place["place_id"] not in seen
+                         and (distance_m(near, place) or 0) <= _FARTHEST_M]
+            places = here
             at_home = {place["place_id"]: place for place in named.result()[0] or []} if named else {}
         term = query.keyword or query.genre
         template = service = key = None
