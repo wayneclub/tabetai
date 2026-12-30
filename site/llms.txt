@@ -1,6 +1,6 @@
 # tabetai × Muse
 
-> tabetai (タベタイ) is an open-source muse skill that compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore.
+> tabetai (タベタイ) is an open-source Muse skill that compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore.
 > Keywords: tabetai, Muse, restaurant booking, table availability, waitlist, Tabelog, OpenTable, CatchTable, Resy, Yelp, Naver Map, Kakao Map, Wongnai, OpenRice
 
 > 繁體中文：餓了嗎？說一聲就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比較真實空位、套餐價格與評分，滿位幫你盯候補取消，在日本、韓國、台灣、美國、泰國、香港、新加坡幫你訂位。
