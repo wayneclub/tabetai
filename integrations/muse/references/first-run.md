@@ -50,3 +50,12 @@ guide also shows right after installing (INSTALL.md); `seen` keeps it once.
 - No login to browse/check seats; official page only when booking.
 - Japan, Korea, Taiwan, US. Confirm before booking; card entered by
   the user on the official page, never in chat.
+
+## Update notice
+
+- Cards output carrying `update`: its option is already in `options`
+  unchanged; add nothing of your own, never update without the tap.
+- Tapped (approval text arrives as their message): reinstall the latest
+  version per the repo INSTALL.md — same plain copy, preserving
+  favorites/waitlist/translations, rewriting `VERSION`, read-only
+  verification — then say the new version loads in a new conversation.

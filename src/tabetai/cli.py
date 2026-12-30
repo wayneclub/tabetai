@@ -189,6 +189,10 @@ class _Commands:
         from tabetai.application.onboarding import onboarding
         return onboarding(options)
 
+    def _update(self, options):
+        from tabetai.application.update_check import check_update
+        return check_update(getattr(options, "lang", "en"))
+
     def _prewarm(self, options):
         from tabetai.commands.warmup import prewarm
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)

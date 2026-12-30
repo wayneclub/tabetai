@@ -53,6 +53,8 @@ cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
    /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
    /tmp/tabetai-src/integrations/muse/assets/tabi/*.gif.b64 \
    ~/workspace/custom-skills/tabelog-booking/assets/tabi/
+git -C /tmp/tabetai-src rev-parse HEAD \
+  > ~/workspace/custom-skills/tabelog-booking/VERSION
 ```
 
 That is the whole install:
@@ -77,6 +79,17 @@ That is the whole install:
   multi-platform search.
 - Copying only these paths preserves existing favorites, waitlist, and
   booking data in your Muse. Updating is the same copy again.
+- `VERSION` records the installed commit. Once a day, on first use, Tabi
+  compares it with the latest commit on GitHub and, when a newer version
+  exists, shows a short notice under the cards plus an "Update Tabi"
+  option in the chat. The option's text already contains the install
+  approval above, so tapping it is the whole update: reinstall the same
+  way (favorites, waitlist, and translations are preserved), run the
+  approved read-only verification, rewrite `VERSION`, and tell the user
+  the new version loads in a new conversation. Reminders cool down for a
+  few days; a failed check is silent and never blocks a search. Installs
+  from before `VERSION` existed have no marker and get the same notice on
+  a weekly cooldown until they update once.
 
 ## Dependencies
 
@@ -197,6 +210,7 @@ country does not reach the platforms of another.
 
 Every destination:
 
+- Update check (once a day, first use): `api.github.com`
 - Tabetai's own read-only index and shared lists:
   `tabetai-index.throbbing-morning-8c2b.workers.dev`,
   `tabetai-pool.throbbing-morning-8c2b.workers.dev`

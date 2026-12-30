@@ -718,6 +718,21 @@ def _onboarding_options(sub, command_name):
     obsub.add_parser("seen")
 
 
+def _update_options(sub, command_name):
+    up = sub.add_parser(
+        command_name,
+        help="update check: once a day compare the installed VERSION marker with GitHub main; prints notice + update option when a newer Tabetai exists (silent on failure)",
+    )
+    upsub = up.add_subparsers(dest="update_cmd", required=True)
+    upc = upsub.add_parser("check")
+    upc.add_argument(
+        "--lang",
+        default=DEFAULT_LANG,
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        help="notice language; set from the user's chat language",
+    )
+
+
 def _bookings_options(sub, command_name):
     bk = sub.add_parser(
         command_name,
@@ -1033,6 +1048,7 @@ COMMANDS = {
     "wait": (_wait_options, "wait"),
     "embed-images": (_embed_images_options, "_embed"),
     "onboarding": (_onboarding_options, "_onboarding"),
+    "update": (_update_options, "_update"),
     "bookings": (_bookings_options, "_bookings"),
     "food": (_food, "_food"),
 }

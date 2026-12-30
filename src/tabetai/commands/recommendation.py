@@ -321,6 +321,28 @@ def _run_recommend(options):
         delivery["pick"] = result.get("pick")
         delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
         delivery["options"] = pick_options(options, rows, delivery["more"], labels)
+        # Once a day, first use: is a newer Tabetai on GitHub? Silent on any
+        # failure, never blocks the cards. Only for a real installed skill
+        # (repo checkouts and tests have no skill folder and skip it).
+        if os.environ.get("TABETAI_UPDATE_CHECK") != "0" and (
+            Path.home() / "workspace/custom-skills/tabelog-booking"
+        ).is_dir():
+            try:
+                from tabetai.application.update_check import check_update, notice_html
+
+                lang = getattr(options, "lang", None) or "en"
+                update = check_update(lang)
+                if update["remind"]:
+                    delivery["update"] = update
+                    delivery["options"] = [*delivery["options"], update["option"]]
+                    if delivery["cards"]:
+                        last = Path(delivery["cards"][-1])
+                        last.write_text(
+                            last.read_text(encoding="utf-8") + notice_html(lang),
+                            encoding="utf-8",
+                        )
+            except Exception:
+                pass
         if others and "listed" in result:
             delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
         delivery["enriched"] = result["discovery"]["enriched_candidates"]
