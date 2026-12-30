@@ -116,10 +116,16 @@ def apply_text(request, reply):
 def visible_items(emitted):
     _items = []
     for _r, _info, _course, *_rest in emitted:
-        if _course: _items.append((_course.get("name"), "course"))
-        for _c in (_info.get("courses") or [])[:10]: _items.append((_c.get("name"), "course"))
+        _items.append((_info.get("description") or _r.get("description"), "description"))
+        if _course:
+            _items.append((_course.get("name"), "course"))
+            _items.append((_course.get("summary"), "description"))
+        for _c in (_info.get("courses") or [])[:10]:
+            _items.append((_c.get("name"), "course"))
+            _items.append((_c.get("summary"), "description"))
         for _m in ((_info.get("lunch_menu") or []) + (_info.get("menu") or []))[:10]:
             _items.append((_m.get("name"), "menu_item"))
+            _items.append((_m.get("desc") or _m.get("description"), "description"))
         for _x in (_info.get("reviews_recent") or [])[:3]:
             _items.append((_x.get("title"), "review_title"))
     return _items

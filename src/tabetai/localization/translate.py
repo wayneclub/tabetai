@@ -43,6 +43,7 @@ from tabetai.localization.access import render_station as render_station
 from tabetai.localization.access import to_traditional as to_traditional
 from tabetai.localization.i18n import (
     GLOSSARY,
+    _japanese_prose,
     _translate_dish,
     _translate_text,
     to_simplified,
@@ -143,6 +144,21 @@ def translate_title_cached(title, lang):
         return title
     return lookup(title, lang) or (title if displayable(title, lang) or localized_prose(title, lang)
                                    else _translate_text(title, lang))
+
+
+def translate_description_cached(text, lang):
+    """A shop introduction in the reader's language: the host batch
+    translation when it ran, else the dictionary. Untranslated Japanese
+    prose stays hidden on a non-Japanese card rather than showing raw."""
+    if not text:
+        return text
+    text = text.strip()
+    hit = lookup(text, lang)
+    if hit:
+        return hit
+    if lang != "ja" and _japanese_prose(text):
+        return ""
+    return _translate_text(text, lang)
 
 
 def glossary(lang, limit=40):

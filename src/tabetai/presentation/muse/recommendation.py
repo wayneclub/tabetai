@@ -82,7 +82,7 @@ from tabetai.domain.signals import (
     _veg_info,
     _view_info,
 )
-from tabetai.localization.translate import translate_dish_cached, translate_title_cached
+from tabetai.localization.translate import translate_description_cached, translate_dish_cached, translate_title_cached
 
 
 _KANA = re.compile(r"[ぁ-ゖァ-ヺ]")
@@ -444,6 +444,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         ref = (f'<small data-source-label style="display:block;font-size:12px;color:var(--c-muted);'
                f'overflow-wrap:anywhere">{_esc(source)}</small>') if (getattr(args, "muse_assist", None) and disp != source) else ""
         pills_html = _item_pills(args, source, None if isinstance(p, str) else p, summ, meal=meal)
+        summ = translate_description_cached(summ, _lang(args)) if summ else summ
         desc_html = (f'<div style="font-size:12px;line-height:1.45;color:var(--c-muted);'
                      f'margin-top:3px;overflow-wrap:anywhere">{_esc(summ)}</div>') if summ else ""
         row_style = (
@@ -654,9 +655,8 @@ def _meta_and_honours(r, info, args, _walk_min, price):
     meta_html = f'<div class="meta">{" · ".join(bits)}</div>' if bits else ""
     honours = sorted(held(r, info) or [], key=_honour_rank)
     honour_html = f'<div class="honours-row">{"".join(_honour_pill(args, h, _compare_pill) for h in honours)}</div>' if honours else ""
-    intro = str(info.get("description") or r.get("description") or "").strip()
-    # The dictionary cannot translate a Japanese sentence, so only a Japanese card shows one.
-    intro = "" if _lang(args) != "ja" and _japanese_prose(intro) else _translate_text(intro, _lang(args))
+    intro = translate_description_cached(
+        str(info.get("description") or r.get("description") or "").strip(), _lang(args))
     intro_html = f'<details class="intro"><summary><span>{_esc(intro)}</span>{CHEVRON}</summary></details>' if intro else ""
     return meta_html + honour_html + intro_html
 

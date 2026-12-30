@@ -2,6 +2,7 @@
 
 import html as htmlmod
 import re
+import urllib.parse
 
 from tabetai.domain.cancel_fees import cancel_steps
 from tabetai.localization.i18n import _weekday, _lang, _normalize_place, _t
@@ -92,10 +93,24 @@ CHEVRON = ('<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="n
 
 
 def share_button(args, title, text, url=""):
-    """Share through the phone, or copy the same text where the widget has no share sheet. Needs `COPY_SCRIPT`."""
+    """A share button that opens plain links. The widget iframe blocks the
+    native share sheet and clipboard on desktop, so links are what work."""
     label = _esc(_t(args, "share"))
-    return (f'<button type="button" class="share-btn" data-title="{_esc(title)}" data-copy="{_esc(text)}" '
-            f'data-url="{_esc(url)}" aria-label="{label}" title="{label}">{icon("share", 16)}</button>')
+    full = f"{text}\n{url}" if url else text
+    q = urllib.parse.quote(full, safe="")
+    links = [
+        ("LINE", f"https://social-plugins.line.me/lineit/share?text={q}"),
+        ("WhatsApp", f"https://wa.me/?text={q}"),
+        ("Email", f"mailto:?subject={urllib.parse.quote(str(title), safe='')}&body={q}"),
+    ]
+    items = "".join(
+        f'<a class="share-item" href="{_esc(href)}" target="_blank" rel="noopener">{name}</a>'
+        for name, href in links)
+    items += (f'<button type="button" class="share-item share-copy" data-copy="{_esc(text)}" '
+              f'data-url="{_esc(url)}">{_esc(_t(args, "share_copy"))}</button>')
+    return (f'<span class="share-wrap"><button type="button" class="share-btn" aria-haspopup="true" '
+            f'aria-expanded="false" aria-label="{label}" title="{label}">{icon("share", 16)}</button>'
+            f'<span class="share-menu" hidden>{items}</span></span>')
 
 
 def copy_button(args, text, what):
@@ -138,15 +153,21 @@ _SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "
 # The last element of a card. A tick appears only when the text really was copied.
 COPY_SCRIPT = (
     '<script>(function(){var c=document.currentScript.parentElement;'
+    'c.querySelectorAll(".share-wrap").forEach(function(w){var b=w.querySelector(".share-btn"),m=w.querySelector(".share-menu");'
+    'b.addEventListener("click",function(e){e.stopPropagation();var open=m.hidden;'
+    'c.querySelectorAll(".share-menu").forEach(function(x){x.hidden=true;});m.hidden=!open;'
+    'b.setAttribute("aria-expanded",String(open));});'
+    'm.addEventListener("click",function(e){e.stopPropagation();});});'
+    'document.addEventListener("click",function(){c.querySelectorAll(".share-menu").forEach(function(x){x.hidden=true;});});'
     'function old(t){var a=document.createElement("textarea"),ok=false;a.value=t;a.style.cssText="position:fixed;opacity:0";'
     'document.body.appendChild(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove();return ok;}'
     'c.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){'
-    'var t=b.dataset.copy,u=b.dataset.url,all=u?t+"\\n"+u:t;'
-    'function done(){b.classList.add("copied");setTimeout(function(){b.classList.remove("copied");},1600);}'
-    'function copy(){var p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(all):Promise.reject();'
-    'p.then(done,function(){if(old(all)){done();}});}'
-    'if(b.dataset.title&&navigator.share){var s={title:b.dataset.title,text:t};if(u){s.url=u;}'
-    'navigator.share(s).catch(function(e){if(!e||e.name!=="AbortError"){copy();}});}else{copy();}});});})();</script>'
+    'var t=b.dataset.copy,u=b.dataset.url,all=u?t+"\\n"+u:t,label=b.textContent;'
+    'function done(){b.classList.add("copied");if(b.classList.contains("share-copy")){b.textContent="\\u2713";}'
+    'setTimeout(function(){b.classList.remove("copied");b.textContent=label;},1600);}'
+    'function fail(){if(b.classList.contains("share-copy")){b.textContent=all;}}'
+    'var p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(all):Promise.reject();'
+    'p.then(done,function(){if(old(all)){done();}else{fail();}});});});})();</script>'
 )
 
 SPARKLES = (
