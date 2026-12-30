@@ -14,7 +14,8 @@ is that a behavior has one place, and that the next writer can find it.
 | --- | --- |
 | Send one signed-out request, report a refusal, cap the size | `providers/transport/reading.py` |
 | Send any other request | `providers/transport/web.py`: `urlopen` for a platform, `page` for a text page, `once` for our own services and for a request that changes something |
-| Space the requests to a host | `RULES` in `providers/transport/host_turn.py`; the pause after a 429 is in `cooldown.py` |
+| Space the requests to a host | `RULES` in `providers/transport/host_turn.py`; the pause after a 429 is in `cooldown.py`. For half an hour after a 429 the host is asked three times more slowly |
+| Ask a platform one question once | `keep` of `reader` in `providers/transport/reading.py`: the answers that later commands may use again. Never name seats or a queue. For Google only facts are kept, never what guests wrote |
 | Keep or open an HTTPS connection | `providers/transport/connections.py`, through `keepalive` or `PublicHTTP` |
 | Keep an answer on disk, or replace a file safely | `providers/transport/disk_cache.py` |
 | Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |
@@ -32,9 +33,11 @@ is that a behavior has one place, and that the next writer can find it.
 - **A card shows only the restaurant's own photos**, never one from a review, a diner or a blog. Filter by the
   uploader in the adapter (OpenTable `source`, Google `bizbuilder:`, the top of a Tabelog page, inline's own files).
   When the address tells, add it to `guest_photos` in `knowledge/platforms.json`: `restaurant_photos` checks every card.
-  A cover whose uploader is unknown stays in `photo_url`, and shows only when there is no official photo.
-  A card without one takes, in this order: the restaurant's uploads on Google, a partner's cover, a Google photo that was not
-  sent with a review, and Google's picture of the storefront.
+  A photo whose uploader the platform does not name (a list cover, Yelp's page photos) stays in `photo_url` or
+  `cover_urls` and only follows the official ones. A menu board is no photo of the place: keep it in `menu_photos`.
+  A card with fewer than five is filled up from Google Maps, always after the platforms' photos and covers: the
+  restaurant's uploads first, then photos that were not sent with a review. Google does not label menus and
+  notices, so `domain/printed_page.py` looks at a small copy; it runs on the map's photos only. The storefront is for a place without any photo.
 - **Never read a host that `INSTALL.md` does not name.** Muse stops the search and asks the user about each new one, so
   photos from every restaurant's own site are not an option.
 - **No platform names in shared code.** `application/`, `domain/`, `presentation/` and `commands/`

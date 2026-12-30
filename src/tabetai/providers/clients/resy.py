@@ -20,7 +20,7 @@ from typing import Any, Callable
 from urllib.parse import quote, urlencode, urlsplit
 
 from tabetai.providers.transport import web
-from tabetai.providers.transport.reading import send
+from tabetai.providers.transport.reading import LIST_S, PAGE_S, reader, send
 
 WEB_BASE = "https://resy.com"
 API_BASE = "https://api.resy.com"
@@ -145,17 +145,19 @@ def canonical_url(
     return f"{url}?{urlencode(query)}" if query else url
 
 
+_ask = reader("resy", _MAX_BODY, compressed=True, keep={
+    "/3/venue?": PAGE_S, "/3/venuesearch/search": LIST_S, "/3/collections?": LIST_S})
+
+
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
+    if not urlsplit(request.full_url).path.endswith(".js"):
+        return _ask(request, timeout)
     request.add_header("Accept-Encoding", "gzip")
     with web.urlopen(request, timeout, "resy") as response:
         body = response
         if response.headers.get("Content-Encoding", "").lower() == "gzip":
             body = gzip.GzipFile(fileobj=response)
-        # Only the public configuration bundle needs a prefix. JSON and
-        # ordinary pages must always be read completely, within the size cap.
-        if request.host in _RESY_HOSTS and urlsplit(request.full_url).path.endswith(".js"):
-            return _configuration_prefix(body)
-        return body.read(_MAX_BODY + 1)
+        return _configuration_prefix(body)  # only the public configuration bundle needs no more than its start
 
 
 def _configuration_prefix(body):

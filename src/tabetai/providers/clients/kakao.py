@@ -18,7 +18,7 @@ from urllib.request import Request
 
 from tabetai.providers.clients import listing
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import PAGE_S, REVIEWS_S, reader, send
 
 WEB_BASE = "https://place.map.kakao.com"
 SEARCH_URL = "https://search.daum.net/search"
@@ -169,7 +169,8 @@ def parse_list(page: str) -> list[dict[str, Any]]:
     return rows
 
 
-_default_open = reader("kakao", _MAX_BODY, compressed=True)
+_default_open = reader("kakao", _MAX_BODY, compressed=True, keep={
+    "/places/panel3/": PAGE_S, "/places/tab/": REVIEWS_S})
 
 
 def _read(url: str, *, headers: dict[str, str], timeout: float, opener: Callable | None) -> bytes:

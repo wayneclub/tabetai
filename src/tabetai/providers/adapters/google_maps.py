@@ -216,7 +216,7 @@ class GoogleMapsCatalog:
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
         info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]
-        info["map_cover_url"] = card_size(facts.get("cover_url"))
+        info["map_covers"] = [card_size(url) for url in facts.get("covers") or []]
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]

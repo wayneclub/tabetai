@@ -13,22 +13,19 @@ Query hashes come from the public web bundles and can rotate; keep them in
 
 from __future__ import annotations
 
-import gzip
 import json
 import re
 import secrets
 import string
 import threading
 import urllib.request
-import zlib
 from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from tabetai.domain.market_places import aliases
-from tabetai.providers.transport import web
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport.reading import send
+from tabetai.providers.transport.reading import PAGE_S, reader, send
 
 WEB_BASE = "https://www.tripadvisor.com"
 GQL_PATH = "/data/graphql/ids"
@@ -246,19 +243,7 @@ def reset_session() -> None:
         _GEO_CACHE.clear()
 
 
-def _decode(raw: bytes, encoding: str | None) -> bytes:
-    codec = (encoding or "").lower()
-    if codec == "gzip":
-        return gzip.decompress(raw)
-    if codec == "deflate":
-        return zlib.decompress(raw)
-    return raw
-
-
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with web.urlopen(request, timeout, "tripadvisor") as response:
-        raw = response.read(_MAX_BODY + 1)
-        return _decode(raw, response.headers.get("Content-Encoding"))
+_default_open = reader("tripadvisor", _MAX_BODY, compressed=True, keep={GQL_PATH: PAGE_S, "/data/1.0/restaurant/": PAGE_S})
 
 
 # Unseen marks around the words that a search matched. As text they show as boxes.

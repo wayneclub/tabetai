@@ -16,7 +16,7 @@ from tabetai.domain.platforms import LISTING_LINKS, MAP_SOURCE, ORDERED_READS, f
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.google_place import card_size
-from tabetai.domain.values import has_own_photos, restaurant_photos, utc_now_iso
+from tabetai.domain.values import restaurant_photos, utc_now_iso
 from tabetai.domain.venue import SAME_BLOCK_M, can_prove_same_place, distance_m, identity_conflict, same_place
 
 ROW_READS = {
@@ -611,6 +611,10 @@ def completed(info, pages):
             info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
         if page.get("photo_url") and not info.get("photo_url"):
             info["photo_url"] = page["photo_url"]  # a cover, used only when no page has photos of the restaurant itself
+        elif page.get("photo_url"):
+            info["cover_urls"] = [*(info.get("cover_urls") or []), page["photo_url"]]
+        if page.get("cover_urls"):
+            info["cover_urls"] = [*(info.get("cover_urls") or []), *page["cover_urls"]]
         platform = facts(page.get("provider"))
         if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]
@@ -629,22 +633,31 @@ def completed(info, pages):
             info["menu_scope"] = page.get("menu_scope") or info.get("menu_scope") or "menu_photos"
     if info.get("guest_price_text") and not info.get("price_text"):
         info["price_text"] = info["guest_price_text"]
-    if info.get("map_photo_urls") and len(restaurant_photos(info)) < 5:
-        info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *info["map_photo_urls"]]
-    if info.get("map_cover_url") and not info.get("photo_url"):
-        info["photo_url"] = info["map_cover_url"]
-    return info
+    return with_map_photos(info, {}, {"photos": info.get("map_photo_urls"), "covers": info.get("map_covers")})
+
+
+CARD_PHOTOS = 5
 
 
 def with_map_photos(info, row, found):
-    """A card without photos of the restaurant itself, with those it uploaded to the map, else with a cover."""
-    if not found or has_own_photos(info):
+    """A card with fewer than five photos, filled up from the map. Those of the platforms, covers too, always lead.
+
+    The restaurant's uploads on the map come first, then those that others added to the place outside reviews. The
+    storefront is for a place without any photo."""
+    platforms = info.get("platform_photos")
+    if platforms is None:
+        platforms = restaurant_photos(info, row.get("photo_url"))
+    if not found or len(platforms) >= CARD_PHOTOS:
         return info
-    if own := [card_size(url) for url in found.get("photos") or []][:5]:
-        return {**info, "additional_photo_urls": own}
-    if not restaurant_photos(info, row.get("photo_url")):
-        return {**info, "photo_url": card_size(found.get("cover_url")) or found.get("street_url")}
-    return info
+    # The place's own page may have been read before its album.
+    before = [url for url in info.get("hero_photo_urls") or [] if url not in platforms] if "platform_photos" in info else []
+    more = [card_size(url) for url in (*(found.get("photos") or []), *before, *(found.get("covers") or []))]
+    if not (platforms or more) and found.get("street_url"):
+        more = [found["street_url"]]
+    if not more:
+        return info
+    shown = restaurant_photos({"hero_photo_urls": [*platforms, *more]})[:CARD_PHOTOS]
+    return {**info, "hero_photo_url": shown[0], "hero_photo_urls": shown, "additional_photo_urls": [], "platform_photos": platforms}
 
 
 def with_own_photos(catalog, row, info, locale, waiting=None):

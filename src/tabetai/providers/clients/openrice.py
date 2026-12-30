@@ -17,7 +17,7 @@ from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import LIST_S, REVIEWS_S, reader, send
 
 WEB_BASE = "https://www.openrice.com"
 _USER_AGENT = (
@@ -166,7 +166,8 @@ def review_rating(value: Any) -> float | None:
     return score / 10.0 if score > 5 else score
 
 
-_default_open = reader("openrice", _MAX_BODY, compressed=True)
+_default_open = reader("openrice", _MAX_BODY, compressed=True, keep={
+    "/api/v2/search?": LIST_S, "/api/v2/review?": REVIEWS_S})
 
 
 def api_get(

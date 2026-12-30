@@ -14,7 +14,7 @@ from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import kakao_drink, verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
-from tabetai.providers.adapters.list_workflow import genre_mark, known_menu, limit, ranked, target_of, with_gallery
+from tabetai.providers.adapters.list_workflow import genre_mark, known_menu, limit, ranked, shop_photos, target_of, with_gallery
 from tabetai.providers.clients import kakao as client
 from tabetai.providers.clients.listing import passes_rating, point
 
@@ -274,6 +274,7 @@ def _detail_row(panel: dict[str, Any]) -> dict[str, Any]:
         "geo": _geo(summary),
         "photo_url": photos[0] if photos else None,
         "photos": photos,
+        "dish_photos": [dish["photo_url"] for dish in menus["dishes"] if dish.get("photo_url")],
         "hours": _hours(panel),
         "dishes": menus["dishes"],
         "menu": menus["menu"],
@@ -369,7 +370,7 @@ class KakaoCatalog:
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
         info = self.detail(str(venue.get("url") or venue.get("id") or ""), locale)
-        photos = (info.get("photos") or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u])[:5]
+        photos = shop_photos(info) or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u]
         info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
         info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads
         if on_photos:

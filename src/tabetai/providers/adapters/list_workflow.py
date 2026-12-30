@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from typing import Any
 
+from tabetai.domain.values import by_guest
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients.listing import passes_rating
 
@@ -89,6 +90,13 @@ def with_gallery(catalog, info: Row, locale: str, wanted: bool) -> Row:
     if wanted:
         info["photos"] = catalog.gallery(info, locale).get("photos", [])
     return info
+
+
+def shop_photos(info: Row) -> list[str]:
+    """Up to five photos that the restaurant put on its page: the place itself, then one of each dish."""
+    dishes, boards = info.get("dish_photos") or [], info.get("menu_photos") or []
+    own = [url for url in info.get("photos") or [] if url not in boards]
+    return list(dict.fromkeys(url for url in (*own, *dishes) if not by_guest(url)))[:5]
 
 
 def known_menu(info: Any, *more: str) -> Row | None:

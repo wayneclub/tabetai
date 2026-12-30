@@ -20,6 +20,7 @@ from typing import Any
 from urllib.parse import quote
 
 from tabetai.domain.market_food import search_word
+from tabetai.domain.values import restaurant_photos
 from tabetai.domain.venue import near_the_rest, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
@@ -27,6 +28,7 @@ from tabetai.providers.adapters.list_workflow import (
 )
 from tabetai.providers.clients import yelp as client
 from tabetai.providers.clients.listing import passes_rating
+from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://www.yelp.com"
 
@@ -74,6 +76,14 @@ def _photo_url(biz: dict[str, Any]) -> str | None:
     primary = biz.get("primaryPhoto") or {}
     photo_url = primary.get("photoUrl") or {}
     return _large(photo_url.get("url"))
+
+
+def _page_photos(biz: dict[str, Any]) -> list[str]:
+    """The first photos on the page, which names them by id. Yelp does not say who took them."""
+    items = ((biz.get("media") or {}).get("orderedMediaItems") or {}).get("edges") or []
+    nodes = [item.get("node") or {} for item in items if isinstance(item, dict)]
+    return [f"https://s3-media0.fl.yelpcdn.com/bphoto/{node['encid']}/l.jpg" for node in nodes
+            if node.get("__typename") == "BusinessPhoto" and client.is_enc_biz_id(node.get("encid"))][:5]
 
 
 def _large(url: Any) -> str | None:
@@ -342,8 +352,16 @@ class YelpCatalog:
         rows = next((found for name in names if (found := self.search(SearchQuery(area=city, keyword=name, limit=5, going_now=True)))), [])
         for row in rows:
             if row.get("url") and same_listing(place, {**row, "address": row.get("address") or row.get("area")}):
-                return row
+                return {**row, "cover_urls": self._few_photos(row)}
         return None
+
+    def _few_photos(self, row: dict[str, Any]) -> list[str]:
+        """The first photos on the page. A card gets by without them."""
+        ident = row.get("encBizId")
+        if not ident:
+            return []
+        found, _ = optional(lambda: client.scrollable_photos([ident], opener=self._opener, pool=self._pool), {})
+        return [url for item in found.get(ident, [])[:5] if (url := _large((item.get("photoUrl") or {}).get("url")))]
 
     def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
         def reviews(ident):
@@ -368,6 +386,7 @@ class YelpCatalog:
         venue = _normalize_business(biz, hours_biz=details.get("hours"), review_data=review_data)
         venue["not_recommended"] = details.get("not_recommended")
         venue["services"] = details.get("services")
+        venue["cover_urls"] = _page_photos(biz)
         venue.update(self.menus(venue, locale))
         return venue
 
@@ -387,13 +406,13 @@ class YelpCatalog:
         """The restaurant page, its rating here, a photo and what its guests wrote."""
         target = target_of(venue, "encBizId", "url", "alias")
         info = self.detail(target, locale)
-        # Yelp does not say who took its cover, so `photo_url` stays a last resort.
+        # Yelp does not say who took its photos, so they follow those of the restaurant itself.
         return {**venue, **info, "photo_url": _large(info.get("photo_url")) or _large(venue.get("photo_url"))}
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         info = self.enrich_for_ranking(venue, locale)
         if on_photos:
-            on_photos([info["photo_url"]] if info["photo_url"] else [])
+            on_photos(restaurant_photos(info)[:5])
         return info
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:

@@ -549,7 +549,8 @@ class InlineCatalog:
 
     def enrich_shortlist(self, venue, locale="tw", *, on_photos=None, **_):
         info = self.enrich(venue, locale)
-        info["hero_photo_urls"] = [_card_size(p) for p in info.get("photos", []) if isinstance(p, str)]
+        info["hero_photo_urls"] = [_card_size(p) for p in info.get("photos", [])
+                                   if isinstance(p, str) and p not in (info.get("menu_photos") or ())]
         info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads
         if on_photos:
             on_photos(info["hero_photo_urls"])

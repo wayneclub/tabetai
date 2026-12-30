@@ -10,6 +10,7 @@ All of them take their turn in `host_turn`. No other module may open a connectio
 
 from contextlib import contextmanager
 import gzip
+import math
 import re
 import threading
 import time
@@ -20,16 +21,20 @@ import urllib.request
 from tabetai.providers.transport import host_turn, keepalive
 from tabetai.providers.transport.connections import NoRedirect
 from tabetai.providers.transport.cooldown import Cooldown, refusal
+from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.errors import status_error
 
 keepalive.install()  # the pages of one restaurant follow each other on one connection
 
 _MAX_BODY = 8 * 1024 * 1024
+_SHORT_PAGE = 5000  # a check for visitors is shorter than any shop page
 _STATE_LOCK = threading.Lock()
 _BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic, or 0 for the whole command)
 _PAGES: dict[str, tuple[float, str]] = {}  # url -> (until_monotonic, text)
 _READING: dict[str, list] = {}  # url -> [lock, callers]
 _AHEAD = threading.local()
+_SAVED = DiskCache("pages")
+_NOT_SAVED = "www.google.com"  # its pages hold what guests wrote, which is never stored
 
 
 # ---- a site that refused ----
@@ -52,6 +57,8 @@ def refused(host: str, status: int, retry_after=None) -> None:
         until = time.monotonic() + wait
     with _STATE_LOCK:
         _BLOCKED[host] = status, until
+    if status == 429:  # after the stop above, so that no waiting request slips through
+        host_turn.slow_down(host)
 
 
 def _stop_if_refused(url: str) -> None:
@@ -62,7 +69,9 @@ def _stop_if_refused(url: str) -> None:
             del _BLOCKED[host]
             return
     if status:
-        raise status_error(url, status, f"{host} refused earlier requests")
+        # It may be reported before the refused request itself, so it names the same wait.
+        wait = math.ceil(until - time.monotonic()) if until else None
+        raise status_error(url, status, f"{host} refused earlier requests", wait)
 
 
 def _stop_if_paused(url: str, provider: str) -> None:
@@ -129,6 +138,7 @@ def urlopen(request: urllib.request.Request, timeout: float, provider: str | Non
                 refused(host, error.code, refusal(error)[1])
             elif error.code == 429:
                 limited(provider, refusal(error)[1])
+                host_turn.slow_down(host)
             raise
 
 
@@ -169,15 +179,26 @@ def one_reader(url: str):
                 del _READING[url]
 
 
-def page(url: str, *, headers: dict[str, str] | None = None, timeout: float = 25.0, cache: bool = True) -> str:
-    """Read one public page as an ordinary client that does not pose as a browser."""
+def page(url: str, *, headers: dict[str, str] | None = None, timeout: float = 25.0, cache: bool = True,
+         provider: str | None = None) -> str:
+    """Read one public page as an ordinary client that does not pose as a browser.
+
+    A `provider` keeps a refusal to its own pause. Without one it holds all of the host for this command."""
     if not cache:
-        return _read(url, headers, timeout)
+        return _read(url, headers, timeout, provider)
     with one_reader(url):
         text = kept(url)
         if text is None:
-            text = _read(url, headers, timeout)
-            keep(url, text)
+            age = age_of(url)
+            key = f"{url} {sorted((headers or {}).items())}" if age > 90 and urlsplit(url).hostname != _NOT_SAVED else None
+            if key and (found := _SAVED.read(key)):
+                text, until = found
+                age = max(0.0, until - time.time())
+            else:
+                text = _read(url, headers, timeout, provider)
+                if key and len(text) > _SHORT_PAGE:
+                    _SAVED.write(key, text, age)
+            keep(url, text, age)
         return text
 
 
@@ -189,14 +210,14 @@ def failed(url: str, status: int, retry_after=None):
     return error
 
 
-def _read(url: str, headers: dict[str, str] | None, timeout: float) -> str:
+def _read(url: str, headers: dict[str, str] | None, timeout: float, provider: str | None = None) -> str:
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; restaurant-lookup/1.0)",
         "Accept-Encoding": "gzip",
         **(headers or {}),
     })
     try:
-        with urlopen(request, timeout) as reply:
+        with urlopen(request, timeout, provider) as reply:
             body = reply.read(_MAX_BODY)
             if reply.headers.get("Content-Encoding") == "gzip":
                 body = gzip.decompress(body)

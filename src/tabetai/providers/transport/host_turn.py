@@ -36,6 +36,8 @@ RULES = {
     "api.place.naver.com": Rule(0.1, alone=True),  # only measured without overlap
     "tabelog.com": Rule(0.1),  # account and booking pages. The client in `http` brings its own interval
 }
+SLOWER_S = 1800  # a host that limited requests is asked more slowly for this long
+SLOWEST_INTERVAL_S = 1.0
 _TURNS: dict[str, Turnstile] = {}
 _TURNS_LOCK = threading.Lock()
 _NEXT_START: dict[str, float] = {}  # by host, on the monotonic clock
@@ -44,6 +46,21 @@ _NEXT_START: dict[str, float] = {}  # by host, on the monotonic clock
 def rule_for(host: str) -> Rule:
     rule = RULES.get((host or "").lower(), Rule(DEFAULT_INTERVAL_S))
     return rule._replace(interval=min(rule.interval, DEFAULT_INTERVAL_S))
+
+
+def slow_down(host: str) -> None:
+    """After a limit: later commands leave three times the usual space between requests to this host, one at a time."""
+    replace_file(pace_path(host, ending="slow"), f"{int(time.time() + SLOWER_S)}".encode())
+
+
+def _careful(host: str, rule: Rule) -> Rule:
+    try:
+        until = float(pace_path(host, ending="slow").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return rule
+    if not 0 < until - time.time() <= SLOWER_S:
+        return rule
+    return Rule(min(SLOWEST_INTERVAL_S, max(rule.interval, 0.1) * 3), alone=rule.alone)
 
 
 def pace_path(host: str, directory=None, ending="json") -> Path:
@@ -85,7 +102,7 @@ def _wait(host: str, rule: Rule) -> None:
 def turn(url: str, *, rank: int = 0, stopped=lambda: None):
     """Hold this request until its host may be asked, lower ranks first. `stopped` raises while the site wants no request."""
     host = (urlsplit(url).hostname or "").lower()
-    rule = rule_for(host)
+    rule = _careful(host, rule_for(host))
     with _TURNS_LOCK:
         turns = _TURNS.setdefault(host, Turnstile())
     with turns.turn(url, rank), machine_lock(pace_path(host, ending="alone")) if rule.alone else nullcontext():

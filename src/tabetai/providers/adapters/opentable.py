@@ -21,9 +21,10 @@ from tabetai.providers.clients import google_places
 from tabetai.providers.opentable_links import ALLOWED_WEB_HOSTS, _RID_RE, _host_for, booking_link, restaurant_id
 from tabetai.providers.geography.places import area_point, exact_point
 from tabetai.providers.geography.tabelog_areas import area_path
-from tabetai.providers.transport import browser_http, web
+from tabetai.providers.transport import browser_http
 from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.errors import status_error
+from tabetai.providers.transport.reading import LIST_S, REVIEWS_S, reader
 
 WEB_BASE = "https://www.opentable.jp"
 GQL_URL = f"{WEB_BASE}/dapi/fe/gql"
@@ -134,9 +135,8 @@ def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str =
     return json.loads(text)
 
 
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with web.urlopen(request, timeout, "opentable") as response:
-        return response.read(_MAX_BODY + 1)
+_default_open = reader("opentable", _MAX_BODY, keep={
+    "opname=Autocomplete": LIST_S, "opname=ReviewSearchResults": REVIEWS_S, "opname=photoGallery": REVIEWS_S})
 
 
 def _gql_http(
