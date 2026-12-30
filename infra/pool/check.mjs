@@ -389,7 +389,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     const job={run_id:123,name:"verify-v1-seki",conclusion:"success"};
     const api=async url=>Response.json(url.endsWith("/jobs")?{jobs:[job]}:{workflow_runs:[run]});
     const entry={id:"123",runUrl:"https://github.com/wayneclub/tabetai/actions/runs/123",
-      name:"Verify restaurant links",title:"verify-v1-schedule",workflowFilePath:run.path,
+      name:"verify-v1-schedule",title:"verify-v1-schedule",workflowFilePath:run.path,
       createdAt:{timestamp:run.created_at},branch:{name:"refs/heads/main"},
       state:{status:"WORKFLOW_RUN_STATUS_COMPLETED",conclusion:"WORKFLOW_RUN_CONCLUSION_SUCCESS"}};
     const pageOnly=async (url,options)=>{

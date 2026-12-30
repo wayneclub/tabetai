@@ -79,7 +79,7 @@ export async function latestChecks(now,request=fetch) {
     const at=Date.parse(run?.createdAt?.timestamp)/1000;
     if(!(at<=now && at>now-36*3600) || !/^\d+$/.test(run.id) ||
       run.runUrl!==root+"runs/"+run.id || run.workflowFilePath!==".github/workflows/directory-check.yml" ||
-      run.name!=="Verify restaurant links" || run.branch?.name!=="refs/heads/main" ||
+      run.name!==run.title || run.branch?.name!=="refs/heads/main" ||
       !["verify-v1-schedule","verify-v1-workflow_dispatch"].includes(run.title) ||
       run.state?.status!=="WORKFLOW_RUN_STATUS_COMPLETED" ||
       run.state?.conclusion!=="WORKFLOW_RUN_CONCLUSION_SUCCESS") return {};
