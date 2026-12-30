@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+> 匿名インストール統計：インストール後、最初の検索時に匿名で1回送信します（国・デバイス種別・バージョン・言語。国は Muse がタイムゾーンと言語から判定し、IP は送信しません）。更新時にもう1回送信します。検索や予約は含まれません。「統計をオフ」でいつでも止められます。
+
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-stacked-dark.svg">
     <img src="assets/brand/logo-stacked.svg" alt="tabetai タベタイ" width="280">
   </picture>

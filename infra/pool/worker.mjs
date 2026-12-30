@@ -5,9 +5,10 @@ import {groups,branches} from "./group-links.mjs";
 import {origin,syncGroup} from "./momofuku.mjs";
 import {refreshDue,refreshPage} from "./feed-refresh.mjs";
 import sites from "./sources.json" with { type: "json" };
-// Isolated read-only Worker. No credentials, user context or client writes.
+// Pool reads are read-only; POST /stats relays disclosed anonymous install statistics (stats.mjs).
 import {directory,maintain,enroll,pageLinks} from "./public-directory.mjs";
 import {Pool,scope} from "./service.mjs";
+import {handleStats} from "./stats.mjs";
 
 const headers={"Cache-Control":"private, no-store"};
 const empty=status=>new Response(null,{status,headers});
@@ -66,8 +67,9 @@ export default {
       WHERE slot=?3 AND started=?4`).bind(Math.floor(Date.now()/1000),count || 0,slot,now).run();
   },
   async fetch(request,env) {
-    if(request.method!=="GET") return empty(405);
     const url=new URL(request.url);
+    if(url.pathname==="/stats") return handleStats(request,env);
+    if(request.method!=="GET") return empty(405);
     const parts=/^\/v2\/pool\/([A-Z]{2})\/([a-z_]{2,24})\/(all|sushi)\/(tw|en|cn|kr|th)$/.exec(url.pathname);
     if(!parts || url.search) return empty(404);
     const [,market,area,category,locale]=parts;

@@ -207,6 +207,10 @@ class _Commands:
         from tabetai.application.workspace import bookings
         return bookings(options, owner=registry.owner, zone=registry.zone)
 
+    def _stats(self, options):
+        from tabetai.application import stats
+        return stats.status() if options.action == "status" else stats.set_enabled(options.action == "on")
+
     def _onboarding(self, options):
         from tabetai.application.onboarding import onboarding
         return onboarding(options)

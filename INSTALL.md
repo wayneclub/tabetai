@@ -1,5 +1,7 @@
 # Install Tabetai
 
+> Anonymous install statistics: after installing, your first search sends one anonymous report (country, device type, version, language; country is derived by your Muse from timezone/language, no IP address is sent), and updating sends one more. No searches or bookings are included. Say "turn off stats" to Tabi anytime to stop it.
+
 Installation is **plain file copying only**. Do not run any installer or
 build script from this repository to install the skill — no
 `tools/install_muse_skill.py` and no `tools/build_skill_bundle.py`. Copy the

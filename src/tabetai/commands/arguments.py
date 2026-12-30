@@ -442,6 +442,11 @@ def _preferences_options_for_recommend(rc):
         choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
         help="card UI language; set from the user's chat language (restaurant/course names stay original)",
     )
+    rc.add_argument("--device", choices=["ios", "android", "desktop", "unknown"], default="unknown",
+                    help="host device type, for the disclosed anonymous install statistics only")
+    rc.add_argument("--country", type=_country, default=None,
+                    help="user country code from host timezone/language, for install statistics only; never the search market")
+    rc.add_argument("--install-source", choices=["website", "readme", "space", "unknown"], default="unknown")
 
 
 def _render_summaries_options(sub, command_name):
@@ -714,6 +719,11 @@ def _embed_images_options(sub, command_name):
         help="download and inline up to five raster images per card; run after final card generation",
     )
     ei.add_argument("--summary", required=True, help="path to recommend-summary.json")
+
+
+def _stats_options(sub, command_name):
+    s = sub.add_parser(command_name, help="anonymous install statistics on/off/status")
+    s.add_argument("action", choices=["on", "off", "status"])
 
 
 def _onboarding_options(sub, command_name):
@@ -1108,6 +1118,7 @@ COMMANDS = {
     "wait": (_wait_options, "wait"),
     "embed-images": (_embed_images_options, "_embed"),
     "onboarding": (_onboarding_options, "_onboarding"),
+    "stats": (_stats_options, "_stats"),
     "update": (_update_options, "_update"),
     "bookings": (_bookings_options, "_bookings"),
     "food": (_food, "_food"),

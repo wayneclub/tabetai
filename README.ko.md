@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+> 익명 설치 통계: 설치 후 첫 검색 때 익명으로 한 번 보내요(국가, 기기 종류, 버전, 언어. 국가는 Muse가 시간대와 언어로 판단하며 IP는 전송하지 않습니다). 업데이트 때 한 번 더 보내요. 검색이나 예약은 포함되지 않으며 “통계 끄기”라고 하면 언제든 끌 수 있어요.
+
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-stacked-dark.svg">
     <img src="assets/brand/logo-stacked.svg" alt="tabetai タベタイ" width="280">
   </picture>

@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+> Anonymous install statistics: after installing, your first search sends one anonymous report (country, device type, version, language; country is derived by your Muse from timezone/language, no IP address is sent), and updating sends one more. No searches or bookings are included. Say "turn off stats" to Tabi anytime to stop it.
+
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-stacked-dark.svg">
     <img src="assets/brand/logo-stacked.svg" alt="tabetai タベタイ" width="280">
   </picture>
