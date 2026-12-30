@@ -1,5 +1,6 @@
 """A trend needs a year-on-year rise and a dated article. It only adds an idea and it expires."""
 from datetime import date, datetime, timedelta, timezone
+import contextlib
 import importlib.util
 import io
 from pathlib import Path
@@ -67,6 +68,21 @@ class AdoptTest(TestCase):
         self.assertEqual(food_trends.adopt([row], TODAY)["trends"][0]["months"], 2)
         row["reports"][1]["searches"] = 1.4
         self.assertEqual(food_trends.adopt([row], TODAY)["trends"], [])
+
+    def test_a_craze_far_below_its_peak_waits(self):
+        def trends(weeks):
+            return [row["dish"] for row in food_trends.adopt([{**heard(), "weeks": weeks}], TODAY)["trends"]]
+        self.assertEqual(trends([80] * 13 + [20] * 39), [])
+        self.assertEqual(trends([80] * 13 + [60] * 39), ["見本湯"])
+        for unknown in ([], [80] * 20, [80] * 39 + [0] * 13):  # Google has no answer, so the reports decide.
+            self.assertEqual(trends(unknown), ["見本湯"])
+
+    def test_a_file_from_before_the_peak_check_still_counts(self):
+        data = food_trends.adopt([heard()], TODAY)
+        del data["trends"][0]["of_peak"]
+        self.assertEqual(len(food_trends.current(data, TODAY)), 1)
+        data["trends"][0]["of_peak"] = 0.2
+        self.assertEqual(food_trends.current(data, TODAY), [])
 
     def test_one_high_month_needs_readers(self):
         result = food_trends.adopt([heard(), heard("冬鍋", DOWN), heard("無記事", {}), heard("微増", UP, 1.2)], TODAY)
@@ -182,7 +198,7 @@ class PackagedTest(TestCase):
             self.assertIn(row["genre"], CUISINES)
             # The first name is the one that Japanese sites are asked for.
             self.assertEqual(find_dish(row["dish"])[1][0], row["dish"])
-            self.assertEqual(set(row), {"dish", "genre", "searches", "month", "url", "readers", "months"})
+            self.assertEqual(set(row), {"dish", "genre", "searches", "month", "url", "readers", "months", "of_peak"})
         learned = date.fromisoformat(data["learned"])
         self.assertEqual(food_trends.current(data, learned), data["trends"])
 
@@ -193,6 +209,17 @@ class ReportTest(TestCase):
         spec = importlib.util.spec_from_file_location("learn_food_trends", path)
         tool = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(tool)
+
+        class Source:
+            def weeks(self, word, country, category):
+                if word == "丁":
+                    raise tool.Refused("http_429")
+                return [(0, 5)] * (52 if category == 0 else 3)
+
+        rows = [{"dish": "甲鍋"}, {"dish": "丁"}]
+        with contextlib.redirect_stdout(io.StringIO()):
+            tool.add_weeks(rows, Source())
+        self.assertEqual((len(rows[0]["weeks"]), "weeks" in rows[1]), (52, False))
         page = ("<p>「甲鍋」が前月比2.73倍、また、前年比も1.95倍。「乙丼」が前月比3.62倍、"
                 "「丙麺」：検索数前年比2.83倍</p><script>「丁」が前年比9.99倍</script>")
         self.assertEqual(tool.rises(page), {"甲鍋": 1.95, "丙麺": 2.83})

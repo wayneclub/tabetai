@@ -4,6 +4,7 @@
 1. The monthly Hot Pepper Gourmet report on what people search restaurants for, against a year ago.
 2. The readers of the Japanese Wikipedia article on the dish, against a year ago.
 A dish needs both, or high searches in two of the last four reports.
+3. The weekly Google searches in Japan. A dish far below its peak of the year is past its craze.
 Only the numbers, the month and the link are kept, never the text.
 """
 import argparse
@@ -19,10 +20,11 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+from google_trends import FOOD, GoogleTrends, Refused
 from tabetai.application.search.dish import find_dish
 from tabetai.domain.cuisines import CUISINES
-from tabetai.domain.food_trends import REPORTS as REPORT, SEARCHES, adopt, current
+from tabetai.domain.food_trends import REPORTS as REPORT, SEARCHES, adopt, current, of_peak
 from tabetai.storage.food_catalog import names_of
 
 OUT = ROOT / "src/tabetai/knowledge/food-trends-jp.json"
@@ -75,6 +77,18 @@ def whole_site(today):
     return {row["timestamp"][:6]: row["views"] for row in json.loads(raw)["items"]} if raw else {}
 
 
+def add_weeks(rows, source):
+    """Weekly searches in Japan for these rows. The reports stay enough when Google refuses."""
+    try:
+        for row in rows:
+            for category in (FOOD, 0):  # Google files few searches for a rare word under food.
+                row["weeks"] = [value for _, value in source.weeks(row["dish"], "JP", category)]
+                if of_peak(row["weeks"]) is not None:
+                    break
+    except Refused as error:
+        print(f"Google Trends refused ({error}). The remaining dishes are not checked against their peak.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
@@ -100,13 +114,16 @@ def main():
             continue
         rows.append({"dish": word, "genre": genre, "reports": reports, "views": monthly(word, today)})
         time.sleep(PAUSE_S)
-    result = adopt(rows, today, whole_site(today))
+    everyone = whole_site(today)
+    likely = {row["dish"] for row in adopt(rows, today, everyone)["trends"]}
+    add_weeks([row for row in rows if row["dish"] in likely], GoogleTrends())
+    result = adopt(rows, today, everyone)
     if len(current(result, today)) != len(result["trends"]):
         raise SystemExit("A learned row would not be accepted by the program. The last file stays as it is.")
     options.out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for kind in ("trends", "waiting"):
         for row in result[kind]:
-            print(kind, row["dish"], row["genre"], row["month"], row["searches"], row["readers"], row["months"])
+            print(kind, row["dish"], row["genre"], row["month"], row["searches"], row["readers"], row["months"], "of peak", row["of_peak"])
     print("not a known dish:", *skipped)
     print(f"{read_reports} reports, {time.monotonic() - started:.0f} s")
 

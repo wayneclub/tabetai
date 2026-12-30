@@ -7,14 +7,13 @@ import re
 import unicodedata
 from urllib.parse import urlencode
 
-from tabetai.domain.food_trends import KEEP_DAYS
+from tabetai.domain.food_trends import KEEP_DAYS, OF_PEAK, of_peak
 
 _FOLDER = Path(__file__).resolve().parents[1] / "knowledge"
 MARKETS = ("TW", "KR", "US")
 GROWN = 1.5        # Google searches of the last 13 weeks against the same weeks of last year
 QUARTER = 13
 PARTS = ((0, 4), (4, 8), (8, 13))
-OF_PEAK = 0.6      # the last weeks against the best quarter of the year: above last year is not enough
 MAX_EMPTY = 1      # weeks without a number in the quarter: a rarely searched word jumps by chance
 
 
@@ -27,11 +26,7 @@ def growth(weeks):
         return None
     # A dish that nobody searched a year ago has zeros there. One point a week keeps the ratio finite.
     ratio = lambda start, end: round(sum(new[start:end]) / max(sum(old[start:end]), end - start), 2)
-    year = weeks[-52:]
-    best = max(sum(year[start:start + QUARTER]) for start in range(52 - QUARTER + 1)) / QUARTER
-    start, end = PARTS[-1]
-    of_peak = round(sum(new[start:end]) / (end - start) / best, 2)
-    return ratio(0, QUARTER), [ratio(*part) for part in PARTS], of_peak
+    return ratio(0, QUARTER), [ratio(*part) for part in PARTS], of_peak(weeks)
 
 
 def _holds(row):

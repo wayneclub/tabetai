@@ -16,6 +16,7 @@ READERS = 1.2       # a second, unrelated source agrees,
 LASTING = 2         # or the searches were that high in two of the last four monthly reports
 REPORTS = "https://www.hotpepper.jp/ggs/research/article/keyword/"
 MIN_READERS = 300   # a month; below this a few readers look like a wave
+OF_PEAK = 0.6       # the last weeks against the best quarter of the year: above last year is not enough
 KEEP_DAYS = 45      # one missed month of learning and the trends are gone
 
 
@@ -33,8 +34,19 @@ def readers(views, today, everyone=None):
     return round(ratio / ((readers(everyone, today) if everyone else None) or 1), 2)
 
 
+def of_peak(weeks):
+    """The last five weeks as a share of the best 13 weeks of the year, or None for too few searches."""
+    year = weeks[-52:]
+    if len(year) < 52 or year[-13:].count(0) > 1:
+        return None
+    best = max(sum(year[start:start + 13]) for start in range(40)) / 13
+    return round(sum(year[-5:]) / 5 / best, 2)
+
+
 def adopt(dishes, today, everyone=None):
-    """Keep a dish that more people search restaurants for, when readers agree or when it lasts. One high month waits."""
+    """Keep a dish that more people search restaurants for, when readers agree or when it lasts. One high month waits.
+
+    A dish whose weekly searches (`weeks`) are far below their peak waits too. Without them nothing speaks against it."""
     trends, waiting = [], []
     for row in dishes:
         best = max(row["reports"], key=lambda report: report["searches"])
@@ -42,7 +54,8 @@ def adopt(dishes, today, everyone=None):
             continue
         grown = readers(row["views"], today, everyone)
         kept = {"dish": row["dish"], "genre": row["genre"], **best, "readers": grown,
-                "months": sum(report["searches"] >= SEARCHES for report in row["reports"])}
+                "months": sum(report["searches"] >= SEARCHES for report in row["reports"]),
+                "of_peak": of_peak(row.get("weeks") or [])}
         (trends if _confirmed(kept) else waiting).append(kept)
     order = lambda row: (-row["searches"], row["dish"])
     return {"schema_version": 1, "market": "JP", "learned": today.isoformat(),
@@ -51,7 +64,8 @@ def adopt(dishes, today, everyone=None):
 
 
 def _confirmed(row):
-    return (row["readers"] or 0) >= READERS or row["months"] >= LASTING
+    share = row.get("of_peak")  # a file from before this check has none
+    return ((row["readers"] or 0) >= READERS or row["months"] >= LASTING) and (share is None or OF_PEAK <= share <= 10)
 
 
 def _sound(row):

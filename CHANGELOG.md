@@ -23,7 +23,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Taiwan searches no longer look up Google Maps places a second time, so more cards show their Google rating, and Google's reviews and prices are waited for at most 8 seconds.
 - Korean barbecue searches recognise Naver's own labels, so cafes and pizza places no longer stand above barbecue restaurants.
 - An izakaya that also sells the asked dish no longer takes a card from a restaurant of that cuisine.
-- A dish that is past its craze is no longer called popular, even when it is above last year.
+- A dish that is past its craze is no longer called popular in any country, even when it is above last year.
 - A search for a dish on the rise in Taiwan, Korea or the US puts places that serve it first and says when nothing confirms it.
 - A search for steak no longer counts tartare, steak fries or a steak sandwich, and one for an iced latte no longer counts a "Spice Latte".
 - Dishes such as ラムしゃぶ, 海老 and ユッケ now have a cuisine, so they can be trends and be searched by name alone.

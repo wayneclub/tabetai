@@ -11,7 +11,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.8,
-   "months": 2
+   "months": 2,
+   "of_peak": 0.63
   },
   {
    "dish": "麻辣湯",
@@ -20,7 +21,8 @@
    "month": "2026-08",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
    "readers": 3.48,
-   "months": 1
+   "months": 1,
+   "of_peak": 1.09
   },
   {
    "dish": "ラムしゃぶ",
@@ -29,7 +31,8 @@
    "month": "2026-08",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
    "readers": null,
-   "months": 2
+   "months": 2,
+   "of_peak": 1.18
   },
   {
    "dish": "骨付鳥",
@@ -38,7 +41,8 @@
    "month": "2026-11",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
    "readers": 0.94,
-   "months": 2
+   "months": 2,
+   "of_peak": 1.2
   }
  ],
  "waiting": [
@@ -49,7 +53,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.89,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "海老",
@@ -58,7 +63,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": null,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "すき焼き",
@@ -67,7 +73,8 @@
    "month": "2026-11",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
    "readers": 0.7,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "ふぐ料理",
@@ -76,7 +83,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 1.09,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "日本料理",
@@ -85,7 +93,8 @@
    "month": "2026-11",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
    "readers": 0.85,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "ハンバーガー",
@@ -94,7 +103,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.75,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "創作料理",
@@ -103,7 +113,8 @@
    "month": "2026-11",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
    "readers": null,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "馬刺し",
@@ -112,7 +123,8 @@
    "month": "2026-11",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202611",
    "readers": 0.81,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "ケーキ",
@@ -121,7 +133,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 1.02,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "パフェ",
@@ -130,7 +143,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.85,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "カツオ",
@@ -139,7 +153,8 @@
    "month": "2026-09",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202609",
    "readers": 0.88,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "のどぐろ",
@@ -148,7 +163,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": null,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "パン",
@@ -157,7 +173,8 @@
    "month": "2026-10",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202610",
    "readers": 0.84,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "フレンチ",
@@ -166,7 +183,8 @@
    "month": "2026-08",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202608",
    "readers": null,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   },
   {
    "dish": "豆腐",
@@ -175,7 +193,8 @@
    "month": "2026-09",
    "url": "https://www.hotpepper.jp/ggs/research/article/keyword/202609",
    "readers": 0.91,
-   "months": 1
+   "months": 1,
+   "of_peak": null
   }
  ]
 }

@@ -302,7 +302,8 @@ the two the same. The edges of the graph are not used.
 `python3 tools/learn_food_trends.py` writes `src/tabetai/knowledge/food-trends-jp.json` in about two minutes. A dish is
 adopted when restaurant searches (the monthly Hot Pepper Gourmet report) are at least 1.5 times those of a year ago
 and either the readers of its Japanese Wikipedia article grew by 1.2 times or more, corrected for the whole site, or
-the searches were that high in two of the last four reports. `waiting` holds the other dishes with high searches. The program does not use them. A trend adds one direction and
+the searches were that high in two of the last four reports. Its weekly Google searches in Japan must also reach 60%
+of the best quarter of the year. This check is skipped when Google refuses or has too few searches. `waiting` holds the other dishes with high searches. The program does not use them. A trend adds one direction and
 never removes a usual one. The file expires after 45 days. The data covers Japan as a whole, not one city.
 
 `.github/workflows/food-trends.yml` runs it every Wednesday and puts the file on the `food-trends` branch, never on
