@@ -108,7 +108,7 @@ html[data-theme="dark"] .nav-theme .ic-sun{display:block;color:var(--accent)}
   display:flex;flex-direction:column;gap:2px;
 }
 @media(prefers-color-scheme:dark){
-  .nav-ic,.lang-dd>summary{box-shadow:0 4px 12px rgba(0,0,0,.38)}
+  .lang-dd>summary{box-shadow:0 4px 12px rgba(0,0,0,.38)}
   .lang-menu{box-shadow:0 18px 40px rgba(0,0,0,.55)}
 }
 .lang-menu a{
