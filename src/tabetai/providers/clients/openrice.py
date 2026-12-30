@@ -16,6 +16,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
+from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://www.openrice.com"
@@ -190,6 +191,9 @@ def api_get(
         method="GET",
     )
     raw = send(request, timeout, opener or _default_open, "OpenRice", _MAX_BODY)
+    if raw.lstrip()[:1] == b"<":
+        # After many reads a page for people answers instead of data. It is a limit: wait, and never work around it.
+        raise status_error(url, 429, "OpenRice asks to confirm the visitor", None)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict):
         raise ValueError(f"OpenRice API rejected {path}")

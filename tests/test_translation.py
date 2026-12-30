@@ -44,6 +44,9 @@ class AccessTemplateTest(unittest.TestCase):
             with self.subTest(source):
                 self.assertEqual(tr.render_access(source, "zh-TW"), expected)
         self.assertEqual(tr.render_access("從澀谷站15號出口步行3分鐘", "en"), "澀谷 Station (Exit 15), 3 min walk")
+        self.assertEqual(tr.render_station("澀谷車站 236m", "ja"), "渋谷駅")
+        self.assertEqual(tr.render_station("薄野車站", "ja"), "すすきの駅")
+        self.assertNotRegex(tr.render_access("從地鐵禦堂筋線難波站14號出口步行3分鐘", "ja"), "禦|號|鐵")
 
     def test_hot_pepper_access_keeps_each_station_to_its_own_walk(self):
         for source, expected in {

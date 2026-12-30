@@ -535,12 +535,6 @@ def _favorite_options(sub, command_name):
     fr.add_argument("--name")
     fc = fsub.add_parser("compare")
     fc.add_argument("--out-dir", default="recommend-out")
-    fc.add_argument(
-        "--lang",
-        default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
-        help="card UI language; set from the user's chat language",
-    )
 
     fsub.add_parser("profile")
     fn = fsub.add_parser("nearby")
@@ -559,6 +553,13 @@ def _favorite_options(sub, command_name):
     fe = fsub.add_parser("export-kml")
     fe.add_argument("--out", required=True)
     fe.add_argument("--title", default="tabetai favorites")
+    for command in fsub.choices.values():
+        command.add_argument(
+            "--lang",
+            default=DEFAULT_LANG,
+            choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+            help="card UI language; set from the user's chat language",
+        )
 
 
 def _vacancy_options(sub, command_name):

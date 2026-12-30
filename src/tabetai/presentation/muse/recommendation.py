@@ -96,7 +96,8 @@ def _strip_no_online(text):
     text = re.sub(r"[。．.、,，;；]\s*(?=[。．.、,，;；]|$)", "", text)
     text = re.sub(r"^\s*[。．.、,，;；]\s*", "", text)
     cleaned = text.strip(" 。．.、,，;；")
-    return cleaned + ("。" if cleaned and (cleaned.endswith("!!") or not cleaned.endswith(("。", ".", "!", "！", "?", "？"))) else "")
+    stop = "。" if _CJK.search(cleaned) else "."
+    return cleaned + (stop if cleaned and (cleaned.endswith("!!") or not cleaned.endswith(("。", ".", "!", "！", "?", "？"))) else "")
 
 
 def _house_rules_html(args, rules):

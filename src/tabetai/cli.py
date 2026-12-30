@@ -133,7 +133,7 @@ class _Commands:
         from tabetai.application.workspace import favorite
         from tabetai.presentation.muse.favorites import render_favorites
         from tabetai.providers.clients.google_places import search
-        return favorite(options, render_favorites=render_favorites, find_google=search)
+        return favorite(options, render_favorites=partial(render_favorites, provider_names=registry.card_labels()), find_google=search)
 
     def _waitlist(self, options):
         from tabetai.application.integration.booking_compare import compare_booking

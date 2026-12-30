@@ -130,6 +130,8 @@ def _shown(args, match, summaries, rank, item, prefetched):
     food_match, reason = _food_match(match, row, info), _reason(args, row, price)
     online = _online_booking(info, row)
     review = summaries.get(str(rank)) or summaries.get(row["name"])
+    if getattr(args, "lang", None) == "ja" and (original := info.get("venue_alias")):
+        row = {**row, "name": original}  # a Japanese guest knows the place by its own name, not a translation of it
     # Deeper review samples arrive after scoring; a competition title
     # found only there still earns its bonus and honour here, once.
     texts = " ".join(str(x) for x in [

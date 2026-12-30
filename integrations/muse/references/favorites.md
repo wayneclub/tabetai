@@ -5,6 +5,7 @@
 - After showing cards, save new hearts with `favorite add --summary <recommend-summary.json> --rank <n>`.
 - Keep a local list the user can ask to see any time ("看收藏"): name, area, cuisine, rating, price
   range, platform links, saved date. Show it as cards like recommendations.
+- `rating_from` names the platform of a rating. Without it, the rating is Tabelog's.
 - "Show favorites" is `favorite list`. "Compare favorites" is
   `favorite compare --out-dir <dir> --lang <lang>`, shown like other cards.
 - Remove with `favorite remove --index <n>`. A name that matches several is refused.

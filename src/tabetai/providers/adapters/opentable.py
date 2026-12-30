@@ -656,6 +656,11 @@ def _within(rows: list[dict], query: SearchQuery, reach: tuple[int, int]) -> lis
     return [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= far]
 
 
+def _area_genre(row, query):
+    """District, then cuisine. A district with its own " / " (North Panhandle / USF) would read as a cuisine."""
+    return " / ".join(filter(None, (re.sub(r"\s*/\s*", "/", row.get("area") or query.area or ""), row.get("cuisine"))))
+
+
 _JAPANESE_COURSES = {"kaiseki", "kappo", "kyoto_cuisine", "obanzai"}  # filed under 日本料理 there
 
 
@@ -923,7 +928,7 @@ class OpenTableCatalog(VenueCatalog):
         elif not query.keyword:
             rows = _within(rows, query, _ALONE_M)
         for row in rows:
-            row["area_genre"] = " / ".join(filter(None, (row["area"] or query.area, row["cuisine"])))
+            row["area_genre"] = _area_genre(row, query)
         if query.genre and not query.keyword:
             # The list also names a French restaurant for "sushi", so the cuisine label has to say it.
             asked, kind = _food_word(query).casefold(), cuisine_id(query.genre)
@@ -976,8 +981,7 @@ class OpenTableCatalog(VenueCatalog):
                 # Without a review it says nothing that the other platforms lack, and would take a rated place's turn.
                 rows = [row for row in _within(rows, query, _BESIDE_M) if row["reviews"]]
             return [dict(r, neighborhood=r.get("area"), price_band=r.get("price_text"),
-                         area_genre=r.get("area_genre") or " / ".join(filter(None, (
-                             r.get("area") or query.area, r.get("cuisine")))))
+                         area_genre=r.get("area_genre") or _area_genre(r, query))
                     for r in rows[:query.limit]]
         wide = replace(query, limit=20, min_rating=None, sort=None)
         with ThreadPoolExecutor(max_workers=2) as pool:
