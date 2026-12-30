@@ -2187,9 +2187,9 @@ body .intro .sitefoot a[data-privacy]:focus-visible{outline:3px solid var(--focu
 .herocities span,.herocities a{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.35;white-space:nowrap;text-decoration:none}
 .herocities span{color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line)}
 .herocities a.citymore{color:var(--sub);border:1px dashed var(--glass-line)}
-.herofeats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 0;max-width:500px}
-.herofeats span{padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.35;
-  color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line)}
+.installbox .cmdtext{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.installbox .cmdbar.expanded .cmdtext{-webkit-line-clamp:unset;display:block}
+.herofeats{margin:9px auto 0;max-width:560px;font-size:13px;font-weight:700;line-height:1.55;color:var(--sub);text-align:center}
 @media (max-width:760px){
   .intro{grid-template-areas:"word slogan" "badge badge" "meta meta";grid-template-rows:34px auto auto}
   .herometa{grid-area:meta;text-align:left;margin-top:2px}
@@ -2197,10 +2197,7 @@ body .intro .sitefoot a[data-privacy]:focus-visible{outline:3px solid var(--focu
   .herocities>*:first-child{margin-left:0}
   .herocities>*:last-child{margin-right:0}
   .herocities span,.herocities a{padding:3px 10px;font-size:12px}
-  .herofeats{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
-    margin-top:6px;max-width:none;padding-bottom:2px}
-  .herofeats::-webkit-scrollbar{display:none}
-  .herofeats span{padding:3px 9px;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+  .herofeats{margin-top:6px;max-width:none;font-size:12px;text-align:left}
   /* meta row (cities+feats) makes the header taller; lift floating icons back beside the badge row */
   .langwrap{top:-140px}
   #resetBtn{top:-140px}
@@ -2377,7 +2374,7 @@ var T = {
   foot:'示範頁：店家、地址、電話與照片皆為虛構示範，不會真的訂位。',
   introTitle:'餓了嗎？說一聲就好。',
   introLede:'用情境對話說需求，Tabi 依需求排名推薦店家，你確認沒問題就預訂。',
-  cities:['東京','首爾','台北','洛杉磯'],cityMore:'＋更多',cityHref:'/about/',feats:['候補盯位，有位就通知','依季節、時間、氣溫推薦','現在還開著的店','收藏提醒','記住你的偏好'],
+  cities:['東京','首爾','台北','洛杉磯'],cityMore:'＋更多',cityHref:'/about/',feats:['跨平台比空位與價格','滿了候補盯位','一句話從找店到訂位','記住你的偏好'],
   steps:[['說一句情境','地點、料理、人數、時間，一句話就好。'],['看排名推薦','Tabi 直接找好，依需求排名給你。'],['確認預訂','你確認沒問題，才送出訂位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什麼？一句話告訴我就行，像這樣：',
   scenarios:{yakiniku:'新宿燒肉，2個人，明天晚上',sukiyaki:'大阪壽喜燒，2個人，明天晚上',ramen:'銀座拉麵，2個人，明天晚上'},
@@ -2424,7 +2421,7 @@ var T = {
   foot:'Demo: restaurants, addresses, phones and photos are fictional; no real bookings.',
   introTitle:"Hungry? Just say the word.",
   introLede:'Chat your craving, Tabi ranks restaurants for you, and books once you confirm.',
-  cities:['Tokyo','Seoul','Taipei','Los Angeles'],cityMore:'+ More',cityHref:'/about/en/',feats:['Waitlist watching','Season, time & weather aware','Open right now','Favorites reminders','Remembers your tastes'],
+  cities:['Tokyo','Seoul','Taipei','Los Angeles'],cityMore:'+ More',cityHref:'/about/en/',feats:['Compare seats & prices across platforms','Waitlist watching when full','One sentence, search to booked','Remembers your tastes'],
   steps:[['Say it in one line','Place, cuisine, party, time — one sentence.'],['See ranked picks','Tabi searches right away and ranks for you.'],['Confirm & book','Booked only after you confirm.']],
   welcome:'Hi, I\'m <b>Tabi</b>. What are you craving in Japan? Just say it in one line, like this:',
   scenarios:{yakiniku:'Shinjuku yakiniku, 2 people, tomorrow evening',sukiyaki:'Osaka sukiyaki, 2 people, tomorrow evening',ramen:'Ginza ramen, 2 people, tomorrow evening'},
@@ -2473,7 +2470,7 @@ T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',sen
   foot:'示范页：店家、地址、电话与照片皆为虚构示范，不会真的订位。',
   introTitle:'饿了吗？说一声就好。',
   introLede:'用情境对话说需求，Tabi 依需求排名推荐店家，你确认没问题就预订。',
-  cities:['东京','首尔','台北','洛杉矶'],cityMore:'＋更多',cityHref:'/about/zh-cn/',feats:['候补盯位，有位就通知','按季节、时间、气温推荐','现在还开着的店','收藏提醒','记住你的偏好'],
+  cities:['东京','首尔','台北','洛杉矶'],cityMore:'＋更多',cityHref:'/about/zh-cn/',feats:['跨平台比空位与价格','满了候补盯位','一句话从找店到订位','记住你的偏好'],
   steps:[['说一句情境','地点、料理、人数、时间，一句话就好。'],['看排名推荐','Tabi 直接找好，依需求排名给你。'],['确认预订','你确认没问题，才送出订位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什么？一句话告诉我就行，像这样：',
   scenarios:{yakiniku:'新宿烤肉，2个人，明天晚上',sukiyaki:'大阪寿喜烧，2个人，明天晚上',ramen:'银座拉面，2个人，明天晚上'},
@@ -2520,7 +2517,7 @@ T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信
   foot:'デモページ：店舗・住所・電話・写真はすべて架空で、実際の予約は行われません。',
   introTitle:'お腹すいた？一言どうぞ。',
   introLede:'シーンを一言で伝えるだけ。Tabi が条件に合わせてランキングし、確認後に予約します。',
-  cities:['東京','ソウル','台北','ロサンゼルス'],cityMore:'＋もっと見る',cityHref:'/about/ja/',feats:['キャンセル待ちを監視','季節・時間・気温でおすすめ','今開いているお店','お気に入りリマインド','好みを覚えます'],
+  cities:['東京','ソウル','台北','ロサンゼルス'],cityMore:'＋もっと見る',cityHref:'/about/ja/',feats:['複数サイトで空席と価格を比較','満席でもキャンセル待ち監視','一言で探して予約まで','好みを覚えます'],
   steps:[['一言で伝える','場所・料理・人数・時間を一文で。'],['ランキングを見る','Tabi がすぐに探して順位付けします。'],['確認して予約','確認できたときだけ予約を送信します。']],
   welcome:'こんにちは、<b>Tabi</b> です。日本で何が食べたいですか？一言でどうぞ：',
   scenarios:{yakiniku:'新宿で焼肉、2人、明日の夜',sukiyaki:'大阪ですき焼き、2人、明日の夜',ramen:'銀座でラーメン、2人、明日の夜'},
@@ -2567,7 +2564,7 @@ T.ko={headSub:'일본 레스토랑 예약 도우미',reset:'처음부터',send:'
   foot:'데모 페이지: 매장·주소·전화·사진은 모두 가상이며 실제 예약은 되지 않습니다.',
   introTitle:'배고프세요? 한마디면 돼요.',
   introLede:'상황을 한 문장으로 말하면 Tabi가 조건에 맞춰 순위를 매겨 추천하고, 확인 후 예약합니다.',
-  cities:['도쿄','서울','타이베이','로스앤젤레스'],cityMore:'＋더 보기',cityHref:'/about/ko/',feats:['대기 자리 모니터링','계절・시간・기온 맞춤 추천','지금 열려 있는 가게','즐겨찾기 알림','취향을 기억해요'],
+  cities:['도쿄','서울','타이베이','로스앤젤레스'],cityMore:'＋더 보기',cityHref:'/about/ko/',feats:['여러 플랫폼 빈자리·가격 비교','만석이면 대기 자리 모니터링','한마디로 찾기부터 예약까지','취향을 기억해요'],
   steps:[['한 문장으로 말하기','장소·요리·인원·시간을 한 문장으로.'],['순위 추천 보기','Tabi가 바로 찾아 순위를 매겨 드립니다.'],['확인 후 예약','확인한 뒤에만 예약을 전송합니다.']],
   welcome:'안녕하세요, <b>Tabi</b>예요. 일본에서 뭐가 먹고 싶으세요? 한 문장으로 말해 주세요:',
   scenarios:{yakiniku:'신주쿠 야키니쿠, 2명, 내일 저녁',sukiyaki:'오사카 스키야키, 2명, 내일 저녁',ramen:'긴자 라멘, 2명, 내일 저녁'},
@@ -3216,7 +3213,7 @@ function applyLang(){document.documentElement.lang=lang;document.title='tabetai 
   document.getElementById('sheet').setAttribute('aria-label',t().info);
   syncLangMenu();
   document.getElementById('introTitle').innerHTML=t().introTitle;
-  var hm=document.getElementById('heroMeta');if(hm)hm.innerHTML='<div class="herocities">'+t().cities.map(function(c){return '<span>'+c+'</span>'}).join('')+'<a class="citymore" href="'+t().cityHref+'">'+t().cityMore+'</a></div><div class="herofeats">'+t().feats.map(function(f){return '<span>'+f+'</span>'}).join('')+'</div>';
+  var hm=document.getElementById('heroMeta');if(hm)hm.innerHTML='<div class="herocities">'+t().cities.map(function(c){return '<span>'+c+'</span>'}).join('')+'<a class="citymore" href="'+t().cityHref+'">'+t().cityMore+'</a></div><p class="herofeats">'+t().feats.join('・')+'</p>';
   document.getElementById('introExtra').innerHTML=t().sections;
   document.getElementById('sheetContent').innerHTML='<img class="logo logo-light wordmark-logo sheet-logo" data-tabetai-img="38" alt="tabetai タベタイ"><img class="logo logo-dark wordmark-logo sheet-logo" data-tabetai-img="37" alt="tabetai タベタイ">'+t().sections;
   syncPin();syncInstallStep();fitCmd();fitSlogan();syncThemeBtn();
@@ -3282,6 +3279,7 @@ document.addEventListener('click',function(e){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}
 });
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.installbox .cmdtext');if(c)c.parentNode.classList.toggle('expanded')});
 /* ===== privacy page: written for this site, all five languages ===== */
 var PRIVACY={
 'zh-TW':{title:'隱私政策',updated:'最後更新：2026 年 12 月 22 日',close:'關閉',sections:[
