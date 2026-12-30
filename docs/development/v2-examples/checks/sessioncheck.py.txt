@@ -1,7 +1,0 @@
-from tabetai.application.integration.opentable import offer
-from test_opentable_connector import ASK
-from unittest.mock import patch
-for label,stamp in [('missing',None),('expired','2027-01-19T09:00:00+00:00'),('fresh','2027-01-19T09:59:40+00:00')]:
- for zone in ['+09:00','-08:00']:
-  with patch('tabetai.application.integration.opentable.utc_now_iso',return_value='2027-01-19T10:00:00+00:00'):
-   print(label,zone,offer(dict(provider_id='opentable:999',times=['2027-01-19T19:00:00'+zone],checked_at=stamp),**ASK)['state'])
