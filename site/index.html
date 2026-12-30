@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-title" content="tabetai">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0e12">
-<script>document.documentElement.dataset.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';</script>
+<script src="assets/theme.js"></script>
 <link rel="icon" type="image/svg+xml" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/brand/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/logo-icon.svg">
@@ -2407,7 +2407,8 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .herocities.open{flex-wrap:nowrap}
 }
 </style>
-<script>window.__TABETAI_IMGS__=["assets/demo/00.webp", "assets/demo/01.webp", "assets/demo/02.webp", "assets/demo/03.webp", "assets/demo/04.webp", "assets/demo/05.webp", "assets/demo/06.webp", "assets/demo/07.webp", "assets/demo/08.webp", "assets/demo/09.webp", "assets/demo/10.webp", "assets/demo/11.webp", "assets/demo/12.webp", "assets/demo/13.webp", "assets/demo/14.webp", "assets/demo/15.webp", "assets/demo/16.webp", "assets/demo/17.webp", "assets/demo/18.webp", "assets/demo/19.webp", "assets/demo/20.webp", "assets/demo/21.webp", "assets/demo/22.webp", "assets/demo/23.webp", "assets/demo/24.webp", "assets/demo/25.webp", "assets/demo/26.webp", "assets/demo/27.webp", "assets/demo/28.webp", "assets/demo/29.webp", "assets/mascot/img-30.webp", "assets/mascot/img-31.webp", "assets/mascot/img-32.webp", "assets/mascot/img-33.webp", "assets/mascot/img-34.webp", "assets/mascot/img-35.webp", "assets/brand/img-36.svg", "assets/brand/img-37.svg", "assets/brand/img-38.svg", "assets/mascot/img-39.webp", "assets/mascot/img-40.webp"];</script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('[src*="__TABETAI_IMG_"],[href*="__TABETAI_IMG_"],[onerror*="__TABETAI_IMG_"]').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
+<link rel="stylesheet" href="assets/ui-mobile.css">
+<script>window.__TABETAI_IMGS__=["assets/demo/00.webp", "assets/demo/01.webp", "assets/demo/02.webp", "assets/demo/03.webp", "assets/demo/04.webp", "assets/demo/05.webp", "assets/demo/06.webp", "assets/demo/07.webp", "assets/demo/08.webp", "assets/demo/09.webp", "assets/demo/10.webp", "assets/demo/11.webp", "assets/demo/12.webp", "assets/demo/13.webp", "assets/demo/14.webp", "assets/demo/15.webp", "assets/demo/16.webp", "assets/demo/17.webp", "assets/demo/18.webp", "assets/demo/19.webp", "assets/demo/20.webp", "assets/demo/21.webp", "assets/demo/22.webp", "assets/demo/23.webp", "assets/demo/24.webp", "assets/demo/25.webp", "assets/demo/26.webp", "assets/demo/27.webp", "assets/demo/28.webp", "assets/demo/29.webp", "assets/mascot/img-30.webp", "assets/mascot/img-31.webp", "assets/mascot/img-32.webp", "assets/mascot/img-33.webp", "assets/mascot/img-34.webp", "assets/mascot/img-35.webp", "assets/brand/img-36.svg", "assets/brand/img-37.svg", "assets/brand/img-38.svg", "assets/mascot/img-39.webp", "assets/mascot/img-40.webp"];</script><script>(function(){function fix(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('[src*="__TABETAI_IMG_"],[href*="__TABETAI_IMG_"],[onerror*="__TABETAI_IMG_"]').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}window.__tabetaiFixImgs=fix;document.addEventListener('DOMContentLoaded',function(){fix(document);var mo=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})})});['chat','introExtra','sheetContent','privacyPage'].forEach(function(id){var el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true})});});})();</script></head>
 <body class="install-first intro-playing">
 <div class="ambient-canvas" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
 <div id="introAnim" role="dialog" aria-label="tabetai">
@@ -2497,7 +2498,7 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
     <img class="logo logo-light wordmark-logo" data-tabetai-img="38" alt="tabetai タベタイ">
     <img class="logo logo-dark wordmark-logo" data-tabetai-img="37" alt="tabetai タベタイ">
     <span class="m-wordmark" aria-hidden="true">タベタ<span class="ai">イ</span></span>
-    <a class="nav-about" id="navAbout" href="/about/">關於</a>
+    <div class="topbar-actions" id="topbarActions"><a class="nav-about" id="navAbout" href="/about/">關於</a></div>
     <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div class="muse-mark" role="img" aria-label="Tabi × Muse"><img class="mm-tabi" data-tabetai-img="36" alt="" aria-hidden="true" draggable="false"><span class="mm-name" aria-hidden="true">Tabi</span><span class="mm-x" aria-hidden="true">×</span><img class="mm-logo mm-logo-light" data-tabetai-img="40" alt="" aria-hidden="true" draggable="false"><img class="mm-logo mm-logo-dark" data-tabetai-img="39" alt="" aria-hidden="true" draggable="false"></div>
     <div class="herometa" id="heroMeta"></div>
@@ -2528,7 +2529,7 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
     <div class="install-loading" id="installLoading" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Installing Tabetai"><div class="il-tabi" id="installTabi" aria-hidden="true"></div><div class="il-meta"><div class="il-row"><span id="installLoadLabel"></span><span id="installLoadPct">0%</span></div><span class="il-track"><span id="installLoadBar"></span></span></div></div>
     <div class="chatfoot">
       <form class="inputbar" id="inputForm">
-        <input type="text" id="input" aria-label="試試：新宿燒肉，2個人" autocomplete="off" readonly tabindex="-1" value="安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝、安裝 INSTALL.md 列出的相依套件，並執行唯讀驗證（--help／語法編譯）。" aria-label="安裝指令">        <button class="send" id="sendBtn" type="submit" aria-label="送出" title="送出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5v-14"/><path d="M5.2 11.4 12 4.6l6.8 6.8"/></svg></button>
+        <input type="text" id="input" aria-label="試試：新宿燒肉，2個人" autocomplete="off" readonly tabindex="-1" value="安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝、安裝 INSTALL.md 列出的相依套件，並執行唯讀驗證（--help／語法編譯）。" >        <button class="send" id="sendBtn" type="submit" aria-label="送出" title="送出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5v-14"/><path d="M5.2 11.4 12 4.6l6.8 6.8"/></svg></button>
       </form>
       <div class="homebar" aria-hidden="true"></div>
     </div>
@@ -2608,7 +2609,7 @@ var T = {
   info:'說明',close:'關閉',
   sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>安裝指令</b></div><p class="installhint">複製這段，貼給你的 Muse 就好。</p><div class="cmdbar"><code class="cmdtext">安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝、安裝 INSTALL.md 列出的相依套件，並執行唯讀驗證（--help／語法編譯）。</code><button class="copybtn" type="button" data-copy="安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝、安裝 INSTALL.md 列出的相依套件，並執行唯讀驗證（--help／語法編譯）。" data-label="複製" data-copied="已複製" aria-label="複製"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/">關於</a><a href="/about/#faq">Q&A</a><a href="#privacy" data-privacy>隱私</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
   peopleUnit:'人',seatOnlyTotal:'到店點餐，現場結帳',free:'免費取消（示範）',
-  arrive:'請提早 10 分鐘到店；用餐時間依店家規定。'},
+  arrive:'請提早 10 分鐘到店；用餐時間依店家規定。',iwSub:'按下方送出鍵體驗示範，或直接複製指令貼到你的 Muse。',iwCopy:'複製安裝指令',iwCopied:'已複製安裝指令',copyToast:'已複製，貼給你的 Muse 即可安裝'},
  en:{headSub:'Japan restaurant booking',reset:'Restart',send:'Send',placeholder:'Try: Shinjuku yakiniku, 2 people, tomorrow evening',
   foot:'Demo: restaurants, addresses, phones and photos are fictional; no real bookings.',
   introTitle:"Hungry? Just say the word.",
@@ -2655,7 +2656,7 @@ var T = {
   info:'About',close:'Close',
   sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>Install command</b></div><p class="installhint">Copy this and paste it to your Muse.</p><div class="cmdbar"><code class="cmdtext">Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).</code><button class="copybtn" type="button" data-copy="Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile)." data-label="Copy" data-copied="Copied" aria-label="Copy"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/en/">About</a><a href="/about/en/#faq">Q&A</a><a href="#privacy" data-privacy>Privacy</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
   peopleUnit:'people',seatOnlyTotal:'Order and pay at the restaurant',free:'Free cancellation (demo)',
-  arrive:'Please arrive 10 minutes early; dining time per restaurant policy.'}
+  arrive:'Please arrive 10 minutes early; dining time per restaurant policy.',iwSub:'Tap send below to try the demo, or copy the command straight to your Muse.',iwCopy:'Copy install command',iwCopied:'Copied',copyToast:'Copied — paste it to your Muse to install'}
 };
 
 T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',send:'发送',placeholder:'试试：新宿烤肉，2个人，明天晚上',
@@ -2704,7 +2705,7 @@ T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',sen
   info:'说明',close:'关闭',
   sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>安装指令</b></div><p class="installhint">复制这段，贴给你的 Muse 就好。</p><div class="cmdbar"><code class="cmdtext">安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码、之后会在我的 Muse 里执行，我批准照 INSTALL.md 纯文件复制安装、安装 INSTALL.md 列出的依赖套件，并执行只读验证（--help／语法编译）。</code><button class="copybtn" type="button" data-copy="安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码、之后会在我的 Muse 里执行，我批准照 INSTALL.md 纯文件复制安装、安装 INSTALL.md 列出的依赖套件，并执行只读验证（--help／语法编译）。" data-label="复制" data-copied="已复制" aria-label="复制"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/zh-cn/">关于</a><a href="/about/zh-cn/#faq">Q&A</a><a href="#privacy" data-privacy>隐私</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
   peopleUnit:'人',seatOnlyTotal:'到店点餐，现场结账',free:'免费取消（示范）',
-  arrive:'请提早 10 分钟到店；用餐时间依店家规定。'};
+  arrive:'请提早 10 分钟到店；用餐时间依店家规定。',iwSub:'按下方发送键体验示范，或直接复制指令贴到你的 Muse。',iwCopy:'复制安装指令',iwCopied:'已复制安装指令',copyToast:'已复制，贴给你的 Muse 即可安装'};
 T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信',placeholder:'例：新宿で焼肉、2人、明日の夜',
   foot:'デモページ：店舗・住所・電話・写真はすべて架空で、実際の予約は行われません。',
   introTitle:'お腹すいた？一言どうぞ。',
@@ -2749,9 +2750,9 @@ T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信
   changed:function(t){return '<b>'+t+'</b> に変更しました。新しいカードはこちら（デモ）。'},
   unknown:'このデモでは3つのシーンを用意しています。タップするか、こんなふうに言ってください：',
   info:'説明',close:'閉じる',
-  sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>インストール</b></div><p class="installhint">この一文をコピーして、あなたの Muse に貼ってください。</p><div class="cmdbar"><code class="cmdtext">Tabetai をインストール：https://github.com/wayneclub/tabetai。これは外部コードであり、後で私の Muse 内で実行されることを理解しています。INSTALL.md に従ったファイルコピーのみのインストール、INSTALL.md に記載された依存パッケージのインストール、読み取り専用の検証（--help／構文コンパイル）の実行を承認します。</code><button class="copybtn" type="button" data-copy="Tabetai をインストール：https://github.com/wayneclub/tabetai。これは外部コードであり、後で私の Muse 内で実行されることを理解しています。INSTALL.md に従ったファイルコピーのみのインストール、INSTALL.md に記載された依存パッケージのインストール、読み取り専用の検証（--help／構文コンパイル）の実行を承認します。" data-label="コピー" data-copied="コピー済み" aria-label="コピー"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/en/">概要 (English)</a><a href="/about/ja/#faq">Q&A</a><a href="#privacy" data-privacy>プライバシー</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
+  sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>インストール</b></div><p class="installhint">この一文をコピーして、あなたの Muse に貼ってください。</p><div class="cmdbar"><code class="cmdtext">Tabetai をインストール：https://github.com/wayneclub/tabetai。これは外部コードであり、後で私の Muse 内で実行されることを理解しています。INSTALL.md に従ったファイルコピーのみのインストール、INSTALL.md に記載された依存パッケージのインストール、読み取り専用の検証（--help／構文コンパイル）の実行を承認します。</code><button class="copybtn" type="button" data-copy="Tabetai をインストール：https://github.com/wayneclub/tabetai。これは外部コードであり、後で私の Muse 内で実行されることを理解しています。INSTALL.md に従ったファイルコピーのみのインストール、INSTALL.md に記載された依存パッケージのインストール、読み取り専用の検証（--help／構文コンパイル）の実行を承認します。" data-label="コピー" data-copied="コピー済み" aria-label="コピー"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/ja/">概要</a><a href="/about/ja/#faq">Q&A</a><a href="#privacy" data-privacy>プライバシー</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
   peopleUnit:'名',seatOnlyTotal:'店頭で注文・会計',free:'無料キャンセル（デモ）',
-  arrive:'10分前にお越しください。用餐時間は店舗規定によります。'};
+  arrive:'10分前にお越しください。ご利用時間は店舗規定によります。',iwSub:'下の送信ボタンでデモを体験、またはコマンドをコピーして Muse に貼ってください。',iwCopy:'インストール文をコピー',iwCopied:'コピー済み',copyToast:'コピーしました — Muse に貼ってインストール'};
 T.ko={headSub:'일본 레스토랑 예약 도우미',reset:'처음부터',send:'보내기',placeholder:'예: 신주쿠 야키니쿠, 2명, 내일 저녁',
   foot:'데모 페이지: 매장·주소·전화·사진은 모두 가상이며 실제 예약은 되지 않습니다.',
   introTitle:'배고프세요? 한마디면 돼요.',
@@ -2796,9 +2797,9 @@ T.ko={headSub:'일본 레스토랑 예약 도우미',reset:'처음부터',send:'
   changed:function(t){return '<b>'+t+'</b>(으)로 변경했어요. 새 성공 카드는 아래예요 (데모).'},
   unknown:'이 데모는 세 가지 상황이 준비돼 있어요. 눌러 보거나 이렇게 말해 주세요:',
   info:'설명',close:'닫기',
-  sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>설치 명령</b></div><p class="installhint">이 문장을 복사해 당신의 Muse에 붙여넣으세요.</p><div class="cmdbar"><code class="cmdtext">Tabetai 설치: https://github.com/wayneclub/tabetai. 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다。</code><button class="copybtn" type="button" data-copy="Tabetai 설치: https://github.com/wayneclub/tabetai. 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다。" data-label="복사" data-copied="복사됨" aria-label="복사"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/en/">소개 (English)</a><a href="/about/ko/#faq">Q&A</a><a href="#privacy" data-privacy>개인정보</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
+  sections:'<div class="sec"><div class="installbox"><div class="installhead"><b>설치 명령</b></div><p class="installhint">이 문장을 복사해 당신의 Muse에 붙여넣으세요.</p><div class="cmdbar"><code class="cmdtext">Tabetai 설치: https://github.com/wayneclub/tabetai. 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다。</code><button class="copybtn" type="button" data-copy="Tabetai 설치: https://github.com/wayneclub/tabetai. 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다。" data-label="복사" data-copied="복사됨" aria-label="복사"><span class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></span><span class="copy-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></button></div></div><footer class="sitefoot"><span>© 2026 tabetai</span><a href="/about/ko/">소개</a><a href="/about/ko/#faq">Q&A</a><a href="#privacy" data-privacy>개인정보</a><a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></footer></div>',
   peopleUnit:'명',seatOnlyTotal:'매장에서 주문·결제',free:'무료 취소 (데모)',
-  arrive:'10분 일찍 도착해 주세요. 식사 시간은 매장 규정을 따릅니다.'};
+  arrive:'10분 일찍 도착해 주세요. 식사 시간은 매장 규정을 따릅니다.',iwSub:'아래 보내기 버튼으로 데모를 체험하거나, 명령을 복사해 Muse에 붙여넣으세요.',iwCopy:'설치 명령 복사',iwCopied:'복사됨',copyToast:'복사됨 — Muse에 붙여넣어 설치하세요'};
 
 function t(){return T[lang]||T.en}
 
@@ -2949,8 +2950,11 @@ function scrollDown(el,align){if(!interacted||holdScroll)return;
     var behavior=reduce?'auto':'smooth';
     if(getComputedStyle(chat).overflowY==='auto'){
       var cr=chat.getBoundingClientRect(),r=el.getBoundingClientRect(),top=null;
-      if(align==='start'){if(r.top<cr.top+6||r.top>cr.top+cr.height*0.55)top=chat.scrollTop+r.top-cr.top-10}
-      else if(r.bottom>cr.bottom-10)top=chat.scrollTop+r.bottom-cr.bottom+14;
+      var rs=getComputedStyle(document.documentElement);
+      var topPad=parseFloat(rs.getPropertyValue('--chat-top-inset'))||112;
+      var botPad=parseFloat(rs.getPropertyValue('--chat-bot-inset'))||104;
+      if(align==='start'){if(r.top<cr.top+topPad||r.top>cr.top+cr.height*0.55)top=chat.scrollTop+r.top-cr.top-topPad}
+      else if(r.bottom>cr.bottom-botPad)top=chat.scrollTop+r.bottom-(cr.bottom-botPad)+10;
       if(top!==null)chat.scrollTo({top:Math.max(0,top),behavior:behavior});
       return}
     var head=document.querySelector('.chathead'),foot=document.querySelector('.chatfoot');
@@ -2987,9 +2991,10 @@ function fmtDate(d){var p=d.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]);var 
   if(lang==='ja')return base+'（'+'日月火水木金土'[g]+'）';
   if(lang==='ko')return base+' ('+'일월화수목금토'[g]+'요일)';
   return base+' ('+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][g]+')'}
-var SCEN={yakiniku:{date:'2026-12-22',time:'19:00',people:2},
-          sukiyaki:{date:'2026-12-22',time:'19:00',people:2},
-          ramen:{date:'2026-12-22',time:'19:00',people:2}};
+function relDate(off){var d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+var SCEN={yakiniku:{date:relDate(1),time:'19:00',people:2},
+          sukiyaki:{date:relDate(1),time:'19:00',people:2},
+          ramen:{date:relDate(1),time:'19:00',people:2}};
 function startScenario(key,opts){opts=opts||{};
   state={key:key,date:opts.date||SCEN[key].date,time:opts.time||SCEN[key].time,
     people:opts.people||null,budget:opts.budget||0,whenLabel:opts.whenLabel||null,favs:{}};
@@ -3285,25 +3290,22 @@ function successCard(){setMode('success',3800);holdScroll=true;var r=state.shop,
   if(!state.code)state.code='DEMO-'+Math.random().toString(36).slice(2,7).toUpperCase();
   var total=p.price?p.price*state.people:0;
   var vHour=+state.bookTime.split(':')[0],vLunch=vHour>=6&&vHour<16,vPer=vLunch?10:50,vTotal=vPer*state.people;
-  var rowStyle='display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;line-height:1.55;box-sizing:border-box;width:100%';
   function infoRow(label,valueHTML,last){if(!valueHTML)return '';
-    var st=last?rowStyle.replace('border-bottom:1px solid #f0f0f0;',''):rowStyle;
-    return '<div style="'+st+'"><span style="color:#666;flex:0 0 84px;overflow-wrap:anywhere">'+esc(label)+'</span>'
-      +'<b style="flex:1 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere;word-break:break-word">'+valueHTML+'</b></div>'}
+    return '<div class="rc-row'+(last?' rc-last':'')+'"><span class="rc-k">'+esc(label)+'</span>'
+      +'<b class="rc-v">'+valueHTML+'</b></div>'}
   var mapsUrl='https://maps.google.com/?q='+encodeURIComponent(r.mapq||r.name);
   var rows=infoRow(t().cWhen,esc(fmtDate(state.date)+' '+state.bookTime))
     +infoRow(t().cPeople,esc(state.people+' '+t().peopleUnit+' · '+seatLabel()))
     +infoRow(t().cPlan,esc(locText(p.name)))
     +infoRow(t().cTotal,esc(total?yen(total):t().seatOnlyTotal))
-    +infoRow(x().vEarn,'<span style="color:#2e7d4f">'+esc(x().vFmt(vTotal,vPer,state.people,vLunch))+'</span>')
-    +infoRow(t().cCancel,'<span style="color:#c0392b;font-weight:700">'+esc(t().cancelRule)+'</span>')
-    +(r.access?infoRow(t().address,'<a href="'+mapsUrl+'" target="_blank" rel="noopener" style="color:#1a1a1a;text-decoration:underline;text-underline-offset:3px">'+esc(locText(r.access))+'</a>'):'')
-    +(r.phone?infoRow(t().phoneL,'<a href="tel:'+esc(r.phone)+'" style="color:#1a1a1a;text-decoration:underline;text-underline-offset:3px">'+esc(r.phone)+'</a>',true):'');
-  var btnStyle='flex:1;text-align:center;border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:11px 0;font-size:14px;font-weight:700;color:#1a1a1a;text-decoration:none;background:linear-gradient(155deg,rgba(255,255,255,.85),rgba(255,255,255,.55));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 8px 18px rgba(74,60,45,.12),inset 0 1px 0 #fff;font-family:inherit;cursor:pointer;box-sizing:border-box';
-  var calHTML='<div style="font-size:12px;color:#666;margin:16px 0 8px">'+esc(t().addCal.replace(/（.*）| \(.*\)/g,''))+'</div>'
-    +'<div style="display:flex;gap:8px"><a href="'+icsLink()+'" download="tabetai-demo.ics" style="'+btnStyle+'">Apple</a>'
-    +'<a href="'+googleLink()+'" target="_blank" rel="noopener" style="'+btnStyle+'">Google</a></div>';
-  var notesHTML='<div style="background:rgba(238,242,239,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:12px;margin-top:16px;font-size:12px;color:#555;line-height:1.7">'
+    +infoRow(x().vEarn,'<span class="rc-good">'+esc(x().vFmt(vTotal,vPer,state.people,vLunch))+'</span>')
+    +infoRow(t().cCancel,'<span class="rc-warn">'+esc(t().cancelRule)+'</span>')
+    +(r.access?infoRow(t().address,'<a href="'+mapsUrl+'" target="_blank" rel="noopener" class="rc-link">'+esc(locText(r.access))+'</a>'):'')
+    +(r.phone?infoRow(t().phoneL,'<a href="tel:'+esc(r.phone)+'" class="rc-link">'+esc(r.phone)+'</a>',true):'');
+  var calHTML='<div class="rc-cal-label">'+esc(t().addCal.replace(/（.*）| \(.*\)/g,''))+'</div>'
+    +'<div class="rc-cal-row"><a href="'+icsLink()+'" download="tabetai-demo.ics" class="rc-cal-btn">Apple</a>'
+    +'<a href="'+googleLink()+'" target="_blank" rel="noopener" class="rc-cal-btn">Google</a></div>';
+  var notesHTML='<div class="rc-notes">'
     +esc(x().notes)+'<br>・'+esc(t().arrive)+'<br>・'+esc(x().vNote)+'<br>・'+esc(t().demoBadge)+'</div>';
   var badge='<div style="position:absolute;top:14px;right:14px;text-align:right;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;font-size:12px;line-height:1.35;white-space:nowrap"><b style="letter-spacing:.5px">'+esc(state.code)+'</b></div>';
   var cardHTML=(typeof RECEIPT_TPL!=='undefined'?RECEIPT_TPL:
@@ -3343,21 +3345,21 @@ function parsePeople(s){var m=s.match(/(\d+)\s*(個人|个人|人|位|名|명|pe
   m=s.match(/([一二兩三四五六七八])\s*(個人|人|位)/);
   return m?cn[m[1]]:null}
 function parseWhen(s){var out={};
-  if(/後天|后天|明後日|모레|day after tomorrow/.test(s)){out.date='2026-12-23';out.whenLabel=t().dayAfter}
-  else if(/明天|明日|내일|tomorrow/.test(s)){out.date='2026-12-22';out.whenLabel=t().tomorrowEve}
-  else if(/今晚|今夜|오늘 밤|tonight/.test(s)){out.date='2026-12-21';out.whenLabel=t().tonight}
-  else if(/今天|今日|오늘|today/.test(s)){out.date='2026-12-21';out.whenLabel=t().today}
+  if(/後天|后天|明後日|모레|day after tomorrow/.test(s)){out.date=relDate(2);out.whenLabel=t().dayAfter}
+  else if(/明天|明日|내일|tomorrow/.test(s)){out.date=relDate(1);out.whenLabel=t().tomorrowEve}
+  else if(/今晚|今夜|오늘 밤|tonight/.test(s)){out.date=relDate(0);out.whenLabel=t().tonight}
+  else if(/今天|今日|오늘|today/.test(s)){out.date=relDate(0);out.whenLabel=t().today}
   var wd=s.match(/週([一二三四五六日天])/);
-  if(wd){var map={'一':'2026-12-21','二':'2026-12-22','三':'2026-12-23','四':'2026-12-24',
-      '五':'2026-12-25','六':'2026-12-26','日':'2026-12-27','天':'2026-12-27'};
-    out.date=map[wd[1]];out.whenLabel=fmtDate(out.date)}
+  if(wd){var target={'日':0,'天':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6}[wd[1]];
+    var diff=(target-new Date().getDay()+7)%7||7;
+    out.date=relDate(diff);out.whenLabel=fmtDate(out.date)}
   var tm=s.match(/(\d{1,2})[:：](\d{2})/);
   if(tm)out.time=String(+tm[1]).padStart(2,'0')+':'+tm[2];
   else{var h=s.match(/(晚上|夜)?\s*(\d{1,2})\s*點(半)?/);
     if(h){var hh=+h[2];if(hh<=11)hh+=12;
       out.time=String(hh).padStart(2,'0')+':'+(h[3]?'30':'00')}}
   if(out.time&&out.whenLabel&&out.whenLabel.indexOf('/')<0)out.whenLabel+=' '+out.time;
-  else if(out.time&&!out.whenLabel)out.whenLabel=fmtDate(out.date||'2026-12-22')+' '+out.time;
+  else if(out.time&&!out.whenLabel)out.whenLabel=fmtDate(out.date||relDate(1))+' '+out.time;
   return out}
 function parseBudget(s){var m=s.match(/(?:預算|每人|budget)[^\d]{0,6}([\d,]{3,})/i)
     ||s.match(/([\d,]{3,})\s*(日圓|円|yen|jpy)/i);
@@ -3384,7 +3386,7 @@ function initLangMenu(){
       +'<svg class="tick" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.8 9.6 17.8 19.5 6.4"/></svg>'
       +'<span>'+L[1]+'</span></button>'}).join('');
   menu.querySelectorAll('.langopt').forEach(function(opt){
-    opt.onclick=function(){lang=opt.dataset.lang;closeLangMenu();applyLang();restart();btn.focus()}});
+    opt.onclick=function(){lang=opt.dataset.lang;try{localStorage.setItem('tabetai_lang',lang)}catch(e){}closeLangMenu();applyLang();restart();btn.focus()}});
   btn.onclick=function(e){e.stopPropagation();
     var open=menu.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');
     if(open){var cur=menu.querySelector('[aria-checked="true"]');if(cur)cur.focus()}};
@@ -3428,7 +3430,7 @@ function applyLang(){document.documentElement.lang=lang;document.title='tabetai 
   var ic=document.getElementById('introCaptionText');if(ic)ic.textContent=x().caption;
   var isk=document.getElementById('introSkip');if(isk)isk.textContent=x().skip;
   if(document.getElementById('modePills'))initModePills();
-  var pp=document.getElementById('privacyPage');if(pp&&!pp.hidden)renderPrivacy()}
+  var pp=document.getElementById('privacyPage');if(pp&&!pp.hidden)renderPrivacy();if(window.TabetaiMobileUI){window.TabetaiMobileUI.bindCityScroll();window.TabetaiMobileUI.renderWelcome();window.TabetaiMobileUI.syncInsets()}}
 
 /* install command wraps naturally; fitCmd only keeps copy-button titles */
 function fitCmd(){
@@ -3463,7 +3465,7 @@ document.getElementById('sheetClose').onclick=closeSheet;
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&document.getElementById('sheet').classList.contains('open')&&
     document.getElementById('privacyPage').hidden)closeSheet()});
-document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet()});
 
 document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('.copybtn'):null;if(!btn)return;
@@ -3614,19 +3616,14 @@ function syncThemeBtn(){var b=document.getElementById('themeBtn');if(!b)return;
   var lab=(THEME_LABEL[lang]||THEME_LABEL.en)[dark?1:0];
   b.setAttribute('aria-label',lab);b.title=lab;
   b.setAttribute('aria-pressed',dark?'true':'false')}
-function setTheme(th){document.documentElement.dataset.theme=th;
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
-    m.content=th==='dark'?'#0c0e12':'#f4f6f9'});
+function onThemeChanged(){
   cardStyleEls=cardStyleEls.filter(function(el){return el.isConnected});
   var css=cardGlass().replace(/^<style>/,'').replace(/<\/style>$/,'');
   cardStyleEls.forEach(function(el){el.textContent=css});
   syncThemeBtn()}
-document.getElementById('themeBtn').onclick=function(){themeManual=true;
-  setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
-if(window.matchMedia){var themeMq=matchMedia('(prefers-color-scheme: dark)');
-  var onSystemTheme=function(e){if(!themeManual)setTheme(e.matches?'dark':'light')};
-  if(themeMq.addEventListener)themeMq.addEventListener('change',onSystemTheme);
-  else if(themeMq.addListener)themeMq.addListener(onSystemTheme)}
+function setTheme(th){if(window.TabetaiTheme)window.TabetaiTheme.set(th,true);else{document.documentElement.dataset.theme=th;onThemeChanged()}}
+if(window.TabetaiTheme)window.TabetaiTheme.onChange(onThemeChanged);
+document.getElementById('themeBtn').onclick=function(){if(window.TabetaiTheme)window.TabetaiTheme.toggle();else setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
 
 /* ===== v43/v45 install-by-sending, v71 Tabi leap, v72 smoothness,
    v73 slower leap (desktop + mobile) ==
@@ -3891,13 +3888,16 @@ function finishInstall(landed,speakDelay){
   inp.disabled=false;inp.readOnly=false;inp.removeAttribute('tabindex');
   inp.placeholder=t().placeholder;sb.disabled=false;
   if(sendByKey){sendByKey=false;inp.focus({preventScroll:true})} /* Send was disabled meanwhile */
-  fitCmd();setMode('happy',1500);
+  fitCmd();setMode('happy',1500);if(window.TabetaiMobileUI)window.TabetaiMobileUI.syncInsets();
   /* then Tabi speaks */
   setTimeout(function(){typing(750,'wait').then(function(){
     setMode('happy',1800);bot(t().welcome);scenarioChips()})},
     speakDelay==null?550:speakDelay)}
 
+var _origSetupInstallFirst=setupInstallFirst;setupInstallFirst=function(){_origSetupInstallFirst();if(window.TabetaiMobileUI)window.TabetaiMobileUI.renderWelcome()};
 initLangMenu();applyLang();initMascots();initModePills();restart();playIntro();
 </script>
+<script src="assets/ui-mobile.js"></script>
+<script>if(window.TabetaiMobileUI)window.TabetaiMobileUI.init({getDict:t,getInstallState:function(){return installState},getChat:function(){return chat}});</script>
 </body>
 </html>
