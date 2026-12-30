@@ -42,6 +42,9 @@ commit as the change. Use plain words, under Added, Changed or Fixed. Leave out 
    ```
 
 The workflow writes the version, runs every test, commits `Release vX.Y.Z` and only then publishes.
+It then redeploys the website, whose [changelog page](https://tabetai.wayneclub.com/changelog/) shows the
+date and summary line of every published version. If only that last step fails, run
+`gh workflow run pages.yml`.
 It stops before the commit when the notes are incomplete, a test fails, or `main` moved during the run.
 
 An install and an update take the newest `v*` tag, so users never get work from `main` that is not

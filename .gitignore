@@ -28,3 +28,6 @@ food-profile*.json
 food-preferences*.json
 .spannercg/
 .wrangler/
+
+# Written during the Pages deploy (tools/changelog_pages.py)
+/site/changelog/

@@ -48,6 +48,10 @@ or accessibility support is lost, it stops and the previous site stays live.
   JavaScript. Keep them in step with `README.md` and `llms.txt`.
 - `robots.txt`, `sitemap.xml`, and `llms.txt` point crawlers to the public pages.
   Update `sitemap.xml` when adding a page or changing its content.
+- `changelog/` is written during the deploy by `tools/changelog_pages.py`, from
+  `CHANGELOG.md` and the published GitHub Releases, and is not committed. It reuses
+  the header and footer of the about pages. To preview it, run the tool with the
+  tags to show. It is left out of `sitemap.xml`; crawlers reach it from the footer.
 - The social preview is served as PNG, rendered from the SVG beside it.
 
 <!-- liquid glass phone window sync: 887693e -->

@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # starts the website deploy
 
 concurrency:
   group: release
@@ -59,3 +60,6 @@ jobs:
         run: |
           gh release create "v$VERSION" --target "$(git rev-parse HEAD)" \
             --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
+      # A push or release made with the workflow's own token starts no other workflow.
+      - name: Update the website's changelog page
+        run: gh workflow run pages.yml --ref main

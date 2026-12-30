@@ -7,6 +7,7 @@ on:
       - "site/**"
       - ".github/workflows/pages.yml"
       - "tools/check_site.py"
+      - "tools/changelog_pages.py"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,12 @@ jobs:
         run: |
           pip install --quiet cairosvg pillow
           python3 tools/make_favicons.py
+      - name: Write the changelog pages for the published versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName')"
+          python3 tools/changelog_pages.py $tags
       - name: Check required site parts
         run: python3 tools/check_site.py
       - uses: actions/configure-pages@v5
