@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 import unicodedata
 
-from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, LABELLED_AS, WIDER, cuisine_id
+from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, FOREIGN, JAPANESE, LABELLED_AS, WIDER, cuisine_id
 from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category, printed_labels
 
@@ -73,6 +73,12 @@ class FoodIntent:
             return int(self.on_the_side(row))
         wider, tokens = WIDER.get(self.requested), _genre_tokens(row)
         main = cuisine_id(tokens[0]) if tokens else None
+        if self.requested in JAPANESE:
+            # A search for sushi also finds a Thai restaurant that sells some.
+            if main in FOREIGN:
+                return 2
+            if main == "washoku":
+                return 1
         # The platform lists it under the asked dish. That says little of an izakaya, which serves everything.
         serves = row.get("genre_listed") and main != "izakaya"
         return 1 if serves or (wider and main == wider) else 2

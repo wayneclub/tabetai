@@ -28,6 +28,12 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Searches in Hong Kong and Thailand work again: they stopped before the first card.
+- A search for a date, or for now, works in 132 more countries and regions, such as Macau, Malaysia, Vietnam and Austria.
+- Macau, Kuala Lumpur, Ho Chi Minh City, Bali, Lisbon and Manhattan are recognised by their Chinese names.
+- A sushi shop is no longer offered for a seafood search because it came from the list of a similar cuisine.
+- Abroad, sushi bars filed under "Japanese" come before restaurants of another cuisine.
+- When a platform asks for a visitor check, Tabetai leaves it alone for a while and goes on with the others.
 - Taiwan searches no longer look up Google Maps places a second time, so more cards show their Google rating, and Google's reviews and prices are waited for at most 8 seconds.
 - Korean barbecue searches recognise Naver's own labels, so cafes and pizza places no longer stand above barbecue restaurants.
 - An izakaya that also sells the asked dish no longer takes a card from a restaurant of that cuisine.

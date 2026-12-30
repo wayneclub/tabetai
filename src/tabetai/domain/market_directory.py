@@ -168,3 +168,35 @@ OPENTABLE_SUFFIXES = "com com.au ca fr de hk ie it jp com.mx nl sg es com.tw co.
 OPENTABLE_HOSTS = frozenset(
     f"{prefix}opentable.{suffix}" for prefix in ("", "www.") for suffix in OPENTABLE_SUFFIXES
 )
+
+# The IANA zone of each country with one local time. Remote islands do not count: Chatham, Easter Island, Galápagos.
+# A country with several zones is left out, and its cities are in `destination`.
+TIME_ZONES = dict(pair.split("=") for pair in """
+AD=Europe/Andorra AE=Asia/Dubai AG=America/Antigua AI=America/Anguilla AL=Europe/Tirane AM=Asia/Yerevan
+AR=America/Argentina/Buenos_Aires AT=Europe/Vienna AW=America/Aruba AZ=Asia/Baku BA=Europe/Sarajevo
+BB=America/Barbados BD=Asia/Dhaka BE=Europe/Brussels BG=Europe/Sofia BH=Asia/Bahrain BL=America/St_Barthelemy
+BM=Atlantic/Bermuda BO=America/La_Paz BQ=America/Kralendijk BS=America/Nassau BT=Asia/Thimphu BW=Africa/Gaborone
+BY=Europe/Minsk BZ=America/Belize CH=Europe/Zurich CL=America/Santiago CN=Asia/Shanghai CO=America/Bogota
+CR=America/Costa_Rica CW=America/Curacao CY=Asia/Nicosia CZ=Europe/Prague DE=Europe/Berlin DJ=Africa/Djibouti
+DK=Europe/Copenhagen DM=America/Dominica DO=America/Santo_Domingo DZ=Africa/Algiers EC=America/Guayaquil
+EE=Europe/Tallinn EG=Africa/Cairo ES=Europe/Madrid ET=Africa/Addis_Ababa FI=Europe/Helsinki FJ=Pacific/Fiji
+FO=Atlantic/Faroe FR=Europe/Paris GB=Europe/London GD=America/Grenada GE=Asia/Tbilisi GF=America/Cayenne
+GH=Africa/Accra GI=Europe/Gibraltar GN=Africa/Conakry GP=America/Guadeloupe GR=Europe/Athens
+GT=America/Guatemala GU=Pacific/Guam GY=America/Guyana HK=Asia/Hong_Kong HN=America/Tegucigalpa HR=Europe/Zagreb
+HT=America/Port-au-Prince HU=Europe/Budapest IE=Europe/Dublin IL=Asia/Jerusalem IN=Asia/Kolkata
+IS=Atlantic/Reykjavik IT=Europe/Rome JE=Europe/Jersey JM=America/Jamaica JO=Asia/Amman JP=Asia/Tokyo
+KE=Africa/Nairobi KG=Asia/Bishkek KH=Asia/Phnom_Penh KN=America/St_Kitts KR=Asia/Seoul KW=Asia/Kuwait
+KY=America/Cayman KZ=Asia/Almaty LA=Asia/Vientiane LB=Asia/Beirut LC=America/St_Lucia LK=Asia/Colombo
+LT=Europe/Vilnius LU=Europe/Luxembourg MA=Africa/Casablanca MC=Europe/Monaco MD=Europe/Chisinau
+ME=Europe/Podgorica MF=America/Marigot MK=Europe/Skopje MM=Asia/Yangon MO=Asia/Macau MQ=America/Martinique
+MT=Europe/Malta MU=Indian/Mauritius MV=Indian/Maldives MW=Africa/Blantyre MY=Asia/Kuala_Lumpur
+NA=Africa/Windhoek NC=Pacific/Noumea NG=Africa/Lagos NI=America/Managua NL=Europe/Amsterdam NO=Europe/Oslo
+NZ=Pacific/Auckland OM=Asia/Muscat PA=America/Panama PE=America/Lima PF=Pacific/Tahiti PG=Pacific/Port_Moresby
+PH=Asia/Manila PK=Asia/Karachi PL=Europe/Warsaw PY=America/Asuncion QA=Asia/Qatar RO=Europe/Bucharest
+RS=Europe/Belgrade RW=Africa/Kigali SA=Asia/Riyadh SC=Indian/Mahe SE=Europe/Stockholm SG=Asia/Singapore
+SI=Europe/Ljubljana SK=Europe/Bratislava SR=America/Paramaribo SV=America/El_Salvador SX=America/Lower_Princes
+TC=America/Grand_Turk TH=Asia/Bangkok TN=Africa/Tunis TR=Europe/Istanbul TT=America/Port_of_Spain TW=Asia/Taipei
+TZ=Africa/Dar_es_Salaam UG=Africa/Kampala UY=America/Montevideo UZ=Asia/Samarkand VC=America/St_Vincent
+VE=America/Caracas VG=America/Tortola VN=Asia/Ho_Chi_Minh WS=Pacific/Apia XK=Europe/Belgrade
+ZA=Africa/Johannesburg ZM=Africa/Lusaka
+""".split())

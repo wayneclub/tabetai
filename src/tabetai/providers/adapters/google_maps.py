@@ -173,11 +173,6 @@ class GoogleMapsCatalog:
         """Everything Google gives for one search. It has no second page."""
         return (self.search(query) if query.start_page == 1 else []), False
 
-    @staticmethod
-    def area_scope(area):
-        """The host may choose here too. No regional food is on file for this scope."""
-        return f"google_maps/{area}" if area else None
-
     def detail(self, url: str, locale: str = "tw") -> dict:
         pid = linked_place(url)
         if not pid:

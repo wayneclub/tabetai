@@ -33,9 +33,15 @@ def _other_lists(query, scope):
     return intent, searches
 
 
+def _scope(catalog, area):
+    """The part of a guide that `area` is in. A catalog without such parts covers any area, and has no regional food on file."""
+    find = getattr(catalog, "area_scope", None)
+    return find(area) if find else area and f"{getattr(catalog, 'name', 'area')}/{area}"
+
+
 def prewarm_lists(catalog, query):
     """Read every list an undated recommendation will need, so its cache is ready."""
-    scope = getattr(catalog, "area_scope", lambda _: None)(query.area)
+    scope = _scope(catalog, query.area)
     lists = [{}]
     if scope and query.genre and not query.keyword:
         lists += _other_lists(query, scope)[1]
@@ -54,7 +60,7 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
              and ayce == "any" and not plan.menu_required)
     enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
                and (query.genre or broad) and query.area and not query.keyword and plan.output_count == args.limit)
-    scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
+    scope = _scope(catalog, query.area) if enabled else None
     if not scope:
         try:
             rows, history = discover_pages(catalog, query, plan, strict_rows,
@@ -76,7 +82,11 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
         def later(change):
             # The gate holds these anyway. Yield so the primary list takes its first slot.
             sleep(0.03)
-            return catalog.search(replace(query, **change))
+            found = catalog.search(replace(query, **change))
+            if change.get("genre"):
+                # The platform settled that these serve the other cuisine, not the asked one.
+                found = [{k: v for k, v in row.items() if k not in ("genre_listed", "word_listed")} for row in found]
+            return found
 
         futures = [(change.get("keyword") or change["genre"] or "area", executor.submit(later, change))
                    for change in searches]

@@ -7,11 +7,11 @@ only: leave out anything a cook could read two ways.
 import unicodedata
 
 CUISINES = {
-    "sushi": ("寿司", "鮨", "壽司", "板前壽司", "板前寿司", "寿司店", "스시", "초밥"),
+    "sushi": ("寿司", "寿し", "鮨", "壽司", "板前壽司", "板前寿司", "寿司店", "스시", "초밥"),
     "ramen": ("ラーメン", "拉麵", "拉面", "拉麵/沾麵", "라멘"),
     "yakiniku": ("焼肉", "焼き肉", "燒肉", "烧肉", "日式燒肉", "야키니쿠"),
     "yakitori": ("焼鳥", "焼き鳥", "やきとり", "燒鳥", "烧鸟", "烤雞肉串", "烤鸡肉串", "야키토리"),
-    "korean": ("韓国料理", "韓國料理", "韩国料理", "korean food", "한국요리"),
+    "korean": ("韓国料理", "韓國料理", "韩国料理", "韓國菜", "韩国菜", "韓式料理", "韓式餐廳", "korean food", "한국요리"),
     "gyutan": ("牛タン", "牛たん", "牛舌", "beef tongue", "규탄"),
     "churrasco": ("シュラスコ", "巴西烤肉", "巴西燒肉"),
     "jingisukan": ("ジンギスカン", "成吉思汗", "成吉思汗烤羊肉", "蒙古烤肉", "genghis khan", "징기스칸"),
@@ -24,8 +24,8 @@ CUISINES = {
     "izakaya": ("居酒屋", "居酒屋 (酒館)", "이자카야"),
     "cafe": ("カフェ", "咖啡廳", "咖啡厅", "咖啡店", "咖啡館", "카페"),
     "steak": ("ステーキ", "牛排", "스테이크"),
-    "italian": ("イタリアン", "義大利料理", "意大利料理", "義式料理", "イタリア料理", "italian food"),
-    "washoku": ("和食", "日本料理", "日餐", "日式料理", "japanese", "일식"),
+    "italian": ("イタリアン", "義大利料理", "意大利料理", "意大利菜", "義大利菜", "義式料理", "イタリア料理", "italian food"),
+    "washoku": ("和食", "日本料理", "日餐", "日式料理", "日本菜", "日料", "日本餐廳", "日式餐廳", "japanese", "일식"),
     "teppanyaki": ("鉄板焼き", "鉄板焼", "鐵板燒", "铁板烧", "철판구이"),
     "tempura": ("天ぷら", "天麩羅", "天婦羅", "天妇罗", "덴푸라", "튀김"),
     "tonkatsu": ("とんかつ", "炸豬排", "炸猪排", "豬排", "돈카츠"),
@@ -38,7 +38,7 @@ CUISINES = {
     "monjayaki": ("もんじゃ焼き", "もんじゃ", "文字燒", "文字烧", "monja", "monjya", "몬자야키"),
     "kushiage": ("串揚げ", "串カツ", "炸串", "串炸", "kushikatsu", "쿠시카츠"),
     "motsunabe": ("もつ鍋", "大腸火鍋", "牛腸鍋", "內臟鍋", "牛肠锅", "motsu", "모츠나베"),
-    "chinese": ("中華料理", "中国料理", "中華", "中餐", "中國菜", "中国菜", "中菜", "chinese food", "중화요리"),
+    "chinese": ("中華料理", "中国料理", "中華", "中餐", "中國菜", "中国菜", "中菜", "閩菜 (福建)", "潮州菜", "滬菜 (上海)", "chinese food", "중화요리"),
     "hamburg_steak": ("ハンバーグ", "漢堡排", "汉堡排", "hamburg steak", "hamburgersteak", "함박스테이크"),
     "hamburger": ("ハンバーガー", "漢堡", "汉堡", "burger", "햄버거"),
     "bistro": ("ビストロ", "法式小酒館", "法式小酒馆"),
@@ -90,9 +90,9 @@ CUISINES = {
     "russian": ("ロシア料理", "俄羅斯料理", "俄罗斯料理", "俄式料理", "러시아 요리"),
     "hawaiian": ("ハワイ料理", "ハワイアン", "夏威夷料理", "하와이 요리"),
     "mexican": ("メキシコ料理", "墨西哥料理", "墨西哥菜", "멕시코 요리"),
-    "taiwanese": ("台湾料理", "台灣料理", "臺灣料理", "台灣菜", "台湾菜", "대만 요리"),
+    "taiwanese": ("台湾料理", "台灣料理", "臺灣料理", "台灣菜", "台湾菜", "台菜", "대만 요리"),
     "sichuan": ("四川料理", "川菜", "四川菜", "szechuan", "쓰촨 요리"),
-    "cantonese": ("広東料理", "廣東料理", "粵菜", "粤菜", "广东菜", "광둥 요리"),
+    "cantonese": ("広東料理", "廣東料理", "粵菜", "粤菜", "粵菜 (廣東)", "广东菜", "광둥 요리"),
     "shanghai": ("上海料理", "上海菜", "shanghainese", "상하이 요리"),
     "beijing": ("北京料理", "北京菜", "베이징 요리"),
     "dimsum": ("飲茶", "点心", "點心", "港式飲茶", "港式点心", "dim sum", "yum cha", "딤섬"),
@@ -146,6 +146,15 @@ LABELLED_AS = {
 WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "washoku"),
          **dict.fromkeys(("cantonese", "shanghai", "beijing", "sichuan"), "chinese"),
          "whisky_bar": "bar", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
+# Dishes of a Japanese kitchen. Abroad a platform files them all under 日本菜 or "Japanese".
+JAPANESE = frozenset({
+    "sushi", "ramen", "yakiniku", "yakitori", "shabu", "sukiyaki", "izakaya", "teppanyaki", "tempura", "tonkatsu", "udon", "soba",
+    "unagi", "okonomiyaki", "monjayaki", "kushiage", "motsunabe", "oden", "robatayaki", "fugu", "kaisendon", "anago", "kamameshi",
+    "kushiyaki", "takoyaki", "tsukemen", "sashimi", "karaage"})
+# A kitchen of one country other than Japan.
+FOREIGN = frozenset({
+    "korean", "chinese", "sichuan", "cantonese", "shanghai", "beijing", "dimsum", "taiwanese", "thai", "vietnamese", "indian",
+    "indonesian", "singaporean", "turkish", "italian", "french", "spanish", "german", "russian", "mexican", "hawaiian"})
 DRINK_PLACES = _BARS | _CAFES | {"standing_bar", "dining_bar", "bubble_tea", "juice"}
 # The drink itself, for a keyword: "wine" asks for the drink, not for shops called wine bar.
 _DRINKS = {

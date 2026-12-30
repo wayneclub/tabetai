@@ -279,11 +279,6 @@ class NaverCatalog:
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
-    @staticmethod
-    def area_scope(area: str | None) -> str | None:
-        """The host may choose here too. No regional food is on file for this scope."""
-        return f"naver/{area}" if area else None
-
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         area = (query.area or "").strip()
         if not area:

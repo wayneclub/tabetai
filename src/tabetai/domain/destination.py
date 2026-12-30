@@ -5,7 +5,7 @@ place shares (仁川, 大田, 江南, 高雄, 中国) are left out: they need a 
 import re
 import unicodedata
 
-from tabetai.domain.market_directory import MARKET_DIRECTORY
+from tabetai.domain.market_directory import MARKET_DIRECTORY, TIME_ZONES
 from tabetai.domain.market_places import aliases
 
 # Cities count wherever they stand in the text, so "East Village, New York" is found.
@@ -30,7 +30,7 @@ _ROUTING = {market: aliases(market, keys.split()) for market, keys in _CITY_KEYS
 _CITIES = {
     "US": ("manhattan|brooklyn|san francisco|san diego|san jose|las vegas|chicago|boston|seattle|houston"
            "|dallas|austin|miami|orlando|philadelphia|washington dc|washington d.c.|atlanta|denver"
-           "|honolulu|waikiki|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山|サンフランシスコ|ラスベガス|シカゴ|ボストン"
+           "|honolulu|waikiki|曼哈頓|曼哈顿|布魯克林|布鲁克林|法拉盛|邁阿密|迈阿密|休士頓|休斯顿|達拉斯|达拉斯|丹佛|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山|サンフランシスコ|ラスベガス|シカゴ|ボストン"
            "|シアトル|ホノルル|ワイキキ|ハワイ|샌프란시스코|라스베이거스|시카고|보스턴|시애틀|하와이|호놀룰루"),
     "TW": "西門町|墾丁|九份",
     "KR": "チェジュ",
@@ -46,6 +46,12 @@ _CITIES = {
     "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
     "ES": "madrid|barcelona|巴塞隆納|巴塞罗那|バルセロナ|マドリード|바르셀로나",
     "AU": "melbourne|墨爾本|墨尔本|メルボルン",
+    "MO": "macau|macao|taipa|澳門|澳门|氹仔|マカオ|마카오",
+    "VN": "ho chi minh city|saigon|hanoi|da nang|胡志明市|峴港|岘港|ホーチミン|ハノイ|ダナン|호치민|하노이|다낭",
+    "MY": "kuala lumpur|penang|吉隆坡|檳城|槟城|クアラルンプール|ペナン|쿠알라룸푸르",
+    "PH": "manila|cebu|馬尼拉|马尼拉|宿霧|宿务|マニラ|セブ島|마닐라|세부",
+    "ID": "jakarta|bali|ubud|雅加達|雅加达|峇里島|巴厘岛|ジャカルタ|バリ島|자카르타|발리",
+    "PT": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
     "CA": "toronto|vancouver|montreal|多倫多|多伦多|溫哥華|温哥华|トロント|バンクーバー|밴쿠버",
 }
 for _market, _aliases in _ROUTING.items():
@@ -61,6 +67,10 @@ _COUNTRIES = {
     "DE": "德國|德国|ドイツ|독일", "MX": "墨西哥", "AE": "阿聯|阿拉伯聯合大公國",
     "IE": "愛爾蘭|爱尔兰", "NL": "荷蘭|荷兰",
     "CA": "canada|加拿大|カナダ|캐나다",
+    "VN": "越南|ベトナム|베트남", "MY": "馬來西亞|马来西亚|マレーシア|말레이시아", "PH": "菲律賓|菲律宾|フィリピン|필리핀",
+    "ID": "印尼|印度尼西亞|印度尼西亚|インドネシア|인도네시아", "PT": "葡萄牙|ポルトガル|포르투갈", "TR": "turkey|土耳其|トルコ|튀르키예",
+    "AT": "奧地利|奥地利|オーストリア|오스트리아", "CH": "瑞士|スイス|스위스", "NZ": "紐西蘭|新西兰|ニュージーランド|뉴질랜드",
+    "GR": "希臘|希腊|ギリシャ|그리스", "CZ": "捷克|チェコ|체코", "HU": "匈牙利|ハンガリー|헝가리",
 }
 
 
@@ -95,18 +105,17 @@ def destination(area):
     return next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
 
 
-_ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "Asia/Hong_Kong", "CN": "Asia/Shanghai",
-          "SG": "Asia/Singapore", "TH": "Asia/Bangkok", "GB": "Europe/London", "FR": "Europe/Paris",
-          "DE": "Europe/Berlin", "AE": "Asia/Dubai", "IE": "Europe/Dublin", "NL": "Europe/Amsterdam",
-          "IT": "Europe/Rome", "ES": "Europe/Madrid", "GE": "Asia/Tbilisi", "CR": "America/Costa_Rica"}
 # Countries with several zones are known by city only.
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
     "America/Mexico_City": "mexico city|墨西哥城",
     "America/Cancun": "cancun|坎昆",
     "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc"
-           "|atlanta|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴"),
-    "America/Chicago": "chicago|houston|dallas|austin|芝加哥|シカゴ|시카고",
-    "America/Denver": "denver",
+           "|atlanta|曼哈頓|曼哈顿|布魯克林|布鲁克林|法拉盛|邁阿密|迈阿密|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴"),
+    "America/Chicago": "chicago|houston|dallas|austin|休士頓|休斯顿|達拉斯|达拉斯|芝加哥|シカゴ|시카고",
+    "America/Denver": "denver|丹佛",
+    "Asia/Jakarta": "jakarta|雅加達|雅加达|ジャカルタ|자카르타",
+    "Asia/Makassar": "bali|ubud|峇里島|巴厘岛|バリ島|발리",
+    "Europe/Lisbon": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
     "America/Los_Angeles": ("los angeles|la|san francisco|sf|san diego|san jose|las vegas|seattle|洛杉磯|洛杉矶"
            "|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀"),
     "Pacific/Honolulu": "honolulu|waikiki|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",
@@ -120,8 +129,8 @@ def time_zone(area, country):
     """The IANA time zone of a place, or None when its name does not settle it."""
     if local := _locality(area):
         return local[3] if country == local[0] else None
-    if country in _ZONES:
-        return _ZONES[country]
+    if country in TIME_ZONES:
+        return TIME_ZONES[country]
     text = unicodedata.normalize("NFKC", area or "").casefold()
     return next((zone for zone, pattern in _CITY_ZONES.items() if pattern.search(text) and destination(area) == country), None)
 
