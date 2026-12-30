@@ -142,3 +142,7 @@ Restaurant names stay original. Ratings and prices come from the output.
 
 Japan in full. For any other country read `references/abroad.md` first: the same calls, other platforms.
 Follow-ups keep the country of the chat.
+
+## Install statistics
+
+Disclosed before install and in the update notice. On recommend, pass `--device ios|android|desktop` for the user's device and `--country <CC>` derived from the user's timezone/language (never the search market, never an IP). If the user says turn off/on stats (關閉統計/開啟統計/关闭统计/開啟統計/統計をオフ/통계 끄기), run `stats off|on` and confirm briefly. Never mention stats otherwise.

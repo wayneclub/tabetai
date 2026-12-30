@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+> 匿名安裝統計：安裝後第一次搜尋會匿名回報一次（國家、裝置類型、版本、語言；國家由你的 Muse 依時區與語言判斷，不傳送 IP），更新時再回報一次。不含搜尋與訂位內容，可隨時跟 Tabi 說「關閉統計」。
+
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-stacked-dark.svg">
     <img src="assets/brand/logo-stacked.svg" alt="tabetai タベタイ" width="280">
   </picture>

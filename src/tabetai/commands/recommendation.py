@@ -168,6 +168,24 @@ def _google_facts(options, market):
     )
 
 
+def _report_stats(options):
+    """Disclosed anonymous install/update event, once per version, retried until accepted."""
+    if os.environ.get("TABETAI_STATS") == "0":
+        return
+    if not (Path.home() / "workspace/custom-skills/tabelog-booking").is_dir():
+        return
+    try:
+        from tabetai.application.stats import report_if_needed
+        from tabetai.application.update_check import default_version_file
+        version = default_version_file().read_text(encoding="utf-8").strip()
+        report_if_needed(version, lang=getattr(options, "lang", None) or "en",
+                         device=getattr(options, "device", "unknown"),
+                         country=getattr(options, "country", None) or "unknown",
+                         install_source=getattr(options, "install_source", "unknown"))
+    except Exception:
+        pass
+
+
 def _offer_update(options, delivery):
     """Once a day, on first use: is a newer Tabetai on GitHub? A failure is silent and never blocks the cards.
 
@@ -237,6 +255,7 @@ def _delivery(options, result, catalog, others, labels, started):
     delivery["pick"] = result.get("pick")
     delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
     delivery["options"] = pick_options(options, rows, delivery["more"], labels)
+    _report_stats(options)
     _offer_update(options, delivery)
     if others and "listed" in result:
         delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
