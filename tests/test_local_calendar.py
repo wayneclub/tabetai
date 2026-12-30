@@ -28,6 +28,8 @@ class LocalCalendarTests(unittest.TestCase):
         self.assertTrue(public_holiday(date(2027, 3, 29), {"market": "GB", "city": "London"}))
         vic = {"market": "AU", "subdivision": "VIC"}
         nsw = dict(vic, subdivision="NSW")
+        western = dict(nsw, subdivision="NSW Western")
+        self.assertTrue(public_holiday(date(2027, 3, 27), western))
         args = SimpleNamespace(destination=vic, market="JP")
         self.assertTrue(public_holiday(day, destination_for(args)))
         self.assertFalse(public_holiday(day, nsw))

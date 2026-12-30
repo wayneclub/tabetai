@@ -25,7 +25,7 @@ def build(year):
         regions = {}
         for region in holidays.country_holidays(code).subdivisions:
             local = calendar(code, years, region)
-            regions[region] = {y: v for y, v in local.items() if v != national[y]}
+            regions[region.upper()] = {y: v for y, v in local.items() if v != national[y]}
         markets[code] = {"national": national, "regions": regions}
     return {"source": f"python-holidays {holidays.__version__}", "markets": markets}
 
