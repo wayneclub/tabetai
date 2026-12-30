@@ -118,7 +118,7 @@ _PREF_DEFS = {
 
 
 _PREF_ALIASES = {"景觀": "view", "夜景": "view", "view": "view",
- "素食": "vegetarian", "蔬食": "vegetarian", "vegetarian": "vegetarian", "vegan": "vegetarian", "veg": "vegetarian",
+ "素食": "vegetarian", "蔬食": "vegetarian", **dict.fromkeys(("吃素", "素", "全素", "純素", "纯素", "蛋奶素", "奶素", "蛋素", "채식"), "vegetarian"), "vegetarian": "vegetarian", "vegan": "vegetarian", "veg": "vegetarian",
  "halal": "halal", "muslim": "halal", "清真": "halal", "穆斯林": "halal", "ハラール": "halal", "ハラル": "halal",
  "放題": "ayce", "吃到飽": "ayce", "ayce": "ayce",
  **dict.fromkeys(("飲み放題", "飲放題", "喝到飽", "飲到飽", "暢飲", "無限暢飲", "nomihodai", "ayce_drink"), "ayce_drink"),

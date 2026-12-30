@@ -132,5 +132,30 @@ class AskedDishTest(unittest.TestCase):
         self.assertEqual(self.pick(dish=("壽喜燒",), avoid=["beef"]), 6000)
 
 
+class SavedDietTest(unittest.TestCase):
+    def saved(self, ingredient, kind="religious_ethical"):
+        args = asked(prefer_vegetarian=False)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "preferences.json"
+            path.write_text(json.dumps([{"type": kind, "ingredient": ingredient}]), encoding="utf-8")
+            apply_memory(args, path)
+        return args
+
+    def test_a_saved_diet_counts_in_any_wording(self):
+        for word in ("素食", "吃素", "蛋奶素", "全素", "vegetarian", "vegan"):
+            self.assertTrue(self.saved(word).prefer_vegetarian, word)
+            self.assertIsNone(self.saved(word).avoid, word)
+        for word in ("清真", "halal"):
+            self.assertEqual((self.saved(word).prefer, self.saved(word).avoid), ("halal", "pork"), word)
+        for word, food in (("不吃牛", "beef"), ("不吃豬肉", "pork"), ("no_pork", "pork"), ("不吃海鮮", "seafood")):
+            self.assertEqual(self.saved(word).avoid, food, word)
+        self.assertTrue(self.saved("不吃生食").no_raw)
+
+    def test_what_no_search_can_check_is_passed_on(self):
+        for word in ("全素", "不喝酒", "五辛"):
+            self.assertEqual([row["ingredient"] for row in self.saved(word).saved_needs], [word])
+            self.assertIsNone(self.saved(word).avoid, word)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -174,9 +174,33 @@ def word_hit(text, words):
 # ---------- constraints: allergy / religious_ethical / no_raw / dislike ----------
 
 
+# A diet is kept in the words that the person used.
+_DIETS = {plain(word): key for key, words in {
+    "vegetarian": "素食 吃素 蔬食 素 素食者 蛋奶素 奶素 蛋素 五辛素 鍋邊素 锅边素 ベジタリアン 菜食 채식 채식주의 veggie",
+    "vegan": "全素 純素 纯素 全素食 純素食 ヴィーガン ビーガン 비건 plant-based",
+    "halal": "清真 ハラール ハラル 할랄 muslim 穆斯林",
+    "no_pork": "豬 猪 豬肉 猪肉 豚肉 pork 돼지고기",
+    "no_alcohol": "酒 酒精 喝酒 アルコール お酒 alcohol 알코올 술",
+    "no_alliums": "五辛 葷辛 alliums",
+    "no_raw": "生食 生的 生魚片 生もの raw 날것",
+}.items() for word in words.split()}
+_NOT = re.compile(r"^(?:不吃|不喝|不能吃|不碰|戒|無|无|no[ _-]+)\s*")
+
+
+def diet(text):
+    """The restriction or the food that a diet names: 吃素, 清真 or 不吃牛. Unknown words stay as they are."""
+    word = plain(text).strip()
+    if word in RESTRICTIONS:
+        return word
+    bare = _NOT.sub("", word)
+    return _DIETS.get(word) or _DIETS.get(bare) or _AVOID_ALIASES.get(bare) or text
+
+
 def constraint(kind, key, *, source, person="user", names=(), label_ja=None, path=None):
     """Typed restriction with detection words; detection can only find hits."""
     primary, risk = (), ()
+    if kind not in ("allergy", "dislike"):
+        key = diet(key)
     if kind == "allergy":
         canon = _ALLERGY_ALIASES.get(plain(key), plain(key))
         row = _ALLERGENS.get(canon)
@@ -204,6 +228,9 @@ def constraint(kind, key, *, source, person="user", names=(), label_ja=None, pat
         words = (*_MEAT, *_FISH, *_ANIMAL)
     elif key == "no_alliums":
         words = _ALLIUMS
+    elif key in _AVOID_FOODS:  # such as 不吃牛 for religious reasons
+        _, label, primary, words = _AVOID_FOODS[key]
+        label_ja = label_ja or label
     else:
         words = ()
     return {

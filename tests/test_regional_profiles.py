@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.food.world import describe, suggestions
+from tabetai.domain.food_policy import constraint
 from tabetai.domain.market_food import BUNDLED, base_drink_evidence, listing_matcher, menu_evidence
 from tabetai.domain.regional_profiles import concerns
 from tabetai.ports.catalog import SearchQuery
@@ -58,6 +59,53 @@ class ProfileTest(unittest.TestCase):
             self.assertTrue(restricted["requires_menu_check"])
             self.assertNotIn(expected, [d["id"] for d in restricted["directions"]])
         self.assertFalse(guide([{"hard": True, "key": "seafood"}])["directions"])
+
+
+class LimitTest(unittest.TestCase):
+    def ask(self, kind, food, market, **event):
+        rules = [constraint(kind, food, source="memory")] if kind else []
+        return suggestions(BUNDLED, {"market": market}, "zh-TW", rules=rules, **event)
+
+    def test_a_diet_counts_in_the_words_of_the_person(self):
+        for words, key in (("素食 吃素 蛋奶素 채식 Vegetarian", "vegetarian"), ("全素 純素 vegan", "vegan"), ("清真 할랄", "halal"),
+                           ("不吃豬肉 不吃豬 no-pork", "no_pork"), ("不吃牛 不吃牛肉", "beef"), ("不喝酒", "no_alcohol"),
+                           ("不吃生食", "no_raw"), ("不吃羊肉", "lamb"), ("不吃海鮮", "seafood")):
+            for word in words.split():
+                rule = constraint("religious_ethical", word, source="memory")
+                self.assertEqual(rule["key"], key, word)
+                self.assertTrue(rule["hard"] and rule["words"], word)  # A menu check looks for these words.
+        self.assertEqual(constraint("religious_ethical", "耆那教", source="memory")["key"], "耆那教")
+
+    def test_a_vegetarian_gets_no_meat_or_fish_anywhere(self):
+        for market in BUNDLED.markets:
+            for row in self.ask("religious_ethical", "素食", market)["directions"]:
+                self.assertFalse(concerns(row["id"]) & {"meat", "seafood"}, (market, row["id"]))
+
+    def test_one_food_rules_out_its_kind(self):
+        for food, kind in (("羊肉", "lamb"), ("龍蝦", "crustacean"), ("生蠔", "shellfish"), ("花枝", "shellfish"), ("鮭魚", "fish"),
+                           ("起司", "milk"), ("核桃", "nuts"), ("大蒜", "alliums"), ("海鮮", "seafood")):
+            for market in BUNDLED.markets:
+                result = self.ask("allergy", food, market)
+                self.assertNotIn("not_filtered", result)
+                self.assertTrue(result["requires_menu_check"])
+                for row in result["directions"]:
+                    self.assertNotIn(kind, concerns(row["id"]), (market, food, row["id"]))
+
+    def test_a_dislike_drops_what_names_it_and_says_what_was_not_checked(self):
+        cheese = self.ask("dislike", "起司", "US")
+        self.assertEqual((cheese["not_filtered"], cheese["requires_menu_check"]), (["起司"], True))
+        self.assertTrue(cheese["directions"])
+        self.assertFalse(any("起司" in " ".join(row["recipe"]["ingredients"]) for row in cheese["directions"]))
+        self.assertEqual(self.ask("allergy", "奇異果", "TW")["not_filtered"], ["奇異果"])
+        self.assertNotIn("not_filtered", self.ask("dislike", "牛肉", "TW"))
+        seafood = self.ask("dislike", "海鮮", "KR")
+        self.assertFalse(any("seafood" in concerns(row["id"]) for row in seafood["directions"]))
+
+    def test_a_firm_wish_to_avoid_a_food_looks_at_what_a_dish_may_contain(self):
+        event = {"target": "food:花生", "direction": "avoid", "hard": True, "strength": "strong"}
+        found = suggestions(BUNDLED, {"market": "SG"}, "zh-TW", events=[event])["directions"]
+        self.assertTrue(found)
+        self.assertFalse(any("peanut" in concerns(row["id"]) for row in found))
 
 
 class EvidenceTest(unittest.TestCase):

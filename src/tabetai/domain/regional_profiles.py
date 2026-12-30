@@ -40,6 +40,35 @@ def concerns(key):
         checks.add("gluten")
     return checks
 
+
+# One food of a kind that the profiles know. The whole kind is left out: a guess about an oyster in a stew helps nobody.
+_KINDS = {word: kind for kind, words in {
+    "shellfish": "生蠔 生蚝 牡蠣 牡蛎 蚵仔 蚵 蛤蜊 蛤 干貝 扇貝 帆立 鮑魚 花枝 魷魚 鱿鱼 章魚 章鱼 烏賊 墨魚 小卷 軟絲 いか イカ たこ タコ ホタテ "
+                 "あさり squid octopus clam clams oyster oysters scallop scallops mussel mussels abalone mollusc molluscs 굴 오징어 문어 낙지",
+    "crustacean": "龍蝦 龙虾 ロブスター lobster 랍스터 小龍蝦 crayfish krill 蝦醬",
+    "fish": "鮭魚 鮪魚 鯖魚 鱈魚 鰻魚 鰻 うなぎ salmon tuna mackerel cod eel 魚露",
+    "milk": "起司 芝士 乳酪 奶酪 奶油 鮮奶油 優格 乳糖 チーズ バター cheese butter cream lactose 치즈",
+    "nuts": "杏仁 核桃 腰果 開心果 榛果 夏威夷豆 くるみ アーモンド almond walnut cashew pistachio hazelnut",
+    "alliums": "大蒜 蒜 蒜頭 洋蔥 洋葱 蔥 葱 青蔥 韭菜 にんにく ニンニク ねぎ 玉ねぎ garlic onion onions 마늘 양파 파",
+    "alcohol": "酒 酒精 アルコール 알코올", "caffeine": "咖啡因 カフェイン 카페인", "honey": "蜂蜜 はちみつ 꿀",
+    "mustard": "芥末 芥子 からし", "egg": "蛋白 蛋黃", "wheat": "麵 麵包", "peanut": "花生醬",
+}.items() for word in words.split()}
+_CHECKS = {"beef", "pork", "chicken", "poultry", "lamb", "fish", "shellfish", "shrimp", "crab", "crustacean", "seafood", "wheat",
+           "gluten", "barley", "rye", "buckwheat", "milk", "egg", "soy", "sesame", "peanut", "nuts", "alliums", "alcohol", "raw",
+           "honey", "mustard", "caffeine", "sugar", "meat"}
+
+
+def kind_of(food):
+    """The kind in the profiles that covers this food, or None when no profile tells."""
+    word = str(food).strip().casefold()
+    return word if word in _CHECKS else _KINDS.get(word)
+
+
+def names(key, food):
+    """Whether the recipe itself names the food. Its absence says nothing."""
+    return any(str(food) in part for part in _profiles().get(key, {}).get("ingredients", ()))
+
+
 def recipe_topic(key, topic):
     """Match explicit culinary fields only. Do not use precaution labels as ingredients."""
     field, _, term = topic.partition(":")

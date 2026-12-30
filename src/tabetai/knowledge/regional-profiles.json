@@ -29,7 +29,9 @@
       "pork",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "egg"
     ]
   },
   "xiaolongbao": {
@@ -45,7 +47,10 @@
       "pork",
       "wheat",
       "soy",
-      "sesame"
+      "sesame",
+      "alcohol",
+      "alliums",
+      "chicken"
     ]
   },
   "taiwanese_stir_fry": {
@@ -80,7 +85,15 @@
       "pork",
       "seafood",
       "soy",
-      "sesame"
+      "sesame",
+      "chicken",
+      "lamb",
+      "wheat",
+      "egg",
+      "peanut",
+      "milk",
+      "alliums",
+      "alcohol"
     ]
   },
   "oyster_omelette": {
@@ -128,7 +141,9 @@
     "check": [
       "fish",
       "soy",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "sesame"
     ]
   },
   "pepper_bun": {
@@ -163,7 +178,9 @@
       "shrimp",
       "pork",
       "soy",
-      "alliums"
+      "alliums",
+      "egg",
+      "fish"
     ]
   },
   "dan_bing": {
@@ -178,7 +195,9 @@
       "egg",
       "wheat",
       "soy",
-      "alliums"
+      "alliums",
+      "pork",
+      "milk"
     ]
   },
   "fan_tuan": {
@@ -195,7 +214,11 @@
       "wheat",
       "pork",
       "soy",
-      "egg"
+      "egg",
+      "sesame",
+      "peanut",
+      "alliums",
+      "fish"
     ]
   },
   "scallion_pancake": {
@@ -210,7 +233,10 @@
     "check": [
       "wheat",
       "alliums",
-      "pork"
+      "pork",
+      "soy",
+      "egg",
+      "sesame"
     ]
   },
   "gua_bao": {
@@ -227,7 +253,10 @@
       "wheat",
       "pork",
       "peanut",
-      "soy"
+      "soy",
+      "alcohol",
+      "alliums",
+      "sesame"
     ]
   },
   "stinky_tofu": {
@@ -241,7 +270,9 @@
     "check": [
       "soy",
       "seafood",
-      "alliums"
+      "alliums",
+      "wheat",
+      "sesame"
     ]
   },
   "oyster_vermicelli": {
@@ -258,7 +289,9 @@
       "shellfish",
       "fish",
       "pork",
-      "alliums"
+      "alliums",
+      "soy",
+      "sesame"
     ]
   },
   "popcorn_chicken": {
@@ -274,7 +307,9 @@
       "chicken",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "egg",
+      "alcohol"
     ]
   },
   "ji_pai": {
@@ -307,7 +342,9 @@
       "pork",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "shrimp",
+      "sesame"
     ]
   },
   "pork_chop_rice": {
@@ -323,7 +360,9 @@
       "pork",
       "soy",
       "wheat",
-      "egg"
+      "egg",
+      "alliums",
+      "alcohol"
     ]
   },
   "sesame_noodles": {
@@ -339,7 +378,9 @@
       "sesame",
       "peanut",
       "wheat",
-      "soy"
+      "soy",
+      "alliums",
+      "egg"
     ]
   },
   "three_cup_chicken": {
@@ -388,7 +429,9 @@
     "check": [
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "pork",
+      "nuts"
     ]
   },
   "mango_ice": {
@@ -539,7 +582,11 @@
       "beef",
       "pork",
       "soy",
-      "wheat"
+      "wheat",
+      "chicken",
+      "alliums",
+      "mustard",
+      "milk"
     ]
   },
   "hamburger": {
@@ -556,7 +603,10 @@
       "wheat",
       "milk",
       "egg",
-      "sesame"
+      "sesame",
+      "soy",
+      "alliums",
+      "pork"
     ]
   },
   "steak": {
@@ -571,7 +621,11 @@
     "check": [
       "beef",
       "milk",
-      "raw"
+      "raw",
+      "wheat",
+      "soy",
+      "alliums",
+      "alcohol"
     ]
   },
   "pizza": {
@@ -586,7 +640,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "soy",
+      "fish"
     ]
   },
   "clam_chowder": {
@@ -604,7 +661,8 @@
       "milk",
       "wheat",
       "pork",
-      "alliums"
+      "alliums",
+      "fish"
     ]
   },
   "lobster_roll": {
@@ -621,7 +679,9 @@
       "crustacean",
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "soy",
+      "mustard"
     ]
   },
   "cheesesteak": {
@@ -637,7 +697,9 @@
       "beef",
       "milk",
       "wheat",
-      "alliums"
+      "alliums",
+      "soy",
+      "egg"
     ]
   },
   "gumbo": {
@@ -656,7 +718,10 @@
       "crab",
       "chicken",
       "pork",
-      "alliums"
+      "alliums",
+      "shellfish",
+      "fish",
+      "beef"
     ]
   },
   "deep_dish": {
@@ -671,7 +736,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "beef",
+      "egg"
     ]
   },
   "bagel": {
@@ -687,7 +755,10 @@
       "wheat",
       "barley",
       "sesame",
-      "egg"
+      "egg",
+      "milk",
+      "fish",
+      "soy"
     ]
   },
   "ny_pizza": {
@@ -702,7 +773,10 @@
     "check": [
       "wheat",
       "milk",
-      "pork"
+      "pork",
+      "alliums",
+      "beef",
+      "soy"
     ]
   },
   "buffalo_wings": {
@@ -718,7 +792,9 @@
       "chicken",
       "milk",
       "wheat",
-      "egg"
+      "egg",
+      "alliums",
+      "soy"
     ]
   },
   "hot_chicken": {
@@ -734,7 +810,10 @@
       "chicken",
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "pork",
+      "soy",
+      "alliums"
     ]
   },
   "bbq_brisket": {
@@ -749,7 +828,9 @@
     "check": [
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "pulled_pork": {
@@ -764,7 +845,9 @@
     "check": [
       "pork",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "bbq_ribs": {
@@ -779,7 +862,9 @@
       "pork",
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "alliums",
+      "mustard"
     ]
   },
   "chicago_dog": {
@@ -796,7 +881,10 @@
       "beef",
       "wheat",
       "alliums",
-      "mustard"
+      "mustard",
+      "soy",
+      "pork",
+      "milk"
     ]
   },
   "pastrami_rye": {
@@ -813,7 +901,9 @@
       "wheat",
       "rye",
       "gluten",
-      "mustard"
+      "mustard",
+      "milk",
+      "egg"
     ]
   },
   "po_boy": {
@@ -830,7 +920,13 @@
       "shrimp",
       "shellfish",
       "beef",
-      "egg"
+      "egg",
+      "milk",
+      "fish",
+      "soy",
+      "pork",
+      "alliums",
+      "mustard"
     ]
   },
   "mac_cheese": {
@@ -844,7 +940,10 @@
     "flavor": "乳香、濃滑",
     "check": [
       "milk",
-      "wheat"
+      "wheat",
+      "egg",
+      "mustard",
+      "pork"
     ]
   },
   "chicken_waffles": {
@@ -860,7 +959,8 @@
       "chicken",
       "wheat",
       "egg",
-      "milk"
+      "milk",
+      "soy"
     ]
   },
   "biscuits_gravy": {
@@ -876,7 +976,8 @@
     "check": [
       "pork",
       "wheat",
-      "milk"
+      "milk",
+      "egg"
     ]
   },
   "pancakes": {
@@ -908,7 +1009,8 @@
     "check": [
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "nuts"
     ]
   },
   "ny_cheesecake": {
@@ -924,7 +1026,9 @@
     "check": [
       "milk",
       "egg",
-      "wheat"
+      "wheat",
+      "nuts",
+      "soy"
     ]
   },
   "beignets": {
@@ -939,7 +1043,9 @@
     "check": [
       "wheat",
       "milk",
-      "egg"
+      "egg",
+      "soy",
+      "nuts"
     ]
   },
   "sweet_tea": {
@@ -983,7 +1089,9 @@
       "milk",
       "egg",
       "nuts",
-      "peanut"
+      "peanut",
+      "soy",
+      "wheat"
     ]
   },
   "cold_brew": {
@@ -1067,7 +1175,10 @@
       "soy",
       "sesame",
       "wheat",
-      "alliums"
+      "alliums",
+      "fish",
+      "shrimp",
+      "alcohol"
     ]
   },
   "bibimbap": {
@@ -1086,7 +1197,10 @@
       "sesame",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "raw",
+      "fish",
+      "pork"
     ]
   },
   "samgyetang": {
@@ -1103,7 +1217,9 @@
     "check": [
       "chicken",
       "alliums",
-      "nuts"
+      "nuts",
+      "alcohol",
+      "sesame"
     ]
   },
   "samgyeopsal": {
@@ -1120,7 +1236,10 @@
       "soy",
       "sesame",
       "wheat",
-      "alliums"
+      "alliums",
+      "fish",
+      "shrimp",
+      "alcohol"
     ]
   },
   "juk": {
@@ -1136,7 +1255,11 @@
       "chicken",
       "beef",
       "seafood",
-      "sesame"
+      "sesame",
+      "soy",
+      "egg",
+      "nuts",
+      "wheat"
     ]
   },
   "gukbap": {
@@ -1152,7 +1275,10 @@
       "beef",
       "pork",
       "seafood",
-      "alliums"
+      "alliums",
+      "soy",
+      "sesame",
+      "wheat"
     ]
   },
   "naengmyeon": {
@@ -1168,7 +1294,13 @@
       "wheat",
       "beef",
       "egg",
-      "soy"
+      "soy",
+      "sesame",
+      "alliums",
+      "mustard",
+      "pork",
+      "chicken",
+      "fish"
     ]
   },
   "galbi": {
@@ -1186,7 +1318,9 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "alcohol",
+      "nuts"
     ]
   },
   "dwaeji_gukbap": {
@@ -1202,7 +1336,11 @@
     "check": [
       "pork",
       "shrimp",
-      "alliums"
+      "alliums",
+      "wheat",
+      "soy",
+      "fish",
+      "sesame"
     ]
   },
   "sundubu": {
@@ -1221,7 +1359,10 @@
       "shellfish",
       "fish",
       "pork",
-      "alliums"
+      "alliums",
+      "beef",
+      "shrimp",
+      "sesame"
     ]
   },
   "kalguksu": {
@@ -1238,7 +1379,10 @@
       "chicken",
       "fish",
       "shellfish",
-      "alliums"
+      "alliums",
+      "soy",
+      "egg",
+      "shrimp"
     ]
   },
   "tteokbokki": {
@@ -1255,7 +1399,10 @@
       "wheat",
       "soy",
       "egg",
-      "alliums"
+      "alliums",
+      "beef",
+      "sesame",
+      "shrimp"
     ]
   },
   "gimbap": {
@@ -1275,7 +1422,10 @@
       "pork",
       "beef",
       "soy",
-      "wheat"
+      "wheat",
+      "shrimp",
+      "crab",
+      "milk"
     ]
   },
   "korean_chicken": {
@@ -1293,7 +1443,11 @@
       "soy",
       "peanut",
       "milk",
-      "alliums"
+      "alliums",
+      "egg",
+      "sesame",
+      "alcohol",
+      "nuts"
     ]
   },
   "kimchi_jjigae": {
@@ -1310,7 +1464,11 @@
       "fish",
       "shrimp",
       "soy",
-      "alliums"
+      "alliums",
+      "wheat",
+      "beef",
+      "sesame",
+      "shellfish"
     ]
   },
   "doenjang_jjigae": {
@@ -1329,7 +1487,9 @@
       "fish",
       "shellfish",
       "beef",
-      "alliums"
+      "alliums",
+      "pork",
+      "shrimp"
     ]
   },
   "budae_jjigae": {
@@ -1349,7 +1509,11 @@
       "milk",
       "soy",
       "fish",
-      "alliums"
+      "alliums",
+      "sesame",
+      "shrimp",
+      "egg",
+      "chicken"
     ]
   },
   "bulgogi": {
@@ -1368,7 +1532,8 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "alcohol"
     ]
   },
   "japchae": {
@@ -1387,7 +1552,8 @@
       "sesame",
       "beef",
       "egg",
-      "alliums"
+      "alliums",
+      "pork"
     ]
   },
   "haemul_pajeon": {
@@ -1405,7 +1571,9 @@
       "egg",
       "shrimp",
       "shellfish",
-      "alliums"
+      "alliums",
+      "fish",
+      "soy"
     ]
   },
   "ganjang_gejang": {
@@ -1422,7 +1590,10 @@
       "crab",
       "soy",
       "wheat",
-      "alliums"
+      "alliums",
+      "sesame",
+      "alcohol",
+      "fish"
     ]
   },
   "dakgalbi": {
@@ -1440,7 +1611,9 @@
       "soy",
       "wheat",
       "sesame",
-      "alliums"
+      "alliums",
+      "milk",
+      "alcohol"
     ]
   },
   "milmyeon": {
@@ -1457,7 +1630,11 @@
       "beef",
       "pork",
       "egg",
-      "soy"
+      "soy",
+      "chicken",
+      "mustard",
+      "alliums",
+      "sesame"
     ]
   },
   "seolleongtang": {
@@ -1472,7 +1649,11 @@
     "check": [
       "beef",
       "alliums",
-      "wheat"
+      "wheat",
+      "soy",
+      "shrimp",
+      "fish",
+      "egg"
     ]
   },
   "hotteok": {
@@ -1489,7 +1670,9 @@
       "wheat",
       "nuts",
       "peanut",
-      "milk"
+      "milk",
+      "sesame",
+      "soy"
     ]
   },
   "bingsu": {
@@ -1504,7 +1687,10 @@
     "check": [
       "milk",
       "nuts",
-      "soy"
+      "soy",
+      "peanut",
+      "sesame",
+      "wheat"
     ]
   },
   "yakgwa": {
@@ -1520,7 +1706,8 @@
       "wheat",
       "sesame",
       "honey",
-      "alcohol"
+      "alcohol",
+      "nuts"
     ]
   },
   "sikhye": {

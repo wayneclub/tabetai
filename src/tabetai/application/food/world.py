@@ -1,6 +1,6 @@
 """Destination food suggestions. Search terms never certify a menu or an allergy."""
 from tabetai.domain import food_policy, food_situations, food_trends, market_trends
-from tabetai.domain.regional_profiles import concerns, profile, recipe_topic
+from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
 from tabetai.storage.food_catalog import entity_labels, lexical_matches
@@ -90,7 +90,14 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
                  "辣": "spicy"}.get(topic, topic)
         wish = wish or ("sweet_break" if topic == "dessert" else None)
     avoid = {"no_pork": "pork", "no_raw": "raw", "no_alcohol": "alcohol", "no_alliums": "alliums", "dairy": "milk"}
-    blocked = {avoid.get(rule["key"], rule["key"]) for rule in rules}
+    strict = [rule["key"] for rule in rules] + [
+        food_policy.constraint("allergy", e["target"].removeprefix("food:"), source="memory")["key"]
+        for e in events if e["direction"] == "avoid" and food_policy.is_hard(e)]
+    # An allergy to cheese rules out milk. A dislike of cheese only rules out dishes that name it.
+    mild = {rule["key"] for rule in rules if not rule["hard"] and kind_of(rule["key"]) != rule["key"]}
+    blocked = {avoid.get(key) or (None if key in mild else kind_of(key)) or key for key in strict}
+    unknown = [key for key in dict.fromkeys(rule["key"] for rule in rules)
+               if key in mild or key not in avoid and key not in food_policy.RESTRICTIONS and not kind_of(key)]
     if blocked & {"vegetarian", "vegan"}:
         blocked.update({"meat", "beef", "chicken", "pork", "seafood", "grilled_meat"})
     if "vegan" in blocked:
@@ -101,12 +108,14 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         blocked.add("pork")
     if "shellfish" in blocked:
         blocked.add("crustacean")  # In English the word means shrimp and crab as well.
-    pending = any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
+    pending = bool(unknown) or any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)
-        if rules and not profile(key):
+        if strict and not profile(key):
             continue  # Nobody has written down what is in it.
+        if any(names(key, food) for food in unknown):
+            continue
         if recipe_query and not recipe_topic(key, recipe_query):
             continue
         if (topic and not recipe_query and not situation and topic not in features) or (features | concerns(key)) & blocked:
@@ -136,4 +145,5 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         directions = with_names(market_trends.join(wish, directions, trends, market), market, language)
     return {"status": "ok" if directions else "no_match", "requires_menu_check": pending,
             "dietary_status": "unverified", **({"situation": situation} if situation else {}),
+            **({"not_filtered": unknown} if unknown else {}),
             "directions": directions}

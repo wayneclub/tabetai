@@ -27,6 +27,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A search for a dish on the rise in Taiwan, Korea or the US puts places that serve it first and says when nothing confirms it.
 - Asking what is popular in Japan, or for a group or late-night dish there, works in every language instead of finding nothing.
 - Someone with an allergy or a diet no longer gets unsuitable dish ideas such as chilli crab in Singapore or roast pork in Hong Kong: dishes in every country now list what they may contain.
+- A diet noted as 素食, 清真 or 不吃牛 now counts, like "vegetarian" or "halal" did, and so do allergies to lamb, lobster, oysters or squid. "No seafood" covers shrimp and crab too.
+- The dish ideas say which dislikes could not be checked.
 - Wishes such as late-night food, a group dinner or a date give local dishes in Thailand, Hong Kong, Singapore, China, France, Italy, Spain, Britain, Australia and Canada too.
 - Dishes on the rise show their name in the reader's language next to the local one.
 - A search for steak no longer counts tartare, steak fries or a steak sandwich, and one for an iced latte no longer counts a "Spice Latte".

@@ -54,6 +54,7 @@ _ALLERGY_ALIASES.update({alias: key for key, aliases in {
     "milk": "牛乳 乳製品 乳制品 奶製品 奶 우유 유제품", "wheat": "麵粉 面粉 麸质 グルテン 밀 밀가루 글루텐",
     "soy": "黃豆 黄豆 콩 대두 soybean soybeans", "sesame": "ごま ゴマ 胡麻 참깨 깨",
     "nuts": "ナッツ 坚果 견과 견과류", "beef": "소고기 쇠고기", "pork": "豚肉 돼지고기", "chicken": "鶏肉 닭고기",
+    "lamb": "羊 羊肉 ラム ラム肉 マトン 양고기 lamb mutton",
     "buckwheat": "蕎麥 荞麦 蕎麦 そば ソバ 메밀 buckwheat soba"}.items() for alias in aliases.split()})
 
 
@@ -177,12 +178,17 @@ _AVOID_FOODS = {
             ("海老", "えび", "エビ", "蝦", "shrimp", "prawn", "車海老", "甘えび", "桜えび", "伊勢海老")),
 }
 
+_AVOID_FOODS["seafood"] = ("seafood", "魚介類", tuple(dict.fromkeys((*_AVOID_FOODS["fish"][2], *_AVOID_FOODS["shrimp"][2], "蟹", "かに", "カニ", "crab"))),
+                           tuple(dict.fromkeys((*_AVOID_FOODS["fish"][3], *_ALLERGENS["seafood"][2]))))
+_ALLERGENS["lamb"] = ("lamb", "羊肉", _AVOID_FOODS["lamb"][3], _AVOID_FOODS["lamb"][2])
+
 # Cuisines built around the food, so every name a provider prints for them counts.
 _BUILT_AROUND = {
     "beef": ("yakiniku", "gyutan", "churrasco", "steak", "shabu", "sukiyaki", "motsunabe", "horumon", "hamburg_steak", "hamburger"),
     "lamb": ("jingisukan",),
     "pork": ("tonkatsu", "gyoza"),
     "fish": ("sushi", "conveyor_sushi", "seafood", "sashimi", "kaisendon", "unagi", "anago", "fugu"),
+    "seafood": ("sushi", "conveyor_sushi", "seafood", "sashimi", "kaisendon", "unagi", "anago", "fugu"),
     "chicken": ("yakitori", "karaage", "mizutaki"),
 }
 _ALSO_NAMED = {"beef": ("牛雜", "牛雑", "牛腸", "牛カツ", "牛かつ", "牛丼", "牛肉", "內臟"), "chicken": ("雞翅", "手羽先", "雞肉"), "fish": ("鰻魚",)}
@@ -199,7 +205,8 @@ for _food, _cuisines in _BUILT_AROUND.items():
 _AVOID_ALIASES = {"牛": "beef", "牛肉": "beef", "beef": "beef", "wagyu": "beef",
  "羊": "lamb", "羊肉": "lamb", "lamb": "lamb", "mutton": "lamb",
  "豬": "pork", "猪": "pork", "豬肉": "pork", "猪肉": "pork", "pork": "pork",
- "魚": "fish", "鱼": "fish", "魚肉": "fish", "fish": "fish", "海鮮": "fish",
+ "魚": "fish", "鱼": "fish", "魚肉": "fish", "fish": "fish",
+ "海鮮": "seafood", "海鲜": "seafood", "魚介": "seafood", "魚介類": "seafood", "해산물": "seafood", "seafood": "seafood",
  "雞": "chicken", "鸡": "chicken", "雞肉": "chicken", "鸡肉": "chicken", "chicken": "chicken",
  "蝦": "shrimp", "虾": "shrimp", "shrimp": "shrimp"}
 
