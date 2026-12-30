@@ -2916,9 +2916,10 @@ function initMascots(){
 function playIntro(){
   var ov=document.getElementById('introAnim');
   if(!ov)return;
-  if(location.hash==='#faq'){ov.classList.add('done');
-    document.body.classList.remove('intro-playing');
-    setTimeout(function(){ov.remove()},550);return}
+  var seen=false;try{seen=sessionStorage.getItem('tabetai_intro_seen')==='1'}catch(e){}
+  if(location.hash==='#faq'||seen){ov.remove();
+    document.body.classList.remove('intro-playing');return}
+  try{sessionStorage.setItem('tabetai_intro_seen','1')}catch(e){}
   var cap=document.getElementById('introCaptionText'),
       skip=document.getElementById('introSkip'),timers=[];
   skip.textContent=x().skip;
