@@ -1,4 +1,5 @@
 """Google Maps as a list of places, in any country. Read-only: no menus or seats."""
+import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, search_word
@@ -35,7 +36,7 @@ def _row(place, area=None, matches=None):
         "address": place["address"], "telephone": place["telephone"],
         "geo": {"lat": place["lat"], "lng": place["lng"]},
         "cuisine": ", ".join(kinds[:3]) or None,
-        "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or site,  # a Resy link may hold an old date
+        "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or (re.split(r"%20|\s", site)[0] if site else None),  # a Resy link may hold an old date
         **({"dated_hours": place["dated_hours"]} if place.get("dated_hours") else {}),
         **{key: place[key] for key in ("hours", "some_hours") if place.get(key)},
         **({"price_text": place["price_range"]} if place.get("price_range") else {}),
@@ -141,6 +142,9 @@ class GoogleMapsCatalog:
                     service = matches
         rows = [_row({**place, **{key: at_home[place["place_id"]][key] for key in ("name", "address", "url")
                                  if place["place_id"] in at_home}}, query.area, service) for place in places]
+        for row in rows if local else ():
+            if row["id"] not in at_home:
+                row["speaks"] = {"lang": local, "country": spoken["country"]}
         if query.genre and not query.keyword:
             for row in rows:
                 row["genre_listed"] = True
@@ -188,14 +192,20 @@ class GoogleMapsCatalog:
     def enrich_shortlist(self, venue: dict, locale: str = "tw", **_) -> dict:
         """The facts, what guests wrote and paid, and a photo. Without these the place still stands."""
         info = self.enrich(venue, locale)
-        pool = ThreadPoolExecutor(max_workers=2)
+        pool = ThreadPoolExecutor(max_workers=3)
         # Only the page of one place has the price and the photo. A list has neither.
         page = pool.submit(optional, lambda: self._read(info["id"], lang="en", country="us"), None)
         said = pool.submit(optional, lambda: self._reviews(
             feature_id(info["id"]), lang=self._reader or _READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
-        wait([page, said], timeout=EXTRAS_S)
+        # The list named it in English only. Its neighbours, and the driver, know the name on the door.
+        door = pool.submit(optional, lambda: self._read(info["id"], **info["speaks"]), None) if info.get("speaks") else None
+        wait([page, said, *([door] if door else [])], timeout=EXTRAS_S)
         pool.shutdown(wait=False, cancel_futures=True)
         facts, found = ((job.result()[0] if job.done() and not job.cancelled() else None) or {} for job in (page, said))
+        if door and door.done() and not door.exception() and (there := door.result()[0]):
+            info["address"] = there.get("address") or info.get("address")
+            if there.get("name") and there["name"] != info["name"]:
+                info["venue_alias"] = there["name"]
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
         info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]

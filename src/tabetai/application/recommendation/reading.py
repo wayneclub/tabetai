@@ -232,7 +232,8 @@ class Reader:
             info = self._load_page(r)
             if facts(_provider(r)).traditional_text and _lang(self._run.args) == "zh-TW":
                 # Naver writes Simplified Chinese only, and so do some addresses on inline.
-                r["name"], info = in_traditional_script(r["name"]), in_traditional_script(info)
+                r.update({key: in_traditional_script(r[key]) for key in ("name", "cuisine", "area_genre", "categories") if r.get(key)})
+                info = in_traditional_script(info)
             try:
                 self._start_second(r, info.get("reviews_read"))
                 self._start_elsewhere(r, info)

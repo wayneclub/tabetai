@@ -105,13 +105,31 @@ def _same_room(row, candidate):
                 and not phone_number(row.get("telephone")).startswith("050"))
 
 
+def _same_line(row, candidate):
+    """One phone at one spot, and a word of the name in common: 홍대 교도리 and 교도리 홍대본점.
+
+    A Korean platform hides the number behind one of its own that often ends alike: 0507-1341-3801 for 02-336-3801."""
+    apart = distance_m(row.get("geo"), candidate.get("geo"))
+    if apart is None or apart > SAME_SPOT_M or any(
+            _SHARED_DESK.search(f"{names(x)} {x.get('address')}") or _address_parts(str(x.get("address") or ""))[3] for x in (row, candidate)):
+        return False  # a Japanese address tells rooms and floors apart, which the rules above read
+    phones = [re.sub(r"\D", "", x.get("telephone") or "") for x in (row, candidate)]
+    lent = [bool(re.fullmatch(r"050\d{9}", phone)) for phone in phones]
+    if not (phones[0] == phones[1] if lent[0] == lent[1] else phones[0][-4:] == phones[1][-4:]) or len(min(phones, key=len)) < 9:
+        return False
+    words = [set(re.findall(r"\w{2,}", unicodedata.normalize("NFKC", " ".join(names(x))).casefold())) for x in (row, candidate)]
+    scripts = [bool(re.search(r"[가-힣]", " ".join(found))) for found in words]
+    return bool(words[0] & words[1]) or scripts[0] != scripts[1]
+
+
 def match_place(row, candidates):
     """("found", [one]), ("unsure", [several]) or ("not_found", [])."""
     # "Dusit Gallery - Dusit Thani Kyoto": Google adds the hotel after a dash.
     rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]},
              **({"venue_alias": c["name"].split(" - ")[0]} if " - " in (c.get("name") or "") else {})} for c in candidates]
     proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)
-              or _same_but_for_the_floor(row, r) or _same_numbered_shop(row, r) or _same_room(row, r)]
+              or _same_but_for_the_floor(row, r) or _same_numbered_shop(row, r) or _same_room(row, r)
+              or _same_line(row, r)]
     if len(proven) > 1:
         # Sister shops share a door. Only the phone tells them apart.
         proven = [c for c in proven if same_phone(row.get("telephone"), c.get("telephone"))] or proven
@@ -124,7 +142,7 @@ def match_place(row, candidates):
 def find_place(row, search):
     """Look one restaurant up and stop once it is proven. `row` holds its identity facts."""
     near = row.get("geo") if (row.get("geo") or {}).get("lat") is not None else None
-    label = row.get("name_ja") or row.get("name")
+    label = row.get("name_ja") or row.get("name_ko") or row.get("name")
     found, state = {}, ("not_found", [])
     tries = [(label, near), (row.get("telephone"), None), (" ".join(filter(None, (label, row.get("address")))), None)]
     for query, around in tries:

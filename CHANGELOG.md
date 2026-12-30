@@ -32,6 +32,13 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A place without either shows Google's picture of its storefront.
 - A photo that is too big or fails to load no longer leaves the card empty.
 - Far more cards in Taiwan and Korea show the Google rating, because shops are looked up by their local names.
+- Korean cards from Naver also show the shop's Korean name, for a map or a taxi.
+- Naver's introductions and food labels are fully in Traditional Chinese for readers in Taiwan.
+- A shop in Taiwan that Google first gave in English shows its Chinese name and address.
+- Opening hours no longer disappear when the page adds a note about some weekday. The card says that there are more notes.
+- A review that Google lists twice appears once on a card.
+- A link to a restaurant's own site, Facebook or Instagram is no longer called its menu.
+- Abroad, places close to the asked cuisine fill the last ranks, not any well rated restaurant.
 - Over 50 more big cities are recognised by name, such as Vienna, Prague, Madrid, Istanbul, Mumbai and Queenstown.
 - A US state after a city now decides the country: "Vienna, Virginia" is in the United States.
 - Searches in Hong Kong and Thailand work again: they stopped before the first card.

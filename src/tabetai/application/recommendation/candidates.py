@@ -676,7 +676,7 @@ class _Discovery:
                         self.pool += [
                             {**r, "category_unclear": True}
                             for r in sorted(
-                                unclear.values(), key=lambda r: (self.plan.budget_rank(r), -(r.get("rating") or 0), -(r.get("reviews") or 0))
+                                unclear.values(), key=lambda r: (self.plan.budget_rank(r), self.direction.nearness(r), self.list_rank(r))
                             )
                         ]
                         self.regional["unclear"] = len(unclear)

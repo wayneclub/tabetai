@@ -33,7 +33,7 @@ _SPAN_LAST = re.compile(rf"(?P<span>{SPAN.pattern})\s*\(?\s*(?:料理|フード|
 _KEPT = re.compile(r"\s*‹(\d{1,2}:\d{2})›")
 _DAY_LABEL = rf"(?:{_WEEKDAY.pattern}|[月火水木金土日](?:[~〜、・,:]|[月火水木金土日祝]+\s*:))"
 _START = re.compile(r"(\d{1,2}):(\d{2})\s*[~〜](?!\s*翌?\s*\d)")  # "18:00~": the page names the start only
-_SECTIONS = re.compile(r"[■※《◆*]|【[^】]{6,}】")  # a long title in brackets opens a notice, 【昼】 a meal
+_SECTIONS = re.compile(r"[■▪※《◆*]|【[^】]{6,}】")  # a long title in brackets opens a notice, 【昼】 a meal
 # What a note may say without leaving anything out: the card tells these in lines of their own.
 _TOLD = re.compile(r"[營营]業時間|营业时间|店休日?|定休日?|公休日?|不定(?:期)?休|(?:全年|年中)?無休|なし|無|年末年[初始]|跨年期間")
 # When the phone is answered is not when the shop is open.
@@ -45,6 +45,11 @@ _HOLIDAY_ROW = re.compile(rf"(?<=[\d休日›)])(?:\s+(?:{HOLIDAY.pattern})+\s*:
                           rf"|(?:{_CLOSED.pattern})(?=\s|$)))+")
 _KANA_OR_HAN = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\d]")
 _NOTE = re.compile(r"\([^()]*\)")
+
+
+# What follows the table and holds only on some dates: "a Monday that is a holiday is open", the days around New Year.
+_ON_SOME_DATES = re.compile(rf"(?<=\s)(?:若|如)?(?:{_WEEKDAY.pattern})日?(?:為|为|逢|遇|が)\s*(?:國定假日|国定假日|{HOLIDAY.pattern})[^。\n■※]*。?"
+                            r"|(?<=\s)年末年初[^\n:■※]{0,12}:.*", re.S)
 
 
 def _special(month, day, today, market):
@@ -155,6 +160,9 @@ def week_hours(text, *, closed=None, market=None, today=None):
     value, phoned = _PHONE_HOURS.subn(" ", value)
     if phoned:
         value += " ※電話"  # still a note that is left out
+    value, some = _ON_SOME_DATES.subn(" ", value)
+    if some:
+        value += " ※假日"
     value = without_closing_dates(_ALL_DAY.sub("0:00-24:00", _NOTICE.sub(" ", value)), today)
     return _by_day(value, closed, market, today or date.today()) or _by_meal(value, closed)
 
@@ -165,15 +173,15 @@ def _by_day(value, closed, market, today):
     # Sections such as "■ closing days" follow the table. One that names a weekday could change it.
     table, *after = _SECTIONS.split(value)
     off = _closing_days(closed) or set()
+    noted = False
     for note in after:
         if _WEEKDAY.search(note):
-            # "■ closing days: Sunday and every Wednesday" is read. Any other note on a weekday could change the table.
+            # "■ closing days: Sunday and every Wednesday" is read. Any other note on a weekday is left out, and told.
             head = _CLOSING_SECTION.match(note)
             days = head and _closing_days(re.sub(r"[及和與与]|[每毎][週周](?=星期|[月火水木金土日])", "、", note[head.end():]))
-            if not days:
-                return None
-            off |= days
-    noted = any(not _WEEKDAY.search(note) and _TOLD.sub("", note).strip(" \n、,。.()") for note in after)
+            off |= days or set()
+            noted = noted or not days
+    noted = noted or any(not _WEEKDAY.search(note) and _TOLD.sub("", note).strip(" \n、,。.()") for note in after)
     value = _SPAN_LAST.sub(lambda m: f"{m['span']}‹{m['last']}› ", table)
     noted = bool(_LAST_ORDERS.search(value)) or noted
     value = _HOLIDAY_ROW.sub("\n", _LAST_ORDERS.sub(" ", value))

@@ -45,15 +45,30 @@ _S2T.update(str.maketrans("尽当历纤恶复钟鸡须汇签发脏线", "盡當�
 _NOODLES_RE = re.compile(r"(?<=[冷拉汤湯炒酱醬拌凉涼泡])面(?!包)|面(?=[条條馆館])")
 
 
+# These characters are written in Traditional Chinese too, so only the word around them can tell.
+_S2T_WORDS = [(re.compile(pattern), to) for pattern, to in (
+    (r"(?<=[這那哪心夜家城店嘴])里", "裡"), (r"(?<=[然之以最今前日午稍飯餐隨背])后|后(?=[方面續來])", "後"), (r"于", "於"),
+    (r"(?<=[輕放寬蓬])松", "鬆"), (r"(?<=老)板", "闆"), (r"(?<=[計規企])划", "劃"), (r"采(?=[用取購])", "採"), (r"推荐", "推薦"),
+    (r"(?<=[特定炒烤腌自手秘調精研])制|制(?=[作成造])", "製"), (r"丰(?=[富盛滿厚])", "豐"), (r"朴(?=[實素])", "樸"), (r"(?<=[多其剩])余", "餘"),
+    (r"意大利面|意面", "義大利麵"), (r"意大利", "義大利"), (r"面(?=包)", "麵"))]
+
+
 def in_traditional_script(value):
-    """The same record with its Simplified Chinese text in Traditional characters. Japanese text stays."""
+    """The same record with its Simplified Chinese text in Traditional characters. A line in Japanese stays."""
     if isinstance(value, dict):
         return {key: item if "url" in str(key) else in_traditional_script(item) for key, item in value.items()}
     if isinstance(value, list):
         return [in_traditional_script(item) for item in value]
-    if not isinstance(value, str) or re.search(r"[\u3040-\u30ff]", value):
+    if not isinstance(value, str):
         return value
-    return _NOODLES_RE.sub("麵", value).translate(_S2T)
+    return "\n".join(line if re.search(r"[\u3040-\u30ff]", line) else _traditional(line) for line in value.split("\n"))
+
+
+def _traditional(line):
+    line = _NOODLES_RE.sub("麵", line).translate(_S2T)
+    for pattern, to in _S2T_WORDS:
+        line = pattern.sub(to, line)
+    return line
 
 
 DEFAULT_LANG = "en"  # UI fallback; agents pass --lang from the user's chat language.

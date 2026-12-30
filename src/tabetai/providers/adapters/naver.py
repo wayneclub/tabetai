@@ -8,6 +8,7 @@ This adapter exposes Naver Place through Tabetai's ``VenueCatalog`` interface so
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -17,6 +18,7 @@ from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import naver as client
 from tabetai.providers.clients.listing import point
 from tabetai.providers.menu_evidence import verify_shortlist
+from tabetai.providers.transport.cooldown import optional
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _PAGE = 20
@@ -350,7 +352,12 @@ class NaverCatalog:
 
     def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
         """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
-        info = self.detail(str(venue.get("url") or venue.get("id") or ""), locale)
+        target = str(venue.get("url") or venue.get("id") or "")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            named = pool.submit(optional, lambda: client.own_name(client.restaurant_id(target), opener=self._opener), None) if locale != "kr" else None
+            info = self.detail(target, locale)
+            if named and not named.exception() and (name := named.result()[0]) and name != info.get("name"):
+                info.update(name_ko=name, venue_alias=name)
         photos = (info.get("photos") or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u])[:5]
         info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
         info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads

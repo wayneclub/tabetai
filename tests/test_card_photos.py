@@ -82,6 +82,17 @@ class CardPhotosTest(unittest.TestCase):
                            ("鼎泰豐 台中店", "鼎泰豐 台中北屯店")):
             self.assertFalse(similar_name(one, other), one)
 
+    def test_one_phone_at_one_spot_is_one_shop_even_when_a_platform_lends_the_number(self):
+        def place(name, phone, lat=37.5559, **more):
+            return {"name": name, "telephone": phone, "lat": lat, "lng": 126.9253, "geo": {"lat": lat, "lng": 126.9253}, **more}
+        for here, there, found in (
+                (place("Igane八爪魚弘大總店", "0507-1341-3801"), place("이가네쭈꾸미 홍대본점", "02-336-3801"), "found"),
+                (place("교도리 홍대본점", "02-336-5540"), place("홍대 교도리", "02-336-5540"), "found"),
+                (place("Peter Pane - Wien", "01 595353020"), place("PETER PANE Burgergrill & Bar", "01 595353020"), "found"),
+                (place("Igane八爪魚弘大總店", "0507-1341-3801"), place("이가네쭈꾸미 홍대본점", "02-336-3802"), "unsure"),
+                (place("Igane八爪魚弘大總店", "0507-1341-3801"), place("이가네쭈꾸미 홍대본점", "02-336-3801", 37.5659), "not_found")):
+            self.assertEqual(match_place(here, [there])[0], found, there)
+
     def test_a_map_cover_comes_after_every_other_source(self):
         info = {"map_cover_url": "https://map.example/1"}
         page = {"proven": True, "provider": "yelp", "photo_url": "https://cover.example/1"}

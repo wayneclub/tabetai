@@ -293,9 +293,11 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
         if body and not getattr(args, "muse_assist", None):
             body = _translate_text(body, _lang(args))
         body = _markup_summary(body) if body else ""
+        own = [{**x, "own": True} for x in (info.get("reviews_shown") or info.get("reviews_recent") or [])[:3]
+               if x.get("excerpt") or x.get("title")]
+        told = {_opening(x.get("excerpt")) for x in own}  # a place that Google lists has its reviews in both
         shown = reviews_to_show(
-            [{**x, "own": True} for x in (info.get("reviews_shown") or info.get("reviews_recent") or [])[:3]
-             if x.get("excerpt") or x.get("title")] + google_entries[:2],
+            own + [x for x in google_entries if _opening(x["text"]) not in told][:2],
             _lang(args),
         )
         own_logo = platform_logo_html(r.get("provider") or DEFAULT, "", size=16, radius=4)
@@ -320,6 +322,10 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
             + (f'<div class="revlist">{_items}</div>' if _items else "") + "</details>"
         )
     return revsum_html
+
+
+def _opening(text):
+    return re.sub(r"\W", "", text or "")[:40]
 
 
 _SEATS_SCRIPT = (
@@ -470,7 +476,8 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
 
     _menu_links = []
     if info.get("official_menu_url") or info.get("official_url"):
-        _menu_links.append((info.get("official_menu_url") or info["official_url"], _t(args, "official_menu"), ""))
+        _menu_links.append((info["official_menu_url"], _t(args, "official_menu"), "") if info.get("official_menu_url")
+                           else (info["official_url"], _own_page(info["official_url"], args), icon("out")))
     if info.get("menu_url"):
         owner = info.get("menu_provider") or r.get("provider") or DEFAULT
         label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
@@ -491,6 +498,15 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
 
     content = featured_html + _notes_html + _time_html + others_html
     return f'<div class="menu-box">{content}</div>' if content else ""
+
+
+_SOCIAL = {"facebook.com": "Facebook", "instagram.com": "Instagram"}
+
+
+def _own_page(url, args):
+    """What the restaurant's own link opens. It is a menu only when the source says so."""
+    host = ".".join((urllib.parse.urlsplit(url).hostname or "").split(".")[-2:])
+    return _SOCIAL.get(host) or _t(args, "official_site")
 
 
 def _must_order_section(review_summary, info, r, provider_names, args):

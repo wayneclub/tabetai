@@ -56,7 +56,8 @@ class FoodIntent:
         if not tokens or cuisine_id(tokens[0]) not in {"washoku", "seafood", "creative", WIDER.get(self.requested)}:
             return False
         name = self.fold(row.get("name") or "")
-        return any(whole_word(self.fold(word), name) for word in CUISINES.get(self.requested, ()) if not word.isascii())
+        words = [self.requested, *(word for word in CUISINES.get(self.requested, ()) if not word.isascii())]
+        return any(whole_word(self.fold(word), name) for word in words)
 
     def on_the_side(self, row):
         """A burger shop labelled 漢堡, 啤酒酒吧 is not first of all a bar. The first label is the main one."""

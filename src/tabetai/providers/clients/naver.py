@@ -101,6 +101,10 @@ DETAIL_QUERY = """query getDetail($id: String!, $deviceType: String) {
   }
 }"""
 
+NAME_QUERY = """query getDetail($id: String!, $deviceType: String) {
+  business: placeDetail(input: { id: $id, isNx: false, deviceType: $deviceType }) { base { id name } }
+}"""
+
 REVIEWS_QUERY = """query getVisitorReviews($input: VisitorReviewsInput) {
   visitorReviews(input: $input) {
     total
@@ -384,6 +388,12 @@ def restaurant(ident: str, *, locale: str = "tw", opener: Callable | None = None
     if not isinstance(business, dict):
         raise ValueError("Naver Place detail payload is missing")
     return business
+
+
+def own_name(ident: str, *, opener: Callable | None = None) -> str | None:
+    """The name on the door. A page read in another language gives a translation, which nobody else lists."""
+    data = gql_many([("getDetail", NAME_QUERY, {"id": ident, "deviceType": "mobile"})], locale="kr", opener=opener, together=True)[0]
+    return ((data.get("business") or {}).get("base") or {}).get("name")
 
 
 def restaurants(idents: list[str], *, locale: str = "tw", opener: Callable | None = None) -> dict[str, dict[str, Any]]:

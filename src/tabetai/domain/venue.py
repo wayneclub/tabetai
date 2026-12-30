@@ -104,7 +104,7 @@ def _digits(phone):
     number = given = re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or "")))
     if number.startswith("81"):
         number = "0" + number[2:].lstrip("0")
-    if re.fullmatch(r"0[1-9]\d{8,9}", number):
+    if re.fullmatch(r"0[1-9]\d{8,9}|050\d{9}", number):  # Korean platforms give a shop a number of 12 digits
         return number
     american = re.fullmatch(r"1?([2-9]\d{2}[2-9]\d{6})", given)
     return "1" + american[1] if american else ""

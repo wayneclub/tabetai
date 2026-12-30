@@ -104,7 +104,11 @@ class WeekHoursTest(TestCase):
         for note in (" ■店休日 星期三", " ■店休日 每週星期三", " ■店休日 2月7日（星期日）、星期三"):
             self.assertEqual(read(table + note)[0], [*rows, ([2], [])], note)
         for note in (" ■店休日 1月3日（星期日）午餐休業", " ■營業時間 星期三 12:00 - 15:00", " ※星期三僅供午餐"):
-            self.assertIsNone(read(table + note), note)
+            self.assertEqual(read(table + note), (rows, False), note)  # the card says that the page has more notes
+        for note in (" 星期三 公休日 星期三為國定假日的情況下，星期四休息。", " 星期三 公休日 年末年初的營業時間如下： 31日 16:00～22:00 1日 休息"):
+            self.assertEqual(read(table + note), ([*rows, ([2], [])], False), note)
+        self.assertEqual(read("星期一，星期日，節假日後 24小時營業 ※自3月1日(星期六)起，營業時間將調整為24小時營業。 ■店休日 無休"),
+                         ([([0, 6], [("00:00", "24:00")])], False))
 
     def test_holiday_hours_are_not_those_of_the_day_before(self):
         self.assertEqual(read("星期五，星期六 17:00 - 22:30 節假日 17:00 - 22:00 星期日 公休日")[0], [([4, 5], [("17:00", "22:30")]), ([6], [])])
@@ -163,7 +167,7 @@ class CardHoursTest(TestCase):
         self.assertTrue(self.shown(info, "zh-TW").startswith(f"每天 12:00–14:00, 18:00–23:00<br>另休 {when.month}/1–{when.month}/10"))
 
     def test_the_next_source_is_read_when_the_page_is_not_understood(self):
-        page = {"hours": "星期一 11:00 - 15:00 ■店休日 星期三 " + "備註" * 60, "google": {"hours": "Mon 11:00-15:00; Tue closed"}}
+        page = {"hours": "■店休日 星期三 " + "備註" * 60, "google": {"hours": "Mon 11:00-15:00; Tue closed"}}
         self.assertTrue(self.shown(page).startswith("Mon 11:00–15:00<br>Tue Closed"))
 
     def test_google_fills_a_page_without_hours_and_unknown_days_are_said(self):
