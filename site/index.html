@@ -985,8 +985,6 @@ html[data-theme="dark"] .privacy-card a{color:var(--salmon-300)}
 .faq-item:first-of-type summary{font-size:16.5px}
 .privacy-sitefoot{max-width:784px;margin:0 auto 36px;padding:18px 20px 8px;border-top:1px solid var(--line)}
 @media (max-width:640px){.privacy-sitefoot{margin:0 12px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:16px 12px 6px}}
-.privacy-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;color:var(--sub)}
 @media (max-width:640px){
   .privacy-card{margin:14px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     padding:24px 20px 30px;border-radius:24px}
@@ -2400,13 +2398,11 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
 @media (max-width:760px){
   .herocities{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:4px}
   .herocities .extra-city{display:inline-block}
-  /* Keep slogan for SEO/screen readers only; hide visually on desktop too */
-#introTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
-.muse-mark{margin-top:0}
-.herocities button.citymore{display:none}
+  .herocities button.citymore{display:none}
   .herocities.open{flex-wrap:nowrap}
 }
 </style>
+<link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/ui-mobile.css">
 <script>window.__TABETAI_IMGS__=["assets/demo/00.webp", "assets/demo/01.webp", "assets/demo/02.webp", "assets/demo/03.webp", "assets/demo/04.webp", "assets/demo/05.webp", "assets/demo/06.webp", "assets/demo/07.webp", "assets/demo/08.webp", "assets/demo/09.webp", "assets/demo/10.webp", "assets/demo/11.webp", "assets/demo/12.webp", "assets/demo/13.webp", "assets/demo/14.webp", "assets/demo/15.webp", "assets/demo/16.webp", "assets/demo/17.webp", "assets/demo/18.webp", "assets/demo/19.webp", "assets/demo/20.webp", "assets/demo/21.webp", "assets/demo/22.webp", "assets/demo/23.webp", "assets/demo/24.webp", "assets/demo/25.webp", "assets/demo/26.webp", "assets/demo/27.webp", "assets/demo/28.webp", "assets/demo/29.webp", "assets/mascot/img-30.webp", "assets/mascot/img-31.webp", "assets/mascot/img-32.webp", "assets/mascot/img-33.webp", "assets/mascot/img-34.webp", "assets/mascot/img-35.webp", "assets/brand/img-36.svg", "assets/brand/img-37.svg", "assets/brand/img-38.svg", "assets/mascot/img-39.webp", "assets/mascot/img-40.webp"];</script><script>(function(){function fix(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('[src*="__TABETAI_IMG_"],[href*="__TABETAI_IMG_"],[onerror*="__TABETAI_IMG_"]').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}window.__tabetaiFixImgs=fix;document.addEventListener('DOMContentLoaded',function(){fix(document);var mo=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})})});['chat','introExtra','sheetContent','privacyPage'].forEach(function(id){var el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true})});});})();</script></head>
 <body class="install-first intro-playing">

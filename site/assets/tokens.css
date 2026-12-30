@@ -1,0 +1,94 @@
+/* Shared Obsidian x Champagne Gold design tokens & theme utilities
+   Used by both / (site/index.html) and /about/* (site/about/style.css). */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --panel: #f9fafc;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --surface-muted: #f9fafc;
+  --ink: #111318;
+  --sub: #5d6673;
+  --line: #dfe3ea;
+  --line-soft: rgba(15, 23, 42, .08);
+  --accent: #82642e;
+  --accent-bg: rgba(143, 111, 53, .09);
+  --accent-bd: rgba(143, 111, 53, .28);
+  --focus: #82642e;
+  --btn-bg: #111318;
+  --btn-fg: #f2f4f8;
+  --code-bg: #f4f6f9;
+  --red: #b42318;
+  --shadow: 0 8px 28px rgba(15, 23, 42, .08);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0e12;
+  --panel: #111318;
+  --surface: #14171d;
+  --card: #14171d;
+  --surface-muted: #1c212a;
+  --ink: #f2f4f8;
+  --sub: #9aa4b2;
+  --line: #323742;
+  --line-soft: rgba(255, 255, 255, .08);
+  --accent: #d4b16a;
+  --accent-bg: rgba(212, 177, 106, .12);
+  --accent-bd: rgba(212, 177, 106, .34);
+  --focus: #d4b16a;
+  --btn-bg: #d4b16a;
+  --btn-fg: #0c0e12;
+  --code-bg: #1c212a;
+  --red: #f97066;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .48);
+}
+
+/* Fallback when JS is disabled */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0c0e12;
+    --panel: #111318;
+    --surface: #14171d;
+    --card: #14171d;
+    --surface-muted: #1c212a;
+    --ink: #f2f4f8;
+    --sub: #9aa4b2;
+    --line: #323742;
+    --line-soft: rgba(255, 255, 255, .08);
+    --accent: #d4b16a;
+    --accent-bg: rgba(212, 177, 106, .12);
+    --accent-bd: rgba(212, 177, 106, .34);
+    --focus: #d4b16a;
+    --btn-bg: #d4b16a;
+    --btn-fg: #0c0e12;
+    --code-bg: #1c212a;
+    --red: #f97066;
+    --shadow: 0 12px 34px rgba(0, 0, 0, .48);
+  }
+}
+
+/* Shared accessible focus & reduced-motion baseline */
+:where(button, a, summary, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared light/dark logo & asset swap */
+.logo-dark,
+.mm-logo-dark { display: none; }
+html[data-theme="dark"] .logo-light,
+html[data-theme="dark"] .mm-logo-light { display: none; }
+html[data-theme="dark"] .logo-dark,
+html[data-theme="dark"] .mm-logo-dark { display: block; }
