@@ -49,7 +49,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import budget_midpoint, is_basement, no_rating_yet, restaurant_photos, seat_count, smoking_status, stated_price
+from tabetai.domain.values import budget_midpoint, is_basement, menu_price_range, no_rating_yet, restaurant_photos, seat_count, smoking_status, stated_price
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -162,6 +162,7 @@ def _place_fields(args, candidates, card):
         "price_jpy": card.price,
         "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
         **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
+        **({"menu_price_range": dishes} if not stated and (dishes := menu_price_range(info)) else {}),
         "smoking": smoking_status(info, r),
         "basement": is_basement(info.get("address") or r.get("address")),
         "seats": seat_count(info, r),

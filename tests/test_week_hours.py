@@ -5,9 +5,9 @@ from unittest import TestCase
 
 from tabetai.domain.closing_dates import closes_at_new_year, closing_dates
 from tabetai.domain.dishes import extract_dishes
-from tabetai.domain.values import phone_number, stated_price
+from tabetai.domain.values import menu_price_range, phone_number, stated_price
 from tabetai.domain.week_hours import runs, week_hours
-from tabetai.presentation.muse.recommendation import _booking_terms, _opening_hours, _price_words
+from tabetai.presentation.muse.recommendation import _booking_terms, _opening_hours, _price_range, _price_words
 from tabetai.providers.adapters import naver, omakase
 from tabetai.providers.clients.google_places import _week_hours
 
@@ -231,6 +231,17 @@ class SourceFieldsTest(TestCase):
             self.assertEqual(stated_price({}, info), text)
         self.assertEqual([_price_words(x) for x in ({"price": "1,500 KRW"}, {"price_text": "THB 594", "price": 594}, {"price": "免费"}, {})],
                          ["₩1,500", "THB 594", None, None])
+
+    def test_menu_prices_leave_out_the_cheapest_and_the_dearest(self):
+        menu = [{"name": "x", "price": p} for p in ("₩1,000", "₩9,900", "₩16,000", "₩16,000", "₩18,000", "₩42,000", "₩56,000", "价格变动")]
+        self.assertEqual(menu_price_range({"menu": menu}), "₩9,900–42,000")
+        for other in (menu[:3], [*menu[:4], {"name": "x", "price": "$5"}], [{"name": "x", "price_jpy": 900}] * 5, []):
+            self.assertIsNone(menu_price_range({"menu": other}))
+
+    def test_the_price_line_says_that_it_is_the_menu(self):
+        args, info = Namespace(lang="zh-TW"), {"menu": [{"name": "x", "price": "₩9,000"}] * 4}
+        self.assertEqual(_price_range({}, info, args, None), "菜單 ₩9,000")
+        self.assertEqual(_price_range({}, {**info, "price_text": "₩20,000"}, args, None), "₩20,000")
 
     def test_a_note_is_not_a_phone_number(self):
         self.assertIsNone(phone_number("+81-不明の為情報お待ちしております"))

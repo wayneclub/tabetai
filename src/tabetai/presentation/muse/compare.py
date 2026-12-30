@@ -368,6 +368,8 @@ def _comparison_stats(r, args, rated):
     walk = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None
     usual = r.get("avg_price_jpy") or r.get("price_jpy")
     price = price_label(r.get("budget_range")) or price_label(r.get("price_text")) or foreign_price(r.get("price_text")) or (f"¥{usual:,}" if usual else None)
+    if not price and r.get("menu_price_range"):
+        price = _t(args, "menu_prices", n=foreign_price(r["menu_price_range"]))
     star = f'<span style="color:var(--c-accent)">{icon("star", filled=True)}</span>'
     parts = []
     if rated:

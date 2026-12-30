@@ -77,6 +77,23 @@ def stated_price(row, info):
     return (same[1] + same[2] if same and same[2] == same[3] else text) or None
 
 
+_MENU_PRICE = re.compile(r"(₩|NT\$|HK\$|US\$|\$|€|£|THB )\s*([\d,]+(?:\.\d+)?)")
+
+
+def menu_price_range(info):
+    """The middle half of the prices on a menu in another currency than the yen, or None below four prices.
+
+    A soda and a platter for four are left out at the ends. A dish may serve two, so this never says what a guest pays."""
+    found = [match.groups() for item in info.get("menu") or ()
+             if (match := _MENU_PRICE.fullmatch(str(item.get("price_text") or item.get("price") or "").strip()))]
+    signs = {sign for sign, _ in found}
+    if len(found) < 4 or len(signs) != 1:
+        return None
+    prices = sorted((float(number.replace(",", "")), number) for _, number in found)
+    low, high = prices[len(prices) // 4][1], prices[-1 - len(prices) // 4][1]
+    return signs.pop() + (low if low == high else f"{low}–{high}")
+
+
 def is_basement(address):
     """Basement floor from an address: B1F, Ｂ２Ｆ, 地下1階."""
     return bool(re.search(r"[BＢ]\s*\d+\s*[FＦ階]|地下\s*\d+\s*[階FＦ]", address or ""))
