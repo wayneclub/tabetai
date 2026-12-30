@@ -99,10 +99,14 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         blocked.add("alcohol")
     if "halal" in blocked:
         blocked.add("pork")
+    if "shellfish" in blocked:
+        blocked.add("crustacean")  # In English the word means shrimp and crab as well.
     pending = any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)
+        if rules and not profile(key):
+            continue  # Nobody has written down what is in it.
         if recipe_query and not recipe_topic(key, recipe_query):
             continue
         if (topic and not recipe_query and not situation and topic not in features) or (features | concerns(key)) & blocked:

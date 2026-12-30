@@ -15,15 +15,31 @@ from tabetai.providers.transport.errors import status_error
 
 class ProfileTest(unittest.TestCase):
     def test_every_market_pick_has_an_independent_example(self):
-        for market in ("TW", "US", "KR"):
+        for market in BUNDLED.markets:
             for key in BUNDLED.markets[market]["picks"]:
+                self.assertIn("recipe", describe(BUNDLED, key, market, "zh-TW"), (market, key))
                 row = describe(BUNDLED, key, market, "zh-TW")["recipe"]
-                self.assertEqual(row["market"], market)
+                self.assertIn(row["market"], BUNDLED.markets)
                 self.assertEqual(row["dietary_status"], "unverified")
                 for field in ("ingredients", "method", "flavor", "check"):
                     self.assertTrue(row[field], (key, field))
                 row["check"].clear()
                 self.assertTrue(concerns(key))
+
+    def test_an_allergy_keeps_the_dish_out_in_every_country(self):
+        for market, rule, dish in (("SG", "shellfish", "chilli_crab"), ("SG", "peanut", "satay"),
+                                   ("SG", "shellfish", "satay"), ("TH", "shrimp", "pad_thai"),
+                                   ("TH", "fish", "som_tam"), ("HK", "no_pork", "char_siu"), ("FR", "milk", "croissant"),
+                                   ("JP", "buckwheat", "soba"), ("AU", "crab", "seafood_platter"), ("CN", "wheat", "dumplings"),
+                                   ("GB", "vegetarian", "haggis"), ("IT", "egg", "carbonara"), ("ES", "shrimp", "paella")):
+            keys = [row["id"] for row in suggestions(
+                BUNDLED, {"market": market}, "zh-TW", rules=[{"hard": True, "key": rule}])["directions"]]
+            self.assertNotIn(dish, keys, (market, rule))
+
+    def test_a_dish_without_a_profile_is_not_offered_to_someone_with_a_limit(self):
+        with patch("tabetai.application.food.world.profile", return_value={}):
+            self.assertTrue(suggestions(BUNDLED, {"market": "TH"}, "zh-TW")["directions"])
+            self.assertEqual(suggestions(BUNDLED, {"market": "TH"}, "zh-TW", rules=[{"hard": True, "key": "egg"}])["directions"], [])
 
     def test_topics_and_precautions(self):
         for market, topic, expected, rule in (

@@ -23,11 +23,18 @@ def profile(key):
 def concerns(key):
     """Expand possible ingredients for exclusion only, never for positive preference matches."""
     checks = set(_profiles().get(key, {}).get("check", ()))
+    # "Seafood" says nothing about the kind, so every kind is possible.
+    if "seafood" in checks:
+        checks |= {"fish", "shellfish", "crustacean"}
+    if "crustacean" in checks:
+        checks |= {"shrimp", "crab"}
+    if "poultry" in checks:
+        checks.add("chicken")
     if checks & {"shrimp", "crab"}:
         checks.add("crustacean")
     if checks & {"shellfish", "crustacean", "fish"}:
         checks.add("seafood")
-    if checks & {"pork", "beef", "chicken", "poultry"}:
+    if checks & {"pork", "beef", "chicken", "poultry", "lamb"}:
         checks.add("meat")
     if checks & {"wheat", "barley", "rye"}:
         checks.add("gluten")

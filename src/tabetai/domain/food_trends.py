@@ -8,7 +8,8 @@ import re
 from tabetai.domain.cuisines import CUISINES
 
 _PATH = Path(__file__).resolve().parents[1] / "knowledge/food-trends-jp.json"
-_ASKED = {"流行", "話題", "趨勢", "趋势", "最近流行", "最近很紅", "trend", "trending", "トレンド", "유행"}
+_ASKED = {"流行", "話題", "趨勢", "趋势", "最近流行", "最近很紅", "trend", "trending", "トレンド", "유행",
+          "popular", "熱門", "热门", "爆紅", "爆红", "人気", "인기", "요즘 유행"}
 # What a rising dish answers besides the wishes that already name its cuisine.
 _ALSO = {"dessert": ("sweet_break",), "sichuan": ("warming",), "mexican": ("with_drinks",)}
 SEARCHES = 1.5      # restaurant searches against the same month of last year, so a winter dish in winter is no trend

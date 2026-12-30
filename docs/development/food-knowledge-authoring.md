@@ -414,7 +414,7 @@ must never be merged. A shared name or ID is not proof: `dakgalbi` in the older 
 No code reads the map yet. Review a changed entry before you use it.
 
 The bundled `food-situations.json` lists typical dishes for a wish (late at night, with children, a date) in
-Taiwan, Korea and the United States. Best comes first, except that a dish of the user's city leads. Use only
+every country but Japan. A wish that no listed dish suits is left out. Best comes first, except that a dish of the user's city leads. Use only
 that market's `picks`, because each has a checked profile and exclusions depend on it. A list describes dishes,
 never a restaurant. It ships with the program, so the Worker contract stays the same.
 
@@ -425,7 +425,7 @@ Use `food resolve --market KR --term 甜米露` or
 Search the Traditional Chinese field text. The recipe language stays explicit
 when the name or local search term is in another language.
 
-These 109 examples are editorial drafts. A check is a possible concern
+These 193 examples are editorial drafts. A check is a possible concern
 across variants. It only helps exclude suggestions. It cannot establish
 presence, absence, cross-contact, medical suitability or religious certification.
 Check the actual menu and preparation with the venue. Keep the source of a
