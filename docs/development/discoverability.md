@@ -4,9 +4,9 @@ There are three separate paths. None automatically installs the skill.
 
 1. **GitHub search**: use an accurate repository description and topics.
    Repository description (set manually in GitHub settings, the connector
-   cannot change it): “Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends and compares restaurants across local platforms in Japan, Korea, Taiwan, the US, Thailand, Hong Kong, Singapore and most regions worldwide, and books in your language where local platforms allow.”
+   cannot change it): “Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares availability and prices across platforms, and books restaurants in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore, in your language.”
    Homepage: `https://tabetai.wayneclub.com/`
-   Topics (set manually, at most 20): `agent-skills, meta-muse, ai-assistant, restaurant-reservations, restaurant-recommendations, foodie, travel, japan-travel, korea-travel, taiwan-travel, tabelog, opentable, naver, catchtable, google-maps, python`.
+   Topics (set manually, at most 20): `agent-skills, meta-muse, ai-assistant, restaurant-reservations, restaurant-booking, tabelog, opentable, catchtable, japan-travel, korea-travel, taiwan-travel, thailand-travel, hong-kong, singapore, foodie, python`.
    Coverage is tiered and must stay honest: Japan, Korea, Taiwan and the US
    are the most complete; Thailand (Wongnai), Hong Kong (OpenRice) and Singapore use their local
    catalogs; most other regions can still find and compare restaurants, with
