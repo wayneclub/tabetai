@@ -165,7 +165,7 @@ h1{
 h1+p{font-size:16.5px;line-height:1.75;color:var(--sub);max-width:680px}
 h2{
   margin:40px 0 14px;font-size:20px;line-height:1.35;letter-spacing:-.01em;
-  color:var(--ink);display:flex;align-items:center;gap:8px;
+  color:var(--ink);display:flex;align-items:center;gap:8px;scroll-margin-top:72px;
 }
 h2::before{
   content:"";width:4px;height:18px;border-radius:999px;
