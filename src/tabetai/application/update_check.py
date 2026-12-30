@@ -30,11 +30,11 @@ REMIND_COOLDOWN_S = 3 * 24 * 3600
 UNKNOWN_REMIND_COOLDOWN_S = 7 * 24 * 3600
 
 NOTICE = {
-    "zh-TW": "Tabi {version} 發布了，點下面「更新 Tabi」就能更新，收藏和候補都會保留。 更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
-    "zh-CN": "Tabi {version} 发布了，点下面「更新 Tabi」就能更新，收藏和候补都会保留。 更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
-    "en": "Tabi {version} is out. Tap “Update Tabi” below to update — favorites and waitlists are kept. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
-    "ja": "Tabi {version} がリリースされました。下の「Tabi を更新」をタップすると更新でき、お気に入りとキャンセル待ちはそのまま残ります。 更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
-    "ko": "Tabi {version}이(가) 나왔어요. 아래 “Tabi 업데이트”를 누르면 업데이트되고, 즐겨찾기와 대기는 그대로 유지돼요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+    "zh-TW": "Tabi {version} 發布了，點下面「更新 Tabi」就能更新，收藏和候補都會保留，已允許的網站也不用重新同意。 更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
+    "zh-CN": "Tabi {version} 发布了，点下面「更新 Tabi」就能更新，收藏和候补都会保留，已允许的网站也不用重新同意。 更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
+    "en": "Tabi {version} is out. Tap “Update Tabi” below to update — favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
+    "ja": "Tabi {version} がリリースされました。下の「Tabi を更新」をタップすると更新でき、お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。 更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
+    "ko": "Tabi {version}이(가) 나왔어요. 아래 “Tabi 업데이트”를 누르면 업데이트되고, 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
 }
 
 # The option label is the message the tap sends, so it carries the same
