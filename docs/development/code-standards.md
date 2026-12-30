@@ -32,6 +32,7 @@ is that a behavior has one place, and that the next writer can find it.
   uploader in the adapter (OpenTable `source`, Google `bizbuilder:`, the top of a Tabelog page, inline's own files).
   When the address tells, add it to `guest_photos` in `knowledge/platforms.json`: `restaurant_photos` checks every card.
   A cover whose uploader is unknown stays in `photo_url`, and shows only when there is no official photo.
+  Where Google Maps lists places, `site_photos` adds photos from the site named on the restaurant's Google page.
 - **No platform names in shared code.** `application/`, `domain/`, `presentation/` and `commands/`
   ask for a fact or a capability. If the fact is missing, add it to the profile.
 - **An adapter holds only what differs.** Requests and parsing go in its client, the row shape in

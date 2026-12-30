@@ -30,7 +30,7 @@ _ROUTING = {market: aliases(market, keys.split()) for market, keys in _CITY_KEYS
 _CITIES = {
     "US": ("manhattan|brooklyn|san francisco|san diego|san jose|las vegas|chicago|boston|seattle|houston"
            "|dallas|austin|miami|orlando|philadelphia|washington dc|washington d.c.|atlanta|denver"
-           "|honolulu|waikiki|曼哈頓|曼哈顿|布魯克林|布鲁克林|法拉盛|邁阿密|迈阿密|休士頓|休斯顿|達拉斯|达拉斯|丹佛|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山|サンフランシスコ|ラスベガス|シカゴ|ボストン"
+           "|honolulu|waikiki|hawaii|奧蘭多|奥兰多|聖地牙哥|圣地亚哥|華盛頓|华盛顿|曼哈頓|曼哈顿|布魯克林|布鲁克林|法拉盛|邁阿密|迈阿密|休士頓|休斯顿|達拉斯|达拉斯|丹佛|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|芝加哥|波士頓|波士顿|西雅圖|西雅图|夏威夷|檀香山|サンフランシスコ|ラスベガス|シカゴ|ボストン"
            "|シアトル|ホノルル|ワイキキ|ハワイ|샌프란시스코|라스베이거스|시카고|보스턴|시애틀|하와이|호놀룰루"),
     "TW": "西門町|墾丁|九份",
     "KR": "チェジュ",
@@ -41,18 +41,37 @@ _CITIES = {
     "AE": "dubai|abu dhabi|杜拜|迪拜|阿布達比",
     "IE": "dublin|都柏林",
     "NL": "amsterdam|rotterdam|阿姆斯特丹|鹿特丹",
-    "GB": "edinburgh",
+    "FR": "尼斯|ニース",
+    "GB": "edinburgh|愛丁堡|爱丁堡|曼徹斯特|曼彻斯特|エディンバラ",
+    "AT": "vienna|wien|salzburg|維也納|维也纳|薩爾斯堡|萨尔茨堡|ウィーン|빈",
+    "BE": "brussels|bruges|布魯塞爾|布鲁塞尔|ブリュッセル|브뤼셀",
+    "CH": "zurich|zürich|geneva|lucerne|interlaken|蘇黎世|苏黎世|日內瓦|日内瓦|琉森|卢塞恩|チューリッヒ|ジュネーブ|취리히",
+    "CZ": "prague|布拉格|プラハ|프라하", "HU": "budapest|布達佩斯|布达佩斯|ブダペスト|부다페스트",
+    "PL": "warsaw|krakow|kraków|華沙|华沙|克拉科夫|ワルシャワ|바르샤바",
+    "DK": "copenhagen|哥本哈根|コペンハーゲン|코펜하겐", "SE": "stockholm|斯德哥爾摩|斯德哥尔摩|ストックホルム|스톡홀름",
+    "NO": "oslo|奧斯陸|奥斯陆|オスロ|오슬로", "FI": "helsinki|赫爾辛基|赫尔辛基|ヘルシンキ|헬싱키",
+    "IS": "reykjavik|雷克雅維克|雷克雅未克|レイキャビク", "GR": "athens|santorini|雅典|聖托里尼|圣托里尼|アテネ|아테네",
+    "HR": "dubrovnik|zagreb|杜布羅夫尼克|札格瑞布", "TR": "istanbul|伊斯坦堡|伊斯坦布尔|イスタンブール|이스탄불",
+    "QA": "doha|杜哈|多哈", "EG": "cairo|開羅|开罗|カイロ|카이로", "MA": "marrakech|marrakesh|casablanca|馬拉喀什|马拉喀什",
+    "ZA": "cape town|johannesburg|開普敦|开普敦|ケープタウン",
+    "IN": "mumbai|delhi|new delhi|bangalore|bengaluru|孟買|孟买|新德里|德里|班加羅爾|班加罗尔|ムンバイ|デリー|뭄바이",
+    "KH": "siem reap|phnom penh|暹粒|金邊|金边|シェムリアップ|プノンペン|시엠립|프놈펜",
+    "LA": "luang prabang|vientiane|龍坡邦|琅勃拉邦|ルアンパバーン",
+    "NZ": "auckland|queenstown|wellington|奧克蘭|奥克兰|皇后鎮|皇后镇|オークランド|クイーンズタウン|오클랜드",
+    "BR": "rio de janeiro|sao paulo|são paulo|里約熱內盧|里约热内卢|聖保羅|圣保罗|リオデジャネイロ|サンパウロ|상파울루",
+    "AR": "buenos aires|布宜諾斯艾利斯|布宜诺斯艾利斯|ブエノスアイレス", "PE": "lima|cusco|利馬|利马|庫斯科",
+    "GU": "guam|關島|关岛|グアム|괌", "MV": "馬爾地夫|马尔代夫|モルディブ|몰디브",
     "GE": "tbilisi|batumi|第比利斯|巴統|トビリシ|트빌리시",
-    "IT": "rome|milan|venice|florence|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
-    "ES": "madrid|barcelona|巴塞隆納|巴塞罗那|バルセロナ|マドリード|바르셀로나",
+    "IT": "rome|milan|venice|florence|佛羅倫斯|佛罗伦萨|那不勒斯|フィレンツェ|피렌체|羅馬|罗马|米蘭|米兰|威尼斯|ローマ|ミラノ|ベネチア|로마|밀라노",
+    "ES": "madrid|barcelona|seville|馬德里|马德里|塞維亞|塞维利亚|마드리드|巴塞隆納|巴塞罗那|バルセロナ|マドリード|바르셀로나",
     "AU": "melbourne|墨爾本|墨尔本|メルボルン",
     "MO": "macau|macao|taipa|澳門|澳门|氹仔|マカオ|마카오",
-    "VN": "ho chi minh city|saigon|hanoi|da nang|胡志明市|峴港|岘港|ホーチミン|ハノイ|ダナン|호치민|하노이|다낭",
-    "MY": "kuala lumpur|penang|吉隆坡|檳城|槟城|クアラルンプール|ペナン|쿠알라룸푸르",
-    "PH": "manila|cebu|馬尼拉|马尼拉|宿霧|宿务|マニラ|セブ島|마닐라|세부",
+    "VN": "ho chi minh city|saigon|hanoi|da nang|nha trang|phu quoc|芽莊|芽庄|富國島|富国岛|胡志明市|峴港|岘港|ホーチミン|ハノイ|ダナン|호치민|하노이|다낭",
+    "MY": "kuala lumpur|penang|johor bahru|吉隆坡|檳城|槟城|クアラルンプール|ペナン|쿠알라룸푸르",
+    "PH": "manila|cebu|boracay|長灘島|长滩岛|馬尼拉|马尼拉|宿霧|宿务|マニラ|セブ島|마닐라|세부",
     "ID": "jakarta|bali|ubud|雅加達|雅加达|峇里島|巴厘岛|ジャカルタ|バリ島|자카르타|발리",
     "PT": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
-    "CA": "toronto|vancouver|montreal|多倫多|多伦多|溫哥華|温哥华|トロント|バンクーバー|밴쿠버",
+    "CA": "toronto|vancouver|montreal|蒙特婁|蒙特利尔|多倫多|多伦多|溫哥華|温哥华|トロント|バンクーバー|밴쿠버",
 }
 for _market, _aliases in _ROUTING.items():
     _safe = [word for word in _aliases if word not in _SHARED_NAMES and word not in ("大城", "普吉")]
@@ -94,6 +113,20 @@ _COUNTRY = {name: country for country, text in _COUNTRIES.items() for name in _w
 _COUNTRY.update({name.casefold(): code for code, (name, _) in MARKET_DIRECTORY.items() if code != "GE"})
 
 
+_STATES = frozenset("""alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois
+|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada
+|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island
+|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming""".replace("\n", "").split("|"))
+_STATE_CODES = frozenset("""al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok
+or pa ri sc sd tn tx ut vt va wa wv wi wy""".split())
+
+
+def _american(parts, hinted):
+    """Whether a state follows the city, so that Vienna, Virginia is not in Austria. "Berlin, DE" names the country."""
+    return any((part in _STATES and not (part == "georgia" and hinted == "GE"))
+               or (part in _STATE_CODES and part.upper() != hinted) for part in parts[1:])
+
+
 def destination(area):
     """A two-letter country for a name outside Japan, or None."""
     if local := _locality(area):
@@ -102,25 +135,27 @@ def destination(area):
     for part in reversed(re.split(r"\s*[,、/]\s*", text)):
         if part in _COUNTRY:
             return _COUNTRY[part]
-    return next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
+    hinted = next((country for country, pattern in _CITY.items() if pattern.search(text)), None)
+    return "US" if hinted and _american(_parts(area), hinted) else hinted
 
 
 # Countries with several zones are known by city only.
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
     "America/Mexico_City": "mexico city|墨西哥城",
     "America/Cancun": "cancun|坎昆",
-    "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc"
+    "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc|washington d.c.|奧蘭多|奥兰多|華盛頓|华盛顿"
            "|atlanta|曼哈頓|曼哈顿|布魯克林|布鲁克林|法拉盛|邁阿密|迈阿密|紐約|纽约|波士頓|波士顿|ニューヨーク|ボストン|뉴욕|보스턴"),
     "America/Chicago": "chicago|houston|dallas|austin|休士頓|休斯顿|達拉斯|达拉斯|芝加哥|シカゴ|시카고",
     "America/Denver": "denver|丹佛",
     "Asia/Jakarta": "jakarta|雅加達|雅加达|ジャカルタ|자카르타",
     "Asia/Makassar": "bali|ubud|峇里島|巴厘岛|バリ島|발리",
     "Europe/Lisbon": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
-    "America/Los_Angeles": ("los angeles|la|san francisco|sf|san diego|san jose|las vegas|seattle|洛杉磯|洛杉矶"
+    "America/Los_Angeles": ("los angeles|la|san francisco|sf|san diego|聖地牙哥|圣地亚哥|san jose|las vegas|seattle|洛杉磯|洛杉矶"
            "|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀"),
-    "Pacific/Honolulu": "honolulu|waikiki|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",
+    "Pacific/Honolulu": "honolulu|waikiki|hawaii|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",
     "Australia/Sydney": "sydney|melbourne|雪梨|悉尼|墨爾本|墨尔本|シドニー|メルボルン|시드니",
-    "America/Toronto": "toronto|montreal|多倫多|多伦多|トロント",
+    "America/Toronto": "toronto|montreal|蒙特婁|蒙特利尔|多倫多|多伦多|トロント",
+    "America/Sao_Paulo": "rio de janeiro|sao paulo|são paulo|里約熱內盧|里约热内卢|聖保羅|圣保罗|リオデジャネイロ|サンパウロ|상파울루",
     "America/Vancouver": "vancouver|溫哥華|温哥华|バンクーバー|밴쿠버",
 }.items()}
 
@@ -222,6 +257,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     parts = _parts(area)
     local = _locality(area)
     detected = {country for country, pattern in _CITY.items() if pattern.search(", ".join(parts))}
+    detected = {"US" if _american(parts, country) else country for country in detected}
     if len({_LOCALITIES[p][0:3] for p in parts if p in _LOCALITIES}) > 1:
         _clarify("destination_conflict", "More than one city was given")
     if local:

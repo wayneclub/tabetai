@@ -28,6 +28,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- More cards have a photo outside Japan and Korea: from OpenTable, then the restaurant's own site, then a platform's cover.
+- Large photos no longer go missing because their file was too big.
+- Over 50 more big cities are recognised by name, such as Vienna, Prague, Madrid, Istanbul, Mumbai and Queenstown.
+- A US state after a city now decides the country: "Vienna, Virginia" is in the United States.
 - Searches in Hong Kong and Thailand work again: they stopped before the first card.
 - A search for a date, or for now, works in 132 more countries and regions, such as Macau, Malaysia, Vietnam and Austria.
 - Macau, Kuala Lumpur, Ho Chi Minh City, Bali, Lisbon and Manhattan are recognised by their Chinese names.

@@ -8,6 +8,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
+from tabetai.providers.markets import market_of, resolve_destination
 from tabetai.application.search import regional
 from tabetai.domain.destination import resolve
 from tabetai.domain.market_directory import MARKET_DIRECTORY, TIME_ZONES
@@ -100,3 +101,26 @@ class EveryCountryTest(TestCase):
                     self.assertEqual(refused.exception.code, 429)
             self.assertEqual(sent.call_count, 1)
             self.assertGreater(Cooldown("openrice").remaining(), 0)
+
+
+class BigCitiesTest(TestCase):
+    def test_big_cities_are_known_by_name(self):
+        for market, names in {"AT": "Vienna|維也納|维也纳", "CZ": "Prague|布拉格", "ES": "馬德里|Seville", "CH": "Zurich|蘇黎世",
+                              "TR": "Istanbul|伊斯坦堡", "IN": "Mumbai|孟買|Mumbai, IN", "NZ": "Queenstown|皇后鎮",
+                              "BR": "Rio de Janeiro|聖保羅", "US": "Hawaii|奧蘭多|聖地牙哥|華盛頓", "GU": "關島",
+                              "DE": "Berlin, DE", "GE": "Tbilisi, Georgia"}.items():
+            for name in names.split("|"):
+                found = resolve_destination(name)
+                self.assertEqual(found["market"], market, name)
+                self.assertTrue(found["timezone"], name)
+
+    def test_a_state_after_the_city_means_the_united_states(self):
+        for name in ("Vienna, Virginia", "Vienna, VA", "Athens, Georgia", "Athens, GA", "Lima, Ohio", "Geneva, NY",
+                     "Rome, New York", "Vancouver, Washington"):
+            self.assertEqual(resolve_destination(name)["market"], "US", name)
+            self.assertEqual(market_of(name), "US", name)
+
+    def test_a_name_that_two_places_share_is_still_asked_about(self):
+        for name in ("Portland", "Springfield", "河內", "普吉", "Naples", "漢堡"):
+            with self.assertRaises(ValueError, msg=name):
+                resolve_destination(name)

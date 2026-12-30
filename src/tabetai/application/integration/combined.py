@@ -468,7 +468,7 @@ class OtherSources:
             if name == row.get("provider"):
                 continue
             if quick and not (row.get(name + "_url") or
-                              (facts(name).official_lookup and (row.get("official_url") or info.get("official_url")))):
+                              ((facts(name).official_lookup or getattr(self.partners[name], "official_lookup", False)) and (row.get("official_url") or info.get("official_url")))):
                 self.operation(name, "counterpart", "deferred")
                 continue
             partners.append(name)
@@ -516,6 +516,7 @@ class OtherSources:
     def _partner_pages(self, row, info, place, locale, partners):
         """The page of this place on each partner, looked up once for a search."""
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
+                 "own_photos": bool(info.get("map_photo_urls") or restaurant_photos(info)),
                  **{key: row[key] for key in LISTING_LINKS if row.get(key)},
                  **({"google_place_id": row["id"]} if row.get("provider") == MAP_SOURCE and row.get("id") else {})}
 
@@ -602,6 +603,8 @@ def completed(info, pages):
                 info[key] = page[key]
         if page.get("photo_urls") and len(restaurant_photos(info)) < 5:
             info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
+        if page.get("photo_url") and not info.get("photo_url"):
+            info["photo_url"] = page["photo_url"]  # a cover, used only when no page has photos of the restaurant itself
         platform = facts(page.get("provider"))
         if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]

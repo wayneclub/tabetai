@@ -236,7 +236,7 @@ class GuestFactsTest(TestCase):
         venue = {"name": "Sample", "id": "ChIJx", "url": "u"}
         page = {"price_range": "$50–60", "photos": ["https://lh3.googleusercontent.com/a=w1200"]}
         info = google_maps.GoogleMapsCatalog(read=lambda *a, **k: page, reviews=lambda *a, **k: {}).enrich_shortlist(venue)
-        self.assertEqual((info["guest_price_text"], info["map_photo_urls"]), ("$50–60", ["https://lh3.googleusercontent.com/a=w640"]))
+        self.assertEqual((info["guest_price_text"], info["map_photo_urls"]), ("$50–60", ["https://lh3.googleusercontent.com/a=w640-rj"]))
         def broken(*_, **__):
             raise ValueError("changed answer")
         info = google_maps.GoogleMapsCatalog(read=broken, reviews=broken).enrich_shortlist(venue)

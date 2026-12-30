@@ -57,6 +57,9 @@ def route(market, task):
     # Seoul returned a distant namesake only. Keep explicit lookup there.
     if task == "discover" and market in MARKET_DIRECTORY and market != "KR" and "opentable" not in selection.direct:
         return Route(selection.direct + ("opentable",), selection.host)
+    # Where it takes bookings, it also has the photos that a restaurant chose itself.
+    if task == "partners" and market in MARKET_DIRECTORY and market not in (HOME, "KR") and "opentable" not in selection.direct:
+        return Route(selection.direct + ("opentable",), selection.host)
     return selection
 
 
