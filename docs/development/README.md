@@ -56,6 +56,11 @@ python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
 not on the working folder, and stops the push when they fail. Link it into the
 folder that `git rev-parse --git-path hooks` names.
 
+`python3 tools/check_platform_apis.py [platform ...]` asks each platform for one live search and
+one restaurant and fails when a reply changed. `.github/workflows/platform-apis.yml` runs it every
+day. `blocked` means the platform refused that machine, so check it from your own. A new platform
+needs a line in `PROBES`.
+
 The bundle command refuses existing paths; use a fresh directory. Regression
 tests use fixtures and temporary folders. Host UI and live providers require
 separate, explicit verification. Use `git diff --check` before committing.
@@ -85,7 +90,7 @@ and city-to-region defaults live in `knowledge/calendar-policy.json` under
 `src/tabetai`. Neither the user's language nor the booking provider selects a
 calendar.
 
-The monthly read-only calendar workflow checks for changed dates and rollover.
+Regenerate the calendar at least once a year; no workflow does it.
 In a build environment install `holidays>=0.111,<1` and run
 `python3 tools/build_holiday_calendar.py`. Review changed dates before committing
 the bundle. It contains the previous two years, the current year and seven

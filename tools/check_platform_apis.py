@@ -24,15 +24,15 @@ sys.path.insert(0, str(ROOT / "src"))
 # Where to search, and the fields that at least one row must still have. `name` and `url` are always needed.
 PROBES = {
     "tabelog": ("JP", "銀座", ("rating", "reviews")),
-    "tablecheck": ("JP", "銀座", ()),
-    "ikyu": ("JP", "銀座", ("rating",)),
-    "hotpepper": ("JP", "銀座", ()),
-    "omakase": ("JP", "東京", ()),
+    "tablecheck": ("JP", "銀座", ("address", "geo", "budget_dinner")),
+    "ikyu": ("JP", "銀座", ("rating", "reviews")),
+    "hotpepper": ("JP", "銀座", ("geo", "budget_dinner")),
+    "omakase": ("JP", "東京", ("genre",)),
     "opentable": ("US", "New York", ("rating", "reviews")),
     "yelp": ("US", "New York", ("rating", "reviews")),
     "google_maps": ("JP", "銀座", ("rating",)),
     "resy": ("US", "New York", ("rating",)),
-    "inline": ("TW", "台北", ()),
+    "inline": ("TW", "台北", ("rating", "reviews", "address")),
     "tripadvisor": ("US", "New York", ("rating", "reviews")),
     "ifoodie": ("TW", "台北", ("rating",)),
     "naver": ("KR", "강남", ("reviews",)),
@@ -40,11 +40,13 @@ PROBES = {
     "catchtable": ("KR", "강남", ("rating",)),
     "wongnai": ("TH", "Bangkok", ("rating",)),
     "openrice": ("HK", "Central", ("rating",)),
-    "eatigo": ("SG", "Singapore", ()),
-    "hungry_hub": ("TH", "Bangkok", ()),
-    "chope": ("SG", "Singapore", ()),
-    "grab_dineout": ("SG", "Singapore", ()),
+    "eatigo": ("SG", "Singapore", ("rating", "geo")),
+    "hungry_hub": ("TH", "Bangkok", ("rating", "reviews", "address")),
+    "chope": ("SG", "Singapore", ("rating", "reviews", "address")),
+    "grab_dineout": ("SG", "Singapore", ("rating", "reviews")),
 }
+# An unsorted Ikyu search reads only suggested names. A sorted one uses its restaurant API.
+SORT = {"ikyu": "rating"}
 RETRY_AFTER = 20
 
 
@@ -57,7 +59,7 @@ def probe(provider, market: str, area: str, fields: tuple[str, ...]) -> str:
     from tabetai.ports.catalog import SearchQuery
 
     catalog = provider.catalog()
-    rows = catalog.search(SearchQuery(area=area, market=market, limit=10))
+    rows = catalog.search(SearchQuery(area=area, market=market, limit=10, sort=SORT.get(provider.name)))
     if not rows:
         return "search found nothing"
     if lost := missing(rows, fields):
