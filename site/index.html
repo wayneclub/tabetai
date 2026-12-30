@@ -2315,20 +2315,23 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   /* Move reset demo button back into the chat header */
   #resetBtn{position:static!important;top:auto!important;right:auto!important;width:36px;height:36px;min-height:36px}
   #resetBtn svg{width:18px;height:18px}
-  /* Show full tabetai wordmark SVG logo on mobile; hide text wordmark & slogan */
+  /* Show full tabetai wordmark SVG logo + Tabi x Muse inline on top nav row */
   .m-wordmark,.intro h1{display:none!important}
-  .intro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
-    grid-template-areas:"logo" "badge" "meta";
+  .intro{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:34px auto;
+    grid-template-areas:"logo badge ." "meta meta meta";
+    column-gap:8px;row-gap:10px;align-items:center;
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;
-    row-gap:12px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+    border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
   .intro img.wordmark-logo{display:none!important;grid-area:logo;justify-self:start;align-self:center;
-    width:auto;height:36px;max-width:none;margin:0}
+    width:auto;height:30px;max-width:none;margin:0}
   html[data-theme="light"] .intro img.wordmark-logo.logo-light{display:block!important}
   html[data-theme="dark"] .intro img.wordmark-logo.logo-dark{display:block!important}
-  .muse-mark{gap:10px;padding-top:2px}
-  .muse-mark .mm-tabi{height:28px;width:28px}
-  .muse-mark .mm-name{font-size:16px}
-  .muse-mark .mm-logo{height:24px}
+  .muse-mark{grid-area:badge;justify-self:start;align-self:center;margin:0;gap:5px;
+    padding-left:8px;border-left:1px solid color-mix(in srgb,var(--sub) 36%,transparent)}
+  .muse-mark .mm-tabi{height:21px;width:21px}
+  .muse-mark .mm-name{font-size:13px;margin-left:-2px}
+  .muse-mark .mm-x{font-size:11px}
+  .muse-mark .mm-logo{height:17px}
   .herometa{margin-top:0;padding-bottom:2px}
   .herocities{gap:7px;padding-bottom:2px}
   .herocities span,.herocities a{padding:4px 12px;font-size:12.5px}
@@ -2346,8 +2349,13 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .intro .nav-about:hover{color:var(--accent);border-color:var(--accent-bd)}
 }
 @media (max-width:430px){
-  .intro{padding-left:12px;padding-right:12px;row-gap:10px}
-  .intro img.wordmark-logo{height:34px}
+  .intro{padding-left:12px;padding-right:12px;column-gap:7px;row-gap:9px;grid-template-rows:32px auto}
+  .intro img.wordmark-logo{height:28px}
+  .muse-mark{padding-left:7px;gap:4px}
+  .muse-mark .mm-tabi{height:19px;width:19px}
+  .muse-mark .mm-name{display:none}
+  .muse-mark .mm-x{font-size:11px}
+  .muse-mark .mm-logo{height:16px}
   .intro .ghicon,#langBtn,#themeBtn{width:32px;height:32px;min-height:32px}
   .intro .ghicon svg,#langBtn svg,#themeBtn svg{width:16px;height:16px}
   #themeBtn{right:12px!important}
@@ -2356,8 +2364,11 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .intro .nav-about{height:32px;padding:0 10px;font-size:12px;right:132px!important}
 }
 @media (max-width:380px){
-  .intro{padding-left:10px;padding-right:10px}
-  .intro img.wordmark-logo{height:32px}
+  .intro{padding-left:10px;padding-right:10px;column-gap:6px;grid-template-rows:30px auto}
+  .intro img.wordmark-logo{height:26px}
+  .muse-mark{padding-left:6px;gap:3px}
+  .muse-mark .mm-tabi{height:18px;width:18px}
+  .muse-mark .mm-logo{height:15px}
   .intro .ghicon,#langBtn,#themeBtn{width:30px;height:30px;min-height:30px}
   .intro .ghicon svg,#langBtn svg,#themeBtn svg{width:15px;height:15px}
   #themeBtn{right:10px!important}
