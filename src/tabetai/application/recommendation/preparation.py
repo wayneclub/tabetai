@@ -6,6 +6,8 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 
+from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import (
@@ -271,6 +273,11 @@ def _with_google(google, emitted):
     ]
 
 
+def _closed_then(args, row, info):
+    visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
+    return bool(visit) and visit["status"] == "closed"
+
+
 class _HostText:
     """Labels and reviews that the host writes in the guest's language."""
 
@@ -356,6 +363,8 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     lint = _lint_labels(args, emitted)
     if google:
         emitted = _with_google(google, emitted)
+        if args.date and not run.chosen and not run.selector:  # only the map knew that some are closed then
+            emitted.sort(key=lambda item: _closed_then(args, *item[:2]))
     text = _HostText(run, candidates, selection, emitted, pending) if assist else None
     if text:
         text.ask()

@@ -9,9 +9,9 @@ from tabetai.domain.discovery_rank import diversify, reputation
 from tabetai.application import recommendation
 from tabetai.application.recommendation import candidates, enrichment
 if __package__:
-    from .ranking_trials import count, source, expand, adjusted_points
+    from .ranking_trials import count, source, expand, adjusted_points, listing_food_tier
 else:
-    from ranking_trials import count, source, expand, adjusted_points
+    from ranking_trials import count, source, expand, adjusted_points, listing_food_tier
 
 
 def raw_count(r):
@@ -63,7 +63,7 @@ def trials(run, slate, references=None):
     prices = slate.ctx.get("prices") or []
     floor = slate.summary["reviews_threshold_used"]
     multi = any(source(r) != primary for r in rows)
-    direct = candidates.listing_matcher(args.genre, args.market)
+    food_tier = listing_food_tier(args)
     out = dict(primary=primary, floor=floor, inventory=audit_pool(rows, args),
                prices=len(prices), distinct_prices=len(set(prices)), multi=multi, arms={})
 
@@ -94,7 +94,7 @@ def trials(run, slate, references=None):
             return diversify(pool, lambda r: r, score, slate.tier, 5)[:5]
         return sorted(pool, key=lambda r: (
             slate.summary["threshold_relaxed"] and slate.quality_band(r) == "local_alternative",
-            bool(direct and not direct(r)), -score(r)))[:5]
+            food_tier(r), -score(r)))[:5]
 
     def ids(group):
         return [r["url"] for r in group]

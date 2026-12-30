@@ -9,7 +9,7 @@ from tabetai.localization.i18n import _food_label, _lang, _t, _translate_text, _
 from tabetai.localization.kinds import kinds_text
 from tabetai.localization.translate import place_label
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc
+from tabetai.presentation.muse.common import _esc, price_label
 
 _SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
 _SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking",
@@ -47,7 +47,7 @@ def _link(shop):
 
 def _meta(args, shop):
     parts = [f"★ {shop['rating']}" if shop.get("rating") else "", place_label(shop, args.lang) if shop.get("area_genre") else "",
-             f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else ""]
+             price_label(shop.get("budget_range")) or (f"¥{shop['price_jpy']:,}" if shop.get("price_jpy") else "")]
     return _esc(" · ".join(part for part in parts if part))
 
 

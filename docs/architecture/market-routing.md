@@ -65,7 +65,7 @@ Kakao Map and Catchtable ratings are judged the same way, each on its own scale.
 Wongnai is the default in Thailand. OpenRice is the default in Hong Kong. Tripadvisor joins discovery in both.
 `Sukhumvit` and `Pattaya` count as Thailand. `Causeway Bay`, `中環` and `銅鑼灣` count as Hong Kong.
 Google Maps can still be named there with `--provider google_maps`. Wongnai and OpenRice ratings are judged on their own scales.
-`西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
+`西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW` or a Chinese `--lang`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an

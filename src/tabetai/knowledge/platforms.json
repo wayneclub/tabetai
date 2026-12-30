@@ -28,6 +28,7 @@
     "partner_menu": true, "partner_waitlist": true
   },
   "yelp": {"rating": "Yelp", "mine_reviews": false},
+  "tripadvisor": {"rating": "Tripadvisor"},
   "wongnai": {"rating": "Wongnai", "mine_reviews": false},
   "openrice": {"rating": "OpenRice", "mine_reviews": false}
 }

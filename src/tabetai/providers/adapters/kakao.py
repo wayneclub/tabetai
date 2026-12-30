@@ -97,8 +97,8 @@ def _price_label(value: Any) -> str | None:
         text = value.strip().replace(",", "")
         if text.isdigit():
             return f"{int(text):,} KRW"
-        return value.strip()
-    if isinstance(value, (int, float)):
+        return None if text.startswith("-") and text[1:].isdigit() else value.strip()
+    if isinstance(value, (int, float)) and value >= 0:  # -1 stands for a price that is not given
         return f"{int(value):,} KRW"
     return None
 

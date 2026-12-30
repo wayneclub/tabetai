@@ -74,7 +74,8 @@ def place_country(text):
     return HOME if area_path(text) else destination(text)
 
 
-def resolve_destination(area, given=None):
+def resolve_destination(area, given=None, lang=None):
+    """`lang` is the reader's language. In Chinese a bare 高雄 is the city in Taiwan, not the Japanese place of that name."""
     from tabetai.domain.destination import resolve
     from tabetai.providers.geography.tabelog_areas import area_path, require_one_place
     require_one_place(area)
@@ -87,6 +88,8 @@ def resolve_destination(area, given=None):
     if area and not path and not japanese:
         from tabetai.providers.geography.places import PLACES, exact_point
         japanese = area in PLACES or bool(exact_point(area))
+    if not given and not path and not japanese and (area or "").strip() == "高雄" and lang in ("zh-TW", "zh-CN"):
+        given = "TW"
     return resolve(area, given, japan_path=path, japanese=japanese)
 
 

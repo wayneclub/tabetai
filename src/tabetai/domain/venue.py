@@ -127,12 +127,13 @@ def _own_names(row):
 
 @lru_cache(maxsize=2048)
 def _own_labels(names):
-    """Labels without the hotel or kind some listings add: 花暦／ホテル, 和食「花暦」."""
+    """Labels without the hotel, area or kind some listings add: 花暦／ホテル, 和食「花暦」, Edge @ Pan Pacific."""
     found = list(names)
     for label in names:
         head = re.split(r"\s*／\s*|\s+/\s+", label)[0]
         quoted = re.findall(r"「([^」]+)」", head)
         found += [head, *quoted] if len(quoted) == 1 else [head]
+        found.append(re.split(r"\s+@|@\s+", label.strip())[0])  # "Eat@ease" is one name
     return tuple(dict.fromkeys(name for name in found if len(_label(name)) >= 2))
 
 

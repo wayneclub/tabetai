@@ -6,6 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from tabetai.ports.catalog import SearchQuery
@@ -79,6 +80,11 @@ class OpenRiceCatalogTest(unittest.TestCase):
         query = parse_qs(urlsplit(request.full_url).query)
         self.assertEqual(query["uiCity"], ["hongkong"])
         self.assertEqual(query["what"], ["sushi"])
+
+    def test_a_verification_page_is_a_refusal(self):
+        with self.assertRaises(HTTPError) as refused:
+            openrice.search(what="sushi", opener=lambda request, timeout: b"\n<html>checking</html>")
+        self.assertEqual(refused.exception.code, 429)
 
     def test_search_uses_openrice_rating_and_review_count(self):
         rows = adapter.OpenRiceCatalog(opener=_fake_opener()).search(

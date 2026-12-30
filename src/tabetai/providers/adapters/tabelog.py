@@ -65,6 +65,11 @@ def page_honours(page):
     return _honours(page, "rdheader-badge-(?:award|hyakumeiten)__target")
 
 
+def _area_genre(text):
+    """"station / genres". A place far from any station lists its genres alone, which must not read as a station."""
+    return f" / {text}" if text and "/" not in text and not re.search(r"(?:站|駅|역|Station)(?:\s|$)|\d\s*m\b", text) else text
+
+
 def parse_list(page):
     """Parse an rstLst list page into a list of restaurant dicts."""
     out = []
@@ -88,7 +93,7 @@ def parse_list(page):
             "url": m.group(1),
             "rating": float(rating.group(1)) if rating else None,
             "reviews": int(reviews.group(1).replace(",", "")) if reviews else None,
-            "area_genre": clean(area_genre.group(1)) if area_genre else None,
+            "area_genre": _area_genre(clean(area_genre.group(1))) if area_genre else None,
             "budget_dinner": budgets[0].strip() if len(budgets) > 0 else None,
             "budget_lunch": budgets[1].strip() if len(budgets) > 1 else None,
             "online_booking": "list-rst__calendar-title" in b,

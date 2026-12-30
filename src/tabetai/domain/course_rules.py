@@ -46,6 +46,42 @@ def _usual_months(name):
     return {month for months in found for month in months} or None
 
 
+# "僅限12/28～1/3" or "12月28日〜1月3日限定". Without a word such as 限 the dates can be a notice about something else.
+_DAY = r"(\d{1,2})(?:/|月)(\d{1,2})日?/?"
+_SPAN = re.compile(rf"(?:僅限|仅限|限定|only)\s*[:：]?\s*{_DAY}\s*[~〜\-–]\s*{_DAY}|{_DAY}\s*[~〜\-–]\s*{_DAY}\s*(?:の|期間)?(?:限定|限り|のみ|only)", re.I)
+
+
+_LAST_DAY = re.compile(r"(?:(20\d\d)[/年])?(?<!\d)(\d{1,2})(?:/|月)(\d{1,2})日?(?:\s*[(][^)]{1,3}[)])?\s*(?:まで(?!の?ご?予約|に)|為止|为止|截止|止)")
+
+
+def _after_last_day(text, day):
+    """Whether "～12/31止" is over. Without a year the end is the one within half a year before or after the visit."""
+    found = _LAST_DAY.search(text)
+    if not found:
+        return False
+    year, month, last = (int(x) if x else None for x in found.groups())
+    try:
+        if year:
+            return day > date(year, month, last)
+        ends = [date(y, month, last) for y in (day.year - 1, day.year)]
+    except ValueError:
+        return False
+    return any(0 < (day - end).days <= 183 for end in ends)
+
+
+def _outside_stated_dates(name, day):
+    """Whether the name sells the course on other dates only. The span can run over the new year."""
+    name = normalize("NFKC", name or "")
+    found = _SPAN.search(name)
+    if not found:
+        return _after_last_day(name, day)
+    first, start, last, end = (int(x) for x in found.groups() if x)
+    if not (1 <= first <= 12 and 1 <= last <= 12 and 1 <= start <= 31 and 1 <= end <= 31):
+        return False
+    now, start, end = (day.month, day.day), (first, start), (last, end)
+    return not (start <= now <= end if start <= end else now >= start or now <= end)
+
+
 def exclusion(plan, day, clock, people, market=None):
     if plan.get("non_meal") or is_notice(plan):
         return "non_meal"
@@ -61,6 +97,8 @@ def exclusion(plan, day, clock, people, market=None):
         if ranges and not any(
             (not start or start <= day) and (not end or day <= end) for start, end in ranges
         ):
+            return "date"
+        if not ranges and _outside_stated_dates(plan.get("name"), when):
             return "date"
         months = plan.get("months") or (None if ranges else _usual_months(plan.get("name")))
         if months and when.month not in months:

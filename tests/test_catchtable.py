@@ -61,6 +61,11 @@ class CatchtableHelpersTest(unittest.TestCase):
         self.assertEqual(catchtable.search_queries("Seongsu", "ramen"), ["성수동 라멘", "라멘", "ramen"])
         self.assertEqual(catchtable.search_queries("Seongsu"), ["성수동 맛집", "성수동", "Seongsu"])
 
+    def test_a_price_that_is_not_given_is_left_out(self):
+        for item in ({"price": -1}, {"price": "-1"}, {"minPrice": -1, "maxPrice": -1}):
+            self.assertIsNone(adapter._price_label(item), item)
+        self.assertEqual(adapter._price_label({"price": 15000}), "15,000 KRW")
+
     def test_photos_and_payload_encoding(self):
         self.assertIsNone(catchtable.photo_url("https://evil.example/x.jpg"))
         self.assertEqual(

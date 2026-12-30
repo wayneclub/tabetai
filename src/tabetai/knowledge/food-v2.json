@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "revision": 5,
+  "revision": 6,
   "status": "search_only",
   "entities": {
     "hot_pot": {
@@ -1039,7 +1039,10 @@
         "seafood",
         "spicy"
       ],
-      "aliases": []
+      "aliases": [
+        "chili crab",
+        "辣椒蟹"
+      ]
     },
     "kaya_toast": {
       "labels": {

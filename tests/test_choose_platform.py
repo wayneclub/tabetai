@@ -75,6 +75,17 @@ class ChoicesTest(TestCase):
         found = compare({"tabelog": check("request_only", to_confirm=["send_request", "phone"]), "ikyu": seat()})["choices"]
         self.assertEqual([(c["provider"], c["request"]) for c in found], [("ikyu", False), ("tabelog", True)])
 
+    def test_a_day_with_seats_and_no_answer_for_the_time_comes_last(self):
+        found = compare({"tabelog": check("date_only", date_available=True), "tablecheck": check("request_only", to_confirm=["send_request"]),
+                         "ikyu": seat()})
+        self.assertEqual([(c["provider"], c.get("day_only")) for c in found["choices"]], [("ikyu", None), ("tablecheck", None), ("tabelog", True)])
+        self.assertEqual(found["available_providers"], ["ikyu"])
+
+    def test_a_full_time_or_a_phone_only_day_is_no_choice(self):
+        found = compare({"tabelog": check("unavailable", date_available=True, slot_available=False),
+                         "hotpepper": check("phone_only", to_confirm=["phone"]), "ikyu": seat()})["choices"]
+        self.assertEqual([c["provider"] for c in found], ["ikyu"])
+
     def test_a_day_that_is_not_open_yet_is_reported_apart(self):
         found = compare({"tabelog": check("not_open_yet", open_until="2027-01-10"), "ikyu": seat()})
         self.assertEqual([c["provider"] for c in found["choices"]], ["ikyu"])
@@ -178,6 +189,15 @@ class CardTest(TestCase):
             page = render_sellers(Namespace(lang=lang), {**self.FOUND, "not_open_yet": {"ikyu": None}}, {"ikyu": "一休.com"})
             self.assertIn("一休.com", page)
             self.assertNotIn("None", page)
+
+    def test_an_unconfirmed_time_is_not_called_bookable(self):
+        choice = {"provider": "hotpepper", "request": False, "day_only": True}
+        for lang, bookable in (("zh-TW", "19:00可訂"), ("en", "19:00 bookable"), ("ja", "19:00予約可"), ("ko", "19:00 예약 가능"), ("zh-CN", "19:00可订")):
+            page = render_sellers(Namespace(lang=lang), {**self.FOUND, "choices": [choice]}, {"hotpepper": "Hot Pepper"})
+            facts = page.split('class="sell-facts"')[1].split("</div>")[0]
+            self.assertIn("19:00", facts)
+            self.assertIn("Hot Pepper", facts)
+            self.assertNotIn(bookable, facts)
 
     def run_main(self, checks):
         with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:

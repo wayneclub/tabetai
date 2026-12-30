@@ -9,7 +9,7 @@ import test_host_latency as base
 from tests.test_next_five import Host, PassCase
 from tabetai.application.integration.google_facts import GoogleFacts
 from tabetai.commands.arguments import parse_args
-from tabetai.domain.food_hours import at_visit, next_visit
+from tabetai.domain.food_hours import at_visit, next_visit, restaurant_visit
 from tabetai.providers.adapters import tabelog
 
 FRIDAY = "2027-01-15"
@@ -55,6 +55,31 @@ class HoursTest(TestCase):
         self.assertEqual(at_visit(text, "2026-12-29", "20:00", "US")["status"], "open")
         self.assertEqual(at_visit(text, "2026-12-29", "20:00")["reason"],
                          "year_end_hours_unconfirmed")
+
+    def test_a_day_off_stays_one_in_the_first_days_of_january(self):
+        text = "星期一，星期二，星期三，星期四，星期五，星期六 17:00 - 23:00 節假日 17:00 - 22:00 星期日 公休日"
+        self.assertEqual(at_visit(text, "2027-01-03", "18:00")["reason"], "listed_closing_day")
+        self.assertEqual(at_visit(text, "2027-01-02", "18:00")["reason"], "year_end_hours_unconfirmed")
+        december = text.replace("星期日 公休日", "星期日 17:00 - 23:00").replace("星期三，", "") + " 星期三 公休日"
+        self.assertEqual(at_visit(december, "2026-12-30", "18:00")["reason"], "year_end_hours_unconfirmed")
+
+    def test_a_place_open_all_day_is_open_at_any_hour(self):
+        for text in ("星期一，星期五，節假日 24小時營業 【營業時間變更通知】 12月24日 0:00～10:45", "月・金 24時間営業", "Mon Open 24 hours; Fri Open 24 hours"):
+            for clock in ("03:00", "23:30"):
+                self.assertEqual(self.status(text, clock), "open", (text, clock))
+        self.assertEqual(self.status("月 24時間営業 金 11:00 - 20:00", "23:30"), "closed")
+
+    def test_a_lunch_counter_is_closed_on_any_evening(self):
+        lunch = "星期一，星期二，星期三，星期四，星期五 08:15 - 14:30 星期六，星期日，節假日 公休日"
+        self.assertEqual(at_visit(lunch, "2026-12-30", "18:00")["status"], "closed")
+        self.assertEqual(at_visit(lunch, "2026-12-30", "12:00")["reason"], "year_end_hours_unconfirmed")
+
+    def test_part_of_a_week_can_only_say_open(self):
+        def status(day, clock):
+            return restaurant_visit({}, {"google": {"some_hours": "Sun 12:00-23:30"}}, day, clock, "GB")["status"]
+        self.assertEqual(status("2027-01-10", "13:00"), "open")
+        self.assertEqual(status("2027-01-10", "09:00"), "unknown")
+        self.assertEqual(status("2027-01-11", "13:00"), "unknown")
 
     def test_missing_hours_or_time_say_nothing(self):
         self.assertEqual(self.status(None, "20:00"), "unknown")

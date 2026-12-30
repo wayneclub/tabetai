@@ -172,12 +172,15 @@ def _choice(name, result, checked, args):
     request = "send_request" in (result.get("to_confirm") or ())
     if not result["seats"].get("checked_at"):
         return None
-    if not request and state not in (("exact_available",) if time else ("day_available", "exact_available")):
+    # Free that day while nobody could say whether the asked time is. A time known to be full is no choice.
+    day_only = bool(time) and not request and state == "day_available" and result.get("slot_available") is not False
+    if not (request or day_only) and state not in (("exact_available",) if time else ("day_available", "exact_available")):
         return None
     form = checked.get("form") or {}
     return {
         "provider": name,
         "request": request,
+        **({"day_only": True} if day_only else {}),
         "form_url": result["form_url"],
         "login_required": False if form.get("guest_booking_supported") else form.get("login_required"),
         "points": points(name, args.people, time),
@@ -384,9 +387,9 @@ class _BookingComparison:
         self.data = combine(main, self.records.values())
         for name in self.records.keys() - self.data["sources"].keys():
             self.results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
-        # A seat for sure comes before a request, and one without a course before one that needs it.
+        # A seat for sure comes before a request, one without a course before one that needs it, an unconfirmed time last.
         self.choices = sorted((c for c in self.choices if c and self.results[c["provider"]]["status"] == "ok"),
-                         key=lambda c: (c["request"], c.get("course_required", False)))
+                         key=lambda c: (c.get("day_only", False), c["request"], c.get("course_required", False)))
         eligible = {"exact_available"} if getattr(self.args, "time", None) else {"day_available", "exact_available"}
         self.available = {offer["provider"] for offer in self.data["offers"] if offer["seats"]["state"] in eligible}
 

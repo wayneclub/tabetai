@@ -37,7 +37,8 @@ def _cmp_reason(args, r):
                 first = first.replace(phrase, "")
             first = re.sub(r"[，、,・]\s*$", "", re.sub(r"\s*[，、,・]\s*(?=[，、,・]|$)", "", first)).strip(" ，、,・")
         return first
-    bits = list(r.get("awards") or [])
+    bits = [_honour_pill(args, h, lambda text, *_: text) for h in sorted(r.get("honours") or [], key=_honour_rank)]
+    bits = bits or list(r.get("awards") or [])
     if "excellent" in (r.get("quality_tags") or []): bits.append(_t(args, "excellent"))
     if "strong" in (r.get("quality_tags") or []): bits.append(_t(args, "strong"))
     bits += [_pill_text(args, m.get("pill") or m.get("label") or m.get("key"))
@@ -208,9 +209,13 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
                   f"가면 {try_item}부터 드셔보세요.") if try_item else "")
     why = L(f"{s}。", f"{s}。", f"Why: {s}.", f"理由：{s}。", f"이유: {s}.") if s else ""
     first = rests[0]
-    passed = ""
-    if first["rank"] != pick["rank"] and first.get("online_booking") is False:
-        name = first.get("name")
+    passed, name = "", first.get("name")
+    if first["rank"] != pick["rank"] and _shut_then(first):
+        passed = L(f"{name}排名更前面，但這個時間沒有營業。", f"{name}排名更靠前，但这个时间没有营业。",
+                   f"{name} ranks higher but is not open at this time.",
+                   f"{name}のほうが上位ですが、この時間は営業時間外です。",
+                   f"{name} 순위가 더 높지만 이 시간에는 영업하지 않아요.")
+    elif first["rank"] != pick["rank"] and first.get("online_booking") is False:
         passed = L(f"{name}排名更前面，但不能網路訂位。", f"{name}排名更靠前，但不能网上订位。",
                    f"{name} ranks higher but takes no online booking.",
                    f"{name}のほうが上位ですが、ネット予約ができません。",
@@ -230,9 +235,13 @@ def _tag_icon(pill):
             else "clock" if "限時" in pill or "時間" in pill else None)
 
 
+def _shut_then(r):
+    return (r.get("open_then") or {}).get("status") == "closed"
+
+
 def _cmp_tags(args, r):
     """(localized text, is_caution, variant, icon) pairs."""
-    tags = []
+    tags = [(_t(args, "closed_at_time"), True, "caution", "moon")] if _shut_then(r) else []
     if (r.get("view") or {}).get("has_view"): tags.append((_t(args, "view"), False, "view", "view"))
     if (r.get("vegetarian") or {}).get("has_vegetarian"): tags.append((_t(args, "vegetarian"), False, "veg", "leaf"))
     _ay = r.get("ayce") or {}
@@ -352,6 +361,8 @@ def _comparison_tags(r, args, best, cp, pill):
 def _over_budget(args, r):
     """By how much the usual spend passes the guest's budget, or 0."""
     budget, usual = getattr(args, "budget", None), r.get("avg_price_jpy") or r.get("price_jpy")
+    if budget and r.get("plan") and r.get("plan_source") == "online_course" and 0 < (r.get("price_jpy") or 0) <= budget:
+        return 0  # the course on its card fits, and the card says so
     return max(0, usual - budget) if budget and usual else 0
 
 

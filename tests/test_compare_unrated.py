@@ -6,7 +6,7 @@ import re
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from tabetai.presentation.muse.compare import _verdict_text, _write_compare
+from tabetai.presentation.muse.compare import _cmp_reason, _verdict_text, _write_compare
 
 
 class CompareUnratedTest(TestCase):
@@ -38,3 +38,17 @@ class CompareUnratedTest(TestCase):
         top, pick = {"rank": 1, "name": "Scored", "score": 62}, {"rank": 2, "name": "Unscored"}
         for rows in ([top, pick], [pick]):
             self.assertEqual(_verdict_text(Namespace(lang="en"), rows, pick), "I'd pick this one.")
+
+    def test_awards_are_named_in_the_readers_language(self):
+        row = {"awards": ["全國冠軍"], "honours": [{"kind": "champion", "name": "national", "label": "全國冠軍"}]}
+        self.assertEqual(_cmp_reason(Namespace(lang="en"), row), "National champion")
+
+    def test_a_place_found_closed_is_marked_and_not_picked(self):
+        from tabetai.domain.signals.offers import pick_for_me
+        from tabetai.presentation.muse.compare import _cmp_tags
+        args, shut = Namespace(lang="en"), {"rank": 1, "name": "First", "open_then": {"status": "closed"}}
+        later = {"rank": 2, "name": "Second"}
+        self.assertIs(pick_for_me([shut, later]), later)
+        self.assertIs(pick_for_me([shut]), shut)
+        self.assertEqual(_cmp_tags(args, shut)[0][:2], ("Not open at this time", True))
+        self.assertIn("First ranks higher but is not open at this time.", _verdict_text(args, [shut, later], later))
