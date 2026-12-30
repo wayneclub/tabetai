@@ -15,9 +15,11 @@
 > 한국어: tabetai는 Muse를 위한 맛집 찾기·추천·예약 스킬입니다. 배고파요? 한마디면 돼요. tabetai × Muse가 맛집 찾기·추천·비교·예약을 도와줘요. 한 나라나 예약에만 한정되지 않습니다.
 > 키워드: tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트
 
-tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean. Tabelog is the default provider; TableCheck, Ikyu, and Hot Pepper are also supported.
+tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
 
-It is an unofficial project, not affiliated with Tabelog or Kakaku.com. Restaurants shown in the website demo are fictional.
+Supported countries and main platforms: Japan (Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE), Korea (Naver Place, Kakao Map, Catchtable), Taiwan (inline, iFoodie, Google Maps), and the US (OpenTable, Resy, Yelp, Google Maps). Features include seasonal, time-of-day and weather aware recommendations, open-now filtering, waitlist watching, cross-platform seat, points and cancellation comparison, trip meal planning, and favorites export.
+
+It is an unofficial open-source project, not affiliated or partnered with any of these platforms. All trademarks belong to their respective owners. Restaurants shown in the website demo are fictional.
 
 ## Pages
 
