@@ -189,6 +189,7 @@ class CurlRefusalTest(Offline):
             with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), patch.object(browser_http, "_HOST_NEXT_START", {}), \
                     patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
                     patch.object(browser_http, "_write_disk_next_start"), \
+                    patch.object(browser_http.time, "monotonic", return_value=0.0), \
                     patch.object(browser_http.time, "sleep", side_effect=slept.append):
                 for _ in waits:
                     browser_http._pace_and_check_host(url)
