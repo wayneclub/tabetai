@@ -47,14 +47,40 @@ body{
   }
 }
 header,main,footer{max-width:784px;margin:0 auto;padding:0 20px}
-/* Shared Top App Bar: matches main site mobile top nav (wordmark | slogan + circular icons) */
+/* Shared Top App Bar: shown on mobile only; desktop uses .about-top inside the glass card */
 header{
+  display:none;
   position:sticky;top:0;z-index:30;
-  display:flex;align-items:center;gap:8px;
+  align-items:center;gap:8px;
   min-height:54px;padding:10px 14px;margin-top:0;
   background:color-mix(in srgb,var(--bg) 88%,transparent);
   -webkit-backdrop-filter:blur(20px) saturate(1.45);backdrop-filter:blur(20px) saturate(1.45);
   border-bottom:1px solid var(--line-soft);
+}
+.about-top{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:22px;
+}
+.about-top .about-logo{display:inline-flex;align-items:center;text-decoration:none}
+.about-top .about-logo img{height:38px;width:auto;display:block}
+.about-top .about-logo .logo-dark{display:none}
+@media(prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .about-top .about-logo .logo-light{display:none}
+  html:not([data-theme="light"]) .about-top .about-logo .logo-dark{display:block}
+}
+html[data-theme="dark"] .about-top .about-logo .logo-light{display:none}
+html[data-theme="dark"] .about-top .about-logo .logo-dark{display:block}
+.about-close{
+  flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;text-decoration:none;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(15,23,42,.08);
+  transition:color .16s ease,border-color .16s ease;
+}
+.about-close:hover{color:var(--accent);border-color:var(--accent-bd)}
+@media(max-width:760px){
+  header{display:flex}
+  .about-top{display:none}
 }
 header .home{
   display:inline-flex;align-items:center;
@@ -157,7 +183,7 @@ html[data-theme="dark"] .nav-theme .ic-sun{display:block;color:var(--accent)}
 a{color:var(--accent);text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{
-  max-width:784px;margin:24px auto 20px;padding:32px 42px 42px;
+  max-width:784px;margin:36px auto 20px;padding:32px 42px 42px;
   border-radius:30px;
   background:color-mix(in srgb,var(--surface) 88%,transparent);
   -webkit-backdrop-filter:blur(28px) saturate(1.55);backdrop-filter:blur(28px) saturate(1.55);
