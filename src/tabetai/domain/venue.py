@@ -9,6 +9,7 @@ import re
 import unicodedata
 from functools import lru_cache
 from os.path import commonprefix
+from statistics import median
 
 from tabetai.domain.venue_aliases import BRANCHES, BRANDS
 
@@ -78,6 +79,19 @@ def _one_reading(a, b):
 def similar_name(a, b):
     """The names could be one restaurant. Position or phone has to prove it."""
     return _names(a, b) in ("equal", "similar")
+
+
+def near_the_rest(rows):
+    """`rows` without the few that lie far outside the area where the others are. A site's text search adds such places.
+
+    The spread of the list itself sets the limit, so a search over a whole region keeps everything."""
+    placed = [r for r in rows if (r.get("geo") or {}).get("lat") is not None and r["geo"].get("lng") is not None]
+    if len(placed) < 8:
+        return rows
+    center = {key: median(r["geo"][key] for r in placed) for key in ("lat", "lng")}
+    away = {id(r): distance_m(r["geo"], center) for r in placed}
+    limit = max(6000, 4 * median(away.values()))
+    return [r for r in rows if away.get(id(r), 0) <= limit]
 
 
 def distance_m(a, b):

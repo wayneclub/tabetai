@@ -14,6 +14,18 @@ from tabetai.providers.markets import HOME, resolve_destination, select_provider
 from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
+def _bookable(options, command, outcome="so there is nothing to check"):
+    """The platform behind this page. One that lists no tables, or a link no platform owns, is refused with what to do next."""
+    provider = registry.resolve(options.provider, options.url)
+    known = options.provider or not options.url or registry.owner(options.url) or provider.name != registry.DEFAULT
+    if known and provider.supports(command):
+        return provider
+    refused = ValueError(f"{LABELS[provider.name] if known else 'This link'} shows no seats, {outcome}")
+    refused.payload = {"error": str(refused), "next_step": "Look for the same place on a booking platform with search "
+                       "--name and its area, and use that page. Without one, say so and give its phone number."}
+    raise refused
+
+
 class _Commands:
     """CLI wiring. Load each workflow only for its selected command."""
 
@@ -32,7 +44,7 @@ class _Commands:
 
     def check_availability(self, options):
         from tabetai.application.search.availability import vacancy
-        provider = self._provider(options, "vacancy")
+        provider = _bookable(options, "vacancy")
         with provider.limits():
             catalog = provider.catalog()
             result = vacancy(options, catalog=catalog)
@@ -141,12 +153,7 @@ class _Commands:
         from tabetai.application.workspace.waitlist import one_platform
 
         if options.wait_cmd == "add" and options.url and options.also != "all":
-            provider = registry.resolve(options.provider, options.url)
-            if not provider.supports("vacancy"):
-                refused = ValueError(f"{LABELS[provider.name]} shows no seats, so this page cannot be watched. Nothing was saved")
-                refused.payload = {"error": str(refused), "next_step": "Look for the same place on a booking platform with search "
-                                   "--name and its area, and watch that page. Without one, say so and give its phone number."}
-                raise refused
+            _bookable(options, "vacancy", "so this page cannot be watched. Nothing was saved")
 
         def _check_also(entry, locale):
             primary = registry.resolve(entry.get("provider"), entry.get("url")).name
@@ -213,10 +220,11 @@ class _Commands:
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(self, options):
-        if getattr(options, "also", None) == "all":
+        provider = _bookable(options, "booking-check")
+        if getattr(options, "also", None) == "all" and provider.name in registry.booking_sources(provider.name):
             from tabetai.application.integration.booking_compare import compare_booking
             from tabetai.presentation.muse.sellers import write_sellers
-            primary, links = self._provider(options).name, {}
+            primary, links = provider.name, {}
             if options.summary and options.url:
                 rows = json.loads(options.summary.read_text(encoding="utf-8"))
                 rows = rows["restaurants"] + rows["more_restaurants"]
@@ -233,7 +241,7 @@ class _Commands:
                                     link_lookup=lookup, links=links)
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found
-        return self._provider(options).booking_check(options)
+        return provider.booking_check(options)
 
     def _official_check(self, options):
         from tabetai.application.integration.official_check import official_check, platform_reader

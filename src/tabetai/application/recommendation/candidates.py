@@ -18,6 +18,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
+from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import ranking_matcher, search_word
@@ -224,7 +225,7 @@ class _Discovery:
         ]
 
     def unseen(self, rows):
-        return [row for row in rows if row["url"] not in self.skipped]
+        return [row for row in rows if row["url"] not in self.skipped and not shut_by_name(row.get("name"))]
 
     def refused(self, row):
         """Built around food the user does not eat, unless they named the cuisine or dish. Such rows never fill a page."""
@@ -343,8 +344,10 @@ class _Discovery:
                 pass
         for diet, found in by_diet.items():
             rows = list(found.values())
-            if diet == "vegetarian" and len(rated := self.qualified(rows, 3.0, 20)) >= self.plan.output_count:
-                rows = rated  # else the ones few have rated fill in, as most halal places have no rating either
+            if diet == "vegetarian":
+                # Outside the biggest cities few such places have many reviews, so those fill in after the well-known ones.
+                rated = self.qualified(rows, 3.0, 20)
+                rows = rated if len(rated) >= self.plan.output_count else [*rated, *(r for r in rows if r not in rated)]
             for r in rows:
                 if r["url"] not in known:
                     known[r["url"]] = {**r, "available_times": []}

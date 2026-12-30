@@ -78,7 +78,7 @@ class Vocabulary:
     def identify(self, text, market):
         word = _fold(text)
         defaults = self.markets.get(market, {}).get("defaults", {})
-        return defaults.get(word) or self.index.get(word) or cuisine_id(text)
+        return defaults.get(word) or self.index.get(word) or self.index.get(word.replace(" ", "_")) or cuisine_id(text)
 
     def label(self, key, language):
         labels = self.entities[key]["labels"]
@@ -117,7 +117,10 @@ def known_genre(genre):
 def search_word(genre, market):
     if not genre:
         return genre
-    return japanese_word(genre) if market == "JP" else BUNDLED.word(genre, market)
+    if market == "JP":
+        return japanese_word(genre)
+    # Shops are not named after these, but every dim sum house serves them.
+    return BUNDLED.word("dimsum" if genre in ("har_gow", "siu_mai") else genre, market)
 
 
 def matches_label(genre, label):
