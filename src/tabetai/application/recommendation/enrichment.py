@@ -406,9 +406,23 @@ class _Enrichment:
         for r in spare:
             self.reader.start(r)
 
+    def _ayce_fits(self, row, info):
+        """The hard filter: all-you-can-eat has to be seen, or not be there. An unread page confirms neither."""
+        mode = self.candidates.ayce_mode
+        if mode == "any":
+            return True
+        food = _ayce_offer(info, None, row.get("name"))["food"]
+        return food if mode == "only" else not food and not info.get("_enrich_failed")
+
+    def _ayce_likely(self, row):
+        """Whether a place that nobody has read yet may be offered."""
+        mode = self.candidates.ayce_mode
+        named = mode != "any" and _ayce_offer({}, None, row.get("name"))["food"]
+        return mode == "any" or (bool(named or row.get("_ayce_candidate")) if mode == "only" else not named)
+
     def assess_batches(self):
         _want = self.plan.output_count  # the pool is in list order, so later pages seldom win a card
-        _batch_starts = [0] if self.candidates.ayce_mode == "any" else list(range(0, min(len(self.pool), 48), 12))
+        _batch_starts = [0] if self.combined or self.candidates.ayce_mode == "any" else list(range(0, min(len(self.pool), 48), 12))
         _kept = 0
         for _bs in _batch_starts:
             batch = (
@@ -450,11 +464,8 @@ class _Enrichment:
             for r, info in self.read:
                 if self.candidates.direction and not meal_compatible(r, self.candidates.requested_meal, info):
                     continue
-                _offer = _ayce_offer(info, None, r.get("name"))
-                if self.candidates.ayce_mode == "only" and not _offer["food"]:
-                    continue  # hard filter: ranking contains ONLY food-AYCE places
-                if self.candidates.ayce_mode == "exclude" and (_offer["food"] or info.get("_enrich_failed")):
-                    continue  # hard filter; unknown (enrich failed) is not compliant
+                if not self._ayce_fits(r, info):
+                    continue
                 self.enriched.append(self._assess(r, info))
             if not self.combined and not self.run.chosen and self.candidates.ayce_mode == "any":
                 spare = self._read_spares(self._over_budget(self.enriched), tried, failed)
@@ -648,7 +659,7 @@ class _Enrichment:
             def load_choices(rows):
                 found = self.reader.choices(rows)
                 items = [self._assess(row, info) for row, info in found]
-                items = [item for item in items if not self._shut(*item[:2])]
+                items = [item for item in items if not self._shut(*item[:2]) and self._ayce_fits(*item[:2])]
                 start_rest(item for item in items if not item[1].get("_enrich_failed"))
                 if self.run.google:
                     for row, info, *_ in items:
@@ -669,7 +680,8 @@ class _Enrichment:
                     self.run.prepare_photos(card_photos(info, row.get("photo_url")))
             # A backup that missed the decision is still a choice.
             read_urls = {row["url"] for row, _ in self.read}
-            self.unread = [row for row in self.pool if row["url"] not in read_urls] + self.unread
+            self.unread = [row for row in [row for row in self.pool if row["url"] not in read_urls] + self.unread
+                           if self._ayce_likely(row)]
             if self.args.date:
                 # The host takes them in order, so places with a seat come first within each group.
                 self.unread.sort(key=lambda row: (group(row), self.candidates.slot_rank(row)))

@@ -28,6 +28,9 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Asking what is popular in Japan, or for a group or late-night dish there, works in every language instead of finding nothing.
 - Someone with an allergy or a diet no longer gets unsuitable dish ideas such as chilli crab in Singapore or roast pork in Hong Kong: dishes in every country now list what they may contain.
 - A diet noted as 素食, 清真 or 不吃牛 now counts, like "vegetarian" or "halal" did, and so do allergies to lamb, lobster, oysters or squid. "No seafood" covers shrimp and crab too.
+- A search without a cuisine works for someone with a saved diet, allergy or wish instead of ending in an error.
+- "All you can eat" and "not all you can eat" work in Muse again, and only places whose page shows it are listed.
+- 吃素, 全素 and 蛋奶素 look for vegetarian places like 素食 does.
 - The dish ideas say which dislikes could not be checked.
 - Wishes such as late-night food, a group dinner or a date give local dishes in Thailand, Hong Kong, Singapore, China, France, Italy, Spain, Britain, Australia and Canada too.
 - Dishes on the rise show their name in the reader's language next to the local one.

@@ -110,9 +110,7 @@ def plan_recommendation(args, catalog):
     menu_required = needs or bool(prefs)
     supported = all(callable(getattr(catalog, name, None)) for name in ("enrich_shortlist", "menus"))
     # The host weighs diet itself, so the list flow stays available with menus loaded early.
-    judged = (getattr(args, "next_batch", False) or getattr(args, "continues", False)) and (
-        getattr(args, "ayce", None) or "any"
-    ) == "any"
+    judged = getattr(args, "next_batch", False) or getattr(args, "continues", False)
     shortlist = supported and (judged or not menu_required)
     backups = getattr(args, "backup_limit", None) or 0
     # A stricter evidence requirement widens ranking, never the requested output.

@@ -10,7 +10,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.recommendation import recommend
-from tabetai.application.recommendation.plan import RecommendationPlan
+from tabetai.application.recommendation.enrichment import _Enrichment
+from tabetai.application.recommendation.plan import RecommendationPlan, plan_recommendation
 from tabetai.application.search.regional import choose_batch, discover_with_region
 from tabetai.domain.regional import FoodIntent, local_candidates, compose
 from tabetai.storage.food_catalog import food_catalog
@@ -341,3 +342,32 @@ class RegionalTest(TestCase):
         pending, _ = collect_pending([(item[2]["name"], "course") for item in chosen], "zh-TW")
         result = remap(text_request(chosen, pending, "zh-TW"))
         self.assertEqual(result["translations"], {"1": "試作献立丙", "2": "first"})
+
+
+class OpenSearchTest(TestCase):
+    """No cuisine named: a saved diet, a wish or all-you-can-eat must not end the search."""
+
+    def test_a_condition_keeps_the_open_search(self):
+        catalog = Namespace(area_scope=lambda area: "fukuoka", enrich_shortlist=print, menus=print,
+                            search=lambda query: {"results": [], "has_next": False})
+        for given in ({}, {"avoid": "beef"}, {"allergy": "羊肉"}, {"prefer": "quiet"}, {"prefer_vegetarian": True},
+                      {"no_raw": True}, {"ayce": "only"}, {"ayce": "exclude"}):
+            args = Namespace(**{**dict(allergy=None, avoid=None, no_raw=False, prefer=None, prefer_vegetarian=False, ayce=None,
+                                       next_batch=True, muse_once=True, regional_alternatives=True, limit=5, meal=None,
+                                       time=None, budget=None), **given})
+            with patch("tabetai.application.search.regional.discover_pages", return_value=([], [])):
+                intent = discover_with_region(catalog, SearchQuery(area="福岡"), plan_recommendation(args, catalog),
+                                              list, list, args, args.ayce or "any")[2]
+            self.assertIsNotNone(intent, given)
+
+    def test_all_you_can_eat_has_to_be_seen_on_the_page(self):
+        def ask(mode, method, *values):
+            return getattr(_Enrichment, method)(Namespace(candidates=Namespace(ayce_mode=mode)), *values)
+        buffet, plain = {"courses": [{"name": "焼肉食べ放題 90分"}]}, {"courses": [{"name": "飲み放題付き宴会"}]}
+        shop, failed = {"name": "焼肉 甲"}, {"_enrich_failed": True}
+        self.assertEqual([ask("only", "_ayce_fits", shop, info) for info in (buffet, plain, failed)], [True, False, False])
+        self.assertEqual([ask("exclude", "_ayce_fits", shop, info) for info in (buffet, plain, failed)], [False, True, False])
+        self.assertTrue(ask("any", "_ayce_fits", shop, failed))
+        listed, named = {**shop, "_ayce_candidate": True}, {"name": "火鍋吃到飽 乙"}
+        self.assertEqual([ask("only", "_ayce_likely", row) for row in (shop, listed, named)], [False, True, True])
+        self.assertEqual([ask("exclude", "_ayce_likely", row) for row in (shop, named)], [True, False])

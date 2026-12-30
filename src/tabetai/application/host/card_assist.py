@@ -10,6 +10,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.signals import _ayce_offer
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
 
 
@@ -358,6 +359,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 candidate["venue_alias"] = item[1]["venue_alias"]
             if visit := restaurant_visit(item[0], item[1], args.date, args.time, destination_for(args)):
                 candidate["open_then"] = visit["status"]
+            if getattr(args, "ayce", None) == "only" and (offer := _ayce_offer(item[1], None, item[0]["name"]))["food"]:
+                candidate["ayce"] = offer["evidence"][:80]  # what the shop calls it
             if wanted:
                 candidate["diet"] = evidence(item[0], item[1], item[2], args)
                 candidate["dishes"] = dishes(item[1], args)

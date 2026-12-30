@@ -50,8 +50,8 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
     """`instead(error)` says whether other sources can answer when the requested list fails."""
     # An unrestricted Muse request already has its area sample. No cuisine probes.
     # Outside Japan a word without a cuisine (steakhouse, brunch) is the search itself.
-    broad = (getattr(args, "muse_once", False) and not query.genre and (not query.dish or query.market != "JP")
-             and ayce == "any")  # A diet or a wish changes the order later, not where to look.
+    broad = (getattr(args, "muse_once", False) and not query.genre and (not query.dish or query.market != "JP"))
+    # A diet or a wish changes the order later, not where to look.
     enabled = (getattr(args, "regional_alternatives", False) and plan.shortlist
                and (query.genre or broad) and query.area and not query.keyword and plan.output_count == args.limit)
     scope = getattr(catalog, "area_scope", lambda _: None)(query.area) if enabled else None
