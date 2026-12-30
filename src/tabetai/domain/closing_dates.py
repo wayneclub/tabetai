@@ -132,6 +132,16 @@ def closed_down(text, *, today=None):
     return False
 
 
+_SHUT_NAME = re.compile(r"[【\[(（〔《<＜]\s*(?:[^】\])）〕》>＞]{0,8}(?:閉店|閉業|閉鎖|長期休業|休業中|歇業|停業|結業|歇业|停业|结业|관?폐업|영업\s?종료|휴업)[^】\])）〕》>＞]{0,8}"
+                        r"|(?:permanently |temporarily |now )?closed(?: permanently| down| for good)?)\s*[】\])）〕》>＞]"
+                        r"|[※＊*]\s*(?:閉店|閉業|休業中|已歇業|已停業)|\bpermanently closed\b", re.I)
+
+
+def shut_by_name(name):
+    """Whether a shop's own listed name says that it is gone: 【閉店】, (폐업), "(Permanently closed)"."""
+    return bool(isinstance(name, str) and _SHUT_NAME.search(unicodedata.normalize("NFKC", name)))
+
+
 def closes_at_new_year(text, *, field=False, today=None):
     """Whether, near the new year, a page says it closes then without giving a date that could be read."""
     today = today or date.today()

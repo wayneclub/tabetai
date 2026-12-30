@@ -89,7 +89,7 @@ _VEG_WORDS = ("ベジタリアン", "ヴィーガン", "ビーガン", "ベジ�
 
 _HALAL_WORDS = ("halal", "ハラル", "ハラール", "清真", "muslim friendly", "muslim-friendly", "ムスリムフレンドリー", "할랄")
 # No platform has a filter for these diets, so a text search finds the places that call themselves so.
-DIET_SEARCHES = {"vegetarian": ("ヴィーガン",), "halal": ("ハラール", "ハラル")}
+DIET_SEARCHES = {"vegetarian": ("ヴィーガン", "精進料理"), "halal": ("ハラール", "ハラル")}
 
 
 # "We do not accept vegetarians" names the diet and says the opposite, and so does a vegetarian menu in bonito stock.

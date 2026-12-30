@@ -297,7 +297,7 @@ _ALCOHOL_NAME = re.compile(
     r"|[愛爱][爾尔][蘭兰]咖啡|波本|自由古巴|白[蘇苏][維维][翁濃浓]|卡本[內内]|赤霞珠|(?<![A-Za-z])[Ii][Pp][Aa](?![A-Za-z])|[單单]一[麥麦]芽|單一純麥|拉弗格|波摩|艾雷[島岛]|司陶特|世涛|皮[爾尔]森|普[羅罗][賽塞][克柯]"
     r"|香[檳槟]|威士忌|伏特加|[龍龙]舌[蘭兰]|白[蘭兰]地|干邑|蘇格[蘭兰]|馬丁尼|马丁尼|莫希托|[內内]格[羅罗]尼|黛[綺绮]莉|琴通[寧宁]|金巴利|血腥[瑪玛]"
     r"|莫斯科[騾骡]|[長长][島岛]冰茶|[樂乐][達达]|姆可[樂乐]|黑醋栗(?:[調调]|柳橙|[烏乌])|卡[魯鲁]哇|夏多[內内]|[維维][濃浓]|[麗丽][絲丝]玲|夏布利|梅洛|黑皮[諾诺]|奇[揚扬]地"
-    r"|台啤|올드 패션드|사제락|[薩萨][澤泽]拉克|[馬马]格利|艾碧斯|淡色艾[爾尔]|香甜調酒"
+    r"|台啤|サゼラック|올드 패션드|사제락|[薩萨][澤泽]拉克|[馬马]格利|艾碧斯|淡色艾[爾尔]|香甜調酒"
     r"|\b(?:gin|vodka|rum|tequila|mezcal|whiske?y|bourbon|scotch|single malt|brandy|grappa|cognac|sherry|vermouth|absinthe|champagne|prosecco"
     r"|sangria|cider|chardonnay|cabernet|merlot|pinot noir|sauvignon blanc|riesling|chablis|chianti|port wine|kir|mojito|daiquiri|martini|negroni"
     r"|aperol|gimlet|moscow mule|pina colada|bloody mary|screwdriver|long island|cassis (?:oolong|orange|soda)|campari|bellini|kahlua milk"

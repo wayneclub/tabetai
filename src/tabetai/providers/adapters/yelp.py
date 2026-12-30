@@ -20,7 +20,7 @@ from typing import Any
 from urllib.parse import quote
 
 from tabetai.domain.market_food import search_word
-from tabetai.domain.venue import same_listing
+from tabetai.domain.venue import near_the_rest, same_listing
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, BY_REVIEWS, genre_mark, limit, order, ranked, target_of, with_gallery,
@@ -226,7 +226,7 @@ class YelpCatalog:
             rows = self._hydrate_search(hits, query.locale, hours=query.going_now)
         else:
             rows = self._suggest_search(words, location, query.locale, most)
-        rows = ranked([row for row in rows if passes_rating(row, query.min_rating)], query)
+        rows = ranked([row for row in near_the_rest(rows) if passes_rating(row, query.min_rating)], query)
         start = (start_page - 1) * most
         labeled = []
         for row in rows[start:start + most]:

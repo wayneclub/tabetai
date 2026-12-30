@@ -18,6 +18,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
+from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import ranking_matcher, search_word
@@ -224,14 +225,19 @@ class _Discovery:
         ]
 
     def unseen(self, rows):
-        return [row for row in rows if row["url"] not in self.skipped]
+        return [row for row in rows if row["url"] not in self.skipped and not shut_by_name(row.get("name"))]
+
+    def refused(self, row):
+        """Built around food the user does not eat, unless they named the cuisine or dish. Such rows never fill a page."""
+        return not self.args.genre and not getattr(self.args, "dish", None) and built_around(row, self.args)
 
     def strict_rows(self, rows):
-        return self.qualified(row for row in self.unseen(rows) if self.cuisine_match(row))
+        return self.qualified(row for row in self.unseen(rows) if self.cuisine_match(row) and not self.refused(row))
 
     def buffer_rows(self, rows):
         return self.qualified(
-            (row for row in self.unseen(rows) if self.cuisine_match(row)), self.buffered_rating, self.buffered_reviews
+            (row for row in self.unseen(rows) if self.cuisine_match(row) and not self.refused(row)),
+            self.buffered_rating, self.buffered_reviews
         )
 
     def near_misses(self, known):
@@ -328,14 +334,21 @@ class _Discovery:
         if self.others:
             self.others.primary_result(self.primary_name, self.page_history, self.regional, self.plan.page_limit)
         known = {r["url"]: r for r in self.pool_all}
+        by_diet = {}
         for diet, search in diet_searches:
+            found = by_diet.setdefault(diet, {})
             try:
-                found = [r for r in search.result() if says_diet(r, diet) and meal_compatible(r, self.requested_meal)
-                         and not (self.requested_meal and sells_sweets(r))]
+                found.update((r["url"], r) for r in search.result() if says_diet(r, diet) and meal_compatible(r, self.requested_meal)
+                             and not (self.requested_meal and sells_sweets(r)))
             except (OSError, ValueError):
-                found = []
-            # Most halal places have no rating yet. Many vegetarian ones do.
-            for r in found if diet == "halal" else self.qualified(found, 3.0, 20):
+                pass
+        for diet, found in by_diet.items():
+            rows = list(found.values())
+            if diet == "vegetarian":
+                # Outside the biggest cities few such places have many reviews, so those fill in after the well-known ones.
+                rated = self.qualified(rows, 3.0, 20)
+                rows = rated if len(rated) >= self.plan.output_count else [*rated, *(r for r in rows if r not in rated)]
+            for r in rows:
                 if r["url"] not in known:
                     known[r["url"]] = {**r, "available_times": []}
                     self.pool_all.append(known[r["url"]])
@@ -353,7 +366,7 @@ class _Discovery:
                 raise error
         if not self.args.genre and not getattr(self.args, "dish", None):
             # Other platforms leave these out as well. A cuisine the user named, or an empty list, says otherwise.
-            self.pool_all = [r for r in self.pool_all if not built_around(r, self.args)] or self.pool_all
+            self.pool_all = [r for r in self.pool_all if not self.refused(r)] or self.pool_all
         if self.run.selector and not self.direction:
             if not self.args.area:
                 error = ValueError("A search needs an area")

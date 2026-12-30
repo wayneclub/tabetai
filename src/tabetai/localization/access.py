@@ -63,6 +63,9 @@ def parse_access(text):
                 "distance_m": next((p["distance_m"] for p in found if p["distance_m"]), None)} if found else None
     src = to_traditional(str(text)).strip()
     src = re.sub("[０-９Ａ-Ｚａ-ｚ]", lambda m: chr(ord(m[0]) - 0xFEE0), src)
+    # 步行約五、六分鐘: the longer of the two is the one to plan with.
+    src = re.sub(r"((?:步行|徒步|徒歩)\s*約?\s*)(?:[一二三四五六七八九十]\s*[、,，~～]\s*)?([一二三四五六七八九]?十?[一二三四五六七八九十])(?=\s*分)",
+                 lambda m: m[1] + str(_count(m[2])), src)
     distance = None
     m = _DIST_RE.search(src)
     if m:
@@ -85,11 +88,11 @@ def parse_access(text):
         body = body.strip()
         stations = []
         for sm in _STATION_RE.finditer(body):
-            name = sm.group(1).strip()
+            name = sm.group(1).strip().lstrip("的の")
             lm = re.match(r"^(.*?(?:線|ライン|Line))\s*(.+)$", name)
             hint = None
             if lm:
-                hint, name = lm.group(1), lm.group(2)
+                hint, name = lm.group(1), lm.group(2).lstrip("的の")
             stations.append((name, hint))
         if not stations:
             continue
@@ -132,6 +135,13 @@ def parse_access(text):
     return {"segments": segments, "distance_m": distance}
 
 
+def _count(numeral):
+    """7 for 七, 15 for 十五."""
+    tens, ten, ones = numeral.rpartition("十")
+    digits = "一二三四五六七八九"
+    return (digits.index(tens) + 1 if tens else 1 if ten else 0) * 10 + (digits.index(ones) + 1 if ones else 0)
+
+
 def _template(lang, key, **kw):
     tpl = I18N.get(lang, I18N["en"]).get(key) or I18N["en"][key]
     return tpl.format(**kw)
@@ -168,7 +178,7 @@ def render_access(text, lang):
             route = route.replace("地鐵", "地下鉄").replace("線", "線")
         exit_part = ""
         if seg["exit"] and lang in ("en", "ko"):
-            seg["exit"] = re.sub("號出口$", "出口", seg["exit"])
+            seg["exit"] = re.sub("(?<=[0-9A-Za-z])[號番]出口$", "出口", seg["exit"])
         if seg["exit"]:
             if seg["exit"].endswith("出口"):
                 exit_part = _template(lang, "access_exit", exit=seg["exit"][:-2])

@@ -67,8 +67,14 @@ def _compared(compared, entry):
     }
 
 
+_NEVER_ONLINE = ("walk_in_only", "reservation_policy_excludes_booking", "no_online_booking")
+
+
 def one_platform(name, checked, entry):
     """The answer of a single platform's booking check, read like a comparison of one."""
+    if checked.get("reason") in _NEVER_ONLINE:
+        return {"available": False, "availability_status": "unsupported", "availability_reason": checked.get("reason"),
+                "booking_url": entry.url}
     started = utc_now_iso()
     seen = seats({"checked_at": started, **checked}, date=entry.date, people=entry.people, time=entry.time, as_of=utc_now_iso())
     free = seen["state"] in (("exact_available",) if entry.time else ("exact_available", "day_available"))
@@ -211,6 +217,8 @@ def waitlist(
                     if r.get("request")
                     else "wait_for_opening"
                     if r["availability_status"] == "not_open_yet"
+                    else "tell_user_and_remove_watch"
+                    if r["availability_reason"] in _NEVER_ONLINE
                     else "keep_watching",
                 }
             )
@@ -224,6 +232,7 @@ def waitlist(
             "user's upfront waitlist authorization, book immediately "
             "without re-confirming when action says so, then notify. "
             "An action that starts with ask_user needs the user first; "
+            "tell_user_and_remove_watch means this shop never opens seats online: say whether to queue or call; "
             "close the watch with waitlist remove after "
             "booking/expiry.",
         }

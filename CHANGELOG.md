@@ -49,6 +49,15 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A sushi shop is no longer offered for a seafood search because it came from the list of a similar cuisine.
 - Abroad, sushi bars filed under "Japanese" come before restaurants of another cuisine.
 - When a platform asks for a visitor check, Tabetai leaves it alone for a while and goes on with the others.
+- A vegetarian search in Japan reads on past a page of grills and sushi bars and leaves out an eel shop or crab tavern filed under Japanese food.
+- Dishes abroad are known by their names in five languages: har gow in Hong Kong, samgyetang in Seoul or pho in Hanoi now finds places that serve them, not just any restaurant nearby.
+- Japanese dishes typed in Latin letters, Korean or simplified Chinese, such as "chirashi" or "규카츠", find the right cuisine.
+- A shop whose name says it has closed is no longer recommended.
+- A search in the United States drops places far away from all the others.
+- Vegetarian searches find vegan and temple-food places also where few guests have rated them.
+- Directions no longer repeat an exit number or take a connecting word for part of the station name.
+- A shop that takes no bookings is reported as walk-in only instead of a failed check, and its watch ends instead of running on.
+- Checking seats on a page or link that shows none says what to do next.
 - Taiwan searches no longer look up Google Maps places a second time, so more cards show their Google rating, and Google's reviews and prices are waited for at most 8 seconds.
 - Korean barbecue searches recognise Naver's own labels, so cafes and pizza places no longer stand above barbecue restaurants.
 - An izakaya that also sells the asked dish no longer takes a card from a restaurant of that cuisine.
