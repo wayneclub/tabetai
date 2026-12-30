@@ -207,3 +207,42 @@ def traditional(label):
 def in_traditional(labels):
     """A line of labels, with those from another language of Tabelog replaced."""
     return ", ".join(traditional(label.strip()) for label in re.split(r"[,、/]", labels or "") if label.strip())
+
+
+# Kinds that platforms abroad name in English and Tabelog does not: Traditional Chinese, Korean.
+_ABROAD = {
+    "mediterranean": ("地中海料理", "지중해 요리"), "austrian": ("奧地利料理", "오스트리아 요리"), "british": ("英國料理", "영국 요리"),
+    "swiss": ("瑞士料理", "스위스 요리"), "greek": ("希臘料理", "그리스 요리"), "peruvian": ("秘魯料理", "페루 요리"),
+    "cantonese": ("粵菜", "광둥 요리"), "shanghainese": ("上海菜", "상하이 요리"), "malaysian": ("馬來西亞料理", "말레이시아 요리"),
+    "malay": ("馬來料理", "말레이 요리"), "lebanese": ("黎巴嫩料理", "레바논 요리"), "filipino": ("菲律賓料理", "필리핀 요리"),
+    "roman": ("羅馬料理", "로마 요리"), "sicilian": ("西西里料理", "시칠리아 요리"), "scandinavian": ("北歐料理", "북유럽 요리"),
+    "international": ("各國料理", "세계 요리"), "fusion": ("無國界料理", "퓨전 요리"), "western": ("西式料理", "양식"),
+    "fine dining": ("高級餐廳", "파인 다이닝"), "brunch": ("早午餐", "브런치"), "breakfast": ("早餐", "아침 식사"),
+    "vegetarian": ("素食", "채식"), "vegan": ("純素", "비건"), "hot pot": ("火鍋", "훠궈"), "grill": ("燒烤", "그릴"),
+    "dim sum": ("港式點心", "딤섬"), "japanese fusion": ("日式創意料理", "일식 퓨전"), "korean fusion": ("韓式創意料理", "한식 퓨전"),
+    "chinese tea house": ("中式茶館", "중국 찻집"), "tea house": ("茶館", "찻집"), "bakery": ("麵包店", "베이커리"),
+}
+_OTHER_NAMES = {"steakhouse": "steak", "steak house": "steak", "barbecue": "bbq", "burger": "hamburger", "burgers": "hamburger", "taco": "tacos",
+                "fish and seafood": "seafood", "seafood donburi": "kaisen-don (seafood bowl)", "chicken": "chicken dishes",
+                "japanese": "japanese cuisine", "dessert": "sweets", "coffee shop": "cafe", "café": "cafe", "gastropub": "pub"}
+_SHORT = {_key(word.split(" (")[0]): label for label, words in _SAME.items() for word in words if word.isascii()}
+
+
+def _one_in(label, lang):
+    key = _key(label)
+    for word in (key, re.sub(r"^(?:modern|contemporary|authentic|new|traditional) | (?:restaurant|cuisine|noodle)$", "", key)):
+        if word in _ABROAD:
+            return _ABROAD[word][lang == "ko"]
+        found = _SHORT.get(_OTHER_NAMES.get(word, word)) or _TRADITIONAL.get(_OTHER_NAMES.get(word, word))
+        if found:
+            return found.split(" (")[0].split("（")[0] if lang != "ko" else next(
+                (word.split("(")[0] for word in _SAME[found] if re.match(r"[가-힣]", word)), label)
+    return label
+
+
+def in_language(labels, lang):
+    """A line of kinds of food for a guest who reads `lang`. English ones become Chinese or Korean; "Restaurant" says nothing."""
+    words = [word.strip() for word in (labels or "").split(",") if _key(word) not in ("", "restaurant", "takeout")]
+    if lang in ("zh-TW", "zh-CN", "ko"):
+        words = [_one_in(word, lang) if word.replace("é", "e").isascii() else word for word in words]
+    return ", ".join(dict.fromkeys(words))

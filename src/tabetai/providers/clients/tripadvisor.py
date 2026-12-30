@@ -261,6 +261,10 @@ def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
         return _decode(raw, response.headers.get("Content-Encoding"))
 
 
+# Unseen marks around the words that a search matched. As text they show as boxes.
+_HIGHLIGHT = re.compile(r"[\ufff9-\ufffb]|\\ufff[9abAB]")
+
+
 def gql_many(
     operations: list[tuple[str, dict[str, Any]]],
     *,
@@ -293,7 +297,7 @@ def gql_many(
     }
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     raw = send(request, timeout, opener or _default_open, "Tripadvisor GraphQL", _MAX_BODY)
-    parsed = json.loads(raw.decode("utf-8"))
+    parsed = json.loads(_HIGHLIGHT.sub("", raw.decode("utf-8")))
     if not isinstance(parsed, list) or len(parsed) != len(operations):
         raise TripadvisorQueryError("Tripadvisor GraphQL returned no result")
     results = []

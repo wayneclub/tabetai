@@ -2,7 +2,7 @@
 from argparse import Namespace
 from unittest import TestCase
 
-from tabetai.domain.labels import in_traditional, traditional
+from tabetai.domain.labels import in_language, in_traditional, traditional
 from tabetai.domain.ranking import _genre_class, _genre_tokens, printed_labels
 from tabetai.domain.regional import FoodIntent
 from tabetai.domain.signals.diet import (_allergy_warnings, _avoid_booking_note_ja, _avoid_info, _avoid_list,
@@ -32,6 +32,14 @@ class LabelTest(TestCase):
     def test_other_words_stay_as_they_are(self):
         self.assertEqual([traditional(w) for w in ("和食", "焼肉", "見本")], ["和食", "焼肉", "見本"])
         self.assertEqual(in_traditional(None), "")
+
+
+    def test_a_kind_of_food_named_in_english_is_shown_in_the_guests_language(self):
+        for label, chinese, korean in (("Sichuan", "四川料理", "사천 요리"), ("Steak house", "牛排", "스테이크"), ("Modern British, Restaurant", "英國料理", "영국 요리"),
+                                       ("Udon noodle", "烏龍麵", "우동"), ("Restaurant", "", ""), ("Izakaya", "居酒屋", "이자카야")):
+            self.assertEqual((in_language(label, "zh-TW"), in_language(label, "ko")), (chinese, korean), label)
+        self.assertEqual(in_language("Sichuan, Restaurant", "en"), "Sichuan")
+        self.assertEqual([in_language(word, "zh-TW") for word in ("創意料理", "Kaiseki")], ["創意料理", "Kaiseki"])
 
 
 class DietTest(TestCase):

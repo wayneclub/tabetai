@@ -19,14 +19,14 @@ from tabetai.providers.markets import choose, market_of
 class DestinationTest(TestCase):
     def test_places_abroad_in_several_languages(self):
         for country, names in {"US": ("New York", "East Village, New York, NY", "紐約東村", "ニューヨーク", "뉴욕", "LA", "洛杉磯"),
-                               "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北"), "KR": ("Seoul", "ソウル", "首爾", "성수동", "弘大"),
+                               "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北", "高雄", "屏東"), "KR": ("Seoul", "仁川", "釜山", "ソウル", "首爾", "성수동", "弘大"),
                                "TH": ("Bangkok", "曼谷", "Phuket", "清邁", "Sukhumvit", "Pattaya", "清萊"),
                                "HK": ("Hong Kong", "香港", "尖沙咀", "Causeway Bay", "銅鑼灣", "中環"), "GB": ("Soho London",)}.items():
             for name in names:
                 self.assertEqual(market_of(name), country, name)
 
     def test_japanese_places_stay_in_japan(self):
-        for name in ("銀座", "Ginza", "Little Korea", "Chinatown Yokohama", "仁川", "高雄", "江南", "大田", "中国地方", "ラ・パリ", "無名駅", "", None):
+        for name in ("銀座", "Ginza", "Little Korea", "Chinatown Yokohama", "京都 高雄", "宝塚 仁川", "台東", "江南", "大田", "中国地方", "ラ・パリ", "無名駅", "", None):
             self.assertEqual(market_of(name), "JP", name)
         known = {*PLACES, *(name for group in AREA_NAMES.values() for name in group)}
         self.assertEqual([name for name in known if destination(name)], [])

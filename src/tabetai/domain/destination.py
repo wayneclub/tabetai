@@ -1,7 +1,8 @@
 """The country a place name is in, for names that are clearly outside Japan.
 
 Legacy hints may be empty. Dispatch uses resolve to validate the entire destination. Names that a Japanese
-place shares (仁川, 大田, 江南, 高雄, 中国) are left out: they need a question, not a guess."""
+place shares (大田, 江南, 中国, 台東, 青島) are left out: they need a question, not a guess. 高雄 and 仁川 count
+as the large cities when they stand alone, so 京都 高雄 stays in Japan."""
 import re
 import unicodedata
 
@@ -73,6 +74,62 @@ _CITIES = {
     "PT": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
     "CA": "toronto|vancouver|montreal|蒙特婁|蒙特利尔|多倫多|多伦多|溫哥華|温哥华|トロント|バンクーバー|밴쿠버",
 }
+# More cities, and names of known ones in the languages that guests write. A Japanese place that shares one keeps it:
+# 台東 (Tokyo), 青島 (Miyazaki), 南京町 (Kobe), 河内 (Osaka) and 新山 are named here only in a form of their own.
+_MORE_CITIES = {
+    "TW": "屏東|屏东|澎湖|南投|苗栗|雲林|云林|金門|金门|馬祖|马祖|台東縣|台東市|臺東|日月潭|礁溪|羅東|罗东|恆春|恒春|小琉球|阿里山|淡水|kenting|"
+          "taitung|pingtung|penghu|nantou|yunlin|miaoli|kinmen|타이중|타이난|화롄|지우펀",
+    "KR": "水原|大邱|光州|慶州|庆州|全州|江陵|束草|蔚山|麗水|丽水|坡州|統營|统营|春川|daegu|gwangju|gyeongju|gangneung|sokcho|ulsan|yeosu|"
+          "daejeon|busan|テグ|キョンジュ|スウォン|カンヌン|ソクチョ|チョンジュ|대구|광주|경주|강릉|속초|울산|여수|대전|수원|통영|파주|제주|인천",
+    "CN": "hangzhou|suzhou|nanjing|xiamen|chongqing|wuhan|qingdao|tianjin|changsha|kunming|dalian|harbin|sanya|杭州|蘇州|苏州|"
+          "南京市|西安|廈門|厦门|重慶|重庆|武漢|武汉|青岛|青島市|天津|長沙|长沙|昆明|大連市|大连|哈爾濱|哈尔滨|三亞|三亚|廣州市|항저우|칭다오|시안",
+    "TH": "普吉島|普吉岛|華欣|华欣|蘇梅島|苏梅岛|甲米|大城府|芭達雅|芭提雅|ayutthaya|kanchanaburi|北碧|アユタヤ|プーケット|パタヤ|チェンマイ|푸켓|치앙마이|파타야",
+    "VN": "會安|会安|大叻|順化|顺化|下龍灣|下龙湾|沙壩|美奈|hoi an|dalat|da lat|hue city|danang|sapa|ニャチャン|ホイアン|フーコック|나트랑|푸꾸옥|호이안",
+    "MY": "新山市|馬六甲|马六甲|怡保|亞庇|亚庇|沙巴|蘭卡威|兰卡威|malacca|melaka|ipoh|kota kinabalu|langkawi|マラッカ|コタキナバル|ランカウイ|코타키나발루",
+    "PH": "薄荷島|薄荷岛|巴拉望|愛妮島|bohol|palawan|el nido|davao|ボラカイ|보라카이|보홀", "MM": "yangon|mandalay|仰光|蒲甘|ヤンゴン",
+    "LK": "colombo|kandy|可倫坡|科伦坡|コロンボ",
+    "AE": "ドバイ|アブダビ|두바이|아부다비", "IL": "tel aviv|jerusalem|特拉維夫|耶路撒冷", "SA": "riyadh|jeddah|利雅德", "KE": "nairobi|奈洛比",
+    "GB": "liverpool|glasgow|bristol|oxford|cambridge|brighton|利物浦|格拉斯哥|牛津|劍橋|剑桥|布萊頓|リバプール|グラスゴー|オックスフォード|에든버러|맨체스터",
+    "FR": "marseille|bordeaux|strasbourg|cannes|toulouse|montpellier|annecy|馬賽|马赛|波爾多|波尔多|史特拉斯堡|斯特拉斯堡|坎城|戛纳|里昂|安錫|"
+          "マルセイユ|ボルドー|リヨン|ストラスブール|니스|리옹|마르세유",
+    "IT": "bologna|turin|verona|pisa|palermo|siena|amalfi|那不勒斯|拿坡里|波隆那|博洛尼亚|都靈|都灵|維洛納|维罗纳|比薩|比萨|西西里|"
+          "ナポリ|ボローニャ|ヴェネツィア|나폴리|베네치아",
+    "ES": "valencia|granada|bilbao|san sebastian|san sebastián|malaga|málaga|cordoba|ibiza|瓦倫西亞|巴伦西亚|格拉納達|格拉纳达|"
+          "畢爾包|毕尔巴鄂|聖塞巴斯提安|馬拉加|セビリア|グラナダ|バレンシア|サンセバスチャン|세비야|그라나다",
+    "DE": "cologne|köln|dusseldorf|düsseldorf|stuttgart|dresden|heidelberg|nuremberg|leipzig|科隆|杜塞道夫|杜塞尔多夫|斯圖加特|斯图加特|"
+          "德勒斯登|德累斯顿|海德堡|紐倫堡|纽伦堡|ベルリン|ミュンヘン|フランクフルト|デュッセルドルフ|ハンブルク|ケルン|베를린|뮌헨|프랑크푸르트",
+    "AT": "hallstatt|innsbruck|哈修塔特|哈尔施塔特|因斯布魯克|因斯布鲁克|ザルツブルク|잘츠부르크",
+    "CH": "bern|basel|zermatt|lausanne|伯恩|巴塞爾|巴塞尔|策馬特|采尔马特|茵特拉肯|因特拉肯|洛桑|インターラーケン|인터라켄",
+    "BE": "ghent|antwerp|根特|安特衛普|安特卫普|布魯日|布鲁日|ブルージュ", "NL": "the hague|utrecht|海牙|烏特勒支|アムステルダム|암스테르담",
+    "SE": "gothenburg|哥德堡", "NO": "bergen|tromso|tromsø|卑爾根|卑尔根|特羅姆瑟", "FI": "rovaniemi|羅瓦涅米|罗瓦涅米",
+    "EE": "tallinn|塔林", "LT": "vilnius", "SI": "ljubljana|盧比安納|卢布尔雅那", "SK": "bratislava", "RO": "bucharest|布加勒斯特",
+    "BG": "sofia", "RS": "belgrade|貝爾格勒", "HR": "spalato|斯普利特|ドブロブニク|두브로브니크", "TR": "cappadocia|antalya|卡帕多奇亞|卡帕多奇亚|カッパドキア|카파도키아",
+    "GR": "mykonos|thessaloniki|米克諾斯|サントリーニ|산토리니", "EG": "luxor|路克索", "CO": "bogota|bogotá|medellin|波哥大",
+    "NZ": "christchurch|rotorua|基督城|威靈頓|惠灵顿|クライストチャーチ",
+}
+_CITIES.update({market: "|".join(filter(None, (_CITIES.get(market), names))) for market, names in _MORE_CITIES.items()})
+# In countries with several time zones a city is listed under its zone, so a dated search needs no further question.
+_ZONED_CITIES = {
+    "America/New_York": ("US", "queens|bronx|flushing|long island city|pittsburgh|baltimore|detroit|charlotte|savannah|charleston|tampa|key west|"
+                               "cleveland|皇后區|皇后区|布朗克斯|匹茲堡|匹兹堡|巴爾的摩|巴尔的摩|底特律|坦帕|マイアミ|フィラデルフィア|마이애미|워싱턴"),
+    "America/Chicago": ("US", "san antonio|minneapolis|milwaukee|kansas city|st. louis|memphis|聖安東尼奧|圣安东尼奥|明尼阿波利斯|密爾瓦基|曼菲斯|ダラス|ヒューストン|오스틴|댈러스"),
+    "America/Denver": ("US", "salt lake city|santa fe|boulder|鹽湖城|盐湖城"),
+    "Asia/Jakarta": ("ID", "yogyakarta|surabaya|日惹|泗水"),
+    "Asia/Makassar": ("ID", "烏布|乌布|ウブド|우붓"),
+    "America/Phoenix": ("US", "phoenix|scottsdale|sedona|鳳凰城|凤凰城"),
+    "America/Los_Angeles": ("US", "sacramento|oakland|berkeley|santa monica|beverly hills|pasadena|irvine|anaheim|napa|palo alto|santa barbara|"
+                                  "silicon valley|沙加緬度|柏克萊|伯克利|聖塔莫尼卡|圣莫尼卡|爾灣|尔湾|帕羅奧圖|矽谷|硅谷|サンディエゴ|샌디에이고"),
+    "Pacific/Honolulu": ("US", "maui|kauai|oahu|茂宜島|茂伊岛|歐胡島|欧胡岛|マウイ|오아후|마우이"),
+    "America/Toronto": ("CA", "ottawa|quebec city|渥太華|渥太华|魁北克|モントリオール|몬트리올"),
+    "America/Edmonton": ("CA", "calgary|banff|edmonton|卡加利|卡尔加里|班夫|バンフ|밴프"),
+    "America/Vancouver": ("CA", "richmond, bc|whistler|惠斯勒"),
+    "Australia/Sydney": ("AU", "canberra|hobart|坎培拉|堪培拉|荷巴特|霍巴特"),
+    "Australia/Brisbane": ("AU", "gold coast|cairns|noosa|黃金海岸|黄金海岸|凱恩斯|凯恩斯|ゴールドコースト|ケアンズ|브리즈번|골드코스트"),
+    "Australia/Adelaide": ("AU", "adelaide|阿德雷德|阿德莱德"),
+    "Australia/Perth": ("AU", "fremantle|퍼스"),
+}
+for _market, _names in _ZONED_CITIES.values():
+    _CITIES[_market] = f"{_CITIES[_market]}|{_names}"
 for _market, _aliases in _ROUTING.items():
     _safe = [word for word in _aliases if word not in _SHARED_NAMES and word not in ("大城", "普吉")]
     _CITIES[_market] = "|".join([*_safe, _CITIES.get(_market, "")])
@@ -140,7 +197,7 @@ def destination(area):
 
 
 # Countries with several zones are known by city only.
-_CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
+_CITY_ZONES = {
     "America/Mexico_City": "mexico city|墨西哥城",
     "America/Cancun": "cancun|坎昆",
     "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc|washington d.c.|奧蘭多|奥兰多|華盛頓|华盛顿"
@@ -157,7 +214,10 @@ _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
     "America/Toronto": "toronto|montreal|蒙特婁|蒙特利尔|多倫多|多伦多|トロント",
     "America/Sao_Paulo": "rio de janeiro|sao paulo|são paulo|里約熱內盧|里约热内卢|聖保羅|圣保罗|リオデジャネイロ|サンパウロ|상파울루",
     "America/Vancouver": "vancouver|溫哥華|温哥华|バンクーバー|밴쿠버",
-}.items()}
+}
+for _zone, (_, _names) in _ZONED_CITIES.items():
+    _CITY_ZONES[_zone] = "|".join(filter(None, (_CITY_ZONES.get(_zone), _names)))
+_CITY_ZONES = {zone: _city(_words(text)) for zone, text in _CITY_ZONES.items()}
 
 
 def time_zone(area, country):
@@ -173,6 +233,8 @@ def time_zone(area, country):
 # Explicit subdivisions override a namesake city, never an incompatible country.
 _LOCALITIES = {
     "chiayi": ("TW", None, "Chiayi", "Asia/Taipei"),
+    "kaohsiung": ("TW", None, "Kaohsiung", "Asia/Taipei"),
+    "incheon": ("KR", None, "Incheon", "Asia/Seoul"),
     "austin": ("US", "TX", "Austin", "America/Chicago"),
     "philadelphia": ("US", "PA", "Philadelphia", "America/New_York"),
     "atlanta": ("US", "GA", "Atlanta", "America/New_York"),
@@ -209,8 +271,9 @@ _CURRENCY = {code: currency for code, (_, currency) in MARKET_DIRECTORY.items()}
 _AREA_CODES = frozenset("JP US GB FR ES IT SG AU TW CN KR HK TH".split())
 _AMBIGUOUS = {"portland", "springfield", "manchester"}
 _LOCAL_ALIASES = {
+    "kaohsiung": "高雄|高雄市|가오슝", "incheon": "仁川|인천",
     "chiayi": "嘉義", "austin": "奧斯汀", "philadelphia": "費城", "atlanta": "亞特蘭大",
-    "new orleans": "紐奧良", "suwon": "수원",
+    "new orleans": "紐奧良|新奥尔良|ニューオーリンズ|뉴올리언스", "suwon": "수원",
     "changhua": "彰化", "jiufen": "九份", "nashville": "納許維爾", "buffalo": "水牛城",
     "chuncheon": "春川|춘천", "jeonju": "전주", "uijeongbu": "議政府|의정부",
     "melbourne": "墨爾本|墨尔本|メルボルン|멜버른",

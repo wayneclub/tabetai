@@ -194,10 +194,11 @@ class GoogleListTest(TestCase):
         self.assertIsNone(_payment_info(google_maps._row(PLACE), "ramen")["cash_warning"])
         self.assertIsNone(_payment_info({}, "ramen", None, "US")["cash_warning"])
 
-    def test_a_korean_guest_reads_korean_pages_in_korea_only(self):
+    def test_a_guest_reads_pages_in_a_language_they_know(self):
         from tabetai.ports.catalog import page_locale
-        self.assertEqual([page_locale(*x) for x in (("ko", "KR"), ("ko", "JP"), ("zh-TW", "KR"), ("en", "US"), (None, "KR"))],
-                         ["kr", "tw", "tw", "tw", "tw"])
+        self.assertEqual([page_locale(*x) for x in (("ko", "KR"), ("ko", "JP"), ("zh-TW", "KR"), (None, "KR"), ("en", "JP"), ("en", "TW"),
+                                                  ("zh-TW", "US"), ("zh-CN", "GB"), ("en", "US"), ("ja", "GB"), ("ko", "US"))],
+                         ["kr"] + ["tw"] * 7 + ["en"] * 3)
 
     def test_taiwan_dollars_read_as_people_write_them(self):
         from tabetai.presentation.muse.common import foreign_price

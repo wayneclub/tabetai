@@ -17,6 +17,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from tabetai.domain.google_place import feature_id, place_id, place_link
+from tabetai.domain.values import forwards
 from tabetai.providers.transport import web
 from tabetai.providers.transport.web import page as fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown, refusal
@@ -609,7 +610,7 @@ def _place(record):
     return {
         **({"dated_hours": hours} if (hours := _dated_hours(record)) else {}),
         **_week_hours(record),
-        "name": name, "address": _at(record, 39) or _at(record, 18), "telephone": _at(record, 178, 0, 0),
+        "name": name, "address": forwards(_at(record, 39) or _at(record, 18)), "telephone": _at(record, 178, 0, 0),
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,

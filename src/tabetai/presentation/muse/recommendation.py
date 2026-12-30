@@ -9,6 +9,7 @@ from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
+from tabetai.domain.labels import in_language
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.domain.seat_days import week_from
 from tabetai.localization.i18n import (
@@ -475,15 +476,18 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     _time_html = f'<div class="m-note">{_esc(time_note)}</div>' if time_note else ""
 
     _menu_links = []
-    if info.get("official_menu_url") or info.get("official_url"):
-        _menu_links.append((info["official_menu_url"], _t(args, "official_menu"), "") if info.get("official_menu_url")
+    # Tripadvisor's menu link of some shops opens their booking desk.
+    official_menu, menu_url = (url if url and not _BOOKING_PAGE.search(url) else None
+                               for url in (info.get("official_menu_url"), info.get("menu_url")))
+    if official_menu or info.get("official_url"):
+        _menu_links.append((official_menu, _t(args, "official_menu"), "") if official_menu
                            else (info["official_url"], _own_page(info["official_url"], args), icon("out")))
-    if info.get("menu_url"):
+    if menu_url and menu_url != official_menu:
         owner = info.get("menu_provider") or r.get("provider") or DEFAULT
         label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
-        _menu_links.append((info["menu_url"], label, platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)))
+        _menu_links.append((menu_url, label, platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)))
     links_html = ""
-    if _menu_links and (featured or others or info.get("official_menu_url") or info.get("official_url")):
+    if _menu_links and (featured or others or official_menu or info.get("official_url")):
         links_html = '<div class="m-actions">' + "".join(
             f'<a class="m-action" href="{_esc(u)}" target="_blank" rel="noopener">{logo or icon("utensils")}<span>{_esc(lbl)} ↗</span></a>'
             for u, lbl, logo in _menu_links
@@ -500,6 +504,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     return f'<div class="menu-box">{content}</div>' if content else ""
 
 
+_BOOKING_PAGE = re.compile(r"//(?:booking|reserve|reservations?|yoyaku)\.|/(?:webrsv|reserve|reservations?|booking)(?:[/?]|$)", re.I)
 _SOCIAL = {"facebook.com": "Facebook", "instagram.com": "Instagram"}
 
 
@@ -600,7 +605,7 @@ def _sub_line(r, info, args):
     if r.get("regional_dish"):
         bits.append(_esc(food_alternative_label(args, r)))
     _, found, kind = str(r.get("area_genre") or "").rpartition("/")
-    kind = _translate_text(kind.strip(), _lang(args)) if found else ""
+    kind = _translate_text(in_language(kind.strip(), _lang(args)), _lang(args)) if found else ""
     unread = {"ja": None, "en": _CJK, "ko": _CJK}.get(_lang(args), _KANA)
     if kind and not (unread and unread.search(kind)):
         bits.append(_esc(kind))

@@ -116,7 +116,17 @@ def phone_number(phone):
 
 
 def same_phone(a, b):
-    return bool(_digits(a)) and _digits(a) == _digits(b)
+    one, other = _digits(a), _digits(b)
+    if one and other:
+        return one == other
+    # Elsewhere one page writes +886 7 241 8888 and another 07 241 8888.
+    abroad = [str(phone or "").strip().startswith("+") for phone in (a, b)]
+    one, other = (re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or ""))) for phone in (a, b))
+    if abroad[0] == abroad[1]:
+        return len(one) >= 8 and one == other
+    full, home = (one, other) if abroad[0] else (other, one)
+    home = home.lstrip("0")
+    return len(home) >= 8 and full.endswith(home) and 1 <= len(full) - len(home) <= 3
 
 
 def names(row):

@@ -79,6 +79,13 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Dishes that reviews praise are names of food. Pieces of sentences no longer appear among them.
 - Hot Pepper and OMAKASE hours are shown by day, with the closing day that the page gives apart and the last orders.
 - Tabelog shops that list closing dates show their week and those dates. Holiday hours are no longer mixed into the days before them.
+- `高雄` and `仁川` alone now mean Kaohsiung and Incheon, and about 200 more city names are recognised in Chinese, Japanese, Korean and English.
+- Readers of English, Japanese and Korean no longer get Chinese addresses and cuisines on cards for the US, Europe and other countries.
+- Kinds of food that a platform names in English are shown in Chinese or Korean, and "Restaurant" is no longer called a cuisine.
+- More shops abroad show their Google rating: a phone number with its country code now counts as the same number without it.
+- Simplified Chinese text turns into the right Traditional characters in many more words.
+- Taiwanese addresses that Google gives backwards, and Ikyu addresses that repeat the prefecture, are written properly.
+- A link that opens a booking page is no longer called a menu, and one menu is linked once.
 
 ## [1.0.0] - 2026-12-29
 

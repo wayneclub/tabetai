@@ -908,7 +908,7 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
         "price_range": price_range,
         "budget": price_range,
         "telephone": _clean(rest.get("phoneNumber")) or None,
-        "address": _clean(rest.get("fullAddress") or rest.get("address")) or None,
+        "address": re.sub(r"^(.{2,3}[都道府県])\1", r"\1", _clean(rest.get("fullAddress") or rest.get("address")) or "") or None,
         "geo": geo,
         "rating": rating,
         "reviews": reviews,

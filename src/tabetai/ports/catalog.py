@@ -6,12 +6,18 @@ from typing import Protocol, Required, TypedDict
 SUPPORTED_LOCALES = ("tw", "en", "kr", "cn", "th")
 
 
+_CHINESE_PAGES = {"JP", "KR", "TW", "HK", "MO", "CN"}
+
+
 def page_locale(lang: str | None, market: str | None) -> str:
     """The language to read pages in, for a guest who reads `lang`.
 
     Korean pages have a Korean original, so a Korean guest gets that and not its translation into Chinese.
-    Elsewhere the pages stay in Chinese, whose labels every reader of hours, terms and reviews knows."""
-    return "kr" if lang == "ko" and market == "KR" else "tw"
+    In the countries of `_CHINESE_PAGES` the platforms' Chinese labels are the ones every reader knows. Elsewhere
+    a guest who reads no Chinese gets the English page: a London address is not for them in Chinese."""
+    if lang == "ko" and market == "KR":
+        return "kr"
+    return "en" if lang in ("en", "ja", "ko") and market and market not in _CHINESE_PAGES else "tw"
 
 
 @dataclass(frozen=True)

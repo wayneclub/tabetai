@@ -29,6 +29,17 @@ def join_address(region, city, street) -> str | None:
     return (city if _PREFECTURE.match(city) else region + city) + street or None
 
 
+_BACKWARDS = re.compile(r"(\d+(?:之\d+)?號)(?:, *No\. *\d+號)?(\D.*?[路街道巷弄段])((?:[^路街道巷弄段]{1,4}里)?)(\w{1,3}[區鄉鎮市])(\w{2}[市縣])(?:台灣)? *(\d{3,6})?")
+
+
+def forwards(address):
+    """A Taiwanese address that Google gives from the number up: 42號中山一路東坡里新興區高雄市800."""
+    if not (found := _BACKWARDS.fullmatch(address or "")):
+        return address
+    number, street, village, district, city, code = found.groups()
+    return f"{code or ''}{city}{district}{village}{street}{number}"
+
+
 def budget_low(b):
     """The first price in a budget text. Platforms write JPY 6,000, ¥6,000 or 6,000円.
 

@@ -110,16 +110,22 @@ def _same_line(row, candidate):
 
     A Korean platform hides the number behind one of its own that often ends alike: 0507-1341-3801 for 02-336-3801."""
     apart = distance_m(row.get("geo"), candidate.get("geo"))
-    if apart is None or apart > SAME_SPOT_M or any(
-            _SHARED_DESK.search(f"{names(x)} {x.get('address')}") or _address_parts(str(x.get("address") or ""))[3] for x in (row, candidate)):
-        return False  # a Japanese address tells rooms and floors apart, which the rules above read
+    here, there = (_address_parts(str(x.get("address") or "")) for x in (row, candidate))
+    if apart is None or apart > SAME_SPOT_M or any(_SHARED_DESK.search(f"{names(x)} {x.get('address')}") for x in (row, candidate)):
+        return False
+    if here[3] and there[3] or here[0] and there[0] and here[0] != there[0]:
+        return False  # two Japanese addresses tell rooms and floors apart, which the rules above read
     phones = [re.sub(r"\D", "", x.get("telephone") or "") for x in (row, candidate)]
     lent = [bool(re.fullmatch(r"050\d{9}", phone)) for phone in phones]
-    if not (phones[0] == phones[1] if lent[0] == lent[1] else phones[0][-4:] == phones[1][-4:]) or len(min(phones, key=len)) < 9:
+    agree = same_phone(row.get("telephone"), candidate.get("telephone")) if lent[0] == lent[1] else phones[0][-4:] == phones[1][-4:]
+    if not agree or len(min(phones, key=len)) < 8:
         return False
     words = [set(re.findall(r"\w{2,}", unicodedata.normalize("NFKC", " ".join(names(x))).casefold())) for x in (row, candidate)]
     scripts = [bool(re.search(r"[가-힣]", " ".join(found))) for found in words]
-    return bool(words[0] & words[1]) or scripts[0] != scripts[1]
+    # Chinese runs its words together: 茹絲葵牛排館 and 茹絲葵經典牛排館 share their first three characters.
+    runs = [{word[:3] for word in found if re.match(r"[\u4e00-\u9fff]{3}", word)} for found in words]
+    latin = [all(word.isascii() for word in found) for found in words]  # Nikusho Nakata Honten and 肉匠なか田 本店
+    return bool(words[0] & words[1] or runs[0] & runs[1]) or scripts[0] != scripts[1] or not any(lent) and latin[0] != latin[1]
 
 
 def match_place(row, candidates):
