@@ -20,7 +20,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import Routed, completed, with_map_photos, with_own_photos
+from tabetai.application.integration.combined import Routed, completed, lacks_photos, with_map_photos, with_own_photos
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -170,7 +170,7 @@ class _Reads:
                 pages = found.result()
         ready = card_photos(completed(info, []), r.get("photo_url"))
         info = completed(info, pages)
-        if self.run.google and not restaurant_photos(info, r.get("photo_url")):
+        if self.run.google and lacks_photos(info, r) and len(restaurant_photos(info)) < 5:
             info = with_map_photos(info, r, self.run.google.photos(r["url"], MAP_PHOTOS_S))
         if self.run.prepare_photos and (photos := card_photos(info, r.get("photo_url"))) != ready:
             self.run.prepare_photos(photos)

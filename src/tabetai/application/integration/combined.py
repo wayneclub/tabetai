@@ -611,6 +611,8 @@ def completed(info, pages):
             info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
         if page.get("photo_url") and not info.get("photo_url"):
             info["photo_url"] = page["photo_url"]  # a cover, used only when no page has photos of the restaurant itself
+        elif page.get("photo_url"):
+            info["cover_urls"] = [*(info.get("cover_urls") or []), page["photo_url"]]
         platform = facts(page.get("provider"))
         if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]
@@ -629,17 +631,28 @@ def completed(info, pages):
             info["menu_scope"] = page.get("menu_scope") or info.get("menu_scope") or "menu_photos"
     if info.get("guest_price_text") and not info.get("price_text"):
         info["price_text"] = info["guest_price_text"]
-    return with_map_photos(info, {}, {"photos": info.get("map_photo_urls"), "cover_url": info.get("map_cover_url")})
+    return with_map_photos(info, {}, {"photos": info.get("map_photo_urls"), "covers": info.get("map_covers")})
 
 
 def with_map_photos(info, row, found):
-    """A card that no platform has any photo for, not even a cover, with the map's: the restaurant's uploads, else a cover."""
-    if not found or restaurant_photos(info, row.get("photo_url")):
+    """A card that no platform has any photo for, not even a cover, with up to five of the map's.
+
+    The restaurant's uploads lead, then those that others added to the place. The storefront is for a place without either."""
+    if not found or not lacks_photos(info, row):
         return info
-    if own := [card_size(url) for url in found.get("photos") or []][:5]:
-        return {**info, "additional_photo_urls": own}
-    cover = card_size(found.get("cover_url")) or found.get("street_url")
-    return {**info, "photo_url": cover} if cover else info
+    shown = [card_size(url) for url in (*(found.get("photos") or []), *(found.get("covers") or []))]
+    if not shown and not info.get("from_map"):
+        shown = [url for url in (found.get("street_url"),) if url]
+    if not shown:
+        return info
+    # The place's page came first. Its album adds to it.
+    own = {"hero_photo_urls": [*shown, *((info.get("additional_photo_urls") or []) if info.get("from_map") else [])]}
+    return {**info, "additional_photo_urls": restaurant_photos(own)[:5], "from_map": True}
+
+
+def lacks_photos(info, row):
+    """Whether no platform has a photo of this place, so that the map's may be shown."""
+    return bool(info.get("from_map")) or not restaurant_photos(info, row.get("photo_url"))
 
 
 def with_own_photos(catalog, row, info, locale, waiting=None):

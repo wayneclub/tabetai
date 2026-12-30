@@ -19,6 +19,14 @@ class CardPhotosTest(unittest.TestCase):
         for pages in ([cover, own], [own, cover]):
             self.assertEqual(restaurant_photos(completed({}, pages)), ["https://own.example/1"])
 
+    def test_the_covers_of_several_platforms_stand_together(self):
+        pages = [{"proven": True, "provider": name, "photo_url": url} for name, url in (
+            ("yelp", "https://s3.example/bphoto/one/l.jpg"), ("tripadvisor", "https://t.example/34/8e/caption.jpg?w=300"))]
+        shown = restaurant_photos(completed({}, pages), "https://s3.example/bphoto/one/90s.jpg")
+        self.assertEqual(shown, ["https://s3.example/bphoto/one/90s.jpg", pages[1]["photo_url"]])
+        self.assertEqual(restaurant_photos({"hero_photo_urls": [f"https://s3.example/bphoto/{n}/l.jpg" for n in "ab"]}),
+                         ["https://s3.example/bphoto/a/l.jpg", "https://s3.example/bphoto/b/l.jpg"])
+
     def test_the_map_tells_the_restaurants_uploads_from_guests(self):
         def photo(name, tool):
             item = [None] * 22
@@ -31,7 +39,7 @@ class CardPhotosTest(unittest.TestCase):
                        photo("own", "bizbuilder:gmb_ios"), photo("own", "bizbuilder:gmb_ios")]]
         at = "https://lh3.googleusercontent.com/{}=w1200".format
         self.assertEqual(google_places._photo_facts(record),
-                         {"photos": [at("own")], "photo_url": at("own"), "cover_url": at("added")})
+                         {"photos": [at("own")], "photo_url": at("own"), "covers": [at("added"), at("old")]})
         record[51] = [[photo("other", "photos:local_universal_mobile_review_post")]]
         self.assertEqual(google_places._photo_facts(record), {})
         door = google_places._STREET + "panoid=x&w=211&h=120&yaw=1"
@@ -39,28 +47,34 @@ class CardPhotosTest(unittest.TestCase):
         self.assertEqual(google_places._photo_facts(record), {"street_url": door.replace("w=211&h=120", "w=640&h=360")})
 
     def test_a_card_of_any_platform_falls_back_to_the_map(self):
-        found = {"photos": ["https://own.example/1=w1200"], "cover_url": "https://cover.example/1=w1200"}
+        found = {"photos": ["https://own.example/1=w1200"], "covers": [f"https://cover.example/{n}=w1200" for n in range(2, 9)]}
         row = {"name": "Grill"}
-        self.assertEqual(restaurant_photos(with_map_photos({}, row, found)), ["https://own.example/1=w640-rj"])
-        self.assertEqual(restaurant_photos(with_map_photos({}, row, {**found, "photos": []})), ["https://cover.example/1=w640-rj"])
+        self.assertEqual(restaurant_photos(with_map_photos({}, row, found)),
+                         ["https://own.example/1=w640-rj", *(f"https://cover.example/{n}=w640-rj" for n in range(2, 6))])
+        self.assertEqual(restaurant_photos(with_map_photos({}, row, {"covers": found["covers"][:1]})), ["https://cover.example/2=w640-rj"])
+        page = with_map_photos({}, row, {"covers": found["covers"][:1]})
+        self.assertEqual(restaurant_photos(with_map_photos(page, row, {"photos": found["photos"]})),
+                         ["https://own.example/1=w640-rj", "https://cover.example/2=w640-rj"])
+        self.assertEqual(restaurant_photos(with_map_photos(page, row, {"street_url": "https://door.example/1"})), ["https://cover.example/2=w640-rj"])
         kept = {"hero_photo_urls": ["https://shop.example/1"]}
         self.assertIs(with_map_photos(kept, row, found), kept)
         listed = {"photo_url": "https://list.example/1"}
         self.assertIs(with_map_photos(listed, row, found), listed)
         self.assertEqual(with_map_photos({}, {"photo_url": "https://list.example/1"}, found), {})
 
-    def test_the_album_is_opened_only_for_a_place_without_a_photo_and_the_door_comes_last(self):
+    def test_the_album_is_opened_only_for_a_place_with_few_photos_and_the_door_comes_last(self):
         place = {"feature": "0x1:0x2", "lat": 1, "lng": 1, "name": "Grill"}
         for stars, album, asked, shown in (
-                ({"cover_url": "https://c.example/1"}, {}, 0, "https://c.example/1"),
-                ({"street_url": "https://door.example/1"}, {"cover_url": "https://c.example/2"}, 1, "https://c.example/2"),
-                ({"street_url": "https://door.example/1"}, {}, 1, "https://door.example/1")):
+                ({"covers": [f"https://c.example/{n}" for n in range(5)]}, {}, 0, [f"https://c.example/{n}" for n in range(5)]),
+                ({"covers": ["https://c.example/1"]}, {"photos": ["https://own.example/9"]}, 1, ["https://own.example/9", "https://c.example/1"]),
+                ({"street_url": "https://door.example/1"}, {"covers": ["https://c.example/2"]}, 1, ["https://c.example/2"]),
+                ({"street_url": "https://door.example/1"}, {}, 1, ["https://door.example/1"])):
             read = Mock(return_value=album)
             facts = GoogleFacts(lambda *_: [], lambda *_: [], stars=lambda _: stars, album=read)
             self.addCleanup(facts.stop)
             facts._places["u"] = facts._submit(facts._find, "u", {}, place)
             info = with_map_photos({}, {}, facts.photos("u", 2))
-            self.assertEqual((read.call_count, restaurant_photos(info)), (asked, [shown]))
+            self.assertEqual((read.call_count, restaurant_photos(info)), (asked, shown))
 
     def test_a_guests_photo_in_the_list_does_not_hide_the_cover(self):
         guest = "https://postfiles.pstatic.net/blog.jpg"
@@ -94,7 +108,7 @@ class CardPhotosTest(unittest.TestCase):
             self.assertEqual(match_place(here, [there])[0], found, there)
 
     def test_a_map_cover_comes_after_every_other_source(self):
-        info = {"map_cover_url": "https://map.example/1"}
+        info = {"map_covers": ["https://map.example/1"]}
         page = {"proven": True, "provider": "yelp", "photo_url": "https://cover.example/1"}
         self.assertEqual(restaurant_photos(completed(info, [])), ["https://map.example/1"])
         self.assertEqual(restaurant_photos(completed(info, [page])), ["https://cover.example/1"])

@@ -206,10 +206,11 @@ class GoogleFacts:
         if stars := self._stars.get(url):
             wait([stars], timeout=timeout)
         found = self._done(stars) or {}
-        if self._album and self._features.get(url) and not (found.get("photos") or found.get("cover_url")):
+        if self._album and self._features.get(url) and len([*(found.get("photos") or []), *(found.get("covers") or [])]) < 5:
             more = self._submit(self._album, self._features[url])
             wait([more] if more else [], timeout=timeout)
-            found = {**found, **(self._done(more) or {})}
+            album = self._done(more) or {}
+            found = {**found, **{key: [*(found.get(key) or []), *(album.get(key) or [])] for key in ("photos", "covers")}}
         return found
 
     def settle(self, urls, timeout):
