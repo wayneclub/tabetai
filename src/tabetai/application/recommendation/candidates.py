@@ -2,7 +2,7 @@
 
 import time
 from concurrent.futures import TimeoutError as NotReady
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable
 
 from tabetai.domain.platforms import DEFAULT
@@ -20,7 +20,7 @@ from tabetai.application.search.regional import (
 )
 from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
-from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
+from tabetai.domain.discovery_rank import FEW, branches_last, diversify, reputation, variation
 from tabetai.domain.market_food import ranking_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
@@ -48,7 +48,7 @@ from tabetai.domain.signals import (
     sells_sweets,
 )
 from tabetai.domain.signals.preferences import unknown_preferences
-from tabetai.domain.venue import distance_m
+from tabetai.domain.venue import brand, distance_m
 from tabetai.localization.i18n import _lang
 from tabetai.ports.catalog import Catalog, SearchQuery
 
@@ -264,7 +264,8 @@ class _Discovery:
         self.threshold = min(self.threshold, self.buffered_rating)
         self.reviews_threshold = min(self.reviews_threshold, self.buffered_reviews)
         self.threshold_relaxed = (self.threshold, self.reviews_threshold) != (self.base_rating, self.base_reviews)
-        self.summary.update(self.thresholds())
+        if getattr(self, "summary", None):
+            self.summary.update(self.thresholds())
 
     def quality_band(self, row):
         if self.qualified([row]):
@@ -320,6 +321,11 @@ class _Discovery:
                 for diet in _pref_list(self.args) if diet in DIET_SEARCHES
                 for word in (DIET_SEARCHES[diet] if self.market == "JP" else (f"{diet} {search_word(self.args.genre, self.market) or 'restaurant'}",))]
 
+        rooms = None
+        self.wants_room = "private_room" in _pref_list(self.args)
+        if self.wants_room and self.args.area and not self.run.chosen and getattr(self.catalog, "filters_rooms", False):
+            rooms = self.reader.background(self.catalog.search, replace(self.discovery_query, private_room=True, pages=1, limit=20))
+
         self.pool_all, self.page_history, self.direction, self.regional_rows, self.regional = discover_with_region(
             self.catalog,
             self.discovery_query,
@@ -334,6 +340,15 @@ class _Discovery:
         if self.others:
             self.others.primary_result(self.primary_name, self.page_history, self.regional, self.plan.page_limit)
         known = {r["url"]: r for r in self.pool_all}
+        try:
+            with_room = rooms.result() if rooms else []
+        except (OSError, ValueError):
+            with_room = []
+        for r in with_room:
+            if r["url"] not in known:
+                known[r["url"]] = r
+                self.pool_all.append(r)
+            known[r["url"]]["room_listed"] = True
         by_diet = {}
         for diet, search in diet_searches:
             found = by_diet.setdefault(diet, {})
@@ -516,6 +531,8 @@ class _Discovery:
         if self.direct_food:
             # A single catalog can bypass mix(). Keep strong matches in the detail batch.
             self.pool.sort(key=self.food_tier)
+        self.asked_first()
+        self.spread_branches()
         if self.ayce_mode == "only":
             # enrich AYCE candidates first (final ranking still by score)
             self.pool.sort(
@@ -538,6 +555,32 @@ class _Discovery:
     def slot_rank(self, row):
         return seat_rank(row, self.matches_slot(row)) if not getattr(self.args, "now", False) else int(not self.matches_slot(row))
 
+    def wishes_missed(self, row):
+        """How many of the budget and the private room the list does not show for a place."""
+        return min(1, self.plan.budget_rank(row)) + (self.wants_room and not row.get("room_listed"))
+
+    def asked_first(self):
+        """What the list already says about the budget and private rooms decides whose pages are read."""
+        if self.args.budget or self.wants_room:
+            self.pool.sort(key=self.wishes_missed)
+
+    def spread_branches(self):
+        """The page of another restaurant is read before that of a second branch as good."""
+        self.pool = branches_last(self.pool, lambda row: row, lambda row: (
+            self.wishes_missed(row), self.quality_band(row) == "local_alternative", self.food_tier(row),
+            self.slot_rank(row) if self.args.date else 0))
+        count = self.plan.output_count
+        chains = [brand(row.get("name")) for row in self.pool]
+        missing = count - len(set(chains))
+        if self.others or self.combined or missing <= 0 or len(chains) < count:
+            return
+        # Every good place is on the list already, so one just under the usual rating stands in for the branch.
+        others = [row for row in self.near_misses({row["url"] for row in self.pool}) if brand(row.get("name")) not in chains][:missing]
+        if others:
+            first = [row for i, row in enumerate(self.pool) if chains[i] not in chains[:i]]
+            self.pool = first + others + [row for row in self.pool if row not in first]
+            self.relax_to_near()
+
     def watch_seats(self):
         self.watch_pool = []
         if self.args.date:
@@ -556,6 +599,8 @@ class _Discovery:
                 None,
             )
             self.pool.sort(key=self.slot_rank)
+            self.asked_first()
+            self.spread_branches()
             if (
                 standout
                 and self.args.limit > 1
@@ -568,6 +613,7 @@ class _Discovery:
         # A local fallback should never displace a qualifying restaurant.
         if self.threshold_relaxed:
             self.pool.sort(key=lambda row: self.quality_band(row) == "local_alternative")
+            self.asked_first()
 
     def only_sweets(self, row):
         """A bakery or cake shop, and in the evening a cafe, when the user named no food and it is time for a meal."""
@@ -593,7 +639,7 @@ class _Discovery:
         # Another cuisine within the budget does not replace the asked one a little over it.
         # Only these are likely to pass the all-you-can-eat check, so they are read first.
         buffet = self.ayce_mode == "only" and not (r.get("_ayce_candidate") or _is_ayce(r.get("name")))
-        return max(1, budget), buffet, r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
+        return max(1, budget), buffet, r.get("dish_rank", NO_DISH), int(other), budget, self.wants_room and not r.get("room_listed"), self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
 
     def mix(self, rows):
         if not self.others or self.run.chosen:
@@ -643,7 +689,7 @@ class _Discovery:
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -self.list_rank(r, shared),
-                lambda r: (1, False, 0, 0, 0, False, False) if r.get("rival") else self.tier(r),
+                lambda r: (1, False, 0, 0, 0, False, False, False) if r.get("rival") else self.tier(r),
                 self.args.limit,
             )
             for r in order[: self.args.limit]:

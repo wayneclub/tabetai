@@ -85,6 +85,7 @@ class RecommendationPlan:
         )
 
 
+DISH_SPARES = 5  # places read beyond the asked number, to find more that serve the dish
 DISH_WISHES = {"vegetarian", "halal", "ayce", "ayce_drink"}  # the others are about the room or the visit
 
 
@@ -114,9 +115,10 @@ def plan_recommendation(args, catalog):
         output_count=output,
         target_count=output if shortlist else args.limit + 5,
         # Most well-rated rows may be full, so slot-only requests read more lists.
+        # Only the page tells whether a place serves the asked dish.
         candidate_count=30
         if getattr(args, "available_only", False)
-        else output
+        else output + (DISH_SPARES if getattr(args, "dish", None) and not judged else 0)
         if shortlist
         else args.limit + 5,
         calendar_location=destination_for(args),

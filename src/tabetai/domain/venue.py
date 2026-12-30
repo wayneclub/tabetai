@@ -11,6 +11,7 @@ from functools import lru_cache
 from os.path import commonprefix
 from statistics import median
 
+from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.venue_aliases import BRANCHES, BRANDS
 
 SAME_PIN_M = 5
@@ -50,8 +51,28 @@ def _parts(name):
 
 
 def brand(name):
-    """The name without its branch: one value for every shop of a chain that names its branches."""
-    return _parts(name)[0]
+    """The name without its branch and without the kind of food before it: 燒肉乃 富士吉 and 富士吉 別館 are both 富士吉.
+
+    Only good enough to spread a list. Two shops may share it."""
+    words = unicodedata.normalize("NFKC", name or "").casefold().split()
+    while len(words) > 1 and _ANNEX.fullmatch(words[-1]):
+        words.pop()
+    while len(words) > 1 and any(_label(word).translate(_ONE_SPELLING).startswith(_kinds()) for word in words[:1]):
+        # A short rest such as A5 is no name.
+        if len(_parts(" ".join(words[1:]))[0]) < 3:
+            break
+        words.pop(0)
+    return _parts(" ".join(words))[0]
+
+
+_ANNEX = re.compile(r"別館|本館|新館|別邸|はなれ|離れ|annex")
+
+
+@lru_cache(maxsize=1)
+def _kinds():
+    """Names of cuisines, as a shop puts them before its own name."""
+    return tuple({_label(word.casefold()).translate(_ONE_SPELLING) for words in CUISINES.values() for word in words
+                  if len(word) > 1 and not word.isascii()} | {"味噌ラーメン", "炭火焼肉"})
 
 
 # 台中北屯店 is 北屯店 with its city. 西新宿店 is not 新宿店, so only these cities may be left out.

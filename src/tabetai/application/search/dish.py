@@ -150,6 +150,20 @@ def _named(names, text):
     return any(whole_word(fold(name), text) for name in names if len(name) > 1)
 
 
+# What may follow 味噌 on the menu of a ramen shop. 味噌汁 is no 味噌ラーメン.
+_SAME_BOWL = r"(?:らーめん|ラーメン|拉麵|拉面|チャーシュー|叉燒|バター|コーン|麺|麵)?"
+
+
+@lru_cache(maxsize=64)
+def _short(names):
+    """味噌ラーメン is just 味噌 on many menus. A place name such as 札幌 says nothing about the dish alone."""
+    found = {fold(name[:-len(end)]) for name in names for end in ("ラーメン", "拉麵", "拉面") if name.endswith(end)}
+    return re.compile(f"(?:{'|'.join(map(re.escape, sorted(found & _BROTHS)))}){_SAME_BOWL}") if found & _BROTHS else None
+
+
+_BROTHS = {fold(word) for word in ("味噌", "みそ", "塩", "鹽味", "醤油", "醬油", "豚骨", "とんこつ")}
+
+
 def listed_as(row, names):
     """What the list alone proves: "name", "platform" when the site files the shop under the dish, or None.
 
@@ -168,6 +182,8 @@ def found_in(row, info, names):
         return source
     items = [item for key in ("menu", "lunch_menu", "drink_menu", "courses") for item in info.get(key) or []]
     if any(_named(names, item.get(key)) for item in items for key in ("name", "name_original", "summary", "summary_original")):
+        return "menu"
+    if (short := _short(tuple(names))) and any(short.fullmatch(fold(item.get(key) or "")) for item in items for key in ("name", "name_original")):
         return "menu"
     reviews = info.get("reviews_recent") or []
     return "reviews" if any(_named(names, r.get(key)) for r in reviews for key in ("title", "excerpt")) else None

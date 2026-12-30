@@ -29,6 +29,11 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- A search for a dish such as 味噌ラーメン reads more places and puts those whose menu or reviews show it first.
+- A wish for a private room uses Tabelog's own list of places with one. Places that state they have none come last.
+- Places within the budget come before dearer ones, even when a dearer one has a free table.
+- Two shops of one chain are recognised when one name starts with the kind of food, as in 燒肉乃 富士吉 and 富士吉 別館.
+- A remembered dislike is found in other languages: someone who does not eat 香菜 is warned about パクチー.
 - A dish or cuisine given as a keyword, such as 味噌ラーメン in Sapporo or 參雞湯 in Seoul, finds the well-known places that serve it, not only shops with the word in their name.
 - A wish given as a keyword in Japan, such as 個室 or 夜景, counts as a condition instead of a word in the shop's name.
 - An izakaya search no longer lists Chinese or Italian restaurants that carry izakaya as a second label.

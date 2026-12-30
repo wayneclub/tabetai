@@ -163,6 +163,8 @@ def _search_filters(args):
             params["svps"] = str(args.people)
     if getattr(args, "ayce_food", False):
         params["ChkTabehoudai"] = "1"
+    if getattr(args, "private_room", False):
+        params["ChkRoom"] = "1"
     return apath, params
 
 
@@ -797,6 +799,7 @@ class TabelogCatalog:
     # Lists show a translated name only (博多站前通店). The page adds the original one.
     list_names_inexact = True
     filters_ayce = True  # `ayce_food` lists only places marked 食べ放題
+    filters_rooms = True  # `private_room` lists only places marked 個室
     search_matches_names = True  # only shops whose name or text has the word
 
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):

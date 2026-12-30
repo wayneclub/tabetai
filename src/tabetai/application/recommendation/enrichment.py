@@ -12,6 +12,7 @@ from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen
 from tabetai.application.integration.combined import completed, distinct, with_own_photos
 from tabetai.application.search.discovery import classify_slot
+from tabetai.application.search.dish import found_in
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
@@ -393,6 +394,17 @@ class _Enrichment:
         # Text search also gives an Indian restaurant for a chocolate. A shop of another kind comes last.
         return 3 if likely_shop(getattr(self.args, "keyword", None), self.args.market, row, info) else 4
 
+    def unasked(self, item):
+        """(private room, dish not seen): the pages settle both. A room is 0 confirmed, 1 unknown, 2 not offered."""
+        row, info = item[:2]
+        dish = getattr(self.args, "dish", None)
+        room = 0
+        if "private_room" in self.prefs:
+            stated = (info.get("private_room") or "").strip()
+            confirmed = _pref_matches(info, None, ["private_room"]) or row.get("room_listed") and not stated
+            room = 0 if confirmed else 2 if stated else 1
+        return room, bool(dish) and not found_in(row, info, dish)
+
     def seat_order(self, item):
         row, info = item[:2]
         return seat_rank(row, self.candidates.matches_slot(row) and _online_booking(info, row) is not False) if self.args.date else 0
@@ -643,6 +655,7 @@ class _Enrichment:
                     self.plan.budget_rank(x[0], x[2]),
                     self.misses_diet(x),
                     not self.candidates.cuisine_match(x[0]) or self.candidates.sells_too(x[0]),
+                    self.unasked(x),
                     self.seat_order(x),
                     self.food_rank(x),
                 ),
@@ -650,11 +663,14 @@ class _Enrichment:
             )
         elif not self.run.selector:
             def tier(x):
+                room, no_dish = self.unasked(x)
                 return (
                     bool(x[0].get("regional_dish")),
                     0 if self.candidates.cuisine_match(x[0]) else 1,
                     self.misses_diet(x),
+                    min(1, self.plan.budget_rank(x[0], x[2])) + room,
                     self.candidates.quality_band(x[0]) == "local_alternative",
+                    no_dish,
                     self.seat_order(x),
                     self.food_rank(x),
                 )

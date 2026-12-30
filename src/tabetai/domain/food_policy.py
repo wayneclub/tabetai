@@ -14,6 +14,7 @@ from tabetai.domain.signals.diet import (
     _ALLERGENS,
     _ALLERGY_ALIASES,
     _AVOID_ALIASES,
+    _avoid_entry,
     _AVOID_FOODS,
     _RAW_PRIMARY_WORDS,
     _RAW_WORDS,
@@ -211,9 +212,8 @@ def constraint(kind, key, *, source, person="user", names=(), label_ja=None, pat
         key = canon
     elif kind == "dislike":
         canon = _AVOID_ALIASES.get(plain(key), plain(key))
-        row = _AVOID_FOODS.get(canon)
-        words, primary = (row[3], row[2]) if row else ((key,), (key,))
-        label_ja = label_ja or (row[1] if row else None)
+        _, known_ja, primary, words = _avoid_entry(canon)
+        label_ja = label_ja or (known_ja if words != (canon,) else None)
         key = canon
     elif key == "no_raw":
         words, primary = _RAW_WORDS, _RAW_PRIMARY_WORDS
