@@ -15,7 +15,7 @@ CASES = {
     "JP": ("銀座", "寿司", "銀座|ginza", "寿司|壽司|鮨|sushi"),
     "TW": ("Taipei", "牛肉麵", "臺北市|台北市|taipei", "牛肉[麵面]|beef noodle"),
     "KR": ("Seoul", "삼계탕", "서울|首尔|首爾|seoul", "삼계탕|参鸡汤|蔘雞湯|samgyetang"),
-    "US": ("New York", "steak", "new york|brooklyn|manhattan", "steak|牛排"),
+    "US": ("New York", "steak", "new york|brooklyn|manhattan", r"\bsteak(?:house)?\b(?![ -]+(?:tartare?|fries|sandwich|salad|sauce)\b)|牛排"),
     "HK": ("Hong Kong", "點心", "hong kong|kowloon|香港|九龍", "點心|点心|dim ?sum"),
     "SG": ("Singapore", "Hainanese chicken rice", "singapore|新加坡", "chicken rice|海南[鸡雞][饭飯]"),
     "TH": ("Bangkok", "ผัดไทย", "bangkok|กรุงเทพ", "ph?ad ?thai|ผัดไทย"),
@@ -30,7 +30,7 @@ CASES = {
 
 
 EXPANSION = {
-    "TW": [("Taipei", "珍珠奶茶", "珍珠奶茶|奶茶.*珍珠|珍奶|bubble tea|(?:boba|pearl) milk tea"),
+    "TW": [("Taipei", "珍珠奶茶", "珍珠(?:奶茶|茶拿鐵|鮮奶茶)|奶茶.*珍珠|珍奶|bubble tea|(?:boba|pearl) milk tea"),
            ("Taipei", "鹽酥雞", "[鹽鹹盐咸]酥[雞鸡]|popcorn chicken")],
     "US": [("New York", "milkshake", "milk ?shake|vanilla shake"),
            ("New York", "Buffalo wings", "buffalo (?:chicken )?wings")],
@@ -53,7 +53,8 @@ def measure(market, data, case=None):
         food = any(re.search(dish, label, re.I) for label in labels if isinstance(label, str))
         location = bool(re.search(city, address, re.I))
         evidence = row.get("food_match") or {}
-        title = bool(re.search(dish, evidence.get("item") or "", re.I))
+        title = evidence.get("basis") in {"menu", "item", "pickup_item", "delivery_item"} and bool(
+            re.search(dish, evidence.get("item") or "", re.I))
         section = evidence.get("basis") == "section" and bool(re.search(dish, evidence.get("section") or "", re.I))
         option = evidence.get("basis") == "option" and bool(re.search(
             dish, f"{evidence.get('option')} {evidence.get('item')}", re.I))

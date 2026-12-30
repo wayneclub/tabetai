@@ -32,6 +32,8 @@ def _structured(block):
             node = by_id.get(node["@id"], node)
         if id(node) in seen:
             continue
+        if not _is(node, None, "Menu", "MenuSection"):
+            continue
         seen.add(id(node))
         for item in _objects(node.get("hasMenuItem")):
             if isinstance(item.get("@id"), str):
@@ -48,6 +50,7 @@ class _MenuHTML(HTMLParser):
         self.field = None
         self.text = []
         self.items = {}
+        self.blocks = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -73,8 +76,7 @@ class _MenuHTML(HTMLParser):
         value = "".join(self.text)
         if tag == "script":
             try:
-                for title in _structured(json.loads(value)):
-                    self.add(title)
+                self.blocks.extend(_objects(json.loads(value)))
             except (ValueError, RecursionError):
                 pass
         elif self.layout == "titles":
@@ -97,4 +99,6 @@ def parse_items(html, layout="structured"):
     parser = _MenuHTML(layout)
     parser.feed(html)
     parser.close()
+    for title in _structured(parser.blocks):
+        parser.add(title)
     return list(parser.items.values())

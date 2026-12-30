@@ -717,3 +717,45 @@ Kakao answered. That run says nothing about Naver.
 or low prices in Taiwan, Korea and the United States. `food-situations.json` now
 gives two or more for each of 17 wishes. These are editorial choices of dishes. No
 restaurant was checked against them.
+
+## Branch menu checks and live recommendations, 2026-12-30 UTC
+
+Read-only CLI, temporary home, no cache, five results per query. Recommendations
+used `--also all --backup-limit 0 --prefetch-limit 0 --search-pages 1 --availability-days 1`.
+Counts below require a matching dish title including delivery. They exclude venue names,
+categories, options and drinks with unspecified temperature. The same venue may occur
+in both columns. This measures evidence coverage, not taste, stock or dietary safety.
+
+|City and query|Search / 5|Recommended / 5|
+|---|---:|---:|
+|Taipei 牛肉麵|2|1|
+|Taipei 珍珠奶茶|2|1|
+|Taipei 鹽酥雞|2|3|
+|New York steak|3|1|
+|New York milkshake|2|3|
+|New York Buffalo wings|0|0|
+|Seoul 아이스 아메리카노|1|4|
+|Seoul 아이스 카페라떼|0|2|
+|Seoul 바닐라 라떼|4|4|
+|Seoul 아인슈페너|4|1|
+
+An earlier run against the prior regional bundle gave Taipei 3/15 search and
+1/15 recommendation titles, and New York 3/15 and 2/15. The providers and
+candidates varied between runs. The Taiwan sample includes foodpanda delivery
+evidence for [Huang Jin](https://www.foodpanda.com.tw/restaurant/vt1x/huang-jin-zhen-zhu-nai-cha-dian)
+only at the matching Zhongxiao East Road branch. Direct foodpanda reads were
+blocked. Indexed menu excerpts do not establish dine-in availability.
+
+Naver returned four plain lattes. Kakao alone returned two explicit iced lattes
+in each mode. Mixed recommendations initially missed both. After carrying the
+dated menu evidence from [Gamu](https://place.map.kakao.com/10117321) and
+[Gosen](https://place.map.kakao.com/10159026) into candidate selection, two
+consecutive mixed runs placed both in the first two positions. The detail menus
+confirmed both titles. The other three recommendations remained unverified.
+
+New York wings had three search and two recommendation sauce options.
+The seven first-party pages in `tools/check_official_menus.py --live` yielded
+478 candidate titles across pages. All seven cited titles still matched with
+portion and price normalization. A wings title alone does not verify the sauce.
+A Yelp recommendation initially matched Prime Steak Tartare. After excluding
+non-grilled preparations, the next two trials matched Prime Steak Frites.

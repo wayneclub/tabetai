@@ -74,6 +74,23 @@ class EvidenceTest(unittest.TestCase):
                 kakao.KakaoCatalog().verify_search_menu(query, rows[3:])
             read.assert_called_once()
 
+    def test_kakao_drinks_are_branch_and_temperature_specific(self):
+        from datetime import date
+        from tabetai.providers.menu_evidence import kakao_drink
+        row = {"id": "10117321", "name": "가무", "address": "서울 중구 명동4길 16 2-4층"}
+        day = date(2026, 12, 30)
+        self.assertEqual(kakao_drink(row, "iced_latte", day)["item"], "아이스 카페라떼")
+        self.assertIsNone(kakao_drink(row, "iced_americano", day))
+        self.assertIsNone(kakao_drink({**row, "address": "서울"}, "iced_latte", day))
+        self.assertIsNone(kakao_drink(row, "iced_latte", date(2027, 4, 1)))
+
+    def test_grilled_steak_requires_the_right_preparation(self):
+        match = listing_matcher("steak", "US")
+        for name in ("Prime Steak Tartare", "Steak Fries", "Steak Sandwich", "Steak Salad"):
+            self.assertIsNone(menu_evidence(match, {"menu": [{"name": name}]}))
+        for name in ("Steak-frites", "Rib Steak", "12 oz. Hanger Steak"):
+            self.assertTrue(match({"name": name}))
+
     def test_coffee_drinks_keep_their_own_identity(self):
         def hit(asked, title):
             return listing_matcher(asked, "KR")({"name": title})
@@ -81,7 +98,7 @@ class EvidenceTest(unittest.TestCase):
                              ("香草拿鐵", "바닐라라떼"), ("維也納咖啡", "아인슈페너"),
                              ("아이스 아메리카노", "아이스 카페 아메리카노")):
             self.assertTrue(hit(asked, title), (asked, title))
-        for asked, title in (("아이스 아메리카노", "아메리카노 (HOT)"), ("冰拿鐵", "카페라떼"),
+        for asked, title in (("아이스 아메리카노", "아메리카노 (HOT)"), ("冰拿鐵", "카페라떼"), ("冰拿鐵", "Pumpkin Spice Latte"),
                              ("冰拿鐵", "아이스 아메리카노"), ("아아", "아아 카페"),
                              ("바닐라 라떼", "카페라떼")):
             self.assertFalse(hit(asked, title), (asked, title))

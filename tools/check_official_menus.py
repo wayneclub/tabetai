@@ -9,6 +9,7 @@ retried. Nothing is saved, and observation dates are renewed by hand after revie
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 import sys
 import urllib.request
 
@@ -23,6 +24,12 @@ def read(url):
         return response.read(4_000_000).decode("utf-8", "replace")
 
 
+def matches_title(title, name):
+    # Allow a count and price or a portion size, never another dish or preparation.
+    return re.fullmatch(r"(?:\d+\s+)?" + re.escape(title.casefold()) +
+                        r"(?:\s+\(\d+\s*(?:oz|pc)\))?(?:\s+\$?\d+(?:\.\d+)?)?", name)
+
+
 def check(page, fetch=read):
     """Return the item count and the cited titles that the page no longer names."""
     url, (layout, titles) = page
@@ -30,7 +37,7 @@ def check(page, fetch=read):
         names = [item["name"].casefold() for item in parse_items(fetch(url), layout)]
     except OSError as exc:
         return url, 0, titles, type(exc).__name__
-    return url, len(names), [t for t in titles if not any(t.casefold() in name for name in names)], None
+    return url, len(names), [t for t in titles if not any(matches_title(t, name) for name in names)], None
 
 
 def main(arguments=None):

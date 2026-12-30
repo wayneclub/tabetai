@@ -38,6 +38,16 @@ class OfficialMenuTest(unittest.TestCase):
         self.assertEqual(names('<script type="application/ld+json">{oops</script>' + ld(loop)), ["Pie"])
         self.assertEqual(parse_items(None), [])
 
+    def test_disjoint_restaurants_and_unrelated_nodes(self):
+        place = {"@type": "Restaurant", "hasMenu": MENU}
+        self.assertEqual(names(ld(place) + ld({"@type": "Restaurant", "name": "Other"})), [])
+        self.assertEqual(names(ld({**place, "hasMenu": {**MENU, "@type": "Review"}})), [])
+
+    def test_title_does_not_match_other_dishes(self):
+        self.assertTrue(check_official_menus.matches_title("Wings", "8 wings 19"))
+        self.assertFalse(check_official_menus.matches_title("Wings", "boneless wings"))
+        self.assertFalse(check_official_menus.matches_title("Rib Steak", "rib steak sandwich"))
+
     def test_page_layouts_are_opt_in(self):
         titles = '<div class="menu-item-title">PORTERHOUSE</div><p>served with fries</p>'
         listed = "<li>12 oz. Hanger Steak &#8211; 52</li><li>Contact</li>"

@@ -140,6 +140,9 @@ def listing_matcher(keyword, market):
         pattern = r"[\s-]*".join(map(re.escape, text.split()))
         if text.isascii():
             pattern = r"(?<![a-z])" + pattern + r"(?![a-z])"
+        if key == "steak" and text == "steak":
+            # Steak frites is a steak dish. Steak fries and tartare are not grilled steak.
+            pattern += r"(?![ -]+(?:tartare?|fries|sandwich|salad|sauce)\b)"
         forms.add(pattern)
     if not forms:
         return None
@@ -153,9 +156,9 @@ def listing_matcher(keyword, market):
         americano = key == "iced_americano"
         drink = r"(?:카페 *)?아메리카노|americano|美式(?:咖啡)?" if americano else r"(?:카페 *)?라떼|latte|拿[鐵铁]"
         served = drink if americano else rf"카페 *라떼|caff?[eè] latte|{bare}"
-        ice = r"(?:아이스|ice(?:d)?|冰)"
+        ice = r"(?:아이스|(?<![a-z])ice(?:d)?(?![a-z])|冰)"
         sep = r"[\s()（）/·-]*"
-        forms.update((rf"{ice}{sep}(?:{drink})", rf"(?:{served}){sep}{ice}(?![a-z])"))
+        forms.update((rf"{ice}{sep}(?:{drink})(?![a-z])", rf"(?:{served}){sep}{ice}(?![a-z])"))
     matcher = re.compile("|".join(sorted(forms)))
 
     plain_drink = "drink" in entity["tags"] and "alcohol" not in entity["tags"]

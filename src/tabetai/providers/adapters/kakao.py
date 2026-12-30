@@ -10,8 +10,8 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
 
-from tabetai.domain.market_food import search_word
-from tabetai.providers.menu_evidence import verify_shortlist
+from tabetai.domain.market_food import BUNDLED, search_word
+from tabetai.providers.menu_evidence import kakao_drink, verify_shortlist
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.list_workflow import genre_mark, known_menu, limit, ranked, target_of, with_gallery
@@ -300,8 +300,10 @@ class KakaoCatalog:
         if not area:
             return []
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "KR") or "").strip()
+        food = None
         # Kakao tokenizes the spaced drink as two filters. Preserve compound requests.
         if not query.dish and not (query.genre and query.keyword) and not query.vacancy_date:
+            food = BUNDLED.identify(words, "KR") if words else None
             words = {"아이스 아메리카노": "아이스아메리카노", "떡볶이": "떡볶이 맛집"}.get(words, words)
         text = client.search_text(area, words or None)
         rows: list[dict[str, Any]] = []
@@ -316,6 +318,8 @@ class KakaoCatalog:
                 row["unrated"] = True
             elif not passes_rating(row, query.min_rating):
                 continue
+            if food and (evidence := kakao_drink(row, food)):
+                row["food_match"] = evidence
             rows.append({**row, **genre_mark(query)})
         return ranked(rows, query)[:limit(query)]
 

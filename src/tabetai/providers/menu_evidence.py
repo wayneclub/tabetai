@@ -89,6 +89,27 @@ def official_titles():
     return pages
 
 
+# Kakao IDs are provider-local. A plain latte never establishes the iced variant.
+_KAKAO = {
+    "10159026": ("고센인코퍼레이티드", "선릉로158길 18", {
+        "iced_latte": "아이스카페라떼", "iced_americano": "아이스아메리카노",
+        "vanilla_latte": "바닐라카페라떼", "caffe_latte": "카페라떼"}),
+    "10117321": ("가무", "명동4길 16", {
+        "iced_latte": "아이스 카페라떼", "vanilla_latte": "바닐라 라떼", "caffe_latte": "카페라떼"}),
+}
+
+
+def kakao_drink(row, key, today=None):
+    entry = _KAKAO.get(row["id"])
+    if not entry or not _current(today):
+        return None
+    name, street, titles = entry
+    if row["name"] != name or street not in (row.get("address") or "") or key not in titles:
+        return None
+    return {"food": key, "market": "KR", "basis": "item", "item": titles[key],
+            "source": "https://place.map.kakao.com/" + row["id"], "observed": _OBSERVED.isoformat()}
+
+
 _IFOODIE = {
     "55a4a3c8c03a1002ad8ad3cc": ("bubble_tea", "黃巾珍珠奶茶", "忠孝東路四段205巷3之1號", "黃巾招牌珍珠奶茶",
         "https://www.foodpanda.com.tw/restaurant/vt1x/huang-jin-zhen-zhu-nai-cha-dian"),
