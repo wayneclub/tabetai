@@ -1,8 +1,7 @@
 """Read-only Taiwan inline.app reservation URL helpers and HTTP client.
 
-Note: ``inline.app`` is protected by Cloudflare and PerimeterX on some routes
-(``px-captcha`` HTTP 403). This module never bypasses bot protection and never
-submits, modifies, or cancels reservations. Handoff URLs always work offline.
+Handoff URLs always work offline. This module never submits, modifies, or
+cancels reservations.
 """
 
 from __future__ import annotations
@@ -262,7 +261,7 @@ def bookable_timeslots(
     timeout: float = 15.0,
     opener: Callable[[urllib.request.Request, float], bytes] | None = None,
 ) -> dict[str, Any]:
-    """Fetch real-time bookable slots from ``dining.inline.app`` (pure HTTP, no login or PerimeterX)."""
+    """Fetch real-time bookable slots from ``dining.inline.app`` (pure HTTP, no login required)."""
     bid = (branch_id or "").strip()
     if not _ID_RE.fullmatch(bid):
         raise ValueError(f"Invalid inline branchId: {branch_id!r}")

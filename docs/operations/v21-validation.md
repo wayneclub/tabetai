@@ -482,7 +482,7 @@ activation or shared storage permissions follow from readable pages.
 |City|Before → after (s)|Labels|Public read and decision|
 |---|---|---:|---|
 |Seoul|2.993 → 2.018|5|Existing unmerged Naver adapter, five named URLs for both broad (0.95 s) and sushi (0.87 s), five and three ratings. Reuse that work after merge and verify district and missing-rating behavior. [Official local search](https://developers.naver.com/docs/serviceapi/search/local/local.md) requires app credentials.|
-|London|2.949 → 1.765|5|[TheFork](https://www.thefork.com/restaurants/london-c665790), [OpenTable UK](https://www.opentable.co.uk/london-restaurants) and [Michelin](https://guide.michelin.com/en/gb/greater-london/london/restaurants) returned 403. Require a permitted feed before automation.|
+|London|2.949 → 1.765|5|[TheFork](https://www.thefork.com/restaurants/london-c665790), [OpenTable UK](https://www.opentable.co.uk/london-restaurants) and [Michelin](https://guide.michelin.com/en/gb/greater-london/london/restaurants) returned 403. Direct access is not currently usable.|
 |Sydney|1.997 → 2.008|5|[First Table](https://www.firsttable.com.au/sydney) returned 11 distinct venue-shaped paths (0.24 s). Validate neighborhood boundaries and separate offers from general inventory.|
 |Paris|2.470 → 1.934|3|[TheFork](https://www.thefork.fr/restaurants/paris-c415144) and [Michelin](https://guide.michelin.com/en/fr/ile-de-france/paris/restaurants) returned 403. Leave direct list access disabled.|
 |Hong Kong|2.524 → 1.838|5|[OpenRice](https://www.openrice.com/en/hongkong/restaurants) returned 200 without anchor links. [Eatigo category](https://eatigo.com/en/regions/22/categories/14361) returned 21 branch paths (1.92 s).|

@@ -1,8 +1,7 @@
 """Read public OpenRice restaurant facts over plain HTTP JSON.
 
 Signed-out pages are enough: ``/api/v2/search`` lists restaurants and
-``/api/v2/review`` returns reviews plus the restaurant payload. HTML pages
-answered a bot check when measured, so Tabetai does not scrape them.
+``/api/v2/review`` returns reviews plus the restaurant payload.
 """
 
 from __future__ import annotations

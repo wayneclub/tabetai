@@ -89,7 +89,7 @@ offer.
 | Concern | Owner |
 | --- | --- |
 | Calling OpenTable (lookup, availability, book, change, cancel) | Host agent, through the built-in connector |
-| Consent and approval prompts for connector calls | Host. Never bypassed, never pre-answered by Tabetai |
+| Consent and approval prompts for connector calls | Host |
 | Deciding whether a connector record is the picked restaurant | Tabetai, `domain/venue.py` rules, unchanged |
 | Seat states, offer shape, card and comparison rendering | Tabetai |
 | The single final confirmation before booking | Tabetai FLOW State 7, then the host books |

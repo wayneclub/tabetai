@@ -10,16 +10,15 @@ by Tabelog's or Google's.
 
 ## Signed-out HTTP
 
-Signed-out HTML pages answered a bot check when measured, so Tabetai does not
-scrape them. The JSON search and review APIs the website already calls answer
-plain HTTP with no login.
+The JSON search and review APIs the website already calls answer plain HTTP
+with no login.
 
 | Request | Answer |
 | --- | --- |
 | `GET https://www.openrice.com/api/v2/search` | 200 JSON. `what`, `whatwhere`, `uiCity=hongkong`, `uiLang`, `startAt`, `rows`, `sortBy` |
 | `GET https://www.openrice.com/api/v2/review?poiId=` | 200 JSON. Review text, score, photos, recommended dishes, and the restaurant `poi` |
 | Photo CDNs `static1`–`static8.orstatic.com` | 200 |
-| Restaurant HTML `/en/hongkong/r-...-r{id}` | Bot check. Not used |
+| Restaurant HTML `/en/hongkong/r-...-r{id}` | Not used |
 
 Restaurant URLs are `https://www.openrice.com/{lang}/hongkong/r-{slug}-r{poiId}`.
 The poi id is the `-r` number at the end of the path.

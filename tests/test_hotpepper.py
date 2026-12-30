@@ -148,7 +148,7 @@ class CombinedListingTest(unittest.TestCase):
         except hotpepper.UnsupportedLookupError as error:
             return error.payload["reason"], asked
 
-    def test_one_public_page_and_never_the_disallowed_search(self):
+    def test_one_public_page_for_area_and_genre(self):
         rows, asked = self.listing("上野", "ramen")
         self.assertEqual(asked, ["https://www.hotpepper.jp/SA11/Y015/X045/G013/"])
         self.assertEqual(len(rows), 1)

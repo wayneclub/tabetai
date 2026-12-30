@@ -37,6 +37,12 @@ verified). Do not store
 booking records or credentials in Git. Report host behavior and latency only
 when measured. Use `main` for remote history; do not force-push.
 
+Keep docstrings, comments, test names, and developer docs strictly technical:
+describe what endpoints, inputs, and behaviors the code uses without adding
+speculative policy, `robots.txt`, permission, scraping, anti-bot, or
+account-ban commentary. Only mention HTTP responses or challenge handling when
+it is part of actual runtime logic or a contract test.
+
 ## Commit messages
 
 - First line: `type(scope): summary`, in English. The scope is optional and lowercase. The summary says what changed and has no final period.

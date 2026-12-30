@@ -51,7 +51,7 @@ List evidence alone never authorizes a seat probe. See the [pilot results](../op
 In the US and Taiwan, `partners` complete a card. In the US each finds its own page of one place that Google listed (`counterpart`), and the page
 counts only when name and position, phone or street agree (`same_listing`). OpenTable adds its rating, price band, photos and
 menu link. Yelp adds its link and rating after resolving the alias to its business id. Resy adds its rating, price sign and photos. Google Maps lists where a place takes bookings (`opentable_url`, `resy_url`),
-which leads straight to the page. An OpenTable address with a name instead of a number meets a bot check, so that place is
+which leads straight to the page. An OpenTable address with a name instead of a number is
 searched by name. What guests on Google paid and photographed fills
 only what no partner has. With a date, `seat_times` asks up to
 15 booking pages as soon as the lists arrive, while the restaurant pages load. That is about twice the places read, and one from

@@ -10,11 +10,9 @@ by Tabelog's or Google's.
 
 ## Signed-out HTTP
 
-Signed-out list, restaurant, review and photo pages embed `window._wn`. The
-JSON `/_api` paths asked for a bot check when measured, so Tabetai reads the
-same server-rendered payload the website already ships. The `/menu` page also
-answered a bot check, so dishes come from the restaurant page favourites and
-menu photos.
+Signed-out list, restaurant, review and photo pages embed `window._wn`.
+Tabetai reads that server-rendered payload directly. Dishes come from the
+restaurant page favourites and menu photos.
 
 | Request | Answer |
 | --- | --- |
@@ -23,8 +21,8 @@ menu photos.
 | `GET https://www.wongnai.com/restaurants/{id}/reviews` | 200 HTML. Review text, star rating, photos |
 | `GET https://www.wongnai.com/restaurants/{id}/photos` | 200 HTML. Gallery photos |
 | Photo CDN `img.wongnai.com` | 200 |
-| `GET https://www.wongnai.com/_api/...` | Bot check. Not used |
-| `GET https://www.wongnai.com/restaurants/{id}/menu` | Bot check. Not used |
+| `GET https://www.wongnai.com/_api/...` | Not used |
+| `GET https://www.wongnai.com/restaurants/{id}/menu` | Not used |
 
 Restaurant URLs are `https://www.wongnai.com/restaurants/{publicId}`. A slug
 path on the same host still opens the restaurant.

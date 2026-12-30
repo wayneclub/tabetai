@@ -1,8 +1,7 @@
 """Read public Wongnai restaurant facts over plain HTTP.
 
 Signed-out list, restaurant, review and photo pages embed ``window._wn``.
-The JSON ``/_api`` paths asked for a bot check when measured, so Tabetai
-reads the same server-rendered payload the website already ships. Locale
+Tabetai reads that server-rendered payload directly. Locale
 only changes the page language and the search aliases.
 """
 

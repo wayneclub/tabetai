@@ -997,7 +997,7 @@ class OpenTableCatalog(VenueCatalog):
         rows = {}
         for place in found:
             rid = restaurant_id(place.get("opentable_url")) or ""
-            if not _RID_RE.match(rid):  # an address with a name meets a bot check
+            if not _RID_RE.match(rid):  # only numeric restaurant IDs are fetched directly
                 continue
             url = f"https://{_SITES.get(query.market, _SITES['US'])}/restaurant/profile/{rid}"
             kept = ("name", "address", "telephone", "geo", "cuisine", "area_genre", "official_url", "time_zone",
@@ -1049,7 +1049,7 @@ class OpenTableCatalog(VenueCatalog):
     def counterpart(self, place: dict, market: str, locale: str = "tw") -> dict | None:
         """OpenTable's own page of a known restaurant, with its rating, price, menu link and photos."""
         link = place.get("opentable_url")
-        if _RID_RE.match(restaurant_id(link) or ""):  # an address with a name meets a bot check, so that place is searched
+        if _RID_RE.match(restaurant_id(link) or ""):  # non-numeric URLs fall back to name search
             found, _ = optional(lambda: self._own_page({"provider": "opentable", "name": place["name"], "url": link}, locale), None)
             if found and linked_listing(place, found):
                 return self._with_photos(found, locale)

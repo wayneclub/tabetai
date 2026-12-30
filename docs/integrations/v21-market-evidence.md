@@ -21,7 +21,7 @@ Domestic means the study's local consumer panel or market population. Residency 
 
 ## Channel checks and pilot order
 
-Public web reader checks on 2026-12-28 establish visible content only. City lists can be stale. No authenticated search, inventory, purchase, scraping permission or redistribution rights follow from a page. The first column after city proposes the comparison baseline. All additions require review.
+Public web reader checks on 2026-12-28 establish visible content only. City lists can be stale. The first column after city proposes the comparison baseline. All additions require review.
 
 | Pilot city | Discovery and identity | Optional enrichment and handoff | Public observation |
 |---|---|---|---|

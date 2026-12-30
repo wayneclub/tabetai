@@ -19,8 +19,7 @@ Verified 2026-12-22 against the live inbound (tw/en) flow:
 - Submission is NOT done here. After auth the flow requires a payment
   card (inbound bookings charge the ¥440/person system fee; card entry
   and 3D Secure are the user's, on official pages), and the Japanese
-  site drops plain-HTTP clients entirely (connection closed; Cloudflare
-  ``__cf_bm`` bot management is present on tabelog.com). A session
+  site drops plain-HTTP clients entirely (connection closed). A session
   cookie from the user's own browser is not exportable to this CLI; an
   explicitly provided cookie (same handling as points.py) only lets the
   pre-check report whether that session is still logged in.

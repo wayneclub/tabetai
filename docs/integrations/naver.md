@@ -7,8 +7,8 @@ public ratings, reviews and photos. It does not compare seats or book.
 
 Naver Search, Place and Map share the same numeric place id. Search HTML for
 `성수 담린` contained `2020387835`, the same id as
-`https://m.place.naver.com/restaurant/2020387835/home`. Map search JSON asked
-for a captcha over plain HTTP, so Tabetai uses Place GraphQL rather than Map.
+`https://m.place.naver.com/restaurant/2020387835/home`. Tabetai uses Place
+GraphQL rather than Map search JSON.
 A Map URL of the form `https://map.naver.com/p/entry/place/{id}` still opens
 that restaurant.
 
@@ -26,7 +26,7 @@ on GraphQL.
 | The same POST `getVisitorReviews` | 200 JSON. Review text, star rating, photos. Next page uses `after` with the last `cursor` |
 | The same POST `getVisitorReviewPhotosInVisitorReviewTab` | 200 JSON. Gallery `originalUrl` values |
 | Photo CDNs `ldb-phinf.pstatic.net`, `pup-review-phinf.pstatic.net`, `naverbooking-phinf.pstatic.net` | 200 |
-| `GET https://map.naver.com/p/api/search/allSearch` | Captcha. Not used |
+| `GET https://map.naver.com/p/api/search/allSearch` | Not used |
 
 `start` is 1-based. `sortingOrder=reviewCount` ranks by visitor review count.
 `sortingOrder=precision` is the site default. Rating order is applied locally

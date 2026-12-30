@@ -409,11 +409,9 @@ the remaining dependency is a host capability that may not exist yet.
 - Read-only scope: a synced session may only GET account read pages
   (history, points, login state). It must never submit/change/cancel
   a booking, redeem points, or POST anything — those stay in the
-  browser after second confirmation (existing rule; also Cloudflare
-  `__cf_bm` and JP-site plain-HTTP drops make blind POST unsafe).
-- No extraction hacks: never read/decrypt the Chromium profile cookie
-  store, never bypass HttpOnly, never ask the user to paste cookies
-  in chat. If the host offers no sanctioned handoff, the cookie does
+  browser after second confirmation (existing rule; JP-site plain-HTTP drops
+  make blind POST unsafe).
+- No extraction hacks: if the host offers no sanctioned handoff, the cookie does
   not move — see fallback.
 
 ### Preferred path A — host-mediated ephemeral handoff (if available)

@@ -327,7 +327,7 @@ its peak. Give each watched dish that `food_names.json` lacks a
 `labels` entry with `en`, `zh-TW` and `zh-CN`: a reader in Taipei cannot read 훠궈. Every request carries 마라탕, so that all dishes share one scale. The growth
 of a dish is divided by the middle growth of all listed dishes, because people search Naver for food less than before:
 0.78 in December 2026, while Google showed no fall.
-A word with too few searches in Google's food category is counted over all searches. Google is the only source, and it offers no promise that these pages keep working. A run
+A word with too few searches in Google's food category is counted over all searches. Google is the only source. A run
 that is refused changes nothing. Someone with a food restriction or a disliked food gets no trend here, because
 nobody has checked what these dishes contain. The same weekly workflow runs all markets, and one that fails does not
 stop the others.

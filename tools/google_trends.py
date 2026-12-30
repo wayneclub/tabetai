@@ -1,4 +1,4 @@
-"""Weekly search interest from the public Google Trends pages. There is no official promise that this keeps working."""
+"""Weekly search interest from the public Google Trends pages."""
 from http.cookiejar import CookieJar
 import json
 import time

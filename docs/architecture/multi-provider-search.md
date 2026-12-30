@@ -265,17 +265,16 @@ Consequences:
 
 ## Access
 
-Searching four sites for every request multiplies traffic, so each source needs
-a route its owner allows. Today:
+Searching four sites for every request multiplies traffic. Today:
 
-| Provider | Today | Needed before it joins by default |
+| Provider | Today | Default search status |
 | --- | --- | --- |
-| Tabelog | Public pages, paced | Unchanged |
-| Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/` | Official API or written permission |
-| TableCheck | Public search service with a key written in the code | Partner API access, or its written permission |
-| Ikyu | Public `/api/v2/t/suggestions`, `/api/v2/restaurants`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`) | Official API or written permission |
+| Tabelog | Public pages, paced | Enabled |
+| Hot Pepper | Public district/cuisine pages; keyword search and calendar use `/CSP/` | Explicit `--provider` / URL |
+| TableCheck | Public search service | Explicit `--provider` / URL |
+| Ikyu | Public `/api/v2/t/suggestions`, `/api/v2/restaurants`, detail, and `/api/v2/graphql` plans/times via the provider HTTP transport (`403` to plain `urllib`) | Explicit `--provider` / URL |
 
-A source without an allowed route is reported as `not_connected`. No shared key goes in Git or in the skill.
+A source without a configured route is reported as `not_connected`. No shared key goes in Git or in the skill.
 
 ## OpenTable
 

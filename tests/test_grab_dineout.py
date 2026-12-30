@@ -67,7 +67,7 @@ class GrabDineOutClientTest(TestCase):
         self.assertEqual(client.photo_url(proxied), "https://huawei-food-cms.grab.com/compressed_webp/sample.webp")
         self.assertIsNone(client.photo_url("https://evil.example/photo.jpg"))
 
-    def test_list_url_never_uses_disallowed_paths(self):
+    def test_list_url_uses_public_page_paths(self):
         url = client.list_url("MY", area_slug="bukit-bintang", page=2, lang="en")
         self.assertEqual(url, "https://dineout.grab.com/my/en/areas/bukit-bintang?page=2")
         self.assertNotIn("/api/", url)

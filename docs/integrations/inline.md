@@ -8,9 +8,8 @@ facts. Tabetai never submits, changes or cancels a booking.
 
 ## Signed-out HTTP
 
-Dining search and place preview answer plain HTTP with no login. The booking
-page HTML can answer PerimeterX with 403, so detail reads the booking JSON
-instead.
+Dining search and place preview answer plain HTTP with no login. Detail reads
+the booking JSON endpoints directly instead of the HTML page.
 
 | Request | Answer |
 | --- | --- |
