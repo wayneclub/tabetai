@@ -2308,10 +2308,13 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .intro .ghicon{display:none!important}
   .langwrap,#themeBtn{
     position:absolute;z-index:45;top:calc(11px + env(safe-area-inset-top,0px))!important}
-  #langBtn,#themeBtn{width:34px;height:34px;min-height:34px}
-  #langBtn svg,#themeBtn svg{width:17px;height:17px}
-  #themeBtn{display:grid;right:14px!important}
-  .langwrap{right:56px!important}
+  #langBtn,#themeBtn{width:34px;height:34px;min-height:34px;
+    background:transparent;border:none;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  #langBtn:hover,#themeBtn:hover{background:var(--accent-bg);color:var(--accent)}
+  #langBtn svg,#themeBtn svg{width:18px;height:18px}
+  #themeBtn{display:grid;right:12px!important}
+  .langwrap{right:50px!important}
   /* Move reset demo button back into the chat header */
   #resetBtn{position:static!important;top:auto!important;right:auto!important;width:36px;height:36px;min-height:36px}
   #resetBtn svg{width:18px;height:18px}
@@ -2337,16 +2340,15 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .herocities span,.herocities a{padding:4px 12px;font-size:12.5px}
   /* Hide long feature summary on mobile so the header stays airy and the chat gets more height; full list lives on /about. */
   .herofeats{display:none}
-  /* Independent About nav pill in mobile top nav */
+  /* Independent About nav item in mobile top nav (borderless) */
   .intro .nav-about{display:inline-flex;align-items:center;justify-content:center;
     position:absolute;z-index:45;top:calc(11px + env(safe-area-inset-top,0px))!important;
-    right:98px!important;height:34px;padding:0 12px;border-radius:999px;
-    font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;
-    color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line);
-    box-shadow:0 6px 16px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.85);
-    -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
-  html[data-theme="dark"] .intro .nav-about{box-shadow:0 6px 16px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.18)}
-  .intro .nav-about:hover{color:var(--accent);border-color:var(--accent-bd)}
+    right:90px!important;height:34px;padding:0 8px;border-radius:999px;
+    font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;
+    color:var(--ink);background:transparent;border:none;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme="dark"] .intro .nav-about{box-shadow:none}
+  .intro .nav-about:hover{color:var(--accent);background:var(--accent-bg)}
 }
 @media (max-width:430px){
   .intro{padding-left:12px;padding-right:12px;column-gap:7px;row-gap:9px;grid-template-rows:32px auto}
@@ -2357,10 +2359,10 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .muse-mark .mm-x{font-size:11px}
   .muse-mark .mm-logo{height:17px}
   #langBtn,#themeBtn{width:32px;height:32px;min-height:32px}
-  #langBtn svg,#themeBtn svg{width:16px;height:16px}
-  #themeBtn{right:12px!important}
-  .langwrap{right:52px!important}
-  .intro .nav-about{height:32px;padding:0 10px;font-size:12px;right:92px!important}
+  #langBtn svg,#themeBtn svg{width:17px;height:17px}
+  #themeBtn{right:10px!important}
+  .langwrap{right:46px!important}
+  .intro .nav-about{height:32px;padding:0 7px;font-size:12.5px;right:82px!important}
 }
 @media (max-width:380px){
   .intro{padding-left:10px;padding-right:10px;column-gap:6px;grid-template-rows:30px auto}
@@ -2370,10 +2372,10 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .muse-mark .mm-name{display:none}
   .muse-mark .mm-logo{height:16px}
   #langBtn,#themeBtn{width:30px;height:30px;min-height:30px}
-  #langBtn svg,#themeBtn svg{width:15px;height:15px}
-  #themeBtn{right:10px!important}
-  .langwrap{right:47px!important}
-  .intro .nav-about{height:30px;padding:0 9px;font-size:11.5px;right:84px!important}
+  #langBtn svg,#themeBtn svg{width:16px;height:16px}
+  #themeBtn{right:8px!important}
+  .langwrap{right:42px!important}
+  .intro .nav-about{height:30px;padding:0 6px;font-size:12px;right:76px!important}
 }
 .intro .nav-about{display:none}
 @media (max-width:760px){.intro .nav-about{display:inline-flex}}
