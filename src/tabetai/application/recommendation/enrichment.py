@@ -6,6 +6,7 @@ from .reading import parallel_reads
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.domain.spend import with_detail_price
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
@@ -16,9 +17,10 @@ from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import restaurant_visit
-from tabetai.domain.market_food import listing_matcher, menu_evidence
+from tabetai.domain.market_food import menu_evidence, ranking_matcher
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
+    _assessment_price,
     _meal_budget_low,
     _pick_menu_fallback,
     _score,
@@ -175,6 +177,8 @@ class _Enrichment:
         return self._read_candidates(spare)
 
     def _assess(self, r, info):
+        if self.args.budget:
+            r = with_detail_price(r, info, getattr(self.args, "market", None) or "JP", self.meal)
         if info.get("courses"):  # what this visit can book comes first, wherever the list is cut
             info["courses"] = sorted(info["courses"], key=lambda c: bool(exclusion(c, *self.plan.visit, market=destination_for(self.args))))
         _courses = info.get("courses") or []
@@ -203,15 +207,7 @@ class _Enrichment:
                 **eats,
             )
         price = (course.get("price_jpy") if course else None) or _meal_budget_low(r, self.meal)
-        # a menu-fallback price is an a-la-carte price (e.g. sirloin at 14,300 yen)
-        # and does not represent lunch spend, so ranking uses the lunch-budget low
-        # end instead of letting the fallback item drag a top-rated place down;
-        # the card still shows the fallback item's real price
-        _score_price = (
-            (_meal_budget_low(r, self.meal) or price)
-            if (course and course.get("source") == "menu_fallback")
-            else price
-        )
+        _score_price = _assessment_price(r, self.meal, course, price, budget=self.args.budget)
         _texts = " ".join(str(x) for x in [
             info.get("remarks"),
             *((rev.get("title"), rev.get("excerpt")) for rev in info.get("overview_reviews") or ()),
@@ -366,7 +362,7 @@ class _Enrichment:
                    for key in DIET_SEARCHES)
 
     def match_food(self):
-        self.direct_food = listing_matcher(getattr(self.args, "keyword", None) or self.args.genre, getattr(self.args, "market", "JP"))
+        self.direct_food = ranking_matcher(getattr(self.args, "keyword", None), self.args.genre, getattr(self.args, "market", "JP"))
 
     def food_rank(self, item):
         if not self.direct_food:
@@ -496,7 +492,15 @@ class _Enrichment:
     def extend_open(self):
         # relaxed sibling cuisines only fill ranks after strict places, never
         # outrank them (spec: excluded from top 10, disclosed when mixed in)
-        if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unread:
+        now = getattr(self.args, "now", False)
+        near = set()
+        if self.shut and not now and not self.run.chosen and not self.run.selector and len(self.enriched) < self.args.limit:
+            known = {row["url"] for row in [*self.pool, *self.unread]} | self.shut
+            below = self.candidates.near_misses(known)
+            near = {row["url"] for row in below}
+            self.unread = [*self.unread, *below]
+        if not self.run.chosen and (now or self.shut) and len(self.enriched) < self.args.limit and self.unread:
+            # Places that turned out closed at the asked time leave gaps.
             # Confirmed-open places are scarce at this hour (many platforms list
             # no hours): read further down the list before settling for fewer.
             # A row that already lists its hours is screened before its page is
@@ -516,8 +520,10 @@ class _Enrichment:
                     ranked.append((status != "open", row))
             # Confirmed open first; among the rest, the hour's kind of place
             # (a bar at 01:00) is likelier open than a tasting menu.
-            ranked.sort(key=lambda item: (item[0], -context_bonus(self._labels(item[1]), self.args)))
-            queue = [row for _, row in ranked[:24]]
+            # On a later day hours are only a filter, so the order of the list stays.
+            if now:
+                ranked.sort(key=lambda item: (item[0], -context_bonus(self._labels(item[1]), self.args)))
+            queue = [row for _, row in ranked[:24 if now else 8]]
             for start in range(0, len(queue), 8):
                 if len(self.enriched) >= self.args.limit:
                     break
@@ -532,6 +538,8 @@ class _Enrichment:
                                 if not info.get("_enrich_failed") and not self._shut(row, info)],
                     prefer=self._prefer, shown=self.shown)
             self.unread = [row for row in self.unread if row["url"] not in tried]
+        if any(row["url"] in near for row, *_ in self.enriched):
+            self.candidates.relax_to_near()
 
     def confirm_hours(self):
         if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unconfirmed and self.run.others:

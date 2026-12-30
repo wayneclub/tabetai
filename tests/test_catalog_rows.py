@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import catchtable, google_maps, hotpepper, ifoodie, ikyu, inline, kakao, naver, openrice, opentable, resy, tablecheck, tabelog, tripadvisor, wongnai, yelp
+from tabetai.providers.adapters import catchtable, chope, eatigo, google_maps, grab_dineout, hotpepper, hungry_hub, ifoodie, ikyu, inline, kakao, naver, openrice, opentable, resy, tablecheck, tabelog, tripadvisor, wongnai, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -103,6 +103,38 @@ def samples():
         "phones": ["2000 0000"], "categories": [{"name": "Sushi"}],
         "doorPhoto": {"url": "https://static6.orstatic.com/userphoto2/photo/sample.jpg"},
     })]
+    yield "eatigo", [eatigo._normalize_row({
+        "bid": 3371000000001, "name": "Sample Buffet",
+        "cover_image": "/imgs/branch/cover/sample_a.jpg",
+        "ratings": "4.5", "review_count": 88, "avg_price_range": 2,
+        "lat": 1.29, "lng": 103.85, "area": "Singapore",
+        "cuisine_tags": [{"id": 12470, "name": "Buffet"}],
+    })]
+    yield "hungry_hub", [hungry_hub._normalize_row({
+        "id": "1001", "attributes": {
+            "name": "Sample Buffet", "slug": "sample-buffet-bangkok",
+            "reviews_score": 4.8, "reviews_count": 88,
+            "price_and_pricing_type": {"amount": 659, "format": "฿659"},
+            "lat": "13.74", "lng": "100.54", "location": "Gaysorn",
+            "cuisine": "International", "address": "1 Sample Rd", "phone": "020001111",
+            "image_cover_url": {"large": "/uploads/restaurants/1001/cover.jpg"},
+        },
+    })]
+    yield "chope", [chope._normalize_card({
+        "slug": "sample-sushi-sg", "rid": "samplesushisg123",
+        "name": "Sample Sushi", "location": "Orchard",
+        "photo_url": "https://static.chope.co/uploads/2024/10/sample.jpg",
+        "rating": 4.7, "reviews": 88, "price_range": "$$$",
+        "menu_available": True, "deal_available": False,
+        "vendor_type": "reservable", "city": "singapore",
+    })]
+    yield "grab_dineout", [grab_dineout._normalize_row({
+        "id": "4-SAMPLEID0001", "name": "Sample Bistro",
+        "cuisine": "Japanese, Sushi", "rating": 4.7, "voteCount": 88,
+        "priceTag": "$$",
+        "imageUrl": "https://huawei-food-cms.grab.com/compressed_webp/merchants/4-SAMPLEID0001/dineinhero/sample.webp",
+        "_url": "https://dineout.grab.com/sg/en/restaurants/sample-bistro-singapore--4-SAMPLEID0001",
+    }, area="Orchard", market="SG")]
 
 
 class CatalogRowTest(TestCase):
@@ -132,7 +164,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88, "eatigo": 88, "hungry_hub": 88, "chope": 88, "grab_dineout": 88}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

@@ -418,9 +418,11 @@ class _Planner:
     def meal(self, meal, pick, backups):
         facts, place = self.by_id[meal.id], pick.place
         source = "fixed" if meal.status == "fixed" else "wish" if place.wish or facts.get("source") else "recommended"
-        price = place.prices.get("dinner" if meal.slot in ("dinner", "late") else "lunch")
+        eaten = "dinner" if meal.slot in ("dinner", "late") else "lunch"
+        price = place.prices.get(eaten)
         entry = {"kind": "meal", "id": meal.id, "slot": meal.slot, "time": pick.clock, "source": source,
-                 **_shop(place), "price_jpy": price, "seat": "fixed" if source == "fixed" else _seat_of(place, meal, pick.clock),
+                 **_shop(place), "price_jpy": price,
+                 "budget_range": (place.data.get("row") or {}).get(f"budget_{eaten}") if price else None, "seat": "fixed" if source == "fixed" else _seat_of(place, meal, pick.clock),
                  "hours": (pick.hours or {}).get("status", "unknown"), "geo": place.geo}
         if price and self.draft.get("budget") and price > self.draft["budget"]:
             entry["over_budget_jpy"] = price - self.draft["budget"]

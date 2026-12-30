@@ -53,6 +53,21 @@ try {
   await maintain(db,later+200*86400,page);
   assert.equal((await db.prepare("SELECT enabled FROM directory").first()).enabled,0);
   await db.prepare("DELETE FROM directory").run();
+  // Verify the restaurant-owned links have to pass maintenance before a public read.
+  const singapore=JSON.parse(readFileSync(new URL("sources.json",import.meta.url),"utf8"))
+    .filter(s=>s.scope==="SG/singapore/1/all/any/1");
+  assert(singapore.length>0);
+  await enroll(db,singapore);
+  const readSingapore=()=>worker.fetch(new Request("https://example.invalid/v2/pool/SG/singapore/all/tw"),
+    {DB:db,LIMIT:{limit:async()=>({success:true})}});
+  assert.equal((await readSingapore()).status,204);
+  await maintain(db,Math.floor(Date.now()/1000),async url=>new Response(
+    singapore.filter(s=>s.origin===String(url)).map(s=>`<a href="${s.url}">Visit</a>`).join(""),
+    {headers:{"Content-Type":"text/html"}}));
+  const verified=await (await readSingapore()).json();
+  assert(verified.sources.every(s=>s.mode==="supplement"));
+  assert.deepEqual(verified.sources.flatMap(s=>s.rows.map(r=>r.url)).sort(),singapore.map(s=>s.url).sort());
+  await db.prepare("DELETE FROM directory").run();
   const trial={scope:"auto",listing:"approved",origin:"https://example.org/",name:"Test",
     cuisine:"Soup",provider:"yelp",url:"https://www.yelp.com/biz/test"};
   await enroll(db,[trial],600000,800000);
@@ -90,7 +105,12 @@ try {
   await maintain(db,1500001,page);
   let now=1000;
   const pool=new Pool(db,()=>now);
-  const markets="JP US TW KR GB AU FR HK SG TH".split(" ");
+  const markets=JSON.parse(execFileSync("python3",["-B","-c",`
+import json,sys
+sys.path.insert(0,sys.argv[1])
+from tabetai.providers.shared_pool import _PUBLIC
+print(json.dumps(sorted(_PUBLIC)))
+`,fileURLToPath(new URL("../../src",import.meta.url))],{encoding:"utf8"}));
   const queries=markets.map(market=>({market,area:"city",category:"food",meal:"dinner",policy:1,boundary:2}));
   const slots="ABCDEFG".split("").map(provider=>({provider,channel:"x",version:1}));
   const q=queries[0];
@@ -98,9 +118,9 @@ try {
     (scope,provider,channel,query_version,revision,enabled,discovery,retention,membership,display,mixing,stale,negative,expires)
     VALUES(?,?,?,1,1,1,1,1,1,1,1,1,1,99999)`).bind(scope(q),s.provider,s.channel);
   await db.batch(queries.flatMap(query=>slots.slice(0,2).flatMap(s=>[seed(query,s),seed(query,{...s,channel:"y"})])));
-  assert.equal((await db.prepare("SELECT count(*) n FROM pool_source").first()).n,40);
+  assert.equal((await db.prepare("SELECT count(*) n FROM pool_source").first()).n,markets.length*4);
   const views=await Promise.all(queries.map(query=>pool.read(query,slots.slice(0,2))));
-  assert.equal(new Set(views.map(v=>v.generation)).size,10);
+  assert.equal(new Set(views.map(v=>v.generation)).size,markets.length);
   for (const field of ["date","people","account","latitude","allergies","taste","raw_query"])
     assert.throws(()=>scope({...q,[field]:"private"}));
   await db.batch(slots.slice(2).map(s=>seed(q,s)));

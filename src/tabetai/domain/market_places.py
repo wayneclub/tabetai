@@ -65,6 +65,10 @@ PLACES = {
         "itaewon": ('이태원', 'itaewon', '梨泰院'),
         "jongno": ('종로', 'jongno', '鍾路', '钟路'),
     },
+    "MY": {"kuala_lumpur": ("Kuala Lumpur", "吉隆坡", "クアラルンプール", "쿠알라룸푸르")},
+    "VN": {"ho_chi_minh_city": ("Ho Chi Minh City", "Ho Chi Minh", "Hồ Chí Minh", "Saigon", "胡志明市", "胡志明", "ホーチミン", "호찌민")},
+    "ID": {"jakarta": ("Jakarta", "雅加達", "雅加达", "ジャカルタ"), "bali": ("Bali", "峇里島", "巴厘岛")},
+    "PH": {"manila": ("Manila", "Metro Manila", "馬尼拉", "马尼拉", "マニラ")},
     "SG": {
         "singapore": ('Singapore', '新加坡', '싱가포르', 'シンガポール'),
     },

@@ -42,3 +42,23 @@ class BudgetTextTest(TestCase):
         self.assertGreater(value[4], value[0])  # a place that shows no price at all stays neutral
         # A dinner price does not say what lunch costs, so it settles no lunch budget.
         self.assertIsNone(_meal_budget_low(dinner_only, "lunch"))
+
+    def test_any_overlap_with_known_meal_range_is_retained(self):
+        for text in ("¥1,000～¥1,999", "JPY 1,000 - JPY 1,999", "〜3,000円", "1,000円〜",
+                     "JPY 1,000+", "≤JPY 3,000", "JPY 1,500", "JPY 2,000", "0円〜2,999円"):
+            row = {"budget_lunch": text, "budget_lunch_low": budget_low(text)}
+            self.assertEqual(filter_budget_range([row], meal="lunch", budget_min=1500, budget_max=2000),
+                             [row], text)
+        for text in ("¥1,000～¥1,499", "JPY 1000-1499", "2001～3000円", "JPY 2,001+", "≤JPY 1,499", "JPY 2,001"):
+            self.assertEqual(filter_budget_range([{"budget_dinner": text}], budget_min=1500,
+                                                 budget_max=2000, meal="dinner"), [], text)
+
+    def test_tablecheck_distinguishes_bounds_from_averages(self):
+        from tabetai.providers.adapters.tablecheck import _normalize_detail_v2
+        def detail(**fields):
+            return _normalize_detail_v2(fields, slug="sample", locale="tw", checked_at="")["budget_lunch"]
+        self.assertEqual(detail(budget_lunch_avg=2200), "JPY 2,200")
+        self.assertEqual(detail(budget_lunch_min=2200), "JPY 2,200+")
+        self.assertEqual(detail(budget_lunch_max=2200), "≤JPY 2,200")
+        self.assertEqual(detail(budget_lunch_min=2200, budget_lunch_max=2200), "JPY 2,200")
+        self.assertEqual(detail(budget_lunch_avg=1800, budget_lunch_max=2200), "JPY 1,800")

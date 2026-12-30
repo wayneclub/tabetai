@@ -10,6 +10,8 @@ from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.domain.market_food import market_genre
+from tabetai.domain.market_places import PLACES
+from tabetai.providers.markets import route as market_route
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry, shared_pool
 
@@ -18,11 +20,18 @@ AREAS = (("JP", "Ginza", "ginza", "tabelog"), ("TW", "Taipei", "taipei", "ifoodi
 GENRES = "sushi ramen steak italian french pizza cafe seafood".split()
 
 
-def measure(samples):
+def public_areas():
+    for market, keys in shared_pool._PUBLIC.items():
+        primary = market_route(market, "discover").direct[0]
+        for key in keys:
+            yield market, PLACES[market][key][0], key, primary
+
+
+def measure(samples, areas=AREAS):
     times, results, sizes = [], {}, []
-    for market, area, key, primary in AREAS:
+    for market, area, key, primary in areas:
         query = SearchQuery(area=area, market=market)
-        catalogs, _ = registry.beside(primary, market=market, area=area, locale=query.locale)
+        catalogs, _ = registry.beside(primary, market=market, area=area, city=area, locale=query.locale)
         route = registry.directory_catalogs(market, primary, catalogs, registry.partners(market))
         path = f"/v2/pool/{market}/{key}/all/{query.locale}"
         request = Request(shared_pool.ORIGIN + path, headers={
@@ -52,7 +61,9 @@ def measure(samples):
         brands = {genre: len({brand(r) for r in rows if market_genre(r["cuisine"], market) == genre})
                   for genre in GENRES}
         sizes.extend(counts.values())
-        results[key] = dict(read_ms=times[-samples:], links=len(rows), labels=len({r["cuisine"] for r in rows}),
+        eligible = shared_pool._PROVIDERS.intersection(route)
+        results[key] = dict(eligible=sorted(eligible), missing=sorted(eligible - {r["provider"] for r in rows}),
+                            read_ms=times[-samples:], links=len(rows), labels=len({r["cuisine"] for r in rows}),
                             providers=Counter(r["provider"] for r in rows), distinct_names=counts,
                             distinct_brands=brands,
                             needs_review=sum(bool(r.get("link_status")) for r in rows))
@@ -64,4 +75,6 @@ def measure(samples):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=int, choices=range(1, 6), default=3)
-    print(json.dumps(measure(parser.parse_args().samples), indent=2))
+    parser.add_argument("--all-areas", action="store_true", help="Audit every canonical area and eligible secondary provider")
+    args = parser.parse_args()
+    print(json.dumps(measure(args.samples, public_areas() if args.all_areas else AREAS), indent=2))

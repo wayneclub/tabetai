@@ -16,6 +16,11 @@ EXTRAS_S = 8.0  # for reviews, price and photo together. Usually 4 s for seven p
 _READERS = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}  # by the locales of the lists
 
 
+# Kinds of shops that sell goods and serve no meal. Google answers "yum cha" with a tea merchant.
+_GOODS = {"Tea store", "Grocery store", "Supermarket", "Convenience store", "茶葉店", "茶叶店", "雜貨店", "杂货店",
+          "超級市場", "超级市场", "超市", "便利店", "便利商店"}
+
+
 def _row(place, area=None, matches=None):
     # "Sushi restaurant" names a cuisine that the food catalog knows as "Sushi".
     kinds = [kind.removesuffix(" restaurant") for kind in place.get("kinds") or []]
@@ -142,6 +147,8 @@ class GoogleMapsCatalog:
                 matches = listing_matcher(term, query.market)
                 if key == "brunch" and query.keyword:
                     service = matches
+        if key != "bubble_tea":
+            places = [place for place in places if not place.get("kinds") or set(place["kinds"]) - _GOODS]
         rows = [_row({**place, **{key: at_home[place["place_id"]][key] for key in ("name", "address", "url")
                                  if place["place_id"] in at_home}}, query.area, service) for place in places]
         if query.genre and not query.keyword:

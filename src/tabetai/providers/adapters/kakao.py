@@ -16,6 +16,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.list_workflow import genre_mark, known_menu, limit, ranked, target_of, with_gallery
 from tabetai.providers.clients import kakao as client
+from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.clients.listing import passes_rating, point
 
 _EMBED_HOSTS = (
@@ -97,8 +98,8 @@ def _price_label(value: Any) -> str | None:
         text = value.strip().replace(",", "")
         if text.isdigit():
             return f"{int(text):,} KRW"
-        return value.strip()
-    if isinstance(value, (int, float)):
+        return None if text.startswith("-") and text[1:].isdigit() else value.strip()
+    if isinstance(value, (int, float)) and value >= 0:  # -1 stands for a price that is not given
         return f"{int(value):,} KRW"
     return None
 
@@ -385,7 +386,9 @@ class KakaoCatalog:
             return known
         try:
             return parse_menus(client.panel(ident, opener=self._opener))
-        except (ValueError, OSError):
+        except (ValueError, OSError) as error:
+            if refusal(error)[0]:
+                raise
             return {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "_menu_failed": True}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
@@ -402,7 +405,9 @@ class KakaoCatalog:
         for page in range(1, 81):
             try:
                 batch = client.photos(ident, page=page, opener=self._opener)
-            except (ValueError, OSError):
+            except (ValueError, OSError) as error:
+                if refusal(error)[0]:
+                    raise
                 break
             items = batch.get("items") or []
             for item in items:

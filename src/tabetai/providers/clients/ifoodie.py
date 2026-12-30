@@ -17,7 +17,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import reader, reject_html, send
 
 WEB_BASE = "https://ifoodie.tw"
 API_BASE = "https://ifoodie.tw/api"
@@ -159,6 +159,7 @@ def api_get(
         method="GET",
     )
     raw = send(request, timeout, opener or _default_open, "iFoodie", _MAX_BODY)
+    reject_html(raw, url, "iFoodie", provider="ifoodie", record_refusal=opener is None)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict) or not parsed.get("success"):
         raise ValueError(f"iFoodie API rejected {path}")

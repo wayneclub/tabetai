@@ -94,6 +94,8 @@ def _fetch_html(url: str, *, timeout: int = DEFAULT_TIMEOUT_S) -> tuple[int, str
         except ValueError:
             wait_s = None
         cooldown.Cooldown(_PROVIDER).start(wait_s)
+    elif status in (401, 403):
+        cooldown.Cooldown(_PROVIDER).refuse()
     return status, str(resp.url), str(resp.text)
 
 

@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
 
+from tabetai.domain.spend import listing_spend
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.course_rules import pick_course
 from tabetai.domain.ranking import _meal_service, _usual_price
@@ -12,8 +13,10 @@ from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_li
 from tabetai.ports.catalog import Catalog, SearchQuery
 
 
-def _likely_price(row, meal, budget):
-    """The usual price. A band that only starts at the budget, 5,000 to 5,999 for 5,000, costs more than it."""
+def _likely_price(row, meal, budget, market=None):
+    """Use known endpoints for budgets, retaining legacy untagged rows."""
+    if budget and (price := listing_spend(row, meal, market)):
+        return price.budget_price(budget)
     price = _usual_price(row, meal)
     if price and price == budget:
         band = row.get(f"budget_{meal}") or row.get("budget_dinner") or ""
@@ -35,6 +38,7 @@ class RecommendationPlan:
     calendar_location: str | dict | None = None
     visit: tuple = (None, None, None)  # day, time and party size
     dishes_decide: bool = False  # only a menu can prove what was asked for
+    market: str | None = None
 
     def discovery_query(self, args, catalog):
         """Keep broad discovery for catalogs that apply preferences during ranking."""
@@ -72,7 +76,7 @@ class RecommendationPlan:
         """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them.
 
         A course read on the page counts when it costs more than the usual spend in the list."""
-        price = _likely_price(row, self.meal, self.budget)
+        price = _likely_price(row, self.meal, self.budget, getattr(self, "market", None))
         if course and course.get("price_jpy") and course.get("source") != "menu_fallback":
             price = max(price or 0, course["price_jpy"])
         if not self.budget or (price is not None and price <= self.budget):
@@ -80,12 +84,12 @@ class RecommendationPlan:
         return 1 if price is None or price <= self.budget * 2 else max(2, price // self.budget)
 
     def over_budget(self, row):
-        price = _likely_price(row, self.meal, self.budget)
+        price = _likely_price(row, self.meal, self.budget, getattr(self, "market", None))
         return bool(self.budget and price is not None and price > self.budget)
 
     def near_budget(self, row):
         """Enough plausible prices to stop paging. Not a filter for restaurants."""
-        price = _usual_price(row, self.meal)
+        price = _likely_price(row, self.meal, self.budget and 2 * self.budget, getattr(self, "market", None))
         return not self.budget or (price is not None and price <= self.budget * 2)
 
     def can_defer_menu(self, row, info):
@@ -121,6 +125,7 @@ def plan_recommendation(args, catalog):
         shortlist=shortlist,
         meal=args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner"),
         budget=args.budget,
+        market=getattr(args, "market", None),
         menu_required=menu_required,
         dishes_decide=needs or bool(prefs & DISH_WISHES),
         page_limit=getattr(args, "search_pages", None) or 3,

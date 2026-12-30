@@ -5,13 +5,14 @@ import json
 import os
 import time
 
+from tabetai.domain.spend import listing_spend
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import facts
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
-from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.dishes import extract_dishes, fruit_signals, recommended_dishes
@@ -22,9 +23,12 @@ from tabetai.domain.ranking import (
     _bayes_rating,
     _dist,
     _genre_class,
+    _assessment_price,
     _meal_budget_low,
     _meal_service,
+    _query_meal,
     _score_parts,
+    visit_budget,
 )
 from tabetai.domain.signals import (
     _allergy_booking_note_ja,
@@ -112,22 +116,34 @@ def _food_match(match, row, info):
             or {"basis": "listing" if match(row) or match(info) else "unverified"}}
 
 
-def _reason(args, row, price):
+def _reason(args, row, course, price):
+    if course and course.get("source") == "menu_fallback":  # one dish is not what an evening there costs
+        price = max(price or 0, _meal_budget_low(row, _query_meal(args)) or 0)
+    if args.budget and (not course or course.get("source") == "menu_fallback"):
+        spend = listing_spend(row, _query_meal(args), getattr(args, "market", None))
+        if spend is not None:
+            price = spend.budget_price(args.budget)
     reasons = []
     if args.budget and price and price <= args.budget:
         reasons.append(_t(args, "within"))
     if args.time and args.time in (row.get("available_times") or []):
         reasons.append(_t(args, "bookable", t=args.time))
-    if (row.get("rating") or 0) >= 3.6:
-        reasons.append(_t(args, "rating35"))
-    return "、".join(reasons) or _t(args, "closest")
+    source = facts(row.get("provider"))
+    if source.primary or not row.get("provider"):
+        if (row.get("rating") or 0) >= 3.6:
+            reasons.append(_t(args, "rating35"))
+    else:  # 3.6 is high on the main platform only: elsewhere the score is named, once enough guests gave one
+        score, count = (row.get(f"source_{key}") or row.get(key) or 0 for key in ("rating", "reviews"))
+        if score >= 4 and count >= 10 and (name := source.rating or source.badge):
+            reasons.append(_t(args, "rated_on", name=name, n=round(score, 2)))
+    return ("、" if args.lang in ("zh-TW", "zh-CN", "ja") else ", ").join(reasons) or _t(args, "closest")
 
 
 def _shown(args, match, summaries, rank, item, prefetched):
     """Join the ranked place with what was read for its card."""
     row, _, course, price, score, pref_matches, pref_bonus, raw_penalty, raw, avoided = item
     info, gallery_status, days = prefetched
-    food_match, reason = _food_match(match, row, info), _reason(args, row, price)
+    food_match, reason = _food_match(match, row, info), _reason(args, row, course, price)
     online = _online_booking(info, row)
     review = summaries.get(str(rank)) or summaries.get(row["name"])
     # Deeper review samples arrive after scoring; a competition title
@@ -149,6 +165,10 @@ def _shown(args, match, summaries, rank, item, prefetched):
 def _place_fields(args, candidates, card):
     r, info, course = card.row, card.info, card.course
     mined = facts(candidates.primary_name).mine_reviews
+    spend = listing_spend(r, candidates.plan.meal, getattr(args, "market", None)) if args.budget else None
+    budget_price = spend.budget_price(args.budget) if spend else None
+    if args.budget and course and course.get("source") != "menu_fallback" and course.get("price_jpy"):
+        budget_price = course["price_jpy"]
     return {
         "rank": card.rank,
         "name": r["name"],
@@ -160,7 +180,10 @@ def _place_fields(args, candidates, card):
         **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
         **({"google": info["google"]} if info.get("google") else {}),
         "price_jpy": card.price,
-        "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
+        **({"over_budget": budget_price > args.budget} if budget_price is not None else {}),
+        **({"budget_evidence": {"currency": spend.currency, "kind": spend.kind,
+                                "low": spend.low, "high": spend.high}} if spend else {}),
+        "budget_range": visit_budget(r, args),
         **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
         "smoking": smoking_status(info, r),
         "basement": is_basement(info.get("address") or r.get("address")),
@@ -169,8 +192,8 @@ def _place_fields(args, candidates, card):
         "recommended_dishes": recommended_dishes([card.texts]) if mined else [],
         "dish_signals": (extract_dishes([card.texts]) + fruit_signals([card.texts]))[:5] if mined else [],
         "facilities": facility_signals(info),
-        "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
-                          or budget_midpoint(r.get("budget_lunch")) or card.price),
+        "avg_price_jpy": budget_midpoint(visit_budget(r, args)) or (
+            card.price if course and course.get("source") != "menu_fallback" else None),
         "plan": course["name"] if course else None,
         "recommended_plan": course["name"] if course else None,
         "booking_plan_default": "seat_only",
@@ -194,7 +217,7 @@ def _place_fields(args, candidates, card):
         if args.date
         else "not_checked",
         **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-           if (visit := restaurant_visit(r, info, args.date, args.time, destination_for(args))) else {}),
+           if (visit := with_seat(restaurant_visit(r, info, args.date, args.time, destination_for(args)), r, args.time)) else {}),
         "available_times": []
         if card.online is False
         else (r.get("available_times") or []),
@@ -217,9 +240,7 @@ def _score_fields(args, candidates, card):
             for k, v in _score_parts(
                 r,
                 args,
-                (_meal_budget_low(r, candidates.plan.meal) or card.price)
-                if (course and course.get("source") == "menu_fallback")
-                else card.price,
+                _assessment_price(r, candidates.plan.meal, course, card.price, budget=args.budget),
                 candidates.ctx,
                 info,
             ).items()
@@ -240,6 +261,8 @@ def _page_fields(args, card):
         "card_html": card.path,
         "gallery_status": card.gallery_status,
         "menu_url": info.get("menu_url"),
+        **{k: info.get(k) or r.get(k) for k in ("hours", "deal_badge", "max_discount_percent")
+           if info.get(k) or r.get(k)},
         "official_url": info.get("official_url"),
         "official_menu_url": info.get("official_menu_url"),
         "phone": info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"),
@@ -377,6 +400,9 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
 def _finish(run, candidates, selection, cards, write_compare):
     """What the whole answer says beside its places, and the summary file."""
     args, catalog, summary = run.args, run.catalog, candidates.summary
+    if args.budget:
+        from tabetai.domain.market_directory import MARKET_DIRECTORY
+        summary["budget_currency"] = MARKET_DIRECTORY[getattr(args, "market", None) or "JP"][1]
     listed = candidates.pool_all + candidates.regional_rows
     # Preserve the actual display order privately, independent of later pool changes.
     summary["delivered_ids"] = [

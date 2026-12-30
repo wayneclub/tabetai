@@ -194,7 +194,7 @@ class NaverTransportTest(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.cache = tmp.name
-        env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache, "TABETAI_NO_CACHE": ""})
+        env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache, "TABETAI_PAUSE_DIR": self.cache, "TABETAI_NO_CACHE": ""})
         env.start()
         self.addCleanup(env.stop)
         warm = patch("tabetai.providers.transport.paced.keepalive.warm_host")

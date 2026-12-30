@@ -42,6 +42,9 @@ LAST_ORDER = re.compile(
 HOLIDAY = re.compile(r"[・、,，]?\s*(?:節假日|节假日|祝(?:日|前日|後日|前|後)|public holidays?)[前後后]?")
 # Standard page disclaimers, not a statement about this venue's closing days.
 DISCLAIMER = re.compile(r"營業時間及店休[^。■]*變更[^。■]*。?|営業時間・定休日は変更[^。■]*。?")
+ALL_DAY = re.compile(r"(?<!\d)24\s*(?:小時|小时|時間|시간)\s*(?:營業|营业|営業|영업)|(?:open\s+)?(?<!\d)24\s*hours", re.I)
+# 【營業時間變更通知】 12月24日 ...: a notice after the week's table. Its dates are read by `closing_dates`.
+NOTICE = re.compile(r"【[^】]*(?:變更|变更|変更|通知|お知らせ|公告)[^】]*】[^■]*")
 DATED = re.compile(r"年末|年始|年初|\d\s*月\s*\d")
 
 
@@ -108,11 +111,17 @@ def service_window(text, weekday, minute, day: date | None = None, market: str |
     unknown = {"status": "unknown", "reason": "hours_not_parsed", "minutes_to_last_order": None}
     if not text or weekday is None:
         return {**unknown, "reason": "hours_missing" if not text else "date_unknown"}
-    if day and year_end(day, market):
-        return {**unknown, "reason": "year_end_hours_unconfirmed"}
-    if day and public_holiday(day, market) is not False:
-        return {**unknown, "reason": "holiday_hours_unconfirmed"}
+    if day and ((new_year := year_end(day, market)) or public_holiday(day, market) is not False):
+        # A place that no weekday has open at this hour, such as a lunch counter in the evening, is not open then either.
+        if minute is not None and all(service_window(text, other, minute)["status"] == "closed" for other in range(7)):
+            return {"status": "closed", "reason": "outside_listed_hours", "minutes_to_last_order": None}
+        # Some open on their day off in the last days of December. Nobody gives up a day off in the first of January.
+        if new_year and day.month == 1 and service_window(text, weekday, minute)["reason"] == "listed_closing_day":
+            return dict(_ON_CLOSING_DATE)
+        return {**unknown, "reason": "year_end_hours_unconfirmed" if new_year else "holiday_hours_unconfirmed"}
     low = HOLIDAY.sub("", DISCLAIMER.sub("", _am_pm(unicodedata.normalize("NFKC", text).lower())))
+    low = NOTICE.sub("", low) if SPAN.search(ALL_DAY.sub("00:00 - 24:00", NOTICE.sub("", low))) else low
+    low = ALL_DAY.sub(" 00:00 - 24:00 ", low)
     # Sections about specific dates say nothing about an ordinary week.
     low = "■".join(part for part in low.split("■") if not DATED.search(part))
     uncertain = any(w in low for w in UNCERTAIN)
@@ -190,6 +199,10 @@ def restaurant_visit(row, info, day, clock, market=None):
     if day and any(closes_on_date(source.get("hours"), source.get("closed"), day) for source in (info, row)):
         return dict(_ON_CLOSING_DATE)  # the shop's own notice says more than usual hours or a general holiday table
     regular = at_visit(info.get("hours") or row.get("hours"), day, clock, market)
+    if regular and regular["reason"] == "hours_missing":
+        # Part of a week can say that the place is open, never that it is closed.
+        parts = (source.get("some_hours") for source in (info, info.get("google") or {}, row) if isinstance(source, dict))
+        regular = next((found for text in parts if text and (found := at_visit(text, day, clock, market))["status"] == "open"), regular)
     if day and (not regular or regular["reason"] == "hours_missing"):
         local_day = date.fromisoformat(day)
         if year_end(local_day, market) or public_holiday(local_day, market):
@@ -224,6 +237,13 @@ def restaurant_visit(row, info, day, clock, market=None):
         if status == "open" and regular and regular["reason"] in ("after_last_order", "drinks_only"):
             return regular
     return dict(result, status=status, reason="special_hours", intervals=intervals)
+
+
+def with_seat(visit, row, clock):
+    """A table on sale at the asked time says that the place is open then, whatever its usual hours leave unclear."""
+    if visit and visit["status"] == "unknown" and clock and clock in (row.get("available_times") or ()):
+        return {"status": "open", "reason": "seat_on_sale", "minutes_to_last_order": None}
+    return visit
 
 
 def at_visit(text, day, clock, market=None):

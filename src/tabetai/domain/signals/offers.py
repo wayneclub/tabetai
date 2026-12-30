@@ -127,8 +127,10 @@ def pick_for_me(restaurants):
     cannot be booked online at all. Unknown booking status does not
     demote it below a lower-ranked confirmed-bookable place — a tiny
     price gap or confirmed booking never outweighs rank, view and
-    honours the ranking already weighed."""
+    honours the ranking already weighed. Hours can arrive after the ranking, so a place that turned out
+    to be closed at the asked time is passed over too."""
     rests = restaurants or []
+    rests = [r for r in rests if (r.get("open_then") or {}).get("status") != "closed"] or rests
     if not rests:
         return None
     return (next((r for r in rests if r.get("online_booking") is not False), None)

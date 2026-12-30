@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from urllib.error import HTTPError
 
+from tabetai.domain.spend import normalize_price, overlaps
 from tabetai.domain.market_food import search_word
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -194,11 +195,15 @@ def price_bounds(band: str | None) -> tuple[int | None, int | None]:
         return None, None
     lowered = text.casefold()
     if len(nums) >= 2:
-        return nums[0], nums[1]
+        if len(nums) != 2 or nums[1] < nums[0] or not nums[1] or re.search(r"\d\.\d", text):
+            return None, None
+        return nums[0] or None, nums[1]
     amount = nums[0]
-    if "under" in lowered or text.startswith(("～", "〜", "~")):
+    if not amount:
+        return None, None
+    if any(word in lowered for word in ("under", "below", "up to", "以下", "≤")) or text.startswith(("～", "〜", "~")):
         return None, amount
-    if "over" in lowered or text.endswith(("～", "〜", "~", "+")) or "から" in text:
+    if any(word in lowered for word in ("over", "above", "以上", "≥", "から")) or text.endswith(("～", "〜", "~", "+")):
         return amount, None
     return amount, amount
 
@@ -703,13 +708,11 @@ def _listing_payload(payload: dict | None) -> bool:
     return isinstance(data, dict) and isinstance(data.get("restaurantSearchV2"), dict)
 
 
-def _within_budget(row: dict, budget_min: int | None, budget_max: int | None) -> bool:
-    low, high = row.get("budget_min"), row.get("budget_max")
-    if budget_min is not None and high is not None and high < budget_min:
-        return False
-    if budget_max is not None and low is not None and low > budget_max:
-        return False
-    return True
+def _within_budget(row: dict, budget_min: int | None, budget_max: int | None, market=None) -> bool:
+    market = market or row.get("market")
+    if market:
+        return normalize_price(row, market, provider="opentable").overlaps(budget_min, budget_max)
+    return overlaps(row.get("budget_min"), row.get("budget_max"), budget_min, budget_max)
 
 
 def _offset_time(base_time: str | None, offset_minutes: int) -> str | None:
@@ -803,7 +806,7 @@ class OpenTableCatalog(VenueCatalog):
             rows = [row for row in rows if row.get("rating") is not None and row["rating"] >= query.min_rating]
         budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
         if query.budget_min is not None or budget_max is not None:
-            rows = [row for row in rows if _within_budget(row, query.budget_min, budget_max)]
+            rows = [row for row in rows if _within_budget(row, query.budget_min, budget_max, query.market)]
         if query.private_room:
             rows = [row for row in rows if row.get("private_room")]
         if query.counter:

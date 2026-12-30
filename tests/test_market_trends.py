@@ -165,6 +165,16 @@ class ShopTest(TestCase):
         for word in ("塔可", "牛肉麵", None):
             self.assertTrue(likely(word, name="Mayur Indian Kitchen"))
 
+    def test_a_word_without_an_entry_still_orders_places_by_name(self):
+        from tabetai.domain.market_food import ranking_matcher
+        self.assertIsNone(listing_matcher("牛肉湯", "TW"))  # the card claims nothing about it
+        soup = ranking_matcher("牛肉湯", None, "TW")
+        self.assertEqual([soup({"name": name}) for name in ("西羅殿牛肉湯", "Speakeasy Bar")], [True, False])
+        self.assertTrue(ranking_matcher("흑돼지", None, "KR")({"name": "애월 흑돼지"}))
+        self.assertTrue(ranking_matcher("chili crab", None, "SG")({"name": "Red House Chilli Crab"}))
+        for word, market in ((None, "TW"), ("회", "KR"), ("牛肉湯", "JP")):
+            self.assertIsNone(ranking_matcher(word, None, market))
+
     def test_the_list_puts_the_dish_first_and_another_kind_of_shop_last(self):
         candidates = _Discovery.__new__(_Discovery)
         candidates.args, candidates.market = SimpleNamespace(keyword="抹茶"), "TW"

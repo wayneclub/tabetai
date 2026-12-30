@@ -1,0 +1,19 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "bid": 3371000000001,
+    "pid": 3640000000001,
+    "name": "Harbour Buffet @ Sample Hotel",
+    "cover_image": "/imgs/branch/cover/sample_a.jpg",
+    "images": ["/imgs/product/album/sample_1.jpg"],
+    "lat": 1.2896,
+    "lng": 103.8501,
+    "address": "1 Sample Road, Singapore",
+    "opening_hours": "Mon 12:00 - 14:30\nTue 12:00 - 14:30",
+    "ratings": "4.5",
+    "avg_price_range": 3,
+    "google_place_id": "ChIJsamplePlaceId",
+    "cuisine_tags": [{"id": 12470, "name": "Buffet"}]
+  }
+}

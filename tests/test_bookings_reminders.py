@@ -149,6 +149,7 @@ class LargePartyTest(unittest.TestCase):
         self.assertTrue(with_slots["recommend_phone_first"])
         self.assertEqual(with_slots["action"],
                          "recommend_phone_first_online_slots_available")
+        self.assertNotIn("Tabelog", with_slots["note"])
 
 
 if __name__ == "__main__":

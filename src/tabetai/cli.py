@@ -60,6 +60,11 @@ class _Commands:
                     wider=path.split("/")[0] if "/" in path else None)
 
     def _search(self, options):
+        result = self._search_unfiltered(options)
+        from tabetai.domain.spend import filter_search
+        return filter_search(result, options)
+
+    def _search_unfiltered(self, options):
         if options.name:
             return self._search_name(options)
         provider = self._provider(options)
@@ -406,7 +411,7 @@ def main(argv=None):
             args.explicit_provider = bool(getattr(args, "provider", None))
             if args.cmd == "recommend" and args.explicit_provider and args.also:
                 raise ValueError("Choose one --provider or use --also all without --provider")
-            args.destination = resolve_destination(args.area, getattr(args, "market", None))
+            args.destination = resolve_destination(args.area, getattr(args, "market", None), getattr(args, "lang", None))
             args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
                                                   provider=getattr(args, "provider", None))
             if not args.destination["timezone"] and (getattr(args, "date", None) or getattr(args, "vacancy_date", None)):

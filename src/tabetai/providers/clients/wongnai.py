@@ -17,6 +17,8 @@ from urllib.parse import quote, urlencode
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import aliases
 from tabetai.providers.clients import listing
+from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.reading import reader, send
 
 WEB_BASE = "https://www.wongnai.com"
@@ -31,6 +33,11 @@ _PUBLIC_ID_RE = re.compile(r"^[0-9]+[A-Za-z][A-Za-z0-9]*$")
 _PATH_RE = re.compile(r"^/restaurants/([^/?#]+)", re.I)
 _SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 _TAG_RE = re.compile(r"<[^>]+>")
+_VERIFICATION_RE = re.compile(
+    r"(?:verify you are human|captcha|cf-challenge|challenge-platform|"
+    r"access denied|bot check|just a moment|datadome|incapsula|px-captcha)",
+    re.I,
+)
 
 _LOCALE = {
     "tw": "th",
@@ -194,7 +201,12 @@ def fetch_html(
         method="GET",
     )
     raw = send(request, timeout, opener or _default_open, "Wongnai", _MAX_BODY)
-    return raw.decode("utf-8", "replace")
+    html = raw.decode("utf-8", "replace")
+    if "window._wn" not in html and _VERIFICATION_RE.search(html):
+        if opener is None:
+            Cooldown("wongnai").refuse()
+        raise status_error(url, 403, "Wongnai answered with a verification page")
+    return html
 
 
 def _store(html: str) -> dict[str, Any]:

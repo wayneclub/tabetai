@@ -315,9 +315,9 @@ class WongnaiCatalog(ReviewList):
         business = payload["business"]
         row = _normalize_row(business)
         reviews = [_normalize_review(item) for item in payload.get("reviews") or []]
-        if max_review_pages > 1 or not reviews:
-            reviews = []
-            for page in range(1, max(1, int(max_review_pages)) + 1):
+        if max_review_pages > 1 or (not reviews and row.get("reviews") != 0):
+            start_page = 2 if reviews else 1
+            for page in range(start_page, max(1, int(max_review_pages)) + 1):
                 batch = client.reviews(ident, page=page, locale=locale, opener=self._opener)
                 items = batch.get("items") or []
                 reviews.extend(_normalize_review(item) for item in items)

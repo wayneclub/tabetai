@@ -2,6 +2,8 @@
 
 import re
 
+from tabetai.domain.spend import listing_spend
+from tabetai.domain.platforms import DEFAULT
 from tabetai.domain.awards import held, points
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.labels import traditional
@@ -143,12 +145,15 @@ def _meal_service(r, info=None):
     course meal tags. only_* only when a single meal is served; weak signal = unknown."""
     info = info or {}
     courses = info.get("courses") or []
-    lunch = bool(r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
-                 or info.get("lunch_menu") or (info.get("menu_counts") or {}).get("lunch")
-                 or any(c.get("meal") == "lunch" for c in courses))
+    # Only the main platform keeps its lunch menu on a page of its own. Elsewhere "Lunch" is one menu among others.
+    stated = bool(r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+                  or (info.get("menu_counts") or {}).get("lunch")
+                  or (info.get("lunch_menu") and (r.get("provider") or DEFAULT) == DEFAULT)
+                  or any(c.get("meal") == "lunch" for c in courses))
+    lunch = stated or bool(info.get("lunch_menu"))
     dinner = bool(budget_low(r.get("budget_dinner"))
                   or any(c.get("meal") == "dinner" for c in courses))
-    if lunch and not dinner: return "only_lunch"
+    if lunch and not dinner: return "only_lunch" if stated else "unknown"
     if dinner and not lunch: return "only_dinner"
     if lunch and dinner: return "both"
     return "unknown"
@@ -175,6 +180,28 @@ def _meal_budget_low(r, meal):
     if meal == "dinner":
         return budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low")
     return r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
+
+
+def visit_budget(row, args):
+    """What the platform says the meal of this visit costs. Without a stated meal or time, dinner comes first.
+
+    A closed meal is written "-", so only a text with a number counts."""
+    if getattr(args, "budget", None):
+        # The default ranking meal is lunch. Never display dinner as evidence for it.
+        text = row.get("budget_" + _query_meal(args))
+        return text if re.search(r"\d", text or "") else None
+    stated = getattr(args, "meal", None) or getattr(args, "time", None)
+    meals = ("lunch", "dinner") if stated and _query_meal(args) == "lunch" else ("dinner", "lunch")
+    return next((text for meal in meals if re.search(r"\d", text := row.get(f"budget_{meal}") or "")), None)
+
+
+def _assessment_price(row, meal, course, display_price, *, budget=None):
+    """A fallback dish can be displayed but cannot establish restaurant spend."""
+    if budget and (not course or course.get("source") == "menu_fallback"):
+        return None  # Let the scorer consult both listing bounds.
+    if course and course.get("source") == "menu_fallback":
+        return _meal_budget_low(row, meal)
+    return display_price
 
 
 def _usual_price(r, meal):
@@ -234,8 +261,14 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     else:
         value = 0.5
     if args.budget:
-        fit = (1.0 if p and p <= args.budget else
-               max(0.0, 1 - 2 * (p - args.budget) / args.budget) if p else 0.2)
+        # A displayed lower bound cannot prove that the visit fits.
+        assessed = p
+        if price is None:
+            spend = listing_spend(r, _query_meal(args), getattr(args, "market", None))
+            if spend is not None:
+                assessed = spend.budget_price(args.budget)
+        fit = (1.0 if assessed and assessed <= args.budget else
+               max(0.0, 1 - 2 * (assessed - args.budget) / args.budget) if assessed else 0.2)
         value = 0.8 * fit + 0.2 * value
     # value is not cheapest-wins: price advantage 70% + Bayesian rating quality 30%
     if evidence and not evidence.get("rating") and not args.budget:
@@ -359,7 +392,7 @@ def _pick_course(courses, meal, budget, usual=None, dish=(), drinks=False, **nee
     return min(pool, key=lambda c: abs(c["price_jpy"] - target))
 
 
-_SHARED_PLATE = re.compile(r"拼盤|拼盘|盛り?合|盛合|platter|assort|(?:每|per |/)\s*100\s*(?:g|克|公克)|100\s*(?:g|克|グラム)(?:あたり|当たり)", re.I)
+_SHARED_PLATE = re.compile(r"刺身|生魚片|生鱼片|お造り|sashimi|拼盤|拼盘|盛り?合|盛合|platter|assort|(?:每|per |/)\s*100\s*(?:g|克|公克)|100\s*(?:g|克|グラム)(?:あたり|当たり)", re.I)
 
 
 def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, **needs):
@@ -370,6 +403,8 @@ def _pick_menu_fallback(info, meal, budget, ref_price=None, no_raw=False, **need
     junk = ("備註", "可按", "增量", "【牛排】", "注意事項")
     cands, seen = [], set()
     for src, items in (("lunch", info.get("lunch_menu") or []), ("menu", info.get("menu") or [])):
+        if src == "lunch" and meal == "dinner":
+            continue  # not served in the evening
         for m in items:
             n = (m.get("name") or "").strip()
             if not n or n in seen or any(j in n for j in junk): continue

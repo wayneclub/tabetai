@@ -76,7 +76,8 @@ def favorite(args, *, render_favorites, find_google=None):
                     "name": x.get("name"),
                     "area": x.get("area") or (x.get("query") or {}).get("area"),
                     "cuisine": x.get("cuisine") or x.get("genre_primary"),
-                    "rating": x.get("rating"),
+                    "rating": x.get("rating") or x.get("source_rating"),
+                    "provider": x.get("provider"),
                     "price_jpy": x.get("avg_price_jpy") or x.get("price_jpy"),
                     "url": x.get("url"),
                 }
@@ -103,7 +104,8 @@ def favorite(args, *, render_favorites, find_google=None):
     if args.fav_cmd == "nearby":
         found = nearby(favs, args.lat, args.lng, within_km=args.within_km)
         return {"count": len(found), "within_km": args.within_km, "favorites": [
-            {"name": x.get("name"), "distance_km": x["distance_km"], "rating": x.get("rating"),
+            {"name": x.get("name"), "distance_km": x["distance_km"], "rating": x.get("rating") or x.get("source_rating"),
+             "provider": x.get("provider"),
              "url": x.get("url")} for x in found]}
     if args.fav_cmd == "share":
         return {"count": len(favs), "favorites": share_payload(favs)}

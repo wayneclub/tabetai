@@ -20,7 +20,7 @@ from tabetai.application.search.regional import (
 )
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
-from tabetai.domain.market_food import listing_matcher, search_word
+from tabetai.domain.market_food import ranking_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     VIEW_BONUS,
@@ -44,6 +44,7 @@ from tabetai.domain.signals import (
     says_diet,
     sells_sweets,
 )
+from tabetai.domain.signals.preferences import unknown_preferences
 from tabetai.domain.venue import distance_m
 from tabetai.localization.i18n import _lang
 from tabetai.ports.catalog import Catalog, SearchQuery
@@ -83,6 +84,8 @@ class Candidates:
     matches_slot: Callable
     slot_rank: Callable
     tier: Callable
+    near_misses: Callable
+    relax_to_near: Callable
     read_slots: Callable
     confirmed_days: Callable
     selection_time: float
@@ -228,6 +231,32 @@ class _Discovery:
         return self.qualified(
             (row for row in self.unseen(rows) if self.cuisine_match(row)), self.buffered_rating, self.buffered_reviews
         )
+
+    def near_misses(self, known):
+        """Listed places just under the usual rating, best first, for when the ones above it are closed."""
+        rows = [row for row in self.buffer_rows(self.pool_all)
+                if row["url"] not in known and meal_compatible(row, self.requested_meal) and not built_around(row, self.args)]
+        return sorted(rows, key=lambda row: (self.plan.budget_rank(row), self.list_rank(row)))
+
+    def thresholds(self):
+        return {
+            "rating_threshold_used": self.threshold,
+            "reviews_threshold_used": self.reviews_threshold,
+            "threshold_default": {"min_rating": self.base_rating, "min_reviews": self.base_reviews},
+            "threshold_relaxed": self.threshold_relaxed,
+            "threshold_note": (
+                f"default {self.base_rating} stars/{self.base_reviews} reviews not met; relaxed to {self.threshold} stars/{self.reviews_threshold} reviews"
+                if self.threshold_relaxed
+                else f"applied {self.base_rating} stars/{self.base_reviews} reviews"
+            ),
+        }
+
+    def relax_to_near(self):
+        """Say that near misses are among the cards."""
+        self.threshold = min(self.threshold, self.buffered_rating)
+        self.reviews_threshold = min(self.reviews_threshold, self.buffered_reviews)
+        self.threshold_relaxed = (self.threshold, self.reviews_threshold) != (self.base_rating, self.base_reviews)
+        self.summary.update(self.thresholds())
 
     def quality_band(self, row):
         if self.qualified([row]):
@@ -461,7 +490,7 @@ class _Discovery:
         return 1 if likely_shop(getattr(self.args, "keyword", None), self.market, row) else 2
 
     def rank_pool(self):
-        self.direct_food = listing_matcher(getattr(self.args, "keyword", None) or self.args.genre, self.market)
+        self.direct_food = ranking_matcher(getattr(self.args, "keyword", None), self.args.genre, self.market)
         self.pool.sort(key=self.list_rank)
         if self.direct_food:
             # A single catalog can bypass mix(). Keep strong matches in the detail batch.
@@ -618,6 +647,9 @@ class _Discovery:
                 row["from_place_m"] = distance_m(self.others.near, info.get("geo") or row.get("geo"))
             if row.get("unrated") and not row.get("source_rating") and info.get("rating") and info.get("reviews"):
                 row.update(source_rating=info["rating"], source_reviews=info["reviews"])
+                found = True
+            elif not row.get("unrated") and row.get("reviews") is None and isinstance(info.get("reviews"), int) and info["reviews"] > 0:
+                row["reviews"] = info["reviews"]
                 found = True
         if found and self.compared:
             reputation(self.compared, self.primary_name, self.others.scales)
@@ -823,6 +855,7 @@ class _Discovery:
                 "budget": self.args.budget,
                 "prefer_view": bool(getattr(self.args, "prefer_view", False)),
                 "preferences": prefs,
+                **({"preferences_not_understood": unknown} if (unknown := unknown_preferences(self.args)) else {}),
                 "allergies": _allergy_list(self.args),
                 "no_raw": _no_raw(self.args),
                 "avoid_foods": _avoid_list(self.args),
@@ -868,15 +901,7 @@ class _Discovery:
                 }[self.ayce_mode],
             },
             "more_restaurants": [],
-            "rating_threshold_used": self.threshold,
-            "reviews_threshold_used": self.reviews_threshold,
-            "threshold_default": {"min_rating": self.base_rating, "min_reviews": self.base_reviews},
-            "threshold_relaxed": self.threshold_relaxed,
-            "threshold_note": (
-                f"default {self.base_rating} stars/{self.base_reviews} reviews not met; relaxed to {self.threshold} stars/{self.reviews_threshold} reviews"
-                if self.threshold_relaxed
-                else f"applied {self.base_rating} stars/{self.base_reviews} reviews"
-            ),
+            **self.thresholds(),
             "score_ctx": {
                 "mean_rating": round(self.ctx["mean_rating"], 3),
                 "price_median": self.ctx["price_median"],
@@ -938,6 +963,8 @@ class _Discovery:
             matches_slot=self.matches_slot,
             slot_rank=self.slot_rank,
             tier=self.tier,
+            near_misses=self.near_misses,
+            relax_to_near=self.relax_to_near,
             read_slots=self.read_slots,
             confirmed_days=self.confirmed_days,
             selection_time=self.selection_time,

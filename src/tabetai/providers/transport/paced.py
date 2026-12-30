@@ -37,6 +37,11 @@ def interval_for(host: str) -> float:
     return INTERVALS.get((host or "").lower(), DEFAULT_INTERVAL_S)
 
 
+def _own_limits(provider: str) -> bool:
+    from tabetai.providers.profiles import PROFILES
+    return any(p.name == provider and p.own_limits for p in PROFILES)
+
+
 def _safe(host: str) -> str:
     return re.sub(r"[^a-z0-9.-]", "_", (host or "default").lower())
 
@@ -110,4 +115,6 @@ def urlopen(request: urllib.request.Request, timeout: float, provider: str | Non
         except HTTPError as error:
             if provider and error.code == 429 and not Cooldown(provider).remaining():
                 Cooldown(provider).start(refusal(error)[1])
+            elif provider and error.code in (401, 403) and not _own_limits(provider):
+                Cooldown(provider).refuse()
             raise

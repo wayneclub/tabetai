@@ -231,10 +231,9 @@ def _parse_courses(ld: dict) -> list[dict]:
 def _parse_price_range(text: str | None) -> tuple[int | None, int | None]:
     if not text:
         return None, None
-    nums = [int(n.replace(",", "")) for n in re.findall(r"[\d,]{3,}", text)]
-    if not nums:
-        return None, None
-    return min(nums), max(nums)
+    from tabetai.domain.spend import normalize_price
+    spend = normalize_price({"price_range": text}, "JP", provider="omakase")
+    return spend.low, spend.high
 
 
 _ROW_RE = re.compile(r"<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", re.S)

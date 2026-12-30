@@ -10,6 +10,7 @@ from urllib.request import Request
 from tabetai.domain.market_places import aliases
 from tabetai.domain.market_food import known_genre, market_genre
 from tabetai.providers import registry
+from tabetai.providers.profiles import PROFILES
 from tabetai.providers.venue_index import urlopen
 
 # Only canonical public areas. Never encode an arbitrary destination or keyword.
@@ -17,12 +18,14 @@ _PUBLIC = {
     "US": ("nyc", "la"), "KR": ("seoul",),
     "TW": ("taipei", "new_taipei", "taichung", "tainan", "kaohsiung", "hsinchu", "taoyuan", "chiayi"),
     "JP": ("ginza", "umeda", "kyoto", "shinjuku"), "GB": ("london",), "FR": ("paris",),
-    "AU": ("sydney",), "HK": ("hong_kong",), "SG": ("singapore",), "TH": ("bangkok",),
+    "AU": ("sydney",), "HK": ("hong_kong",), "SG": ("singapore",), "TH": ("bangkok", "chiang_mai", "phuket", "pattaya"),
+    "MY": ("kuala_lumpur",), "VN": ("ho_chi_minh_city",),
+    "PH": ("manila",), "ID": ("jakarta", "bali"),
 }
 _AREAS = {market: aliases(market, keys) for market, keys in _PUBLIC.items()}
 
 ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
-_PROVIDERS = {"catchtable", "tripadvisor", "resy", "ifoodie", "opentable", "yelp", "inline", "tablecheck", "ikyu", "hotpepper", "omakase"}
+_PROVIDERS = frozenset(p.name for p in PROFILES if p.hosts and "detail" in p.commands)
 _FIELDS = set("listing name url address cuisine rating reviews photo_url".split())
 _MAX = 384000
 
@@ -45,6 +48,9 @@ def _rows(source, query, catalog):
                 url = urlsplit(value)
                 if url.scheme != "https" or url.netloc not in hosts or url.query or url.fragment:
                     raise ValueError("unexpected URL")
+        validate = getattr(catalog, "directory_url_matches", None)
+        if validate and not validate(link, query.market, query.area):
+            raise ValueError("wrong directory location")
         ident = catalog.restaurant_id(link)
         rating, reviews = card["rating"], card["reviews"]
         if (not ident or link in rows or not isinstance(card["address"], str)
@@ -97,8 +103,6 @@ def start(query, catalogs):
             or (not filtered and query.genre not in (None, "", "sushi"))
             or query.people or query.spend or query.vacancy_date or query.vacancy_time
             or query.limit != 20 or query.pages != 1 or query.start_page != 1):
-        return None
-    if base == ORIGIN and query.market not in {"US", "TW", "JP", "KR"}:
         return None
     category = "all" if filtered else query.genre or "all"
     path = f"/v2/pool/{query.market}/{area}/{category}/{query.locale}"

@@ -20,7 +20,7 @@ _CITY_KEYS = {
            " sha_tin tsuen_wan tuen_mun yuen_long kwun_tong hung_hom yau_ma_tei sham_shui_po sai_kung"
            " kennedy_town sai_ying_pun tin_hau happy_valley"),
     "TH": "bangkok phuket chiang_mai chiang_rai pattaya hua_hin krabi samui hat_yai ayutthaya sukhumvit thonglor silom ekkamai asok",
-    "SG": "singapore",
+    "SG": "singapore", "MY": "kuala_lumpur", "VN": "ho_chi_minh_city", "ID": "jakarta bali", "PH": "manila",
     "GB": "london",
     "FR": "paris",
     "AU": "sydney",
@@ -55,6 +55,7 @@ for _market, _aliases in _ROUTING.items():
 _COUNTRIES = {
     "US": "usa|u.s.a.|united states|united states of america|america|美國|美国|アメリカ|미국|la|l.a.|sf",
     "TW": "taiwan|台灣|臺灣|台湾|대만", "KR": "korea|south korea|韓國|韩国|韓国|한국", "CN": "china|중국",
+    "MY": "馬來西亞|马来西亚", "VN": "越南", "PH": "菲律賓|菲律宾", "ID": "印尼|印度尼西亞",
     "SG": "", "HK": "", "TH": "thailand|泰國|泰国|タイ|태국", "GB": "uk|united kingdom|england|英國|英国|イギリス|영국",
     "FR": "france|法國|法国|フランス|프랑스", "IT": "italy|義大利|意大利|イタリア|이탈리아",
     "ES": "spain|西班牙|スペイン|스페인", "AU": "australia|澳洲|澳大利亞|澳大利亚|オーストラリア|호주",
@@ -96,11 +97,14 @@ def destination(area):
 
 
 _ZONES = {"JP": "Asia/Tokyo", "TW": "Asia/Taipei", "KR": "Asia/Seoul", "HK": "Asia/Hong_Kong", "CN": "Asia/Shanghai",
+          "MY": "Asia/Kuala_Lumpur", "VN": "Asia/Ho_Chi_Minh", "PH": "Asia/Manila",
           "SG": "Asia/Singapore", "TH": "Asia/Bangkok", "GB": "Europe/London", "FR": "Europe/Paris",
           "DE": "Europe/Berlin", "AE": "Asia/Dubai", "IE": "Europe/Dublin", "NL": "Europe/Amsterdam",
           "IT": "Europe/Rome", "ES": "Europe/Madrid", "GE": "Asia/Tbilisi", "CR": "America/Costa_Rica"}
 # Countries with several zones are known by city only.
 _CITY_ZONES = {zone: _city(_words(text)) for zone, text in {
+    "Asia/Jakarta": "jakarta|雅加達|雅加达|ジャカルタ",
+    "Asia/Makassar": "bali|峇里島|巴厘岛",
     "America/Mexico_City": "mexico city|墨西哥城",
     "America/Cancun": "cancun|坎昆",
     "America/New_York": ("new york|nyc|manhattan|brooklyn|boston|miami|orlando|philadelphia|washington dc"

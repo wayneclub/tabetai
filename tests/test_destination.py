@@ -2,6 +2,8 @@
 import contextlib
 import io
 import json
+import os
+import tempfile
 from datetime import datetime
 from unittest import TestCase
 from unittest.mock import patch
@@ -17,6 +19,13 @@ from tabetai.providers.markets import choose, market_of
 
 
 class DestinationTest(TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_places_abroad_in_several_languages(self):
         for country, names in {"US": ("New York", "East Village, New York, NY", "紐約東村", "ニューヨーク", "뉴욕", "LA", "洛杉磯"),
                                "TW": ("台北 大安區", "Taiwan", "西門町", "台中", "新北"), "KR": ("Seoul", "ソウル", "首爾", "성수동", "弘大"),
@@ -40,6 +49,15 @@ class DestinationTest(TestCase):
             self.assertEqual((found["market"], found["timezone"]), (market, zone), area)
         with self.assertRaises(ValueError):
             resolve("San Jose, Mexico")
+
+    def test_a_chinese_reader_means_kaohsiung(self):
+        from tabetai.providers.markets import resolve_destination
+        for lang in ("zh-TW", "zh-CN"):
+            found = resolve_destination("高雄", lang=lang)
+            self.assertEqual((found["market"], found["timezone"]), ("TW", "Asia/Taipei"))
+        for lang in ("ja", None):
+            with self.assertRaises(ValueError):
+                resolve_destination("高雄", lang=lang)
 
     def test_a_place_on_another_continent_is_not_an_answer(self):
         from tabetai.ports.catalog import SearchQuery
@@ -150,14 +168,23 @@ class LocalTimeTest(TestCase):
                 parse_args(["recommend", "--area", "銀座", *wanted])
             self.assertIn("in the past in Japan", said.getvalue())
 
-    def test_a_yen_budget_and_an_unknown_clock_are_refused_abroad(self):
-        for extra, reason in ((["--budget", "5000"], "yen"), (["--now"], "--date and --time")):
-            with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
-                parse_args(["recommend", "--area", "Springfield", "--market", "US", *extra])
-            self.assertIn(reason, said.getvalue())
+    def test_budget_is_local_and_unknown_clock_is_refused(self):
+        for market, city, amount in (("US", "New York", 50), ("TH", "Bangkok", 500),
+                                     ("JP", "銀座", 5000), ("TW", "Taipei", 800)):
+            args = parse_args(["recommend", "--market", market, "--area", city, "--budget", str(amount)])
+            self.assertEqual((args.resolved_market, args.budget), (market, amount))
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            parse_args(["recommend", "--area", "Springfield", "--market", "US", "--now"])
+        self.assertIn("--date and --time", said.getvalue())
 
 
 class CommandTest(TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
     def test_a_search_abroad_asks_google_only(self):
         asked, out = [], io.StringIO()
 

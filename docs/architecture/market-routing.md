@@ -12,11 +12,20 @@ places require clarification before provider calls. A user's language, location 
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
-| GB, AU, FR, SG | Maps plus OpenTable and Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
-| TH | Wongnai and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
-| HK | OpenRice and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
+| GB, AU, FR | Maps plus OpenTable and Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
+| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | Platform page when provided |
+| TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | Platform page when provided |
+| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City | None | Platform page when provided |
+| ID | Maps, Chope and Grab Dine Out | None | Platform page when provided |
+| PH | Maps and Grab Dine Out | None | Platform page when provided |
+| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
 | Other supported markets | Google Maps plus OpenTable for discovery | None | The restaurant's own page or phone |
+
+Southeast Asian discovery also considers Tripadvisor and OpenTable where
+supported. A link to a booking page does not confirm a time or a seat. For each
+new provider, check the [pool registration and coverage steps](../../infra/pool/README.md#adding-a-provider)
+and render the shortlisted cards with embedded photos.
 
 See the [country and currency directory](../../src/tabetai/domain/market_directory.py).
 Pass the city with `--market` when it lacks a local alias. Korea allows explicit
@@ -65,7 +74,7 @@ Kakao Map and Catchtable ratings are judged the same way, each on its own scale.
 Wongnai is the default in Thailand. OpenRice is the default in Hong Kong. Tripadvisor joins discovery in both.
 `Sukhumvit` and `Pattaya` count as Thailand. `Causeway Bay`, `中環` and `銅鑼灣` count as Hong Kong.
 Google Maps can still be named there with `--provider google_maps`. Wongnai and OpenRice ratings are judged on their own scales.
-`西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW`.
+`西門町`, `台中` and `新北` count as Taiwan. Kaohsiung is named `高雄市`, or `高雄` with `--market TW` or a Chinese `--lang`.
 OpenTable answers name and keyword searches, with rating and price on listing rows, and its seats answer on the Taiwanese host only, see [its page](../integrations/opentable.md#united-states).
 
 Dates are checked at the restaurant's local time (`time_zone`). A country with several zones is known by city only, and an

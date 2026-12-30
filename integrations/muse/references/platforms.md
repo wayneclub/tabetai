@@ -16,7 +16,7 @@ OMAKASE are searched beside it.
 | `provider` | Where this place was found |
 | `quality_band: unrated` | No Tabelog rating was found. It is not a low rating, and the place may still have one. `source_rating` is the other platform's own: name it |
 | `also_on` | Pages of the same restaurant on other platforms, already matched, with that platform's own `rating` and `reviews` when known. Name the platform and never average them |
-| `elsewhere` | Up to three places found only on another platform |
+| `elsewhere` | Up to three places only found elsewhere |
 | `venue` | Facts, offers and dietary evidence. Keep all warnings. Missing evidence never proves safety. |
 | `sources` | One state per platform |
 
@@ -30,11 +30,12 @@ OMAKASE are searched beside it.
 ## The same place elsewhere
 
 - Compare once: `booking-check --also all --url <picked-url> --area <area> --date <date> --time <time> --people <n> --summary <summary> --card platforms.html --lang <lang>`. Recheck the chosen platform before booking.
-- `choices` can take the visit; `card` is there for two or more. Show it as a widget and recommend one in a short reason.
+- `choices` can take the visit; `card` is there for two or more. Show it (widget); recommend one.
 - `points` need a login there: state only `amount`, never a guess. `request: true` still needs the restaurant's yes.
+- `day_only: true`: seats that day; say the time is not sure.
 - `not_open_yet`: the last day on sale per platform, `null` when unknown. When later days open is unknown.
 - `identity.confirmed: false`: matched by name alone. Show its address and confirm before booking.
-- `to_confirm`: time is unconfirmed; offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (look up the times at `form_url` yourself), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
+- `to_confirm`: offer in order: `choose_course` (show `plans`, recheck with `--plan-id`), `send_request` (shop must accept), `open_page` (look up the times at `form_url` yourself), `phone` (`telephone` / `telephone_url`), `walk_in` (queue only).
 - `reason: plan_not_sold`: offer the listed `plans` instead.
 - No `also_on`: no proven match. Never offer a page with only a similar name.
 

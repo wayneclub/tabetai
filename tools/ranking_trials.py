@@ -16,6 +16,19 @@ def count(row):
     return (row.get("reviews") if row.get("reviews") is not None else row.get("source_reviews")) or 0
 
 
+def listing_food_tier(args):
+    """Use the same single-catalog food tiers as discovery."""
+    keyword = getattr(args, "keyword", None)
+    direct = candidates.ranking_matcher(keyword, args.genre, args.market)
+
+    def tier(r):
+        if not direct or direct(r):
+            return 0
+        return 1 if candidates.likely_shop(keyword, args.market, r) else 2
+
+    return tier
+
+
 def source(row):
     return row["reputation"]["source"]
 
@@ -58,14 +71,14 @@ def listing_trials(run, slate, shortlists=None):
                 - candidates._avoid_penalty(r, None, None, args))
     def identity(r):
         return r
-    direct = candidates.listing_matcher(args.genre, args.market)
+    food_tier = listing_food_tier(args)
 
     def order(pool, score):
         if extra:
             return diversify(pool, identity, score, slate.tier, 5)
         return sorted(pool, key=lambda r: (
             slate.summary["threshold_relaxed"] and slate.quality_band(r) == "local_alternative",
-            bool(direct and not direct(r)), -score(r)))
+            food_tier(r), -score(r)))
     checks = {}
     for name in {primary, *(source(r) for r in extra)}:
         rows = raw if name == primary else [r for r in extra if source(r) == name]
@@ -157,8 +170,7 @@ def adjusted_points(slate, alternate, args):
         ref = refs.get(row["url"])
         if not ref or ref == row.get("reputation"):
             return original
-        if course and course.get("source") == "menu_fallback":
-            price = enrichment._meal_budget_low(row, slate.plan.meal) or price
+        price = enrichment._assessment_price(row, slate.plan.meal, course, price)
         revised = dict(row, reputation=ref)
         delta = (_score(revised, args, price, slate.ctx, info)
                  - _score(row, args, price, slate.ctx, info))

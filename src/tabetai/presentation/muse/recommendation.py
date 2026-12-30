@@ -5,8 +5,10 @@ import json
 import re
 import urllib.parse
 
+from tabetai.domain.spend import listing_spend
+from tabetai.presentation.muse.common import over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
-from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
@@ -54,7 +56,7 @@ from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import no_rating_yet, restaurant_photos, small_photo, stated_price
 from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
 from tabetai.domain.week_hours import runs, week_hours
-from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
+from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price, visit_budget
 from tabetai.domain.signals import (
     WARN_PILLS,
     _allergy_list,
@@ -219,9 +221,13 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
 
 
 def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
-    cost = course["price_jpy"] if course else _usual_price(r, _query_meal(args))
+    cost = course.get("price_jpy") if course else _usual_price(r, _query_meal(args))
+    if args.budget and (not course or course.get("source") == "menu_fallback"):
+        spend = listing_spend(r, _query_meal(args), getattr(args, "market", None))
+        if spend is not None:
+            cost = spend.budget_price(args.budget)
     if args.budget and cost and cost > args.budget:
-        note_parts.append(_t(args, "over_budget", n=f"{cost-args.budget:,}"))
+        note_parts.append(over_budget_text(args, cost - args.budget, r.get("budget_evidence", {}).get("currency")))
     time_note = None
     if args.time and args.time not in times:
         if times: note_parts.append(_t(args, "no_time", t=args.time))
@@ -335,6 +341,12 @@ _SEATS_SCRIPT = (
 )
 
 
+def _clock_label(time):
+    """A booking page may count past midnight: 25:15 is 01:15 on the next day."""
+    hour, _, minute = time.partition(":")
+    return f"{int(hour) - 24:02d}:{minute} +1" if hour.isdigit() and int(hour) >= 24 else _esc(time)
+
+
 def _availability_section(_online_booking_val, availability_7d, args, r, info):
     """The week as a calendar strip, and the times of the chosen day.
 
@@ -354,7 +366,7 @@ def _availability_section(_online_booking_val, availability_7d, args, r, info):
     rows = ""
     for day, state in states.items():
         chips = "".join(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
-                        f'data-date="{day}" data-time="{t}">{t}</button>' for t in read.get(day) or ())
+                        f'data-date="{day}" data-time="{t}">{_clock_label(t)}</button>' for t in read.get(day) or ())
         rows += (f'<div class="avrow" data-day="{day}"{"" if day == chosen else " hidden"}>'
                  + (f'<div class="avchips">{chips}</div>' if chips
                     else f'<span class="avnone">{_esc(_t(args, words.get(state, "avail_tbc")))}</span>') + "</div>")
@@ -472,9 +484,16 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     if info.get("menu_url"):
         owner = info.get("menu_provider") or r.get("provider") or DEFAULT
         label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
-        _menu_links.append((info["menu_url"], label, platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)))
+        logo = platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)
+        links = {info["menu_url"]: label}
+        for extra in [*(info.get("menu_links") or []), *(info.get("menu_files") or [])]:
+            url = extra.get("url") if isinstance(extra, dict) else extra
+            title = extra.get("name") if isinstance(extra, dict) else None
+            if isinstance(url, str) and url.startswith("https://"):
+                links.setdefault(url, title or f"{label} {len(links) + 1}")
+        _menu_links.extend((url, title, logo) for url, title in links.items())
     links_html = ""
-    if _menu_links and (featured or others or info.get("official_menu_url") or info.get("official_url")):
+    if _menu_links:
         links_html = '<div class="m-actions">' + "".join(
             f'<a class="m-action" href="{_esc(u)}" target="_blank" rel="noopener">{logo or icon("utensils")}<span>{_esc(lbl)} ↗</span></a>'
             for u, lbl, logo in _menu_links
@@ -556,7 +575,7 @@ def _must_order_section(review_summary, info, r, provider_names, args):
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     """Strictly 2-line stat strip: 評分 | 評論 | 熱度 | 均消 (only real avg_price_jpy, never fabricated midpoint)."""
     _avg = r.get("avg_price_jpy")
-    _count = rated[0].reviews if rated else r.get("reviews")
+    _count = (rated[0].reviews if rated else None) or r.get("reviews") or info.get("reviews")
     _heat = heat_score(r)
 
     items = [
@@ -590,10 +609,11 @@ def _sub_line(r, info, args):
 
 
 def _price_range(r, info, args, course):
-    text = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
+    text = r.get("budget_range") or visit_budget(r, args)
     stated = stated_price(r, info)
     text = price_label(text) or price_label(stated) or foreign_price(stated)
-    if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
+    if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low") and (
+            not getattr(args, "budget", None) or _query_meal(args) == "lunch"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
     return text
 
@@ -675,10 +695,15 @@ def _stated_hours(text, args):
     return _esc(text) if re.search(r"\d", text) and len(text) <= 120 and (_lang(args) == "ja" or not _KANA.search(text)) else None
 
 
-def _booking_terms(info, args):
+def _booking_terms(info, args, row=None):
     """The cancellation fees the platform states. Without them the guest is told to check."""
     terms = cancel_terms(args, info.get("cancel_policy"))
-    return f'{_esc(_t(args, "cancel_terms"))} · {" · ".join(terms)}' if terms else _esc(_t(args, "booking_unknown"))
+    text = f'{_esc(_t(args, "cancel_terms"))} · {" · ".join(terms)}' if terms else _esc(_t(args, "booking_unknown"))
+    url = info.get("booking_url")
+    if (info.get("_detail_deferred") and not (row or {}).get("link_status") and not info.get("link_status")
+            and isinstance(url, str) and url.startswith("https://")):
+        return f'<a href="{_esc(url)}" target="_blank" rel="noopener">{_esc(_t(args, "booking_page"))} ↗</a> · {text}'
+    return text
 
 
 def _information(info, r, args, _online_booking_val, terms, course):
@@ -687,8 +712,13 @@ def _information(info, r, args, _online_booking_val, terms, course):
     _addr = info.get("address") or r.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
+    discount = info.get("max_discount_percent") or r.get("max_discount_percent")
+    offer = info.get("deal_badge") or r.get("deal_badge")
+    if type(discount) is int and 0 < discount <= 100:
+        offer = _t(args, "discount_limit", n=discount)
     info_rows = [(mark, _t(args, key), v) for mark, key, v in [
-        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args)),
+        ("info", "platform_offer", _esc(str(offer)) if offer else None),
+        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args, r)),
         ("info", "service_charge", (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         ("card", "payment", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"]
          else _esc(_t(args, "pay_card")) if _pay["card_accepted"] else None),
@@ -724,7 +754,7 @@ def _information(info, r, args, _online_booking_val, terms, course):
         'load();})();</script>')
     day = getattr(args, "date", None)
     if day:
-        visit = restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args))
+        visit = with_seat(restaurant_visit(r, info, day, getattr(args, "time", None), destination_for(args)), r, getattr(args, "time", None))
         def clock(minute):
             return f"{minute // 60 % 24:02d}:{minute % 60:02d}"
 
@@ -733,6 +763,9 @@ def _information(info, r, args, _online_booking_val, terms, course):
             if not text:
                 text = _t(args, "special_day_closed" if visit["status"] == "closed" else "trip_hours_unknown")
             info_rows.insert(0, ("clock", "Google Maps", _esc(f"{day} · {text}")))
+        elif visit and visit.get("reason") == "outside_listed_hours":
+            info_rows.insert(0, ("clock", _esc(f"{day[5:].replace('-', '/')} {args.time}"),
+                                 f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "closed_at_time"))}</span>'))
         elif text:  # the shop's own page gives this day hours of its own
             info_rows.insert(0, ("clock", _esc(day), _esc(text)))
         elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
@@ -759,8 +792,6 @@ _DOTS_SCRIPT = (
 
 
 def _hero_section(photos, rank, rated, r, args):
-    if not photos:
-        return ""
     score = r.get("score")
     if isinstance(score, (int, float)):
         label = _esc(_t(args, "rec_score", n=round(score)))
@@ -768,6 +799,9 @@ def _hero_section(photos, rank, rated, r, args):
     else:  # the figures below say when there is no rating
         badge = f'<span class="h-badge rec">{_esc(rated[0])}</span>' if rated else ""
     overlays = f'<div class="h-shade"></div><span class="h-badge rank">#{rank}</span>{badge}'
+    if not photos:  # the rank and the score are said with or without a picture
+        return ('<div class="no-photo" style="position:relative;height:44px">'
+                f'<span class="h-badge rank">#{rank}</span>{badge}</div>')
     if len(photos) == 1:
         hero = photos[0]
         return (

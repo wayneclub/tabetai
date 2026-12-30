@@ -52,6 +52,17 @@ class EmptySectionTest(unittest.TestCase):
         self.assertNotIn("評論摘要", html)
         self.assertNotIn("推薦套餐", html)
 
+    def test_a_card_without_a_photo_keeps_its_rank_and_score(self):
+        from tabetai.presentation.muse.recommendation import _hero_section
+        block = _hero_section([], 3, [], {"score": 61.4}, _args())
+        self.assertIn(">#3<", block)
+        self.assertIn("61</span>", block)
+        self.assertNotIn("background-image", block)
+
+    def test_times_after_midnight_name_the_next_day(self):
+        from tabetai.presentation.muse.recommendation import _clock_label
+        self.assertEqual([_clock_label(t) for t in ("23:45", "24:00", "25:15")], ["23:45", "00:00 +1", "01:15 +1"])
+
     def test_hero_uses_direct_image_no_proxy(self):
         # Chat widgets pre-fetch <img>; tblg/wsrv downloads fail there and
         # blank the hero. Hero must be a CSS background (loads in client),

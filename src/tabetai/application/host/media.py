@@ -149,11 +149,16 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
         documents = {p: PICTURE.sub(lambda m: small_photo_tag(m[0], small_photo), doc)
                      for p, doc in documents.items()}
     requested, wanted, missing = [], {}, set()
+    alternatives = {}
     for path, document in documents.items():
         sources = [source for match in PICTURE.finditer(document)
                    if (source := picture_source(match[0])) and not source.startswith("data:")]
         wanted[path] = list(dict.fromkeys(sources))[:photos]
         requested.extend(wanted[path])
+        if photos == 1 and wanted[path] and 'class="hc-track"' in document:
+            slides = [picture_source(m[0]) for m in PHOTO_BOX.finditer(document)]
+            if slides and slides[0] == wanted[path][0]:
+                alternatives[path] = [u for u in slides[1:3] if u and u.startswith("https://")]
     requested = list(dict.fromkeys(requested))
     requested = requested[:MAX_IMAGES]
     owned_store = store is None
@@ -161,6 +166,8 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
     assets, raw_bytes = {}, 0
     try:
         store.prefetch(requested, chosen=True)
+        # A single-photo card may use another slide from the same venue if the cover fails.
+        # Keep the normal one-request path and both global limits.
         for url in requested:
             data = store.load(url)
             if data is None:
@@ -168,6 +175,25 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
             if data is not None and raw_bytes + len(data) <= MAX_TOTAL_BYTES:
                 assets[url] = f"data:{image_mime(data)};base64," + base64.b64encode(data).decode("ascii")
                 raw_bytes += len(data)
+        for path, slides in alternatives.items():
+            if wanted[path][0] not in missing:
+                continue
+            for url in slides:
+                if url in assets:
+                    break
+                if url in requested or len(requested) >= MAX_IMAGES:
+                    continue
+                requested.append(url)
+                data = store.load(url)
+                if data is None:
+                    missing.add(url)
+                    continue
+                if raw_bytes + len(data) <= MAX_TOTAL_BYTES:
+                    inline = f"data:{image_mime(data)};base64," + base64.b64encode(data).decode("ascii")
+                    if len(inline) + len(documents[path].encode()) <= MAX_CARD_BYTES:
+                        assets[url] = inline
+                        raw_bytes += len(data)
+                        break
     finally:
         if owned_store:
             store.close()

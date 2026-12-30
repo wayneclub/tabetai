@@ -122,7 +122,7 @@ class InlineMediaTest(unittest.TestCase):
         course = {"name": "Course", "price_jpy": 5000, "photo_url": "https://tblg.k-img.com/course.png"}
         html = _render_card(1, {"name": "Shop", "url": "https://shop.example/", "provider": "tabelog"},
                             {"hero_photo_urls": urls, "courses": [course]}, course, args, "")
-        for limit, failed, slides in ((5, None, 4), (5, urls[2], 3), (1, None, 1)):
+        for limit, failed, slides in ((5, None, 4), (5, urls[2], 3), (1, None, 1), (1, urls[0], 1)):
             with self.subTest(limit=limit, failed=failed), tempfile.TemporaryDirectory() as tmp:
                 card = Path(tmp) / "card.html"
                 card.write_text(html, encoding="utf-8")

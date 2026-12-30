@@ -12,6 +12,8 @@ from tabetai.application.integration.booking_compare import compare_booking
 from tabetai.domain.venue import same_place
 from tabetai.providers.clients import google_booking_menu as maps
 from tabetai.providers import registry
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import google_maps
 from tabetai.providers.adapters.ikyu import parse_detail
 
 PRIMARY = "https://tabelog.com/tokyo/A1301/A130101/13000001/"
@@ -126,6 +128,18 @@ class MapsLinksTest(TestCase):
         self.assertEqual(status, "links")
         self.assertIn("https://restaurant.ikyu.com/123456/", found)
         self.assertIn("https://tabelog.com/tokyo/A1301/A130101/13000001/", found)
+
+
+class ListingTest(TestCase):
+    def test_a_shop_without_meals_is_left_out(self):
+        def place(ident, *kinds):
+            return {"place_id": ident, "name": ident, "url": "https://maps.google.com/?cid=" + ident, "rating": 4.5, "reviews": 90,
+                    "address": None, "telephone": None, "lat": 22.29, "lng": 114.17, "kinds": list(kinds)}
+        found = [place("tea", "茶葉店"), place("hall", "酒樓"), place("both", "茶葉店", "餐廳")]
+        catalog = google_maps.create_catalog()
+        with patch.object(catalog, "_find", side_effect=lambda words, *_, **__: found):
+            rows = catalog.search(SearchQuery(area="尖沙咀", keyword="飲茶", market="HK", limit=5))
+        self.assertEqual({row["name"] for row in rows}, {"hall", "both"})
 
 
 class FallbackTest(TestCase):

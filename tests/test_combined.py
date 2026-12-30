@@ -4,7 +4,7 @@ import json
 import os
 import sys
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import Event, Timer
 import time
 from unittest import TestCase
 from unittest.mock import patch
@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import test_pick_options as whole
 
 from tabetai.providers.transport.errors import status_error
+from tabetai.application.integration import combined
 from tabetai.application.integration.combined import OtherSources, Routed
 from tabetai.application.recommendation import enrichment
 from tabetai.domain.venue import same_place
@@ -122,6 +123,14 @@ class OtherSourcesTest(TestCase):
         self.assertLess(time.monotonic() - started, 0.2)
         self.assertEqual(others.report()["slow"], "late")
         gate.set()
+
+    def test_a_lost_main_list_waits_for_a_late_one(self):
+        gate = Event()
+        others = sources(late=Fake([row("late", "山田屋")], gate=gate))
+        Timer(0.3, gate.set).start()
+        with patch.object(combined, "ALONE_S", 0.1), patch.object(combined, "LAST_CHANCE_S", 3):
+            self.assertTrue(others.fallback("main", status_error("", 403, "no", None)))
+        self.assertEqual(others.report()["main"], "limited")
 
     def test_one_request_each_and_every_state_is_named(self):
         no_area = ValueError("no area")

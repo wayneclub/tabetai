@@ -68,7 +68,7 @@ class CardRatingsTest(TestCase):
             self.assertNotIn("Tabelog", card)
 
     def test_local_catalogs_and_republished_ratings(self):
-        for provider, market, label in (("openrice", "HK", "OpenRice"), ("wongnai", "TH", "Wongnai")):
+        for provider, market, label in (("openrice", "HK", "OpenRice"), ("wongnai", "TH", "Wongnai"), ("eatigo", "SG", "Eatigo"), ("hungry_hub", "TH", "Hungry Hub"), ("chope", "SG", "Chope"), ("grab_dineout", "SG", "Grab Dine Out")):
             for card in self.cards(dict(provider=provider, market=market, rating=4.5, reviews=150)):
                 self.assertIn(label + " 4.50", card)
                 self.assertNotIn("Tabelog", card)

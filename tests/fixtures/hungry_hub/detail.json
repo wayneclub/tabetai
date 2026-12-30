@@ -1,0 +1,49 @@
+{
+  "data": {
+    "id": "1001",
+    "type": "restaurants",
+    "attributes": {
+      "name": "Sample Buffet Gaysorn",
+      "slug": "sample-buffet-gaysorn-bangkok",
+      "city_id": 1,
+      "city_name": "Bangkok",
+      "country_code": "th",
+      "currency_code": "THB",
+      "cuisine": "International",
+      "dining_style": "Buffet",
+      "cuisines": [{"id": 10, "title": "International"}, {"id": 11, "title": "Japanese"}],
+      "dining_styles": [{"id": 1647, "title": "Buffet"}],
+      "location": "Gaysorn Amarin",
+      "address": "1 Sample Rd, Pathum Wan, Bangkok 10330",
+      "phone": "020001111",
+      "lat": "13.7440",
+      "lng": "100.5414",
+      "reviews_score": 4.8,
+      "reviews_count": 5000,
+      "price_and_pricing_type": {
+        "amount": 659,
+        "currency": "THB",
+        "symbol": "฿",
+        "format": "฿659",
+        "pricing_type": "per_person"
+      },
+      "image_cover_url": {
+        "thumb": "https://images.hungryhub.com/uploads/restaurants/1001/photos/cover_thumb.png",
+        "large": "https://images.hungryhub.com/uploads/restaurants/1001/photos/cover_large.png"
+      },
+      "logo_url": {
+        "medium": "https://images.hungryhub.com/uploads/restaurant/logo/1001/logo.jpg"
+      },
+      "weekday_opening_hours": {
+        "mon": "10:00 - 22:00",
+        "tue": "10:00 - 22:00",
+        "wed": "10:00 - 22:00",
+        "thu": "10:00 - 22:00",
+        "fri": "10:00 - 22:00",
+        "sat": "10:00 - 22:00",
+        "sun": "10:00 - 22:00"
+      },
+      "opening_hours_short": "10:00 - 22:00"
+    }
+  }
+}

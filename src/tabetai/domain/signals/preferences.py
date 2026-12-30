@@ -92,10 +92,36 @@ _HALAL_WORDS = ("halal", "ハラル", "ハラール", "清真", "muslim friendly
 DIET_SEARCHES = {"vegetarian": ("ヴィーガン",), "halal": ("ハラール", "ハラル")}
 
 
+# "We do not accept vegetarians" names the diet and says the opposite, and so does a vegetarian menu in bonito stock.
+_NO = (r"(?:不接受|無法(?:接受|提供|對應|配合)|无法(?:接受|提供|对应|配合)|不提供|不能提供|沒有(?:提供)?|没有(?:提供)?|謝絕|谢绝"
+       r"|\bnot?\b|\bnot (?:much|many|any)\b|\bcannot\b|n't\b)")
+_NOT_AFTER = (r"(?:できません|できかね|不可|お断り|ありません|いたしかね|対応して(?:い)?ない|無法|无法|不接受|恕不|沒有|没有"
+              r"|(?:is|are)? ?not (?:available|possible|accepted))")
+_FISH_STOCK = re.compile(r"(?:鰹|鲣|カツオ|かつお|柴魚|柴鱼|魚介?|bonito|fish)[^。]{0,4}(?:高湯|高汤|出汁|だし|stock|broth|dashi)", re.I)
+
+
+def _diet_hit(info, texts, words, *, fish_stock=False):
+    """The text that says a diet can be followed. A refusal by the shop itself outweighs every review."""
+    either = "|".join(map(re.escape, words))
+    denied = re.compile(rf"{_NO}[^，,。.!！?？\n]{{0,16}}(?:{either})|(?:{either})[^，,。.!！?？\n]{{0,14}}{_NOT_AFTER}", re.I)
+    guests = {x.get(key) for x in (info or {}).get("reviews_recent") or [] for key in ("title", "excerpt")}
+    found = None
+    for text in texts:
+        for part in re.split(r"(?<=[。！!\n※])", text):
+            if not _word_hit([part], words):
+                continue
+            if denied.search(part) or fish_stock and _FISH_STOCK.search(part):
+                if text not in guests:
+                    return None
+            else:
+                found = found or _word_hit([part], words)
+    return found
+
+
 def _veg_info(info, course=None):
     """Detect vegetarian options from detail/course/menu/review text.
     Returns {has_vegetarian, evidence}."""
-    ev = _word_hit(_info_blob(info, course), _VEG_WORDS)
+    ev = _diet_hit(info, _info_blob(info, course), _VEG_WORDS, fish_stock=True)
     return {"has_vegetarian": bool(ev), "evidence": ev}
 
 
@@ -128,7 +154,8 @@ _PREF_ALIASES = {"景觀": "view", "夜景": "view", "view": "view",
  "吧台": "counter", "counter": "counter",
  "約會": "date", "date": "date",
  "慶祝": "celebration", "celebration": "celebration",
- "親子": "child_friendly", "兒童": "child_friendly", "child": "child_friendly", "child_friendly": "child_friendly"}
+ **dict.fromkeys(("親子", "亲子", "兒童", "儿童", "小孩", "孩子", "子連れ", "아이", "child", "children", "kid", "kids",
+                  "kid-friendly", "kid_friendly", "family", "child_friendly"), "child_friendly")}
 
 
 PREF_BONUS_CAP = 8
@@ -151,6 +178,12 @@ def _pref_list(args):
     if getattr(args, "prefer_view", False) and "view" not in out:
         out.append("view")
     return out
+
+
+def unknown_preferences(args):
+    """Words of --prefer that name no condition, so that they are not dropped without a word."""
+    words = re.split(r"[,，、/ ]+", (getattr(args, "prefer", None) or "").strip())
+    return [w for w in words if w and not (_PREF_ALIASES.get(w.lower()) or _PREF_ALIASES.get(w))]
 
 
 # A field of the shop's page settles these. Reviews and names speak only when it is silent.
@@ -183,6 +216,8 @@ def _pref_matches(info, course, prefs):
             ev = _drinks_evidence(info, course)
         elif isinstance(stated, str) and stated.strip():
             ev = None if _NOT_OFFERED.search(stated.strip()) else stated.strip()[:60]
+        elif key in ("vegetarian", "halal"):
+            ev = _diet_hit(info, texts, words, fish_stock=key == "vegetarian")
         else:
             ev = (_view_info(info, course)["evidence"] if key == "view" and _view_info(info, course)["has_view"]
                   else _word_hit(texts, words))

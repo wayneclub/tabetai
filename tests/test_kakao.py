@@ -53,6 +53,10 @@ class KakaoHelpersTest(unittest.TestCase):
         self.assertEqual(registry.resolve(url=SAMPLE_URL).name, "kakao")
         self.assertIsNone(registry.owner("https://map.kakao.com/?q=성수동"))
 
+    def test_a_price_that_is_not_given_is_left_out(self):
+        self.assertEqual([adapter._price_label(x) for x in (-1, "-1", 3000, "3000", "시가")],
+                         [None, None, "3,000 KRW", "3,000 KRW", "시가"])
+
     def test_search_aliases_and_photos(self):
         self.assertEqual(kakao.search_text("Seongsu", "ramen"), "성수동 라멘")
         self.assertIsNone(kakao.photo_url("https://evil.example/x.jpg"))

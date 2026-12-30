@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry
+from tabetai.providers import markets, registry
 from tabetai.providers.clients import wongnai
 from tabetai.providers.adapters import wongnai as adapter
+from tabetai.providers.transport.cooldown import Cooldown
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "wongnai"
 SAMPLE_ID = "100001Aa"
@@ -119,3 +124,31 @@ class WongnaiCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("recommend"))
         self.assertFalse(provider.supports("booking-check"))
         self.assertIn("wongnai", registry.names("search"))
+
+    def test_verification_page_marks_refusal_and_th_falls_back(self):
+        body = b"<html><title>Just a moment...</title><body>Verify you are human</body></html>"
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp}):
+            with patch.object(wongnai, "_default_open", return_value=body):
+                with self.assertRaises(HTTPError) as refused:
+                    wongnai.list_restaurants(area="Bangkok", query="sushi")
+            self.assertEqual(refused.exception.code, 403)
+            self.assertTrue(Cooldown("wongnai").refused())
+            self.assertEqual(markets.select_provider("TH", "Bangkok", command="recommend"), ("TH", "google_maps"))
+            self.assertEqual(
+                markets.select_provider("TH", "Bangkok", provider="wongnai", command="recommend"),
+                ("TH", "wongnai"),
+            )
+            Cooldown("google_maps").refuse()
+            self.assertEqual(markets.select_provider("TH", "Bangkok", command="recommend"), ("TH", "eatigo"))
+
+    def test_detail_reuses_first_review_page_when_fetching_more(self):
+        calls = []
+        catalog = adapter.WongnaiCatalog(opener=_fake_opener(calls))
+        info = catalog.detail(SAMPLE_URL, "en", max_review_pages=2)
+        review_pages = [
+            parse_qs(urlsplit(req.full_url).query).get("page.number")
+            for req, _ in calls
+            if urlsplit(req.full_url).path.endswith("/reviews")
+        ]
+        self.assertEqual(review_pages, [["2"]])
+        self.assertGreaterEqual(len(info["reviews_recent"]), 1)

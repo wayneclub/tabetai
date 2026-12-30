@@ -108,7 +108,7 @@ def by_area(items, area):
 def share_payload(items):
     """Portable list a friend's Tabi can import: names and links only."""
     return [{"name": x.get("name"), "area": _area(x), "cuisine": _cuisine(x),
-             "address": x.get("address"), "rating": x.get("rating"),
+             "address": x.get("address"), "rating": x.get("rating") or x.get("source_rating"),
              "provider": x.get("provider"), "url": x.get("url"), "maps": maps_link(x)}
             for x in items]
 

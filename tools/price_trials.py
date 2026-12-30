@@ -10,10 +10,10 @@ from tabetai.domain.ranking import _score, _usual_price
 
 if __package__:
     from .market_price import normalize_price
-    from .ranking_trials import expand, source
+    from .ranking_trials import expand, source, listing_food_tier
 else:
     from market_price import normalize_price
-    from ranking_trials import expand, source
+    from ranking_trials import expand, source, listing_food_tier
 
 
 MODES = ("strict", "mid", "log2", "log5", "log10")
@@ -55,14 +55,14 @@ def experiment(run, slate, state):
                        - candidates._avoid_penalty(r, None, None, args))
     refs = [x for x in amounts.values() if x]
     out = dict(inventory=inventory, amounts=len(refs), unique=len(set(refs)), old=len(old))
-    direct = candidates.listing_matcher(args.genre, args.market)
+    food_tier = listing_food_tier(args)
     multi = any(source(r) != slate.primary_name for r in rows)
     def order(scores):
         if multi:
             return diversify(rows, lambda r: r, lambda r: scores[r["url"]], slate.tier, 5)
         return sorted(rows, key=lambda r: (
             slate.summary["threshold_relaxed"] and slate.quality_band(r) == "local_alternative",
-            bool(direct and not direct(r)), -scores[r["url"]]))
+            food_tier(r), -scores[r["url"]]))
 
     def keys(group):
         return [r["url"] for r in group[:5]]
@@ -138,9 +138,7 @@ def instrument():
                 if mode == "base":
                     return score(x)
                 r = row(x)
-                p = x[3]
-                if x[2] and x[2].get("source") == "menu_fallback":
-                    p = enrichment._meal_budget_low(r, state["meal"]) or p
+                p = enrichment._assessment_price(r, state["meal"], x[2], x[3])
                 if p is None:
                     p = _usual_price(r, state["meal"])
                 return round(score(x) - component(r, p, state["old"], "strict")

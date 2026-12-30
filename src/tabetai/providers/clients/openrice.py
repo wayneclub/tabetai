@@ -16,7 +16,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import reader, reject_html, send
 
 WEB_BASE = "https://www.openrice.com"
 _USER_AGENT = (
@@ -190,6 +190,7 @@ def api_get(
         method="GET",
     )
     raw = send(request, timeout, opener or _default_open, "OpenRice", _MAX_BODY)
+    reject_html(raw, url, "OpenRice", provider="openrice", record_refusal=opener is None)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict):
         raise ValueError(f"OpenRice API rejected {path}")

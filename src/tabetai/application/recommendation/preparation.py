@@ -6,6 +6,8 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 
+from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import (
@@ -76,6 +78,10 @@ def _left(deadline: float) -> float:
     return max(0, deadline - time.monotonic())
 
 
+def _gallery_urls(page):
+    return [u for u in page["photos"] if isinstance(u, str) and u.startswith("https://")]
+
+
 @dataclass
 class _Reads:
     """What is read in the background for the chosen places, by URL, and how each place uses it."""
@@ -85,14 +91,25 @@ class _Reads:
     confirmed_days: object
     deadline: float = 0.0  # for the partners of a country
     details: dict = field(default_factory=dict)
+    partial: dict = field(default_factory=dict)
     links: dict = field(default_factory=dict)
     guest_reviews: dict = field(default_factory=dict)
 
     def start(self, emitted, later):
         run, args, catalog = self.run, self.run.args, self.run.catalog
         self.deadline = time.monotonic() + PARTNER_S
+
+        def read_card(row):
+            source = catalog.of(row.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
+            options = {}
+            if getattr(source, "progressive_detail", False) is True:
+                options["on_details"] = lambda page: self.partial.update({row["url"]: page})
+            # These catalogs already have photos in the same response as the menu.
+            included = getattr(source, "detail_has_photos", False) is True
+            return catalog.enrich(row, args.locale, include_gallery=included, menu_mode="quick", **options)
+
         self.details = {
-            r["url"]: run.background.submit(catalog.enrich, r, args.locale, include_gallery=False, menu_mode="quick")
+            r["url"]: run.background.submit(read_card, r)
             for r, info, *_ in emitted if info.get("_detail_deferred")
         }
         if run.others:  # overlaps the text and photos
@@ -114,7 +131,7 @@ class _Reads:
                 self.guest_reviews[r["url"]] = run.background.submit(read, r, _lang(args))
 
     def _with_detail(self, item):
-        """A place shown from its list row alone, with what its own page adds. A late or failed page adds nothing."""
+        """A place shown from its list row alone, with what its own page adds. Keep a completed partial read when optional details arrive late."""
         r, info, *rest = item
         if not info.get("_detail_deferred"):
             return item
@@ -122,7 +139,14 @@ class _Reads:
         try:
             page = page.result(timeout=_left(self.deadline)) if page else {}
         except Exception:
-            page = {}
+            page = self.partial.get(r["url"], {})
+        if not page:
+            if info.get("menu") or info.get("menu_url") or info.get("menu_photos"):
+                return item
+            return (r, {**info, "_menu_failed": True}, *rest)
+        if page.get("photos") and not page.get("additional_photo_urls"):
+            page = dict(page, additional_photo_urls=_gallery_urls(page))
+        r = {**r, **{k: page[k] for k in ("reviews", "rating") if r.get(k) is None and page.get(k) is not None}}
         added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and not info.get(k)}
         return (r, {**info, **added, "address": page.get("address") or info.get("address")}, *rest)
 
@@ -158,6 +182,8 @@ class _Reads:
                 if with_gallery
                 else photo_lookup(r, args.locale)
             )
+            if photos.get("photos") and not photos.get("additional_photo_urls"):
+                photos = dict(photos, additional_photo_urls=_gallery_urls(photos))
             info = {**info, **{key: photos[key] for key in PHOTO_KEYS if key in photos}}
             return info, "loaded" if restaurant_photos(info) else "empty"
         except (OSError, ValueError):
@@ -271,6 +297,11 @@ def _with_google(google, emitted):
     ]
 
 
+def _closed_then(args, row, info):
+    visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
+    return bool(visit) and visit["status"] == "closed"
+
+
 class _HostText:
     """Labels and reviews that the host writes in the guest's language."""
 
@@ -356,6 +387,8 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     lint = _lint_labels(args, emitted)
     if google:
         emitted = _with_google(google, emitted)
+        if args.date and not run.chosen and not run.selector:  # only the map knew that some are closed then
+            emitted.sort(key=lambda item: _closed_then(args, *item[:2]))
     text = _HostText(run, candidates, selection, emitted, pending) if assist else None
     if text:
         text.ask()

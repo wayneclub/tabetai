@@ -9,9 +9,25 @@ from urllib.error import HTTPError
 import urllib.request
 
 from tabetai.providers.transport import paced
+from tabetai.providers.transport.cooldown import Cooldown
 from tabetai.providers.transport.errors import status_error
 
 Opener = Callable[[urllib.request.Request, float], bytes]
+
+
+def reject_html(
+    raw: bytes,
+    url: str,
+    label: str,
+    *,
+    provider: str | None = None,
+    record_refusal: bool = False,
+) -> None:
+    """Turn an HTML page sent as HTTP 200 on a JSON endpoint into a 403 refusal."""
+    if raw.lstrip()[:1] == b"<":
+        if record_refusal and provider:
+            Cooldown(provider).refuse()
+        raise status_error(url, 403, f"{label} answered with a verification page")
 
 
 def reader(provider: str, most: int, *, compressed: bool = False) -> Opener:

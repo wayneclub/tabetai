@@ -35,6 +35,7 @@ WITH_DETAIL = {
 SHORT_LIST_S = 2.5  # Ikyu needs up to 2.4 s to sort an area that nobody asked for lately
 DISH_LIST_S = 3.0  # for the pages of the asked dish alone: they are the best proof of who serves it
 ALONE_S = 5.0
+LAST_CHANCE_S = 15.0  # with the main list lost and nothing found, a late list is better than no answer
 MOST_PAGES = 10  # of one provider's list, for one search
 PAGE_GAP_S = 1.0  # leaves the provider free for the chosen restaurants
 
@@ -364,9 +365,16 @@ class OtherSources:
             self._changed.wait_for(lambda: None not in self._dished.values(),
                                    max(0, self._started + seconds - time.monotonic()))
 
+    def _any_arrived(self, seconds):
+        """Wait until `seconds` after the start for the first place of any provider."""
+        with self._changed:
+            self._changed.wait_for(lambda: any(map(self._both, self._catalogs)) or not self._missing(),
+                                   max(0, self._started + seconds - time.monotonic()))
+            return any(map(self._both, self._catalogs))
+
     def fallback(self, primary, error):
         """Give the other sources a longer deadline if the primary fails."""
-        if not self.arrived(ALONE_S):
+        if not self.arrived(ALONE_S) and not self._any_arrived(LAST_CHANCE_S):
             return False
         with self._changed:
             self._states[primary] = "limited" if _state(error) in ("paused", "refused") else "failed"
