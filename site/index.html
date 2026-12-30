@@ -2334,6 +2334,16 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   .herocities span,.herocities a{padding:4px 12px;font-size:12.5px}
   /* Hide long feature summary on mobile so the header stays airy and the chat gets more height; full list lives on /about. */
   .herofeats{display:none}
+  /* Independent About nav pill in mobile top nav */
+  .intro .nav-about{display:inline-flex;align-items:center;justify-content:center;
+    position:absolute;z-index:45;top:calc(11px + env(safe-area-inset-top,0px))!important;
+    right:140px!important;height:34px;padding:0 12px;border-radius:999px;
+    font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;
+    color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-line);
+    box-shadow:0 6px 16px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.85);
+    -webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+  html[data-theme="dark"] .intro .nav-about{box-shadow:0 6px 16px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.18)}
+  .intro .nav-about:hover{color:var(--accent);border-color:var(--accent-bd)}
 }
 @media (max-width:430px){
   .intro{padding-left:12px;padding-right:12px;row-gap:10px}
@@ -2343,6 +2353,7 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   #themeBtn{right:12px!important}
   .intro .ghicon{right:52px!important}
   .langwrap{right:92px!important}
+  .intro .nav-about{height:32px;padding:0 10px;font-size:12px;right:132px!important}
 }
 @media (max-width:380px){
   .intro{padding-left:10px;padding-right:10px}
@@ -2352,6 +2363,24 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
   #themeBtn{right:10px!important}
   .intro .ghicon{right:47px!important}
   .langwrap{right:84px!important}
+  .intro .nav-about{height:30px;padding:0 9px;font-size:11.5px;right:121px!important}
+}
+.intro .nav-about{display:none}
+@media (max-width:760px){.intro .nav-about{display:inline-flex}}
+.herocities button.citymore{
+  appearance:none;background:transparent;color:var(--sub);
+  border:1px dashed var(--glass-line);padding:5px 12px;min-height:0;
+  border-radius:999px;font-size:13px;font-weight:800;line-height:1.35;
+  white-space:nowrap;cursor:pointer;font-family:inherit;
+  transition:border-color .16s ease,color .16s ease}
+.herocities button.citymore:hover{color:var(--accent);border-color:var(--accent-bd)}
+.herocities .extra-city{display:none}
+.herocities.open{flex-wrap:wrap;justify-content:center}
+.herocities.open .extra-city{display:inline-block}
+.herocities.open>*:first-child,.herocities.open>*:last-child{margin-left:0;margin-right:0}
+@media (max-width:760px){
+  .herocities button.citymore{padding:4px 12px;font-size:12.5px}
+  .herocities.open{justify-content:flex-start}
 }
 </style>
 <script>window.__TABETAI_IMGS__=["assets/demo/00.webp", "assets/demo/01.webp", "assets/demo/02.webp", "assets/demo/03.webp", "assets/demo/04.webp", "assets/demo/05.webp", "assets/demo/06.webp", "assets/demo/07.webp", "assets/demo/08.webp", "assets/demo/09.webp", "assets/demo/10.webp", "assets/demo/11.webp", "assets/demo/12.webp", "assets/demo/13.webp", "assets/demo/14.webp", "assets/demo/15.webp", "assets/demo/16.webp", "assets/demo/17.webp", "assets/demo/18.webp", "assets/demo/19.webp", "assets/demo/20.webp", "assets/demo/21.webp", "assets/demo/22.webp", "assets/demo/23.webp", "assets/demo/24.webp", "assets/demo/25.webp", "assets/demo/26.webp", "assets/demo/27.webp", "assets/demo/28.webp", "assets/demo/29.webp", "assets/mascot/img-30.webp", "assets/mascot/img-31.webp", "assets/mascot/img-32.webp", "assets/mascot/img-33.webp", "assets/mascot/img-34.webp", "assets/mascot/img-35.webp", "assets/brand/img-36.svg", "assets/brand/img-37.svg", "assets/brand/img-38.svg", "assets/mascot/img-39.webp", "assets/mascot/img-40.webp"];</script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('[src*="__TABETAI_IMG_"],[href*="__TABETAI_IMG_"],[onerror*="__TABETAI_IMG_"]').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
@@ -2444,6 +2473,7 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
     <img class="logo logo-light wordmark-logo" data-tabetai-img="38" alt="tabetai タベタイ">
     <img class="logo logo-dark wordmark-logo" data-tabetai-img="37" alt="tabetai タベタイ">
     <span class="m-wordmark" aria-hidden="true">タベタ<span class="ai">イ</span></span>
+    <a class="nav-about" id="navAbout" href="/about/">關於</a>
     <h1 id="introTitle">餓了嗎？說一聲就好。</h1>
     <div class="muse-mark" role="img" aria-label="Tabi × Muse"><img class="mm-tabi" data-tabetai-img="36" alt="" aria-hidden="true" draggable="false"><span class="mm-name" aria-hidden="true">Tabi</span><span class="mm-x" aria-hidden="true">×</span><img class="mm-logo mm-logo-light" data-tabetai-img="40" alt="" aria-hidden="true" draggable="false"><img class="mm-logo mm-logo-dark" data-tabetai-img="39" alt="" aria-hidden="true" draggable="false"></div>
     <div class="herometa" id="heroMeta"></div>
@@ -2522,7 +2552,7 @@ var T = {
   foot:'示範頁：店家、地址、電話與照片皆為虛構示範，不會真的訂位。',
   introTitle:'餓了嗎？說一聲就好。',
   introLede:'用情境對話說需求，Tabi 依需求排名推薦店家，你確認沒問題就預訂。',
-  cities:['東京','首爾','台北','洛杉磯'],cityMore:'＋更多',cityHref:'/about/',feats:['跨平台比空位與價格','滿了候補盯位','一句話從找店到訂位','記住你的偏好'],
+  cities:['東京','首爾','台北','洛杉磯'],extraCities:['香港','新加坡','泰國'],cityMore:'＋更多',cityLess:'收起',aboutNav:'關於',cityHref:'/about/',feats:['跨平台比空位與價格','滿了候補盯位','一句話從找店到訂位','記住你的偏好'],
   steps:[['說一句情境','地點、料理、人數、時間，一句話就好。'],['看排名推薦','Tabi 直接找好，依需求排名給你。'],['確認預訂','你確認沒問題，才送出訂位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什麼？一句話告訴我就行，像這樣：',
   scenarios:{yakiniku:'新宿燒肉，2個人，明天晚上',sukiyaki:'大阪壽喜燒，2個人，明天晚上',ramen:'銀座拉麵，2個人，明天晚上'},
@@ -2569,7 +2599,7 @@ var T = {
   foot:'Demo: restaurants, addresses, phones and photos are fictional; no real bookings.',
   introTitle:"Hungry? Just say the word.",
   introLede:'Chat your craving, Tabi ranks restaurants for you, and books once you confirm.',
-  cities:['Tokyo','Seoul','Taipei','Los Angeles'],cityMore:'+ More',cityHref:'/about/en/',feats:['Compare seats & prices across platforms','Waitlist watching when full','One sentence, search to booked','Remembers your tastes'],
+  cities:['Tokyo','Seoul','Taipei','Los Angeles'],extraCities:['Hong Kong','Singapore','Thailand'],cityMore:'+ More',cityLess:'Less',aboutNav:'About',cityHref:'/about/en/',feats:['Compare seats & prices across platforms','Waitlist watching when full','One sentence, search to booked','Remembers your tastes'],
   steps:[['Say it in one line','Place, cuisine, party, time — one sentence.'],['See ranked picks','Tabi searches right away and ranks for you.'],['Confirm & book','Booked only after you confirm.']],
   welcome:'Hi, I\'m <b>Tabi</b>. What are you craving in Japan? Just say it in one line, like this:',
   scenarios:{yakiniku:'Shinjuku yakiniku, 2 people, tomorrow evening',sukiyaki:'Osaka sukiyaki, 2 people, tomorrow evening',ramen:'Ginza ramen, 2 people, tomorrow evening'},
@@ -2618,7 +2648,7 @@ T['zh-CN']={headSub:'日本餐厅推荐与订位助理',reset:'重新开始',sen
   foot:'示范页：店家、地址、电话与照片皆为虚构示范，不会真的订位。',
   introTitle:'饿了吗？说一声就好。',
   introLede:'用情境对话说需求，Tabi 依需求排名推荐店家，你确认没问题就预订。',
-  cities:['东京','首尔','台北','洛杉矶'],cityMore:'＋更多',cityHref:'/about/zh-cn/',feats:['跨平台比空位与价格','满了候补盯位','一句话从找店到订位','记住你的偏好'],
+  cities:['东京','首尔','台北','洛杉矶'],extraCities:['香港','新加坡','泰国'],cityMore:'＋更多',cityLess:'收起',aboutNav:'关于',cityHref:'/about/zh-cn/',feats:['跨平台比空位与价格','满了候补盯位','一句话从找店到订位','记住你的偏好'],
   steps:[['说一句情境','地点、料理、人数、时间，一句话就好。'],['看排名推荐','Tabi 直接找好，依需求排名给你。'],['确认预订','你确认没问题，才送出订位。']],
   welcome:'你好，我是 <b>Tabi</b>。想在日本吃什么？一句话告诉我就行，像这样：',
   scenarios:{yakiniku:'新宿烤肉，2个人，明天晚上',sukiyaki:'大阪寿喜烧，2个人，明天晚上',ramen:'银座拉面，2个人，明天晚上'},
@@ -2665,7 +2695,7 @@ T.ja={headSub:'日本のレストラン予約',reset:'最初から',send:'送信
   foot:'デモページ：店舗・住所・電話・写真はすべて架空で、実際の予約は行われません。',
   introTitle:'お腹すいた？一言どうぞ。',
   introLede:'シーンを一言で伝えるだけ。Tabi が条件に合わせてランキングし、確認後に予約します。',
-  cities:['東京','ソウル','台北','ロサンゼルス'],cityMore:'＋もっと見る',cityHref:'/about/ja/',feats:['複数サイトで空席と価格を比較','満席でもキャンセル待ち監視','一言で探して予約まで','好みを覚えます'],
+  cities:['東京','ソウル','台北','ロサンゼルス'],extraCities:['香港','シンガポール','タイ'],cityMore:'＋もっと見る',cityLess:'閉じる',aboutNav:'概要',cityHref:'/about/ja/',feats:['複数サイトで空席と価格を比較','満席でもキャンセル待ち監視','一言で探して予約まで','好みを覚えます'],
   steps:[['一言で伝える','場所・料理・人数・時間を一文で。'],['ランキングを見る','Tabi がすぐに探して順位付けします。'],['確認して予約','確認できたときだけ予約を送信します。']],
   welcome:'こんにちは、<b>Tabi</b> です。日本で何が食べたいですか？一言でどうぞ：',
   scenarios:{yakiniku:'新宿で焼肉、2人、明日の夜',sukiyaki:'大阪ですき焼き、2人、明日の夜',ramen:'銀座でラーメン、2人、明日の夜'},
@@ -2712,7 +2742,7 @@ T.ko={headSub:'일본 레스토랑 예약 도우미',reset:'처음부터',send:'
   foot:'데모 페이지: 매장·주소·전화·사진은 모두 가상이며 실제 예약은 되지 않습니다.',
   introTitle:'배고프세요? 한마디면 돼요.',
   introLede:'상황을 한 문장으로 말하면 Tabi가 조건에 맞춰 순위를 매겨 추천하고, 확인 후 예약합니다.',
-  cities:['도쿄','서울','타이베이','로스앤젤레스'],cityMore:'＋더 보기',cityHref:'/about/ko/',feats:['여러 플랫폼 빈자리·가격 비교','만석이면 대기 자리 모니터링','한마디로 찾기부터 예약까지','취향을 기억해요'],
+  cities:['도쿄','서울','타이베이','로스앤젤레스'],extraCities:['홍콩','싱가포르','태국'],cityMore:'＋더 보기',cityLess:'접기',aboutNav:'소개',cityHref:'/about/ko/',feats:['여러 플랫폼 빈자리·가격 비교','만석이면 대기 자리 모니터링','한마디로 찾기부터 예약까지','취향을 기억해요'],
   steps:[['한 문장으로 말하기','장소·요리·인원·시간을 한 문장으로.'],['순위 추천 보기','Tabi가 바로 찾아 순위를 매겨 드립니다.'],['확인 후 예약','확인한 뒤에만 예약을 전송합니다.']],
   welcome:'안녕하세요, <b>Tabi</b>예요. 일본에서 뭐가 먹고 싶으세요? 한 문장으로 말해 주세요:',
   scenarios:{yakiniku:'신주쿠 야키니쿠, 2명, 내일 저녁',sukiyaki:'오사카 스키야키, 2명, 내일 저녁',ramen:'긴자 라멘, 2명, 내일 저녁'},
@@ -3361,7 +3391,20 @@ function applyLang(){document.documentElement.lang=lang;document.title='tabetai 
   document.getElementById('sheet').setAttribute('aria-label',t().info);
   syncLangMenu();
   document.getElementById('introTitle').innerHTML=t().introTitle;
-  var hm=document.getElementById('heroMeta');if(hm)hm.innerHTML='<div class="herocities">'+t().cities.map(function(c){return '<span>'+c+'</span>'}).join('')+'<a class="citymore" href="'+t().cityHref+'">'+t().cityMore+'</a></div><p class="herofeats">'+t().feats.join('・')+'</p>';
+  var na=document.getElementById('navAbout');if(na){na.href=t().cityHref;na.textContent=t().aboutNav}
+  var hm=document.getElementById('heroMeta');if(hm){
+    hm.innerHTML='<div class="herocities">'+t().cities.map(function(c){return '<span>'+c+'</span>'}).join('')
+      +(t().extraCities||[]).map(function(c){return '<span class="extra-city">'+c+'</span>'}).join('')
+      +'<button type="button" class="citymore" aria-expanded="false">'+t().cityMore+'</button></div>'
+      +'<p class="herofeats">'+t().feats.join('・')+'</p>';
+    var mb=hm.querySelector('.citymore');
+    var hc=hm.querySelector('.herocities');
+    if(mb&&hc)mb.addEventListener('click',function(){
+      var open=hc.classList.toggle('open');
+      mb.setAttribute('aria-expanded',open?'true':'false');
+      mb.textContent=open?t().cityLess:t().cityMore;
+    });
+  }
   document.getElementById('introExtra').innerHTML=t().sections;
   document.getElementById('sheetContent').innerHTML='<img class="logo logo-light wordmark-logo sheet-logo" data-tabetai-img="38" alt="tabetai タベタイ"><img class="logo logo-dark wordmark-logo sheet-logo" data-tabetai-img="37" alt="tabetai タベタイ">'+t().sections;
   syncPin();syncInstallStep();fitCmd();fitSlogan();syncThemeBtn();
