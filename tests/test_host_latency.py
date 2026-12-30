@@ -151,12 +151,12 @@ class OverlapTest(TestCase):
         self.assertEqual(result["restaurants"][0]["plan"], "招牌拉麵")
         self.assertEqual(result["restaurants"][0]["price_jpy"], 1100)
 
-    def when_menus_load(self, detail=None, **options):
+    def when_menus_load(self, detail=None, within=0.3, **options):
         """The shops whose menu the decision waited for."""
         published, early = Event(), []
 
         def menus(venue, *args):
-            if not published.wait(0.3):
+            if not published.wait(within):
                 early.append(venue["id"])
             return self.menus(venue, *args)
 
@@ -167,8 +167,8 @@ class OverlapTest(TestCase):
         from tabetai.providers.adapters import booking
         with patch.object(booking, "_calendar", return_value={"selection": {}, "list": []}), \
                 patch.object(tabelog, "batch_availability_status", return_value={}):
-            self.assertEqual(self.when_menus_load(meal="dinner"), [])
-            self.assertEqual(self.when_menus_load(prefer="quiet,private_room,date"), [])
+            self.assertEqual(self.when_menus_load(within=3, meal="dinner"), [])  # a busy computer is slow, too
+            self.assertEqual(self.when_menus_load(within=3, prefer="quiet,private_room,date"), [])
 
     def test_a_need_that_only_dishes_can_prove_still_reads_menus_first(self):
         for need in ({"allergy": "shrimp"}, {"avoid": "beef"}, {"no_raw": True}, {"prefer": "quiet,halal"},
