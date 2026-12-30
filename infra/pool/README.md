@@ -332,5 +332,7 @@ compares the pinned listing and URL identifiers again in D1 and uses the
 workflow start time. It cannot import a submitted URL or renew a closure.
 A successful secondary check records `verified_action`, distinct from a
 direct parse. Change the job version whenever the reviewed ID set changes.
-A missing, older, failed, or rate-limited check leaves the last known data in
+If the anonymous GitHub API is unavailable, require a successful aggregate
+result for the versioned run on the public workflow page. Both sites must pass
+for this fallback. A missing, older or failed check leaves the last known data in
 place and the feed on backoff. The separate release tool remains optional.

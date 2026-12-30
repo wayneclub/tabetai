@@ -388,6 +388,27 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
       head_repository:{full_name:"wayneclub/tabetai"},event:"schedule",id:123,created_at:new Date(900000000).toISOString()};
     const job={run_id:123,name:"verify-v1-seki",conclusion:"success"};
     const api=async url=>Response.json(url.endsWith("/jobs")?{jobs:[job]}:{workflow_runs:[run]});
+    const entry={id:"123",runUrl:"https://github.com/wayneclub/tabetai/actions/runs/123",
+      name:"Verify restaurant links",title:"verify-v1-schedule",workflowFilePath:run.path,
+      createdAt:{timestamp:run.created_at},branch:{name:"refs/heads/main"},
+      state:{status:"WORKFLOW_RUN_STATUS_COMPLETED",conclusion:"WORKFLOW_RUN_CONCLUSION_SUCCESS"}};
+    const pageOnly=async (url,options)=>{
+      assert.equal(options.redirect,"manual");
+      if(url.startsWith("https://api.github.com/")) return new Response(null,{status:403});
+      const json=JSON.stringify({payload:{workflowRunsRoute:{workflowRuns:[entry]}}});
+      return new Response('<script type="application/json" data-target="react-app.embeddedData">'+json+'</script>',
+        {headers:{"content-type":"text/html"}});
+    };
+    assert.equal(Object.keys(await latestChecks(900010,pageOnly)).length,2);
+    assert.deepEqual(await latestChecks(1100000,pageOnly),{});
+    entry.branch.name="refs/heads/other";
+    assert.deepEqual(await latestChecks(900010,pageOnly),{});
+    entry.branch.name="refs/heads/main";
+    entry.state.conclusion="WORKFLOW_RUN_CONCLUSION_FAILURE";
+    assert.deepEqual(await latestChecks(900010,pageOnly),{});
+    entry.state.conclusion="WORKFLOW_RUN_CONCLUSION_SUCCESS";
+    entry.title="verify-v1-pull_request";
+    assert.deepEqual(await latestChecks(900010,pageOnly),{});
     const proof=(await latestChecks(900010,api))[origin];
     assert.deepEqual(proof,{key:"seki",at:900000});
     assert.deepEqual(await latestChecks(1100000,api),{});

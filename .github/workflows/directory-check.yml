@@ -1,4 +1,5 @@
 name: Verify restaurant links
+run-name: verify-v1-${{ github.event_name }}
 on:
   schedule:
     - cron: "23 6 * * *"

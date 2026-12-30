@@ -15,7 +15,7 @@ export function matches(key,id,url) {
 
 const api="https://api.github.com/repos/wayneclub/tabetai/actions/";
 async function github(path,request) {
-  const response=await request(api+path,{redirect:"error",signal:AbortSignal.timeout(5000),
+  const response=await request(api+path,{redirect:"manual",signal:AbortSignal.timeout(5000),
     headers:{"User-Agent":"Tabetai-Pool","Accept":"application/vnd.github+json"}});
   if(!response.ok) throw Error("check_unavailable");
   return response.json();
@@ -23,7 +23,7 @@ async function github(path,request) {
 
 // Read the public result only. No GitHub credentials, webhook, supplied URL,
 // workflow artifact or external data is accepted by the database.
-export async function latestChecks(now,request=fetch) {
+async function individualChecks(now,request) {
   const data=await github("workflows/directory-check.yml/runs?branch=main&per_page=1",request);
   const run=data.workflow_runs[0];
   if(!run || run.status!=="completed" || run.head_branch!=="main" ||
@@ -56,4 +56,33 @@ export async function renewChecked(db,origin,proof) {
   if(!updates.length) return 0;
   const changed=await db.batch(updates);
   return changed.reduce((n,r)=>n+r.meta.changes,0);
+}
+
+// GitHub's public workflow page also publishes the aggregate result. When the
+// API is unavailable, require BOTH jobs to have passed. Fail closed on markup
+// changes, redirects, other branches, pull requests or an older workflow.
+export async function latestChecks(now,request=fetch) {
+  try { return await individualChecks(now,request); }
+  catch {
+    const root="https://github.com/wayneclub/tabetai/actions/";
+    const response=await request(root+"workflows/directory-check.yml",{
+      redirect:"manual",signal:AbortSignal.timeout(5000),headers:{"User-Agent":"Tabetai-Pool"}
+    });
+    if(!response.ok || !response.headers.get("content-type")?.includes("text/html")) return {};
+    let html="";
+    for await(const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+      html+=chunk;
+      if(html.length>1000000) return {};
+    }
+    const raw=/<script type="application\/json" data-target="react-app.embeddedData">([^<]+)<\/script>/.exec(html)?.[1];
+    const run=raw && JSON.parse(raw)?.payload?.workflowRunsRoute?.workflowRuns?.[0];
+    const at=Date.parse(run?.createdAt?.timestamp)/1000;
+    if(!(at<=now && at>now-36*3600) || !/^\d+$/.test(run.id) ||
+      run.runUrl!==root+"runs/"+run.id || run.workflowFilePath!==".github/workflows/directory-check.yml" ||
+      run.name!=="Verify restaurant links" || run.branch?.name!=="refs/heads/main" ||
+      !["verify-v1-schedule","verify-v1-workflow_dispatch"].includes(run.title) ||
+      run.state?.status!=="WORKFLOW_RUN_STATUS_COMPLETED" ||
+      run.state?.conclusion!=="WORKFLOW_RUN_CONCLUSION_SUCCESS") return {};
+    return Object.fromEntries(Object.entries(checks).map(([key,site])=>[site.origin,{key,at}]));
+  }
 }
