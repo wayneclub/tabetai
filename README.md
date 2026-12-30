@@ -5,15 +5,19 @@
   </picture>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
 
 # Tabetai
 
-Tabetai is an AI restaurant finder and booking assistant for Japan, built
-for Muse. It recommends, compares, and books Tabelog restaurants in your
-language.
+**Hungry? Just say the word.**
 
-Try the [interactive demo](https://tabetai.wayneclub.com/) to see how it works.
+Tabetai is an AI restaurant finder and booking assistant built for
+Muse. It recommends, compares, and books restaurants in **Japan,
+Korea, Taiwan, and the US** — in your language. Meet Tabi, the little
+sushi who does the legwork.
+
+Try the [interactive demo](https://tabetai.wayneclub.com/) to see how it
+works, or read the [Q&A](https://tabetai.wayneclub.com/#faq).
 
 > “Recommend good sushi in Ginza.”
 
@@ -29,63 +33,79 @@ Copy this to your Muse:
 Your Muse copies the skill files into its own custom skills. The sentence
 above already includes your approval for that copy, for installing the
 listed dependencies, and for a read-only check afterwards, so it should
-not need to ask you again. Nothing is
-installed by running an installer from this repository, and your favorites,
-waitlist, and booking data stay in your own Muse. Then start a new
-conversation and ask for restaurants in your language.
+not need to ask you again. Nothing is installed by running an installer
+from this repository, and your favorites, waitlist, and booking data stay
+in your own Muse. After installing, a short first-run guide appears;
+then ask for restaurants in your language.
+
+The first time you search, Muse may ask you to allow a few restaurant
+websites, one card per site. Choose “always allow this website” and it
+will not ask again for that site. Several cards in a row on the first
+search is normal — see the [Q&A](https://tabetai.wayneclub.com/#faq).
 
 ## What it does
 
-- Ranked restaurant cards with photos, courses, prices, reviews, and
-  published availability, plus a side by side comparison card.
-- Honest ranking: rating, review count, value, distance, and your stated
-  preferences, allergies, and dislikes.
-- Guided booking on Tabelog's Japanese site after you confirm, with
-  seat only as the default, non smoking seats, and cancellation and
-  change terms stated before you agree.
-- Trip itineraries: paste your plan, and it finds the shops you named, fills the
-  open meals, orders each day, and says what does not fit.
-- Change, cancel, waitlist, and favorites, handled in chat.
-- A local list of your bookings (only in your own Muse, never
-  uploaded), a reminder the day before each visit, and a heads-up
-  before your Tabelog V points expire.
-- User facing languages: Traditional Chinese, Simplified Chinese,
-  English, Japanese, and Korean.
+- **Ranked restaurant cards** with photos, courses, prices, reviews, and
+  published availability, plus a side-by-side comparison card with a
+  clear pick.
+- **Honest ranking**: rating, review count, value, and distance — plus
+  your stated preferences, allergies, and dislikes, remembered for next
+  time and checked against menus.
+- **Season, time, and weather aware**: when you have no cuisine in mind,
+  recommendations lean into what's in season, what fits the hour (late
+  night means late-night food), and the temperature outside. Places
+  whose opening hours can't be confirmed are not recommended as “open
+  now.”
+- **Bookable first, waitlist if full**: ask for places you can book
+  right now, and if the one you want is full, Tabi watches it in the
+  background and books when a seat opens, if you pre-approve that.
+- **Guided booking** after you confirm, with seat-only as the default,
+  non-smoking seats, and cancellation and change terms stated before
+  you agree.
+- **Favorites with a nudge**: save a place and get reminded when you're
+  nearby again.
+- **Trip itineraries**: paste your plan, and it finds the shops you
+  named, fills the open meals, orders each day, and says what does not
+  fit.
+- **Change, cancel, waitlist, and favorites**, handled in chat.
+- **Your own records stay yours**: a local list of your bookings (only
+  in your own Muse, never uploaded), a reminder the day before each
+  visit, and a heads-up before your Tabelog V points expire.
+- **Languages**: Traditional Chinese, Simplified Chinese, English,
+  Japanese, and Korean.
 
-Tabelog is the default provider. TableCheck, Ikyu and Hot Pepper are chosen with `--provider` or by URL.
-Use `recommend --also all` for combined discovery and `booking-check --also all`
-to compare offers for a picked restaurant. Extra course reads require
-`--next-batch --also-courses` on a combined run. Muse handles calendar actions.
-
-With `TABETAI_ALLOW_CHROME=1`, a clean miss on all other sellers triggers a Google Maps reservation-link lookup in a temporary Chrome session. Set `TABETAI_MAPS_FALLBACK=0` to skip that extra wait. This applies only to direct `booking-check --also all` comparisons.
-
-For optional offline food lookup, try `python3 tools/tabetai_cli.py food resolve --allow-draft --term 抹茶`. Draft relationships remain unverified.
+Your Muse could, in principle, check restaurants one by one in a
+browser. Tabetai exists to make that cheaper: faster, at larger scale,
+with far fewer tokens, more reliably, and with background monitoring
+for seats that open up.
 
 ## Limits and privacy
 
 A few things to know before you book:
 
-- Tabelog does not offer a public way for other apps to connect, so
-  Tabetai reads its public pages. If Tabelog changes those pages, some
-  information may stop showing until Tabetai catches up.
+- Restaurant platforms do not offer a public way for other apps to
+  connect, so Tabetai reads their public pages. If a platform changes
+  those pages, some information may stop showing until Tabetai catches
+  up.
 - The times and prices on the cards are a first look, not a promise.
-  Your booking is only real once it is confirmed on Tabelog's official
-  page, and the final price and cancellation rules there are the ones
-  that count.
-- You book with your own Tabelog account. When it is time to log in,
-  you do that yourself on Tabelog's official page.
-- If a restaurant asks for a card, you enter it yourself on Tabelog's
+  Your booking is only real once it is confirmed on the platform's
+  official page, and the final price and cancellation rules there are
+  the ones that count.
+- You book with your own account. When it is time to log in, you do
+  that yourself on the official page — no account is needed just to
+  find places or check seats.
+- If a restaurant asks for a card, you enter it yourself on the
   official payment page. Never send your password, verification codes,
   or card details in chat.
 - Your booking records are private. They are never uploaded to GitHub
-  or anywhere public, and your favorites, waitlist, and local booking list stay
-  in your own Muse.
+  or anywhere public, and your favorites, waitlist, and local booking
+  list stay in your own Muse.
 
-Tabetai is an unofficial project and is not affiliated with Tabelog or
-Kakaku.com. The technical details are in
-[Privacy and third parties](docs/operations/privacy-and-third-parties.md).
-[MIT License](LICENSE). The simplified Chinese character table comes from
-[OpenCC](https://github.com/BYVoid/OpenCC) under the
+Tabetai is an unofficial project and is not affiliated with Tabelog,
+Kakaku.com, or any other restaurant platform. The technical details are
+in [Privacy and third parties](docs/operations/privacy-and-third-parties.md).
+[MIT License](LICENSE). The simplified Chinese character table comes
+from [OpenCC](https://github.com/BYVoid/OpenCC) under the
 [Apache License 2.0](src/tabetai/localization/locale/opencc-license.txt).
 
 ## Documentation
