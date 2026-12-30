@@ -72,6 +72,11 @@ class _Commands:
                     wider=path.split("/")[0] if "/" in path else None)
 
     def _search(self, options):
+        result = self._search_unfiltered(options)
+        from tabetai.domain.spend import filter_search
+        return filter_search(result, options)
+
+    def _search_unfiltered(self, options):
         if options.name:
             return self._search_name(options)
         provider = self._provider(options)

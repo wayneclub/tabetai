@@ -315,10 +315,15 @@ South Korea:
 Hong Kong:
 
 - OpenRice: `www.openrice.com`, `static1`–`static8` of `orstatic.com` (photos)
+- Eatigo (also Singapore and Thailand): `eatigo.com`, `cdn.myfunnow.com` (photos)
 
 Thailand:
 
 - Wongnai: `www.wongnai.com`, `img.wongnai.com`, `img1.wongnai.com` (photos)
+- Eatigo (also Singapore and Hong Kong): `eatigo.com`, `cdn.myfunnow.com` (photos)
+- Grab Dine Out uses `dineout.grab.com` and photos from `huawei-food-cms.grab.com` and `assets-mobile.grab.com`.
+- Chope uses `www.chope.co` and `book.chope.co`, with photos from `static.chope.co`.
+- Hungry Hub (also Singapore) uses `hungryhub.com` and `web.hungryhub.com` for discovery, with photos from `images.hungryhub.com` and `img-service-v3.hungryhub.com`.
 - RedNote (optional food-note supplement, pure HTTP reads of public note pages and Yahoo Japan discovery): `www.rednote.com`, `search.yahoo.co.jp`
 
 United States:

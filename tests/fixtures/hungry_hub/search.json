@@ -1,0 +1,101 @@
+{
+  "data": [
+    {
+      "id": "1001",
+      "type": "restaurants",
+      "attributes": {
+        "name": "Sample Buffet Gaysorn",
+        "slug": "sample-buffet-gaysorn-bangkok",
+        "city_id": 1,
+        "city_name": "Bangkok",
+        "country_code": "th",
+        "currency_code": "THB",
+        "cuisine": "International",
+        "dining_style": "Buffet",
+        "location": "Gaysorn Amarin",
+        "address": "1 Sample Rd, Pathum Wan, Bangkok 10330",
+        "phone": "020001111",
+        "lat": "13.7440",
+        "lng": "100.5414",
+        "reviews_score": 4.8,
+        "reviews_count": 5000,
+        "price_and_pricing_type": {
+          "amount": 659,
+          "currency": "THB",
+          "symbol": "฿",
+          "format": "฿659",
+          "pricing_type": "per_person"
+        },
+        "image_cover_url": {
+          "thumb": "/uploads/restaurants/1001/photos/cover_thumb.png",
+          "large": "/uploads/restaurants/1001/photos/cover_large.png"
+        },
+        "opening_hours_short": "10:00 - 22:00"
+      }
+    },
+    {
+      "id": "1002",
+      "type": "restaurants",
+      "attributes": {
+        "name": "Sample Sushi Bar",
+        "slug": "sample-sushi-bar-bangkok",
+        "city_id": 1,
+        "city_name": "Bangkok",
+        "country_code": "th",
+        "currency_code": "THB",
+        "cuisine": "Japanese",
+        "dining_style": "Omakase",
+        "location": "Sukhumvit",
+        "address": "2 Sample Soi, Watthana, Bangkok 10110",
+        "phone": "020002222",
+        "lat": "13.7367",
+        "lng": "100.5600",
+        "reviews_score": 4.9,
+        "reviews_count": 120,
+        "price_and_pricing_type": {
+          "amount": 1890,
+          "currency": "THB",
+          "symbol": "฿",
+          "format": "฿1,890",
+          "pricing_type": "per_person"
+        },
+        "image_cover_url": {
+          "large": "https://images.hungryhub.com/uploads/restaurants/1002/photos/cover.jpg"
+        },
+        "opening_hours_short": "12:00 - 21:00"
+      }
+    },
+    {
+      "id": "1003",
+      "type": "restaurants",
+      "attributes": {
+        "name": "New Unrated Cafe",
+        "slug": "new-unrated-cafe-bangkok",
+        "city_id": 1,
+        "city_name": "Bangkok",
+        "country_code": "th",
+        "currency_code": "THB",
+        "cuisine": "Cafe",
+        "dining_style": "Casual Dining",
+        "location": "Ari",
+        "address": "3 Sample Soi, Phaya Thai, Bangkok 10400",
+        "phone": "",
+        "lat": "13.7800",
+        "lng": "100.5450",
+        "reviews_score": 0.0,
+        "reviews_count": 0,
+        "price_and_pricing_type": {
+          "amount": 299,
+          "currency": "THB",
+          "symbol": "฿",
+          "format": "฿299",
+          "pricing_type": "per_person"
+        },
+        "image_cover_url": null
+      }
+    }
+  ],
+  "meta_data": {
+    "total_restaurants": 3
+  }
+}

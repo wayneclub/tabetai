@@ -113,10 +113,11 @@ class DestinationTests(TestCase):
             with self.assertRaises(ValueError):
                 shown_before([root], markets.resolve_destination("Los Angeles"))
 
-    def test_price_bounds_cannot_treat_dollars_as_yen(self):
-        for flag in ("--budget-min", "--budget-max"):
-            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                parse_args(["search", "--area", "New York", flag, "1000"])
+    def test_search_budgets_use_destination_currency_and_reject_inverted_ranges(self):
+        args = parse_args(["search", "--area", "New York", "--budget-min", "25", "--budget-max", "50"])
+        self.assertEqual((args.resolved_market, args.budget_min, args.budget_max), ("US", 25, 50))
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parse_args(["search", "--area", "New York", "--budget-min", "50", "--budget-max", "25"])
 
     def test_dated_unknown_zone_does_not_contact_a_catalog(self):
         with patch("tabetai.providers.registry.Provider.catalog", side_effect=AssertionError()) as blocked, \

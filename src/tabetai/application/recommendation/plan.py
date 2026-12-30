@@ -24,6 +24,7 @@ class RecommendationPlan:
     calendar_location: str | dict | None = None
     visit: tuple = (None, None, None)  # day, time and party size
     dishes_decide: bool = False  # only a menu can prove what was asked for
+    market: str | None = None
 
     def discovery_query(self, args, catalog):
         """Keep broad discovery for catalogs that apply preferences during ranking."""
@@ -61,7 +62,7 @@ class RecommendationPlan:
         """0 within, 1 unknown or up to double, then by how many times over. Orders rows, never removes them.
 
         A course read on the page counts when it costs more than the usual spend in the list."""
-        price = _likely_price(row, self.meal, self.budget)
+        price = _likely_price(row, self.meal, self.budget, getattr(self, "market", None))
         if course and course.get("price_jpy") and course.get("source") != "menu_fallback":
             price = max(price or 0, course["price_jpy"])
         if not self.budget or (price is not None and price <= self.budget):
@@ -69,12 +70,12 @@ class RecommendationPlan:
         return 1 if price is None or price <= self.budget * 2 else max(2, price // self.budget)
 
     def over_budget(self, row):
-        price = _likely_price(row, self.meal, self.budget)
+        price = _likely_price(row, self.meal, self.budget, getattr(self, "market", None))
         return bool(self.budget and price is not None and price > self.budget)
 
     def near_budget(self, row):
         """Enough plausible prices to stop paging. Not a filter for restaurants."""
-        price = _usual_price(row, self.meal)
+        price = _likely_price(row, self.meal, self.budget and 2 * self.budget, getattr(self, "market", None))
         return not self.budget or (price is not None and price <= self.budget * 2)
 
     def can_defer_menu(self, row, info):
@@ -109,6 +110,7 @@ def plan_recommendation(args, catalog):
         shortlist=shortlist,
         meal=args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner"),
         budget=args.budget,
+        market=getattr(args, "market", None),
         menu_required=menu_required,
         dishes_decide=needs or bool(prefs & DISH_WISHES),
         page_limit=getattr(args, "search_pages", None) or 3,

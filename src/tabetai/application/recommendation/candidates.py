@@ -729,6 +729,9 @@ class _Discovery:
             if row.get("unrated") and not row.get("source_rating") and info.get("rating") and info.get("reviews"):
                 row.update(source_rating=info["rating"], source_reviews=info["reviews"])
                 found = True
+            elif not row.get("unrated") and row.get("reviews") is None and isinstance(info.get("reviews"), int) and info["reviews"] > 0:
+                row["reviews"] = info["reviews"]
+                found = True
         if found and self.compared:
             reputation(self.compared, self.primary_name, self.others.scales)
 

@@ -170,8 +170,7 @@ def adjusted_points(slate, alternate, args):
         ref = refs.get(row["url"])
         if not ref or ref == row.get("reputation"):
             return original
-        if course and course.get("source") == "menu_fallback":
-            price = enrichment._meal_budget_low(row, slate.plan.meal) or price
+        price = enrichment._assessment_price(row, slate.plan.meal, course, price)
         revised = dict(row, reputation=ref)
         delta = (_score(revised, args, price, slate.ctx, info)
                  - _score(row, args, price, slate.ctx, info))

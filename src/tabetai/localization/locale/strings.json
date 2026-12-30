@@ -1,6 +1,9 @@
 {
   "I18N": {
     "zh-TW": {
+      "booking_page": "查看訂位頁",
+      "platform_offer": "平台優惠",
+      "discount_limit": "最高折抵 {n}%（依時段與條件）",
       "no_rating": "Tabelog 評分未查到",
       "no_rating_yet": "Tabelog 尚無評分",
       "no_rating_at_all": "尚無評分",
@@ -329,6 +332,9 @@
       "cancel_no_show": "未到"
     },
     "en": {
+      "booking_page": "View booking page",
+      "platform_offer": "Platform offer",
+      "discount_limit": "Up to {n}% off (times and terms vary)",
       "no_rating": "Tabelog rating not found",
       "no_rating_yet": "No Tabelog rating yet",
       "no_rating_at_all": "No rating yet",
@@ -657,6 +663,9 @@
       "cancel_no_show": "No-show"
     },
     "ja": {
+      "booking_page": "予約ページを見る",
+      "platform_offer": "サイト特典",
+      "discount_limit": "最大{n}%割引（時間帯・条件による）",
       "no_rating": "食べログの評価は未確認",
       "no_rating_yet": "食べログの評価はまだありません",
       "no_rating_at_all": "評価はまだありません",
@@ -985,6 +994,9 @@
       "cancel_no_show": "無断"
     },
     "ko": {
+      "booking_page": "예약 페이지 보기",
+      "platform_offer": "플랫폼 혜택",
+      "discount_limit": "최대 {n}% 할인 (시간대 및 조건에 따라 다름)",
       "no_rating": "Tabelog 평점 미확인",
       "no_rating_yet": "Tabelog 평점 아직 없음",
       "no_rating_at_all": "평점 아직 없음",
@@ -1313,6 +1325,9 @@
       "cancel_no_show": "노쇼"
     },
     "zh-CN": {
+      "booking_page": "查看预订页",
+      "platform_offer": "平台优惠",
+      "discount_limit": "最高优惠 {n}%（视时段和条件而定）",
       "no_rating": "Tabelog 评分未查到",
       "no_rating_yet": "Tabelog 暂无评分",
       "no_rating_at_all": "暂无评分",

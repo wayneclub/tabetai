@@ -3,6 +3,7 @@
 import os
 import re
 
+from tabetai.presentation.muse.common import over_budget_text
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
@@ -354,7 +355,7 @@ def _comparison_tags(r, args, best, cp, pill):
         pros.pop()
     over = _over_budget(args, r)
     if over:
-        cons.insert(0, _compare_pill(_t(args, "over_budget", n=f"{over:,}"), "warn", "tag_price"))
+        cons.insert(0, _compare_pill(over_budget_text(args, over, r.get("budget_evidence", {}).get("currency")), "warn", "tag_price"))
     return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons)))
 
 
@@ -363,6 +364,10 @@ def _over_budget(args, r):
     budget, usual = getattr(args, "budget", None), r.get("avg_price_jpy") or r.get("price_jpy")
     if budget and r.get("plan") and r.get("plan_source") == "online_course" and 0 < (r.get("price_jpy") or 0) <= budget:
         return 0  # the course on its card fits, and the card says so
+    if budget and r.get("budget_evidence"):
+        usual = r["budget_evidence"].get("low")
+        if r.get("plan_source") == "online_course":
+            usual = max(usual or 0, r.get("price_jpy") or 0)
     return max(0, usual - budget) if budget and usual else 0
 
 

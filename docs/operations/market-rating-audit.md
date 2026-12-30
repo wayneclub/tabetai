@@ -365,3 +365,566 @@ For each Japanese observation with a price, raise that candidate's price by one 
 Smoothing solves the local cliff in this sample. It could also weaken useful price distinctions. Validate that meaningful price differences still affect choices before adopting the parameters. Keep production unchanged.
 
 **Admission.** In Japan the common floor increased Tabelog listing slots from 18 to 26 of 45 while eliminating all six TableCheck and Hot Pepper slots. Ikyu contributed 96 of its 106 rows below 100. This demonstrates how a common count threshold interacts with provider coverage. Do not roll out a uniform count floor. An explicitly requested minimum remains a separate user constraint.
+
+## Local prices and relative price sensitivity
+
+Read-only shadow trials on 2026-12-29 and 2026-12-30 UTC. The first collection used the working tree during global routing integration. The follow-up used e37f19a plus local tool changes. The intervening recommendation refactor means these are paired comparisons within each search, never before/after deployment comparisons. No production ranking change. Use `python3 tools/market_pilot.py --prices --genre sushi Taipei Tokyo` for a live subset. A trial compares the shipped discovery five with a reconstruction before changing prices. At most ten listing choices proceed to the normal assessment step. Some providers reuse listing facts.
+
+### What counts as money
+
+The experiment uses the directory's local currency for 156 markets and records source, market, currency, meal when known, original field, label, type and bounds. No conversion between currencies or countries. A bounded interval contributes its arithmetic midpoint as a proxy for spend. A point amount can represent an average. The observed labels do not establish that every source includes the same service fees, drinks, taxes or meal. Open upper and lower bounds, missing values and conflicting or ambiguous currencies are neutral. Neither an ordinal tier nor a menu item is an amount per guest.
+
+| Provider | Treatment |
+|---|---|
+| Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE | Prefer the requested meal's yen budget. Do not substitute dinner for lunch. General ranges retain unknown meal scope |
+| OpenTable | Local per-person band. A lone boundary may have lost an open-ended qualifier and is excluded. An ambiguous dollar sign abroad is insufficient |
+| inline, iFoodie | Local Taiwan bounds or average spend. Keep a single known bound open |
+| Wongnai, OpenRice | Local restaurant price interval, without extrapolating an open top or bottom band |
+| Google Maps | Guest spend text is separate and generally only available after selection. Never backfill the listing comparison with later evidence |
+| Tripadvisor, Resy, Yelp | Ordinal labels and range IDs are retained without a cash conversion |
+| Naver, Kakao, Catchtable | No comparable spend from menu prices. Catchtable is a partner and its joined text cannot establish a meal-specific listing budget |
+
+### Sampling and controls
+
+The initial 14 markets used 17 broad and 16 sushi searches plus six ramen searches. The sushi follow-up in Taipei, Ginza, Umeda, Tokyo prefecture, New York and Los Angeles superseded the earlier run of the same query. An additional OpenTable listing-only screen used the largest populated place by population from the GeoNamesCache 500-person dataset in each of the other 142 directory markets. One page, up to 20 nearby rows, no booking. Geographic proximity cannot guarantee national identity near borders. This returned 786 rows from 77 cities. Of the 142, 65 returned no rows, 44 had no usable bounded price, 25 had just one distinct eligible midpoint and eight had variation. The last eight were specifically selected for additional multi-source CLI testing. Do not treat them as a random country sample or add the screening rows to the CLI denominator.
+
+The compared rules use **the same normalized reference prices**. Strict uses the share at or above the candidate price, midrank splits ties equally. The smooth advantage for candidate p is (2 + sum of 1 / (1 + (p / x)^k) over reference prices x) / (4 + reference count), for k = 2, 5 or 10. Each applies the original 14-point price weight, including the existing half-credit rule for unrated bargains. Score deltas are rounded to tenths. The shipped control still uses its original fields. A comparison with that control therefore includes the effect of changing which prices qualify.
+
+For each candidate with a usable estimate, change just that estimate to 0.5, 0.8, 1.2 or 1.5 times the original, holding the observed reference distribution (including its original price), all other inputs and diversity penalties fixed. Recompute the initial selection. The same restaurant can contribute more than once and the four perturbations are correlated. A change in the five is an admission effect. A leader change under perturbation is measured at listing time. For the unperturbed formulas final order and leaders are also measured after assessment. Do not interpret either as a user choice.
+
+### Results and decision
+
+All 47 searches reproduced the original shortlist. In the extra eight markets, seven retained price variation on the actual multi-source search. Lima returned a single OpenTable boundary alongside ten missing Google listing prices. The CLI sample contained 2,051 listing observations across 22 markets from 16 discovery providers. Of these, 629 had usable proxies (354 in Japan, 275 elsewhere). The old reference lists contained 529 prices, all in Japan. Strict meal and closed-bound checks reduce Japanese coverage. There were 11 searches without a usable price and 12 with just one distinct price. The remaining 24 searches in 11 markets provided 576 candidates with usable prices. These form the primary sensitivity sample.
+
+Each cell below gives mean internal point change and number of top-five membership changes per 576 single-candidate interventions. Rounding the baseline and revised scores to tenths can change a close tie.
+
+| Rule | Half price | 20% cheaper | 20% more | 50% more |
+|---|---:|---:|---:|---:|
+| Strict | +2.18 / 29 | +0.65 / 9 | −3.49 / 40 | −3.95 / 41 |
+| Midrank | +3.61 / 60 | +2.09 / 33 | −2.05 / 27 | −2.52 / 29 |
+| Smooth 2 | +2.07 / 43 | +0.71 / 14 | −0.61 / 5 | −1.33 / 17 |
+| Smooth 5 | +2.73 / 51 | +1.10 / 21 | −0.93 / 12 | −1.89 / 23 |
+| Smooth 10 | +2.84 / 51 | +1.43 / 27 | −1.28 / 20 | −2.09 / 25 |
+
+Strict gives maximum price credit to every known candidate on a flat distribution. At observed prices it changed the selected set in seven such searches where the other methods made no changes. Among the 24 variable queries, smooth 5 changed 12 sets and six post-assessment leaders relative to the shipped control. The total number of slots with a normalized price fell by six. No net difference appeared in distinct provider counts or menu evidence. Smooth 2 changed ten sets and six leaders. Smooth 10 changed thirteen sets and seven leaders. The strict and midrank versions gained two and one menu matches respectively. These differences include changes in price coverage and the use of listing prices instead of later course data.
+
+Only five variable-price queries had an active menu matcher. The 107 smooth-5 replacements across the four perturbations allowed 81 complete tier comparisons and only 16 with an active menu matcher. All four positive menu deltas came from Hong Kong sushi. They are correlated observations of one query. Spare candidate assessment was added during the pilot and prioritized frequently displaced alternatives. Unassessed replacements do not count as ties. Some listings arrived late, and location selection, repeated venues, time of retrieval and source-specific price availability can bias this sample.
+
+Retain current production behavior. Smooth 5 is a useful candidate for a preference test because the response to moderate differences is smaller than smooth 10 and less muted than smooth 2. No observed ground truth selects a winning exponent. First compare against the same eligible set with price disabled, check how often missing spend displaces a priced venue, and validate open-ended bands separately. A closed-only sample can drop the cheapest and most expensive bands together. Never use a sole price band as evidence of relative affordability.
+
+## One-sided spend and missing price trials
+
+Run `python3 tools/market_pilot.py --bounds Tokyo Singapore London` for a fresh subset.
+The pilot checks the original listing order, holds other criteria fixed, and assesses
+the union of selected groups (up to ten candidates). No budget was specified.
+The control uses normalized smooth 5 with seven neutral points for unresolved amounts.
+All arm deltas below use that control. The shipped listing differed from it in ten
+searches (14 slots). These experiments do not change production scoring.
+
+The directory check reused 142 archived OpenTable first pages alongside the 14
+core markets. Of the 142, 77 returned rows, 25 had open bands and 20 had numeric references too.
+For 94 ceilings and 95 floors the mean directional changes were +2.49 and −1.83
+points respectively. This screen measures price effects only. Markets overlap
+with the expanded live sample and must not be summed with it.
+
+Live replay covered 49 searches in 24 markets with 2,038 candidate observations
+from 15 sources. There were 441 ranges, 161 amounts, 126 ceilings, 127 floors,
+601 absent prices, 521 ordinal labels and 61 ambiguous prices. OpenTable supplied
+230 of 253 open bands. Google Maps supplied 298 of 601 absent prices. OpenRice
+failed in all three Hong Kong searches. Prior aggregates cannot reconstruct its
+ordering. Some providers returned late or partial results. Partner-only services
+have no independent slate. This sample cannot establish effects for every provider.
+
+For the deviation D from seven at the reported endpoint, use max(0,D) for ceilings
+and min(0,D) for floors. Only complete amounts and range midpoints serve as references.
+With no references all arms stay neutral. Fixed deductions apply only to absent prices.
+
+| Change from control | Searches changing top five | Slots replaced | Assessed leader changes | Absent prices in 245 slots |
+|---|---:|---:|---:|---:|
+| Control | 0 | 0 | 0 | 101 |
+| Disable price | 11 | 15 | 3 | 96 |
+| Ceiling only | 2 | 2 | 1 | 100 |
+| Floor only | 6 | 7 | 0 | 102 |
+| Both directional | 7 | 9 | 2 | 101 |
+| Half directional | 3 | 3 | 1 | 102 |
+| Treat endpoint as exact | 9 | 11 | 2 | 101 |
+| Absent −1 | 2 | 2 | 1 | 99 |
+| Absent −2 | 9 | 11 | 1 | 92 |
+| Scale known deviations by numeric coverage | 6 | 9 | 1 | 97 |
+
+Only 15 searches had two or more distinct reference amounts, 20 had one and
+14 had none. Restricting directional changes to the first group leaves one
+replacement for full strength and zero for half strength. No arm changed the
+sorted assessment tiers or menu match counts (16 active menu comparisons per arm).
+Neither metric measures user preferences.
+
+In 288 complete ranges with censoring diagnostics, hide either end and compare
+the component to the full midpoint with the same other references. Mean absolute
+errors for neutral, exact endpoint, directional and half directional were
+1.65 / 1.45 / 1.29 / 1.47 with only a ceiling and 1.65 / 1.82 / 0.88 / 1.27
+with only a floor. The midpoint is a proxy. True open bands can have different
+distributions from censored closed ranges.
+
+Separately hide one of 600 numeric prices, excluding it from both reference sets.
+Neutral helped 253 observations by 2.74 points on average and hurt 235 by 1.79.
+Top-five entries/exits for neutral, −1 and −2 were 17/7, 14/10 and 8/17.
+Japan accounted for 382 masks, 15 neutral entries and all ten promotions to first place.
+Taiwan had two entries and two exits in 79 masks. The other 139 masks produced
+one exit and no entries.
+Repeated restaurants and shared searches make these dependent observations.
+Of 101 initially absent top-five prices, 38 became ranges after enrichment.
+In the subset with reveal diagnostics and usable references, 21 of 24 resolved
+prices earned a bonus and three incurred a penalty. Repricing individually cost
+one London listing its slot and one Taipei ramen listing its lead. This selected
+subset cannot estimate the distribution of all absent prices.
+
+Keep production unchanged. Recover compatible restaurant spend before deciding
+on deductions. Retain neutral for unresolved spend and test directional scoring
+only with multiple distinct references in a future preference comparison.
+
+## Price reference gates
+
+Run `python3 tools/price_gate_trials.py OUTPUT BOUNDS_JSONL...` on read-only
+`market_pilot.py --bounds` observations. The last valid run per market, area
+and cuisine wins. Keep a single pool and a single gate decision for all candidates.
+N counts eligible listing observations with a normalized amount or midpoint.
+D counts distinct values of those amounts. Neither counts independent bills.
+No budget was specified. Exclude ambiguous, ordinal and one-sided labels from
+references. Count a priced candidate itself as in the original smooth-5 trial.
+
+Each slate already has three exact replays. The control uses smooth 5 on known
+prices and neutral open bands. The off arm gives everyone seven price points.
+The direction arm also rewards cheap ceilings and penalizes expensive floors.
+The numeric gate selects control or off, the bounds gate selects direction or
+control, and the joint gate selects direction or off. These choices reproduce
+whole-pool switches without additional network requests. They cannot reproduce
+a different per-restaurant denominator. All changes are relative to the control.
+Missing assessments are excluded from paired counts.
+
+In the separate 142-market archive, only eight OpenTable pages had two distinct
+amounts and none had three. Requiring two amounts with N at least 5, 10, 15 or
+20 retained 8, 7, 4 or 0 pages. Removing one reference from Doha's 12/1 split
+can disable a two-value gate even with N initially 13. Kuala Lumpur's 4/1 split
+at N=5 loses eligibility on every deletion at the five-observation threshold.
+The largest remaining price deviation erased there was 3.79 points. These are
+component diagnostics on archived listings, separate from live ranking outcomes.
+
+The expanded replay combined 49 earlier searches with 15 successful fresh runs
+(three repeats) for 61 queries, 31 markets and 2,376 candidate observations.
+Tokyo okinawa failed. All 16 direct sources were routed, 15 contributed candidates
+and eight supplied numeric references. OpenRice failed again. The live and archive
+market union covers 156 directory entries, including empty pages. Targeted sampling
+favored two-value cities. Counts below are descriptive, not traffic estimates.
+
+| Joint D / N minimum | Active | Changed sets | Changed listing orders including swaps | Assessed leader changes |
+|---|---:|---:|---:|---:|
+| 1 / 1 | 46 | 8 | 11 | 3 |
+| 2 / 5 | 26 | 2 | 4 | 1 |
+| 2 / 10 | 22 | 2 | 4 | 1 |
+| 2 / 15 | 19 | 2 | 5 | 2 |
+| 2 / 20 | 13 | 4 | 7 | 2 |
+| 2 / 30 | 9 | 7 | 10 | 2 |
+| 3 / 5 | 17 | 3 | 6 | 2 |
+| 5 / 5 | 16 | 3 | 7 | 2 |
+
+No sorted tier differences across 61 pairs or menu-count differences in 18
+applicable comparisons. At 2/5 the numeric gate alone reproduces control.
+The two replacements come from directional scoring in Taipei sushi and Osaka
+tempura, with a leader change in Osaka. Moving to 2/10 disables four searches.
+It removes a Kuala Lumpur order change but adds one in Chiang Mai. At 2/15
+Prague loses price scoring and changes leader. At 3/5 Guatemala City changes
+membership. Only Bangkok broad separates D=3 from D=5 at N=5. No slate had
+four distinct values or two distinct values with fewer than five observations.
+
+Keep production unchanged. Use 2/5 as a permissive shadow comparator, not an
+estimated optimum. Compare near-threshold results with independent judgments
+and measure reference concentration before adopting a hard gate. These results
+do not establish user preference, affordability at a stated budget or the
+effect of replacing the shipped price formula.
+
+## Reference deletion and concentration
+
+Run `python3 tools/market_pilot.py --stability Taipei Osaka --genre ramen`.
+The instrument checks the baseline, keeps the real listing pool, tiers and diversity
+logic, and changes only the normalized directional price contribution. For each
+numeric donor remove exactly one copy of its value from the references. Freeze
+its score in the ranking and measure every other candidate including unchanged
+scores. Keep all other prices fixed. An order change includes a replacement.
+The test isolates spillover. It does not simulate a restaurant disappearing.
+
+Multiply the smooth-5 directional deviation from seven by each factor below.
+N counts numeric observations, D counts distinct amounts and E is the reciprocal
+of the sum of squared shares by amount. Set E to one for no observations.
+
+| Arm | Factor |
+|---|---|
+| Hard | 1 if D ≥ 2 and N ≥ 5, otherwise 0 |
+| Smooth | min(1, E − 1) × min(1, N / 10) |
+| Concentration only | min(1, E − 1) |
+| Simpson | min(1, 2 × (1 − 1/E)) |
+| Raw | 1 |
+| Off | 0 |
+
+Scores are rounded to one decimal before differencing. More stability alone
+cannot establish quality, since turning off the entire term yields zero drift.
+The independent output files count deletion events, donor-peer pairs and
+searches separately. Donors share a pool and observations are correlated.
+
+On the 142 archived OpenTable pages, 228 deletions yielded 3,681 peer comparisons
+using only the price component. Mean absolute changes for hard, smooth,
+concentration only, Simpson and raw were 0.0964, 0.0710, 0.0731, 0.0726 and
+0.1247. Peaks were 3.8, 0.9, 1.8, 2.4 and 1.4 points. No ranking was inferred
+from these partial records. Some markets overlap with the new live trials.
+
+The main live sample had 30 valid searches across 22 markets, 1,282 candidate
+observations and 458 donors. Seven searches had no references, seven had one
+distinct amount and 16 had more than one. The union with the archive spans all
+156 market codes, including empty pages. Of 16 routed sources, 12 contributed
+candidates and seven contributed usable numeric amounts. Naver and Wongnai
+were limited, two Bangkok attempts skipped on cooldown, OpenRice failed and
+Omakase supplied no admitted rows. Do not generalize to unobserved sources.
+
+| Factor | Mean absolute drift across 28,739 pairs | Peak | Pairs ≥1 | Order changes / 458 | Set changes | Leader changes |
+|---|---:|---:|---:|---:|---:|---:|
+| Hard | 0.04513 | 3.8 | 24 | 15 | 3 | 0 |
+| Smooth | 0.04148 | 0.9 | 0 | 11 | 3 | 0 |
+| Concentration only | 0.04165 | 1.8 | 4 | 11 | 3 | 0 |
+| Simpson | 0.04178 | 2.4 | 4 | 10 | 3 | 0 |
+| Raw | 0.04446 | 0.9 | 0 | 11 | 3 | 0 |
+| Off | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Kuala Lumpur contributed all 24 hard jumps of at least one point and five
+order changes. Excluding it gives mean drift 0.04173 versus 0.04137 and
+10 versus 11 order changes for hard versus smooth. Budapest gains one
+change with smoothing. Prague's peak rises from 0.2 to 0.4. Only seven
+two-value searches were observed and just one had exactly five references.
+
+Before deletions, neither hard nor smooth changed assessed leaders relative to
+the normalized control, and the sorted tiers matched across all 30 searches.
+Only three had an active menu measure. A separate five-search follow-up
+assessed replacement groups for the two arms within the ten-candidate cap.
+Both arms produced the same three membership events, one for Taipei ramen
+and two for Osaka ramen. Two per arm had paired tiers, both unchanged.
+Only Taipei had paired menu evidence, unchanged. The third comparison was
+unavailable. These correlated data cannot establish quality gains.
+
+Leave production unchanged. Smooth limits one observed cliff but already
+saturated weights do nothing on the rich Japanese and Taiwanese slates.
+A useful next test targets independent two-value markets near N=5 and
+compares against raw directional scoring as well as the hard gate. Check
+both score stability and actual user preferences before changing the formula.
+
+## Price ratios and integrated reliability
+
+Run `python3 tools/market_pilot.py --confidence Taipei Osaka --genre ramen`.
+All three arms use the directional treatment of open bands and the centered
+smooth-5 price deviation. Raw retains the existing experimental N/(4+N)
+shrinkage. Smooth further multiplies by min(1,N/10) × min(1,E−1). For the
+integrated trial set G = 1 − sum of squared price shares and replace N/(4+N)
+with NG/(4+NG). This heuristic treats repeated price bands as less informative.
+The constant four is inherited from the original prior and has not been fitted.
+
+The 33 live slates across 22 markets had 1,240 observations and 469 numeric
+references. Of 17 configured sources, 13 contributed candidates and seven
+contributed numeric references. Five single-source checks used Kakao in Seoul
+and OpenTable and Eatigo in Hong Kong and Bangkok during primary cooldowns.
+No Naver, OpenRice or Wongnai observations were obtained. Omakase had no
+admitted rows. Eatigo supplied 59 candidates with no usable numeric prices.
+Thirteen slates lacked numeric references, four had one distinct price, five
+had two and eleven had more. The union with 142 archived pages spans 156
+markets including empty results. The archive has price data only.
+
+Within the live pools, naturally occurring ratios 1.2, 1.5 and 2 produced
+32, 27 and 57 unordered pairs in 6, 8 and 7 queries respectively, all in
+Japan and Taiwan. Standardizing both members as rated, average gaps in the
+price term were 1.71, 1.98 and 3.18 points for both raw and smooth and 1.67,
+1.95 and 3.14 for integrated. The archive had 63 exact doubles in one market
+and no exact 1.2 or 1.5 ratios. Range midpoints are proxies for actual spend.
+
+For each numeric observation multiply and divide by the ratio separately.
+Recompute the entire reference pool, including the altered observation.
+Hold non-price signals and the candidate pool fixed. No budget was requested.
+Cells show mean absolute own score change / top-five membership changes /
+listing leader changes in 938 perturbations per ratio per arm.
+
+| Ratio | Raw | Smooth | Integrated |
+|---|---|---|---|
+| 1.2 | 0.79 / 20 / 14 | 0.69 / 36 / 12 | 0.70 / 36 / 10 |
+| 1.5 | 1.61 / 45 / 18 | 1.44 / 58 / 13 | 1.44 / 55 / 12 |
+| 2.0 | 2.46 / 77 / 28 | 2.25 / 89 / 23 | 2.24 / 83 / 25 |
+
+There were no reversed own score changes. The 516 perturbations in one-
+or two-price pools produced 21, 62 and 60 set changes. Singapore alone
+accounts for 48 of each adjusted arm's changes. All eight full references
+shared a price. Creating a second band activated previously neutral effects,
+including open bands. In all 48 adjusted trials the changed venue retained
+its membership while other venues swapped. Removing Singapore leaves 141,
+135 and 126 set changes overall. Among slates with at least 80% of references
+at one price, 246 shocks yielded 7, 48 and 51 changes. A separate donor
+deletion check gave peak peer changes of 0.8, 0.9 and 2.0 points respectively.
+
+For membership changes the pilot reused assessment tiers and menu counts
+by unique set per arm, with a ten-candidate selection cap. It did not infer
+final leaders from those reused sets. Of 142, 183 and 174 changes, 110, 151
+and 143 had paired tiers. Only 38, 38 and 33 had paired menu counts.
+All available comparisons were unchanged. Events are correlated, and these
+proxies do not identify preferences. Keep production unchanged. Test a
+reference distribution independent of the perturbed listing, especially when
+only one band is available, before choosing a global concentration factor.
+
+## Price reference policy replay
+
+Run `python3 tools/market_pilot.py --references Singapore Madrid` for a fresh
+subset. Hold admission, non-price scores, tiers and diversification constant.
+For every eligible amount or midpoint, multiply and divide it by 1.2, 1.5
+and 2 separately. Recompute the directional smooth-5 price term in six arms.
+
+* Dynamic updates the reference list with the new amount, including the scored
+  venue itself.
+* Exclude updates the list, then removes one occurrence of each scored venue's
+  own numeric value. A boundary-only venue never contributed a value.
+* Fixed freezes the original numeric list including the previous amount for
+  the changed venue. This only models a within-query snapshot. It cannot
+  establish freshness, stability across searches or real customer utility.
+
+Each has a second arm with integrated reliability NG/(4+NG) in place of
+N/(4+N), with G equal to one minus the sum of squared price shares. Recompute
+G on the exact references each venue sees. With only one distinct reference,
+G is zero. Thus a newly different restaurant can get no price signal when
+scored against its peers, even as its new value activates a signal for others.
+With raw smooth-5, a self comparison contributes zero centered evidence but
+increases the denominator by one. Removing it increases the magnitude for
+numeric candidates with nonzero deviations and leaves open bands unchanged.
+
+Report listing changes relative to each arm's own original slate. An indirect
+swap is a changed top-five set with unchanged membership for the adjusted venue.
+The venue may still change rank. Detail tiers and menu counts are compared by
+unique replacement set within each query and arm. Missing groups beyond the
+selection cap or unavailable details are unpaired. Never treat them as ties.
+
+The separate archive spans 142 OpenTable pages with 786 observations and 228
+numeric references. At least two equal references and no other numeric amount
+allowed 642 second-band shocks. Mean absolute peer component shifts for raw
+dynamic, exclude and fixed were 0.3895, 0.4055 and 0. With integrated
+reliability they were 0.7267, 0.7336 and 0. No ranks were inferred here.
+On eight pages with exactly two observed bands, mask one entire band and
+restore one real observation from it in each direction. Across 16 scenarios
+and 165 peer comparisons, raw mean shifts were 0.381, 0.415 and 0 points.
+These are simulated arrivals using observed amounts. No actual time sequence
+is available. A frozen distribution ignores the restored reference by design.
+
+The new live sample covered 31 searches in 22 markets, 1,453 admitted rows
+and 516 numeric observations. All 17 direct sources were routed, 16 contributed
+rows and nine contributed numeric amounts. Omakase had no admitted rows. Some
+sources were late or partial. Seven slates lacked references. The union with
+the archive covers all 156 directory codes, including empty pages.
+
+Each arm has 3,096 shocks. The five single-band searches (Singapore, Madrid,
+London, Paris and Rome) had 36 numeric observations and 216 shocks that created
+a second band. Drift is the mean absolute change across all other scores.
+Leader and swap counts describe listing orders before detail assessment.
+
+| Arm | Peer drift | Swaps | Indirect | Leader changes | Single-band own absolute change | Single-band peer drift | Single-band swaps | Single-band indirect |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dynamic | .0365 | 169 | 28 | 52 | 2.785 | .1645 | 12 | 8 |
+| Exclude | .0382 | 157 | 12 | 53 | 3.042 | .1721 | 12 | 8 |
+| Fixed | 0 | 144 | 0 | 24 | 3.216 | 0 | 3 | 0 |
+| Dynamic integrated | .0447 | 244 | 117 | 41 | 1.279 | .3298 | 86 | 84 |
+| Exclude integrated | .0467 | 263 | 138 | 51 | 0 | .3322 | 84 | 84 |
+| Fixed integrated | 0 | 124 | 0 | 17 | 0 | 0 | 0 | 0 |
+
+Singapore and London account for all 84 indirect single-band swaps under both
+dynamic and excluded integrated scoring. Rome accounts for all eight under the
+two corresponding raw arms. Zero fixed peer drift follows from the definition.
+Freezing a prior amount can compare a restaurant to its own obsolete price.
+
+Across the three raw arms, 49/64, 50/65 and 45/60 distinct replacement groups
+had paired tiers. Only 9, 9 and 7 had comparable menu counts. None changed.
+Single-band changes had no comparable menu counts. Repeated shocks are
+dependent and the observed quality proxies do not establish preference.
+
+Keep production unchanged. Prefer raw fixed references for a within-query
+detail-enrichment experiment. Test against genuine later prices, including
+missing-to-known transitions and stale observations, before deploying. A
+snapshot at listing time cannot prevent changes between independent searches.
+
+## Detail-page spend and display price audit
+
+Run `python3 tools/market_pilot.py --detail-prices Tokyo Taipei Singapore`.
+The pilot requests up to ten initial assessments unless the normal plan already
+requests more. The comparison keeps only successful, identified items in the
+original pool. It replays the same priority and diversity functions against
+the same assessed items. The control uses directional smooth-5 listing prices.
+The experiment substitutes only numeric detail evidence using the same source,
+market and meal normalization. A missing or ambiguous detail field never
+clears a usable listing price. Real detail prices are still estimates of spend.
+
+* Fixed holds all listing references, including the old amount.
+* Exclude removes one occurrence of the candidate's own old amount for every
+  assessed candidate. This also changes the baseline for unchanged numeric rows.
+* Rebuild substitutes all available numeric details once and keeps original
+  references for the rest of the pool. This can overrepresent selected venues.
+* The legacy diagnostic uses the runtime score after the fallback dish fix.
+  It is not a before/after estimate for the fix.
+
+The replay includes 39 searches in 28 markets, 1,501 admitted observations and
+380 successful assessments. All 18 configured discovery sources were routed.
+Omakase had no admitted observations. Hungry Hub was also checked separately
+in Singapore and Bangkok. Package and starting prices were not interpreted
+as typical spend. Tokyo ramen and Dubai succeeded on retry. There are no
+independent detail measurements for every market in the 156-market directory.
+
+There were 101 missing-to-numeric transitions (93 Google Maps, six Tabelog,
+two Ikyu), five changed numeric estimates, one open band resolved, 73 unchanged
+numeric estimates and 200 details without a usable numeric estimate. The last
+group includes listings with existing prices. All arms had 39 paired groups.
+
+| Policy | Searches with score changes | Order changes | Leader changes | Top-five set changes | Peak change on an unchanged price |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 25 | 19 | 4 | 0 | 0 |
+| Exclude | 26 | 19 | 4 | 0 | 0.3 |
+| Rebuild | 32 | 26 | 7 | 0 | 2.3 |
+
+For zero, one and two listing references there were 12, three and two queries.
+Rebuild changed order in four, two and two respectively. Fixed and exclude
+changed order only once in the two-reference group. Rebuild also changed the
+leader in Lima and Oslo in these sparse groups. Across all queries the third
+additional leader change was Doha. No sorted tier or menu-count change was
+observed. Membership did not change and only three queries had an active menu
+comparison, so this does not establish improved recommendation quality.
+Keep these reference policies experimental.
+
+In production, _assessment_price now prevents a display-only fallback menu
+item from supplying the score price when the meal budget is absent. Standard
+listing fallback still applies and the displayed dish price remains intact.
+Two Tokyo OpenTable observations had previously gained an estimated 6.26 and
+2.14 price points under the old fallback. These are reconstructed component
+differences before final rounding, not measured rank changes. No coefficients,
+eligibility thresholds, diversity penalties or booking behavior were changed.
+
+## Sparse price references and selection bias
+
+Run `python3 tools/market_pilot.py --hybrid Singapore London`. This is an
+isolated, read-only pilot. It does not change runtime ranking. Retain the
+first ten admitted candidates and draw up to five more without replacement
+from the remainder using seed 1763. Request the union for assessment and keep
+only successful items. Never let the extra sample compete for a slot. Prices
+are numeric, meal-normalized amounts or range midpoints from the same source.
+No currency conversion or Google star ratings enter the trial.
+
+All arms rank the same successful initial candidates with the same non-price
+evidence, tiers and diversity function. The control uses fixed listing references
+with each venue's own price updated from its detail. Full rebuild replaces
+observed listing values and adds new amounts. Hybrid freezes the initial pool
+at three or more numeric amounts. Below three, keep existing references and
+append only newly available numeric amounts. The cutoff is exploratory.
+
+* Cap keeps an added Google reference at unit weight or less so that Google
+  cannot exceed half the resulting mass when listings have no Google amounts.
+  With no other reference source the new Google weight must be zero.
+* No-ref removes Google additions from the reference pool while retaining
+  the individual venue's new price. No-Google also discards its own update.
+  Compare those arms separately to identify indirect and direct effects.
+* First and tail use the same number of successfully assessed venues up to
+  five, from the beginning and the random sample respectively. Balanced uses
+  both. All three retain the same individual prices for the competing venues.
+  Skip empty pairs when estimating sampling bias. These are selected listing
+  pools, not random samples of all restaurants. One draw cannot identify a
+  market price distribution.
+
+For weighted observations, the deviation from seven is
+`14 × sum(w × (1/(1+(p/x)^5) − 0.5))/(4 + sum(w))`. Apply the existing
+open-band direction restriction and halve positive deviations for unrated
+candidates. Multiplying both the evidence and the effective sample mass by
+the weight preserves the original prior. Results compare each eligible
+query once per policy pair. No extra detail requests are made per policy.
+
+The live run yielded 47 valid slates in 35 markets (1,676 listing observations,
+441 successful head assessments and 150 tail assessments). Three slates recheck
+Singapore, Bangkok and Jakarta after Chope was added during collection. They
+are repeats, not independent markets. Excluding them leaves the same three
+sparse leader changes. All 19 configured discovery sources were attempted,
+17 supplied candidates. Chope and Omakase supplied none. Monaco failed and
+an extra Chope-only search was empty. The union with the earlier 142-market
+inventory spans 156 codes. That archive cannot replay detail selection.
+
+| Listing N | Queries | Successful head | New amounts | From Google | Hybrid order changes vs fixed | Leader changes | Peak absolute delta |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 23 | 205 | 65 | 65 | 10 | 3 | 4.5 |
+| 1 | 4 | 40 | 7 | 7 | 3 | 0 | 2.0 |
+| 2 | 1 | 7 | 3 | 3 | 1 | 0 | 2.3 |
+| 3 or more | 19 | 189 | 35 | 26 | 0 | 0 | 0 |
+
+Of the 28 sparse queries, 17 had a late OpenTable result and supplied 56
+of the 75 additions. Even the other 11 supplied only Google additions (19).
+In 16 zero-reference queries Google became the sole reference source. The
+50% cap removed all additions in those cases. Relative to uncapped hybrid,
+the cap changed 12 orders and reversed all three leader changes (Madrid,
+Lima and Oslo). With no new Google references, additionally suppressing its
+own venue updates changed one sparse order and no sparse leader. Across all
+47 queries that last comparison changed 11 orders and one leader.
+
+Only 14 sparse queries supported equal-size early versus tail comparisons.
+The first 55 venues yielded 11 new amounts (18 Google candidates), compared
+with three from 55 tail venues (14 Google candidates). Switching donor groups
+changed five orders and one leader. Lima had only one donor candidate per
+group. Only Singapore and London had new amounts on both sides, and their
+median differences had opposite signs. Combining both groups changed two
+orders and no leader versus early alone. There is evidence of unequal
+availability, insufficient evidence for a consistent price-level bias.
+
+Full rebuild versus fixed changed 19 orders and five leaders across all queries.
+Hybrid changed 14 and three respectively. None of the tested comparisons
+changed top-five membership or sorted tiers. Only three non-sparse queries
+had active menu counts. Keep runtime scoring unchanged. The cutoff, source
+cap and superiority of either leader are unvalidated. Retain missing-source
+status for late lists and distinguish a venue's own price from a reference
+that can move peers. Collect paired complete-source repeats before deployment.
+
+## Absolute Google reference mass and budget audit
+
+Archived coverage check (47 usable searches in 35 markets). Apply each cap
+to the total weight of newly available Google prices per query, spreading
+weight evenly. Keep original references and freeze the pool at three or more
+listing prices. Counts below are summed across searches, including repeats.
+
+| Initial prices | Queries | With new Google prices | Raw additions | Limit 1 | Limit 2 | Limit 3 | Limit 5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 23 | 16 | 65 | 16 | 31 | 42 | 54 |
+| 1 | 4 | 3 | 7 | 3 | 6 | 7 | 7 |
+| 2 | 1 | 1 | 3 | 1 | 2 | 3 | 3 |
+
+All 75 sparse additions came from Google. In the 16 zero-start searches
+with additions, every positive absolute cap leaves 100% of observed reference
+weight with Google. A relative 50% ceiling admits none there. The archive
+supports exposure calculations only for these new caps.
+
+A separate serial refresh covered 12 cities. OpenTable returned in all 12.
+Grab Dine Out failed in Singapore, Kuala Lumpur, Jakarta and Bangkok. Five
+queries had frozen pools. The other seven started with 0/1/2 listing prices
+in 1/3/3 cases and gained 25 prices, all Google. Hold candidates and their
+own detail prices fixed and compare each reference pool to listing-only
+references in the same shadow scoring model. Google stars are excluded.
+
+| Pool | Largest absolute score change | Top five order changed | Winner changed | New entrants |
+|---|---:|---:|---:|---:|
+| Unrestricted sparse additions | 3.7 | 4/7 | 2/7 | 0 |
+| Relative 50% | 1.7 | 2/7 | 1/7 | 0 |
+| Limit 1 | 1.2 | 3/7 | 2/7 | 0 |
+| Limit 2 | 1.9 | 4/7 | 2/7 | 0 |
+| Limit 3 | 2.5 | 4/7 | 2/7 | 0 |
+| Limit 5 | 3.2 | 4/7 | 2/7 | 0 |
+
+Oslo and Lima changed winners even at limit 1. Priority tiers stayed equal.
+No usable menu comparison or human preference labels establish a better
+winner. Only Dubai, Mexico City, Lima and Jakarta supported equal-size sparse
+head/tail draws (16 venues per side, 3 vs 1 new prices). Dubai alone changed
+order, with no winner change. Oslo, Nicosia and Mumbai lack tail observations.
+Exclude empty draws from paired statistics. The sample cannot separate
+selection effects from provider mix or support a global scoring change.
+
+Keep production weights and ranking rules. Budget eligibility can change
+independently. Inline preserves unknown endpoints, and Tabelog and TableCheck
+retain overlapping yen ranges. TableCheck shows one-sided prices explicitly
+and avoids synthesizing a range from an average and a maximum. The refresh
+tests reference sensitivity only and predates these eligibility fixes.

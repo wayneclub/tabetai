@@ -311,6 +311,7 @@ def _run_recommend(options):
             "area": options.area,
             "genre": options.genre,
             "budget": options.budget,
+            "budget_currency": (getattr(options, "destination", None) or {}).get("currency"),
             "meal": options.meal,
             "date": options.date,
             "time": options.time,

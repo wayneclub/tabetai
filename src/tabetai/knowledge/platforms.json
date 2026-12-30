@@ -1,34 +1,36 @@
 {
-  "tabelog": {
+  "tabelog": {"price_market": "JP",
     "primary": true, "rating": "Tabelog", "badge": "Tabelog", "icon": "https://tabelog.com/favicon.ico",
     "contact": 1, "budget": 1, "hours": true, "maintains_address": true,
     "menu_page": "after_courses", "points": "V Point", "per_person": [6,16,10,50], "some_shops": true,
     "logo_bg": "#f39800"
   },
-  "tablecheck": {
+  "tablecheck": {"price_market": "JP",
     "badge": "TableCheck", "icon": "https://www.tablecheck.com/favicon.ico",
     "contact": 4, "budget": 2, "points": "TC Points", "some_shops": true,
     "logo_bg": "#ffffff", "logo_size": "84% 84%"
   },
-  "ikyu": {"badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true, "logo_bg": "#a6905e"},
-  "hotpepper": {
+  "ikyu": {"price_market": "JP", "badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true, "logo_bg": "#a6905e"},
+  "hotpepper": {"price_market": "JP",
     "badge": "Hot Pepper", "icon": "https://www.hotpepper.jp/favicon.ico",
     "contact": 3, "menu_page": "independent", "points": "Ponta / d Point", "per_person": [7,15,10,50],
     "logo_bg": "#e01a1a"
   },
-  "omakase": {"badge": "OMAKASE"},
-  "opentable": {"badge": "OpenTable", "seat_markets": ["JP","US"], "listing_link": "opentable_url"},
-  "resy": {"official_lookup": true, "listing_link": "resy_url"},
-  "google_maps": {"map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "80% 80%"},
-  "inline": {"verified_map_link": true, "traditional_text": true},
-  "naver": {"rating": "Naver", "mine_reviews": false, "guest_photos": ["pup-review-phinf."], "traditional_text": true, "map_search": "https://map.naver.com/p/search/{q}", "map_country": ["KR", "+82"]},
-  "kakao": {"rating": "Kakao", "mine_reviews": false, "guest_photos": ["/kakaomapPhoto/review/", "/review_placeapp/", "postfiles.pstatic.net/"], "map_search": "https://map.kakao.com/?q={q}", "map_country": ["KR", "+82"]},
-  "catchtable": {
-    "rating": "Catchtable", "mine_reviews": false, "guest_photos": ["ugc-images.catchtable.co.kr/rv/"], "early_partner": true,
-    "partner_menu": true, "partner_waitlist": true
-  },
-  "yelp": {"rating": "Yelp", "mine_reviews": false},
-  "tripadvisor": {"rating": "Tripadvisor"},
-  "wongnai": {"rating": "Wongnai", "mine_reviews": false},
-  "openrice": {"rating": "OpenRice", "mine_reviews": false}
+  "omakase": {"price_market": "JP", "price_model": "budget_bounds", "badge": "OMAKASE"},
+  "opentable": {"price_model": "budget_band", "badge": "OpenTable", "seat_markets": ["JP", "US"], "listing_link": "opentable_url"},
+  "resy": {"price_model": "ordinal_id", "official_lookup": true, "listing_link": "resy_url"},
+  "google_maps": {"price_model": "guest_text", "map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "80% 80%"},
+  "ifoodie": {"price_market": "TW"},
+  "inline": {"price_market": "TW", "price_model": "price_bounds", "verified_map_link": true, "traditional_text": true},
+  "naver": {"price_model": "none", "rating": "Naver", "mine_reviews": false, "guest_photos": ["pup-review-phinf."], "traditional_text": true, "map_search": "https://map.naver.com/p/search/{q}", "map_country": ["KR", "+82"]},
+  "kakao": {"price_model": "none", "rating": "Kakao", "mine_reviews": false, "guest_photos": ["/kakaomapPhoto/review/", "/review_placeapp/", "postfiles.pstatic.net/"], "map_search": "https://map.kakao.com/?q={q}", "map_country": ["KR", "+82"]},
+  "catchtable": {"price_market": "KR", "price_model": "meal_bounds", "rating": "Catchtable", "mine_reviews": false, "guest_photos": ["ugc-images.catchtable.co.kr/rv/"], "early_partner": true, "partner_menu": true, "partner_waitlist": true},
+  "yelp": {"price_model": "ordinal", "rating": "Yelp", "mine_reviews": false},
+  "tripadvisor": {"price_model": "ordinal", "rating": "Tripadvisor"},
+  "wongnai": {"price_market": "TH", "rating": "Wongnai", "mine_reviews": false},
+  "openrice": {"price_market": "HK", "price_model": "local_dollar", "rating": "OpenRice", "mine_reviews": false},
+  "eatigo": {"price_model": "ordinal", "rating": "Eatigo", "badge": "Eatigo", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "85% 85%"},
+  "hungry_hub": {"price_model": "package", "rating": "Hungry Hub", "badge": "Hungry Hub", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "85% 85%"},
+  "chope": {"price_model": "ordinal", "rating": "Chope", "badge": "Chope", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "85% 85%"},
+  "grab_dineout": {"price_model": "ordinal", "rating": "Grab Dine Out", "badge": "Grab Dine Out", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "90% auto"}
 }

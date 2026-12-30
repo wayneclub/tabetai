@@ -112,6 +112,11 @@ def limited(provider: str, retry_after=None) -> None:
         Cooldown(provider).start(retry_after)
 
 
+def _own_limits(provider: str) -> bool:
+    from tabetai.providers.profiles import PROFILES
+    return any(p.name == provider and p.own_limits for p in PROFILES)
+
+
 # ---- sending ----
 def once(request: urllib.request.Request, timeout: float, *, follow: bool = True):
     """Send one request as it is, without a turn. `follow=False` raises a redirect as an HTTPError."""
@@ -139,6 +144,8 @@ def urlopen(request: urllib.request.Request, timeout: float, provider: str | Non
             elif error.code == 429:
                 limited(provider, refusal(error)[1])
                 host_turn.slow_down(host)
+            elif error.code in (401, 403) and not _own_limits(provider):
+                Cooldown(provider).refuse()
             raise
 
 

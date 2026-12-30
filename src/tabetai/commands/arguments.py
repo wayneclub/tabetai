@@ -70,9 +70,9 @@ def parse_args(argv=None):
     _there = "in Japan" if _zone == "Asia/Tokyo" else "there"
     # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
     _local_now = _dt.now(_ZI(_zone or "Etc/GMT+12"))
-    yen_filters = ("budget", "max_lunch_budget", "budget_min", "budget_max")
-    if _market != HOME and any(getattr(args, key, None) is not None for key in yen_filters):
-        _bad("budgets are in yen, and no prices are known outside Japan; leave the budget out and say so")
+    if (getattr(args, "budget_min", None) and getattr(args, "budget_max", None)
+            and args.budget_min > args.budget_max):
+        _bad("--budget-min cannot exceed --budget-max")
     if getattr(args, "now", False):
         if args.date or args.time:
             _bad("use --now or --date and --time, not both")
@@ -157,9 +157,9 @@ def _search_options(sub, command_name):
     s.add_argument("--people", type=int)
     s.add_argument("--pages", type=int, default=1)
     s.add_argument("--limit", type=int, default=10)
-    s.add_argument("--max-lunch-budget", type=int, help="max lunch-budget low end (JPY)")
-    s.add_argument("--budget-min", type=int, help="minimum per-person budget (JPY)")
-    s.add_argument("--budget-max", type=int, help="maximum per-person budget (JPY)")
+    s.add_argument("--max-lunch-budget", type=int, help="max lunch-budget low end (local currency)")
+    s.add_argument("--budget-min", type=int, help="minimum per-person budget (local currency)")
+    s.add_argument("--budget-max", type=int, help="maximum per-person budget (local currency)")
     s.add_argument("--meal", choices=["lunch", "dinner"], help="meal period for budget/availability")
     s.add_argument("--private-room", action="store_true", help="require private or semi-private room")
     s.add_argument("--non-smoking", action="store_true", default=None, help="require non-smoking seating")
@@ -266,7 +266,7 @@ def _recommend_options(sub, command_name):
         "--budget",
         type=int,
         default=None,
-        help="per-person budget cap (JPY, optional; omitted = value judged against the same-area/same-cuisine price median)",
+        help="per-person budget cap (destination currency, whole units, optional; omitted = value judged against the same-area/same-cuisine price median)",
     )
     rc.add_argument("--meal", choices=["lunch", "dinner"], help="default: inferred from --time")
     rc.add_argument("--limit", type=int, default=5)

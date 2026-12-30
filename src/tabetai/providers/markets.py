@@ -24,11 +24,16 @@ _WORLD = {
 }
 _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
-       for market in ("GB", "AU", "FR", "SG")},
+       for market in ("GB", "AU", "FR")},
+    "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
-    "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor")), "name": Route(("wongnai", "google_maps"))},
+    "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
+    "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout"))},
+    "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub"))},
+    "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "grab_dineout"))},
+    "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub"))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
-    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor")), "name": Route(("openrice", "google_maps"))},
+    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo"))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
@@ -113,9 +118,32 @@ def choose(area, given=None, *, provider=None, command="search"):
     return select_provider(market, area, provider=provider, command=command)
 
 
+def _first_available(market, *, command="search"):
+    """First direct provider in the market route not paused or refused lately."""
+    candidates = route(market, "discover").direct
+    if market == HOME:
+        return candidates[0]
+    from tabetai.providers.transport.cooldown import Cooldown
+    for name in candidates:
+        if command == "recommend" and not _ranks(name):
+            continue
+        pause = Cooldown(name)
+        if not pause.remaining() and not pause.refused():
+            return name
+    return candidates[0]
+
+
+def _has_seats(name):
+    from tabetai.providers.profiles import PROFILES
+    profile = next((p for p in PROFILES if p.name == name), None)
+    return bool(profile and "vacancy" in profile.commands and profile.booking_module)
+
+
 def select_provider(market, area, *, provider=None, command="search"):
     """Select a platform only after the caller validated the destination."""
     if command == "vacancy" and market != HOME:
+        if provider and covers(provider, market) and _has_seats(provider):
+            return market, provider
         host = route(market, "after_pick").host
         reason, what = "no_seat_source", f"No platform that this program can ask has seats in {market}"
         step = ("Check the seat with the OpenTable connector: references/opentable.md." if "opentable" in host
@@ -127,7 +155,7 @@ def select_provider(market, area, *, provider=None, command="search"):
         reason, what = "no_ratings", f"{provider} gives no ratings to rank places by in {market}"
         step = "Nothing was searched. Run it again without --provider."
     else:
-        return market, provider or route(market, "discover").direct[0]
+        return market, provider or _first_available(market, command=command)
     error = ValueError(what)
     error.payload = {"error": what, "reason": reason, "market": market,
                      "platforms": list(route(market, "discover").direct), "next_step": step}

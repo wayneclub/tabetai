@@ -25,6 +25,14 @@ _ANSWERS = DiskCache("answers")
 _NEARLY_EMPTY = 300  # bytes. "Nothing found" may be a passing fault, and asking again is cheap
 
 
+def reject_html(raw: bytes, url: str, label: str, *, provider: str | None = None, record_refusal: bool = False) -> None:
+    """A web page in place of the asked JSON is a check for visitors. It counts as a request limit: wait, never work around it."""
+    if raw.lstrip()[:1] == b"<":
+        if record_refusal and provider:
+            web.limited(provider)
+        raise status_error(url, 429, f"{label} asks to confirm the visitor")
+
+
 def reader(provider: str, most: int, *, compressed: bool = False, keep: dict[str, float] | None = None) -> Opener:
     """The usual opener of a platform: its host turn, its pause, and one byte past `most` so `send` sees a long answer.
 

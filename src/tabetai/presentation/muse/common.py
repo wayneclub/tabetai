@@ -260,6 +260,16 @@ _YEN = r"(?:(?:JPY\s*|[¥￥])?(\d[\d,]*)\s*円?)"
 _BAND = re.compile(rf"{_YEN}?\s*(?:([-–~～〜])\s*{_YEN}?)?")
 
 
+def over_budget_text(args, amount, currency=None):
+    """The currency follows the destination, independently of the reader's language."""
+    from tabetai.domain.market_directory import MARKET_DIRECTORY
+    market = getattr(args, "market", None) or getattr(args, "resolved_market", None) or "JP"
+    code = currency or MARKET_DIRECTORY[market][1]
+    number = f"{amount:,.2f}".rstrip("0").rstrip(".")
+    prefix = "¥" if code == "JPY" else code + " "
+    return _t(args, "over_budget", n=number).replace("¥", prefix)
+
+
 def foreign_price(text):
     """A price in Taiwan dollars as people write it: "TWD 800-1400" reads NT$800–1,400. Other text is unchanged."""
     if not text or not text.startswith("TWD "):

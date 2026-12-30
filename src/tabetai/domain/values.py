@@ -5,6 +5,7 @@ import re
 from urllib.parse import unquote
 
 from tabetai.domain.platforms import DEFAULT, GUEST_PHOTOS
+from tabetai.domain.spend import normalize_price
 
 
 def utc_now_iso() -> str:
@@ -50,11 +51,9 @@ def budget_low(b):
 def budget_midpoint(b):
     """Average-spend estimate from a budget text: midpoint of the range
     (¥3,000～¥3,999 -> 3500), or the single price when only one is given."""
-    nums = [int((a or c).replace(",", "")) for a, c in
-            re.findall(r"(?:JPY\s*|[¥￥])([1-9][\d,]*)|(?<![\d,])([1-9][\d,]*)\s*円", b or "")]
-    if not nums:
-        return None
-    return round((min(nums) + max(nums)) / 2) if len(nums) > 1 else nums[0]
+    observation = normalize_price({"budget_lunch": b}, "JP", "lunch", DEFAULT)
+    return round(observation.estimate) if observation.estimate is not None else None
+
 
 def smoking_status(info=None, r=None):
     """'non' / 'separated' / 'allowed' / None from the shop's smoking
@@ -125,17 +124,10 @@ def filter_budget_range(rows: list[dict], *, budget_min: int | None = None,
         return rows
     out = []
     for r in rows:
-        val = (
-            r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
-            if meal == "lunch"
-            else budget_low(r.get("budget_dinner")) or r.get("budget_lunch_low") or budget_low(r.get("budget_lunch"))
-        )
-        if val is not None:
-            if budget_min is not None and val < budget_min:
-                continue
-            if budget_max is not None and val > budget_max:
-                continue
-        out.append(r)
+        period = meal or ("dinner" if r.get("budget_dinner") else "lunch")
+        price = normalize_price(r, "JP", period, r.get("provider") or DEFAULT)
+        if price.overlaps(budget_min, budget_max):
+            out.append(r)
     return out
 
 
@@ -237,7 +229,7 @@ def large_party_feedback(people, slots):
         "note": ("For 9+ people, recommend phoning the restaurant first "
                  "(give the number) -- banquet/private-room terms, table "
                  "layout, and cancellation terms negotiate better by "
-                 "phone. Tabelog has no fixed 9-person platform limit; "
+                 "phone. There is no fixed 9-person platform limit; "
                  "each restaurant/course sets its own online party cap, "
                  "so if the user prefers online booking and slots exist, "
                  "book online as usual. No slots for this size means "

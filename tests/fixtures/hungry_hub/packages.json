@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "id": "501",
+      "type": "restaurant_packages",
+      "attributes": {
+        "name": "Weekday International Buffet",
+        "type_name": "All You Can Eat",
+        "custom_net_price": {"price": 1299, "currency": "THB", "format": "฿1,299"},
+        "original_price": {"price": 1599, "currency": "THB", "format": "฿1,599"},
+        "package_cover_url": "/uploads/packages/501/cover.jpg",
+        "special_menus": [
+          {"id": 1, "name": "Wagyu Boat Noodles"},
+          {"id": 2, "name": "Truffle Soup"}
+        ],
+        "menus": {
+          "type": "image",
+          "data": {
+            "img": [
+              {"thumb": "/uploads/packages/501/menu_thumb.jpg", "original": "/uploads/packages/501/menu_full.jpg"}
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

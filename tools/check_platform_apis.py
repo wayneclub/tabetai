@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Ask every platform for one live search and one restaurant, and report the ones whose replies changed.
+
+Usage: python3 tools/check_platform_apis.py [platform ...]
+
+The unit tests read saved replies, so only this check notices that a platform changed its API or page.
+It only reads. `.github/workflows/platform-apis.yml` runs it every day. The exit code is 1 when a
+platform failed or lost a field. A platform that refuses this machine (401, 403, 429) or needs a key is
+listed as `blocked` and does not fail the run: GitHub's addresses are refused more often than a user's.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+# Where to search, and the fields that at least one row must still have. `name` and `url` are always needed.
+PROBES = {
+    "tabelog": ("JP", "銀座", ("rating", "reviews")),
+    "tablecheck": ("JP", "銀座", ()),
+    "ikyu": ("JP", "銀座", ("rating",)),
+    "hotpepper": ("JP", "銀座", ()),
+    "omakase": ("JP", "東京", ()),
+    "opentable": ("US", "New York", ("rating", "reviews")),
+    "yelp": ("US", "New York", ("rating", "reviews")),
+    "google_maps": ("JP", "銀座", ("rating",)),
+    "resy": ("US", "New York", ("rating",)),
+    "inline": ("TW", "台北", ()),
+    "tripadvisor": ("US", "New York", ("rating", "reviews")),
+    "ifoodie": ("TW", "台北", ("rating",)),
+    "naver": ("KR", "강남", ("reviews",)),
+    "kakao": ("KR", "강남", ("rating", "reviews")),
+    "catchtable": ("KR", "강남", ("rating",)),
+    "wongnai": ("TH", "Bangkok", ("rating",)),
+    "openrice": ("HK", "Central", ("rating",)),
+    "eatigo": ("SG", "Singapore", ()),
+    "hungry_hub": ("TH", "Bangkok", ()),
+    "chope": ("SG", "Singapore", ()),
+    "grab_dineout": ("SG", "Singapore", ()),
+}
+RETRY_AFTER = 20
+
+
+def missing(rows: list[dict], fields: tuple[str, ...]) -> list[str]:
+    return [name for name in ("name", "url", *fields) if not any(row.get(name) for row in rows)]
+
+
+def probe(provider, market: str, area: str, fields: tuple[str, ...]) -> str:
+    """What is wrong with the platform's replies. Empty when nothing is."""
+    from tabetai.ports.catalog import SearchQuery
+
+    catalog = provider.catalog()
+    rows = catalog.search(SearchQuery(area=area, market=market, limit=10))
+    if not rows:
+        return "search found nothing"
+    if lost := missing(rows, fields):
+        return f"search lost {', '.join(lost)}"
+    url = next(row["url"] for row in rows if row.get("url"))
+    return "" if (catalog.detail(url, "tw") or {}).get("name") else f"detail lost name: {url}"
+
+
+def check(provider) -> tuple[str, str]:
+    """`ok`, `blocked` or `changed`, and why. A failure counts only when it happens twice."""
+    from tabetai.providers.transport.cooldown import refusal
+
+    if provider.name not in PROBES:
+        return "changed", "no probe: add one to PROBES"
+    problem = ""
+    for attempt in range(2):
+        if attempt:
+            time.sleep(RETRY_AFTER)
+        try:
+            problem = probe(provider, *PROBES[provider.name])
+        except Exception as error:  # Any crash on a live reply is what this check looks for.
+            status = refusal(error)[0]
+            if status:
+                return "blocked", f"HTTP {status}"
+            if "API_KEY" in str(error):
+                return "blocked", "needs a key"
+            problem = f"{type(error).__name__}: {error}"
+        if not problem:
+            return "ok", ""
+    return "changed", " ".join(problem.split())[:300]
+
+
+def main(arguments: list[str]) -> int:
+    from tabetai.providers.registry import _PROVIDERS
+
+    if unknown := [name for name in arguments if name not in _PROVIDERS]:
+        print(f"no such platform: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    providers = [_PROVIDERS[name] for name in arguments or _PROVIDERS]
+    lines, failed = [], False
+    with ThreadPoolExecutor(6) as pool:
+        for provider, (state, reason) in zip(providers, pool.map(check, providers)):
+            failed |= state == "changed"
+            lines.append(f"| {provider.name} | {state} | {reason.replace('|', '/')} |")
+            print(f"{state:8} {provider.name:13} {reason}", flush=True)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as out:
+            out.write("\n".join(["| Platform | Result | Reason |", "| --- | --- | --- |", *lines, ""]))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    from tabetai.providers.transport.cooldown import pause_dir
+
+    # A saved page would hide a change. Pauses that a platform asked for stay in force.
+    os.environ["TABETAI_PAUSE_DIR"] = str(pause_dir())
+    with TemporaryDirectory(prefix="tabetai-live-", ignore_cleanup_errors=True) as cache:
+        os.environ["TABETAI_CACHE_DIR"] = cache
+        code = main(sys.argv[1:])
+    sys.exit(code)

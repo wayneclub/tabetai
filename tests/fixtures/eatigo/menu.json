@@ -1,0 +1,22 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "50": [
+      {
+        "id": 2,
+        "item": "Korean Buffet",
+        "discount_price": "HKD 129.00",
+        "original_price": "HKD 258.00"
+      }
+    ],
+    "10": [
+      {
+        "id": 1,
+        "item": "Korean Buffet",
+        "discount_price": "HKD 232.20",
+        "original_price": "HKD 258.00"
+      }
+    ]
+  }
+}

@@ -18,6 +18,7 @@ from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, sa
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import catchtable as client
+from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.clients.listing import passes_rating, point
 
 
@@ -34,6 +35,15 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 
 def _geo(row: dict[str, Any]) -> dict[str, float] | None:
     return point(row.get("latitude"), row.get("longitude"))
+
+
+def _meal_prices(detail):
+    prices = detail.get("prices")
+    if isinstance(prices, dict):
+        for meal in ("lunch", "dinner"):
+            block = prices.get(meal)
+            if isinstance(block, dict):
+                yield "price_" + meal, (block.get("priceMin"), block.get("priceMax"))
 
 
 def _price_text(detail: dict[str, Any]) -> str | None:
@@ -292,6 +302,7 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
         "photos": photos,
         "hours": _hours(detail),
         "price_text": _price_text(detail),
+        **dict(_meal_prices(detail)),
         "description": detail.get("serviceDesc") or detail.get("shopIntroduce"),
         "google_place_id": detail.get("googleMapsPlaceId"),
         **({"remote_waitlist_url": client.restaurant_url(alias)} if remote and client.restaurant_url(alias) else {}),
@@ -497,7 +508,9 @@ class CatchtableCatalog:
     def _menu(self, ident: str, locale: str) -> dict[str, Any]:
         try:
             return parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener))
-        except (ValueError, OSError):
+        except (ValueError, OSError) as error:
+            if refusal(error)[0]:
+                raise
             return {**parse_menu(None), "_menu_failed": True}
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
@@ -527,7 +540,9 @@ class CatchtableCatalog:
             for _ in range(40):
                 try:
                     batch = client.shop_photos(shop_ref, scroll_key=scroll, opener=self._opener)
-                except (ValueError, OSError):
+                except (ValueError, OSError) as error:
+                    if refusal(error)[0]:
+                        raise
                     break
                 items = batch.get("items") or []
                 for item in items:
@@ -577,7 +592,9 @@ class CatchtableCatalog:
                     if row.get("shop_ref") and raw.get("shopRef") != row["shop_ref"]:
                         continue
                     detail = {**row, **_detail_row(raw), "address_ko": raw.get("shopAddressKo")}
-                except (ValueError, OSError):
+                except (ValueError, OSError) as error:
+                    if refusal(error)[0]:
+                        raise
                     detail = row
             if detail.get("url") and _seoul_match(place, detail):
                 # Never read a menu for an unverified candidate.

@@ -260,6 +260,21 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         enriched = catalog.enrich(row)
         self.assertEqual(enriched["reviews_recent"][0]["excerpt"], "Solid value.")
 
+    def test_open_ranges_are_rejected_only_when_disjoint(self):
+        bands = [("floor", "startPrice", 500), ("ceiling", "endPrice", 3000),
+                 ("expensive", "startPrice", 2001), ("cheap", "endPrice", 999),
+                 ("at_min", "endPrice", 1000), ("at_max", "startPrice", 2000)]
+        venues = [dict(name=name, branchId=f"-BranchTest{i:02d}",
+                       priceRange={field: {"units": str(value)}})
+                  for i, (name, field, value) in enumerate(bands)]
+
+        def opener(req, timeout):
+            return json.dumps(dict(total=len(venues), hasMore=False, result=venues)).encode()
+
+        catalog = inline_adapter.InlineCatalog(opener=opener)
+        rows = catalog.search(SearchQuery(area="台北", budget_min=1000, budget_max=2000, limit=10))
+        self.assertEqual({r["name"] for r in rows}, {"floor", "ceiling", "at_min", "at_max"})
+
     def test_search_filters_and_sorting(self):
         urls: list[str] = []
         payload = json.dumps(

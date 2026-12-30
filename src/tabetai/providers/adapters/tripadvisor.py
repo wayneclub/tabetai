@@ -20,6 +20,7 @@ from tabetai.providers.adapters.list_workflow import (
 )
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import tripadvisor as client
+from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.clients.listing import passes_rating
 
 WEB_BASE = "https://www.tripadvisor.com"
@@ -396,7 +397,9 @@ def _apply_overview(row: dict[str, Any], locale: str, opener) -> None:
         return
     try:
         payload = client.restaurant_overview(int(location), locale=locale, opener=opener)
-    except (OSError, RuntimeError, ValueError):
+    except (OSError, RuntimeError, ValueError) as error:
+        if refusal(error)[0]:
+            raise
         return
     _merge_overview(row, payload, locale)
 
@@ -415,7 +418,9 @@ def _fill_from_cards(rows: list[dict[str, Any]], geo: int, locale: str, opener) 
     for start in range(0, len(pairs), 5):
         try:
             cards.update(client.restaurant_cards(pairs[start:start + 5], locale=locale, opener=opener))
-        except (OSError, RuntimeError, ValueError):
+        except (OSError, RuntimeError, ValueError) as error:
+            if refusal(error)[0]:
+                raise
             continue
     for row in missing:
         card = cards.get(int(row["locationId"]))
@@ -783,11 +788,15 @@ class TripadvisorCatalog(ReviewList):
             content, detail, ratings, first_page = page_job.result()
             try:
                 overview = overview_job.result()
-            except (OSError, RuntimeError, ValueError):
+            except (OSError, RuntimeError, ValueError) as error:
+                if refusal(error)[0]:
+                    raise
                 overview = {}
             try:
                 menus = menu_job.result() if menu_job else {}
-            except (OSError, RuntimeError, ValueError):
+            except (OSError, RuntimeError, ValueError) as error:
+                if refusal(error)[0]:
+                    raise
                 menus = {}
         reviews: list[dict[str, Any]] = list(first_page)
         for page in range(1, max(1, int(max_review_pages))):
@@ -840,7 +849,9 @@ class TripadvisorCatalog(ReviewList):
             raise ValueError("Tripadvisor menus need a restaurant URL or location id")
         try:
             payload = client.restaurant_menus(int(location), locale=locale, opener=self._opener)
-        except (OSError, RuntimeError, ValueError):
+        except (OSError, RuntimeError, ValueError) as error:
+            if refusal(error)[0]:
+                raise
             return {"menu": [], "menus": [], "menu_url": None, "menu_status": "unavailable", "_menu_failed": True}
         return parse_menus(payload)
 

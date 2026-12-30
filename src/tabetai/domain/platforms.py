@@ -7,6 +7,8 @@ from typing import NamedTuple
 
 class Facts(NamedTuple):
     primary: bool = False
+    price_market: str = ""
+    price_model: str = ""
     rating: str = ""
     badge: str = ""
     icon: str | None = None

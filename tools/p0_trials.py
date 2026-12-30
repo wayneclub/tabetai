@@ -185,9 +185,7 @@ def instrument():
             def revised(x):
                 s = points(x)
                 if name in ("mid", "smooth"):
-                    p = x[3]
-                    if x[2] and x[2].get("source") == "menu_fallback":
-                        p = enrichment._meal_budget_low(row(x), slate.plan.meal) or p
+                    p = enrichment._assessment_price(row(x), slate.plan.meal, x[2], x[3])
                     p = p if p is not None else _usual_price(row(x), _query_meal(args))
                     s += value_delta(row(x), p, slate.ctx.get("prices") or [], name)
                 return round(s, 1)

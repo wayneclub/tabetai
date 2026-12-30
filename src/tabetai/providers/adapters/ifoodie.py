@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.spend import overlaps
 from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import taiwan_delivery
 from tabetai.ports.catalog import SearchQuery
@@ -19,6 +20,7 @@ from tabetai.providers.transport.paired import detail_and_reviews
 from tabetai.providers.adapters.list_workflow import collect, limit, order, ranked, target_of, with_gallery
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import ifoodie as client
+from tabetai.providers.transport.cooldown import refusal
 
 WEB_BASE = "https://ifoodie.tw"
 
@@ -223,9 +225,7 @@ class IFoodieCatalog(ReviewList):
 
         def normalize(item):
             amount = item.get("avg_price")
-            if isinstance(amount, (int, float)) and (
-                    query.budget_min is not None and amount < query.budget_min
-                    or query.budget_max is not None and amount > query.budget_max):
+            if not overlaps(amount, amount, query.budget_min, query.budget_max):
                 return None
             return _normalize_row(item)
 
@@ -288,11 +288,15 @@ class IFoodieCatalog(ReviewList):
             try:
                 dishes = [item for row in client.dishes(ident, opener=self._opener)
                           if (item := _normalize_dish(row))]
-            except (OSError, RuntimeError, ValueError):
+            except (OSError, RuntimeError, ValueError) as error:
+                if refusal(error)[0]:
+                    raise
                 failed = True
             try:
                 photos = _menu_photo_urls(listed.result()) if listed else []
-            except (OSError, RuntimeError, ValueError):
+            except (OSError, RuntimeError, ValueError) as error:
+                if refusal(error)[0]:
+                    raise
                 failed = True
         hints_only = not dishes
         if hints_only:
@@ -342,7 +346,9 @@ class IFoodieCatalog(ReviewList):
         photos = _photo_urls(detail, gallery, reviews)
         try:
             menu_photos = _menu_photo_urls(client.menu_photos(ident, opener=self._opener))
-        except (OSError, RuntimeError, ValueError):
+        except (OSError, RuntimeError, ValueError) as error:
+            if refusal(error)[0]:
+                raise
             menu_photos = []
         out = {
             "provider": "ifoodie",

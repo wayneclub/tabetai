@@ -5,6 +5,8 @@ import json
 import re
 import urllib.parse
 
+from tabetai.domain.spend import listing_spend
+from tabetai.presentation.muse.common import over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
@@ -224,9 +226,13 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
 
 
 def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
-    cost = course["price_jpy"] if course else _usual_price(r, _query_meal(args))
+    cost = course.get("price_jpy") if course else _usual_price(r, _query_meal(args))
+    if args.budget and (not course or course.get("source") == "menu_fallback"):
+        spend = listing_spend(r, _query_meal(args), getattr(args, "market", None))
+        if spend is not None:
+            cost = spend.budget_price(args.budget)
     if args.budget and cost and cost > args.budget:
-        note_parts.append(_t(args, "over_budget", n=f"{cost-args.budget:,}"))
+        note_parts.append(over_budget_text(args, cost - args.budget, r.get("budget_evidence", {}).get("currency")))
     time_note = None
     if args.time and args.time not in times:
         if times: note_parts.append(_t(args, "no_time", t=args.time))
@@ -493,9 +499,16 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     if menu_url and menu_url != official_menu:
         owner = info.get("menu_provider") or r.get("provider") or DEFAULT
         label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
-        _menu_links.append((menu_url, label, platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)))
+        logo = platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)
+        links = {menu_url: label}
+        for extra in [*(info.get("menu_links") or []), *(info.get("menu_files") or [])]:
+            url = extra.get("url") if isinstance(extra, dict) else extra
+            title = extra.get("name") if isinstance(extra, dict) else None
+            if isinstance(url, str) and url.startswith("https://"):
+                links.setdefault(url, title or f"{label} {len(links) + 1}")
+        _menu_links.extend((url, title, logo) for url, title in links.items())
     links_html = ""
-    if _menu_links and (featured or others or official_menu or info.get("official_url")):
+    if _menu_links:
         links_html = '<div class="m-actions">' + "".join(
             f'<a class="m-action" href="{_esc(u)}" target="_blank" rel="noopener">{logo or icon("utensils")}<span>{_esc(lbl)} ↗</span></a>'
             for u, lbl, logo in _menu_links
@@ -587,7 +600,7 @@ def _must_order_section(review_summary, info, r, provider_names, args):
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     """Strictly 2-line stat strip: 評分 | 評論 | 熱度 | 均消 (only real avg_price_jpy, never fabricated midpoint)."""
     _avg = r.get("avg_price_jpy")
-    _count = rated[0].reviews if rated else r.get("reviews")
+    _count = (rated[0].reviews if rated else None) or r.get("reviews") or info.get("reviews")
     _heat = heat_score(r)
 
     items = [
@@ -625,7 +638,8 @@ def _price_range(r, info, args, course):
     text = r.get("budget_range") or visit_budget(r, args)
     stated = stated_price(r, info)
     text = price_label(text) or price_label(stated) or foreign_price(stated)
-    if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
+    if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low") and (
+            not getattr(args, "budget", None) or _query_meal(args) == "lunch"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
     if not text and not course and not r.get("avg_price_jpy") and (dishes := menu_price_range(info)):
         return _t(args, "menu_prices", n=dishes)
@@ -709,10 +723,15 @@ def _stated_hours(text, args):
     return _esc(text) if re.search(r"\d", text) and len(text) <= 120 and (_lang(args) == "ja" or not _KANA.search(text)) else None
 
 
-def _booking_terms(info, args):
+def _booking_terms(info, args, row=None):
     """The cancellation fees the platform states. Without them the guest is told to check."""
     terms = cancel_terms(args, info.get("cancel_policy"))
-    return f'{_esc(_t(args, "cancel_terms"))} · {" · ".join(terms)}' if terms else _esc(_t(args, "booking_unknown"))
+    text = f'{_esc(_t(args, "cancel_terms"))} · {" · ".join(terms)}' if terms else _esc(_t(args, "booking_unknown"))
+    url = info.get("booking_url")
+    if (info.get("_detail_deferred") and not (row or {}).get("link_status") and not info.get("link_status")
+            and isinstance(url, str) and url.startswith("https://")):
+        return f'<a href="{_esc(url)}" target="_blank" rel="noopener">{_esc(_t(args, "booking_page"))} ↗</a> · {text}'
+    return text
 
 
 def _information(info, r, args, _online_booking_val, terms, course):
@@ -721,8 +740,13 @@ def _information(info, r, args, _online_booking_val, terms, course):
     _addr = info.get("address") or r.get("address")
     _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
                   f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
+    discount = info.get("max_discount_percent") or r.get("max_discount_percent")
+    offer = info.get("deal_badge") or r.get("deal_badge")
+    if type(discount) is int and 0 < discount <= 100:
+        offer = _t(args, "discount_limit", n=discount)
     info_rows = [(mark, _t(args, key), v) for mark, key, v in [
-        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args)),
+        ("info", "platform_offer", _esc(str(offer)) if offer else None),
+        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args, r)),
         ("info", "service_charge", (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
         ("card", "payment", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"]
          else _esc(_t(args, "pay_card")) if _pay["card_accepted"] else None),

@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "total_count": 42,
+    "avg_rating": 4.5,
+    "comments": [
+      {
+        "id": 5001,
+        "rating": 5,
+        "description": "Great seafood and calm seating",
+        "comment_time": "2026-12-20 12:00:00",
+        "rated_by": "s***e"
+      }
+    ]
+  }
+}

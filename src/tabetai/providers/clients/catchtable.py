@@ -19,7 +19,7 @@ from urllib.request import Request
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
 from tabetai.providers.clients.listing import photo, place_id, rating as parse_rating
-from tabetai.providers.transport.reading import LIST_S, PAGE_S, REVIEWS_S, reader, send
+from tabetai.providers.transport.reading import LIST_S, PAGE_S, REVIEWS_S, reader, reject_html, send
 
 WEB_BASE = "https://www.catchtable.net"
 API_BASE = "https://api.catchtable.net"
@@ -125,6 +125,7 @@ def _request(
         method="POST" if data is not None else "GET",
     )
     raw = send(request, timeout, opener or _default_open, "Catchtable", _MAX_BODY)
+    reject_html(raw, url, "Catchtable", provider="catchtable", record_refusal=opener is None)
     try:
         return json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:

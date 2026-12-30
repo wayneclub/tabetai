@@ -51,7 +51,7 @@ Any cuisine? Omit `--genre`; hour/season then nudge ranking. Date within a week:
 weather lookup; skip if slow, never invent. Load `widget` via `tool_search.load_tool_namespace` beside call 1 if needed.
 
 **Call 1** prints the run and the candidates. Add only the options the user gave
-(`--date YYYY-MM-DD --time HH:MM --people N --budget JPY --meal lunch|dinner`):
+(`--date YYYY-MM-DD --time HH:MM --people N --budget LOCAL --meal lunch|dinner`):
 
 ```bash
 python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 1 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW

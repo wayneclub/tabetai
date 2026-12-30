@@ -185,11 +185,14 @@ class LocalTimeTest(TestCase):
                 parse_args(["recommend", "--area", "銀座", *wanted])
             self.assertIn("in the past in Japan", said.getvalue())
 
-    def test_a_yen_budget_and_an_unknown_clock_are_refused_abroad(self):
-        for extra, reason in ((["--budget", "5000"], "yen"), (["--now"], "--date and --time")):
-            with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
-                parse_args(["recommend", "--area", "Springfield", "--market", "US", *extra])
-            self.assertIn(reason, said.getvalue())
+    def test_budget_is_local_and_unknown_clock_is_refused(self):
+        for market, city, amount in (("US", "New York", 50), ("TH", "Bangkok", 500),
+                                     ("JP", "銀座", 5000), ("TW", "Taipei", 800)):
+            args = parse_args(["recommend", "--market", market, "--area", city, "--budget", str(amount)])
+            self.assertEqual((args.resolved_market, args.budget), (market, amount))
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            parse_args(["recommend", "--area", "Springfield", "--market", "US", "--now"])
+        self.assertIn("--date and --time", said.getvalue())
 
 
 class CommandTest(TestCase):

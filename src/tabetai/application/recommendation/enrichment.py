@@ -6,6 +6,7 @@ from .reading import parallel_reads
 from dataclasses import dataclass
 from typing import Callable
 
+from tabetai.domain.spend import with_detail_price
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
@@ -20,6 +21,7 @@ from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.market_food import menu_evidence, ranking_matcher
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
+    _assessment_price,
     _meal_budget_low,
     _pick_menu_fallback,
     _score,
@@ -186,6 +188,8 @@ class _Enrichment:
         return self._read_candidates(spare)
 
     def _assess(self, r, info):
+        if self.args.budget:
+            r = with_detail_price(r, info, getattr(self.args, "market", None) or "JP", self.meal)
         if info.get("courses"):  # what this visit can book comes first, wherever the list is cut
             info["courses"] = sorted(info["courses"], key=lambda c: bool(exclusion(c, *self.plan.visit, market=destination_for(self.args))))
         _courses = info.get("courses") or []
@@ -214,15 +218,7 @@ class _Enrichment:
                 **eats,
             )
         price = (course.get("price_jpy") if course else None) or _meal_budget_low(r, self.meal)
-        # a menu-fallback price is an a-la-carte price (e.g. sirloin at 14,300 yen)
-        # and does not represent lunch spend, so ranking uses the lunch-budget low
-        # end instead of letting the fallback item drag a top-rated place down;
-        # the card still shows the fallback item's real price
-        _score_price = (
-            (_meal_budget_low(r, self.meal) or price)
-            if (course and course.get("source") == "menu_fallback")
-            else price
-        )
+        _score_price = _assessment_price(r, self.meal, course, price, budget=self.args.budget)
         _texts = " ".join(str(x) for x in [
             info.get("remarks"),
             *((rev.get("title"), rev.get("excerpt")) for rev in info.get("overview_reviews") or ()),

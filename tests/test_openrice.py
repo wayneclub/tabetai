@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -10,9 +12,10 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers import registry
+from tabetai.providers import markets, registry
 from tabetai.providers.clients import openrice
 from tabetai.providers.adapters import openrice as adapter
+from tabetai.providers.transport.cooldown import Cooldown
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "openrice"
 SAMPLE_ID = "100001"
@@ -85,6 +88,21 @@ class OpenRiceCatalogTest(unittest.TestCase):
         with self.assertRaises(HTTPError) as refused:
             openrice.search(what="sushi", opener=lambda request, timeout: b"\n<html>checking</html>")
         self.assertEqual(refused.exception.code, 429)
+
+    def test_a_verification_page_pauses_it_and_hk_falls_back(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"TABETAI_PAUSE_DIR": tmp}):
+            with patch.object(openrice, "_default_open", return_value=b"\n<html>checking</html>"):
+                with self.assertRaises(HTTPError) as refused:
+                    openrice.search(what="sushi")
+            self.assertEqual(refused.exception.code, 429)
+            self.assertTrue(Cooldown("openrice").remaining())
+            self.assertEqual(markets.select_provider("HK", "Hong Kong", command="recommend"), ("HK", "google_maps"))
+            self.assertEqual(
+                markets.select_provider("HK", "Hong Kong", provider="openrice", command="recommend"),
+                ("HK", "openrice"),
+            )
+            Cooldown("google_maps").refuse()
+            self.assertEqual(markets.select_provider("HK", "Hong Kong", command="recommend"), ("HK", "eatigo"))
 
     def test_search_uses_openrice_rating_and_review_count(self):
         rows = adapter.OpenRiceCatalog(opener=_fake_opener()).search(

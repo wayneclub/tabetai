@@ -21,7 +21,7 @@ from urllib.parse import quote, urlsplit
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
 from tabetai.providers.clients.listing import count as parse_count, photo, place_id, rating as parse_rating
 from tabetai.providers.transport.disk_cache import DiskCache
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import reader, reject_html, send
 
 WEB_BASE = "https://m.place.naver.com"
 GQL_URL = "https://api.place.naver.com/graphql"
@@ -163,11 +163,12 @@ def _cache_ttl(operations: list[str]) -> float:
 _default_open = reader("naver", _MAX_BODY)
 
 
-def _decode(raw: bytes) -> Any:
+def _decode(raw: bytes, *, url: str = "", record_refusal: bool = False) -> Any:
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
         if len(raw) > _MAX_BODY:
             raise ValueError(f"Naver Place response exceeded {_MAX_BODY} bytes")
+    reject_html(raw, url or GQL_URL, "Naver Place", provider="naver", record_refusal=record_refusal)
     try:
         return json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -205,7 +206,8 @@ def _post(
         },
         method="POST",
     )
-    return _decode(send(request, timeout, opener or _default_open, "Naver Place", _MAX_BODY))
+    return _decode(send(request, timeout, opener or _default_open, "Naver Place", _MAX_BODY),
+                   url=request.full_url, record_refusal=opener is None)
 
 
 class _Gathering:

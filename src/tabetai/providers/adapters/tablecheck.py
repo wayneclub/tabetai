@@ -572,13 +572,16 @@ def _format_area_genre(shop: dict) -> str:
     return " / ".join(parts)
 
 
-def _format_budget(low, high) -> str | None:
-    if low is None and high is None:
-        return None
-    if low is not None and high is not None:
+def _format_budget(low, high, average=None) -> str | None:
+    if low and high:
+        if int(low) == int(high):
+            return f"JPY {int(low):,}"
         return f"JPY {int(low):,} - JPY {int(high):,}"
-    val = low if low is not None else high
-    return f"JPY {int(val):,}"
+    if average:
+        return f"JPY {int(average):,}"
+    if low:
+        return f"JPY {int(low):,}+"
+    return f"≤JPY {int(high):,}" if high else None
 
 
 def _normalize_shop(
@@ -744,14 +747,11 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
     alt = shop.get("alt_address") if isinstance(shop.get("alt_address"), dict) else {}
     region = alt.get("region")
     area_genre = " / ".join(p for p in (region, cuisine) if p)
-    lunch_low = _num(shop.get("budget_lunch_min") or shop.get("budget_lunch_avg"))
-    lunch_high = _num(shop.get("budget_lunch_max"))
-    dinner_low = _num(shop.get("budget_dinner_min") or shop.get("budget_dinner_avg"))
-    dinner_high = _num(shop.get("budget_dinner_max"))
-    if lunch_high == lunch_low:
-        lunch_high = None
-    if dinner_high == dinner_low:
-        dinner_high = None
+    lunch_low = _num(shop.get("budget_lunch_min"))
+    lunch_avg = _num(shop.get("budget_lunch_avg"))
+    lunch = _format_budget(lunch_low, _num(shop.get("budget_lunch_max")), lunch_avg)
+    dinner = _format_budget(_num(shop.get("budget_dinner_min")), _num(shop.get("budget_dinner_max")),
+                            _num(shop.get("budget_dinner_avg")))
     photos = _v2_photos(shop)
     geo = None
     gc = shop.get("geocode")
@@ -775,10 +775,10 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
         # TableCheck does not expose star ratings/review counts here; never synthesize them.
         "rating": None,
         "reviews": None,
-        "budget_lunch": _format_budget(lunch_low, lunch_high),
-        "budget_dinner": _format_budget(dinner_low, dinner_high),
-        "budget_lunch_low": lunch_low,
-        "budget": _format_budget(dinner_low, dinner_high) or _format_budget(lunch_low, lunch_high),
+        "budget_lunch": lunch,
+        "budget_dinner": dinner,
+        "budget_lunch_low": lunch_low or lunch_avg,
+        "budget": dinner or lunch,
         "available_times": [],
         "online_booking": True if handoff else None,
         "preliminary": True,

@@ -16,7 +16,11 @@ from tabetai.domain.cuisines import cuisine_id
 from tabetai.providers.markets import route
 from tabetai.providers.transport.cooldown import Cooldown, pause_dir
 
-CASES = {"Tokyo prefecture": ("JP", "東京"), "Chiang Mai": ("TH", "Chiang Mai"),
+CASES = {"San José": ("CR", "San José, Costa Rica"), "Prague": ("CZ", "Prague"),
+         "Guatemala City": ("GT", "Guatemala City"), "Budapest": ("HU", "Budapest"),
+         "Kuala Lumpur": ("MY", "Kuala Lumpur"), "Lima": ("PE", "Lima, Peru"),
+         "Warsaw": ("PL", "Warsaw"), "Doha": ("QA", "Doha"),
+         "Tokyo prefecture": ("JP", "東京"), "Chiang Mai": ("TH", "Chiang Mai"),
          "Tokyo": ("JP", "銀座"), "Osaka": ("JP", "梅田"), "New York": ("US", "New York"),
          "Los Angeles": ("US", "Los Angeles"), "Taipei": ("TW", "Taipei"), "Seoul": ("KR", "Seoul"),
          "London": ("GB", "London"), "Sydney": ("AU", "Sydney"), "Paris": ("FR", "Paris"),
@@ -182,8 +186,8 @@ def failure_summary(result, exit_code, providers):
                 provider=provider if provider in providers else None)
 
 
-def measure(city, genre=None, photos=None, paired=False, pool=False, trials=False, details=False, probes=False, preferred=(), conditional=False, cap=None, p0=False, prices=False):
-    probes = probes or conditional or p0 or prices
+def measure(city, genre=None, photos=None, paired=False, pool=False, trials=False, details=False, probes=False, preferred=(), conditional=False, cap=None, p0=False, prices=False, bounds=False, stability=False):
+    probes = probes or conditional or p0 or prices or bounds or stability
     market, area = CASES[city]
     providers = route(market, "discover").direct
     base = dict(city=city, market=market, genre=genre, planned=list(providers))
@@ -215,6 +219,10 @@ def measure(city, genre=None, photos=None, paired=False, pool=False, trials=Fals
                 module = "p0_trials"
             if prices:
                 module = "price_trials"
+            if stability:
+                call = f"instrument(stability={stability!r})"
+            if bounds or stability:
+                module = "price_bounds_trials"
             cmd[3] = f"from {module} import instrument; {call}"
         if genre:
             cmd.extend(["--genre", genre])
@@ -257,6 +265,12 @@ if __name__ == "__main__":
     comparison.add_argument("--trials", action="store_true", help="Isolate review gates and platform penalties")
     comparison.add_argument("--detail-trials", action="store_true", help="Read the union of both top fives")
     comparison.add_argument("--review-probes", action="store_true", help="Read up to two lower-count challengers")
+    comparison.add_argument("--hybrid", dest="stability", action="store_const", const="hybrid", help="Audit sparse price references with a held-out sample")
+    comparison.add_argument("--detail-prices", dest="stability", action="store_const", const="detail", help="Replay verified numeric detail prices")
+    comparison.add_argument("--references", dest="stability", action="store_const", const="references", help="Replay fixed, dynamic and leave-one-out price references")
+    comparison.add_argument("--confidence", dest="stability", action="store_const", const="confidence", help="Compare three price signals and shocks")
+    comparison.add_argument("--stability", action="store_true", help="Delete one price reference at a time")
+    comparison.add_argument("--bounds", action="store_true", help="Vary open bounds and missing spend separately")
     comparison.add_argument("--prices", action="store_true", help="Compare normalized local restaurant budgets")
     comparison.add_argument("--p0", action="store_true", help="Isolate count, price and admission changes")
     comparison.add_argument("--conditional", action="store_true", help="Try one TH/HK primary after a weak five")
@@ -278,7 +292,7 @@ if __name__ == "__main__":
         if paused & channels:
             print(json.dumps(dict(city=city,error="previous_refusal")),flush=True)
             continue
-        result = measure(city,args.genre,args.photos,args.paired,args.pool,args.trials,args.detail_trials,args.review_probes,args.probe_first,args.conditional,args.cap_ms,args.p0,args.prices)
+        result = measure(city,args.genre,args.photos,args.paired,args.pool,args.trials,args.detail_trials,args.review_probes,args.probe_first,args.conditional,args.cap_ms,args.p0,args.prices,args.bounds,args.stability)
         print(json.dumps(result),flush=True)
         if result.get("status") in (401,403,429) or result.get("limits") in (401,403,429):
             paused.update(channels)

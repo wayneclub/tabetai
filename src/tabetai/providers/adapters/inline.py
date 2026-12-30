@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tabetai.domain.spend import normalize_price
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import list_workflow
@@ -76,7 +77,8 @@ def _price_bounds(price_range: dict[str, Any] | None) -> tuple[int | None, int |
         if not isinstance(node, dict) or node.get("units") is None:
             return None
         try:
-            return int(float(str(node["units"]).strip()))
+            value = float(str(node["units"]).strip())
+            return int(value) if value > 0 and value.is_integer() else None
         except ValueError:
             return None
     return _num(price_range.get("startPrice")), _num(price_range.get("endPrice"))
@@ -93,7 +95,7 @@ def _format_price_range(price_range: dict[str, Any] | None) -> str | None:
     if lo and hi:
         text = f"{lo}-{hi}"
     else:
-        text = lo or hi
+        text = f"{lo}+" if lo else f"≤{hi}" if hi else ""
     if not text:
         return None
     return f"{currency} {text}".strip() if currency else text
@@ -394,10 +396,7 @@ class InlineCatalog:
                     continue
                 if query.min_rating and row.get("rating") is not None and row["rating"] < query.min_rating:
                     continue
-                pmin, pmax = row.get("price_min"), row.get("price_max")
-                if query.budget_min is not None and (pmax if pmax is not None else pmin) is not None and (pmax if pmax is not None else pmin) < query.budget_min:
-                    continue
-                if query.budget_max is not None and (pmin if pmin is not None else pmax) is not None and (pmin if pmin is not None else pmax) > query.budget_max:
+                if not normalize_price(row, "TW", provider="inline").overlaps(query.budget_min, query.budget_max):
                     continue
                 key = row.get("id") or row.get("google_place_id") or row.get("url") or row["name"]
                 if key in seen:

@@ -515,7 +515,7 @@ class KeepAliveTest(TestCase):
         self.assertTrue(self.made[0].closed)
 
     def test_a_site_that_asked_us_to_stop_gets_no_early_connection(self):
-        with TemporaryDirectory() as cache, patch.dict(os.environ, {"TABETAI_CACHE_DIR": cache}):
+        with TemporaryDirectory() as cache, patch.dict(os.environ, {"TABETAI_CACHE_DIR": cache, "TABETAI_PAUSE_DIR": cache}):
             keepalive.Cooldown("tablecheck").start()
             keepalive.warm_host("tablecheck", "shop.example", self.pool)
             self.assertEqual([], self.made)

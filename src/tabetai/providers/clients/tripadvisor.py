@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 from tabetai.domain.market_places import aliases
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport.reading import PAGE_S, reader, send
+from tabetai.providers.transport.reading import PAGE_S, reader, reject_html, send
 
 WEB_BASE = "https://www.tripadvisor.com"
 GQL_PATH = "/data/graphql/ids"
@@ -282,6 +282,7 @@ def gql_many(
     }
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     raw = send(request, timeout, opener or _default_open, "Tripadvisor GraphQL", _MAX_BODY)
+    reject_html(raw, url, "Tripadvisor GraphQL", provider="tripadvisor", record_refusal=opener is None)
     parsed = json.loads(_HIGHLIGHT.sub("", raw.decode("utf-8")))
     if not isinstance(parsed, list) or len(parsed) != len(operations):
         raise TripadvisorQueryError("Tripadvisor GraphQL returned no result")
@@ -659,6 +660,7 @@ def restaurant_menus(location: int, *, locale: str = "tw", opener=None, timeout:
         return restaurant_menus(location, locale="en", opener=opener, timeout=timeout)
     if len(raw) > _MAX_BODY:
         raise ValueError(f"Tripadvisor menus exceeded {_MAX_BODY} bytes")
+    reject_html(raw, url, "Tripadvisor menus", provider="tripadvisor", record_refusal=opener is None)
     parsed = json.loads(raw.decode("utf-8"))
     return parsed if isinstance(parsed, dict) else {}
 
@@ -691,6 +693,7 @@ def restaurant_overview(location: int, *, locale: str = "tw", opener=None, timeo
         return restaurant_overview(location, locale="en", opener=opener, timeout=timeout)
     if len(raw) > _MAX_BODY:
         raise ValueError(f"Tripadvisor overview exceeded {_MAX_BODY} bytes")
+    reject_html(raw, url, "Tripadvisor overview", provider="tripadvisor", record_refusal=opener is None)
     parsed = json.loads(raw.decode("utf-8"))
     return parsed if isinstance(parsed, dict) else {}
 

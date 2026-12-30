@@ -115,8 +115,9 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Hours that a page lists apart for lunch and dinner are shown by day, with its closing day and last orders.
 - Closing dates that a shop writes in its notes, such as those of the new year, are shown on the card, marked with a moon in its calendar, and count as closed for a visit.
 - When some of the best places are closed at the asked time, the next ones on the list take their cards instead of leaving fewer. If the list runs out, places just under the usual rating fill in, and the result says so.
-- A preference that is not understood is reported instead of dropped.
+- `--prefer kids` (also family, 小孩, 아이) works like child_friendly, and a preference that is not understood is reported instead of dropped.
 - A place with a table on sale at the asked time no longer says that its hours are unconfirmed.
+- The favorites comparison names the platform of a rating that is not Tabelog's, and shows ratings and prices of places outside Japan.
 - A shop whose weekly day off falls on January 1 to 3 counts as closed that day instead of leading the list as "hours not confirmed".
 - A shop that is open 24 hours counts as open late at night.
 - A search for lunch shows and compares lunch prices. It used to take the dinner budget, which made a good lunch look like poor value.
@@ -132,6 +133,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Chinese reviews on English and Korean cards stay whole instead of getting single translated words.
 - A restaurant is no longer marked "lunch only" just because it lists a lunch menu.
 - Dishes without a price on Kakao and CatchTable no longer show "-1 KRW".
+- Hong Kong searches still answer when OpenRice asks for a verification: the other platforms get more time.
 - A dinner is no longer called "within budget" because of one lunch dish, and lunch menus are not suggested for dinner.
 - A place that the map lists as closed at the asked time no longer comes first.
 - Tea merchants, supermarkets and other shops without meals are left out of Google results.
@@ -142,7 +144,6 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Restaurants in Thailand no longer show "hours not confirmed" on Children's Day, which is not a day off.
 - A dish that is not in the food list, such as 牛肉湯 or 흑돼지, puts places named after it first instead of any bar or hot pot place.
 - A place found to be closed at the asked time says so on its card and is no longer the pick.
-- 高雄 alone is understood as Kaohsiung for readers of Chinese.
 - "Chili crab" is found in both spellings.
 - Yelp photos on cards are sharp, and one photo is not shown twice.
 - A Tabelog place far from any station no longer shows its cuisine as a station name.

@@ -20,7 +20,7 @@ from typing import Any, Callable
 from urllib.parse import quote, urlencode, urlsplit
 
 from tabetai.providers.transport import web
-from tabetai.providers.transport.reading import LIST_S, PAGE_S, reader, send
+from tabetai.providers.transport.reading import LIST_S, PAGE_S, reader, reject_html, send
 
 WEB_BASE = "https://resy.com"
 API_BASE = "https://api.resy.com"
@@ -219,6 +219,7 @@ def _request_json(
         data = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     raw = send(request, timeout, opener or _default_open, "Resy", _MAX_BODY)
+    reject_html(raw, url, "Resy", provider="resy", record_refusal=opener is None)
     return json.loads(raw.decode("utf-8"))
 
 

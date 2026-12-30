@@ -18,7 +18,7 @@ from urllib.request import Request
 
 from tabetai.providers.clients import listing
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
-from tabetai.providers.transport.reading import PAGE_S, REVIEWS_S, reader, send
+from tabetai.providers.transport.reading import PAGE_S, REVIEWS_S, reader, reject_html, send
 
 WEB_BASE = "https://place.map.kakao.com"
 SEARCH_URL = "https://search.daum.net/search"
@@ -211,6 +211,7 @@ def _json(url: str, *, opener: Callable | None = None) -> dict[str, Any]:
         timeout=20.0,
         opener=opener,
     )
+    reject_html(raw, url, "Kakao Map", provider="kakao", record_refusal=opener is None)
     try:
         parsed = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
