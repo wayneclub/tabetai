@@ -43,12 +43,22 @@ def measure(samples):
         # A common branch name is counted only once. Distinct names can still share a brand.
         counts = {genre: len({r["name"].casefold() for r in rows
                               if market_genre(r["cuisine"], market) == genre}) for genre in GENRES}
+        def brand(row):
+            label = row["name"].casefold()
+            return next((prefix for prefix in ("sushi seki", "sushi of gari", "王品牛排", "雅室牛排",
+                                               "bellini caffe", "bellini pasta pasta", "mo-mo-paradise")
+                         if label.startswith(prefix + " ")), label)
+
+        brands = {genre: len({brand(r) for r in rows if market_genre(r["cuisine"], market) == genre})
+                  for genre in GENRES}
         sizes.extend(counts.values())
         results[key] = dict(read_ms=times[-samples:], links=len(rows), labels=len({r["cuisine"] for r in rows}),
                             providers=Counter(r["provider"] for r in rows), distinct_names=counts,
+                            distinct_brands=brands,
                             needs_review=sum(bool(r.get("link_status")) for r in rows))
     return dict(areas=results, median_ms=median(times), cases=len(sizes), any_hit=sum(bool(n) for n in sizes),
-                five_names=sum(n >= 5 for n in sizes))
+                five_names=sum(n >= 5 for n in sizes),
+                five_brands=sum(n >= 5 for area in results.values() for n in area["distinct_brands"].values()))
 
 
 if __name__ == "__main__":

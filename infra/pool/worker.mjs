@@ -1,4 +1,5 @@
-import {feeds,locations} from "./regional-feeds.mjs";
+import {independents,discover} from "./independent.mjs";
+import {feeds,expansion,locations} from "./regional-feeds.mjs";
 import {groups,branches} from "./group-links.mjs";
 import {origin,syncGroup} from "./momofuku.mjs";
 import {refreshDue,refreshPage} from "./feed-refresh.mjs";
@@ -26,8 +27,9 @@ export default {
     await maintain(env.DB,now);
     const tasks=[
       ...groups.map(g=>[g.origin,()=>refreshPage(env.DB,now,g.origin,"group-*",html=>branches(g,html))]),
-      ...feeds.map(f=>[f.origin,()=>refreshPage(env.DB,now,f.origin,"asia-*",html=>locations(f,html))]),
-      [origin,()=>syncGroup(env.DB,now)]
+      ...[...feeds,...expansion].map(f=>[f.origin,()=>refreshPage(env.DB,now,f.origin,"asia-*",(html,alt)=>locations(f,html,alt))]),
+      [origin,()=>syncGroup(env.DB,now)],
+      ...independents.map(site=>[site.origin,()=>refreshPage(env.DB,now,site.origin,"ind-*",html=>discover(site,html))])
     ];
     const count=await refreshDue(env.DB,now,tasks);
     await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL

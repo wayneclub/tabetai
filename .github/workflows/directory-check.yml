@@ -1,0 +1,21 @@
+name: Verify restaurant links
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [seki, seoul]
+    name: verify-v1-${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node infra/pool/verify-links.mjs "${{ matrix.site }}"

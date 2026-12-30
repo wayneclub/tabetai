@@ -1,19 +1,10 @@
-import {officialPage} from "./official-page.mjs";
+import {readPage} from "./alternate-pages.mjs";
 // Only a validated origin snapshot may renew the corresponding branch identities.
 import {DAY,retry} from "./public-directory.mjs";
 
 export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
-  const res=await officialPage(origin,request);
-  if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
-    await res.body?.cancel();
-    throw new Error(res.ok?"not_html":"http_"+res.status);
-  }
-  let html="";
-  for await(const chunk of res.body.pipeThrough(new TextDecoderStream())) {
-    html+=chunk;
-    if(html.length>1000000) throw new Error("oversized");
-  }
-  const rows=parse(html);
+  const {html,fallback}=await readPage(origin,request);
+  const rows=parse(html,fallback);
   if(!rows.length || rows.length>60) return; // a broken parser cannot renew any rows
   const input=JSON.stringify(rows);
   await db.batch([
@@ -25,7 +16,9 @@ export async function refreshPage(db,now,origin,pattern,parse,request=fetch) {
         AND value->>'$.cuisine'=directory.cuisine AND value->>'$.url'=directory.url)`).bind(origin,input,pattern,now),
     db.prepare(`INSERT INTO directory(scope,provider,listing,origin,url,name,cuisine,verified,deadline)
       SELECT value->>'$.scope',value->>'$.provider',value->>'$.listing',?1,value->>'$.url',
-      value->>'$.name',value->>'$.cuisine',?2,?3 FROM json_each(?4) WHERE true
+      value->>'$.name',value->>'$.cuisine',?2,?3 FROM json_each(?4)
+      WHERE NOT EXISTS (SELECT 1 FROM directory d
+        WHERE d.url=value->>'$.url' AND d.listing<>value->>'$.listing')
       ON CONFLICT(listing) DO UPDATE SET verified=excluded.verified,revision=directory.revision+1
       WHERE directory.enabled=1 AND directory.origin=?1
       AND directory.provider=excluded.provider AND directory.name=excluded.name
@@ -63,7 +56,7 @@ export async function refreshDue(db,now,tasks) {
       .bind(site,now,outcome).run();
     const good=added?job.successes+1:0, bad=added?0:job.failures+1;
     await db.prepare(`UPDATE directory_feed SET due=?1,successes=?2,failures=?3
-      WHERE origin=?4 AND attempted=?5`).bind(now+(added?DAY*Math.min(7,good):retry(bad)),good,bad,site,now).run();
+      WHERE origin=?4 AND attempted=?5`).bind(now+(added?DAY*Math.min(7,good):Math.max(outcome==="http_403"?DAY:0,retry(bad))),good,bad,site,now).run();
     count+=added||0;
   }
   return count;

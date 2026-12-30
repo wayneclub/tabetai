@@ -259,3 +259,64 @@ Run `python3 tools/benchmark_directory.py --samples 3` from the repository root
 for live measurements. The tool reports distinct names, including separate
 branches of a chain, before ranking. It measures eligible directory links, not
 seat availability, independent brands or marketplace completeness.
+
+### First-party venue discovery
+
+The five-minute job takes at most two due sources per tick. The four additional
+Taiwan group pages supply branch names, area and inline links from matching
+store cards. The district-only page requires a reviewed district mapping.
+For individual venues, `independent.mjs` pins the market, cuisine, public name,
+website and expected venue identifier. The first successful read can create a
+listing without a D1 edit. The job cannot approve new unrelated owners. A
+different shop ID, uncertain identity or redirect outside the approved site
+requires review. A matching ID is not proof of independent ownership.
+
+The two sites that returned HTTP 403 have a second official page (Sushi Seki
+reservations and Four Seasons Seoul's Korean dining page). A repeated 403
+backs off at least one day and retains the last validated listing. The Korean
+page reconciles localized links by shop ID. A release read is independent of
+Worker feed health. Never mark a cron job successful from a release read.
+
+Run `node infra/pool/bootstrap-discovery.mjs` to preview successful reads.
+Inspect skips on stderr and validate new link shapes against the Python
+catalogs. The release command requires Node, curl and Wrangler on PATH.
+Append `--apply` to repeat the reads and insert only successful matches into
+the production directory. No schema migration is needed. A mismatch cannot
+overwrite an existing listing or lift a hold. No reservation requests are made.
+
+The benchmark's five-brand count folds known chain prefixes in the fixed
+sample. It estimates brand variety, not ownership or guaranteed availability.
+It should be reviewed when adding groups. Live recommendations still run
+in parallel and can differ from a list of directory links.
+
+### Production comparison, 2026-12-30 UTC
+
+Same four areas and eight cuisines as the previous release. Three no-cache
+HTTP reads per area. The response is filtered by the host's actual catalog
+parsers. Directory median was 406.0 / 416.5 ms before / after. At least one
+name matched 17 / 19 of 32 queries, five names matched 2 / 8, five estimated
+brands matched 1 / 6 (additional single-sample baseline for brand counts).
+Counts are candidate coverage, not hit rates for real traffic.
+
+| Area | Links before / after | Five-name categories after | Link providers after |
+| --- | ---: | --- | --- |
+| Ginza | 6 / 15 | French | TableCheck 14, Ikyu 1 |
+| Taipei | 19 / 28 | Steak | inline 28 |
+| Seoul | 8 / 14 | None | Catchtable 8, TableCheck 6 |
+| New York | 37 / 58 | Sushi, steak, Italian, French, pizza, seafood | Resy 34, OpenTable 18, Yelp 6 |
+
+Taipei steak and New York sushi do not reach five estimated brands.
+Independent discovery is still weakest in Taipei and Seoul. Shared platform
+breadth remains seven. The D1 release read grew from 126 to 182 unique URLs.
+
+One CLI run per side with fresh output directories, all platforms, five
+cards, one photo requested per card and TABETAI_GOOGLE=0. Every run produced
+five unique URLs and no missing cards. Upstream latency and rankings change,
+so a single pass cannot establish causality or Muse host speed.
+
+| Request | Seconds before / after | Top-five URLs retained | Main platforms before / after |
+| --- | ---: | ---: | ---: |
+| Ginza French | 3.71 / 2.91 | 5 | 3 / 3 |
+| Taipei steak | 5.03 / 3.24 | 4 | 3 / 4 |
+| Seoul Italian | 5.51 / 5.86 | 5 | 3 / 3 |
+| New York pizza | 4.90 / 4.31 | 4 | 4 / 4 |

@@ -1,6 +1,8 @@
 import {officialPage} from "./official-page.mjs";
 import {groups,branches as groupBranches} from "./group-links.mjs";
-import {feeds,locations} from "./regional-feeds.mjs";
+import {readPage} from "./alternate-pages.mjs";
+import {independents,discover} from "./independent.mjs";
+import {feeds,expansion,locations} from "./regional-feeds.mjs";
 import {branches,syncGroup} from "./momofuku.mjs";
 import {refreshPage,refreshDue} from "./feed-refresh.mjs";
 // Local Wrangler emulator only. No production config or persistent state.
@@ -343,6 +345,41 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     await db.prepare("UPDATE directory SET enabled=0 WHERE origin=?").bind(feed.origin).run();
     await update(one+two,700004);
     assert.equal((await lookup("new_taipei")).length,0);
+  }
+  {
+    assert.equal(new Set(independents.map(s=>s.origin)).size,independents.length);
+    const site=independents.find(s=>s.market==="JP");
+    const link="https://www.tablecheck.com/ja/shops/"+site.key+"/reserve";
+    const anchor='<a href="'+link+'?ref=tracking">Book</a>';
+    assert.equal(discover(site,anchor+anchor)[0].url,link);
+    for(const bad of [anchor.replace("href","data-href"),anchor.replace(site.key,"other"),
+        anchor.replace(".com/",".com.invalid/"),"<!--"+anchor+"-->","<script>"+anchor+"</script>"])
+      assert.deepEqual(discover(site,bad),[]);
+    const wang=expansion.find(s=>s.layout==="card");
+    const store='<div class="card" data-aost><div class="title">台北分店</div><p>02</p><p>台北市中山區</p>'+
+      '<a href="https://inline.app/booking/'+wang.company+':inline-live-2/abcdefghijklmnopqrst?utm_source=test">Book</a>';
+    assert.equal(locations(wang,store)[0].scope,"TW/taipei/1/all/any/1");
+    assert.deepEqual(locations(wang,store.replace("台北市","未知市")),[]);
+    assert.deepEqual(locations(wang,store.replace(wang.company,"another")),[]);
+    const seoul=feeds.find(s=>s.area==="KR/seoul");
+    const korean='<a href="https://www.tablecheck.com/ko/shops/four-seasons-hotel-seoul-boccalino/reserve">Book</a>';
+    const denied=()=>new Response(null,{status:403});
+    const seen=[];
+    const read=await readPage(seoul.origin,async url=>{
+      seen.push(url);
+      return url===seoul.origin?denied():new Response(korean,{headers:{"Content-Type":"text/html"}});
+    });
+    assert.deepEqual(seen,[seoul.origin,"https://www.fourseasons.com/kr/seoul/dining/"]);
+    assert.equal(locations(seoul,read.html,read.fallback)[0].name,"Boccalino");
+    assert.deepEqual(locations(seoul,korean.replace("boccalino","other"),true),[]);
+    let attempts=0;
+    const blocked=[[site.origin,()=>refreshPage(db,1000000,site.origin,"ind-*",()=>[],async()=>{
+      attempts++;return denied();
+    })]];
+    await refreshDue(db,1000000,blocked);
+    await refreshDue(db,1003601,blocked);
+    assert.equal(attempts,1);
+    assert.equal((await db.prepare("SELECT outcome FROM directory_diagnostic WHERE origin=?").bind(site.origin).first()).outcome,"http_403");
   }
   const newBranch='<a href="https://resy.com/cities/new-york-ny/venues/sushi-seki-23rd">Chelsea</a>';
   assert.equal(groupBranches(groups[0],newBranch+newBranch).length,1);

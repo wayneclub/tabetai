@@ -1,4 +1,4 @@
-import {officialPage} from "./official-page.mjs";
+import {readPage} from "./alternate-pages.mjs";
 // The response lease expires, the restaurant does not. Only operator-reviewed
 // evidence of permanent closure or an explicit administrative hold hides it.
 export const DAY=86400;
@@ -44,16 +44,7 @@ export function retry(failures) {
 async function linksAt(origin,request) {
   const site=new URL(origin);
   if(site.protocol!=="https:" || site.port || site.username || site.password) return;
-  const res=await officialPage(site,request,6000);
-  if(!res.ok || !res.headers.get("content-type")?.includes("text/html")) {
-    await res.body?.cancel();
-    return;
-  }
-  let html="";
-  for await(const chunk of res.body.pipeThrough(new TextDecoderStream())) {
-    html+=chunk;
-    if(html.length>1500000) return;
-  }
+  let {html}=await readPage(origin,request,1500000);
   html=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
   return new Set([...html.matchAll(/(?:^|\s)href\s*=\s*["']([^"'?#]+)(?=["'?#])/gi)].map(m=>m[1]));
 }
@@ -62,7 +53,7 @@ export async function maintain(db,now,request=fetch) {
   const {results}=await db.prepare(`SELECT d.listing,d.origin,d.url,d.revision,h.successes,h.failures,h.missing
     FROM directory d LEFT JOIN directory_health h ON h.listing=d.listing AND h.revision=d.revision
     WHERE enabled=1 AND d.listing NOT GLOB 'mf-*' AND d.listing NOT GLOB 'asia-*'
-      AND d.listing NOT GLOB 'group-*' AND coalesce(h.due,0)<=?1
+      AND d.listing NOT GLOB 'ind-*' AND d.listing NOT GLOB 'group-*' AND coalesce(h.due,0)<=?1
       AND NOT EXISTS (SELECT 1 FROM directory_closure c WHERE c.listing=d.listing AND c.url=d.url)
     ORDER BY coalesce(h.due,0),d.verified,d.listing LIMIT 10`).bind(now).all();
   const pages=new Map();
