@@ -1,33 +1,48 @@
+# Python and tool caches
 __pycache__/
 *.pyc
-.DS_Store
-.env
-# user data / run outputs: never commit
-recommend-*/
-itinerary-out*/
-benchmark-*/
-scenario-*
-verify-new/
-calendar-test/
-booking-*.json
-booking-*.ics
-booking-success-card.html
-tabetai-*.json
-tabetai-calendar/
-dot-handoff.md
-hero-*.jpg
-tabemasu-*.json
-tabemasu-calendar/
-scratch/
-*-output.json
+.ruff_cache/
+.wrangler/
 
-# Local architecture graph
+# Editor, system and agent files
+.DS_Store
+.claude/worktrees/
+.env
+
+# Local code graphs
 graphify-out/
+.spannercg/
+
+# User data: never commit
+tabetai-*.json
+# Name used before the rename; storage/workspace.py still reads these files.
+tabemasu-*.json
+booking-*.json
+!/examples/booking-example.json
+booking-*.ics
 food-import-*/
 food-profile*.json
 food-preferences*.json
-.spannercg/
-.wrangler/
+
+# Command output (defaults in commands/arguments.py)
+recommend-*/
+itinerary-out*/
+booking-success-card.html
+/picker.html
+
+# Files a detached run exchanges with its host (host_exchange.py),
+# whatever its folder is called
+run.pid
+candidates.json
+selection.json
+decision.json
+text.json
+reply.json
+delivery.json
 
 # Written during the Pages deploy (tools/changelog_pages.py)
 /site/changelog/
+
+# Experiments and measurements
+scratch/
+benchmark-*/
