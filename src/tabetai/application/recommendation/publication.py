@@ -129,7 +129,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             score = round(score + 3.0, 1)  # flat bonus + awards component
             info["champion_counted"] = True
         with preserve_labels(preserved if assist else ()), open(path, "w", encoding="utf-8") as f:
-            f.write(render_card(i, r, info, course, args, reason, review, avail7))
+            f.write(render_card(i, {**r, "score": max(0.0, min(100.0, score))}, info, course, args, reason, review, avail7))
         (summary["restaurants"] if i < first_rank + args.limit else summary["more_restaurants"]).append(
             {
                 "rank": i,

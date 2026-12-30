@@ -551,10 +551,10 @@ class Beside(unittest.TestCase):
         row = {"name": "架空亭", "url": "https://example.invalid/", "rating": 3.61, "reviews": 120}
         args = argparse.Namespace(lang="zh-TW", date=None, time=None, people=None, budget=None, meal="dinner")
         html = _render_card(1, row, {"google": google}, None, args, "", None, [])
-        self.assertIn("Google ★ 4.5 (386)</a>", html)
+        self.assertRegex(html, r">Google</a>.*?>386</span><b[^>]*>★ 4\.50<")
         self.assertIn("★3.61", html)
         self.assertIn("おいしい&lt;b&gt;", html)
-        self.assertNotIn("Google ★", _render_card(1, row, {}, None, args, "", None, []))
+        self.assertNotIn(">Google</a>", _render_card(1, row, {}, None, args, "", None, []))
 
 
 class CountryTest(unittest.TestCase):

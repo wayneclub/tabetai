@@ -50,9 +50,16 @@ class ReceiptTest(unittest.TestCase):
 
     def test_booking_number_header_badge_not_row(self):
         html = _render(BASE)
-        self.assertIn("position:absolute;top:14px;right:14px", html)
+        self.assertIn("class=\"rcpt-num-row\"", html)
+        self.assertIn("class=\"rcpt-status", html)
         self.assertNotIn(">訂位編號</span>", html)
-        self.assertIn(">TEST123456</b>", html)
+        self.assertIn(">TEST123456</span>", html)
+
+    def test_guest_contact_row_optional(self):
+        self.assertNotIn("聯絡方式", _render(BASE))
+        html = _render(dict(BASE, guest_phone="0912-345-678", guest_email="guest@example.com"))
+        self.assertIn("聯絡方式", html)
+        self.assertIn("0912-345-678 · guest@example.com", html)
 
     def test_booker_name_row(self):
         html = _render(dict(BASE, booker_name="Example User"))

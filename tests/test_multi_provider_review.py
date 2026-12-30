@@ -69,7 +69,7 @@ class OneRestaurantTest(TestCase):
                 return dict(FACTS, name="架空亭", url=row["url"], online_booking=True)
 
         def read(row, locale, **_):
-            return dict(FACTS) if row["name"] == "Kakutei" else {"online_booking": True}
+            return dict(FACTS, hero_photo_url="https://img.example/a.jpg") if row["name"] == "Kakutei" else {"online_booking": True}
 
         def run(args, catalog, **kwargs):
             catalog._main.enrich_shortlist = read
@@ -82,7 +82,9 @@ class OneRestaurantTest(TestCase):
         same = [r for r in found if r["phone"] == FACTS["telephone"]]
         self.assertEqual([(r["provider"], len(r["also_on"])) for r in same], [("tabelog", 1)])
         self.assertEqual({k: same[0]["also_on"][0].get(k) for k in ("rating", "reviews")}, {"rating": 4.5, "reviews": 30})
-        self.assertIn("★ 4.5 (30)", Path(same[0]["card_html"]).read_text(encoding="utf-8"))
+        html = Path(same[0]["card_html"]).read_text(encoding="utf-8")
+        self.assertRegex(html, r">30</span><b[^>]*>★ 4\.50<")
+        self.assertRegex(html, r">(?:Match|推薦度) \d+<")
         self.assertEqual(len(found), 5)
 
     def test_a_place_shown_before_stays_away_under_another_address(self):
@@ -201,9 +203,9 @@ class ComparableRatingsTest(TestCase):
         self.assertEqual(pick_options(args, rows, 0, labels)[:3], ["甲 一休.com ★4.7", "乙 ★3.7", "丙"])
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, args, provider_names=labels)
-            shown = re.findall(r">([^<>]+)</div><div[^>]*>(★[\d.]+|—)<", Path(path).read_text(encoding="utf-8"))
-        self.assertEqual([x for x in shown if x[0] in ("Tabelog", "評分", "一休.com")],
-                         [("一休.com", "★4.70"), ("評分", "★3.70"), ("評分", "—")])
+            shown = re.sub(r"<[^>]+>", "", Path(path).read_text(encoding="utf-8").split("</style>")[-1])
+        self.assertEqual(re.findall(r"(?:一休.com )?★\d\.\d\d", shown), ["一休.com ★4.70", "★3.70"])
+        self.assertEqual(shown.count("Tabelog 評分未查到"), 1)
 
     def test_the_same_label_settles_the_cuisine_on_every_platform(self):
         case = muse.WholeRunTest()

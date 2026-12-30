@@ -2,7 +2,7 @@
 from typing import NamedTuple
 
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
-from tabetai.presentation.muse.common import _esc, _t
+from tabetai.presentation.muse.common import _t
 
 MAIN = facts(DEFAULT).rating
 GOOGLE = facts(MAP_SOURCE).rating
@@ -12,14 +12,10 @@ class Rating(NamedTuple):
     platform: str
     value: float
     reviews: int | None
+    provider: str = ""
 
     def __str__(self):
         return f"★ {self.value}" if self.platform == MAIN else f"{self.platform} ★ {self.value}"
-
-    @property
-    def counted(self):
-        """With the platform always named, for the list that opens."""
-        return f"{self.platform} ★ {self.value}" + (f" ({self.reviews:,})" if self.reviews else "")
 
 
 def home(row, provider_names=None):
@@ -36,16 +32,17 @@ def ratings(row, provider_names=None, google=None):
     """The main platform's rating first, then the others in the order they were found, Google last."""
     def read(provider, value, reviews):
         label = facts(provider).rating if provider in (DEFAULT, MAP_SOURCE) else None
-        return Rating(label or (provider_names or {}).get(provider, provider), value, reviews)
+        return Rating(label or (provider_names or {}).get(provider, provider), value, reviews, provider)
 
     google = google or row.get("google") or {}
     # `rating` is on the main scale; a seller's own number is kept in `source_rating`.
     origin = row.get("rating_source") or row.get("provider") or ""
-    found = [Rating(home(row, provider_names), row.get("rating"), row.get("reviews")),
+    main = home(row, provider_names)
+    found = [Rating(main, row.get("rating"), row.get("reviews"), DEFAULT if main == MAIN else origin),
              read(origin, row.get("source_rating"), row.get("source_reviews"))]
     for other in row.get("also_on") or []:
         found.append(read(other.get("rating_source") or other["provider"], other.get("rating"), other.get("reviews")))
-    found.append(Rating(GOOGLE, google.get("rating"), google.get("reviews")))
+    found.append(Rating(GOOGLE, google.get("rating"), google.get("reviews"), MAP_SOURCE))
     seen = {}
     for rating in found:
         if rating.value:
@@ -64,20 +61,3 @@ def missing_text(args, unrated, main=MAIN):
 def rating_cell(args, shown):
     """The name of the rating cell."""
     return shown[0].platform if shown and shown[0].platform != MAIN else _t(args, "stat_rating")
-
-
-def rating_list(args, shown, unrated=False, linked=None, main=MAIN):
-    """Every platform's rating, closed until tapped. Empty when the card already shows all there is.
-
-    `linked` gives a platform's own HTML."""
-    if not shown or [r.platform for r in shown] == [main]:
-        return ""
-    lines = [] if main != MAIN or shown[0].platform == main else [_esc(missing_text(args, unrated))]
-    lines += [(linked or {}).get(r.platform) or _esc(r.counted) for r in shown]
-    rows = "".join(f'<div style="padding:3px 0;overflow-wrap:anywhere">{x}</div>' for x in lines)
-    return ('<details class="ratemore" style="font-size:12px;line-height:1.5;color:var(--c-muted)">'
-            '<summary style="display:flex;align-items:center;gap:4px;list-style:none;cursor:pointer;background:transparent;'
-            f'color:inherit;padding:9px 0;font-size:12px;font-weight:700">{_esc(_t(args, "all_ratings"))}'
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-            f'<div style="padding-bottom:4px">{rows}</div></details>')

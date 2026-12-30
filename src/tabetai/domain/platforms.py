@@ -29,6 +29,8 @@ class Facts(NamedTuple):
     points: str = ""
     per_person: tuple[int, ...] = ()
     some_shops: bool = False
+    logo_bg: str = ""
+    logo_size: str = ""
 
 
 def _load():

@@ -1,6 +1,10 @@
 """What a card says beside its recommended plan is true of that plan."""
+import os
+import subprocess
+import sys
 import unittest
 from argparse import Namespace
+from pathlib import Path
 
 from tabetai.presentation.muse.recommendation import _render_card
 
@@ -25,10 +29,23 @@ class PlanNoteTest(unittest.TestCase):
         self.assertNotIn("喝到飽", self.note(card([self.LUNCH, party])))
         self.assertIn("喝到飽", self.note(card([{**self.LUNCH, "name": "ランチ 飲み放題付き"}, party])))
 
-    def test_a_date_or_a_meal_is_no_label(self):
-        html = self.note(card([self.LUNCH, {"name": "11/27起【晚餐】熟成牛套餐", "price_jpy": 9000}]))
-        self.assertIn("熟成牛套餐", html)
-        self.assertNotIn(">11<", html)
+    def test_another_plan_is_listed_only_in_the_menu(self):
+        html = card([self.LUNCH, {"name": "11/27起【晚餐】熟成牛套餐", "price_jpy": 9000}])
+        self.assertNotIn("熟成牛套餐", self.note(html))
+        self.assertEqual(html.count("熟成牛套餐"), 1)
+
+    def test_the_card_shows_the_match_score_it_is_given(self):
+        photo = {"photo_url": "https://img.example/a.jpg"}
+        self.assertIn("推薦度 87", card([self.LUNCH], score=87.4, **photo))
+        self.assertNotIn("推薦度", card([self.LUNCH], **photo))
+
+    def test_the_same_card_is_the_same_bytes_in_every_run(self):
+        code = ("import sys; sys.path[:0] = sys.argv[1:]; from test_card_plan_note import card, PlanNoteTest as T; import hashlib;"
+                "print(hashlib.sha256(card([T.LUNCH, {'name': 'Dinner', 'price_jpy': 9000}]).encode()).hexdigest())")
+        here = Path(__file__).resolve().parent
+        runs = {subprocess.run([sys.executable, "-c", code, str(here), str(here.parent / "src")], check=True, text=True,
+                               capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in "12"}
+        self.assertEqual(len(runs), 1)
 
     def test_heat_is_left_out_when_nothing_measures_it(self):
         self.assertIn("熱度", card([self.LUNCH]))
@@ -41,7 +58,7 @@ class PlanNoteTest(unittest.TestCase):
                                 info, None, ARGS, "", availability_7d=days)
 
         closed, seated = (shown([{"date": "2099-01-05", "times": times}]) for times in ([], ["19:00"]))
-        self.assertIn('class="hero" style="height:168px;background-image:url(\'https://img.example/a.jpg', closed)
+        self.assertLess(closed.index("background-image:url('https://img.example/a.jpg"), closed.index("background-image:url('https://img.example/b.jpg"))
         self.assertNotIn("可訂時段", closed)
         self.assertIn("可訂時段", seated)
 

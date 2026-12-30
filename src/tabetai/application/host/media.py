@@ -174,7 +174,8 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
     reports = []
     for path, document in documents.items():
         used, size, omitted = [], 0, [0]
-        markup = len(EMBEDDED.sub("", document).encode("utf-8"))
+        # Photos are counted as they are placed. Anything else embedded, such as a logo, is markup.
+        markup = len(PICTURE.sub(lambda m: EMBEDDED.sub("", m[0]), document).encode("utf-8"))
 
         def replace_image(match):
             nonlocal size

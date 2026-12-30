@@ -29,7 +29,7 @@ def write_cards(result, picked, args, out_dir, render_card):
             if offer["item"]["name"] and offer["item"]["price_jpy"]
             else None
         )
-        path.write_text(render_card(rank, row, info, shown, args, "", None, slots), encoding="utf-8")
+        path.write_text(render_card(rank, {**row, "score": max(0, min(100, offer["score"]))}, info, shown, args, "", None, slots), encoding="utf-8")
         strings += [(offer["item"]["name"], "menu_item")] + [
             (x.get("title"), "review_title") for x in (info.get("reviews_recent") or [])[:3]
         ]

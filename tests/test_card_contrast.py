@@ -18,14 +18,20 @@ class CardContrastTest(unittest.TestCase):
     def test_every_label_meets_wcag_aa(self):
         css = CSS.read_text(encoding="utf-8")
         for label in sorted(set(re.findall(r"--c-pill-([a-z-]+)-fg:", css))):
-            # A label has one color pair for each theme.
+            # One color pair for light, one for a dark system and one for a dark page.
             texts, grounds = (re.findall(rf"--c-pill-{label}-{part}:([^;]+)", css) for part in ("fg", "bg"))
-            self.assertEqual(2, len(texts), label)
+            self.assertEqual(3, len(texts), label)
             for text, ground in zip(texts, grounds, strict=True):
                 for color in re.findall(r"#[0-9a-f]+", ground):  # both ends of a gradient
                     with self.subTest(label=label, text=text, ground=color):
                         dark, light = sorted(map(luminance, (text, color)))
                         self.assertGreaterEqual((light + 0.05) / (dark + 0.05), 4.5)
+
+    def test_a_dark_page_looks_like_a_dark_system(self):
+        css = CSS.read_text(encoding="utf-8")
+        system = css.split("@media (prefers-color-scheme:dark){\n")[1].split("\n}\n")[0]
+        for rule in system.splitlines():
+            self.assertIn('html[data-theme="dark"] ' + rule, css)
 
 
 if __name__ == "__main__":

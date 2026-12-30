@@ -2,21 +2,24 @@
   "tabelog": {
     "primary": true, "rating": "Tabelog", "badge": "Tabelog", "icon": "https://tabelog.com/favicon.ico",
     "contact": 1, "budget": 1, "hours": true, "maintains_address": true,
-    "menu_page": "after_courses", "points": "V Point", "per_person": [6,16,10,50], "some_shops": true
+    "menu_page": "after_courses", "points": "V Point", "per_person": [6,16,10,50], "some_shops": true,
+    "logo_bg": "#f39800"
   },
   "tablecheck": {
     "badge": "TableCheck", "icon": "https://www.tablecheck.com/favicon.ico",
-    "contact": 4, "budget": 2, "points": "TC Points", "some_shops": true
+    "contact": 4, "budget": 2, "points": "TC Points", "some_shops": true,
+    "logo_bg": "#ffffff", "logo_size": "84% 84%"
   },
-  "ikyu": {"badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true},
+  "ikyu": {"badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true, "logo_bg": "#a6905e"},
   "hotpepper": {
     "badge": "Hot Pepper", "icon": "https://www.hotpepper.jp/favicon.ico",
-    "contact": 3, "menu_page": "independent", "points": "Ponta / d Point", "per_person": [7,15,10,50]
+    "contact": 3, "menu_page": "independent", "points": "Ponta / d Point", "per_person": [7,15,10,50],
+    "logo_bg": "#e01a1a"
   },
   "omakase": {"badge": "OMAKASE"},
   "opentable": {"badge": "OpenTable", "seat_markets": ["JP","US"], "listing_link": "opentable_url"},
   "resy": {"official_lookup": true, "listing_link": "resy_url"},
-  "google_maps": {"map_identity": true, "rating": "Google", "mine_reviews": false},
+  "google_maps": {"map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "80% 80%"},
   "inline": {"verified_map_link": true, "traditional_text": true},
   "naver": {"rating": "Naver", "mine_reviews": false, "traditional_text": true},
   "kakao": {"rating": "Kakao", "mine_reviews": false},

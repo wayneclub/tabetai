@@ -2,6 +2,7 @@
 
 from argparse import Namespace
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
@@ -14,7 +15,7 @@ class CompareUnratedTest(TestCase):
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
             rated, unrated = Path(path).read_text(encoding="utf-8").split(">Unrated<")
-        self.assertIn("★3.60", rated.split(">Rated<")[1])
+        self.assertIn("★</span><span>3.60<", rated.split(">Rated<")[1])
         self.assertIn(">80<", rated.split(">Rated<")[1])
         self.assertIn("Tabelog rating not found", unrated)
         self.assertNotIn("★", unrated)
@@ -23,9 +24,9 @@ class CompareUnratedTest(TestCase):
         rows = [{"rank": 1, "name": "First", "score": 47.0}, {"rank": 2, "name": "Second", "score": 71.0}]
         with TemporaryDirectory() as tmp:
             path, _ = _write_compare({"restaurants": rows}, tmp, Namespace(lang="en"))
-            card = Path(path).read_text(encoding="utf-8")
-        for shown in ("74", "93", ">47", ">71", "Score"):
-            self.assertNotIn(shown, card.split("</style>")[-1])
+            card = re.sub(r"<[^>]+>", " ", Path(path).read_text(encoding="utf-8").split("</style>")[-1])
+        for shown in ("74", "93", " 47", " 71", "Score"):
+            self.assertNotIn(shown, card)
         self.assertEqual(card.count("Top pick"), 1)
 
     def test_a_pick_below_the_first_says_why(self):

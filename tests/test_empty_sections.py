@@ -45,7 +45,7 @@ def _card(course=None, info_extra=None, summary="**招牌菜**好吃。", lang="
 class EmptySectionTest(unittest.TestCase):
     def test_no_menu_no_recommended_box_no_menu_button(self):
         html = _card(course=None)
-        self.assertNotIn('class="planbox"', html)
+        self.assertNotIn('class="mflag rec"', html)
         self.assertNotIn('class="menuwrap"', html)
         self.assertIn("預算約¥999", html)  # budget moves to meta line
         self.assertIn(">摘要<", html)
@@ -63,8 +63,8 @@ class EmptySectionTest(unittest.TestCase):
 
     def test_with_course_shows_recommended_box(self):
         html = _card(course={"name": "中華拉麵", "price_jpy": 1200})
-        self.assertIn('class="planbox"', html)
-        self.assertIn(">推薦<", html)
+        self.assertIn('class="mflag rec">推薦<', html)
+        self.assertNotIn('class="menuwrap"', html)  # the course is not listed twice
         self.assertNotIn("預算約", html)
 
     def test_menu_items_show_menu_button(self):

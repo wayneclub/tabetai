@@ -64,6 +64,13 @@ class PlatformFactsTest(TestCase):
         for ranks in ([p.facts.contact for p in PROFILES], [p.facts.budget for p in PROFILES]):
             self.assertEqual(sorted(filter(None, ranks)), list(range(1, sum(bool(n) for n in ranks) + 1)))
 
+    def test_an_installed_package_carries_every_logo(self):
+        from tabetai.presentation.muse.assets import platform_icon_data_uri
+        logos = {p.stem for p in (PACKAGE / "presentation/muse/platforms").glob("*.png")}
+        self.assertEqual(logos, {name for name, rule in PLATFORMS.items() if rule.logo_bg})
+        for name in logos:
+            self.assertTrue(platform_icon_data_uri(name).startswith("data:image/png;base64,"))
+
     def test_directory_readers_do_not_change_live_slots_or_bypass_pauses(self):
         live = {"kakao": object()}
         partner = {"catchtable": object()}

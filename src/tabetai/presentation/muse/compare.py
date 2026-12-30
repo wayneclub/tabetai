@@ -3,15 +3,16 @@
 import os
 import re
 
+from tabetai.domain.platforms import DEFAULT
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
-from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus, price_label
-from tabetai.presentation.muse.ratings import home, missing_text, rating_cell, rating_list, ratings
+from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
+from tabetai.presentation.muse.common import _esc, _no_booking_text, _reviews_plus, face_svg, price_label
+from tabetai.presentation.muse.ratings import MAIN, home, missing_text, ratings
 
 
-# ---------- compare (one polished card for all five) ----------
+# ---------- compare (unified Obsidian × Champagne Gold flush-hairline card) ----------
 def _cmp_reason(args, r):
     """One-line recommendation reason: first sentence of the review summary if
     present, else composed from badges/awards/preference matches; never invented."""
@@ -21,7 +22,6 @@ def _cmp_reason(args, r):
     if txt:
         first = re.split(r"[。；;]", txt)[0].strip()
         if r.get("online_booking") is False:
-            # Shown once as the warn pill; never repeat it in the reason.
             for phrase in {_t(args, "no_online_booking"), "不可網路訂位", "不可網絡訂位",
                            "オンライン予約不可", "No online booking", "온라인 예약 불가"}:
                 first = first.replace(phrase, "")
@@ -36,9 +36,8 @@ def _cmp_reason(args, r):
     sep = "、" if _lang(args) in ("zh-TW", "ja") else ", "
     return sep.join(dict.fromkeys(b for b in bits if b)) or (r.get("reason") or _t(args, "closest"))
 
-# Pill system: one shape (24px, full radius, 12px/800, 1px border), identity
-# colour + a 13px line icon per kind. Order: honours, best, CP, feature,
-# caution, warning; at most four pills, warning always kept.
+# Pill system: one shape (20px+, full radius, 12px/700, 0.5px border), identity
+# colour + line icon per kind. Order: honours, pros, cons (+warn always kept).
 _PILL_ICONS = {
     "door": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><path d="M15 12h.01"/></svg>',
     "car": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 2 1.5L19 16M5 16h14M5 16v3M19 16v3"/><path d="M7.5 13h.01M16.5 13h.01"/></svg>',
@@ -83,7 +82,7 @@ def _honour_pill(args, h, pill):
         stars = {"three_stars": " ★★★", "two_stars": " ★★", "one_star": " ★"}.get(name)
         text = f"Michelin{stars}" if stars else (
             "Bib Gourmand" if name == "bib_gourmand" else _t(args, "michelin_selected"))
-        return pill(text, "michelin", "michelin")  # one Michelin style, stars in the text
+        return pill(text, "michelin", "michelin")
     if kind == "best_bars":
         text = (_t(args, f"best_bars_{name}", rank=h["rank"]) if h.get("rank")
                 else h.get("label"))
@@ -96,9 +95,9 @@ def _honour_pill(args, h, pill):
         return pill(_t(args, "hyakumeiten", year=h.get("year") or ""), "hyakumeiten", "hundred")
     return pill(h.get("label") or "", "gold", "medal")
 
+
 def _honour_rank(h):
-    """Canonical honour order: Michelin, 50 Best Bars, champion,
-    Tabelog Award, Hyakumeiten; higher level first within each kind."""
+    """Canonical honour order."""
     kind, name = h.get("kind"), h.get("name")
     if kind == "michelin":
         return (0, {"three_stars": 0, "two_stars": 1, "one_star": 2,
@@ -112,6 +111,7 @@ def _honour_rank(h):
     if kind == "hyakumeiten":
         return (4, -(h.get("year") or 0))
     return (5, 0)
+
 
 def _verdict_text(args, rests, pick, wish=None, try_item=None):
     """Why this pick wins, in facts the cards show, and why a place ranked above it was passed over."""
@@ -127,8 +127,6 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     strengths = []
     avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
     known = {k: v for k, v in avgs.items() if v}
-    # Only claim cheaper when the gap is real (>=10% under the median);
-    # ¥100 apart is not a CP advantage worth mentioning.
     _sorted_avgs = sorted(known.values())
     _median = _sorted_avgs[len(_sorted_avgs) // 2] if _sorted_avgs else None
     if (known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2
@@ -182,9 +180,7 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
 
 
 def _cmp_tags(args, r):
-    """(localized text, is_caution) pairs, positive pills first and
-    cautions/weaknesses last."""
-    # (localized text, is_caution, variant, icon)
+    """(localized text, is_caution, variant, icon) pairs."""
     tags = []
     if (r.get("view") or {}).get("has_view"): tags.append((_t(args, "view"), False, "view", "view"))
     if (r.get("vegetarian") or {}).get("has_vegetarian"): tags.append((_t(args, "vegetarian"), False, "veg", "leaf"))
@@ -210,8 +206,6 @@ def _compare_marks(rests):
                    if r.get("avg_price_jpy") or r.get("price_jpy"))
     _median_avg = _avgs[len(_avgs) // 2] if _avgs else None
     def cp(r):
-        """CP = quality per average yen, against the shown set's median
-        average spend. Unknown average -> no CP pill, never neutral."""
         avg = r.get("avg_price_jpy") or r.get("price_jpy")
         if not avg or not _median_avg:
             return None
@@ -223,55 +217,32 @@ def _compare_marks(rests):
         vals = [(fn(r), r) for r in rests if fn(r) is not None]
         if vals:
             top = max(v for v, _ in vals) if reverse else min(v for v, _ in vals)
-            for v, r in vals:  # ties all get marked (e.g. two cheapest)
+            for v, r in vals:
                 if v == top: best.setdefault(r["rank"], []).append(key)
-    # No best-rating mark: rank and rating already say it.
-    # Cheapest by average spend (budget midpoint), and only when at
-    # least three of the shown places have a known average.
     if sum(1 for r in rests if r.get("avg_price_jpy") or r.get("price_jpy")) >= 3:
         mark("cheapest", lambda r: r.get("avg_price_jpy") or r.get("price_jpy"), reverse=False)
-    # distance_m is metres from the nearest station, not from the user:
-    # only a real shared place (from_place_m) may earn a "nearest" mark.
     mark("nearest", lambda r: r.get("from_place_m"), reverse=False)
-    # No most-reviews mark either: the review count is already shown.
     mark("best_cp", cp)
     return best, cp
 
 
-# All pills fully inline + flex-centered: class-only pills lose their
-# background/centering when widget CSS overrides them.
 def _compare_pill(text, variant="tag", icon=None, colors=None, tone=None):
-    # Secondary pills: neutral solid surface, pro/con shown by a
-    # small coloured dot (green/amber/red) + coloured icon, text
-    # stays neutral so honours keep the visual weight.
     bg, fg, bd = colors or _PILL_VARIANTS.get(variant, _PILL_VARIANTS["tag"])
-    dot = ""
     icon_html = _PILL_ICONS.get(icon, "")
     if tone:
         fg = "var(--c-pill-tag-fg)"
-        # Each pill type keeps its own icon colour: view blue,
-        # food amber, quiet indigo, money green, cautions orange.
-        _ic = {"view": "#7fb3d5", "utensils": "#d99a6c", "moon": "#9aa7d4",
-               "coin": "#c9a86a", "no_smoking": "#6fbfae", "leaf": "#7fbf8f",
-               "sparkle": "#d4c26a", "camera": "#d48fb0", "cigarette": "#a89f91",
-               "stairs_down": "#a58fd4", "chair": "#8f9ad4", "cash": "#9fbf8f",
-               "clock": "#9aa5b1", "calendar_x": "#d47f7f", "wifi": "#7fb3d5", "paw": "#d4a373", "door": "#b08968", "car": "#8fa3bf", "baby": "#e8b4b8", "tag_price": "#8fbf6f",
-               "pin": "#7fb3d5", "crown": "#d4c26a"}.get(
-                   icon, {"pro": "#22c55e", "con": "#f59e0b", "warn": "#ef4444"}[tone])
-        icon_html = f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>'
+        # Keep ordinary tag icons calm (currentColor); tint only high-value highlight icons.
+        _ic = {"view": "#0369a1", "leaf": "#166534"}.get(icon)
+        icon_html = (f'<span style="display:inline-flex;color:{_ic}">{icon_html}</span>'
+                     if _ic else f'<span style="display:inline-flex">{icon_html}</span>')
     return (f'<span style="display:inline-flex;align-items:center;gap:4px;justify-content:center;'
             f'text-align:center;flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:20px;'
             f'padding:0 8px;border-radius:999px;background:{bg};color:{fg};'
-            f'border:.5px solid {bd};font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);'
-            f'box-sizing:border-box">{dot}{icon_html}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
+            f'border:.5px solid {bd};font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;'
+            f'box-sizing:border-box">{icon_html}<span style="display:inline-block;line-height:1;transform:translateY(.5px)">{_esc(text)}</span></span>')
 
 
 def _comparison_features(best, r, cp, pill, args):
-    # Keep it scannable: at most one best marker + one tag (+ warn pill).
-    # CP/value lives in this pill row (not the meta line) as a word tier,
-    # never a numeric score: price_value (0-1) maps to five bands on a
-    # 0-100 scale — 80+ very high, 60-79 high, 40-59 medium,
-    # 20-39 low, below 20 very low.
     _mark_icons = {"cheapest": "tag_price", "nearest": "pin", "most_reviews": "chat"}
     marks = "".join(pill(_t(args, k), "tag", _mark_icons.get(k, "crown"), tone="pro")
                     for k in [k for k in best.get(r["rank"], []) if k != "best_cp"][:1])
@@ -283,11 +254,7 @@ def _comparison_features(best, r, cp, pill, args):
                    "cp_high" if cp_score >= 60 else
                    "cp_medium" if cp_score >= 40 else
                    "cp_low" if cp_score >= 20 else "cp_very_low")
-        cp_is_caution = cp_score < 40  # low / very low value is a drawback
-        # Five bands, five colors (bg, fg, border), stepping from deep
-        # green (best value) through pale green and neutral to amber
-        # and soft red (worst), mirroring the recommendation tiers.
-        # Same neutral surface as every secondary pill; tier in text colour.
+        cp_is_caution = cp_score < 40
         _cp_fg = "var(--c-pill-veg-fg)" if not cp_is_caution else "var(--c-pill-caution-fg)"
         cp_colors = (("var(--c-pill-tag-bg)", _cp_fg, "var(--c-pill-tag-bd)") if not cp_is_caution
                      else ("var(--c-pill-caution-bg)", _cp_fg, "var(--c-pill-caution-bd)"))
@@ -297,7 +264,7 @@ def _comparison_features(best, r, cp, pill, args):
     feature = [pill(t, v, ic, tone="pro") for t, w, v, ic in cmp_tags if not w][:1]
     caution = [pill(t, v, ic, tone="con") for t, w, v, ic in cmp_tags if w][:1]
     honours = [_honour_pill(args, h, pill) for h in sorted(r.get("honours") or [], key=_honour_rank)[:2]]
-    if not honours:  # summaries written before structured honours
+    if not honours:
         honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
                    for a in (r.get("awards") or [])[:2]]
     return marks, cp_pill, cp_is_caution, warn, feature, caution, honours
@@ -305,7 +272,6 @@ def _comparison_features(best, r, cp, pill, args):
 
 def _comparison_tags(r, args, best, cp, pill):
     marks, cp_pill, cp_is_caution, warn, feature, caution, honours = _comparison_features(best, r, cp, pill, args)
-    # Three rows: honours / positives / drawbacks (+warning last).
     pros = ([marks] if marks else [])
     if cp_pill and not cp_is_caution: pros.append(cp_pill)
     if r.get("smoking") == "non":
@@ -342,121 +308,142 @@ def _comparison_tags(r, args, best, cp, pill):
     while len(honours) + len(pros) + len(cons) > 9 and len(pros) > 1:
         pros.pop()
     _row = "display:flex;flex-wrap:wrap;gap:5px;align-items:center"
-    def _face(colour, mouth):
-        return (f'<svg width="15" height="15" style="flex:0 0 auto;color:{colour}" '
-                f'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
-                f'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
-                f'<path d="M8.5 10h.01M15.5 10h.01{mouth}"/></svg>')
     _rows = [(None, honours),
-             (_face("var(--c-muted)", "M8 14.5c1 1.2 2.4 1.8 4 1.8s3-.6 4-1.8"), pros),
-             (_face("var(--c-muted)", "M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"), cons)]
-    tags = "".join(
-        f'<div style="{_row}{";margin-top:6px" if i else ""}">'
+             (face_svg("smile"), pros),
+             (face_svg("frown"), cons)]
+    return "".join(
+        f'<div style="{_row}{";margin-top:5px" if i else ""}">'
         f'{lbl or ""}{"".join(row)}</div>'
         for i, (lbl, row) in enumerate([(l, r_) for l, r_ in _rows if r_]))
-    return tags
 
 
-def _thumbnail(r):
-    # left image fills the row height (align-self:stretch), no blank space below;
-    # rank tag sits flush in the thumbnail's top-left corner (corner tab,
-    # not a pill floating inset on the narrow 64px image)
+def _platform_stack(r, provider_names=None):
+    """Compact overlapping real platform logo stack shown next to the venue name."""
+    providers = []
+    main_p = r.get("provider") or (DEFAULT if r.get("market", "JP") == "JP" else None)
+    if main_p:
+        providers.append(main_p)
+    for x in r.get("also_on") or []:
+        p = x.get("provider")
+        if p and p not in providers:
+            providers.append(p)
+    if not providers:
+        return ""
+    chips = []
+    for i, p in enumerate(providers[:4]):
+        ml = "margin-left:-5px;" if i else ""
+        label = (provider_names or {}).get(p, "")
+        badge = platform_logo_html(p, label, size=18, radius=5)
+        chips.append(f'<span style="display:inline-flex;{ml}border-radius:6px;box-shadow:0 0 0 1.5px var(--c-surface)">{badge}</span>')
+    return f'<span style="display:inline-flex;align-items:center;flex:0 0 auto">{"".join(chips)}</span>'
+
+
+def _thumbnail(r, is_pick=False):
+    tab_bg = "var(--c-accent)" if is_pick else "rgba(12,14,18,.78)"
+    tab_fg = "var(--c-on-accent)" if is_pick else "#fff"
     rank_tag = (f'<span style="position:absolute;top:0;left:0;display:inline-flex;align-items:center;'
-                f'justify-content:center;min-width:30px;padding:2px 7px;border-radius:0 0 8px 0;'
-                f'background:rgba(17,17,17,.78);color:#fff;font-size:12px;font-weight:800;'
+                f'justify-content:center;min-width:28px;padding:2px 6px;border-radius:0 0 8px 0;'
+                f'background:{tab_bg};color:{tab_fg};font-size:12px;font-weight:800;'
                 f'line-height:1.35;box-sizing:border-box">#{r["rank"]}</span>')
-    thumb_box = ('flex:0 0 auto;align-self:stretch;width:60px;min-height:72px;'
-                 'position:relative;border-radius:8px;overflow:hidden')
-    thumb = (f'<div style="{thumb_box}">'
-             f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(small_photo(r["hero_photo_url"]))}\');background-size:cover;background-position:center"></div>'
-             f'{rank_tag}</div>'
-             if r.get("hero_photo_url") else
-             f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>')
-    return thumb
+    thumb_box = ('flex:0 0 auto;align-self:stretch;width:62px;min-height:80px;'
+                 'position:relative;overflow:hidden;border-radius:6px')
+    if r.get("hero_photo_url"):
+        return (f'<div style="{thumb_box}">'
+                f'<div role="img" style="position:absolute;inset:0;background-image:url(\'{_esc(small_photo(r["hero_photo_url"]))}\');background-size:cover;background-position:center"></div>'
+                f'{rank_tag}</div>')
+    return f'<div style="{thumb_box};background:var(--c-soft)">{rank_tag}</div>'
 
 
 def _comparison_stats(r, _avg, args, rated, count, walk_min):
-    def _stat(label, value):
-        return (f'<div style="min-width:0;text-align:center"><div style="font-size:12px;color:var(--c-muted);'
-                f'line-height:1.3;white-space:nowrap">{label}</div>'
-                f'<div style="font-size:12px;font-weight:800;color:var(--c-ink);line-height:1.35;'
-                f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{value}</div></div>')
+    _budget = getattr(args, "budget", None)
+    over = bool(_budget and _avg and _avg > _budget)
     _price_val = price_label(r.get("budget_range")) or (f'¥{_avg:,}' if _avg else None)
-    _cols = '1.15fr .85fr 1.1fr 1.3fr' if _price_val else '1fr 1fr 1.1fr'
-    stats = (f'<div style="display:grid;grid-template-columns:{_cols};gap:4px;'
-             'margin-top:6px;padding:6px 4px;border-radius:8px;background:var(--c-soft);'
-             'font-variant-numeric:tabular-nums">'
-             + _stat(_esc(rating_cell(args, rated)), f'★{rated[0].value:.2f}' if rated else "—")
-             + _stat(_t(args, "stat_reviews"), f'{_reviews_plus(count)}' if count else '—')
-             + _stat(_t(args, "stat_walk"), _t(args, "walk_short", n=walk_min) if walk_min else '—')
-             + (_stat(_t(args, "stat_avg"), _price_val) if _price_val else '') + '</div>')
-    return stats
+    def _stat(icon, val, color="var(--c-ink)"):
+        return (f'<span style="display:inline-flex;align-items:center;gap:3px;min-width:0;'
+                f'font-size:12px;font-weight:750;color:{color};white-space:nowrap;'
+                f'font-variant-numeric:tabular-nums">{icon}<span>{val}</span></span>')
+    star_ic = '<span style="color:var(--c-accent)">★</span>'
+    rev_ic = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+    walk_ic = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 5M12 13l3 5M9 10h6"/></svg>'
+    far = bool(walk_min and walk_min > 20)
+    parts = [
+        # Scales differ, so any rating but the main one says whose it is.
+        _stat(_esc(rated[0].platform) + " " + star_ic if rated and rated[0].platform != MAIN else star_ic,
+              f'{rated[0].value:.2f}') if rated else _stat("", "—"),
+        _stat(rev_ic, _reviews_plus(count) if count else "—"),
+        _stat(walk_ic, _t(args, "walk_short", n=walk_min) if walk_min else "—",
+              "var(--c-bad)" if far else "var(--c-ink)"),
+    ]
+    if _price_val:
+        parts.append(_stat("", _esc(_price_val), "var(--c-bad)" if over else "var(--c-ink)"))
+    return (f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;'
+            f'margin-top:5px">{"".join(parts)}</div>')
 
 
-def _compare_row(r, args, provider_names, best, cp, pick):
+def _compare_row(r, args, provider_names, best, cp, pick, *, is_last=False):
     walk_min = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None
-    far = walk_min and walk_min > 20
-    walk = (f'<span style="white-space:nowrap;{"color:var(--c-bad);font-weight:700" if far else ""}">'
-            f'{_t(args, "walk_short", n=walk_min)}</span>') if walk_min else ""
     _avg = r.get("avg_price_jpy") or r.get("price_jpy")
     rated = ratings(r, provider_names)
     count = rated[0].reviews if rated else r.get("reviews") or r.get("source_reviews")
-    pill = _compare_pill
-    tags = _comparison_tags(r, args, best, cp, pill)
-    thumb = _thumbnail(r)
-    # Selected row: same surface as others (pills stay readable),
-    # marked by a 2px accent ring + corner ribbon, not a tinted fill.
-    hl = ('border:2px solid var(--c-accent);background:var(--c-surface);position:relative'
-          if r["rank"] == pick["rank"] else
-          'border:1px solid var(--c-row-line);background:var(--c-surface)')
+    is_pick = r["rank"] == pick["rank"]
+    tags = _comparison_tags(r, args, best, cp, _compare_pill)
+    thumb = _thumbnail(r, is_pick=is_pick)
     stats = _comparison_stats(r, _avg, args, rated, count, walk_min)
+    stack = _platform_stack(r, provider_names)
+    border_b = "" if is_last else "border-bottom:1px solid var(--c-line-soft);"
+    row_bg = "var(--c-accent-bg)" if is_pick else "transparent"
+    left_bar = "box-shadow:inset 3px 0 0 var(--c-accent);" if is_pick else ""
+    pick_badge = (
+        f'<span style="font-size:12px;font-weight:800;color:var(--c-accent);'
+        f'white-space:nowrap;flex:0 0 auto">{_esc(_t(args, "recommended_pick"))}</span>'
+        if is_pick else ""
+    )
     return (
-        f'<div style="display:flex;gap:8px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px {"26px" if r["rank"] == pick["rank"] else "7px"};border-radius:12px;overflow:hidden;{hl}">'
-        + (f'<span style="position:absolute;bottom:0;right:0;padding:2px 10px;'
-           f'border-radius:10px 0 0 0;background:var(--c-accent);color:var(--c-on-accent);'
-           f'font-size:12px;font-weight:800;line-height:1.4">{_t(args, "recommended_pick")}</span>'
-           if r["rank"] == pick["rank"] else "")
-        + f'{thumb}'
-        f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
-        f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%">'
-        f'<div style="flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere">{_esc(r.get("name"))}</div></div>'
-        f'{stats}{rating_list(args, rated, r.get("no_rating_yet"), main=home(r, provider_names))}'
-        + ("" if rated else f'<div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--c-muted)">{_esc(missing_text(args, r.get("no_rating_yet"), home(r, provider_names)))}</div>')
+        f'<div style="display:flex;gap:10px;width:100%;max-width:100%;box-sizing:border-box;'
+        f'padding:12px 16px;background:{row_bg};{border_b}{left_bar}">'
+        f'{thumb}'
+        f'<div style="flex:1 1 auto;min-width:0;box-sizing:border-box">'
+        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%">'
+        f'<div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto">'
+        f'<span style="font-size:14.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;'
+        f'color:var(--c-ink)">{_esc(r.get("name"))}</span>{stack}</div>{pick_badge}</div>'
+        f'{stats}'
+        + ("" if rated else f'<div style="margin-top:4px;font-size:12px;line-height:1.45;color:var(--c-muted)">{_esc(missing_text(args, r.get("no_rating_yet"), home(r, provider_names)))}</div>')
         + (f'<div style="margin-top:6px">{tags}</div>' if tags else "")
-        + f'<div style="margin-top:8px;padding-top:7px;border-top:.5px solid var(--c-row-line);font-size:12px;line-height:1.55;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
-        f'</div></div>')
+        + f'<div style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--c-line-soft);'
+        f'font-size:12px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere">{_esc(_cmp_reason(args, r))}</div>'
+        f'</div></div>'
+    )
 
 
 def _compare_verdict(args, pick, rests):
-    # Title only: no area/date/time/party-size subtitle. Conditions may
-    # change after the search; this card only compares the restaurants.
-    verdict = (f'<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--c-soft);'
-               f'border-left:3px solid var(--c-accent)">'
-               f'<div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--c-accent)">'
-               f'{_t(args, "verdict")} · #{pick["rank"]} {_esc(pick.get("name"))}</div>'
-               f'<div style="margin-top:3px;font-size:14px;line-height:1.7;color:var(--c-ink)">'
-               f'{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>')
-    return verdict
+    return (
+        f'<div style="padding:12px 16px 14px;background:var(--c-accent-bg);'
+        f'border-top:1px solid var(--c-accent-bd);box-shadow:inset 3px 0 0 var(--c-accent)">'
+        f'<div style="font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--c-accent)">'
+        f'{_esc(_t(args, "verdict"))} · #{pick["rank"]} {_esc(pick.get("name"))}</div>'
+        f'<div style="margin-top:4px;font-size:13.5px;line-height:1.6;color:var(--c-ink)">'
+        f'{_esc(_verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None)))}</div></div>'
+    )
 
 
 def _write_compare(summary, out_dir, args, *, provider_names=None):
-    """Build compare-card.html from a recommend summary; returns (path, pick dict).
-    Five rows: rank/thumbnail/name/rating/reviews/walk/tags/
-    one-line reason/best markers. Key sizes fully inline (widget CSS may be
-    overridden); zero JS."""
+    """Build compare-card.html from a recommend summary; returns (path, pick dict)."""
     rests = summary.get("restaurants") or []
     if not rests: raise ValueError("no restaurants in summary")
     os.makedirs(out_dir, exist_ok=True)
     best, cp = _compare_marks(rests)
     pick = pick_for_me(rests)
-    rows = []
-    for r in rests:
-        rows.append(_compare_row(r, args, provider_names, best, cp, pick))
-    verdict = _compare_verdict(args, pick, rests)
+    rows = [
+        _compare_row(r, args, provider_names, best, cp, pick, is_last=(i == len(rests) - 1))
+        for i, r in enumerate(rests)
+    ]
     html = render_template("compare.html",
         card_css=CARD_CSS,
-        title=_t(args, 'cmp_title'),
-        rows=''.join(rows) + verdict,
+        title=_esc(_t(args, 'cmp_title')),
+        count_label=_esc(_t(args, "cmp_count", n=len(rests))),
+        rows=''.join(rows),
+        verdict=_compare_verdict(args, pick, rests),
     )
     cpath = os.path.join(out_dir, "compare-card.html")
     with open(cpath, "w", encoding="utf-8") as f: f.write(html)

@@ -95,9 +95,9 @@ class CommandTest(TestCase):
             return page.read_text(encoding="utf-8")
 
     def test_the_card_names_the_platform_that_holds_the_booking(self):
-        self.assertRegex(self.run_main({**CARD, "url": HOTPEPPER}), r"訂位平台</span><b[^>]*>Hot Pepper<")
-        self.assertRegex(self.run_main({**CARD, "provider": "opentable"}), r"訂位平台</span><b[^>]*>OpenTable<")
-        self.assertRegex(self.run_main({**CARD, "provider": "official_site"}), r"訂位平台</span><b[^>]*>餐廳官網<")
+        self.assertRegex(self.run_main({**CARD, "url": HOTPEPPER}), r"訂位平台</span><b[^>]*>.*?<span>Hot Pepper<")
+        self.assertRegex(self.run_main({**CARD, "provider": "opentable"}), r"訂位平台</span><b[^>]*>.*?<span>OpenTable<")
+        self.assertRegex(self.run_main({**CARD, "provider": "official_site"}), r"訂位平台</span><b[^>]*><span[^>]*><span>餐廳官網<")
         self.assertNotIn("V 點", self.run_main({**CARD, "url": HOTPEPPER}))
         self.assertNotIn("訂位平台", self.run_main({**CARD, "url": "https://example.com/"}))
 

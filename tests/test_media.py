@@ -113,6 +113,34 @@ class InlineMediaTest(unittest.TestCase):
             self.assertIn("<b>#1</b>", document)
             self.assertEqual(document.count("data:image/png"), 1)
 
+    def test_every_slide_of_a_real_card_is_embedded_or_removed(self):
+        from argparse import Namespace
+        from tabetai.presentation.muse.recommendation import _render_card
+
+        urls = [f"https://tblg.k-img.com/{i}.png" for i in range(4)]
+        args = Namespace(lang="en", date=None, time=None, people=None, budget=None)
+        course = {"name": "Course", "price_jpy": 5000, "photo_url": "https://tblg.k-img.com/course.png"}
+        html = _render_card(1, {"name": "Shop", "url": "https://shop.example/", "provider": "tabelog"},
+                            {"hero_photo_urls": urls, "courses": [course]}, course, args, "")
+        for limit, failed, slides in ((5, None, 4), (5, urls[2], 3), (1, None, 1)):
+            with self.subTest(limit=limit, failed=failed), tempfile.TemporaryDirectory() as tmp:
+                card = Path(tmp) / "card.html"
+                card.write_text(html, encoding="utf-8")
+                media.inline_files(Path(tmp), [card], photos=limit, fetch_image=lambda url: b"" if url == failed else PNG)
+                shown = card.read_text(encoding="utf-8")
+                self.assertNotIn("background-image:url('https:", shown)
+                self.assertEqual(shown.count('aria-label="photo '), slides)
+                self.assertEqual('aria-label="Course"' in shown, limit == 5)
+
+    def test_embedded_logos_count_towards_the_card_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            card = Path(tmp) / "card.html"
+            logo = "data:image/png;base64," + "A" * media.MAX_CARD_BYTES
+            card.write_text(f"<span style=\"background-image:url('{logo}')\"></span>"
+                            "<div role=\"img\" style=\"background-image:url('https://tblg.k-img.com/a.png')\"></div>")
+            report = media.inline_files(Path(tmp), [card], fetch_image=Mock(return_value=PNG))["cards"][0]
+            self.assertEqual((report["embedded"], report["omitted"]), (0, 1))
+
     def test_bad_and_failed_images_are_omitted_instead_of_remote_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             summary, card, _ = self.make_summary(Path(tmp), ["https://tblg.k-img.com/bad", "https://tblg.k-img.com/fail"])

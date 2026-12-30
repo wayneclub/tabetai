@@ -572,8 +572,13 @@ class CliAndStrings(unittest.TestCase):
         self.assertNotIn("25 則", card("extreme_sorts_language_subsets", {"5": 20, "4": 5, "1": 3}))
         self.assertNotIn("Google 評論中", card("newest", {"5": 9}))
         every = {"5": 249, "4": 94, "3": 23, "2": 9, "1": 11}
-        self.assertIn("Google 全部 386 則評論中，89% 給 4 星以上", card("newest", {"5": 9}, every=every))
-        self.assertIn("99% 給", card(None, {}, every={"5": 999, "1": 1}))
+        html = card("newest", {"5": 9}, every=every)
+        self.assertIn(">89% 好評<", html)
+        self.assertNotIn("Google 全部", html)  # said once, beside the rating
+        abroad = _render_card(1, {"name": "架空亭", "url": "https://example.invalid/", "provider": "google_maps", "rating": 4.5, "reviews": 386},
+                              {"google": {"rating": 4.5, "reviews": 386, "histogram": every}}, None, args, "", None, [])
+        self.assertIn("Google 全部 386 則評論中，89% 給 4 星以上", abroad)
+        self.assertIn(">99% 好評<", card(None, {}, every={"5": 999, "1": 1}))
         self.assertIn("Google 目前只有 2 則評論", card("newest", {"5": 2}, every={"5": 1, "4": 1}))
         for lang in I18N:
             self.assertNotIn("google_newest", card("newest", {"5": 20}, lang))
