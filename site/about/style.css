@@ -204,17 +204,17 @@ li{margin-bottom:6px}
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
 }
 .features li{
-  position:relative;margin:0;padding:16px 16px 16px 64px;border-radius:16px;
-  background:var(--surface);border:1px solid var(--line);
-  box-shadow:var(--shadow);
+  position:relative;margin:0;padding:14px 8px 14px 52px;border-radius:0;
+  background:transparent;border:none;border-bottom:1px solid var(--line-soft);
+  box-shadow:none;
   font-size:14px;line-height:1.62;color:var(--sub);
 }
 .features li::before{
-  content:"";position:absolute;left:16px;top:16px;width:36px;height:36px;
+  content:"";position:absolute;left:0;top:14px;width:36px;height:36px;
   border-radius:10px;background:var(--accent-bg);border:1px solid var(--accent-bd);
 }
 .features li::after{
-  content:"";position:absolute;left:25px;top:25px;width:18px;height:18px;
+  content:"";position:absolute;left:9px;top:23px;width:18px;height:18px;
   background-color:var(--accent);
   -webkit-mask-size:contain;mask-size:contain;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
@@ -242,19 +242,19 @@ li{margin-bottom:6px}
   display:block;margin-bottom:3px;font-size:15px;font-weight:800;line-height:1.35;
   color:var(--ink);
 }
-/* Country cards */
-.countries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+/* Country rows (flat inside main glass sheet to avoid nested cards) */
+.countries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:0 0 14px}
 .country{
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);
+  background:transparent;border:none;border-bottom:1px solid var(--line-soft);
+  border-radius:0;padding:12px 4px;box-shadow:none;
 }
-.country h3{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--accent)}
-.country p{margin:0;color:var(--sub);font-size:14.5px;line-height:1.6}
+.country h3{margin:0 0 3px;font-size:15.5px;font-weight:800;color:var(--accent)}
+.country p{margin:0;color:var(--sub);font-size:14px;line-height:1.6}
 /* Install command block */
 code{
   display:block;padding:14px 16px;border-radius:14px;
-  background:var(--surface);border:1px solid var(--line);
-  box-shadow:var(--shadow);
+  background:var(--code-bg);border:1px solid var(--line-soft);
+  box-shadow:none;
   font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
   font-size:13.5px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere;
 }
@@ -282,11 +282,11 @@ footer a:hover{color:var(--accent);text-decoration:underline;text-underline-offs
   h1{font-size:25px}
   h1+p{font-size:15px}
   h2{margin:32px 0 12px;font-size:18.5px}
-  .features,.countries{grid-template-columns:1fr;gap:10px}
-  .features li{padding:14px 14px 14px 58px;border-radius:14px}
-  .features li::before{left:14px;top:14px;width:32px;height:32px;border-radius:9px}
-  .features li::after{left:22px;top:22px;width:16px;height:16px}
-  .country{padding:14px 15px;border-radius:14px}
+  .features,.countries{grid-template-columns:1fr;gap:0}
+  .features li{padding:13px 0 13px 46px;border-radius:0}
+  .features li::before{left:0;top:13px;width:32px;height:32px;border-radius:9px}
+  .features li::after{left:8px;top:21px;width:16px;height:16px}
+  .country{padding:11px 0;border-radius:0}
   code{font-size:12.5px;padding:12px 14px}
   footer{padding:18px 16px 36px;gap:14px;font-size:12px}
 }
