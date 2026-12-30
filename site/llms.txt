@@ -1,18 +1,18 @@
 # tabetai × Muse
 
-> tabetai (タベタイ) is an open-source restaurant finder, recommender, and booking skill for Muse. Hungry? Just say the word: tabetai × Muse finds, recommends, compares, and books restaurants in the user's language. It is not limited to one country or to booking alone.
-> Keywords: tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant
+> tabetai (タベタイ) is an open-source muse skill that compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore.
+> Keywords: tabetai, Muse, restaurant booking, table availability, waitlist, Tabelog, OpenTable, CatchTable, Resy, Yelp, Naver Map, Kakao Map, Wongnai, OpenRice
 
-> 繁體中文：tabetai 是裝進 Muse 的餐廳找店、推薦與訂位技能。餓了嗎？說一聲就好，tabetai × Muse 幫你找店、推薦、比較、訂位，不限單一國家、也不只訂位。
+> 繁體中文：餓了嗎？說一聲就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比較真實空位、套餐價格與評分，滿位幫你盯候補取消，在日本、韓國、台灣、美國、泰國、香港、新加坡幫你訂位。
 > 關鍵字：tabetai, Muse, 找餐廳, 餐廳推薦, 餐廳訂位, 美食推薦, AI 助理
 
-> 简体中文：tabetai 是装进 Muse 的餐厅找店、推荐与订位技能。饿了吗？说一声就好，tabetai × Muse 帮你找店、推荐、比较、订位，不限单一国家、也不只订位。
+> 简体中文：饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、泰国、香港、新加坡帮你订位。
 > 关键词：tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手
 
-> 日本語：tabetai は Muse のためのレストラン検索・おすすめ・予約スキルです。お腹すいた？一言でOK。tabetai × Muse がお店探し・おすすめ・比較・予約をお手伝いします。一つの国や予約だけに限りません。
+> 日本語：お腹すいた？一言でOK。tabetai × Muse が食べログ・OpenTable・CatchTable など各プラットフォームの空席・コース料金・評価を比較し、満席店のキャンセル待ちも見守って、日本・韓国・台湾・アメリカ・タイ・香港・シンガポールで予約します。
 > キーワード：tabetai, Muse, レストラン検索, お店探し, おすすめ, レストラン予約, グルメ, AIアシスタント
 
-> 한국어: tabetai는 Muse를 위한 맛집 찾기·추천·예약 스킬입니다. 배고파요? 한마디면 돼요. tabetai × Muse가 맛집 찾기·추천·비교·예약을 도와줘요. 한 나라나 예약에만 한정되지 않습니다.
+> 한국어: 배고파요? 한마디면 돼요. tabetai × Muse가 Tabelog·OpenTable·CatchTable 등 플랫폼별 실제 빈자리·코스 가격·평점을 비교하고, 만석인 식당의 취소 자리까지 지켜보다가 일본·한국·대만·미국·태국·홍콩·싱가포르에서 예약해 드려요。
 > 키워드: tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트
 
 tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
