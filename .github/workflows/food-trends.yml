@@ -1,0 +1,26 @@
+name: Learn food trends
+on:
+  schedule:
+    - cron: "41 5 * * 3"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: food-trends
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Learn from the public reports
+        run: python tools/learn_food_trends.py --out "$RUNNER_TEMP/food-trends-jp.json"
+      - name: Publish the result on its own branch
+        run: tools/publish_food_trends.sh "$RUNNER_TEMP/food-trends-jp.json" "$RUNNER_TEMP/data"

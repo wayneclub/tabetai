@@ -223,6 +223,7 @@ def _world(options):
 
 
 def _guide(options):
+    from tabetai.providers import food_trend_feed
     from tabetai.domain.destination import destination
     if options.market or options.language or options.refresh or options.personalize or destination(options.area):
         return _world(options)
@@ -230,7 +231,8 @@ def _guide(options):
     if options.topic:
         require_one_place(options.area)
         today = datetime.now(timezone(timedelta(hours=9))).date()
-        trends = food_trends.current(food_trends.bundled(), today)
+        wanted = food_trends.asked(options.topic) or food_situations.identify(options.topic)
+        trends = food_trends.latest([food_trends.bundled(), food_trend_feed.read()], today) if wanted else []
         if food_trends.asked(options.topic):
             return {"situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
                     "directions": [food_trends.direction(row) for row in trends[:5]]}

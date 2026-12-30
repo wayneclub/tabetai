@@ -1,6 +1,7 @@
 """The host reads one region and month of the food file, never all of it."""
 import io
 import json
+import os
 from contextlib import redirect_stdout
 from pathlib import Path
 import re
@@ -11,6 +12,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tabetai import entry
+from tabetai.providers import food_trend_feed
 from tabetai.providers.geography.tabelog_areas import PREFECTURES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +21,9 @@ FILE = ROOT / "integrations/muse/FOOD-KNOWLEDGE.md"
 
 def guide(*words):
     out = io.StringIO()
-    with redirect_stdout(out), patch.object(sys, "argv", ["tabelog.py", "food", "guide", *words]):
+    with redirect_stdout(out), patch.object(sys, "argv", ["tabelog.py", "food", "guide", *words]), \
+            patch.object(food_trend_feed, "urlopen", side_effect=OSError), \
+            patch.dict(os.environ, {"TABETAI_NO_CACHE": "1"}):
         try:
             entry.main()
         except SystemExit:

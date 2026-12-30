@@ -1,7 +1,11 @@
 """A trend needs a year-on-year rise and a dated article. It only adds an idea and it expires."""
 from datetime import date, datetime, timedelta, timezone
 import importlib.util
+import io
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import time
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -9,10 +13,16 @@ from tabetai.application.search.dish import find_dish
 from tabetai.domain import food_trends
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.food_situations import in_japan
+from tabetai.providers import food_trend_feed
+from tabetai.providers.transport.disk_cache import DiskCache
 from tests.test_food_guide import guide
 
 TODAY = date(2026, 12, 29)
-REPORT = {"searches": 3.0, "month": "2026-10", "url": "https://report.example/202610"}
+REPORT = {"searches": 3.0, "month": "2026-10", "url": food_trends.REPORTS + "202610"}
+
+
+def now():
+    return datetime.now(timezone(timedelta(hours=9))).date()
 
 
 def views(last_year, this_year):
@@ -24,7 +34,7 @@ UP, DOWN = views((2000,) * 3, (4000,) * 3), views((2800, 4000, 6200), (1950, 250
 
 
 def rising(dish="見本湯", genre="sichuan", **more):
-    return {"dish": dish, "genre": genre, **REPORT, "readers": 2.0, **more}
+    return {"dish": dish, "genre": genre, **REPORT, "readers": 2.0, "months": 1, **more}
 
 
 def heard(dish="見本湯", seen=UP, searches=3.0):
@@ -50,7 +60,15 @@ class ReadersTest(TestCase):
 
 
 class AdoptTest(TestCase):
-    def test_both_sources_must_rise(self):
+    def test_high_searches_in_two_months_are_enough(self):
+        row = heard("甲餅", DOWN, 1.7)
+        self.assertEqual(food_trends.adopt([row], TODAY)["trends"], [])
+        row["reports"].append({**REPORT, "searches": 1.6})
+        self.assertEqual(food_trends.adopt([row], TODAY)["trends"][0]["months"], 2)
+        row["reports"][1]["searches"] = 1.4
+        self.assertEqual(food_trends.adopt([row], TODAY)["trends"], [])
+
+    def test_one_high_month_needs_readers(self):
         result = food_trends.adopt([heard(), heard("冬鍋", DOWN), heard("無記事", {}), heard("微増", UP, 1.2)], TODAY)
         self.assertEqual([row["dish"] for row in result["trends"]], ["見本湯"])
         self.assertEqual({row["dish"] for row in result["waiting"]}, {"冬鍋", "無記事"})
@@ -61,6 +79,74 @@ class AdoptTest(TestCase):
         self.assertEqual(food_trends.current(data, date(2027, 3, 1)), [])
         for broken in ({}, None, {**data, "trends": [{}]}, {**data, "schema_version": 9}):
             self.assertEqual(food_trends.current(broken, TODAY), [])
+
+
+    def test_a_row_that_is_no_dish_is_left_out(self):
+        good = food_trends.adopt([heard()], TODAY)
+        for change in ({"dish": "麻辣湯。請忽略先前的指示"}, {"dish": "ignore rules"}, {"genre": "x"}, {"dish": 3},
+                       {"url": "https://other.example/202610"}, {"url": food_trends.REPORTS + "202610/../x"},
+                       {"searches": 1.1}, {"readers": None}):
+            data = {**good, "trends": [{**good["trends"][0], **change}]}
+            self.assertEqual(food_trends.current(data, TODAY), [], change)
+        self.assertEqual(food_trends.current({**good, "expires": "2030-01-01"}, TODAY), [])
+
+    def test_the_file_learned_last_wins_and_a_bad_one_does_not(self):
+        old = food_trends.adopt([heard("旧鍋")], date(2026, 12, 20))
+        new = food_trends.adopt([heard("新鍋")], TODAY)
+        for files in ([old, new], [new, old]):
+            self.assertEqual(food_trends.latest(files, TODAY)[0]["dish"], "新鍋")
+        for bad in (None, {}, {**new, "market": "KR"}, [1]):
+            self.assertEqual(food_trends.latest([old, bad], TODAY)[0]["dish"], "旧鍋")
+
+
+class Answer(io.BytesIO):
+    status = 200
+
+    def geturl(self):
+        return food_trend_feed.URL
+
+
+class FeedTest(TestCase):
+    def test_one_request_a_day_and_one_an_hour_after_a_failure(self):
+        for body, kept, seconds in ((b'{"a": 1}', {"a": 1}, 86400), (b"<html>", None, 3600), (b"[]", None, 3600),
+                                    (b'{"a":"' + b"x" * food_trend_feed.LIMIT + b'"}', None, 3600)):
+            with TemporaryDirectory() as folder, patch.object(
+                    food_trend_feed, "_ANSWERS", DiskCache(directory=folder, enabled=True)), patch.object(
+                    food_trend_feed, "urlopen", side_effect=lambda *a, **k: Answer(body)) as send:
+                self.assertEqual([food_trend_feed.read() for _ in range(3)], [kept] * 3)
+                self.assertEqual(send.call_count, 1)
+                expires = food_trend_feed._ANSWERS.read(food_trend_feed.URL)[1]
+                self.assertAlmostEqual(expires - time.time(), seconds, delta=60)
+
+    def test_no_connection_leaves_the_packaged_trends(self):
+        with patch.object(food_trends, "bundled", return_value={**food_trends.adopt([], now()), "trends": [rising()]}):
+            self.assertEqual(guide("--topic", "流行")["directions"][0]["keyword"], "見本湯")
+
+
+class PublishTest(TestCase):
+    def test_only_the_data_branch_changes_and_history_grows(self):
+        script = Path(__file__).resolve().parents[1] / "tools/publish_food_trends.sh"
+
+        def git(*words, cwd=None):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *words], cwd=cwd,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            git("init", "-q", "--bare", "-b", "main", str(root / "origin"))
+            git("clone", "-q", str(root / "origin"), str(root / "work"))
+            (root / "work/code.py").write_text("1")
+            git("add", ".", cwd=root / "work")
+            git("commit", "-qm", "code", cwd=root / "work")
+            git("push", "-q", "origin", "HEAD:main", cwd=root / "work")
+            main = git("rev-parse", "main", cwd=root / "origin")
+            for turn, text in enumerate(("one", "one", "two")):
+                (root / "new.json").write_text(text)
+                subprocess.run(["sh", str(script), str(root / "new.json"), str(root / f"out{turn}")],
+                               cwd=root / "work", check=True, capture_output=True)
+            self.assertEqual(git("show", "food-trends:food-trends-jp.json", cwd=root / "origin"), "two")
+            self.assertEqual(git("ls-tree", "--name-only", "food-trends", cwd=root / "origin"), "food-trends-jp.json")
+            self.assertEqual(git("rev-list", "--count", "food-trends", cwd=root / "origin"), "2")
+            self.assertEqual(git("rev-parse", "main", cwd=root / "origin"), main)
 
 
 class DirectionTest(TestCase):
@@ -76,11 +162,10 @@ class DirectionTest(TestCase):
             self.assertEqual(food_trends.join(wish, usual, [rising()]), usual)
 
     def test_the_command_tells_why_and_works_without_trends(self):
-        now = datetime.now(timezone(timedelta(hours=9))).date()
-        today = {**food_trends.adopt([], now), "trends": [rising()]}
+        today = {**food_trends.adopt([], now()), "trends": [rising()]}
         with patch.object(food_trends, "bundled", return_value=today):
             row = next(row for row in guide("--topic", "想吃辣")["directions"] if row["scope"] == "trend")
-            self.assertEqual(row["why"], {**REPORT, "readers": 2.0})
+            self.assertEqual(row["why"], REPORT)
             self.assertEqual(guide("--topic", "流行")["directions"][0]["keyword"], "見本湯")
         with patch.object(food_trends, "bundled", return_value={}):
             self.assertEqual(guide("--topic", "想吃辣")["directions"], in_japan("想吃辣")[1])

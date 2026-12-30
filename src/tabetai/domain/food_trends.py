@@ -1,15 +1,20 @@
 """Dishes that more people look for than a year ago. A trend adds an idea: it never states a restaurant fact."""
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
+
+from tabetai.domain.cuisines import CUISINES
 
 _PATH = Path(__file__).resolve().parents[1] / "knowledge/food-trends-jp.json"
 _ASKED = {"流行", "話題", "趨勢", "趋势", "最近流行", "最近很紅", "trend", "trending", "トレンド", "유행"}
 # What a rising dish answers besides the wishes that already name its cuisine.
 _ALSO = {"dessert": ("sweet_break",), "sichuan": ("warming",), "mexican": ("with_drinks",)}
 SEARCHES = 1.5      # restaurant searches against the same month of last year, so a winter dish in winter is no trend
-READERS = 1.2       # a second, unrelated source has to agree
+READERS = 1.2       # a second, unrelated source agrees,
+LASTING = 2         # or the searches were that high in two of the last four monthly reports
+REPORTS = "https://www.hotpepper.jp/ggs/research/article/keyword/"
 MIN_READERS = 300   # a month; below this a few readers look like a wave
 KEEP_DAYS = 45      # one missed month of learning and the trends are gone
 
@@ -29,7 +34,7 @@ def readers(views, today, everyone=None):
 
 
 def adopt(dishes, today, everyone=None):
-    """Keep a dish that more people search restaurants for and more people read about. Neither is enough alone."""
+    """Keep a dish that more people search restaurants for, when readers agree or when it lasts. One high month waits."""
     trends, waiting = [], []
     for row in dishes:
         best = max(row["reports"], key=lambda report: report["searches"])
@@ -38,28 +43,47 @@ def adopt(dishes, today, everyone=None):
         grown = readers(row["views"], today, everyone)
         kept = {"dish": row["dish"], "genre": row["genre"], **best, "readers": grown,
                 "months": sum(report["searches"] >= SEARCHES for report in row["reports"])}
-        (trends if grown and grown >= READERS else waiting).append(kept)
+        (trends if _confirmed(kept) else waiting).append(kept)
     order = lambda row: (-row["searches"], row["dish"])
     return {"schema_version": 1, "market": "JP", "learned": today.isoformat(),
             "expires": (today + timedelta(days=KEEP_DAYS)).isoformat(),
             "trends": sorted(trends, key=order), "waiting": sorted(waiting, key=order)}
 
 
+def _confirmed(row):
+    return (row["readers"] or 0) >= READERS or row["months"] >= LASTING
+
+
+def _sound(row):
+    """The file may come from the network and a dish goes to the host, so it has to look like a dish and nothing else."""
+    return (re.fullmatch(r"[\u3005-\u30ff\u4e00-\u9fff]{2,15}", row["dish"]) and row["genre"] in CUISINES
+            and re.fullmatch(r"20\d\d-[01]\d", row["month"]) and row["url"].startswith(REPORTS)
+            and re.fullmatch(r"\d{6}", row["url"][len(REPORTS):]) and SEARCHES <= row["searches"] < 1000
+            and (row["readers"] or 0) < 1000 and _confirmed(row))
+
+
 def current(data, today):
     """The adopted trends, or nothing once they are out of date or look damaged."""
     try:
-        if data["schema_version"] != 1 or not data["learned"] <= today.isoformat() <= data["expires"]:
+        learned, expires = date.fromisoformat(data["learned"]), date.fromisoformat(data["expires"])
+        if data["schema_version"] != 1 or data["market"] != "JP" or not learned <= today <= expires <= (
+                learned + timedelta(days=KEEP_DAYS)):
             return []
-        return [row for row in data["trends"] if row["dish"] and row["genre"] and row["month"] and row["url"]
-                and row["searches"] >= SEARCHES and row["readers"] >= READERS]
-    except (KeyError, TypeError):
+        return [row for row in data["trends"][:30] if _sound(row)]
+    except (KeyError, TypeError, ValueError, AttributeError):
         return []
+
+
+def latest(files, today):
+    """The trends of the file that was learned last, among those that still hold."""
+    usable = [data for data in files if current(data, today)]
+    return current(max(usable, key=lambda data: data["learned"]), today) if usable else []
 
 
 def direction(row):
     """A keyword, because the best of a whole cuisine are older restaurants that do not serve the new dish."""
     return {"keyword": row["dish"], "scope": "trend",
-            "why": {key: row[key] for key in ("searches", "month", "readers", "url")}}
+            "why": {key: row[key] for key in ("searches", "month", "url")}}
 
 
 @lru_cache(maxsize=1)

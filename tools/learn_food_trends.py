@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Learn which dishes are rising in Japan, from two public counts that do not depend on each other.
+"""Learn which dishes are rising in Japan. .github/workflows/food-trends.yml runs this every week.
 
 1. The monthly Hot Pepper Gourmet report on what people search restaurants for, against a year ago.
 2. The readers of the Japanese Wikipedia article on the dish, against a year ago.
+A dish needs both, or high searches in two of the last four reports.
 Only the numbers, the month and the link are kept, never the text.
 """
 import argparse
@@ -21,14 +22,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tabetai.application.search.dish import find_dish
 from tabetai.domain.cuisines import CUISINES
-from tabetai.domain.food_trends import SEARCHES, adopt
+from tabetai.domain.food_trends import REPORTS as REPORT, SEARCHES, adopt, current
 from tabetai.storage.food_catalog import names_of
 
 OUT = ROOT / "src/tabetai/knowledge/food-trends-jp.json"
-REPORT = "https://www.hotpepper.jp/ggs/research/article/keyword/{}"
 VIEWS = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ja.wikipedia/all-access/user/{}/monthly/{}/{}"
 SITE = "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/ja.wikipedia/all-access/user/monthly/{}/{}"
-REPORTS = 4
+MONTHS = 4
 PAUSE_S = 6.5  # Wikimedia answers about ten anonymous reads a minute.
 _RISE = re.compile(r"「([^「」]{1,15})」[^「」]{0,25}?前年比[もは]?(\d+\.\d+)倍")
 
@@ -81,8 +81,8 @@ def main():
     options = parser.parse_args()
     today, started = datetime.now(timezone(timedelta(hours=9))).date(), time.monotonic()
     found, read_reports = {}, 0
-    for month in months(today, REPORTS):
-        url = REPORT.format(f"{month:%Y%m}")
+    for month in months(today, MONTHS):
+        url = f"{REPORT}{month:%Y%m}"
         words = rises(read(url) or "")
         read_reports += bool(words)
         for word, ratio in words.items():
@@ -101,6 +101,8 @@ def main():
         rows.append({"dish": word, "genre": genre, "reports": reports, "views": monthly(word, today)})
         time.sleep(PAUSE_S)
     result = adopt(rows, today, whole_site(today))
+    if len(current(result, today)) != len(result["trends"]):
+        raise SystemExit("A learned row would not be accepted by the program. The last file stays as it is.")
     options.out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for kind in ("trends", "waiting"):
         for row in result[kind]:
