@@ -18,6 +18,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
+from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import ranking_matcher, search_word
@@ -224,7 +225,7 @@ class _Discovery:
         ]
 
     def unseen(self, rows):
-        return [row for row in rows if row["url"] not in self.skipped]
+        return [row for row in rows if row["url"] not in self.skipped and not shut_by_name(row.get("name"))]
 
     def strict_rows(self, rows):
         return self.qualified(row for row in self.unseen(rows) if self.cuisine_match(row))
@@ -334,8 +335,9 @@ class _Discovery:
                          and not (self.requested_meal and sells_sweets(r))]
             except (OSError, ValueError):
                 found = []
-            # Most halal places have no rating yet. Many vegetarian ones do.
-            for r in found if diet == "halal" else self.qualified(found, 3.0, 20):
+            # Most halal places have no rating yet. Many vegetarian ones do, but outside the biggest cities few have many reviews.
+            known_well = [] if diet == "halal" else self.qualified(found, 3.0, 20)
+            for r in known_well if len(known_well) >= 5 else [*known_well, *(r for r in found if r not in known_well)]:
                 if r["url"] not in known:
                     known[r["url"]] = {**r, "available_times": []}
                     self.pool_all.append(known[r["url"]])

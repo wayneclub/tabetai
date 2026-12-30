@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Condition, Event, Lock, Thread
 from copy import deepcopy
 
+from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.platforms import LISTING_LINKS, MAP_SOURCE, ORDERED_READS, facts
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
@@ -295,7 +296,7 @@ class OtherSources:
     @staticmethod
     def _add(name, found, rows):
         for row in rows:
-            if row.get("name") and row.get("url"):
+            if row.get("name") and row.get("url") and not shut_by_name(row["name"]):
                 found.setdefault(
                     row["url"],
                     {**row, "provider": name, "checked_at": row.get("checked_at") or utc_now_iso()},

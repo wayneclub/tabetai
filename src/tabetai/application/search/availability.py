@@ -1,7 +1,8 @@
 """Tabetai availability."""
 
 
-from tabetai.application.search.discovery import classify_slot, preview, unread_reason, unread_reason
+from tabetai.application.search.discovery import classify_slot, preview, unread_reason
+from tabetai.domain.signals.offers import _online_booking, walk_in_only
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 
 
@@ -33,7 +34,7 @@ def vacancy(args, *, catalog: VenueCatalog):
             "note": "Direct lookup is unsupported without authorized API credentials. "
                     "Actual slots and courses are confirmed on the official booking page.",
         }
-    matches = []
+    matches, info = [], {}
     try:
         if not name:
             info = catalog.detail(args.url, args.locale)
@@ -93,6 +94,9 @@ def vacancy(args, *, catalog: VenueCatalog):
                 status, reason = "unknown", unread_reason(unread)
         else:
             status, reason = "unknown", unread_reason(error)
+    if not matches and _online_booking(info) is False:
+        # The shop's own page settles it: asking again, or another day, finds nothing.
+        status, reason = "unsupported", "walk_in_only" if walk_in_only(info) else "no_online_booking"
     result = {"name": name, "id": target_id, "date": args.date, "time": args.time,
               "people": args.people, "available": status == "available", "matches": matches,
               "availability_status": status, "availability_reason": reason,
@@ -110,7 +114,7 @@ def vacancy(args, *, catalog: VenueCatalog):
         result["availability_7d"] = [
             {"date": args.date, "times": first_times, "status": first_status,
              "reason": None if first_times else reason}]
-        if name and target_id and reason not in ("provider_error", "times_not_shown"):
+        if name and target_id and status != "unsupported" and reason not in ("provider_error", "times_not_shown"):
             # Start tomorrow; never repeat the request just made.
             from datetime import timedelta
             tomorrow = (date.fromisoformat(args.date) + timedelta(days=1)).isoformat()
