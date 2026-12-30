@@ -1,7 +1,6 @@
 """Pure HTTP client for Grab Dine Out (``dineout.grab.com``).
 
-Covers all six Grab Dine Out markets using public HTML / Next.js RSC pages
-permitted by ``robots.txt`` (no ``/api/``, ``/_next/data/``, or ``/*/search``):
+Covers all six Grab Dine Out markets using public HTML / Next.js RSC pages:
 
 - Singapore (SG): ``/sg/en``, ``/sg/ms`` (16 areas, 15 cuisines)
 - Malaysia (MY): ``/my/en``, ``/my/ms`` (11 areas, 15 cuisines)
@@ -412,7 +411,7 @@ def list_url(
     page: int = 1,
     lang: str = "en",
 ) -> str:
-    """Build a public, robots.txt-allowed Grab Dine Out listing URL."""
+    """Build a public Grab Dine Out listing URL."""
     cc = market.lower()
     if cuisine_slug:
         base = f"{WEB_BASE}/{cc}/{lang}/cuisines/{quote(cuisine_slug, safe='-')}"

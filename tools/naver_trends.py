@@ -1,6 +1,6 @@
 """Weekly searches in Korea from the public Naver DataLab page. No key and no login.
 
-The page's robots.txt allows only the front page, and nothing promises that it keeps working. So: few requests, a pause
+Nothing promises that the page keeps working. So: few requests, a pause
 between them, and the caller keeps its last file when this fails. The official way is the Naver API HUB, with a key.
 """
 from datetime import date, timedelta

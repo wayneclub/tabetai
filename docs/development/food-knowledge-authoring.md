@@ -320,8 +320,8 @@ year but at a fifth of its spring peak, so it is no trend. So a winter dish, one
 a fading fad stay out. The run also prints dishes among the rising food searches that are not listed
 (`NEW?`). The program does not use them, because some are home cooking: add a restaurant dish to `food-watch.json` with
 the wishes it suits, and the `names` that shops and menus use. Those names also decide whether a place serves the dish.
-Korea is counted by the public Naver DataLab page instead, without a key, and by Google when that page fails. Its
-robots.txt allows only the front page, so the tool sends about 35 requests a week with pauses. List every spelling and
+Korea is counted by the public Naver DataLab page instead, without a key, and by Google when that page fails. The tool
+sends about 35 requests a week with pauses. List every spelling and
 former name of a Korean dish under `searched`: 두쫀쿠 alone looked like a new craze, and with its old name it was at 1% of
 its peak. Give each watched dish that `food_names.json` lacks a
 `labels` entry with `en`, `zh-TW` and `zh-CN`: a reader in Taipei cannot read 훠궈. Every request carries 마라탕, so that all dishes share one scale. The growth

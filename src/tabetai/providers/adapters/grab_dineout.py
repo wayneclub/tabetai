@@ -1,7 +1,7 @@
 """Read-only Grab Dine Out adapter covering SG, MY, TH, ID, PH, and VN.
 
 Uses Grab Dine Out's public HTML / Next.js RSC pages (``dineout.grab.com``)
-permitted by ``robots.txt`` to provide search, sorting, filtering, images,
+to provide search, sorting, filtering, images,
 menus (PDF / set menus), opening hours, reviews, and voucher/deal info.
 It never submits, edits, or cancels reservations.
 """

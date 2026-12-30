@@ -850,9 +850,7 @@ class HotPepperCatalog:
         return self.listing_page(query, 1)[0]
 
     def listing_page(self, query: SearchQuery, page: int) -> tuple[list[dict], int]:
-        """One page of an area and cuisine list, and the number of its last page.
-
-        Never through /CSP/, which robots.txt disallows."""
+        """One page of an area and cuisine list, and the number of its last page."""
         code, place, searched = _resolve_area(query.area)
         genre = _GENRE_PAGES.get(cuisine_id(query.genre))
         if place or ("/" not in code and searched["wider_than_asked"]):
