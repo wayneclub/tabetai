@@ -123,3 +123,9 @@ from [OpenCC](https://github.com/BYVoid/OpenCC) under the
 ## Documentation
 
 Developer and agent documentation lives in [docs/](docs/README.md).
+
+## Support
+
+Tabetai is free and always will be, and sponsorship never affects the
+rankings. If Tabi helped you find a great meal, you can
+[buy Tabi a sushi](https://buymeacoffee.com/wayneclub).

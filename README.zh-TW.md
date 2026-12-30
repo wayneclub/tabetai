@@ -86,3 +86,8 @@ Tabetai 是非官方專案，與 Tabelog、Kakaku.com 及其他餐廳平台無�
 ## 文件
 
 開發者與 agent 文件都在 [docs/](docs/README.md)（英文）。
+
+## 贊助
+
+Tabetai 永遠免費，排名也不受贊助影響。如果 Tabi 幫你找到好店，
+歡迎[請 Tabi 吃壽司](https://buymeacoffee.com/wayneclub)。

@@ -107,3 +107,9 @@ Tabetai は非公式プロジェクトであり、食べログ、Kakaku.com、�
 
 開発者・agent 向けドキュメントは [docs/](docs/README.md)（英語）に
 あります。
+
+## 応援
+
+Tabetai はずっと無料で、ランキングが応援に影響されることも
+ありません。Tabi がいいお店を見つける手助けをしたら、
+[Tabi にお寿司をごちそう](https://buymeacoffee.com/wayneclub)してください。
