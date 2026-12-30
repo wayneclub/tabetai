@@ -1026,6 +1026,51 @@ def _google_reviews_options(sub, command_name):
     )
 
 
+def _rednote_notes_options(sub, command_name):
+    rn = sub.add_parser(
+        command_name,
+        help="build simplified-Chinese RedNote queries or fetch/rank candidate notes over pure HTTP",
+    )
+    rn.add_argument("--name", default="", help="restaurant name (converted to simplified Chinese for search)")
+    rn.add_argument("--summary", help="recommend-summary.json path for batch mode across all top restaurants")
+    rn.add_argument("--area", default="", help="city or district (e.g. 銀座, 東京)")
+    rn.add_argument("--alias", action="append", default=[], dest="aliases", help="alternate restaurant name")
+    rn.add_argument("--hashtag", action="append", default=[], dest="hashtags", help="extra hashtag without #")
+    rn.add_argument(
+        "--recency",
+        choices=("d", "w", "m", "y", ""),
+        default="y",
+        help="Google tbs=qdr window for --queries (default: y)",
+    )
+    rn.add_argument(
+        "--queries",
+        action="store_true",
+        help="output simplified-Chinese Google site: and RedNote keyword/hashtag URLs only",
+    )
+    rn.add_argument(
+        "--discover",
+        action="store_true",
+        help="discover public RedNote note URLs over pure HTTP (via Yahoo Japan search) before fetching",
+    )
+    rn.add_argument(
+        "--url",
+        action="append",
+        default=[],
+        dest="urls",
+        help="candidate RedNote note URL or 24-hex id (repeatable)",
+    )
+    rn.add_argument(
+        "--urls-stdin",
+        action="store_true",
+        help="read candidate note URLs (lines or JSON array) from stdin",
+    )
+    rn.add_argument("--min-notes", type=int, default=3, help="minimum target notes before backfilling older posts (default: 3)")
+    rn.add_argument("--max-notes", type=int, default=60, help="maximum notes collected for summary per shop (default: 60)")
+    rn.add_argument("--recent-days", type=int, default=180, help="recency window in days prioritized for summary (default: 180)")
+    rn.add_argument("--card-links", type=int, default=5, help="top note links returned for card display (default: 5)")
+    rn.add_argument("--workers", type=int, default=4, help="concurrent HTTP readers (default: 4)")
+
+
 # Public spelling, argument builder and method on cli._Commands, in help order.
 COMMANDS = {
     "search": (_search_options, "_search"),
@@ -1052,6 +1097,7 @@ COMMANDS = {
     "update": (_update_options, "_update"),
     "bookings": (_bookings_options, "_bookings"),
     "food": (_food, "_food"),
+    "rednote-notes": (_rednote_notes_options, "_rednote_notes"),
 }
 
 _ACCOUNT_COMMANDS = {

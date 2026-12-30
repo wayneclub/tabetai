@@ -19,6 +19,7 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | The itinerary draft, its command and its output | `references/itinerary.md` |
 | Other platforms: what their fields mean, booking there | `references/platforms.md` |
 | OpenTable through the host's connector: when, matching, booking, changes | `references/opentable.md` |
+| RedNote (Xiaohongshu) food-note supplement | `references/rednote.md` |
 | What to say when a command fails | `references/errors.md` |
 | How cards and the picker look | `DESIGN.md` |
 | From a wish to a cuisine, for an undecided user | `FOOD-TOPOLOGY.md`. Its values must be ones the program supports |

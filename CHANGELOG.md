@@ -13,6 +13,10 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+### Added
+
+- RedNote (Xiaohongshu) notes about a shop can be read next to its platform reviews.
+
 ## [1.0.0] - 2026-12-29
 
 First public release.

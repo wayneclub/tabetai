@@ -256,6 +256,124 @@ class _Commands:
         from tabetai.commands.itinerary import run_itinerary
         return run_itinerary(options)
 
+    def _rednote_notes(self, options):
+        from pathlib import Path
+        from datetime import date, timedelta
+        from tabetai.domain.social_notes import (
+            as_review_excerpts,
+            build_queries,
+            card_links,
+            parse_note_date,
+        )
+        from tabetai.localization.i18n import to_simplified
+
+        def _extract_urls(items):
+            out = []
+            for item in items if isinstance(items, list) else ():
+                if isinstance(item, str) and item.strip():
+                    out.append(item.strip())
+                elif isinstance(item, dict) and item.get("url"):
+                    out.append(str(item["url"]).strip())
+            return out
+
+        def _run_one(name, area, aliases, urls):
+            queries = build_queries(
+                name,
+                area,
+                aliases=aliases,
+                hashtags=options.hashtags,
+                recency=options.recency,
+                simplify=to_simplified,
+            )
+            if options.queries:
+                return {"name": name, "area": area, "queries": queries}
+            if not urls and getattr(options, "discover", False):
+                from tabetai.providers.clients.rednote import discover_note_urls
+                search_terms = [item["query"] for item in queries.get("google_search_urls") or ()]
+                urls = discover_note_urls(search_terms)
+            if not urls:
+                return {"name": name, "area": area, "queries": queries, "fetched": 0, "skipped": [], "count": 0, "recent_count": 0, "selected": [], "reviews": [], "card_links": []}
+            from tabetai.providers.clients.rednote import fetch_and_select_notes
+            result = fetch_and_select_notes(
+                urls,
+                name=name,
+                area=area,
+                aliases=aliases,
+                min_notes=max(0, options.min_notes),
+                max_notes=max(0, options.max_notes),
+                recent_days=max(0, options.recent_days),
+                max_workers=max(1, options.workers),
+                simplify=to_simplified,
+            )
+            today = date.today()
+            cutoff = today - timedelta(days=max(0, options.recent_days))
+            recent_count = sum(
+                1
+                for n in result["selected"]
+                if (d := parse_note_date(n.get("date"), today=today)) is not None and d >= cutoff
+            )
+            return {
+                "name": name,
+                "area": area,
+                "queries": queries,
+                "fetched": result["fetched"],
+                "skipped": result["skipped"],
+                "count": len(result["selected"]),
+                "recent_count": recent_count,
+                "selected": result["selected"],
+                "reviews": as_review_excerpts(result["selected"]),
+                "card_links": card_links(result["selected"], limit=max(0, options.card_links)),
+            }
+
+        raw_stdin = sys.stdin.read(262144).strip() if getattr(options, "urls_stdin", False) else ""
+
+        if getattr(options, "summary", None):
+            manifest = Path(options.summary).resolve()
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            query_area = options.area or str((data.get("query") or {}).get("area") or "").strip()
+            url_map = {}
+            if raw_stdin:
+                try:
+                    parsed = json.loads(raw_stdin)
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"Invalid JSON object on stdin for rednote-notes --summary: {error}") from error
+                if not isinstance(parsed, dict):
+                    raise ValueError("Expected a JSON object mapping rank or restaurant name to URL lists.")
+                url_map = parsed
+            entries = []
+            for row in data.get("restaurants") or ():
+                if not isinstance(row, dict) or not row.get("name"):
+                    continue
+                rank = row.get("rank")
+                name = str(row["name"]).strip()
+                area = str(row.get("area") or query_area).strip()
+                aliases = list(dict.fromkeys(
+                    str(row[k]).strip()
+                    for k in ("name_zh", "name_en", "name_ja", "name_ko", "name_th", "name_fr", "venue_alias")
+                    if row.get(k) and str(row[k]).strip() != name
+                ))
+                cand = url_map.get(str(rank)) if rank is not None else None
+                if cand is None:
+                    cand = url_map.get(name)
+                entry = _run_one(name, area, aliases, _extract_urls(cand))
+                entry["rank"] = rank
+                entries.append(entry)
+            return {"summary": str(manifest), "area": query_area, "restaurants": entries}
+
+        if not options.name:
+            raise ValueError("Provide either --name or --summary.")
+
+        urls = list(options.urls or ())
+        if raw_stdin:
+            if raw_stdin.startswith("["):
+                try:
+                    urls.extend(_extract_urls(json.loads(raw_stdin)))
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"Invalid JSON array on stdin for rednote-notes: {error}") from error
+            else:
+                urls.extend(line.strip() for line in raw_stdin.splitlines() if line.strip())
+        return _run_one(options.name, options.area, options.aliases, urls)
+
     def _google_reviews(self, options):
         from tabetai.domain.google_reviews import aggregate_union, parse_review_envelope
         if options.newest or options.union:

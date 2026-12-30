@@ -315,6 +315,7 @@ Hong Kong:
 Thailand:
 
 - Wongnai: `www.wongnai.com`, `img.wongnai.com`, `img1.wongnai.com` (photos)
+- RedNote (optional food-note supplement, pure HTTP reads of public note pages and Yahoo Japan discovery): `www.rednote.com`, `search.yahoo.co.jp`
 
 United States:
 
