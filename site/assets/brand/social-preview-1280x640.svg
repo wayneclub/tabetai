@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640"><rect width="1280" height="640" fill="#FFFFFF"/><g transform="translate(30,110) scale(0.75)"><g id="mascot">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <!-- Social preview. Everything that matters sits inside the central 640x640
+       square (x 320-960): iOS crops the wide image to that square for the
+       share sheet, so nothing may cross into the side margins. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="75%">
+      <stop offset="0%" stop-color="#FFF7EF"/>
+      <stop offset="55%" stop-color="#F7F3EE"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="640" cy="252" r="218" fill="#FFE3C7" opacity="0.55"/>
+  <g transform="translate(385,26) scale(0.615)">
+<g id="mascot">
   <defs><clipPath id="salmon-clip-lightp"><path d="M110 302 Q175 128 420 104 Q560 92 638 150 Q600 172 624 206 Q656 232 690 204 Q722 262 686 312 Q648 348 588 320 Q400 244 212 320 Q122 346 110 302 Z"/></clipPath></defs>
   <text x="118" y="118" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" font-size="64" font-weight="700" fill="#8A8178" transform="rotate(-14 118 118)">z</text>
   <text x="168" y="82" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" font-size="44" font-weight="700" fill="#8A8178" transform="rotate(-14 168 82)">z</text>
@@ -12,7 +26,14 @@
   </g>
   <ellipse cx="318" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
   <ellipse cx="482" cy="396" rx="34" ry="17" fill="#FBD9B8"/>
-</g></g><g transform="translate(935,300) scale(0.82)"><g id="wordmark" font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" text-anchor="middle"><text x="-300" y="0" font-size="190" font-weight="900" fill="#35302C">タ</text><text x="-100" y="0" font-size="190" font-weight="900" fill="#35302C">ベ</text><text x="100" y="0" font-size="190" font-weight="900" fill="#35302C">タ</text><text x="300" y="0" font-size="190" font-weight="900" fill="#FF7A1A">イ</text>
-  <text x="18" y="100" font-size="62" font-weight="700" letter-spacing="14" text-anchor="end" fill="#35302C">tabet</text>
-  <text x="32" y="100" font-size="62" font-weight="700" letter-spacing="14" text-anchor="start" fill="#FF7A1A">ai</text>
-</g></g></svg>
+</g>
+  </g>
+  <g font-family="'Noto Sans CJK JP','Hiragino Maru Gothic ProN','M PLUS Rounded 1c',sans-serif" text-anchor="middle">
+    <text x="457" y="478" font-size="116" font-weight="900" fill="#35302C">タ</text>
+    <text x="579" y="478" font-size="116" font-weight="900" fill="#35302C">ベ</text>
+    <text x="701" y="478" font-size="116" font-weight="900" fill="#35302C">タ</text>
+    <text x="823" y="478" font-size="116" font-weight="900" fill="#FF7A1A">イ</text>
+    <text x="630" y="552" font-size="46" font-weight="700" letter-spacing="12" text-anchor="end" fill="#35302C">tabet</text>
+    <text x="642" y="552" font-size="46" font-weight="700" letter-spacing="12" text-anchor="start" fill="#FF7A1A">ai</text>
+  </g>
+</svg>

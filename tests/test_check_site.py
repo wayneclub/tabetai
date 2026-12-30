@@ -42,9 +42,28 @@ class CheckSiteTest(unittest.TestCase):
     def test_missing_files_are_reported(self):
         (self.site / "assets/cards.js").unlink()
         (self.site / "about/index.html").unlink()
-        self.assertEqual(check_site.check(self.site),
-                         ["missing file: assets/cards.js",
-                          "sitemap.xml lists a missing page: /about/"])
+        problems = check_site.check(self.site)
+        self.assertIn("missing file: assets/cards.js", problems)
+        self.assertIn("sitemap.xml lists a missing page: /about/", problems)
+
+    def test_broken_internal_link_is_reported(self):
+        self.edit('href="/about/"', 'href="/about-gone/"')
+        problems = check_site.check(self.site)
+        self.assertTrue(any("missing path: /about-gone/" in p for p in problems),
+                        problems)
+
+    def test_missing_preview_image_is_reported(self):
+        self.edit("social-preview-v2-1280x640.png", "social-preview-gone.png")
+        problems = check_site.check(self.site)
+        self.assertTrue(any("social-preview-gone.png" in p for p in problems),
+                        problems)
+
+    def test_deploy_generated_paths_are_not_broken_links(self):
+        # favicon.ico, the logo PNGs, the social preview and /changelog/ are
+        # written during the deploy, so their absence here is not a 404.
+        self.assertFalse((self.site / "favicon.ico").exists())
+        self.assertFalse((self.site / "changelog").exists())
+        self.assertEqual(check_site.broken_links(self.site), [])
 
 
 if __name__ == "__main__":
