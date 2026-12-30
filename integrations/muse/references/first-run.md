@@ -59,3 +59,4 @@ guide also shows right after installing (INSTALL.md); `seen` keeps it once.
   version per the repo INSTALL.md — same plain copy, preserving
   favorites/waitlist/translations, rewriting `VERSION`, read-only
   verification — then say the new version loads in a new conversation.
+- Hook opt-in/wake: INSTALL.md "Optional: proactive update notices".

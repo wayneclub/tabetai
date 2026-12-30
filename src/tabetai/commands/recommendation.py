@@ -338,7 +338,7 @@ def _run_recommend(options):
                     if delivery["cards"]:
                         last = Path(delivery["cards"][-1])
                         last.write_text(
-                            last.read_text(encoding="utf-8") + notice_html(lang),
+                            last.read_text(encoding="utf-8") + notice_html(lang, update.get("latest"), update.get("summary")),
                             encoding="utf-8",
                         )
             except Exception:

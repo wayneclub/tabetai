@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Tabetai update-notice hook (opt-in only; see INSTALL.md).
+#
+# Polls the latest GitHub Release about once a day and wakes the agent only
+# when its semantic version is newer than the installed VERSION and that
+# version has not been announced yet (once per version). Commits between
+# releases never wake anyone. Every failure is silent. No secrets, no user
+# data: the only request is one public GitHub API read.
+set -euo pipefail
+source "$HATCH_HOOK_RUNTIME"
+
+VERSION_FILE="$HOME/workspace/custom-skills/tabelog-booking/VERSION"
+STATE_FILE="$HATCH_HOOK_STATE_DIR/last_notified"
+
+current=""
+if [[ -f "$VERSION_FILE" ]]; then
+  current="$(tr -d '[:space:]' < "$VERSION_FILE")"
+fi
+current="${current#v}"
+
+latest=""
+if response="$(curl --fail --silent --max-time 10 \
+      -H 'Accept: application/vnd.github+json' \
+      -H 'User-Agent: tabetai-update-check' \
+      'https://api.github.com/repos/wayneclub/tabetai/releases/latest' 2>/dev/null)"; then
+  latest="$(printf '%s' "$response" | jq -r '.tag_name // empty' 2>/dev/null || true)"
+fi
+latest="${latest#v}"
+
+if [[ ! "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  log "update check inconclusive" '{"ok":false}'
+  silent "could not read latest release" '{"ok":false}'
+fi
+
+# Newer means strictly greater semantic version. An unparseable installed
+# VERSION (pre-semver installs) counts as older than any release.
+newer=0
+if [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  IFS=. read -r c_major c_minor c_patch <<< "$current"
+  IFS=. read -r l_major l_minor l_patch <<< "$latest"
+  if (( l_major > c_major ||
+        (l_major == c_major && l_minor > c_minor) ||
+        (l_major == c_major && l_minor == c_minor && l_patch > c_patch) )); then
+    newer=1
+  fi
+else
+  newer=1
+fi
+
+if [[ "$newer" != "1" ]]; then
+  silent "already on latest release" "{\"current\":\"$current\",\"latest\":\"$latest\"}"
+fi
+
+notified=""
+if [[ -f "$STATE_FILE" ]]; then
+  notified="$(tr -d '[:space:]' < "$STATE_FILE")"
+fi
+if [[ "$notified" == "$latest" ]]; then
+  silent "this version was already announced" "{\"latest\":\"$latest\"}"
+fi
+
+# Dry runs must not consume the announcement.
+if [[ "${HATCH_HOOK_DRY_RUN:-0}" != "1" ]]; then
+  mkdir -p "$HATCH_HOOK_STATE_DIR"
+  printf '%s\n' "$latest" > "$STATE_FILE"
+fi
+
+log "newer Tabetai release available" "{\"current\":\"$current\",\"latest\":\"$latest\"}"
+wake "A newer Tabetai release is available on GitHub" \
+  "{\"current\":\"$current\",\"latest\":\"v$latest\"}"

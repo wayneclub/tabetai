@@ -1,36 +1,40 @@
-"""Tell the user when a newer Tabetai is on GitHub, at most now and then.
+"""Tell the user when a newer Tabetai release is on GitHub, at most now and then.
 
-The installed skill is a plain file copy, so nothing updates it by itself.
-INSTALL.md writes the installed commit into a VERSION file in the skill
-folder. Once a day, on first use, this compares that marker with the latest
-commit on GitHub main (one small request, short timeout, every failure is
-silent). When a newer version exists, the card batch carries a short notice
-and an "Update Tabi" option whose label already contains the install
+Versions are semantic (``VERSION`` in the repo root, copied into the
+installed skill folder at install time). Once a day, on first use, this
+compares the installed version with the latest GitHub Release (one small
+request, short timeout, every failure is silent) — commits between
+releases never trigger a reminder, so users are only told about versions
+that were deliberately released. When a newer release exists, the card
+batch carries a short notice naming the version and that release's
+one-line summary in the user's language (release notes carry
+``Summary (<lang>): ...`` lines; see docs/development/releasing.md), plus
+an "Update Tabi" option whose label already contains the install
 approval, so one tap in the chat reinstalls. Reminders cool down for days
 so nobody is nagged on every search.
 
-Installs from before the VERSION marker existed have no marker: their
-version is unknown and certainly older than this check, so they get the
-same notice on a longer weekly cooldown instead of silence forever.
+Installs from before semantic versions have a commit SHA (or nothing) in
+``VERSION``: their version is unknown and certainly older, so they get the
+same notice on a longer weekly cooldown until they update once.
 """
 import json
+import re
 import time
-import urllib.error
 import urllib.request
 from pathlib import Path
 
-LATEST_URL = "https://api.github.com/repos/wayneclub/tabetai/commits/main"
+LATEST_URL = "https://api.github.com/repos/wayneclub/tabetai/releases/latest"
 CHECK_EVERY_S = 24 * 3600
 RETRY_AFTER_FAIL_S = 6 * 3600
 REMIND_COOLDOWN_S = 3 * 24 * 3600
 UNKNOWN_REMIND_COOLDOWN_S = 7 * 24 * 3600
 
 NOTICE = {
-    "zh-TW": "Tabi 有新版了，點下面「更新 Tabi」就能更新，收藏和候補都會保留。",
-    "zh-CN": "Tabi 有新版了，点下面「更新 Tabi」就能更新，收藏和候补都会保留。",
-    "en": "A newer Tabi is available. Tap “Update Tabi” below to update — favorites and waitlists are kept.",
-    "ja": "Tabi の新しいバージョンがあります。下の「Tabi を更新」をタップすると更新でき、お気に入りとキャンセル待ちはそのまま残ります。",
-    "ko": "Tabi 새 버전이 있어요. 아래 “Tabi 업데이트”를 누르면 업데이트되고, 즐겨찾기와 대기는 그대로 유지돼요.",
+    "zh-TW": "Tabi {version} 發布了，點下面「更新 Tabi」就能更新，收藏和候補都會保留。",
+    "zh-CN": "Tabi {version} 发布了，点下面「更新 Tabi」就能更新，收藏和候补都会保留。",
+    "en": "Tabi {version} is out. Tap “Update Tabi” below to update — favorites and waitlists are kept.",
+    "ja": "Tabi {version} がリリースされました。下の「Tabi を更新」をタップすると更新でき、お気に入りとキャンセル待ちはそのまま残ります。",
+    "ko": "Tabi {version}이(가) 나왔어요. 아래 “Tabi 업데이트”를 누르면 업데이트되고, 즐겨찾기와 대기는 그대로 유지돼요.",
 }
 
 # The option label is the message the tap sends, so it carries the same
@@ -43,6 +47,29 @@ OPTION = {
     "ko": "Tabi 업데이트: 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 최신 버전을 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다.",
 }
 
+_SUMMARY_RE = re.compile(
+    r"^Summary\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+)
+
+
+def parse_version(text):
+    """'v1.2.3' / '1.2.3' -> (1, 2, 3); anything else (incl. SHAs) -> None."""
+    if not isinstance(text, str):
+        return None
+    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", text.strip())
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def format_version(parsed):
+    return "v%d.%d.%d" % parsed if parsed else None
+
+
+def parse_summaries(body):
+    """Per-language one-line summaries from release notes."""
+    if not isinstance(body, str):
+        return {}
+    return {lang: text for lang, text in _SUMMARY_RE.findall(body)}
+
 
 def default_version_file():
     return Path.home() / "workspace/custom-skills/tabelog-booking/VERSION"
@@ -53,18 +80,24 @@ def default_state_file():
 
 
 def fetch_latest(timeout=2.0):
-    """Latest main commit SHA, or None on any failure (including 429)."""
+    """Latest release as {version, summaries}, or None on any failure."""
     request = urllib.request.Request(
         LATEST_URL,
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "tabetai-update-check"},
+        headers={"Accept": "application/vnd.github+json",
+                 "User-Agent": "tabetai-update-check"},
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            data = json.loads(response.read(65536).decode("utf-8"))
+            data = json.loads(response.read(262144).decode("utf-8"))
     except Exception:
         return None
-    sha = data.get("sha") if isinstance(data, dict) else None
-    return sha if isinstance(sha, str) and len(sha) >= 7 else None
+    if not isinstance(data, dict):
+        return None
+    parsed = parse_version(data.get("tag_name"))
+    if not parsed:
+        return None
+    return {"version": format_version(parsed),
+            "summaries": parse_summaries(data.get("body"))}
 
 
 def _read_state(path):
@@ -78,24 +111,26 @@ def _read_state(path):
 def _write_state(path, state):
     try:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        Path(path).write_text(json.dumps(state), encoding="utf-8")
+        Path(path).write_text(json.dumps(state, ensure_ascii=False),
+                              encoding="utf-8")
     except Exception:
         pass
 
 
 def check_update(lang="zh-TW", *, now=None, fetch=fetch_latest,
-               version_file=None, state_file=None):
+                 version_file=None, state_file=None):
     """Decide whether to show the update notice now. Never raises."""
     lang = lang if lang in NOTICE else "en"
     now = time.time() if now is None else now
     version_file = Path(version_file) if version_file else default_version_file()
     state_file = Path(state_file) if state_file else default_state_file()
     try:
-        current = version_file.read_text(encoding="utf-8").strip() or None
+        current_text = version_file.read_text(encoding="utf-8").strip() or None
     except Exception:
-        current = None
+        current_text = None
+    current = parse_version(current_text)
     state = _read_state(state_file)
-    latest = state.get("latest")
+    latest = state.get("latest") if isinstance(state.get("latest"), dict) else None
     last_check = state.get("last_check") or 0
     wait = CHECK_EVERY_S if state.get("check_ok") else RETRY_AFTER_FAIL_S
     if now - last_check >= wait:
@@ -110,7 +145,8 @@ def check_update(lang="zh-TW", *, now=None, fetch=fetch_latest,
             latest = fetched
             state["latest"] = fetched
         _write_state(state_file, state)
-    available = bool(latest) and current != latest
+    latest_parsed = parse_version(latest.get("version")) if latest else None
+    available = bool(latest_parsed) and (current is None or latest_parsed > current)
     remind = False
     if available:
         cooldown = REMIND_COOLDOWN_S if current else UNKNOWN_REMIND_COOLDOWN_S
@@ -118,19 +154,30 @@ def check_update(lang="zh-TW", *, now=None, fetch=fetch_latest,
             remind = True
             state["last_reminded"] = now
             _write_state(state_file, state)
+    version = format_version(latest_parsed)
+    summaries = latest.get("summaries") if latest else {}
+    summary = (summaries.get(lang) or summaries.get("en")) if summaries else None
+    notice = None
+    if remind:
+        notice = NOTICE[lang].format(version=version)
+        if summary:
+            notice = f"{notice} {summary}"
     return {
         "update_available": available,
         "remind": remind,
-        "current": current,
-        "latest": latest,
-        "notice": NOTICE[lang] if remind else None,
+        "current": format_version(current),
+        "latest": version,
+        "summary": summary if remind else None,
+        "notice": notice,
         "option": OPTION[lang] if remind else None,
     }
 
 
-def notice_html(lang="zh-TW"):
+def notice_html(lang="zh-TW", version=None, summary=None):
     """Small strip for the bottom of a card batch."""
-    text = NOTICE.get(lang, NOTICE["en"])
+    text = NOTICE.get(lang, NOTICE["en"]).format(version=version or "")
+    if summary:
+        text = f"{text} {summary}"
     return (
         '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;'
         'background:rgba(255,138,61,.14);font-size:13px;line-height:1.5">'

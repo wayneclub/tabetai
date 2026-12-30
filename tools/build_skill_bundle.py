@@ -31,6 +31,8 @@ def build(out: Path, *, host: str) -> None:
     for filename in filenames:
         copy2(ROOT / "integrations" / host / filename, out / filename)
     copytree(ROOT / "integrations" / host / "references", out / "references")
+    copytree(ROOT / "integrations" / host / "hooks", out / "hooks")
+    copy2(ROOT / "VERSION", out / "VERSION")
     # Whole assets tree: the first-run greeting GIF (.gif.b64) lives here,
     # and a pattern list is how it once got left out of installs.
     copytree(ROOT / "integrations" / host / "assets", out / "assets")

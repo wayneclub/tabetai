@@ -721,7 +721,7 @@ def _onboarding_options(sub, command_name):
 def _update_options(sub, command_name):
     up = sub.add_parser(
         command_name,
-        help="update check: once a day compare the installed VERSION marker with GitHub main; prints notice + update option when a newer Tabetai exists (silent on failure)",
+        help="update check: once a day compare the installed VERSION with the latest GitHub Release; prints notice + update option when a newer Tabetai release exists (silent on failure)",
     )
     upsub = up.add_subparsers(dest="update_cmd", required=True)
     upc = upsub.add_parser("check")

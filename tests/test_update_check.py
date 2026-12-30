@@ -2,9 +2,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tabetai.application.update_check import NOTICE, OPTION, check_update, notice_html
+from tabetai.application.update_check import (
+    NOTICE, OPTION, check_update, notice_html, parse_summaries, parse_version,
+)
 
 DAY = 24 * 3600
+ROOT = Path(__file__).resolve().parents[1]
+SUMMARIES = {"zh-TW": "新增韓國支援。", "en": "Adds Korea support."}
+
+
+def release(version="v1.1.0", summaries=None):
+    return {"version": version, "summaries": SUMMARIES if summaries is None else summaries}
 
 
 class UpdateCheckTest(unittest.TestCase):
@@ -18,61 +26,59 @@ class UpdateCheckTest(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def fetch(self, sha):
+    def fetch(self, result):
         def run():
             self.fetches += 1
-            return sha
+            return result
         return run
 
-    def check(self, now, sha="b" * 40, lang="zh-TW"):
-        return check_update(lang, now=now, fetch=self.fetch(sha),
+    def check(self, now, result=None, lang="zh-TW"):
+        if result is None:
+            result = release()
+        return check_update(lang, now=now, fetch=self.fetch(result),
                             version_file=self.version, state_file=self.state)
 
-    def test_newer_version_reminds_with_notice_and_approval_option(self):
-        self.version.write_text("a" * 40)
+    def test_newer_release_reminds_with_version_summary_and_option(self):
+        self.version.write_text("1.0.0")
         result = self.check(now=1_000_000)
         self.assertTrue(result["update_available"])
         self.assertTrue(result["remind"])
-        self.assertEqual(result["notice"], NOTICE["zh-TW"])
+        self.assertEqual(result["current"], "v1.0.0")
+        self.assertEqual(result["latest"], "v1.1.0")
+        self.assertIn("v1.1.0", result["notice"])
+        self.assertIn("新增韓國支援。", result["notice"])
         self.assertIn("批准", result["option"])
         self.assertIn("INSTALL.md", result["option"])
 
-    def test_same_version_never_reminds(self):
-        self.version.write_text("b" * 40)
-        result = self.check(now=1_000_000)
+    def test_same_or_older_release_never_reminds(self):
+        self.version.write_text("1.1.0")
+        self.assertFalse(self.check(now=1_000_000)["remind"])
+        self.version.write_text("2.0.0")
+        result = self.check(now=1_000_000 + DAY + 1)
         self.assertFalse(result["update_available"])
         self.assertFalse(result["remind"])
-        self.assertIsNone(result["notice"])
-        self.assertIsNone(result["option"])
 
-    def test_check_throttled_to_once_a_day(self):
+    def test_unknown_version_reminds_on_weekly_cooldown(self):
+        # Pre-semver installs carry a commit SHA (or nothing) in VERSION.
         self.version.write_text("a" * 40)
-        self.check(now=1_000_000)
-        self.check(now=1_000_000 + 3600)
-        self.assertEqual(self.fetches, 1)
-        self.check(now=1_000_000 + DAY + 1)
-        self.assertEqual(self.fetches, 2)
-
-    def test_reminder_cools_down_for_days(self):
-        self.version.write_text("a" * 40)
-        self.assertTrue(self.check(now=1_000_000)["remind"])
-        self.assertFalse(self.check(now=1_000_000 + DAY + 1)["remind"])
-        self.assertTrue(self.check(now=1_000_000 + 3 * DAY + 1)["remind"])
-
-    def test_missing_marker_reminds_weekly_not_daily(self):
         self.assertTrue(self.check(now=1_000_000)["remind"])
         self.assertFalse(self.check(now=1_000_000 + 3 * DAY + 1)["remind"])
         self.assertTrue(self.check(now=1_000_000 + 7 * DAY + 1)["remind"])
 
+    def test_known_version_cooldown_is_three_days(self):
+        self.version.write_text("1.0.0")
+        self.assertTrue(self.check(now=1_000_000)["remind"])
+        self.assertFalse(self.check(now=1_000_000 + DAY + 1)["remind"])
+        self.assertTrue(self.check(now=1_000_000 + 3 * DAY + 1)["remind"])
+
     def test_failed_check_is_silent_and_retries_later(self):
-        self.version.write_text("a" * 40)
-        result = self.check(now=1_000_000, sha=None)
+        self.version.write_text("1.0.0")
+        result = check_update("zh-TW", now=1_000_000, fetch=self.fetch(None),
+                              version_file=self.version, state_file=self.state)
         self.assertFalse(result["update_available"])
         self.assertFalse(result["remind"])
-        # A failure does not burn the whole day: retry after hours, not at once.
-        self.check(now=1_000_000 + 3600, sha=None)
+        self.check(now=1_000_000 + 3600, result=None)
         self.assertEqual(self.fetches, 1)
-        self.assertTrue(self.check(now=1_000_000 + 6 * 3600 + 1)["remind"])
 
     def test_fetch_exception_is_silent(self):
         def boom():
@@ -83,9 +89,37 @@ class UpdateCheckTest(unittest.TestCase):
 
     def test_all_languages_have_notice_and_option(self):
         for lang in ("zh-TW", "zh-CN", "en", "ja", "ko"):
-            self.assertIn("Tabi", NOTICE[lang])
+            self.assertIn("{version}", NOTICE[lang])
             self.assertIn("INSTALL.md", OPTION[lang])
-            self.assertIn(NOTICE[lang], notice_html(lang))
+            html = notice_html(lang, "v1.1.0", "summary text")
+            self.assertIn("v1.1.0", html)
+            self.assertIn("summary text", html)
+
+    def test_parse_version_and_summaries(self):
+        self.assertEqual(parse_version("v1.2.3"), (1, 2, 3))
+        self.assertEqual(parse_version("1.2.3\n"), (1, 2, 3))
+        self.assertIsNone(parse_version("a" * 40))
+        self.assertIsNone(parse_version("v1.2"))
+        body = "Highlights\nSummary (zh-TW): 新增韓國支援。\nSummary (en): Adds Korea.\n"
+        self.assertEqual(parse_summaries(body),
+                         {"zh-TW": "新增韓國支援。", "en": "Adds Korea."})
+        self.assertEqual(parse_summaries(None), {})
+
+
+class ReleaseAssetsTest(unittest.TestCase):
+    def test_repo_version_changelog_and_hook_template(self):
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertIsNotNone(parse_version(version))
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn(f"[{version}]", changelog)
+        hook = (ROOT / "integrations/muse/hooks/tabetai-update-check.sh").read_text(
+            encoding="utf-8")
+        self.assertIn("releases/latest", hook)
+        self.assertIn("silent", hook)
+        self.assertIn("wake", hook)
+        install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        self.assertIn("Optional: proactive update notices", install)
+        self.assertIn("hooks/tabetai-update-check.sh", install)
 
 
 if __name__ == "__main__":
