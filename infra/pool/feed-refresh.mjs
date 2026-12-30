@@ -43,8 +43,9 @@ export async function refreshDue(db,now,tasks) {
     let outcome;
     try {
       const load=tasks.find(([origin])=>origin===site)[1];
-      added=await load();
-      outcome=added?"parsed":"empty";
+      const result=await load();
+      added=result?.confirmed || result;
+      outcome=result?.confirmed?"verified_action":added?"parsed":"empty";
     } catch(error) {
       // Never store a URL, body, exception message or stack from the upstream.
       const message=String(error?.message || "");

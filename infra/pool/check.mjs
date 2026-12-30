@@ -1,3 +1,4 @@
+import {latestChecks,renewChecked,checks} from "./verified-links.mjs";
 import {officialPage} from "./official-page.mjs";
 import {groups,branches as groupBranches} from "./group-links.mjs";
 import {readPage} from "./alternate-pages.mjs";
@@ -380,6 +381,33 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     await refreshDue(db,1003601,blocked);
     assert.equal(attempts,1);
     assert.equal((await db.prepare("SELECT outcome FROM directory_diagnostic WHERE origin=?").bind(site.origin).first()).outcome,"http_403");
+  }
+  {
+    const origin=checks.seki.origin;
+    const run={status:"completed",head_branch:"main",path:".github/workflows/directory-check.yml",
+      head_repository:{full_name:"wayneclub/tabetai"},event:"schedule",id:123,created_at:new Date(900000000).toISOString()};
+    const job={run_id:123,name:"verify-v1-seki",conclusion:"success"};
+    const api=async url=>Response.json(url.endsWith("/jobs")?{jobs:[job]}:{workflow_runs:[run]});
+    const proof=(await latestChecks(900010,api))[origin];
+    assert.deepEqual(proof,{key:"seki",at:900000});
+    assert.deepEqual(await latestChecks(1100000,api),{});
+    run.event="pull_request";
+    assert.deepEqual(await latestChecks(900010,api),{});
+    run.event="schedule";
+    job.conclusion="failure";
+    assert.deepEqual(await latestChecks(900010,api),{});
+    job.conclusion="success";
+    run.head_repository.full_name="fork/tab";
+    assert.deepEqual(await latestChecks(900010,api),{});
+    await db.prepare("DELETE FROM directory WHERE origin=?").bind(origin).run();
+    const listing="group-resy-23rd";
+    const url="https://resy.com/cities/new-york-ny/venues/sushi-seki-23rd";
+    await enroll(db,[{origin,listing,url,name:"Example",provider:"resy",scope:"test",cuisine:"Sushi"}]);
+    assert.equal(await renewChecked(db,origin,proof),1);
+    assert.equal(await renewChecked(db,origin,proof),0);
+    assert.equal(await renewChecked(db,origin,{key:"seoul",at:900001}),0);
+    await db.prepare("UPDATE directory SET url=? WHERE listing=?").bind(url+"-wrong",listing).run();
+    assert.equal(await renewChecked(db,origin,{...proof,at:900010}),0);
   }
   const newBranch='<a href="https://resy.com/cities/new-york-ny/venues/sushi-seki-23rd">Chelsea</a>';
   assert.equal(groupBranches(groups[0],newBranch+newBranch).length,1);

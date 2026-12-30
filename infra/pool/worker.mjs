@@ -1,3 +1,4 @@
+import {checks,latestChecks,renewChecked} from "./verified-links.mjs";
 import {independents,discover} from "./independent.mjs";
 import {feeds,expansion,locations} from "./regional-feeds.mjs";
 import {groups,branches} from "./group-links.mjs";
@@ -31,6 +32,22 @@ export default {
       [origin,()=>syncGroup(env.DB,now)],
       ...independents.map(site=>[site.origin,()=>refreshPage(env.DB,now,site.origin,"ind-*",html=>discover(site,html))])
     ];
+    let action;
+    for(const task of tasks) {
+      const [site,load]=task;
+      if(!Object.values(checks).some(c=>c.origin===site)) continue;
+      task[1]=async()=>{
+        // Try direct discovery first so new branches can still be found.
+        try { return await load(); }
+        catch(error) {
+          if(error.message!=="http_403") throw error;
+          action??=latestChecks(now).catch(()=>({}));
+          const confirmed=await renewChecked(env.DB,site,(await action)[site]);
+          if(!confirmed) throw error;
+          return {confirmed};
+        }
+      };
+    }
     const count=await refreshDue(env.DB,now,tasks);
     await env.DB.prepare(`UPDATE pool_source SET cards=NULL, members=NULL
       WHERE (expires<=?1 OR stop_at<=?1) AND (cards IS NOT NULL OR members IS NOT NULL)`)

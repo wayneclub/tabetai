@@ -320,3 +320,17 @@ so a single pass cannot establish causality or Muse host speed.
 | Taipei steak | 5.03 / 3.24 | 4 | 3 / 4 |
 | Seoul Italian | 5.51 / 5.86 | 5 | 3 / 3 |
 | New York pizza | 4.90 / 4.31 | 4 | 4 / 4 |
+
+### Automated checks for the two restricted origins
+
+The read-only GitHub workflow `directory-check.yml` checks the two official
+pages daily. It has no deployment credentials. The Worker attempts direct
+discovery first. On repeat HTTP 403 it may confirm existing identities from
+the latest completed main-branch check (schedule or manual dispatch, within
+36 hours). Each site needs its own successful versioned job. The Worker
+compares the pinned listing and URL identifiers again in D1 and uses the
+workflow start time. It cannot import a submitted URL or renew a closure.
+A successful secondary check records `verified_action`, distinct from a
+direct parse. Change the job version whenever the reviewed ID set changes.
+A missing, older, failed, or rate-limited check leaves the last known data in
+place and the feed on backoff. The separate release tool remains optional.

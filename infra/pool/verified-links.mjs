@@ -12,3 +12,48 @@ export function matches(key,id,url) {
   const shop=/^https:\/\/www\.tablecheck\.com\/{1,2}(?:(?:ko|en)\/)?shops\/([a-z0-9-]+)\/reserve$/.exec(url);
   return key==="seoul" && shop?.[1]===id;
 }
+
+const api="https://api.github.com/repos/wayneclub/tabetai/actions/";
+async function github(path,request) {
+  const response=await request(api+path,{redirect:"error",signal:AbortSignal.timeout(5000),
+    headers:{"User-Agent":"Tabetai-Pool","Accept":"application/vnd.github+json"}});
+  if(!response.ok) throw Error("check_unavailable");
+  return response.json();
+}
+
+// Read the public result only. No GitHub credentials, webhook, supplied URL,
+// workflow artifact or external data is accepted by the database.
+export async function latestChecks(now,request=fetch) {
+  const data=await github("workflows/directory-check.yml/runs?branch=main&per_page=1",request);
+  const run=data.workflow_runs[0];
+  if(!run || run.status!=="completed" || run.head_branch!=="main" ||
+     run.path!==".github/workflows/directory-check.yml" ||
+     run.head_repository?.full_name!=="wayneclub/tabetai" ||
+     !["schedule","workflow_dispatch"].includes(run.event) || !Number.isSafeInteger(run.id)) return {};
+  const at=Date.parse(run.created_at)/1000;
+  if(!(at<=now && at>now-36*3600)) return {};
+  const {jobs}=await github("runs/"+run.id+"/jobs",request);
+  const results={};
+  for(const [key,site] of Object.entries(checks)) {
+    if(jobs.some(j=>j.run_id===run.id && j.name==="verify-v1-"+key && j.conclusion==="success"))
+      results[site.origin]={key,at};
+  }
+  return results;
+}
+
+export async function renewChecked(db,origin,proof) {
+  if(!proof || checks[proof.key]?.origin!==origin) return 0;
+  const {key,at}=proof;
+  const {results}=await db.prepare("SELECT listing,url,verified FROM directory WHERE origin=? AND enabled=1")
+    .bind(origin).all();
+  const ids=checks[key].ids;
+  const verified=results.filter(r=>Object.hasOwn(ids,r.listing) && matches(key,ids[r.listing],r.url));
+  if(!verified.length || verified.length!==results.length) return 0;
+  const updates=verified.filter(r=>r.verified<at).map(r=>db.prepare(
+    `UPDATE directory SET verified=?1,revision=revision+1 WHERE listing=?2 AND url=?3
+      AND origin=?4 AND enabled=1 AND verified<?1 AND NOT EXISTS
+      (SELECT 1 FROM directory_closure WHERE listing=?2 AND url=?3)`).bind(at,r.listing,r.url,origin));
+  if(!updates.length) return 0;
+  const changed=await db.batch(updates);
+  return changed.reduce((n,r)=>n+r.meta.changes,0);
+}
