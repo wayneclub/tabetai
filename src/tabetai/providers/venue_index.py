@@ -1,27 +1,17 @@
 """Optional shared identity lookup for a named Japanese venue."""
-from functools import lru_cache
 import hashlib
 from http.client import HTTPException
 import json
 import re
 import unicodedata
-from urllib.request import HTTPRedirectHandler, Request
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-@lru_cache(maxsize=1)
-def _opener():
-    from tabetai.providers.transport import keepalive  # most commands never ask this service
-
-    return keepalive.opener(_NoRedirect())
+from urllib.request import Request
 
 
 def urlopen(request, timeout):
-    return _opener().open(request, timeout=timeout)
+    """Ask one of our own services. An answer from another address is not theirs."""
+    from tabetai.providers.transport import web  # most commands never ask this service
+
+    return web.once(request, timeout, follow=False)
 
 
 BASE = "https://tabetai-index.throbbing-morning-8c2b.workers.dev/v1/JP/"

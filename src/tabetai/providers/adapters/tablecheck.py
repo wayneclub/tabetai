@@ -29,10 +29,9 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.tablecheck_terms import terms
 from tabetai.providers.geography.places import city_point, locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
-from tabetai.providers.transport import keepalive, paced
+from tabetai.providers.transport import keepalive, web
 from tabetai.providers.transport.cooldown import optional, refusal
 
-keepalive.install()
 
 WEB_BASE = "https://www.tablecheck.com"
 DEFAULT_API_BASE = "https://api.tablecheck.com/v1"
@@ -217,7 +216,7 @@ def _body(resp, most):
 def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
     req = urllib.request.Request(url, headers={**headers, "Accept-Encoding": "gzip"}, method="GET")
     try:
-        with paced.urlopen(req, timeout, "tablecheck") as resp:
+        with web.urlopen(req, timeout, "tablecheck") as resp:
             # A busy area lists every line of every station: 18 MB for 50 shops around Tokyo station, 0.3 MB packed.
             raw = _body(resp, 64 * 1024 * 1024).decode("utf-8")
             return json.loads(raw) if raw.strip() else {}
@@ -242,19 +241,15 @@ def _default_request(url: str, headers: dict[str, str], timeout: float) -> dict:
 
 
 def _default_web_fetch(url: str, headers: dict[str, str] | None = None, timeout: float = 25.0) -> str:
-    from tabetai.providers.transport import browser_http
-
     # A booking page lists the seats left right now, so it is never kept. Its seats are asked for next.
     booking = "/reserve" in url
     if booking:
         keepalive.warm_host("tablecheck", urllib.parse.urlsplit(PUBLIC_AVAILABILITY_GRID_URL).hostname)
-    return browser_http.fetch_plain(url, headers=headers, timeout=timeout, cache=not booking)
+    return web.page(url, headers=headers, timeout=timeout, cache=not booking)
 
 
 def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
-    from tabetai.providers.transport import browser_http
-
-    req = keepalive.read_only(urllib.request.Request(  # it lists seats and holds none
+    req = urllib.request.Request(  # it lists seats and holds none
         PUBLIC_AVAILABILITY_GRID_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
@@ -266,9 +261,9 @@ def _default_availability_grid(payload: dict, timeout: float = 25.0) -> dict:
             "Referer": f"{WEB_BASE}/",
         },
         method="POST",
-    ))
+    )
     try:
-        with browser_http.paced(PUBLIC_AVAILABILITY_GRID_URL), urllib.request.urlopen(req, timeout=timeout) as resp:
+        with web.urlopen(req, timeout) as resp:
             raw = _body(resp, 2 * 1024 * 1024).decode("utf-8", "replace")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:

@@ -31,7 +31,7 @@ class SendTest(unittest.TestCase):
             reading.send(REQUEST, 5, lambda *_: b"x" * 11, "Demo", 10)
 
     def test_the_usual_opener_takes_the_platforms_turn_and_reads_one_byte_past_the_limit(self):
-        with patch.object(reading.paced, "urlopen") as urlopen:
+        with patch.object(reading.web, "urlopen") as urlopen:
             response = urlopen.return_value.__enter__.return_value
             reading.reader("demo", 10)(REQUEST, 5)
         urlopen.assert_called_once_with(REQUEST, 5, "demo")

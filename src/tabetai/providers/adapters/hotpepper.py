@@ -20,7 +20,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.places import locate
 from tabetai.providers.geography.tabelog_areas import PREFECTURES, area_path
-from tabetai.providers.transport import browser_http
+from tabetai.providers.transport import web
 from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://www.hotpepper.jp"
@@ -184,12 +184,12 @@ def describe_calendar_mark(mark: str | None) -> tuple[str, str]:
 
 def fetch_web(url: str, locale: str = "tw") -> str:
     """Read a public www.hotpepper.jp page."""
-    return browser_http.fetch_plain(url)
+    return web.page(url)
 
 
 def fetch_web_xhr(origin_url: str, target_url: str) -> str:
     """Read a page fragment, such as the seat calendar. It answers 400 without the page it belongs to."""
-    return browser_http.fetch_plain(target_url, cache=False, headers={
+    return web.page(target_url, cache=False, headers={
         "Referer": origin_url, "X-Requested-With": "XMLHttpRequest"})
 
 

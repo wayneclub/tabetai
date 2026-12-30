@@ -10,13 +10,14 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 from urllib.error import HTTPError
+from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai import cli
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport import browser_http
+from tabetai.providers.transport import browser_http, host_turn, web
 from tabetai.providers.adapters import hotpepper, tablecheck
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 
@@ -32,14 +33,14 @@ class Offline(TestCase):
         self.addCleanup(tmp.cleanup)
         self.requests = []
         for item in (patch.dict("os.environ", {"TABETAI_CACHE_DIR": tmp.name}),
-                     patch.object(browser_http, "_MIN_INTERVAL_S", 0)):
+                     patch.object(host_turn, "DEFAULT_INTERVAL_S", 0)):
             item.start()
             self.addCleanup(item.stop)
 
     def command(self, *argv):
         """Run one command as a new process would: no memory of the last one."""
-        browser_http._HOST_BLOCKED.clear()
-        browser_http._MEM_CACHE.clear()
+        web._BLOCKED.clear()
+        web._PAGES.clear()
         self.requests.clear()
         out = io.StringIO()
         with patch.object(sys, "argv", ["tabetai", *argv]), patch("sys.stdout", out):
@@ -118,7 +119,7 @@ class CurlRefusalTest(Offline):
 
     def test_a_refusal_during_a_seat_check_stops_and_is_reported(self):
         self.answer(lambda url: (200, SHOP) if url == IKYU else (429, ""))
-        with patch.object(browser_http, "_MIN_INTERVAL_S", 0.02):
+        with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.02):
             result = self.command("vacancy", "--url", IKYU, "--name", "Shop", "--days", "7", *WHEN)
         refused = [url for url in self.requests if url != IKYU]
         self.assertEqual((result["availability_status"], len(refused)), ("unknown", 1), result)
@@ -145,7 +146,7 @@ class CurlRefusalTest(Offline):
         with patch.object(browser_http, "_get_curl_session", return_value=Session()):
             sess = browser_http.BrowserSession()
             self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
-            browser_http._MEM_CACHE.clear()
+            web._PAGES.clear()
             self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
         self.assertEqual(len(calls), 1)
         self.assertNotIn("X-Requested-With", seen_headers[0])
@@ -164,20 +165,20 @@ class CurlRefusalTest(Offline):
         # TABETAI_NO_CACHE=1 bypasses the disk cache
         with patch.dict("os.environ", {"TABETAI_NO_CACHE": "1"}), \
                 patch.object(browser_http, "_get_curl_session", return_value=Session()):
-            browser_http._MEM_CACHE.clear()
+            web._PAGES.clear()
             self.assertEqual(sess.fetch_text("https://restaurant.ikyu.com/search", url), (200, '{"ok": true}'))
         self.assertEqual(len(calls), 3)
 
     def test_host_pacing_persists_across_processes(self):
         slept = []
-        with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), \
-                patch.object(browser_http.time, "sleep", side_effect=slept.append):
-            browser_http._HOST_NEXT_START.clear()
-            browser_http._pace_and_check_host(IKYU)
+        with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.5), \
+                patch.object(host_turn.time, "sleep", side_effect=slept.append):
+            host_turn._NEXT_START.clear()
+            browser_http._take_turn(IKYU)
             self.assertEqual(slept, [])
             # Simulate a fresh process: in-memory schedule is gone, disk pace remains.
-            browser_http._HOST_NEXT_START.clear()
-            browser_http._pace_and_check_host(IKYU)
+            host_turn._NEXT_START.clear()
+            browser_http._take_turn(IKYU)
         self.assertEqual(len(slept), 1)
         self.assertGreater(slept[0], 0.0)
 
@@ -186,13 +187,13 @@ class CurlRefusalTest(Offline):
         for url, waits in (("https://www.hotpepper.jp/strJ001234567/", [0, 0, 0.2, 0.4]), (IKYU, [0, 0.25, 0.5, 0.75]),
                            ("https://www.google.com/maps", [0, 0, 0.3, 0.6]), ("https://omakase.in/r/ab", [0, 0.5, 1.0, 1.5])):
             slept = []
-            with patch.object(browser_http, "_MIN_INTERVAL_S", 0.5), patch.object(browser_http, "_HOST_NEXT_START", {}), \
-                    patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
-                    patch.object(browser_http, "_write_disk_next_start"), \
-                    patch.object(browser_http.time, "monotonic", return_value=0.0), \
-                    patch.object(browser_http.time, "sleep", side_effect=slept.append):
+            with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.5), patch.object(host_turn, "_NEXT_START", {}), \
+                    patch.object(host_turn, "_shared_start", return_value=0.0), \
+                    patch.object(host_turn, "replace_file"), \
+                    patch.object(host_turn.time, "monotonic", return_value=0.0), \
+                    patch.object(host_turn.time, "sleep", side_effect=slept.append):
                 for _ in waits:
-                    browser_http._pace_and_check_host(url)
+                    browser_http._take_turn(url)
             self.assertEqual([round(x, 2) for x in slept], [x for x in waits if x])
 
     def test_a_waiting_shop_page_goes_before_more_reviews_and_the_next_list_page(self):
@@ -202,12 +203,12 @@ class CurlRefusalTest(Offline):
         site, sent = "https://www.hotpepper.jp", []
 
         def ask(path):
-            browser_http._pace_and_check_host(site + path)
+            browser_http._take_turn(site + path)
             sent.append(path)
 
-        with patch.object(browser_http, "_MIN_INTERVAL_S", 0.2), patch.object(browser_http, "_HOST_NEXT_START", {}), \
-                patch.object(browser_http, "_read_disk_next_start", return_value=0.0), \
-                patch.object(browser_http, "_write_disk_next_start"):
+        with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.2), patch.object(host_turn, "_NEXT_START", {}), \
+                patch.object(host_turn, "_shared_start", return_value=0.0), \
+                patch.object(host_turn, "replace_file"):
             asked = ["/strJ001/", "/strJ002/", "/strJ003/", "/SA11/Y015/G013/bgn2/", "/strJ001/report/", "/strJ001/food/"]
             threads = [threading.Thread(target=ask, args=(path,)) for path in asked]
             for thread in threads:
@@ -219,20 +220,23 @@ class CurlRefusalTest(Offline):
 
     def test_a_refused_request_that_the_caller_sends_holds_the_next_one(self):
         url = "https://seats.example/ask"
-        self.addCleanup(browser_http._HOST_BLOCKED.pop, "seats.example", None)
-        with self.assertRaises(HTTPError), browser_http.paced(url):
-            raise HTTPError(url, 429, "Too Many Requests", {"Retry-After": "90"}, None)
-        with self.assertRaises(Exception) as held, browser_http.paced(url):
-            self.fail("sent although the site asked us to wait")
+        self.addCleanup(web._BLOCKED.pop, "seats.example", None)
+        request = Request(url)
+        limit = HTTPError(url, 429, "Too Many Requests", {"Retry-After": "90"}, None)
+        with patch("urllib.request.urlopen", side_effect=limit) as sent:
+            for _ in range(2):
+                with self.assertRaises(HTTPError) as held, web.urlopen(request, 1):
+                    pass
+        sent.assert_called_once()
         self.assertEqual(429, refusal(held.exception)[0])
 
     def test_google_ratings_go_before_the_newest_reviews(self):
         ratings = "https://www.google.com/maps/preview/place?pb=x"
         newest = "https://www.google.com/httpservice/web/PrivateLocalSearchUiDataService/GetLocalBoqProxy?reqpld=x"
-        self.assertLess(browser_http._rank(ratings), browser_http._rank(newest))
-        with browser_http.ahead():  # while the host thinks, the slow answer starts first
-            self.assertLess(browser_http._rank(newest), 0)
-        self.assertLess(browser_http._rank(ratings), browser_http._rank(newest))
+        self.assertLess(web._rank(ratings), web._rank(newest))
+        with web.ahead():  # while the host thinks, the slow answer starts first
+            self.assertLess(web._rank(newest), 0)
+        self.assertLess(web._rank(ratings), web._rank(newest))
 
     def test_newest_reviews_go_ahead_only_while_the_host_thinks(self):
         from tabetai.providers.clients import google_places
@@ -240,7 +244,7 @@ class CurlRefusalTest(Offline):
         ranks = []
 
         def fetch(url, timeout):
-            ranks.append(browser_http._rank(url))
+            ranks.append(web._rank(url))
             raise OSError("offline")
 
         for ahead in (True, False):

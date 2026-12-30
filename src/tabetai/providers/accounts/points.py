@@ -17,16 +17,13 @@ import os
 import re
 import sys
 from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
+
+from tabetai.providers.transport import web
 
 POINTS_URL = "https://tabelog.com/setting/tpoint/history/"
 GUIDE_URL = "https://tabelog.com/tpoint/guide"
 MAX_BYTES = 4 * 1024 * 1024
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
 
 
 def _parse_cookie_text(text):
@@ -81,16 +78,15 @@ def _html_input(args, stdin=None):
     return None
 
 
-def fetch_points_html(cookie, opener=None):
+def fetch_points_html(cookie):
     """GET the points page with the session cookie; None = login needed."""
-    opener = opener or build_opener(_NoRedirect())
     req = Request(POINTS_URL, headers={
         "User-Agent": "Mozilla/5.0 (tabetai points lookup)",
         "Accept-Language": "ja",
         "Cookie": cookie,
     })
     try:
-        with opener.open(req, timeout=25) as res:
+        with web.urlopen(req, 25, "tabelog", follow=False) as res:
             if res.status != 200:
                 return None
             return res.read(MAX_BYTES).decode("utf-8", "ignore")

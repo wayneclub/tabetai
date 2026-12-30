@@ -1,10 +1,9 @@
-"""Shared pacing, cache and stop rules for public web pages, over plain HTTP or a browser.
+"""Read the sites that answer only a browser: an imitated one, or Chrome itself where the user allows it.
 
-Hot Pepper uses ``fetch_plain``. Only Ikyu still needs ``BrowserSession``.
+The turn, the stop after a refusal and the pages in memory are those of `web`. Every other site uses `web`.
 """
 import atexit
 import base64
-import gzip
 import http.client
 import json
 import os
@@ -17,22 +16,15 @@ import tempfile
 import threading
 import time
 import urllib.parse
-import urllib.request
 from contextlib import contextmanager, nullcontext
-from urllib.error import HTTPError
-from tabetai.providers.transport import keepalive
-from tabetai.providers.transport.cooldown import pause_dir
-from tabetai.providers.transport.disk_cache import DiskCache, replace_file
-from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport.machine_lock import machine_lock
-from tabetai.providers.transport.turnstile import Turnstile
+
+from tabetai.providers.transport import web
+from tabetai.providers.transport.disk_cache import DiskCache
 
 try:
     from curl_cffi import requests as _curl_requests
 except ImportError:
     _curl_requests = None
-
-keepalive.install()  # the pages of one restaurant follow each other on one connection
 
 _CURL_SESSION = None
 _CURL_LOCK = threading.Lock()
@@ -46,229 +38,33 @@ _IKYU_SHOP_DONE: set[str] = set()
 _IKYU_SHOP_GEN = 0
 _IKYU_SHOP_LOCAL = threading.local()
 _IKYU_SHOP_WAIT_S = 3.0  # after this a shop gives up its place in the order, never its page
-_HOST_STATE_LOCK = threading.Lock()
-_HOST_NEXT_START: dict[str, float] = {}
-_HOST_TURNS: dict[str, Turnstile] = {}
-_HOST_BLOCKED: dict[str, tuple[int, float]] = {}  # host -> (status, until_monotonic)
-_MEM_CACHE: dict[str, tuple[float, str]] = {}
 _DISK = DiskCache("browser")
-_READING: dict[str, list] = {}  # url -> [lock, callers]
-_MIN_INTERVAL_S = 0.5
-# Measured without a refusal or slower answers: docs/operations/performance.md, "Request spacing".
-_MEASURED_INTERVAL_S = {"www.hotpepper.jp": 0.2, "www.tablecheck.com": 0.2, "restaurant.ikyu.com": 0.25,
-                        "www.google.com": 0.3, "production-booking.tablecheck.com": 0.3}
-# After a pause these hosts take two requests together. The average rate stays the same.
-_PAIRED_HOSTS = {"www.hotpepper.jp", "www.tablecheck.com", "www.google.com", "production-booking.tablecheck.com"}
-_MAX_BODY = 8 * 1024 * 1024
-
-
-def _cache_ttl(url: str) -> float:
-    if "ajaxCalendar" in url or "reservable" in url or "graphql" in url:
-        return 90.0
-    if "/search" in url or "doBasic" in url or "/api/v2/restaurants" in url or "/api/v2/t/suggestions" in url:
-        return 300.0
-    return 900.0
-
-
-def _pace_path(host: str) -> str:
-    safe = re.sub(r"[^a-z0-9.-]", "_", host)
-    return os.path.join(pause_dir(), f"pace-{safe}.json")
-
-
-def _pace_lock_path(host: str) -> str:
-    safe = re.sub(r"[^a-z0-9.-]", "_", host)
-    return os.path.join(pause_dir(), f"pace-{safe}.lock")
-
-
-def _read_disk_next_start(host: str, now_wall: float) -> float:
-    try:
-        with open(_pace_path(host), encoding="utf-8") as f:
-            val = float(f.read().strip())
-        # Ignore stale timestamps and clamp against extreme future clock skew.
-        return val if now_wall < val <= now_wall + max(5.0, _MIN_INTERVAL_S * 4) else 0.0
-    except (OSError, ValueError):
-        return 0.0
-
-
-def _write_disk_next_start(host: str, next_wall: float) -> None:
-    replace_file(_pace_path(host), f"{next_wall:.6f}".encode())
 
 
 def _cache_get(url: str) -> str | None:
-    now_mono = time.monotonic()
-    with _HOST_STATE_LOCK:
-        cached = _MEM_CACHE.get(url)
-        if cached and cached[0] > now_mono:
-            return cached[1]
-    kept = _DISK.read(url)
-    if kept is None:
-        return None
-    text, expires = kept
-    with _HOST_STATE_LOCK:
-        _MEM_CACHE[url] = (time.monotonic() + max(0.0, expires - time.time()), text)
+    text = web.kept(url)
+    if text is None and (found := _DISK.read(url)):
+        text, expires = found
+        web.keep(url, text, max(0.0, expires - time.time()))
     return text
 
 
 def _cache_put(url: str, text: str) -> None:
-    ttl = _cache_ttl(url)
-    with _HOST_STATE_LOCK:
-        _MEM_CACHE[url] = (time.monotonic() + ttl, text)
-    _DISK.write(url, text, ttl)
+    web.keep(url, text)
+    _DISK.write(url, text, web.age_of(url))
 
 
-def resume() -> None:
-    """Forget a refusal between commands, as a new process would. Pauses on disk still count."""
-    with _HOST_STATE_LOCK:
-        _HOST_BLOCKED.clear()
-
-
-_AHEAD = threading.local()
-
-
-@contextmanager
-def ahead():
-    """Send what this thread asks for before all that waits: a slow answer that has time only if it starts now."""
-    _AHEAD.on = True
-    try:
-        yield
-    finally:
-        _AHEAD.on = False
-
-
-def _rank(url: str) -> int:
-    """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
-    if getattr(_AHEAD, "on", False):
-        return -1
-    path = urllib.parse.urlsplit(url).path
-    if "GetLocalBoqProxy" in path:
-        return 1  # Google takes 4 s for its newest reviews, and every rating comes before them
-    return 2 if re.search(r"/bgn\d+/$", path) else 1 if "/report/" in path else 0
-
-
-def _pace_and_check_host(url: str) -> str:
+def _take_turn(url: str) -> str:
     """Wait for this request's turn. A refusal meanwhile stops it."""
-    host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    with _HOST_STATE_LOCK:
-        turns = _HOST_TURNS.setdefault(host, Turnstile())
-    with turns.turn(url, rank=_rank(url)):
-        _wait_for_start(host, url)
-    return host
-
-
-@contextmanager
-def paced(url: str):
-    """The turn of a request that its caller sends with urllib. A refusal also holds later requests to the host."""
-    host = _pace_and_check_host(url)
-    try:
-        yield
-    except HTTPError as error:
-        _record_host_error(host, error.code, error.headers.get("Retry-After") if error.headers else None)
-        raise
-
-
-def _wait_for_start(host: str, url: str) -> None:
-    interval = min(_MIN_INTERVAL_S, _MEASURED_INTERVAL_S.get(host, _MIN_INTERVAL_S))
-    with machine_lock(_pace_lock_path(host)) if interval > 0 else nullcontext():
-        now = time.monotonic()
-        now_wall = time.time()
-        with _HOST_STATE_LOCK:
-            blocked = _HOST_BLOCKED.get(host)
-            if blocked:
-                status, until = blocked
-                if until == 0.0 or now < until:
-                    raise status_error(url, status, f"{host} refused earlier requests", None)
-                _HOST_BLOCKED.pop(host, None)
-            next_t = _HOST_NEXT_START.get(host, 0.0)
-            if interval > 0:
-                disk_next = _read_disk_next_start(host, now_wall)
-                if disk_next > now_wall:
-                    next_t = max(next_t, now + (disk_next - now_wall))
-            wait = next_t - now - (interval if host in _PAIRED_HOSTS else 0)
-            scheduled = max(now, next_t) + interval
-            _HOST_NEXT_START[host] = scheduled
-            if interval > 0:
-                _write_disk_next_start(host, now_wall + (scheduled - now))
-    if wait > 0:
-        time.sleep(wait)
-        with _HOST_STATE_LOCK:  # another request may have been refused meanwhile
-            blocked = _HOST_BLOCKED.get(host)
-        if blocked:
-            raise status_error(url, blocked[0], f"{host} refused earlier requests", None)
-
-
-def _record_host_error(host: str, status: int, retry_after: str | None = None) -> None:
-    if status not in (401, 403, 429):
-        return
-    until = 0.0
-    if status == 429:
-        try:
-            sec = max(5.0, min(float(retry_after or 60), 900.0))
-        except ValueError:
-            sec = 60.0
-        until = time.monotonic() + sec
-    with _HOST_STATE_LOCK:
-        _HOST_BLOCKED[host] = (status, until)
+    with web.turn(url) as host:
+        return host
 
 
 def _raise_for_status(host: str, url: str, status: int, retry_after: str | None = None) -> None:
     """Stop on any failed answer. A refusal also holds later requests to the host."""
-    if status < 400:
-        return
-    _record_host_error(host, status, retry_after)
-    error = status_error(url, status, "Provider request failed", None)
-    if retry_after:
-        error.payload = {"error": str(error), "retry_after_s": retry_after}
-    raise error
-
-
-@contextmanager
-def _one_reader(url: str):
-    """Let one caller read a page while others that want the same page wait for its copy."""
-    with _HOST_STATE_LOCK:
-        entry = _READING.setdefault(url, [threading.Lock(), 0])
-        entry[1] += 1
-    try:
-        with entry[0]:
-            yield
-    finally:
-        with _HOST_STATE_LOCK:
-            entry[1] -= 1
-            if not entry[1]:
-                del _READING[url]
-
-
-def fetch_plain(url: str, *, headers: dict[str, str] | None = None, timeout: float = 25.0, cache: bool = True) -> str:
-    """Read one public page as an ordinary client that does not pose as a browser."""
-    if not cache:
-        return _read_plain(url, headers, timeout)
-    with _one_reader(url):
-        with _HOST_STATE_LOCK:
-            cached = _MEM_CACHE.get(url)
-        if cached and cached[0] > time.monotonic():
-            return cached[1]
-        text = _read_plain(url, headers, timeout)
-        with _HOST_STATE_LOCK:
-            _MEM_CACHE[url] = (time.monotonic() + _cache_ttl(url), text)
-        return text
-
-
-def _read_plain(url: str, headers: dict[str, str] | None, timeout: float) -> str:
-    host = _pace_and_check_host(url)
-    request = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; restaurant-lookup/1.0)",
-        "Accept-Encoding": "gzip",
-        **(headers or {}),
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as reply:
-            body = reply.read(_MAX_BODY)
-            if reply.headers.get("Content-Encoding") == "gzip":
-                body = gzip.decompress(body)
-    except HTTPError as error:
-        error.close()
-        _raise_for_status(host, url, error.code, error.headers.get("Retry-After") if error.headers else None)
-        raise
-    return body.decode("utf-8", "replace")
+    if status >= 400:
+        web.refused(host, status, retry_after)
+        raise web.failed(url, status, retry_after)
 
 
 def order_ikyu_shop_reads(ids):
@@ -348,6 +144,23 @@ def _connection(host, session):
     else:
         with _SECOND_LOCK:
             yield _second_session()
+
+
+_GUEST = threading.local()
+
+
+def guest_page(url: str, timeout: float, provider: str) -> tuple[int, str, str]:
+    """(status, final address, text) of a page that several threads may read, each on its own connection."""
+    session = getattr(_GUEST, "session", None)
+    if session is None:
+        if _curl_requests is None:
+            raise RuntimeError("curl_cffi is unavailable (install curl_cffi[cffi]).")
+        session = _GUEST.session = _curl_requests.Session(impersonate="chrome")
+    with web.turn(url, provider):
+        reply = session.get(url, timeout=timeout, allow_redirects=True)
+    if int(reply.status_code) == 429:
+        web.limited(provider, reply.headers.get("Retry-After"))
+    return int(reply.status_code), str(reply.url), str(reply.text)
 
 
 _CHROME_CANDIDATES = (
@@ -555,7 +368,7 @@ class BrowserSession:
 
     def navigate_html(self, url: str, *, wait_ms: int = 3000) -> str:
         """Fetch rendered/public HTML via curl_cffi (pure HTTP, cached & paced) or Chrome CDP fallback."""
-        with _one_reader(url):
+        with web.one_reader(url):
             return self._navigate_html(url, wait_ms)
 
     def _navigate_html(self, url: str, wait_ms: int) -> str:
@@ -564,7 +377,7 @@ class BrowserSession:
             return cached
         curl_sess = _get_curl_session()
         if curl_sess is not None:
-            host = _pace_and_check_host(url)
+            host = _take_turn(url)
             with _connection(host, curl_sess) as connection:
                 resp = connection.get(url, timeout=self._timeout)
             _raise_for_status(host, url, int(resp.status_code), resp.headers.get("Retry-After"))
@@ -583,7 +396,7 @@ class BrowserSession:
 
     def _open(self, url: str, wait_ms: int) -> None:
         """Load one page in Chrome under the same pacing and stop rules as plain HTTP."""
-        host = _pace_and_check_host(url)
+        host = _take_turn(url)
         self._ensure_started()
         self._origin = None
         self._call("Page.navigate", {"url": url})
@@ -606,7 +419,7 @@ class BrowserSession:
     ) -> tuple[int, str]:
         """Execute a same-origin request via curl_cffi (pure HTTP, paced) or Chrome CDP fallback."""
         cacheable = method.upper() == "GET" and body is None
-        with _one_reader(target_url) if cacheable else nullcontext():
+        with web.one_reader(target_url) if cacheable else nullcontext():
             return self._fetch_text(origin_url, target_url, method, headers, body, wait_ms, cacheable)
 
     def _fetch_text(self, origin_url, target_url, method, headers, body, wait_ms, cacheable) -> tuple[int, str]:
@@ -616,7 +429,7 @@ class BrowserSession:
                 return 200, cached
         curl_sess = _get_curl_session()
         if curl_sess is not None:
-            host = _pace_and_check_host(target_url)
+            host = _take_turn(target_url)
             origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url))
             req_headers = {
                 "Referer": origin_url,
@@ -641,7 +454,7 @@ class BrowserSession:
             self._ensure_started()
             if self._origin != "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(origin_url)):
                 self._open(origin_url, wait_ms)
-            host = _pace_and_check_host(target_url)
+            host = _take_turn(target_url)
 
             opts: dict = {"method": method, "credentials": "same-origin"}
             if headers:

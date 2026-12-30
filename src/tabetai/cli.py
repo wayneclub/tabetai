@@ -198,7 +198,8 @@ class _Commands:
 
     def _update(self, options):
         from tabetai.application.update_check import check_update
-        return check_update(getattr(options, "lang", "en"))
+        from tabetai.providers.transport import web
+        return check_update(getattr(options, "lang", "en"), send=web.once)
 
     def _prewarm(self, options):
         from tabetai.commands.warmup import prewarm
@@ -246,7 +247,8 @@ class _Commands:
 
     def _bug_report(self, options):
         from tabetai.application.bug_report import build_bug_report
-        return build_bug_report(options)
+        from tabetai.providers.transport import web
+        return build_bug_report(options, send=web.once)
 
     def _food(self, options):
         from tabetai.commands.food import execute, run_history

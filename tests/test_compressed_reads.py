@@ -9,7 +9,7 @@ from tabetai.providers.transport.reading import reader, send
 
 class CompressedReadTest(TestCase):
     def test_identity_gzip_and_limits(self):
-        with patch("tabetai.providers.transport.reading.paced.urlopen") as connection:
+        with patch("tabetai.providers.transport.reading.web.urlopen") as connection:
             reply = connection.return_value.__enter__.return_value
             request = Request("https://example.org/")
             fetch = reader("demo", 64, compressed=True)

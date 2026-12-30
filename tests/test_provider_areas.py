@@ -125,7 +125,7 @@ class ProviderAreaTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         with (
             patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
-            patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+            patch("tabetai.providers.transport.web.keepalive.warm_host"),
             patch("urllib.request.urlopen", return_value=io.BytesIO(body)),
         ):
             self.assertEqual(tablecheck._default_request("https://example.test/", {}, 1)["root"], {})

@@ -122,13 +122,12 @@ user. Searches and comparisons that only add this provider beside another then
 leave it out for 30 minutes; a command that names it still goes out. A mixed
 `recommend` does the same: if the main catalog is paused or returns 429, the
 other lists still answer. Tabelog does the same inside its own HTTP client.
-Signed-out catalogs that used to open a raw `urlopen` now take one machine-wide
-turn per host in `transport/paced.py`: the shared gap between starts, the provider
-pause, and a reused HTTPS connection. Hosts never wait for each other. A 429
-starts the pause there, even when the adapter goes on without that part.
-Unmeasured hosts wait 0.5 s. Naver Place GraphQL keeps its measured
-0.1 s gap. Hot Pepper, TableCheck pages, Ikyu and Google Maps keep the measured
-spacing in `browser_http`. A catalog method that
+Every request leaves through `transport/`. One machine-wide turn per host in
+`transport/host_turn.py` keeps the gap between starts, and hosts never wait for
+each other. Its `RULES` hold the measured gaps; a host that nobody measured waits
+0.5 s. `transport/web.py` adds the provider pause and a reused HTTPS connection.
+A 429 starts the pause there, also for account and booking pages, and even when
+the adapter goes on without that part. A catalog method that
 catches its own errors hides a limit from this wrapper. Read a part that may
 fail alone through `cooldown.optional`: it lets 401, 403 and 429 through, and
 the caller lists the missing part in `read_failed`.

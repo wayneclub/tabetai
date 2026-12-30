@@ -8,6 +8,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
+from tabetai.providers.transport import plain
 from tabetai.providers.transport.http import client
 from tabetai.domain.awards import latest, with_text_honours
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
@@ -536,34 +537,9 @@ def parse_menu(page, limit=12):
             break
     return out
 
-class _LimitedRedirect(urllib.request.HTTPRedirectHandler):
-    max_redirections = 3
-
-_external_opener = urllib.request.build_opener(_LimitedRedirect)
 
 def _fetch_external(url):
-    """Fetch an official-site page with SSRF/size limits: http(s) only, no
-    private/loopback hosts, at most 3 redirects, 2 MB cap."""
-    import ipaddress, socket
-    parts = urllib.parse.urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise ValueError("official url must be http(s)")
-    host = parts.hostname.lower()
-    if host in ("localhost",) or host.endswith((".local", ".internal")):
-        raise ValueError("official url host not allowed")
-    try:
-        ip = ipaddress.ip_address(host)
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-            raise ValueError("official url host not allowed")
-    except ValueError as e:
-        if "not allowed" in str(e): raise
-    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with _external_opener.open(req, timeout=25) as r:
-        final = urllib.parse.urlsplit(r.geturl())
-        if final.scheme not in ("http", "https"):
-            raise ValueError("official url redirect not allowed")
-        return r.read(2_000_000).decode("utf-8", "ignore")
+    return plain.fetch(url, timeout=25, agent=UA)
 
 def parse_official_menu(official_url, limit=10):
     """Extract an official-site menu: find the menu subpage, pull item+price pairs.

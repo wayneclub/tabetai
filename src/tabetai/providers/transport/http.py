@@ -25,18 +25,15 @@ import os
 import re
 import threading
 import time
-from contextlib import nullcontext
 from http.client import HTTPSConnection, HTTPException, RemoteDisconnected
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
-from urllib.request import (HTTPRedirectHandler, Request, build_opener,
-                            getproxies, proxy_bypass)
+from urllib.request import Request, build_opener, getproxies, proxy_bypass
 
 from tabetai.providers.transport.errors import status_error
-from tabetai.providers.transport import connections
+from tabetai.providers.transport import connections, host_turn
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir as cache_dir_default
-from tabetai.providers.transport.disk_cache import DiskCache, replace_file
-from tabetai.providers.transport.machine_lock import machine_lock
+from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.turnstile import Turnstile, Unneeded
 
 HOSTS = {"tabelog.com", "s.tabelog.com"}
@@ -67,11 +64,6 @@ def _ttl_for(url):
     if path.startswith(("/tw/", "/en/", "/kr/", "/cn/", "/th/")) and not _DETAIL_PATH.search(path):
         return 3600.0          # canonical area search list (e.g. /tw/tokyo/A1301/A130101/)
     return 12 * 3600.0         # detail/courses/menu/reviews/photos
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
 
 
 class PublicHTTP:
@@ -161,14 +153,6 @@ class PublicHTTP:
             raise status_error(url, 429, "Waiting after a recent request limit", None)
 
     # ---- pacing: in turn, reserve a start slot and sleep until it ----
-    def _pace_file(self, host):
-        safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
-        return os.path.join(self._cache_dir, f"pace-{safe}.json")
-
-    def _pace_lock_file(self, host):
-        safe = "".join(c if c.isalnum() or c in ".-" else "_" for c in (host or "default").lower())
-        return os.path.join(self._cache_dir, f"pace-{safe}.lock")
-
     def forget(self, urls):
         """Skip the queued requests for these pages. One already sent goes on."""
         self._turns.forget(urls)
@@ -190,25 +174,13 @@ class PublicHTTP:
         # The official vacancy JSON API returns a few hundred bytes; a
         # shorter gate for it keeps 7-day probes from dominating the run.
         interval = min(self._interval, 0.03) if "/booking/calendar/" in url else self._interval
-        persist = interval > 0 and self._clock is time.monotonic
-        host = urlsplit(url).hostname if (persist and url) else ""
-        with machine_lock(self._pace_lock_file(host)) if persist and host else nullcontext():
-            with self._pace_lock:
-                now = self._clock()
-                now_wall = time.time() if persist else 0.0
-                next_t = self._next_start
-                if persist and host:
-                    try:
-                        with open(self._pace_file(host), encoding="utf-8") as f:
-                            disk_next = float(f.read().strip())
-                        if now_wall < disk_next <= now_wall + max(5.0, interval * 4):
-                            next_t = max(next_t, now + (disk_next - now_wall))
-                    except (OSError, ValueError):
-                        pass
-                start = max(now, next_t)
-                self._next_start = start + interval
-                if persist and host:
-                    replace_file(self._pace_file(host), f"{now_wall + (self._next_start - now):.6f}".encode())
+        host = urlsplit(url).hostname
+        with self._pace_lock:
+            if host and interval > 0 and self._clock is time.monotonic:
+                start = host_turn.reserve(host, interval, self._next_start, directory=self._cache_dir)
+            else:
+                start = max(self._clock(), self._next_start)
+            self._next_start = start + interval
         wait = start - self._clock()
         if wait > 0:
             self._sleep(wait)
@@ -258,7 +230,7 @@ class PublicHTTP:
         via = urlsplit(proxy if "://" in proxy else f"http://{proxy}") if proxy else None
         if via and (via.scheme != "http" or not via.hostname or via.username is not None):
             if self._opener is None:
-                self._opener = build_opener(_NoRedirect())
+                self._opener = build_opener(connections.NoRedirect())
             self._pace(url)
             self._check_allowed(url)
             try:

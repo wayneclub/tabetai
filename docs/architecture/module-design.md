@@ -33,10 +33,13 @@ how often a user meets the gap is not measured.
   Shared decisions use capabilities and priorities without importing adapters.
 - **Workflow** is written once, in `adapters/list_workflow.py`. An adapter supplies the request and
   the row. It is composition, not a base class: Tabelog or Ikyu keep a workflow of their own.
-- **Requests** use `transport/reading.py`. Shared field readers are in `clients/listing.py`.
+- **Requests** leave through `providers/transport/` only, and `tests/test_one_way_out.py` stops any other module that
+  opens a connection. Platform clients use `transport/reading.py`, everything else `transport/web.py`. Two senders stay
+  apart because their connection differs: `http.py` for Tabelog lists and photos, and `browser_http.py` for sites that
+  answer only a browser. All of them space their requests in `transport/host_turn.py`. Shared field readers are in `clients/listing.py`.
 - **Connections** are kept in `transport/connections.py`, for Tabelog, photos and every platform read
-  through `urlopen`. Bookings and account pages open their own: a request that changes something is
-  never sent twice.
+  through `web.urlopen`, account pages included. A request that changes something goes through `web.once`
+  and is never sent twice.
 - **Disk cache** is `transport/disk_cache.py`: key, age, damage, and `TABETAI_NO_CACHE`. Yelp's file of business IDs never expires, so it shares only the safe write.
 
 ### Knowledge

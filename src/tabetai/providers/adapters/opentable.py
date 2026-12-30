@@ -21,7 +21,7 @@ from tabetai.providers.clients import google_places
 from tabetai.providers.opentable_links import ALLOWED_WEB_HOSTS, _RID_RE, _host_for, booking_link, restaurant_id
 from tabetai.providers.geography.places import area_point, exact_point
 from tabetai.providers.geography.tabelog_areas import area_path
-from tabetai.providers.transport import browser_http, paced
+from tabetai.providers.transport import browser_http, web
 from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.errors import status_error
 
@@ -135,7 +135,7 @@ def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str =
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "opentable") as response:
+    with web.urlopen(request, timeout, "opentable") as response:
         return response.read(_MAX_BODY + 1)
 
 

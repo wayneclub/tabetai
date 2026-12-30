@@ -11,7 +11,7 @@ from ``https://www.rednote.com/discovery/item/<id>`` pages:
 - Notes that redirect to ``/login`` or ``/404`` return ``None`` cleanly without
   bypassing any access control or storing credentials/cookies.
 
-Paced via Tabetai's shared per-host spacing (``paced.py``) and bounded with a
+Paced via Tabetai's shared per-host spacing (``host_turn.py``) and bounded with a
 per-batch cap and worker count.
 """
 
@@ -20,7 +20,6 @@ from __future__ import annotations
 import html as html_lib
 import json
 import re
-import threading
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
@@ -36,7 +35,6 @@ from tabetai.domain.social_notes import (
     parse_note_date,
     select_notes,
 )
-from tabetai.providers.transport import cooldown, paced
 
 _INITIAL_STATE_RE = re.compile(r"window\.__INITIAL_STATE__=(.*?)</script>", re.S)
 # Only replace JS undefined values in JSON value positions, never inside quoted text.
@@ -61,18 +59,6 @@ DEFAULT_WORKERS = 4
 _PROVIDER = "rednote"
 _NOTE_HOSTS = ("www.rednote.com", "rednote.com", "www.xiaohongshu.com", "xiaohongshu.com")
 _YAHOO_SEARCH_URL = "https://search.yahoo.co.jp/search"
-_THREAD_LOCAL = threading.local()
-
-
-def _session():
-    """Return a thread-local ``curl_cffi`` session to reuse TLS connections."""
-    session = getattr(_THREAD_LOCAL, "session", None)
-    if session is None:
-        from curl_cffi import requests  # already in requirements.txt
-
-        session = requests.Session(impersonate="chrome")
-        _THREAD_LOCAL.session = session
-    return session
 
 
 def _clean_body(text: str) -> str:
@@ -83,18 +69,10 @@ def _clean_body(text: str) -> str:
 
 
 def _fetch_html(url: str, *, timeout: int = DEFAULT_TIMEOUT_S) -> tuple[int, str, str]:
-    """Fetch a public RedNote note page via ``curl_cffi`` under shared host pacing."""
-    with paced.turn(url, _PROVIDER):
-        resp = _session().get(url, timeout=timeout, allow_redirects=True)
-    status = int(resp.status_code)
-    if status == 429 and not cooldown.Cooldown(_PROVIDER).remaining():
-        retry_after = resp.headers.get("Retry-After")
-        try:
-            wait_s = int(retry_after) if retry_after else None
-        except ValueError:
-            wait_s = None
-        cooldown.Cooldown(_PROVIDER).start(wait_s)
-    return status, str(resp.url), str(resp.text)
+    """Fetch a public RedNote note page. Only this needs the imitated browser, so it loads here."""
+    from tabetai.providers.transport import browser_http
+
+    return browser_http.guest_page(url, timeout, _PROVIDER)
 
 
 def _extract_initial_state(html: str) -> dict | None:
@@ -309,7 +287,7 @@ def discover_note_urls(
 ) -> list[str]:
     """Discover public RedNote note URLs over pure HTTP via Yahoo Japan search.
 
-    Uses Tabetai's shared per-host pacing (``paced.turn``), requires no login
+    Uses Tabetai's shared per-host pacing (``host_turn.py``), requires no login
     or cookies, and stops gracefully on non-200 responses.
     """
     fetch = fetcher or (lambda u: _fetch_html(u, timeout=timeout))

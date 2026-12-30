@@ -106,7 +106,7 @@ class OmakaseTest(TestCase):
         self.assertEqual(omakase.booking_link("aa100001", "en"), "https://omakase.in/en/r/aa100001")
 
     def test_search_parses_listing_and_builds_query_url(self):
-        with patch.object(omakase.browser_http, "fetch_plain", return_value=LISTING_HTML) as mock_fetch:
+        with patch.object(omakase.web, "page", return_value=LISTING_HTML) as mock_fetch:
             rows = omakase.create_catalog().search(SearchQuery(area="tokyo", genre="sushi", keyword="銀座", limit=5))
         called_url = mock_fetch.call_args.args[0]
         self.assertIn("area=kanto", called_url)
@@ -120,7 +120,7 @@ class OmakaseTest(TestCase):
         self.assertEqual(rows[0]["area"], "東京都")
 
     def test_detail_parses_schema_org_json_ld_and_courses(self):
-        with patch.object(omakase.browser_http, "fetch_plain", return_value=DETAIL_HTML):
+        with patch.object(omakase.web, "page", return_value=DETAIL_HTML):
             detail = omakase.create_catalog().detail("https://omakase.in/r/aa100001", "tw")
         self.assertEqual(detail["name"], "鮨 見本(銀座)")
         self.assertEqual(detail["address"], "東京都中央区銀座1-2-3 見本ビル 2F")
@@ -133,7 +133,7 @@ class OmakaseTest(TestCase):
     def test_booking_check_reports_auth_required_without_token(self):
         args = Namespace(url="https://omakase.in/r/aa100001", date="2027-01-19", time="18:00", people=2, locale="tw")
         with patch.dict("os.environ", {"OMAKASE_API_TOKEN": ""}), \
-             patch.object(omakase.browser_http, "fetch_plain", return_value=DETAIL_HTML):
+             patch.object(omakase.web, "page", return_value=DETAIL_HTML):
             checked = omakase.booking_check(args)
         self.assertEqual(checked["provider"], "omakase")
         self.assertEqual(checked["availability_status"], "auth_required")
@@ -144,7 +144,7 @@ class OmakaseTest(TestCase):
         args = Namespace(url="https://omakase.in/r/aa100001", date="2027-01-19", time="18:00", people=2, locale="tw")
         api_json = json.dumps({"available_seats": [{"time": "18:00", "seats": 2}]})
         with patch.dict("os.environ", {"OMAKASE_API_TOKEN": "demo-token"}), \
-             patch.object(omakase.browser_http, "fetch_plain", side_effect=[DETAIL_HTML, api_json]):
+             patch.object(omakase.web, "page", side_effect=[DETAIL_HTML, api_json]):
             checked = omakase.booking_check(args)
         self.assertEqual(checked["status"], "ok")
         self.assertEqual(checked["availability_status"], "checked")

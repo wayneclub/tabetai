@@ -35,23 +35,19 @@ import re
 import urllib.parse
 from argparse import Namespace
 from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 
 from tabetai.domain.signals.offers import _online_booking, walk_in_only
 from tabetai.domain.values import large_party_feedback  # re-exported
 from tabetai.ports.catalog import SUPPORTED_LOCALES as LOCALES
 from tabetai.providers.accounts.points import _cookie_header
+from tabetai.providers.transport import web
 from tabetai.providers.transport.cooldown import optional, refusal
 
 BASE = "https://tabelog.com"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 MAX_BYTES = 4 * 1024 * 1024
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
 
 
 def _get(url, cookie=None, accept="text/html"):
@@ -62,9 +58,8 @@ def _get(url, cookie=None, accept="text/html"):
     headers = {"User-Agent": UA, "Accept": accept, "Accept-Language": "ja"}
     if cookie:
         headers["Cookie"] = cookie
-    opener = build_opener(_NoRedirect())
     try:
-        with opener.open(Request(url, headers=headers), timeout=25) as res:
+        with web.urlopen(Request(url, headers=headers), 25, "tabelog", follow=False) as res:
             return res.status, None, res.read(MAX_BYTES).decode("utf-8", "ignore")
     except HTTPError as exc:
         exc.close()

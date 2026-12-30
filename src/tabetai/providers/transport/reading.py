@@ -8,7 +8,7 @@ import io
 from urllib.error import HTTPError
 import urllib.request
 
-from tabetai.providers.transport import paced
+from tabetai.providers.transport import web
 from tabetai.providers.transport.cooldown import Cooldown
 from tabetai.providers.transport.errors import status_error
 
@@ -20,7 +20,7 @@ def reader(provider: str, most: int, *, compressed: bool = False) -> Opener:
     def open_request(request: urllib.request.Request, timeout: float) -> bytes:
         if compressed:
             request.add_header("Accept-Encoding", "gzip")
-        with paced.urlopen(request, timeout, provider) as response:
+        with web.urlopen(request, timeout, provider) as response:
             raw = response.read(most + 1)
             _stop_at_a_check(request, raw, provider)
             headers = getattr(response, "headers", None) or {}

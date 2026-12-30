@@ -13,10 +13,11 @@ import sys
 import time
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 
 from tabetai.domain.taste import cuisines_in
 from tabetai.providers.accounts.points import POINTS_URL, _cookie_header, _text as _lines
+from tabetai.providers.transport import web
 
 HOSTS = {"tabelog.com", "yoyaku.tabelog.com"}
 HISTORY_LINKS = ("予約履歴", "予約確認", "来店履歴", "予約・来店", "予約一覧")
@@ -67,11 +68,6 @@ class HistoryUnavailable(Exception):
         self.code = code
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
 def validate_url(url):
     parts = urlsplit(url or "")
     if (
@@ -87,8 +83,7 @@ def validate_url(url):
     return url
 
 
-def fetch_page(url, cookie, opener=None):
-    opener = opener or build_opener(_NoRedirect())
+def fetch_page(url, cookie):
     request = Request(
         validate_url(url),
         headers={
@@ -98,7 +93,7 @@ def fetch_page(url, cookie, opener=None):
         },
     )
     try:
-        with opener.open(request, timeout=25) as response:
+        with web.urlopen(request, 25, "tabelog", follow=False) as response:
             if response.status != 200:
                 raise HistoryUnavailable("unexpected_response")
             raw = response.read(MAX_BYTES + 1)

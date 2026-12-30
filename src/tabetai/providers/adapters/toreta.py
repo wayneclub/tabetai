@@ -12,7 +12,7 @@ import urllib.parse
 
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.domain.venue import proven_by_contact
-from tabetai.providers.transport import browser_http
+from tabetai.providers.transport import web
 
 API_BASE = "https://api.toreta.in/web/v1"
 WEB_BASE = "https://yoyaku.toreta.in"
@@ -30,7 +30,7 @@ def slug_from_url(value: str | None) -> str | None:
 
 
 def _get_json(url: str, *, cache: bool = True) -> dict:
-    raw = browser_http.fetch_plain(url, headers={"Accept": "application/json"}, cache=cache)
+    raw = web.page(url, headers={"Accept": "application/json"}, cache=cache)
     return json.loads(raw)
 
 

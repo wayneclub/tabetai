@@ -13,7 +13,7 @@ from tabetai.domain.values import join_address
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.geography.tabelog_areas import area_path
-from tabetai.providers.transport import browser_http
+from tabetai.providers.transport import web
 from tabetai.providers.transport.cooldown import optional
 
 WEB_BASE = "https://omakase.in"
@@ -133,7 +133,7 @@ def _fetch(url: str, *, locale: str = "tw", accept: str = "text/html", cache: bo
         raise ValueError("Only official HTTPS OMAKASE URLs are supported.")
     lang = "en-US,en;q=0.9" if str(locale).lower() == "en" else "ja,en;q=0.8"
     headers = {"Accept": accept, "Accept-Language": lang}
-    return browser_http.fetch_plain(url, headers=headers, cache=cache)
+    return web.page(url, headers=headers, cache=cache)
 
 
 def _prefecture(area: str | None) -> str | None:
@@ -318,7 +318,7 @@ def _api_available_seats(slug: str, *, date: str | None = None, people: int | No
     if people:
         params["guests_count"] = people
     url = f"{API_BASE}/restaurant/available_seats?{urllib.parse.urlencode(params)}"
-    raw = browser_http.fetch_plain(
+    raw = web.page(
         url,
         headers={
             "Accept": "application/json",

@@ -20,7 +20,6 @@ from urllib.parse import quote, urlsplit
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
 from tabetai.providers.clients.listing import count as parse_count, photo, place_id, rating as parse_rating
-from tabetai.providers.transport import keepalive
 from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.reading import reader, send
 
@@ -193,7 +192,7 @@ def _post(
     timeout: float,
     opener: Callable | None,
 ) -> Any:
-    request = keepalive.read_only(urllib.request.Request(
+    request = urllib.request.Request(
         GQL_URL,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={
@@ -205,7 +204,7 @@ def _post(
             "User-Agent": _USER_AGENT,
         },
         method="POST",
-    ))
+    )
     return _decode(send(request, timeout, opener or _default_open, "Naver Place", _MAX_BODY))
 
 

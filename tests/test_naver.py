@@ -17,7 +17,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.clients import naver
 from tabetai.providers.adapters import naver as adapter
-from tabetai.providers.transport import paced
+from tabetai.providers.transport import host_turn
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "naver"
@@ -109,7 +109,6 @@ class NaverHelpersTest(unittest.TestCase):
         self.assertEqual(request.get_header("Accept-language"), "en-US,en;q=0.9")
         self.assertIsNone(request.get_header("Cookie"))
         self.assertEqual(timeout, 20.0)
-        self.assertTrue(getattr(request, "read_only", False))
 
 
 class NaverCatalogTest(unittest.TestCase):
@@ -197,7 +196,7 @@ class NaverTransportTest(unittest.TestCase):
         env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache, "TABETAI_NO_CACHE": ""})
         env.start()
         self.addCleanup(env.stop)
-        warm = patch("tabetai.providers.transport.paced.keepalive.warm_host")
+        warm = patch("tabetai.providers.transport.web.keepalive.warm_host")
         warm.start()
         self.addCleanup(warm.stop)
 
@@ -329,4 +328,4 @@ class NaverTransportTest(unittest.TestCase):
             for worker in workers:
                 worker.join()
         self.assertEqual(len(starts), 2)
-        self.assertGreaterEqual(max(starts) - min(starts), paced.interval_for("api.place.naver.com") * 0.8)
+        self.assertGreaterEqual(max(starts) - min(starts), host_turn.rule_for("api.place.naver.com").interval * 0.8)

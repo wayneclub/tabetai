@@ -26,7 +26,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from tabetai.domain.market_places import aliases
-from tabetai.providers.transport import paced
+from tabetai.providers.transport import web
 from tabetai.providers.transport.errors import status_error
 from tabetai.providers.transport.reading import send
 
@@ -256,7 +256,7 @@ def _decode(raw: bytes, encoding: str | None) -> bytes:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "tripadvisor") as response:
+    with web.urlopen(request, timeout, "tripadvisor") as response:
         raw = response.read(_MAX_BODY + 1)
         return _decode(raw, response.headers.get("Content-Encoding"))
 

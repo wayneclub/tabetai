@@ -25,12 +25,13 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 
 from tabetai.providers.accounts.envelope import (EnvelopeError, envelope_input,
                                         parse_envelope, public_meta)
 from tabetai.providers.accounts.points import (POINTS_URL, _cookie_header,
                                       _html_input, _text)
+from tabetai.providers.transport import web
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_PAGES = 5
@@ -59,21 +60,15 @@ AREAS = ("銀座", "新宿", "渋谷", "池袋", "六本木", "品川", "東京�
          "博多", "札幌", "仙台", "広島", "那覇")
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def _fetch(url, cookie, opener=None):
+def _fetch(url, cookie):
     """GET one tabelog.com page; None = login needed. 429 raises."""
     if urlparse(url).hostname not in ("tabelog.com", "yoyaku.tabelog.com"):
         raise ValueError(f"refusing non-Tabelog host: {url}")
-    opener = opener or build_opener(_NoRedirect())
     req = Request(url, headers={
         "User-Agent": "Mozilla/5.0 (tabetai history lookup)",
         "Accept-Language": "ja", "Cookie": cookie})
     try:
-        with opener.open(req, timeout=25) as res:
+        with web.urlopen(req, 25, "tabelog", follow=False) as res:
             if res.status != 200:
                 return None
             return res.read(MAX_BYTES).decode("utf-8", "ignore")

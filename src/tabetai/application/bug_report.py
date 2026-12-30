@@ -3,6 +3,7 @@ import json
 import os
 import platform
 import re
+from functools import partial
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -103,7 +104,7 @@ def _validate_relay_url(url: str | None) -> str | None:
     return raw
 
 
-def _default_post(url: str, payload: dict, timeout: float = 15.0) -> dict:
+def _post(send, url: str, payload: dict, timeout: float = 15.0) -> dict:
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -112,7 +113,7 @@ def _default_post(url: str, payload: dict, timeout: float = 15.0) -> dict:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with send(req, timeout) as resp:
             raw = resp.read(256 * 1024).decode("utf-8", "replace")
             return json.loads(raw) if raw.strip() else {}
     except urllib.error.HTTPError as err:
@@ -120,7 +121,7 @@ def _default_post(url: str, payload: dict, timeout: float = 15.0) -> dict:
         raise OSError(f"Bug report relay HTTP {err.code}") from err
 
 
-def build_bug_report(args, *, post_fn=None) -> dict:
+def build_bug_report(args, *, send=None, post_fn=None) -> dict:
     """Build a sanitized bug report preview, or submit to relay with explicit consent."""
     title = sanitize_text(getattr(args, "title", None))
     if not title:
@@ -194,8 +195,8 @@ def build_bug_report(args, *, post_fn=None) -> dict:
             "note": "TABETAI_BUG_REPORT_URL is not configured; open prefilled_issue_url or share the sanitized body.",
         }
 
-    sender = post_fn or _default_post
-    resp = sender(relay_url, {"title": title, "body": body, "labels": classification["labels"], "classification": classification})
+    post = post_fn or partial(_post, send)
+    resp = post(relay_url, {"title": title, "body": body, "labels": classification["labels"], "classification": classification})
     return {
         "status": "submitted",
         "title": title,

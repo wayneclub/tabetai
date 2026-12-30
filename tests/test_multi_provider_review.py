@@ -239,7 +239,7 @@ class PackedListTest(TestCase):
         self.addCleanup(tmp.cleanup)
         with (
             patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
-            patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+            patch("tabetai.providers.transport.web.keepalive.warm_host"),
             patch("urllib.request.urlopen", side_effect=reply),
         ):
             catalog = tablecheck.TableCheckCatalog(api_key="")

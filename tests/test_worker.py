@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai import worker
 from tabetai.providers.adapters import tablecheck
-from tabetai.providers.transport import browser_http, keepalive
+from tabetai.providers.transport import keepalive, web
 from tabetai.providers.transport.http import PublicHTTP, client
 
 SEARCH = ["recommend", "--area", "Ginza"]
@@ -196,13 +196,13 @@ class WorkerTest(TestCase):
 
     def test_a_refusal_ends_with_its_command_and_pages_stay(self):
         self.addCleanup(client.resume)
-        self.addCleanup(browser_http._MEM_CACHE.pop, "https://x.test/", None)
+        self.addCleanup(web._PAGES.pop, "https://x.test/", None)
         client._blocked = 403
-        browser_http._MEM_CACHE["https://x.test/"] = (time.monotonic() + 900, "page")
-        browser_http._HOST_BLOCKED["x.test"] = (403, 0.0)
+        web._PAGES["https://x.test/"] = (time.monotonic() + 900, "page")
+        web._BLOCKED["x.test"] = (403, 0.0)
         seen = []
-        self.start(lambda argv: seen.append((client.blocked_status, dict(browser_http._HOST_BLOCKED),
-                                             "https://x.test/" in browser_http._MEM_CACHE)))
+        self.start(lambda argv: seen.append((client.blocked_status, dict(web._BLOCKED),
+                                             "https://x.test/" in web._PAGES)))
         self.assertEqual(self.call()[0], 0)
         self.assertEqual(seen, [(None, {}, True)])
 
@@ -222,7 +222,7 @@ class ConnectionTest(TestCase):
         self.assertIs(http._checkout(key, "tabelog.com", None), made)
 
     def test_a_booking_page_is_never_kept(self):
-        with patch.object(browser_http, "fetch_plain", return_value="") as fetch, \
+        with patch.object(web, "page", return_value="") as fetch, \
                 patch.object(keepalive, "warm_host") as warm:
             tablecheck._default_web_fetch(tablecheck.shop_page_url("shop", "en"))
             warm.assert_not_called()
@@ -232,21 +232,21 @@ class ConnectionTest(TestCase):
 
     def test_two_readers_of_one_page_send_one_request(self):
         url, sent = "https://pair.test/page", []
-        self.addCleanup(browser_http._MEM_CACHE.pop, url, None)
+        self.addCleanup(web._PAGES.pop, url, None)
 
         def read(*args):
             sent.append(1)
             time.sleep(0.1)
             return "page"
 
-        with patch.object(browser_http, "_read_plain", side_effect=read):
+        with patch.object(web, "_read", side_effect=read):
             got = []
-            readers = [threading.Thread(target=lambda: got.append(browser_http.fetch_plain(url))) for _ in range(2)]
+            readers = [threading.Thread(target=lambda: got.append(web.page(url))) for _ in range(2)]
             for reader in readers:
                 reader.start()
             for reader in readers:
                 reader.join(3)
-        self.assertEqual((sent, got, browser_http._READING), ([1], ["page", "page"], {}))
+        self.assertEqual((sent, got, web._READING), ([1], ["page", "page"], {}))
 
     def test_a_pool_keeps_one_live_connection_and_drops_a_closed_one(self):
         ours, theirs = socket.socketpair()

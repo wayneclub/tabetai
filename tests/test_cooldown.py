@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from tabetai.providers.transport.errors import status_error
 from tabetai.application.host.host_exchange import RunFailed, await_file
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir, failure
-from tabetai.providers.transport import paced
+from tabetai.providers.transport import host_turn
 from tabetai.providers.transport.http import PublicHTTP
 
 
@@ -119,7 +119,7 @@ class CooldownTest(TestCase):
         with TemporaryDirectory() as empty, patch.dict(os.environ, {
                 "TABETAI_CACHE_DIR": empty, "TABETAI_PAUSE_DIR": str(self.dir)}):
             Cooldown("naver").start()
-            self.assertEqual(paced.pace_path("api.place.naver.com").parent, self.dir)
+            self.assertEqual(host_turn.pace_path("api.place.naver.com").parent, self.dir)
             self.assertEqual(cache_dir(), empty)
         self.assertEqual(Cooldown("naver", directory=self.dir).remaining(), 60)
 

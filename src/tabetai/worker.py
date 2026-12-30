@@ -241,13 +241,13 @@ def _load():
 def _forget_refusals():
     """A new process may ask again after a refusal. Pauses on disk still count."""
     from tabetai.localization.translate import reload_local
-    from tabetai.providers.transport import browser_http
+    from tabetai.providers.transport import web
     from tabetai.providers.transport.http import client
     from tabetai.providers.transport.images import image_client
 
     client.resume()
     image_client.resume()
-    browser_http.resume()
+    web.resume()
     reload_local()
 
 

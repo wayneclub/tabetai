@@ -35,7 +35,7 @@ class HighEndTest(TestCase):
         def fetch(url, **_):
             self.asked.append(url)
             return LIST if "/r?" in url else DETAIL_HTML
-        for target in (patch.object(omakase.browser_http, "fetch_plain", side_effect=fetch),
+        for target in (patch.object(omakase.web, "page", side_effect=fetch),
                        patch.dict("os.environ", {"OMAKASE_API_TOKEN": ""})):
             target.start()
             self.addCleanup(target.stop)
@@ -100,7 +100,7 @@ class OnMeritTest(Search):
     def test_an_expensive_place_can_be_a_card(self):
         catalog = omakase.create_catalog()
         catalog.name, own = "omakase", catalog.listing
-        with patch.object(omakase.browser_http, "fetch_plain", side_effect=lambda url, **_: LIST if "/r?" in url else DETAIL_HTML), \
+        with patch.object(omakase.web, "page", side_effect=lambda url, **_: LIST if "/r?" in url else DETAIL_HTML), \
                 patch.object(catalog, "listing", side_effect=lambda _: own(SearchQuery(area="東京", genre="sushi"))):
             found = self.search([listed(1, 3.2, 60)], catalog, area="東京", genre="sushi", budget=30000)
         mine = next(r for r in found if r["provider"] == "omakase")

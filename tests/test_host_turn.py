@@ -14,7 +14,7 @@ from urllib.error import HTTPError
 import urllib.request
 
 from tabetai.providers import registry
-from tabetai.providers.transport import browser_http, http, paced
+from tabetai.providers.transport import host_turn, http, web
 from tabetai.providers.transport.cooldown import Cooldown, cache_dir, refusal
 
 
@@ -26,7 +26,7 @@ class PacedCase(unittest.TestCase):
         env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache})
         env.start()
         self.addCleanup(env.stop)
-        warm = patch("tabetai.providers.transport.paced.keepalive.warm_host")
+        warm = patch("tabetai.providers.transport.web.keepalive.warm_host")
         warm.start()
         self.addCleanup(warm.stop)
 
@@ -36,14 +36,14 @@ class PacedTurnTest(PacedCase):
         with patch.dict(os.environ, {"HOME": self.cache, "TABETAI_CACHE_DIR": ""}):
             os.environ.pop("TABETAI_CACHE_DIR", None)
             self.assertNotEqual(cache_dir(), os.path.join(self.cache, ".cache", "tabetai", "http"))
-            self.assertTrue(str(paced.pace_path("search.daum.net")).startswith(cache_dir()))
+            self.assertTrue(str(host_turn.pace_path("search.daum.net")).startswith(cache_dir()))
 
     def test_a_paused_provider_does_not_send(self):
         Cooldown("kakao").start()
         request = urllib.request.Request("https://search.daum.net/search?w=tot&q=seongsu")
         with patch("urllib.request.urlopen", side_effect=AssertionError("paused Kakao must not be asked")):
             with self.assertRaises(HTTPError) as raised:
-                with paced.urlopen(request, 1, "kakao"):
+                with web.urlopen(request, 1, "kakao"):
                     pass
         self.assertEqual(raised.exception.code, 429)
 
@@ -64,7 +64,7 @@ class PacedTurnTest(PacedCase):
 
         def ask():
             request = urllib.request.Request("https://api.catchtable.net/api/v6/search/keyword?q=ramen")
-            with paced.urlopen(request, 1, "catchtable") as response:
+            with web.urlopen(request, 1, "catchtable") as response:
                 response.read()
 
         with patch("urllib.request.urlopen", side_effect=opened):
@@ -74,8 +74,8 @@ class PacedTurnTest(PacedCase):
             for worker in workers:
                 worker.join()
         self.assertEqual(len(starts), 2)
-        self.assertGreaterEqual(max(starts) - min(starts), paced.DEFAULT_INTERVAL_S * 0.8)
-        self.assertTrue(Path(paced.pace_path("api.catchtable.net")).is_file())
+        self.assertGreaterEqual(max(starts) - min(starts), host_turn.DEFAULT_INTERVAL_S * 0.8)
+        self.assertTrue(Path(host_turn.pace_path("api.catchtable.net")).is_file())
 
     def test_a_read_only_post_is_marked_for_keepalive(self):
         seen = []
@@ -98,7 +98,7 @@ class PacedTurnTest(PacedCase):
             method="POST",
         )
         with patch("urllib.request.urlopen", side_effect=opened):
-            with paced.urlopen(request, 1, "tripadvisor") as response:
+            with web.urlopen(request, 1, "tripadvisor") as response:
                 self.assertEqual(response.read(), b"[]")
         self.assertEqual(seen, [True])
 
@@ -120,7 +120,7 @@ class Reply:
 
 class PacedOverlapTest(PacedCase):
     def ask(self, url, provider):
-        with paced.urlopen(urllib.request.Request(url), 1, provider) as response:
+        with web.urlopen(urllib.request.Request(url), 1, provider) as response:
             response.read()
 
     def together(self, *calls):
@@ -140,7 +140,7 @@ class PacedOverlapTest(PacedCase):
     def test_reads_of_one_host_overlap_after_the_gap(self):
         with patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Reply(wait=1.0)):
             took = self.together(*[("https://place-api.map.kakao.com/", "kakao")] * 2)
-        self.assertGreaterEqual(took, 1.0 + paced.DEFAULT_INTERVAL_S * 0.8)
+        self.assertGreaterEqual(took, 1.0 + host_turn.DEFAULT_INTERVAL_S * 0.8)
         self.assertLess(took, 1.9)
 
     def test_naver_is_still_asked_one_call_at_a_time(self):
@@ -164,7 +164,8 @@ class PacedOverlapTest(PacedCase):
         with patch.dict(os.environ, {"TABETAI_CACHE_DIR": str(blocker / "below")}), \
              patch("urllib.request.urlopen", side_effect=lambda *_a, **_k: Reply()):
             self.ask("https://ifoodie.tw/", "ifoodie")
-            browser_http._wait_for_start("unwritable.test", "https://unwritable.test/")
+            with web.turn("https://unwritable.test/"):
+                pass
             http.PublicHTTP(use_cache=False)._pace("https://tabelog.com/")
 
 

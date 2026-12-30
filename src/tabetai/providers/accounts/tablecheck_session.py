@@ -48,6 +48,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from tabetai.providers.transport import web
+
 # Production configuration, read from the deployed web app's runtime config.
 DEFAULT_AUTH_BASE = "https://production.tablecheck.com/"  # VITE_BASE_AUTH_API_URL
 DEFAULT_API_BASE = "https://production.tablecheck.com/"   # VITE_BASE_API_URL
@@ -203,7 +205,7 @@ def _urllib_transport(method: str, url: str, headers: dict, body: bytes | None, 
     """Default transport: returns (status, headers, text). Never raises on HTTP status."""
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with web.once(req, timeout) as resp:
             raw = resp.read(_MAX_BYTES)
             return resp.status, dict(resp.headers), raw.decode("utf-8", "replace")
     except urllib.error.HTTPError as err:

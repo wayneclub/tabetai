@@ -13,7 +13,8 @@ is that a behavior has one place, and that the next writer can find it.
 | Need | Use |
 | --- | --- |
 | Send one signed-out request, report a refusal, cap the size | `providers/transport/reading.py` |
-| Host turns and pauses after a 429 | `providers/transport/paced.py`, `cooldown.py` |
+| Send any other request | `providers/transport/web.py`: `urlopen` for a platform, `page` for a text page, `once` for our own services and for a request that changes something |
+| Space the requests to a host | `RULES` in `providers/transport/host_turn.py`; the pause after a 429 is in `cooldown.py` |
 | Keep or open an HTTPS connection | `providers/transport/connections.py`, through `keepalive` or `PublicHTTP` |
 | Keep an answer on disk, or replace a file safely | `providers/transport/disk_cache.py` |
 | Read an id, rating, count, coordinate or photo from a listing | `providers/clients/listing.py` |

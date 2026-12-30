@@ -28,6 +28,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- When Tabelog asks for a pause, points, visit history and booking checks heed it too, instead of asking again.
 - Ranks 6 to 10 of a search without a cuisine are now the places that were chosen, not the first ones of a list.
 - Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A place without either shows Google's picture of its storefront.
 - A photo that is too big or fails to load no longer leaves the card empty.

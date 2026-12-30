@@ -177,9 +177,10 @@ def _offer_update(options, delivery):
     ).is_dir():
         try:
             from tabetai.application.update_check import check_update, notice_html
+            from tabetai.providers.transport import web
 
             lang = getattr(options, "lang", None) or "en"
-            update = check_update(lang)
+            update = check_update(lang, send=web.once)
             if update["remind"]:
                 delivery["update"] = update
                 delivery["options"] = [*delivery["options"], update["option"]]

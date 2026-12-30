@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
-from tabetai.providers.transport import paced
+from tabetai.providers.transport import web
 from tabetai.providers.transport.disk_cache import replace_file
 from tabetai.providers.transport.reading import send
 
@@ -379,7 +379,7 @@ def _decode_body(raw: bytes, encoding: str | None) -> bytes:
 
 
 def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with paced.urlopen(request, timeout, "yelp") as response:
+    with web.urlopen(request, timeout, "yelp") as response:
         raw = response.read(_MAX_BODY + 1)
         return _decode_body(raw, response.headers.get("Content-Encoding"))
 

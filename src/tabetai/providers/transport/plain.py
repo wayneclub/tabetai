@@ -44,9 +44,9 @@ class _Redirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(url, *, timeout=12):
+def fetch(url, *, timeout=12, agent=AGENT):
     _allowed(url)
-    request = Request(quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": AGENT, "Accept-Language": "ja"})
+    request = Request(quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": agent, "Accept-Language": "ja"})
     try:
         with build_opener(_Redirects).open(request, timeout=timeout) as answer:
             return answer.read(MAX_BYTES).decode("utf-8", "ignore")

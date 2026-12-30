@@ -5,11 +5,19 @@ from concurrent.futures import Future
 import select
 import ssl
 import threading
+from urllib.request import HTTPRedirectHandler
 
 WAIT_S = 1.0  # a handshake takes about 0.1 s, so one that takes longer is stuck
 
 _context = None
 _context_lock = threading.Lock()
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """The caller decides about a redirect: it may lead to a sign-in page or to another host."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
 
 
 def context():

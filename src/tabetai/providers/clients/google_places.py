@@ -17,8 +17,8 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from tabetai.domain.google_place import feature_id, place_id, place_link
-from tabetai.providers.transport import browser_http, keepalive
-from tabetai.providers.transport.browser_http import fetch_plain
+from tabetai.providers.transport import web
+from tabetai.providers.transport.web import page as fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 from tabetai.providers.transport.errors import status_error
 
@@ -148,7 +148,7 @@ def _post_plain(url, body, *, timeout=8):
 
 
 def _send(url, body, timeout):
-    req = keepalive.read_only(urllib.request.Request(
+    req = urllib.request.Request(
         url,
         data=body,
         headers={
@@ -156,9 +156,9 @@ def _send(url, body, timeout):
             "User-Agent": _USER_AGENT,
             "Accept-Encoding": "gzip",
         },
-    ))
+    )
     try:
-        with browser_http.paced(url), urllib.request.urlopen(req, timeout=timeout) as reply:
+        with web.urlopen(req, timeout) as reply:
             raw = reply.read(_MAX_BODY)
             if reply.headers.get("Content-Encoding") == "gzip":
                 raw = gzip.decompress(raw)
@@ -895,7 +895,7 @@ def reviews_chosen(
 
     `ahead`: nothing is waited for yet, so these 4 s start before the quick requests that wait for their turn."""
     try:
-        with browser_http.ahead() if ahead else nullcontext():
+        with web.ahead() if ahead else nullcontext():
             found = reviews_newest(feature, lang=lang, include_meta=include_meta, fetch=fetch)
         if found.get("items"):
             return found

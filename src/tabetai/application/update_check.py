@@ -20,7 +20,7 @@ same notice on a longer weekly cooldown until they update once.
 import json
 import re
 import time
-import urllib.request
+from urllib.request import Request
 from pathlib import Path
 
 LATEST_URL = "https://api.github.com/repos/wayneclub/tabetai/releases/latest"
@@ -79,15 +79,15 @@ def default_state_file():
     return Path.home() / "workspace/tabetai-update.json"
 
 
-def fetch_latest(timeout=2.0):
+def fetch_latest(send, timeout=2.0):
     """Latest release as {version, summaries}, or None on any failure."""
-    request = urllib.request.Request(
+    request = Request(
         LATEST_URL,
         headers={"Accept": "application/vnd.github+json",
                  "User-Agent": "tabetai-update-check"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with send(request, timeout) as response:
             data = json.loads(response.read(262144).decode("utf-8"))
     except Exception:
         return None
@@ -117,9 +117,9 @@ def _write_state(path, state):
         pass
 
 
-def check_update(lang="zh-TW", *, now=None, fetch=fetch_latest,
+def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
                  version_file=None, state_file=None):
-    """Decide whether to show the update notice now. Never raises."""
+    """Decide whether to show the update notice now. Never raises. `send` opens one request."""
     lang = lang if lang in NOTICE else "en"
     now = time.time() if now is None else now
     version_file = Path(version_file) if version_file else default_version_file()
@@ -136,7 +136,7 @@ def check_update(lang="zh-TW", *, now=None, fetch=fetch_latest,
     if now - last_check >= wait:
         fetched = None
         try:
-            fetched = fetch()
+            fetched = fetch() if fetch else fetch_latest(send)
         except Exception:
             fetched = None
         state["last_check"] = now

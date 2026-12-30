@@ -89,7 +89,7 @@ class ResyClientTest(unittest.TestCase):
             stream.headers = {"Content-Encoding": "gzip"}
             with (
                 mock.patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name}),
-                mock.patch("tabetai.providers.transport.paced.keepalive.warm_host"),
+                mock.patch("tabetai.providers.transport.web.keepalive.warm_host"),
                 mock.patch("urllib.request.urlopen", return_value=stream),
             ):
                 raw = resy._default_open(urllib.request.Request("https://resy.com/app." + suffix), 1)

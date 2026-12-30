@@ -7,7 +7,8 @@ from urllib.parse import unquote, urlencode, urlsplit
 from tabetai.domain.market_directory import OPENTABLE_HOSTS
 from tabetai.domain.venue import names, same_place
 from tabetai.providers.clients import google_places
-from tabetai.providers.transport.browser_http import BrowserSession, fetch_plain
+from tabetai.providers.transport.browser_http import BrowserSession
+from tabetai.providers.transport.web import page as fetch_plain
 from tabetai.providers.transport.cooldown import Cooldown
 
 _BOOKING_DOMAINS = (
