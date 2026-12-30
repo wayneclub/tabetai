@@ -79,6 +79,18 @@ browser. Tabetai exists to make that cheaper: faster, at larger scale,
 with far fewer tokens, more reliably, and with background monitoring
 for seats that open up.
 
+## Supported countries and platforms
+
+- **Japan**: Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, inline, Google Maps
+- **Korea**: Naver Place, Kakao Map, Catchtable, Google Maps
+- **Taiwan**: inline, iFoodie, Google Maps
+- **United States**: OpenTable, Resy, Yelp, Google Maps
+- **Hong Kong**: OpenRice, inline, Eatigo, Google Maps
+- **Singapore**: inline, Eatigo, Google Maps
+- **Thailand**: Wongnai, Eatigo, Google Maps
+
+Optional food-note supplement: RedNote (public note lookup).
+
 ## Limits and privacy
 
 A few things to know before you book:
