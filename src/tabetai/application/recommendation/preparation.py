@@ -20,7 +20,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import Routed, completed, lacks_photos, with_map_photos, with_own_photos
+from tabetai.application.integration.combined import CARD_PHOTOS, Routed, completed, with_map_photos, with_own_photos
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -44,7 +44,7 @@ from .plan import Run, is_preview
 
 
 PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
-MAP_PHOTOS_S = 3.0  # only for a card that has no photo of the restaurant itself
+MAP_PHOTOS_S = 3.0  # only for a card with fewer than five photos from the platforms
 REVIEWS_S = 1.5  # for the review page in the guest's language; it starts before the menus
 GOOGLE_S = 4.0  # ratings, histogram and review lines; newest-review counts use whatever time is left
 
@@ -168,10 +168,14 @@ class _Reads:
             wait([found], timeout=_left(self.deadline))
             if _ready(found):
                 pages = found.result()
+        known = {}
+        if self.run.google:  # checked below: some are pictures of the menu
+            info = dict(info)
+            known = {"photos": info.pop("map_photo_urls", None), "covers": info.pop("map_covers", None)}
         ready = card_photos(completed(info, []), r.get("photo_url"))
         info = completed(info, pages)
-        if self.run.google and lacks_photos(info, r) and len(restaurant_photos(info)) < 5:
-            info = with_map_photos(info, r, self.run.google.photos(r["url"], MAP_PHOTOS_S))
+        if self.run.google and (missing := CARD_PHOTOS - len(restaurant_photos(info, r.get("photo_url")))) > 0:
+            info = with_map_photos(info, r, self.run.google.photos(r["url"], MAP_PHOTOS_S, known, missing))
         if self.run.prepare_photos and (photos := card_photos(info, r.get("photo_url"))) != ready:
             self.run.prepare_photos(photos)
         if waiting := self.guest_reviews.get(r["url"]):

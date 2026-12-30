@@ -6,7 +6,7 @@ from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
 from tabetai.domain.dishes import extract_dishes, fruit_signals
-from tabetai.domain.google_place import country_from_latlng, feature_id, find_place, linked_place
+from tabetai.domain.google_place import card_size, country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
 
 SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
@@ -42,14 +42,21 @@ def _listed(row, info):
             "about": known.get("description"), "price_range": known.get("price_text") or known.get("guest_price_text")}
 
 
+def _joined(first, second):
+    """The photos and covers of two answers, each once and in the size of a card."""
+    return {key: list(dict.fromkeys(card_size(url) for url in (*(first.get(key) or []), *(second.get(key) or []))))
+            for key in ("photos", "covers")}
+
+
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None, album=None):
+    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None, album=None, is_menu=None):
         """`counts` keeps review counts between commands: `read_json(feature)` and `write_json(feature, value, ttl)`."""
         self._counts = counts
         self._search, self._highlights, self._reviews = search, highlights, reviews
         self._union_reader, self._stars_reader, self._album = union, stars, album
+        self._is_menu, self._menus = is_menu, {}
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
         # The newest reviews take 4 s each, so they never hold up the ratings.
         # Five at once left the sixth offered place waiting 4 s for a free worker.
@@ -200,18 +207,34 @@ class GoogleFacts:
             result["dish_mentions"] = list(kept.values())[:10]
         return result
 
-    def photos(self, url, timeout):
-        """What the page of this place on the map has for a card without photos. The ratings already read it."""
+    def photos(self, url, timeout, known=None, wanted=5):
+        """Up to about `wanted` photos of a place, without pictures of the menu. `known` was read with the place."""
+        until = time.monotonic() + timeout
         self.settle_places([url], timeout)
         if stars := self._stars.get(url):
-            wait([stars], timeout=timeout)
-        found = self._done(stars) or {}
-        if self._album and self._features.get(url) and len([*(found.get("photos") or []), *(found.get("covers") or [])]) < 5:
+            wait([stars], timeout=max(0, until - time.monotonic()))
+        page = self._done(stars) or {}
+        found = self._without_menus(_joined(known or {}, page), wanted, until)
+        if self._album and self._features.get(url) and sum(map(len, found.values())) < wanted:
             more = self._submit(self._album, self._features[url])
-            wait([more] if more else [], timeout=timeout)
-            album = self._done(more) or {}
-            found = {**found, **{key: [*(found.get(key) or []), *(album.get(key) or [])] for key in ("photos", "covers")}}
-        return found
+            wait([more] if more else [], timeout=max(0, until - time.monotonic()))
+            found = self._without_menus(_joined(found, self._done(more) or {}), wanted, until)
+        return {**found, "street_url": page.get("street_url")}
+
+    def _without_menus(self, found, wanted, until):
+        """Leaves out menus and notices. It checks no more than the card needs, and an unchecked photo goes last."""
+        if not self._is_menu:
+            return found
+        urls = [*found["photos"], *found["covers"]]
+        for start in range(0, len(urls), wanted):
+            if sum(self._done(self._menus.get(url)) is False for url in urls) >= wanted or time.monotonic() >= until:
+                break
+            for url in urls[start:start + wanted]:
+                if url not in self._menus:
+                    self._menus[url] = self._submit(self._is_menu, url)
+            wait([job for url in urls[start:start + wanted] if (job := self._menus[url])], timeout=max(0, until - time.monotonic()))
+        menu = {url: self._done(self._menus.get(url)) for url in urls}
+        return {key: [url for state in (False, None) for url in some if menu[url] is state] for key, some in found.items()}
 
     def settle(self, urls, timeout):
         """Wait for the ratings, their distribution and the review lines, up to `timeout` seconds together."""

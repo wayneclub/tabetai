@@ -164,6 +164,7 @@ def _google_facts(options, market):
         union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
         stars=stars,
         album=google_places.album,
+        is_menu=google_places.is_menu,
         counts=DiskCache("google-counts"),
     )
 

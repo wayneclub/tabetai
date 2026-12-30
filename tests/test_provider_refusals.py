@@ -117,6 +117,13 @@ class CurlRefusalTest(Offline):
             self.assertEqual(self.command("detail", "--url", url)["status"], 429)
             self.assertEqual(self.requests, [])
 
+    def test_a_request_held_back_names_the_wait_that_the_host_asked_for(self):
+        with patch.dict(web._BLOCKED, clear=True):
+            web.refused("shop.example", 429, "90")
+            with self.assertRaises(HTTPError) as held:
+                web._stop_if_refused("https://shop.example/2")
+            self.assertEqual(refusal(held.exception), (429, "90"))
+
     def test_a_refusal_during_a_seat_check_stops_and_is_reported(self):
         self.answer(lambda url: (200, SHOP) if url == IKYU else (429, ""))
         with patch.object(host_turn, "DEFAULT_INTERVAL_S", 0.02):

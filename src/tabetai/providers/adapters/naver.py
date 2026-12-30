@@ -224,7 +224,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
         text = " ".join(part for part in (item.get("name"), status.get("status"), status.get("description")) if part)
         if text:
             hours.append(text)
-    menus = []
+    menus, dish_photos = [], []
     for item in ((business.get("placeMenus") or {}).get("items") or []):
         if isinstance(item, dict) and item.get("name"):
             menus.append({
@@ -232,6 +232,9 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
                 "price": ((item.get("price") or {}).get("displayText") if isinstance(item.get("price"), dict) else None),
                 "description": item.get("description"),
             })
+            if any(char.isdigit() for char in menus[-1]["price"] or ""):  # a line without a price is often a notice
+                dish_photos.append(next((url for image in item.get("images") or [] if isinstance(image, dict)
+                                         and (url := client.photo_url(image.get("url")))), None))
     photos = []
     for item in ((business.get("images") or {}).get("images") or []):
         url = client.photo_url(item.get("origin") if isinstance(item, dict) else None)
@@ -244,6 +247,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
         "dishes": menus,
         "menu": menus,
         "photos": photos,
+        "dish_photos": [url for url in dish_photos if url],
         "photo_url": photos[0] if photos else row.get("photo_url"),
     })
     return row
@@ -358,7 +362,7 @@ class NaverCatalog:
             info = self.detail(target, locale)
             if named and not named.exception() and (name := named.result()[0]) and name != info.get("name"):
                 info.update(name_ko=name, venue_alias=name)
-        photos = (info.get("photos") or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u])[:5]
+        photos = list_workflow.shop_photos(info) or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u]
         info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
         info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads
         if on_photos:

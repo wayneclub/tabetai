@@ -19,7 +19,7 @@ from urllib.request import Request
 
 from tabetai.providers.clients.korean_query import cuisine_query, place_query, search_text
 from tabetai.providers.clients.listing import photo, place_id, rating as parse_rating
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import LIST_S, PAGE_S, REVIEWS_S, reader, send
 
 WEB_BASE = "https://www.catchtable.net"
 API_BASE = "https://api.catchtable.net"
@@ -99,7 +99,8 @@ def encode_payload(payload: dict[str, Any], *, now_ms: int | None = None) -> dic
     return {"data": base64.urlsafe_b64encode(encoded).decode("ascii").rstrip("=")}
 
 
-_default_open = reader("catchtable", _MAX_BODY)
+_default_open = reader("catchtable", _MAX_BODY, keep={
+    "/search/keyword?": LIST_S, "/shop/detail/menu?": LIST_S, "/shop/detail?": PAGE_S, "/shop/photo?": REVIEWS_S, "/review/": REVIEWS_S})
 
 
 def _request(

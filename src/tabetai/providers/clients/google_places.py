@@ -20,7 +20,8 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.values import forwards
 from tabetai.providers.transport import web
 from tabetai.providers.transport.web import page as fetch_plain
-from tabetai.providers.transport.cooldown import Cooldown, refusal
+from tabetai.providers.transport.cooldown import REFUSED, Cooldown, refusal
+from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.errors import status_error
 
 _HOST = "https://www.google.com"
@@ -123,15 +124,31 @@ def _gl_for(lang, gl):
     return gl or _GL_BY_LANG.get(lang, "jp")
 
 
-def _read(path, fetch, **query):
-    cooldown = Cooldown("google_maps")
+_FACTS = DiskCache("google-facts")
+_FACTS_S = 900.0  # hours of today and the rating may change
+_ALBUM_S = 12 * 3600.0
+
+
+def _known(question, seconds, fetch, read):
+    """Facts that a later command may use again. Only the facts: what guests wrote is never stored."""
+    if fetch is not fetch_plain:
+        return read()
+    key = json.dumps(question, ensure_ascii=False)
+    found = _FACTS.read_json(key)
+    if found is None and (found := read()):
+        _FACTS.write_json(key, found, seconds)
+    return found
+
+
+def _read(path, fetch, *, pause="google_maps", **query):
+    cooldown = Cooldown(pause)
     if cooldown.remaining():
         raise status_error("", 429, "Google Maps is waiting after a recent request limit", None)
     try:
         text = fetch(f"{_HOST}{path}?{urlencode(query)}", timeout=8)
     except Exception as error:
         if (status := refusal(error)[0]):
-            cooldown.start(refusal(error)[1] if status == 429 else None)
+            cooldown.start(refusal(error)[1] if status == 429 else REFUSED if pause == _ALBUM else None)
         raise
     if not text.startswith(")]}'"):
         raise ValueError("Google Maps answered in an unknown form")
@@ -466,7 +483,7 @@ def _sorted_photos(items):
         elif ":" in tool and "review" not in tool:
             added.append((not tool.endswith("_photo_post"), url))
     covers = [url for _, url in sorted(added, key=lambda photo: photo[0])]  # sorted() keeps Google's order
-    return {**({"photos": list(dict.fromkeys(own))} if own else {}), **({"covers": list(dict.fromkeys(covers))[:5]} if covers else {})}
+    return {**({"photos": list(dict.fromkeys(own))} if own else {}), **({"covers": list(dict.fromkeys(covers))[:8]} if covers else {})}
 
 
 def _photo_facts(record):
@@ -479,11 +496,32 @@ def _photo_facts(record):
 _STREET = "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?"
 
 
+def is_menu(url):
+    """Whether a photo from Google is a picture of a menu or a notice. Google does not say so."""
+    from tabetai.domain.printed_page import is_printed
+    from tabetai.providers.transport.images import fetch_image
+
+    return is_printed(fetch_image(re.sub(r"=w\d+(?:-rj)?$", "=w160-rj", url)))
+
+
+_ALBUM = "google_album"
+
+
+def _album_page(url, timeout=8):
+    return fetch_plain(url, timeout=timeout, provider=_ALBUM)
+
+
 def album(feature, *, fetch=fetch_plain):
-    """More photos of a place than its page names: {"photos", "covers"}, with what there is."""
+    """More photos of a place than its page names: {"photos", "covers"}, with what there is.
+
+    Google refuses these pages (403) while it still answers for places and ratings, so they have a pause of their own."""
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
-    data = _read("/maps/rpc/photo/listentityphotos", fetch, authuser=0, hl="en", gl="us", pb=(
+    return _known(["album", feature], _ALBUM_S, fetch, lambda: _read_album(feature, _album_page if fetch is fetch_plain else fetch))
+
+
+def _read_album(feature, fetch):
+    data = _read("/maps/rpc/photo/listentityphotos", fetch, pause=_ALBUM, authuser=0, hl="en", gl="us", pb=(
         f"!1e2!3m1!1s{feature}!5m50!2m2!1i203!2i100!3m2!2i20!5b1!7m33!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3"
         "!1m3!1e8!2b0!3e3!1m3!1e10!2b0!3e3!1m3!1e10!2b1!3e2!1m3!1e10!2b0!3e4!1m3!1e9!2b1!3e2!2b1!9b0"
         "!15m8!1m7!1m2!1m1!1e2!2m2!1i195!2i195!3i20"))
@@ -632,8 +670,11 @@ SHOP_NAMES = {"TW": "zh-TW", "KR": "ko"}
 def search(query, near=None, *, lang="ja", country="jp", fetch=fetch_plain):
     """Places for one search, best first. `near` is {"lat", "lng"}: without it a short name often finds nothing."""
     view = (f"!4m8!1m3!1d2000!2d{near['lng']}!3d{near['lat']}!3m2!1i1024!2i768!4f13.1!7i10!10b1",) if near else ()
-    data = _read("/search", fetch, tbm="map", hl=lang, gl=country, q=query, **({"pb": view[0]} if view else {}))
-    return [place for row in _at(data, 0, 1) or [] if (place := _place(_at(row, 14)))]
+
+    def read():
+        data = _read("/search", fetch, tbm="map", hl=lang, gl=country, q=query, **({"pb": view[0]} if view else {}))
+        return [place for row in _at(data, 0, 1) or [] if (place := _place(_at(row, 14)))]
+    return _known(["search", query, near and [near["lat"], near["lng"]], lang, country], _FACTS_S, fetch, read) or []
 
 
 def place(pid, *, lang="ja", country="jp", fetch=fetch_plain):
@@ -641,13 +682,18 @@ def place(pid, *, lang="ja", country="jp", fetch=fetch_plain):
     feature = feature_id(pid)
     if not feature:
         raise ValueError("not a Google place id")
-    return _place(_at(_read("/maps/preview/place", fetch, authuser=0, hl=lang, gl=country, pb=_place_pb(feature)), 6))
+    return _known(["place", feature, lang, country], _FACTS_S, fetch, lambda: _place(
+        _at(_read("/maps/preview/place", fetch, authuser=0, hl=lang, gl=country, pb=_place_pb(feature)), 6)))
 
 
 def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
     """Rating, review total, 1–5 star histogram and review topics from preview/place (no `sig` needed)."""
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
+    return _known(["meta", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
+
+
+def _read_meta(feature, lang, gl, fetch):
     data = _read("/maps/preview/place", fetch, authuser=0, hl=lang, gl=_gl_for(lang, gl), pb=_place_pb(feature))
     record = _at(data, 6)
     rating, total = _at(record, 4, 7), _at(record, 4, 8)

@@ -20,7 +20,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Changed
 
-- Cards show only photos that the restaurant itself keeps on a platform. Photos from reviews, diners and blogs are gone, so some cards have fewer. A platform's cover photo is used only when there is no official one.
+- Most Korean cards and Yelp cards show five photos: the dishes on the shop's Naver or Kakao page, and the photos on its Yelp page.
+- Repeating a search soon after sends far fewer requests and answers sooner on every platform. Seats are still asked for each time.
+- A platform that asked for a pause is asked more slowly for the next half hour, so it limits Tabetai less often.
+- Cards show only photos that the restaurant itself keeps on a platform. Photos from reviews, diners and blogs are gone, and a platform's cover photo only follows the official ones.
 - Cards in the US and Taiwan follow the choice two to four seconds sooner: other platforms are asked while the host is choosing.
 - US candidates arrive one to two seconds sooner: OpenTable photos load while the host is choosing.
 - A Korean restaurant without a stated price shows the usual prices of its menu, marked as menu prices.
@@ -29,9 +32,11 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Google Maps ratings no longer disappear when Google refuses only its photo albums.
 - When Tabelog asks for a pause, points, visit history and booking checks heed it too, instead of asking again.
 - Ranks 6 to 10 of a search without a cuisine are now the places that were chosen, not the first ones of a list.
-- Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. Google Maps pictures are used only when no platform has any photo of the place, and then a card gets up to five.
+- Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A card with fewer than five photos is filled up from Google Maps, always after those of the platforms.
+- Most pictures of menus and notices no longer appear among the photos from Google Maps, and a cover that comes in two sizes is shown once.
 - A photo that is too big or fails to load no longer leaves the card empty.
 - Far more cards in Taiwan and Korea show the Google rating, because shops are looked up by their local names.
 - Korean cards from Naver also show the shop's Korean name, for a map or a taxi.

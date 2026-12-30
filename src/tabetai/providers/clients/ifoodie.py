@@ -17,7 +17,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import LIST_S, reader, send
 
 WEB_BASE = "https://ifoodie.tw"
 API_BASE = "https://ifoodie.tw/api"
@@ -134,7 +134,7 @@ def price_level(budget_max: int | None) -> str | None:
     return "4"
 
 
-_default_open = reader("ifoodie", _MAX_BODY)
+_default_open = reader("ifoodie", _MAX_BODY, keep={"/api/": LIST_S})
 
 
 def api_get(

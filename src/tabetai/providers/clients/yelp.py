@@ -23,7 +23,6 @@ raise ``YelpQueryError`` when Yelp rejects a hash or returns GraphQL errors.
 from __future__ import annotations
 
 import base64
-import gzip
 import json
 import os
 import re
@@ -32,15 +31,13 @@ import threading
 import time
 import unicodedata
 import urllib.request
-import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
-from tabetai.providers.transport import web
 from tabetai.providers.transport.disk_cache import replace_file
-from tabetai.providers.transport.reading import send
+from tabetai.providers.transport.reading import PAGE_S, reader, send
 
 GQL_URL = "https://www.yelp.com/gql/batch"
 ORIGIN = "https://www.yelp.com"
@@ -369,19 +366,8 @@ def _gql_headers(
     }
 
 
-def _decode_body(raw: bytes, encoding: str | None) -> bytes:
-    codec = (encoding or "").lower()
-    if codec == "gzip":
-        return gzip.decompress(raw)
-    if codec == "deflate":
-        return zlib.decompress(raw)
-    return raw
-
-
-def _default_open(request: urllib.request.Request, timeout: float) -> bytes:
-    with web.urlopen(request, timeout, "yelp") as response:
-        raw = response.read(_MAX_BODY + 1)
-        return _decode_body(raw, response.headers.get("Content-Encoding"))
+_default_open = reader("yelp", _MAX_BODY, compressed=True, keep={
+    "/gql/batch": PAGE_S})  # one batch often holds opening hours beside its reviews
 
 
 def _html_headers(*, locale: str | None = None, referer: str | None = None) -> dict[str, str]:

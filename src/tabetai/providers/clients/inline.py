@@ -15,7 +15,7 @@ from html import unescape
 from typing import Any, Callable
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
-from tabetai.providers.transport.reading import reader, send
+from tabetai.providers.transport.reading import LIST_S, PAGE_S, reader, send
 
 
 WEB_BASE = "https://inline.app"
@@ -85,7 +85,9 @@ def canonical_url(company_id: str, branch_id: str, *, language: str | None = Non
     return url
 
 
-_default_open = reader("inline", _MAX_BODY)
+_default_open = reader("inline", _MAX_BODY, keep={
+    "/diner-network/discover-filter-options?": LIST_S, "/diner-network/search": LIST_S,
+    "/diner-network/restaurant-card-preview/": LIST_S, "/booking/api/branch/": PAGE_S, "/api/menus?": LIST_S})
 
 
 def _fetch(

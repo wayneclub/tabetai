@@ -112,11 +112,14 @@ class CounterpartTest(TestCase):
             "businesses": [{"encid": "abcdefghijABCDEFGHIJ12", "alias": "taste-of-japan-chicago", "name": "Sample Grill"}],
             "map": [],
         }), patch.object(yelp.client, "business_hours", return_value={"abcdefghijABCDEFGHIJ12": {"operationHours": {
-                "regularHoursMergedWithSpecialHoursForCurrentWeek": [{"dayIndex": 0, "hours": ["5:00 PM - 11:00 PM"]}]}}}):
+                "regularHoursMergedWithSpecialHoursForCurrentWeek": [{"dayIndex": 0, "hours": ["5:00 PM - 11:00 PM"]}]}}}), \
+                patch.object(yelp.client, "scrollable_photos", return_value={"abcdefghijABCDEFGHIJ12": [
+                    {"photoUrl": {"url": "https://s3-media0.fl.yelpcdn.com/bphoto/a/258s.jpg"}}]}):
             with listing("205 E Houston St, New York"):
                 found = yelp.create_catalog().counterpart(PLACE, "US")
                 self.assertEqual((found["url"], found["hours"]),
                                  ("https://www.yelp.com/biz/taste-of-japan-chicago", "Mon 5:00 PM - 11:00 PM"))
+                self.assertEqual(found["cover_urls"], ["https://s3-media0.fl.yelpcdn.com/bphoto/a/l.jpg"])
             with listing("9 Broadway, New York"):
                 self.assertIsNone(yelp.create_catalog().counterpart(PLACE, "US"))
 
@@ -205,12 +208,12 @@ class GuestFactsTest(TestCase):
     def test_what_guests_paid_and_photographed_fills_only_a_gap(self):
         info = {"guest_price_text": "$50–60", "map_photo_urls": ["https://g.example/1"]}
         alone = completed(info, [])
-        self.assertEqual((alone["price_text"], alone["additional_photo_urls"]), ("$50–60", ["https://g.example/1"]))
+        self.assertEqual((alone["price_text"], alone["hero_photo_urls"]), ("$50–60", ["https://g.example/1"]))
         page = {"proven": True, "price_text": "$50+", "photo_urls": [f"https://p.example/{n}" for n in range(5)]}
         both = completed(info, [page])
         self.assertEqual((both["price_text"], both["additional_photo_urls"]), ("$50+", page["photo_urls"]))
         few = completed(info, [{**page, "photo_urls": page["photo_urls"][:1]}])
-        self.assertEqual(few["additional_photo_urls"], ["https://p.example/0"])
+        self.assertEqual(few["hero_photo_urls"], ["https://p.example/0", "https://g.example/1"])
         menus = completed({}, [{"proven": True, "menu_photos": ["https://inline.imgix.net/menus/m1.jpg"]}])
         self.assertEqual(menus["menu_photos"], ["https://inline.imgix.net/menus/m1.jpg"])
         self.assertEqual(completed({"menu_photos": ["https://own.example/menu.jpg"]}, [

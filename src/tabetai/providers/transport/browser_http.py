@@ -18,7 +18,7 @@ import time
 import urllib.parse
 from contextlib import contextmanager, nullcontext
 
-from tabetai.providers.transport import web
+from tabetai.providers.transport import host_turn, web
 from tabetai.providers.transport.disk_cache import DiskCache
 
 try:
@@ -160,6 +160,7 @@ def guest_page(url: str, timeout: float, provider: str) -> tuple[int, str, str]:
         reply = session.get(url, timeout=timeout, allow_redirects=True)
     if int(reply.status_code) == 429:
         web.limited(provider, reply.headers.get("Retry-After"))
+        host_turn.slow_down(urllib.parse.urlsplit(url).hostname or "")
     return int(reply.status_code), str(reply.url), str(reply.text)
 
 

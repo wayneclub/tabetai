@@ -155,12 +155,12 @@ def sort_by_low_price(rows: list[dict]) -> list[dict]:
 def _photo_key(u):
     """Photo dedup key: size variants of one image share the filename hash
     (e.g. 640x640_rect_<hash> and 150x150_square_<hash>)."""
-    m = re.search(r"_([0-9a-f]{16,})\.jpg", u or "")
+    m = re.search(r"(?:_|/)([0-9a-f]{16,})\.jpg", u or "")
     if m:
         return m.group(1)
     folder, _, name = (u or "").rpartition("/")
     # Some sites name every photo alike and tell them apart by folder: .../abc/l.jpg, .../8e/caption.jpg?w=300
-    return folder if re.match(r"(?:o|l|ls|m|ms|s|ss|\d+s|caption)\.jpg(?:[?]|$)", name) else name
+    return folder if re.match(r"(?:o|l|ls|m|ms|s|ss|\d+s|caption)\.jpg(?:[?]|$)", name) else re.sub(r"\?w=\d+$", "", name)
 
 
 def _dedup_photos(urls, exclude=()):
@@ -181,11 +181,14 @@ def restaurant_photos(info, fallback=None):
     """Ordered, unique photos of one restaurant from the pages it keeps itself, never from a review.
 
     Every photo of a card passes here. A platform that names the uploader is filtered in its adapter.
-    `fallback` is the cover in a list. Covers may be a guest's: they are used, one of each platform, only when nothing else is known."""
+    `fallback` is the cover in a list. Covers may be a guest's, so they only follow, up to five photos."""
     own = _dedup_photos(url for url in (info.get("hero_photo_url"), *(info.get("hero_photo_urls") or ()),
                                         *(info.get("additional_photo_urls") or ())) if not by_guest(url))
-    return own or _dedup_photos(url for url in (fallback, info.get("photo_url"), *(info.get("cover_urls") or ()))
-                                if url and not by_guest(url))
+    if len(own) < 5:
+        covers = _dedup_photos((url for url in (fallback, info.get("photo_url"), *(info.get("cover_urls") or ()))
+                                if url and not by_guest(url)), exclude=own)
+        own += covers[:5 - len(own)]
+    return own
 
 
 def small_photo(url):
