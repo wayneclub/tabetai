@@ -122,8 +122,23 @@ def resume() -> None:
         _HOST_BLOCKED.clear()
 
 
+_AHEAD = threading.local()
+
+
+@contextmanager
+def ahead():
+    """Send what this thread asks for before all that waits: a slow answer that has time only if it starts now."""
+    _AHEAD.on = True
+    try:
+        yield
+    finally:
+        _AHEAD.on = False
+
+
 def _rank(url: str) -> int:
     """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
+    if getattr(_AHEAD, "on", False):
+        return -1
     path = urllib.parse.urlsplit(url).path
     if "GetLocalBoqProxy" in path:
         return 1  # Google takes 4 s for its newest reviews, and every rating comes before them

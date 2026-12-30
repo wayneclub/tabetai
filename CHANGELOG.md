@@ -18,6 +18,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - RedNote (Xiaohongshu) notes about a shop can be read next to its platform reviews.
 - Dishes on the rise in Taiwan, Korea and the US, learned every week from Google Trends and Naver, next to those in Japan.
 
+### Changed
+
+- The first cards follow the choice up to about two seconds sooner: Google's slow newest reviews are asked for first, while the host is still choosing.
+
 ### Fixed
 
 - Taiwan searches no longer look up Google Maps places a second time, so more cards show their Google rating, and Google's reviews and prices are waited for at most 8 seconds.

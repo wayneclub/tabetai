@@ -11,6 +11,7 @@ import re
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -855,12 +856,16 @@ def reviews_chosen(
     lang="ja",
     country=None,
     include_meta=True,
+    ahead=False,
     fetch=_fetch_uncached,
     post=_post_plain,
 ):
-    """Chosen-place reviews: newest HTTP pages first, sort/language union if that feed is empty."""
+    """Chosen-place reviews: newest HTTP pages first, sort/language union if that feed is empty.
+
+    `ahead`: nothing is waited for yet, so these 4 s start before the quick requests that wait for their turn."""
     try:
-        found = reviews_newest(feature, lang=lang, include_meta=include_meta, fetch=fetch)
+        with browser_http.ahead() if ahead else nullcontext():
+            found = reviews_newest(feature, lang=lang, include_meta=include_meta, fetch=fetch)
         if found.get("items"):
             return found
     except Exception as error:

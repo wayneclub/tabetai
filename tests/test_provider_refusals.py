@@ -230,6 +230,25 @@ class CurlRefusalTest(Offline):
         ratings = "https://www.google.com/maps/preview/place?pb=x"
         newest = "https://www.google.com/httpservice/web/PrivateLocalSearchUiDataService/GetLocalBoqProxy?reqpld=x"
         self.assertLess(browser_http._rank(ratings), browser_http._rank(newest))
+        with browser_http.ahead():  # while the host thinks, the slow answer starts first
+            self.assertLess(browser_http._rank(newest), 0)
+        self.assertLess(browser_http._rank(ratings), browser_http._rank(newest))
+
+    def test_newest_reviews_go_ahead_only_while_the_host_thinks(self):
+        from tabetai.providers.clients import google_places
+
+        ranks = []
+
+        def fetch(url, timeout):
+            ranks.append(browser_http._rank(url))
+            raise OSError("offline")
+
+        for ahead in (True, False):
+            with patch.object(google_places, "reviews_union", return_value={}), \
+                    patch.object(google_places, "Cooldown") as pause:
+                pause.return_value.remaining.return_value = 0
+                google_places.reviews_chosen("0x1:0x2", ahead=ahead, fetch=fetch)
+        self.assertEqual(ranks, [-1, 1])
 
     def test_only_ikyu_gets_a_second_connection_while_the_first_is_busy(self):
         first, second = object(), object()

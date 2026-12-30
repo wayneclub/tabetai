@@ -636,7 +636,7 @@ class CliAndStrings(unittest.TestCase):
             def start(self, row, info):
                 events.append(("place", row["url"]))
 
-            def start_union(self, url, read=True):
+            def start_union(self, url, read=True, ahead=False):
                 events.append(("counts", url))
 
         class Exchange:

@@ -936,6 +936,26 @@ With it they are read as before, and the cards wait only for those that can stil
 Two staged runs with a scripted host that took 6 s to answer (`tools/benchmark_muse_assist.py --also all`) showed the
 newest reviews on 9 of 10 cards. The program itself took 5.0 and 6.1 s.
 
+### Newest reviews while the host chooses: 2026-12-29
+
+The newest reviews take about 4.1 s but waited for their turn behind the quick lookups, so they left 3 to 4 s after the
+candidates were out. They now go first for as long as the host is choosing. The next batch keeps the old order.
+
+Seconds from the host's answer to the first cards, with a scripted host that takes 6 s, an empty cache and one pair each:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Ebisu yakiniku | 3.1 | 1.5 |
+| Umeda sushi | 2.4 | 0.1 |
+| Seattle sushi | 5.4 | 5.2 |
+| Kaohsiung hot pot | 4.1 | 2.7 |
+| Taoyuan hot pot | 4.2 | 2.9 |
+| Hsinchu hot pot | 4.1 | 4.5 |
+
+Every process on a machine shares the spacing to Google. A second program that also asks Google was seen to stretch the
+gap from 0.3 to 0.9 s, which delays the cards by many seconds and can leave out star distributions. Stop other
+searches before timing one.
+
 ### Korea's partner lookups: 2026-12-29
 
 Catchtable calls start at least 0.5 s apart, so looking up five cards takes about 4 s. The lookups began after the

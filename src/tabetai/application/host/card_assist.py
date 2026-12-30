@@ -418,7 +418,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             # Ratings and newest-review counts start for every offered place: the host may pick past the first `limit`.
             for row, info, *_ in eligible:
                 google.start(row, info)
-                google.start_union(row["url"])
+                google.start_union(row["url"], ahead=True)
         reply = exchange.receive("reply", 262144)
         if isinstance(reply, dict):
             reply.setdefault("translations", {})

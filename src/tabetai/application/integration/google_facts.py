@@ -81,11 +81,12 @@ class GoogleFacts:
         self._lines[url] = self._submit(reader, feature)
         return {key: found[0][key] for key in SHOWN if found[0].get(key) is not None}
 
-    def start_union(self, url, *, read=True):
+    def start_union(self, url, *, read=True, ahead=False):
         """Run signed-out review union for one already-selected place (counts only).
 
         Without `read` only counts kept from an earlier search are used: a request that cannot arrive before the
-        cards would still hold the command open until it ends."""
+        cards would still hold the command open until it ends. `ahead` sends it before the quick lookups: right while
+        the host thinks, wrong once the cards wait for the ratings."""
         if not self._union_reader or url in self._unions or not self._places.get(url):
             return
         # The feature id is known only after the place match. Do not occupy a
@@ -104,7 +105,7 @@ class GoogleFacts:
                 if not read:
                     ready.set_result(self._counts.read_json(feature) if self._counts else None)
                     return
-                inner = self._submit(self._read_union, feature, self._countries.get(url), self._stars.get(url), pool=self._slow)
+                inner = self._submit(self._read_union, feature, self._countries.get(url), self._stars.get(url), ahead, pool=self._slow)
                 if inner is None:
                     ready.set_result(None)
                     return
@@ -121,12 +122,12 @@ class GoogleFacts:
 
         place_job.add_done_callback(after_place)
 
-    def _read_union(self, feature, country=None, stars=None):
+    def _read_union(self, feature, country=None, stars=None, ahead=False):
         cached = self._counts.read_json(feature) if self._counts else None
         if cached is not None:
             return cached
         self._asked[feature] = time.monotonic()
-        found = self._union_reader(feature, country=country)
+        found = self._union_reader(feature, country=country, **({"ahead": True} if ahead else {}))
         if not isinstance(found, dict):
             return None
         if stars:
