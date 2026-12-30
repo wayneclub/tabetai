@@ -593,7 +593,7 @@ class _Enrichment:
                     bool(x[1].get("_enrich_failed")),
                     self.plan.budget_rank(x[0], x[2]),
                     self.misses_diet(x),
-                    not self.candidates.cuisine_match(x[0]),
+                    not self.candidates.cuisine_match(x[0]) or self.candidates.sells_too(x[0]),
                     self.seat_order(x),
                     self.food_rank(x),
                 ),

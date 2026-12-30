@@ -18,6 +18,7 @@ from tabetai.application.search.regional import (
     select_with_prefetch,
     strong,
 )
+from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.discovery_rank import FEW, diversify, reputation, variation
 from tabetai.domain.market_food import listing_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
@@ -77,6 +78,7 @@ class Candidates:
     ayce_mode: str
     primary_name: str
     cuisine_match: Callable
+    sells_too: Callable
     quality_band: Callable
     matches_slot: Callable
     slot_rank: Callable
@@ -197,6 +199,17 @@ class _Discovery:
                 _token_category(token) for token in _genre_tokens(row)
             }
         return not self.args.genre or _genre_class(row, self.args.genre)["strict_ok"]
+
+    def sells_too(self, row):
+        """An izakaya on a platform's list of the asked dish. It serves everything, so it only fills up a short list."""
+        tokens = _genre_tokens(row)
+        return bool(
+            self.args.genre and cuisine_id(self.args.genre) != "izakaya" and row.get("genre_listed")
+            and not (row.get("word_listed") or row.get("dish_listed"))
+            and tokens and cuisine_id(tokens[0]) == "izakaya"
+            and not any(word.casefold() in (row.get("name") or "").casefold()
+                        for word in CUISINES.get(cuisine_id(self.args.genre), ()))
+        )
 
     def qualified(self, rows, rating=None, reviews=None):
         rating = self.base_rating if rating is None else rating
@@ -509,7 +522,7 @@ class _Discovery:
     def tier(self, r):
         # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
         # its mark. The host flow has settled each label by then.
-        other = not self.cuisine_match(r) or bool(r.get("regional_dish")) or (self.combined and r.get("category_unclear", False))
+        other = not self.cuisine_match(r) or self.sells_too(r) or bool(r.get("regional_dish")) or (self.combined and r.get("category_unclear", False))
         # Someone who goes now is better off with a cafe bar that has a seat than with a bar that may be full.
         seated_now = getattr(self.args, "now", False) and self.matches_slot(r)
         if self.direction and (other or self.direction.on_the_side(r) and not seated_now):
@@ -920,6 +933,7 @@ class _Discovery:
             ayce_mode=self.ayce_mode,
             primary_name=self.primary_name,
             cuisine_match=self.cuisine_match,
+            sells_too=self.sells_too,
             quality_band=self.quality_band,
             matches_slot=self.matches_slot,
             slot_rank=self.slot_rank,

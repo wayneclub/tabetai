@@ -8,6 +8,8 @@ import json
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -21,6 +23,7 @@ from tabetai.application.integration.google_facts import GoogleFacts
 from tabetai.application.workspace.favorites import favorite
 from tabetai.domain.google_place import find_place, place_id, shortlist_links
 from tabetai.presentation.muse.recommendation import _render_card
+from tabetai.providers.adapters import google_maps
 from tabetai.providers.clients import google_places
 
 FEATURE = "0x60188bef15f63c2f:0x8256cf183245f561"
@@ -496,6 +499,33 @@ class Beside(unittest.TestCase):
     def test_rating_and_lines_of_a_proven_place(self):
         found = self.facts(lambda q, near: [MAIN])
         self.assertEqual((found["rating"], found["reviews"], found["highlights"][0]["excerpt"]), (4.5, 386, "おいしい"))
+
+    def test_a_place_from_google_maps_is_not_searched_for_again(self):
+        row = google_maps._row(MAIN, "上野")
+        google = GoogleFacts(lambda *_: self.fail("searched"), lambda feature: [{"feature": feature}])
+        self.addCleanup(google.stop)
+        google.start(row, {"name": row["name"], "geo": None, "guest_price_text": "¥1,000"})
+        google.settle([row["url"]], 5)
+        found = google.of(row["url"])
+        self.assertEqual((found["rating"], found["reviews"], found["place_id"], found["price_range"]), (4.5, 386, PLACE_ID, "¥1,000"))
+        self.assertEqual(found["highlights"], [{"feature": MAIN["feature"]}])
+
+    def test_one_question_is_sent_once(self):
+        with patch.object(google_places, "_ANSWERS", {}), patch.object(google_places, "_send", return_value="answer") as send:
+            self.assertEqual([google_places._post_plain("u", b"a"), google_places._post_plain("u", b"a")], ["answer"] * 2)
+            google_places._post_plain("u", b"b")
+        self.assertEqual(send.call_count, 2)
+
+    def test_slow_extras_do_not_hold_a_place(self):
+        release = threading.Event()
+        self.addCleanup(release.set)
+        catalog = google_maps.GoogleMapsCatalog(read=lambda *_a, **_k: {"price_range": "¥1,000"},
+                                                reviews=lambda *_a, **_k: release.wait(5) and {})
+        with patch.object(google_maps, "EXTRAS_S", 0.1):
+            begun = time.monotonic()
+            info = catalog.enrich_shortlist(google_maps._row(MAIN, "上野"))
+        self.assertLess(time.monotonic() - begun, 2)
+        self.assertEqual((info["guest_price_text"], info["reviews_recent"], info["rating"]), ("¥1,000", [], 4.5))
 
     def test_review_lines_name_the_dishes_they_praise(self):
         found = self.facts(lambda q, near: [MAIN], highlights=lambda feature: [{"rating": 5, "excerpt": "「おでん」が人気でした"}])

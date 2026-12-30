@@ -137,6 +137,9 @@ LABELLED_AS = {
     "pub": frozenset({"pub", "酒館"}), "kissaten": frozenset({"咖啡館"}), "teishoku": frozenset({"食堂"}),
     "beer_garden": frozenset({"啤酒屋"}), "horumon": frozenset({"內臟類"}), "mizutaki": frozenset({"雞肉鍋"}),
     "dessert": frozenset({"cake", "kanmi", "pancakes", "甜食", "西式甜點", "日式點心", "日式甜點店", "水果聖代", "意式冰淇淋", "冰淇淋", "刨冰"}),
+    # Naver's own categories for 고기집. It names the meat, never the grill.
+    "korean_bbq": frozenset({"肉類", "肉类", "肉料理", "豬肉料理", "猪肉料理", "烤牛肉", "牛腸", "牛肠", "皺腸", "皱肠",
+                             "육류", "고기요리", "돼지고기구이", "소고기구이", "곱창", "막창"}),
     "yakisoba": frozenset({"炒麵"}), "champon": frozenset({"什錦麵"}),
 }
 # The kind a platform prints when it has no category for the cuisine: Tabelog files 懐石 under 日本料理.

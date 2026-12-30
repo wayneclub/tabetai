@@ -1,5 +1,5 @@
 """Google Maps as a list of places, in any country. Read-only: no menus or seats."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, search_word
 from tabetai.domain.venue import distance_m
@@ -12,6 +12,7 @@ from tabetai.providers.adapters import list_workflow, resy
 from tabetai.providers.geography.places import area_point
 from tabetai.providers.transport.cooldown import optional
 
+EXTRAS_S = 8.0  # for reviews, price and photo together. Usually 4 s for seven places; the list has the rest
 _READERS = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}  # by the locales of the lists
 
 
@@ -195,12 +196,14 @@ class GoogleMapsCatalog:
     def enrich_shortlist(self, venue: dict, locale: str = "tw", **_) -> dict:
         """The facts, what guests wrote and paid, and a photo. Without these the place still stands."""
         info = self.enrich(venue, locale)
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            # Only the page of one place has the price and the photo. A list has neither.
-            page = pool.submit(optional, lambda: self._read(info["id"], lang="en", country="us"), None)
-            found, _ = optional(lambda: self._reviews(
-                feature_id(info["id"]), lang=self._reader or _READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
-            facts = page.result()[0] or {}
+        pool = ThreadPoolExecutor(max_workers=2)
+        # Only the page of one place has the price and the photo. A list has neither.
+        page = pool.submit(optional, lambda: self._read(info["id"], lang="en", country="us"), None)
+        said = pool.submit(optional, lambda: self._reviews(
+            feature_id(info["id"]), lang=self._reader or _READERS.get(locale, "en"), sort="relevant", include_meta=False), {})
+        wait([page, said], timeout=EXTRAS_S)
+        pool.shutdown(wait=False, cancel_futures=True)
+        facts, found = ((job.result()[0] if job.done() and not job.cancelled() else None) or {} for job in (page, said))
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
         info["guest_photo_urls"] = [url.replace("=w1200", "=w640") for url in facts.get("photos") or []]

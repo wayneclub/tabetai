@@ -6,7 +6,7 @@ from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
 from tabetai.domain.dishes import extract_dishes, fruit_signals
-from tabetai.domain.google_place import country_from_latlng, find_place
+from tabetai.domain.google_place import country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
 
 SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
@@ -31,6 +31,17 @@ def _record_yield(country, union):
         pass
 
 
+def _listed(row, info):
+    """The place itself when the row came from Google Maps, so it needs no search. None for other rows."""
+    pid = linked_place(row["url"])
+    known = {**row, **{key: value for key, value in info.items() if value is not None}}
+    geo, feature = known.get("geo") or {}, feature_id(pid) if pid else None
+    if not feature or geo.get("lat") is None:
+        return None
+    return {**known, "url": row["url"], "place_id": pid, "feature": feature, "lat": geo["lat"], "lng": geo.get("lng"),
+            "about": known.get("description"), "price_range": known.get("price_text") or known.get("guest_price_text")}
+
+
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
@@ -48,7 +59,7 @@ class GoogleFacts:
     def start(self, row, info):
         if row["url"] in self._places or info.get("_enrich_failed"):
             return
-        self._places[row["url"]] = self._submit(self._find, row["url"], identity(row, info))
+        self._places[row["url"]] = self._submit(self._find, row["url"], identity(row, info), _listed(row, info))
 
     def _submit(self, *job, pool=None):
         try:
@@ -56,8 +67,8 @@ class GoogleFacts:
         except RuntimeError:
             return None  # the search has ended
 
-    def _find(self, url, place):
-        state, found = find_place(place, self._search)
+    def _find(self, url, place, listed=None):
+        state, found = ("found", [listed]) if listed else find_place(place, self._search)
         if state != "found":
             return None
         feature = found[0]["feature"]

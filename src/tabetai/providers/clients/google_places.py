@@ -8,6 +8,7 @@ import gzip
 import html
 import json
 import re
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -112,6 +113,10 @@ def _at(value, *path):
     return value
 
 
+ANSWER_TTL_S = 900  # in memory only: raw reviews are never stored
+_ANSWERS = {}
+
+
 def _gl_for(lang, gl):
     return gl or _GL_BY_LANG.get(lang, "jp")
 
@@ -132,6 +137,16 @@ def _read(path, fetch, **query):
 
 
 def _post_plain(url, body, *, timeout=8):
+    """One answer for each question: the next five cards ask again about places the first batch has read."""
+    kept = _ANSWERS.get((url, body))
+    if kept and kept[0] > time.monotonic():
+        return kept[1]
+    text = _send(url, body, timeout)
+    _ANSWERS[url, body] = time.monotonic() + ANSWER_TTL_S, text
+    return text
+
+
+def _send(url, body, timeout):
     req = keepalive.read_only(urllib.request.Request(
         url,
         data=body,

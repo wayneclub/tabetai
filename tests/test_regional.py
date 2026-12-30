@@ -180,6 +180,13 @@ class RegionalTest(TestCase):
             catalog.menus(row, "en", dict(info, _directory_only=False))
             external.assert_called_once()
 
+    def test_naver_names_the_meat_of_a_korean_barbecue(self):
+        intent = FoodIntent("korean_bbq", *food_catalog()[:2], {})
+        for label in ("肉类,肉料理", "猪肉料理", "烤牛肉", "牛肠,皱肠,羊", "육류,고기요리"):
+            self.assertTrue(intent.matches({"name": "가게", "area_genre": f"성수동 / {label}"}), label)
+        for label in ("比萨", "咖啡厅,点心", "螃蟹料理", "日本式拉面", "居酒屋"):
+            self.assertFalse(intent.matches({"name": "가게", "area_genre": f"성수동 / {label}"}), label)
+
     def test_host_selection_is_bounded_by_evidence(self):
         rows = [venue(i, "Sushi") for i in range(3)]
         alt = dict(venue(4, "Seafood"), regional_dish="seafood")

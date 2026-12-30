@@ -107,6 +107,18 @@ class CombinedRankingTest(TestCase):
             self.assertEqual("seller" in {r["provider"] for r in found}, shown, times)
             self.assertLessEqual(seller.slot_reads, 2)
 
+    def test_an_izakaya_that_also_sells_the_dish_only_fills_a_short_list(self):
+        class Lists(Seller):
+            def listing(self, query):
+                return [{**row, "area_genre": "銀座 / 居酒屋", "genre_listed": True, "name": name}
+                        for row, name in zip(super().listing(query), ("居酒屋 見本", "鮨処 見本"))]
+
+        found = self.run_with(Lists(2), [main_row(i) for i in range(10)], genre="sushi")
+        self.assertNotIn("居酒屋 見本", [r["name"] for r in found])
+        self.assertIn("鮨処 見本", [r["name"] for r in found])  # its name says sushi
+        found = self.run_with(Lists(2), [main_row(i) for i in range(3)], genre="sushi")
+        self.assertEqual(found[-1]["name"], "居酒屋 見本")
+
     def test_a_place_read_last_is_looked_for_elsewhere_before_the_final_order(self):
         asked, before = [], []
         matches, distinct = OtherSources.matches, enrichment.distinct
