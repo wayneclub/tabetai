@@ -1,11 +1,13 @@
 """Going now: Japan's clock, listed hours and seats decide what is offered."""
 
+import time
 from datetime import datetime
 from unittest import TestCase
 from unittest.mock import patch
 
 import test_host_latency as base
 from tests.test_next_five import Host, PassCase
+from tabetai.application.integration.google_facts import GoogleFacts
 from tabetai.commands.arguments import parse_args
 from tabetai.domain.food_hours import at_visit, next_visit
 from tabetai.providers.adapters import tabelog
@@ -86,6 +88,19 @@ class OfferTest(PassCase):
         self.assertGreaterEqual(result["discovery"]["closed_at_visit"], 1)
         self.assertTrue(all(r["open_then"]["status"] == "open" or r["requested_slot"] == "available"
                             for r in result["restaurants"]))
+
+    def test_a_place_the_map_closes_that_day_gives_its_card_to_the_next(self):
+        class Map(GoogleFacts):
+            def _find(self, url, place, listed=None):
+                time.sleep(0.2)  # later than the detail pages
+                shut = int(url.rstrip("/").rsplit("/", 1)[1]) in (1, 3)
+                return {"dated_hours": {FRIDAY: {"status": "closed"}}} if shut else {}
+
+        with patch("tabetai.providers.adapters.tabelog.TabelogCatalog.availability_slots", return_value=[]):
+            result = self.run_pass(Host(lambda d: list(range(d["count"]))), date=FRIDAY, time="19:00",
+                                   google=Map(lambda *_: [], lambda *_: []))[0]
+        cards = [int(r["name"].split()[-1]) for r in result["restaurants"]]
+        self.assertEqual((len(cards), {1, 3} & set(cards)), (5, set()))
 
     def test_unconfirmed_hours_are_left_out_when_going_now(self):
         host = Host(lambda d: list(range(d["count"])))

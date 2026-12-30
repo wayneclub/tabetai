@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -145,7 +145,7 @@ class WholeRunTest(TestCase):
             self.assertEqual(first["options"][5:], ["比較這幾間", "幫我選", "看第 6–10 名", "都不要，重新找"])
             self.assertEqual(later["options"][5:], ["比較這幾間", "幫我選", "都不要，重新找"])
             out = compare(Namespace(summary=later["summary"], out_dir=None, summaries=None, lang="zh-TW"),
-                          write_compare=_write_compare, fetch_image=lambda *_: None)
+                          write_compare=_write_compare, fetch_image=Mock(side_effect=OSError("offline")))
             self.assertEqual([r["rank"] for r in out["restaurants"]], [6, 7, 8, 9, 10])
             again, _ = self.run_command(two, "--skip-shown", str(one / "host"), "--skip-shown", str(one / "host/next"))
             shown = {r["name"] for r in first["restaurants"] + later["restaurants"]}

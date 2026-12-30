@@ -1,10 +1,11 @@
 """Tabetai presentation recommendation."""
 
+from datetime import timedelta
 import json
 import re
 import urllib.parse
 
-from tabetai.domain.local_calendar import destination_for
+from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
@@ -37,10 +38,11 @@ from tabetai.presentation.muse.common import (
     _service_charge_text,
     _station_walk,
     _station_walk_html,
+    foreign_price,
     price_label,
     _tel_html,
     _no_booking_text,
-    face_svg,
+    face_row,
     icon,
     share_button,
     cancel_terms,
@@ -50,6 +52,7 @@ from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, 
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import no_rating_yet, restaurant_photos, small_photo, stated_price
+from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
 from tabetai.domain.week_hours import runs, week_hours
 from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
 from tabetai.domain.signals import (
@@ -191,7 +194,7 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
         return ""
     stack = "".join(f'<span>{platform_logo_html(x.provider, x.platform, size=20, radius=6)}</span>' for x in rated[:4])
     rows = []
-    if main == MAIN and rated[0].platform != main:
+    if main == MAIN and rated[0].platform != main and market_of(args) in (None, "JP"):
         rows.append(f'<div class="mp-note">{_esc(missing_text(args, _unrated))}</div>')
     read = (google.get("completeness") or {}).get("collected") if google.get("deep_read_complete") else None
     for x in rated:
@@ -253,7 +256,7 @@ def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
     _svc_charge = _service_charge(info, course)
     if _svc_charge["has_service_charge"]:
         note_parts.append(_service_charge_note(args, _svc_charge))
-    _pay = _payment_info(info, getattr(args, "genre", None), r.get("name"))
+    _pay = _payment_info(info, getattr(args, "genre", None), r.get("name"), market_of(args))
     if _view_info(info, course)["has_view"]: note_parts.append(_t(args, "view"))
     if _veg_info(info, course)["has_vegetarian"]: note_parts.append(_t(args, "vegetarian"))
     return time_note, (_svc_charge, _pay, _rules, _allergy_warns, _avoid_warns)
@@ -268,7 +271,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
     pills = _review_pills(info, course, _pref_list(args), r.get("name"))
     def _row(face, items, variant):
         shown = "".join(_compare_pill(_pill_text(args, t), variant, _tag_icon(t)) for t in items)
-        return f'<div class="face-row">{face_svg(face)}{shown}</div>' if items else ""
+        return face_row(face, shown)
     pills_html = (_row("smile", [t for t in pills if t not in WARN_PILLS], "tag")
                   + _row("frown", [t for t in pills if t in WARN_PILLS], "caution"))
     google = info.get("google") or {}
@@ -332,21 +335,22 @@ _SEATS_SCRIPT = (
 )
 
 
-def _availability_section(_online_booking_val, availability_7d, args, r):
+def _availability_section(_online_booking_val, availability_7d, args, r, info):
     """The week as a calendar strip, and the times of the chosen day.
 
     Times come from the days that were read. The platform's own calendar gives the state of the others."""
     read = {day["date"]: day["times"] for day in availability_7d or ()}
-    known = r.get("day_states") or {}
+    known, rest = r.get("day_states") or {}, {day.isoformat() for day in shop_closing_dates(info, r)}
     if _online_booking_val is False or not read:
         return ""
     # A read day without times for this meal is not called open, whatever the calendar says of the whole day.
     states = {day: "open" if read.get(day) else known.get(day) if day not in read or known.get(day) != "open" else None
-              for day in week_from(min(read)) if day in read or day in known}
+              for day in week_from(min(read)) if day in read or day in known or day in rest}
+    states.update({day: "rest" for day in rest & states.keys() if not read.get(day)})  # a time on sale says more than a notice
     if "open" not in states.values() and "few" not in states.values():
         return ""
     chosen = args.date if args.date in states else next(day for day, state in states.items() if state in ("open", "few"))
-    words = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "closed": "seats_closed"}
+    words = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "closed": "seats_closed", "rest": "seats_rest"}
     rows = ""
     for day, state in states.items():
         chips = "".join(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
@@ -588,7 +592,7 @@ def _sub_line(r, info, args):
 def _price_range(r, info, args, course):
     text = r.get("budget_range") or r.get("budget_dinner") or r.get("budget_lunch")
     stated = stated_price(r, info)
-    text = price_label(text) or price_label(stated) or stated
+    text = price_label(text) or price_label(stated) or foreign_price(stated)
     if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
     return text
@@ -623,17 +627,52 @@ def _week_text(args, rows):
 
 def _opening_hours(info, args, row=None):
     """The hours of the week in the guest's words, else as the page states them when they are short and readable."""
-    sources = info, row or {}, info.get("google") or {}
-    source, text = next(((x, x[key]) for key in ("hours", "some_hours") for x in sources if x.get(key)), ({}, None))
-    rows, whole = week_hours(text, closed=source.get("closed"), market=destination_for(args)) or (None, False)
-    foreign = _lang(args) in ("en", "ko") and _CJK.search(str(text))
-    return _week_text(args, rows) if rows and (whole or foreign) else _stated_hours(text, args) or (_week_text(args, rows) if rows else None)
+    sources, shown = (info, row or {}, info.get("google") or {}), None
+    texts = [(source, source[key]) for key in ("hours", "some_hours") for source in sources if source.get(key)]
+    for source, text in texts:
+        rows, whole = week_hours(text, closed=source.get("closed"), market=destination_for(args)) or (None, True)
+        if shown := _week_text(args, rows) if rows else _stated_hours(text, args):
+            shown = f"{_closed_visit(info, args, row)}{shown}"
+            off = {day for days, spans in rows or () if not spans for day in days}
+            notes = [_closing_note(args, shop_closing_dates(info, row), off),
+                     _esc(_t(args, "new_year_closing")) if closes_without_dates(info, row) else None,
+                     _esc(_t(args, "irregular_closing")) if rows and _IRREGULAR.search(f"{text} {source.get('closed')}") else None,
+                     _esc(_t(args, "hours_note")) if rows and not whole else None]
+            return "<br>".join(filter(None, (shown, *notes)))
+    return (_closed_visit(info, args, row) + (_closing_note(args, shop_closing_dates(info, row)) or "")) or None
+
+
+def _closed_visit(info, args, row):
+    """A warning when the shop's own page closes it on the day that was asked for. Google's word has a row of its own."""
+    if (((info.get("google") or {}).get("dated_hours") or {}).get(getattr(args, "date", None)) or {}).get("status") == "closed":
+        return ""
+    day = next((x for x in shop_closing_dates(info, row) if x.isoformat() == getattr(args, "date", None)), None)
+    return (f'<b style="color:var(--c-bad)">{day.month}/{day.day} {_esc(_t(args, "seats_rest"))}</b><br>' if day else "")
+
+
+_IRREGULAR = re.compile(r"不定(?:期)?休")
+
+
+def _closing_note(args, days, off=()):
+    """The dates in the next months that the shop is closed on. Days in a row are one range.
+
+    One that only repeats the closed weekdays `off` is left out."""
+    spans = []
+    for day in days:
+        if spans and (day - spans[-1][1]).days == 1:
+            spans[-1][1] = day
+        else:
+            spans.append([day, day])
+    text = (", " if _lang(args) in ("en", "ko") else "、").join(
+        "–".join(dict.fromkeys(f"{day.month}/{day.day}" for day in span)) for span in spans
+        if any((span[0] + timedelta(days=n)).weekday() not in off for n in range((span[1] - span[0]).days + 1)))
+    return _esc(f'{_t(args, "also_closed")} {text}') if text else None
 
 
 def _stated_hours(text, args):
     text = " ".join(text.split()) if isinstance(text, str) else ""
     text = _translate_text(text, _lang(args)) if text else ""
-    return _esc(text) if text and len(text) <= 120 and (_lang(args) == "ja" or not _KANA.search(text)) else None
+    return _esc(text) if re.search(r"\d", text) and len(text) <= 120 and (_lang(args) == "ja" or not _KANA.search(text)) else None
 
 
 def _booking_terms(info, args):
@@ -764,7 +803,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info)
     revsum_html = _review_section(info, course, args, r, review_summary, _online_booking_val,
                                   _has_ledger(rated, home(r, provider_names)) and any(x.platform == GOOGLE for x in rated))
-    avail_html = _availability_section(_online_booking_val, availability_7d, args, r)
+    avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info)
     must_order_html = _must_order_section(review_summary, info, r, provider_names, args)
     plan_menu_block = _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names)
     _unrated = no_rating_yet(r, info)

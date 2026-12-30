@@ -31,6 +31,22 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - San Jose in Costa Rica, and Tbilisi and Batumi in Georgia, are recognised.
 - Cards show "24 hours" and comma-separated opening days as a tidy table, and Hong Kong price bands say HK$.
 - Hours that a page lists apart for lunch and dinner are shown by day, with its closing day and last orders.
+- Closing dates that a shop writes in its notes, such as those of the new year, are shown on the card, marked with a moon in its calendar, and count as closed for a visit.
+- A Korean guest in Korea gets the Korean names, addresses, hours and reviews of a place, not a Chinese translation.
+- English and Korean reviews give strengths and weaknesses too, not only Chinese ones.
+- Ramen shops outside Japan are no longer said to be cash only, and their cards no longer say that a Tabelog rating is missing.
+- Comparisons show a photo whenever the card has one, and prices in Taiwan dollars as NT$, without a yen sign.
+- A comparison names a place the cheapest or the nearest only when no other shares that price or distance.
+- Notices in a course list, such as "cannot be booked", closing dates and shareholder vouchers, are no longer shown or recommended as courses.
+- Phone hours and long booking notices beside the opening hours no longer hide the weekly table.
+- A shop that Google lists as closed on the asked day gives its card to the next one.
+- Tags that wrap line up with the row above, with the face at mid height.
+- The word "review" in a review no longer gives a shop the View tag.
+- Every strength and weakness of a shop has its icon again.
+- A shop whose page says it closed for good is no longer suggested.
+- Dishes that reviews praise are names of food. Pieces of sentences no longer appear among them.
+- Hot Pepper and OMAKASE hours are shown by day, with the closing day that the page gives apart and the last orders.
+- Tabelog shops that list closing dates show their week and those dates. Holiday hours are no longer mixed into the days before them.
 
 ## [1.0.0] - 2026-12-29
 

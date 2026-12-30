@@ -161,6 +161,10 @@ class GoogleFacts:
         """Use only a finished branch match, without waiting for reviews."""
         return (self._done(self._places.get(url)) or {}).get("dated_hours")
 
+    def settle_places(self, urls, timeout):
+        """Wait up to `timeout` s for the branch matches, which hold the hours of the coming days."""
+        wait([job for url in urls if (job := self._places.get(url))], timeout=max(0, timeout))
+
     def of(self, url):
         """What has arrived for this place, or None."""
         found = self._done(self._places.get(url))

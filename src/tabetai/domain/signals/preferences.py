@@ -31,7 +31,7 @@ REVIEW_PILL_RULES = [
     ("Local favourite", ["在地人", "本地人愛去", "日本人愛去", "常連客", "地元客",
                           "觀光客很少", "觀光客不多", "很少觀光客", "地元の常連"]),
     ("Service could improve", ["服務不夠周到", "服務待加強"]),
-    ("View", ["夜景", "景觀", "景色", "眺望", "眺め", "view", "高樓", "高層"]),
+    ("View", ["夜景", "景觀", "景色", "眺望", "眺め", " view", "高樓", "高層"]),
     ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),
     ("Private room", ["包廂", "個室"]),
     ("Pricey", ["酒的價格", "酒價", "價格偏高"]),
@@ -196,6 +196,31 @@ def _pref_bonus(matches):
     return round(min(PREF_BONUS_CAP, sum(m["bonus"] for m in matches)), 2)
 
 
+# The same tags in English and Korean reviews. "Not fresh" and "not very friendly" say the opposite.
+_NOT = r"(?<!not )(?<!n't )(?<!not very )(?<!n't very )(?<!not so )(?<!n't so )(?<!never )(?<!no )"
+_FOREIGN_WORDS = {
+    pill: re.compile(rf"{_NOT}\b(?:{english})\b|(?<!안 )(?:{korean})(?!지 ?(?:않|못))", re.I)
+    for pill, english, korean in (
+        ("Fresh ingredients", "fresh ingredients|(?:so|very|super|really|always|incredibly) fresh|fresh(?:est)?(?: and\\b| seafood| fish|(?=[,.!]))", "신선"),
+        ("Delicious", "delicious|tasty|amazing food|excellent food", "맛있|맛나|존맛"),
+        ("Generous portions", "(?:generous|huge|large|big) portions?", "양[이도] 많(?!다는)|푸짐"),
+        ("Quiet vibe", "quiet|peaceful", "조용(?:하고|하게|하니|한)"),
+        ("Lively vibe", "lively|vibrant", "활기"),
+        ("Clean", "(?<!to )clean(?! up)", "깨끗|깔끔한 매장|매장이 깔끔|청결"),
+        ("Great vibe", "(?:great|good|nice|lovely|cozy) (?:atmosphere|vibes?|ambian?ce)", "분위기(?:가|도)? (?:너무 |정말 |아주 )?(?:좋|세련)"),
+        ("Friendly service", "friendly|attentive|(?:great|excellent|wonderful) service", "친절"),
+        ("Fast service", "(?:fast|quick|prompt) service", "빨리 나|빠르게 나"),
+        ("Good value", "(?:good|great|excellent) value|reasonabl[ey] pric(?:ed?|es|ing)", "가성비(?:가|도)? ?(?:너무 |정말 )?(?:좋(?!은 편도)|괜찮|최고|굿)"),
+        ("Good for dates", "date night", "데이트"),
+        ("Good for groups", "(?:great|good|perfect|ideal) for (?:large |big |a )?(?:group|part(?:y|ies))s?", "(?:회식|모임)(?:하기|하시기| ?장소)|단체 ?(?:모임|회식)"),
+        ("Good for celebrations", "birthday|anniversary", "생일|기념일"),
+        ("Private room", "private (?:dining )?room", "룸이 있|개별 ?룸|프라이빗"),
+        ("Crowded at peak", "crowded|packed", "붐비|웨이팅이 (?:길|많)"),
+        ("Pricey", "overpriced|pricey", "비싸|비싼"),
+    )
+}
+
+
 def _review_pills(info, course=None, prefs=None, name=None):
     texts = []
     for x in info.get("reviews_recent") or []:
@@ -203,7 +228,7 @@ def _review_pills(info, course=None, prefs=None, name=None):
     blob = " ".join(texts)
     scored = []
     for idx, (pill, keys) in enumerate(REVIEW_PILL_RULES):
-        hits = sum(blob.count(k) for k in keys) or (pill == "Many tourists" and len(_MANY_TOURISTS.findall(blob)))
+        hits = sum(blob.count(k) for k in keys) + len(_FOREIGN_WORDS[pill].findall(blob) if pill in _FOREIGN_WORDS else ()) or (pill == "Many tourists" and len(_MANY_TOURISTS.findall(blob)))
         if hits:
             scored.append((-hits, idx, pill))
     scored.sort()

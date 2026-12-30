@@ -49,6 +49,7 @@ from .plan import Run
 OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
 SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
 SEATS_S = 2.0  # for seats still missing once the pages are read. The lookups start with the lists, long before
+DATES_S = 2.5  # for the map's hours of the asked day. The lookups start with the detail pages
 SEATS_ASKED = 15  # places whose booking pages are asked, about twice the ones read
 
 
@@ -334,6 +335,16 @@ class _Enrichment:
         return restaurant_visit(row or {}, info, self.args.date, self.args.time,
                         destination_for(self.args))
 
+    def _learn_dates(self, items):
+        """Wait shortly for the hours that the map lists for the asked day. They can close a place whose page says nothing."""
+        settle = getattr(self.run.google, "settle_places", None)
+        if not self.args.date or not settle:
+            return
+        rows = [(row, info) for row, info, *_ in items if not info.get("_enrich_failed")]
+        for row, info in rows:
+            self.run.google.start(row, info)
+        settle([row["url"] for row, _ in rows], DATES_S)
+
     def _shut(self, row, info):
         """Not offered at the asked time: listed closed, or --now with hours
         nobody could confirm. A confirmed seat keeps the place either way.
@@ -452,6 +463,7 @@ class _Enrichment:
                 self.enriched += [self._assess(r, info) for r, info in spare
                              if not self.candidates.direction or meal_compatible(r, self.candidates.requested_meal, info)]
             if not self.run.chosen:
+                self._learn_dates(self.enriched)
                 found = len(self.enriched)
                 self.enriched = distinct([x for x in self.enriched if not self._shut(*x[:2])], prefer=self._prefer, shown=self.shown)
                 if not self.combined and self.candidates.ayce_mode == "any" and len(self.enriched) < found:
@@ -459,6 +471,7 @@ class _Enrichment:
                     spare = self._read_spares(found - len(self.enriched), tried, failed)
                     self.candidate_count += len(spare)
                     self.candidates.learn(spare)
+                    self._learn_dates(spare)
                     self.enriched = distinct(
                         self.enriched + [self._assess(r, info) for r, info in spare
                          if (not self.candidates.direction or meal_compatible(r, self.candidates.requested_meal, info)) and not self._shut(r, info)],

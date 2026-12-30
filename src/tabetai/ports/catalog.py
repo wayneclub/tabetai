@@ -6,6 +6,14 @@ from typing import Protocol, Required, TypedDict
 SUPPORTED_LOCALES = ("tw", "en", "kr", "cn", "th")
 
 
+def page_locale(lang: str | None, market: str | None) -> str:
+    """The language to read pages in, for a guest who reads `lang`.
+
+    Korean pages have a Korean original, so a Korean guest gets that and not its translation into Chinese.
+    Elsewhere the pages stay in Chinese, whose labels every reader of hours, terms and reviews knows."""
+    return "kr" if lang == "ko" and market == "KR" else "tw"
+
+
 @dataclass(frozen=True)
 class SearchQuery:
     area: str | None = None

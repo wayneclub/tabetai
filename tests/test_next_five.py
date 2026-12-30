@@ -54,7 +54,7 @@ def shops(*numbers):
 
 class PassCase(TestCase):
     def run_pass(self, host, *, shops=20, detail=None, out=None, chosen=None, first_rank=1, rows=None,
-                 prepare_photos=None, search=None, others=None, **options):
+                 prepare_photos=None, search=None, others=None, google=None, **options):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         read = []
@@ -75,7 +75,7 @@ class PassCase(TestCase):
             result = recommend(args, selector=(lambda _: self.fail("extra call")) if chosen is None else None,
                                assist=host, catalog=catalog, render_card=_render_card,
                                write_compare=_write_compare, chosen=chosen, first_rank=first_rank,
-                               prepare_photos=prepare_photos, others=others)
+                               prepare_photos=prepare_photos, others=others, google=google)
         return result, read
 
 

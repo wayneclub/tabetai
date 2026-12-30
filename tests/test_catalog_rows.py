@@ -192,6 +192,17 @@ class GoogleListTest(TestCase):
     def test_ramen_abroad_is_not_presumed_to_be_cash_only(self):
         self.assertEqual(_payment_info({}, "ramen")["cash_warning"], "maybe_cash_only")
         self.assertIsNone(_payment_info(google_maps._row(PLACE), "ramen")["cash_warning"])
+        self.assertIsNone(_payment_info({}, "ramen", None, "US")["cash_warning"])
+
+    def test_a_korean_guest_reads_korean_pages_in_korea_only(self):
+        from tabetai.ports.catalog import page_locale
+        self.assertEqual([page_locale(*x) for x in (("ko", "KR"), ("ko", "JP"), ("zh-TW", "KR"), ("en", "US"), (None, "KR"))],
+                         ["kr", "tw", "tw", "tw", "tw"])
+
+    def test_taiwan_dollars_read_as_people_write_them(self):
+        from tabetai.presentation.muse.common import foreign_price
+        self.assertEqual([foreign_price(x) for x in ("TWD 3000", "TWD 800-1400", "$$ - $$$", None)],
+                         ["NT$3,000", "NT$800–1,400", "$$ - $$$", None])
 
     def test_a_resy_page_loses_its_old_date(self):
         site = "https://resy.com/cities/new-york-ny/venues/sample?date=2024-05-23&seats=2"

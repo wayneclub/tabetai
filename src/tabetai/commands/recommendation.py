@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from tabetai.providers.transport.errors import status_error
-from tabetai.ports.catalog import SearchQuery
+from tabetai.ports.catalog import SearchQuery, page_locale
 from tabetai.providers import registry, shared_pool
 from tabetai.providers.markets import HOME
 from tabetai.providers.geography.places import exact_point
@@ -275,6 +275,7 @@ def _run_recommend(options):
     directory = options.muse_assist or options.muse_exchange
     _check_options(options)
     market = getattr(options, "market", None) or HOME
+    options.locale = options.locale or page_locale(options.lang, market)
     catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 

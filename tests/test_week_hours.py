@@ -3,6 +3,7 @@ from argparse import Namespace
 from datetime import date
 from unittest import TestCase
 
+from tabetai.domain.closing_dates import closes_at_new_year, closing_dates
 from tabetai.domain.dishes import extract_dishes
 from tabetai.domain.values import phone_number, stated_price
 from tabetai.domain.week_hours import runs, week_hours
@@ -20,6 +21,12 @@ def read(text, market="JP"):
 
 
 class WeekHoursTest(TestCase):
+    def test_phone_hours_are_not_opening_hours(self):
+        days = "星期一，星期二，星期三，星期四，星期五，星期六，星期日 11:00 - 23:00"
+        for note in (" 電話諮詢時間：11:00-23:00（星期日僅限12:00-23:00）", " お電話でのお問い合わせ時間(10:00~23:00)",
+                     " 【4人以上團體預約說明】 僅能在開店時間（11:00/17:00）進行。"):
+            self.assertEqual(week_hours(days + note, market="JP")[0], [(list(range(7)), [("11:00", "23:00")])], note)
+
     def test_every_platform_format(self):
         lunch, dinner = ("12:00", "15:00"), ("18:30", "22:00")
         cases = {
@@ -53,12 +60,12 @@ class WeekHoursTest(TestCase):
 
     def test_left_out_notes_are_told(self):
         rows, whole = read("星期一，星期二 11:00 - 14:30 L.O. 14:00 星期六，節假日 17:00 - 22:00 ■ 店休日 盂蘭盆節")
-        self.assertEqual(rows, [([0, 1], [("11:00", "14:30")]), ([5], [("17:00", "22:00")])])
+        self.assertEqual(rows, [([0, 1], [("11:00", "14:30", "L.O. 14:00")]), ([5], [("17:00", "22:00")])])
         self.assertFalse(whole)
 
     def test_what_is_not_understood_gives_nothing(self):
-        for text in (None, "", "营业中 21:30最后一份订单", "12:00～、19:00～", "平日 17:30 ～ 21:30", "祝日 11:00-15:00",
-                     "星期一 11:00 - 14:30 ■ 店休日 星期三", "Mon 11:00-15:00 members only"):
+        for text in (None, "", "营业中 21:30最后一份订单", "12:00～、19:00～", "祝日 11:00-15:00",
+                     "Mon 11:00-15:00 members only"):
             self.assertIsNone(read(text), text)
 
     def test_lunch_and_dinner_sections(self):
@@ -86,6 +93,52 @@ class WeekHoursTest(TestCase):
                              ("昼 11:30 ～ 14:30 夜 17:00 ～ 21:00 ※日曜は昼のみ", "なし")):
             self.assertIsNone(meals(text, closed), text)
 
+    def test_notes_after_the_table_do_not_hide_it(self):
+        table = "星期一，星期二 11:00 - 15:00 17:00 - 23:00"
+        rows = [([0, 1], [("11:00", "15:00"), ("17:00", "23:00")])]
+        self.assertEqual(read(table + " L.O. 料理22:30 飲品23:00"),
+                         ([([0, 1], [("11:00", "15:00"), ("17:00", "23:00", "L.O. 22:30")])], True))
+        for note, whole in ((" ■營業時間 【午餐】最晚入店時間 13:00 【晚餐】最晚入店時間 21:00", False),
+                            (" ■店休日 2027年2月：2月7日（星期日）、11日（星期四）", True)):  # `closing_dates` tells them
+            self.assertEqual(read(table + note), (rows, whole), note)
+        for note in (" ■店休日 星期三", " ■店休日 每週星期三", " ■店休日 2月7日（星期日）、星期三"):
+            self.assertEqual(read(table + note)[0], [*rows, ([2], [])], note)
+        for note in (" ■店休日 1月3日（星期日）午餐休業", " ■營業時間 星期三 12:00 - 15:00", " ※星期三僅供午餐"):
+            self.assertIsNone(read(table + note), note)
+
+    def test_holiday_hours_are_not_those_of_the_day_before(self):
+        self.assertEqual(read("星期五，星期六 17:00 - 22:30 節假日 17:00 - 22:00 星期日 公休日")[0], [([4, 5], [("17:00", "22:30")]), ([6], [])])
+        self.assertEqual(read("星期五，星期六 17:00 - 22:30 節假日 公休日")[0], [([4, 5], [("17:00", "22:30")])])
+        self.assertEqual(read("星期六 17:00 - 00:00 L.O. 23:00 節假日 17:00 - 23:00 L.O. 22:00 節假日前 18:00 - 23:00")[0],
+                         [([5], [("17:00", "00:00", "L.O. 23:00")])])
+        self.assertEqual(read("星期六 17:00 - 22:30 星期日，節假日 公休日")[0], [([5], [("17:00", "22:30")]), ([6], [])])
+
+    def test_hours_that_name_no_day_need_the_closing_day_field(self):
+        for text, closed, rows in (
+            ("17:30 ～ 23:00（22:30）", "日曜日", [([0, 1, 2, 3, 4, 5], [("17:30", "23:00", "22:30")]), ([6], [])]),
+            ("17:00〜、20:00～", "日、月、祝 ※臨時営業または臨時休業となる場合がございます。", [([0, 6], []), ([1, 2, 3, 4, 5], [("17:00", ""), ("20:00", "")])]),
+            ("平日 17:30 ～ 21:30", None, [([0, 1, 2, 3, 4], [("17:30", "21:30")])]),
+        ):
+            self.assertEqual(week_hours(text, closed=closed, market="JP", today=TODAY), (rows, True))
+
+    def test_hot_pepper_rows(self):
+        text = ("月～金: 11:30～14:00 （料理L.O. 13:30 ドリンクL.O. 13:30） 17:30～翌1:00 （料理L.O. 翌0:00 ドリンクL.O. 翌0:30） "
+                "土、日、祝日: 14:00～23:00 （料理L.O. 22:00 ドリンクL.O. 22:00）")
+        rows = [([0, 1, 2, 3, 4], [("11:30", "14:00", "L.O. 13:30"), ("17:30", "01:00", "L.O. 00:00")]), ([5, 6], [("14:00", "23:00", "L.O. 22:00")])]
+        self.assertEqual(read(text), (rows, True))
+        self.assertEqual(read(text + " お電話でのお問い合わせ時間(11:00~23:00)"), (rows, False))
+        self.assertIsNone(read(text + " 金土祝前日は28:30閉店"))
+        self.assertIsNone(read("月～金: 17:00～23:00 電話受付 11:00～23:00"))
+
+    def test_closing_days_by_date(self):
+        def dates(text):
+            return list(closing_dates("星期一 11:00 - 15:00 " + text, today=date(2026, 12, 30)))
+
+        self.assertEqual(dates("■店休日 2027年2月：2月7日（星期日）、11日（星期四） ■其他 備註"), [date(2027, 2, 7), date(2027, 2, 11)])
+        self.assertEqual(dates("■店休日 12月29日、12月31日、1月2日"), [date(2026, 12, 31), date(2027, 1, 2)])
+        for text in ("", "■店休日 不定休", "■店休日 1月3日（星期日）午餐休業", "■營業時間 2月7日", "■店休日 2月30日"):
+            self.assertEqual(dates(text), [], text)
+
     def test_runs(self):
         self.assertEqual(runs([0, 1, 2, 4]), [(0, 2), (4, 4)])
 
@@ -102,6 +155,16 @@ class CardHoursTest(TestCase):
     def test_the_card_shows_meal_sections_by_day(self):
         info = {"hours": "【昼】 11:00～15:00(14:00) 【夜】 平日17:00～21:30 土休日17:00～22:00", "closed": "月曜日"}
         self.assertEqual(self.shown(info, "zh-TW"), "週一 公休<br>週二–週五 11:00–15:00 (14:00), 17:00–21:30<br>週六–週日 11:00–15:00 (14:00), 17:00–22:00")
+
+    def test_closing_dates_are_told_under_the_week(self):
+        when = date.today().replace(day=1).replace(year=date.today().year + 1)
+        info = {"hours": "星期一，星期二，星期三，星期四，星期五，星期六，星期日 12:00 - 14:00 18:00 - 23:00 "
+                         f"■店休日 {when.year}年{when.month}月：{when.month}月1日、2日、3日、4日、5日、6日、7日、8日、9日、10日"}
+        self.assertTrue(self.shown(info, "zh-TW").startswith(f"每天 12:00–14:00, 18:00–23:00<br>另休 {when.month}/1–{when.month}/10"))
+
+    def test_the_next_source_is_read_when_the_page_is_not_understood(self):
+        page = {"hours": "星期一 11:00 - 15:00 ■店休日 星期三 " + "備註" * 60, "google": {"hours": "Mon 11:00-15:00; Tue closed"}}
+        self.assertTrue(self.shown(page).startswith("Mon 11:00–15:00<br>Tue Closed"))
 
     def test_google_fills_a_page_without_hours_and_unknown_days_are_said(self):
         google = {"google": {"some_hours": "Tue 17:00-22:00"}}

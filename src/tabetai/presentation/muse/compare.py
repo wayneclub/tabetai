@@ -13,7 +13,8 @@ from tabetai.presentation.muse.common import (
     SPARKLES,
     _esc,
     _no_booking_text,
-    face_svg,
+    face_row,
+    foreign_price,
     icon,
     price_label,
     share_button,
@@ -48,17 +49,17 @@ def _cmp_reason(args, r):
 # Pill system: one shape (20px+, full radius, 12px/700, 0.5px border), identity
 # colour + line icon per kind. Order: honours, pros, cons (+warn always kept).
 _PILL_ICONS = {
-    "door": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><path d="M15 12h.01"/></svg>',
-    "car": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 2 1.5L19 16M5 16h14M5 16v3M19 16v3"/><path d="M7.5 13h.01M16.5 13h.01"/></svg>',
-    "paw": '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="10" r="2"/><circle cx="10.5" cy="6.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="19" cy="10.5" r="2"/><path d="M12.5 12c3 0 5.5 2.4 5.5 5 0 1.7-1.3 3-3 3-1 0-1.6-.4-2.5-.4S10.9 20 10 20c-1.7 0-3-1.3-3-3 0-2.6 2.5-5 5.5-5Z"/></svg>',
-    "baby": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 6c0-1.5 1-2.5 2.5-2.5M9.5 12.5h.01M14.5 12.5h.01M10 16c.6.7 1.3 1 2 1s1.4-.3 2-1"/></svg>',
-    "wifi": '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></svg>',
+    "door": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><path d="M15 12h.01"/></svg>',
+    "car": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 2 1.5L19 16M5 16h14M5 16v3M19 16v3"/><path d="M7.5 13h.01M16.5 13h.01"/></svg>',
+    "paw": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="10" r="2"/><circle cx="10.5" cy="6.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="19" cy="10.5" r="2"/><path d="M12.5 12c3 0 5.5 2.4 5.5 5 0 1.7-1.3 3-3 3-1 0-1.6-.4-2.5-.4S10.9 20 10 20c-1.7 0-3-1.3-3-3 0-2.6 2.5-5 5.5-5Z"/></svg>',
+    "baby": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 6c0-1.5 1-2.5 2.5-2.5M9.5 12.5h.01M14.5 12.5h.01M10 16c.6.7 1.3 1 2 1s1.4-.3 2-1"/></svg>',
+    "wifi": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></svg>',
     "michelin": '<svg width="15" height="15" style="flex:0 0 auto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1.2 2.8 1.2 5.2 0 8-1.2-2.8-1.2-5.2 0-8zm7.8 3.2c-.4 3-1.6 5.1-3.9 6.8.4-3 1.6-5.1 3.9-6.8zM23 12c-2.8 1.2-5.2 1.2-8 0 2.8-1.2 5.2-1.2 8 0zm-3.2 7.8c-3-.4-5.1-1.6-6.8-3.9 3 .4 5.1 1.6 6.8 3.9zM12 23c-1.2-2.8-1.2-5.2 0-8 1.2 2.8 1.2 5.2 0 8zm-7.8-3.2c.4-3 1.6-5.1 3.9-6.8-.4 3-1.6 5.1-3.9 6.8zM1 12c2.8-1.2 5.2-1.2 8 0-2.8 1.2-5.2 1.2-8 0zm3.2-7.8c3 .4 5.1 1.6 6.8 3.9-3-.4-5.1-1.6-6.8-3.9z"/></svg>',
     "trophy": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
     "medal": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="5"/><path d="m9 10-2-7h4l1 4 1-4h4l-2 7"/></svg>',
     "crown": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 18 2-9 5 4 2-7 2 7 5-4 2 9z"/></svg>',
     "coin": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.5"/></svg>',
-    "view": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l5-7 4 5 3-4 6 6z"/><circle cx="17.5" cy="6.5" r="2"/></svg>',
+    "view": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19l6-10.5 4 6 3-4 6 8.5z"/><circle cx="17.5" cy="5.5" r="2"/></svg>',
     "cigarette": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 17h13M3 20h13M19 17v3M17 13c1.5-1.5 1.5-3 0-4.5M20.5 13c1.5-1.5 1.5-3 0-4.5"/></svg>',
     "no_smoking": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 18 18 6M8 15h6"/></svg>',
     "chair": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v9h11M7 13h11v3H7zM8 16v4M17 16v4"/></svg>',
@@ -75,6 +76,36 @@ _PILL_ICONS = {
     "camera": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>',
     "clock": '<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     "hundred": '<svg width="14" height="14" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="m8.5 15-2 7 5.5-3 5.5 3-2-7"/></svg>',
+}
+_PILL_ICONS |= {
+    name: ('<svg width="13" height="13" style="flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+           f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{path}</svg>')
+    for name, path in {
+        "users": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3 2.7-5 6-5s6 2 6 5M16 11a2.6 2.6 0 1 0 0-5.2M17.5 14.8c2.1.6 3.5 2.3 3.5 4.7"/>',
+        "heart": '<path d="M20 5.6a4.9 4.9 0 0 0-7 0l-1 1-1-1a4.9 4.9 0 1 0-7 7L12 20.5l8-7.9a4.9 4.9 0 0 0 0-7z"/>',
+        "cake": '<path d="M3 20h18M4.5 20v-8.5h15V20M4.5 15.5c2.5 1.7 5-1.7 7.5 0s5-1.7 7.5 0M12 11.5V7.5M12 4v.2"/>',
+        "bolt": '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+        "smile": '<circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2M9 9.5h.01M15 9.5h.01"/>',
+        "frown": '<circle cx="12" cy="12" r="9"/><path d="M8.5 16c.9-1.3 2.1-2 3.5-2s2.6.7 3.5 2M9 9.5h.01M15 9.5h.01"/>',
+        "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+        "drop": '<path d="M12 3s6.5 6.7 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 9.7 12 3 12 3z"/>',
+        "bowl": '<path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11zM8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3"/>',
+        "glass": '<path d="M8 3h8l-1 8a3 3 0 0 1-6 0zM12 14v7M9 21h6"/>',
+        "note": '<circle cx="7" cy="17.5" r="2.8"/><circle cx="17" cy="15.5" r="2.8"/><path d="M9.8 17.5V6l10-2v11.5"/>',
+        "repeat": '<path d="M4 11a7 7 0 0 1 12-4.5L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.5L5 15M5 20v-5h5"/>',
+        "check": '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.8-5.1"/>',
+    }.items()
+}
+# Every tag that a shop can get has a sign of its own kind.
+_TAG_ICONS = {
+    "All-you-can-eat": "utensils", "All-you-can-drink": "glass", "All-you-can-eat & drink": "utensils",
+    "Bright interior": "sun", "Clean": "drop", "Counter": "chair", "Crowded at peak": "users", "Delicious": "utensils",
+    "Fast service": "bolt", "Fresh ingredients": "sparkle", "Friendly service": "smile", "Generous portions": "bowl",
+    "Good for celebrations": "cake", "Good for dates": "heart", "Good for groups": "users", "Good value": "tag_price",
+    "Great vibe": "note", "Halal": "check", "Kid-friendly": "baby", "Lively vibe": "note", "Local favourite": "pin",
+    "Many tourists": "camera", "Non-smoking": "no_smoking", "Pricey": "coin", "Private room": "door",
+    "Quality ingredients": "medal", "Quiet": "moon", "Quiet vibe": "moon", "Repeat visitors": "repeat",
+    "Service could improve": "frown", "Spacious private rooms": "door", "Vegetarian": "leaf", "View": "view",
 }
 _PILL_VARIANTS = {
     v: (f"var(--c-pill-{v}-bg)", f"var(--c-pill-{v}-fg)", f"var(--c-pill-{v}-bd, var(--c-pill-{v}-bg))")
@@ -190,10 +221,10 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
 
 def _tag_icon(pill):
     """The icon of a tag, by its key or its words, or None."""
+    if pill in _TAG_ICONS:
+        return _TAG_ICONS[pill]
     low = str(pill).lower()
     return ("moon" if low in ("quiet vibe", "quiet") or "寧靜" in pill
-            else "utensils" if low == "delicious"
-            else "sparkle" if low in ("fresh ingredients", "lively vibe", "repeat visitors")
             else "camera" if "觀光客" in pill or "tourist" in low
             else "cash" if "現金" in pill or "cash" in low
             else "clock" if "限時" in pill or "時間" in pill else None)
@@ -205,9 +236,9 @@ def _cmp_tags(args, r):
     if (r.get("view") or {}).get("has_view"): tags.append((_t(args, "view"), False, "view", "view"))
     if (r.get("vegetarian") or {}).get("has_vegetarian"): tags.append((_t(args, "vegetarian"), False, "veg", "leaf"))
     _ay = r.get("ayce") or {}
-    if _ay.get("food") and _ay.get("drink"): tags.append((_t(args, "ayce_both"), False, "tag", None))
-    elif _ay.get("food") or r.get("all_you_can_eat"): tags.append((_t(args, "ayce_food"), False, "tag", None))
-    elif _ay.get("drink"): tags.append((_t(args, "ayce_drink"), False, "tag", None))
+    if _ay.get("food") and _ay.get("drink"): tags.append((_t(args, "ayce_both"), False, "tag", "utensils"))
+    elif _ay.get("food") or r.get("all_you_can_eat"): tags.append((_t(args, "ayce_food"), False, "tag", "utensils"))
+    elif _ay.get("drink"): tags.append((_t(args, "ayce_drink"), False, "tag", "glass"))
     for pill in (r.get("pills") or []):
         t = _pill_text(args, pill)
         if t not in [x[0] for x in tags]:
@@ -231,8 +262,9 @@ def _compare_marks(rests):
         vals = [(fn(r), r) for r in rests if fn(r) is not None]
         if vals:
             top = max(v for v, _ in vals) if reverse else min(v for v, _ in vals)
-            for v, r in vals:
-                if v == top: best.setdefault(r["rank"], []).append(key)
+            first = [r for v, r in vals if v == top]
+            if len(first) == 1:  # places that share the lowest price are not "the cheapest"
+                best.setdefault(first[0]["rank"], []).append(key)
     if sum(1 for r in rests if r.get("avg_price_jpy") or r.get("price_jpy")) >= 3:
         mark("cheapest", lambda r: r.get("avg_price_jpy") or r.get("price_jpy"), reverse=False)
     mark("nearest", lambda r: r.get("from_place_m"), reverse=False)
@@ -314,9 +346,7 @@ def _comparison_tags(r, args, best, cp, pill):
     over = _over_budget(args, r)
     if over:
         cons.insert(0, _compare_pill(_t(args, "over_budget", n=f"{over:,}"), "warn", "tag_price"))
-    groups = ((face, row) for face, row in (("", honours), (face_svg("smile"), pros), (face_svg("frown"), cons)) if row)
-    return "".join(f'<div class="face-row" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">{face}{"".join(row)}</div>'
-                   for face, row in groups)
+    return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons)))
 
 
 def _over_budget(args, r):
@@ -337,7 +367,7 @@ def _comparison_stats(r, args, rated):
     """Rating, walk and price. Scales differ, so any rating but the main one says whose it is."""
     walk = max(1, round(r["distance_m"] / 80)) if r.get("distance_m") else None
     usual = r.get("avg_price_jpy") or r.get("price_jpy")
-    price = price_label(r.get("budget_range")) or price_label(r.get("price_text")) or r.get("price_text") or (f"¥{usual:,}" if usual else None)
+    price = price_label(r.get("budget_range")) or price_label(r.get("price_text")) or foreign_price(r.get("price_text")) or (f"¥{usual:,}" if usual else None)
     star = f'<span style="color:var(--c-accent)">{icon("star", filled=True)}</span>'
     parts = []
     if rated:
@@ -346,7 +376,7 @@ def _comparison_stats(r, args, rated):
     if walk:
         parts.append(f'<span class="cmp-st{" warn" if walk > 20 else ""}">{icon("walk")}{_t(args, "walk_short", n=walk)}</span>')
     if price:
-        parts.append(f'<span class="cmp-st{" warn" if _over_budget(args, r) else ""}">{icon("yen")}{_esc(re.sub("^¥", "", price))}</span>')
+        parts.append(f'<span class="cmp-st{" warn" if _over_budget(args, r) else ""}">{icon("yen") + _esc(price[1:]) if price.startswith("¥") else _esc(price)}</span>')
     return (f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin-top:5px;font-size:12.5px;'
             f'font-weight:700;font-variant-numeric:tabular-nums">{"".join(parts)}</div>') if parts else ""
 

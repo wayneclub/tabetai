@@ -19,6 +19,12 @@ def destination_for(args):
     return getattr(args, "resolved_market", None) or getattr(args, "market", None)
 
 
+def market_of(args):
+    """The country code of the search, or None when it is not known."""
+    destination = destination_for(args)
+    return destination["market"] if isinstance(destination, dict) else destination
+
+
 def _location(location):
     if isinstance(location, dict):
         market = str(location.get("market") or "").upper()

@@ -132,6 +132,16 @@ class MealPlanTest(unittest.TestCase):
         # Better a list of what the place sells than an empty one.
         self.assertEqual(shown_courses([late], THURSDAY, "18:30", 4), [late])
 
+    def test_a_notice_in_the_course_list_is_no_course(self):
+        notices = [{"name": "※此套餐無法預約。請致電詢問。", "price_jpy": 3000}, {"name": "※12月31日～1月7日止營業※", "price_jpy": 1},
+                   {"name": "特選套餐", "price_jpy": 3000, "summary": "本方案僅限持有股東優惠券的顧客使用。"},
+                   {"name": "このコースはご予約できません", "price_jpy": 3000}, {"name": "株主優待券専用コース", "price_jpy": 3000}]
+        meals = [{"name": "招牌套餐", "price_jpy": 5500}, {"name": "當日無法預約的特選套餐", "price_jpy": 6000},
+                 {"name": "1月1日～1月3日限定 新年套餐（1/4公休）", "price_jpy": 8000}]
+        self.assertIsNone(pick_course(notices, "dinner", None, THURSDAY, "18:30", 2))
+        self.assertEqual(shown_courses(notices + meals, None, None, 2), meals)
+        self.assertEqual(shown_courses(notices, THURSDAY, "18:30", 2), [])
+
     def test_no_meal_is_named_when_only_drinks_or_other_visits_remain(self):
         drinks = [{"name": "2小時無限暢飲", "price_jpy": 1800}]
         lunch = [{"name": "【ランチ】コース", "price_jpy": 2500}]

@@ -1,11 +1,12 @@
 """One vocabulary for what a platform's calendar says about a day.
 
-`open` has seats, `few` has the last ones, `full` has none, and `closed` cannot be booked online that day.
+`open` has seats, `few` has the last ones, `full` has none, `closed` cannot be booked online that day,
+and `rest` is a day the shop itself is closed.
 A day the calendar does not list has no state, which is unknown and never full."""
 
 from datetime import date, timedelta
 
-STATES = ("open", "few", "full", "closed")
+STATES = ("open", "few", "full", "closed", "rest")
 
 
 def iso_days(marks, meaning):

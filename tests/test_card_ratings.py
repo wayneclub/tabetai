@@ -102,8 +102,36 @@ class CardRatingsTest(TestCase):
             self.assertIn("Yelp 4.30", card)
             self.assertNotIn("Tabelog", card)
 
+    def test_a_review_is_not_a_view(self):
+        from tabetai.domain.signals import _review_pills
+        for text, tags in (("My honest review of the noodles", []), ("Lovely view over the bay", ["View"]), ("view was great", ["View"])):
+            self.assertEqual(_review_pills({"reviews_recent": [{"excerpt": text}]}), tags, text)
+
+    def test_only_one_place_is_the_cheapest(self):
+        from tabetai.presentation.muse.compare import _compare_marks
+        def marked(*prices):
+            best, _ = _compare_marks([{"rank": i, "avg_price_jpy": price} for i, price in enumerate(prices, 1)])
+            return [rank for rank, keys in best.items() if "cheapest" in keys]
+        self.assertEqual(marked(4500, 4500, 4500, 5500), [])
+        self.assertEqual(marked(4500, 3500, 5500), [2])
+
+    def test_english_and_korean_reviews_give_tags(self):
+        from tabetai.domain.signals import _review_pills
+        for text, tags in (("Delicious noodles and friendly staff", {"Delicious", "Friendly service"}), ("The fish was not fresh.", set()),
+                           ("It isn't clean, and not very friendly", set()), ("so fresh, great for groups", {"Fresh ingredients", "Good for groups"}),
+                           ("정말 맛있고 직원분들도 친절해요", {"Delicious", "Friendly service"}), ("안 친절하고 맛있지 않아요", set()),
+                           ("웨이팅이 길어요", {"Crowded at peak"})):
+            self.assertEqual(set(_review_pills({"reviews_recent": [{"excerpt": text}]})), tags, text)
+
+    def test_every_tag_has_an_icon(self):
+        from tabetai.domain.signals import preferences
+        from tabetai.localization.i18n import PILL_I18N
+        from tabetai.presentation.muse.compare import _PILL_ICONS, _tag_icon
+        tags = {*PILL_I18N, *(tag for tag, _ in preferences.REVIEW_PILL_RULES), *(tag for tag, *_ in preferences._PREF_DEFS.values())}
+        self.assertEqual([tag for tag in sorted(tags) if _tag_icon(tag) not in _PILL_ICONS], [])
+
     def test_a_translated_review_abroad_names_no_dish(self):
-        page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "招牌叉燒很好吃"}]}
+        page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "叉燒是招牌"}]}
         row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "rating": 4.8, "reviews": 868}
         def card(provider):
             return words(_render_card(1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))

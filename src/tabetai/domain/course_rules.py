@@ -22,6 +22,22 @@ _OCCASIONS = tuple(
 )
 
 
+# Shops also use the course list as a notice board. These name no meal that a guest can book.
+_UNBOOKABLE = re.compile(
+    r"^[※*\s]*(?:此|本|這個|这个|こちらの?|この)?(?:套餐|方案|コース|プラン)?(?:は|目前|暫時)?\s*"
+    r"(?:(?:無法|无法|不能|不可|不接受)(?:預約|预约|預訂|预订)|ご?予約(?:は)?(?:できません|不可|いただけません|承れません|受け付けておりません))")
+_CLOSED_NOTICE = re.compile(r"\d{1,2}(?:月|/)\d{1,2}.*(?:休業|休业|止營業|止营业|停止營業|店休|公休|休息|お休み)")
+_HOLDERS_ONLY = re.compile(r"(?:僅限|仅限|限)[^。\n]{0,40}(?:股東|股东)|株主(?:様)?(?:ご)?優待[^。\n]{0,12}(?:専用|限定|のみ|お持ちの)")
+
+
+def is_notice(plan):
+    """Whether an entry of the course list only tells something, or is sold to holders of a voucher alone."""
+    name, text = (normalize("NFKC", plan.get(key) or "") for key in ("name", "summary"))
+    token = isinstance(price := plan.get("price_jpy"), (int, float)) and price <= 10  # a notice needs some price
+    return bool(_UNBOOKABLE.search(name) or token and _CLOSED_NOTICE.search(name)
+                or _HOLDERS_ONLY.search(name) or _HOLDERS_ONLY.search(text))
+
+
 def _usual_months(name):
     """The months a stated season or occasion can mean, or None when the name says nothing."""
     name = normalize("NFKC", name or "").replace("’", "'")
@@ -31,7 +47,7 @@ def _usual_months(name):
 
 
 def exclusion(plan, day, clock, people, market=None):
-    if plan.get("non_meal"):
+    if plan.get("non_meal") or is_notice(plan):
         return "non_meal"
     if people and (people < (plan.get("min_people") or 1) or people > (plan.get("max_people") or 999)):
         return "party"
@@ -70,7 +86,8 @@ def pick_course(courses, meal, budget, day, clock, people, market=None, **avoidi
 
 def shown_courses(courses, day, clock, people, market=None):
     """The courses this visit can book, or all of them when none fits."""
-    return [c for c in courses if not exclusion(c, day, clock, people, market)] or list(courses)
+    courses = [c for c in courses if not is_notice(c)]
+    return [c for c in courses if not exclusion(c, day, clock, people, market)] or courses
 
 
 def eligible_plans(plans, day, clock, people, market=None):

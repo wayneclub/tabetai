@@ -258,6 +258,15 @@ class UnionAggregation(unittest.TestCase):
         self.assertEqual(out["script_counts"], {"ja": 1, "latin": 1})
         self.assertNotIn("普通盛り", json.dumps(out.get("dish_mentions") or [], ensure_ascii=False))
 
+    def test_a_piece_of_a_sentence_is_not_a_dish(self):
+        from tabetai.domain.dishes import extract_dishes
+        for text in ("這次我點了必點的", "但我先從招牌開始", "這裡的兩大招牌", "品嚐了他們的招牌", "今次叫咗成枱招牌", "生日必吃", "海膽控必吃",
+                     "西門町必吃", "使用招牌醬汁", "泰國菜好評", "カウンター人気"):
+            self.assertEqual(extract_dishes([text]), [], text)
+        for text, name in (("海膽丼必點", "海膽丼"), ("招牌：炭烤牛舌", "炭烤牛舌"), ("「和牛握壽司」おすすめ", "和牛握壽司"),
+                           ("ハンバーグが人気", "ハンバーグ"), ("小籠包是必吃", "小籠包")):
+            self.assertEqual([row["name"] for row in extract_dishes([text])], [name], text)
+
     def test_aggregate_union_counts_honor_mentions(self):
         from datetime import date
         items = [

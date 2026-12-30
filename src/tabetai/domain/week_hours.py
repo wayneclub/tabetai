@@ -6,6 +6,7 @@ from datetime import date
 import re
 import unicodedata
 
+from tabetai.domain.closing_dates import without_closing_dates
 from tabetai.domain.food_hours import _OTHER_CLOSINGS, HOLIDAY, LAST_ORDER, SPAN, _am_pm, _days
 from tabetai.domain.local_calendar import public_holiday, year_end
 
@@ -23,7 +24,26 @@ _MEAL = re.compile(r"朝食?|昼食?|夜|ランチ|ディナー|モーニング|
 _LAST = re.compile(r"\s*\(\s*(l\.?o\.?\s*:?\s*)?(\d{1,2}:\d{2})\s*(l\.?o\.?)?\s*\)")
 _MARKS = re.compile(r"[\s■●【】\[\]:|]+")
 _HOLIDAYS = re.compile(r"祝(?:前日|後日|日)?")
-_NEVER = re.compile(r"(?:なし|無休)(?:\s*\([^()]*\))?")
+_NEVER = re.compile(r"(?:定休日?|店休日)?\s*(?:なし|無|(?:全年|年中)?無休)(?:\s*\([^()]*\))?")
+# "L.O. food 22:30 drinks 23:00" is one note. The time for food stays beside its hours.
+_DRINKS = r"(?:\s*(?:飲品|飲料|饮品|饮料|ドリンク|drinks?)\s*(?:l\.?\s?o\.?)?\s*:?\s*翌?\s*\d{1,2}:\d{2})?"
+_LAST_ORDERS = re.compile(LAST_ORDER.pattern + _DRINKS, re.I)
+_SPAN_LAST = re.compile(rf"(?P<span>{SPAN.pattern})\s*\(?\s*(?:料理|フード|food)?\s*(?:l\.?\s?o\.?(?![a-z])|ラストオーダー|最後點餐(?:時間)?|last order)"
+                        rf"[^\d()]{{0,12}}(?P<last>\d{{1,2}}:\d{{2}}){_DRINKS}\s*\)?")
+_KEPT = re.compile(r"\s*‹(\d{1,2}:\d{2})›")
+_DAY_LABEL = rf"(?:{_WEEKDAY.pattern}|[月火水木金土日](?:[~〜、・,:]|[月火水木金土日祝]+\s*:))"
+_START = re.compile(r"(\d{1,2}):(\d{2})\s*[~〜](?!\s*翌?\s*\d)")  # "18:00~": the page names the start only
+_SECTIONS = re.compile(r"[■※《◆*]|【[^】]{6,}】")  # a long title in brackets opens a notice, 【昼】 a meal
+# What a note may say without leaving anything out: the card tells these in lines of their own.
+_TOLD = re.compile(r"[營营]業時間|营业时间|店休日?|定休日?|公休日?|不定(?:期)?休|(?:全年|年中)?無休|なし|無|年末年[初始]|跨年期間")
+# When the phone is answered is not when the shop is open.
+_PHONE_HOURS = re.compile(rf"[※お]*(?:電話|電话|전화)[^\d\n■※]{{0,16}}?(?:時間|时间|시간)\s*:?\s*\(?{SPAN.pattern}\)?(?:\s*\([^()]*\))?")
+_CLOSING_SECTION = re.compile(r"\s*(?:店休日?|定休日?|公休日?)\s*:?\s*")
+_LOOSE_DAY = re.compile(r"[月火水木金土日]{2}|平日|週末|周末|毎週|每週|每周")
+# A row for holidays alone says nothing about the weekday before it.
+_HOLIDAY_ROW = re.compile(rf"(?<=[\d休日›)])(?:\s+(?:{HOLIDAY.pattern})+\s*:?\s*(?:{SPAN.pattern}(?:\s*‹[\d:]+›)?(?:\s*,?\s*{SPAN.pattern}(?:\s*‹[\d:]+›)?)*"
+                          rf"|(?:{_CLOSED.pattern})(?=\s|$)))+")
+_KANA_OR_HAN = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\d]")
 _NOTE = re.compile(r"\([^()]*\)")
 
 
@@ -79,7 +99,7 @@ def _by_meal(value, closed):
             days, outer, fresh = _meal_days(text), False, True
         return not text or days is not None
 
-    for token in re.finditer(rf"(?P<meal>{_MEAL.pattern})|(?P<span>{SPAN.pattern})", value):
+    for token in re.finditer(rf"(?P<meal>{_MEAL.pattern})|(?P<span>{SPAN.pattern})|(?P<start>{_START.pattern})", value):
         if not label(value[at:token.start()]):
             return None
         at = token.end()
@@ -90,8 +110,12 @@ def _by_meal(value, closed):
             elif not outer:
                 days = None
             continue
-        clock, fresh = SPAN.fullmatch(token["span"]), False
-        span = (_clock(clock[1], clock[2]), _clock(clock[4], clock[5], late=int(clock[4]) > 24))
+        fresh = False
+        if token["start"]:
+            span = (_clock(*re.findall(r"\d+", token["start"])), "")
+        else:
+            clock = SPAN.fullmatch(token["span"])
+            span = (_clock(clock[1], clock[2]), _clock(clock[4], clock[5], late=int(clock[4]) > 24))
         if last := _LAST.match(value, at):
             at = last.end()
             span += (("L.O. " if last[1] or last[3] else "") + last[2],)
@@ -121,27 +145,42 @@ def _rows(week):
 def week_hours(text, *, closed=None, market=None, today=None):
     """([(weekdays, spans)], whole), or None when any part is not understood.
 
-    `closed` is what the page says of its closing days in another field. It is read for lunch and dinner
-    sections, which name no closed day. Their spans can end with the last order: ("17:00", "22:00", "21:00").
+    `closed` is what the page says of its closing days in another field. Hours that name no day need it. A span can
+    end with the last order, ("17:00", "22:00", "L.O. 21:00"), or name its start only, ("17:00", "").
 
     Weekdays are 0 for Monday to 6, spans are ("11:00", "21:00") pairs, and no span means closed. Days that
     share their hours are one row. `whole` is False when a note such as the last order was left out."""
     lines = text if isinstance(text, (list, tuple)) else [text]
     value = _am_pm(unicodedata.normalize("NFKC", "\n".join(str(x) for x in lines if x)).lower())
-    value = _ALL_DAY.sub("0:00-24:00", _NOTICE.sub(" ", value))
-    if _MEAL.search(value):
-        return _by_meal(value, closed)
+    value, phoned = _PHONE_HOURS.subn(" ", value)
+    if phoned:
+        value += " ※電話"  # still a note that is left out
+    value = without_closing_dates(_ALL_DAY.sub("0:00-24:00", _NOTICE.sub(" ", value)), today)
+    return _by_day(value, closed, market, today or date.today()) or _by_meal(value, closed)
+
+
+def _by_day(value, closed, market, today):
+    """The week of a page that lists its hours by day, else None."""
     # A date of a holiday must go with its hours, so it is looked at before the notes are dropped.
     # Sections such as "■ closing days" follow the table. One that names a weekday could change it.
-    table, _, after = value.partition("■")
-    if _WEEKDAY.search(after):
-        return None
-    value = LAST_ORDER.sub(" ", table)
-    noted = value != table or bool(after)
-    value = re.sub(rf"(?<=[\d休日])\s+(?={_WEEKDAY.pattern})", "\n", value)
+    table, *after = _SECTIONS.split(value)
+    off = _closing_days(closed) or set()
+    for note in after:
+        if _WEEKDAY.search(note):
+            # "■ closing days: Sunday and every Wednesday" is read. Any other note on a weekday could change the table.
+            head = _CLOSING_SECTION.match(note)
+            days = head and _closing_days(re.sub(r"[及和與与]|[每毎][週周](?=星期|[月火水木金土日])", "、", note[head.end():]))
+            if not days:
+                return None
+            off |= days
+    noted = any(not _WEEKDAY.search(note) and _TOLD.sub("", note).strip(" \n、,。.()") for note in after)
+    value = _SPAN_LAST.sub(lambda m: f"{m['span']}‹{m['last']}› ", table)
+    noted = bool(_LAST_ORDERS.search(value)) or noted
+    value = _HOLIDAY_ROW.sub("\n", _LAST_ORDERS.sub(" ", value))
+    value = re.sub(rf"(?<=[\d休日›)])\s+(?={_DAY_LABEL})", "\n", value)
     parts = [p.strip() for p in re.split(r"[;\n]|(?<!\d)/|/(?!\d)", value) if p.strip()]
-    week, whole, today = {}, not noted, today or date.today()
-    for part in parts:
+    week, whole = {}, not noted
+    for index, part in enumerate(parts):
         dated = _ON_DATE.search(part)
         if dated and _special(int(dated[1]), int(dated[2]), today, market):
             continue
@@ -151,21 +190,33 @@ def week_hours(text, *, closed=None, market=None, today=None):
         part = _KOREAN_DAY.sub(lambda m: _KOREAN[m[1]], part).replace("全日", "毎日")
         pauses = [(_clock(m[1], m[2]), _clock(m[4], m[5])) for m in _PAUSE.finditer(part)]
         part = _PAUSE.sub(" ", part)
-        spans = list(SPAN.finditer(part))
-        closed = None if spans else _CLOSED.search(part)
-        first = spans[0] if spans else closed
+        spans, found, at = [], [], None
+        for m in SPAN.finditer(part):
+            if at is not None and part[at:m.start()].strip(" ,、・."):
+                return None  # hours of something else, such as the telephone
+            last = _KEPT.match(part, m.end())
+            at = (last or m).end()
+            spans.append(m)
+            found.append((_clock(m[1], m[2]), _clock(m[4], m[5], late=int(m[4]) > 24), *([f"L.O. {last[1].zfill(5)}"] if last else [])))
+        closed_day = None if spans else _CLOSED.search(part)
+        first = spans[0] if spans else closed_day
         if not first and _days(part):
             whole = False  # the day is listed without its hours
             continue
         days = first and _days(part[: first.start()])
-        if not days or re.search(r"[^\s,、・.]", (_CLOSED if closed else SPAN).sub("", part[first.start():])):
+        left = part[at if spans else first.end():].strip(" ,、・.") if first else ""
+        if not days or left and (index < len(parts) - 1 or not _KANA_OR_HAN.match(left) or _LOOSE_DAY.search(left)):
             return None
-        found = [(_clock(m[1], m[2]), _clock(m[4], m[5], late=int(m[4]) > 24)) for m in spans]
+        whole = whole and not left
         for start, end in pauses:
-            found = [x for a, b in found for x in (((a, start), (end, b)) if a < start and end < b else ((a, b),))]
+            found = [x for a, b, *last in found for x in (((a, start), (end, b, *last)) if a < start and end < b else ((a, b, *last),))]
         for day in days:
             week.setdefault(day, []).extend(x for x in found if x not in week.get(day, []))
-    return (_rows(week), whole) if week else None
+    if not week:
+        return None
+    for day in off:
+        week[day] = []
+    return _rows(week), whole
 
 
 def runs(days):

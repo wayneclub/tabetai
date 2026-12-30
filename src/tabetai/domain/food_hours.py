@@ -8,6 +8,7 @@ from datetime import date, timedelta
 import re
 import unicodedata
 
+from tabetai.domain.closing_dates import closed_down, closing_dates
 from tabetai.domain.local_calendar import public_holiday, year_end
 from tabetai.domain.platforms import MAP_SOURCE
 
@@ -172,9 +173,22 @@ def service_window(text, weekday, minute, day: date | None = None, market: str |
 DRINKS_UNTIL = re.compile(r"(?:飲品|飲料|ドリンク|drinks?)[^\d]{0,8}(\d{1,2}):(\d{2})", re.I)
 
 
+_ON_CLOSING_DATE = {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
+
+
+def closes_on_date(hours, closed, day):
+    """Whether a page names `day` (YYYY-MM-DD) among the dates that it closes on."""
+    day = date.fromisoformat(day)
+    return day in closing_dates(hours, today=day) or day in closing_dates(closed, field=True, today=day)
+
+
 def restaurant_visit(row, info, day, clock, market=None):
     """A date-specific Maps report is advisory. Never use it as inventory or permanent closure."""
     market = market or row.get("destination") or row.get("market") or info.get("market")
+    if any(closed_down(source.get(key)) for source in (info, row) for key in ("hours", "closed")):
+        return {"status": "closed", "reason": "closed_down", "minutes_to_last_order": None}
+    if day and any(closes_on_date(source.get("hours"), source.get("closed"), day) for source in (info, row)):
+        return dict(_ON_CLOSING_DATE)  # the shop's own notice says more than usual hours or a general holiday table
     regular = at_visit(info.get("hours") or row.get("hours"), day, clock, market)
     if day and (not regular or regular["reason"] == "hours_missing"):
         local_day = date.fromisoformat(day)
@@ -260,8 +274,8 @@ def closing_day(text, day, market=None) -> bool:
 
 def visit_window(hours, closed, day, clock, market=None):
     """`at_visit`, after the closing day that a page names apart from its hours."""
-    if closing_day(closed, day, market):
-        return {"status": "closed", "reason": "listed_closing_day", "minutes_to_last_order": None}
+    if day and closes_on_date(hours, closed, day) or closing_day(closed, day, market):
+        return dict(_ON_CLOSING_DATE)
     return at_visit(hours, day, clock, market)
 
 

@@ -5,7 +5,7 @@ import json
 import os
 import time
 
-from tabetai.domain.local_calendar import destination_for
+from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import facts
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
@@ -303,7 +303,7 @@ def _visit_fields(args, candidates, card, assist):
     r, info, course = card.row, card.info, card.course
     allergies, service = _allergy_list(args), _meal_service(r, info)
     charge, rules = _service_charge(info, course), _house_rules(info, course)
-    payment = _payment_info(info, args.genre, r.get("name"))
+    payment = _payment_info(info, args.genre, r.get("name"), market_of(args))
     to_confirm = [] if card.online is False else [
         "card_binding_or_prepay", "cancellation_policy", "final_course_and_total", "meal_service"]
     to_confirm += [name for name, needed in (
@@ -318,7 +318,7 @@ def _visit_fields(args, candidates, card, assist):
         "address": info.get("address") or r.get("address"),
         "station": place_label(r, _lang(args)),
         "distance_m": _dist(r),
-        "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
+        "hero_photo_url": next(iter(restaurant_photos(info, r.get("photo_url"))), None),
         "pills": _review_pills(info, course, candidates.summary["query"]["preferences"], r.get("name")),
         "view": _view_info(info, course),
         "vegetarian": _veg_info(info, course),

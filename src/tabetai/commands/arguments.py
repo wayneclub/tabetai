@@ -424,7 +424,7 @@ def _preferences_options_for_recommend(rc):
     rc.add_argument(
         "--review-summaries", help="review-summaries JSON file (optional; injected while generating cards)"
     )
-    rc.add_argument("--locale", default="tw", choices=SUPPORTED_LOCALES)
+    rc.add_argument("--locale", choices=SUPPORTED_LOCALES, help="language of the pages read; chosen from --lang and the country when left out")
     rc.add_argument(
         "--lang",
         default=DEFAULT_LANG,

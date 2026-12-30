@@ -73,6 +73,7 @@ _ICONS = {
     "heart": '<path d="M20.4 5.2a5.2 5.2 0 0 0-7.4 0L12 6.2l-1-1a5.2 5.2 0 1 0-7.4 7.4L12 21l8.4-8.4a5.2 5.2 0 0 0 0-7.4z"/>',
     "train": '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14.5h.01M15 14.5h.01M8 17l-2 4M16 17l2 4"/>',
     "share": '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
+    "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
 }
 
@@ -104,6 +105,13 @@ def copy_button(args, text, what):
             f'<span>{icon("copy")}</span></button>')
 
 
+def _mark(state):
+    """The sign of a day: a moon when the shop is closed, else a dot for its seats. Both take the same height."""
+    if state == "rest":
+        return f'<span style="display:inline-flex;height:6px;align-items:center;color:var(--c-muted)">{icon("moon", 12, filled=True)}</span>'
+    return f'<i class="dot {state or "none"}"></i>'
+
+
 def day_strip(args, states, chosen, *, pressable=False):
     """One week of days, each with a dot for its seats, and the legend of the dots shown.
 
@@ -113,10 +121,10 @@ def day_strip(args, states, chosen, *, pressable=False):
         kind = f"{'' if state in ('open', 'few') else ' none'}{' sel' if day == chosen else ''}"
         words = _esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc")))
         inner = (f'<span class="dw">{_weekday(args, day)}</span><span class="dn">{int(day[8:10])}</span>'
-                 f'<i class="dot {state or "none"}"></i><span class="sr-only">{words}</span>')
+                 + _mark(state) + f'<span class="sr-only">{words}</span>')
         cells += (f'<button type="button" class="cal-day{kind}" data-day="{day}" aria-pressed="{str(day == chosen).lower()}">{inner}</button>'
                   if pressable else f'<div class="cal-day{kind}">{inner}</div>')
-    legend = "".join(f'<span><i class="dot {state or "none"}"></i>{_esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc")))}</span>'
+    legend = "".join(f'<span>{_mark(state)}{_esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc")))}</span>'
                      for state in (*_SEAT_WORDS, None) if state in states.values())
     months = "–".join(dict.fromkeys(f"{day[:4]}/{int(day[5:7])}" for day in (min(states), max(states))))
     return (f'<div class="sec-title"><span>{months}</span></div>'
@@ -124,7 +132,7 @@ def day_strip(args, states, chosen, *, pressable=False):
             f'<div class="cal-legend">{legend}</div>')
 
 
-_SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "closed": "seats_closed"}
+_SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "closed": "seats_closed", "rest": "seats_rest"}
 
 
 # The last element of a card. A tick appears only when the text really was copied.
@@ -158,6 +166,14 @@ def face_svg(kind):
         f'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
         f'<path d="M8.5 10h.01M15.5 10h.01{mouth}"/></svg>'
     )
+
+
+def face_row(face, tags):
+    """A row of tags after its face. Tags that wrap line up with the first one, and the face stays at mid height."""
+    if not tags:
+        return ""
+    return (f'<div class="face-row" style="display:flex;flex-wrap:nowrap;align-items:center;gap:6px">{face_svg(face) if face else ""}'
+            f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 1 auto;min-width:0">{tags}</div></div>')
 
 
 def time_period_key(hhmm):
@@ -242,6 +258,13 @@ def _service_charge_text(args, svc):
 
 _YEN = r"(?:(?:JPY\s*|[¥￥])?(\d[\d,]*)\s*円?)"
 _BAND = re.compile(rf"{_YEN}?\s*(?:([-–~～〜])\s*{_YEN}?)?")
+
+
+def foreign_price(text):
+    """A price in Taiwan dollars as people write it: "TWD 800-1400" reads NT$800–1,400. Other text is unchanged."""
+    if not text or not text.startswith("TWD "):
+        return text
+    return "NT$" + re.sub(r"\d{4,}", lambda m: f"{int(m[0]):,}", text[4:]).replace("-", "–")
 
 
 def price_label(text):
