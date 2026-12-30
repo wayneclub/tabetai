@@ -3550,9 +3550,7 @@ function renderPrivacy(){var P=PRIVACY[lang]||PRIVACY.en;
   var c=document.getElementById('privacyContent');if(!c)return;
   c.innerHTML='<h2 class="privacy-title" id="privacyTitle">'+P.title+'</h2>'
     +'<p class="privacy-updated">'+P.updated+'</p>'
-    +P.sections.map(function(s){return '<h3>'+s[0]+'</h3>'+s[1]}).join('')
-    +'<div class="privacy-foot"><span>© 2026 tabetai</span>'
-    +'<a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a></div>';
+    +P.sections.map(function(s){return '<h3>'+s[0]+'</h3>'+s[1]}).join('');
   var pc=document.getElementById('privacyClose');pc.setAttribute('aria-label',P.close);pc.title=P.close}
 var privacyReturnFocus=null;
 function openPrivacy(){renderPrivacy();var pg=document.getElementById('privacyPage');
