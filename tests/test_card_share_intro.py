@@ -46,7 +46,7 @@ class IntroTest(TestCase):
 
     def test_card_width_and_no_internal_scroll(self):
         from tabetai.presentation.muse.assets import CARD_CSS
-        self.assertIn("max-width:560px", CARD_CSS)
+        self.assertIn("max-width:420px", CARD_CSS)
         self.assertIn("max-height:none", CARD_CSS)
         self.assertNotIn("overflow:auto", CARD_CSS)
         self.assertNotIn("overflow-y:auto", CARD_CSS)
