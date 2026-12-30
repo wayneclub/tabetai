@@ -69,7 +69,7 @@ def _country(value):
 
 
 def report_if_needed(version, lang="en", device="unknown", country="unknown",
-                     install_source="unknown", state_file=None, sender=None):
+                     install_source="unknown", state_file=None, *, sender):
     """Send install (first ever) or update (version changed); retry until accepted."""
     if os.environ.get("TABETAI_STATS") == "0":
         return {"sent": False, "reason": "disabled_env"}
@@ -94,7 +94,7 @@ def report_if_needed(version, lang="en", device="unknown", country="unknown",
         "install_source": _clean(install_source, SOURCES),
     }}
     try:
-        ok = (sender or _send)(payload)
+        ok = sender(payload)
     except Exception:
         ok = False
     if not ok:
@@ -104,10 +104,11 @@ def report_if_needed(version, lang="en", device="unknown", country="unknown",
     return {"sent": True, "event": event}
 
 
-def _send(payload):
+def post(payload, send):
+    """Hand one event to the relay. `send` is the transport that opens the connection."""
     request = urllib.request.Request(
         ENDPOINT, data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json", "User-Agent": "Tabetai/stats"},
         method="POST")
-    with urllib.request.urlopen(request, timeout=2) as response:
+    with send(request, 2) as response:
         return response.status == 200

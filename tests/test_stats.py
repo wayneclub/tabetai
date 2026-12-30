@@ -1,6 +1,8 @@
 import json
 import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import contextmanager
 from pathlib import Path
 
 from tabetai.application import stats
@@ -36,6 +38,19 @@ class StatsTest(unittest.TestCase):
         self.assertFalse(r["sent"])
         r = stats.report_if_needed("1.0.0", state_file=self.file, sender=self.sender)
         self.assertTrue(r["sent"])
+
+    def test_one_event_goes_to_the_relay_and_counts_only_when_accepted(self):
+        for status, accepted in ((200, True), (202, False)):
+            with self.subTest(status):
+                asked = []
+
+                @contextmanager
+                def send(request, timeout):
+                    asked.append((request.full_url, request.get_method(), json.loads(request.data), timeout))
+                    yield Namespace(status=status)
+
+                self.assertEqual(stats.post({"event": "install"}, send), accepted)
+                self.assertEqual(asked, [(stats.ENDPOINT, "POST", {"event": "install"}, 2)])
 
     def test_opt_out_never_sends(self):
         stats.set_enabled(False, self.file)
