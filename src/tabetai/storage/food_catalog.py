@@ -86,6 +86,10 @@ def names_index(entities=None):
     return FoodIndex({"release": "names-only", "status": "draft"}, {"entity": records})
 
 
+def entity_labels(key):
+    return _entities()[key]["labels"]
+
+
 def lexical_matches(terms):
     """Read all existing names into the v2 lookup without rewriting their IDs."""
     matches = {normalize(term): [] for term in terms}

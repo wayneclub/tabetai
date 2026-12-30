@@ -323,7 +323,8 @@ the wishes it suits, and the `names` that shops and menus use. Those names also 
 Korea is counted by the public Naver DataLab page instead, without a key, and by Google when that page fails. Its
 robots.txt allows only the front page, so the tool sends about 35 requests a week with pauses. List every spelling and
 former name of a Korean dish under `searched`: 두쫀쿠 alone looked like a new craze, and with its old name it was at 1% of
-its peak. Every request carries 마라탕, so that all dishes share one scale. The growth
+its peak. Give each watched dish that `food_names.json` lacks a
+`labels` entry with `en`, `zh-TW` and `zh-CN`: a reader in Taipei cannot read 훠궈. Every request carries 마라탕, so that all dishes share one scale. The growth
 of a dish is divided by the middle growth of all listed dishes, because people search Naver for food less than before:
 0.78 in December 2026, while Google showed no fall.
 A word with too few searches in Google's food category is counted over all searches. Google is the only source, and it offers no promise that these pages keep working. A run
