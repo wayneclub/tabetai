@@ -61,6 +61,31 @@ class WeekHoursTest(TestCase):
                      "星期一 11:00 - 14:30 ■ 店休日 星期三", "Mon 11:00-15:00 members only"):
             self.assertIsNone(read(text), text)
 
+    def test_lunch_and_dinner_sections(self):
+        def meals(text, closed=None):
+            return week_hours(text, closed=closed, market="JP", today=TODAY)
+
+        early, late = ("17:30", "21:00"), ("17:30", "21:30")
+        seiki = "【ランチ】 水曜～土曜 12:00 ～ 15:00 日曜 12:00 ～ 14:00 【ディナー】 平日 17:30 ～ 21:30 土祝 17:30 ～ 21:00"
+        # The page says weekdays, but closes on Monday in another field.
+        self.assertEqual(meals(seiki, "月曜"), ([([0], []), ([1], [late]), ([2, 3, 4], [("12:00", "15:00"), late]),
+                                                 ([5], [("12:00", "15:00"), early]), ([6], [("12:00", "14:00")])], True))
+        self.assertEqual(meals("平日・祝前日 昼 11:30 ～ 14:00 夜 17:00 ～ 23:00 土・日・祝日 昼 11:30 ～ 14:00 夜 16:00 ～ 23:00", "なし"),
+                         ([([0, 1, 2, 3, 4], [("11:30", "14:00"), ("17:00", "23:00")]), ([5, 6], [("11:30", "14:00"), ("16:00", "23:00")])], True))
+        self.assertEqual(meals("ランチ 11:30～15:00（13:30） 平日ディナー 17:00～21:00（L.O.19:00） 土日祝ディナー 17:00～21:30"),
+                         ([([0, 1, 2, 3, 4], [("11:30", "15:00", "13:30"), ("17:00", "21:00", "L.O. 19:00")]),
+                           ([5, 6], [("11:30", "15:00", "13:30"), ("17:00", "21:30")])], True))
+        self.assertEqual(meals("昼 11:30 ～ 14:30 夜 17:00 ～ 21:00 ※前日までの予約制", "火曜日・木曜日"),
+                         ([([0, 2, 4, 5, 6], [("11:30", "14:30"), ("17:00", "21:00")]), ([1, 3], [])], False))
+        self.assertEqual(meals("■ディナー 【月～木／土日】 17:00 ～ 23:30 【金／祝前日】 17:00 ～ 24:00", "なし")[0],
+                         [([0, 1, 2, 3, 5, 6], [("17:00", "23:30")]), ([4], [("17:00", "24:00")])])
+        for text, closed in (("昼 11:30 ～ 14:30 夜 17:00 ～ 21:00", None),  # no day is named and its closing day is unknown
+                             ("昼 11:30 ～ 14:30 夜 17:00 ～ 21:00", "館の休業日に準ずる"),
+                             ("■和食 【昼】 11:00～15:00 ■バー 【夜】 18:00～24:00", "なし"),
+                             ("昼 11:30 ～ 14:30（コース14:00 単品14:15） 夜 17:00 ～ 21:00", "なし"),
+                             ("昼 11:30 ～ 14:30 夜 17:00 ～ 21:00 ※日曜は昼のみ", "なし")):
+            self.assertIsNone(meals(text, closed), text)
+
     def test_runs(self):
         self.assertEqual(runs([0, 1, 2, 4]), [(0, 2), (4, 4)])
 
@@ -73,6 +98,10 @@ class CardHoursTest(TestCase):
         info = {"hours": "Mon closed; " + "; ".join(f"{d} 5:00 PM - 10:00 PM" for d in NAMES[1:])}
         self.assertEqual(self.shown(info), "Mon Closed<br>Tue–Sun 17:00–22:00")
         self.assertEqual(self.shown(info, "zh-TW"), "週一 公休<br>週二–週日 17:00–22:00")
+
+    def test_the_card_shows_meal_sections_by_day(self):
+        info = {"hours": "【昼】 11:00～15:00(14:00) 【夜】 平日17:00～21:30 土休日17:00～22:00", "closed": "月曜日"}
+        self.assertEqual(self.shown(info, "zh-TW"), "週一 公休<br>週二–週五 11:00–15:00 (14:00), 17:00–21:30<br>週六–週日 11:00–15:00 (14:00), 17:00–22:00")
 
     def test_google_fills_a_page_without_hours_and_unknown_days_are_said(self):
         google = {"google": {"some_hours": "Tue 17:00-22:00"}}

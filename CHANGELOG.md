@@ -27,6 +27,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A search in a small country no longer recommends a shop on another continent.
 - San Jose in Costa Rica, and Tbilisi and Batumi in Georgia, are recognised.
 - Cards show "24 hours" and comma-separated opening days as a tidy table, and Hong Kong price bands say HK$.
+- Hours that a page lists apart for lunch and dinner are shown by day, with its closing day and last orders.
 
 ## [1.0.0] - 2026-12-29
 

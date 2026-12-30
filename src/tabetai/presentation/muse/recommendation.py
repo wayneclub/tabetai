@@ -615,7 +615,7 @@ def _week_text(args, rows):
     for days, spans in rows:
         names = _t(args, "every_day") if len(days) == 7 else (", " if _lang(args) in ("en", "ko") else "、").join(
             "–".join(weekday_name(args, day) for day in dict.fromkeys(run)) for run in runs(days))
-        lines.append(f'{names} {", ".join("–".join(x) for x in spans) or _t(args, "day_off")}')
+        lines.append(f'{names} {", ".join("–".join(x[:2]) + (f" ({x[2]})" if x[2:] else "") for x in spans) or _t(args, "day_off")}')
     if sum(len(days) for days, _ in rows) < 7:
         lines.append(_t(args, "other_days"))
     return "<br>".join(map(_esc, lines))
@@ -624,8 +624,8 @@ def _week_text(args, rows):
 def _opening_hours(info, args, row=None):
     """The hours of the week in the guest's words, else as the page states them when they are short and readable."""
     sources = info, row or {}, info.get("google") or {}
-    text = next((x[key] for key in ("hours", "some_hours") for x in sources if x.get(key)), None)
-    rows, whole = week_hours(text, market=destination_for(args)) or (None, False)
+    source, text = next(((x, x[key]) for key in ("hours", "some_hours") for x in sources if x.get(key)), ({}, None))
+    rows, whole = week_hours(text, closed=source.get("closed"), market=destination_for(args)) or (None, False)
     foreign = _lang(args) in ("en", "ko") and _CJK.search(str(text))
     return _week_text(args, rows) if rows and (whole or foreign) else _stated_hours(text, args) or (_week_text(args, rows) if rows else None)
 
