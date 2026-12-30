@@ -2381,6 +2381,9 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
 }
 .intro .nav-about{display:none}
 @media (max-width:760px){.intro .nav-about{display:inline-flex}}
+/* Keep slogan for SEO/screen readers only; hide visually on desktop too */
+#introTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.muse-mark{margin-top:0}
 .herocities button.citymore{
   appearance:none;background:transparent;color:var(--sub);
   border:1px dashed var(--glass-line);padding:5px 12px;min-height:0;
@@ -2395,7 +2398,10 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
 @media (max-width:760px){
   .herocities{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:4px}
   .herocities .extra-city{display:inline-block}
-  .herocities button.citymore{display:none}
+  /* Keep slogan for SEO/screen readers only; hide visually on desktop too */
+#introTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.muse-mark{margin-top:0}
+.herocities button.citymore{display:none}
   .herocities.open{flex-wrap:nowrap}
 }
 </style>
