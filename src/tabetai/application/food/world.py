@@ -3,7 +3,7 @@ from tabetai.domain import food_policy, food_situations, food_trends, market_tre
 from tabetai.domain.regional_profiles import concerns, profile, recipe_topic
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
-from tabetai.storage.food_catalog import lexical_matches
+from tabetai.storage.food_catalog import entity_labels, lexical_matches
 
 
 def release(fetch=None):
@@ -43,6 +43,28 @@ def resolve(book, market, terms, language):
     return {"matches": results}
 
 
+def _label(labels, language):
+    base = language.split("-")[0]
+    near = "zh-CN" if language in ("zh", "zh-SG", "zh-Hans") else "zh-TW" if base == "zh" else base
+    return labels.get(language) or labels.get(near)
+
+
+def with_names(directions, market, language):
+    """Add the reader's word to each rising dish: the search word stays in the language of the country."""
+    rising = [row["keyword"] for row in directions if row["scope"] == "trend"]
+    known = lexical_matches(rising) if rising else {}
+    named = []
+    for row in directions:
+        if row["scope"] == "trend":
+            own = market_trends.watched().get(market, {}).get(row["keyword"], {}).get("labels", {})
+            name = _label(own, language) or next(
+                (found for key in known[row["keyword"]] if (found := _label(entity_labels(key), language))), None)
+            if name and name != row["keyword"]:
+                row = {**row, "name": name}
+        named.append(row)
+    return named
+
+
 def suggestions(book, destination, language, *, events=(), rules=(), taste=None, topic=None, trends=()):
     market = destination["market"]
     pack = book.markets.get(market)
@@ -59,7 +81,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     if food_trends.asked(topic):
         return {"status": "ok" if trends else "no_match", "requires_menu_check": True, "dietary_status": "unverified",
                 "situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
-                "directions": [market_trends.direction(row, market) for row in trends[:5]]}
+                "directions": with_names([market_trends.direction(row, market) for row in trends[:5]], market, language)}
     situation, fitting = food_situations.dishes(topic, market)
     wish = food_situations.identify(topic or "")
     if topic and not recipe_query and not situation:
@@ -107,7 +129,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     ranked.sort(key=lambda pair: -pair[0])
     directions = [item for _, item in ranked[:4]]
     if wish:
-        directions = market_trends.join(wish, directions, trends, market)
+        directions = with_names(market_trends.join(wish, directions, trends, market), market, language)
     return {"status": "ok" if directions else "no_match", "requires_menu_check": pending,
             "dietary_status": "unverified", **({"situation": situation} if situation else {}),
             "directions": directions}

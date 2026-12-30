@@ -63,7 +63,8 @@ def adopt(market, measured, today, everywhere=(), source="google", everyone=1):
 
 @lru_cache(maxsize=1)
 def watched():
-    """{market: {dish: {"fits": wishes, "names": other names, "searched": other spellings}}}: dishes that may rise and a usual local list lacks."""
+    """{market: {dish: {"fits": wishes, "names": other names, "searched": other spellings,
+    "labels": {language: name}}}}: dishes that may rise and a usual local list lacks."""
     return json.loads((_FOLDER / "food-watch.json").read_text(encoding="utf-8"))
 
 

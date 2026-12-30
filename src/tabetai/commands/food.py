@@ -218,6 +218,13 @@ def _world(options):
         rules = store.constraints(tuple(people), options.override_dislike)
         if "user" in people:
             taste = food_memory.taste(_history(options), food_memory.Feedback(options.feedback_file))
+    # Japan has its own trends and situations. With a restriction they stay out: nobody has checked what is in them.
+    if market == "JP" and not rules and not any(event["direction"] == "avoid" for event in events):
+        answer = _japan_wish(options)
+        if answer:
+            return result | {"status": "ok" if answer["directions"] else "no_match", "requires_menu_check": True,
+                             "dietary_status": "unverified", **answer,
+                             "directions": world.with_names(answer["directions"], market, language)}
     trends = []
     if market in market_trends.MARKETS and options.topic:
         # The trends count weeks up to today in the country, and learning runs on the clock of Japan.
@@ -227,29 +234,40 @@ def _world(options):
                                       taste=taste, topic=options.topic, trends=trends)
 
 
-def _guide(options):
+def _japan_wish(options):
+    """Dishes in Japan for a known wish or for what is popular, or None for any other topic."""
     from tabetai.providers import food_trend_feed
+    popular = food_trends.asked(options.topic)
+    if not popular and not (options.topic and food_situations.identify(options.topic)):
+        return None
+    require_one_place(options.area)
+    today = datetime.now(timezone(timedelta(hours=9))).date()
+    trends = food_trends.latest([food_trends.bundled(), food_trend_feed.read()], today)
+    if popular:
+        return {"situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
+                "directions": [food_trends.direction(row) for row in trends[:5]]}
+    situation, directions = food_situations.in_japan(
+        options.topic, (area_path(options.area) or "").split("/")[0] or None)
+    return situation and {"situation": situation, "directions": food_trends.join(situation["id"], directions, trends)}
+
+
+def _guide(options):
     from tabetai.domain.destination import destination
     if options.market or options.language or options.refresh or options.personalize or destination(options.area):
         return _world(options)
     text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
     if options.topic:
         require_one_place(options.area)
-        today = datetime.now(timezone(timedelta(hours=9))).date()
-        wanted = food_trends.asked(options.topic) or food_situations.identify(options.topic)
-        trends = food_trends.latest([food_trends.bundled(), food_trend_feed.read()], today) if wanted else []
-        if food_trends.asked(options.topic):
-            return {"situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
-                    "directions": [food_trends.direction(row) for row in trends[:5]]}
-        situation, directions = food_situations.in_japan(
-            options.topic, (area_path(options.area) or "").split("/")[0] or None)
-        if not situation:
+        wish = _japan_wish(options)
+        if not wish:
             return food_guide.topic(text, options.topic)
+        if food_trends.asked(options.topic):
+            return wish
         try:
             section = food_guide.topic(text, options.topic)
         except food_guide.GuideError:
             section = {}
-        return {"situation": situation, "directions": food_trends.join(situation["id"], directions, trends), **section}
+        return {**wish, **section}
     day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
     require_one_place(options.area)
     prefecture = (area_path(options.area) or "").split("/")[0] or None

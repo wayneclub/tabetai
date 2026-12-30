@@ -25,6 +25,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - An izakaya that also sells the asked dish no longer takes a card from a restaurant of that cuisine.
 - A dish that is past its craze is no longer called popular in any country, even when it is above last year.
 - A search for a dish on the rise in Taiwan, Korea or the US puts places that serve it first and says when nothing confirms it.
+- Asking what is popular in Japan, or for a group or late-night dish there, works in every language instead of finding nothing.
+- Dishes on the rise show their name in the reader's language next to the local one.
 - A search for steak no longer counts tartare, steak fries or a steak sandwich, and one for an iced latte no longer counts a "Spice Latte".
 - Dishes such as ラムしゃぶ, 海老 and ユッケ now have a cuisine, so they can be trends and be searched by name alone.
 - A search in a small country no longer recommends a shop on another continent.

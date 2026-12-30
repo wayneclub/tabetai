@@ -14,6 +14,7 @@ from tabetai.application.recommendation.candidates import _Discovery
 from tabetai.domain import market_trends
 from tabetai.domain.food_situations import dishes
 from tabetai.domain.market_food import BUNDLED, listing_matcher, menu_evidence
+from tabetai.application.food.world import with_names
 from tests.test_food_guide import guide
 
 TODAY = date(2026, 12, 29)
@@ -241,6 +242,22 @@ class NaverTest(TestCase):
     def test_the_link_says_where_the_number_is_from(self):
         row = market_trends.adopt("KR", {"훠궈": weeks(FLAT, UP)}, TODAY, source="datalab")["trends"][0]
         self.assertTrue(market_trends.direction(row, "KR")["why"]["url"].startswith("https://datalab.naver.com/"))
+
+
+class ReaderNameTest(TestCase):
+    def test_every_watched_dish_has_a_name_for_readers_abroad(self):
+        for market, dishes in market_trends.watched().items():
+            for language in ("en", "zh-TW", "zh-CN"):
+                rows = with_names([{"keyword": dish, "scope": "trend"} for dish in dishes], market, language)
+                same = {"US": ("en",), "TW": ("zh-TW", "zh-CN")}  # 抹茶 is written alike in both
+                if language not in same.get(market, ()):
+                    self.assertEqual([row["keyword"] for row in rows if "name" not in row], [], (market, language))
+
+    def test_the_search_word_stays_local(self):
+        rows = [{"keyword": "훠궈", "search": "훠궈", "scope": "trend"}, {"keyword": "찌개", "scope": "market"}]
+        found = with_names(rows, "KR", "zh-HK")
+        self.assertEqual((found[0]["search"], found[0]["name"], found[1]), ("훠궈", "中式火鍋", rows[1]))
+        self.assertEqual(with_names(rows, "KR", "xx"), rows)
 
 
 class LearnTest(TestCase):

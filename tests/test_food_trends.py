@@ -192,6 +192,14 @@ class DirectionTest(TestCase):
 
 
 class PackagedTest(TestCase):
+    def test_the_reader_language_does_not_hide_dishes_in_japan(self):
+        for topic in ("流行", "宵夜"):
+            plain = guide("--area", "福岡", "--topic", topic)["directions"]
+            for extra in (("--language", "zh-TW"), ("--market", "JP"), ("--personalize", "--no-memory")):
+                found = guide("--area", "福岡", "--topic", topic, *extra)
+                self.assertEqual((found["status"], found["market"]), ("ok", "JP"))
+                self.assertEqual([{k: v for k, v in row.items() if k != "name"} for row in found["directions"]], plain)
+
     def test_the_packaged_file_is_sound(self):
         data = food_trends.bundled()
         for row in data["trends"]:

@@ -42,6 +42,15 @@ def learn_naver(source):
             for dish, weeks in counted.items()}
 
 
+def leads(market, source):
+    """Rising words that nobody watches yet, for the person who keeps the list. Only a help: no answer is fine."""
+    try:
+        dishes, others = new_dishes([word for seed in SEEDS[market] for word in source.rising(seed, market)])
+        return [word for word in dishes + others if word not in watched()[market]]
+    except Refused:
+        return []
+
+
 def learn(market, source, today):
     words = [word for seed in SEEDS[market] for word in source.rising(seed, market)]
     found, unknown = new_dishes(words)
@@ -65,7 +74,8 @@ def main():
     measured, source = None, "google"
     if options.market == "KR":
         try:
-            measured, everywhere, unknown, source = learn_naver(NaverTrends(today)), (), (), "datalab"
+            measured, everywhere, unknown, source = learn_naver(NaverTrends(today)), (), [], "datalab"
+            unknown = leads("KR", GoogleTrends())
         except Unavailable as error:
             print(f"Naver cannot be read ({error}). Google counts instead.")
     try:
