@@ -8,9 +8,10 @@ from urllib.parse import urlsplit
 
 from tabetai.providers.transport.errors import status_error
 from tabetai.domain.booking_steps import to_confirm
+from tabetai.domain.destination import time_zone
 from tabetai.domain.google_place import linked_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.markets import route
+from tabetai.providers.markets import HOME, place_country, route
 from tabetai.providers.profiles import PROFILES, Profile
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 
@@ -260,6 +261,19 @@ def owner(url):
         from tabetai.providers.clients.kakao import restaurant_id
         return "kakao" if restaurant_id(url) else None
     return None
+
+
+def zone(row):
+    """The IANA time zone of a saved place: from its area or address, else from the one country its platform covers.
+
+    None when neither settles it, as for most of the United States."""
+    for text in (row.get("area"), row.get("address")):
+        if text and (country := place_country(text)):
+            return time_zone(text, country)
+    markets = _PROVIDERS[name].profile.markets if (name := row.get("provider") or owner(row.get("url"))) in _PROVIDERS else None
+    if not name and not linked_place(row.get("url")):
+        return time_zone(None, HOME)  # only a name: records from before other countries
+    return time_zone(None, markets[0]) if markets and len(markets) == 1 else None
 
 
 def resolve(name=None, url=None):

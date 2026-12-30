@@ -10,10 +10,14 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.ranking import within_budget
 from tabetai.domain.signals import _ayce_offer, guests_say_ayce
 from tabetai.localization.translate import collect_pending, lint_text, save_translations
 
 NO_BUFFET = "No page here confirms all-you-can-eat. Say so, and offer to search without that condition"
+
+NO_PRICE_FITS = ("No place here has a known price within the budget. Say so before the cards, name the lowest known price, and offer "
+                 "a higher budget, another cuisine or lunch")
 
 
 def basis_of(info):
@@ -393,6 +397,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         context = dict(lang=lang, area=args.area, genre=intent.requested, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
+        if getattr(args, "budget", None) and not any(within_budget(row, args) for row in [*rows, *listed]):
+            context["budget_note"] = NO_PRICE_FITS
         if getattr(args, "destination", None):
             context["destination"] = args.destination
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])

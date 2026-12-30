@@ -74,7 +74,7 @@ class SweetShopTest(unittest.TestCase):
         return search.only_sweets({"name": "x", "area_genre": f"新宿 / {label}"})
 
     def test_a_bakery_does_not_lead_dinner(self):
-        for label in ("麵包", "蛋糕, 巧克力", "冰淇淋", "Bakery"):
+        for label in ("麵包", "蛋糕, 巧克力", "冰淇淋", "意式冰淇淋/冰淇淋", "ジェラート", "Bakery"):
             self.assertTrue(self.sweets(label))
             self.assertTrue(self.sweets(label, time=None))
         for label in ("拉麵", "法式料理, 蛋糕", ""):

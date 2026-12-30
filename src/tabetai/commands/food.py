@@ -344,7 +344,10 @@ def run_food(options, *, catalog, area_known, render_card):
     if options.food_cmd == "feedback":
         store = food_memory.Feedback(options.file)
         if options.action == "eligible":
-            return store.eligible(food_memory.bookings_rows(options.bookings), mark=options.mark)
+            from tabetai.domain.local_day import today_in
+            from tabetai.providers import registry
+            return store.eligible(food_memory.bookings_rows(options.bookings), mark=options.mark,
+                                  day_at=lambda row: today_in(registry.zone(row)))
         if options.action == "record":
             return store.record(_read(options.input))
         if options.action == "remove":

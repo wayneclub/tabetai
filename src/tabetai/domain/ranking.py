@@ -182,6 +182,22 @@ def _usual_price(r, meal):
     return _meal_budget_low(r, meal) or budget_low(r.get("budget_dinner"))
 
 
+def _likely_price(row, meal, budget):
+    """The usual price. A band that only starts at the budget, 5,000 to 5,999 for 5,000, costs more than it."""
+    price = _usual_price(row, meal)
+    if price and price == budget:
+        band = row.get(f"budget_{meal}") or row.get("budget_dinner") or ""
+        top = max((int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", band)), default=0)
+        return price + 1 if top > price else price
+    return price
+
+
+def within_budget(row, args):
+    """Whether the list shows a price for this place that the budget covers."""
+    price = _likely_price(row, _query_meal(args), args.budget)
+    return bool(price and price <= args.budget)
+
+
 def _score_ctx(pool, meal="lunch"):
     ratings = [r["rating"] for r in pool if r.get("rating")]
     prices = sorted(p for p in (_usual_price(r, meal) for r in pool) if p)

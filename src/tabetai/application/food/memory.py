@@ -283,7 +283,7 @@ class Feedback:
         for row in self.data["feedback"]:
             _checked("feedback", row)
 
-    def eligible(self, bookings, *, mark=False):
+    def eligible(self, bookings, *, mark=False, day_at=None):
         """At most one completed Tabi visit, and only when it teaches something."""
         base = {"visit": None, "today_jst": self.today.isoformat()}
         if self.data["opted_out"]:
@@ -291,7 +291,7 @@ class Feedback:
         closed = {r["visit_key"] for r in self.data["feedback"]} | set(self.data["asked"])
         known = {(c, r["price_band"]) for r in self.data["feedback"] for c in r["cuisines"]}
         for booking in sorted(bookings, key=lambda b: b["date"], reverse=True):
-            age = (self.today - date.fromisoformat(booking["date"])).days
+            age = ((day_at(booking) if day_at else self.today) - date.fromisoformat(booking["date"])).days
             if (
                 booking.get("status") not in {"confirmed", "completed"}
                 or not 1 <= age <= ASK_WINDOW_DAYS

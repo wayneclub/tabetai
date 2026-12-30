@@ -2,6 +2,7 @@
 
 import argparse
 
+from tabetai.domain.local_day import HOME_ZONE, today_in
 from tabetai.application.integration.combined import IDENTITY
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue_data import seats
@@ -85,7 +86,8 @@ def one_platform(name, checked, entry):
 
 
 def waitlist(
-    args, *, check_availability, check_also=None, describe_failure=lambda error: {"error": str(error)}
+    args, *, check_availability, check_also=None, describe_failure=lambda error: {"error": str(error)},
+    zone=lambda row: HOME_ZONE,
 ):
     """Seat watchlist: add/list/check/remove. check reports availability over
     plain HTTP and never books by itself; waitlist consent is upfront
@@ -122,12 +124,8 @@ def waitlist(
         save_json(path, data)
         return {"added": entry, "count": len(items), "file": path}
     if args.wait_cmd == "list":
-        from datetime import datetime
-        from zoneinfo import ZoneInfo
-
-        today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
         for x in items:
-            if (x.get("date") or "") < today:
+            if (x.get("date") or "") < today_in(zone(x)).isoformat():
                 x["status"] = "expired"
         return {"count": len(items), "waitlist": items}
     if args.wait_cmd == "remove":
@@ -140,14 +138,10 @@ def waitlist(
         }
     if args.wait_cmd == "check":
         results = []
-        from datetime import datetime
-        from zoneinfo import ZoneInfo
-
-        today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
         for i, x in enumerate(items, 1):
             if args.index and i != args.index:
                 continue
-            if (x.get("date") or "") < today:
+            if (x.get("date") or "") < today_in(zone(x)).isoformat():
                 x["status"] = "expired"
                 results.append(
                     {
@@ -158,7 +152,7 @@ def waitlist(
                         "people": x.get("people"),
                         "available": False,
                         "availability_status": "expired",
-                        "availability_reason": "date has passed in Japan time",
+                        "availability_reason": "date has passed at the restaurant",
                         "booking_url": None,
                         "action": "expired_remove_watch",
                     }

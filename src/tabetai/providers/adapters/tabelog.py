@@ -181,8 +181,15 @@ def search(args):
             if r["url"] not in seen:
                 seen.add(r["url"]); results.append(r)
     total = len(results)
-    if getattr(args, "min_rating", None):
-        results = [r for r in results if (r["rating"] or 0) >= args.min_rating]
+    floor = getattr(args, "min_rating", None)
+    if floor:
+        # The usual floor is only a default. An area where no place reaches it still has a best one.
+        steps = (floor, 3.4, 3.0) if getattr(args, "default_rating", False) else (floor,)
+        for floor in steps:
+            rated = [r for r in results if (r["rating"] or 0) >= floor]
+            if rated:
+                break
+        results = rated
     if getattr(args, "max_lunch_budget", None):
         results = [r for r in results
                    if (budget_low(r.get("budget_lunch")) or 10**9) <= args.max_lunch_budget]
@@ -204,6 +211,7 @@ def search(args):
     has_next = bool(re.search(r"""<a\b[^>]*(?:rel=["']next["']|c-pagination__arrow--next)""",
                               pages[-1], re.I))
     return {"query": params, "area_path": apath, "has_next": has_next, "parsed": total, "kept": len(results),
+            **({"min_rating_used": floor} if floor and floor != args.min_rating else {}),
             "results": results[:args.limit]}
 
 # ---------- detail ----------

@@ -93,8 +93,8 @@ dish or restaurant and submit only after the user accepts it.
 
 ## Missing date, time or party size
 
-- `tabelog.py picker --lang <lang> --name <restaurant> --rating <r> --out <dir>/picker.html`
-  shows the picker. Add `--date`, `--time` and `--people` for what is known.
+- `tabelog.py picker --lang <lang> --name <restaurant> --rating <r> --url <u> --out <dir>/picker.html`
+  shows the picker. Add known `--date`, `--time` and `--people`.
 - `widget.state` returns `{date, time, people}`.
 - A slot tapped on a recommendation card is in
   `selections[<restaurant name>] = {date, time}` and replaces the searched time.

@@ -27,7 +27,8 @@ PICKER_KEYS = ("picker_title", "picker_date", "picker_time",
                "picker_next_month", "picker_selected", "picker_meta",
                "picker_time_title", "picker_cta_idle",
                "picker_people_format", "picker_people_one",
-               "picker_people_minus", "picker_people_plus")
+               "picker_people_minus", "picker_people_plus",
+               "picker_meta_local", "picker_time_title_local")
 
 
 class PickerTest(unittest.TestCase):

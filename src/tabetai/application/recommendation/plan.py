@@ -1,25 +1,14 @@
 """Resolve recommendation cost and evidence requirements once per query."""
 
-import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Callable
 
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.course_rules import pick_course
-from tabetai.domain.ranking import _meal_service, _usual_price
+from tabetai.domain.ranking import _likely_price, _meal_service, _usual_price
 from tabetai.domain.signals import _allergy_list, _avoid_list, _no_raw, _pref_list
 from tabetai.ports.catalog import Catalog, SearchQuery
-
-
-def _likely_price(row, meal, budget):
-    """The usual price. A band that only starts at the budget, 5,000 to 5,999 for 5,000, costs more than it."""
-    price = _usual_price(row, meal)
-    if price and price == budget:
-        band = row.get(f"budget_{meal}") or row.get("budget_dinner") or ""
-        top = max((int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", band)), default=0)
-        return price + 1 if top > price else price
-    return price
 
 
 @dataclass(frozen=True)

@@ -179,7 +179,7 @@ class _Commands:
             return self.check_availability(entry)
 
         return waitlist(options, check_availability=_check,
-                        check_also=_check_also, describe_failure=failure)
+                        check_also=_check_also, describe_failure=failure, zone=registry.zone)
 
     def _success_card(self, options):
         from pathlib import Path
@@ -194,11 +194,11 @@ class _Commands:
 
     def _picker(self, options):
         from tabetai.presentation.muse.picker import write_picker
-        return write_picker(options)
+        return write_picker(options, registry.zone({"url": options.url, "area": options.area}))
 
     def _bookings(self, options):
         from tabetai.application.workspace import bookings
-        return bookings(options, owner=registry.owner)
+        return bookings(options, owner=registry.owner, zone=registry.zone)
 
     def _onboarding(self, options):
         from tabetai.application.onboarding import onboarding

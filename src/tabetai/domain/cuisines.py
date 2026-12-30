@@ -148,7 +148,8 @@ WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "wash
          "whisky_bar": "bar", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
 # Shops for a break and not for a meal. A platform's label for one of them may have no cuisine of its own.
 _SWEET_SHOPS = frozenset("dessert kanmi cake pancakes bakery afternoon_tea bubble_tea juice matcha".split())
-_SWEET_LABELS = frozenset("巧克力 朱古力 チョコレート 초콜릿 chocolate 冰淇淋 アイスクリーム 아이스크림 和菓子 日式甜點 西式甜點 洋菓子 patisserie 베이커리".split())
+_SWEET_LABELS = frozenset("意式冰淇淋 ジェラート 젤라또 gelato 刨冰 かき氷 빙수 水果聖代 甜甜圈 可麗餅 クレープ 日式點心 日式甜點店 甜食 甜点 甜品\n                          巧克力 朱古力 チョコレート 초콜릿 chocolate "
+                          "冰淇淋 アイスクリーム 아이스크림 和菓子 日式甜點 西式甜點 洋菓子 patisserie 베이커리".split())
 DRINK_PLACES = _BARS | _CAFES | {"standing_bar", "dining_bar", "bubble_tea", "juice"}
 # The drink itself, for a keyword: "wine" asks for the drink, not for shops called wine bar.
 _DRINKS = {

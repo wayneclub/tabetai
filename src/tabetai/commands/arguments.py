@@ -60,7 +60,9 @@ def parse_args(argv=None):
         if args.cmd == "search" and args.dish:
             args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))
     _zone = time_zone(getattr(args, "area", None), _market)
-    _there = "in Japan" if _market == HOME else "there"
+    if not any(getattr(args, key, None) for key in ("area", "market")) and (getattr(args, "url", None) or getattr(args, "provider", None)):
+        _zone = registry.zone({"url": getattr(args, "url", None), "provider": getattr(args, "provider", None)})
+    _there = "in Japan" if _zone == "Asia/Tokyo" else "there"
     # An unknown zone gets the last place on earth where a day is still today, so no valid date is refused.
     _local_now = _dt.now(_ZI(_zone or "Etc/GMT+12"))
     yen_filters = ("budget", "max_lunch_budget", "budget_min", "budget_max")
@@ -622,7 +624,9 @@ def _picker_options(sub, command_name):
         help="date/time/party picker widget HTML (fixed generator; show via widget.create_html_file_widget, read {date,time,people} from widget state after the chat options tap)",
     )
     pk.add_argument("--out", default="picker.html", help="output HTML path")
-    pk.add_argument("--date", help="preselected date YYYY-MM-DD (Japan time; default none, CTA idle)")
+    pk.add_argument("--date", help="preselected date YYYY-MM-DD (at the restaurant; default none, CTA idle)")
+    pk.add_argument("--url", help="restaurant page, for the local date there")
+    pk.add_argument("--area", help="its city, when the page does not tell the country")
     pk.add_argument("--name", help="restaurant name for the picker header (original name)")
     pk.add_argument("--rating", type=float, help="restaurant rating for the header pill")
     pk.add_argument("--time", help="preselected time HH:MM (default 19:00)")

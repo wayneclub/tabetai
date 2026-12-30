@@ -546,7 +546,7 @@ class _Discovery:
         seated_now = getattr(self.args, "now", False) and self.matches_slot(r)
         if self.direction and (other or self.direction.on_the_side(r) and not seated_now):
             other = max(1, self.direction.nearness(r))
-        other = max(int(other), int(self.only_sweets(r)))
+        other = int(other) + (3 if self.only_sweets(r) else 0)  # after every meal place, whichever platform lists it
         budget = self.plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
         # Only these are likely to pass the all-you-can-eat check, so they are read first.
