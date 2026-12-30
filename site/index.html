@@ -56,21 +56,23 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tabetai.wayneclub.com/#website", "url": "https://tabetai.wayneclub.com/", "name": "Tabetai", "alternateName": ["タベタイ", "tabetai.wayneclub.com"], "inLanguage": ["zh-TW", "zh-CN", "en", "ja", "ko"]}, {"@type": "SoftwareApplication", "@id": "https://tabetai.wayneclub.com/#app", "name": "Tabetai", "url": "https://tabetai.wayneclub.com/", "applicationCategory": "TravelApplication", "operatingSystem": "Muse", "description": "Hungry? Just say the word. tabetai × Muse finds, recommends, and books restaurants for you.", "image": "https://tabetai.wayneclub.com/assets/brand/social-preview-1280x640.png", "license": "https://github.com/wayneclub/tabetai/blob/main/LICENSE", "sameAs": ["https://github.com/wayneclub/tabetai"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": ["zh-TW", "zh-CN", "en", "ja", "ko"], "keywords": "tabetai, Muse, 找餐廳, 餐廳推薦, 餐廳訂位, 美食推薦, AI 助理, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant, レストラン検索, お店探し, おすすめ, レストラン予約, グルメ, AIアシスタント, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트"}]}</script>
 <style>
 :root{
-  --bg:#f7f5f2; --panel:#fbfaf8; --card:#ffffff; --ink:#24211e; --sub:#76706a;
-  --line:#e5e0da; --orange:#ff7a1a; --orange-d:#e05e0b;
-  --accent:#24211e; --accent-bg:#efeae4; --bubble:#ffffff; --user:#24211e; --user-ink:#fff;
-  --red:#c0392b; --shadow:0 8px 28px rgba(60,52,44,.10);
-  --glass:rgba(255,255,255,.64); --glass-strong:rgba(255,255,255,.84);
-  --glass-line:rgba(255,255,255,.85);
-  --glass-shadow:0 12px 34px rgba(70,60,50,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4);
+  --bg:#f4f6f9; --panel:#f9fafc; --card:#ffffff; --ink:#111318; --sub:#5d6673;
+  --line:#dfe3ea; --orange:#ff7a1a; --orange-d:#e05e0b;
+  --accent:#8f6f35; --accent-bg:rgba(143,111,53,.08); --bubble:#ffffff; --user:#111318; --user-ink:#ffffff;
+  --red:#b42318; --shadow:0 8px 28px rgba(15,23,42,.08);
+  --glass:rgba(255,255,255,.72); --glass-strong:rgba(255,255,255,.88);
+  --glass-line:rgba(255,255,255,.9);
+  --glass-shadow:0 12px 34px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4);
 }
-html[data-theme="dark"]{--bg:#33302e; --panel:#373433; --card:#403d3b; --ink:#f4efe9; --sub:#c4bab0;
-    --line:#55504c; --accent:#f4efe9; --accent-bg:#4c4845; --bubble:#403d3b;
-    --user:#f4efe9; --user-ink:#24211e; --red:#ff9a8a;
-    --shadow:0 8px 28px rgba(0,0,0,.35);
-    --glass:rgba(72,68,65,.58); --glass-strong:rgba(84,79,76,.78);
-    --glass-line:rgba(255,255,255,.22);
-    --glass-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06);}
+html[data-theme="dark"]{--bg:#0c0e12; --panel:#111318; --card:#14171d; --ink:#f2f4f8; --sub:#9aa4b2;
+    --line:rgba(255,255,255,.12); --accent:#d4b16a; --accent-bg:rgba(212,177,106,.11); --bubble:#1c212a;
+    --user:#f2f4f8; --user-ink:#0c0e12; --red:#f97066;
+    --shadow:0 12px 34px rgba(0,0,0,.48);
+    --glass:rgba(20,23,29,.72); --glass-strong:rgba(28,33,42,.86);
+    --glass-line:rgba(255,255,255,.14);
+    --glass-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.04);}
+:where(button,a,summary,select,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif;
@@ -189,11 +191,11 @@ html[data-theme="dark"] .chip:hover{color:#ffa25e}
 /* chat cards: solid, card-design tokens (radius 16 / inner 12, black-white-gray) */
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;
   max-width:100%;width:100%;box-shadow:var(--shadow);overflow:hidden}
-.scard .shead{background:#24211e;color:#fff;padding:13px 16px;font-weight:800;font-size:15.5px}
-html[data-theme="dark"] .scard .shead{background:#1d1b19}
+.scard .shead{background:#0c0e12;color:#f2f4f8;padding:13px 16px;font-weight:800;font-size:15.5px}
+html[data-theme="dark"] .scard .shead{background:#0c0e12;border-bottom:1px solid var(--line)}
 .kv{padding:6px 16px 14px}
-.kv .line{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;line-height:1.55}
-html[data-theme="dark"] .kv .line{border-bottom-color:#4c4845}
+.kv .line{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
+html[data-theme="dark"] .kv .line{border-bottom-color:var(--line)}
 .kv .line:last-child{border-bottom:none}
 .kv .k{color:var(--sub);flex:0 0 84px;overflow-wrap:anywhere}
 .kv .v{flex:1 1 auto;min-width:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
@@ -202,19 +204,19 @@ html[data-theme="dark"] .kv .line{border-bottom-color:#4c4845}
   padding:3px 10px;border-radius:999px;margin:14px 16px 0}
 .scard .ractions{padding:0 16px 16px;margin-top:4px}
 .ractions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.btn{border:1px solid #24211e;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;
-  background:#24211e;color:#fff;flex:1;min-width:140px;text-align:center;text-decoration:none}
+.btn{border:1px solid var(--user);border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;
+  background:var(--user);color:var(--user-ink);flex:1;min-width:140px;text-align:center;text-decoration:none}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.sub{background:transparent;color:var(--ink);border-color:var(--line);flex:0 1 auto;min-width:0}
-html[data-theme="dark"] .btn{background:#f4efe9;color:#24211e;border-color:#f4efe9}html[data-theme="dark"] .btn.sub{background:transparent;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn{background:var(--user);color:var(--user-ink);border-color:var(--user)}html[data-theme="dark"] .btn.sub{background:transparent;color:var(--ink);border-color:var(--line)}
 /* input bar (liquid glass), sticks to the bottom of the phone column */
 .chatfoot{position:sticky;bottom:0;z-index:5;
   background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
   border-top:1px solid var(--glass-line)}
 .inputbar{display:flex;gap:9px;padding:8px 14px calc(11px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.inputbar input{flex:1;border-radius:999px;padding:11px 17px;background:var(--glass-strong);border:1px solid var(--glass-line)}
-.send{flex:0 0 auto;border:1px solid #24211e;border-radius:999px;background:#24211e;color:#fff;font-weight:800;padding:0 20px;font-size:15px}
-html[data-theme="dark"] .send{background:#f4efe9;color:#24211e;border-color:#f4efe9}
+.inputbar input{flex:1;border-radius:999px;padding:11px 17px;background:var(--glass-strong);border:1px solid var(--glass-line);color:var(--ink)}
+.send{flex:0 0 auto;border:1px solid var(--user);border-radius:999px;background:var(--user);color:var(--user-ink);font-weight:800;padding:0 20px;font-size:15px}
+html[data-theme="dark"] .send{background:var(--user);color:var(--user-ink);border-color:var(--user)}
 .send:disabled{opacity:.45}
 .foot{font-size:12px;color:var(--sub);text-align:center;padding:8px 18px 0;line-height:1.6}
 @media (max-width:860px){

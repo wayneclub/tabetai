@@ -1,5 +1,6 @@
-:root{color-scheme:light dark;--bg:#fbfaf8;--ink:#35302c;--sub:#6a6058;--line:#e5e0da;--link:#b04300;--code:#f1ece6}
-@media(prefers-color-scheme:dark){:root{--bg:#33302e;--ink:#f4efe9;--sub:#c4bab0;--line:#55504c;--link:#ffb27a;--code:#403d3b}}
+:root{color-scheme:light dark;--bg:#f4f6f9;--ink:#111318;--sub:#5d6673;--line:#dfe3ea;--link:#8f6f35;--code:#e9edf3}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0e12;--ink:#f2f4f8;--sub:#9aa4b2;--line:rgba(255,255,255,.12);--link:#d4b16a;--code:#1c212a}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Hiragino Sans","Microsoft JhengHei",system-ui,sans-serif}
 header,main,footer{max-width:680px;margin:0 auto;padding:0 24px}
