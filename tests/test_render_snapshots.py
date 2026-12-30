@@ -15,7 +15,7 @@ from tabetai.presentation.muse.receipt import render_success_card
 from tabetai.presentation.muse.recommendation import _render_card
 
 FIXTURE = ROOT / "tests/fixtures/muse-render-sha256.json"
-LANGUAGES = ("en", "zh-TW", "ja", "ko")
+LANGUAGES = ("en", "zh-TW", "zh-CN", "ja", "ko")
 
 
 def snapshots(recommend_card, compare_card, favorites_card, receipt_card):

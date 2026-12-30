@@ -13,8 +13,15 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+Summary (zh-TW): 用目的地的當地貨幣設定每人預算，跨平台搜尋也能找到 Grab Dine Out 的餐廳。
+Summary (zh-CN): 用目的地的当地货币设置人均预算，跨平台搜索也能找到 Grab Dine Out 的餐厅。
+Summary (en): Set a per-person budget in the destination’s currency and find Grab Dine Out restaurants in multi-platform searches.
+Summary (ja): 旅先の通貨で一人あたりの予算を設定でき、複数サイトの横断検索で Grab Dine Out のお店も見つかります。
+Summary (ko): 여행지 통화로 1인당 예산을 설정하고 여러 플랫폼을 한 번에 검색할 때 Grab Dine Out 식당도 찾을 수 있어요.
+
 ### Added
 
+- Set a per-person budget in whole units of the destination currency. Cards show how much a known price exceeds it.
 - RedNote (Xiaohongshu) notes about a shop can be read next to its platform reviews.
 - Dishes on the rise in Taiwan, Korea and the US, learned every week from Google Trends and Naver, next to those in Japan.
 - The website has a page that lists what each version brings, in five languages.
@@ -33,6 +40,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Grab Dine Out listings now reach multi-platform searches in Singapore, Malaysia, Indonesia and Thailand.
+- A starting price alone no longer proves that a meal fits the budget. Unknown prices and dollar-sign tiers do not rule out a restaurant.
 - A search for a dish such as 味噌ラーメン reads more places and puts those whose menu or reviews show it first.
 - A wish for a private room uses Tabelog's own list of places with one. Places that state they have none come last.
 - Places within the budget come before dearer ones, even when a dearer one has a free table.

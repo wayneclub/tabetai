@@ -234,7 +234,7 @@ class SourceFieldsTest(TestCase):
                            ({"google": {"price_range": "₩20,000–30,000"}}, "₩20,000–30,000"), ({}, None)):
             self.assertEqual(stated_price({}, info), text)
         self.assertEqual([_price_words(x) for x in ({"price": "1,500 KRW"}, {"price_text": "THB 594", "price": 594}, {"price": "免费"}, {})],
-                         ["₩1,500", "THB 594", None, None])
+                         ["₩1,500", "฿594", None, None])
 
     def test_menu_prices_leave_out_the_cheapest_and_the_dearest(self):
         menu = [{"name": "x", "price": p} for p in ("₩1,000", "₩9,900", "₩16,000", "₩16,000", "₩18,000", "₩42,000", "₩56,000", "价格变动")]

@@ -1,11 +1,18 @@
 """Which platforms serve which country."""
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from tabetai.providers import registry
 from tabetai.providers.markets import route
 
 
 class Markets(TestCase):
+    def setUp(self):
+        # Routing fixtures must not inherit a live provider's temporary pause.
+        folder = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.dict("os.environ", TABETAI_PAUSE_DIR=folder))
+
     def test_japan_keeps_its_platforms(self):
         for task in ("name", "discover", "compare"):
             self.assertEqual(route("JP", task).direct, ("tabelog", "tablecheck", "ikyu", "hotpepper", "omakase")

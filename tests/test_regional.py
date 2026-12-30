@@ -327,7 +327,7 @@ class RegionalTest(TestCase):
             self.assertNotIn("text_round_trip", result["timings_s"])
 
     def test_one_reply_only_translates_selected_sources(self):
-        from tabetai.application.host.card_assist import combined_choice, text_request
+        from tabetai.application.host.card_assist import combined_choice, text_request, visible_items
         from tabetai.localization.translate import collect_pending
         intent = FoodIntent("sushi", *food_catalog()[:2], {})
         args = Namespace(area="Ueno", genre="sushi", budget=None, meal=None, date=None, time=None, people=2)
@@ -338,12 +338,13 @@ class RegionalTest(TestCase):
                 self.batch = request
 
             def receive(self, name, limit):
+                keys = {source: k for k, (_, source) in self.batch["translations"].items()}
                 return {"selection": [2, 0], "summaries": {},
-                        "translations": {"1": "first"}, "keep": [3]}
+                        "translations": {keys["試作献立甲"]: "first"}, "keep": [keys["試作献立丙"]]}
         chosen, remap = combined_choice(items, 2, intent, Host(), args, "zh-TW")
-        pending, _ = collect_pending([(item[2]["name"], "course") for item in chosen], "zh-TW")
+        pending, _ = collect_pending(visible_items(chosen), "zh-TW")
         result = remap(text_request(chosen, pending, "zh-TW"))
-        self.assertEqual(result["translations"], {"1": "試作献立丙", "2": "first"})
+        self.assertEqual(result["translations"], {"1": "Example 2", "2": "試作献立丙", "3": "Example 0", "4": "first"})
 
 
 class OpenSearchTest(TestCase):
