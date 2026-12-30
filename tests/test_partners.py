@@ -210,7 +210,7 @@ class GuestFactsTest(TestCase):
         both = completed(info, [page])
         self.assertEqual((both["price_text"], both["additional_photo_urls"]), ("$50+", page["photo_urls"]))
         few = completed(info, [{**page, "photo_urls": page["photo_urls"][:1]}])
-        self.assertEqual(few["additional_photo_urls"], ["https://p.example/0", "https://g.example/1"])
+        self.assertEqual(few["additional_photo_urls"], ["https://p.example/0"])
         menus = completed({}, [{"proven": True, "menu_photos": ["https://inline.imgix.net/menus/m1.jpg"]}])
         self.assertEqual(menus["menu_photos"], ["https://inline.imgix.net/menus/m1.jpg"])
         self.assertEqual(completed({"menu_photos": ["https://own.example/menu.jpg"]}, [

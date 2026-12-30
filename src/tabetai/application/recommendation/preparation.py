@@ -27,7 +27,7 @@ from tabetai.domain.signals import (
     _raw_penalty,
     walk_in_only,
 )
-from tabetai.domain.values import card_photos, has_own_photos, restaurant_photos
+from tabetai.domain.values import card_photos, restaurant_photos
 from tabetai.localization.i18n import _lang
 from tabetai.localization.translate import (
     collect_pending,
@@ -170,7 +170,7 @@ class _Reads:
                 pages = found.result()
         ready = card_photos(completed(info, []), r.get("photo_url"))
         info = completed(info, pages)
-        if self.run.google and not has_own_photos(info):
+        if self.run.google and not restaurant_photos(info, r.get("photo_url")):
             info = with_map_photos(info, r, self.run.google.photos(r["url"], MAP_PHOTOS_S))
         if self.run.prepare_photos and (photos := card_photos(info, r.get("photo_url"))) != ready:
             self.run.prepare_photos(photos)

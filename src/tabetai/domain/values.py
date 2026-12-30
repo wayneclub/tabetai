@@ -184,11 +184,6 @@ def restaurant_photos(info, fallback=None):
     return own or covers[:1]
 
 
-def has_own_photos(info):
-    """Whether a photo of the restaurant itself is known, so that no cover is needed."""
-    return bool(restaurant_photos({**info, "photo_url": None}))
-
-
 def small_photo(url):
     """The site's own 320 px copy, for photos shown at 120 px or less."""
     if (url or "").startswith("https://tblg.k-img.com/"):

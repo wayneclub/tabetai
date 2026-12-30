@@ -31,7 +31,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 - When Tabelog asks for a pause, points, visit history and booking checks heed it too, instead of asking again.
 - Ranks 6 to 10 of a search without a cuisine are now the places that were chosen, not the first ones of a list.
-- Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A place without either shows Google's picture of its storefront.
+- Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. Google Maps pictures are used only when no platform has any photo of the place.
 - A photo that is too big or fails to load no longer leaves the card empty.
 - Far more cards in Taiwan and Korea show the Google rating, because shops are looked up by their local names.
 - Korean cards from Naver also show the shop's Korean name, for a map or a taxi.

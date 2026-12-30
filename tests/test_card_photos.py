@@ -46,8 +46,8 @@ class CardPhotosTest(unittest.TestCase):
         kept = {"hero_photo_urls": ["https://shop.example/1"]}
         self.assertIs(with_map_photos(kept, row, found), kept)
         listed = {"photo_url": "https://list.example/1"}
-        self.assertEqual(restaurant_photos(with_map_photos(listed, row, found)), ["https://own.example/1=w640-rj"])
-        self.assertIs(with_map_photos(listed, row, {**found, "photos": []}), listed)
+        self.assertIs(with_map_photos(listed, row, found), listed)
+        self.assertEqual(with_map_photos({}, {"photo_url": "https://list.example/1"}, found), {})
 
     def test_the_album_is_opened_only_for_a_place_without_a_photo_and_the_door_comes_last(self):
         place = {"feature": "0x1:0x2", "lat": 1, "lng": 1, "name": "Grill"}
@@ -98,6 +98,9 @@ class CardPhotosTest(unittest.TestCase):
         page = {"proven": True, "provider": "yelp", "photo_url": "https://cover.example/1"}
         self.assertEqual(restaurant_photos(completed(info, [])), ["https://map.example/1"])
         self.assertEqual(restaurant_photos(completed(info, [page])), ["https://cover.example/1"])
+        own = {"map_photo_urls": ["https://map.example/2"]}
+        self.assertEqual(restaurant_photos(completed(own, [])), ["https://map.example/2"])
+        self.assertEqual(restaurant_photos(completed(own, [page])), ["https://cover.example/1"])
 
     def test_opentable_completes_cards_wherever_it_takes_bookings(self):
         self.assertIn("opentable", registry.partners("GB"))
