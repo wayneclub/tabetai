@@ -169,8 +169,13 @@ def restaurant_photos(info, fallback=None):
     `fallback` is the cover in a list, which may be a guest's: it is used only when nothing else is known."""
     own = _dedup_photos(url for url in (info.get("hero_photo_url"), *(info.get("hero_photo_urls") or ()),
                                         *(info.get("additional_photo_urls") or ())) if not by_guest(url))
-    cover = fallback or info.get("photo_url")
-    return own or ([cover] if cover and not by_guest(cover) else [])
+    covers = [url for url in (fallback, info.get("photo_url")) if url and not by_guest(url)]
+    return own or covers[:1]
+
+
+def has_own_photos(info):
+    """Whether a photo of the restaurant itself is known, so that no cover is needed."""
+    return bool(restaurant_photos({**info, "photo_url": None}))
 
 
 def small_photo(url):

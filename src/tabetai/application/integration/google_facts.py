@@ -200,6 +200,13 @@ class GoogleFacts:
             result["dish_mentions"] = list(kept.values())[:10]
         return result
 
+    def photos(self, url, timeout):
+        """What the page of this place on the map has for a card without photos. The ratings already read it."""
+        self.settle_places([url], timeout)
+        if stars := self._stars.get(url):
+            wait([stars], timeout=timeout)
+        return self._done(stars)
+
     def settle(self, urls, timeout):
         """Wait for the ratings, their distribution and the review lines, up to `timeout` seconds together."""
         begun = time.monotonic()

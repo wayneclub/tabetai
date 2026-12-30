@@ -24,6 +24,12 @@ def _label(text):
     return re.sub(r"[\W_・]+", "", text).replace("髙", "高").replace("ジェイアール", "jr")
 
 
+# One character as Japan, Taiwan and China write it: 夏慕尼鉄板燒 and 夏慕尼鐵板燒 are one shop.
+_ONE_SPELLING = str.maketrans({other: first for first, *others in (
+    "鉄鐵铁 焼燒烧 黒黑 竜龍龙 寿壽 亜亞亚 沢澤泽 浜濱滨 辺邊边 斎齋斋 斉齊齐 広廣广 国國 豊豐丰 桜櫻樱 恵惠 鶏雞鷄鸡 麺麵"
+    " 台臺 浅淺 総總总 塩鹽盐 巻卷 気氣气 楽樂乐 栄榮荣 円圓圆 鍋锅 飯饭 館馆 園园 東东 門门 蔵藏 滝瀧 湯汤").split() for other in others})
+
+
 @lru_cache(maxsize=2048)
 def _parts(name):
     """(name without spaces, marks or branch; the branch, if it names one)."""
@@ -36,7 +42,7 @@ def _parts(name):
     branch = (found.group(1) or found.group(2)) if found and found.start() > 0 else ""
     core = text[: found.start()] if branch else text
     core, branch = _label(core), _label(branch)
-    return BRANDS.get(core, core), BRANCHES.get(branch, branch)
+    return tuple(known.get(part, part).translate(_ONE_SPELLING) for known, part in ((BRANDS, core), (BRANCHES, branch)))
 
 
 def _names(a, b):

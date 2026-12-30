@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, search_word
 from tabetai.domain.venue import distance_m
-from tabetai.domain.google_place import feature_id, linked_place
+from tabetai.domain.google_place import card_size, feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.clients import google_places as client
 from tabetai.providers.menu_evidence import observation
@@ -43,9 +43,6 @@ def _row(place, area=None, matches=None):
         **({"amenities": place["amenities"]} if place.get("amenities") else {}),
         **booking,
     }
-
-
-_LOCAL = {"TW": "zh-TW"}  # where the shops write their names in another script than the English list
 
 
 def _spoken(market):
@@ -119,7 +116,7 @@ class GoogleMapsCatalog:
             near = {"lat": places[0]["lat"], "lng": places[0]["lng"]}
         cuisine = search_word(query.genre, query.market)
         words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
-        words, local = f"{words} {more}".strip(), _LOCAL.get(query.market)
+        words, local = f"{words} {more}".strip(), client.SHOP_NAMES.get(query.market)
         with ThreadPoolExecutor(max_workers=1) as pool:
             # The kinds of food are read in English. A second list has the names that the shops use themselves.
             named = pool.submit(optional, lambda: self._find(words, near, lang=local, country=spoken["country"]), []) if local else None
@@ -201,8 +198,8 @@ class GoogleMapsCatalog:
         facts, found = ((job.result()[0] if job.done() and not job.cancelled() else None) or {} for job in (page, said))
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
-        # "-rj" asks for JPEG: a PNG of the same picture has five times the bytes.
-        info["map_photo_urls"] = [url.replace("=w1200", "=w640-rj") for url in facts.get("photos") or []]
+        info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]
+        info["map_cover_url"] = card_size(facts.get("cover_url"))
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]

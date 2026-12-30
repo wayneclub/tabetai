@@ -18,14 +18,14 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import Routed, completed, with_own_photos
+from tabetai.application.integration.combined import Routed, completed, with_map_photos, with_own_photos
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
     _raw_penalty,
     walk_in_only,
 )
-from tabetai.domain.values import card_photos, restaurant_photos
+from tabetai.domain.values import card_photos, has_own_photos, restaurant_photos
 from tabetai.localization.i18n import _lang
 from tabetai.localization.translate import (
     collect_pending,
@@ -42,6 +42,7 @@ from .plan import Run, is_preview
 
 
 PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
+MAP_PHOTOS_S = 3.0  # only for a card that has no photo of the restaurant itself
 REVIEWS_S = 1.5  # for the review page in the guest's language; it starts before the menus
 GOOGLE_S = 4.0  # ratings, histogram and review lines; newest-review counts use whatever time is left
 
@@ -165,7 +166,12 @@ class _Reads:
             wait([found], timeout=_left(self.deadline))
             if _ready(found):
                 pages = found.result()
+        ready = card_photos(completed(info, []), r.get("photo_url"))
         info = completed(info, pages)
+        if self.run.google and not has_own_photos(info):
+            info = with_map_photos(info, r, self.run.google.photos(r["url"], MAP_PHOTOS_S))
+        if self.run.prepare_photos and (photos := card_photos(info, r.get("photo_url"))) != ready:
+            self.run.prepare_photos(photos)
         if waiting := self.guest_reviews.get(r["url"]):
             wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
             if _ready(waiting) and waiting.result():

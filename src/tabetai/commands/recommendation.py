@@ -154,11 +154,11 @@ def _google_facts(options, market):
         """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
         found = google_places.review_meta(feature, lang="ja")
         topics = food_topics(found.get("topics"), options.lang or "ja")
-        return {**({"histogram": found["histogram"]} if found.get("histogram") else {}),
+        return {**{key: found[key] for key in ("histogram", "photos", "cover_url") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 
     return GoogleFacts(
-        google_places.search if market == HOME else partial(google_places.search, lang="en", country=market.lower()),
+        google_places.search if market == HOME else partial(google_places.search, lang=google_places.SHOP_NAMES.get(market, "en"), country=market.lower()),
         google_places.highlights,
         partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
         union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),

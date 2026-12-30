@@ -81,7 +81,10 @@ class ImageStore:
                 if url not in self._futures and (chosen or len(self._futures) < MAX_IMAGES):
                     self._futures[url] = self._executor.submit(self._load, url)
 
-    def load(self, url):
+    def load(self, url, *, again=False):
+        if again:
+            with self._lock:
+                self._futures.pop(url, None)
         self.prefetch([url], chosen=True)
         with self._lock:
             future = self._futures.get(url)
@@ -148,26 +151,39 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
         from tabetai.domain.values import small_photo
         documents = {p: PICTURE.sub(lambda m: small_photo_tag(m[0], small_photo), doc)
                      for p, doc in documents.items()}
-    requested, wanted, missing = [], {}, set()
+    requested, wanted, missing, listed, spares = [], {}, set(), {}, {}
     for path, document in documents.items():
         sources = [source for match in PICTURE.finditer(document)
                    if (source := picture_source(match[0])) and not source.startswith("data:")]
-        wanted[path] = list(dict.fromkeys(sources))[:photos]
+        listed[path] = list(dict.fromkeys(sources))
+        wanted[path] = listed[path][:photos]
         requested.extend(wanted[path])
     requested = list(dict.fromkeys(requested))
     requested = requested[:MAX_IMAGES]
     owned_store = store is None
     store = store or ImageStore(root / "_media", fetch_image=fetch_image)
     assets, raw_bytes = {}, 0
+
+    def embed(url, data):
+        nonlocal raw_bytes
+        if data is None or raw_bytes + len(data) > MAX_TOTAL_BYTES:
+            return False
+        assets[url] = f"data:{image_mime(data)};base64," + base64.b64encode(data).decode("ascii")
+        raw_bytes += len(data)
+        return True
+
     try:
         store.prefetch(requested, chosen=True)
         for url in requested:
             data = store.load(url)
             if data is None:
                 missing.add(url)
-            if data is not None and raw_bytes + len(data) <= MAX_TOTAL_BYTES:
-                assets[url] = f"data:{image_mime(data)};base64," + base64.b64encode(data).decode("ascii")
-                raw_bytes += len(data)
+            embed(url, data)
+        # A card whose photos all failed takes its next one, or asks for the first once more.
+        for path, sources in listed.items():
+            if photos and sources and not any(url in assets for url in wanted[path]):
+                spares[path] = next((url for url in [*sources[photos:], sources[0]]
+                                     if embed(url, store.load(url, again=url == sources[0]))), None)
     finally:
         if owned_store:
             store.close()
@@ -191,6 +207,10 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
                         inline = source
                 except (ValueError, TypeError):
                     pass
+            if not inline and not used and spares.get(path):
+                source, inline = spares[path], assets[spares[path]]
+            elif source in used and source == spares.get(path):
+                inline = None
             if not inline or len(used) >= photos or markup + size + len(inline) > MAX_CARD_BYTES:
                 omitted[0] += 1
                 # The hero also holds badges, so only its picture goes.
@@ -210,6 +230,6 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
         reports.append({"card_html": str(path), "embedded": len(used), "omitted": omitted[0],
                         "failed": len(set(wanted[path]) & missing), "inline_bytes": size})
     result = {"mode": "inline", "unique_images": len(assets), "source_bytes": raw_bytes,
-              "failed_images": len(requested) - len(assets), "cards": reports,
+              "failed_images": sum(url not in assets for url in requested), "cards": reports,
               "elapsed_s": round(time.monotonic() - started, 3), "host_verified": False}
     return result

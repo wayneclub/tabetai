@@ -158,3 +158,8 @@ def country_from_latlng(lat, lng):
         if lat_lo <= lat <= lat_hi and lng_lo <= lng <= lng_hi:
             return code
     return None
+
+
+def card_size(url):
+    """The copy that fits a card. "-rj" asks for JPEG: a PNG of the same picture has five times the bytes."""
+    return url and url.replace("=w1200", "=w640-rj")

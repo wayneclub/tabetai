@@ -144,9 +144,29 @@ class InlineMediaTest(unittest.TestCase):
     def test_bad_and_failed_images_are_omitted_instead_of_remote_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             summary, card, _ = self.make_summary(Path(tmp), ["https://tblg.k-img.com/bad", "https://tblg.k-img.com/fail"])
-            result = media.embed_images(summary, fetch_image=Mock(side_effect=[b"<html>Denied</html>", OSError("timeout")]))
+            result = media.embed_images(summary, fetch_image=Mock(side_effect=lambda url: b"<html>Denied</html>" if url.endswith("bad") else b""))
             self.assertEqual(result["failed_images"], 2)
             self.assertNotIn("<img", card.read_text())
+
+    def test_a_card_whose_first_photo_fails_shows_the_next_one(self):
+        first, second = "https://tblg.k-img.com/1", "https://tblg.k-img.com/2"
+        for files, embedded in (({second: PNG}, 1), ({}, 0)):
+            with tempfile.TemporaryDirectory() as tmp:
+                summary, card, _ = self.make_summary(Path(tmp), [first, second])
+
+                def fetch(url):
+                    if url not in files:
+                        raise OSError("timeout")
+                    return files[url]
+                result = media.embed_images(summary, fetch_image=fetch, photos=1)
+                self.assertEqual(result["cards"][0]["embedded"], embedded)
+                self.assertEqual(card.read_text().count("data:image/png"), embedded)
+
+    def test_the_only_photo_is_asked_for_once_more(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            summary, card, _ = self.make_summary(Path(tmp), ["https://tblg.k-img.com/1"])
+            media.embed_images(summary, fetch_image=Mock(side_effect=[OSError("timeout"), PNG]), photos=1)
+            self.assertEqual(card.read_text().count("data:image/png"), 1)
 
     def test_download_count_and_html_size_are_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:

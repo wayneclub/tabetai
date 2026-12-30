@@ -90,6 +90,12 @@ class NextFiveTest(PassCase):
         self.run_pass(host, shops=30, wish="quiet, with my parents")
         self.assertEqual(len(host.asked["decision"]["candidates"]), 30)
 
+    def test_the_second_five_are_the_chosen_ones_with_and_without_a_cuisine(self):
+        rows = [base.row(i) for i in (14, 11, 17, 9, 12)]
+        for genre in ("ramen", None):
+            result, _ = self.run_pass(Host(None), chosen=[dict(row) for row in rows], first_rank=6, genre=genre)
+            self.assertEqual([r["name"] for r in result["restaurants"]], [row["name"] for row in rows], genre)
+
     def test_a_place_whose_booking_page_has_a_seat_is_offered_first(self):
         def found(times, **options):
             partner = SimpleNamespace(

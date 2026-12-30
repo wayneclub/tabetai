@@ -704,10 +704,12 @@ class _Discovery:
                     self.selection_time = time.monotonic() - start
             else:
                 primary = sorted((r for r in self.pool if meal_compatible(r, self.requested_meal)), key=self.plan.budget_rank)
-                self.pool = list(self.run.chosen) if self.run.chosen else compose(primary, options, self.args.limit, accepted)
+                self.pool = compose(primary, options, self.args.limit, accepted)
             self.regional.update(eligible=len(options), primary_candidates=len(primary))
             if any(r.get("regional_dish") for r in self.pool) and not any(r.get("reputation") for r in self.pool):
                 self.ctx = _score_ctx(self.pool_all + options, self.meal)
+        if self.run.chosen:  # the host has decided already, also in a search without a cuisine
+            self.pool = list(self.run.chosen)
 
     def plan_probes(self):
         self.available_only = bool(getattr(self.args, "available_only", False))

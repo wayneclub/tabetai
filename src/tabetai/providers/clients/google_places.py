@@ -204,7 +204,7 @@ def _place_pb(feature):
         f"!1m15!1s{feature}"
         "!3m12!1m3!1d3000!2d139.7!3d35.6!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!9e0"
         "!12m4!2m3!1i360!2i120!4i8"
-        "!13m57!2m2!1i203!2i100!3m2!2i4!5b1!6m6!1m2!1i86!2i86!1m2!1i408!2i240"
+        "!13m57!2m2!1i203!2i100!3m2!2i10!5b1!6m6!1m2!1i86!2i86!1m2!1i408!2i240"
         "!7m33!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3!1m3!1e8!2b0!3e3"
         "!1m3!1e10!2b0!3e3!1m3!1e10!2b1!3e2!1m3!1e10!2b0!3e4!1m3!1e9!2b1!3e2!2b1!9b0"
         "!15m8!1m7!1m2!1m1!1e2!2m2!1i195!2i195!3i20"
@@ -450,19 +450,26 @@ _GOOGLE_PHOTO_SIZE_RE = re.compile(r"=w\d+-h\d+[^\"'&\s]*$")
 
 
 def _place_photos(record):
-    """The photos that the restaurant itself uploaded with Google Business, from ``preview/place`` record[72][0].
+    """(photos that the restaurant uploaded itself, a cover) from the two photo lists of ``preview/place``.
 
-    Guests' photos are in the same list, and only the tool that sent a photo tells them apart."""
-    out = []
-    for item in _at(record, 72, 0) or []:
-        url = _at(item, 6, 0)
-        if (not isinstance(url, str) or "googleusercontent.com" not in url
-                or not str(_at(item, 21, 6, 5, 2)).startswith("bizbuilder:")):
+    Guests' photos are in the same lists, and only the tool that sent a photo tells them apart. The cover is one that
+    somebody added to the place and not to a review. It serves only a card that would have no photo at all."""
+    own, added = [], []
+    for item in [*(_at(record, 72, 0) or []), *(_at(record, 51, 0) or [])]:
+        url, tool = _at(item, 6, 0), str(_at(item, 21, 6, 5, 2))
+        if not isinstance(url, str) or "googleusercontent.com" not in url:
             continue
         url = _GOOGLE_PHOTO_SIZE_RE.sub("=w1200", url)
-        if url not in out:
-            out.append(url)
-    return out
+        if tool.startswith("bizbuilder:"):
+            own.append(url)
+        elif tool.startswith("photos:") and "review" not in tool:
+            added.append((not tool.endswith("_photo_post"), url))
+    return list(dict.fromkeys(own)), min(added, key=lambda photo: photo[0])[1] if added else None
+
+
+def _photo_facts(record):
+    own, cover = _place_photos(record)
+    return {**({"photos": own, "photo_url": own[0]} if own else {}), **({"cover_url": cover} if cover else {})}
 
 
 def _place_price_range(record):
@@ -579,7 +586,6 @@ def _place(record):
         return None
     rating, reviews = _at(record, 4, 7), _at(record, 4, 8)
     about = [text for n in (0, 1) if isinstance(text := _at(record, 32, n, 1), str)]
-    photos = _place_photos(record)
     price_range = _place_price_range(record)
     amenities = _place_amenities(record)
     return {
@@ -590,7 +596,7 @@ def _place(record):
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
         **({"price_range": price_range} if price_range else {}),
-        **({"photos": photos, "photo_url": photos[0]} if photos else {}),
+        **_photo_facts(record),
         **({"amenities": amenities} if amenities else {}),
         **({"about": about[-1]} if about else {}),
         **({"kinds": kinds} if (kinds := [k for k in _at(record, 13) or [] if isinstance(k, str)]) else {}),
@@ -599,6 +605,10 @@ def _place(record):
         **({"booking": pages} if (pages := [page for offer in _at(record, 75, 0, 0, 2) or []
                                             if (page := _outside(_at(offer, 1, 2, 0)))]) else {}),
     }
+
+
+# Where the English list names a shop otherwise than its sign and the other platforms do: 屋馬燒肉 is "Umai" there.
+SHOP_NAMES = {"TW": "zh-TW", "KR": "ko"}
 
 
 def search(query, near=None, *, lang="ja", country="jp", fetch=fetch_plain):
@@ -625,7 +635,7 @@ def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
     rating, total = _at(record, 4, 7), _at(record, 4, 8)
     histogram = _parse_histogram(_at(record, 175, 3))
     topics = _parse_topics(_at(record, 153, 0))
-    out = {}
+    out = _photo_facts(record)
     if isinstance(rating, (int, float)) and 1 <= rating <= 5:
         out["rating"] = rating
     if isinstance(total, int) and total >= 0:

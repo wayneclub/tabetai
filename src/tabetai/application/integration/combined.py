@@ -14,7 +14,8 @@ from copy import deepcopy
 from tabetai.domain.platforms import LISTING_LINKS, MAP_SOURCE, ORDERED_READS, facts
 from tabetai.application.integration.venue_lookup import confirmed_match
 from tabetai.application.search.discovery import meal_window
-from tabetai.domain.values import restaurant_photos, utc_now_iso
+from tabetai.domain.google_place import card_size
+from tabetai.domain.values import has_own_photos, restaurant_photos, utc_now_iso
 from tabetai.domain.venue import SAME_BLOCK_M, can_prove_same_place, distance_m, identity_conflict, same_place
 
 ROW_READS = {
@@ -516,7 +517,7 @@ class OtherSources:
     def _partner_pages(self, row, info, place, locale, partners):
         """The page of this place on each partner, looked up once for a search."""
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
-                 "own_photos": bool(info.get("map_photo_urls") or restaurant_photos(info)),
+                 "own_photos": bool(info.get("map_photo_urls")) or has_own_photos(info),
                  **{key: row[key] for key in LISTING_LINKS if row.get(key)},
                  **({"google_place_id": row["id"]} if row.get("provider") == MAP_SOURCE and row.get("id") else {})}
 
@@ -625,6 +626,19 @@ def completed(info, pages):
         info["price_text"] = info["guest_price_text"]
     if info.get("map_photo_urls") and len(restaurant_photos(info)) < 5:
         info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *info["map_photo_urls"]]
+    if info.get("map_cover_url") and not info.get("photo_url"):
+        info["photo_url"] = info["map_cover_url"]
+    return info
+
+
+def with_map_photos(info, row, found):
+    """A card without photos of the restaurant itself, with those it uploaded to the map, else with a cover."""
+    if not found or has_own_photos(info):
+        return info
+    if own := [card_size(url) for url in found.get("photos") or []][:5]:
+        return {**info, "additional_photo_urls": own}
+    if not restaurant_photos(info, row.get("photo_url")):
+        return {**info, "photo_url": card_size(found.get("cover_url"))}
     return info
 
 
