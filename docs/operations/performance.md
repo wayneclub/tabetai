@@ -936,6 +936,21 @@ With it they are read as before, and the cards wait only for those that can stil
 Two staged runs with a scripted host that took 6 s to answer (`tools/benchmark_muse_assist.py --also all`) showed the
 newest reviews on 9 of 10 cards. The program itself took 5.0 and 6.1 s.
 
+### OpenTable photos while the host chooses: 2026-12-29
+
+OpenTable takes one request every 0.5 s, and each restaurant needed three: its page, its reviews and its photos. Only the
+first two help to choose, so the photos now load after the candidates are out. Seconds to the candidates, empty cache,
+one row per pair:
+
+| | Before | After |
+| --- | ---: | ---: |
+| San Francisco sushi | 7.5 | 5.1 |
+| San Francisco sushi, again | 7.4 | 5.3 |
+| Philadelphia steakhouse | 7.0 | 6.2 |
+
+The time from the choice to the cards did not change (5.0 to 5.4 s). Where the same restaurant was shown, it had as many
+photos as before.
+
 ### Newest reviews while the host chooses: 2026-12-29
 
 The newest reviews take about 4.1 s but waited for their turn behind the quick lookups, so they left 3 to 4 s after the

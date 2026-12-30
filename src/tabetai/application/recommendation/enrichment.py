@@ -10,6 +10,7 @@ from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen
+from tabetai.application.integration.combined import with_own_photos
 from tabetai.application.integration.combined import completed, distinct
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
@@ -59,6 +60,7 @@ class Selection:
     checked: object
     assess: Callable
     menu_reads: dict
+    photo_reads: dict
     combined_reply: object
     selection_time: float
     enrichment_elapsed: float
@@ -140,6 +142,13 @@ class _Enrichment:
         self.reader.leading = leading
         self.reader.photos_for = leading_filter(leading, self.combined)
         self.causes, self.menus_can_wait = self.reader.causes, self.reader.menus_can_wait
+
+    def _own_photos(self, r, info):
+        """The photo addresses of one place, with the files of a leading place."""
+        info = with_own_photos(self.run.catalog, r, info, self.args.locale)
+        if self.run.prepare_photos and r["url"] in self.reader.leading:
+            self.run.prepare_photos(card_photos(info, r.get("photo_url")))
+        return info["hero_photo_urls"]
 
     def _remaining(self, r, info):
         """Course and menu pages that load while the host decides."""
@@ -627,7 +636,7 @@ class _Enrichment:
 
     def choose(self):
         self.enrichment_elapsed = time.monotonic() - self.enrichment_started
-        self.menu_reads = {}
+        self.menu_reads, self.photo_reads = {}, {}
         if self.combined:
             start = time.monotonic()
             failures = [self.causes[row["url"]] for row, info, *_ in self.enriched if info.get("_enrich_failed")]
@@ -644,6 +653,9 @@ class _Enrichment:
                 for row, info, *_ in items:
                     if self.menus_can_wait and info.get("_menus_deferred"):
                         self.menu_reads[row["url"]] = self.reader.background(self._remaining, row, info)
+                for row, info, *_ in items:
+                    if info.get("_photos_deferred"):
+                        self.photo_reads[row["url"]] = self.reader.background(self._own_photos, row, info)
 
             def load_choices(rows):
                 found = self.reader.choices(rows)
@@ -699,5 +711,6 @@ class _Enrichment:
             deferred_menus=sum(bool(item[1].get("_menus_deferred")) for item in self.enriched),
         )
         return Selection(
-            self.enriched, self.checked, self._assess, self.menu_reads, self.combined_reply, self.selection_time, self.enrichment_elapsed, self.links
+            self.enriched, self.checked, self._assess, self.menu_reads, self.photo_reads, self.combined_reply, self.selection_time,
+            self.enrichment_elapsed, self.links
         )

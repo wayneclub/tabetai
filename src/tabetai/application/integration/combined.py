@@ -627,6 +627,18 @@ def completed(info, pages):
     return info
 
 
+def with_own_photos(catalog, row, info, locale, waiting=None):
+    """The place with the photos that its page left for later. `waiting` is a read of them that already started."""
+    if not info.get("_photos_deferred"):
+        return info
+    source = catalog.of(row.get("provider")) if isinstance(catalog, Routed) else catalog
+    try:
+        photos = waiting.result() if waiting else source.own_photos(row, locale)
+    except (OSError, ValueError, RuntimeError):
+        photos = row.get("photo_urls") or []
+    return {**info, "hero_photo_urls": photos, "_photos_deferred": False}
+
+
 class Routed:
     """The main catalog, with the other providers' own rows read by them."""
 

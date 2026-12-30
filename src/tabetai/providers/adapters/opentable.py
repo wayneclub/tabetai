@@ -823,22 +823,26 @@ class OpenTableCatalog(VenueCatalog):
 
     def enrich_for_ranking(self, venue: dict, locale: str = "tw") -> dict:
         """What the restaurant's own page says, with its rating here, its photos and what its guests wrote."""
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            shown = pool.submit(self.own_photos, venue, locale)
+            return {**self._page_and_reviews(venue, locale), "hero_photo_urls": shown.result()}
+
+    def _page_and_reviews(self, venue: dict, locale: str) -> dict:
+        with ThreadPoolExecutor(max_workers=1) as pool:
             written = pool.submit(optional, lambda: self.reviews(venue["url"], page_size=10, locale=locale), {})
-            shown = pool.submit(self._with_photos, venue, locale)
             page = self._own_page(venue, locale)
-            info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone"),
-                    "hero_photo_urls": shown.result()["photo_urls"] or venue.get("photo_urls") or []}
+            info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone")}
             texts = (written.result()[0] or {}).get("reviews") or []
         info["reviews_recent"] = [{"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("dined_at") or "")[:10]}
                                   for item in texts if item.get("text")][:5]
         return info
 
-    def enrich_shortlist(self, venue: dict, locale: str = "tw", *, on_photos=None, **_) -> dict:
-        info = self.enrich_for_ranking(venue, locale)
-        if on_photos:
-            on_photos(info["hero_photo_urls"])
-        return info
+    def enrich_shortlist(self, venue: dict, locale: str = "tw", **_) -> dict:
+        """Without the photos: they choose no restaurant, and each request here delays the next page by half a second."""
+        return {**self._page_and_reviews(venue, locale), "_photos_deferred": True}
+
+    def own_photos(self, venue: dict, locale: str = "tw") -> list[str]:
+        return self._with_photos(venue, locale)["photo_urls"] or venue.get("photo_urls") or []
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         if isinstance(info, dict) and info.get("menu_status") in {"loaded", "unavailable"} and "menu" in info:

@@ -18,7 +18,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import Routed, completed
+from tabetai.application.integration.combined import Routed, completed, with_own_photos
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -184,6 +184,10 @@ class _Reads:
     def card(self, numbered):
         """Photos, seats and partner facts of one place. None of them changes the ranking."""
         idx, (r, info, *_) = numbered
+        if info.get("_photos_deferred"):
+            info = with_own_photos(self.run.catalog, r, info, self.run.args.locale, self.selection.photo_reads.get(r["url"]))
+            if self.run.prepare_photos:
+                self.run.prepare_photos(card_photos(info, r.get("photo_url")))
         pages, found = [], self.links.get(r["url"])
         if self.run.others and self.run.others.partners and found:
             wait([found], timeout=_left(self.deadline))

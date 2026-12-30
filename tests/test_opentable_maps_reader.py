@@ -65,13 +65,13 @@ class ListingTest(TestCase):
         session = pages()
         self.addCleanup(session.stop)
         found = catalog()
-        row, seen = found.listing(QUERY)[0], []
+        row = found.listing(QUERY)[0]
         with (patch.object(found, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}),
               patch.object(found, "reviews", return_value={"reviews": [
                   {"rating": 5, "text": "Good steak.", "dined_at": "2026-12-20T19:00:00-05:00"}, {"rating": 4, "text": ""}]})):
-            info = found.enrich_shortlist(row, "tw", on_photos=seen.extend)
+            info = found.enrich_for_ranking(row, "tw")
         self.assertEqual((info["rating"], info["reviews"], info["price_text"]), (4.6, 900, "$31–50"))
-        self.assertEqual((info["name"], info["hero_photo_urls"], seen), ("Sample Grill 1", ["https://p.example/1"],) + (["https://p.example/1"],))
+        self.assertEqual((info["name"], info["hero_photo_urls"]), ("Sample Grill 1", ["https://p.example/1"]))
         self.assertEqual(info["reviews_recent"], [{"rating": 5, "excerpt": "Good steak.", "date": "2026-12-20"}])
 
 

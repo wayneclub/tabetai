@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from tabetai.application.integration.combined import OtherSources
+from tabetai.application.integration.combined import OtherSources, with_own_photos
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import opentable
 
@@ -65,20 +65,24 @@ class ListingTest(TestCase):
             self.assertEqual([(r["id"], r["rating"]) for r in catalog.search(query)], [("1001", 4.6), ("1002", 4.6), ("1004", None)])
             self.assertEqual([r["id"] for r in catalog.listing(SearchQuery(area="東京", genre="sushi"))], ["1001", "1002"])
 
-    def test_the_shortlist_reads_the_page_photos_and_reviews(self):
-        catalog, seen = opentable.create_catalog(), []
+    def test_the_shortlist_reads_the_page_and_reviews_and_leaves_the_photos(self):
+        catalog = opentable.create_catalog()
         row = {"name": "Sample Grill", "url": "https://www.opentable.com/restaurant/profile/1001", "photo_urls": ["https://p.example/list"]}
         with (patch.object(opentable.browser_http, "get_session") as session,
               patch.object(catalog, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}) as gallery,
               patch.object(catalog, "reviews", return_value={"reviews": [
                   {"rating": 5, "text": "Good steak.", "dined_at": "2026-12-20T19:00:00-05:00"}, {"rating": 4, "text": ""}]})):
             session.return_value.fetch_text.return_value = 200, PAGE
-            info = catalog.enrich_shortlist(row, "tw", on_photos=seen.extend)
+            info = catalog.enrich_shortlist(row, "tw", on_photos=self.fail)
+            gallery.assert_not_called()
+            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/1"])
+            self.assertEqual(catalog.enrich_for_ranking(row, "tw")["hero_photo_urls"], ["https://p.example/1"])
             gallery.return_value = {}
-            self.assertEqual(catalog.enrich_shortlist(row, "tw")["hero_photo_urls"], ["https://p.example/list"])
+            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/list"])
+            gallery.side_effect = opentable.HTTPError("https://p.example", 403, "refused", None, None)
+            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/list"])
         self.assertEqual((info["name"], info["rating"], info["reviews"], info["price_text"], info["telephone"]),
                          ("Sample Grill", 4.6, 900, "$31–50", "(212) 555-0100"))
-        self.assertEqual((info["hero_photo_urls"], seen), (["https://p.example/1"], ["https://p.example/1"]))
         self.assertEqual(info["reviews_recent"], [{"rating": 5, "excerpt": "Good steak.", "date": "2026-12-20"}])
 
 

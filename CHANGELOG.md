@@ -20,6 +20,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Changed
 
+- US candidates arrive one to two seconds sooner: OpenTable photos load while the host is choosing.
 - A Korean restaurant without a stated price shows the usual prices of its menu, marked as menu prices.
 - The first cards follow the choice up to about two seconds sooner: Google's slow newest reviews are asked for first, while the host is still choosing.
 
