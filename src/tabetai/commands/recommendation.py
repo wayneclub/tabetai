@@ -5,6 +5,7 @@ from dataclasses import replace
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from tabetai.providers.transport.errors import status_error
@@ -56,28 +57,12 @@ def run_recommendation(options):
         raise
 
 
-def _run_recommend(options):
-    import time
-    from functools import partial
+DELIVERED = ("rank", "name", "rating", "reviews", "price_jpy", "online_booking", "quality_band", "regional_dish",
+             "requested_slot", "provider", "also_on", "diet", "dish_found")
 
-    from tabetai.application.host.card_assist import Exchange
-    from tabetai.application.host.media import ImageStore, embed_images
-    from tabetai.application.recommendation import recommend, recommend_with_retry
-    from tabetai.presentation.muse.compare import _write_compare
-    from tabetai.presentation.muse.options import pick_options
-    from tabetai.presentation.muse.recommendation import _render_card
-    from tabetai.providers.transport.images import fetch_image, image_client
 
-    labels = registry.card_labels()
-    render_card = partial(_render_card, provider_names=labels)
-    write_compare = partial(_write_compare, provider_names=labels)
-    started = time.monotonic()
-    if options.skip_shown:
-        from tabetai.application.host.host_exchange import shown_before, shown_places
-
-        options.skip_urls = shown_before(options.skip_shown, getattr(options, "destination", None))
-        options.shown_places = shown_places(options.skip_shown)
-    directory = options.muse_assist or options.muse_exchange
+def _check_options(options):
+    """Refuse options that do not go together, and add the remembered diet."""
     if options.all_candidates and not options.muse_once:
         raise ValueError("--all-candidates requires --muse-once")
     if options.muse_once and not (
@@ -101,8 +86,11 @@ def _run_recommend(options):
         apply_memory(options, options.dietary_memory)
     if options.muse_assist and options.review_summaries:
         raise ValueError("Use either Muse text or existing review summaries")
+
+
+def _sources(options, market):
+    """The asked catalog, and what is asked beside it."""
     catalog, others = registry.resolve(options.provider).catalog(), None
-    market = getattr(options, "market", None) or HOME
     # Its own scale tells what a rating means, so a list from another country is judged like a second platform.
     if options.also or market != HOME:
         from tabetai.application.integration.combined import OtherSources, Routed
@@ -148,33 +136,147 @@ def _run_recommend(options):
             if options.lang and callable(speak := getattr(source, "speak", None)):
                 speak(options.lang)
         catalog = Routed(catalog, routed, others)
+    return catalog, others
+
+
+def _google_facts(options, market):
+    """A fresh lookup for each batch. Its worker threads end with the batch."""
+    if getattr(options, "explicit_provider", False) or os.environ.get("TABETAI_GOOGLE") == "0":
+        return None
+    from functools import partial
+
+    from tabetai.application.integration.google_facts import GoogleFacts
+    from tabetai.localization.food_topics import food_topics
+    from tabetai.providers.clients import google_places
+    from tabetai.providers.transport.disk_cache import DiskCache
+
+    def stars(feature):
+        """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
+        found = google_places.review_meta(feature, lang="ja")
+        topics = food_topics(found.get("topics"), options.lang or "ja")
+        return {**({"histogram": found["histogram"]} if found.get("histogram") else {}),
+                **({"topics": topics} if topics else {})}
+
+    return GoogleFacts(
+        google_places.search if market == HOME else partial(google_places.search, lang="en", country=market.lower()),
+        google_places.highlights,
+        partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
+        union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
+        stars=stars,
+        counts=DiskCache("google-counts"),
+    )
+
+
+def _offer_update(options, delivery):
+    """Once a day, on first use: is a newer Tabetai on GitHub? A failure is silent and never blocks the cards.
+
+    Only for an installed skill: a checkout and a test have no skill folder."""
+    if os.environ.get("TABETAI_UPDATE_CHECK") != "0" and (
+        Path.home() / "workspace/custom-skills/tabelog-booking"
+    ).is_dir():
+        try:
+            from tabetai.application.update_check import check_update, notice_html
+
+            lang = getattr(options, "lang", None) or "en"
+            update = check_update(lang)
+            if update["remind"]:
+                delivery["update"] = update
+                delivery["options"] = [*delivery["options"], update["option"]]
+                if delivery["cards"]:
+                    last = Path(delivery["cards"][-1])
+                    last.write_text(
+                        last.read_text(encoding="utf-8") + notice_html(lang, update.get("latest"), update.get("summary")),
+                        encoding="utf-8",
+                    )
+        except Exception:
+            pass
+
+
+def _delivery(options, result, catalog, others, labels, started):
+    """What the host shows, and how the run went."""
+    from tabetai.presentation.muse.options import pick_options
+    from tabetai.providers.transport.images import image_client
+
+    rows = result["restaurants"] + result["more_restaurants"]
+    reports = {item["card_html"]: item for item in result["media"]["cards"]}
+    media = [reports.get(str(Path(r["card_html"]).resolve()), {"failed": 1, "embedded": 0}) for r in rows]
+    photos = [item["embedded"] for item in media]
+    complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, media))
+    delivery = {
+        "stage": "ready" if complete else "incomplete",
+        "delivery_metrics": result["delivery_metrics"],
+        "destination": getattr(options, "destination", None),
+        "cards": [r["card_html"] for r in rows],
+        "images": photos,
+        "comparison": result.get("compare_html"),
+        "summary": result["summary_json"],
+        "warnings": result["translation"]["lint_warnings"],
+        "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
+    }
+    delivery["restaurants"] = [
+        {k: r.get(k) for k in DELIVERED if k not in ("diet", "dish_found") or k in r}
+        for r in rows
+    ]
+    for item, row in zip(delivery["restaurants"], rows):
+        item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then") if row.get(k)})
+    if others:
+        from tabetai.application.integration.records import alerts
+
+        for item, row in zip(delivery["restaurants"], rows):
+            data = row.get("venue") or {}
+            if data.get("diet_evidence"):
+                item["diet_evidence"] = data["diet_evidence"]
+            if data and alerts(data):
+                item["conflicts"] = alerts(data)
+    if options.date:
+        delivery["visit"] = {"date": options.date, "time": options.time,
+                             "closed_then": result["discovery"].get("closed_at_visit", 0),
+                             "hours_unconfirmed": bool(result["discovery"].get("hours_unconfirmed"))}
+    delivery["pick"] = result.get("pick")
+    delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
+    delivery["options"] = pick_options(options, rows, delivery["more"], labels)
+    _offer_update(options, delivery)
+    if others and "listed" in result:
+        delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
+    delivery["enriched"] = result["discovery"]["enriched_candidates"]
+    delivery["prefetch"] = result.get("regional", {}).get("prefetch")
+    blocked = getattr(catalog, "blocked_status", None)
+    delivery["transport"] = {
+        "pages": dict(getattr(catalog, "http_stats", dict)(), blocked_status=blocked),
+        "images": dict(image_client.stats, blocked_status=image_client.blocked_status),
+    }
+    refusal = getattr(catalog, "refused", None)
+    if blocked or refusal:
+        limited = failure(refusal or status_error("", blocked, "Provider limited this search"))
+        delivery["limited"] = {k: limited[k] for k in ("status", "retry_after_s") if k in limited}
+    return delivery
+
+
+def _run_recommend(options):
+    from functools import partial
+
+    from tabetai.application.host.card_assist import Exchange
+    from tabetai.application.host.media import ImageStore, embed_images
+    from tabetai.application.recommendation import recommend, recommend_with_retry
+    from tabetai.presentation.muse.compare import _write_compare
+    from tabetai.presentation.muse.options import pick_options
+    from tabetai.presentation.muse.recommendation import _render_card
+    from tabetai.providers.transport.images import fetch_image
+
+    labels = registry.card_labels()
+    render_card = partial(_render_card, provider_names=labels)
+    write_compare = partial(_write_compare, provider_names=labels)
+    started = time.monotonic()
+    if options.skip_shown:
+        from tabetai.application.host.host_exchange import shown_before, shown_places
+
+        options.skip_urls = shown_before(options.skip_shown, getattr(options, "destination", None))
+        options.shown_places = shown_places(options.skip_shown)
+    directory = options.muse_assist or options.muse_exchange
+    _check_options(options)
+    market = getattr(options, "market", None) or HOME
+    catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
-
-    def google():
-        """A fresh lookup for each batch. Its worker threads end with the batch."""
-        if getattr(options, "explicit_provider", False) or os.environ.get("TABETAI_GOOGLE") == "0":
-            return None
-        from functools import partial
-        from tabetai.application.integration.google_facts import GoogleFacts
-        from tabetai.localization.food_topics import food_topics
-        from tabetai.providers.clients import google_places
-        from tabetai.providers.transport.disk_cache import DiskCache
-
-        def stars(feature):
-            """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
-            found = google_places.review_meta(feature, lang="ja")
-            topics = food_topics(found.get("topics"), options.lang or "ja")
-            return {**({"histogram": found["histogram"]} if found.get("histogram") else {}),
-                    **({"topics": topics} if topics else {})}
-
-        return GoogleFacts(
-            google_places.search if market == HOME else partial(google_places.search, lang="en", country=market.lower()),
-            google_places.highlights,
-            partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
-            union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
-            stars=stars,
-            counts=DiskCache("google-counts"),
-        )
 
     assist = exchange if options.muse_assist else None
 
@@ -227,7 +329,7 @@ def _run_recommend(options):
                 selector=selector,
                 catalog=catalog,
                 others=others,
-                google=google(),
+                google=_google_facts(options, market),
                 render_card=render_card,
                 write_compare=write_compare,
             )
@@ -249,7 +351,7 @@ def _run_recommend(options):
                     assist=exchange,
                     catalog=catalog,
                     others=others,
-                    google=google(),
+                    google=_google_facts(options, market),
                     render_card=render_card,
                     write_compare=write_compare,
                     prepare_photos=prefetch,
@@ -265,97 +367,7 @@ def _run_recommend(options):
             if backups:
                 result["more_options"] = pick_options(options, backups, provider_names=labels)
             return result, result
-        rows = result["restaurants"] + result["more_restaurants"]
-        reports = {item["card_html"]: item for item in result["media"]["cards"]}
-        media = [reports.get(str(Path(r["card_html"]).resolve()), {"failed": 1, "embedded": 0}) for r in rows]
-        photos = [item["embedded"] for item in media]
-        complete = len(result["restaurants"]) == result["expected"] and all(map(finished, rows, media))
-        delivery = {
-            "stage": "ready" if complete else "incomplete",
-            "delivery_metrics": result["delivery_metrics"],
-            "destination": getattr(options, "destination", None),
-            "cards": [r["card_html"] for r in rows],
-            "images": photos,
-            "comparison": result.get("compare_html"),
-            "summary": result["summary_json"],
-            "warnings": result["translation"]["lint_warnings"],
-            "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
-        }
-        delivery["restaurants"] = [
-            {
-                k: r.get(k)
-                for k in (
-                    "rank",
-                    "name",
-                    "rating",
-                    "reviews",
-                    "price_jpy",
-                    "online_booking",
-                    "quality_band",
-                    "regional_dish",
-                    "requested_slot",
-                    "provider",
-                    "also_on",
-                    "diet",
-                    "dish_found",
-                )
-                if k not in ("diet", "dish_found") or k in r
-            }
-            for r in rows
-        ]
-        for item, row in zip(delivery["restaurants"], rows):
-            item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then") if row.get(k)})
-        if others:
-            from tabetai.application.integration.records import alerts
-
-            for item, row in zip(delivery["restaurants"], rows):
-                data = row.get("venue") or {}
-                if data.get("diet_evidence"):
-                    item["diet_evidence"] = data["diet_evidence"]
-                if data and alerts(data):
-                    item["conflicts"] = alerts(data)
-        if options.date:
-            delivery["visit"] = {"date": options.date, "time": options.time,
-                                 "closed_then": result["discovery"].get("closed_at_visit", 0),
-                                 "hours_unconfirmed": bool(result["discovery"].get("hours_unconfirmed"))}
-        delivery["pick"] = result.get("pick")
-        delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
-        delivery["options"] = pick_options(options, rows, delivery["more"], labels)
-        # Once a day, first use: is a newer Tabetai on GitHub? Silent on any
-        # failure, never blocks the cards. Only for a real installed skill
-        # (repo checkouts and tests have no skill folder and skip it).
-        if os.environ.get("TABETAI_UPDATE_CHECK") != "0" and (
-            Path.home() / "workspace/custom-skills/tabelog-booking"
-        ).is_dir():
-            try:
-                from tabetai.application.update_check import check_update, notice_html
-
-                lang = getattr(options, "lang", None) or "en"
-                update = check_update(lang)
-                if update["remind"]:
-                    delivery["update"] = update
-                    delivery["options"] = [*delivery["options"], update["option"]]
-                    if delivery["cards"]:
-                        last = Path(delivery["cards"][-1])
-                        last.write_text(
-                            last.read_text(encoding="utf-8") + notice_html(lang, update.get("latest"), update.get("summary")),
-                            encoding="utf-8",
-                        )
-            except Exception:
-                pass
-        if others and "listed" in result:
-            delivery.update(others.preview(result["listed"], getattr(options, "skip_urls", ())))
-        delivery["enriched"] = result["discovery"]["enriched_candidates"]
-        delivery["prefetch"] = result.get("regional", {}).get("prefetch")
-        blocked = getattr(catalog, "blocked_status", None)
-        delivery["transport"] = {
-            "pages": dict(getattr(catalog, "http_stats", dict)(), blocked_status=blocked),
-            "images": dict(image_client.stats, blocked_status=image_client.blocked_status),
-        }
-        refusal = getattr(catalog, "refused", None)
-        if blocked or refusal:
-            limited = failure(refusal or status_error("", blocked, "Provider limited this search"))
-            delivery["limited"] = {k: limited[k] for k in ("status", "retry_after_s") if k in limited}
+        delivery = _delivery(options, result, catalog, others, labels, started)
         exchange.publish("delivery", delivery)
         return delivery, result
 

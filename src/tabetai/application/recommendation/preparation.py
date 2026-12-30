@@ -3,8 +3,8 @@
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor, wait
-from dataclasses import dataclass
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from dataclasses import dataclass, field
 
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.dietary import needs
@@ -63,37 +63,152 @@ def _preview(args, chosen):
             and not getattr(args, "next_batch", False) and not getattr(args, "with_gallery", False))
 
 
-def prepare(run: Run, candidates: Candidates, selection: Selection):
-    args = run.args
-    catalog = run.catalog
-    background = run.background
-    selector = run.selector
-    assist = run.assist
-    chosen = run.chosen
-    first_rank = run.first_rank
-    prepare_photos = run.prepare_photos
-    others = run.others
-    availability = run.availability
-    summary, plan = candidates.summary, candidates.plan
-    enriched, checked = selection.enriched, selection.checked
-    regional, watch_pool = candidates.regional, candidates.watch_pool
-    combined, combined_reply = candidates.combined, selection.combined_reply
-    discovery_elapsed, enrichment_elapsed = candidates.discovery_elapsed, selection.enrichment_elapsed
-    selection_time = selection.selection_time
-    menu_reads, _assess = selection.menu_reads, selection.assess
-    confirmed_days, matches_slot = candidates.confirmed_days, candidates.matches_slot
-    preserved = set()
-    summaries = _load_summaries(getattr(args, "review_summaries", None))
-    os.makedirs(args.out_dir, exist_ok=True)
-    summary["expected"] = min(args.limit, len(enriched)) if needs(args) else args.limit
-    if regional:
-        regional["selected"] = sum(
-            bool(item[0].get("regional_dish")) for item in enriched[: plan.output_count]
-        )
-        summary["regional"] = regional
-    emitted = enriched[: plan.output_count]
+PHOTO_KEYS = ("food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls",
+              "additional_photo_urls")
+
+
+def _ready(future: Future | None) -> bool:
+    """Whether a background read has an answer that can be used."""
+    return future is not None and future.done() and not future.cancelled() and not future.exception()
+
+
+def _left(deadline: float) -> float:
+    return max(0, deadline - time.monotonic())
+
+
+@dataclass
+class _Reads:
+    """What is read in the background for the chosen places, by URL, and how each place uses it."""
+
+    run: Run
+    selection: Selection
+    confirmed_days: object
+    deadline: float = 0.0  # for the partners of a country
+    details: dict = field(default_factory=dict)
+    links: dict = field(default_factory=dict)
+    guest_reviews: dict = field(default_factory=dict)
+
+    def start(self, emitted, later):
+        run, args, catalog = self.run, self.run.args, self.run.catalog
+        self.deadline = time.monotonic() + PARTNER_S
+        self.details = {
+            r["url"]: run.background.submit(catalog.enrich, r, args.locale, include_gallery=False, menu_mode="quick")
+            for r, info, *_ in emitted if info.get("_detail_deferred")
+        }
+        if run.others:  # overlaps the text and photos
+            options = {"courses": later, **({"preview": True} if _preview(args, run.chosen) else {})}
+            self.links = {
+                r["url"]: self.selection.links.get(r["url"])
+                or run.background.submit(run.others.matches, r, info, args.locale, **options)
+                for r, info, *_ in emitted
+            }
+        if run.google:
+            for r, info, *_ in emitted:
+                run.google.start(r, info)
+                # May arrive while the host writes about a place chosen from further down. Without a host nothing waits so long.
+                run.google.start_union(r["url"], read=bool(run.assist))
+        for r, info, *_ in emitted:
+            source = catalog.of(r.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
+            read = getattr(source, "reviews_in", None)
+            if callable(read) and _lang(args) in ("en", "ko") and info.get("reviews_recent"):
+                self.guest_reviews[r["url"]] = run.background.submit(read, r, _lang(args))
+
+    def _with_detail(self, item):
+        """A place shown from its list row alone, with what its own page adds. A late or failed page adds nothing."""
+        r, info, *rest = item
+        if not info.get("_detail_deferred"):
+            return item
+        page = self.details.get(r["url"])
+        try:
+            page = page.result(timeout=_left(self.deadline)) if page else {}
+        except Exception:
+            page = {}
+        added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and not info.get(k)}
+        return (r, {**info, **added, "address": page.get("address") or info.get("address")}, *rest)
+
+    def finish_menu(self, item):
+        """The deferred menu of a chosen place. The ranking proved that it cannot change the score or the course."""
+        item = self._with_detail(item)
+        r, info, course, *_ = item
+        if not info.get("_menus_deferred"):
+            return item
+        args, waiting = self.run.args, self.selection.menu_reads.get(r["url"])
+        try:
+            info = {**info, **(waiting.result() if waiting else self.run.catalog.menus(r, args.locale, info))}
+        except (OSError, ValueError):
+            info = {**info, "_menu_failed": True}
+        if waiting:
+            # The course may come from this menu, so assess it again.
+            return self.selection.assess(r, info)
+        result = list(item)
+        result[1] = info
+        result[8] = _raw_penalty(r, info, course, args)[1]
+        return tuple(result)
+
+    def _photos(self, idx, r, info):
+        args, catalog = self.run.args, self.run.catalog
+        with_gallery = bool(getattr(args, "with_gallery", False))
+        photo_lookup = getattr(catalog, "recommendation_photos", None)
+        short = len(restaurant_photos(info, r.get("photo_url"))) < 5
+        if not (with_gallery or (short and callable(photo_lookup))):
+            return info, "deferred" if short else "reused"  # the `gallery` command fetches on demand
+        try:
+            photos = (
+                catalog.gallery(r, args.locale, categories=(1, 3, 4) if idx <= args.limit else (1,))
+                if with_gallery
+                else photo_lookup(r, args.locale)
+            )
+            info = {**info, **{key: photos[key] for key in PHOTO_KEYS if key in photos}}
+            return info, "loaded" if restaurant_photos(info) else "empty"
+        except (OSError, ValueError):
+            return info, "unavailable"
+
+    def _days(self, idx, r, info, pages):
+        run, args = self.run, self.run.args
+        online = _online_booking(info, r)
+        probe = idx <= args.limit and online is not False
+        days = (self.confirmed_days(r) if probe else None) or run.availability(r, args, run.catalog, probe=probe)
+        if r.pop("seats_found", None) and days:
+            # `partner_days` kept these times, and says which platform sells them.
+            days = [{**days[0], "times": []}, *days[1:]]
+        if run.others and probe and args.date and args.people:
+            clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
+            days = run.others.partner_days([{**r, "proven": True}, *pages], days, args.people, clock)
+            if days and days[0].get("provider"):
+                r["available_times"] = days[0]["times"]
+        if online is False:
+            reason = "walk_in_only" if walk_in_only(info) else "no_online_booking"
+            days = [{**day, "times": [], "status": "unsupported", "reason": reason} for day in days]
+        return days
+
+    def card(self, numbered):
+        """Photos, seats and partner facts of one place. None of them changes the ranking."""
+        idx, (r, info, *_) = numbered
+        pages, found = [], self.links.get(r["url"])
+        if self.run.others and self.run.others.partners and found:
+            wait([found], timeout=_left(self.deadline))
+            if _ready(found):
+                pages = found.result()
+        info = completed(info, pages)
+        if waiting := self.guest_reviews.get(r["url"]):
+            wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
+            if _ready(waiting) and waiting.result():
+                info = {**info, "reviews_shown": waiting.result()}
+        info, gallery_status = self._photos(idx, r, info)
+        return info, gallery_status, self._days(idx, r, info, pages)
+
+    def partner_courses(self):
+        """Course names of the other platforms, which the guest asked for. A late platform is left out."""
+        wait(self.links.values(), timeout=6)
+        self.links = {url: found for url, found in self.links.items() if _ready(found)}
+        return [(course.get("name"), "course") for found in self.links.values()
+                for source in found.result() for course in source.get("courses") or []]
+
+
+def _watch_candidates(candidates, enriched):
+    """Places without a proven seat that the guest may want to watch."""
     known = {row["url"]: _online_booking(info, row) for row, info, *_ in enriched}
-    summary["watch_candidates"] = [
+    return [
         {
             "name": row["name"],
             "url": row["url"],
@@ -104,98 +219,18 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             "requested_slot": "unknown",
             "requires_verification": True,
         }
-        for row in watch_pool
+        for row in candidates.watch_pool
         if known.get(row["url"]) is not False
     ][:5]
-    if prepare_photos:
-        for r, info, *_ in emitted:
-            prepare_photos(card_photos(info, r.get("photo_url")))
 
-    # Finish only the winners' deferred menus before translation collection.
-    # The gate above proves they cannot change the score or selected course.
-    def _finish_menus(item):
-        item = _with_detail(item)
-        r, info, course, *_ = item
-        if not info.get("_menus_deferred"):
-            return item
-        waiting = menu_reads.get(r["url"])
-        try:
-            info = {**info, **(waiting.result() if waiting else catalog.menus(r, args.locale, info))}
-        except (OSError, ValueError):
-            info = {**info, "_menu_failed": True}
-        if waiting:
-            # The course may come from this menu, so assess it again.
-            return _assess(r, info)
-        result = list(item)
-        result[1] = info
-        result[8] = _raw_penalty(r, info, course, args)[1]
-        return tuple(result)
 
-    def _with_detail(item):
-        """A place shown from its list row alone, with what its own page adds. A late or failed page adds nothing."""
-        r, info, *rest = item
-        if not info.get("_detail_deferred"):
-            return item
-        page = details.get(r["url"])
-        try:
-            page = page.result(timeout=max(0, partner_deadline - time.monotonic())) if page else {}
-        except Exception:
-            page = {}
-        added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and not info.get(k)}
-        return (r, {**info, **added, "address": page.get("address") or info.get("address")}, *rest)
+def _write_pending(args, items):
+    """Collect the visible text that no stored translation covers. The agent translates it in one batch.
 
-    links = {}
-    later = bool(chosen and getattr(args, "also_courses", False))
-    partner_deadline = time.monotonic() + PARTNER_S
-    match_options = {"courses": later}
-    if _preview(args, chosen):
-        match_options["preview"] = True
-    details = {
-        r["url"]: background.submit(catalog.enrich, r, args.locale, include_gallery=False, menu_mode="quick")
-        for r, info, *_ in emitted if info.get("_detail_deferred")
-    }
-    if others:  # overlaps the text and photos below
-        links = {
-            r["url"]: selection.links.get(r["url"])
-            or background.submit(others.matches, r, info, args.locale, **match_options)
-            for r, info, *_ in emitted
-        }
-    if run.google:
-        for r, info, *_ in emitted:
-            run.google.start(r, info)
-            # May arrive while the host writes about a place chosen from further down. Without a host nothing waits so long.
-            run.google.start_union(r["url"], read=bool(assist))
-    guest_reviews = {}
-    for r, info, *_ in emitted:
-        source = catalog.of(r.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
-        read = getattr(source, "reviews_in", None)
-        if callable(read) and _lang(args) in ("en", "ko") and info.get("reviews_recent"):
-            guest_reviews[r["url"]] = background.submit(read, r, _lang(args))
-    menus_started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        emitted = list(ex.map(_finish_menus, emitted))
-    menus_elapsed = time.monotonic() - menus_started
-    # Layer 2: free text is translated by the agent in ONE batch, never by
-    # trusting Tabelog's machine translation. Collect every visible string
-    # not already in the seed/local cache into strings-to-translate.json;
-    # SKILL.md requires translating it before full cards are presented.
-    _items = visible_items(emitted)
-    if later and links:
-        wait(links.values(), timeout=6)
-        links = {url: f for url, f in links.items() if f.done() and not f.cancelled() and not f.exception()}
-        _items.extend(
-            (course.get("name"), "course")
-            for f in links.values()
-            for source in f.result()
-            for course in source.get("courses") or []
-        )
-    _pending, _tstats = collect_pending(_items, _lang(args))
-    _lint = []
-    for _r, _info, _course, *_rest in emitted:
-        _lint += lint_text(render_access(_info.get("access"), _lang(args)), _lang(args), "access")
-        _lint += lint_text(place_label(_r, _lang(args)), _lang(args), "station")
-    _pending_path = os.path.join(args.out_dir, "strings-to-translate.json")
-    with open(_pending_path, "w", encoding="utf-8") as _f:
+    SKILL.md requires that before full cards are presented. A provider's machine translation is never trusted."""
+    pending, stats = collect_pending(items, _lang(args))
+    path = os.path.join(args.out_dir, "strings-to-translate.json")
+    with open(path, "w", encoding="utf-8") as file:
         json.dump(
             {
                 "lang": _lang(args),
@@ -204,154 +239,154 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
                 "proper nouns (place/station/line/restaurant names) stay in "
                 "original kanji. Return {source: translation} or {id: translation} "
                 "and run render-translations before presenting full cards.",
-                "stats": _tstats,
-                "strings": _pending,
+                "stats": stats,
+                "strings": pending,
             },
-            _f,
+            file,
             ensure_ascii=False,
             indent=2,
         )
+    return pending, stats, path
 
-    # Galleries + 7-day availability do not change ranking and are independent
-    # per restaurant: prefetch all of them concurrently before rendering, so
-    # every emitted card is complete when presented.
-    def _prefetch(item):
-        idx, (r, info, *_rest) = item
-        pages = []
-        if others and others.partners and (found := links.get(r["url"])):
-            wait([found], timeout=max(0, partner_deadline - time.monotonic()))
-            if found.done() and not found.cancelled() and not found.exception():
-                pages = found.result()
-        info = completed(info, pages)
-        if waiting := guest_reviews.get(r["url"]):
-            wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
-            if waiting.done() and not waiting.cancelled() and not waiting.exception() and waiting.result():
-                info = {**info, "reviews_shown": waiting.result()}
-        gallery_status = "reused"
-        with_gallery = bool(getattr(args, "with_gallery", False))
-        photo_lookup = getattr(catalog, "recommendation_photos", None)
-        short = len(restaurant_photos(info, r.get("photo_url"))) < 5
-        if with_gallery or (short and callable(photo_lookup)):
-            try:
-                photos = (
-                    catalog.gallery(r, args.locale, categories=(1, 3, 4) if idx <= args.limit else (1,))
-                    if with_gallery
-                    else photo_lookup(r, args.locale)
-                )
-                info = {
-                    **info,
-                    **{
-                        key: photos[key]
-                        for key in (
-                            "food_photo_urls",
-                            "restaurant_photo_url",
-                            "interior_photo_urls",
-                            "exterior_photo_urls",
-                            "additional_photo_urls",
-                        )
-                        if key in photos
-                    },
-                }
-                gallery_status = "loaded" if restaurant_photos(info) else "empty"
-            except (OSError, ValueError):
-                gallery_status = "unavailable"
-        elif short:
-            gallery_status = "deferred"  # the `gallery` command fetches on demand
-        online = _online_booking(info, r)
-        probe = idx <= args.limit and online is not False
-        avail7 = (confirmed_days(r) if probe else None) or availability(r, args, catalog, probe=probe)
-        if r.pop("seats_found", None) and avail7:
-            # `partner_days` kept these times, and says which platform sells them.
-            avail7 = [{**avail7[0], "times": []}, *avail7[1:]]
-        if others and probe and args.date and args.people:
-            clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
-            avail7 = others.partner_days([{**r, "proven": True}, *pages], avail7, args.people, clock)
-            if avail7 and avail7[0].get("provider"):
-                r["available_times"] = avail7[0]["times"]
-        if online is False:
-            avail7 = [
-                {**a, "times": [], "status": "unsupported", "reason": "walk_in_only" if walk_in_only(info) else "no_online_booking"} for a in avail7
-            ]
-        return info, gallery_status, avail7
 
-    if run.google:
-        selected_urls = [row["url"] for row, *_ in emitted]
-        settling = time.monotonic()
-        run.google.settle(selected_urls, GOOGLE_S)
-        # Newest-review counts take about 4 s and must not hold the rating line.
-        leftover = GOOGLE_S - (time.monotonic() - settling)
-        if leftover > 0:
-            run.google.settle_union(selected_urls, leftover)
-        emitted = [
-            (r, {**info, "google": found}, *rest) if (found := run.google.of(r["url"])) else (r, info, *rest)
-            for r, info, *rest in emitted
-        ]
-    if assist:
+def _lint_labels(args, emitted):
+    lang, lint = _lang(args), []
+    for row, info, *_ in emitted:
+        lint += lint_text(render_access(info.get("access"), lang), lang, "access")
+        lint += lint_text(place_label(row, lang), lang, "station")
+    return lint
+
+
+def _with_google(google, emitted):
+    """Wait for the rating lines. Newest-review counts take about 4 s and must not hold them."""
+    urls = [row["url"] for row, *_ in emitted]
+    settling = time.monotonic()
+    google.settle(urls, GOOGLE_S)
+    leftover = GOOGLE_S - (time.monotonic() - settling)
+    if leftover > 0:
+        google.settle_union(urls, leftover)
+    return [
+        (r, {**info, "google": found}, *rest) if (found := google.of(r["url"])) else (r, info, *rest)
+        for r, info, *rest in emitted
+    ]
+
+
+class _HostText:
+    """Labels and reviews that the host writes in the guest's language."""
+
+    def __init__(self, run, candidates, selection, emitted, pending):
+        self.run, self.selection, self.combined = run, selection, candidates.combined
+        self.emitted, self.pending, self.asked_at = emitted, pending, None
         # Labels from late menus were never offered to the host. Show provider text.
-        offered = [p for p in _pending if not combined or p["source"] in combined_reply.sources]
-        request = text_request(emitted, offered, _lang(args), first_rank, asks_for_facts(args))
-        if not combined and not checked:
-            text_started = time.monotonic()
-            if not chosen or request["translations"] or request["summaries"]:
-                assist.publish(
-                    "text", {"stage": "text", "task": text_task(request), "reply_shape": TEXT_SHAPE, **request}
-                )
-    photos_started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        prefetched = list(ex.map(_prefetch, enumerate(emitted, 1)))
-    booked = {row["url"] for row, *_ in emitted if matches_slot(row)}
-    summary["watch_candidates"] = [w for w in summary["watch_candidates"] if w["url"] not in booked]
-    summary["timings_s"] = {
-        "discovery": discovery_elapsed,
-        "ranking_enrichment": round(enrichment_elapsed, 3),
-        "final_menus": round(menus_elapsed, 3),
-        "photos_availability": round(time.monotonic() - photos_started, 3),
-    }
-    if assist:
-        if combined:
-            reply = combined_reply(request)
-        elif checked:
-            reply = known_text(checked, request, emitted, first_rank)
-        else:
-            waiting = time.monotonic()
-            reply = fill_translations(
-                request,
-                assist.receive("reply", 262144) if request["translations"] or request["summaries"] else {},
+        self.offered = [p for p in pending if not self.combined or p["source"] in selection.combined_reply.sources]
+        self.request = text_request(emitted, self.offered, _lang(run.args), run.first_rank, asks_for_facts(run.args))
+        self.wanted = self.request["translations"] or self.request["summaries"]
+
+    def ask(self):
+        """Only when the reply to the ranking did not already hold the text."""
+        if self.combined or self.selection.checked:
+            return
+        self.asked_at = time.monotonic()
+        if not self.run.chosen or self.wanted:
+            self.run.assist.publish(
+                "text", {"stage": "text", "task": text_task(self.request), "reply_shape": TEXT_SHAPE, **self.request}
             )
-            summary["timings_s"]["text_round_trip"] = round(time.monotonic() - text_started, 3)
-            summary["timings_s"]["text_wait_after_gallery"] = round(time.monotonic() - waiting, 3)
-        summaries, warnings = apply_text(request, reply)
-        _lint.extend(warnings)
+
+    def _reply(self, timings):
+        if self.combined:
+            return self.selection.combined_reply(self.request)
+        if self.selection.checked:
+            return known_text(self.selection.checked, self.request, self.emitted, self.run.first_rank)
+        waiting = time.monotonic()
+        reply = fill_translations(self.request, self.run.assist.receive("reply", 262144) if self.wanted else {})
+        timings["text_round_trip"] = round(time.monotonic() - self.asked_at, 3)
+        timings["text_wait_after_gallery"] = round(time.monotonic() - waiting, 3)
+        return reply
+
+    def take(self, timings, stats):
+        """The summaries, the warnings and the labels that the host kept as they are."""
+        reply = self._reply(timings)
+        summaries, warnings = apply_text(self.request, reply)
         preserved = {
-            (_lang(args), value.strip())
+            (_lang(self.run.args), value.strip())
             for key, value in reply["translations"].items()
-            if request["translations"][key][1] == value.strip()
+            if self.request["translations"][key][1] == value.strip()
         }
-        _tstats.update(
+        stats.update(
             pending=0,
-            source_labels=len(_pending) - len(offered),
-            translated=len(offered) - len(preserved),
+            source_labels=len(self.pending) - len(self.offered),
+            translated=len(self.offered) - len(preserved),
             host_kept=len(preserved),
         )
-    if selector:
-        summary["timings_s"]["host_selection"] = round(selection_time, 3)
-    if run.google:
+        return summaries, warnings, preserved
+
+
+def _in_parallel(work, items):
+    """The results in order, and the seconds they took."""
+    started = time.monotonic()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return list(pool.map(work, items)), round(time.monotonic() - started, 3)
+
+
+def prepare(run: Run, candidates: Candidates, selection: Selection):
+    args, assist, google = run.args, run.assist, run.google
+    summary, plan, enriched = candidates.summary, candidates.plan, selection.enriched
+    summaries, preserved = _load_summaries(getattr(args, "review_summaries", None)), set()
+    os.makedirs(args.out_dir, exist_ok=True)
+    summary["expected"] = min(args.limit, len(enriched)) if needs(args) else args.limit
+    emitted = enriched[: plan.output_count]
+    if candidates.regional:
+        candidates.regional["selected"] = sum(bool(item[0].get("regional_dish")) for item in emitted)
+        summary["regional"] = candidates.regional
+    summary["watch_candidates"] = _watch_candidates(candidates, enriched)
+    if run.prepare_photos:
+        for r, info, *_ in emitted:
+            run.prepare_photos(card_photos(info, r.get("photo_url")))
+
+    # Every read that can overlap starts here.
+    later = bool(run.chosen and getattr(args, "also_courses", False))
+    reads = _Reads(run, selection, candidates.confirmed_days)
+    reads.start(emitted, later)
+    emitted, menus_elapsed = _in_parallel(reads.finish_menu, emitted)
+
+    items = visible_items(emitted)
+    if later and reads.links:
+        items.extend(reads.partner_courses())
+    pending, stats, pending_path = _write_pending(args, items)
+    lint = _lint_labels(args, emitted)
+    if google:
+        emitted = _with_google(google, emitted)
+    text = _HostText(run, candidates, selection, emitted, pending) if assist else None
+    if text:
+        text.ask()
+
+    # Every emitted card is complete when it is presented.
+    prefetched, photos_elapsed = _in_parallel(reads.card, enumerate(emitted, 1))
+    booked = {row["url"] for row, *_ in emitted if candidates.matches_slot(row)}
+    summary["watch_candidates"] = [w for w in summary["watch_candidates"] if w["url"] not in booked]
+    summary["timings_s"] = {
+        "discovery": candidates.discovery_elapsed,
+        "ranking_enrichment": round(selection.enrichment_elapsed, 3),
+        "final_menus": menus_elapsed,
+        "photos_availability": photos_elapsed,
+    }
+    if text:
+        summaries, warnings, preserved = text.take(summary["timings_s"], stats)
+        lint.extend(warnings)
+    if run.selector:
+        summary["timings_s"]["host_selection"] = round(selection.selection_time, 3)
+    if google:
         for idx, (row, *_) in enumerate(emitted):
-            if found := run.google.of(row["url"]):
+            if found := google.of(row["url"]):
                 info, *rest = prefetched[idx]
                 prefetched[idx] = ({**info, "google": found}, *rest)
-    if others:
-        if links and not later:
-            wait(links.values(), timeout=0.3)
+    if run.others:
+        if reads.links and not later:
+            wait(reads.links.values(), timeout=0.3)
         for idx, (row, *rest) in enumerate(emitted):
             info, gallery, days = prefetched[idx]
-            future = links.get(row["url"])
-            matches = (
-                future.result()
-                if future and future.done() and not future.cancelled() and not future.exception()
-                else []
-            )
-            row, info = card_data(row, info, matches, args, candidates.primary_name, days)
+            found = reads.links.get(row["url"])
+            row, info = card_data(row, info, found.result() if _ready(found) else [], args, candidates.primary_name, days)
             emitted[idx] = (row, *rest)
             prefetched[idx] = (info, gallery, days)
-    return Cards(emitted, prefetched, summaries, preserved, _tstats, _lint, _pending_path)
+    return Cards(emitted, prefetched, summaries, preserved, stats, lint, pending_path)

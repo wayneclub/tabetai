@@ -1,5 +1,6 @@
 """Render cards and publish the recommendation summary."""
 
+from dataclasses import dataclass
 import json
 import os
 import time
@@ -78,237 +79,305 @@ def _known_places(emitted):
     return [{**row, **{key: value for key, value in identity(row, info).items() if value}} for row, info, *_ in emitted]
 
 
+@dataclass
+class _Card:
+    """One place as it is shown. A judgement that several fields need is made once."""
+
+    rank: int
+    row: dict
+    info: dict
+    course: dict | None
+    price: int | None
+    score: float
+    pref_matches: list
+    pref_bonus: float
+    raw_penalty: float
+    raw: dict
+    avoided: list
+    gallery_status: str
+    days: list
+    food_match: dict
+    reason: str
+    review: str | None
+    texts: str  # everything guests wrote about it
+    path: str
+    online: bool | None = None
+    honours: list | None = None
+
+
+def _food_match(match, row, info):
+    if not match:
+        return {}
+    return {"food_match": menu_evidence(match, info) or row.get("food_match")
+            or {"basis": "listing" if match(row) or match(info) else "unverified"}}
+
+
+def _reason(args, row, price):
+    reasons = []
+    if args.budget and price and price <= args.budget:
+        reasons.append(_t(args, "within"))
+    if args.time and args.time in (row.get("available_times") or []):
+        reasons.append(_t(args, "bookable", t=args.time))
+    if (row.get("rating") or 0) >= 3.6:
+        reasons.append(_t(args, "rating35"))
+    return "、".join(reasons) or _t(args, "closest")
+
+
+def _shown(args, match, summaries, rank, item, prefetched):
+    """Join the ranked place with what was read for its card."""
+    row, _, course, price, score, pref_matches, pref_bonus, raw_penalty, raw, avoided = item
+    info, gallery_status, days = prefetched
+    food_match, reason = _food_match(match, row, info), _reason(args, row, price)
+    online = _online_booking(info, row)
+    review = summaries.get(str(rank)) or summaries.get(row["name"])
+    # Deeper review samples arrive after scoring; a competition title
+    # found only there still earns its bonus and honour here, once.
+    texts = " ".join(str(x) for x in [
+        review,
+        *((rev.get("title"), rev.get("excerpt")) for rev in info.get("reviews_recent") or ()),
+    ] if x)
+    info["honours"] = with_text_honours(held(row, info), texts)
+    if (not info.get("champion_counted")
+            and any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())):
+        score = round(score + 3.0, 1)  # flat bonus + awards component
+        info["champion_counted"] = True
+    return _Card(rank, row, info, course, price, max(0.0, min(100.0, score)), pref_matches, pref_bonus, raw_penalty, raw,
+                 avoided, gallery_status, days, food_match, reason, review, texts,
+                 os.path.join(args.out_dir, f"recommend-card-{rank}.html"), online)
+
+
+def _place_fields(args, candidates, card):
+    r, info, course = card.row, card.info, card.course
+    mined = facts(candidates.primary_name).mine_reviews
+    return {
+        "rank": card.rank,
+        "name": r["name"],
+        "venue_alias": info.get("venue_alias"),
+        "place": {k: v for k, v in identity(r, info).items() if v},
+        "rating": r.get("rating"),
+        "reviews": r.get("reviews"),
+        **({"no_rating_yet": True} if no_rating_yet(r, info) else {}),
+        **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
+        **({"google": info["google"]} if info.get("google") else {}),
+        "price_jpy": card.price,
+        "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
+        **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
+        "smoking": smoking_status(info, r),
+        "basement": is_basement(info.get("address") or r.get("address")),
+        "seats": seat_count(info, r),
+        # Its rules read Japanese. In a translated review they take any words for a dish.
+        "recommended_dishes": recommended_dishes([card.texts]) if mined else [],
+        "dish_signals": (extract_dishes([card.texts]) + fruit_signals([card.texts]))[:5] if mined else [],
+        "facilities": facility_signals(info),
+        "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
+                          or budget_midpoint(r.get("budget_lunch")) or card.price),
+        "plan": course["name"] if course else None,
+        "recommended_plan": course["name"] if course else None,
+        "booking_plan_default": "seat_only",
+        "plan_source": (course.get("source") if course else None)
+        or ("online_course" if course else None),
+        "quality_band": "unrated" if r.get("unrated") else candidates.quality_band(r),
+        "provider": r.get("provider") or candidates.primary_name,
+        "market": getattr(args, "market", None) or "JP",
+        **({"rating_source": r["rating_source"]} if r.get("rating_source") else {}),
+        **{key: r[key] for key in ("naver_badges", "naver_booking_url") if r.get(key)},
+        **({"remote_waitlist_url": info["remote_waitlist_url"]} if info.get("remote_waitlist_url") else {}),
+        "also_on": r.get("also_on") or [],
+        **({"venue": r["venue"]} if "venue" in r else {}),
+        "food_evidence": r.get("food_evidence"),
+        **card.food_match,
+        "regional_dish": r.get("regional_dish"),
+        "category_evidence": r.get("category_evidence"),
+        "requested_slot": (
+            "unsupported" if card.online is False else classify_slot([r], args.time)[0]
+        )
+        if args.date
+        else "not_checked",
+        **({"open_then": {k: v for k, v in visit.items() if v is not None}}
+           if (visit := restaurant_visit(r, info, args.date, args.time, destination_for(args))) else {}),
+        "available_times": []
+        if card.online is False
+        else (r.get("available_times") or []),
+        "availability_7d": card.days,
+    }
+
+
+def _score_fields(args, candidates, card):
+    r, info, course = card.row, card.info, card.course
+    return {
+        "score": card.score,
+        "enrich_failed": bool(info.get("_enrich_failed")),
+        "online_booking": card.online,
+        **({"walk_in_only": True} if walk_in_only(info) else {}),
+        "quality_tags": _quality_tags(r),
+        "weighted_rating": None if r.get("reputation") else round(_bayes_rating(r, candidates.ctx["mean_rating"]), 3),
+        **({"reputation": r["reputation"]} if r.get("reputation") else {}),
+        "score_breakdown": {
+            k: round(v, 3)
+            for k, v in _score_parts(
+                r,
+                args,
+                (_meal_budget_low(r, candidates.plan.meal) or card.price)
+                if (course and course.get("source") == "menu_fallback")
+                else card.price,
+                candidates.ctx,
+                info,
+            ).items()
+        },
+        "score_weights": SCORE_WEIGHTS,
+        "awards": labels(card.honours),
+        "honours": card.honours or [],
+        "reason": card.reason,
+    }
+
+
+def _page_fields(args, card):
+    r, info = card.row, card.info
+    return {
+        "url": r["url"],
+        **({"link_status": r["link_status"]} if r.get("link_status") else {}),
+        "booking_url": None if r.get("link_status") else info.get("booking_url"),
+        "card_html": card.path,
+        "gallery_status": card.gallery_status,
+        "menu_url": info.get("menu_url"),
+        "official_url": info.get("official_url"),
+        "official_menu_url": info.get("official_menu_url"),
+        "phone": info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"),
+        "access": render_access(info.get("access"), _lang(args)),
+        "access_info": parse_access(info.get("access")),
+        "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
+        **({"menu_photos": list(info["menu_photos"])} if info.get("menu_photos") else {}),
+        **({"menu_provider": info["menu_provider"]} if info.get("menu_provider") else {}),
+        "menu_status": "unavailable"
+        if info.get("_menu_failed")
+        else info.get("menu_status", "loaded"),
+        "menu_scope": info.get("menu_scope", "courses_and_menu"),
+        "data_sources": info.get("data_sources", {}),
+    }
+
+
+def _food_fields(args, candidates, card):
+    r, info, course = card.row, card.info, card.course
+    ayce, genre = _ayce_offer(info, course, r.get("name")), _genre_class(r, args.genre, info)
+    return {
+        "all_you_can_eat": ayce["food"],
+        "ayce": ayce,
+        "ayce_food": ayce["food"],
+        "ayce_drink": ayce["drink"],
+        "genre_primary": genre["primary"],
+        "genre_tokens": genre["tokens"],
+        "genre_sibling": None
+        if r.get("regional_dish") or candidates.cuisine_match(r)
+        else genre["sibling"],
+        "child_warning": _child_warning(info, course),
+        "courses": [
+            {
+                "name": c.get("name"),
+                "price_jpy": c.get("price_jpy"),
+                "all_you_can_eat": _is_ayce(c.get("name"), c.get("summary")),
+                "ayce": _ayce_info(c.get("name"), c.get("summary")),
+            }
+            for c in shown_courses(
+                info.get("courses") or [], args.date, getattr(args, "time", None), args.people, market=destination_for(args))[:10]
+        ],
+        "lunch_menu": [
+            {"name": m.get("name"), "price_jpy": m.get("price_jpy")}
+            for m in (info.get("lunch_menu") or [])[:10]
+        ],
+        **({"review_basis": info["review_basis"]} if info.get("review_basis") else {}),
+        "review_excerpts": [
+            {
+                "title": x.get("title"),
+                "rating": x.get("rating"),
+                "visit": x.get("visit"),
+                "excerpt": x.get("excerpt") or "",
+            }
+            for x in (info.get("reviews_recent") or [])[:5]
+        ],
+        **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
+        **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),
+    }
+
+
+def _visit_fields(args, candidates, card, assist):
+    r, info, course = card.row, card.info, card.course
+    allergies, service = _allergy_list(args), _meal_service(r, info)
+    charge, rules = _service_charge(info, course), _house_rules(info, course)
+    payment = _payment_info(info, args.genre, r.get("name"))
+    to_confirm = [] if card.online is False else [
+        "card_binding_or_prepay", "cancellation_policy", "final_course_and_total", "meal_service"]
+    to_confirm += [name for name, needed in (
+        ("allergy_confirmation", allergies),
+        ("raw_food_confirmation", _no_raw(args)),
+        ("avoided_ingredient_confirmation", _avoid_list(args)),
+        ("service_charge_confirmation", charge["has_service_charge"] is None),
+        ("house_rules_confirmation", rules),
+        ("payment_confirmation", payment["cash_warning"]),
+    ) if needed]
+    return {
+        "address": info.get("address") or r.get("address"),
+        "station": place_label(r, _lang(args)),
+        "distance_m": _dist(r),
+        "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
+        "pills": _review_pills(info, course, candidates.summary["query"]["preferences"], r.get("name")),
+        "view": _view_info(info, course),
+        "vegetarian": _veg_info(info, course),
+        "preferences_matched": card.pref_matches,
+        "preference_bonus": card.pref_bonus,
+        "allergy_warnings": _allergy_warnings(info, course, allergies),
+        "allergy_booking_note_ja": _allergy_booking_note_ja(allergies),
+        "raw_food": {**card.raw, "penalty": card.raw_penalty},
+        "no_raw_booking_note_ja": _no_raw_booking_note_ja(args),
+        "avoid_foods": card.avoided,
+        "avoid_booking_note_ja": _avoid_booking_note_ja(args),
+        "service_charge": charge,
+        "house_rules": rules,
+        "payment": payment,
+        "review_summary": card.review if assist else _translate_text(card.review, _lang(args)),
+        **({"localized_summary": True} if assist else {}),
+        "meal_service": service,
+        "meal_match": service not in ("only_lunch", "only_dinner")
+        or service == "only_" + candidates.plan.meal,
+        "card_binding": "confirm_at_booking",
+        "needs_jp_confirm": to_confirm,
+    }
+
+
+def _record(args, candidates, card, assist):
+    """The one restaurant record that recommend, favorite and booking share."""
+    return {
+        **_place_fields(args, candidates, card),
+        **_score_fields(args, candidates, card),
+        **_page_fields(args, card),
+        **_food_fields(args, candidates, card),
+        **_visit_fields(args, candidates, card, assist),
+    }
+
+
+def _file_size(path):
+    return os.path.getsize(path) if path and os.path.isfile(path) else 0
+
+
 def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards, render_card, write_compare):
-    args = run.args
-    catalog = run.catalog
-    assist = run.assist
-    first_rank = run.first_rank
-    _t0 = run.started
-    summary, ctx = candidates.summary, candidates.ctx
-    emitted, prefetched = cards.emitted, cards.prefetched
-    summaries, preserved = cards.summaries, cards.preserved
-    _tstats, _pending_path, _lint = cards.stats, cards.pending_path, cards.lint
-    quality_band, cuisine_match = candidates.quality_band, candidates.cuisine_match
-    primary_name, meal = candidates.primary_name, candidates.plan.meal
-    mine_reviews = facts(primary_name).mine_reviews
-    prefs = summary["query"]["preferences"]
-    ranks_ten, combined_reply = candidates.ranks_ten, selection.combined_reply
-    pool_all, regional_rows = candidates.pool_all, candidates.regional_rows
+    args, assist, first_rank, summary = run.args, run.assist, run.first_rank, candidates.summary
     match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
                             getattr(args, "market", "JP"))
-    for i, (
-        (r, info, course, price, score, pref_matches, pref_bonus, raw_pen, raw_ri, avoid_infos),
-        (info, gallery_status, avail7),
-    ) in enumerate(zip(emitted, prefetched), first_rank):
-        reasons = []
-        food_match = {}
-        if match:
-            food_details = menu_evidence(match, info) or r.get("food_match")
-            if not food_details:
-                food_details = {"basis": "listing" if match(r) or match(info) else "unverified"}
-            food_match = {"food_match": food_details}
-        if args.budget and price and price <= args.budget:
-            reasons.append(_t(args, "within"))
-        if args.time and args.time in (r.get("available_times") or []):
-            reasons.append(_t(args, "bookable", t=args.time))
-        if (r.get("rating") or 0) >= 3.6:
-            reasons.append(_t(args, "rating35"))
-        reason = "、".join(reasons) or _t(args, "closest")
-        path = os.path.join(args.out_dir, f"recommend-card-{i}.html")
-        online_booking = _online_booking(info, r)
-        review = summaries.get(str(i)) or summaries.get(r["name"])
-        # Deeper review samples arrive after scoring; a competition title
-        # found only there still earns its bonus and honour here, once.
-        _texts = " ".join(str(x) for x in [
-            review,
-            *((rev.get("title"), rev.get("excerpt")) for rev in info.get("reviews_recent") or ()),
-        ] if x)
-        info["honours"] = with_text_honours(held(r, info), _texts)
-        if (not info.get("champion_counted")
-                and any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())):
-            score = round(score + 3.0, 1)  # flat bonus + awards component
-            info["champion_counted"] = True
-        with preserve_labels(preserved if assist else ()), open(path, "w", encoding="utf-8") as f:
-            f.write(render_card(i, {**r, "score": max(0.0, min(100.0, score))}, info, course, args, reason, review, avail7))
-        (summary["restaurants"] if i < first_rank + args.limit else summary["more_restaurants"]).append(
-            {
-                "rank": i,
-                "name": r["name"],
-                "venue_alias": info.get("venue_alias"),
-                "place": {k: v for k, v in identity(r, info).items() if v},
-                "rating": r.get("rating"),
-                "reviews": r.get("reviews"),
-                **({"no_rating_yet": True} if no_rating_yet(r, info) else {}),
-                **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
-                **({"google": info["google"]} if info.get("google") else {}),
-                "price_jpy": price,
-                "budget_range": r.get("budget_dinner") or r.get("budget_lunch"),
-                **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
-                "smoking": smoking_status(info, r),
-                "basement": is_basement(info.get("address") or r.get("address")),
-                "seats": seat_count(info, r),
-                # Its rules read Japanese. In a translated review they take any words for a dish.
-                "recommended_dishes": [] if not mine_reviews else recommended_dishes([_texts]),
-                "dish_signals": [] if not mine_reviews else (extract_dishes([_texts]) + fruit_signals([_texts]))[:5],
-                "facilities": facility_signals(info),
-                "avg_price_jpy": (budget_midpoint(r.get("budget_dinner"))
-                                  or budget_midpoint(r.get("budget_lunch")) or price),
-                "plan": course["name"] if course else None,
-                "recommended_plan": course["name"] if course else None,
-                "booking_plan_default": "seat_only",
-                "plan_source": (course.get("source") if course else None)
-                or ("online_course" if course else None),
-                "quality_band": "unrated" if r.get("unrated") else quality_band(r),
-                "provider": r.get("provider") or primary_name,
-                "market": getattr(args, "market", None) or "JP",
-                **({"rating_source": r["rating_source"]} if r.get("rating_source") else {}),
-                **{key: r[key] for key in ("naver_badges", "naver_booking_url") if r.get(key)},
-                **({"remote_waitlist_url": info["remote_waitlist_url"]} if info.get("remote_waitlist_url") else {}),
-                "also_on": r.get("also_on") or [],
-                **({"venue": r["venue"]} if "venue" in r else {}),
-                "food_evidence": r.get("food_evidence"),
-                **food_match,
-                "regional_dish": r.get("regional_dish"),
-                "category_evidence": r.get("category_evidence"),
-                "requested_slot": (
-                    "unsupported" if online_booking is False else classify_slot([r], args.time)[0]
-                )
-                if args.date
-                else "not_checked",
-                **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-                   if (visit := restaurant_visit(r, info, args.date, args.time, destination_for(args))) else {}),
-                "available_times": []
-                if _online_booking(info, r) is False
-                else (r.get("available_times") or []),
-                "availability_7d": avail7,
-                "score": max(0.0, min(100.0, score)),
-                "enrich_failed": bool(info.get("_enrich_failed")),
-                "online_booking": _online_booking(info, r),
-                **({"walk_in_only": True} if walk_in_only(info) else {}),
-                "quality_tags": _quality_tags(r),
-                "weighted_rating": None if r.get("reputation") else round(_bayes_rating(r, ctx["mean_rating"]), 3),
-                **({"reputation": r["reputation"]} if r.get("reputation") else {}),
-                "score_breakdown": {
-                    k: round(v, 3)
-                    for k, v in _score_parts(
-                        r,
-                        args,
-                        (_meal_budget_low(r, meal) or price)
-                        if (course and course.get("source") == "menu_fallback")
-                        else price,
-                        ctx,
-                        info,
-                    ).items()
-                },
-                "score_weights": SCORE_WEIGHTS,
-                "awards": labels(held(r, info)),
-                "honours": held(r, info) or [],
-                "reason": reason,
-                "url": r["url"],
-                **({"link_status": r["link_status"]} if r.get("link_status") else {}),
-                "booking_url": None if r.get("link_status") else info.get("booking_url"),
-                "card_html": path,
-                "gallery_status": gallery_status,
-                "menu_url": info.get("menu_url"),
-                "official_url": info.get("official_url"),
-                "official_menu_url": info.get("official_menu_url"),
-                "phone": info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"),
-                "access": render_access(info.get("access"), _lang(args)),
-                "access_info": parse_access(info.get("access")),
-                "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
-                **({"menu_photos": list(info["menu_photos"])} if info.get("menu_photos") else {}),
-                **({"menu_provider": info["menu_provider"]} if info.get("menu_provider") else {}),
-                "menu_status": "unavailable"
-                if info.get("_menu_failed")
-                else info.get("menu_status", "loaded"),
-                "menu_scope": info.get("menu_scope", "courses_and_menu"),
-                "data_sources": info.get("data_sources", {}),
-                "all_you_can_eat": _ayce_offer(info, course, r.get("name"))["food"],
-                "ayce": _ayce_offer(info, course, r.get("name")),
-                "ayce_food": _ayce_offer(info, course, r.get("name"))["food"],
-                "ayce_drink": _ayce_offer(info, course, r.get("name"))["drink"],
-                "genre_primary": _genre_class(r, args.genre, info)["primary"],
-                "genre_tokens": _genre_class(r, args.genre, info)["tokens"],
-                "genre_sibling": None
-                if r.get("regional_dish") or cuisine_match(r)
-                else _genre_class(r, args.genre, info)["sibling"],
-                "child_warning": _child_warning(info, course),
-                "courses": [
-                    {
-                        "name": c.get("name"),
-                        "price_jpy": c.get("price_jpy"),
-                        "all_you_can_eat": _is_ayce(c.get("name"), c.get("summary")),
-                        "ayce": _ayce_info(c.get("name"), c.get("summary")),
-                    }
-                    for c in shown_courses(
-                        info.get("courses") or [], args.date, getattr(args, "time", None), args.people, market=destination_for(args))[:10]
-                ],
-                "lunch_menu": [
-                    {"name": m.get("name"), "price_jpy": m.get("price_jpy")}
-                    for m in (info.get("lunch_menu") or [])[:10]
-                ],
-                **({"review_basis": info["review_basis"]} if info.get("review_basis") else {}),
-                "review_excerpts": [
-                    {
-                        "title": x.get("title"),
-                        "rating": x.get("rating"),
-                        "visit": x.get("visit"),
-                        "excerpt": x.get("excerpt") or "",
-                    }
-                    for x in (info.get("reviews_recent") or [])[:5]
-                ],
-                **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
-                **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),
-                "address": info.get("address") or r.get("address"),
-                "station": place_label(r, _lang(args)),
-                "distance_m": _dist(r),
-                "hero_photo_url": info.get("hero_photo_url") or r.get("photo_url"),
-                "pills": _review_pills(info, course, prefs, r.get("name")),
-                "view": _view_info(info, course),
-                "vegetarian": _veg_info(info, course),
-                "preferences_matched": pref_matches,
-                "preference_bonus": pref_bonus,
-                "allergy_warnings": _allergy_warnings(info, course, _allergy_list(args)),
-                "allergy_booking_note_ja": _allergy_booking_note_ja(_allergy_list(args)),
-                "raw_food": {**raw_ri, "penalty": raw_pen},
-                "no_raw_booking_note_ja": _no_raw_booking_note_ja(args),
-                "avoid_foods": avoid_infos,
-                "avoid_booking_note_ja": _avoid_booking_note_ja(args),
-                "service_charge": _service_charge(info, course),
-                "house_rules": _house_rules(info, course),
-                "payment": _payment_info(info, args.genre, r.get("name")),
-                "review_summary": review if assist else _translate_text(review, _lang(args)),
-                **({"localized_summary": True} if assist else {}),
-                "meal_service": _meal_service(r, info),
-                "meal_match": _meal_service(r, info) not in ("only_lunch", "only_dinner")
-                or _meal_service(r, info) == "only_" + meal,
-                "card_binding": "confirm_at_booking",
-                "needs_jp_confirm": (
-                    []
-                    if _online_booking(info, r) is False
-                    else [
-                        "card_binding_or_prepay",
-                        "cancellation_policy",
-                        "final_course_and_total",
-                        "meal_service",
-                    ]
-                )
-                + (["allergy_confirmation"] if _allergy_list(args) else [])
-                + (["raw_food_confirmation"] if _no_raw(args) else [])
-                + (["avoided_ingredient_confirmation"] if _avoid_list(args) else [])
-                + (
-                    ["service_charge_confirmation"]
-                    if _service_charge(info, course)["has_service_charge"] is None
-                    else []
-                )
-                + (["house_rules_confirmation"] if _house_rules(info, course) else [])
-                + (
-                    ["payment_confirmation"]
-                    if _payment_info(info, args.genre, r.get("name"))["cash_warning"]
-                    else []
-                ),
-            }
-        )
+    for rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
+        card = _shown(args, match, cards.summaries, rank, item, prefetched)
+        with preserve_labels(cards.preserved if assist else ()), open(card.path, "w", encoding="utf-8") as f:
+            f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
+                                card.review, card.days))
+        card.honours = held(card.row, card.info)
+        shown = "restaurants" if rank < first_rank + args.limit else "more_restaurants"
+        summary[shown].append(_record(args, candidates, card, assist))
+    _finish(run, candidates, selection, cards, write_compare)
+    return summary
+
+
+def _finish(run, candidates, selection, cards, write_compare):
+    """What the whole answer says beside its places, and the summary file."""
+    args, catalog, summary = run.args, run.catalog, candidates.summary
+    listed = candidates.pool_all + candidates.regional_rows
     # Preserve the actual display order privately, independent of later pool changes.
     summary["delivered_ids"] = [
         {"rank": item["rank"], "provider": item["provider"], "market": getattr(args, "market", None) or "JP",
@@ -316,22 +385,21 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         for item in summary["restaurants"]
     ]
     summary["translation"] = {
-        **_tstats,
-        "pending_file": _pending_path,
-        "lint_warnings": _lint,
+        **cards.stats,
+        "pending_file": cards.pending_path,
+        "lint_warnings": cards.lint,
         "note": "pending strings must be batch-translated by the agent and injected "
         "with render-translations before full cards are presented; cache "
         "(seed+local) only saves tokens, correctness comes from that step",
     }
-    if assist:
+    if run.assist:
         summary["translation"]["note"] = "Host text applied before rendering."
-    if run.others and not ranks_ten and first_rank == 1:
-        listed = pool_all + regional_rows + _known_places(emitted)
-        summary.update(run.others.preview(listed, getattr(args, "skip_urls", ())))
-    summary["elapsed_s"] = round(time.monotonic() - _t0, 3)
+    if run.others and not candidates.ranks_ten and run.first_rank == 1:
+        summary.update(run.others.preview(listed + _known_places(cards.emitted), getattr(args, "skip_urls", ())))
+    summary["elapsed_s"] = round(time.monotonic() - run.started, 3)
     artifacts = [item.get("card_html") for item in summary["restaurants"]]
     summary["delivery_metrics"] = {
-        "card_bytes": sum(os.path.getsize(path) for path in artifacts if path and os.path.isfile(path)),
+        "card_bytes": sum(map(_file_size, artifacts)),
         "missing_cards": sum(not path or not os.path.isfile(path) for path in artifacts),
         "unfilled": max(0, args.limit - len(artifacts)),
     }
@@ -346,9 +414,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     summary["compare_deferred"] = not getattr(args, "with_compare", False)
     if summary["restaurants"] and not summary["compare_deferred"]:
         summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
-    comparison = summary.get("compare_html")
-    summary["delivery_metrics"]["comparison_bytes"] = (
-        os.path.getsize(comparison) if comparison and os.path.isfile(comparison) else 0)
+    summary["delivery_metrics"]["comparison_bytes"] = _file_size(summary["compare_html"])
     summary["deferred"] = {
         "gallery": not getattr(args, "with_gallery", False),
         "compare": summary["compare_deferred"],
@@ -359,8 +425,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         summary["http_stats"] = catalog.http_stats()
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
-    if ranks_ten:
-        summary["next_rows"] = combined_reply.later
-        later = [row for row in combined_reply.later if row.get("unrated")]
-        summary["listed"] = pool_all + regional_rows + _known_places(emitted) + later
-    return summary
+    if candidates.ranks_ten:
+        summary["next_rows"] = later = selection.combined_reply.later
+        unrated = [row for row in later if row.get("unrated")]
+        summary["listed"] = listed + _known_places(cards.emitted) + unrated

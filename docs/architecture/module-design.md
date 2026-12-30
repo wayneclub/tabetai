@@ -231,3 +231,15 @@ fell from 67.88 to 54.92 ms. Decision and two batches after import took 113.13 �
 and 261.94 → 265.11 ms. Including import in each sample gave 180.65 → 170.68 and
 330.13 → 320.29 ms. All ten positions matched in every run. The fixture excludes
 interpreter startup. No live Japanese search or host latency is claimed here.
+
+## After step 8: preparation, publication and the recommend command
+
+Baseline `b6489a1`. `prepare` went from 292 to 62 lines, `publish` from 286 to about 20 and
+`_run_recommend` from 308 to 124. Background reads of the chosen places are one object (`_Reads`), the
+text that the host writes is another (`_HostText`), and the restaurant record is built by five functions.
+A judgement that several fields share, such as online booking, is made once for each card. The three files
+are 112 lines longer in total: this change buys names and boundaries, not fewer lines.
+
+2,500 invented recommendations with partners, Google facts, host text and failed reads gave the same
+summary, cards, files and calls in both versions. Two batches took a median of 251.5 ms, against 251.6 ms.
+No live search was run.
