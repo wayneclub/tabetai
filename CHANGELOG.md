@@ -24,6 +24,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- A vegetarian search in Japan reads on past a page of grills and sushi bars, looks for temple cuisine (精進料理) too, and lists vegetarian places that few people have rated instead of an eel shop.
 - Taiwan searches no longer look up Google Maps places a second time, so more cards show their Google rating, and Google's reviews and prices are waited for at most 8 seconds.
 - Korean barbecue searches recognise Naver's own labels, so cafes and pizza places no longer stand above barbecue restaurants.
 - An izakaya that also sells the asked dish no longer takes a card from a restaurant of that cuisine.

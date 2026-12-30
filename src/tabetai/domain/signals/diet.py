@@ -293,9 +293,13 @@ def sells_sweets(row):
     return bool(_word_hit([(row.get("area_genre") or "").partition("/")[2].split(",")[0]], _SWEETS))
 
 
+# Names and labels of such places in the listing languages. In a menu or a review they would prove nothing.
+_VEG_LABELS = (*_VEG_WORDS, "蔬菜料理", "vegetable dishes", "精进料理", "shojin")
+
+
 def says_vegetarian(row):
     """The place calls itself vegetarian. A text search also returns shops that do not."""
-    return bool(_word_hit([row.get("name") or "", row.get("area_genre") or ""], _VEG_WORDS))
+    return bool(_word_hit([row.get("name") or "", row.get("area_genre") or ""], _VEG_LABELS))
 
 
 def says_diet(row, diet):

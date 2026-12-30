@@ -343,6 +343,10 @@ def built_around(row, args):
     if labels and not getattr(args, "genre", None) and "vegetarian" in _pref_list(args) and not says_vegetarian(row):
         if meat_kitchen(labels[0]):  # the first label is the main one, and a cuisine the user named says otherwise
             return True
+        if any(map(meat_kitchen, labels)) and any(map(meat_kitchen, names(row))):  # an eel shop filed under Japanese food
+            return True
+        if len(labels) > 2 and all(map(meat_kitchen, labels[1:])):  # a tavern whose other labels are all crab and seafood
+            return True
     excluded = [_avoid_words(key)[0] for key in dict.fromkeys(_allergy_list(args) + _avoid_list(args))]
 
     def refused(text):

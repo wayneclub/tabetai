@@ -108,6 +108,42 @@ class HalalTest(Search):
         self.assertFalse(built_around(place("Halal", "HALAL DINING"), args))
 
 
+class FewVegetarianPlacesTest(Search):
+    MEAT = [listed(i, 3.8 - i * .01, 400, "燒肉") for i in range(20)]
+
+    def names(self, answer, **more):
+        asked_for = []
+
+        def search(_, query):
+            asked_for.append((query.keyword, query.start_page))
+            return [dict(r) for r in answer(query)], query.keyword is None and query.start_page < 3
+
+        with patch.object(tabelog.TabelogCatalog, "search_page", search), \
+                patch.object(tabelog.TabelogCatalog, "search", lambda catalog, query: search(catalog, query)[0]):
+            found = [r["name"] for r in self.search([], prefer="vegetarian", **more)]
+        return found, asked_for
+
+    def test_the_search_reads_on_past_a_page_of_grills(self):
+        other = [listed(i, 3.6, 300, "義大利料理") for i in range(30, 36)]
+        found, asked_for = self.names(lambda q: [] if q.keyword else self.MEAT if q.start_page == 1 else other, search_pages=3)
+        self.assertEqual(len(found), 5)
+        self.assertIn((None, 2), asked_for)
+
+    def test_vegetarian_places_few_have_rated_fill_the_list(self):
+        few = [listed(i, 3.05, 3, "蔬菜料理, 咖啡廳") for i in range(40, 43)]
+        known = listed(50, 3.3, 60, "日本料理", name="精進料理 阿じろ")
+        found, _ = self.names(lambda q: ([known] if q.keyword == "精進料理" else few) if q.keyword else self.MEAT)
+        self.assertEqual(found[0], "精進料理 阿じろ")
+        self.assertEqual(set(found), {"精進料理 阿じろ", *(r["name"] for r in few)})
+
+    def test_an_eel_shop_filed_under_japanese_food_is_left_out(self):
+        self.assertTrue(built_around(place("日本料理, 鰻魚, 海鮮", "祇園 鰻 川藤"), asked()))
+        self.assertTrue(built_around(place("居酒屋 (酒館), 螃蟹, 海鮮", "Kanizammai"), asked()))
+        self.assertFalse(built_around(place("居酒屋 (酒館), 海鮮, 蔬菜料理"), asked()))
+        self.assertFalse(built_around(place("日本料理, 鰻魚", "川藤"), asked()))
+        self.assertFalse(built_around(place("精進料理, 日本料理", "魚三"), asked()))
+
+
 class AskedDishTest(unittest.TestCase):
     COURSES = [{"name": "八坂套餐", "price_jpy": 6000, "meal": "dinner"},
                {"name": "【黑毛和牛】壽喜燒套餐", "price_jpy": 8000, "meal": "dinner"}]
