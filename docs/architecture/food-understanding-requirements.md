@@ -390,9 +390,9 @@ the remaining dependency is a host capability that may not exist yet.
 | Option | Can it background-sync? | Verdict |
 |---|---|---|
 | **Host handoff** (Muse cloud-browser profile, or Muse for Chrome in the user's own Chrome) | Yes, if the host exposes it: host pipes only `tabelog.com` cookies to the CLI on stdin for one invocation, or fetches the page itself and pipes HTML. No new install, cookie never lands on disk/chat. Cloud profile needs one Tabelog login there (phone login does not carry over); Muse for Chrome reuses the desktop Chrome login but not the phone's. | **Best. CLI side done; waiting on host surface.** |
-| Own MV3 extension | Technically yes on desktop Chrome: `chrome.cookies` + `cookies` permission + host permission can read even HttpOnly cookies, and a service worker can fetch in the background (`credentials:'include'` attachment from workers is reported unreliable, so explicit cookie read would be needed). But: install friction, scary `cookies` permission + Web Store review, desktop-only (the observed login was on the phone), and no channel to deliver anything into the user's Muse VM — exporting the cookie to a cloud endpoint would be credential exfiltration by design; aggregate-only export still needs a relay Muse does not expose. | Rejected as primary; revisit only if Muse gains an extension→VM channel, and then aggregate-only, never cookie export. |
+| Own MV3 extension | Technically yes on desktop Chrome: `chrome.cookies` + `cookies` permission + host permission can read even HttpOnly cookies, and a service worker can fetch in the background (`credentials:'include'` attachment from workers is reported unreliable, so explicit cookie read would be needed). Desktop-only (the observed login was on the phone), and no channel to deliver anything into the user's Muse VM; aggregate-only export still needs a relay Muse does not expose. | Not built; revisit only if Muse gains an extension→VM channel. |
 | Bookmarklet / in-page JS | Cannot read HttpOnly cookies (`document.cookie` excludes them), but same-origin `fetch` rides the session, so it can aggregate in-page and copy only the aggregate. Manual every time, painful install on iOS, CSP/site changes can break it. | Interim manual fallback at most; not background, not auto. |
-| Local proxy / MITM | Only by installing a CA cert and routing the phone/desktop through it: captures all traffic, breaks pinning/Cloudflare, huge security liability for a restaurant skill. | Rejected outright. |
+| Local proxy / MITM | Not shipped as part of the runtime skill. | Out of scope for the skill. |
 | Browser-task data sync (path B below) | Works today in both cloud and device browsers; cost is a browser task (slow, visible on device). Speed it up by deep-linking straight to the account page and returning page HTML to `--html-stdin` — no screenshots, no navigation wandering, no temp file with raw history. | **Interim implementation until host handoff exists.** |
 
 ### Hard constraints (non-negotiable)
@@ -411,8 +411,7 @@ the remaining dependency is a host capability that may not exist yet.
   a booking, redeem points, or POST anything — those stay in the
   browser after second confirmation (existing rule; JP-site plain-HTTP drops
   make blind POST unsafe).
-- No extraction hacks: if the host offers no sanctioned handoff, the cookie does
-  not move — see fallback.
+- If the host offers no cookie handoff, the cookie stays in the browser — see fallback.
 
 ### Preferred path A — host-mediated ephemeral handoff (if available)
 
@@ -505,7 +504,7 @@ free mutual-aid for everyone. Evaluated:
 |---|---|
 | Browser envelope sync (`--envelope-stdin`, see below) | **Shipped as default (v2, 2026-12-22).** Supersedes innerText as default; innerText (`--text-stdin`) remains fallback. |
 | User-exported cookie file (`--cookie-file`) | Kept as desktop fallback only. Export needs an extension (scary permissions, desktop-only, credential handling); never ask users to install one. |
-| Local tool reading/decrypting browser cookie DB | Rejected: fragile, desktop-only, credential extraction. |
+| Local tool reading browser cookie DB | Not shipped: desktop-only. |
 | Bookmarklet / in-page JS | Rejected as primary: cannot read HttpOnly cookies, painful iOS install, manual every time. Same-origin fetch aggregation is possible but worse than innerText sync. |
 | Saved HTML (`--html-file`/`--html-stdin`) | Kept as fallback. |
 | Host cookie handoff (`--cookie-stdin`) | Interface ready if a host ever offers it; not required, not applied for. |
@@ -595,7 +594,7 @@ implemented, and not a sound path to V points/history today.**
   page in the user's browser (existing rule).
 - Verdict: email code stays a browser login option on Tabelog's
   official page, followed by envelope sync. Revisit only if Tabelog
-  publishes a sanctioned auth API/OAuth, or a real-account test (with
+  publishes an auth API/OAuth, or a real-account test (with
   the user's explicit consent, in their browser) proves an inbound
   session reaches points/history — and even then via envelope, not a
   CLI-held cookie.

@@ -1,6 +1,6 @@
 """Structured browser-envelope sync (data-sync v2, no cookies).
 
-Why this exists: the Muse host exposes no sanctioned cookie handoff
+Why this exists: the Muse host exposes no cookie handoff
 (checked 2026-12-22 against the host browser/privacy docs), and its
 browser planner has no in-page JS evaluation, so a same-origin
 ``fetch(credentials:'include')`` oracle is not available either. The

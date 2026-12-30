@@ -5,7 +5,7 @@ user is logged in to Tabelog, ask the user to log in only if they are
 not, and after login sync automatically without asking again.
 
 Honest mechanics, re-checked 2026-12-22: the Muse host exposes no
-sanctioned cookie handoff (``--cookie-stdin`` is tabetai's own receiving
+cookie handoff (``--cookie-stdin`` is tabetai's own receiving
 end, waiting for a host surface that does not exist today), and the
 browser planner has no in-page JS evaluation, so there is no
 same-origin fetch oracle either. The cookie therefore never leaves the

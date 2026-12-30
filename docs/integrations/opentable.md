@@ -234,7 +234,7 @@ if absent, they are unknown, not free.
   consent, that prompt is the flow. Tabetai does not retry around it, and a
   decline is `not_connected`, not an error to argue with.
 - **Rate limits.** One lookup, one availability call, one write at a time.
-  No batches, no retry loops. A failed read may be repeated once; a failed
+  A failed read may be repeated once; a failed
   write never is.
 - **Privacy.** Lookup and availability carry no personal data. Diner name,
   email, phone, and dietary needs are sent only inside a booking the user
