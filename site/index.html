@@ -983,6 +983,8 @@ html[data-theme="dark"] .privacy-card a{color:var(--salmon-300)}
 .faq-item[open] summary::after{content:"−"}
 .faq-item p{margin:0 0 16px;font-size:15px;line-height:1.82;color:var(--ink)}
 .faq-item:first-of-type summary{font-size:16.5px}
+.privacy-sitefoot{max-width:784px;margin:0 auto 36px;padding:18px 20px 8px;border-top:1px solid var(--line)}
+@media (max-width:640px){.privacy-sitefoot{margin:0 12px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:16px 12px 6px}}
 .privacy-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;color:var(--sub)}
 @media (max-width:640px){
@@ -2542,6 +2544,7 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
     </div>
     <div id="privacyContent"></div>
   </div>
+  <footer class="sitefoot privacy-sitefoot" id="privacyFooter"></footer>
 </div>
 <!-- Recommendation/compare cards below are the HTML output of the tabetai card generator
      (~/workspace/custom-skills/tabelog-booking: bin/tabelog.py + lib/tabetai/presentation/muse templates + CARD_CSS,
@@ -3551,6 +3554,9 @@ function renderPrivacy(){var P=PRIVACY[lang]||PRIVACY.en;
   c.innerHTML='<h2 class="privacy-title" id="privacyTitle">'+P.title+'</h2>'
     +'<p class="privacy-updated">'+P.updated+'</p>'
     +P.sections.map(function(s){return '<h3>'+s[0]+'</h3>'+s[1]}).join('');
+  var pf=document.getElementById('privacyFooter');
+  var sf=document.querySelector('#introExtra .sitefoot');
+  if(pf&&sf)pf.innerHTML=sf.innerHTML;
   var pc=document.getElementById('privacyClose');pc.setAttribute('aria-label',P.close);pc.title=P.close}
 var privacyReturnFocus=null;
 function openPrivacy(){renderPrivacy();var pg=document.getElementById('privacyPage');
