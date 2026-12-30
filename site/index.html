@@ -2300,21 +2300,31 @@ html[data-theme="dark"] #installLoadPct{color:#d4b16a}
 #mascotBtn[data-mode="wait"]~.namepill .mode-dot{background:#d4b16a}
 .ghbtn{background:linear-gradient(150deg,#1d212a,#0c0e12);color:#f2f4f8!important}
 html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea);color:#0c0e12!important}
-/* Mobile topbar: anchor all 4 circular icons to .layout so they never stagger
-   when .herofeats or slogan wraps across languages or screen widths. */
+/* Mobile topbar: full tabetai logo on the left, 3 circular icons
+   (language, GitHub, theme) anchored to .layout on the right.
+   Reset button (#resetBtn) returns inside .chathead where it belongs. */
 @media (max-width:760px){
   .chatwrap{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent}
-  .intro .ghicon,.langwrap,#resetBtn,#themeBtn{
-    position:absolute;z-index:45;top:calc(10px + env(safe-area-inset-top,0px))!important}
-  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:34px;height:34px;min-height:34px}
-  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:17px;height:17px}
+  .intro .ghicon,.langwrap,#themeBtn{
+    position:absolute;z-index:45;top:calc(11px + env(safe-area-inset-top,0px))!important}
+  .intro .ghicon,#langBtn,#themeBtn{width:34px;height:34px;min-height:34px}
+  .intro .ghicon svg,#langBtn svg,#themeBtn svg{width:17px;height:17px}
   #themeBtn{display:grid;right:14px!important}
-  .intro .ghicon{right:54px!important}
-  .langwrap{right:94px!important}
-  #resetBtn{right:134px!important}
-  .intro{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;
+  .intro .ghicon{right:56px!important}
+  .langwrap{right:98px!important}
+  /* Move reset demo button back into the chat header */
+  #resetBtn{position:static!important;top:auto!important;right:auto!important;width:36px;height:36px;min-height:36px}
+  #resetBtn svg{width:18px;height:18px}
+  /* Show full tabetai wordmark SVG logo on mobile; hide text wordmark & slogan */
+  .m-wordmark,.intro h1{display:none!important}
+  .intro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+    grid-template-areas:"logo" "badge" "meta";
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;
     row-gap:12px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
-  .intro h1{padding:2px 168px 2px 10px;font-size:14px;min-height:34px;display:flex;align-items:center}
+  .intro img.wordmark-logo{display:none!important;grid-area:logo;justify-self:start;align-self:center;
+    width:auto;height:36px;max-width:none;margin:0}
+  html[data-theme="light"] .intro img.wordmark-logo.logo-light{display:block!important}
+  html[data-theme="dark"] .intro img.wordmark-logo.logo-dark{display:block!important}
   .muse-mark{gap:10px;padding-top:2px}
   .muse-mark .mm-tabi{height:28px;width:28px}
   .muse-mark .mm-name{font-size:16px}
@@ -2327,23 +2337,21 @@ html[data-theme="dark"] .ghbtn{background:linear-gradient(150deg,#f2f4f8,#dfe3ea
 }
 @media (max-width:430px){
   .intro{padding-left:12px;padding-right:12px;row-gap:10px}
-  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:32px;height:32px;min-height:32px}
-  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:16px;height:16px}
+  .intro img.wordmark-logo{height:34px}
+  .intro .ghicon,#langBtn,#themeBtn{width:32px;height:32px;min-height:32px}
+  .intro .ghicon svg,#langBtn svg,#themeBtn svg{width:16px;height:16px}
   #themeBtn{right:12px!important}
-  .intro .ghicon{right:50px!important}
-  .langwrap{right:88px!important}
-  #resetBtn{right:126px!important}
-  .intro h1{padding:2px 156px 2px 8px;font-size:13.5px;min-height:32px}
+  .intro .ghicon{right:52px!important}
+  .langwrap{right:92px!important}
 }
 @media (max-width:380px){
   .intro{padding-left:10px;padding-right:10px}
-  .intro .ghicon,#langBtn,#resetBtn,#themeBtn{width:30px;height:30px;min-height:30px}
-  .intro .ghicon svg,#langBtn svg,#resetBtn svg,#themeBtn svg{width:15px;height:15px}
+  .intro img.wordmark-logo{height:32px}
+  .intro .ghicon,#langBtn,#themeBtn{width:30px;height:30px;min-height:30px}
+  .intro .ghicon svg,#langBtn svg,#themeBtn svg{width:15px;height:15px}
   #themeBtn{right:10px!important}
-  .intro .ghicon{right:45px!important}
-  .langwrap{right:80px!important}
-  #resetBtn{right:115px!important}
-  .intro h1{padding:2px 142px 2px 8px;font-size:12.5px;min-height:30px}
+  .intro .ghicon{right:47px!important}
+  .langwrap{right:84px!important}
 }
 </style>
 <script>window.__TABETAI_IMGS__=["assets/demo/00.webp", "assets/demo/01.webp", "assets/demo/02.webp", "assets/demo/03.webp", "assets/demo/04.webp", "assets/demo/05.webp", "assets/demo/06.webp", "assets/demo/07.webp", "assets/demo/08.webp", "assets/demo/09.webp", "assets/demo/10.webp", "assets/demo/11.webp", "assets/demo/12.webp", "assets/demo/13.webp", "assets/demo/14.webp", "assets/demo/15.webp", "assets/demo/16.webp", "assets/demo/17.webp", "assets/demo/18.webp", "assets/demo/19.webp", "assets/demo/20.webp", "assets/demo/21.webp", "assets/demo/22.webp", "assets/demo/23.webp", "assets/demo/24.webp", "assets/demo/25.webp", "assets/demo/26.webp", "assets/demo/27.webp", "assets/demo/28.webp", "assets/demo/29.webp", "assets/mascot/img-30.webp", "assets/mascot/img-31.webp", "assets/mascot/img-32.webp", "assets/mascot/img-33.webp", "assets/mascot/img-34.webp", "assets/mascot/img-35.webp", "assets/brand/img-36.svg", "assets/brand/img-37.svg", "assets/brand/img-38.svg", "assets/mascot/img-39.webp", "assets/mascot/img-40.webp"];</script><script>(function(){function fix(root){if(!root.querySelectorAll)return;root.querySelectorAll('[data-tabetai-img]').forEach(function(el){var n=el.getAttribute('data-tabetai-img');var v=window.__TABETAI_IMGS__&&window.__TABETAI_IMGS__[+n];if(v){el.removeAttribute('data-tabetai-img');el.setAttribute('src',v)}});root.querySelectorAll('[src*="__TABETAI_IMG_"],[href*="__TABETAI_IMG_"],[onerror*="__TABETAI_IMG_"]').forEach(function(el){['src','href','onerror'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('__TABETAI_IMG_')>=0){var nv=v.replace(/__TABETAI_IMG_(\d+)__/g,function(_,n){return window.__TABETAI_IMGS__[+n]||_});if(nv!==v)el.setAttribute(a,nv);}});});}function run(){fix(document);}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-tabetai-img']});document.addEventListener('DOMContentLoaded',run);})();</script></head>
