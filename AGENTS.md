@@ -37,6 +37,14 @@ verified). Do not store
 booking records or credentials in Git. Report host behavior and latency only
 when measured. Use `main` for remote history; do not force-push.
 
+## Commit messages
+
+- First line: `type(scope): summary`, in English. The scope is optional and lowercase. The summary says what changed and has no final period.
+- Types that users notice: `feat`, `fix`, `perf`. Types they do not: `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`. Use `revert` to undo a commit.
+- For an incompatible change, put `!` before the colon and add a body line `BREAKING CHANGE: effect and what to do`.
+- One commit does one thing. The body gives the reason. Never write only `update` or `fix bugs`.
+- Write every Markdown file in English, except translations named for their language, text shown to users in their own language, and original names or quotes.
+
 ## Multi-AI collaboration: pull before every push
 
 Multiple AIs and humans work on this repository in parallel, so the remote
