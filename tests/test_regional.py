@@ -69,8 +69,7 @@ class RegionalTest(TestCase):
             info["reviews_recent"] = [{"rating": 4, "excerpt": "Sample review"}]
         with patch.object(catalog, "enrich_shortlist", return_value=info), \
                 patch.object(catalog, "enrich_for_ranking", return_value=info), \
-                patch.object(catalog, "menus", return_value={}), \
-                patch.object(catalog, "recommendation_photos", return_value={}):
+                patch.object(catalog, "menus", return_value={}):
             return recommend(args, selector=selector, assist=assist, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
 
     def test_two_original_three_category_verified_same_station(self):

@@ -936,6 +936,23 @@ With it they are read as before, and the cards wait only for those that can stil
 Two staged runs with a scripted host that took 6 s to answer (`tools/benchmark_muse_assist.py --also all`) showed the
 newest reviews on 9 of 10 cards. The program itself took 5.0 and 6.1 s.
 
+### Other platforms while the host chooses: 2026-12-29
+
+About ten Yelp lookups started only after the choice, half a second apart, and the sixth offered place waited 4 s for a
+free worker before its newest reviews were asked for. The five leading places are now looked up on the partners while
+the host chooses, and eight places can wait for reviews together. Seconds from the answer to the cards, scripted host
+that takes 6 s, empty cache, one pair each:
+
+| | Before | After |
+| --- | ---: | ---: |
+| San Francisco sushi | 5.1 | 1.1 |
+| Chicago steakhouse | 5.2 | 0.5 |
+| Chicago steakhouse, own photos only | 4.9 | 1.7 |
+| Seattle sushi, own photos only | 5.0 | 1.4 |
+| Taipei hot pot, own photos only | 2.6 | 0.7 |
+
+A place chosen from below the first five is still looked up after the choice.
+
 ### OpenTable photos while the host chooses: 2026-12-29
 
 OpenTable takes one request every 0.5 s, and each restaurant needed three: its page, its reviews and its photos. Only the

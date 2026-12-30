@@ -87,7 +87,6 @@ class CombinedRankingTest(TestCase):
             patch.object(main, "enrich_shortlist",
                          side_effect=lambda row, *_, **__: {"online_booking": True, **page(row)}),
             patch.object(main, "menus", return_value={}),
-            patch.object(main, "recommendation_photos", return_value={}),
             patch.object(main, "availability_slots", side_effect=lambda venue, *_: calendar(venue)),
         ):
             return recommend(

@@ -96,11 +96,8 @@ def _categories(row: dict[str, Any]) -> list[str]:
 
 
 def _cover(row: dict[str, Any]) -> str | None:
-    candidates = [client.photo_url(row.get("doorPhoto"))]
-    for item in row.get("photos") or []:
-        candidates.append(client.photo_url(item))
-    photos = [url for url in candidates if url]
-    return next((url for url in photos if _embeddable(url)), photos[0] if photos else None)
+    """The photo that leads the restaurant's page. The others in the row are from guests."""
+    return client.photo_url(row.get("doorPhoto"))
 
 
 def _hours(row: dict[str, Any]) -> str | None:

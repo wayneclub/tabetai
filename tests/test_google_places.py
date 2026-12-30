@@ -93,14 +93,17 @@ class Client(unittest.TestCase):
             "place_id": PLACE_ID, "rating": 4.5, "reviews": 386, "telephone": "03-1234-5678", "about": "長い紹介"})
 
     def test_place_extracts_photos_and_price_range(self):
+        def shot(name, sent_with):
+            return [name, *[None] * 5, [f"https://lh3.googleusercontent.com/grass-cs/{name}=w114-h86-k-no"], *[None] * 14,
+                    [*[None] * 6, [*[None] * 5, [None, None, sent_with]]]]
+
         rec = [None] * 179
         rec[4] = [None, None, None, None, None, None, None, 4.5, 100]
         rec[9] = [None, None, 35.67, 139.76]
         rec[10] = FEATURE
         rec[11] = "Sample Sushi"
         rec[72] = [[
-            [None, None, None, None, None, None, ["https://lh3.googleusercontent.com/grass-cs/SAMPLE=w114-h86-k-no"]],
-            [None, None, None, None, None, None, ["https://lh3.googleusercontent.com/a-/AVATAR=s40"]],
+            shot("SAMPLE", "bizbuilder:gmb_on_local_universal_desktop"), shot("GUEST", "photos:gmm_android"), shot("UNKNOWN", None),
         ]]
         def review_with_price(label):
             return [[None, None, [None, None, None, None, None, None, [[["GUIDED_DINING_PRICE_RANGE"], None, [[[None, label]]]]]]]]

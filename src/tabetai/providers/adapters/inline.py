@@ -112,10 +112,13 @@ def _price_text(band: Any) -> str | None:
     return f"{sign}{low:,}–{high:,}" if high is not None else f"{sign}{low:,}+"
 
 
+def _by_shop(url: Any) -> bool:
+    """inline adds photos from Google Maps to the restaurant's own, and does not say which of those a guest took."""
+    return isinstance(url, str) and bool(url) and ".googleusercontent.com/" not in url
+
+
 def _card_size(url: str) -> str:
     """The same photo at 640 px. The addresses inline sends are of files up to 4800 px."""
-    if url.startswith("https://lh3.googleusercontent.com/"):
-        return re.sub(r"=[^=/]*$", "", url) + "=w640"
     return f"{url.split('?')[0]}?w=640" if url.startswith("https://inline.imgix.net/") else url
 
 
@@ -244,10 +247,10 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
     lat, lng = loc.get("latitude"), loc.get("longitude")
     geo = {"lat": lat, "lng": lng} if isinstance(lat, (int, float)) and isinstance(lng, (int, float)) else None
 
-    photos = [p for p in (item.get("photos") or []) if isinstance(p, str) and p]
+    photos = [p for p in (item.get("photos") or []) if _by_shop(p)]
     menu_groups = _menu_groups(item.get("menus"))
     menu_photos = _photos_from_groups(menu_groups)
-    thumbnail = item.get("thumbnail") if isinstance(item.get("thumbnail"), str) and item.get("thumbnail") else None
+    thumbnail = item.get("thumbnail") if _by_shop(item.get("thumbnail")) else None
     photo_url = photos[0] if photos else thumbnail
 
     genres = _cuisines([item.get("mainCuisineType"), item.get("subCuisineType")])
@@ -456,7 +459,7 @@ class InlineCatalog:
             lat, lng = loc.get("lat"), loc.get("lng")
             if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
                 info["geo"] = {"lat": lat, "lng": lng}
-            photos = [url for raw in (profile.get("images") or []) if (url := client.photo_url(raw))]
+            photos = [url for raw in (profile.get("images") or []) if (url := client.photo_url(raw)) and _by_shop(url)]
             if photos:
                 info["photos"] = photos
                 info["photo_url"] = photos[0]

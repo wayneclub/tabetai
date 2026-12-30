@@ -125,7 +125,6 @@ class OverlapTest(TestCase):
             search_fn=search or (lambda q: {"results": [row(i) for i in range(1, 9)], "has_next": False}),
             detail_fn=detail or self.detail)
         with patch.object(catalog, "menus", side_effect=menus or self.menus), \
-                patch.object(catalog, "recommendation_photos", return_value={}), \
                 patch.object(catalog, "reviews_in", return_value=[]):
             selector = options.get("selector", lambda _: self.fail("extra call"))
             return recommend(args, selector=selector, assist=host, catalog=catalog,

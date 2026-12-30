@@ -52,7 +52,8 @@ class GoogleFacts:
         self._union_reader, self._stars_reader = union, stars
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
         # The newest reviews take 4 s each, so they never hold up the ratings.
-        self._slow = ThreadPoolExecutor(max_workers=5, thread_name_prefix="google-newest")
+        # Five at once left the sixth offered place waiting 4 s for a free worker.
+        self._slow = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google-newest")
         self._places, self._lines, self._features, self._unions = {}, {}, {}, {}
         self._countries, self._stars, self._asked = {}, {}, {}
 

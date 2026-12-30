@@ -66,7 +66,7 @@ class ListingTest(TestCase):
         self.addCleanup(session.stop)
         found = catalog()
         row = found.listing(QUERY)[0]
-        with (patch.object(found, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}),
+        with (patch.object(found, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1", "source": "Restaurant"}]}),
               patch.object(found, "reviews", return_value={"reviews": [
                   {"rating": 5, "text": "Good steak.", "dined_at": "2026-12-20T19:00:00-05:00"}, {"rating": 4, "text": ""}]})):
             info = found.enrich_for_ranking(row, "tw")

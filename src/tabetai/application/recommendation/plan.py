@@ -154,3 +154,9 @@ class Run:
     others: object | None
     prepare_photos: Callable | None
     google: object | None = None
+
+
+def is_preview(args, chosen):
+    """Defer secondary seller searches only for the first undated US slate."""
+    return (getattr(args, "market", None) == "US" and not chosen and not args.date
+            and not getattr(args, "next_batch", False))

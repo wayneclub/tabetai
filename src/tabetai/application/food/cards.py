@@ -3,6 +3,7 @@
 import re
 
 from tabetai.domain.ranking import _dist
+from tabetai.domain.values import restaurant_photos
 
 
 def write_cards(result, picked, args, out_dir, render_card):
@@ -55,7 +56,7 @@ def write_cards(result, picked, args, out_dir, render_card):
                 "phone": info.get("telephone"),
                 "distance_m": _dist(row),
                 "station": re.split(r"[/ ]", row.get("area_genre") or "")[0],
-                "hero_photo_url": info.get("hero_photo_url") or row.get("photo_url"),
+                "hero_photo_url": next(iter(restaurant_photos(info, row.get("photo_url"))), None),
                 "card_html": str(path),
             }
         )

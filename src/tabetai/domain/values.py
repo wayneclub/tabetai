@@ -2,8 +2,9 @@
 from datetime import datetime, timezone
 import html as htmlmod
 import re
+from urllib.parse import unquote
 
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.platforms import DEFAULT, GUEST_PHOTOS
 
 
 def utc_now_iso() -> str:
@@ -156,14 +157,18 @@ def _dedup_photos(urls, exclude=()):
     return out
 
 
+def by_guest(url):
+    """Whether the address says that a guest posted this photo. A resized copy holds the address inside its own."""
+    return any(mark in unquote(url or "") for mark in GUEST_PHOTOS)
+
+
 def restaurant_photos(info, fallback=None):
-    """Ordered, unique photos already present in one restaurant record."""
-    return _dedup_photos([info.get("hero_photo_url") or fallback]
-                         + (info.get("hero_photo_urls") or [])
-                         + (info.get("additional_photo_urls") or [])
-                         + (info.get("food_photo_urls") or [])
-                         + (info.get("interior_photo_urls") or [])
-                         + (info.get("exterior_photo_urls") or []))
+    """Ordered, unique photos of one restaurant from the pages it keeps itself, never from a review.
+
+    Every photo of a card passes here. A platform that names the uploader is filtered in its adapter."""
+    hero = next((url for url in (info.get("hero_photo_url"), fallback) if url and not by_guest(url)), None)
+    return _dedup_photos(url for url in (hero, *(info.get("hero_photo_urls") or ()), *(info.get("additional_photo_urls") or ()))
+                         if not by_guest(url))
 
 
 def small_photo(url):

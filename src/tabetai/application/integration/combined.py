@@ -25,12 +25,10 @@ ROW_READS = {
     "availability_slots",
     "menus",
     "courses",
-    "recommendation_photos",
 }
 WITH_DETAIL = {
     "menus",
     "courses",
-    "recommendation_photos",
 }  # other providers return these with the detail page, unless `menus_apart` or `courses_apart`
 SHORT_LIST_S = 2.5  # Ikyu needs up to 2.4 s to sort an area that nobody asked for lately
 DISH_LIST_S = 3.0  # for the pages of the asked dish alone: they are the best proof of who serves it
@@ -602,8 +600,8 @@ def completed(info, pages):
         for key in ("price_text", "official_menu_url", "telephone", "hours", "address"):
             if page.get(key) and not info.get(key):
                 info[key] = page[key]
-        if page.get("photo_urls") and not restaurant_photos(info):
-            info["additional_photo_urls"] = page["photo_urls"][:5]
+        if page.get("photo_urls") and len(restaurant_photos(info)) < 5:
+            info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
         platform = facts(page.get("provider"))
         if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]
@@ -622,8 +620,8 @@ def completed(info, pages):
             info["menu_scope"] = page.get("menu_scope") or info.get("menu_scope") or "menu_photos"
     if info.get("guest_price_text") and not info.get("price_text"):
         info["price_text"] = info["guest_price_text"]
-    if info.get("guest_photo_urls") and len(restaurant_photos(info)) < 5:
-        info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *info["guest_photo_urls"]]
+    if info.get("map_photo_urls") and len(restaurant_photos(info)) < 5:
+        info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *info["map_photo_urls"]]
     return info
 
 
@@ -635,8 +633,9 @@ def with_own_photos(catalog, row, info, locale, waiting=None):
     try:
         photos = waiting.result() if waiting else source.own_photos(row, locale)
     except (OSError, ValueError, RuntimeError):
-        photos = row.get("photo_urls") or []
-    return {**info, "hero_photo_urls": photos, "_photos_deferred": False}
+        photos = []
+    # The list row may show a guest's photo, so the restaurant's own leads.
+    return {**info, "hero_photo_url": next(iter(photos), None), "hero_photo_urls": photos, "_photos_deferred": False}
 
 
 class Routed:

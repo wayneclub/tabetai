@@ -450,11 +450,14 @@ _GOOGLE_PHOTO_SIZE_RE = re.compile(r"=w\d+-h\d+[^\"'&\s]*$")
 
 
 def _place_photos(record):
-    """Extract clean high-res Google place photos from ``preview/place`` record[72][0]."""
+    """The photos that the restaurant itself uploaded with Google Business, from ``preview/place`` record[72][0].
+
+    Guests' photos are in the same list, and only the tool that sent a photo tells them apart."""
     out = []
     for item in _at(record, 72, 0) or []:
         url = _at(item, 6, 0)
-        if not isinstance(url, str) or "googleusercontent.com" not in url or "/a-/" in url:
+        if (not isinstance(url, str) or "googleusercontent.com" not in url
+                or not str(_at(item, 21, 6, 5, 2)).startswith("bizbuilder:")):
             continue
         url = _GOOGLE_PHOTO_SIZE_RE.sub("=w1200", url)
         if url not in out:

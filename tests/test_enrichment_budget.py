@@ -86,15 +86,6 @@ class EnrichmentBudgetTest(unittest.TestCase):
         page = f'<img data-src="{low}"><script>{{"images":["{high.replace(chr(47), chr(92) + chr(47))}","{second}"]}}</script>'
         self.assertEqual(tabelog.parse_photos(page, 8), [high, second])
 
-    def test_shortlist_photo_fallback_reads_one_mixed_gallery_page(self):
-        url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"
-        catalog = tabelog.create_catalog()
-        with patch.object(tabelog, "fetch", return_value='<img data-src="https://tblg.k-img.com/restaurant/images/Rvw/1/640x640_rect_aaaaaaaaaaaaaaaa.jpg">') as fetch:
-            photos = catalog.recommendation_photos({"url": url}, "en")
-        self.assertEqual(fetch.call_count, 1)
-        self.assertEqual(fetch.call_args.args[0], url + "dtlphotolst/")
-        self.assertEqual(len(photos["additional_photo_urls"]), 1)
-
     def test_ranking_material_reads_three_pages_and_menus_are_separate(self):
         from tabetai.ports.catalog import SearchQuery
         url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"

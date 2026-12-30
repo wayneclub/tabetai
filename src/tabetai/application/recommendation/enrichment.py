@@ -10,8 +10,7 @@ from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import MENTIONS_S, combined_choice, needs_check, screen
-from tabetai.application.integration.combined import with_own_photos
-from tabetai.application.integration.combined import completed, distinct
+from tabetai.application.integration.combined import completed, distinct, with_own_photos
 from tabetai.application.search.discovery import classify_slot
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
@@ -44,7 +43,7 @@ from tabetai.domain.values import budget_low, card_photos
 from tabetai.localization.i18n import _lang
 
 from .candidates import Candidates, order_candidates, group, seat_rank
-from .plan import Run
+from .plan import Run, is_preview
 
 
 OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
@@ -256,12 +255,13 @@ class _Enrichment:
             # now, so a fast choice still has time for the rating and histogram.
             for r, info in found:
                 self.run.google.start(r, info)
-        # Other partner lookups start with the pages (Korea) or in preparation, after the final selection.
-        if not self.run.others or self.run.chosen or getattr(self.run.others, "partners", None) or "late" in self.run.others.report().values():
+        # With partners this is asked only once the pages are read: before that it would delay them.
+        if not self.run.others or self.run.chosen or "late" in self.run.others.report().values():
             return
+        options = {"preview": True} if is_preview(self.args, self.run.chosen) else {}
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: self.plan.output_count]:
             if r["url"] not in self.links:
-                self.links[r["url"]] = self.reader.background(self.run.others.matches, r, info, self.args.locale)
+                self.links[r["url"]] = self.reader.background(self.run.others.matches, r, info, self.args.locale, **options)
 
     def _ask_seats(self, row, info):
         if self.args.date and self.args.people and self.run.others and not row.get("available_times") and row["url"] not in self.seats_asked:
@@ -678,7 +678,7 @@ class _Enrichment:
             self._look_elsewhere([item[:2] for item in self.enriched])
             if self.early_photos is None and self.run.prepare_photos:
                 for row, info, *_ in self.enriched[: self.args.limit]:
-                    self.run.prepare_photos(card_photos(info, row.get("photo_url")))
+                    self.run.prepare_photos(card_photos(completed(info, []), row.get("photo_url")))
             # A backup that missed the decision is still a choice.
             read_urls = {row["url"] for row, _ in self.read}
             self.unread = [row for row in self.pool if row["url"] not in read_urls] + self.unread

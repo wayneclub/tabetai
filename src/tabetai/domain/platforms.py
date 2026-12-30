@@ -31,6 +31,7 @@ class Facts(NamedTuple):
     some_shops: bool = False
     logo_bg: str = ""
     logo_size: str = ""
+    guest_photos: tuple[str, ...] = ()  # in the address of a photo that a guest posted, not the restaurant
     map_search: str = ""  # its own map, for the guest in its country
     map_country: tuple[str, ...] = ()  # market code and phone prefix of that country
 
@@ -46,6 +47,7 @@ _UNKNOWN = Facts()
 DEFAULT, = (name for name, value in PLATFORMS.items() if value.primary)
 MAP_SOURCE, = (name for name, value in PLATFORMS.items() if value.map_identity)
 LISTING_LINKS = tuple(value.listing_link for value in PLATFORMS.values() if value.listing_link)
+GUEST_PHOTOS = tuple(mark for value in PLATFORMS.values() for mark in value.guest_photos)
 ORDERED_READS = tuple(name for name, value in PLATFORMS.items() if value.ordered_reads)
 
 

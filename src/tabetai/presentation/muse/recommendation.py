@@ -51,7 +51,9 @@ from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _hono
 from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, ratings
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
-from tabetai.domain.values import menu_price_range, no_rating_yet, restaurant_photos, small_photo, stated_price
+from tabetai.domain.values import (
+    by_guest, menu_price_range, no_rating_yet, restaurant_photos, small_photo, stated_price,
+)
 from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
 from tabetai.domain.week_hours import runs, week_hours
 from tabetai.domain.ranking import _meal_service, _query_meal, _usual_price
@@ -416,7 +418,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     others.sort(key=lambda x: not bool(x[2]))
 
     def _render_item(n, p, img, summ, meal, *, rec=False):
-        source = n
+        source, img = n, None if by_guest(img) else img
         disp = translate_dish_cached(n, _lang(args))
         ref = (f'<small data-source-label style="display:block;font-size:12px;color:var(--c-muted);'
                f'overflow-wrap:anywhere">{_esc(source)}</small>') if (getattr(args, "muse_assist", None) and disp != source) else ""
@@ -596,7 +598,7 @@ def _price_range(r, info, args, course):
     if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
     if not text and not course and not r.get("avg_price_jpy") and (dishes := menu_price_range(info)):
-        return _t(args, "menu_prices", n=foreign_price(dishes))
+        return _t(args, "menu_prices", n=dishes)
     return text
 
 

@@ -226,7 +226,7 @@ class ShortlistTest(unittest.TestCase):
     def test_photo_preparation_starts_before_course_completion(self):
         url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"
         photo = "https://tblg.k-img.com/restaurant/images/Rvw/1/640x640_rect_aaaaaaaaaaaaaaaa.jpg"
-        page = (course_html(3) + f'<img src="{photo}">'
+        page = (course_html(3) + f'<img class="p-main-photos__slider-image" src="{photo}">'
                 + f'<a href="{url}party/">View more set menu（2）</a>')
         prepared = []
 

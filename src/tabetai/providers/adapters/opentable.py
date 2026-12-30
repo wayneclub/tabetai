@@ -842,7 +842,7 @@ class OpenTableCatalog(VenueCatalog):
         return {**self._page_and_reviews(venue, locale), "_photos_deferred": True}
 
     def own_photos(self, venue: dict, locale: str = "tw") -> list[str]:
-        return self._with_photos(venue, locale)["photo_urls"] or venue.get("photo_urls") or []
+        return self._with_photos(venue, locale)["photo_urls"]
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         if isinstance(info, dict) and info.get("menu_status") in {"loaded", "unavailable"} and "menu" in info:
@@ -1068,12 +1068,11 @@ class OpenTableCatalog(VenueCatalog):
                 **menus}
 
     def _with_photos(self, row: dict, locale: str) -> dict:
-        # The page also shows other restaurants. The gallery holds only this one's photos.
-        for kinds in (("food",), ()):  # some restaurants have no photo filed under food
-            shots, _ = optional(lambda: self.photo_gallery(row["url"], categories=kinds, page_size=5, locale=locale), {})
-            if shots.get("photos"):
-                break
-        return {**row, "photo_urls": [shot["url"] for shot in shots.get("photos") or []]}
+        """Only what the restaurant uploaded, dishes first. Its album also holds the photos of diners."""
+        album, _ = optional(lambda: self.photo_gallery(row["url"], page_size=30, locale=locale), {})
+        own = [shot for shot in album.get("photos") or [] if shot.get("source") == "Restaurant"]
+        own.sort(key=lambda shot: shot.get("category") != "food")
+        return {**row, "photo_urls": [shot["url"] for shot in own[:5]]}
 
     def seats(self, page: dict, day: str, people: int, clock: str) -> list[str]:
         """Start times on sale near the hour for a page from `counterpart`."""

@@ -127,13 +127,12 @@ class IFoodieApiTest(unittest.TestCase):
         self.assertEqual([row["name"] for row in rows], ["High Shop", "Mid Shop"])
         self.assertEqual(rows[0]["rating"], 4.8)
 
-    def test_cover_falls_back_to_an_embeddable_photo(self):
+    def test_photos_of_blogs_and_visitors_never_reach_a_card(self):
         row = adapter._normalize_row({
             "id": SAMPLE_ID, "name": "Sample Beef Noodles", "ifoodie_rating": 4.4, "visit_cnt": 88,
-            "cover_url": "https://achingfoodie.tw/cover.jpg",
-            "ai_photos": [{"url": "https://lh6.ggpht.com/sample-ai=s600"}],
+            "cover_url": "https://lh3.googleusercontent.com/cover=s600", "ai_photos": [{"url": "https://lh6.ggpht.com/sample-ai=s600"}],
         })
-        self.assertEqual(row["photo_url"], "https://lh6.ggpht.com/sample-ai=s600")
+        self.assertIsNone(row["photo_url"])
 
     def test_detail_reads_checkins_and_gallery_collects_photos(self):
         catalog = adapter.IFoodieCatalog(opener=_fake_opener())

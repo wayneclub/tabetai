@@ -155,7 +155,6 @@ class Search(TestCase):
         # A search with dietary needs reads whole pages, any other one only what the card shows.
         with patch.object(main, "enrich_shortlist", side_effect=read), patch.object(main, "enrich_for_ranking", side_effect=read), \
                 patch.object(main, "menus", return_value={}), \
-                patch.object(main, "recommendation_photos", return_value={}), \
                 patch.object(main, "availability_slots", return_value=[]):
             found = recommend(args, catalog=Routed(main, catalogs), others=others, render_card=_render_card,
                               write_compare=_write_compare)

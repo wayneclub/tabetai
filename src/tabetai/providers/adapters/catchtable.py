@@ -79,7 +79,7 @@ def _photo_rows(value: Any) -> list[Any]:
         return value
     if isinstance(value, dict):
         rows = []
-        for key in ("reviewImages", "externalImages", "images", "list"):
+        for key in ("images", "list"):
             rows.extend(value.get(key) or [])
         return rows
     return []

@@ -21,10 +21,10 @@
   "resy": {"official_lookup": true, "listing_link": "resy_url"},
   "google_maps": {"map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "80% 80%"},
   "inline": {"verified_map_link": true, "traditional_text": true},
-  "naver": {"rating": "Naver", "mine_reviews": false, "traditional_text": true, "map_search": "https://map.naver.com/p/search/{q}", "map_country": ["KR", "+82"]},
-  "kakao": {"rating": "Kakao", "mine_reviews": false, "map_search": "https://map.kakao.com/?q={q}", "map_country": ["KR", "+82"]},
+  "naver": {"rating": "Naver", "mine_reviews": false, "guest_photos": ["pup-review-phinf."], "traditional_text": true, "map_search": "https://map.naver.com/p/search/{q}", "map_country": ["KR", "+82"]},
+  "kakao": {"rating": "Kakao", "mine_reviews": false, "guest_photos": ["/kakaomapPhoto/review/", "/review_placeapp/", "postfiles.pstatic.net/"], "map_search": "https://map.kakao.com/?q={q}", "map_country": ["KR", "+82"]},
   "catchtable": {
-    "rating": "Catchtable", "mine_reviews": false, "early_partner": true,
+    "rating": "Catchtable", "mine_reviews": false, "guest_photos": ["ugc-images.catchtable.co.kr/rv/"], "early_partner": true,
     "partner_menu": true, "partner_waitlist": true
   },
   "yelp": {"rating": "Yelp", "mine_reviews": false},

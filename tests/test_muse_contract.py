@@ -65,7 +65,6 @@ class MuseContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(tabelog, "search", return_value={"results": rows}), \
                 patch.object(tabelog.TabelogCatalog, "enrich_shortlist", return_value=info), \
-                patch.object(tabelog.TabelogCatalog, "recommendation_photos", return_value={}), \
                 patch.object(tabelog, "gallery", return_value={}), \
                 patch.object(recommendation, "_availability_7d", return_value=[]), \
                 patch.object(sys, "argv", [str(CLI), "recommend", "--area", "Ginza",
@@ -252,17 +251,6 @@ class ProviderBoundaryTest(unittest.TestCase):
             self.assertEqual(len(catalog.gallery_calls), 0)
             for row in emitted:
                 self.assertEqual(row["gallery_status"], "deferred")
-            # opt-in fetches one combined gallery per emitted card
-            catalog2 = self.fake()
-            with patch.object(catalog2, "search", return_value=rows):
-                args2 = Namespace(area=None, keyword=None, genre=None, date=None,
-                                  time=None, people=2, budget=5000, meal=None, limit=5,
-                                  backup_limit=5, out_dir=tmp, locale="en", lang="en", with_gallery=True)
-                result2 = recommendation.recommend(args2, catalog=catalog2, render_card=_render_card, write_compare=_write_compare)
-            self.assertEqual(len(catalog2.gallery_calls), 10)
-            for row in result2["restaurants"] + result2["more_restaurants"]:
-                self.assertEqual(row["gallery_status"], "loaded")
-                self.assertIn("gallery-sample.jpg", Path(row["card_html"]).read_text())
 
     def test_no_match_and_provider_error_are_not_sold_out(self):
         from tabetai.application.search.discovery import preview

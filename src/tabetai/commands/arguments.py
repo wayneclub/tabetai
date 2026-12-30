@@ -269,7 +269,7 @@ def _card_options_for_recommend(rc):
     rc.add_argument(
         "--with-gallery",
         action="store_true",
-        help="fetch food/interior/exterior gallery pages during recommend (default: deferred, hero photos fill the strip; gallery command fetches on demand)",
+        help="has no effect: cards show only the restaurant's own photos, and the gallery command fetches the rest",
     )
     rc.add_argument(
         "--with-compare",

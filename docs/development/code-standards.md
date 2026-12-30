@@ -28,6 +28,9 @@ is that a behavior has one place, and that the next writer can find it.
 
 ## Rules
 
+- **A card shows only the restaurant's own photos**, never one from a review, a diner or a blog. Filter by the
+  uploader in the adapter (OpenTable `source`, Google `bizbuilder:`, the top of a Tabelog page, inline's own files).
+  When the address tells, add it to `guest_photos` in `knowledge/platforms.json`: `restaurant_photos` checks every card.
 - **No platform names in shared code.** `application/`, `domain/`, `presentation/` and `commands/`
   ask for a fact or a capability. If the fact is missing, add it to the profile.
 - **An adapter holds only what differs.** Requests and parsing go in its client, the row shape in

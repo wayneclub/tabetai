@@ -53,7 +53,7 @@ class CounterpartTest(TestCase):
         far = {**near, "geo": {"lat": 40.76, "lng": -73.97}, "url": "https://www.opentable.com/restaurant/profile/1002"}
         catalog = opentable.create_catalog()
         with (patch.object(catalog, "_named", return_value=[far, near]),
-              patch.object(catalog, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}),
+              patch.object(catalog, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1", "source": "Restaurant"}]}),
               patch.object(opentable.browser_http, "get_session") as session):
             session.return_value.fetch_text.return_value = 200, page
             found = catalog.counterpart(PLACE, "US")
@@ -169,7 +169,7 @@ class InlineTest(TestCase):
         found = self.page()
         self.assertIn("https://inline.app/booking/", found["url"])
         self.assertEqual((found["price_text"], found["photo_urls"]), ("NT$800–1,600", [
-            "https://lh3.googleusercontent.com/grass-cs/A=w640", "https://inline.imgix.net/b.png?w=640"]))
+            "https://inline.imgix.net/b.png?w=640"]))
         self.assertEqual(found["menu_photos"], [
             "https://inline.imgix.net/menus/m1.jpg", "https://inline.imgix.net/menus/m2.jpg"])
         self.assertNotIn("rating", found)  # it is Google's own, not a second opinion
@@ -203,7 +203,7 @@ class InlineTest(TestCase):
 
 class GuestFactsTest(TestCase):
     def test_what_guests_paid_and_photographed_fills_only_a_gap(self):
-        info = {"guest_price_text": "$50–60", "guest_photo_urls": ["https://g.example/1"]}
+        info = {"guest_price_text": "$50–60", "map_photo_urls": ["https://g.example/1"]}
         alone = completed(info, [])
         self.assertEqual((alone["price_text"], alone["additional_photo_urls"]), ("$50–60", ["https://g.example/1"]))
         page = {"proven": True, "price_text": "$50+", "photo_urls": [f"https://p.example/{n}" for n in range(5)]}
@@ -236,11 +236,11 @@ class GuestFactsTest(TestCase):
         venue = {"name": "Sample", "id": "ChIJx", "url": "u"}
         page = {"price_range": "$50–60", "photos": ["https://lh3.googleusercontent.com/a=w1200"]}
         info = google_maps.GoogleMapsCatalog(read=lambda *a, **k: page, reviews=lambda *a, **k: {}).enrich_shortlist(venue)
-        self.assertEqual((info["guest_price_text"], info["guest_photo_urls"]), ("$50–60", ["https://lh3.googleusercontent.com/a=w640"]))
+        self.assertEqual((info["guest_price_text"], info["map_photo_urls"]), ("$50–60", ["https://lh3.googleusercontent.com/a=w640"]))
         def broken(*_, **__):
             raise ValueError("changed answer")
         info = google_maps.GoogleMapsCatalog(read=broken, reviews=broken).enrich_shortlist(venue)
-        self.assertEqual((info["name"], info["guest_price_text"], info["guest_photo_urls"]), ("Sample", None, []))
+        self.assertEqual((info["name"], info["guest_price_text"], info["map_photo_urls"]), ("Sample", None, []))
 
 
 class Partner:
@@ -256,12 +256,12 @@ class Partner:
 
 class PartnerPagesTest(TestCase):
     def test_preview_is_only_for_initial_undated_us_cards(self):
-        from tabetai.application.recommendation.preparation import _preview
+        from tabetai.application.recommendation.plan import is_preview
         args = SimpleNamespace(market="US", date=None)
-        self.assertTrue(_preview(args, None))
-        self.assertFalse(_preview(args, ["selected"]))
-        for change in ({"market": "TW"}, {"date": "2030-01-01"}, {"next_batch": True}, {"with_gallery": True}):
-            self.assertFalse(_preview(SimpleNamespace(**{**vars(args), **change}), None))
+        self.assertTrue(is_preview(args, None))
+        self.assertFalse(is_preview(args, ["selected"]))
+        for change in ({"market": "TW"}, {"date": "2030-01-01"}, {"next_batch": True}):
+            self.assertFalse(is_preview(SimpleNamespace(**{**vars(args), **change}), None))
 
     def test_preview_keeps_list_evidence_and_defers_unlinked_queries(self):
         partner = Partner({**PLACE, "url": "https://partner.example/detail"})
@@ -314,7 +314,9 @@ class PartnerPagesTest(TestCase):
         info = completed({"telephone": "1"}, [page])
         self.assertEqual((info["telephone"], info["price_text"], info["additional_photo_urls"]), ("1", "$50+", ["https://p.example/1"]))
         own = {"additional_photo_urls": ["https://own.example/1"]}
-        self.assertEqual(completed(own, [page])["additional_photo_urls"], ["https://own.example/1"])
+        self.assertEqual(completed(own, [page])["additional_photo_urls"], ["https://own.example/1", "https://p.example/1"])
+        full = {"hero_photo_urls": [f"https://own.example/{n}" for n in range(5)]}
+        self.assertNotIn("additional_photo_urls", completed(full, [page]))
         self.assertEqual(completed({}, [{**page, "proven": False}]), {})
 
 

@@ -68,20 +68,6 @@ def _photo(url: Any) -> str | None:
     return url if url.startswith("https://") else None
 
 
-def _embeddable(url: str | None) -> bool:
-    host = urlsplit(url or "").hostname or ""
-    return host == "pic.pimg.tw" or host.endswith(".googleusercontent.com") or host.endswith(".ggpht.com")
-
-
-def _cover(row: dict[str, Any]) -> str | None:
-    candidates = [_photo(row.get("cover_url"))]
-    for item in row.get("ai_photos") or []:
-        if isinstance(item, dict):
-            candidates.append(_photo(item.get("url")))
-    photos = [url for url in candidates if url]
-    return next((url for url in photos if _embeddable(url)), photos[0] if photos else None)
-
-
 def _snippet(row: dict[str, Any]) -> list[dict[str, Any]]:
     checkin = row.get("primary_checkin")
     if isinstance(checkin, dict) and isinstance(checkin.get("message"), str) and checkin.get("message").strip():
@@ -111,7 +97,7 @@ def _normalize_row(row: dict[str, Any]) -> dict[str, Any]:
         "address": row.get("address") if isinstance(row.get("address"), str) else None,
         "telephone": row.get("phone") if isinstance(row.get("phone"), str) and row.get("phone") else None,
         "geo": _geo(row),
-        "photo_url": _cover(row),
+        "photo_url": None,  # its photos come from blogs and visitors, not from the restaurant
         "reviews_recent": _snippet(row),
     }
 
@@ -146,9 +132,6 @@ def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
     if isinstance(price, (int, float)) and price > 0:
         item["price"] = int(price)
         item["price_text"] = f"TWD {int(price)}"
-    photo = _photo(row.get("photo_url"))
-    if photo:
-        item["photo_url"] = photo
     if isinstance(row.get("recommend_cnt"), int):
         item["recommend_cnt"] = row["recommend_cnt"]
     return item
@@ -287,7 +270,7 @@ class IFoodieCatalog(ReviewList):
             "hours": _hours_text(info.get("opening_hours_list") or info.get("opening_hours")),
             "reviews_recent": reviews,
             "review_counts_by_rating": info.get("rating_distribution"),
-            "photo_url": _cover(info),
+            "photo_url": None,
         })
         if include_menu:
             row.update(self._menu_fields(ident, info, images=menu_images))

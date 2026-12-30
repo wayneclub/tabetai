@@ -195,6 +195,8 @@ def _photos_from_panel(panel: dict[str, Any]) -> list[str]:
         photos.append(cover)
     block = panel.get("photos") if isinstance(panel.get("photos"), dict) else {}
     for item in block.get("photos") or []:
+        if isinstance(item, dict) and item.get("review_id"):
+            continue  # from a review or a blog
         url = client.photo_url(item.get("url") if isinstance(item, dict) else item)
         if url and url not in photos:
             photos.append(url)

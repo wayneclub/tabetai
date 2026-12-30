@@ -206,7 +206,7 @@ class GoogleMapsCatalog:
         facts, found = ((job.result()[0] if job.done() and not job.cancelled() else None) or {} for job in (page, said))
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
         info["guest_price_text"] = facts.get("price_range")
-        info["guest_photo_urls"] = [url.replace("=w1200", "=w640") for url in facts.get("photos") or []]
+        info["map_photo_urls"] = [url.replace("=w1200", "=w640") for url in facts.get("photos") or []]
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]

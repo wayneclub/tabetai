@@ -69,18 +69,23 @@ class ListingTest(TestCase):
         catalog = opentable.create_catalog()
         row = {"name": "Sample Grill", "url": "https://www.opentable.com/restaurant/profile/1001", "photo_urls": ["https://p.example/list"]}
         with (patch.object(opentable.browser_http, "get_session") as session,
-              patch.object(catalog, "photo_gallery", return_value={"photos": [{"url": "https://p.example/1"}]}) as gallery,
+              patch.object(catalog, "photo_gallery", return_value={"photos": [
+                  {"url": "https://p.example/diner", "source": "Diner", "category": "food"},
+                  {"url": "https://p.example/room", "source": "Restaurant", "category": "interior"},
+                  {"url": "https://p.example/1", "source": "Restaurant", "category": "food"}]}) as gallery,
               patch.object(catalog, "reviews", return_value={"reviews": [
                   {"rating": 5, "text": "Good steak.", "dined_at": "2026-12-20T19:00:00-05:00"}, {"rating": 4, "text": ""}]})):
             session.return_value.fetch_text.return_value = 200, PAGE
             info = catalog.enrich_shortlist(row, "tw", on_photos=self.fail)
             gallery.assert_not_called()
-            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/1"])
-            self.assertEqual(catalog.enrich_for_ranking(row, "tw")["hero_photo_urls"], ["https://p.example/1"])
+            own = ["https://p.example/1", "https://p.example/room"]
+            shown = with_own_photos(catalog, row, info, "tw")
+            self.assertEqual((shown["hero_photo_url"], shown["hero_photo_urls"]), (own[0], own))
+            self.assertEqual(catalog.enrich_for_ranking(row, "tw")["hero_photo_urls"], own)
             gallery.return_value = {}
-            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/list"])
+            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], [])
             gallery.side_effect = opentable.HTTPError("https://p.example", 403, "refused", None, None)
-            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], ["https://p.example/list"])
+            self.assertEqual(with_own_photos(catalog, row, info, "tw")["hero_photo_urls"], [])
         self.assertEqual((info["name"], info["rating"], info["reviews"], info["price_text"], info["telephone"]),
                          ("Sample Grill", 4.6, 900, "$31–50", "(212) 555-0100"))
         self.assertEqual(info["reviews_recent"], [{"rating": 5, "excerpt": "Good steak.", "date": "2026-12-20"}])

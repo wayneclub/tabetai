@@ -104,7 +104,6 @@ class WholeRunTest(TestCase):
                 "--muse-once", "--next-batch", "--muse-assist", str(root / "host"), "--out-dir", str(root / "cards"), *options]
         with patch.object(tabelog, "search", side_effect=search), patch.object(tabelog, "detail", side_effect=detail), \
                 patch.object(tabelog.TabelogCatalog, "menus", side_effect=base.OverlapTest.menus), \
-                patch.object(tabelog.TabelogCatalog, "recommendation_photos", return_value={}), \
                 patch.object(tabelog.TabelogCatalog, "reviews_on", side_effect=OSError("offline")), \
                 patch("tabetai.providers.transport.images.fetch_image", side_effect=OSError("offline")), \
                 patch("urllib.request.urlopen", side_effect=OSError("offline")), \

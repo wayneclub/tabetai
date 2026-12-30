@@ -70,8 +70,7 @@ class PassCase(TestCase):
         catalog = tabelog.TabelogCatalog(
             search_fn=search or (lambda q: {"results": rows or [base.row(i) for i in range(1, shops + 1)], "has_next": False}),
             detail_fn=details)
-        with patch.object(catalog, "menus", side_effect=base.OverlapTest.menus), \
-                patch.object(catalog, "recommendation_photos", return_value={}):
+        with patch.object(catalog, "menus", side_effect=base.OverlapTest.menus):
             result = recommend(args, selector=(lambda _: self.fail("extra call")) if chosen is None else None,
                                assist=host, catalog=catalog, render_card=_render_card,
                                write_compare=_write_compare, chosen=chosen, first_rank=first_rank,
@@ -108,6 +107,19 @@ class NextFiveTest(PassCase):
         self.assertEqual((name, card["availability_7d"][0]["provider"]), ("Shop 4", "inline"))
         self.assertEqual(found(["21:00"], **visit)[0], "Shop 1")
         self.assertEqual(found(["19:00"])[0], "Shop 1")
+
+    def test_partners_are_asked_while_the_host_decides_and_only_once(self):
+        asked, started = [], Event()
+
+        def counterpart(place, *_):
+            asked.append(place["name"])
+            if len(asked) == 5:
+                started.set()
+
+        others = OtherSources({}, SearchQuery(area="Ueno"), partners={"inline": SimpleNamespace(counterpart=counterpart)})
+        host = Host(lambda d: self.assertTrue(started.wait(5)) or list(range(d["count"])))
+        self.run_pass(host, others=others)
+        self.assertEqual(sorted(asked), [f"Shop {n}" for n in range(1, 6)])
 
     def test_a_place_below_the_ones_read_comes_first_when_only_it_has_a_seat(self):
         def seats(*with_seat, fail=()):

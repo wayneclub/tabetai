@@ -38,7 +38,7 @@ from tabetai.storage.summaries import _load_summaries
 
 from .candidates import Candidates
 from .enrichment import Selection
-from .plan import Run
+from .plan import Run, is_preview
 
 
 PARTNER_S = 6.0  # for photos, price and rating from the partners of a country
@@ -55,16 +55,6 @@ class Cards:
     stats: dict
     lint: list
     pending_path: str
-
-
-def _preview(args, chosen):
-    """Defer secondary seller searches only for the first undated US slate."""
-    return (getattr(args, "market", None) == "US" and not chosen and not args.date
-            and not getattr(args, "next_batch", False) and not getattr(args, "with_gallery", False))
-
-
-PHOTO_KEYS = ("food_photo_urls", "restaurant_photo_url", "interior_photo_urls", "exterior_photo_urls",
-              "additional_photo_urls")
 
 
 def _ready(future: Future | None) -> bool:
@@ -96,7 +86,7 @@ class _Reads:
             for r, info, *_ in emitted if info.get("_detail_deferred")
         }
         if run.others:  # overlaps the text and photos
-            options = {"courses": later, **({"preview": True} if _preview(args, run.chosen) else {})}
+            options = {"courses": later, **({"preview": True} if is_preview(args, run.chosen) else {})}
             self.links = {
                 r["url"]: self.selection.links.get(r["url"])
                 or run.background.submit(run.others.matches, r, info, args.locale, **options)
@@ -145,24 +135,6 @@ class _Reads:
         result[8] = _raw_penalty(r, info, course, args)[1]
         return tuple(result)
 
-    def _photos(self, idx, r, info):
-        args, catalog = self.run.args, self.run.catalog
-        with_gallery = bool(getattr(args, "with_gallery", False))
-        photo_lookup = getattr(catalog, "recommendation_photos", None)
-        short = len(restaurant_photos(info, r.get("photo_url"))) < 5
-        if not (with_gallery or (short and callable(photo_lookup))):
-            return info, "deferred" if short else "reused"  # the `gallery` command fetches on demand
-        try:
-            photos = (
-                catalog.gallery(r, args.locale, categories=(1, 3, 4) if idx <= args.limit else (1,))
-                if with_gallery
-                else photo_lookup(r, args.locale)
-            )
-            info = {**info, **{key: photos[key] for key in PHOTO_KEYS if key in photos}}
-            return info, "loaded" if restaurant_photos(info) else "empty"
-        except (OSError, ValueError):
-            return info, "unavailable"
-
     def _days(self, idx, r, info, pages):
         run, args = self.run, self.run.args
         online = _online_booking(info, r)
@@ -198,7 +170,8 @@ class _Reads:
             wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
             if _ready(waiting) and waiting.result():
                 info = {**info, "reviews_shown": waiting.result()}
-        info, gallery_status = self._photos(idx, r, info)
+        # The `gallery` command reads the rest on demand.
+        gallery_status = "deferred" if len(restaurant_photos(info, r.get("photo_url"))) < 5 else "reused"
         return info, gallery_status, self._days(idx, r, info, pages)
 
     def partner_courses(self):
@@ -345,7 +318,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     summary["watch_candidates"] = _watch_candidates(candidates, enriched)
     if run.prepare_photos:
         for r, info, *_ in emitted:
-            run.prepare_photos(card_photos(info, r.get("photo_url")))
+            run.prepare_photos(card_photos(completed(info, []), r.get("photo_url")))
 
     # Every read that can overlap starts here.
     later = bool(run.chosen and getattr(args, "also_courses", False))

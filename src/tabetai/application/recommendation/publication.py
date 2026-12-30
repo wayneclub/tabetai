@@ -417,7 +417,7 @@ def _finish(run, candidates, selection, cards, write_compare):
         summary["compare_html"], summary["pick"] = write_compare(summary, args.out_dir, args)
     summary["delivery_metrics"]["comparison_bytes"] = _file_size(summary["compare_html"])
     summary["deferred"] = {
-        "gallery": not getattr(args, "with_gallery", False),
+        "gallery": True,
         "compare": summary["compare_deferred"],
         "note": "On demand: `gallery --url <url>`, `compare --summary <summary>`, "
         "`vacancy --days 7` for the selected restaurant",

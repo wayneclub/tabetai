@@ -331,8 +331,8 @@ def detail(args):
     # High-res hero images: 640x640_rect URLs embedded in the detail page JSON
     # (measured width 480-640). Never rewrite a 150x150_square size string by
     # hand; some rewritten sizes 404 or come back blank.
-    heroes = parse_photos(page, 8)
-    info["hero_photo_urls"] = heroes[:8]
+    heroes = shop_photos(page)
+    info["hero_photo_urls"] = heroes
     info["hero_photo_url"] = heroes[0] if heroes else None
     info["honours"] = with_text_honours(page_honours(page), clean(page))
     # official-site link: external link in the detail table homepage row (for menu extraction / linking)
@@ -424,6 +424,16 @@ def parse_photos(page, limit=4):
         match = re.search(r"/(\d+)x(\d+)_", url)
         return int(match[1]) * int(match[2]) if match else 0
     return _dedup_photos(sorted(imgs, key=size, reverse=True))[:limit]
+
+
+def shop_photos(page, limit=8):
+    """The photos that the restaurant shows at the top of its page and beside its own story.
+
+    The page also holds photos that guests posted, in larger copies."""
+    shown = re.findall(r'<img\b[^>]*\bclass="p-main-photos__slider-image"[^>]*>|'
+                       r'class="rstdtl-top-kodawari__photo"[^>]*>\s*<img\b[^>]*>', page)
+    found = (re.search(r'src="(https://tblg\.k-img\.com/[^"]+)"', tag) for tag in shown)
+    return _dedup_photos(htmlmod.unescape(match[1]) for match in found if match)[:limit]
 
 
 def parse_reviews(page, limit=3):
@@ -955,10 +965,6 @@ class TabelogCatalog:
             if drink:
                 material["drink_menu"] = parse_menu(drink.result() or "")
             return material
-
-    def recommendation_photos(self, venue: dict, locale: str) -> dict:
-        base = _rst_base(venue["url"], locale)
-        return {"additional_photo_urls": parse_photos(fetch(base + "dtlphotolst/", locale), 8)}
 
 
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict:
