@@ -12,10 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tabetai import cli
+from tabetai.application.recommendation.retry import RecommendFailed, recommend_with_retry
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import kakao as kakao_adapter
 from tabetai.providers.adapters import naver as naver_adapter
 from tabetai.providers.adapters import tripadvisor as trip_adapter
-from tabetai.providers.transport.cooldown import Cooldown
+from tabetai.providers import registry
+from tabetai.providers.transport.cooldown import Cooldown, failure
 from tabetai.providers.transport.errors import status_error
 
 HERE = {"lat": 37.5445, "lng": 127.0559}
@@ -143,3 +146,33 @@ class KoreaRecommendFallbackTest(TestCase):
         Cooldown("naver").start()
         result = self.recommend("--provider", "naver")
         self.assertEqual((result.get("status"), result.get("provider")), (429, "naver"))
+
+
+class PausedMainListTest(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_a_paused_platform_still_says_which_area_it_covers(self):
+        """The host's flow asks for the area first. An error there stopped the other sources too."""
+        for name, area in (("naver", "부산"), ("tabelog", "新宿"), ("openrice", "香港")):
+            catalog = registry.resolve(name).catalog()
+            Cooldown(name).start()
+            self.assertTrue(catalog.area_scope(area), name)
+            if name != "tabelog":  # its own transport holds the pause
+                with self.assertRaises(OSError):
+                    catalog.search(SearchQuery(area=area))
+
+    def test_the_failure_names_the_platform_that_paused(self):
+        def run():
+            error = status_error("", 429, "Waiting after a recent request limit", None)
+            error.payload = {"error": str(error), "provider": "naver"}
+            raise error
+        with self.assertRaises(RecommendFailed) as caught:
+            recommend_with_retry(run)
+        told = failure(caught.exception)["next_step"]
+        self.assertIn("Naver", told)
+        self.assertNotIn("Tabelog", told)

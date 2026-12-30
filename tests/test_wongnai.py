@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -119,3 +120,17 @@ class WongnaiCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("recommend"))
         self.assertFalse(provider.supports("booking-check"))
         self.assertIn("wongnai", registry.names("search"))
+
+
+class WongnaiShortlistTest(unittest.TestCase):
+    def test_the_host_can_choose_from_this_list(self):
+        """Without these two the whole country ended in an error."""
+        catalog = adapter.WongnaiCatalog(opener=_fake_opener())
+        self.assertTrue(catalog.area_scope("x"))
+        self.assertIsNone(catalog.area_scope(""))
+        seen = []
+        with patch.object(catalog, "detail", return_value={"name": "A", "photo_url": "https://example.invalid/1.jpg"}) as read:
+            info = catalog.enrich_shortlist({"url": "https://example.invalid/a"}, "en", on_photos=seen.extend)
+        self.assertEqual(info["hero_photo_urls"], ["https://example.invalid/1.jpg"])
+        self.assertEqual(seen, info["hero_photo_urls"])
+        self.assertFalse(read.call_args.kwargs["include_menu"])

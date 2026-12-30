@@ -8,12 +8,12 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from tabetai import cli, entry
-from tabetai.domain.destination import destination, time_zone
+from tabetai.domain.destination import _LOCALITIES, destination, time_zone
 from tabetai.commands.arguments import parse_args
 from tabetai.providers import registry
 from tabetai.providers.geography.places import PLACES
-from tabetai.providers.geography.tabelog_areas import AREA_NAMES
-from tabetai.providers.markets import choose, market_of
+from tabetai.providers.geography.tabelog_areas import AREA_NAMES, area_path
+from tabetai.providers.markets import choose, market_of, resolve_destination
 
 
 class DestinationTest(TestCase):
@@ -128,6 +128,26 @@ class DestinationTest(TestCase):
             with self.assertRaises(ValueError) as refused:
                 choose(area, command="vacancy")
             self.assertIn(step, refused.exception.payload["next_step"])
+
+
+class BigCityTest(TestCase):
+    def test_cities_people_travel_to_need_no_country(self):
+        for area, market in {"澳門": "MO", "吉隆坡": "MY", "胡志明市": "VN", "河內": "VN", "峇里島": "ID", "宿霧": "PH", "大邱": "KR",
+                             "里斯本": "PT", "布拉格": "CZ", "伊斯坦堡": "TR", "Kuta, Bali": "ID", "Vienna": "AT"}.items():
+            found = resolve_destination(area)
+            self.assertEqual(found["market"], market, area)
+            self.assertTrue(found["timezone"] and found["city"], area)
+
+    def test_no_new_name_takes_over_a_place_in_japan(self):
+        for name in _LOCALITIES:
+            self.assertFalse(area_path(name) or name in PLACES, name)
+        with self.assertRaises(ValueError):
+            resolve_destination("Vienna, VA")
+
+    def test_an_unknown_name_says_how_to_go_on(self):
+        with self.assertRaises(ValueError) as caught:
+            resolve_destination("Gotham")
+        self.assertIn("--market", caught.exception.payload["next_step"])
 
 
 class LocalTimeTest(TestCase):

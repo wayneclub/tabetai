@@ -35,6 +35,10 @@ def test_ayce_food_drink_both_separate():
     assert _ayce_info("飲み放題付き") == {"food": False, "drink": True}
     assert _ayce_info("食べ飲み放題") == {"food": True, "drink": True}
     assert _ayce_info("食べ放題・飲み放題") == {"food": True, "drink": True}
+    for text in ("삼겹살 무한리필", "猪大学校无限供应", "ร้านบุฟเฟ่ต์ทะเล", "平日5小時吃到飽火鍋"):
+        assert _ayce_info(text)["food"], text
+    for text in ("공기밥 무한리필", "白飯無限供應", "吃到飽的青菜", "自助吧的部分青菜吃到飽"):
+        assert not _ayce_info(text)["food"], text  # a side dish only
     assert _ayce_info("放題コース") == {"food": False, "drink": False}  # ambiguous
     assert not _is_ayce("飲み放題")  # drink-only is not food AYCE
     assert _is_ayce("和牛燒肉吃到飽")

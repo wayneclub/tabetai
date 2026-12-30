@@ -31,6 +31,7 @@ from tabetai.domain.signals import (
     _avoid_list,
     _ayce_info,
     _ayce_offer,
+    guests_say_ayce,
     _no_raw,
     _online_booking,
     _pref_bonus,
@@ -411,7 +412,9 @@ class _Enrichment:
         mode = self.candidates.ayce_mode
         if mode == "any":
             return True
-        food = _ayce_offer(info, None, row.get("name"))["food"]
+        # One guest is enough for a place that the platform listed for it. Anywhere else it takes two.
+        food = (_ayce_offer(info, None, row.get("name"))["food"]
+                or len(guests_say_ayce(info)) >= (1 if row.get("_ayce_candidate") else 2))
         return food if mode == "only" else not food and not info.get("_enrich_failed")
 
     def _ayce_likely(self, row):

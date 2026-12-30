@@ -18,7 +18,10 @@ from tabetai.storage.food_catalog import food_catalog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.ports.catalog import SearchQuery
+from tabetai.domain.market_directory import MARKET_DIRECTORY
+from tabetai.providers import registry
 from tabetai.providers.adapters import tabelog
+from tabetai.providers.markets import route
 
 
 def venue(i, genre, rating=3.6, reviews=180):
@@ -371,3 +374,30 @@ class OpenSearchTest(TestCase):
         listed, named = {**shop, "_ayce_candidate": True}, {"name": "火鍋吃到飽 乙"}
         self.assertEqual([ask("only", "_ayce_likely", row) for row in (shop, listed, named)], [False, True, True])
         self.assertEqual([ask("exclude", "_ayce_likely", row) for row in (shop, named)], [True, False])
+
+    def test_what_guests_wrote_counts_when_the_page_is_silent(self):
+        def fits(mode, row, *said):
+            info = {"reviews_recent": [{"excerpt": text} for text in said]}
+            return _Enrichment._ayce_fits(Namespace(candidates=Namespace(ayce_mode=mode)), row, info)
+        listed, other = {"name": "辛殿", "_ayce_candidate": True}, {"name": "辛殿"}
+        self.assertTrue(fits("only", listed, "麻辣火鍋吃到飽，很划算"))
+        self.assertFalse(fits("only", other, "麻辣火鍋吃到飽，很划算"))
+        self.assertTrue(fits("only", other, "麻辣火鍋吃到飽", "삼겹살 무한리필"))
+        self.assertFalse(fits("only", listed, "青菜吃到飽很讚", "공기밥 무한리필"))
+        self.assertFalse(fits("exclude", other, "麻辣火鍋吃到飽", "吃到飽 599 元"))
+        self.assertTrue(fits("exclude", other, "湯頭很好"))
+
+
+class EveryCountryTest(TestCase):
+    def test_the_first_platform_of_every_country_lets_the_host_choose(self):
+        for market in (*MARKET_DIRECTORY, "JP"):
+            name = route(market, "discover").direct[0]
+            catalog = registry.resolve(name).catalog()
+            for needed in ("area_scope", "enrich_shortlist", "menus"):
+                self.assertTrue(callable(getattr(catalog, needed, None)), (market, name, needed))
+
+    def test_a_dish_without_a_wider_kind_puts_its_own_list_before_the_rest_of_the_area(self):
+        features, aliases, _ = food_catalog()
+        intent = FoodIntent("dwaeji_gukbap", features, aliases, {})
+        self.assertLess(intent.nearness({"name": "안목", "area_genre": "釜山 / 汤饭", "genre_listed": True}),
+                        intent.nearness({"name": "B", "area_genre": "釜山 / 咖啡厅"}))

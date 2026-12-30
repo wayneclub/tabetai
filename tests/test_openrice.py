@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -148,3 +149,17 @@ class OpenRiceCatalogTest(unittest.TestCase):
         self.assertEqual(info["name"], "Sample Sushi")
         self.assertEqual(info["rating"], 4.6)
         self.assertEqual(info["hours"], "Mon 12:00–15:00, 18:00–22:00")
+
+
+class OpenRiceShortlistTest(unittest.TestCase):
+    def test_the_host_can_choose_from_this_list(self):
+        """Without these two the whole country ended in an error."""
+        catalog = adapter.OpenRiceCatalog(opener=_fake_opener())
+        self.assertTrue(catalog.area_scope("x"))
+        self.assertIsNone(catalog.area_scope(""))
+        seen = []
+        with patch.object(catalog, "detail", return_value={"name": "A", "photo_url": "https://example.invalid/1.jpg"}) as read:
+            info = catalog.enrich_shortlist({"url": "https://example.invalid/a"}, "en", on_photos=seen.extend)
+        self.assertEqual(info["hero_photo_urls"], ["https://example.invalid/1.jpg"])
+        self.assertEqual(seen, info["hero_photo_urls"])
+        self.assertFalse(read.call_args.kwargs["include_menu"])

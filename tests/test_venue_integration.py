@@ -227,3 +227,12 @@ class OfferTest(TestCase):
         self.assertEqual(result["availability_status"], "failed")
         self.assertEqual(result["read_failed"], ["seats"])
         self.assertEqual(result["form"]["plans"], cat.courses.return_value)
+
+
+class TwoScriptsTest(TestCase):
+    def test_a_korean_name_beside_the_chinese_one_is_the_same_name(self):
+        here = {"lat": 25.0355, "lng": 121.5665}
+        listed = dict(name="兩餐 韓國年糕火鍋吃到飽 信義店", provider="opentable", geo=here, telephone="02 7745 2220")
+        mapped = dict(name="『 兩餐 』 두끼 韓國年糕火鍋吃到飽-信義店", provider="google_maps", geo=here, telephone="02 7745 2220")
+        self.assertIs(same_place(listed, mapped), True)
+        self.assertIsNot(same_place(listed, {**mapped, "name": "『 兩餐 』 두끼 韓國年糕火鍋吃到飽 西門店"}), True)

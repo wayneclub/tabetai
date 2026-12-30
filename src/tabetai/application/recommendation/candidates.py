@@ -32,10 +32,12 @@ from tabetai.domain.ranking import (
 )
 from tabetai.domain.regional import compose, local_candidates, meal_compatible
 from tabetai.domain.signals import (
+    AYCE_SEARCH,
     PREF_BONUS_CAP,
     _allergy_list,
     _avoid_list,
     _avoid_penalty,
+    _is_ayce,
     _no_raw,
     _pref_list,
     _quality_tags,
@@ -371,7 +373,8 @@ class _Discovery:
                 extra = self.catalog.search(
                     SearchQuery(
                         area=self.args.area,
-                        keyword="食べ放題" if self.market == "JP" else f"all you can eat {search_word(self.args.genre, self.market) or ''}".strip(),
+                        keyword="食べ放題" if self.market == "JP" else " ".join(filter(None, (
+                            AYCE_SEARCH.get(self.market, "all you can eat"), search_word(self.args.genre, self.market)))),
                         genre=self.args.genre,
                         market=self.market, destination=getattr(self.args, "destination", None),
                         pages=self.search_pages,
@@ -529,7 +532,9 @@ class _Discovery:
             other = max(1, self.direction.nearness(r))
         budget = self.plan.budget_rank(r)
         # Another cuisine within the budget does not replace the asked one a little over it.
-        return max(1, budget), r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
+        # Only these are likely to pass the all-you-can-eat check, so they are read first.
+        buffet = self.ayce_mode == "only" and not (r.get("_ayce_candidate") or _is_ayce(r.get("name")))
+        return max(1, budget), buffet, r.get("dish_rank", NO_DISH), int(other), budget, self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
 
     def mix(self, rows):
         if not self.others or self.run.chosen:
@@ -579,7 +584,7 @@ class _Discovery:
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -self.list_rank(r, shared),
-                lambda r: (1, 0, 0, 0, False, False) if r.get("rival") else self.tier(r),
+                lambda r: (1, False, 0, 0, 0, False, False) if r.get("rival") else self.tier(r),
                 self.args.limit,
             )
             for r in order[: self.args.limit]:
@@ -676,7 +681,7 @@ class _Discovery:
                         self.pool += [
                             {**r, "category_unclear": True}
                             for r in sorted(
-                                unclear.values(), key=lambda r: (self.plan.budget_rank(r), -(r.get("rating") or 0), -(r.get("reviews") or 0))
+                                unclear.values(), key=lambda r: (self.plan.budget_rank(r), self.direction.nearness(r), -(r.get("rating") or 0), -(r.get("reviews") or 0))
                             )
                         ]
                         self.regional["unclear"] = len(unclear)

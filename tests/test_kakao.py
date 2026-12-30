@@ -70,6 +70,15 @@ class KakaoHelpersTest(unittest.TestCase):
 
 
 class KakaoCatalogTest(unittest.TestCase):
+    def test_a_name_that_holds_the_searched_dish_is_kept(self):
+        """Daum prints the searched words in bold, so the places named after the dish were the ones lost."""
+        page = ('<ul class="list_place"><li> <div class="cont_info"><a href="http://place.map.kakao.com/1000000003?x=1" '
+                'class="fn_tit" onclick="a"> 가상<b>돼지국밥</b> 본점 </a> <span class="f_nb">국밥</span>'
+                '<span class="txt_addr">부산 가상구 1</span><a class="f_eb"><span class="ico_rwd star_on"></span>4.3 (464) </a>'
+                '</div></li></ul>')
+        [row] = kakao.parse_list(page)
+        self.assertEqual((row["name"], row["rating"], row["reviews"]), ("가상돼지국밥 본점", 4.3, 464))
+
     def test_search_uses_kakao_rating_and_count(self):
         rows = adapter.KakaoCatalog(opener=_fake_opener()).search(
             SearchQuery(area="Seongsu", genre="ramen", locale="en", min_rating=4.0)

@@ -362,6 +362,21 @@ class OpenRiceCatalog(ReviewList):
             row.update(_menu_fields(poi, raw_reviews))
         return row
 
+    @staticmethod
+    def area_scope(area: str | None) -> str | None:
+        """The host may choose here too. No regional food is on file for this scope."""
+        return f"openrice/{area}" if area else None
+
+    def enrich_shortlist(self, venue: dict[str, Any], locale: str = "tw", *, on_photos=None, **_) -> dict[str, Any]:
+        """The place page and what guests wrote. The menu is on the same page or waits for the choice."""
+        info = self.enrich(venue, locale, include_gallery=False, menu_mode="never")
+        info["hero_photo_urls"] = [url for url in [info.get("photo_url") or venue.get("photo_url")] if url]
+        if on_photos:
+            on_photos(info["hero_photo_urls"])
+        return info
+
+    enrich_for_ranking = enrich_shortlist
+
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
         if (known := known_menu(info)) is not None:
             return known

@@ -154,6 +154,27 @@ _LOCALITIES = {
     "lyon": ("FR", None, "Lyon", "Europe/Paris"),
     "jurong": ("SG", None, "Singapore", "Asia/Singapore"),
     "new taipei": ("TW", None, "New Taipei", "Asia/Taipei"),
+    "macau": ("MO", None, "Macau", "Asia/Macau"),
+    "kuala lumpur": ("MY", None, "Kuala Lumpur", "Asia/Kuala_Lumpur"),
+    "penang": ("MY", None, "Penang", "Asia/Kuala_Lumpur"),
+    "hanoi": ("VN", None, "Hanoi", "Asia/Ho_Chi_Minh"),
+    "ho chi minh city": ("VN", None, "Ho Chi Minh City", "Asia/Ho_Chi_Minh"),
+    "da nang": ("VN", None, "Da Nang", "Asia/Ho_Chi_Minh"),
+    "jakarta": ("ID", None, "Jakarta", "Asia/Jakarta"),
+    "bali": ("ID", None, "Bali", "Asia/Makassar"),
+    "manila": ("PH", None, "Manila", "Asia/Manila"),
+    "cebu": ("PH", None, "Cebu", "Asia/Manila"),
+    "daegu": ("KR", None, "Daegu", "Asia/Seoul"),
+    "florence": ("IT", None, "Florence", "Europe/Rome"),
+    "madrid": ("ES", None, "Madrid", "Europe/Madrid"),
+    "lisbon": ("PT", None, "Lisbon", "Europe/Lisbon"),
+    "vienna": ("AT", None, "Vienna", "Europe/Vienna"),
+    "prague": ("CZ", None, "Prague", "Europe/Prague"),
+    "budapest": ("HU", None, "Budapest", "Europe/Budapest"),
+    "zurich": ("CH", None, "Zurich", "Europe/Zurich"),
+    "copenhagen": ("DK", None, "Copenhagen", "Europe/Copenhagen"),
+    "istanbul": ("TR", None, "Istanbul", "Europe/Istanbul"),
+    "auckland": ("NZ", None, "Auckland", "Pacific/Auckland"),
     "manchester, england": ("GB", "ENG", "Manchester", "Europe/London"),
 }
 _QUALIFIED = {(key.split(", ")[0], value[1].lower()): value
@@ -163,6 +184,8 @@ _NAMESAKES = {("US", "CR"): "san jose"}
 _CURRENCY = {code: currency for code, (_, currency) in MARKET_DIRECTORY.items()}
 # Do not interpret US state abbreviations or ordinary words as new country hints.
 _AREA_CODES = frozenset("JP US GB FR ES IT SG AU TW CN KR HK TH".split())
+_US_STATES = frozenset("al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or"
+                       " pa ri sc sd tn tx ut vt va wa wv wi wy".split())
 _AMBIGUOUS = {"portland", "springfield", "manchester"}
 _LOCAL_ALIASES = {
     "chiayi": "嘉義", "austin": "奧斯汀", "philadelphia": "費城", "atlanta": "亞特蘭大",
@@ -174,6 +197,27 @@ _LOCAL_ALIASES = {
     "new york": "nyc|manhattan|brooklyn|紐約|纽约|ニューヨーク|뉴욕",
     "los angeles": "la|l.a.|洛杉磯|洛杉矶|ロサンゼルス|로스앤젤레스",
     "perth": "伯斯|珀斯", "brisbane": "布里斯本|布里斯班",
+    "macau": "澳門|澳门|マカオ|마카오",
+    "kuala lumpur": "吉隆坡|クアラルンプール|쿠알라룸푸르",
+    "penang": "檳城|槟城|ペナン|페낭",
+    "hanoi": "河內|ハノイ|하노이",
+    "ho chi minh city": "saigon|胡志明市|胡志明|西貢|西贡|ホーチミン|호치민",
+    "da nang": "danang|峴港|岘港|ダナン|다낭",
+    "jakarta": "雅加達|雅加达|ジャカルタ|자카르타",
+    "bali": "峇里島|峇里|巴厘岛|バリ島|발리",
+    "manila": "馬尼拉|马尼拉|マニラ|마닐라",
+    "cebu": "宿霧|宿务|セブ島|세부",
+    "daegu": "大邱|テグ|대구",
+    "florence": "佛羅倫斯|佛罗伦萨|フィレンツェ|피렌체",
+    "madrid": "馬德里|马德里|マドリード|마드리드",
+    "lisbon": "里斯本|リスボン|리스본",
+    "vienna": "維也納|维也纳|ウィーン|빈",
+    "prague": "布拉格|プラハ|프라하",
+    "budapest": "布達佩斯|布达佩斯|ブダペスト|부다페스트",
+    "zurich": "zürich|蘇黎世|苏黎世|チューリッヒ|취리히",
+    "copenhagen": "哥本哈根|コペンハーゲン|코펜하겐",
+    "istanbul": "伊斯坦堡|伊斯坦布尔|イスタンブール|이스탄불",
+    "auckland": "奧克蘭|オークランド|오클랜드",
     "lyon": "里昂", "new taipei": "新北|新北市|new taipei city",
 }
 for _name, _aliases in _LOCAL_ALIASES.items():
@@ -204,7 +248,9 @@ def _locality(area):
 def _clarify(reason, message):
     error = ValueError(message)
     error.payload = {"error": message, "reason": reason,
-                     "next_step": "Confirm the country, city and state or province before searching."}
+                     "next_step": ("Run it again with --market and the country's two letters if you know the country. Ask only when unsure."
+                                   if reason == "unknown_area" else
+                                   "Confirm the country, city and state or province before searching.")}
     raise error
 
 
@@ -219,6 +265,8 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
         if local[2] in ("Paris", "London"):
             detected.discard("FR" if local[2] == "Paris" else "GB")
         detected.add(local[0])
+        if len(parts) > 1 and not local[1] and parts[1].upper() != local[0] and parts[1] in _US_STATES:
+            _clarify("destination_conflict", "The city and subdivision do not agree")
         if len(parts) > 1 and local[1] and parts[1] in {"tx", "ny", "ca", "or", "me", "on", "nsw", "qld", "vic", "wa"}:
             if parts[1].upper() != local[1] and not (parts[1] == "ca" and local[0] == "CA"):
                 _clarify("destination_conflict", "The city and subdivision do not agree")

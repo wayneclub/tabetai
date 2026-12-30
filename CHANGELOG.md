@@ -28,6 +28,12 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Asking what is popular in Japan, or for a group or late-night dish there, works in every language instead of finding nothing.
 - Someone with an allergy or a diet no longer gets unsuitable dish ideas such as chilli crab in Singapore or roast pork in Hong Kong: dishes in every country now list what they may contain.
 - A diet noted as 素食, 清真 or 不吃牛 now counts, like "vegetarian" or "halal" did, and so do allergies to lamb, lobster, oysters or squid. "No seafood" covers shrimp and crab too.
+- Hong Kong and Thailand give recommendations again. Every search there ended in an error.
+- Macau, Kuala Lumpur, Hanoi, Bali, Istanbul and 16 more cities are known without naming the country.
+- "All you can eat" searches in the local language in Korea, Taiwan, Hong Kong and Thailand, and what guests wrote counts as evidence.
+- When Naver or Tabelog asks for a pause, a search in Muse goes on with the other sources, and an error names the right platform.
+- Kakao Map lists places named after the dish again (부산 돼지국밥, 제주 흑돼지), with their ratings.
+- A Korean dish lists the places that serve it before cafes and grills of the same area.
 - A search without a cuisine works for someone with a saved diet, allergy or wish instead of ending in an error.
 - "All you can eat" and "not all you can eat" work in Muse again, and only places whose page shows it are listed.
 - 吃素, 全素 and 蛋奶素 look for vegetarian places like 素食 does.
