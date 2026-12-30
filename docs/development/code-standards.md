@@ -32,7 +32,10 @@ is that a behavior has one place, and that the next writer can find it.
   uploader in the adapter (OpenTable `source`, Google `bizbuilder:`, the top of a Tabelog page, inline's own files).
   When the address tells, add it to `guest_photos` in `knowledge/platforms.json`: `restaurant_photos` checks every card.
   A cover whose uploader is unknown stays in `photo_url`, and shows only when there is no official photo.
-  Where Google Maps lists places, `site_photos` adds photos from the site named on the restaurant's Google page.
+  A card without one takes, in this order: the restaurant's uploads on Google, a partner's cover, a Google photo that was not
+  sent with a review, and Google's picture of the storefront.
+- **Never read a host that `INSTALL.md` does not name.** Muse stops the search and asks the user about each new one, so
+  photos from every restaurant's own site are not an option.
 - **No platform names in shared code.** `application/`, `domain/`, `presentation/` and `commands/`
   ask for a fact or a capability. If the fact is missing, add it to the profile.
 - **An adapter holds only what differs.** Requests and parsing go in its client, the row shape in

@@ -44,16 +44,11 @@ class _Redirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(url, *, timeout=12, language="ja"):
-    return read(url, timeout=timeout, language=language).decode("utf-8", "ignore")
-
-
-def read(url, *, timeout=12, language="ja", most=MAX_BYTES):
-    """The bytes at a public address, at most `most` of them."""
+def fetch(url, *, timeout=12):
     _allowed(url)
-    request = Request(quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": AGENT, "Accept-Language": language})
+    request = Request(quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": AGENT, "Accept-Language": "ja"})
     try:
         with build_opener(_Redirects).open(request, timeout=timeout) as answer:
-            return answer.read(most)
+            return answer.read(MAX_BYTES).decode("utf-8", "ignore")
     except HTTPException as error:
         raise OSError("The site broke off its answer") from error

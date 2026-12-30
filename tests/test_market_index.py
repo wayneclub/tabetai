@@ -36,7 +36,7 @@ class Markets(TestCase):
 
     def test_the_us_and_taiwan_have_partners_that_complete_a_card(self):
         self.assertEqual(route("US", "partners").direct, ("opentable", "yelp", "resy"))
-        self.assertEqual(set(registry.partners("TW")), {"inline", "opentable", "official_site"})
+        self.assertEqual(set(registry.partners("TW")), {"inline", "opentable"})
         self.assertEqual(set(registry.partners("KR")), {"catchtable"})
         self.assertEqual(registry.partners("JP"), {})
 

@@ -273,7 +273,9 @@ Every destination:
   `www.tripadvisor.jp`, `www.tripadvisor.co.kr`, `th.tripadvisor.com`,
   `dynamic-media-cdn.tripadvisor.com`, `media-cdn.tripadvisor.com` (photos)
 - Google Maps (outside Japan, or as a fallback): `www.google.com`,
-  `lh3.googleusercontent.com` (photos)
+  `lh3.googleusercontent.com` (photos),
+  `streetviewpixels-pa.googleapis.com` (the storefront, only for a place
+  without any other photo)
 
 Japan:
 

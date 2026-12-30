@@ -449,27 +449,45 @@ def _read_boq(feature, *, lang, gl, sort, page_size, token, fetch):
 _GOOGLE_PHOTO_SIZE_RE = re.compile(r"=w\d+-h\d+[^\"'&\s]*$")
 
 
-def _place_photos(record):
-    """(photos that the restaurant uploaded itself, a cover) from the two photo lists of ``preview/place``.
+def _sorted_photos(items):
+    """(photos that the restaurant uploaded itself, a cover) from a list of photos of one place.
 
     Guests' photos are in the same lists, and only the tool that sent a photo tells them apart. The cover is one that
     somebody added to the place and not to a review. It serves only a card that would have no photo at all."""
     own, added = [], []
-    for item in [*(_at(record, 72, 0) or []), *(_at(record, 51, 0) or [])]:
+    for item in items:
         url, tool = _at(item, 6, 0), str(_at(item, 21, 6, 5, 2))
         if not isinstance(url, str) or "googleusercontent.com" not in url:
             continue
         url = _GOOGLE_PHOTO_SIZE_RE.sub("=w1200", url)
         if tool.startswith("bizbuilder:"):
             own.append(url)
-        elif tool.startswith("photos:") and "review" not in tool:
+        elif ":" in tool and "review" not in tool:
             added.append((not tool.endswith("_photo_post"), url))
     return list(dict.fromkeys(own)), min(added, key=lambda photo: photo[0])[1] if added else None
 
 
 def _photo_facts(record):
-    own, cover = _place_photos(record)
-    return {**({"photos": own, "photo_url": own[0]} if own else {}), **({"cover_url": cover} if cover else {})}
+    own, cover = _sorted_photos([*(_at(record, 72, 0) or []), *(_at(record, 51, 0) or [])])
+    street = _at(record, 37, 0, 0, 6, 0)  # Google's own picture of the door
+    street = isinstance(street, str) and street.startswith(_STREET) and re.sub(r"&w=\d+&h=\d+", "&w=640&h=360", street)
+    return {**({"photos": own, "photo_url": own[0]} if own else {}), **({"cover_url": cover} if cover else {}),
+            **({"street_url": street} if street else {})}
+
+
+_STREET = "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?"
+
+
+def album(feature, *, fetch=fetch_plain):
+    """More photos of a place than its page names: {"photos", "cover_url"}, with what there is."""
+    if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
+        raise ValueError("not a Google Maps feature id")
+    data = _read("/maps/rpc/photo/listentityphotos", fetch, authuser=0, hl="en", gl="us", pb=(
+        f"!1e2!3m1!1s{feature}!5m50!2m2!1i203!2i100!3m2!2i20!5b1!7m33!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3"
+        "!1m3!1e8!2b0!3e3!1m3!1e10!2b0!3e3!1m3!1e10!2b1!3e2!1m3!1e10!2b0!3e4!1m3!1e9!2b1!3e2!2b1!9b0"
+        "!15m8!1m7!1m2!1m1!1e2!2m2!1i195!2i195!3i20"))
+    own, cover = _sorted_photos(_at(data, 0) or [])
+    return {**({"photos": own} if own else {}), **({"cover_url": cover} if cover else {})}
 
 
 def _place_price_range(record):

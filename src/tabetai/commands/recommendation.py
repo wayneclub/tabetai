@@ -154,7 +154,7 @@ def _google_facts(options, market):
         """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
         found = google_places.review_meta(feature, lang="ja")
         topics = food_topics(found.get("topics"), options.lang or "ja")
-        return {**{key: found[key] for key in ("histogram", "photos", "cover_url") if found.get(key)},
+        return {**{key: found[key] for key in ("histogram", "photos", "cover_url", "street_url") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 
     return GoogleFacts(
@@ -163,6 +163,7 @@ def _google_facts(options, market):
         partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
         union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
         stars=stars,
+        album=google_places.album,
         counts=DiskCache("google-counts"),
     )
 

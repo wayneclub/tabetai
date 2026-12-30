@@ -28,8 +28,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
-- More cards have a photo outside Japan and Korea: from OpenTable, then the restaurant's own site, then a platform's cover.
-- Large photos no longer go missing because their file was too big.
+- Ranks 6 to 10 of a search without a cuisine are now the places that were chosen, not the first ones of a list.
+- Cards that had no photo now have one: the restaurant's own upload first, then a cover. Photos from reviews stay out. A place without either shows Google's picture of its storefront.
+- A photo that is too big or fails to load no longer leaves the card empty.
+- Far more cards in Taiwan and Korea show the Google rating, because shops are looked up by their local names.
 - Over 50 more big cities are recognised by name, such as Vienna, Prague, Madrid, Istanbul, Mumbai and Queenstown.
 - A US state after a city now decides the country: "Vienna, Virginia" is in the United States.
 - Searches in Hong Kong and Thailand work again: they stopped before the first card.

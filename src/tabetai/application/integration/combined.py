@@ -469,7 +469,7 @@ class OtherSources:
             if name == row.get("provider"):
                 continue
             if quick and not (row.get(name + "_url") or
-                              ((facts(name).official_lookup or getattr(self.partners[name], "official_lookup", False)) and (row.get("official_url") or info.get("official_url")))):
+                              (facts(name).official_lookup and (row.get("official_url") or info.get("official_url")))):
                 self.operation(name, "counterpart", "deferred")
                 continue
             partners.append(name)
@@ -517,7 +517,6 @@ class OtherSources:
     def _partner_pages(self, row, info, place, locale, partners):
         """The page of this place on each partner, looked up once for a search."""
         place = {**place, "official_url": info.get("official_url") or row.get("official_url"),
-                 "own_photos": bool(info.get("map_photo_urls")) or has_own_photos(info),
                  **{key: row[key] for key in LISTING_LINKS if row.get(key)},
                  **({"google_place_id": row["id"]} if row.get("provider") == MAP_SOURCE and row.get("id") else {})}
 
@@ -638,7 +637,7 @@ def with_map_photos(info, row, found):
     if own := [card_size(url) for url in found.get("photos") or []][:5]:
         return {**info, "additional_photo_urls": own}
     if not restaurant_photos(info, row.get("photo_url")):
-        return {**info, "photo_url": card_size(found.get("cover_url"))}
+        return {**info, "photo_url": card_size(found.get("cover_url")) or found.get("street_url")}
     return info
 
 

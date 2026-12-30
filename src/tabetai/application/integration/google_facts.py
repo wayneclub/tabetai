@@ -45,11 +45,11 @@ def _listed(row, info):
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None):
+    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None, album=None):
         """`counts` keeps review counts between commands: `read_json(feature)` and `write_json(feature, value, ttl)`."""
         self._counts = counts
         self._search, self._highlights, self._reviews = search, highlights, reviews
-        self._union_reader, self._stars_reader = union, stars
+        self._union_reader, self._stars_reader, self._album = union, stars, album
         self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="google")
         # The newest reviews take 4 s each, so they never hold up the ratings.
         # Five at once left the sixth offered place waiting 4 s for a free worker.
@@ -205,7 +205,12 @@ class GoogleFacts:
         self.settle_places([url], timeout)
         if stars := self._stars.get(url):
             wait([stars], timeout=timeout)
-        return self._done(stars)
+        found = self._done(stars) or {}
+        if self._album and self._features.get(url) and not (found.get("photos") or found.get("cover_url")):
+            more = self._submit(self._album, self._features[url])
+            wait([more] if more else [], timeout=timeout)
+            found = {**found, **(self._done(more) or {})}
+        return found
 
     def settle(self, urls, timeout):
         """Wait for the ratings, their distribution and the review lines, up to `timeout` seconds together."""

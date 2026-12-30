@@ -45,12 +45,21 @@ def _parts(name):
     return tuple(known.get(part, part).translate(_ONE_SPELLING) for known, part in ((BRANDS, core), (BRANCHES, branch)))
 
 
+# 台中北屯店 is 北屯店 with its city. 西新宿店 is not 新宿店, so only these cities may be left out.
+_CITY_FIRST = re.compile(r"^(台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義)(?=..+店)")
+
+
+def _two_branches(a, b):
+    """Both name a branch, and not the same one."""
+    return bool(a and b and a != b and _CITY_FIRST.sub("", a) != b and a != _CITY_FIRST.sub("", b))
+
+
 def _names(a, b):
     """equal, similar, unknown (cannot be compared) or different."""
     (left, left_branch), (right, right_branch) = _parts(a), _parts(b)
     if not left or not right or bool(_JAPANESE.search(left)) != bool(_JAPANESE.search(right)):
         return "unknown"
-    if left_branch and right_branch and left_branch != right_branch:
+    if _two_branches(left_branch, right_branch):
         return "different"
     if left == right or left + left_branch == right + right_branch:
         return "equal"
@@ -330,7 +339,7 @@ def same_place(a, b):
     parts = [(_parts(x), _parts(y)) for x in names(a) for y in names(b)]
     # One name shared down to the branch settles it: another label may be a translation of it.
     if not any(x == y and x[1] for x, y in parts) and any(
-        x[0] == y[0] and x[1] and y[1] and x[1] != y[1] for x, y in parts
+        x[0] == y[0] and _two_branches(x[1], y[1]) for x, y in parts
     ):
         return False
     left, right = (_address_parts(str(row.get("address") or "")) for row in (a, b))

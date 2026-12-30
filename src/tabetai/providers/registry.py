@@ -9,7 +9,6 @@ from urllib.parse import urlsplit
 from tabetai.providers.transport.errors import status_error
 from tabetai.domain.booking_steps import to_confirm
 from tabetai.domain.google_place import linked_place
-from tabetai.domain.platforms import MAP_SOURCE
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.markets import route
 from tabetai.providers.profiles import PROFILES, Profile
@@ -235,12 +234,8 @@ def directory_catalogs(market, primary, catalogs, partners):
 
 def partners(market):
     """Catalogs that find their own page of a known place (`counterpart`), except those that stopped us lately."""
-    found = {name: _PROVIDERS[name].catalog() for name in route(market, "partners").direct
-             if not Cooldown(name).remaining() and not Cooldown(name).refused()}
-    if MAP_SOURCE in route(market, "discover").direct:  # it names the sites, and seldom has the restaurant's own photos
-        from tabetai.providers.adapters.site_photos import SitePhotos
-        found["official_site"] = SitePhotos()
-    return found
+    return {name: _PROVIDERS[name].catalog() for name in route(market, "partners").direct
+            if not Cooldown(name).remaining() and not Cooldown(name).refused()}
 
 
 def owner(url):
