@@ -65,8 +65,9 @@ link still answers on its own. Chope writes the times in the clock of the city i
 One search by name (`?query=`) returns every branch of a chain with its address, exact position and
 `chope_merchant_id`, so the comparison needs no list of the area and no restaurant page. A branch without a link opens by
 its number. The restaurant page rounds the position to three decimals, up to 80 m off, and often has the phone of the
-head office. In Vietnam the house number and street therefore prove a place together with the main part of its name. Of 11 bookable places in Ho Chi Minh
-City on 2026-12-31, 10 matched. The other one had a different street on Google.
+head office. In Vietnam the house number and street therefore prove a place together with the main part of its name. All 11 bookable places
+checked in Ho Chi Minh City on 2026-12-31 matched. One stands on a corner and has another street on Google. The exact
+position of the search by name proves it, and accents such as in "Café" do not count in names.
 
 `tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
 needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:
@@ -203,3 +204,27 @@ Without reviewed grants expect live fallback. Each read checks D1, even for
 conditional requests. Positive responses are no-store. Purge old edge entries
 during transition and allow the previous one-hour TTL for older clients.
 Run `node infra/index/check.mjs` for the offline withdrawal probe.
+
+## One restaurant on several platforms abroad
+
+`booking-check --also all --name` asks Google Maps (Naver in Korea) which place is meant, then finds it on every platform.
+
+- **The name on the map.** When no row has the typed name, one row with the same words counts, or one with the same first
+  and last word in Chinese and Japanese. Two such rows ask the user which branch. In Korea an English name is searched
+  again in English. When only one of several branches has exactly the typed name, it is taken. A namesake more than 100 km from the city is refused.
+- **A name the map does not know** is asked on every booking platform at once. Pages that are proven to be one place
+  confirm each other, and `identity.agreed` names them. The map is asked again with the platform's own name and address:
+  one phone at one spot and a shared word of the name are enough there. Two places of the name are listed for the user.
+  A single source is enough when its name is exactly the asked one, has two words or more, and every other platform
+  answered without such a place. While the seats are read, the catalogs of the `witness` task are asked about a place that
+  only one platform has. The same place there confirms it, also under a name that is only close or when a platform did not
+  answer. Another place of exactly this name there gives `identity.confirmed: false` with both in `identity.places`.
+  Anything else has `identity.confirmed: false`.
+- **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
+  the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
+  of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.
+- **A restaurant and its bar** ("Caprice", "Caprice Bar") are two places unless their phone is the same.
+- **Time.** With a seat found the others get 8 seconds from the start, otherwise 15. A platform that already has the
+  restaurant gets 15 and 20. One that still gives no answer has `state: late` and, when known, the `url` of its page.
+- `availability_reason` of each platform is kept in the comparison. Chope answers a full day, a day off, a day that is
+  not on sale and a party that it does not take in the same way, so an empty day there is unknown.

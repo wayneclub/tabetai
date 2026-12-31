@@ -193,6 +193,14 @@ class TripadvisorAdapterTest(unittest.TestCase):
         cuisine = self.catalog.search(SearchQuery(area="Sample City", genre="sushi", locale="en"))
         self.assertEqual(cuisine[0]["categories"], ["Sushi"])
 
+    def test_a_name_is_looked_up_without_a_page_for_each_hit(self):
+        hit = {"locationId": 11, "details": {"localizedName": "Sample Bistro", "defaultUrl": "/Restaurant_Review-g187791-d11-Reviews-Sample.html"}}
+        with mock.patch.object(tripadvisor, "resolve_geo", return_value=(187791, None)), \
+                mock.patch.object(tripadvisor, "search_eateries", return_value=[hit, hit]) as asked:
+            rows = adapter.TripadvisorCatalog(opener=lambda *_: self.fail("read a page")).by_name(SearchQuery(area="Rome", keyword="Sample Bistro", limit=5))
+        self.assertEqual([(row["name"], row["locationId"]) for row in rows], [("Sample Bistro", 11)])
+        self.assertEqual(asked.call_args.args, ("Sample Bistro", 187791))
+
     def test_keyword_search_stays_in_the_area(self):
         rows = self.catalog.search(SearchQuery(area="銀座", keyword="壽司", locale="tw"))
         self.assertEqual(rows[0]["name"], "Sample Sushi")

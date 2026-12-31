@@ -295,6 +295,11 @@ def seat_market(row):
     return HOME if markets and HOME in markets else markets[0] if markets and len(markets) == 1 else None
 
 
+def witnesses(market, primary):
+    """Reads the catalogs that sell no table but know the places of a country, to prove a place that one platform has."""
+    return lambda: beside(primary, market=market, task="witness")[0] if market != HOME else {}
+
+
 def identity_source(market):
     """Who tells which restaurant a bare name is, before its seats are asked for."""
     return DEFAULT if market == HOME else "naver" if market == "KR" else "google_maps"

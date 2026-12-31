@@ -229,7 +229,7 @@ class _Commands:
                 provider=entry.get("provider"),
             )
             _, primary, sources = _every_seat(sub)
-            return compare_booking(sub, providers=sources, primary=primary)
+            return compare_booking(sub, providers=sources, primary=primary, witnesses=registry.witnesses(sub.market, primary))
 
         def _check(entry):
             """The booking check knows the time, a course-only seat and a day not on sale yet.
@@ -287,6 +287,11 @@ class _Commands:
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(self, options):
+        from tabetai.providers.transport import host_turn
+        with host_turn.in_front():  # somebody waits for this one place, while a list may be read behind it
+            return self._check_seats(options)
+
+    def _check_seats(self, options):
         market, primary, sources = _every_seat(options) if getattr(options, "also", None) == "all" else (None, None, {})
         if market in (None, HOME):
             provider = _bookable(options, "booking-check")
@@ -307,7 +312,7 @@ class _Commands:
 
                 lookup = partial(booking_links, resolve=registry.resolve)
             found = compare_booking(options, providers=sources, primary=primary,
-                                    link_lookup=lookup, links=links)
+                                    link_lookup=lookup, links=links, witnesses=registry.witnesses(market, primary))
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found
         return provider.booking_check(options)

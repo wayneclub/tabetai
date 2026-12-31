@@ -73,6 +73,10 @@ translated); `zh-TW` and `ja-JP` fall back to English.
   counts only with `hasNormalStock`. A party size that the place does not take says nothing about the day.
 - `counterpart` finds a known restaurant by its position and name, since TheFork cannot search by name.
 
+A place without party sizes and days takes no online booking. A day without times is full only when later days have a
+table. A weekday that has none over four weeks is a day without booking, and a day more than about three months ahead
+is not on sale yet.
+
 ## Verification
 
 - Sanitized fixtures captured from `Le Train Bleu` (`r4712`) live in

@@ -235,6 +235,20 @@ class TestZomatoAdapter(unittest.TestCase):
             self.assertIn("08:00", bc["slots"])
             self.assertTrue(any("/webroutes/book/getTimeSlots" in c for c in calls))
 
+    def test_a_day_without_times_says_why(self):
+        cat = adapter.ZomatoCatalog(client.ZomatoClient(opener=self._make_opener([])))
+
+        def check(date="2027-01-05", people=2, two=()):
+            with patch.object(client._DISK, "read", return_value=None), patch.object(client._DISK, "write"), \
+                    patch.object(client, "parse_time_slots", side_effect=[[], list(two)]):
+                found = cat.booking_check("https://www.zomato.com/dubai/jones-the-grocer-al-barsha/info", date=date, people=people, time="19:00")
+            return found["slot_available"], found["availability_status"], found.get("availability_reason"), found.get("open_until")
+
+        self.assertEqual(check(), (None, "unknown", "slots_not_listed", None))
+        self.assertEqual(check("2027-03-01"), (None, "not_open_yet", "after_the_last_day_on_sale", "2027-01-13"))
+        self.assertEqual(check(people=20), (False, "unavailable", "party_too_large", None))
+        self.assertEqual(check(people=8, two=["19:00"]), (False, "unavailable", "no_table_for_this_party", None))
+
     def test_search_home_preserves_applied_cuisine_filter(self):
         captured: list[dict] = []
 

@@ -22,6 +22,13 @@ _BRANCH = re.compile(r"(?:^|[\s(\[【])([^\s(\[【]+店|本店)[)\]】]?$|(本�
 _JAPANESE = re.compile(r"[぀-ヿ㐀-鿿]")
 
 
+def without_accents(text):
+    """Lower-case Latin letters without accents and apostrophes. Other scripts stay as they are: Café, Roberto's, Phở."""
+    text = re.sub(r"(?<=\w)['’](?=\w)", "", text)
+    plain = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", unicodedata.normalize("NFD", text.casefold())).replace("đ", "d")
+    return unicodedata.normalize("NFC", plain)
+
+
 def _label(text):
     """Fold punctuation, width and known orthographic variants before comparing branches."""
     return re.sub(r"[\W_・]+", "", text).replace("髙", "高").replace("ジェイアール", "jr")
@@ -36,7 +43,7 @@ _ONE_SPELLING = str.maketrans({other: first for first, *others in (
 @lru_cache(maxsize=2048)
 def _parts(name):
     """(name without spaces, marks or branch; the branch, if it names one)."""
-    text = unicodedata.normalize("NFKC", name or "").casefold()
+    text = without_accents(unicodedata.normalize("NFKC", name or ""))
     text = re.sub(r"\(([^() ]+店)\)$", r" \1", text)
     text = re.sub(r"^restaurant\s+(?=\w+\s+\w+)", "", text)
     # Listings add slogans and readings in brackets: 【個室完備】, 一蘭 (いちらん).

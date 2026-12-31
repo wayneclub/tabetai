@@ -34,6 +34,14 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - OpenTable now tells whether the asked time is taken, names other times that day, and says when the whole day is empty or not on sale yet.
 - Naver shows free times for many more restaurants: the party limits are now read from each start time, and a party takes one whole table where tables are sold. When the party is too small or too large, it says so.
 - Grab Dine Out restaurants are found by name faster and at the right branch, in Vietnam also when Grab and Google Maps write the name, phone or address differently.
+- Naver Booking says when a restaurant takes no online booking that day, or up to which day it is open for booking, instead of leaving it unknown.
+- Outside Japan, restaurants match across platforms when only accents in the name differ, such as "Café" and "Cafe".
+- Outside Japan, a restaurant's name is found on Google Maps and matched across platforms in many more cases: when a site adds words such as "Steakhouse" or the hotel, writes "&" for "and", or leaves out an apostrophe. A name that Google Maps does not know is looked up on every booking platform. Platforms that show the same place confirm each other, and review sites and local maps (Tripadvisor, Kakao Map, iFoodie, Wongnai) are asked about a place that only one platform has. You are asked only when they show different places, or when nobody else knows a place whose name is only close.
+- Every platform outside Japan now says why a day shows no free time when it knows: not on sale yet and until which day, closed, no online booking, a party that is too small or too large, or a table only for two. The comparison shows the reason too.
+- When platforms are compared, one that already found the restaurant gets more time, so slow ones such as Zomato and Hungry Hub are left out less often. One that still does not answer keeps its link.
+- A seat comparison no longer waits behind other searches on the same computer.
+- Hungry Hub finds a restaurant by name in under a second instead of up to 14.
+- Hungry Hub says why a day has no free time: not on sale yet and until which day, no booking that day, full, or a table only for a smaller party.
 - The website's privacy policy now names the restaurant platforms used in each region, the three small services Tabetai runs, and what each of them receives. It also says that a problem report you approve is posted publicly on GitHub.
 - The README, website and llms.txt now list every supported market: 27 countries and regions including Europe (TheFork), Turkey, the United Arab Emirates, Canada, Australia, Malaysia, Vietnam, Indonesia and the Philippines, with the platforms that show free tables in each, plus SevenRooms for a booking link you bring.
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.
@@ -49,6 +57,11 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 ### Fixed
 
 - Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.
+- inline searches in Hong Kong and Singapore no longer show restaurants in other countries, and find a restaurant whose name does not contain the city.
+- A free-table search by name in Hong Kong no longer stops with an error when Google Maps does not know the name.
+- Eat App restaurants in Dubai no longer show times that are already taken as free.
+- Chope no longer calls a day full when it may just not be on sale yet, or not take that many people.
+- A free-table search by name no longer takes a restaurant of the same name in another city, or a hotel's bar for its restaurant.
 - A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.
 - Chope restaurants show their rating, address, phone and menu again. Tabetai took every Chope restaurant page for a request limit and stopped asking Chope for a while.
 - The privacy policy no longer scrolls sideways on a phone in English, Japanese and Korean.

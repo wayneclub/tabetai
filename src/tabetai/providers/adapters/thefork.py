@@ -9,9 +9,10 @@ availability checks. Never submits, changes, or cancels reservations.
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 from typing import Any
 
-from tabetai.domain.venue import related_names, same_listing
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_listing, without_accents
 from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import listing, thefork as client
@@ -310,6 +311,9 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
 _PAGE_SIZE = 20
 
 
+_ON_SALE = timedelta(days=92)  # how far ahead the site sells
+
+
 class TheForkCatalog(ReviewList):
     """Read-only TheFork catalog implementation."""
 
@@ -430,7 +434,9 @@ class TheForkCatalog(ReviewList):
         if row := next((row for row in rows if same_listing(place, row)), None):
             return row
         # A station or a square has no house number, and its pin can be 100 m off. The page has the phone.
-        for row in [row for row in rows if related_names(place, row)][:1]:
+        head = without_accents(place["name"]).split()[:1]  # "Prezzo Italian Restaurant London" is "Prezzo - Northumberland Avenue"
+        near = [row for row in rows if (distance_m(geo, row.get("geo")) or 0) <= SAME_SPOT_M and without_accents(row["name"]).split()[:1] == head]
+        for row in ([row for row in rows if related_names(place, row)] or near)[:1]:
             page = {**row, **self.detail(row["url"], locale), "url": row["url"]}
             if same_listing(place, page):
                 return page
@@ -453,12 +459,20 @@ class TheForkCatalog(ReviewList):
         if isinstance(offer, dict) and offer.get("discountPercentage"):
             self.offers[rid, day] = {"discount_percentage": offer["discountPercentage"], "label": _clean_text(offer.get("label"))}
         sizes = (found.get("AvailabilityPartySizes") or {}).get("availabilityPartySizes")
-        if sizes and people not in sizes:
-            return [], None  # it says nothing about the day
+        if not sizes and sizes is not None and not days:
+            return [], "no_online_booking"  # listed for its reviews only
+        if sizes and (people not in sizes):
+            return [], day_times.outside_limits(people, min(sizes), max(sizes))
         times = sorted({slot["dateTime"][11:16] for slot in slots if isinstance(slot, dict) and slot.get("hasNormalStock")
                         and str(slot.get("dateTime") or "").startswith(day)})
-        # Later days are on sale, so this one is full or closed. The last day listed may just be the last on sale.
-        return times, "sold_out" if not times and days and day not in days and day < max(days) else None
+        if times or not days or day in days:
+            return times, None
+        if day > max(days):  # the site sells about three months, so a day soon after the last one may be full
+            return [], "not_open_yet" if date.fromisoformat(day) - date.today() > _ON_SALE else None
+        # Later days have a table, so this one is full. A weekday that never has one is a day without booking.
+        weekday, span = date.fromisoformat(day).weekday(), date.fromisoformat(max(days)) - date.fromisoformat(min(days))
+        never = span >= timedelta(days=28) and all(date.fromisoformat(one).weekday() != weekday for one in days)
+        return [], "no_booking_day" if never else "sold_out"
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.day_times(page, day, people)[0]

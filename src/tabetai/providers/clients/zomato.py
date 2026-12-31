@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from tabetai.providers.clients import listing
 from tabetai.providers.transport import reading, web
 from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.errors import status_error
@@ -751,14 +752,8 @@ def filter_and_sort_rows(
     """Refine parsed search rows client-side by keyword, cuisine, price, rating, sort, limit."""
     out = list(rows)
     if keyword:
-        kw = str(keyword).strip().lower()
-        out = [
-            r for r in out
-            if kw in (r.get("name") or "").lower()
-            or kw in (r.get("genre") or "").lower()
-            or kw in (r.get("area") or "").lower()
-            or kw in (r.get("address") or "").lower()
-        ]
+        kw = listing.folded(keyword)
+        out = [r for r in out if any(kw in listing.folded(r.get(k)) for k in ("name", "genre", "area", "address"))]
     if cuisine:
         cu = str(cuisine).strip().lower()
         out = [r for r in out if cu in (r.get("genre") or "").lower()]

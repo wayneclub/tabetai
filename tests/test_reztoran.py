@@ -222,6 +222,24 @@ class ReztoranAdapterAndRegistryTest(TestCase):
         self.assertEqual(res["locale"], "de")
         self.assertIn("lang=de", res["booking_url"])
 
+    def test_a_day_without_times_says_why(self):
+        fake, _ = self._fake_client()
+        empty = {"status": "ok", "areas": [], "ayarlarMeta": {"min_kisi": 2, "max_kisi": 10, "max_gun": 90}}
+        full = {"status": "ok", "areas": [{"name": "SALON", "slots": [{"time": "19:00", "status": "full"}]}]}
+
+        def check(answer, date="2027-01-05", people=2):
+            fake.fetch_availability = lambda *_, **__: answer
+            found = adapter.booking_check(argparse.Namespace(
+                url="https://www.reztoran.com/restoranlar/ali-ocakbasi-karakoy", restaurant_id=None, date=date, time="19:00",
+                people=people, meal=None, locale="en"), catalog=adapter.create_catalog(fake))
+            return found["slot_available"], found["availability_status"], found.get("availability_reason")
+
+        self.assertEqual(check(full), (False, "unavailable", None))
+        self.assertEqual(check(empty), (None, "unknown", "slots_not_listed"))
+        self.assertEqual(check(empty, people=12), (False, "unavailable", "party_too_large"))
+        self.assertEqual(check(empty, people=1), (False, "unavailable", "party_too_small"))
+        self.assertEqual(check(empty, date="2099-01-05"), (None, "not_open_yet", "after_the_last_day_on_sale"))
+
     def test_menu_retries_with_branch_params_on_branch_selector_page(self):
         seen_urls: list[str] = []
 

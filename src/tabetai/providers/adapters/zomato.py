@@ -24,6 +24,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import zomato as client
 from tabetai.providers.transport import reading
@@ -378,6 +379,7 @@ class ZomatoCatalog(ReviewList):
         people: int = 2,
         meal: str | None = None,
         locale: str = "en",
+        time: str | None = None,
     ) -> dict[str, Any]:
         slug = client.slug_of(url)
         if not slug:
@@ -396,6 +398,14 @@ class ZomatoCatalog(ReviewList):
             else []
         )
         slots = client.parse_time_slots(raw_slots, meal=meal)
+        days, why = {row["value"]: row for row in book_meta.get("dates") or []}, None
+        last = max(days, default=None)
+        if not slots:
+            sizes = days.get(visit_date) or {}
+            why = ("not_open_yet" if last and visit_date > last else None) or day_times.outside_limits(
+                int(people), sizes.get("minPartySize"), sizes.get("maxPartySize"))
+            why = why or day_times.other_party(int(people), lambda two: res_id and client.parse_time_slots(
+                self._client.get_time_slots(res_id, visit_date, two, locale=locale), meal=meal))
         return {
             "provider": client.PROVIDER,
             "url": client.restaurant_url(slug, "book", locale=locale),
@@ -407,6 +417,7 @@ class ZomatoCatalog(ReviewList):
             "available": bool(slots),
             "slots": slots,
             "slot_count": len(slots),
+            **day_times.listed(slots, time, why, last),
             "min_party_size": book_meta.get("min_party_size"),
             "max_party_size": book_meta.get("max_party_size"),
             "notice": book_meta.get("notice") or "",
@@ -427,4 +438,4 @@ def booking_check(args) -> dict[str, Any]:
     people = getattr(args, "people", 2) or 2
     meal = getattr(args, "meal", None)
     locale = getattr(args, "locale", None) or getattr(args, "lang", None) or "en"
-    return catalog.booking_check(url, date=date, people=people, meal=meal, locale=locale)
+    return catalog.booking_check(url, date=date, people=people, meal=meal, locale=locale, time=getattr(args, "time", None))

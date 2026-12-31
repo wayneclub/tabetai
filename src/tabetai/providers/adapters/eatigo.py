@@ -395,19 +395,24 @@ class EatigoCatalog(ReviewList):
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party size, or why there are none. A failed read raises."""
+        return self.day_answer(venue, day, people)[:2]
+
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        """`day_times`, and the last day on sale when this day comes after it."""
         ident = client.restaurant_id(str(target_of(venue, "url", "id")))
         product = client.branch_detail(ident, opener=self._opener).get("pid") if ident else None
         if not product:
-            return [], None
+            return [], None, None
         found = client.arrival_times(ident, product, people, opener=self._opener)
-        if not found:
-            return [], None  # it sells no table of this size, which says nothing about the day
-        starts = [str(slot.get("slot") or "") for slot in found.get("slots") or [] if isinstance(slot, dict)]
+        starts = [str(slot.get("slot") or "") for slot in found.get("slots") or [] if isinstance(slot, dict)] if found else []
+        if not starts:  # it sells no table of this size on any day
+            other = people != 2 and (client.arrival_times(ident, product, 2, opener=self._opener) or {}).get("slots")
+            return [], ("party_too_small" if people < 2 else "party_too_large") if other else None, None
         times = sorted({start[11:16] for start in starts if start.startswith(day)})
         last = str(found.get("end_day") or "")[:10]
-        if times or not starts:
-            return times, None
-        return [], "not_open_yet" if last and day > last else "sold_out"
+        if times:
+            return times, None, None
+        return [], "not_open_yet" if last and day > last else "sold_out", last or None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.day_times(page, day, people)[0]

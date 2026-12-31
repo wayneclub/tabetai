@@ -319,7 +319,7 @@ class ChopeTest(unittest.TestCase):
         self.assertFalse(res["form"]["requires_card"])  # 19:00 slot has reservation_charge='0'
         self.assertEqual(res["form_url"], "https://book.chope.co/booking?rid=hakusushisample01")
 
-    def test_get_times_code_400_returns_unavailable(self):
+    def test_a_day_without_times_is_never_called_full(self):
         section_calls = 0
 
         def opener(req, timeout=20):
@@ -342,9 +342,19 @@ class ChopeTest(unittest.TestCase):
         res = adapter.booking_check(args, catalog=cat)
         self.assertEqual(res["slots"], [])
         self.assertEqual(res["times_status"], "times_not_shown")
-        self.assertEqual(res["availability_status"], "unavailable")
-        self.assertFalse(res["slot_available"])
+        # The site answers a full day, a day off and a day that is not open yet in the same way.
+        self.assertEqual(res["availability_status"], "unknown")
+        self.assertIsNone(res["slot_available"])
         self.assertEqual(section_calls, 0)
+
+    def test_a_table_for_two_says_that_only_this_party_finds_none(self):
+        def times(rid, date, *, adults, **_):
+            return [{"time": "19:00"}] if adults == 2 else []
+
+        args = SimpleNamespace(url="https://www.chope.co/singapore-restaurants/restaurant/haku-sushi", id=None, date="2027-01-08", time="19:00", people=12)
+        with patch.object(adapter.client, "get_times", side_effect=times):
+            res = adapter.booking_check(args, catalog=adapter.ChopeCatalog(opener=lambda req, timeout=20: DETAIL_HTML.encode("utf-8")))
+        self.assertEqual((res["slot_available"], res["availability_reason"]), (False, "no_table_for_this_party"))
 
     def test_menus_gallery_and_availability_helpers(self):
         def opener(req, timeout=20):

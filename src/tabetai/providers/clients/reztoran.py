@@ -729,13 +729,12 @@ def filter_and_sort_rows(
     limit: int | None = None,
 ) -> list[dict[str, Any]]:
     """Apply client-side filtering and sorting to parsed directory rows."""
-    kw = (keyword or "").strip().casefold()
+    kw = listing.folded(keyword)
     cuis = (cuisine or "").strip().casefold()
     out: list[dict[str, Any]] = []
     for row in rows:
         if kw:
-            haystack = " ".join(str(row.get(k) or "") for k in ("name", "area", "cuisine", "description")).casefold()
-            if kw not in haystack:
+            if not any(kw in listing.folded(row.get(k)) for k in ("name", "area", "cuisine", "description")):
                 continue
         if cuis:
             target = " ".join(str(row.get(k) or "") for k in ("cuisine", "genre", "description")).casefold()

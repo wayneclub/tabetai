@@ -66,6 +66,13 @@ class PatienceTest(TestCase):
         found, _ = self.compare((0.1, 0.2), main=self.answer(after=0.6), quick=self.answer())
         self.assertEqual([c["provider"] for c in found["choices"]], ["main", "quick"])
 
+    def test_a_platform_that_has_the_restaurant_gets_longer(self):
+        found, took = self.compare((0.1, 0.1, 3, 3), main=self.answer(), slow=self.answer(after=0.5))
+        self.assertEqual([c["provider"] for c in found["choices"]], ["main", "slow"])
+        found, _ = self.compare((0.1, 0.1, 0.3, 0.3), main=self.answer(), slow=self.answer(stuck=True))
+        slow = found["providers"]["slow"]
+        self.assertEqual((slow["state"], slow["url"][:13]), ("late", "https://slow."))  # its page can still be opened
+
     def test_five_platforms_start_together(self):
         checks = {name: self.answer(after=0.3) for name in ("main", "a", "b", "c", "d")}
         found, took = self.compare((3, 5), **checks)

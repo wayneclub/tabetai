@@ -60,6 +60,9 @@ slots to breakfast, brunch, lunch, or dinner windows. `ReztoranCatalog` sets
 `search_shows_times = False` so `vacancy` skips directory search and calls
 `availability_slots()` directly.
 
+A day without free times gives its reason: the party limits and the days on sale in `ayarlarMeta`, or full when every
+listed time is taken. A restaurant without a booking widget takes no online booking.
+
 `parse_detail()` reads only bare `<span>` elements inside `.detay-rozetler`
 so badge spans (such as `Etkinlik`) do not displace district or cuisine fields.
 `parse_menu_page()` splits on `<h[23] class="category(-title)?">` headings so

@@ -16,9 +16,10 @@ Never submits, modifies, or cancels reservations.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
-from tabetai.providers.adapters import list_workflow
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import eatapp as client
 
@@ -124,6 +125,11 @@ class EatAppCatalog(ReviewList):
 
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
+
+    def by_name(self, query) -> list[dict[str, Any]]:
+        """Places whose name has the first two words. The site finds no name that goes on in another way."""
+        rows, _, _ = self._fetch_page(replace(query, keyword=" ".join((query.keyword or "").split()[:2])), page=1, locale=query.locale)
+        return rows
 
     def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
         slug = client.slug_of(url)
@@ -248,9 +254,15 @@ def booking_check(args, *, catalog: EatAppCatalog | None = None) -> dict[str, An
         meal=meal,
         locale=locale,
     )
+    last = result["max_date"]
+    why = "not_open_yet" if last and date > last else "sold_out" if result["times_listed"] else None
+    times = [] if result["status"] == "outside_range" else result["slots"]
     return {
         "source": client.PROVIDER,
         **result,
+        "slots": times,
+        "slot_count": len(times),
+        **day_times.listed(times, getattr(args, "time", None), why, last),
         "booking_url": client.reserve_url(slug, locale=locale),
         "guest_booking": True,
         "account_required": False,

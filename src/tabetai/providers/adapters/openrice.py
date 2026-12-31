@@ -371,10 +371,14 @@ class OpenRiceCatalog(ReviewList):
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party, or why there are none. A failed read raises."""
+        return self.day_answer(venue, day, people)[:2]
+
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        """`day_times`, and the last day on sale when this day comes after it."""
         target = str(target_of(venue, "url", "id"))
         ident = client.restaurant_id(target)
         if not ident:
-            return [], None
+            return [], None, None
 
         def listed(name, **when):
             rows = client.search(what=name, rows=15, opener=self._opener, **when)["restaurants"]
@@ -391,21 +395,19 @@ class OpenRiceCatalog(ReviewList):
                 dated = listed(name, day=day, people=people)
                 row = dated or listed(name)
         if not row:
-            return [], None
+            return [], None, None
         widget = row.get("tmBookingWidget")
         if not widget:
-            return [], "no_online_booking"
+            return [], "no_online_booking", None
         # The site lists times even for a party or a day that it does not take.
         rules = widget.get("poiBookingInfo") or {}
-        if people < (rules.get("minSeatPerBook") or 1):
-            return [], "party_too_small"
-        if people > (rules.get("maxSeatPerBook") or people):
-            return [], "party_too_large"
+        if why := day_times.outside_limits(people, rules.get("minSeatPerBook"), rules.get("maxSeatPerBook")):
+            return [], why, None
         if day > (rules.get("maxBookingDate") or day):
-            return [], "not_open_yet"
+            return [], "not_open_yet", rules["maxBookingDate"]
         slots = widget.get("timeSlots") or [] if dated else []
         times = sorted({slot["timeSlot"] for slot in slots if not slot.get("isDisabled") and (slot.get("bookableSeats") or 0) >= people})
-        return times, "sold_out" if slots and not times else None
+        return times, "sold_out" if slots and not times else None, None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.day_times(page, day, people)[0]

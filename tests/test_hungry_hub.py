@@ -1,6 +1,7 @@
 """Offline tests for the pure-HTTP Hungry Hub provider."""
 
 from argparse import Namespace
+import json
 from pathlib import Path
 from unittest import TestCase
 from urllib.parse import parse_qs, urlsplit
@@ -380,14 +381,70 @@ class HungryHubCatalogTest(TestCase):
         self.assertEqual(markets.select_provider("TH", "Bangkok", provider="hungry_hub", command="vacancy"), ("TH", "hungry_hub"))
         self.assertEqual(markets.select_provider("SG", "Singapore", provider="hungry_hub", command="vacancy"), ("SG", "hungry_hub"))
 
+    def test_a_comparison_does_not_read_the_page_for_the_number_again(self):
+        from tabetai.providers.adapters.hungry_hub import booking_check
+
+        def opener(req, timeout=None):
+            if "get_availability" in req.full_url and "1001" in req.full_url:
+                return b'{"date":"2027-01-10","times":[{"time":"12:00","status":"available"}]}'
+            if "get_packages" in req.full_url:
+                return b'{"packages":[]}'
+            raise AssertionError(f"Unexpected URL: {req.full_url}")
+
+        checked = booking_check(
+            Namespace(url="https://web.hungryhub.com/en/restaurants/sample-buffet-bangkok", id=None, date="2027-01-10", time="12:00",
+                      people=2, plan_id=None, locale="en", matched={"provider_id": "hungry_hub:1001"}),
+            catalog=HungryHubCatalog(opener=opener))
+        self.assertTrue(checked["slot_available"])
+
+    def test_a_name_is_asked_in_one_quick_request(self):
+        asked = []
+
+        def opener(req, timeout=None):
+            asked.append(req.full_url)
+            return json.dumps({"results": [{"id": 1001, "slug": "sample-tree-bangkok", "name": "Sample Tree Bangkok"}]}).encode()
+
+        rows = HungryHubCatalog(opener=opener).by_name(SearchQuery(area="Bangkok", market="TH", keyword="Sample Tree Bangkok", limit=5))
+        self.assertEqual([(row["name"], row["provider_id"]) for row in rows], [("Sample Tree Bangkok", "hungry_hub:1001")])
+        self.assertEqual((len(asked), "/agents/v1/search_restaurants" in asked[0]), (1, True))
+
+    def test_a_day_without_times_says_why(self):
+        from tabetai.providers.adapters.hungry_hub import booking_check
+        from tabetai.providers.transport.errors import status_error
+
+        def check(*, times=None, two=None, states=(), page=None, date="2027-01-10", people=2):
+            def opener(req, timeout=None):
+                query = parse_qs(urlsplit(req.full_url).query)
+                if "get_packages" in req.full_url:
+                    return b'{"packages":[]}'
+                if "get_availability" not in req.full_url:
+                    return json.dumps({"data": {"id": "4503", "attributes": page or {}}}).encode()
+                if query["days"] != ["1"]:
+                    return json.dumps({"dates": [{"date": date, "status": state} for state in states]}).encode()
+                state = two if two and query["party_size"] == ["2"] else times
+                if state is None:
+                    raise status_error(req.full_url, 502, "Hungry Hub API request failed", None)
+                return json.dumps({"date": date, "times": [{"time": "12:00", "status": state}]}).encode()
+
+            found = booking_check(Namespace(url=None, id="4503", date=date, time="12:00", people=people, plan_id=None, locale="en"),
+                                  catalog=HungryHubCatalog(opener=opener))
+            return found["slot_available"], found["availability_status"], found.get("availability_reason"), found.get("read_failed")
+
+        self.assertEqual(check(times="full"), (False, "unavailable", None, None))
+        self.assertEqual(check(times="full", two="available", people=30), (False, "unavailable", "no_table_for_this_party", None))
+        page = {"allow_booking": True, "days_in_advance": 90, "expiry_date": "2027-03-31"}
+        self.assertEqual(check(page=page, date="2027-04-01"), (None, "not_open_yet", "after_the_last_day_on_sale", None))
+        self.assertEqual(check(page=page, states=["full"])[1:], ("unavailable", "no_booking_day", None))
+        self.assertEqual(check(page=page, states=["available"]), (None, "unknown", "slots_not_listed", ["availability"]))
+        self.assertEqual(check(page={"allow_booking": False})[1:], ("unsupported", "no_online_booking", None))
+        self.assertEqual(check(page=page), (None, "unknown", "slots_not_listed", ["availability"]))
+
     def test_booking_check_handles_availability_502_gracefully(self):
         from tabetai.providers.adapters.hungry_hub import booking_check
         from tabetai.providers.transport.errors import status_error
 
         def opener(req, timeout=None):
-            if "/agents/v1/get_availability" in req.full_url:
-                raise status_error(req.full_url, 502, "Hungry Hub API request failed", None)
-            raise AssertionError(f"Unexpected URL: {req.full_url}")
+            raise status_error(req.full_url, 502, "Hungry Hub API request failed", None)
 
         checked = booking_check(
             Namespace(

@@ -16,9 +16,10 @@ Never submits, modifies, or cancels reservations.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from tabetai.providers.adapters import list_workflow
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import reztoran as client
 from tabetai.providers.transport.cooldown import optional
@@ -44,6 +45,9 @@ def _price_tiers_for(min_price: int | None, max_price: int | None) -> list[int] 
     if lo is None and hi is None:
         return None
     return list(range(lo or 1, (hi or 4) + 1))
+
+
+_ISTANBUL = timezone(timedelta(hours=3))
 
 
 class ReztoranCatalog(ReviewList):
@@ -249,15 +253,21 @@ def booking_check(args, *, catalog: ReztoranCatalog | None = None) -> dict[str, 
             "people": people,
             "meal": meal,
             "slots": [],
+            **day_times.listed([], None, "no_online_booking"),
             "booking_url": wurl,
             "locale": client.widget_locale(locale),
         }
 
     payload = cat._client.fetch_availability(meta["api_availability"], date=date, people=people)
     result = client.normalize_availability(payload, date=date, people=people, meal=meal)
+    limits = result["party_limits"]
+    last = (datetime.now(_ISTANBUL) + timedelta(days=limits["max_days_ahead"])).strftime("%Y-%m-%d") if limits["max_days_ahead"] else None
+    why = (day_times.outside_limits(people, limits["min"], limits["max"]) or ("not_open_yet" if last and date > last else None)
+           or ("sold_out" if any(area["slots"] for area in result["areas"]) else None))
     return {
         "source": client.PROVIDER,
         **result,
+        **day_times.listed(result["slots"], getattr(args, "time", None), why, last),
         "booking_url": client.with_query_param(wurl, "lang", client.widget_locale(locale)),
         "guest_booking": True,
         "account_required": False,

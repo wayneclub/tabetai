@@ -31,6 +31,10 @@ and per-provider cooldowns. No login session or stored cookies are persisted.
   to obtain original high-resolution bytes; `hero_photo_urls` are cached on
   the catalog instance so `gallery()` after `detail()` makes zero extra calls).
 
+The booking page lists the 14 days on sale, each with its party limits. A later day is `not_open_yet`, and a party
+outside the limits is told so. When two people find a time and the asked party does not, that is
+`no_table_for_this_party`. An empty answer alone stays unknown.
+
 ## Multi-language
 
 Tabetai maps locales to `Accept-Language` headers and applies Zomato's

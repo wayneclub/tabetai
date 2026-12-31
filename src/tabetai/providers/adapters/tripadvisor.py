@@ -795,6 +795,12 @@ class TripadvisorCatalog(ReviewList):
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         return self._search(query)
 
+    def by_name(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """The hits for a name as they are. `search` also reads a page for each one. `identity` proves the wanted ones."""
+        geo, _ = client.resolve_geo((query.area or "").strip(), query.locale, opener=self._opener)
+        rows = _unique_hits([client.search_eateries(query.keyword, geo, locale=query.locale, opener=self._opener)])
+        return [row for row in rows if row.get("name") and row.get("url")][:limit(query)]
+
     def _search(self, query, *, listing_geo=None):
         area = (query.area or "").strip()
         if not area:

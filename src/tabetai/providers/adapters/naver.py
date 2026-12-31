@@ -25,6 +25,7 @@ from tabetai.providers.transport.cooldown import optional
 _TAG_RE = re.compile(r"<[^>]+>")
 _PAGE = 20
 _KOREA = timezone(timedelta(hours=9))
+_AHEAD = timedelta(days=180)  # restaurants open one to three months
 _THEMES = {"約會": "데이트", "约会": "데이트", "date night": "데이트", "デート": "데이트",
            "一人用餐": "혼밥", "獨食": "혼밥", "独食": "혼밥", "solo dining": "혼밥", "一人飯": "혼밥"}
 
@@ -428,16 +429,26 @@ class NaverCatalog:
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party size, or why there are none. A failed read raises."""
+        return self.day_answer(venue, day, people)[:2]
+
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        """`day_times`, and the last day on sale when this day comes after it."""
         ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
         if not ident:
-            return [], None
+            return [], None, None
         business = client.booking_business(ident, opener=self._opener)
         items = naver_booking.table_items(business, opener=self._opener) if business else []
         if not items:
-            return [], "no_online_booking"
+            return [], "no_online_booking", None
         with ThreadPoolExecutor(max_workers=4) as pool:
             days = list(pool.map(lambda item: naver_booking.day_schedule(business, item["id"], day, opener=self._opener), items))
-        now = datetime.now(_KOREA).strftime("%Y-%m-%d %H:%M")
+            today = datetime.now(_KOREA)
+            if not any(slot["on_sale"] for found in days for slot in found):
+                first, last = today.strftime("%Y-%m-%d"), max(day, (today + _AHEAD).strftime("%Y-%m-%d"))
+                opened = max((max(found, default="") for found in pool.map(
+                    lambda item: naver_booking.days_on_sale(business, item["id"], first, last, opener=self._opener), items)), default="")
+                return [], ("not_open_yet" if day > opened else "no_booking_day") if opened else None, opened if day > opened else None
+        now = today.strftime("%Y-%m-%d %H:%M")
         times, taken, limits = set(), False, []
         for item, slot in ((item, slot) for item, found in zip(items, days) for slot in found):
             if not slot["on_sale"] or f"{day} {slot['time']}" <= now:
@@ -459,8 +470,8 @@ class NaverCatalog:
             else:
                 taken = True
         if times or None in limits:
-            return sorted(times), None
-        return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None
+            return sorted(times), None, None
+        return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None, None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.day_times(page, day, people)[0]

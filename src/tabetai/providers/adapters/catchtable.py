@@ -417,7 +417,7 @@ def _seoul_match(place, detail):
 
 
 # `timeSlotState` of a day without a free time
-_NO_TIMES = {"OK": "sold_out", "PERIOD_EXCEEDED": "not_open_yet", "ONLINE_DISABLED": "no_online_booking"}
+_NO_TIMES = {"OK": "sold_out", "PERIOD_EXCEEDED": "not_open_yet", "NOT_OPENED_YET": "not_open_yet", "ONLINE_DISABLED": "no_online_booking"}
 
 
 class CatchtableCatalog:
@@ -646,6 +646,8 @@ class CatchtableCatalog:
         raw = client.time_slots(shop_ref, day=day, people=people, clock=clock, opener=self._opener)
         times = [stamp for slot in raw.get("timeSlotList") or []
                  if isinstance(slot, dict) and slot.get("isAvailable") and (stamp := _clock(slot.get("time")))]
+        if raw.get("timeSlotState") == "PERSON_COUNT_OUT_OF_RANGE":
+            return [], "party_too_small" if people < 2 else "party_too_large"
         return times, None if times else _NO_TIMES.get(raw.get("timeSlotState"))
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:

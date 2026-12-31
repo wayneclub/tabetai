@@ -988,6 +988,11 @@ Every process on a machine shares the spacing to Google. A second program that a
 gap from 0.3 to 0.9 s, which delays the cards by many seconds and can leave out star distributions. Stop other
 searches before timing one.
 
+`booking-check` does not stand in that line (`host_turn.in_front`). With eight programs of a survey running, each of its
+requests to Google waited 2 to 3 s for an answer that takes 0.4 s. It now goes next, and every later request of the others
+moves back by one gap, so the host gets no more requests over the length of the line. Its own requests keep the gap. For
+a moment two requests can be closer together. A host that limited requests, or is asked one at a time, keeps one line.
+
 ### Korea's partner lookups: 2026-12-29
 
 Catchtable calls start at least 0.5 s apart, so looking up five cards takes about 4 s. The lookups began after the

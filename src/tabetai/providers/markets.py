@@ -21,6 +21,7 @@ _WORLD = {
     "compare": Route(),
     "after_pick": Route(),
     "partners": Route(),
+    "witness": Route(("tripadvisor",)),  # who else knows a place that the map does not have by this name
     "seats": Route(),  # readers that `vacancy` may choose by itself. OpenTable follows them, see `route`
 }
 _ROUTES = {
@@ -34,7 +35,7 @@ _ROUTES = {
            "partners": Route(("inline",)), "seats": Route(("chope", "hungry_hub", "eatigo", "inline"))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
     "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
-           "seats": Route(("hungry_hub", "chope", "eatigo"))},
+           "witness": Route(("wongnai", "tripadvisor")), "seats": Route(("hungry_hub", "chope", "eatigo"))},
     "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout")),
            "seats": Route(("chope",))},
     "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo")),
@@ -52,6 +53,7 @@ _ROUTES = {
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
         "partners": Route(),
+        "witness": Route(),
         "seats": Route(),
     },
     # OpenTable adds places that book there, judged by its own ratings. The host's connector books, after the pick.
@@ -60,10 +62,10 @@ _ROUTES = {
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy")), "seats": Route(("resy",))},
     "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",)),
-           "seats": Route(("inline",))},
+           "witness": Route(("ifoodie", "tripadvisor")), "seats": Route(("inline",))},
     # Naver Place is the restaurant catalog people in Korea actually open. Kakao Map joins beside it.
     "KR": {**_WORLD, "discover": Route(("naver", "kakao", "tripadvisor")), "name": Route(("naver", "kakao")),
-           "partners": Route(("catchtable",)), "seats": Route(("catchtable", "naver"))},
+           "witness": Route(("kakao", "tripadvisor")), "partners": Route(("catchtable",)), "seats": Route(("catchtable", "naver"))},
     # Reztoran lists curated Turkish restaurants with live reservation widgets.
     "TR": {**_WORLD, "discover": Route(("reztoran", "google_maps", "tripadvisor")), "name": Route(("reztoran", "google_maps")),
            "seats": Route(("reztoran",))},
