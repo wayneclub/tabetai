@@ -11,6 +11,8 @@ host integration and ChatGPT Dot is paused.
 - [Documentation index](docs/README.md): all guides.
 - Runtime skill: [Muse](integrations/muse/SKILL.md).
 
+Before adding a platform or changing cards, follow [Card integration](docs/architecture/card-integration.md) and extend the shared contract tests.
+
 Before editing any skill instruction file under `integrations/`, read
 [Writing skill instructions](docs/development/skill-authoring.md): each rule
 has one owning file, and other files point to it.

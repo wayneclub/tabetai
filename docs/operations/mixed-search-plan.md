@@ -10,7 +10,7 @@ Fetch main before changes. Record base SHA, dirty paths and environment. Preserv
 
 ## Baseline evidence and open questions
 
-Local files under `scratch/rank/` include `current/run.py`, `current/*-all.json`, `timings.csv`, `restaurants.csv` and `RESULTS.md`. These ignored artifacts may be absent elsewhere. Use the protocol below to reproduce them. The comparator is the mixed implementation called **current**, not the earlier all-Tabelog run.
+The raw local files behind these figures were not committed and have been deleted. Use the protocol below to reproduce them. The comparator is the mixed implementation called **current**, not the earlier all-Tabelog run.
 
 | Recorded measure | Mixed baseline |
 |---|---:|

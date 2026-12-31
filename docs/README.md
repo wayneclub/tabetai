@@ -8,6 +8,7 @@
 - [Runtime skill](../integrations/muse/SKILL.md): what Muse reads first. It holds the recommendation and opens the other files.
 - [Flow after a pick](../integrations/muse/FLOW.md): order and gates from a pick to the visit.
 - [Architecture](architecture/README.md): source layout, ownership, and extension points.
+- [Card integration guide](architecture/card-integration.md) covers provider fields, translation, media and acceptance.
 - [Japanese food understanding](architecture/food-understanding.md): lexical discovery, optional reasoning workflows and remaining rollout targets.
 - [Food knowledge authoring](development/food-knowledge-authoring.md) covers draft import, validation and release checks.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.

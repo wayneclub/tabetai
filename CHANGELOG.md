@@ -13,6 +13,21 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+### Changed
+
+- Cards show the address the way it is written locally, with a copy button, so you can show it to a driver. A translation may follow below it.
+- Every platform's card has the same header: name, original sign, area, one cuisine and the price, then rating, reviews, heat and average spend.
+- Dish names, options, areas and cuisines are translated too, with the original dish name below.
+
+### Fixed
+
+- Korean, Thai and Chinese addresses no longer appear half translated on cards when Google Maps knows the same restaurant.
+- The booking card and the itinerary show the same address as the recommendation card.
+- A Korean card without its own photo shows the cover from another platform that lists the same restaurant, and Kakao menus now give a menu price range.
+- Must-order dishes now show on cards from every platform. They are counted from the reviews that name a dish, in Chinese, Japanese, Korean, English and Thai.
+- Average spend is filled from Google Maps or another platform that lists the same restaurant, with its badge. When nobody states one, the card leaves it out instead of showing a dash.
+- Restaurants found through Naver no longer lose their photo when the original picture is too large.
+
 ## [1.1.0] - 2026-12-31
 
 Summary (zh-TW): 用目的地的當地貨幣設定每人預算，跨平台搜尋也能找到 Grab Dine Out 的餐廳。
@@ -39,19 +54,10 @@ Summary (ko): 여행지 통화로 1인당 예산을 설정하고 여러 플랫�
 - A Korean restaurant without a stated price shows the usual prices of its menu, marked as menu prices.
 - The first cards follow the choice up to about two seconds sooner: Google's slow newest reviews are asked for first, while the host is still choosing.
 - The card that compares booking platforms also lists one that has seats that day but does not show whether the asked time is free, last and marked as such.
-- Cards show the address the way it is written locally, with a copy button, so you can show it to a driver. A translation may follow below it.
-- Every platform's card has the same header: name, original sign, area, one cuisine and the price, then rating, reviews, heat and average spend.
-- Dish names, options, areas and cuisines are translated too, with the original dish name below.
 
 ### Fixed
 
 - Sharing the website on a phone now shows the whole Tabi logo, name included, instead of a cropped slice of it.
-- Korean, Thai and Chinese addresses no longer appear half translated on cards when Google Maps knows the same restaurant.
-- The booking card and the itinerary show the same address as the recommendation card.
-- A Korean card without its own photo shows the cover from another platform that lists the same restaurant, and Kakao menus now give a menu price range.
-- Must-order dishes now show on cards from every platform. They are counted from the reviews that name a dish, in Chinese, Japanese, Korean, English and Thai.
-- Average spend is filled from Google Maps or another platform that lists the same restaurant, with its badge. When nobody states one, the card leaves it out instead of showing a dash.
-- Restaurants found through Naver no longer lose their photo when the original picture is too large.
 - A wrong website address now lands on a friendly page with links home instead of a bare error.
 - Grab Dine Out listings now reach multi-platform searches in Singapore, Malaysia, Indonesia and Thailand.
 - A starting price alone no longer proves that a meal fits the budget. Unknown prices and dollar-sign tiers do not rule out a restaurant.

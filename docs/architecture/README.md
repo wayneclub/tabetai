@@ -9,6 +9,8 @@ See [runtime boundaries](../decisions/0002-runtime-boundaries.md) for the curren
 dependency graph, migration rules and release checks. Historical V2 plans
 describe design intent. Use the module map here for changes to shipped code.
 
+Before adding a platform or changing a card, follow the [card integration guide](card-integration.md).
+
 ## Ownership and imports
 
 | Directory | Responsibility | Does not own |
