@@ -47,6 +47,9 @@ Third parties:
 - RedNote supplements search public notes by restaurant name and area, on RedNote and through Yahoo! JAPAN Search.
 - The website's privacy policy (`i18n/site/home-*.json`) states the same for users. Change both together.
 - Google Maps links tell Google who opens them only when the user taps them.
+- `booking-check --also all` by name outside Japan asks OpenStreetMap's public search about a name that Google Maps does not
+  know and only one platform has. It sees the restaurant's name and the city, but nothing about the user or the visit. An
+  address from it is shown with its `credit`.
 - US recommendations in New York and Los Angeles and `search --provider resy` can send the
   search words and a fixed city center to Resy. Venue search does not include party or visit details.
 - Mixed discovery and `search --provider tripadvisor` read Tripadvisor's public GraphQL, restaurant overview JSON and menu JSON, signed out. Tripadvisor sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.

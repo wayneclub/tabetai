@@ -320,6 +320,8 @@ South Korea:
 
 - Naver Place: `m.place.naver.com`, `api.place.naver.com`, `booking.naver.com`,
   `*.pstatic.net` (photos)
+- OpenStreetMap, for a restaurant name that Google Maps does not know: `nominatim.openstreetmap.org`,
+  with links to `www.openstreetmap.org`
 - Kakao Map: `search.daum.net`, `place.map.kakao.com`,
   `place-api.map.kakao.com`, `t1.kakaocdn.net`, `img1.kakaocdn.net`,
   `t1.daumcdn.net` (photos)

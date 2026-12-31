@@ -40,6 +40,7 @@ RULES = {
     "widget.reztoran.com": Rule(0.3, alone=True),  # booking widget and availability API
     "eatapp.co": Rule(0.3, alone=True),  # directory, detail, and live reserve HTML
     "www.zomato.com": Rule(0.4, alone=True),  # webroutes JSON API
+    "nominatim.openstreetmap.org": Rule(1.0, alone=True),  # its usage policy: one request a second at most
 }
 SLOWER_S = 1800  # a host that limited requests is asked more slowly for this long
 SLOWEST_INTERVAL_S = 1.0
@@ -63,7 +64,7 @@ def in_front():
 
 def rule_for(host: str) -> Rule:
     rule = RULES.get((host or "").lower(), Rule(DEFAULT_INTERVAL_S))
-    return rule._replace(interval=min(rule.interval, DEFAULT_INTERVAL_S))
+    return rule if rule.interval >= SLOWEST_INTERVAL_S <= 2 * DEFAULT_INTERVAL_S else rule._replace(interval=min(rule.interval, DEFAULT_INTERVAL_S))
 
 
 def slow_down(host: str) -> None:

@@ -297,7 +297,8 @@ def seat_market(row):
 
 def witnesses(market, primary):
     """Reads the catalogs that sell no table but know the places of a country, to prove a place that one platform has."""
-    return lambda: beside(primary, market=market, task="witness")[0] if market != HOME else {}
+    from tabetai.providers.clients.openstreetmap import OpenStreetMap
+    return lambda: {"openstreetmap": OpenStreetMap(), **beside(primary, market=market, task="witness")[0]} if market != HOME else {}
 
 
 def identity_source(market):

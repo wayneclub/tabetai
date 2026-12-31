@@ -215,10 +215,19 @@ Run `node infra/index/check.mjs` for the offline withdrawal probe.
 - **A name the map does not know** is asked on every booking platform at once. Pages that are proven to be one place
   confirm each other, and `identity.agreed` names them. The map is asked again with the platform's own name and address:
   one phone at one spot and a shared word of the name are enough there. Two places of the name are listed for the user.
-  A single source is enough when its name is exactly the asked one, has two words or more, and every other platform
-  answered without such a place. While the seats are read, the catalogs of the `witness` task are asked about a place that
-  only one platform has. The same place there confirms it, also under a name that is only close or when a platform did not
-  answer. Another place of exactly this name there gives `identity.confirmed: false` with both in `identity.places`.
+  `domain/name_match.py` judges a place that only one source has. Each word that only one of the two names has is a kind of
+  restaurant, the city, a part of the address, or unexplained:
+
+  | Verdict | Meaning | Confirmed when no source has another place of the name and |
+  | --- | --- | --- |
+  | `same` | Only kinds, the city, or the address the user typed differ | every platform and the map answered, or three sources did |
+  | `branch` | The listing adds a part of its own address | three sources answered |
+  | `close` | The listing adds a word that nothing explains, or one telling word that other places have too ("Espresso") | another source has the same place |
+  | `other` | The user typed another city, or mostly words that do not fit | never: the page is dropped |
+
+  While the seats are read, OpenStreetMap and the catalogs of the `witness` task are asked too. The same place there
+  confirms it. OpenStreetMap is also asked when the map gives one place for a name with one telling word ("Saffron").
+  Another place of exactly this name in the city gives `identity.confirmed: false` with both in `identity.places`.
   Anything else has `identity.confirmed: false`.
 - **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
   the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone

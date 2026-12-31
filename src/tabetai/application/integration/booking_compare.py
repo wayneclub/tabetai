@@ -16,6 +16,7 @@ from tabetai.application.integration.records import (
 from tabetai.application.integration.venue_lookup import confirmed_match, linked_match
 from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
+from tabetai.domain.name_match import BRANCH, CLOSE, OTHER, SAME, common, judge, telling, words_of
 from tabetai.domain.street_address import same_vietnamese_door
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, identity_conflict, names, related_names, same_listing, same_phone, similar_name, without_accents
@@ -244,7 +245,13 @@ def _named_abroad(cat, name, area, market, locale):
         plausible = [page for page in pages if similar_name(page.get("name"), name)]
     exact = [row for row in plausible if row["name"].casefold() == name.casefold()] or [
         row for row in plausible if _core(row["name"]) == _core(name)]  # "Restaurant Sample" for "Sample", not "Sample East"
-    if len(found := exact if len(exact) == 1 else plausible) == 1:
+    if len(found := exact if len(exact) == 1 else plausible) == 1 and not exact:
+        fit = judge(name, found[0]["name"], found[0].get("address"), area, market)
+        if fit == OTHER:
+            raise _which(f"Restaurant {name!r} was not found", rows)
+        if fit == CLOSE and len(rows) > 1 and common(name, area, [found[0]["name"]]):
+            raise _which(_BRANCH, found)  # "Pasta & Espresso Corner" for "Espresso". A map with one answer is sure of it
+    if len(found) == 1:
         if not _in_another_city(cat, found[0], area, market, locale):
             return found[0]
         found = plausible = []
@@ -261,21 +268,24 @@ def _which(message, rows):
 
 
 _ASK_S = 8
+_ENOUGH = 3  # sources that answered about a name and know no second place of it
 
 
-def _agreed(name, area, providers, primary, locale, market):
-    """({platform: its page}, whether it is surely the only one) for a name that the map does not know, or None.
-
-    The fullest page comes first. It is the only one when every platform answered and its name is exactly the asked one.
+def _agreed(name, area, providers, primary, locale, market, on_map=()):
+    """({platform: its page}, how its name fits, platforms that answered, whether all did) for a name that the map does
+    not know, or None. `on_map` are the names that the map gave instead. The fullest page comes first.
 
     Every platform is asked for the name. Pages that are proven to be one place speak for each other. Two places of
     this name are for the user to choose from."""
+    seen = list(on_map)
+
     def ask(pname):
         catalog = providers[pname][0]
         try:
             look = getattr(catalog, "by_name", None) or catalog.search
-            rows = [row for row in look(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
-                    if similar_name(row.get("name"), name)]
+            rows = look(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
+            seen.extend(row.get("name") or "" for row in rows)
+            rows = [row for row in rows if similar_name(row.get("name"), name)]
             rows = [row for row in rows if _words(row["name"]) == _words(name)] or rows
             pages = [{**row, **{k: v for k, v in catalog.detail(row["url"], locale).items() if v not in (None, "", [], {})},
                       "url": row["url"], "listed": row["name"]} for row in rows[:3]]
@@ -285,7 +295,8 @@ def _agreed(name, area, providers, primary, locale, market):
 
     asked = [p for p, (catalog, _) in providers.items() if p != primary and callable(getattr(catalog, "search", None))]
     answers = _gather(asked, ask, (_ASK_S, _ASK_S))
-    found = [(pname, page) for pname, _, pages, _ in answers for page in pages or ()]
+    found = [(pname, page) for pname, _, pages, _ in answers for page in pages or ()
+             if judge(name, page["listed"], page.get("address"), area, market) != OTHER]
     facts = [sum(bool(page.get(key)) for key in ("address", "telephone", "geo")) for _, page in found]
     if any(facts):  # a page without any of them can neither prove nor deny
         found = [one for one, count in zip(found, facts) if count]
@@ -302,10 +313,11 @@ def _agreed(name, area, providers, primary, locale, market):
     if not places:
         return None
     lead = max(places[0], key=lambda one: sum(bool(one[1].get(key)) for key in ("address", "telephone", "geo")))
-    words = _words(name)
-    whole = len(words) > 1 or not name.isascii() and len(name) > 3  # "Espresso" alone may be anything
-    only = whole and lead[1]["listed"] and _words(lead[1]["listed"]) == words and all(pages is not None for _, _, pages, _ in answers)
-    return dict([lead, *(one for one in places[0] if one[0] != lead[0])]), bool(only)
+    fit = judge(name, lead[1]["listed"], lead[1].get("address"), area, market)
+    if common(name, area, [one for one in seen if one not in {page["listed"] for _, page in places[0]}]):
+        fit = None  # "Espresso": many places have this word
+    told = [pname for pname, _, pages, _ in answers if pages is not None]
+    return dict([lead, *(one for one in places[0] if one[0] != lead[0])]), fit, told, len(told) == len(answers)
 
 
 def _on_the_map(page, cat, area, market, locale):
@@ -350,7 +362,7 @@ def _witness(target, name, cat, area, market, locale):
         page = {**row, **{key: value for key, value in facts.items() if value not in (None, "", [], {})}, "url": row["url"]}
         if _same_abroad(target, page) or _described(target, page) or row is rows[0] and _in_other_letters(target, page):
             same = same or page
-        elif _words(page["name"]) == _words(name) and (distance_m(target.get("geo"), page.get("geo")) or 0) > _ONE_PLOT_M:
+        elif _words(page["name"]) == _words(name) and _ONE_PLOT_M < (distance_m(target.get("geo"), page.get("geo")) or 0) < _OTHER_CITY_M:
             other = other or page
     return same, other
 
@@ -493,7 +505,9 @@ class _BookingComparison:
         self.pages = {}
         self.agreed = []  # platforms that found the same place by its name alone
         self.found = {}  # their pages, proven to be one place
-        self.only = False  # one platform has a place of exactly this name, and no other platform knows another
+        self.fit = None  # how the one place found fits the asked name, see `name_match.judge`
+        self.told = []  # who answered about this name
+        self.all_told = False
         self.described = None  # the platform's page that led to the place on the map
         self.on_map = None  # the map's page of a place that it writes in quite another way
 
@@ -542,11 +556,16 @@ class _BookingComparison:
                 picked, page = _named_abroad(primary_cat, name, self.area, self.market, self.locale), None
             except (OSError, RuntimeError, ValueError) as error:
                 # The map may write the name in another way than the platform where the user read it.
-                found = None if error.args[:1] == (_BRANCH,) else _agreed(name, self.area, self.providers, self.primary, self.locale, self.market)
+                found = None if error.args[:1] == (_BRANCH,) else _agreed(
+                    name, self.area, self.providers, self.primary, self.locale, self.market,
+                    [place["name"] or "" for place in (getattr(error, "payload", None) or {}).get("places") or ()])
                 if not found:
                     raise
-                found, only = found
-                self.only = only and isinstance(error, ValueError)  # the map answered too
+                found, self.fit, self.told, self.all_told = found
+                if isinstance(error, ValueError):
+                    self.told.append(self.primary)  # the map answered too
+                else:
+                    self.all_told = False
                 self.agreed = list(found)
                 self.found = found
                 page = found[self.agreed[0]]
@@ -683,9 +702,14 @@ class _BookingComparison:
 
     def ask_witnesses(self):
         """Ask the other catalogs about a place that one platform has, while the seats are read."""
-        if len(self.agreed) != 1 or self.on_map or self.lead == self.primary or not self.witnesses:
+        alone = len(self.agreed) == 1 and not self.on_map and self.lead != self.primary
+        name = getattr(self.args, "name", None)
+        # A map gives one "Saffron" where a city has three. Open map data costs one request, so only it is asked then.
+        short = (not self.agreed and self.lead == self.primary and self.market != "JP" and name and not getattr(self.args, "url", None)
+                 and not getattr(self.args, "place", None) and len(telling(words_of(name), self.area)) == 1)
+        if not self.witnesses or not (alone or short):
             return lambda: None
-        catalogs = {name: cat for name, cat in self.witnesses().items() if name not in self.providers}
+        catalogs = {name: cat for name, cat in self.witnesses().items() if name not in self.providers and (alone or name == "openstreetmap")}
         said = []
 
         def ask(name):
@@ -696,13 +720,14 @@ class _BookingComparison:
 
         def listen():
             for name, _, pages, _ in _gather(list(catalogs), ask, (_ASK_S, _ASK_S)):
-                same, other = pages or (None, None)
-                said.append((name if same else None, other))
+                if pages is not None:
+                    said.append((name, *pages))
 
         def done():
             thread.join()
-            self.agreed += [name for name, _ in said if name]
-            self.namesakes = [page for _, page in said if page]
+            self.told += [name for name, _, _ in said]
+            self.agreed += [name for name, same, _ in said if same and alone]
+            self.namesakes = [page for _, _, page in said if page]
         (thread := Thread(target=listen, daemon=True)).start()
         return done
 
@@ -768,11 +793,17 @@ class _BookingComparison:
         eligible = {"exact_available"} if getattr(self.args, "time", None) else {"day_available", "exact_available"}
         self.available = {offer["provider"] for offer in self.data["offers"] if offer["seats"]["state"] in eligible}
 
+    def only_one(self):
+        """Whether a place that a single source has is the asked one: its name fits, and enough others know no other place.
+
+        A name that adds a part of its own address may be one branch of several, so more sources have to have answered."""
+        return self.fit == SAME and (self.all_told or len(self.told) >= _ENOUGH) or self.fit == BRANCH and len(self.told) >= _ENOUGH
+
     def result(self):
         # Every platform that has this very place speaks for it. Two of them prove what one name alone does not.
         if self.agreed:
             self.agreed += [name for name, result in self.results.items() if result["status"] in ("ok", "identity_only") and name not in self.agreed]
-        proven = not self.namesakes and (len(self.agreed) > 1 or self.only) or getattr(self.args, "place", None) or not self.failure
+        proven = not self.namesakes and (len(self.agreed) > 1 or self.only_one() or not self.failure) or getattr(self.args, "place", None)
         return {
             **(
                 {
@@ -788,9 +819,10 @@ class _BookingComparison:
                 {
                     "confirmed": False,
                     "source": self.lead,
-                    "note": f"The {self.primary} page could not be read. This place was found on {self.lead} by name alone. "
+                    "note": "There are several places of this name. Show the user their addresses and ask which one is meant before any booking."
+                    if self.namesakes else f"The {self.primary} page could not be read. This place was found on {self.lead} by name alone. "
                     "Show the user its address and ask whether it is the right one before any booking.",
-                    **({"places": [{key: page.get(key) for key in ("name", "address", "url")} for page in (self.target | {"url": self.primary_url}, *self.namesakes)]}
+                    **({"places": [{key: page[key] for key in ("name", "address", "url", "credit") if page.get(key)} for page in (self.target | {"url": self.primary_url}, *self.namesakes)]}
                        if self.namesakes else {}),
                 }
                 if not proven

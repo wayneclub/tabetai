@@ -339,13 +339,17 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertTrue(alone["identity"]["confirmed"])  # exactly this name, and nobody knows another place of it
 
     def test_one_source_is_enough_only_for_the_exact_name_and_when_everyone_answered(self):
-        def confirmed(theirs, name="Sample Grill", other=None):
-            providers = {"google_maps": (Pages([]), None), "opentable": (Pages([row(theirs, OPEN)]), seats("19:00")),
+        def confirmed(theirs, name="Sample Grill", other=None, on_map=()):
+            providers = {"google_maps": (Pages([row(one, MAP_URL) for one in on_map]), None), "opentable": (Pages([row(theirs, OPEN)]), seats("19:00")),
                          "inline": (other or Pages([]), seats("19:00"))}
             return compared(providers, "google_maps", name=name)["identity"]["confirmed"]
         self.assertTrue(confirmed("Sample Grill"))
         self.assertFalse(confirmed("Sample Grill Central"))
-        self.assertFalse(confirmed("Espresso", name="Espresso"))
+        self.assertTrue(confirmed("Neolokal", name="Neolokal", on_map=["Other Bistro"]))
+        for case in ({"name": "Espresso", "on_map": ["Pasta & Coffee Espresso Corner", "Late Room"]},  # a common word
+                     {"name": "Sample Tea Bangkok"}):  # the user meant another city
+            with self.assertRaises(ValueError):
+                confirmed("Sample Tea", **case)
         self.assertFalse(confirmed("Sample Grill", other=Broken([])))
 
     def test_a_catalog_without_tables_proves_a_place_or_shows_its_namesake(self):
@@ -355,18 +359,32 @@ class CompareAbroadTest(unittest.TestCase):
                          "inline": (Broken([]), seats("19:00"))}
             known = Pages([row(theirs, "https://review.example/1", **facts)] if isinstance(theirs, str) else [])
             return compared(providers, "google_maps", lambda: {"review": known if theirs != 0 else Broken([])}, name=name)["identity"]
-        self.assertFalse(identity(None)["confirmed"])
+        self.assertTrue(identity(None)["confirmed"])  # the map, a platform and a witness answered, and none has a second place
+        self.assertFalse(identity(None, name="Sample Grill")["confirmed"])  # nothing explains "Central"
+        self.assertTrue(identity(None, name="Sample Grill", listed="Sample Grill Nathan")["confirmed"])  # its own street
         self.assertFalse(identity(0)["confirmed"])  # a witness that fails neither proves nor breaks the answer
         proven = identity("Sample Grill Central")
         self.assertEqual((proven["confirmed"], proven["agreed"]), (True, ["opentable", "review"]))
         self.assertTrue(identity("Sample Grill Central", name="Sample Grill")["confirmed"])  # a name that is only close
         self.assertTrue(identity("샘플 그릴")["confirmed"])  # its first answer to this name, on this very spot
-        self.assertFalse(identity("Other Bistro")["confirmed"])
+        self.assertFalse(identity("Other Bistro", name="Sample Grill")["confirmed"])
         twin = identity("Sample Grill", name="Sample Grill", listed="Sample Grill", geo=far, address="9 West Rd")
         self.assertEqual((twin["confirmed"], [place["address"] for place in twin["places"]]), (False, ["20 Nathan Road", "9 West Rd"]))
 
+    def test_a_map_that_gives_one_of_two_places_with_a_short_name(self):
+        def identity(name, geo, witness="openstreetmap"):
+            providers = {"google_maps": (Pages([row(name, MAP_URL, address="1 East Rd")]), None), "opentable": (Pages([]), seats("19:00"))}
+            return compared(providers, "google_maps", lambda: {witness: Pages([row(name, "https://map.example/2", address="9 West Rd", geo=geo)])}, name=name)["identity"]
+        near, abroad = {"lat": 22.3351, "lng": 114.1726}, {"lat": 25.0, "lng": 121.5}
+        twin = identity("Saffron", near)
+        self.assertEqual((twin["confirmed"], [place["address"] for place in twin["places"]]), (False, ["1 East Rd", "9 West Rd"]))
+        self.assertTrue(identity("Saffron", abroad)["confirmed"])
+        self.assertTrue(identity("Saffron", None)["confirmed"])
+        self.assertTrue(identity("Saffron", near, "review")["confirmed"])  # only the one that costs a single request is asked
+        self.assertTrue(identity("Sample Saffron Garden", near)["confirmed"])
+
     def test_a_place_that_the_map_knows_needs_no_witness(self):
-        found = compared(self.providers(), "google_maps", lambda: self.fail("asked a witness"), name="Sample The Steakhouse")
+        found = compared(self.providers(), "google_maps", lambda: self.fail("asked a witness"), url=MAP_URL)
         self.assertTrue(found["identity"]["confirmed"])
 
     def test_two_places_of_one_name_are_for_the_user_to_choose(self):
