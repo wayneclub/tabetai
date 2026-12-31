@@ -791,8 +791,8 @@ class Routed:
                 return main(row, *args, **kwargs)
             if name in WITH_DETAIL and not getattr(other, f"{name}_apart", False):
                 return {}
-            if name == "availability_slots" and not getattr(other, "lists_times", True):
-                raise ValueError("This provider shows open days, not times")
+            if name == "availability_slots" and not (callable(getattr(other, name, None)) and getattr(other, "lists_times", True)):
+                raise ValueError("This provider shows no times")
             try:
                 found = getattr(other, name)(row, *args, **kwargs)
                 if self._sources:

@@ -258,6 +258,18 @@ class Paged(Fake):
         return [dict(r) for r in found], len(self.pages)
 
 
+class RoutedTest(TestCase):
+    def test_a_platform_without_free_times_does_not_stop_the_search(self):
+        class Seats:
+            def availability_slots(self, row, *_):
+                return ["19:00"]
+
+        routed = Routed(Seats(), {"other": object()})
+        self.assertEqual(routed.availability_slots({"provider": "main"}, "2027-01-15"), ["19:00"])
+        with self.assertRaises(ValueError):  # the callers take it as unknown
+            routed.availability_slots({"provider": "other"}, "2027-01-15")
+
+
 class LaterPagesTest(TestCase):
     def sources(self, catalog, skip=()):
         others = OtherSources({"a": catalog}, QUERY, skip=skip, page_gap=0)
