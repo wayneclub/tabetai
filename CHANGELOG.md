@@ -66,6 +66,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A search in Dubai no longer shows OpenTable restaurants that are in Abu Dhabi.
 - Zomato prices are per guest like on every other card, not the English line "AED 470 for two people (approx.)".
 - Prices in Turkish lira all use ₺, and cards in Turkey show the average spend that Google Maps states.
+- Cuisine names from Turkish and Gulf listings, such as "Ev Yemekleri" and "North Indian", appear in your language.
 - Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.
 - inline searches in Hong Kong and Singapore no longer show restaurants in other countries, and find a restaurant whose name does not contain the city.
 - A free-table search by name in Hong Kong no longer stops with an error when Google Maps does not know the name.

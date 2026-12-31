@@ -12,6 +12,11 @@ class KindsTest(TestCase):
     def line(self, lang, kind="難波車站 70m / 大阪燒, 鐵板燒, 居酒屋 (酒館)"):
         return _sub_line({"name": "x", "area_genre": kind}, {}, Namespace(lang=lang))
 
+    def test_turkish_and_gulf_listings(self):
+        self.assertEqual([known_kinds(name, "zh-TW") for name in ("Meyhane", "Uzak Doğu Mutfağı", "North Indian", "Beverages")],
+                         ["土耳其小酒館", "東亞料理", "北印度料理", "飲料"])
+        self.assertEqual([known_kinds(name, "en") for name in ("Et", "Kahve", "Meyhane", "BBQ")], ["Meat", "Coffee", "Meyhane", "BBQ"])
+
     def test_a_listing_in_chinese_reads_in_each_language(self):
         self.assertIn("お好み焼き、鉄板焼き、居酒屋", self.line("ja"))
         self.assertIn("Okonomiyaki, Teppanyaki, Izakaya", self.line("en"))

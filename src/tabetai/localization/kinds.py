@@ -171,6 +171,49 @@ _TABLE = """
 純素|ヴィーガン|비건|Vegan
 清真|ハラール|할랄|Halal
 健康餐|ヘルシー料理|건강식|Healthy
+美食廣場|フードコート|푸드코트|Food court
+歐陸料理|コンチネンタル料理|콘티넨털 요리|Continental
+飲料|ドリンク|음료|Beverages
+手指小食|フィンガーフード|핑거푸드|Finger food
+印度式中華料理|インド風中華|인도식 중화요리|Indo-Chinese
+波斯料理|ペルシャ料理|페르시아 요리|Persian
+燒烤|バーベキュー|바비큐|Barbecue
+沙拉|サラダ|샐러드|Salad
+街頭小吃|ストリートフード|길거리 음식|Street food
+阿拉伯料理|アラブ料理|아랍 요리|Arabic
+阿聯料理|エミラティ料理|에미리트 요리|Emirati
+北印度料理|北インド料理|북인도 요리|North Indian
+南印度料理|南インド料理|남인도 요리|South Indian
+蒙兀兒料理|ムガル料理|무굴 요리|Mughlai
+海德拉巴料理|ハイデラバード料理|하이데라바드 요리|Hyderabadi
+喀拉拉料理|ケララ料理|케랄라 요리|Kerala
+巴基斯坦料理|パキスタン料理|파키스탄 요리|Pakistani
+印度香飯|ビリヤニ|비리야니|Biryani
+三明治|サンドイッチ|샌드위치|Sandwiches
+咖啡|コーヒー|커피|Coffee
+茶飲|お茶|차|Tea
+果汁|ジュース|주스|Juices
+冰淇淋|アイスクリーム|아이스크림|Ice cream
+黎凡特料理|レバント料理|레반트 요리|Levantine
+摩洛哥料理|モロッコ料理|모로코 요리|Moroccan
+埃及料理|エジプト料理|이집트 요리|Egyptian
+敘利亞料理|シリア料理|시리아 요리|Syrian
+拉丁美洲料理|ラテンアメリカ料理|라틴아메리카 요리|Latin American
+巴西料理|ブラジル料理|브라질 요리|Brazilian
+俄羅斯料理|ロシア料理|러시아 요리|Russian
+當代料理|コンテンポラリー|컨템퍼러리|Contemporary
+現代歐洲料理|モダンヨーロピアン|모던 유러피언|Modern European
+阿富汗料理|アフガニスタン料理|아프가니스탄 요리|Afghan
+尼泊爾料理|ネパール料理|네팔 요리|Nepalese
+烤肉串|ケバブ|케밥|Kebab
+沙威瑪|シャワルマ|샤와르마|Shawarma
+下酒小食|バーフード|바 푸드|Bar food
+高級餐飲|ファインダイニング|파인 다이닝|Fine dining
+土耳其小酒館|メイハネ|메이하네|Meyhane
+家常菜|家庭料理|가정식|Home cooking
+東亞料理|東アジア料理|동아시아 요리|Far Eastern
+愛琴海料理|エーゲ海料理|에게해 요리|Aegean
+鄂圖曼料理|オスマン料理|오스만 요리|Ottoman
 """
 # Other names for the rows above: how Korean listings write them, and those listings' own Chinese.
 _ALIASES = """
@@ -233,6 +276,22 @@ _ALIASES = """
 海鮮|Fish and seafood
 海鮮市場|Seafood Markets
 亞洲料理|아시아
+火鍋|Hot Pot
+義大利麵|Pasta Shops
+波斯料理|Iranian
+燒烤|BBQ
+沙拉|Salads
+健康餐|Healthy Food
+三明治|Sandwich
+亞洲料理|Pan Asian,Pan-Asian
+阿富汗料理|Afghani
+甜點|Dessert
+輕食|Cafe Food
+烤肉串|Kebabs
+純素|Vegan
+"""
+# How Turkish listings write them. An English reader gets the English name, also for those without a Turkish letter.
+_TURKISH_ALIASES = """
 肉類料理|Et
 燒烤餐廳|Kebap,Ocakbaşı
 土耳其料理|Türk Mutfağı
@@ -242,7 +301,24 @@ _ALIASES = """
 日本料理|Japon Mutfağı
 義大利料理|İtalyan Mutfağı
 多國菜|Dünya Mutfağı
-純素|Vegan
+義大利料理|İtalyan
+法式料理|Fransız Mutfağı
+中華料理|Çin Mutfağı
+墨西哥料理|Meksika Mutfağı
+印度料理|Hint Mutfağı
+西班牙料理|İspanyol Mutfağı
+東亞料理|Uzak Doğu Mutfağı
+愛琴海料理|Ege Mutfağı
+鄂圖曼料理|Osmanlı Mutfağı
+家常菜|Ev Yemekleri
+街頭小吃|Sokak Lezzetleri
+義大利麵|Makarna
+咖啡|Kahve
+早餐|Kahvaltı
+甜點|Tatlı
+沙拉|Salata
+壽司|Suşi
+素食|Vejetaryen
 """
 # Chinese names that a Chinese reader keeps, for the other languages only.
 _CHINESE_ALIASES = """
@@ -265,7 +341,8 @@ _CHINESE_ALIASES = """
 _COLUMN = {"ja": 1, "ko": 2, "en": 3}
 _ROWS = [row.split("|") for row in _TABLE.strip().splitlines()]
 _KINDS = {name: row for row in _ROWS for name in (*row[0].split(","), *row[1:])}
-_OTHER = {name: _KINDS[known] for known, names in (row.split("|") for row in (_ALIASES + _CHINESE_ALIASES).split("\n") if row) for name in names.split(",")}
+_OTHER = {name: _KINDS[known] for known, names in (row.split("|") for row in (_ALIASES + _TURKISH_ALIASES + _CHINESE_ALIASES).split("\n") if row) for name in names.split(",")}
+_TURKISH = {name for row in _TURKISH_ALIASES.split("\n") if row for name in row.split("|")[1].split(",")}
 _KEPT = {name for row in _CHINESE_ALIASES.split("\n") if row for name in row.split("|")[1].split(",")}
 _LATIN = {name.casefold(): row for name, row in [*_OTHER.items(), *_KINDS.items()] if name.isascii()}
 # These say that the place serves food, or rents a room. A guest learns nothing from them.
@@ -290,7 +367,7 @@ def _named(label, lang):
     for name in (label, re.sub(r"\s*[(（].*?[)）]$", "", label)):
         row = _KINDS.get(name) or _OTHER.get(name) or _LATIN.get(name.casefold())
         if name.isascii() and lang == "en":
-            return label if row else None
+            return row[_COLUMN["en"]] if name in _TURKISH else label if row else None
         if row and name.isascii() and lang not in _COLUMN:
             chinese = row[0].split(",")[0]
             return to_simplified(chinese) if lang == "zh-CN" else chinese
