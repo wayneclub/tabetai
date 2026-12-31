@@ -390,6 +390,26 @@ class UnionAggregation(unittest.TestCase):
             self.assertEqual(9, kept.of(row["url"])["review_union"]["union"]["unique"])
             self.assertEqual(1, len(asked))  # nothing was sent
 
+    def test_reviews_not_yet_asked_for_are_waited_for_when_time_is_left(self):
+        import time
+        from unittest import mock
+        from tabetai.application.integration import google_facts
+        place = {"name": "架空バー", "address": "架空市1-2-3", "telephone": "03-0000-0000", "lat": 35.67, "lng": 139.76,
+                 "feature": "0x1:0x2", "place_id": "p1", "url": "https://www.google.com/maps", "rating": 4.4, "reviews": 100}
+        row = {"name": "架空バー", "url": "https://example.invalid/bar"}
+        slow_disk = mock.Mock()
+        slow_disk.read_json.side_effect = lambda feature: time.sleep(0.2)  # holds the request back past KEPT_S
+        with mock.patch.object(google_facts, "KEPT_S", 0.01), mock.patch.object(google_facts, "_record_yield"):
+            facts = google_facts.GoogleFacts(lambda *_a: [place], lambda f: [], counts=slow_disk,
+                                             union=lambda feature, country=None: {"items": [], "union": {"unique": 1}})
+            self.addCleanup(facts.stop)
+            facts.start(row, {"address": place["address"], "telephone": place["telephone"],
+                              "geo": {"lat": 35.67, "lng": 139.76}})
+            facts.settle([row["url"]], 5)
+            facts.start_union(row["url"])
+            facts.settle_union([row["url"]], 10)
+            self.assertIn("review_union", facts.of(row["url"]))
+
     def test_counts_are_kept_only_when_whole(self):
         import tempfile
         from unittest import mock

@@ -165,7 +165,8 @@ class GoogleFacts:
         end = time.monotonic() + max(0, timeout)
         jobs = {url: job for url in urls if (job := self._unions.get(url))}
         wait(jobs.values(), timeout=min(KEPT_S, max(0, timeout)))
-        wait([job for url, job in jobs.items() if self._asked.get(self._features.get(url), end) + NEWEST_S <= end],
+        now = time.monotonic()  # one still in the queue is asked for now at the earliest
+        wait([job for url, job in jobs.items() if self._asked.get(self._features.get(url), now) + NEWEST_S <= end],
              timeout=max(0, end - time.monotonic()))
 
     @staticmethod
