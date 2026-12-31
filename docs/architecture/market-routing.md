@@ -216,7 +216,10 @@ Run `node infra/index/check.mjs` for the offline withdrawal probe.
   confirm each other, and `identity.agreed` names them. The map is asked again with the platform's own name and address:
   one phone at one spot and a shared word of the name are enough there. Two places of the name are listed for the user.
   A single source is enough when its name is exactly the asked one, has two words or more, and every other platform
-  answered without such a place. Anything else has `identity.confirmed: false`.
+  answered without such a place. While the seats are read, the catalogs of the `witness` task are asked about a place that
+  only one platform has. The same place there confirms it, also under a name that is only close or when a platform did not
+  answer. Another place of exactly this name there gives `identity.confirmed: false` with both in `identity.places`.
+  Anything else has `identity.confirmed: false`.
 - **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
   the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
   of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.

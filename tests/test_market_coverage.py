@@ -29,7 +29,7 @@ NOT_ROUTED = {
 
 class DeclaredMarketsTest(TestCase):
     def test_every_declared_market_is_routed_or_explained(self):
-        tasks = ("discover", "name", "compare", "partners", "seats")
+        tasks = ("discover", "name", "compare", "partners", "witness", "seats")
         for profile in PROFILES:
             for market in profile.markets or ():
                 routed = any(profile.name in route(market, task).direct for task in tasks)
@@ -38,7 +38,7 @@ class DeclaredMarketsTest(TestCase):
 
     def test_routes_only_name_platforms_that_cover_the_market(self):
         for market in markets._ROUTES:
-            for task in ("discover", "name", "compare", "partners", "seats"):
+            for task in ("discover", "name", "compare", "partners", "witness", "seats"):
                 for name in route(market, task).direct:
                     self.assertTrue(markets.covers(name, market), (market, task, name))
 

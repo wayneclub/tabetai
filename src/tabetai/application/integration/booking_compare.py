@@ -338,6 +338,30 @@ def _described(page, row, first=True):
 _HOTEL = re.compile(r"hotel|飯店|酒店|호텔|โรงแรม")
 
 
+def _witness(target, name, cat, area, market, locale):
+    """What a catalog without tables knows of a place: (its page of this very place, its page of another place of this name)."""
+    look = getattr(cat, "by_name", None) or cat.search
+    rows = look(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=5))
+    alike = [row for row in rows if similar_name(row.get("name"), name) or related_names(target, row)][:3]
+    same = other = None
+    for row in alike or rows[:1]:
+        known = getattr(cat, "identity", None)
+        facts = known(row, locale) if callable(known) else cat.detail(row["url"], locale)
+        page = {**row, **{key: value for key, value in facts.items() if value not in (None, "", [], {})}, "url": row["url"]}
+        if _same_abroad(target, page) or _described(target, page) or row is rows[0] and _in_other_letters(target, page):
+            same = same or page
+        elif _words(page["name"]) == _words(name) and (distance_m(target.get("geo"), page.get("geo")) or 0) > _ONE_PLOT_M:
+            other = other or page
+    return same, other
+
+
+def _in_other_letters(place, row):
+    """Whether the first answer to a name is on the same spot under a name that cannot be compared: Sample Bistro, 샘플 비스트로."""
+    latin = [bool(re.search("[a-z]", " ".join(_words(one["name"])))) for one in (place, row)]
+    apart = distance_m(place.get("geo"), row.get("geo"))
+    return latin[0] != latin[1] and apart is not None and apart <= SAME_SPOT_M
+
+
 def _find_abroad(target, cat, area, market, locale):
     """The platform's page of this restaurant, by its own way to find a known place, else by name."""
     if callable(own := getattr(cat, "counterpart", None)):
@@ -445,24 +469,27 @@ def _choice(name, result, checked, args):
 
 
 def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_lookup=None, links=None,
-                    patience=PATIENCE_S) -> dict:
+                    patience=PATIENCE_S, witnesses=None) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers.
 
     `links` are pages that an earlier search matched, by provider. They are proven again, without a new search.
-    A provider without a check sells no seats: as `primary` it only tells which restaurant this is."""
-    return _BookingComparison(args, providers, primary, link_lookup, links, patience).execute()
+    A provider without a check sells no seats: as `primary` it only tells which restaurant this is.
+    `witnesses` gives catalogs by name. They are asked only about a place that a single platform knows."""
+    return _BookingComparison(args, providers, primary, link_lookup, links, patience, witnesses).execute()
 
 
 class _BookingComparison:
     """State for one compare_booking call. Only values used across stages survive a stage."""
 
-    def __init__(self, args, providers, primary, link_lookup, links, patience):
+    def __init__(self, args, providers, primary, link_lookup, links, patience, witnesses=None):
         self.args = args
         self.providers = providers
         self.primary = primary
         self.link_lookup = link_lookup
         self.links = links
         self.patience = patience
+        self.witnesses = witnesses
+        self.namesakes = []  # other places of the asked name, seen by a witness
         self.pages = {}
         self.agreed = []  # platforms that found the same place by its name alone
         self.found = {}  # their pages, proven to be one place
@@ -654,12 +681,39 @@ class _BookingComparison:
                 None,
             )
 
+    def ask_witnesses(self):
+        """Ask the other catalogs about a place that one platform has, while the seats are read."""
+        if len(self.agreed) != 1 or self.on_map or self.lead == self.primary or not self.witnesses:
+            return lambda: None
+        catalogs = {name: cat for name, cat in self.witnesses().items() if name not in self.providers}
+        said = []
+
+        def ask(name):
+            try:
+                return name, {}, _witness(self.target, self.args.name, catalogs[name], self.area, self.market, self.locale), None
+            except (OSError, RuntimeError, ValueError):
+                return name, {}, None, None
+
+        def listen():
+            for name, _, pages, _ in _gather(list(catalogs), ask, (_ASK_S, _ASK_S)):
+                same, other = pages or (None, None)
+                said.append((name if same else None, other))
+
+        def done():
+            thread.join()
+            self.agreed += [name for name, _ in said if name]
+            self.namesakes = [page for _, page in said if page]
+        (thread := Thread(target=listen, daemon=True)).start()
+        return done
+
     def gather(self):
+        hear_witnesses = self.ask_witnesses()
         # A platform without a search is asked only when a page of it is known.
         self.ordered = [self.primary, *(p for p, (cat, _) in self.providers.items() if p != self.primary
                                         and (callable(getattr(cat, "search", None)) or self._known_link(p, cat)))]
         self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead}, found=self.pages)
         self.reads, self.fallback = _retry_missing(self.reads, self.link_lookup, self.target, self.area, self.providers, self.primary_url, self._run_one, self.patience)
+        hear_witnesses()
 
     def collect_records(self):
         self.results, self.records, self.choices = {}, {}, []
@@ -718,7 +772,7 @@ class _BookingComparison:
         # Every platform that has this very place speaks for it. Two of them prove what one name alone does not.
         if self.agreed:
             self.agreed += [name for name, result in self.results.items() if result["status"] in ("ok", "identity_only") and name not in self.agreed]
-        proven = len(self.agreed) > 1 or self.only or getattr(self.args, "place", None) or not self.failure
+        proven = not self.namesakes and (len(self.agreed) > 1 or self.only) or getattr(self.args, "place", None) or not self.failure
         return {
             **(
                 {
@@ -736,6 +790,8 @@ class _BookingComparison:
                     "source": self.lead,
                     "note": f"The {self.primary} page could not be read. This place was found on {self.lead} by name alone. "
                     "Show the user its address and ask whether it is the right one before any booking.",
+                    **({"places": [{key: page.get(key) for key in ("name", "address", "url")} for page in (self.target | {"url": self.primary_url}, *self.namesakes)]}
+                       if self.namesakes else {}),
                 }
                 if not proven
                 else {"confirmed": True, "source": self.lead if self.agreed else "earlier_read" if self.failure else self.primary,

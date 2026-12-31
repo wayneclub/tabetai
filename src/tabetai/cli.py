@@ -229,7 +229,7 @@ class _Commands:
                 provider=entry.get("provider"),
             )
             _, primary, sources = _every_seat(sub)
-            return compare_booking(sub, providers=sources, primary=primary)
+            return compare_booking(sub, providers=sources, primary=primary, witnesses=registry.witnesses(sub.market, primary))
 
         def _check(entry):
             """The booking check knows the time, a course-only seat and a day not on sale yet.
@@ -312,7 +312,7 @@ class _Commands:
 
                 lookup = partial(booking_links, resolve=registry.resolve)
             found = compare_booking(options, providers=sources, primary=primary,
-                                    link_lookup=lookup, links=links)
+                                    link_lookup=lookup, links=links, witnesses=registry.witnesses(market, primary))
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found
         return provider.booking_check(options)
