@@ -31,7 +31,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 ### Changed
 
 - OpenTable now tells whether the asked time is taken, names other times that day, and says when the whole day is empty or not on sale yet.
-- Naver restaurants that sell whole tables now show free times when they state the party size.
+- Naver shows free times for many more restaurants: the party limits are now read from each start time, and a party takes one whole table where tables are sold. When the party is too small or too large, it says so.
 - The website's privacy policy now names the restaurant platforms used in each region, the three small services Tabetai runs, and what each of them receives. It also says that a problem report you approve is posted publicly on GitHub.
 - The README, website and llms.txt now list every supported market: 27 countries and regions including Europe (TheFork), Turkey, the United Arab Emirates, Canada, Australia, Malaysia, Vietnam, Indonesia and the Philippines, with the platforms that show free tables in each, plus SevenRooms for a booking link you bring.
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.

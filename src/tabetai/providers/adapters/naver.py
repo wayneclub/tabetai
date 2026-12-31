@@ -435,18 +435,32 @@ class NaverCatalog:
         items = naver_booking.table_items(business, opener=self._opener) if business else []
         if not items:
             return [], "no_online_booking"
-        # A table of unknown size cannot be offered, yet it can show that nothing is left.
-        fitting = [item for item in items if not item["most"] or item["least"] <= people <= item["most"]]
         with ThreadPoolExecutor(max_workers=4) as pool:
-            slots = [{**slot, "sized": bool(item["most"]), "unsure": item["by_table"] or not item["most"]}
-                     for item, found in zip(fitting, pool.map(lambda item: naver_booking.day_schedule(
-                         business, item["id"], day, opener=self._opener), fitting)) for slot in found]
+            days = list(pool.map(lambda item: naver_booking.day_schedule(business, item["id"], day, opener=self._opener), items))
         now = datetime.now(_KOREA).strftime("%Y-%m-%d %H:%M")
-        slots = [slot for slot in slots if f"{day} {slot['time']}" > now]
-        times = sorted({slot["time"] for slot in slots if slot["sized"] and slot["left"] >= people})
-        # A few tables or dishes left may still be enough for this party.
-        full = any(slot["on_sale"] for slot in slots) and not any(slot["unsure"] and slot["left"] > 0 for slot in slots)
-        return times, "sold_out" if full and not times else None
+        times, taken, limits = set(), False, []
+        for item, slot in ((item, slot) for item, found in zip(items, days) for slot in found):
+            if not slot["on_sale"] or f"{day} {slot['time']}" <= now:
+                continue
+            # A party takes one whole table, or as many places as it has people. The page counts them the same way.
+            limit = item if item["by_table"] else {key: slot[key] or item[key] for key in ("least", "most")}
+            needed = (slot["least"] or 1) if item["by_table"] else people
+            if item["by_table"] and not item["most"]:
+                if slot["left"] > 0:
+                    limits.append(None)  # a table is left, for a party of unknown size
+                else:
+                    taken = True
+            elif people < (limit["least"] or 1):
+                limits.append("party_too_small")
+            elif people > (limit["most"] or people):
+                limits.append("party_too_large")
+            elif slot["left"] >= needed:
+                times.add(slot["time"])
+            else:
+                taken = True
+        if times or None in limits:
+            return sorted(times), None
+        return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.day_times(page, day, people)[0]

@@ -118,8 +118,10 @@ the business ID in the existing query. A Place HTML read also returned 429.
 
 The place page gives `naverBooking { bookingBusinessId }`. `clients/naver_booking.py` then asks `booking.naver.com` for the
 items of that business and the hours of one day. Only table items count, so cakes and pickup are left out. An hour is free
-when the places left in it fit the party. An item of the type `ARRANGEMENT` counts tables or dishes instead of people.
-Its `additionalPropertyJson.arrangementCountSetting` gives the smallest and largest party. It is free when at least as many
-are left as there are guests, because one may be a table for all or a dish for one. With fewer left, or without the
-setting, it stays unknown. With none left it is full. Some items have no `bizItemSubType`: the name then tells a table
+when the places left in it fit the party and its own `minBookingCount` and `maxBookingCount` allow it. The item often has
+0 there while the hours have the real limits (all 22 such items with hours in Seoul on 2026-12-31). 0 in an hour means no limit but the
+places left, as in the script of the booking page. An item of the type `ARRANGEMENT` counts tables. When
+`additionalPropertyJson.arrangementCountSetting` states the smallest and largest party, that party takes one table. Without
+the setting a free table stays unknown, and with none left it is full. Cakes and snacks may be filed as such items too.
+Some items have no `bizItemSubType`: the name then tells a table
 from a cake or a pickup order. Checked on 2026-12-30 with one restaurant that Catchtable also sells: both listed 19:00.

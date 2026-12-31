@@ -28,14 +28,14 @@ ITEMS_QUERY = """query bizItems($input: BizItemsParams) {
 
 # Some restaurants leave out the kind of an item. Its name then tells a table from a cake or a pickup order.
 _TABLE_NAME = re.compile(r"예약|테이블|좌석|홀|룸|reserv|table|seat", re.I)
-_GOODS_NAME = re.compile(r"케이크|케익|포장|픽업|배달|선물|cake|pick-?up|take-?out|delivery|gift", re.I)
+_GOODS_NAME = re.compile(r"케이크|케익|포장|픽업|배달|택배|선물|cake|pick-?up|take-?out|delivery|gift", re.I)
 
 DAY_QUERY = """query hourlySchedule($scheduleParams: ScheduleParams) {
   schedule(input: $scheduleParams) {
     bizItemSchedule {
       hourly {
         unitStartTime unitStock unitBookingCount stock bookingCount occupiedBookingCount
-        isBusinessDay isSaleDay isUnitBusinessDay isUnitSaleDay isHoliday
+        isBusinessDay isSaleDay isUnitBusinessDay isUnitSaleDay isHoliday minBookingCount maxBookingCount
       }
     }
   }
@@ -73,10 +73,10 @@ def _is_table(row: dict[str, Any]) -> bool:
 
 
 def table_items(business: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
-    """What the restaurant sells as a table, each with the party sizes it takes.
+    """What the restaurant sells as a table.
 
-    `least` and `most` are None when only the page asks for the size of the party. `by_table`: what is left is a count of
-    tables or dishes, not of people."""
+    `by_table`: what is left is a count of tables, not of people. `least` and `most` are then the party of one table, or
+    None when the restaurant does not state it. A count of people has its limits on each start time, see `day_schedule`."""
     rows = _ask("bizItems", ITEMS_QUERY, {"input": {"businessId": business, "lang": "ko", "projections": "RESOURCE"}},
                 business, opener).get("bizItems")
     if not isinstance(rows, list):
@@ -87,13 +87,14 @@ def table_items(business: str, *, opener: Callable | None = None) -> list[dict[s
         if not _is_table(row) or row.get("isClosedBooking") or state.get("isPaused") or state.get("isOpened") is False:
             continue
         sizes = row.get("bookingCountSettingJson") or {}
-        most = sizes.get("maxBookingCount") or row.get("maxBookingCount")
-        least = sizes.get("minBookingCount") or row.get("minBookingCount") or 1
+        least, most = (sizes.get(key) or row.get(key) for key in ("minBookingCount", "maxBookingCount"))
         by_table = row.get("bookingCountType") == "ARRANGEMENT"
         if by_table:
             heads = (row.get("additionalPropertyJson") or {}).get("arrangementCountSetting") or {}
-            least, most = (heads.get("minHeadCount") or 1, heads.get("maxHeadCount")) if heads.get("isUsingHeadCount") else (None, None)
-        items.append({"id": str(row["bizItemId"]), "name": row.get("name"), "least": least if most else None, "most": most or None,
+            if not heads.get("isUsingHeadCount") and _GOODS_NAME.search(row.get("name") or ""):
+                continue  # a cake or a snack may be filed as a visit
+            least, most = (heads.get("minHeadCount"), heads.get("maxHeadCount")) if heads.get("isUsingHeadCount") else (None, None)
+        items.append({"id": str(row["bizItemId"]), "name": row.get("name"), "least": least or None, "most": most or None,
                       "by_table": by_table})
     return items
 
@@ -109,7 +110,9 @@ def _left(slot: dict[str, Any]) -> int:
 
 
 def day_schedule(business: str, item: str, day: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
-    """The start times of one item on one day: `time`, `on_sale` and the people `left`."""
+    """The start times of one item on one day: `time`, `on_sale` and what is `left`.
+
+    `least` and `most` are what one booking may take, counted like `left`. No `most` means as many as are left."""
     data = _ask("hourlySchedule", DAY_QUERY, {"scheduleParams": {
         "businessTypeId": _RESTAURANT, "businessId": business, "bizItemId": item, "startDateTime": f"{day}T00:00:00",
         "endDateTime": f"{day}T23:59:59", "fixedTime": True, "includesHolidaySchedules": True}}, business, opener)
@@ -118,4 +121,4 @@ def day_schedule(business: str, item: str, day: str, *, opener: Callable | None 
     if not isinstance(hourly, list):
         raise ValueError("Naver Booking gave no times for this day")
     return [{"time": slot["unitStartTime"][11:16], "on_sale": bool(slot.get("isUnitBusinessDay") and slot.get("isUnitSaleDay")),
-             "left": _left(slot)} for slot in hourly if str(slot.get("unitStartTime") or "").startswith(day)]
+             "left": _left(slot), "least": slot.get("minBookingCount") or None, "most": slot.get("maxBookingCount") or None} for slot in hourly if str(slot.get("unitStartTime") or "").startswith(day)]
