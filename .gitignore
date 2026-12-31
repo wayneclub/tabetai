@@ -2,13 +2,45 @@
 __pycache__/
 *.pyc
 .ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+node_modules/
 .wrangler/
+
+# Secrets: never commit. .dev.vars holds the local secrets of a Worker,
+# and a browser capture (.har) holds cookies.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.har
 
 # Editor, system and agent files
 .DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+*.bak
+*.orig
+*.rej
+*.log
 .claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
 .impeccable/
-.env
+.github/modernize/
 
 # Local code graphs
 graphify-out/
@@ -30,6 +62,12 @@ recommend-*/
 itinerary-out*/
 booking-success-card.html
 /picker.html
+
+# Install bundle (tools/build_skill_bundle.py) and package builds
+/tabetai-muse*/
+tabetai-muse*.tar.gz
+/build/
+/dist/
 
 # Files a detached run exchanges with its host (host_exchange.py),
 # whatever its folder is called
