@@ -12,7 +12,7 @@ update check compares it against the latest GitHub Release.
 <!-- Add one line for each change that a user notices, under Added, Changed or Fixed.
 In the same commit, keep one summary line for each language above them, about everything listed here.
 The tests fail without all five:
-Summary (zh-TW): 搜尋與推薦會補上近期核對過的分店菜單品名。/ Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko):
+Summary (zh-TW): 搜尋與推薦會補上近期核對過的分店菜單品名。/ Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko):安裝、更新通知和解除安裝也更可靠快速，不會再因為查版本被限流而失敗。安装、更新通知和卸载也更可靠快速，不会再因为查版本被限流而失败。Installing, update notices and uninstalling are steadier and faster too, and checking the latest version can no longer fail on a spent quota.インストール、更新のお知らせ、アンインストールもより確実で速くなり、バージョン確認が上限で失敗することもなくなりました。설치와 업데이트 알림, 제거도 더 안정적이고 빨라졌고, 버전 확인이 한도 때문에 실패하는 일도 없어졌어요.
 Also keep Fixed (<lang>): and New (<lang>): lines (items separated by ;) for the update
 question, and Importance: important only when users should not sit on the release. -->
 
@@ -21,11 +21,11 @@ Summary (zh-CN): 搜索和推荐会补充近期核实的门店菜单菜名。平
 Summary (en): Search and recommendations include recently verified branch menu titles. Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too. A card with several platforms now holds the times of other days and party sizes, so you can switch between them, mostly without a new check. Update notices are kinder too: a new version is never hidden by an older version's cooldown, announcements come in daytime only and say what was fixed and what is new, and tapping Later keeps things quiet for a few days. Reminders are easier to read: one label at most for each platform, and limits, login points and cancellation as short lines of text. After updating, no new conversation is needed either; just keep chatting in the same one. A platform without the time you asked for now shows its other times or its nearest free day, and OMAKASE tells whether seats are on sale even without a login. The install command is shorter too, and pasting just the short command lets you approve with one tap. Installing and updating are faster too: only the release's small install bundle downloads, never the whole repository, and dependencies already present are skipped.
 Summary (ja): 検索とおすすめに各店舗で最近確認したメニュー名を追加します。サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。複数サイトのカードでは、日付や人数を変えるとサイトごとの空き時間と予約条件がそのまま出て、多くの場合は調べ直しが不要です。更新のお知らせも優しくなりました。新しいバージョンが前のクールダウンで隠れることはなく、お知らせは昼間だけ、何が直って何が増えたかをはっきり伝え、「あとで」を押せば数日静かになります。注意事項も読みやすくなり、ラベルはサイトごとに最大 1 つ、条件・ログインのポイント・キャンセルは短い文章で表示されます。更新後に新しい会話を始める必要もなく、同じ会話でそのまま続けられます。希望の時間がないサイトも、ほかの時間や直近の空席日を表示します。OMAKASE はログインなしでも空席の有無と次回枠の開始日時が分かります。インストールの一文も短くなり、短いコマンドだけでもタップひとつで承認できます。インストールと更新も速くなりました。リポジトリ全体ではなく、リリースの小さなインストール用バンドルだけをダウンロードし、すでにある依存パッケージはスキップします。
 Summary (ko): 검색과 추천에 최근 확인한 지점별 메뉴명을 추가합니다. 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요. 여러 플랫폼 카드에서는 날짜와 인원을 바꾸면 플랫폼별 시간과 예약 조건이 바로 나와, 대부분 다시 확인할 필요가 없어요. 업데이트 알림도 더 다정해졌어요. 새 버전이 이전 버전의 쿨다운에 가려지지 않고, 알림은 낮에만 오며, 무엇이 고쳐지고 무엇이 새로 생겼는지 알려주고, 나중에를 누르면 며칠 조용해져요. 안내도 읽기 쉬워졌어요. 플랫폼마다 라벨은 최대 하나이고, 조건·로그인 포인트·취소 규정은 짧은 글로 나와요. 업데이트 후 새 대화를 시작할 필요도 없이 같은 대화에서 계속 이야기하면 돼요. 원하는 시간이 없는 플랫폼도 다른 시간이나 가장 가까운 날을 보여 주고, OMAKASE는 로그인 없이도 좌석 여부와 다음 오픈 시각을 알려줘요. 설치 문장도 짧아졌고, 짧은 명령만 붙여넣어도 한 번 눌러 승인할 수 있어요. 설치와 업데이트도 빨라졌어요. 저장소 전체가 아니라 릴리스의 작은 설치 번들만 내려받고, 이미 있는 의존성 패키지는 건너뜁니다.
-Fixed (zh-TW): 新版更新通知不會再被舊版的提醒冷卻擋住；主動通知只在白天送，晚上不吵人
-Fixed (zh-CN): 新版更新通知不会再被旧版的提醒冷却挡住；主动通知只在白天送，晚上不吵人
-Fixed (en): A new version is no longer hidden by an older version's reminder cooldown; announcements come in daytime only
-Fixed (ja): 新しいバージョンのお知らせが前のクールダウンで隠れなくなりました；お知らせは昼間だけです
-Fixed (ko): 새 버전 알림이 이전 버전의 쿨다운에 가려지지 않아요; 알림은 낮에만 와요
+Fixed (zh-TW): 新版更新通知不會再被舊版的提醒冷卻擋住；主動通知只在白天送，晚上不吵人；安裝和更新通知查最新版不再被限流擋下；解除安裝一個步驟就完成，收藏候補保留
+Fixed (zh-CN): 新版更新通知不会再被旧版的提醒冷却挡住；主动通知只在白天送，晚上不吵人；安装和更新通知查最新版不再被限流挡下；卸载一个步骤就完成，收藏候补保留
+Fixed (en): A new version is no longer hidden by an older version's reminder cooldown; announcements come in daytime only; installing and update notices no longer fail when the version check is rate-limited; uninstalling is one quick step and keeps favorites and waitlists
+Fixed (ja): 新しいバージョンのお知らせが前のクールダウンで隠れなくなりました；お知らせは昼間だけです；インストールと更新のお知らせがバージョン確認の上限で失敗しなくなりました；アンインストールは1ステップで、お気に入りとキャンセル待ちは残ります
+Fixed (ko): 새 버전 알림이 이전 버전의 쿨다운에 가려지지 않아요; 알림은 낮에만 와요; 설치와 업데이트 알림이 버전 확인 한도 때문에 실패하지 않아요; 제거는 한 단계로 끝나고 즐겨찾기와 대기는 남아요
 New (zh-TW): 搜尋與推薦會補上近期核對過的分店菜單品名；多平台小卡能直接切換日期和人數；更新通知會分「修好了」和「新功能」講重點；平台提醒更精簡，點數名稱直接寫明；更新完不用開新對話，繼續聊就好；沒位的平台會寫最近哪天有位；安裝指令變短，只貼短指令也能點一下批准；安裝更新變快，只下載正式版小安裝包
 New (zh-CN): 搜索和推荐会补充近期核实的门店菜单菜名；多平台卡片能直接切换日期和人数；更新通知会分「修好了」和「新功能」讲重点；平台提醒更精简，积分名称直接写明；更新完不用开新对话，继续聊就好；没位的平台会写最近哪天有位；安装指令变短，只贴短指令也能点一下批准；安装更新变快，只下载正式版小安装包
 New (en): Search and recommendations include recently verified branch menu titles; Platform cards switch day and party size in place; update notices split what was fixed from what is new; platform reminders are shorter and name the points you earn; after updating, keep chatting in the same conversation; platforms without your time name their nearest free day; a shorter install command, with one-tap approval from the short command alone; faster installs and updates from the release bundle
@@ -50,6 +50,7 @@ New (ko): 검색과 추천에 최근 확인한 지점별 메뉴명을 추가합�
 
 ### Fixed
 
+- Installing no longer fails when GitHub's unauthenticated API quota is spent: the latest version is read from the releases redirect, and update notices fall back the same way, so the question still appears (without highlights) instead of vanishing. Uninstalling is now one documented quick step that keeps favorites, waitlist, bookings and preferences.
 - Zenchef, CoverManager, ResDiary, DISH, Resty and Toreta show their own icon on cards instead of a single letter. TheFork, Zomato, SevenRooms and Reztoran show their real icon instead of initials.
 - The platform card no longer shows the free cancellation date of the checked day after you choose another day.
 - A new Tabi version is no longer hidden by an older version's update-reminder cooldown, and proactive announcements only arrive in daytime (09:00–21:00 local time); a release that lands at night is announced the next morning.

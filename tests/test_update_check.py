@@ -1,5 +1,5 @@
+import json
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tabetai.application.update_check import (
     ASK_DISABLE, LATER, NOTICE, NOTICE_TAIL, OPTION, PROACTIVE, SMALL_NOTICE,
-    check_update, notice_html, parse_highlights, parse_summaries,
+    check_update, fetch_latest, notice_html, parse_highlights, parse_summaries,
     parse_version, proactive_status, record_later, select_highlights,
     set_proactive,
 )
@@ -274,7 +274,56 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertIn("a &lt;b&gt; &amp; c", notice_html("en", "v1.1.0", "a <b> & c"))
 
 
-@unittest.skipUnless(shutil.which("jq"), "the hook needs jq")
+class FetchLatestTest(unittest.TestCase):
+    """The API carries the notes; its spent quota must not silence the check."""
+
+    class Reply:
+        def __init__(self, body=b"", url=""):
+            self.body, self.url = body, url
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, _size=-1):
+            return self.body
+
+        def geturl(self):
+            return self.url
+
+    def send(self, api):
+        def run(request, _timeout):
+            if "api.github.com" in request.full_url:
+                if api is None:
+                    raise OSError("403 rate limit exceeded")
+                return self.Reply(json.dumps(api).encode())
+            return self.Reply(
+                url="https://github.com/wayneclub/tabetai/releases/tag/v1.10.0")
+        return run
+
+    def test_api_answer_carries_the_notes(self):
+        latest = fetch_latest(self.send({
+            "tag_name": "v1.10.0",
+            "body": "Summary (en): Faster installs.",
+            "html_url": "https://github.com/wayneclub/tabetai/releases/tag/v1.10.0",
+        }))
+        self.assertEqual(latest["version"], "v1.10.0")
+        self.assertEqual(latest["summaries"], {"en": "Faster installs."})
+
+    def test_a_spent_api_quota_falls_back_to_the_redirect(self):
+        latest = fetch_latest(self.send(None))
+        self.assertEqual(latest["version"], "v1.10.0")
+        self.assertEqual(latest["summaries"], {})
+        self.assertTrue(latest["url"].endswith("/releases/tag/v1.10.0"))
+
+    def test_both_reads_failing_is_silent(self):
+        def run(_request, _timeout):
+            raise OSError("offline")
+        self.assertIsNone(fetch_latest(run))
+
+
 class HookTest(unittest.TestCase):
     """Runs the hook with a host and a GitHub that this test plays."""
 
@@ -283,7 +332,9 @@ class HookTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
         self.skill = self.home / "workspace/custom-skills/tabelog-booking"
-        (self.home / "curl").write_text("#!/bin/sh\necho '{\"tag_name\":\"v1.10.0\"}'\n")
+        (self.home / "curl").write_text(
+            "#!/bin/sh\n"
+            "printf 'HTTP/2 302\\r\\nlocation: https://github.com/wayneclub/tabetai/releases/tag/v1.10.0\\r\\n\\r\\n'\n")
         (self.home / "curl").chmod(0o755)
         (self.home / "host.sh").write_text(
             "log() { :; }\nsilent() { echo silent; exit 0; }\nwake() { echo \"wake $2\"; exit 0; }\n")

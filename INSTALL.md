@@ -49,9 +49,16 @@ clone the repository, and do not split it into separate steps:
 ```sh
 set -eu
 DST="${TABETAI_DST:-$HOME/workspace/custom-skills/tabelog-booking}"
-TAG="$(curl -fsSL https://api.github.com/repos/wayneclub/tabetai/releases/latest \
-  | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)"
-[ -n "$TAG" ]
+# The newest release tag comes from the releases/latest redirect, never
+# the GitHub API: unauthenticated API reads share a small hourly quota
+# per address, and an install must not fail because that quota is spent.
+TAG="$(curl -fsSI --max-time 20 https://github.com/wayneclub/tabetai/releases/latest \
+  | sed -n 's/^[Ll]ocation:.*\/releases\/tag\/\(v[0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
+  | head -n 1)"
+case "$TAG" in
+  v[0-9]*.[0-9]*.[0-9]*) ;;
+  *) echo "Could not find the latest Tabetai release. Check the connection and try again." >&2; exit 1 ;;
+esac
 deps_ok() {
   PYTHONPATH="$DST/lib" python3 -c \
     'import curl_cffi; from PIL import features; assert features.check("webp")' \
@@ -323,7 +330,8 @@ Creating the hook, with the Muse hook tools:
   script itself stays silent at night and reads GitHub at most once a day).
 - script: the exact contents of the installed
   `~/workspace/custom-skills/tabelog-booking/hooks/tabetai-update-check.sh`.
-  It reads the installed `VERSION`, makes one public GitHub API read,
+  It reads the installed `VERSION`, makes one public GitHub read (the
+  releases/latest redirect, so no API quota is spent),
   stays silent on any failure or when already on the latest release, and wakes at most
   once per new version. It sends no user data and needs no credentials.
 - worker instruction: ask the user in their language whether to update
@@ -342,6 +350,58 @@ Creating the hook, with the Muse hook tools:
   poll interval with the current ones above, so daytime-only announcing
   applies; the recorded on/off choice stands, and an "off" install gets
   no hook recreated.
+
+## Uninstalling
+
+When the user says to uninstall or remove Tabetai, do it at once: run
+this one block, remove the update-notice hook, and report. Do not
+investigate first, do not ask again, and do not split it into steps —
+their say-so is the approval, and the whole thing takes seconds.
+
+```sh
+set -eu
+DST="${TABETAI_DST:-$HOME/workspace/custom-skills/tabelog-booking}"
+# Record notices as off before the launcher goes, so a later reinstall
+# is not treated as a brand-new install that turns them back on. The
+# choice lives in ~/workspace/tabetai-update.json, which stays.
+if [ -f "$DST/bin/tabelog.py" ]; then
+  python3 "$DST/bin/tabelog.py" update notices off >/dev/null 2>&1 || true
+fi
+rm -rf "$DST" "$DST.bak-update"
+echo "Tabetai removed. Favorites, waitlist, bookings and preferences are kept."
+```
+
+Then remove the `tabetai-update-check` hook with the Muse hook
+tools, if it exists. That is the whole uninstall.
+
+Removed: the skill folder above, including the packages installed
+into its `lib/`, any update backup beside it, and the update-notice
+hook. Kept, in `~/workspace/`: favorites, waitlist, booking records,
+preferences, taste profile, feedback, history consent, itinerary and
+its draft, translations, the first-run guide state, the statistics
+choice, and the update state (including the notices-off choice just
+recorded) — the `tabetai-*.json` files, plus any legacy
+`tabemasu-favorites.json` / `tabemasu-waitlist.json` /
+`tabemasu-bookings.json`. Reinstalling later picks all of it back up,
+and update notices stay off until the user asks for them again.
+
+Only when the user explicitly asks to delete their Tabetai data too,
+also run this. It is permanent: favorites, waitlist, booking records
+and preferences are gone, and a reinstall starts as a new user (the
+first-run guide and update notices come back by default).
+
+```sh
+cd "$HOME/workspace" && rm -f \
+  tabetai-favorites.json tabetai-waitlist.json tabetai-bookings.json \
+  tabetai-preferences.json tabetai-taste-profile.json \
+  tabetai-feedback.json tabetai-history-consent.json \
+  tabetai-itinerary.json tabetai-itinerary-draft.json \
+  tabetai-translations.json tabetai-onboarding.json \
+  tabetai-stats.json tabetai-update.json \
+  tabemasu-favorites.json tabemasu-waitlist.json tabemasu-bookings.json \
+  tabetai-favorites.json.lock tabetai-waitlist.json.lock \
+  tabetai-bookings.json.lock
+```
 
 ## First search: Muse network permission prompts
 
@@ -368,7 +428,10 @@ country does not reach the platforms of another.
 
 Every destination:
 
-- Update check (once a day, first use): `api.github.com`
+- Update check (once a day, first use): `github.com` (the latest
+  version number), and `api.github.com` for the release notes behind
+  the update question — if that read fails, the question still appears,
+  just without the highlights
 - Tabetai's own read-only index and shared lists:
   `tabetai-index.throbbing-morning-8c2b.workers.dev`,
   `tabetai-pool.throbbing-morning-8c2b.workers.dev`

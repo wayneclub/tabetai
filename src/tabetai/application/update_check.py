@@ -43,6 +43,12 @@ from urllib.request import Request
 from pathlib import Path
 
 LATEST_URL = "https://api.github.com/repos/wayneclub/tabetai/releases/latest"
+# The same release without the API: releases/latest redirects to the
+# tag page. Unauthenticated API reads share a small hourly quota per
+# address, so a spent quota must not silence the update question —
+# the redirect still names the version, just without release notes.
+LATEST_PAGE_URL = "https://github.com/wayneclub/tabetai/releases/latest"
+_TAG_IN_URL = re.compile(r"/releases/tag/(v\d+\.\d+\.\d+)")
 CHECK_EVERY_S = 24 * 3600
 RETRY_AFTER_FAIL_S = 6 * 3600
 REMIND_COOLDOWN_S = 3 * 24 * 3600
@@ -243,7 +249,13 @@ def default_state_file():
 
 
 def fetch_latest(send, timeout=2.0):
-    """Latest release as {version, summaries, fixed, new, importance, url}, or None."""
+    """Latest release as {version, summaries, fixed, new, importance, url}, or None.
+
+    The API read carries the release notes behind the highlights. When
+    it fails — a spent unauthenticated quota is the usual reason — the
+    releases/latest redirect still names the version, and the question
+    goes out without highlights instead of not at all.
+    """
     request = Request(
         LATEST_URL,
         headers={"Accept": "application/vnd.github+json",
@@ -253,16 +265,29 @@ def fetch_latest(send, timeout=2.0):
         with send(request, timeout) as response:
             data = json.loads(response.read(262144).decode("utf-8"))
     except Exception:
+        data = None
+    if isinstance(data, dict):
+        parsed = parse_version(data.get("tag_name"))
+        if parsed:
+            return {"version": format_version(parsed),
+                    "summaries": parse_summaries(data.get("body")),
+                    "url": data.get("html_url") if isinstance(data.get("html_url"), str) else None,
+                    **parse_highlights(data.get("body"))}
+    request = Request(LATEST_PAGE_URL,
+                      headers={"User-Agent": "tabetai-update-check"})
+    try:
+        with send(request, timeout) as response:
+            final_url = response.geturl() or ""
+    except Exception:
         return None
-    if not isinstance(data, dict):
-        return None
-    parsed = parse_version(data.get("tag_name"))
+    match = _TAG_IN_URL.search(final_url)
+    parsed = parse_version(match.group(1)) if match else None
     if not parsed:
         return None
-    return {"version": format_version(parsed),
-            "summaries": parse_summaries(data.get("body")),
-            "url": data.get("html_url") if isinstance(data.get("html_url"), str) else None,
-            **parse_highlights(data.get("body"))}
+    version = format_version(parsed)
+    return {"version": version, "summaries": {}, "fixed": {}, "new": {},
+            "importance": None,
+            "url": f"https://github.com/wayneclub/tabetai/releases/tag/{version}"}
 
 
 def _read_state(path):

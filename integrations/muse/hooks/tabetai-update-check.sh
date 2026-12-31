@@ -7,7 +7,8 @@
 # and that version has not been announced yet (once per version). A
 # release that lands at night is announced the next morning. Commits
 # between releases never wake anyone. Every failure is silent. No
-# secrets, no user data: the only request is one public GitHub API read.
+# secrets, no user data: the only request is one public GitHub read
+# (the releases/latest redirect, so no API quota is spent).
 set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
@@ -38,14 +39,13 @@ if [[ -f "$CHECKED_FILE" && "$(tr -d '[:space:]' < "$CHECKED_FILE")" == "$today"
   silent "already checked today" '{"ok":true}'
 fi
 
-latest=""
-if response="$(curl --fail --silent --max-time 10 \
-      -H 'Accept: application/vnd.github+json' \
+# The tag rides the releases/latest redirect; the GitHub API's shared
+# unauthenticated quota must not be able to silence update notices.
+latest="$(curl --fail --silent --head --max-time 10 \
       -H 'User-Agent: tabetai-update-check' \
-      'https://api.github.com/repos/wayneclub/tabetai/releases/latest' 2>/dev/null)"; then
-  latest="$(printf '%s' "$response" | jq -r '.tag_name // empty' 2>/dev/null || true)"
-fi
-latest="${latest#v}"
+      'https://github.com/wayneclub/tabetai/releases/latest' 2>/dev/null \
+  | sed -n 's/^[Ll]ocation:.*\/releases\/tag\/v\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
+  | head -n 1)"
 
 # One read per local day, recorded only after a conclusive answer, so a
 # failed read retries on a later daytime poll. Dry runs record nothing.

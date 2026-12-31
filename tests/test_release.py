@@ -166,9 +166,12 @@ class ReleaseTest(unittest.TestCase):
         install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         # The newest release is asked from GitHub, and both downloads are
         # pinned to that tag: the install bundle, or the same release's
-        # source tarball for releases from before the bundle.
-        self.assertIn("api.github.com/repos/wayneclub/tabetai/releases/latest",
-                      install)
+        # source tarball for releases from before the bundle. The tag
+        # comes from the releases/latest redirect, never the API, whose
+        # shared unauthenticated quota once failed a real install.
+        self.assertIn("github.com/wayneclub/tabetai/releases/latest", install)
+        self.assertNotIn("api.github.com/repos/wayneclub/tabetai/releases/latest",
+                         install)
         self.assertIn("releases/download/$TAG/tabetai-muse-$TAG.tar.gz", install)
         self.assertIn("archive/refs/tags/$TAG.tar.gz", install)
         self.assertNotIn("git clone", install)
