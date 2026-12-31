@@ -1,8 +1,9 @@
 """The kind of food on a card reads in the guest's language."""
 from argparse import Namespace
-from unittest import TestCase
+from unittest import TestCase, mock
 
-from tabetai.localization.kinds import _KINDS, kind_name, kinds_text
+from tabetai.localization.kinds import _KINDS, kind_name, kinds_text, known_kinds
+from tabetai.localization.translate import collect_pending
 from tabetai.presentation.muse.compare import _compare_verdict
 from tabetai.presentation.muse.recommendation import _sub_line
 
@@ -25,6 +26,37 @@ class KindsTest(TestCase):
     def test_a_list_keeps_a_kind_it_cannot_name(self):
         self.assertEqual(kind_name("拉麵", "en"), "Ramen")
         self.assertEqual(kind_name("酒類專賣店", "en"), "酒類專賣店")
+
+    def test_korean_listings_name_their_kinds_in_each_language(self):
+        self.assertEqual([known_kinds("料理酒店", lang) for lang in ("zh-TW", "zh-CN", "en", "ja", "ko")],
+                         ["韓式酒館", "韩式酒馆", "Korean pub", "韓国居酒屋", "요리주점"])
+        self.assertEqual(known_kinds("육류,고기", "en"), "Meat")
+        self.assertEqual(known_kinds("肉类,肉料理", "zh-TW"), "肉類料理, 肉料理")
+        self.assertEqual(known_kinds("치킨", "ko"), "치킨")
+
+    def test_thai_listings_and_dim_sum_read_in_each_language(self):
+        self.assertEqual([known_kinds("ภัตตาคารอาหารไทย", lang) for lang in ("zh-TW", "en", "ja")], ["泰國料理", "Thai", "タイ料理"])
+        self.assertEqual(kinds_text("ร้านขนม", "en"), "")
+        self.assertEqual(known_kinds("點心", "ja"), "点心")
+
+    def test_a_noodle_shop_keeps_every_kind_in_english(self):
+        self.assertIn("Soba, Japanese, Tempura", self.line("en", "北野車站 / 蕎麥麵, 日本料理, 天婦羅"))
+
+    def test_a_kind_the_table_names_is_not_sent_and_not_undone_by_the_assistant(self):
+        pending, _ = collect_pending([("烏龍麵, 天婦羅", "venue_cuisine"), ("酒類專賣店", "venue_cuisine")], "en")
+        self.assertEqual([item["source"] for item in pending], ["酒類專賣店"])
+        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang: text):
+            self.assertIn("Udon, Tempura", self.line("en", "藤森車站 / 烏龍麵, 天婦羅"))
+
+    def test_hong_kong_listings_read_in_japanese_and_stay_for_chinese_readers(self):
+        self.assertEqual([known_kinds(kind, "ja") for kind in ("港式", "點心輕食", "自助餐", "餅店")], ["香港料理", "点心", "ビュッフェ", "パン"])
+        self.assertEqual(known_kinds("自助餐, 日本菜", "zh-TW"), "自助餐, 日本菜")
+        pending, _ = collect_pending([("酒類專賣店", "venue_cuisine")], "ja")
+        self.assertEqual(len(pending), 1)
+
+    def test_an_untranslated_reply_does_not_hide_the_kinds_the_table_knows(self):
+        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang: text):
+            self.assertEqual(self.line("en", "曼谷 / ภัตตาคารอาหารไทย, ร้านอาหาร"), "Thai")
 
     def test_every_row_has_four_columns(self):
         self.assertEqual([row for row in _KINDS.values() if len(row) != 4 or not all(row)], [])

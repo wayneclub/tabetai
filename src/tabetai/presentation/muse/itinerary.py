@@ -299,7 +299,7 @@ def _place_and_kind(args, stop):
     if _lang(args) == "zh-TW":
         return stop["area_genre"]
     _, found, kind = stop["area_genre"].rpartition("/")
-    kind = kinds_text(_translate_text(kind.strip(), _lang(args)), _lang(args)) if found else ""
+    kind = kinds_text(kind, _lang(args), lambda word: _translate_text(word, _lang(args))) if found else ""
     return " · ".join(part for part in (place_label(stop, _lang(args)), kind) if part)
 
 

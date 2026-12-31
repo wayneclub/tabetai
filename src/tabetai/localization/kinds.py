@@ -1,6 +1,8 @@
 """The kinds of food that listings print in Chinese or Japanese, in the guest's language."""
 import re
 
+from tabetai.localization.i18n import to_simplified
+
 # Names a listing uses | Japanese | Korean | English
 _TABLE = """
 居酒屋|居酒屋|이자카야|Izakaya
@@ -91,12 +93,109 @@ _TABLE = """
 麵包,パン|パン|빵|Bakery
 冰品飲料|かき氷・ドリンク|빙수·음료|Ices and drinks
 早餐|朝食|아침 식사|Breakfast
+港式點心,點心|点心|딤섬|Dim sum
+港式|香港料理|홍콩 요리|Hong Kong
+酒樓|中華レストラン|중식당|Cantonese restaurant
+茶餐廳|香港式食堂|차찬텡|Cha chaan teng
+燒味|焼味|홍콩식 구이|Siu mei roasts
+糖水|中華スイーツ|중식 디저트|Chinese desserts
+粉麵,粉麵店,米線|麺料理|면 요리|Noodles
+輕食|軽食|가벼운 식사|Light meals
+素食|ベジタリアン|채식|Vegetarian
+快餐店,速食|ファストフード|패스트푸드|Fast food
+潮州菜|潮州料理|차오저우 요리|Teochew
+西式,西餐,西式料理|洋食|양식|Western
+多國菜|多国籍料理|다국적 요리|International
+韓式酒館|韓国居酒屋|요리주점|Korean pub
+啤酒屋|ビアホール|맥주집|Beer hall
+主題咖啡廳|テーマカフェ|테마카페|Themed cafe
+貓咖啡廳|猫カフェ|고양이카페|Cat cafe
+烤牛肉|牛焼肉|소고기구이|Grilled beef
+烤豬肉|豚焼肉|돼지고기구이|Grilled pork
+烤腸|ホルモン焼き|곱창|Grilled intestines
+盲鰻|ヌタウナギ|곰장어|Hagfish
+韓式炸雞|韓国チキン|치킨|Korean fried chicken
+甜辣炸雞|タッカンジョン|닭강정|Sweet and spicy fried chicken
+辣炒雞|タッカルビ|닭갈비|Dakgalbi
+韓式小吃|韓国軽食|분식|Korean snacks
+韓式路邊攤|ポジャンマチャ|포장마차|Korean tent bar
+刀切麵|カルグクス|칼국수|Kalguksu
+韓式餃子|マンドゥ|만두|Korean dumplings
+麵食|麺料理|국수|Noodles
+冷麵|冷麺|냉면|Naengmyeon
+湯飯|クッパ|국밥|Gukbap
+短爪章魚|イイダコ料理|주꾸미|Webfoot octopus
+韓式家常飯|韓国家庭料理|백반|Korean home cooking
+韓定食|韓定食|한정식|Korean table d'hôte
+韓式豬腳|チョッパル|족발|Jokbal
+菜包肉|ポッサム|보쌈|Bossam
+生魚片|刺身|회|Raw fish
+"""
+# Other names for the rows above: how Korean listings write them, and those listings' own Chinese.
+_ALIASES = """
+肉類料理|肉类,肉類,육류,고기
+韓國料理|韩食,韩餐,韓食
+韓式酒館|料理酒店,술집
+啤酒屋|扎啤,호프,맥주
+咖啡廳|咖啡厅,커피전문점
+主題咖啡廳|主题咖啡厅
+甜點|디저트카페
+烤豬肉|烤猪肉,삼겹살
+烤腸|牛肠,막창
+鰻魚|鳗鱼,민물장어
+盲鰻|盲鳗菜
+韓式炸雞|炸鸡
+甜辣炸雞|辣炸鸡丁
+雞肉料理|鸡肉料理,닭요리
+豬肉料理|猪肉料理
+日本料理|日餐堂
+拉麵|일본식라면
+炸豬排|돈까스
+涮涮鍋|샤브샤브
+海鮮|해물,생선,해산물요리
+韓式小吃|综合面食,떡볶이
+韓式路邊攤|包装马车,실내포장마차
+刀切麵|刀切面
+韓式餃子|饺子
+麵食|面条
+短爪章魚|短蛸料理
+韓式家常飯|家常饭,가정식
+麵包|面包店,제과,베이커리
+蛋糕|蛋糕专门
+義大利料理|意大利饮食
+泰國料理|อาหารไทย,ร้านอาหารไทย,ภัตตาคารอาหารไทย
+印度料理|印度饮食
+披薩|比萨
+中華料理|중식
+酒吧|칵테일바
+"""
+# Chinese names that a Chinese reader keeps, for the other languages only.
+_CHINESE_ALIASES = """
+中華料理|中菜外賣
+西班牙料理|西班牙菜
+港式點心|點心輕食
+台灣菜|台式
+四川料理|川菜,四川菜
+日本料理|日本菜,日式料理,日式
+韓國料理|韓國菜,韓式
+泰國料理|泰國菜,泰式料理,泰式
+越南料理|越南菜,越式
+義大利料理|意大利菜,意式
+法式料理|法國菜,法式
+印度料理|印度菜
+吃到飽|自助餐
+麵包|餅店,麵包店
+甜點|甜品/糖水
 """
 _COLUMN = {"ja": 1, "ko": 2, "en": 3}
 _ROWS = [row.split("|") for row in _TABLE.strip().splitlines()]
 _KINDS = {name: row for row in _ROWS for name in (*row[0].split(","), *row[1:])}
-_UNREAD = {"ja": re.compile(r"[\u4e00-\u9fff]"), "ko": re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]"),
-           "en": re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]")}
+_OTHER = {name: _KINDS[known] for known, names in (row.split("|") for row in (_ALIASES + _CHINESE_ALIASES).split("\n") if row) for name in names.split(",")}
+_KEPT = {name for row in _CHINESE_ALIASES.split("\n") if row for name in row.split("|")[1].split(",")}
+_HANGUL = re.compile(r"[\uac00-\ud7a3]")
+_FOREIGN = re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\uac00-\ud7a3]")
+_UNREAD = {"ja": re.compile(r"[\u0e00-\u0e7f\u4e00-\u9fff\uac00-\ud7a3]"), "ko": re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff]"),
+           "en": re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]")}
 
 
 def kind_name(label, lang):
@@ -104,16 +203,48 @@ def kind_name(label, lang):
     return kinds_text(label, lang) or label
 
 
-def kinds_text(text, lang):
-    """A listing's kinds of food as a guest reads them. A kind without a known name in that language is left out."""
+def _named(label, lang):
+    """The table's name for one kind, or None when the table does not know it."""
+    label = label.strip()
+    if lang == "ko" and _HANGUL.search(label):
+        return label
+    for name in (label, re.sub(r"\s*[(（].*?[)）]$", "", label)):
+        row = _KINDS.get(name) or _OTHER.get(name)
+        if row and lang in _COLUMN:
+            return row[_COLUMN[lang]]
+        # A Chinese reader keeps the listing's own Chinese. Korean, Japanese and a Korean site's Chinese are replaced.
+        if row and not name.isascii():
+            chinese = row[0].split(",")[0] if name in _OTHER and name not in _KEPT or _FOREIGN.search(name) else label
+            return to_simplified(chinese) if lang == "zh-CN" else chinese
+    return None
+
+
+def _labels(text):
+    return [label.strip() for label in re.split(r"[,、，]|\s/\s", text or "") if label.strip()]
+
+
+def _joined(names, lang):
+    return ("、" if lang == "ja" else ", ").join(dict.fromkeys(names))
+
+
+def known_kinds(text, lang):
+    """The kinds of food when the table names every one of them, else None. Such a line needs no translator."""
+    names = [_named(label, lang) for label in _labels(text)]
+    return _joined(names, lang) if names and all(names) else None
+
+
+def kinds_text(text, lang, translate=None):
+    """A listing's kinds of food as a guest reads them. A kind without a known name in that language is left out.
+
+    `translate` may name a kind that the table does not know."""
     if lang not in _COLUMN:
-        return text
+        return ", ".join(dict.fromkeys(_named(label, lang) or label for label in _labels(text)))
     shown = []
-    for label in re.split(r"[,、，]", text or ""):
-        label = label.strip()
-        row = _KINDS.get(label) or _KINDS.get(re.sub(r"\s*[(（].*?[)）]$", "", label))
-        if row:
-            shown.append(row[_COLUMN[lang]])
-        elif label and not (_UNREAD[lang].search(label) and not (lang == "ja" and re.search(r"[\u3040-\u30ff]", label))):
-            shown.append(label)
-    return ("、" if lang == "ja" else ", ").join(dict.fromkeys(shown))
+    for label in _labels(text):
+        name = _named(label, lang)
+        if not name:
+            name = translate(label) if translate else label
+            if _UNREAD[lang].search(name) and not (lang == "ja" and re.search(r"[\u3040-\u30ff]", name)):
+                continue
+        shown.append(name)
+    return _joined(shown, lang)

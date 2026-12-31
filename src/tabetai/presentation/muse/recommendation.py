@@ -12,7 +12,7 @@ from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.domain.labels import in_language
-from tabetai.localization.kinds import kinds_text
+from tabetai.localization.kinds import kinds_text, known_kinds
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.localization.translate import to_simplified, to_traditional
 from tabetai.storage.dish_mentions import card_dishes, dish_line
@@ -687,7 +687,9 @@ def _sub_line(r, info, args):
     _, kind = venue_labels(r, info)
     lang = _lang(args)
     if kind:
-        kind = lookup(kind, lang) or kinds_text(_translate_text(kind, lang), lang)
+        # An assistant that left a kind as it was must not hide the name the table has for it.
+        said = lookup(kind, lang)
+        kind = known_kinds(kind, lang) or (said if said != kind else None) or kinds_text(kind, lang, lambda word: _translate_text(word, lang))
     kind = in_language(kind, lang)
     kind = _translate_text(kind, lang)  # the names above are in Traditional Chinese
     if kind and not (lang.startswith("zh") and _KANA.search(kind)):

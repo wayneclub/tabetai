@@ -50,6 +50,7 @@ from tabetai.localization.i18n import (
     _translate_text,
     to_simplified,
 )
+from tabetai.localization.kinds import known_kinds
 from tabetai.localization.lint import lint_text as lint_text
 from tabetai.localization.menu_language import (
     displayable,
@@ -222,8 +223,12 @@ def collect_pending(items, lang):
         if lookup(source, lang):
             cached += 1
             continue
+        if context == "venue_cuisine" and known_kinds(source, lang):
+            continue
         if context in ("venue_address", "venue_area", "venue_cuisine"):
-            if _name_in_language(source, lang):
+            # Chinese names of a cuisine look like Japanese ones, but only the table or a translator can tell.
+            unread = context == "venue_cuisine" and lang == "ja" and not re.search("[ぁ-ヶ]", source) and not source.isascii()
+            if _name_in_language(source, lang) and not unread:
                 kept["target"] += 1
             else:
                 pending.append({"id": _key(source, lang), "source": source,

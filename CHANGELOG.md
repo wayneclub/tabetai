@@ -40,6 +40,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A search in a city that a platform does not cover no longer shows restaurants from that country's main city.
 - 台東 now means the city in Taiwan, and the ward in Tokyo is 台東区. 港区 and 中央区 ask which city you mean.
 - Kakao gives more restaurants for a search across all of Seoul, Busan or Jeju.
+- The kind of food reads in your language on every card, also for listings from Korea, Thailand and Hong Kong.
+- Tripadvisor addresses keep the original city and postcode instead of a translated city.
+- Directions that name two lines or a bus stop are no longer mixed up.
+- Must-order dishes no longer list everyday words that happen to be spelled like a dish, and Hainanese chicken rice has its usual name in Japanese and Korean.
 
 ## [1.1.0] - 2026-12-31
 

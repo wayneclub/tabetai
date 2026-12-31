@@ -16,12 +16,12 @@ field in its adapter or the shared owner, never the HTML for that platform.
 | Text on the card | Prepared by | Rule |
 | --- | --- | --- |
 | Shop name | Assistant (`venue_name`) | Translated name as the title, original sign below. Skip it when the reader can already read the sign. |
-| Area, cuisine | Assistant (`venue_area`, `venue_cuisine`) | Fixed words come from `localization/` first. |
+| Area, cuisine | Assistant (`venue_area`, `venue_cuisine`) | `localization/kinds.py` names the known cuisines first, and an assistant that leaves one untranslated cannot undo that. Only unknown ones are sent. Add a new platform's own cuisine names there. |
 | Courses, dishes, options, descriptions | Assistant (`course`, `menu_item`, `description`) | Keep amounts, portions, allergens and warnings. The original dish name stays below. |
 | Review summary with strengths and weaknesses | Assistant (`SUMMARY_STYLE`) | Only what the supplied reviews say. No weakness is invented. |
 | Review titles | Assistant (`review_title`) | A clipped title stays clipped. |
 | Address | Platform or matched Maps place | The local line is the main line, and copy and map use it. The assistant may add a second line for reading (`venue_address`), kept only when every number matches. |
-| Must-order dishes | `card_dishes()` in `storage/dish_mentions.py`, on the original reviews of every platform | A dish needs a review that names it. Catalogue names are already translated. The assistant translates the shop's own menu lines (`menu_item`). |
+| Must-order dishes | `card_dishes()` in `storage/dish_mentions.py`, on the original reviews of every platform | A dish needs a review that names it. A name that is also an everyday word belongs in `_LOOSE`. Catalogue names are already translated. The assistant translates the shop's own menu lines (`menu_item`). |
 | Spend per guest | `_guest_spend()` | This platform, then Google's guests, then a matched platform with its badge. No platform states an amount: no cell. |
 | Pills, hours, seats, dates, walk, prices, buttons | Templates in `strings.json` | Never sent to the assistant. |
 | Phone, booking number, URL, rating, count | Nobody | Shown as received. |

@@ -40,6 +40,8 @@ _EXIT_RE = re.compile(r"[（(]([^（）()]{1,12}?口)[）)]")
 _STATION_RE = re.compile(r"([^\s/／、,，・]+?)(?:(?<!電)車站|站|駅(?!前[駅站]|停車)|Station\b)")
 _GATE_RE = re.compile(r"\s*的?(?!出口)([^\s，,、（）()]{1,8}?口)")
 # Sentences, bullets and headings such as <使用電車的情況>. A heading that names a line or station stays.
+_BUS_RE = re.compile(r"^(?:市|都營?|都営)?(?:巴士|公車|公交車?|バス)[\s「『]*(?:在|從|於)?\s*([^\s「」『』，,、。]{2,14}?)[」』]?(?:巴士站|公車站|停留所|站牌|站)?\s*"
+                     r"(?:下車)?[後，,、\s]*(?:步行|徒步|徒歩)\s*約?\s*(\d+)\s*分")
 _BREAK_RE = re.compile(r"(?:より|から)\s*\d+\s*(?:分|m\b)|[。！!？■◼●○◯◆◇★☆※＊\ufe0f]|(?:^|\s)・|[<＜【](?![^>＞】]*(?:站|駅|線))[^>＞】]{1,30}[>＞】]")
 
 
@@ -63,6 +65,7 @@ def parse_access(text):
                 "distance_m": next((p["distance_m"] for p in found if p["distance_m"]), None)} if found else None
     src = to_traditional(str(text)).strip()
     src = re.sub("[０-９Ａ-Ｚａ-ｚ]", lambda m: chr(ord(m[0]) - 0xFEE0), src)
+    src = re.sub(r"(?<=[線口])\s*或\s*(?=[^，,。；;]{1,12}?[線口])", "/", src)  # 新宿線或京王新線「新宿」站
     # 步行約五、六分鐘: the longer of the two is the one to plan with.
     src = re.sub(r"((?:步行|徒步|徒歩)\s*約?\s*)(?:[一二三四五六七八九十]\s*[、,，~～]\s*)?([一二三四五六七八九]?十?[一二三四五六七八九十])(?=\s*分)",
                  lambda m: m[1] + str(_count(m[2])), src)
@@ -89,7 +92,7 @@ def parse_access(text):
         stations = []
         for sm in _STATION_RE.finditer(body):
             name = sm.group(1).strip().lstrip("的の")
-            lm = re.match(r"^(.*?(?:線|ライン|Line))\s*(.+)$", name)
+            lm = re.match(r"^(.*?(?:線|ライン|Line)(?:/[^/線]*線)*)\s*(.+)$", name)
             hint = None
             if lm:
                 hint, name = lm.group(1), lm.group(2).lstrip("的の")
@@ -156,8 +159,13 @@ def render_access(text, lang):
     if "\n" in str(text):
         return ("；" if lang in ("zh-TW", "zh-CN", "ja") else "; ").join(
             render_access(line, lang) for line in str(text).splitlines())
-    parsed = parse_access(text)
+    whole = to_traditional(str(text)).strip()
+    bus = _BUS_RE.match(whole)
+    parsed = None if bus and len(_WALK_RE.findall(whole)) == 1 else parse_access(text)
     if not parsed:
+        if bus:
+            out = _normalize_place(_template(lang, "access_bus", stop=bus[1], n=bus[2]), lang)
+            return _japanese_place(out) if lang == "ja" else to_simplified(out) if lang == "zh-CN" else out
         text = re.sub(r"^[\sー－―—–・-]+(?=\s)", "", str(text)).strip()  # an empty line's dash: ー 距離平尾411米
         out = to_traditional(text) if lang == "zh-TW" else text
         if lang == "ja":
@@ -196,8 +204,8 @@ def render_access(text, lang):
 
 # Tabelog's Chinese pages write Japanese places in Chinese characters. A Japanese reader takes those for misprints.
 _JAPANESE_KANJI = str.maketrans(
-    "澀鐵號國澤濱廣區櫻惠淺藏學會寶德條應橫關龜與島邊榮樂靜圓戶豐萬兩發團黑麥齋總縣灣莊圖黃驛壽",
-    "渋鉄号国沢浜広区桜恵浅蔵学会宝徳条応横関亀与島辺栄楽静円戸豊万両発団黒麦斎総県湾荘図黄駅寿")
+    "澀鐵號國澤濱廣區櫻惠淺藏學會寶德條應橫關龜與島邊榮樂靜圓戶豐萬兩發團黑麥齋總縣灣莊圖黃驛壽營藝舊乘轉瀨繩臺藥當對鄉兒讀稻彌來內",
+    "渋鉄号国沢浜広区桜恵浅蔵学会宝徳条応横関亀与島辺栄楽静円戸豊万両発団黒麦斎総県湾荘図黄駅寿営芸旧乗転瀬縄台薬当対郷児読稲弥来内")
 
 
 def _japanese_place(text):
