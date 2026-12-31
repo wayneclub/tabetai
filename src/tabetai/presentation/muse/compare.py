@@ -15,6 +15,7 @@ from tabetai.presentation.muse.common import (
     _esc,
     _no_booking_text,
     face_row,
+    info_note,
     foreign_price,
     icon,
     market_currency,
@@ -351,7 +352,6 @@ def _comparison_tags(r, args, best, cp, pill):
         cons.append(pill(_t(args, "few_seats", n=r["seats"]), "caution", "chair"))
     if cp_pill and cp_is_caution: cons.append(cp_pill)
     cons += caution
-    cons.extend(_compare_pill(note, "caution") for note in distribution_notes(args, r.get("rating_distributions") or []))
     if _fac.get("wifi") is False and _asked("wifi", "Wi-Fi", "網路", "網絡", "上網"):
         cons.append(pill(_t(args, "no_wifi"), "caution", "wifi"))
     if warn: cons.append(warn)
@@ -360,7 +360,8 @@ def _comparison_tags(r, args, best, cp, pill):
     over = _over_budget(args, r)
     if over:
         cons.insert(0, _compare_pill(over_budget_text(args, over, r.get("budget_evidence", {}).get("currency")), "warn", "tag_price"))
-    return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons)))
+    return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons))
+                   ) + "".join(info_note(note) for note in distribution_notes(args, r.get("rating_distributions") or []))
 
 
 def _over_budget(args, r):

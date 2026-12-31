@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import sys
 from argparse import Namespace
 from contextlib import redirect_stdout
@@ -182,7 +183,7 @@ class CardTest(TestCase):
     def test_every_language_shows_the_facts_and_the_party_size(self):
         for lang in ("zh-TW", "en", "ja", "ko", "zh-CN"):
             page = render_sellers(Namespace(lang=lang), self.FOUND, {"tabelog": "Tabelog", "tablecheck": "TableCheck", "ikyu": "一休.com"})
-            for text in ("見本亭 &lt;銀座&gt;", "Tabelog", "TableCheck", "一休.com", "100", "2027-01-18 19:00", "2027-01-10"):
+            for text in ("見本亭 &lt;銀座&gt;", "Tabelog", "TableCheck", "一休.com", "100", "1/18 19:00 JST", "1/10"):
                 self.assertIn(text, page)
             self.assertEqual(page.count('class="guest-btn"'), 2)
             self.assertNotIn("見本亭 <銀座>", page)  # nor in the script, which keeps the choice under this name
@@ -190,11 +191,21 @@ class CardTest(TestCase):
             self.assertIn("一休.com", page)
             self.assertNotIn("None", page)
 
+    def test_a_platform_has_one_pill_and_the_rest_in_notes(self):
+        page = render_sellers(Namespace(lang="en"), self.FOUND, {"tabelog": "Tabelog", "tablecheck": "TableCheck"}).split("<script>(function(){var D=")[0]
+        tabelog, tablecheck = page.split('class="sell-row"')[1:]
+        pills = lambda row: re.findall(r'<span class="pill [^"]*">([^<]+)</span>', row)
+        self.assertEqual((pills(tabelog), pills(tablecheck)), (["19:00 bookable"], ["Request only"]))
+        self.assertIn("<b>Meal</b> · Course required", tablecheck)
+        self.assertRegex(tablecheck, r"<b>Login</b> · required<span data-asked> · earns TC Points at some restaurants</span>")
+        self.assertIn('<span data-asked>earns about 100 V Point at some restaurants</span><span data-asked="no" hidden>not needed</span>', tabelog)
+        self.assertEqual(page.count("show them before you confirm"), 1)
+
     def test_an_unconfirmed_time_is_not_called_bookable(self):
         choice = {"provider": "hotpepper", "request": False, "day_only": True}
         for lang, bookable in (("zh-TW", "19:00可訂"), ("en", "19:00 bookable"), ("ja", "19:00予約可"), ("ko", "19:00 예약 가능"), ("zh-CN", "19:00可订")):
             page = render_sellers(Namespace(lang=lang), {**self.FOUND, "choices": [choice]}, {"hotpepper": "Hot Pepper"})
-            facts = page.split('class="sell-facts"')[1].split("</div>")[0]
+            facts = page.split('class="sell-row"')[1].split('sell-foot')[0]
             self.assertIn("19:00", facts)
             self.assertIn("Hot Pepper", facts)
             self.assertNotIn(bookable, facts)

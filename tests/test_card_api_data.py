@@ -164,7 +164,7 @@ class SeatGridTest(TestCase):
     def test_a_free_cancellation_date_holds_for_the_asked_day_only(self):
         page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "providers": {"tabelog": {"slots": ["19:00"]}},
                                      "choices": [{"provider": "tabelog", "free_until": "2027-01-31 05:59 JST"}]}, {})
-        self.assertRegex(page, r'<span data-day="asked">[^<]*2027-01-31[^<]*</span><span data-day="other" hidden>[^<2]+</span>')
+        self.assertRegex(page, r'<div class="sell-note" data-day="asked">.*?until 1/31 05:59 JST</span></div>')
 
     def test_the_grid_alone_makes_a_calendar(self):
         self.assertRegex(_shown(self.page({"thefork": {"2027-02-02": {2: {"19:00": None}}}})), 'data-day="2027-02-02"')
@@ -196,7 +196,7 @@ class LimitsTest(TestCase):
         self.assertEqual(self.script(page, "root=")["last"], "2027-02-28")
         shown = _shown(page)
         self.assertEqual(shown.count("Bookable to 2/28"), 1)  # below the calendar only
-        self.assertRegex(shown, r'data-least="2" data-most="6"><svg.*?</svg>2–6 guests</span><span class="pill limit" data-last="2027-02-20"><svg.*?</svg>Bookable to 2/20</span>')
+        self.assertRegex(shown, r'data-least="2" data-most="6">2–6 guests</span> · <span class="limit" data-last="2027-02-20">Bookable to 2/20</span>')
         self.assertIn("3–8 guests</span>", shown)
 
     def test_one_platform_without_a_limit_leaves_the_choice_open(self):
@@ -207,7 +207,7 @@ class LimitsTest(TestCase):
         self.assertNotIn("Up to", _shown(self.page({"max_people": 40}, {})))  # the stepper never gets there
 
     def test_a_platform_that_refuses_the_party_is_named(self):
-        self.assertIn("Chope · At least 4 guests", _shown(self.page({}, {}, chope={"booking_limits": {"min_people": 4}})))
+        self.assertIn("<b>Chope</b> · At least 4 guests", _shown(self.page({}, {}, chope={"booking_limits": {"min_people": 4}})))
         self.assertNotIn("Chope", _shown(self.page({}, {}, people=4, chope={"booking_limits": {"min_people": 4}})))
 
     def test_days_without_booking_are_locked_and_a_full_one_is_not(self):

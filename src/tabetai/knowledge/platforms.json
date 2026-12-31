@@ -10,7 +10,7 @@
     "contact": 4, "budget": 2, "points": "TC Points", "some_shops": true,
     "logo_bg": "#ffffff", "logo_size": "cover"
   },
-  "ikyu": {"price_market": "JP", "badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay", "ordered_reads": true, "logo_bg": "#a6905e"},
+  "ikyu": {"price_market": "JP", "badge": "一休", "contact": 2, "budget": 3, "points": "一休 / PayPay Points", "ordered_reads": true, "logo_bg": "#a6905e"},
   "hotpepper": {"price_market": "JP",
     "badge": "Hot Pepper", "icon": "https://www.hotpepper.jp/favicon.ico",
     "contact": 3, "menu_page": "independent", "points": "Ponta / d Point", "per_person": [7,15,10,50],

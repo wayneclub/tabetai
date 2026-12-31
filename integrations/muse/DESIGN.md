@@ -143,9 +143,10 @@ Cancel and Change are chat options, never buttons on the card.
 
 ## Platform card
 
-Name, visit and party. A week of dots, the best state over the platforms that show a calendar. Then per platform: name left; points, login, course or request
-right; the times it listed, the asked one gold; cancellation with fees red, read by `cancel_steps()`. Platforms not open yet come last.
-No controls: the choice, another day and the party are chat.
+Name, visit, party stepper, calendar. Per platform: name, one pill at most, times, notes. Last: platforms not on sale, then one line for untold terms.
+
+**Pill or note.** A pill is one short state that decides whether to book: on request, course required, full. Else a note (`info_note`): 12px, icon,
+bold label, words, in the order time, meal, offers, limits, login, cancellation. A broken limit turns red. No sentence or evidence in a pill.
 
 ## Itinerary card
 
@@ -153,7 +154,7 @@ No controls: the choice, another day and the party are chat.
 - **Timeline**: time on the left (44px), what happens on the right. Sights and the hotel are muted text. The way between two stops is one small muted line.
 - **Meal**: pale box with the meal in the accent color, name (link), one meta line (rating, station, price) and pills: who chose it, seats, then cautions.
 - **Backups** open on tap, 36px high. An open meal is one muted line at the end.
-- Conflicts and reasons belong in chat, not on the card.
+- Conflicts and reasons belong in chat.
 
 ## Picker
 
@@ -196,7 +197,7 @@ dark. Look for sideways overflow, squeezed columns and cut text.
 
 ## Preview
 
-`examples/muse-cards-preview.html` is the design reference: light and dark, 390px and 358px, invented data. The generators follow it, except where a widget cannot read again: no party stepper, month view or meal filter.
+`examples/muse-cards-preview.html` is the design reference: light and dark, 390px and 358px, invented data. The generators follow it, except the meal filter.
 
 ## Changing a design
 

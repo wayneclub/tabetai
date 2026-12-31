@@ -56,6 +56,7 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
     face_row,
+    info_note,
     icon,
     shown_offers,
     time_slot,
@@ -304,7 +305,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
                   + _row("frown", [t for t in pills if t in WARN_PILLS], "caution"))
     google = info.get("google") or {}
     notes = distribution_notes(args, review_evidence(r, info))
-    pills_html += "".join(_compare_pill(note, "caution") for note in notes)
+    pills_html += "".join(info_note(note) for note in notes)
     google_note = _google_note(args, google, share_shown)
     google_entries = [
         {"rating": x.get("rating"), "text": x["text"]}

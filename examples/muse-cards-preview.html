@@ -805,16 +805,12 @@
   .sslot:hover { border-color: var(--c-accent-bd); }
   .sslot.sel { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
   html[data-theme="dark"] .sslot.sel { color: #16130d; }
-  .sell-facts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
-  .sell-cancel-note {
-    margin-top: 8px; padding-top: 7px;
-    border-top: 1px dashed var(--c-line-soft);
-    display: flex; align-items: flex-start; gap: 5px;
-    font-size: 11.5px; line-height: 1.45; color: var(--c-muted);
-  }
-  .sell-cancel-note svg { width: 12px; height: 12px; flex: 0 0 auto; margin-top: 2px; color: var(--c-accent); }
-  .sell-cancel-note b { color: var(--c-ink-2); font-weight: 700; }
-  .sell-cancel-note .sc-warn { color: var(--c-bad); font-weight: 700; }
+  .sell-notes { display: grid; gap: 4px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--c-line-soft); }
+  .sell-foot { margin-top: 0; padding-top: 11px; border-top: 0; }
+  .sell-note { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.45; color: var(--c-muted); }
+  .sell-note svg { width: 12px; height: 12px; flex: 0 0 auto; margin-top: 2px; color: var(--c-accent); }
+  .sell-note b { color: var(--c-ink-2); font-weight: 700; }
+  .sell-note .sc-warn { color: var(--c-bad); font-weight: 700; }
 
   /* === 4. BOOKING SUCCESS / CHANGED / CANCELLED === */
   .rcpt-head {
@@ -2449,36 +2445,40 @@
     var rowsHtml = '';
     if (tbSlots.length) {
       rowsHtml += '<div class="sell-row">' +
-        '<div class="sell-top">' +
-          '<span class="sell-brand"><span class="plogo tb">T</span>Tabelog</span>' +
-          '<div class="sell-facts" style="margin-top:0;justify-content:flex-end;">' +
-            '<span class="pill" style="background:var(--c-accent-bg);border-color:var(--c-accent-bd);color:var(--c-accent)"><svg class="i i-sm"><use href="#ic-gift"/></svg>V 點數 +100</span>' +
-            '<span class="pill">免登入</span>' +
-          '</div>' +
+        '<div class="sell-top"><span class="sell-brand"><span class="plogo tb">T</span>Tabelog</span>' +
         '</div>' +
         '<div class="sell-slots">' + btns('tb', tbSlots) + '</div>' +
-        '<div class="sell-cancel-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b>：前一日 18:00 前免費 · 逾時 <span class="sc-warn">¥5,000/位</span> · 未到 <span class="sc-warn">100%</span></span></div>' +
+        '<div class="sell-notes">' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-user"/></svg><span><b>登入</b> · 部分店家可得約 100 V Point</span></div>' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b> · 前一日 18:00 前免費 · 逾時 <span class="sc-warn">¥5,000/位</span> · 未到 <span class="sc-warn">100%</span></span></div>' +
+          '</div>' +
       '</div>';
     }
     if (ikSlots.length) {
       rowsHtml += '<div class="sell-row">' +
-        '<div class="sell-top">' +
-          '<span class="sell-brand"><span class="plogo ik">休</span>一休</span>' +
-          '<div class="sell-facts" style="margin-top:0;justify-content:flex-end;">' +
-            '<span class="pill caution">僅售套餐</span><span class="pill">需登入</span>' +
-          '</div>' +
+        '<div class="sell-top"><span class="sell-brand"><span class="plogo ik">休</span>一休</span>' +
+        '<span class="pill caution">要選套餐</span>' +
         '</div>' +
         '<div class="sell-slots">' + btns('ik', ikSlots) + '</div>' +
-        '<div class="sell-cancel-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b>：2 日前免費 · 前一日 <span class="sc-warn">50%</span> · 當日 <span class="sc-warn">100%</span></span></div>' +
+        '<div class="sell-notes">' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-user"/></svg><span><b>登入</b> · 必須 · 可得 一休 / PayPay Points</span></div>' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b> · 2 日前免費 · 前一日 <span class="sc-warn">50%</span> · 當日 <span class="sc-warn">100%</span></span></div>' +
+          '</div>' +
       '</div>';
     }
     if (tcSlots.length) {
       rowsHtml += '<div class="sell-row">' +
-        '<div class="sell-top"><span class="sell-brand"><span class="plogo tc">tc</span>TableCheck</span></div>' +
+        '<div class="sell-top"><span class="sell-brand"><span class="plogo tc">tc</span>TableCheck</span>' +
+        '</div>' +
         '<div class="sell-slots">' + btns('tc', tcSlots) + '</div>' +
-        '<div class="sell-cancel-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b>：依方案而定，請於官方頁面確認</span></div>' +
+        '<div class="sell-notes">' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-users"/></svg><span><b>限制</b> · 2–6 位</span></div>' +
+          '</div>' +
       '</div>';
     }
+    if (rowsHtml) rowsHtml += '<div class="sell-notes sell-foot">' +
+          '<div class="sell-note"><svg class="i i-sm"><use href="#ic-info"/></svg><span><b>取消規範</b> · 沒列出的平台，確認訂位前會顯示</span></div>' +
+          '</div>';
 
     slotsBody.innerHTML = rowsHtml || '<div class="sell-empty">該餐期暫無可訂空位，請切換上方其他餐期或日期。</div>';
 

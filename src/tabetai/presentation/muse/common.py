@@ -319,6 +319,14 @@ def face_row(face, tags):
             f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 1 auto;min-width:0">{tags}</div></div>')
 
 
+def info_note(text, label="", sign="info", mark=""):
+    """One reminder in words: icon, bold label, plain text. A pill says one short state, see "Pill or note" in DESIGN.md.
+
+    `text` is HTML when a label comes with it, else plain text."""
+    words = f"<b>{_esc(label)}</b> · {text}" if label else _esc(text)
+    return f'<div class="sell-note"{mark}>{icon(sign)}<span>{words}</span></div>' if text else ""
+
+
 def time_period_key(hhmm):
     """Classify a HH:MM clock time into a neutral time-of-day bucket key."""
     m = re.match(r"^\s*(\d{1,2}):(\d{2})", str(hhmm or ""))

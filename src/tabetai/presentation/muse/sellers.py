@@ -6,7 +6,7 @@ import re
 from tabetai.domain.seat_days import best_of, week_from
 from tabetai.localization.i18n import _t, _weekday
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
-from tabetai.presentation.muse.common import _esc, cancel_terms, day_hints, day_strip, icon, last_day_label, offer_badge, shown_offers, time_slot, venue_title
+from tabetai.presentation.muse.common import _esc, cancel_terms, day_hints, day_strip, icon, info_note, last_day_label, offer_badge, shown_offers, time_slot, venue_title
 
 
 _TIMES = 8  # start times of a platform on the card
@@ -17,7 +17,11 @@ def _points(args, earned):
         return None
     key = "seller_points" if earned["amount"] else "seller_points_unknown"
     text = _t(args, key, name=earned["name"], n=earned["amount"])
-    return text + _t(args, "seller_some_shops") if earned["some_shops_only"] else text
+    return _t(args, "seller_some_shops", text=text) if earned["some_shops_only"] else text
+
+
+def _note(sign, label, text, mark=""):
+    return info_note(text, label, sign, mark)
 
 
 def _slot_times(found, provider):
@@ -33,7 +37,7 @@ def _slot_offers(found, provider):
     return {row.get("time"): row["discount_percent"] for row in rows if isinstance(row, dict) and row.get("discount_percent")}
 
 
-def _offer_days(found, provider, best):
+def _offer_days(args, found, provider, best):
     """The days with a discount, in the row of the one platform that gives it: the week above is for all of them."""
     offers = ((found.get("providers") or {}).get(provider) or {}).get("day_offers") or {}
     by_percent = {}
@@ -44,44 +48,75 @@ def _offer_days(found, provider, best):
     if not by_percent:
         return ""
     days = " · ".join(f'{offer_badge(percent)} {", ".join(dates)}' for percent, dates in sorted(by_percent.items(), reverse=True))
-    return f'<div class="sell-note" data-n="{found["people"]}">{icon("calendar")}<span>{days}</span></div>'
+    return _note("gift", _t(args, "seller_offer"), days, f' data-n="{found["people"]}"')
+
+
+def _state_pill(args, choice, wanted, listed):
+    """The one pill of a platform: what stands between the reader and a table there. Everything else is a note."""
+    if choice.get("none"):
+        return ""
+    if choice.get("request"):
+        return _pill(_t(args, "seller_request"), "caution")
+    if choice.get("day_only"):
+        return _pill(_t(args, "seller_day"), "caution")
+    if choice.get("course_required"):
+        return _pill(_t(args, "seller_course"), "caution")
+    if listed:
+        return ""  # the times below say it
+    return _pill(_t(args, "bookable", t=wanted) if wanted else _t(args, "seller_day"), "veg")
+
+
+def _login_words(args, choice):
+    """What a login earns here, else whether one is needed. The points hold for the asked visit only."""
+    login, earned = choice.get("login_required"), _esc(_points(args, choice.get("points")) or "")
+    need = "" if login is None else _esc(_t(args, "seller_login" if login else "seller_guest"))
+    if not earned:
+        return need
+    if login is False:  # points for a login already say that it is a choice
+        return f'<span data-asked>{earned}</span><span data-asked="no" hidden>{need}</span>'
+    return need + f'<span data-asked>{" · " if need else ""}{earned}</span>'
+
+
+def _short_date(text):
+    """`2027-01-13 05:59 JST` as `1/13 05:59 JST`, like every other date below the times."""
+    return re.sub(r"\b\d{4}-(\d{2})-(\d{2})\b", lambda day: f"{int(day[1])}/{int(day[2])}", text or "")
+
+
+def _cancel_note(args, choice):
+    """The terms that this platform told. What nobody told is said once, at the end of the card."""
+    free, general = choice.get("free_until"), " · ".join(cancel_terms(args, choice.get("cancellation")))
+    label = _t(args, "cancel_terms")
+    if not free:
+        return _note("info", label, general)
+    until = _esc(_t(args, "seller_free", when=_short_date(free)))  # holds for the asked day only
+    if not general:
+        return _note("info", label, until, ' data-day="asked"')
+    return _note("info", label, f'<span data-day="asked">{until} · </span>{general}')
 
 
 def _row(args, found, choice, label):
     provider, wanted = choice["provider"], found.get("time")
-    free, login = choice.get("free_until"), choice.get("login_required")
-    earned = _points(args, choice.get("points"))
-    times = _slot_times(found, provider)
-    if choice.get("none"):
-        state = ""
-    elif choice.get("request"):
-        state = _pill(_t(args, "seller_request"), "caution")
-    elif choice.get("day_only"):
-        state = _pill(_t(args, "seller_day_only", t=wanted, name=label), "caution")
-    elif times and (not wanted or wanted in times):
-        state = ""  # the times below say it
-    else:
-        state = _pill(_t(args, "bookable", t=wanted) if wanted else _t(args, "seller_day"), "veg")
-    # What holds for the asked party only goes away with it.
-    pills = f'<span data-asked style="display:contents">{state}{_pill(earned, "gold-line") if earned else ""}</span>' if state or earned else ""
-    pills += "".join(_pill(text, kind) for text, kind in (
-        (_t(args, "seller_course") if choice.get("course_required") else None, "caution"),
-        (None if login is None else _t(args, "seller_login" if login else "seller_guest"), "tag"),
-    ) if text)
-    percents = _slot_offers(found, provider)
+    times, percents = _slot_times(found, provider), _slot_offers(found, provider)
+    state = _state_pill(args, choice, wanted, bool(times) and (not wanted or wanted in times))
+    if state and not choice.get("course_required"):  # what holds for the asked party only goes away with it
+        state = f'<span data-asked>{state}</span>'
     chips = _visit_times(args, found, provider, {} if choice.get("none") else {time: percents.get(time) for time in times}, choice.get("none"))
     best = max((percents.get(time) or 0 for time in times), default=0) if times else None
-    general = " · ".join(cancel_terms(args, choice.get("cancellation")))
-    terms = general or ("" if choice.get("none") else _esc(_t(args, "seller_terms")))
-    if free:  # the date holds for the asked day only
-        until = _esc(_t(args, "seller_free", when=free)) + (f" · {general}" if general else "")
-        terms = f'<span data-day="asked">{until}</span><span data-day="other" hidden>{terms}</span>'
+    check = _t(args, "seller_check", t=wanted, name=label) if choice.get("day_only") and wanted else ""
+    course = _t(args, "seller_course") if choice.get("course_required") and (choice.get("request") or choice.get("day_only")) else ""
+    notes = (
+        _note("clock", _t(args, "seller_time"), _esc(check), " data-asked")
+        + _note("utensils", _t(args, "seller_plan"), _esc(course))
+        + _offer_days(args, found, provider, best)
+        + _note("users", _t(args, "seller_limits"), _limit_text(args, found, provider))
+        + _note("user", _t(args, "seller_account"), _login_words(args, choice), " data-asked" if choice.get("login_required") is None else "")
+        + _cancel_note(args, choice)
+    )
     return (
-        f'<div class="sell-row" data-provider="{_esc(provider)}"><div class="sell-top" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px">'
+        f'<div class="sell-row" data-provider="{_esc(provider)}"><div class="sell-top">'
         f'<span class="sell-brand">{platform_logo_html(provider, label, size=22)}<span>{_esc(label)}</span></span>'
-        f'<span class="sell-facts" style="display:flex;flex-wrap:wrap;gap:5px">{pills}{_limit_pills(args, found, provider)}<span class="pill limit hit sell-shut" hidden>{icon("calendar")}<span></span></span></span></div>'
-        + chips + _offer_days(found, provider, best)
-        + (f'<div class="sell-note">{icon("info")}<span><b>{_esc(_t(args, "cancel_terms"))}</b> · {terms}</span></div>' if terms else "") + "</div>"
+        f'<span class="sell-state">{state}<span class="pill warn sell-shut" hidden></span></span></div>'
+        + chips + (f'<div class="sell-notes">{notes}</div>' if notes else "") + "</div>"
     )
 
 
@@ -147,16 +182,16 @@ def _limit_words(args, limits):
     return _t(args, "limit_least", n=_count(args, least)) if least else _t(args, "limit_most", n=_count(args, most)) if most else None
 
 
-def _limit_pills(args, found, provider):
-    """What this platform refuses, beside its name. The script turns the one red that the choice breaks."""
+def _limit_text(args, found, provider):
+    """What this platform refuses. The script turns the part red that the choice breaks."""
     limits = _limits(found, provider)
-    size, last, pills = _limit_words(args, limits), limits.get("last_day"), ""
+    size, last, parts = _limit_words(args, limits), limits.get("last_day"), []
     if size:
         ends = "".join(f' data-{key}="{limits[name]}"' for key, name in (("least", "min_people"), ("most", "max_people")) if limits.get(name))
-        pills += f'<span class="pill limit"{ends}>{icon("users")}{_esc(size)}</span>'
+        parts.append(f'<span class="limit"{ends}>{_esc(size)}</span>')
     if last and last != _shared_last_day(found):  # else the calendar says it for all
-        pills += f'<span class="pill limit" data-last="{last}">{icon("calendar")}{_esc(last_day_label(args, last))}</span>'
-    return pills
+        parts.append(f'<span class="limit" data-last="{last}">{_esc(last_day_label(args, last))}</span>')
+    return " · ".join(parts)
 
 
 def _party_refused(args, found, labels):
@@ -166,7 +201,7 @@ def _party_refused(args, found, labels):
         limits = _limits(found, provider)
         why = _limit_words(args, limits) if not limits.get("min_people", 1) <= people <= limits.get("max_people", people) else None
         if why:
-            rows += f'<div class="sell-note sell-out" data-least="{limits.get("min_people", 1)}" data-most="{limits.get("max_people", 99)}">{icon("users")}<span>{_esc(labels.get(provider, provider))} · {_esc(why)}</span></div>'
+            rows += _note("users", labels.get(provider, provider), _esc(why), f' data-out data-least="{limits.get("min_people", 1)}" data-most="{limits.get("max_people", 99)}"')
     return rows
 
 
@@ -271,14 +306,14 @@ _VISIT_SCRIPT = (
     'buttons.forEach(function(b){b.hidden=false;b.disabled=!D.counts[n+Number(b.dataset.step)];});'
     # Each platform answers for itself: what it refuses, its times for this visit, or that nobody read them.
     'rows.forEach(function(row){var p=row.dataset.provider,asked=!other&&!moved,times=told(p,n,day),no=false,shut=row.querySelector(".sell-shut"),list=row.querySelector(".avchips"),none=row.querySelector(".sell-none"),'
-    'word=moved&&!(times&&times.length)&&(D.shut[p]||{})[day]||"";if(other&&word===D.full)word="";shut.hidden=!word;shut.lastChild.textContent=date+" "+word;'
-    'row.querySelectorAll(".pill.limit[data-least],.pill.limit[data-most],.pill.limit[data-last]").forEach(function(e){var l=e.dataset,hit=n<l.least||n>l.most||day>l.last;e.classList.toggle("hit",hit);no=no||hit;});no=no||!!word;'
+    'word=moved&&!(times&&times.length)&&(D.shut[p]||{})[day]||"";if(other&&word===D.full)word="";shut.hidden=!word;shut.textContent=date+" "+word;'
+    'row.querySelectorAll(".limit").forEach(function(e){var l=e.dataset,hit=n<l.least||n>l.most||day>l.last;e.classList.toggle("hit",hit);no=no||hit;});no=no||!!word;'
     'var known=asked||!!times,html=no?"":asked||!known?row.first:chips(p,times);if(list.shown!==html){list.innerHTML=html;list.shown=html;}list.hidden=!html;'
     'none.hidden=no||!known||!!html||asked&&!times;none.textContent=D.none.replace("{n}",D.counts[n]);'
-    'row.querySelectorAll("[data-asked]").forEach(function(e){e.hidden=!asked;e.style.display=asked?"contents":"none";});row.querySelectorAll("[data-n]").forEach(function(e){e.hidden=other;});'
+    'row.querySelectorAll("[data-asked]").forEach(function(e){e.hidden=asked===(e.dataset.asked==="no");});row.querySelectorAll("[data-n]").forEach(function(e){e.hidden=other;});'
     'row.querySelectorAll("[data-day]").forEach(function(e){e.hidden=(e.dataset.day==="other")!==moved;});'
     'if(!known&&!no)ask=true;var old=no||!known;row.classList.toggle("sell-stale",old);row.inert=old;});'
-    'if(other)card.querySelectorAll(".sell-out").forEach(function(e){if(n>=+e.dataset.least&&n<=+e.dataset.most)ask=true;});mark();'
+    'if(other)card.querySelectorAll("[data-out]").forEach(function(e){if(n>=+e.dataset.least&&n<=+e.dataset.most)ask=true;});mark();'
     # A changed party is asked for again together with a changed day: "1/18 3 guests".
     'var shut=moved&&["full","closed","rest"].indexOf(state)>=0;note.hidden=!shut&&!ask;'
     'note.innerHTML=shut?D.days[state]:!ask?"":other?D.party.replace("{new}",(moved?date+" ":"")+D.counts[n]):(D.days[state]&&state!=="empty"?D.days[state]:D.days.open).replace("{day}",date);}'
@@ -299,18 +334,20 @@ def render_sellers(args, found, labels):
     """`found` is a platform comparison with its `choices`."""
     all_labels = {**_DIRECT_LABELS, **(labels or {})}
     others = [{"provider": name, "none": True} for name in _other_sizes(found)]
-    rows = "".join(_row(args, found, choice, all_labels.get(choice["provider"], choice["provider"])) for choice in [*found["choices"], *others])
+    choices = [*found["choices"], *others]
+    rows = "".join(_row(args, found, choice, all_labels.get(choice["provider"], choice["provider"])) for choice in choices)
     closed = "".join(
-        f'<div class="sell-note">{icon("calendar")}<span>'
-        f'{_esc(_t(args, "seller_not_open" if until else "seller_not_open_day", name=all_labels.get(name, name), date=until))}</span></div>'
+        _note("calendar", all_labels.get(name, name), _esc(_t(args, "seller_not_open" if until else "seller_not_open_day", date=_short_date(until))))
         for name, until in (found.get("not_open_yet") or {}).items()
-    )
+    ) + _party_refused(args, found, all_labels)
+    closed += _note("info", _t(args, "cancel_terms"), _esc(_t(args, "seller_terms"))) if any(not cancel_terms(args, choice.get("cancellation")) for choice in choices) else ""
     day = f'{found["date"].replace("-", "/")} ({_weekday(args, found["date"])})'
     main, other = venue_title(args, found["venue"].get("name"), found["venue"].get("venue_alias"))
     return render_template("sellers.html", card_css=CARD_CSS,
                            venue_name=_esc(main) + (f'<div data-source-label style="font-size:12px;font-weight:500;color:var(--c-muted)">{_esc(other)}</div>' if other else ""),
                            visit=_esc(" ".join(filter(None, (day, found.get("time"))))),
-                           people=_stepper(args, found["people"]), visit_script=_visit_script(args, found), week=_week(args, found), rows=rows, closed=closed + _party_refused(args, found, all_labels))
+                           people=_stepper(args, found["people"]), visit_script=_visit_script(args, found), week=_week(args, found), rows=rows,
+                           closed=f'<div class="sell-notes sell-foot">{closed}</div>' if closed else "")
 
 
 def write_sellers(args, found, labels, path):
