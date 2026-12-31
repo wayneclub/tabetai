@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "data": {
+    "availability": {
+      "2026-12-31": [
+        {
+          "name": "Lunch Service",
+          "shift_category": "LUNCH",
+          "is_closed": false,
+          "times": [
+            {
+              "time": "12:30 PM",
+              "time_iso": "2026-12-31 12:30:00",
+              "utc_datetime": "2026-12-31 17:30:00",
+              "duration": 90,
+              "type": "book",
+              "is_held": false,
+              "require_credit_card": false,
+              "cost": null,
+              "min_spend": null,
+              "pacing_covers_remaining": 10
+            }
+          ]
+        },
+        {
+          "name": "NYE Dinner",
+          "shift_category": "DINNER",
+          "is_closed": false,
+          "times": [
+            {
+              "time": "7:00 PM",
+              "time_iso": "2026-12-31 19:00:00",
+              "utc_datetime": "2027-01-01 00:00:00",
+              "duration": 120,
+              "type": "book",
+              "is_held": false,
+              "require_credit_card": true,
+              "cost": 195.0,
+              "charge_type": "person",
+              "min_spend": 100.0,
+              "min_spend_charge_type": "person",
+              "service_charge": 10,
+              "gratuity": 20,
+              "tax_rate": 8.875,
+              "public_description_title": "NYE Tasting",
+              "public_long_form_description": "<p>Five-course <b>tasting menu</b>.</p>",
+              "public_photo": "/.h/download/sample_slot_photo",
+              "cancellation_policy": "<p>Cancel 48h prior for a full refund.</p>",
+              "pacing_covers_remaining": 8
+            },
+            {
+              "time": "8:30 PM",
+              "time_iso": "2026-12-31 20:30:00",
+              "utc_datetime": "2027-01-01 01:30:00",
+              "duration": 120,
+              "type": "request",
+              "is_held": false,
+              "require_credit_card": false
+            }
+          ]
+        },
+        {
+          "name": "Closed Brunch",
+          "shift_category": "BRUNCH",
+          "is_closed": true,
+          "times": []
+        }
+      ]
+    }
+  }
+}

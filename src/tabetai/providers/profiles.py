@@ -411,6 +411,20 @@ PROFILES = (
         rating_scale=(4.2, 5.0),
         connects=("dineout.grab.com",),
     ),
+    Profile(
+        "sevenrooms",
+        "SevenRooms",
+        frozenset({"sevenrooms.com", "www.sevenrooms.com"}),
+        commands=frozenset({"detail", "card", "gallery", "vacancy"}),
+        card_label="SevenRooms",
+        images=("www.sevenrooms.com", "cdn.sevenrooms.com", "sevenrooms.com"),
+        booking_module="sevenrooms",
+        directory_markets=("US",),  # known venue links only
+        joins=False,
+        compares=False,
+        markets=None,
+        connects=("www.sevenrooms.com",),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

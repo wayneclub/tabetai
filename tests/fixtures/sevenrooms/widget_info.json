@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "data": {
+    "base_venue": {
+      "id": "sr_venue_sample_001",
+      "name": "Sample Bistro",
+      "venue_group_name": "Sample Group",
+      "url_key": "samplebistro",
+      "city": "New York",
+      "state": "NY",
+      "city_state": "New York, NY",
+      "postal_code": "10012",
+      "country": "United States of America",
+      "country_code": "us",
+      "cross_street": "Spring St",
+      "address": "123 Mercer St",
+      "latitude": 40.7235,
+      "longitude": -74.0005,
+      "phone_number": "(212) 555-0100",
+      "website": "https://samplebistro.example",
+      "instagram_link": "https://www.instagram.com/samplebistro/",
+      "gmaps_link_by_place_id": "https://www.google.com/maps/search/?api=1&query=Sample+Bistro&query_place_id=ChIJ_SAMPLE_PLACE_ID",
+      "currency": "USD",
+      "currency_code": "USD",
+      "currency_symbol": "$",
+      "timezone": "America/New_York",
+      "locale": "en_US",
+      "venue_today": "2026-12-30",
+      "venue_languages": [
+        {"name": "English", "value": "en", "is_enabled": true, "is_default": true},
+        {"name": "Français", "value": "fr", "is_enabled": true, "is_default": false},
+        {"name": "Disabled", "value": "xx", "is_enabled": false, "is_default": false}
+      ],
+      "large_logo_url": "/.h/download/sample_logo_token",
+      "default_service_charge": 10,
+      "default_gratuity": 20,
+      "default_tax": 8.875,
+      "tax_groups": [{"tax_name": "8.875% Sales Tax", "tax_rate": 8.875}],
+      "new_res_widget_reservations_enabled": true,
+      "new_res_widget_experiences_enabled": true,
+      "has_active_experience": true,
+      "prearrival_menus_enrolled": true,
+      "venue_class": "DINING",
+      "venue_class_name": "Restaurant"
+    },
+    "widget_settings": {
+      "header_img_url": "/.h/download/sample_header_token",
+      "header_img_photo_dict": {
+        "raw": "/.h/download/sample_header_raw",
+        "medium": "sample_header_medium"
+      },
+      "background_img_url": null
+    },
+    "template_data": {
+      "title": "Reservation at Sample Bistro",
+      "meta_og_title": "Sample Bistro",
+      "meta_og_description": "Reservations at Sample Bistro!"
+    },
+    "full_url": "https://www.sevenrooms.com/reservations/samplebistro"
+  }
+}

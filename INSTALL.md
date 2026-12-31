@@ -276,6 +276,7 @@ Every destination:
 - Tabetai's own read-only index and shared lists:
   `tabetai-index.throbbing-morning-8c2b.workers.dev`,
   `tabetai-pool.throbbing-morning-8c2b.workers.dev`
+- SevenRooms: `www.sevenrooms.com`, `sevenrooms.com`, `cdn.sevenrooms.com` (photos)
 - Tripadvisor: `www.tripadvisor.com`, `www.tripadvisor.com.tw`,
   `www.tripadvisor.jp`, `www.tripadvisor.co.kr`, `th.tripadvisor.com`,
   `dynamic-media-cdn.tripadvisor.com`, `media-cdn.tripadvisor.com` (photos)

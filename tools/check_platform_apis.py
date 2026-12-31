@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 # Where to search, and the fields that at least one row must still have. `name` and `url` are always needed.
 PROBES = {
+    "sevenrooms": ("US", "https://www.sevenrooms.com/reservations/bourbonsteaknashville", ("address", "geo", "hero_photo_urls")),
     "tabelog": ("JP", "銀座", ("rating", "reviews")),
     "tablecheck": ("JP", "銀座", ("address", "geo", "budget_dinner")),
     "ikyu": ("JP", "銀座", ("rating", "reviews")),
@@ -59,6 +60,10 @@ def probe(provider, market: str, area: str, fields: tuple[str, ...]) -> str:
     from tabetai.ports.catalog import SearchQuery
 
     catalog = provider.catalog()
+    if provider.name == "sevenrooms":
+        # This platform only accepts a known branch link.
+        lost = missing([catalog.detail(area, "en") or {}], fields)
+        return "detail lost " + ", ".join(lost) if lost else ""
     rows = catalog.search(SearchQuery(area=area, market=market, limit=10, sort=SORT.get(provider.name)))
     if not rows:
         return "search found nothing"

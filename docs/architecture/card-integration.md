@@ -76,6 +76,7 @@ missing here or its price or countries differ from the code.
 | hungry_hub | TH, SG, MY, VN | package | As listed |
 | chope | SG, TH, ID, CN | ordinal | As listed |
 | grab_dineout | SG, MY, TH, ID, PH, VN | ordinal | As listed, from the detail page |
+| sevenrooms | any | none | As listed |
 
 ## Connect the source
 
@@ -367,7 +368,7 @@ uses its published touch icon. [OMAKASE](https://omakase.in/en) uses the
 Before marking a new provider complete, verify each item below directly against live read-only responses and the CLI entry points:
 
 - **Direct-lookup `vacancy` and `picker` wiring**: Expose `restaurant_id` and `booking_link` as methods on the catalog class (not only module-level functions). For link-only / widget platforms without `search()`, implement `availability_slots(venue, date, people, locale)` returning sorted unique `HH:MM` strings, then run `tabetai_cli.py vacancy --provider <name> --url ...` and `picker --url ...` end to end.
-- **API parameter limits**: Probe accepted parameter values live (for example, one widget `/availability/ng/widget/range` accepts `num_days` of `1` or `3` only and returns HTTP 400 for other values) and validate them in the client before sending requests.
+- **API parameter limits**: Probe accepted parameter values live (for example, SevenRooms `/availability/ng/widget/range` accepts `num_days` of `1` or `3` only and returns HTTP 400 for other values) and validate them in the client before sending requests.
 - **All-day shifts and request-only slots**: When filtering by `meal`, keep all-day shifts (such as `DAY`) so venues without split lunch/dinner shifts do not return zero slots. Keep `request`-only / waitlist slots separate from bookable slots (`available=False`) and expose `request_only` / `request_slot_count` so they are not confused with closed dates.
 - **Multi-venue text, locale, and address cleanup**: Test venues in more than one country. Collapse stray whitespace in venue names (`"Rules\t"` -> `"Rules"`), strip dangling commas and collapse empty/duplicate segments in addresses (`"London,"` / `"London,, England"` -> `"London"`), and use the upstream's exact locale code format (for example underscore `zh_HK` / `zh_CN` rather than hyphen `zh-TW` / `zh-CN`).
 - **Menu / upgrade items**: Skip `deleted` records, respect `is_price_hidden`, map `category_id` names, sort by `(category.sort_order, item.sort_order)`, attach `currency`, and drop non-URL blob keys (such as `encoded_gs_file:...`) instead of emitting broken `photo_url` values.

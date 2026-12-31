@@ -32,5 +32,6 @@
   "eatigo": {"name_lookup_priority": 3, "price_model": "ordinal", "rating": "Eatigo", "badge": "Eatigo", "mine_reviews": false, "logo_bg": "#f32735"},
   "hungry_hub": {"price_model": "package", "rating": "Hungry Hub", "badge": "Hungry Hub", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "cover"},
   "chope": {"price_model": "ordinal", "rating": "Chope", "badge": "Chope", "mine_reviews": false, "logo_bg": "transparent", "logo_size": "cover"},
-  "grab_dineout": {"price_model": "ordinal", "rating": "Grab Dine Out", "badge": "Grab Dine Out", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "cover"}
+  "grab_dineout": {"price_model": "ordinal", "rating": "Grab Dine Out", "badge": "Grab Dine Out", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "cover"},
+  "sevenrooms": {"price_model": "none", "badge": "SevenRooms", "mine_reviews": false, "verified_map_link": true, "logo_bg": "#111111", "logo_size": "cover"}
 }

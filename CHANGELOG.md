@@ -13,6 +13,10 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+### Added
+
+- A SevenRooms booking link now gives the restaurant's details, photos and free tables.
+
 ### Changed
 
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.

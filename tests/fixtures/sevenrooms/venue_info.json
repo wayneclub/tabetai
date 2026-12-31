@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "data": {
+    "venue_info": {
+      "id": "sr_venue_sample_001",
+      "name": "Sample Bistro",
+      "policy": "<p>Thank you for choosing <strong>Sample Bistro</strong>! Window seats cannot be guaranteed.</p>",
+      "currency_code": "USD",
+      "currency_symbol": "$",
+      "timezone": "America/New_York",
+      "locale": "en_US"
+    },
+    "widget_settings": {
+      "header_img_photo_dict": {
+        "raw": "/.h/download/sample_header_raw"
+      }
+    },
+    "upgrades": {
+      "categories": [],
+      "inventory": [
+        {
+          "name": "Sommelier Wine Pairing",
+          "description": "<p>Five curated glasses.</p>",
+          "price": 120.0,
+          "photo": "/.h/download/sample_upgrade_wine"
+        },
+        {
+          "name": "Sommelier Wine Pairing",
+          "description": "Duplicate entry should be ignored",
+          "price": 120.0
+        }
+      ]
+    }
+  }
+}
