@@ -259,7 +259,16 @@ class OverlapTest(TestCase):
                 status = {True: "over", False: "within", None: "unknown"}[venue.get("over_budget")]
                 self.assertEqual(venue["budget_status"], status)
                 self.assertEqual("budget_price" in venue, status != "unknown")
+        elif options.get("wish"):
+            self.assertIn("Ignore price when choosing", host.decision["task"])
+            self.assertNotIn("budget_note", host.decision)
         return host.decision["candidates"]
+
+    def test_unrelated_wish_keeps_quality_order_across_price_changes(self):
+        prices = [9000, None, 300, 5000, 1200]
+        def names(values):
+            return [c["name"] for c in self.candidates(values, wish="quiet room")]
+        self.assertEqual(names(prices), names(prices[::-1]))
 
     def test_muse_receives_budget_evidence_in_quality_order(self):
         # In price order: far over, slightly over, unknown, then within.

@@ -73,6 +73,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Good Friday and the day after count as holidays in Hong Kong, and holidays of a single state or canton count only there.
 - Restaurant names in simplified Chinese are translated for Japanese readers.
 - A search for a chosen day in Korea no longer stops with an error when one of its platforms shows no free times.
+- A request for one food is no longer filled up with other kinds of shops, and price does not sway the choice unless you mention cost.
 
 ## [1.1.0] - 2026-12-31
 

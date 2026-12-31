@@ -614,6 +614,9 @@ class _Enrichment:
                 [self._assess(row, info) for row, info in self.unconfirmed.values()
                  if not info.get("_enrich_failed")],
                 prefer=self._prefer, shown=self.shown)
+        if not self.run.chosen and self.direct_food and any(self.food_rank(x) <= 2 for x in self.enriched):
+            # Do not pad a specific food request with shops known to be another kind.
+            self.enriched = [x for x in self.enriched if self.food_rank(x) < 4]
         if self.run.chosen:
             self.enriched = [item for item in self.enriched if not item[1].get("_enrich_failed")]
             if not self.enriched:

@@ -203,7 +203,7 @@ TASK_TEN = TASK.replace(
 # The list is ordered by rating and distance. None of them knows what the user said in the chat.
 BY_WISH = (
     "selection: `count` ids, best first. `wish` is what else the user said. Read what they mean by it, then weigh it "
-    "against the list order: names, labels, prices, awards and reviews show who suits it. A lower place that suits it "
+    "against the list order: names, labels, awards and reviews show who suits it. A lower place that suits it "
     "goes before a higher one that does not. If nothing shows it, choose the likeliest, and claim only what is shown. ")
 TASK_GOOGLE = (
     " `google` is what Google Maps guests say, on its own scale. Never compare its score with `rating` or average them. "
@@ -471,6 +471,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         if wish:
             context["wish"] = wish
             task = task.replace(IN_ORDER if load else BEST_FIRST, BY_WISH)
+            if not args.budget:
+                hint += " Ignore price when choosing unless the guest explicitly asks about cost."
         if args.budget:
             task = task.replace(IN_ORDER, "selection: choose up to `count` ids, best matches first. ").replace(
                 "A category equal to `genre` already fits: take it without checking.",

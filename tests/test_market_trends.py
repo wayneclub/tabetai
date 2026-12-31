@@ -184,6 +184,30 @@ class ShopTest(TestCase):
         candidates.direct_food = None
         self.assertEqual([candidates.food_tier({"name": name}) for name in names], [0, 0, 0])
 
+    def test_rank_drops_wrong_kind_of_shop_instead_of_padding(self):
+        from tabetai.application.recommendation.enrichment import _Enrichment
+        enrichment = _Enrichment.__new__(_Enrichment)
+        enrichment.args = SimpleNamespace(keyword="抹茶", genre=None, market="TW", now=False, date=None, limit=5)
+        enrichment.run = SimpleNamespace(chosen=None, selector=None)
+        enrichment.combined = False
+        enrichment.direct_food = listing_matcher("抹茶", "TW")
+        enrichment.plan = SimpleNamespace(output_count=5)
+        enrichment.unasked = lambda x: (0, False)
+        enrichment.seat_order = lambda x: 0
+        enrichment.misses_diet = lambda x: False
+        enrichment.candidates = SimpleNamespace(
+            cuisine_match=lambda r: True,
+            price_tier=lambda r, c=None: 0,
+            quality_band=lambda r: "normal",
+        )
+        enrichment.enriched = [
+            ({"name": "Aki matcha bar", "url": "https://a.example"}, {}, None, None, 1.0),
+            ({"name": "Corner Cafe", "url": "https://b.example"}, {}, None, None, 0.9),
+            ({"name": "Mayur Indian Kitchen", "url": "https://c.example"}, {}, None, None, 0.8),
+        ]
+        enrichment.rank()
+        self.assertEqual([x[0]["name"] for x in enrichment.enriched], ["Aki matcha bar", "Corner Cafe"])
+
 
 def naver_page(groups, days):
     rows = [{"title": name, "data": [{"period": day.strftime("%Y%m%d"), "value": value}
