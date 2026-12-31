@@ -138,6 +138,19 @@ def search_word(genre, market):
     return BUNDLED.word("dimsum" if genre in ("har_gow", "siu_mai") else genre, market)
 
 
+# Words for a people or a country. Alone they also name its museums, embassies and souvenir shops.
+_NATIONS = frozenset(
+    "swiss german american french italian indian korean chinese japanese thai vietnamese spanish portuguese greek mexican "
+    "british english irish scottish dutch belgian austrian russian ukrainian polish hungarian czech turkish danish swedish "
+    "norwegian finnish georgian lebanese moroccan ethiopian persian iranian indonesian malaysian singaporean filipino "
+    "taiwanese brazilian peruvian argentinian cuban hawaiian mediterranean european african nepalese pakistani".split())
+
+
+def place_words(word):
+    """The words that find restaurants of a cuisine on a map of every kind of place."""
+    return f"{word} restaurant" if (word or "").strip().casefold() in _NATIONS else word
+
+
 def matches_label(genre, label):
     return bool(genre in BUNDLED.entities and label and BUNDLED.index.get(_fold(label)) == genre)
 

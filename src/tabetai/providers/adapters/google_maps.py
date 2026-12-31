@@ -2,7 +2,7 @@
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, search_word
+from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, place_words, search_word
 from tabetai.domain.venue import distance_m
 from tabetai.domain.google_place import card_size, feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
@@ -18,7 +18,8 @@ _READERS = {"tw": "zh-TW", "cn": "zh-CN", "kr": "ko", "th": "th", "en": "en"}  #
 
 
 # Kinds of shops that sell goods and serve no meal. Google answers "yum cha" with a tea merchant.
-_GOODS = {"Tea store", "Grocery store", "Supermarket", "Convenience store", "茶葉店", "茶叶店", "雜貨店", "杂货店",
+_GOODS = {"Tea store", "Grocery store", "Supermarket", "Convenience store", "Cosmetics store", "Clothing store",
+          "Clothing Shop", "Souvenir store", "Gift shop", "Museum", "Tourist attraction", "茶葉店", "茶叶店", "雜貨店", "杂货店",
           "超級市場", "超级市场", "超市", "便利店", "便利商店"}
 
 
@@ -122,6 +123,7 @@ class GoogleMapsCatalog:
             near = {"lat": places[0]["lat"], "lng": places[0]["lng"]}
         cuisine = search_word(query.genre, query.market)
         words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
+        words = place_words(words)
         words, local = f"{words} {more}".strip(), client.SHOP_NAMES.get(query.market)
         with ThreadPoolExecutor(max_workers=1) as pool:
             # The kinds of food are read in English. A second list has the names that the shops use themselves.

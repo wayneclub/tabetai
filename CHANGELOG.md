@@ -61,6 +61,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - The website's demo understands weekdays, times, head counts and budgets typed in Simplified Chinese, Japanese, Korean and English, and reads 8:30 in the evening as 20:30, and its reply repeats both the day and the time you asked for.
 - OpenTable no longer adds restaurants of another city, such as Lucerne for a search in Zurich.
 - Swiss prices that Google Maps writes as `Fr. 70–80` read `CHF 70–80` and count as average spend.
+- A search for a country's cuisine abroad, such as Swiss in Zurich, finds its restaurants on Google Maps instead of museums and
+  souvenir shops.
 
 ## [1.1.0] - 2026-12-31
 

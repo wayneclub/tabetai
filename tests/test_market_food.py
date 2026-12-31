@@ -21,6 +21,18 @@ class MarketFoodTest(unittest.TestCase):
         # In Macau or Taiwan the Chinese words are what shops are listed under.
         self.assertEqual([market_genre("葡國菜", market) for market in ("MO", "TW")], ["葡國菜", "葡國菜"])
 
+    def test_a_map_is_asked_for_restaurants_of_a_country(self):
+        from unittest.mock import patch
+        from tabetai.domain.market_food import place_words
+        self.assertEqual([place_words(w) for w in ("swiss", "Korean", "hot pot", "한식", None)],
+                         ["swiss restaurant", "Korean restaurant", "hot pot", "한식", None])
+        catalog, asked = GoogleMapsCatalog(), []
+        place = {"place_id": "sample", "name": "Zurich", "lat": 47.37, "lng": 8.54}
+        with patch.object(catalog, "_find", side_effect=lambda words, *_, **__: asked.append(words) or ([place] if words == "Zurich" else [])):
+            catalog.search(SearchQuery(area="Zurich", market="CH", genre="swiss"))
+        self.assertIn("swiss restaurant", asked)
+        self.assertNotIn("swiss", asked)
+
     def test_destination_before_aliases(self):
         for command in ("search", "recommend", "prewarm"):
             for area, word, expected in (
