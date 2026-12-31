@@ -27,6 +27,7 @@ from tabetai.ports.catalog import SearchQuery
 # Seconds from the start: with a seat found the others get the first, without one the second.
 # The last two are the same for a platform that already has the restaurant: its answer is about this place for sure.
 PATIENCE_S = (8, 15, 15, 20)
+OWN_SITE = "official_site"
 
 
 def _gather(names, check, patience, required=(), found=None):
@@ -481,19 +482,20 @@ def _choice(name, result, checked, args):
 
 
 def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_lookup=None, links=None,
-                    patience=PATIENCE_S, witnesses=None) -> dict:
+                    patience=PATIENCE_S, witnesses=None, own_site=None) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers.
 
     `links` are pages that an earlier search matched, by provider. They are proven again, without a new search.
     A provider without a check sells no seats: as `primary` it only tells which restaurant this is.
-    `witnesses` gives catalogs by name. They are asked only about a place that a single platform knows."""
-    return _BookingComparison(args, providers, primary, link_lookup, links, patience, witnesses).execute()
+    `witnesses` gives catalogs by name. They are asked only about a place that a single platform knows.
+    `own_site` reads the booking pages that the restaurant's own site links to, see `official_check.beside_platforms`."""
+    return _BookingComparison(args, providers, primary, link_lookup, links, patience, witnesses, own_site).execute()
 
 
 class _BookingComparison:
     """State for one compare_booking call. Only values used across stages survive a stage."""
 
-    def __init__(self, args, providers, primary, link_lookup, links, patience, witnesses=None):
+    def __init__(self, args, providers, primary, link_lookup, links, patience, witnesses=None, own_site=None):
         self.args = args
         self.providers = providers
         self.primary = primary
@@ -501,6 +503,8 @@ class _BookingComparison:
         self.links = links
         self.patience = patience
         self.witnesses = witnesses
+        self.own_site = own_site
+        self.own = None  # what the booking pages on the restaurant's own site answered
         self.namesakes = []  # other places of the asked name, seen by a witness
         self.pages = {}
         self.agreed = []  # platforms that found the same place by its name alone
@@ -619,8 +623,8 @@ class _BookingComparison:
             found = linked_match(self.target, cat, known, self.locale) if known else None
             return found if found or link else _find_match(self.target, cat, self.area, self.locale)
         found = self.found.get(pname) or (linked_match(self.target, cat, known, self.locale, proven=_same_abroad) if known else None)
-        found = found or _find_abroad(self.target, cat, self.area, self.market, self.locale)
-        if not found and self.described:  # the map proved this page, which may say more about the place than the map does
+        found = found or (None if link else _find_abroad(self.target, cat, self.area, self.market, self.locale))
+        if not found and not link and self.described:  # the map proved this page, which may say more about the place than the map does
             found = _find_abroad(self.described, cat, self.area, self.market, self.locale)
         return {**found, **self._own_id(cat, found["url"]), "provider": pname, "proven": "page"} if found else None
 
@@ -731,12 +735,40 @@ class _BookingComparison:
         (thread := Thread(target=listen, daemon=True)).start()
         return done
 
+    def _ask_own_site(self, asked):
+        """The seats that the restaurant's own site sells, and the pages of `asked` platforms that it links to."""
+        place = {**self.info, **self.target, "official_url": self._own_url()}
+        args = Namespace(date=self.args.date, time=getattr(self.args, "time", None), people=self.args.people, locale=self.locale)
+        try:
+            answer, links = self.own_site(args, place, asked)
+        except (OSError, RuntimeError, ValueError) as error:
+            state = {401: "refused", 403: "refused", 429: "paused"}.get(getattr(error, "code", None), "failed")
+            answer, links = {"state": state, "slots": []}, {}
+        return OWN_SITE, {"status": "ok", "slot_available": answer.get("slot_available")}, links, answer
+
+    def _own_url(self):
+        url = self.info.get("official_url") or self.info.get("website")
+        return url if isinstance(url, str) and url.startswith(("https://", "http://")) else None
+
+    def _hear_own_site(self):
+        """Take the answer of the own site out of the reads, and use its links where a search missed the platform."""
+        _, result, links, answer = self.reads.pop()
+        self.own = answer or {"state": result["state"], "slots": []}
+        missed = [name for name, found, _, _ in self.reads if found["status"] == "not_found" and name in (links or {})]
+        if missed:
+            again = {row[0]: row for row in _gather(missed, lambda name: self._run_one(name, links[name]), self.patience)}
+            self.reads = [again.get(row[0], row) for row in self.reads]
+
     def gather(self):
         hear_witnesses = self.ask_witnesses()
         # A platform without a search is asked only when a page of it is known.
         self.ordered = [self.primary, *(p for p, (cat, _) in self.providers.items() if p != self.primary
                                         and (callable(getattr(cat, "search", None)) or self._known_link(p, cat)))]
-        self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead}, found=self.pages)
+        own = [OWN_SITE] if self.own_site and self._own_url() else []
+        self.reads = _gather([*self.ordered, *own], lambda name: self._ask_own_site(self.ordered) if name == OWN_SITE else self._run_one(name),
+                             self.patience, required={self.primary, self.lead}, found=self.pages)
+        if own:
+            self._hear_own_site()
         self.reads, self.fallback = _retry_missing(self.reads, self.link_lookup, self.target, self.area, self.providers, self.primary_url, self._run_one, self.patience)
         hear_witnesses()
 
@@ -787,11 +819,27 @@ class _BookingComparison:
         self.data["offers"] = [offer for offer in self.data["offers"] if self.providers[offer["provider"]][1]]
         for name in self.records.keys() - self.data["sources"].keys():
             self.results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
+        self.add_own_site()
         # A seat for sure comes before a request, one without a course before one that needs it, an unconfirmed time last.
         self.choices = sorted((c for c in self.choices if c and self.results[c["provider"]]["status"] == "ok"),
                          key=lambda c: (c.get("day_only", False), c["request"], c.get("course_required", False)))
         eligible = {"exact_available"} if getattr(self.args, "time", None) else {"day_available", "exact_available"}
         self.available = {offer["provider"] for offer in self.data["offers"] if offer["seats"]["state"] in eligible}
+        self.available |= {name for name, result in self.results.items() if result.get("own_site") and result["seats"]["state"] in eligible}
+
+    def add_own_site(self):
+        """Put the booking system of the own site beside the platforms, under its own name."""
+        name = (self.own or {}).get("system")
+        if not name or name in self.ordered or not self.own.get("form_url"):
+            return
+        state = "not_checked" if self.own["state"] == "seats_not_read" else self.own["state"]
+        self.ordered.append(name)
+        self.results[name] = result = {
+            "status": "ok", "provider": name, "own_site": True, "plans": [],
+            **{key: self.own[key] for key in ("url", "form_url", "slots", "slot_available", "match", "to_confirm", "course_required", "house_rules") if self.own.get(key) is not None},
+            "seats": {"state": state, **({"checked_at": self.own["checked_at"]} if self.own.get("checked_at") else {})},
+        }
+        self.choices.append(_choice(name, result, self.own, self.args))
 
     def only_one(self):
         """Whether a place that a single source has is the asked one: its name fits, and enough others know no other place.
@@ -838,4 +886,5 @@ class _BookingComparison:
             "not_open_yet": {n: r.get("open_until") for n, r in self.results.items()
                              if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
             "providers": self.results,
+            **({OWN_SITE: {"state": self.own["state"], "url": self._own_url()}} if self.own else {}),
         }

@@ -119,13 +119,16 @@ def _hint(around, venue):
 
 def _worth_reading(page, venue):
     """Links whose own page can prove the branch, the likeliest first."""
-    ranked = []
+    ranked, tied = [], set()
     for order, system in enumerate(READABLE):
         rows = {ref: _hint(around, venue) for ref, around in _links(system, page).items()}
         best = max(rows.values(), default=0)
         if best or len(rows) <= MOST_READS:  # never try the branches of a chain one by one
-            ranked += [(-hint, order, system, ref) for ref, hint in rows.items() if hint == best]
-    return [_link(system, ref) for _, _, system, ref in sorted(ranked, key=lambda row: row[:2])][:MOST_READS]
+            likely = [(-hint, order, system, ref) for ref, hint in rows.items() if hint == best]
+            ranked += likely
+            if len(likely) > 1:
+                tied.add(system)  # nothing on the site says which one is meant
+    return [{**_link(system, ref), **({"tied": True} if system in tied else {})} for _, _, system, ref in sorted(ranked, key=lambda row: row[:2])][:MOST_READS]
 
 
 def _link(system, ref):

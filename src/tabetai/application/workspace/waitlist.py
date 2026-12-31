@@ -32,6 +32,9 @@ def _compared(compared, entry):
             answered = True
         elif result.get("status") == "ok" and name not in available and state != "not_open_yet":
             unchecked[name] = state or "not_checked"
+    own = (compared.get("official_site") or {}).get("state")
+    if own in ("refused", "paused", "failed", "late"):
+        unchecked["official_site"] = own
     found = {
         "available": False,
         "booking_url": entry.get("url"),

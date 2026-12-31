@@ -123,6 +123,9 @@ flowchart TD
     R -- no --> U[Report as unknown, check email, never resubmit]
 ```
 
+Outside Japan `booking-check --also all` and `waitlist --also all` read the site beside the platforms, for the one
+restaurant the user picked (`beside_platforms`). The flow above is the one for Japan.
+
 The official site comes after `also_on`, where the user keeps points and account history. If
 another platform only has a different time, show both and let the user choose.
 

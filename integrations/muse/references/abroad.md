@@ -23,6 +23,9 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy, inline or Catchtable sells. No time shown
   means unknown, not full, unless the check says `unavailable`.
 - To check another time: `vacancy --area Taipei --name "<name>" --date --time --people`, or `--url` with the booking link. All platforms at once: `booking-check --also all` (`references/platforms.md`). Watch for an opening: `waitlist add --also all`.
+- That comparison also reads the booking page on the restaurant's own site. A provider with `own_site: true` is that page:
+  book there as in "The restaurant's own site" of `references/booking.md`. Do not run `official-check` after it.
+  `official_site.state` of `refused`, `paused`, `failed` or `late` means that its seats were not read, never "full".
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
 - To check another time or book on OpenTable: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.

@@ -30,7 +30,7 @@ Third parties:
   step embeds raster bytes in the host's HTML, so image display does not
   require a second source request. No image proxy is used and no booking data
   is sent. Clicking a photo's source link still opens Tabelog's image host.
-- `official-check` reads the picked restaurant's own site and the booking page it links to, such as EBICA,
+- `official-check`, and outside Japan `booking-check --also all` and `waitlist --also all`, read the picked restaurant's own site and the booking page it links to, such as EBICA,
   Resty (EPARK), Toreta or a platform. They see the shop, the date, the party size and an ordinary page visit, but no name or
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.

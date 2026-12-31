@@ -51,6 +51,28 @@ def _every_seat(options):
     return market, name, sources
 
 
+def _site_readers():
+    """Who reads the seats of each booking system that a restaurant's own site can link to."""
+    from tabetai.application.integration.official_check import platform_reader
+    from tabetai.providers.adapters import covermanager, dish, resdiary, resty, resy, toreta, zenchef
+    readers = {name: platform_reader(provider.catalog, provider.booking_check)
+               for name in ("tablecheck", "ikyu", "hotpepper", "sevenrooms", "thefork", "opentable",
+                            "inline", "chope", "reztoran", "eatapp")
+               for provider in (registry.resolve(name),)}
+    return {**readers, "resty": resty.check, "toreta": toreta.check, "zenchef": zenchef.check,
+            "covermanager": covermanager.check, "dish": dish.check, "resdiary": resdiary.check,
+            "resy": platform_reader(resy.create_catalog, resy.booking_check)}
+
+
+def _own_site(market):
+    """Reads the own site of a restaurant abroad beside the platforms. In Japan it is asked after them, by `official-check`."""
+    if market == HOME:
+        return None
+    from tabetai.application.integration.official_check import beside_platforms
+    from tabetai.providers.adapters import official_site
+    return partial(beside_platforms, find=official_site.booking_links, readers=_site_readers())
+
+
 class _Commands:
     """CLI wiring. Load each workflow only for its selected command."""
 
@@ -229,7 +251,8 @@ class _Commands:
                 provider=entry.get("provider"),
             )
             _, primary, sources = _every_seat(sub)
-            return compare_booking(sub, providers=sources, primary=primary, witnesses=registry.witnesses(sub.market, primary))
+            return compare_booking(sub, providers=sources, primary=primary, witnesses=registry.witnesses(sub.market, primary),
+                                   own_site=_own_site(sub.market))
 
         def _check(entry):
             """The booking check knows the time, a course-only seat and a day not on sale yet.
@@ -316,23 +339,17 @@ class _Commands:
 
                 lookup = partial(booking_links, resolve=registry.resolve)
             found = compare_booking(options, providers=sources, primary=primary,
-                                    link_lookup=lookup, links=links, witnesses=registry.witnesses(market, primary))
+                                    link_lookup=lookup, links=links, witnesses=registry.witnesses(market, primary),
+                                    own_site=_own_site(market))
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found
         return provider.booking_check(options)
 
     def _official_check(self, options):
-        from tabetai.application.integration.official_check import official_check, platform_reader
-        from tabetai.providers.adapters import covermanager, dish, official_site, resdiary, resty, resy, toreta, zenchef
-        readers = {name: platform_reader(provider.catalog, provider.booking_check)
-                   for name in ("tablecheck", "ikyu", "hotpepper", "sevenrooms", "thefork", "opentable",
-                                "inline", "chope", "reztoran", "eatapp")
-                   for provider in (registry.resolve(name),)}
+        from tabetai.application.integration.official_check import official_check
+        from tabetai.providers.adapters import official_site
         return official_check(options, place=self.lookup(options, "detail"), find=official_site.booking_links,
-                              readers={**readers, "resty": resty.check, "toreta": toreta.check,
-                                       "zenchef": zenchef.check, "covermanager": covermanager.check,
-                                       "dish": dish.check, "resdiary": resdiary.check,
-                                       "resy": platform_reader(resy.create_catalog, resy.booking_check)})
+                              readers=_site_readers())
 
     def _opentable_match(self, options):
         from tabetai.application.integration.opentable import match

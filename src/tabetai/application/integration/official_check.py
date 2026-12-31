@@ -48,6 +48,18 @@ def platform_reader(catalog, check):
     return read
 
 
+def beside_platforms(args, place, asked, *, find, readers):
+    """(seats on the booking pages of the site, {platform: its page}) for a comparison that asks the platforms itself.
+
+    `asked` platforms are not read here. The page that the site gives may find one that its search did not."""
+    links = find(place["official_url"], place)
+    own = {**links, "read": [link for link in links["read"] if link["system"] not in asked]}
+    answer = official_check(args, place=place, find=lambda *_: own, readers=readers)
+    if links["read"] and not own["read"] and not answer.get("system"):
+        answer["state"] = "only_platforms"  # they answer for themselves
+    return answer, {link["system"]: link["url"] for link in links["read"] if link["system"] in asked}
+
+
 def official_check(args, *, place, find, readers):
     """`place` is the picked restaurant's own page on a platform.
 
@@ -73,7 +85,8 @@ def official_check(args, *, place, find, readers):
         except (OSError, RuntimeError, ValueError) as error:
             stopped = stopped or {"state": _stopped(error), "system": link["system"], "error": str(error)}
             continue
-        if not read:
+        # A widget that does not say whose it is belongs to this branch only when the site gives one of them.
+        if not read or link.get("tied") and read["match"]["by"] == "official_site":
             continue
         # A second shop at the same address makes the address worthless, so its other pages are read too.
         if read["match"]["by"] != "address":

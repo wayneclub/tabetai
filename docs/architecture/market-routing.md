@@ -23,6 +23,8 @@ places require clarification before provider calls. A user's language, location 
 | PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | Every platform of the `seats` table below | Platform page when provided |
 | HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms. inline page with matching place ID, else the restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms, whose seats are on the card, else the restaurant's own page or phone |
+| TR | Reztoran and Maps for names. Discovery adds Tripadvisor and OpenTable | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms |
+| AE | Zomato, Eat App and Maps for names. Discovery adds Tripadvisor and OpenTable | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms |
 | Other supported markets | Google Maps plus OpenTable for discovery | Every platform of the `seats` table below | The restaurant's own page or phone |
 
 Southeast Asian discovery also considers Tripadvisor and OpenTable where
@@ -40,6 +42,15 @@ is, with the status `identity_only`. A page of another platform joins only when 
 same Google place ID, `same_listing`, or a name that continues the other one within 50 m without a different phone.
 China has no platform with seats, so both commands refuse and nothing is saved.
 
+Outside Japan both commands also read the restaurant's own site, because many places sell tables only there. The systems
+are those of [`official-check`](../integrations/official-site-booking.md): Zenchef, CoverManager, ResDiary, DISH and
+SevenRooms, among others. The system joins `providers` and `choices` under its own name with `own_site: true`. A
+platform that the route asks is not read twice: when its search missed the place, the link on the site is used instead.
+`official_site.state` tells how the site answered, and `only_platforms` means that it links to platforms of the route
+only. The site is known when Google Maps names the restaurant, so a comparison that starts from another page may lack it.
+A widget that names no restaurant counts only when the site has one of them. In Japan `official-check` stays a separate
+step after the platforms. On 2026-12-31 the site gave a further system for 6 of 18 places in Europe, Asia, Australia and Canada.
+
 | Country | `seats` |
 | --- | --- |
 | US, CA | Resy, OpenTable |
@@ -54,6 +65,8 @@ China has no platform with seats, so both commands refuse and nothing is saved.
 | VN | Hungry Hub, Grab Dine Out, OpenTable |
 | ID | Chope, OpenTable |
 | PH | Eatigo, OpenTable |
+| TR | Reztoran, OpenTable |
+| AE | Zomato, Eat App, OpenTable |
 
 No free times could be read from Yelp, so it stays a discovery source.
 
@@ -79,6 +92,7 @@ needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measur
 | TableCheck | Outside JP | 7 places within 5 km of central Singapore, none in 14 other cities |
 | OpenRice | Outside HK | Every `uiCity` value returned the same Hong Kong list |
 | Chope | CN | Shanghai rows have no rating or address |
+| Reztoran | NL, ES | One city each (Amsterdam, Barcelona), so only a named lookup uses it |
 | inline | JP, and discovery in SG and HK | Its search matches the text of a name, so a Hong Kong search returned a Singapore branch |
 
 See the [country and currency directory](../../src/tabetai/domain/market_directory.py).
