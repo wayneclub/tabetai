@@ -61,6 +61,9 @@ def parse_args(argv=None):
             args.prefer = ",".join(filter(None, (args.prefer, *wishes))) or None
         if args.cmd != "search" and args.keyword and not (args.genre or args.dish) and named_food(args.keyword, _market):
             args.dish, args.keyword = args.keyword, None
+        if args.cmd == "recommend" and _market != HOME and args.keyword and not (args.genre or args.dish) and args.muse_assist:
+            # Abroad --genre takes any words, and an assisted run needs them there: 馬來菜, nasi goreng.
+            args.genre, args.keyword = args.keyword, None
         args.genre, args.dish = settle(args.genre, args.dish, market=_market)
         if args.cmd == "search" and args.dish:
             args.genre, args.keyword = None, " ".join(filter(None, (args.keyword, args.dish[0])))

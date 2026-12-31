@@ -404,9 +404,12 @@ class _Discovery:
                 error.payload = {"error": str(error), "next_step": "Ask once which area or station, then run it again with --area. "
                                  "references/place.md tells how to find the area near the user."}
                 raise error
-            raise ValueError(
+            error = ValueError(
                 "Host selection requires flexible discovery in a known area without menu constraints or backups"
             )
+            error.payload = {"error": str(error), "next_step": "Run it again without --keyword: the food goes in --genre or --dish, "
+                             "a wish about the place in --prefer."}
+            raise error
 
     def widen(self):
         self.search_pages = len(self.page_history)
