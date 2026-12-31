@@ -397,6 +397,17 @@ class HungryHubCatalogTest(TestCase):
             catalog=HungryHubCatalog(opener=opener))
         self.assertTrue(checked["slot_available"])
 
+    def test_a_name_is_asked_in_one_quick_request(self):
+        asked = []
+
+        def opener(req, timeout=None):
+            asked.append(req.full_url)
+            return json.dumps({"results": [{"id": 1001, "slug": "sample-tree-bangkok", "name": "Sample Tree Bangkok"}]}).encode()
+
+        rows = HungryHubCatalog(opener=opener).by_name(SearchQuery(area="Bangkok", market="TH", keyword="Sample Tree Bangkok", limit=5))
+        self.assertEqual([(row["name"], row["provider_id"]) for row in rows], [("Sample Tree Bangkok", "hungry_hub:1001")])
+        self.assertEqual((len(asked), "/agents/v1/search_restaurants" in asked[0]), (1, True))
+
     def test_a_day_without_times_says_why(self):
         from tabetai.providers.adapters.hungry_hub import booking_check
         from tabetai.providers.transport.errors import status_error
