@@ -64,6 +64,12 @@ class PlanNoteTest(unittest.TestCase):
         self.assertNotIn("可訂時段", closed)
         self.assertIn("可訂時段", seated)
 
+    def test_a_place_too_far_to_walk_shows_kilometres(self):
+        far, near = (card([], area_genre=f"Kita Sta. {metres}m / Cafe") for metres in (4117, 1900))
+        self.assertIn("4.1 km", far)
+        self.assertNotIn("51分鐘", far)
+        self.assertIn("24分鐘", near)
+
     def test_a_card_says_that_nothing_is_sold_online(self):
         args = Namespace(**{**vars(ARGS), "date": "2099-01-05", "time": "19:00"})
         row = {"id": "1", "name": "Sample Grill", "url": "https://p.example/1", "area_genre": ""}

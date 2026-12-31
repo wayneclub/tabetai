@@ -270,6 +270,8 @@ def _station_walk_html(args, r, *, locality=None, access=None):
     d = _dist(r)
     if not d: return _esc(base)
     mins = max(1, round(d/80))
+    if mins > 30:  # nobody walks this far: give the distance for a taxi or a bus
+        return f'{_esc(base)} <span class="walkic far" style="white-space:nowrap">{d/1000:.1f} km</span>'
     far = " far" if mins > 20 else ""  # walks over 20 minutes are shown in red
     return (f'{_esc(base)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap" title="{_esc(_walk_text(args, d))}">{icon("walk")}'
             f'{_esc(_t(args, "walk_short", n=mins))}</span>')

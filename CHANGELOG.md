@@ -38,6 +38,7 @@ Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지
 - Kinds of food that Google Maps writes in Simplified Chinese, such as 越南河粉餐馆, appear in your language.
 - A card says that a restaurant takes no online booking when Tabelog sells no table there, instead of asking you to check the seats when you book.
 - More towns can be searched by name, such as 高円寺, 清澄白河, 草津温泉, 小豆島 and 屋久島, in Chinese, Japanese, Korean and English.
+- A restaurant more than about 30 minutes from its station shows the distance in kilometres instead of the minutes on foot.
 - Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31
