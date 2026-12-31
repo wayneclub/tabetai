@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from tabetai.domain.spend import normalize_price
@@ -610,14 +611,30 @@ class InlineCatalog:
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party size, or why there are none. A failed read raises."""
+        return self.day_answer(venue, day, people)[:2]
+
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        """`day_times`, and the last day on sale when this day comes after it."""
         parsed = client.parse_booking_url(venue.get("url"))
         branch = venue.get("branch_id") or (parsed[1] if parsed else str(venue.get("id") or "").rpartition("/")[2])
         if not branch:
-            return [], None
-        raw = client.bookable_timeslots(branch, day, people=people, opener=self._opener)
-        times = [slot["time"] for slot in client.parse_bookable_timeslots(raw, date=day, people=people)]
-        sells = any(isinstance(row, dict) and row.get("date") == day and row.get("status") == "open" for row in raw.get("result") or [])
-        return times, "sold_out" if sells and not times else None
+            return [], None, None
+
+        def times_for(party):
+            raw = client.bookable_timeslots(branch, day, people=party, opener=self._opener)
+            states = {row.get("date"): row.get("status") for row in raw.get("result") or [] if isinstance(row, dict)}
+            return [slot["time"] for slot in client.parse_bookable_timeslots(raw, date=day, people=party)], states
+        times, states = times_for(people)
+        if times:
+            return times, None, None
+        if state := states.get(day):
+            full = state == "open" and (day_times.other_party(people, lambda two: times_for(two)[0]) or "sold_out")
+            return [], full or {"closed": "closed", "booking-off": "no_booking_day"}.get(state), None
+        # The answer leaves out a day after the last one on sale. All the days before it name that one.
+        today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+        rows = client.bookable_timeslots(branch, today, end_date=day, people=people, opener=self._opener).get("result") or [] if day > today else []
+        last = max((row["date"] for row in rows if isinstance(row, dict) and row.get("date")), default="")
+        return [], "not_open_yet" if last and day > last else None, last or None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""

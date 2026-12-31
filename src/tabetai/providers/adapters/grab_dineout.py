@@ -542,8 +542,11 @@ class GrabDineOutCatalog(ReviewList):
         rid, city, accepts = self._chope_page(venue)
         if not rid or not city:
             return [], None if accepts else "no_online_booking", None
-        times = sorted({slot["time"] for slot in chope.get_times(rid, day, city=city, adults=people or 2, opener=self._opener)})
-        return times, None, chope.booking_url(rid)  # without a time the day may be full or not on sale
+
+        def times_for(party):
+            return sorted({slot["time"] for slot in chope.get_times(rid, day, city=city, adults=party, opener=self._opener)})
+        times = times_for(people or 2)  # without a time the day may be full or not on sale
+        return times, None if times else day_times.other_party(people or 2, times_for), chope.booking_url(rid)
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale, or why there are none. Grab sells the tables that Chope keeps for the place."""

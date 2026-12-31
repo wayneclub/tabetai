@@ -429,9 +429,9 @@ class NaverCatalog:
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party size, or why there are none. A failed read raises."""
-        return self._day(venue, day, people)[:2]
+        return self.day_answer(venue, day, people)[:2]
 
-    def _day(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
         """`day_times`, and the last day on sale when this day comes after it."""
         ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
         if not ident:
@@ -481,19 +481,7 @@ class NaverCatalog:
 
 
 def booking_check(args, *, catalog: NaverCatalog | None = None) -> dict[str, Any]:
-    catalog, until = catalog or NaverCatalog(), []
-
-    class Read:
-        restaurant_id, booking_link = staticmethod(catalog.restaurant_id), staticmethod(catalog.booking_link)
-
-        @staticmethod
-        def day_times(venue, day, people):
-            times, why, last = catalog._day(venue, day, people)
-            until.append(last)
-            return times, why
-
-    found = day_times.booking_check(args, Read, "naver")
-    return {**found, "open_until": until[0]} if until[0] else found
+    return day_times.booking_check(args, catalog or NaverCatalog(), "naver")
 
 
 def create_catalog() -> NaverCatalog:

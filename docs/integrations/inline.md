@@ -30,8 +30,10 @@ pages. Photo URLs from other hosts are dropped.
 ## Commands
 
 `search`, `detail`, `card`, `gallery`, `vacancy` and `booking-check` are enabled. Times are read for the asked
-party size, and a failed read is an error, never "no seats". `vacancy` asks inline by itself in Taiwan and
-Hong Kong. Its name search found nothing in Singapore on 2026-12-30. Detail and card keep
+party size, and a failed read is an error, never "no seats". Each day has a `status`: `open`, `closed` or
+`booking-off` (no online booking that day). An `open` day without times is full, or `no_table_for_this_party` when
+two people still find one. The answer leaves out days after the last one on sale, so a read from today to the asked
+day finds that last day (`open_until`). `vacancy` asks inline by itself in Taiwan and
 `menu_photos` and the schedule books in `menus`. A Taiwan card can take those
 menu photos from the inline page of the chosen place. There is no booking
 submit.

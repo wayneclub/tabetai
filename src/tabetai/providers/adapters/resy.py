@@ -302,19 +302,28 @@ class ResyCatalog(ReviewList):
 
     def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
         """Start times on sale for this party size, or why there are none. A failed read raises."""
+        return self.day_answer(venue, day, people)[:2]
+
+    def day_answer(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        """`day_times`, and the last day on sale when this day comes after it."""
         target = str(venue.get("url") or venue.get("id") or "")
         ident = venue.get("resy_id") or (target if target.isdigit() else self.detail(target)["resy_id"])
         if not ident:
-            return [], None
+            return [], None, None
         if times := self._times(ident, day, people):
-            return times, None
-        calendar, _ = optional(lambda: client.calendar(ident, start_date=day, end_date=day, num_seats=people,
-                                                       api_key=self._api_key, opener=self._opener), {})
-        last = calendar.get("last_calendar_day")
+            return times, None, None
+
+        def state(party):
+            calendar, _ = optional(lambda: client.calendar(ident, start_date=day, end_date=day, num_seats=party,
+                                                           api_key=self._api_key, opener=self._opener), {})
+            states = [(row.get("inventory") or {}).get("reservation") for row in calendar.get("scheduled") or [] if row.get("date") == day]
+            return next(iter(states), None), calendar.get("last_calendar_day")
+        found, last = state(people)
         if last and day > last:
-            return [], "not_open_yet"
-        states = [(row.get("inventory") or {}).get("reservation") for row in calendar.get("scheduled") or [] if row.get("date") == day]
-        return [], {"sold-out": "sold_out", "closed": "closed"}.get(next(iter(states), None))
+            return [], "not_open_yet", last
+        if found == "sold-out":
+            return [], day_times.other_party(people, lambda two: state(two)[0] == "available") or "sold_out", None
+        return [], "closed" if found == "closed" else None, None
 
     def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
         return self.day_times(venue, date, people or 2)[0]

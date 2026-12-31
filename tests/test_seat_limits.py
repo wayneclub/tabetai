@@ -62,6 +62,13 @@ class OpenTableDayTest(unittest.TestCase):
         found, _ = opentable_check({"19:00": "BelowMinPartySize"}, people=1)
         self.assertEqual((found["availability_status"], found["availability_reason"]), ("unavailable", "party_too_small"))
 
+    def test_a_blocked_day_and_a_place_that_is_only_listed_are_not_full(self):
+        found, _ = opentable_check({"19:00": "BlockedDay"})
+        self.assertEqual((found["availability_status"], found["availability_reason"]), opentable.REASONS["no_booking_day"])
+        listed = opentable.OpenTableCatalog(opener=lambda request, _: b'{"data": {"availability": [null]}}')
+        found = opentable.booking_check(Namespace(url=OPENTABLE, date=DAY, time="19:00", people=2, locale="en"), catalog=listed)
+        self.assertEqual((found["slot_available"], found["availability_reason"]), (None, "no_online_booking"))
+
     def test_a_time_after_midnight_is_not_a_time_of_the_asked_day(self):
         found, _ = opentable_check({"23:00": [0, 90]}, time="23:00")
         self.assertEqual([s["time"] for s in found["slots"]], ["23:00"])

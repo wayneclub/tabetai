@@ -9,6 +9,7 @@ from tabetai.application.search.availability import vacancy
 from tabetai.application.search.by_name import find
 from tabetai.providers import markets, registry
 from tabetai.providers.adapters import catchtable, inline
+from tabetai.providers.adapters.day_times import REASONS
 
 DAY = "2027-01-14"
 INLINE_URL = "https://inline.app/booking/-SampleCompany1/-SampleBranch22"
@@ -72,7 +73,27 @@ class DayTimesTest(unittest.TestCase):
         self.assertEqual(check(times=[("1900", False)]), (False, "unavailable", None))
         self.assertEqual(check("PERIOD_EXCEEDED"), (None, "not_open_yet", "after_the_last_day_on_sale"))
         self.assertEqual(check("ONLINE_DISABLED"), (None, "unsupported", "no_online_booking"))
+        self.assertEqual(check("NOT_OPENED_YET"), (None, "not_open_yet", "after_the_last_day_on_sale"))
+        self.assertEqual(check("PERSON_COUNT_OUT_OF_RANGE"), (False, "unavailable", "party_too_large"))
         self.assertEqual(check("SOMETHING_NEW"), (None, "unknown", "slots_not_listed"))
+
+    def test_inline_names_the_state_of_the_day(self):
+        def check(state=None, *, last="2027-01-10", two=(), people=5):
+            def opener(request, _):
+                if "bookable-timeslots" not in request.full_url:
+                    return b'{"name": "Sample Bistro"}'
+                whole = json.loads(request.data)["startTime"][:10] != DAY  # from today to the asked day
+                rows = [{"date": last, "status": "open", "times": {}}] if whole else [{"date": DAY, "status": state, "times": {t: [2] for t in two}}] if state else []
+                return json.dumps({"result": rows}).encode()
+            found = inline.booking_check(asked(INLINE_URL, people=people), catalog=inline.InlineCatalog(opener=opener))
+            return found["slot_available"], found["availability_status"], found.get("availability_reason"), found.get("open_until")
+
+        self.assertEqual(check("closed"), (False, "unavailable", "closed_that_day", None))
+        self.assertEqual(check("booking-off")[1:3], REASONS["no_booking_day"])
+        self.assertEqual(check("open"), (False, "unavailable", None, None))
+        self.assertEqual(check("open", two=["19:00"]), (False, "unavailable", "no_table_for_this_party", None))
+        self.assertEqual(check(), (None, "not_open_yet", "after_the_last_day_on_sale", "2027-01-10"))
+        self.assertEqual(check(last=DAY)[1], "unknown")
 
     def test_booking_check_of_inline_links_the_page(self):
         found = inline.booking_check(asked(INLINE_URL), catalog=inline_catalog({"19:00": [2]}))

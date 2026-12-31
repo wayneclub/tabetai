@@ -17,6 +17,7 @@ from dataclasses import replace
 from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of,
 )
@@ -471,6 +472,10 @@ def booking_check(args, *, catalog: ChopeCatalog | None = None) -> dict[str, Any
     slots = [{**s, "form_url": direct_book_url} for s in slots_raw]
     matched = next((s for s in slots if s.get("time") == wanted), None) if wanted else None
 
+    # Its answer is the same for a full day, a day off, a day that is not open yet and a party that it does not take.
+    why = day_times.other_party(people, lambda two: client.get_times(str(rid), date, city=city, adults=two, opener=cat._opener)) \
+        if ok and not slots else None
+
     sections: list[dict[str, Any]] = []
     # Only query seating sections for a confirmed available slot (or the first
     # available slot when no specific time was requested).
@@ -505,8 +510,7 @@ def booking_check(args, *, catalog: ChopeCatalog | None = None) -> dict[str, Any
         "people": people,
         "slots": slots,
         "sections": sections,
-        "slot_available": bool(matched) if wanted and ok else None,
-        "times_status": "shown" if slots else "times_not_shown",
+        **day_times.listed([slot["time"] for slot in slots], wanted, why),
         "times_source": "chope_get_times" if slots else None,
         "form_url": direct_book_url,
         "guest_booking": True,
@@ -519,8 +523,6 @@ def booking_check(args, *, catalog: ChopeCatalog | None = None) -> dict[str, Any
             "note": "Chope bookings open book.chope.co directly; reservation_charge indicates if a fee/deposit applies.",
         },
     }
-    if not slots:
-        result["availability_status"] = "unavailable" if ok else "unknown"
     if feedback:
         result["large_party"] = feedback
     if failed:

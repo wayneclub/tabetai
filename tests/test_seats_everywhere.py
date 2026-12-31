@@ -153,12 +153,23 @@ class ResyAndEatigoSeatsTest(unittest.TestCase):
         found = eatigo.booking_check(asked(EATIGO, **changed), catalog=catalog)
         return [slot["time"] for slot in found["slots"]], found.get("availability_status")
 
+    def test_a_table_for_two_says_that_only_this_party_finds_none(self):
+        def calendar(request, _):
+            if "/3/venue" in request.full_url:
+                return json.dumps({"id": {"resy": 7}, "name": "Sample", "url_slug": "sample-bistro", "location": {"url_slug": "new-york-ny"}}).encode()
+            if "calendar" not in request.full_url:
+                return json.dumps({"results": {"venues": [{"slots": []}]}}).encode()
+            state = "available" if "num_seats=2" in request.full_url else "sold-out"
+            return json.dumps({"last_calendar_day": "2027-02-01", "scheduled": [{"date": DAY, "inventory": {"reservation": state}}]}).encode()
+        found = resy.booking_check(asked(RESY, people=9), catalog=resy.ResyCatalog(api_key="k", opener=calendar))
+        self.assertEqual((found["slot_available"], found["availability_reason"]), (False, "no_table_for_this_party"))
+
     def test_eatigo_reads_the_day_and_the_party(self):
         data = {"end_day": "2027-01-29 00:00", "slots": [{"slot": f"{DAY} 19:00", "discount": 50}, {"slot": "2027-01-07 12:00", "discount": 10}]}
         self.assertEqual(self.eatigo(data), (["19:00"], None))
         self.assertEqual(self.eatigo(data, date="2027-01-08"), ([], "unavailable"))
         self.assertEqual(self.eatigo(data, date="2027-03-01"), ([], "not_open_yet"))
-        self.assertEqual(self.eatigo(None, people=20), ([], "unknown"))  # a party it does not take
+        self.assertEqual(self.eatigo(None, people=20), ([], "unknown"))  # nobody finds a table, so the party is not the reason
 
 
 HERE = {"lat": 22.2951, "lng": 114.1726}
@@ -248,6 +259,11 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertFalse(_same_abroad(a, {**b, "telephone": "+852 2999 9999"}))
         self.assertFalse(_same_abroad(a, {**b, "geo": {"lat": 22.3051, "lng": 114.1726}}))
         self.assertFalse(_same_abroad({**a, "name": "Sample"}, {**b, "name": "Sample Sushi Counter"}))
+
+    def test_the_reason_for_no_time_reaches_the_comparison(self):
+        check = lambda args: {**seats()(args), "availability_status": "not_open_yet", "availability_reason": "after_the_last_day_on_sale"}
+        found = compared(self.providers(check=check), "google_maps", url=MAP_URL)
+        self.assertIn("after_the_last_day_on_sale", json.dumps(found["providers"]["inline"]))
 
     def test_the_watch_reads_every_platform(self):
         entry = {"url": MAP_URL}

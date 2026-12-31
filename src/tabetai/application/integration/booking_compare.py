@@ -62,7 +62,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "availability_reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),

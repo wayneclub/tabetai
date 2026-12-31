@@ -210,7 +210,8 @@ class TheForkAdapterTests(unittest.TestCase):
         two, six, twelve = (self._check("2027-01-06", people) for people in (2, 6, 12))
         self.assertEqual(([slot["time"] for slot in two["slots"]], two["slot_available"]), (["12:00", "19:00"], True))
         self.assertEqual(([slot["time"] for slot in six["slots"]], six["slot_available"]), (["12:00"], False))
-        self.assertEqual((twelve["slot_available"], twelve["availability_status"]), (None, "unknown"))  # it takes eight at most
+        self.assertEqual((twelve["slot_available"], twelve["availability_status"]), (False, "unavailable"))
+        self.assertEqual(twelve["availability_reason"], "party_too_large")  # it takes eight at most
 
     def test_a_day_off_the_list_is_full_only_when_later_days_are_on_it(self):
         listed = _load("availability_dates.json")
@@ -218,7 +219,17 @@ class TheForkAdapterTests(unittest.TestCase):
         found = {**self.fake.fetch_availability("4712", "2027-01-20", 2), "AvailabilityDatesSlots": listed}
         with patch.object(self.fake, "fetch_availability", return_value=found):
             self.assertEqual(self._check("2027-01-20")["availability_status"], "unavailable")
-        self.assertEqual(self._check("2029-01-06")["availability_status"], "unknown")
+        self.assertEqual(self._check("2029-01-06")["availability_status"], "not_open_yet")
+
+    def test_a_place_that_sells_nothing_and_a_weekday_that_never_has_a_table_are_not_full(self):
+        def check(day, dates, sizes=(1, 2)):
+            found = {"AvailabilityTimeSlots": {"availabilityTimeSlots": []}, "AvailabilityPartySizes": {"availabilityPartySizes": list(sizes)},
+                     "AvailabilityDatesSlots": {"availabilityDates": [{"date": one} for one in dates]}}
+            with patch.object(self.fake, "fetch_availability", return_value=found):
+                return self._check(day).get("availability_reason")
+        self.assertEqual(check("2027-01-06", [], sizes=()), "no_online_booking")
+        self.assertEqual(check("2027-01-06", ["2027-01-07", "2027-01-14", "2027-02-11"]), "no_booking_day")
+        self.assertIsNone(check("2027-01-06", ["2027-01-07", "2027-01-13", "2027-02-11"]))  # full, since other Wednesdays have a table
 
     def test_the_link_keeps_the_name_of_the_place(self):
         self.assertEqual(self._check("2027-01-06")["form_url"], "https://www.thefork.com/restaurant/le-train-bleu-r4712")

@@ -26,6 +26,8 @@ with OpenTable except JP, KR and CN asks it in `vacancy` and in the seat compari
 the asked time and names up to five times, always with the asked one when it is free (5 restaurants, 79 times on 2026-12-31).
 `noTimesReasons` says why there is none: `NoTimesExist`, `NotFarEnoughInAdvance`, `TooFarInAdvance` or `BelowMinPartySize`.
 After an empty hour the rest of the day is read, and only a wholly empty day is unavailable. Any other reason stays unknown.
+`BlockedDay` is a day without online booking. When the whole answer is `[null]`, OpenTable only lists the place: seven such
+places gave it for every day and party on 2026-12-31, and a bookable place never did. That is `no_online_booking`.
 Ask for one restaurant at a time: with five in one request a restaurant with tables came back as `NoTimesExist`.
 Regional links preserve their hosts. No additional transaction support is implied.
 

@@ -803,11 +803,14 @@ def _parse_availability_slots(payload: dict, rid: str, *, base_time: str | None 
 
 # Why an hour has no time, in OpenTable's words. Any other word leaves the seats unknown.
 _EMPTY_HOUR = {"NoTimesExist", "NotFarEnoughInAdvance"}
-_NO_TIMES = {"TooFarInAdvance": "not_open_yet", "BelowMinPartySize": "party_too_small"}
+_NO_TIMES = {"TooFarInAdvance": "not_open_yet", "BelowMinPartySize": "party_too_small",
+             "BlockedDay": "no_booking_day", "NotBookable": "no_online_booking"}
 
 
 def _no_times_reasons(payload: dict, rid: str) -> set[str]:
     rows = (payload.get("data") or {}).get("availability") or []
+    if rows == [None]:
+        return {"NotBookable"}  # the site only lists this place
     return {reason for row in rows if isinstance(row, dict) and str(row.get("restaurantId")) == str(rid)
             for day in row.get("availabilityDays") or [] for reason in day.get("noTimesReasons") or []}
 
