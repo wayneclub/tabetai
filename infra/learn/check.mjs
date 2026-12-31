@@ -111,11 +111,14 @@ console.log("Paired panel, promotion, rejection, withdrawal and restored serving
 const getFeed=(path,headers={})=>worker.fetch(new Request("https://example.org/"+path,{headers}),env);
 const vocab=await getFeed("v2/food");
 assert.equal((await getFeed("v2/food",{"If-None-Match":vocab.headers.get("ETag")})).status,304);
-const feed={schema_version:1,market:"TW",learned:day,expires:new Date(now+45*86400000).toISOString().slice(0,10),trends:[]};
+import {trendDay} from "./trends.mjs";
+assert.equal(trendDay(Date.parse("2026-12-31T14:59:59Z")),"2026-12-31");
+assert.equal(trendDay(Date.parse("2026-12-31T15:00:00Z")),"2027-01-01");
+const feed={schema_version:1,market:"TW",learned:trendDay(now),expires:trendDay(now+45*86400000),trends:[]};
 assert.equal((await request("trends",feed,"wrong")).status,401);
 assert.equal((await request("trends",{...feed,market:"XX"})).status,400);
 assert.equal((await request("trends",feed)).status,200);
-const older={...feed,learned:new Date(now-86400000).toISOString().slice(0,10),expires:new Date(now+44*86400000).toISOString().slice(0,10)};
+const older={...feed,learned:trendDay(now-86400000),expires:trendDay(now+44*86400000)};
 assert.equal((await (await request("trends",older)).json()).updated,false);
 assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
 assert.equal((await getFeed("trends/us")).status,404);

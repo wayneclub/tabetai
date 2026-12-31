@@ -1,3 +1,5 @@
+// Trend collection and Muse use the same calendar day across all four feeds.
+export const trendDay = now => new Date(now+9*3600000).toISOString().slice(0,10);
 const markets = ["JP","TW","KR","US"];
 const invalid = () => Response.json({error:"invalid trend feed"},{status:400});
 export async function publishTrends(request,db,today) {

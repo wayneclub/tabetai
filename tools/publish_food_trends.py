@@ -1,5 +1,5 @@
 """Publish validated public market feeds to the learning Worker independently."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -10,7 +10,7 @@ from tabetai.domain import food_trends, market_trends
 
 
 def publish(folder):
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(timezone(timedelta(hours=9))).date()
     failed = []
     for market in ("JP", "TW", "KR", "US"):
         path = folder / f"food-trends-{market.lower()}.json"
