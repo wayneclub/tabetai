@@ -111,6 +111,12 @@ class Client(unittest.TestCase):
         rec[175][9] = [[[review_with_price("$40–50"), review_with_price("$100+"), review_with_price("$100+")]]]
         parsed = google_places._place(rec)
         self.assertEqual(parsed["price_range"], "$100+")
+        def coded(*codes):
+            guests = [[[None, None, [*[None] * 6, [[["GUIDED_DINING_PRICE_RANGE"], None, [[[[code], "超過"]]]]]]]] for code in codes]
+            return google_places._place([*rec[:175], [*[None] * 9, [[guests]]], *rec[176:]])["price_range"]
+        # The middle guest, whatever the order and the language of the label.
+        self.assertEqual(coded("E:GBP_90_TO_100", "E:GBP_60_TO_70", "E:GBP_30_TO_40"), "GBP 60–70")
+        self.assertEqual(coded("E:THB_2000_UP"), "THB 2000+")
         self.assertEqual(parsed["photos"], ["https://lh3.googleusercontent.com/grass-cs/SAMPLE=w1200"])
         self.assertEqual(parsed["photo_url"], parsed["photos"][0])
         self.assertEqual(google_places._DINING_KEYS["GUIDED_DINING_PARKING_OPTIONS"], "parking_options")
@@ -537,6 +543,15 @@ class Beside(unittest.TestCase):
         found = google.of(row["url"])
         self.assertEqual((found["rating"], found["reviews"], found["place_id"], found["price_range"]), (4.5, 386, PLACE_ID, "¥1,000"))
         self.assertEqual(found["highlights"], [{"feature": MAIN["feature"]}])
+
+    def test_a_place_found_by_name_takes_the_spend_from_its_own_page(self):
+        google = GoogleFacts(lambda *_: [{key: value for key, value in MAIN.items() if key != "price_range"}], lambda _: [],
+                             stars=lambda _: {"price_range": "THB 2000+"})
+        self.addCleanup(google.stop)
+        row = {"url": "https://t.example/1", **saved(MAIN)["place"]}
+        google.start(row, {})
+        google.settle([row["url"]], 5)
+        self.assertEqual(google.of(row["url"])["price_range"], "THB 2000+")
 
     def test_one_question_is_sent_once(self):
         with patch.object(google_places, "_ANSWERS", {}), patch.object(google_places, "_send", return_value="answer") as send:

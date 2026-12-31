@@ -14,15 +14,19 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): Tabi 有新版時會主動通知你，找店時也會直接問你要不要現在更新；不要通知的話說一聲就好。
-Summary (zh-CN): Tabi 有新版时会主动通知你，找店时也会直接问你要不要现在更新；不要通知的话说一声就好。
-Summary (en): Tabi now tells you as soon as a new version is out and asks on your next search whether to update now; say the word if you'd rather not be notified.
-Summary (ja): Tabi の新しいバージョンが出たらお知らせし、お店を探すときにも今すぐ更新するか聞きます。お知らせが不要な場合は言ってください。
-Summary (ko): Tabi 새 버전이 나오면 바로 알려드리고, 가게를 찾을 때도 지금 업데이트할지 물어봐요. 알림을 원하지 않으면 말씀해 주세요.
+Summary (zh-TW): 更多小卡會顯示平均消費；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
+Summary (zh-CN): 更多卡片会显示人均消费；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
+Summary (en): More cards show the average spend. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
+Summary (ja): 平均予算が出るカードも増えました。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
+Summary (ko): 평균 비용이 나오는 카드도 늘었어요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
 
 ### Changed
 
 - Tabi now tells you as soon as a new version is out, instead of waiting for your next search, and asks there whether to update now or later. Updating still waits for your tap, and notices can be turned off any time by asking.
+
+### Fixed
+
+- Cards from Tripadvisor, Yelp, Eatigo and others show the average spend that guests state on Google Maps, also when the platform itself gives only a price level such as `$$`. When guests name different amounts, the card shows the middle one.
 
 ## [1.2.0] - 2026-12-31
 

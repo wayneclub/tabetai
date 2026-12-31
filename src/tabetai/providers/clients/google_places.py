@@ -534,18 +534,22 @@ def _place_price_range(record):
         direct = _at(record, *path)
         if isinstance(direct, str) and direct.strip():
             return direct.strip()
-    counts = {}
+    said = []
     for entry in _at(record, 175, 9, 0, 0) or []:
         attrs = _at(entry, 0, 2, 6) or []
         for attr in attrs:
             if isinstance(attr, list) and _at(attr, 0, 0) == "GUIDED_DINING_PRICE_RANGE":
-                val = _at(attr, 2, 0, 0, 1)
-                if isinstance(val, str) and val.strip():
-                    label = val.strip()
-                    counts[label] = counts.get(label, 0) + 1
-    if not counts:
-        return None
-    return max(counts, key=counts.get)
+                label = _spend_code(_at(attr, 2, 0, 0, 0, 0)) or _at(attr, 2, 0, 0, 1)
+                if isinstance(label, str) and (low := re.search(r"\d[\d,]*", label)):
+                    said.append((int(low[0].replace(",", "")), label.strip()))
+    # Each guest names one band. The middle one is what a visit costs, not the first that was read.
+    return sorted(said)[(len(said) - 1) // 2][1] if said else None
+
+
+def _spend_code(code):
+    """"E:GBP_30_TO_40" as "GBP 30–40" and "E:THB_2000_UP" as "THB 2000+": the same in every language."""
+    found = re.fullmatch(r"E:([A-Z]{3})_(\d+)_(?:TO_(\d+)|UP)", code) if isinstance(code, str) else None
+    return found and f"{found[1]} {found[2]}" + (f"–{found[3]}" if found[3] else "+")
 
 
 def _place_amenities(record):
@@ -691,7 +695,7 @@ def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
     """Rating, review total, 1–5 star histogram and review topics from preview/place (no `sig` needed)."""
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
-    return _known(["meta", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
+    return _known(["meta-2", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
 
 
 def _read_meta(feature, lang, gl, fetch):
@@ -709,6 +713,8 @@ def _read_meta(feature, lang, gl, fetch):
         out["histogram"] = histogram
     if topics:
         out["topics"] = topics
+    if spend := _place_price_range(record):
+        out["price_range"] = spend
     return out
 
 

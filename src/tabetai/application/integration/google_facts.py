@@ -199,6 +199,8 @@ class GoogleFacts:
         stars, union = self._done(self._stars.get(url)) or {}, self._done(self._unions.get(url)) or {}
         if union:
             result["review_union"] = union
+        if not result.get("price_range") and stars.get("price_range"):  # a search by name leaves it out
+            result["price_range"] = stars["price_range"]
         for key in ("histogram", "topics"):
             if value := result.get(key) or stars.get(key) or union.get(key):
                 result[key] = value

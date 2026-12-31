@@ -367,7 +367,7 @@ def money_label(text, currency=None):
     if not isinstance(text, str):
         return None
     value = unicodedata.normalize("NFKC", text).strip()
-    for word, sign in (("ต่ำกว่า", "≤"), ("ไม่เกิน", "≤"), ("มากกว่า", "≥")):
+    for word, sign in (("ต่ำกว่า", "≤"), ("ไม่เกิน", "≤"), ("มากกว่า", "≥"), ("超過", "≥"), ("이상", "+")):
         value = value.replace(unicodedata.normalize("NFKC", word), sign)
     value = re.sub(r"^(.*\d)\s+and (under|over)$", r"\2 \1", value)  # "£30 and under"
     value = re.sub(r"^[$€£¥฿₩]+\s*\((.*\d.*)\)$", r"\1", value)  # "$$$ (Rp 250.000 - 400.000)": the amount says more

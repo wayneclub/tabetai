@@ -154,8 +154,11 @@ def _google_facts(options, market):
     def stars(feature):
         """Every review's stars, and what they mention. Labels are read in Japanese and named in our own words."""
         found = google_places.review_meta(feature, lang="ja")
+        if market != HOME and not found.get("price_range"):
+            # Only a few guests are on the page, those who write its language first. Others may name what they spent.
+            found = {**found, "price_range": google_places.review_meta(feature, lang="en").get("price_range")}
         topics = food_topics(found.get("topics"), options.lang or "ja")
-        return {**{key: found[key] for key in ("histogram", "photos", "covers", "street_url") if found.get(key)},
+        return {**{key: found[key] for key in ("histogram", "photos", "covers", "street_url", "price_range") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 
     named = google_places.SHOP_NAMES.get(market, "en")
