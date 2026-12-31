@@ -315,6 +315,9 @@ class ChopeCatalog(ReviewList):
             page_size=_PAGE_SIZE,
             pages=pages,
         )
+        quarter = client.bali_district(city, query.area)
+        if quarter:
+            rows = [row for row in rows if quarter.casefold() in (row.get("address") or "").casefold()]
         selected = _sort_rows(rows, query)[:limit(query)]
         return [{**row, **genre_mark(query)} for row in selected]
 

@@ -158,6 +158,23 @@ def district_city(district):
     return "新北市" if district in _TW_NEW_TAIPEI else "台北市"
 
 
+# Districts that people name without their city. A place that is not listed is not assumed to be in the main city.
+DISTRICTS = {
+    ("TH", "bangkok"): (
+        "sukhumvit", "素坤逸", "thonglor", "thong lor", "thong lo", "thonglo", "通羅", "通罗", "ekkamai", "ekamai", "silom", "是隆", "席隆",
+        "sathorn", "sathon", "沙吞", "siam", "暹羅", "暹罗", "ari", "asok", "asoke", "阿索克", "phrom phong", "澎蓬", "yaowarat",
+        "耀華力", "khao san", "khaosan", "考山", "ratchathewi", "pratunam", "水門", "ratchada", "rama 9", "lat phrao",
+        "chatuchak", "恰圖恰", "charoenkrung", "ploenchit", "chidlom", "victory monument", "on nut", "phaya thai",
+        "ทองหล่อ", "เอกมัย", "พร้อมพงษ์", "สุขุมวิท", "สีลม", "สาทร", "สยาม", "อารีย์", "เยาวราช"),
+    ("ID", "jakarta"): (
+        "scbd", "senopati", "kemang", "menteng", "kuningan", "sudirman", "thamrin", "pondok indah", "pantai indah kapuk", "pik", "kelapa gading",
+        "blok m", "cikini", "senayan", "gunawarman"),
+    ("ID", "bali"): (
+        "ubud", "烏布", "乌布", "seminyak", "水明漾", "canggu", "長谷", "倉古", "kuta", "庫塔", "库塔", "sanur", "沙努爾", "uluwatu", "烏魯瓦圖",
+        "jimbaran", "金巴蘭", "nusa dua", "努沙杜瓦", "legian", "denpasar", "登巴薩", "巴厘", "峇里"),
+}
+
+
 def aliases(market, keys=None):
     """An exact alias maps to one place within a market. Never infer a parent city."""
     rows = PLACES[market]

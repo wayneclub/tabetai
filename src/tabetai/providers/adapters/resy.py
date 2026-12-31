@@ -114,10 +114,60 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
 
 
 # Search uses proximity, so confirm the returned locality and region too.
-_NYC = ("New York", "NY", "new-york-ny", 40.7128, -74.006)
-_LA = ("Los Angeles", "CA", "los-angeles-ca", 34.0522, -118.2437)
-_CENTERS = dict.fromkeys(("new york", "new york city", "new york, ny", "nyc", "紐約", "纽约", "ニューヨーク", "뉴욕"), _NYC)
-_CENTERS.update(dict.fromkeys(("los angeles", "los angeles, ca", "la", "洛杉磯", "洛杉矶", "ロサンゼルス", "로스앤젤레스"), _LA))
+# Each city: market, locality, region, slug, latitude, longitude, and the spellings that ask for it.
+_CITIES = (
+    ("US", "New York", "NY", "new-york-ny", 40.7128, -74.006,
+     ("new york", "new york city", "new york, ny", "nyc", "紐約", "纽约", "ニューヨーク", "뉴욕")),
+    ("US", "Los Angeles", "CA", "los-angeles-ca", 34.0522, -118.2437,
+     ("los angeles", "los angeles, ca", "la", "洛杉磯", "洛杉矶", "ロサンゼルス", "로스앤젤레스")),
+    ("US", "San Francisco", "CA", "san-francisco-ca", 37.7749, -122.4194,
+     ("san francisco", "san francisco, ca", "舊金山", "旧金山", "三藩市", "サンフランシスコ", "샌프란시스코")),
+    ("US", "Chicago", "IL", "chicago-il", 41.8781, -87.6298, ("chicago", "chicago, il", "芝加哥", "シカゴ", "시카고")),
+    ("US", "Miami", "FL", "miami-fl", 25.7617, -80.1918, ("miami", "miami, fl", "邁阿密", "迈阿密", "マイアミ", "마이애미")),
+    ("US", "Washington", "DC", "washington-dc", 38.9072, -77.0369, ("washington dc", "washington, dc", "washington d.c.", "華盛頓特區")),
+    ("US", "Las Vegas", "NV", "las-vegas-nv", 36.1147, -115.1728,
+     ("las vegas", "las vegas, nv", "拉斯維加斯", "拉斯维加斯", "ラスベガス", "라스베이거스")),
+    ("US", "Seattle", "WA", "seattle-wa", 47.6097, -122.3331,
+     ("seattle", "seattle, wa", "西雅圖", "西雅图", "シアトル", "시애틀")),
+    ("US", "Boston", "MA", "boston-ma", 42.3555, -71.0565,
+     ("boston", "boston, ma", "波士頓", "波士顿", "ボストン", "보스턴")),
+    ("US", "San Diego", "CA", "san-diego-ca", 32.7157, -117.1611,
+     ("san diego", "san diego, ca", "聖地牙哥", "圣地亚哥", "サンディエゴ", "샌디에이고")),
+    ("US", "Honolulu", "HI", "honolulu-hi", 21.3069, -157.8583,
+     ("honolulu", "honolulu, hi", "檀香山", "火奴魯魯", "ホノルル", "호놀룰루")),
+    ("US", "Austin", "TX", "austin-tx", 30.2672, -97.7431,
+     ("austin", "austin, tx", "奧斯汀", "奥斯汀", "オースティン", "오스틴")),
+    ("US", "Atlanta", "GA", "atlanta-ga", 33.749, -84.388,
+     ("atlanta", "atlanta, ga", "亞特蘭大", "亚特兰大", "アトランタ", "애틀랜타")),
+    ("US", "Philadelphia", "PA", "philadelphia-pa", 39.9526, -75.1652,
+     ("philadelphia", "philadelphia, pa", "費城", "费城", "フィラデルフィア", "필라델피아")),
+    ("US", "Denver", "CO", "denver-co", 39.7392, -104.9903,
+     ("denver", "denver, co", "丹佛", "デンバー", "덴버")),
+    ("US", "Nashville", "TN", "nashville-tn", 36.1627, -86.7816,
+     ("nashville", "nashville, tn", "納許維爾", "纳什维尔", "ナッシュビル", "내슈빌")),
+    ("US", "New Orleans", "LA", "new-orleans-la", 29.9511, -90.0715,
+     ("new orleans", "new orleans, la", "紐奧良", "新奥尔良", "ニューオーリンズ", "뉴올리언스")),
+    ("US", "Houston", "TX", "houston-tx", 29.7604, -95.3698,
+     ("houston", "houston, tx", "休士頓", "休斯敦", "ヒューストン", "휴스턴")),
+    ("US", "Dallas/Fort Worth", "TX", "dallas-fort-worth-tx", 32.7767, -96.797,
+     ("dallas", "dallas, tx", "達拉斯", "达拉斯", "ダラス", "댈러스")),
+    ("US", "Portland", "OR", "portland-or", 45.5152, -122.6784,
+     ("portland", "portland, or", "波特蘭", "波特兰", "ポートランド", "포틀랜드")),
+    ("US", "Scottsdale", "AZ", "scottsdale-az", 33.4942, -111.9261,
+     ("scottsdale", "scottsdale, az", "斯科茨代爾")),
+    ("US", "Charleston", "SC", "charleston-sc", 32.7765, -79.9311,
+     ("charleston", "charleston, sc", "查爾斯頓")),
+    ("US", "Minneapolis", "MN", "minneapolis-mn", 44.9778, -93.265,
+     ("minneapolis", "minneapolis, mn", "明尼亞波利斯", "明尼阿波利斯")),
+    ("CA", "Toronto", "ON", "toronto-on", 43.6532, -79.3832,
+     ("toronto", "toronto, on", "多倫多", "多伦多", "トロント", "토론토")),
+    ("CA", "Montreal", "QC", "montreal-qc", 45.5019, -73.5674,
+     ("montreal", "montréal", "montreal, qc", "蒙特婁", "蒙特利尔", "モントリオール", "몬트리올")),
+    ("CA", "Vancouver", "BC", "vancouver-bc", 49.2827, -123.1207,
+     ("vancouver", "vancouver, bc", "溫哥華", "温哥华", "バンクーバー", "밴쿠버")),
+)
+_COUNTRIES = {"US": "United States", "CA": "Canada"}
+_CENTERS = {(market, name): city for market, *city, names in _CITIES for name in names}
 
 
 def _price_text(band) -> str | None:
@@ -139,16 +189,17 @@ class ResyCatalog(ReviewList):
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         """Return venues only. Collections are separate editorial metadata."""
-        center = _CENTERS.get((query.area or "").strip().casefold())
+        market = "US" if query.market == "JP" else query.market  # a named provider with no country given
+        center = _CENTERS.get((market, (query.area or "").strip().casefold()))
         if not center:
-            raise ValueError("Resy venue search supports New York and Los Angeles")
+            raise ValueError("Resy venue search supports: " + ", ".join(city[1] for city in _CITIES))
         city, state, slug, lat, lng = center
         text = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip()
         hits = client.search_venues(text, lat, lng, query.limit, api_key=self._api_key, opener=self._opener)
         rows = {}
         for hit in hits:
             location = hit.get("location") or {}
-            if (hit.get("country") != "United States" or hit.get("region") != state
+            if (hit.get("country") != _COUNTRIES[market] or hit.get("region") != state
                     or (hit.get("locality") or "").split(",")[0].strip() != city
                     or location.get("url_slug") != slug):
                 continue
@@ -174,11 +225,11 @@ class ResyCatalog(ReviewList):
 
     @staticmethod
     def supports_area(market, area):
-        return market == "US" and (area or "").strip().casefold() in _CENTERS
+        return (market, (area or "").strip().casefold()) in _CENTERS
 
     def listing(self, query):
-        if query.market != "US":
-            raise ValueError("Resy discovery requires US")
+        if query.market not in _COUNTRIES:
+            raise ValueError("Resy discovery requires US or CA")
         return self.candidates(self.search(query), query, {"resy.com", "www.resy.com"})
 
     def collections(self, query):

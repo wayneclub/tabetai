@@ -2,7 +2,8 @@
 
 Tripadvisor is a named worldwide catalog. `--provider tripadvisor` and a
 Tripadvisor restaurant URL read public ratings, reviews, search filters,
-localized text, menus and photos. It also joins mixed discovery for verified areas in the ten pilot markets.
+localized text, menus and photos. It also joins mixed discovery in the cities of `_GEOS`
+(`providers/adapters/tripadvisor.py`), whose ids were checked against listed addresses.
 This path reads listing data without per-candidate overview requests. It does not compare seats or book.
 
 ## Signed-out HTTP

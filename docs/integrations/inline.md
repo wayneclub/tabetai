@@ -1,7 +1,8 @@
 # inline integration
 
-inline is the Taiwan reservation partner. Google Maps stays the default
-catalog. After a place is chosen, inline looks up the same Google place id
+inline is the reservation partner in Taiwan, Singapore and Hong Kong. Its own
+search joins discovery in Taiwan only. Google Maps stays the default catalog in
+Taiwan and Singapore, and OpenRice in Hong Kong. After a place is chosen, inline looks up the same Google place id
 and can add the booking link, price band, photos, menu photos and seats.
 `--provider inline` and an `inline.app` booking URL read the same public
 facts. Tabetai never submits, changes or cancels a booking.

@@ -7,6 +7,8 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.market_places import DISTRICTS, PLACES
+
 _NOT_DIGIT_RE = re.compile(r"[^\d]")
 
 
@@ -92,6 +94,14 @@ def contains(text: str, token: str) -> bool:
     if token.isascii():
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(token.casefold())}(?![a-z0-9])", text.casefold()))
     return token in text
+
+
+def in_city(market: str, city: str, area: str | None) -> bool:
+    """Whether an area names this city or one of its known districts. No area, or the country alone, means its main city."""
+    text = (area or "").strip()
+    country = PLACES[market].get("thailand", ()) if market == "TH" else ()
+    return not text or text.casefold() in {name.casefold() for name in country} or any(
+        contains(text, name) for name in (*PLACES[market][city], *DISTRICTS.get((market, city), ())))
 
 
 def photo(value: Any, owns: Callable[[str], bool]) -> str | None:

@@ -79,7 +79,7 @@ class EatigoClientTest(TestCase):
     def test_registry_resolves_eatigo_url(self):
         provider = registry.resolve(url="https://eatigo.com/en/branches/3371000000001")
         self.assertEqual(provider.name, "eatigo")
-        self.assertEqual(provider.profile.markets, ("SG", "HK", "TH"))
+        self.assertEqual(provider.profile.markets, ("SG", "HK", "TH", "MY", "PH"))
 
 
 class EatigoAdapterTest(TestCase):

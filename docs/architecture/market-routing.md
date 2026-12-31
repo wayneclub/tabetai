@@ -12,13 +12,16 @@ places require clarification before provider calls. A user's language, location 
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
 | TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
-| GB, AU, FR | Maps plus OpenTable and Tripadvisor discovery in supported areas. Maps for named lookup | None | The restaurant’s own page or phone |
-| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | Platform page when provided |
+| FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | Maps for names. Discovery adds TheFork, Yelp, OpenTable, and Tripadvisor in supported cities | None | The restaurant’s own page or phone. A TheFork link shows times without the party size |
+| CA | Maps for names. Discovery adds Resy (Toronto, Montreal, Vancouver), Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
+| AU | Maps for names. Discovery adds Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
+| CN | Maps for names. Discovery adds OpenTable and Tripadvisor in Beijing and Shanghai | None | The restaurant’s own page or phone |
+| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | inline page with matching place ID |
 | TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | Platform page when provided |
-| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City | None | Platform page when provided |
+| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | None | Platform page when provided |
 | ID | Maps, Chope and Grab Dine Out | None | Platform page when provided |
-| PH | Maps and Grab Dine Out | None | Platform page when provided |
-| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | The restaurant’s own page or phone |
+| PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | None | Platform page when provided |
+| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | inline page with matching place ID, else the restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
 | Other supported markets | Google Maps plus OpenTable for discovery | None | The restaurant's own page or phone |
 
@@ -26,6 +29,18 @@ Southeast Asian discovery also considers Tripadvisor and OpenTable where
 supported. A link to a booking page does not confirm a time or a seat. For each
 new provider, check the [pool registration and coverage steps](../../infra/pool/README.md#adding-a-provider)
 and render the shortlisted cards with embedded photos.
+
+`tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
+needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:
+
+| Platform | Left out | Finding |
+| --- | --- | --- |
+| Yelp | Asia | Rows exist, but half of a 20-place sample in Taipei, Singapore, Hong Kong, Kuala Lumpur and Manila had about 16 reviews or fewer |
+| Resy | ES, IT, GB, HK | At most 47 reviews on a place in Barcelona, Rome and Madrid, 4 in Hong Kong. A London search returned Belgium |
+| TableCheck | Outside JP | 7 places within 5 km of central Singapore, none in 14 other cities |
+| OpenRice | Outside HK | Every `uiCity` value returned the same Hong Kong list |
+| Chope | CN | Shanghai rows have no rating or address |
+| inline | JP, and discovery in SG and HK | Its search matches the text of a name, so a Hong Kong search returned a Singapore branch |
 
 See the [country and currency directory](../../src/tabetai/domain/market_directory.py).
 Pass the city with `--market` when it lacks a local alias. Korea allows explicit
@@ -38,10 +53,11 @@ without a review there is left out.
 
 Yelp's GraphQL listing brings places that Google and OpenTable did not name. They are ranked by Yelp's own rating
 on its own scale, and a place already on the Google list stays one Google row. In the United States Yelp joins
-default discovery and `recommend`. Elsewhere it answers only when it is named with `--provider yelp`.
+default discovery and `recommend`. It also joins discovery in Canada, Australia and the twelve TheFork countries, where the
+request names the country (`Valencia, Spain`). Elsewhere it answers only when it is named with `--provider yelp`.
 
 In Taiwan the partner is inline. It uses Google's place ids, so the match is exact. It adds the booking link, price band,
-photos and seats. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
+photos and seats. It does the same in Singapore and Hong Kong. Its rating is Google's, so it is left out. A place that takes no bookings there gives facts and no link.
 
 The first undated US recommendations reuse verified list matches and direct seller links.
 Unlinked searches such as Yelp business names wait for selected, dated, gallery or subsequent
@@ -59,9 +75,17 @@ further down that has a seat is read too when fewer places than cards have one. 
 read get at most 2 more seconds, and `partner_days` completes the cards after the choice. Only independent discovery listings compete in ranking, and a card stands without them. Outside Japan any words can be the cuisine.
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
-that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. In the United States it also joins the default route.
-Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it is not a default.
-iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it is not a default.
+that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. It joins discovery in the countries of the table above.
+
+Outside Japan OpenTable finds nothing for a city in Chinese or Japanese, so the adapter searches by the English name that
+Google gives (`_area_word`).
+
+A source is asked only for a city it lists. An unknown city gets no rows, never those of the country's main city, so districts
+that people name without their city (Sukhumvit, Ubud, Senopati) are listed in `DISTRICTS` in `domain/market_places.py`.
+Resy's cities are in `_CITIES` in its adapter: 23 in the US and three in Canada.
+
+Tripadvisor can also be named in any country: it lists restaurants, ratings, reviews and photos, and it joins discovery in the cities of its `_GEOS` table.
+iFoodie can be named in Taiwan: it lists restaurants, ratings, reviews and photos, and it joins discovery there.
 Kakao Map's Daum listing brings places that Naver did not name. They are ranked by Kakao Map's own rating
 on its own scale, and a place already on the Naver list stays one Naver row. In Korea Kakao Map joins
 default discovery and `recommend`. Catchtable is the Korea partner: once a leading place's page is read it finds its own page

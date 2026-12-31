@@ -535,6 +535,10 @@ class InlineCatalog:
             out["menu_photos"] = list(info["menu_photos"])
         return out
 
+    @staticmethod
+    def supports_area(market: str | None, area: str | None) -> bool:
+        return market == "TW" and _city_code(area) is not None
+
     def listing(self, query: SearchQuery) -> list[dict]:
         if query.market != "TW" or not _city_code(query.area):
             raise ValueError("inline discovery requires a supported Taiwan city")

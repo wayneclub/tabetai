@@ -39,7 +39,7 @@ _PHOTO_HOSTS = frozenset({"cdn.myfunnow.com"})
 _ID_RE = re.compile(r"^\d{6,18}$")
 _PATH_ID_RE = re.compile(r"/(?:[a-z]{2}(?:-[a-z]{2})?/)?branches/(\d{6,18})(?:/|$)", re.I)
 
-SUPPORTED_MARKETS = ("SG", "HK", "TH")
+SUPPORTED_MARKETS = ("SG", "HK", "TH", "MY", "PH")
 
 # Measured from GET https://eatigo.com/v2/eatigo/region on 2026-12-30.
 REGION_BY_MARKET: dict[str, int] = {
@@ -55,6 +55,18 @@ _MARKET_BY_REGION: dict[int, str] = {
     29: "TH",
     30: "TH",
     31: "TH",
+    23: "MY",
+    140: "MY",
+    24: "PH",
+    25: "PH",
+    26: "PH",
+}
+
+# Exact city names only: these countries have cities that Eatigo does not list.
+_CITY_REGIONS = {
+    "MY": {**dict.fromkeys(PLACES["MY"]["kuala_lumpur"], 23), **dict.fromkeys(("Johor Bahru", "JB", "新山"), 140)},
+    "PH": {**dict.fromkeys((*PLACES["PH"]["manila"], "Makati", "BGC", "Bonifacio Global City", "Taguig", "Quezon City", "Pasay"), 24), **dict.fromkeys(("Cebu", "Cebu City", "宿霧", "宿务"), 25),
+           **dict.fromkeys(("Davao", "Davao City", "達沃", "达沃"), 26)},
 }
 
 _TH_CITY_REGIONS: dict[str, int] = {
@@ -72,6 +84,8 @@ _CITY_KEYS: dict[str, frozenset[str]] = {
     "SG": frozenset({"singapore"}),
     "HK": frozenset({"hong_kong", "kowloon"}),
     "TH": frozenset({"bangkok", "pattaya", "chonburi", "chiang_mai", "phuket", "thailand"}),
+    "MY": frozenset({"kuala_lumpur"}),
+    "PH": frozenset({"manila"}),
 }
 
 _DISTRICT_ALIASES: dict[str, dict[str, str]] = {
@@ -238,7 +252,7 @@ def market_of_region(region_id: Any) -> str | None:
 
 
 def resolve_region(market: str | None, area: str | None = None) -> int | None:
-    """Return the Eatigo region id for SG, HK, or TH (including Pattaya, Chiang Mai, Phuket)."""
+    """Return the Eatigo region id of a city, or None where Eatigo lists none."""
     code = (market or "").strip().upper()
     if code == "SG":
         return REGION_BY_MARKET["SG"]
@@ -254,7 +268,10 @@ def resolve_region(market: str | None, area: str | None = None) -> int | None:
             ]
             if matched:
                 return max(matched)[1]
-        return REGION_BY_MARKET["TH"]
+        return REGION_BY_MARKET["TH"] if listing.in_city("TH", "bangkok", text) else None
+    if code in _CITY_REGIONS:
+        matched = [(len(name), region) for name, region in _CITY_REGIONS[code].items() if listing.contains(area or "", name)]
+        return max(matched)[1] if matched else None
     return None
 
 

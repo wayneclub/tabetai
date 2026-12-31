@@ -25,6 +25,31 @@ NOT_ROUTED = {
 }
 
 
+class DeclaredMarketsTest(TestCase):
+    def test_every_declared_market_is_routed_or_explained(self):
+        tasks = ("discover", "name", "compare", "partners")
+        for profile in PROFILES:
+            for market in profile.markets or ():
+                routed = any(profile.name in route(market, task).direct for task in tasks)
+                with self.subTest(provider=profile.name, market=market):
+                    self.assertNotEqual(routed, (profile.name, market) in NOT_ROUTED)
+
+    def test_routes_only_name_platforms_that_cover_the_market(self):
+        for market in markets._ROUTES:
+            for task in ("discover", "name", "compare", "partners"):
+                for name in route(market, task).direct:
+                    self.assertTrue(markets.covers(name, market), (market, task, name))
+
+    def test_measured_platforms_join_their_countries(self):
+        for name, found in (("thefork", "FR ES IT GB DE NL BE CH PT AT SE PL"), ("yelp", "US CA GB AU FR IT ES DE NL"),
+                            ("resy", "US CA"), ("eatigo", "SG HK TH MY PH")):
+            for market in found.split():
+                self.assertIn(name, route(market, "discover").direct, market)
+        for market in ("SG", "HK", "TW"):
+            self.assertIn("inline", route(market, "partners").direct)
+            self.assertNotIn("yelp", route(market, "discover").direct)
+
+
 class CityScopeTest(TestCase):
     def test_thefork_never_substitutes_another_city(self):
         self.assertEqual(thefork.resolve_city_point("Venice, Italy"), thefork.CITY_POINTS["venice"])
@@ -34,12 +59,79 @@ class CityScopeTest(TestCase):
             self.assertFalse(TheForkCatalog().supports_area(market, area), area)
             self.assertEqual(TheForkCatalog().listing(SearchQuery(area=area, market=market)), [])
 
+    def test_resy_and_tripadvisor_cities(self):
+        for market, area in (("CA", "Toronto"), ("CA", "Montréal"), ("CA", "溫哥華"), ("US", "Chicago"), ("US", "舊金山")):
+            self.assertTrue(ResyCatalog.supports_area(market, area), area)
+        self.assertFalse(ResyCatalog.supports_area("US", "Toronto"))
+        for market, area in (("DE", "Berlin"), ("NL", "Amsterdam"), ("PT", "里斯本"), ("ES", "Madrid"), ("VN", "胡志明市"),
+                             ("TW", "高雄"), ("TH", "Chiang Mai"), ("JP", "京都"), ("CA", "Vancouver"), ("AU", "Melbourne")):
+            self.assertTrue(TripadvisorCatalog.supports_area(market, area), area)
+        self.assertFalse(TripadvisorCatalog.supports_area("DE", "Vienna"))
+
+    def test_eatigo_regions_beyond_the_first_three_countries(self):
+        for market, area, region in (("MY", "Kuala Lumpur", 23), ("MY", "新山", 140), ("PH", "Manila", 24),
+                                     ("PH", "宿霧", 25), ("PH", "Davao", 26)):
+            self.assertEqual(eatigo.resolve_region(market, area), region)
+        for market, area in (("MY", "Penang"), ("PH", "Baguio")):
+            self.assertIsNone(eatigo.resolve_region(market, area))
+            self.assertFalse(registry.resolve("eatigo").module.create_catalog().supports_area(market, area))
+
+    def test_yelp_names_the_country_of_an_ambiguous_city(self):
+        for market, area, asked in (("ES", "Valencia", "Valencia, Spain"), ("GB", "Birmingham, United Kingdom", "Birmingham, United Kingdom"),
+                                    ("US", "New York", "New York")):
+            with patch("tabetai.providers.clients.yelp.search_businesses", return_value=[]) as search, \
+                    patch.object(YelpCatalog, "_suggest_search", return_value=[]):
+                YelpCatalog().search(SearchQuery(area=area, market=market))
+            self.assertEqual(search.call_args.args[1], asked)
+
 
 class OtherCityTest(TestCase):
     """A platform without the asked city stays out. It never answers with the main city of the country."""
 
     def supports(self, name, market, area):
         return registry.resolve(name).module.create_catalog().supports_area(market, area)
+
+    def test_thai_and_indonesian_cities_do_not_become_the_capital(self):
+        for name in ("eatigo", "hungry_hub", "chope"):
+            for area in ("Krabi", "甲米", "Koh Samui", "Chiang Rai", "Koh Phangan"):
+                self.assertFalse(self.supports(name, "TH", area), (name, area))
+            for area in ("Bangkok", "曼谷", "Sukhumvit", "Thonglor, Bangkok", "Sathorn", "素坤逸"):
+                self.assertTrue(self.supports(name, "TH", area), (name, area))
+        self.assertFalse(self.supports("chope", "TH", "Pattaya"))
+        for area in ("Bandung", "Surabaya", "萬隆"):
+            self.assertFalse(self.supports("chope", "ID", area), area)
+        from tabetai.providers.clients import chope
+        for area, city in (("Ubud", "bali"), ("水明漾", "bali"), ("Senopati", "jakarta"), ("Jakarta", "jakarta")):
+            self.assertEqual(chope.resolve_city("ID", area), city)
+
+    def test_inline_stays_out_of_cities_it_has_no_code_for(self):
+        self.assertTrue(self.supports("inline", "TW", "台北"))
+        for market, area in (("TW", "墾丁"), ("SG", "Singapore")):
+            self.assertFalse(self.supports("inline", market, area))
+
+    def test_tripadvisor_covers_the_cities_with_a_checked_id(self):
+        for market, area in (("IT", "佛羅倫斯"), ("IT", "Venezia"), ("ES", "Sevilla"), ("DE", "München"), ("PT", "Porto"), ("FR", "Lyon"),
+                             ("TH", "普吉島"), ("TH", "Krabi"), ("MY", "檳城"), ("PH", "宿霧"), ("VN", "峴港"), ("US", "Las Vegas"),
+                             ("CA", "Montreal"), ("AU", "Perth"), ("TW", "台南"), ("KR", "濟州"), ("JP", "福岡")):
+            self.assertTrue(TripadvisorCatalog.supports_area(market, area), area)
+
+    def test_chope_keeps_a_bali_district_to_itself(self):
+        from tabetai.providers.adapters import chope
+        rows = [{"name": area, "address": area} for area in ("Ubud", "Seminyak")]
+        with patch.object(chope.client, "search_restaurants", return_value={"items": rows}), \
+                patch.object(chope, "_normalize_card", side_effect=lambda item, *_: {**item, "url": "https://www.chope.co/" + item["name"]}):
+            def names(area):
+                return [row["name"] for row in chope.ChopeCatalog().search(SearchQuery(area=area, market="ID"))]
+            self.assertEqual(names("烏布"), ["Ubud"])
+            self.assertEqual(names("Bali"), ["Ubud", "Seminyak"])
+
+    def test_resy_and_manila_cover_the_measured_places(self):
+        from tabetai.providers.adapters.resy import _CENTERS
+        for area in ("Las Vegas", "西雅圖", "Boston, MA", "Dallas", "Honolulu"):
+            self.assertIn(("US", area.casefold()), _CENTERS)
+        for area in ("Makati", "BGC", "Bonifacio Global City, Taguig"):
+            self.assertTrue(self.supports("eatigo", "PH", area), area)
+        self.assertFalse(self.supports("eatigo", "PH", "Boracay"))
 
     def test_thefork_rows_carry_the_facts_that_match_a_place_across_platforms(self):
         from tabetai.providers.adapters.thefork import normalize_seo_row
@@ -75,6 +167,31 @@ class WiderListTest(TestCase):
         for market, area in (("BE", "Antwerp"), ("BE", "安特衛普"), ("PL", "Krakow"), ("ES", "Málaga"), ("DE", "漢堡"), ("SE", "Göteborg"),
                              ("GB", "Edinburgh, Scotland"), ("IT", "波隆那"), ("NL", "鹿特丹")):
             self.assertTrue(TheForkCatalog().supports_area(market, area), area)
+
+    def test_opentable_names_the_country_when_it_looks_up_a_city_abroad(self):
+        from tabetai.providers.adapters import opentable
+        asked = []
+
+        def locate(text, **_):
+            asked.append(text)
+            return [{"lat": 51.2, "lng": 4.4}] if text == "Antwerp, Belgium" else []
+        self.assertEqual(opentable._area_center("Antwerp", "BE", locate), {"lat": 51.2, "lng": 4.4})
+
+    def test_opentable_searches_a_city_abroad_by_its_english_name(self):
+        from tabetai.providers.adapters import opentable
+        asked = []
+        with patch.object(opentable.google_places, "search", return_value=[{"lat": 32.78, "lng": -96.8, "name": "Dallas"}]), \
+                patch.object(opentable.OpenTableCatalog, "_listing_payload", side_effect=lambda variables, site: asked.append(variables)):
+            for area in ("達拉斯", "Dallas"):
+                with self.assertRaises(OSError):
+                    opentable.OpenTableCatalog().listing(SearchQuery(area=area, market="US"))
+        self.assertEqual([variables["originalTerm"] for variables in asked], ["Dallas", "Dallas"])
+
+    def test_tripadvisor_reads_a_city_written_with_its_state(self):
+        for area in ("Dallas", "達拉斯", "Portland, OR", "New Orleans"):
+            self.assertTrue(TripadvisorCatalog.supports_area("US", area), area)
+        for area in ("台東", "Taitung", "嘉義", "宜蘭"):
+            self.assertTrue(TripadvisorCatalog.supports_area("TW", area), area)
 
 
 class TenPointRatingTest(TestCase):
@@ -114,6 +231,17 @@ class CombinedSearchTest(TestCase):
         self.assertEqual(sources.report()["thefork"], "ok")
         self.assertEqual([row["name"] for row in sources._rows["thefork"]], ["Demo"])
 
+    def test_every_source_takes_the_options_the_recommendation_passes(self):
+        import inspect
+        from tabetai.providers.markets import _ROUTES
+        names = {name for tasks in _ROUTES.values() for task in ("discover", "name") if task in tasks for name in tasks[task].direct}
+        for name in sorted(names):
+            catalog = registry.resolve(name).module.create_catalog()
+            for method, options in (("enrich", {"include_gallery": False}), ("enrich", {"include_gallery": True, "menu_mode": "quick"}),
+                                    ("enrich_shortlist", {"on_photos": None})):
+                with self.subTest(provider=name, method=method, options=options):
+                    inspect.signature(getattr(catalog, method)).bind({}, "tw", **options)
+
     def test_a_thefork_page_gives_the_card_its_menu(self):
         from tabetai.providers.adapters import thefork as adapter
         dish = {"name": "Ribollita", "price": 12.0, "currency": "EUR", "price_text": "€12"}
@@ -121,6 +249,14 @@ class CombinedSearchTest(TestCase):
             info = adapter.normalize_detail_bundle("1", {"RestaurantDetail": {"restaurant": {"legacyId": 1, "name": "Demo"}}})
         self.assertEqual([item["name"] for item in info["menu"]], ["Ribollita"])
         self.assertEqual(info["menu_status"], "loaded")
+
+    def test_every_paged_list_says_how_many_pages_it_has(self):
+        import inspect
+        for profile in PROFILES:
+            paged = getattr(registry.resolve(profile.name).module.create_catalog(), "listing_page", None)
+            if callable(paged):
+                with self.subTest(provider=profile.name):
+                    self.assertIn("tuple", str(inspect.signature(paged).return_annotation))
 
 
 class SeatsAbroadTest(TestCase):

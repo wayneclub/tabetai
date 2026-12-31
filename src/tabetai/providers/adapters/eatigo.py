@@ -255,7 +255,7 @@ def _photo_urls(detail: dict[str, Any]) -> list[str]:
 
 
 class EatigoCatalog(ReviewList):
-    """Read-only ``VenueCatalog`` implementation for Eatigo (SG, HK, TH)."""
+    """Read-only ``VenueCatalog`` implementation for Eatigo."""
 
     def __init__(self, *, opener=None):
         self._opener = opener
@@ -270,7 +270,7 @@ class EatigoCatalog(ReviewList):
 
     @staticmethod
     def supports_area(market: str | None, area: str | None) -> bool:
-        return (market or "").upper() in client.SUPPORTED_MARKETS and bool((area or "").strip())
+        return bool((area or "").strip()) and client.resolve_region(market, area) is not None
 
     def listing(self, query: SearchQuery):
         region_id = client.resolve_region(query.market, query.area)

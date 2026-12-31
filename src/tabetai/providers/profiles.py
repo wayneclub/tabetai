@@ -167,7 +167,7 @@ PROFILES = (
         commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
         card_label="Yelp",
         images=tuple(f"s3-media{n}.fl.yelpcdn.com" for n in range(5)),
-        joins=True,  # where its country's route names it: the United States
+        joins=True,  # where its country's route names it
         compares=False,
         own_limits=True,
         markets=None,
@@ -194,7 +194,7 @@ PROFILES = (
         "Resy",
         frozenset({"resy.com", "www.resy.com"}),
         commands=frozenset({"search", "detail", "card", "gallery"}),
-        markets=("US",),
+        markets=("US", "CA"),
         images=("image.resy.com",),
         joins=True,
         requires_area=True,
@@ -362,7 +362,7 @@ PROFILES = (
         images=("cdn.myfunnow.com",),
         joins=True,
         compares=False,
-        markets=("SG", "HK", "TH"),
+        markets=("SG", "HK", "TH", "MY", "PH"),
         # Buffet samples on 2026-12-30: SG 4.1-4.8 (med 4.4), HK 3.9-4.9 (med 4.4), TH-BKK 4.1-4.9 (med 4.5).
         rating_scale=(4.0, 4.9),
         connects=("eatigo.com",),

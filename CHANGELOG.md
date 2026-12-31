@@ -17,6 +17,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 - A SevenRooms booking link now gives the restaurant's details, photos and free tables.
 - TheFork restaurants in twelve European countries, with menus, photos, average price and the rating out of ten that TheFork uses.
+- Searches ask more platforms in more places: TheFork and Yelp in Europe, Yelp in Australia and Canada, Resy in Canada, Eatigo in Malaysia and the Philippines, and inline bookings in Singapore and Hong Kong. Tripadvisor covers many more cities.
 
 ### Changed
 
@@ -35,6 +36,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Must-order dishes now show on cards from every platform. They are counted from the reviews that name a dish, in Chinese, Japanese, Korean, English and Thai.
 - Average spend is filled from Google Maps or another platform that lists the same restaurant, with its badge. When nobody states one, the card leaves it out instead of showing a dash.
 - Restaurants found through Naver no longer lose their photo when the original picture is too large.
+- A search in a city that a platform does not cover no longer shows restaurants from that country's main city.
 
 ## [1.1.0] - 2026-12-31
 

@@ -23,17 +23,22 @@ _WORLD = {
     "partners": Route(),
 }
 _ROUTES = {
-    **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
-       for market in ("GB", "AU", "FR", "CA", "CN", "IT", "ES")},
-    "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
+    "CN": {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))},
+    "AU": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "yelp"))},
+    "CA": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "resy", "yelp"))},
+    # TheFork answers with the places nearest to a city centre, so it adds places but finds no names.
+    **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "thefork", "yelp"))}
+       for market in ("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL")},
+    "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
+           "partners": Route(("inline",))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
     "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
     "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout"))},
-    "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub"))},
-    "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "grab_dineout"))},
+    "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo"))},
+    "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "eatigo"))},
     "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub"))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
-    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo"))},
+    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),

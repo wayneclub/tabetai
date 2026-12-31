@@ -61,7 +61,7 @@ missing here or its price or countries differ from the code.
 | hotpepper | JP | text | Japanese, from the detail page |
 | omakase | JP | budget_bounds | As listed |
 | opentable | directory | budget_band | As listed |
-| resy | US | ordinal_id | English |
+| resy | US, CA | ordinal_id | English |
 | yelp | any | ordinal | As listed |
 | google_maps | any | guest_text | Local language, read again when the search answered in another |
 | tripadvisor | any | ordinal | Street in Latin letters with a translated city. The matched Maps place replaces it |
@@ -72,7 +72,7 @@ missing here or its price or countries differ from the code.
 | catchtable | KR | meal_bounds | Korean when `shopAddressKo` is present |
 | wongnai | TH | text | As listed |
 | openrice | HK | local_dollar | Chinese |
-| eatigo | SG, HK, TH | ordinal | In the language of the site |
+| eatigo | SG, HK, TH, MY, PH | ordinal | In the language of the site |
 | hungry_hub | TH, SG, MY, VN | package | As listed |
 | chope | SG, TH, ID, CN | ordinal | As listed |
 | grab_dineout | SG, MY, TH, ID, PH, VN | ordinal | As listed, from the detail page |

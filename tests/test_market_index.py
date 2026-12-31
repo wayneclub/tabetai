@@ -25,8 +25,9 @@ class Markets(TestCase):
         self.assertEqual(route("TW", "discover").direct, ("google_maps", "inline", "ifoodie", "tripadvisor", "opentable"))
         self.assertEqual(set(registry.beside("google_maps", market="TW")[0]), {"inline", "ifoodie", "tripadvisor", "opentable"})
         self.assertEqual(route("BR", "discover").direct, ("google_maps", "opentable"))
-        for market in ("GB", "AU", "FR"):
-            self.assertEqual(route(market, "discover").direct, ("google_maps", "tripadvisor", "opentable"))
+        self.assertEqual(route("AU", "discover").direct, ("google_maps", "tripadvisor", "yelp", "opentable"))
+        for market in ("GB", "FR"):
+            self.assertEqual(route(market, "discover").direct, ("google_maps", "tripadvisor", "thefork", "yelp", "opentable"))
         self.assertEqual(route("SG", "discover").direct, ("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout", "opentable"))
         self.assertEqual(route("KR", "discover").direct, ("naver", "kakao", "tripadvisor"))
         self.assertEqual(route("TH", "discover").direct, ("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout", "opentable"))
@@ -34,12 +35,12 @@ class Markets(TestCase):
         self.assertEqual(route("TH", "name").direct, ("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))
         self.assertEqual(route("ID", "discover").direct, ("google_maps", "chope", "grab_dineout", "tripadvisor", "opentable"))
         self.assertEqual(route("ID", "name").direct, ("google_maps", "chope", "grab_dineout"))
-        for market in ("MY", "VN"):
-            self.assertEqual(route(market, "discover").direct, ("google_maps", "grab_dineout", "hungry_hub", "tripadvisor", "opentable"))
-            self.assertEqual(route(market, "name").direct, ("google_maps", "grab_dineout", "hungry_hub"))
+        for market, more in (("MY", ("eatigo",)), ("VN", ())):
+            self.assertEqual(route(market, "discover").direct, ("google_maps", "grab_dineout", "hungry_hub", *more, "tripadvisor", "opentable"))
+            self.assertEqual(route(market, "name").direct, ("google_maps", "grab_dineout", "hungry_hub", *more))
         for market in ("PH",):
-            self.assertEqual(route(market, "discover").direct, ("google_maps", "grab_dineout", "tripadvisor", "opentable"))
-            self.assertEqual(route(market, "name").direct, ("google_maps", "grab_dineout"))
+            self.assertEqual(route(market, "discover").direct, ("google_maps", "grab_dineout", "eatigo", "tripadvisor", "opentable"))
+            self.assertEqual(route(market, "name").direct, ("google_maps", "grab_dineout", "eatigo"))
         self.assertEqual(route("HK", "name").direct, ("openrice", "google_maps", "eatigo"))
         for market in ("US", "TW", "KR", "BR"):
             self.assertEqual(route(market, "compare").direct, ())

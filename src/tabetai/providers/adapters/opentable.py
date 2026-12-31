@@ -13,6 +13,7 @@ from dataclasses import replace
 from urllib.error import HTTPError
 
 from tabetai.domain.spend import normalize_price, overlaps
+from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
 from tabetai.domain.cuisines import CUISINES, cuisine_id
 from tabetai.domain.values import utc_now_iso as _utc_now_iso
@@ -98,15 +99,29 @@ _BESIDE_M = 1_200, 10_000  # next to platforms that do keep to the area
 _ALONE_M = 5_000, 15_000  # asked for by name, where so few book that a short ride still helps
 
 
-def _area_center(area: str | None, market: str = "JP", locate=google_places.search) -> dict:
+def _area_center(area: str | None, market: str = "JP", locate=None) -> dict:
     """The position of an area. An unknown one is an error, never Tokyo. Abroad Google Maps places it."""
-    if market == "JP":
-        point = area_point(area)
-    else:
-        point = next(iter(locate(area, lang="en", country=market.lower())), None) if area else None
+    point = area_point(area) if market == "JP" else _place_abroad(area, market, locate)
     if not point:
         raise ValueError(f"OpenTable has no position for {area!r}; ask for a city or station.")
     return {"lat": point["lat"], "lng": point["lng"]}
+
+
+def _place_abroad(area, market, locate=None) -> dict | None:
+    """Google's answer for an area, with its English name."""
+    locate = locate or google_places.search
+    # The name alone found nothing for Antwerp and Penang, and the middle of the whole district for Porto.
+    country = MARKET_DIRECTORY.get(market, ("",))[0]
+    asked = [f"{area}, {country}", area] if country and market != "US" and country.casefold() not in (area or "").casefold() else [area]
+    return next((found[0] for text in asked if (found := locate(text, lang="en", country=market.lower()))), None) if area else None
+
+
+def _area_word(area: str | None, market: str) -> str:
+    """The area as OpenTable can search it. Abroad it finds nothing for 紐約."""
+    if market == "JP" or not area or area.isascii():
+        return area or ""
+    name = (_place_abroad(area, market) or {}).get("name") or ""
+    return name if name.isascii() else area
 
 
 def _gql_query(operation: str, sha256_hash: str, variables: dict, *, host: str = "www.opentable.jp",
@@ -812,7 +827,7 @@ class OpenTableCatalog(VenueCatalog):
         center = _area_center(query.area, query.market)
         rows = None if self._google is not None else self._listings(query, center)
         if rows is None:
-            rows = self._named(query.keyword or query.area or "", center, query.market)
+            rows = self._named(query.keyword or _area_word(query.area, query.market), center, query.market)
         if query.min_rating:
             rows = [row for row in rows if row.get("rating") is not None and row["rating"] >= query.min_rating]
         budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
@@ -875,7 +890,7 @@ class OpenTableCatalog(VenueCatalog):
     def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
         """Keyword search with rating and price. None means the listing query did not answer."""
         site = _SITES.get(query.market, _SITES["US"])
-        term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or query.area or "").strip()
+        term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or _area_word(query.area, query.market)).strip()
         country = query.market
         tld = site.removeprefix("www.opentable.")
         limit = query.limit or 20

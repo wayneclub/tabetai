@@ -502,7 +502,25 @@ def resolve_city(market: str | None, area: str | None = None) -> str | None:
             elif token in text:
                 return city
     code = (market or "").strip().upper()
-    return CITY_BY_MARKET.get(code)
+    for home, key in (("TH", "bangkok"), ("ID", "jakarta"), ("ID", "bali")):
+        if code == home and listing.in_city(home, key, text):
+            return key
+    return None if code in ("TH", "ID") else CITY_BY_MARKET.get(code)
+
+
+# Chope lists the whole island together and writes the district as the address.
+_BALI_DISTRICTS = {
+    "Ubud": ("ubud", "烏布", "乌布"), "Seminyak": ("seminyak", "水明漾"), "Canggu": ("canggu", "長谷", "倉古"),
+    "Kuta": ("kuta", "庫塔", "库塔"), "Sanur": ("sanur", "沙努爾"), "Uluwatu": ("uluwatu", "烏魯瓦圖"),
+    "Jimbaran": ("jimbaran", "金巴蘭"), "Nusa Dua": ("nusa dua", "努沙杜瓦"), "Legian": ("legian",), "Denpasar": ("denpasar", "登巴薩"),
+}
+
+
+def bali_district(city: str | None, area: str | None) -> str | None:
+    """The district an area names in Bali, as Chope writes it."""
+    if city != "bali":
+        return None
+    return next((name for name, words in _BALI_DISTRICTS.items() if any(listing.contains(area or "", word) for word in words)), None)
 
 
 def market_of_city(city: str | None) -> str | None:

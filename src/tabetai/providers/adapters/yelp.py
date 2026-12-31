@@ -19,6 +19,7 @@ import re
 from typing import Any
 from urllib.parse import quote
 
+from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
 from tabetai.domain.values import restaurant_photos
 from tabetai.domain.venue import near_the_rest, same_listing
@@ -213,6 +214,9 @@ class YelpCatalog:
         location = (query.area or "").strip()
         if not location:
             return []
+        country = MARKET_DIRECTORY.get(query.market, ("",))[0]
+        if query.market not in ("US", "JP") and country and country.casefold() not in location.casefold():
+            location = f"{location}, {country}"  # Valencia alone is a city in California
         words = (query.keyword or " ".join(query.dish) or search_word(query.genre, "US") or "").strip()
         if not words and query.going_now and _late(query.vacancy_time):
             # At 01:00 a plain restaurant list is mostly closed doors; Yelp's
