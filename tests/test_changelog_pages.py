@@ -43,6 +43,14 @@ class ChangelogPagesTest(unittest.TestCase):
             self.assertIn('<time datetime="2027-02-03">', html)
             self.assertIn("/releases/tag/v1.10.0", html)
 
+    def test_each_entry_shows_group_counts_and_the_full_notes(self):
+        pages = self.build("v1.9.0")
+        self.assertIn("<span>修正 1</span>", pages["zh-TW"])
+        self.assertIn("<span>Fixed 1</span>", pages["en"])
+        for html in pages.values():
+            self.assertIn('<details class="cl-details">', html)
+            self.assertIn("<li>A bug.</li>", html)
+
     def test_a_version_without_a_release_stays_hidden(self):
         html = self.build("v1.9.0")["en"]
         self.assertNotIn("1.10.0", html)
