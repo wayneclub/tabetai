@@ -207,40 +207,40 @@
   "metaDesc": "Open-source global restaurant finder and booking assistant for Muse. Compare real table availability, course prices, and ratings worldwide across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms — with waitlist watching and booking where supported.",
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: December 22, 2026",
+    "updated": "Last updated: December 30, 2026. Significant changes: names the restaurant platforms used in each region and the three services we run, and says that problem reports are public.",
     "close": "Close",
     "sections": [
       [
         "1. Scope",
-        "<p>This policy covers the tabetai website and interactive demo, and the tabetai skill you install in your own Muse (your personal AI assistant workspace). tabetai helps you find restaurants in Japan and book through Tabelog. tabetai is not affiliated with Tabelog.</p>"
+        "<p>This policy covers the tabetai website and interactive demo, and the tabetai skill you install in your own Muse (your personal AI assistant workspace). tabetai helps you find restaurants around the world, compare ratings and free tables, and book on supported platforms or get a booking link. tabetai is an unofficial open-source project and is not affiliated with any restaurant platform named here.</p>"
       ],
       [
-        "2. No tabetai server or account",
-        "<p>tabetai does not operate a backend server that receives your booking data. tabetai runs inside your own Muse workspace. There is no tabetai account, and your booking records are never uploaded to tabetai. Restaurant names, dates, party sizes, amounts, and booking numbers are your private information and stay in your Muse.</p>"
+        "2. No tabetai account, and no booking data sent to us",
+        "<p>tabetai runs inside your own Muse workspace. There is no tabetai account, and your booking records are never uploaded to tabetai. Restaurant names, dates, party sizes, amounts, and booking numbers stay in your Muse, and with the platform and restaurant you book.</p><p>We run only three small services, hosted by Cloudflare. They are not used to collect your name, phone number, booking dates, or booking records:</p><ul><li><b>Restaurant directory and lookup</b>: searches in some cities send the country, city, type of food, and language. Looking up a restaurant by name in Japan sends a code computed from the area and the name. The code does not show the name, but it could be guessed</li><li><b>Anonymous install statistics</b>: described in section 8, and you can turn them off anytime</li><li><b>Problem reports</b>: sent only after you have seen the text and agreed. The report is posted publicly on GitHub</li></ul><p>Cloudflare sees the IP address that connects to these services (normally that of your Muse, not your phone). We use it only to prevent abuse.</p>"
       ],
       [
         "3. What you share in chat",
-        "<p>To search and book, you may share in conversation:</p><ul><li>Area, cuisine, date, time, party size, and budget</li><li>Seating preferences, occasion, notes, allergies, and foods you avoid</li><li>The name and phone number for the booking, only when they are not already saved in your Tabelog account and are actually needed</li></ul>"
+        "<p>To search and book, you may share in conversation:</p><ul><li>Area, cuisine, date, time, party size, and budget</li><li>Seating preferences, occasion, notes, allergies, and foods you avoid</li><li>The name and phone number for the booking, only when they are not already saved in your account on the booking platform and are actually needed</li></ul>"
       ],
       [
         "4. What is stored in your workspace",
         "<p>Favorite restaurants, waitlist monitoring, seating preferences, booking details, and cached restaurant data are stored in your own Muse workspace so you can look up, change, or cancel bookings later. This data is not sent to tabetai. You can ask your Muse to show or delete it at any time. Uninstalling tabetai may leave the data files behind; ask your Muse to delete those too if you want them gone.</p>"
       ],
       [
-        "5. What is sent to Tabelog and the restaurant",
-        "<p>When you search, your conditions (area, cuisine, date, party size, and similar) are sent to Tabelog to fetch restaurants and availability. When you book, the details the reservation needs (name, phone, date and time, party size, course, notes, allergy information, V points redemption, and similar) are sent through Tabelog to the restaurant. Tabelog and the restaurant handle that data under their own privacy policies.</p>"
+        "5. What is sent to restaurant platforms and the restaurant",
+        "<p><b>When you search or check free tables</b>, the area, cuisine, or restaurant name you are looking for is sent to local restaurant platforms. A check for free tables adds the date, time, and party size. To fill in ratings, addresses, and photos, restaurant details are also looked up on Google Maps and similar platforms. Your name, phone number, and allergies are not sent at this stage.</p><p>Once you pick a restaurant, tabetai may also read its own website and the booking page it uses, which see the restaurant, date, and party size.</p><p><b>When you book</b>, the details the reservation needs (name, phone, date and time, party size, course, notes, allergy information, points redemption, and similar) are sent to the restaurant through the platform you chose, only after your final confirmation, or when a seat opens on a waitlist you approved for automatic booking. If a platform offers only a booking link, you fill in the details on its page yourself.</p><p>Each platform and restaurant handles that data under its own privacy policy.</p>"
       ],
       [
         "6. Sign-in, payment, and V points",
-        "<p>Sign-in happens only on official Tabelog pages or through its official linked sign-in (Apple, Google, LINE). tabetai never asks for your password in chat and never receives or stores it. Card details are entered by you only on the official page; tabetai never sees or stores your card number. Your V points balance is read only within your signed-in Tabelog session, to ask whether you want to redeem points, and is not sent to tabetai.</p>"
+        "<p>Sign-in happens only on the booking platform’s official pages or through its official linked sign-in (such as Apple, Google, or LINE). tabetai never asks for your password in chat and never receives or stores it. Card details are entered by you only on the official page; tabetai never sees or stores your card number. Your Tabelog V points balance is read only while you are signed in, to ask whether you want to redeem points, and is not sent to tabetai.</p>"
       ],
       [
         "7. Third-party services",
-        "<p>Using tabetai may involve these third parties, each handling data under its own privacy policy:</p><ul><li><b>Tabelog</b>: restaurant search, availability, booking, cancellation, changes, and V points</li><li><b>GitHub</b>: install downloads and hosting of this website; GitHub may log IP addresses and browser information</li><li><b>Google Maps and Calendar</b>: address or booking details are included in the link only when you tap it</li><li><b>Google Analytics</b>: website visit statistics and anonymous install statistics (country, device type, version)</li><li><b>The Muse platform</b>: your conversations are handled by Muse under its policies</li></ul>"
+        "<p>Using tabetai may involve these third parties, each handling data under its own privacy policy. Only the platforms of the country you search in are used:</p><ul><li><b>Restaurant platforms</b>: Japan (Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable, Tripadvisor); Korea (Naver, Kakao Map, Catchtable, Tripadvisor); Taiwan (inline, iFoodie, OpenTable, Tripadvisor); US and Canada (OpenTable, Resy, Yelp, Tripadvisor); Hong Kong (OpenRice, inline, Eatigo, OpenTable, Tripadvisor); Southeast Asia (Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, OpenTable, Tripadvisor); Europe (TheFork, Yelp, OpenTable, Tripadvisor); Australia (Yelp, OpenTable, Tripadvisor); United Arab Emirates (Zomato, Eat App, OpenTable, Tripadvisor); Turkey (Reztoran, OpenTable, Tripadvisor)</li><li><b>A restaurant's own website and its booking system</b>: such as SevenRooms, to check free tables at a place you picked</li><li><b>Google Maps and Google Search</b>: restaurant ratings, addresses, and reviews. When you tap a map or calendar link, the address or booking details are part of the link. When you ask to save favorites to Google Maps, the names, addresses, and phone numbers of those restaurants are sent</li><li><b>RedNote and Yahoo! JAPAN Search</b>: public food notes, searched by restaurant name and area when extra notes are useful</li><li><b>Cloudflare</b>: hosts the three services listed in section 2</li><li><b>GitHub</b>: install downloads, hosting of this website, and problem reports; GitHub may log IP addresses and browser information</li><li><b>Google Analytics</b>: website visit statistics and anonymous install statistics</li><li><b>The Muse platform</b>: your conversations are handled by Muse under its policies</li></ul>"
       ],
       [
         "8. This website and demo",
-        "<p>The restaurants, addresses, phone numbers, and photos in the demo are fictional, and no real booking is made. What you type in the demo stays in the page and is not sent to tabetai. This page uses Google Analytics to understand visits and sets analytics cookies. After you install tabetai, your first search sends one anonymous install report (country, device type, version, and language; country is derived by your Muse from timezone and language, and no IP address is sent), and updating sends one more. No searches or bookings are included, and you can say “turn off stats” to Tabi anytime. Language follows your browser settings, and a language you pick on the page is kept only in page memory and resets on reload.</p>"
+        "<p>The restaurants, addresses, phone numbers, and photos in the demo are fictional, and no real booking is made. What you type in the demo stays in the page and is not sent to tabetai. This page uses Google Analytics to understand visits and sets analytics cookies. After you install tabetai, your first search sends one anonymous install report (country, device type, version, language, where you found the install command, and a random number that prevents double counting; country is derived by your Muse from timezone and language, and the report contains no IP address), and updating sends one more. No searches or bookings are included, and you can say “turn off stats” to Tabi anytime. Language follows your browser settings, and a language you pick on the page is kept only in page memory and resets on reload.</p>"
       ],
       [
         "9. Sharing",
@@ -248,11 +248,11 @@
       ],
       [
         "10. Your choices and rights",
-        "<p>You can ask your Muse at any time to view, correct, or delete data stored in your workspace, and you can change or cancel a booking through tabetai. Data inside your Tabelog account is managed through Tabelog itself. Questions about this policy are welcome via <a href=\"https://github.com/wayneclub/tabetai/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>, where you can also report a problem.</p>"
+        "<p>You can ask your Muse at any time to view, correct, or delete data stored in your workspace, and you can change or cancel a booking through tabetai. Data inside your account on a booking platform is managed through that platform. Questions about this policy are welcome via <a href=\"https://github.com/wayneclub/tabetai/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>, where you can also report a problem.</p>"
       ],
       [
         "11. Security and changes",
-        "<p>Keep your Muse and Tabelog accounts secure, and never send passwords or full card numbers in chat. If this policy changes, this page and the date above will be updated, and significant changes will be clearly noted here.</p>"
+        "<p>Keep your Muse and booking platform accounts secure, and never send passwords or full card numbers in chat. If this policy changes, this page and the date above will be updated, and significant changes will be clearly noted here.</p>"
       ]
     ]
   },

@@ -34,6 +34,17 @@ Third parties:
   Resty (EPARK), Toreta or a platform. They see the shop, the date, the party size and an ordinary page visit, but no name or
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
+- Search, recommend and seat checks read the local platforms of the asked market, signed out: Tabelog, TableCheck, Ikyu,
+  Hot Pepper, OMAKASE and OpenTable in Japan, inline in Taiwan, Hong Kong and Singapore, Hungry Hub, Chope, Eatigo and
+  Grab Dine Out in Southeast Asia, TheFork in Europe, Yelp in North America, Europe and Australia, Zomato and Eat App in
+  the Emirates, and Reztoran in Turkey. They see the area, the words searched or the restaurant id. A seat check adds the
+  date, time and party size. None of them gets a name, a phone number or an allergy before the user confirms a booking
+  or a waitlist seat they approved for automatic booking.
+- Anonymous statistics go through the Cloudflare Pool address to Google Analytics: version, language, device type, country,
+  install source and a random UUID that prevents double counting.
+- A bug report goes to a Cloudflare Worker only after the user has seen the text and agreed. It becomes a public GitHub issue.
+- RedNote supplements search public notes by restaurant name and area, on RedNote and through Yahoo! JAPAN Search.
+- The website's privacy policy (`i18n/site/home-*.json`) states the same for users. Change both together.
 - Google Maps links tell Google who opens them only when the user taps them.
 - US recommendations in New York and Los Angeles and `search --provider resy` can send the
   search words and a fixed city center to Resy. Venue search does not include party or visit details.

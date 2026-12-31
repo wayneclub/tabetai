@@ -141,6 +141,17 @@ class GeneratedContentTest(unittest.TestCase):
         for lang, found in counts.items():
             self.assertEqual(found, counts["en"], lang)
 
+    def test_the_privacy_policy_names_every_platform(self):
+        data = build_content.facts()
+        names = {name for country in data["countries"] for group in country["platforms"] for name in group["names"]}
+        names |= {data["known_venue"]["name"], data["optional_supplement"], "Cloudflare", "GitHub"}
+        for lang in build_content.LANGS:
+            third_parties = build_content.load(f"i18n/site/home-{lang}.json")["privacy"]["sections"][6][1]
+            for name in names - {"Google Maps", "Naver Place"}:  # worded in each language, and Naver covers more than Place
+                self.assertIn(build_content.platform_name(data, lang, name), third_parties, lang)
+            self.assertIn("Naver", third_parties, lang)
+            self.assertRegex(third_parties, "Google (Maps|地圖|地图|マップ|지도)", lang)
+
     def test_korean_text_has_no_full_width_punctuation(self):
         texts = {path.name: path.read_text(encoding="utf-8")
                  for path in (ROOT / "i18n/readme/ko.json", *(ROOT / "i18n/site").glob("*-ko.json"))}
