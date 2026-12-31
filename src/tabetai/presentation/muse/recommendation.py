@@ -248,8 +248,10 @@ def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, d
     time_note = None
     if args.time and args.time not in times:
         if times: note_parts.append(_t(args, "no_time", t=args.time))
-        elif _online_booking_val is not False: time_note = _t(args, "trip_seat_party" if any(
-            day["date"] == args.date and (day.get("reason") or "").startswith("party_") for day in days or ()) else "time_tbc")
+        elif _online_booking_val is not False:
+            why = next((day.get("reason") or "" for day in days or () if day["date"] == args.date), "")
+            time_note = _t(args, "trip_seat_party" if why.startswith("party_") else
+                           "no_online_booking" if why == "no_online_booking" else "time_tbc")
     _svc = _meal_service(r, info)
     if _svc in ("only_lunch", "only_dinner"): note_parts.append(_t(args, _svc))
     _ayce = _ayce_info(course.get("name"), course.get("summary")) if course else _ayce_offer(info, None, r.get("name"))

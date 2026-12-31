@@ -10,10 +10,13 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from tabetai.application.search.discovery import preview
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import tabelog
 
 
@@ -35,6 +38,20 @@ class AvailabilitySlotsTest(TestCase):
         url, slots = self._run()
         self.assertNotIn("seat_only", url)
         self.assertEqual(slots, ["18:30", "19:00"])
+
+    def test_a_place_that_sells_nothing_online_is_told_from_a_failure(self):
+        def answer(dates):
+            def fetch(url, locale="tw"):
+                if "find_vacancy" in url:
+                    raise HTTPError(url, 400, "error", None, None)
+                return json.dumps({"reserve_status_by_restaurant_list": [{"rst_id": 1, "date_list": dates}]})
+            with patch.object(tabelog, "fetch", side_effect=fetch):
+                query = SearchQuery(vacancy_date="2027-01-15", people=2)
+                return preview(tabelog.create_catalog(), {"id": "1", "name": "A"}, query, 1)[0]
+
+        self.assertEqual([answer([])[key] for key in ("status", "reason")], ["unsupported", "no_online_booking"])
+        failed = answer([{"date": 20270115, "status": 1}])
+        self.assertEqual([failed[key] for key in ("status", "reason")], ["unknown", "provider_error"])
 
     def test_seat_only_is_an_explicit_opt_in(self):
         url, _ = self._run(seat_only=True)

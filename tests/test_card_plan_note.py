@@ -64,6 +64,13 @@ class PlanNoteTest(unittest.TestCase):
         self.assertNotIn("可訂時段", closed)
         self.assertIn("可訂時段", seated)
 
+    def test_a_card_says_that_nothing_is_sold_online(self):
+        args = Namespace(**{**vars(ARGS), "date": "2099-01-05", "time": "19:00"})
+        row = {"id": "1", "name": "Sample Grill", "url": "https://p.example/1", "area_genre": ""}
+        day = {"date": "2099-01-05", "times": [], "status": "unsupported", "reason": "no_online_booking"}
+        html = _render_card(1, row, {"courses": []}, None, args, "", availability_7d=[day])
+        self.assertIn("不可網路訂位", html)
+
 
 if __name__ == "__main__":
     unittest.main()

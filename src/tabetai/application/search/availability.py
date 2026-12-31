@@ -1,7 +1,7 @@
 """Tabetai availability."""
 
 
-from tabetai.application.search.discovery import classify_slot, preview, unread_reason
+from tabetai.application.search.discovery import classify_slot, preview, unread_reason, unread_state
 from tabetai.domain.signals.offers import _online_booking, walk_in_only
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 
@@ -92,9 +92,9 @@ def vacancy(args, *, catalog: VenueCatalog):
                 else:
                     status, reason = "unknown", "provider_error"
             except (OSError, ValueError) as unread:
-                status, reason = "unknown", unread_reason(unread)
+                status, reason = unread_state(unread)
         else:
-            status, reason = "unknown", unread_reason(error)
+            status, reason = unread_state(error)
     if not matches and _online_booking(info) is False:
         # The shop's own page settles it: asking again, or another day, finds nothing.
         status, reason = "unsupported", "walk_in_only" if walk_in_only(info) else "no_online_booking"

@@ -119,7 +119,13 @@ def meal_window(times, clock):
 def unread_reason(error):
     """Why nothing was read: the provider's own reason when it gives one."""
     found = (getattr(error, "payload", None) or {}).get("reason")
-    return found if found in ("no_area", "times_not_shown") else "provider_error"
+    return found if found in ("no_area", "times_not_shown", "no_online_booking") else "provider_error"
+
+
+def unread_state(error):
+    """The status and the reason of a day whose times could not be read."""
+    reason = unread_reason(error)
+    return "unsupported" if reason == "no_online_booking" else "unknown", reason
 
 
 def classify_slot(matches: list[dict], clock: str | None) -> tuple[str, str | None]:
@@ -171,7 +177,8 @@ def preview(catalog: Catalog, venue: dict, query: SearchQuery, days: int, *,
             except (OSError, ValueError) as error:
                 if seed_times:
                     return {"date": day, "times": seed_times, "status": "available", "reason": None}
-                return {"date": day, "times": [], "status": "unknown", "reason": unread_reason(error)}
+                status, reason = unread_state(error)
+                return {"date": day, "times": [], "status": status, "reason": reason}
         if seed_times:
             return {"date": day, "times": seed_times, "status": "available", "reason": None}
         if not venue.get("id"):

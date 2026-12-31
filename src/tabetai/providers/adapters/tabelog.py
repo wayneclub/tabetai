@@ -6,6 +6,7 @@ import re
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
 
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport import plain
@@ -996,8 +997,16 @@ class TabelogCatalog:
                                                 categories=categories))
 
     def availability_slots(self, venue: dict, day: str, people, locale: str) -> list:
-        return availability_slots(venue.get("id") or rst_id(venue.get("url")),
-                                  day, people, locale)
+        venue_id = venue.get("id") or rst_id(venue.get("url"))
+        try:
+            return availability_slots(venue_id, day, people, locale)
+        except HTTPError as error:
+            # Asking for the times of a place that sells nothing online is an error 400. Its list of dates is empty then.
+            if error.code != 400 or batch_availability_status([venue_id], locale).get(str(venue_id)) != {}:
+                raise
+            unsold = ValueError("This restaurant takes no online booking")
+            unsold.payload = {"reason": "no_online_booking"}
+            raise unsold from error
 
     def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         return seat_state(venue.get("id") or rst_id(venue.get("url")), day, locale)
