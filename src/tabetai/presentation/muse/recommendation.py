@@ -896,9 +896,9 @@ def _information(info, r, args, _online_booking_val, terms, course):
             info_rows.insert(0, ("clock", _esc(f"{day[5:].replace('-', '/')} {args.time}"),
                                  f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, "closed_at_time"))}</span>'))
         elif text:  # the shop's own page gives this day hours of its own
-            info_rows.insert(0, ("clock", _esc(day), _esc(text)))
+            info_rows.insert(0, ("clock", f"{int(day[5:7])}/{int(day[8:10])}", _esc(text)))
         elif visit and visit.get("reason") in ("holiday_hours_unconfirmed", "year_end_hours_unconfirmed"):
-            info_rows.insert(0, ("clock", _esc(day), _esc(_t(args, "trip_hours_unknown"))))
+            info_rows.insert(0, ("clock", f"{int(day[5:7])}/{int(day[8:10])}", _esc(_t(args, "trip_hours_unknown"))))
     rows = "".join(f'<div class="irow"><span class="ilabel">{icon(mark)}<span>{k}</span></span><span class="ival">{v}</span></div>' for mark, k, v in info_rows)
     info_block = f'<div class="info">{rows}</div>' if rows else ""
     return info_block, fav_html
