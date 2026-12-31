@@ -555,7 +555,7 @@ class OtherSources:
             self.operation(key, "named_match", "ok" if match else "unverified")
             if match and match.get("url"):
                 with self._changed:
-                    cache[key] = {**match, "provider": key}
+                    cache[key] = {**match, "provider": key, "same_place": True}
 
         if len(pending) == 1:
             check(pending[0])
@@ -577,7 +577,7 @@ class OtherSources:
                 self.operation(name, "identity", "ok" if match else "unverified")
                 if not match:
                     continue
-                source = {**match, "provider": name}
+                source = {**match, "provider": name, "same_place": True}  # enough to ask it for a table
                 matches.append(source)
                 if not courses:
                     # Keep already-read dishes for dietary evidence without fetching courses.
@@ -630,9 +630,7 @@ class OtherSources:
         return bool(self._seat_reader(row.get("provider")))
 
     def _seat_reader(self, name):
-        if (markets := facts(name).seat_markets) and self._market not in markets:
-            return None  # Discovery has wider coverage than verified seat reads.
-        return getattr(self.partners.get(name) or self._catalogs.get(name), "seats", None)
+        return getattr(self.partners.get(name) or self._catalogs.get(name) or self._primary_lookup.get(name), "seats", None)
 
     def seat_times(self, row, info, locale, day, people, clock):
         """Times on sale for a place before the choice: from its own page, else from a proven partner page.
@@ -643,7 +641,9 @@ class OtherSources:
             pages = self._partner_pages(row, info, identity(row, info), locale,
                                         [name for name in self.partners if self._seat_reader(name)])
             row["proven_urls"] = [page["url"] for page in pages if page.get("url")]
-        return self.partner_days(pages, [{"date": day}], people, clock)[0].get("times") or []
+        found, = self.partner_days(pages, [{"date": day}], people, clock)
+        row["seats_from"] = found.get("provider")
+        return found.get("times") or []
 
     def partner_days(self, pages, days, people, clock):
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""
@@ -651,7 +651,7 @@ class OtherSources:
             for page in pages if not day.get("times") else ():
                 name = page.get("provider")
                 read = self._seat_reader(name)
-                if not (read and page.get("proven")):
+                if not (read and (page.get("proven") or page.get("same_place"))):
                     continue
                 try:
                     key = name, page.get("url"), day["date"], people, clock
@@ -792,7 +792,9 @@ class Routed:
             if name in WITH_DETAIL and not getattr(other, f"{name}_apart", False):
                 return {}
             if name == "availability_slots" and not (callable(getattr(other, name, None)) and getattr(other, "lists_times", True)):
-                raise ValueError("This provider shows no times")
+                unread = ValueError("This provider shows no times")
+                unread.payload = {"reason": "times_not_shown"}  # nothing failed
+                raise unread
             try:
                 found = getattr(other, name)(row, *args, **kwargs)
                 if self._sources:

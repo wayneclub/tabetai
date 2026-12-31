@@ -58,6 +58,9 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Recommendation cards show free OpenTable tables in every country where OpenTable takes bookings, not only in Japan and the United States.
+- A card also shows free tables that another platform has for the same restaurant, such as Naver for a place found on Kakao Map.
+- A card no longer says that a table is free without showing its times when a booking platform answers late.
 - Naver shows the free times of a restaurant when Naver cannot answer for one of its kinds of table.
 - Recommendations no longer list three branches of one chain that writes its name as "Name @ Branch".
 - Restaurants in Thailand, Hong Kong, Taiwan, Korea and Vietnam that a platform lists in English are found on Google Maps, so their cards get photos, hours and a second rating.

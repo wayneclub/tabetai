@@ -17,7 +17,7 @@
     "logo_bg": "#e01a1a"
   },
   "omakase": {"logo_bg": "#ffffff", "price_market": "JP", "price_model": "budget_bounds", "badge": "OMAKASE"},
-  "opentable": {"name_lookup_priority": 2, "logo_bg": "#e41f2b", "price_model": "budget_band", "badge": "OpenTable", "seat_markets": ["JP", "US"], "listing_link": "opentable_url"},
+  "opentable": {"name_lookup_priority": 2, "logo_bg": "#e41f2b", "price_model": "budget_band", "badge": "OpenTable", "listing_link": "opentable_url"},
   "resy": {"logo_bg": "#ff462d", "price_model": "ordinal_id", "official_lookup": true, "listing_link": "resy_url"},
   "google_maps": {"price_model": "guest_text", "map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "transparent", "logo_size": "cover"},
   "ifoodie": {"name_lookup_priority": 1, "logo_bg": "#07507b", "price_market": "TW"},

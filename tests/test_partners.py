@@ -374,6 +374,31 @@ class OwnSeatsTest(TestCase):
         self.assertEqual((day["times"], day["provider"]), (["19:00"], "opentable"))
         self.assertEqual(asked, [("https://p.example/1", "2027-01-12", 2, "19:00")])
 
+    def test_a_listed_or_main_platform_that_proved_the_place_is_asked_for_a_table(self):
+        shop = SimpleNamespace(listing=lambda _: [], seats=lambda *_: ["19:00"])
+        days = [{"date": "2027-01-12", "times": []}]
+        for others in (OtherSources({"opentable": shop}, SearchQuery(area="London", market="GB")),
+                       OtherSources({}, SearchQuery(area="서울", market="KR"), primary="naver", primary_catalog=shop)):
+            name = "naver" if others._primary_lookup else "opentable"
+            page = {"provider": name, "url": "https://p.example/1"}
+            self.assertEqual(others.partner_days([{**page, "same_place": True}], days, 2, "19:00")[0]["times"], ["19:00"])
+            self.assertEqual(others.partner_days([page], days, 2, "19:00")[0]["times"], [])  # nobody proved this page
+
+    def test_times_seen_before_the_choice_stay_when_the_partner_page_is_late(self):
+        from tabetai.application.recommendation.preparation import _Reads
+        asked = []
+        later = SimpleNamespace(partner_days=lambda pages, days, people, clock: asked.extend(p["url"] for p in pages) or days,
+                                ready_matches=lambda url: [{"url": "https://p.example/2"}])
+        args = SimpleNamespace(limit=5, date="2027-01-12", time="19:00", people=2)
+        run = SimpleNamespace(args=args, others=later, catalog=None,
+                              availability=lambda r, *_, **__: [{"date": "2027-01-12", "times": r["available_times"], "status": "available", "reason": None}])
+        made = _Reads.__new__(_Reads)
+        made.run, made.confirmed_days = run, lambda r: None
+        row = {"url": "https://g.example/1", "available_times": ["19:00"], "seats_found": True, "seats_from": "resy"}
+        day, = made._days(1, row, {}, [])
+        self.assertEqual((day["times"], day["provider"], day["status"]), (["19:00"], "resy", "available"))
+        self.assertEqual(asked, ["https://g.example/1", "https://p.example/2"])  # with a page that matched late
+
     def test_seats_found_before_the_choice_are_not_asked_for_again(self):
         asked = []
         partner = SimpleNamespace(

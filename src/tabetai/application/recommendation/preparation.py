@@ -184,14 +184,21 @@ class _Reads:
         online = _online_booking(info, r)
         probe = idx <= args.limit and online is not False
         days = (self.confirmed_days(r) if probe else None) or run.availability(r, args, run.catalog, probe=probe)
-        if r.pop("seats_found", None) and days:
+        found = r.pop("seats_found", None) and list(r.get("available_times") or ())
+        seller = r.pop("seats_from", None)
+        if found and days:
             # `partner_days` kept these times, and says which platform sells them.
             days = [{**days[0], "times": []}, *days[1:]]
         if run.others and probe and args.date and args.people:
             clock = args.time or ("19:00" if getattr(args, "meal", None) == "dinner" else "12:00")
+            seen = {page.get("url") for page in pages}  # a match by name may have come after `pages`
+            pages = [*pages, *(page for page in run.others.ready_matches(r["url"]) if page.get("url") not in seen)]
             days = run.others.partner_days([{**r, "proven": True}, *pages], days, args.people, clock)
             if days and days[0].get("provider"):
                 r["available_times"] = days[0]["times"]
+        if found and days and not days[0].get("times"):  # the partner page came too late to be asked again
+            days = [{**days[0], "times": found, "status": "available", "reason": None,
+                     **({"provider": seller} if seller else {})}, *days[1:]]
         if online is False:
             reason = "walk_in_only" if walk_in_only(info) else "no_online_booking"
             days = [{**day, "times": [], "status": "unsupported", "reason": reason} for day in days]
