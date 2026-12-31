@@ -227,6 +227,12 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertTrue(min_r)
         self.assertTrue(all((r["rating"] or 0) >= 9.0 for r in min_r))
 
+    def test_a_cuisine_finds_the_label_thefork_files_it_under(self):
+        rows = [{"name": str(i), "genre": genre} for i, genre in enumerate(
+            ("Pizzeria", "Burger Joint", "Japanese", "Steakhouse", "Italian", None))]
+        for cuisine, found in (("pizza", ["0"]), ("hamburger", ["1"]), ("washoku", ["2"]), ("steak", ["3"]), ("italian", ["4"])):
+            self.assertEqual([r["name"] for r in client.filter_and_sort_rows(rows, cuisine=cuisine)], found, cuisine)
+
     def test_availability_and_booking_check(self):
         slots = self.catalog.availability_slots(
             "https://www.thefork.com/restaurant/le-train-bleu-r4712",

@@ -708,6 +708,15 @@ def expand_intervals(intervals: list[dict] | None, *, step: int = 30, meal: str 
     return sorted(slots)
 
 
+# What TheFork files a cuisine under where its label does not hold the word itself.
+_FILED_AS = {"pizza": ("pizzeria",), "hamburger": ("burger",), "washoku": ("japanese",), "izakaya": ("japanese",), "steak": ("steakhouse", "meat specialist"),
+             "yakiniku": ("korean barbecue", "meat specialist"), "pub": ("pub",), "bistro": ("bistro", "brasserie"), "roman": ("romano",)}
+
+
+def _serves(genre: str, cuisine: str) -> bool:
+    return any(word in genre for word in (cuisine, cuisine.replace("_", " "), *_FILED_AS.get(cuisine, ())))
+
+
 def filter_and_sort_rows(
     rows: list[dict],
     *,
@@ -730,7 +739,7 @@ def filter_and_sort_rows(
         area = (row.get("area") or "").lower()
         if kw and kw not in name and kw not in genre and kw not in area:
             continue
-        if cuis and cuis not in genre:
+        if cuis and not _serves(genre, cuis):
             continue
         if min_price is not None:
             price = row.get("average_price")

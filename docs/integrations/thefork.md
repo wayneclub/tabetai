@@ -47,7 +47,7 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 
 | Need | Operation | Notes |
 | --- | --- | --- |
-| Discovery | `SeoCrossSellRestaurants` | Returns 20 restaurants around `(countryId, latitude, longitude)` with `legacyId`, `name`, `slug`, `servesCuisine`, `aggregateRatings.thefork`, `avgPrice`, `mainPhotoUrl`, `formattedShortAddress`, `distinctions`, and `deals`. Client applies keyword, cuisine, `min_price`/`max_price`, `min_rating`, `deals_only`, `sort` (`rating`, `reviews`, `price_asc`, `price_desc`), and `limit`. |
+| Discovery | `SeoCrossSellRestaurants` | Returns 20 restaurants around `(countryId, latitude, longitude)` with `legacyId`, `name`, `slug`, `servesCuisine`, `aggregateRatings.thefork`, `avgPrice`, `mainPhotoUrl`, `formattedShortAddress`, `distinctions`, and `deals`. Client applies keyword, cuisine (`_FILED_AS` holds TheFork's own labels, such as `Pizzeria` for pizza), `min_price`/`max_price`, `min_rating`, `deals_only`, `sort` (`rating`, `reviews`, `price_asc`, `price_desc`), and `limit`. |
 | Detail | `RestaurantDetail` | Address, phone, coordinates (`geo`), `description`, `chefName`, `foodRequirements`, `style`, `isBookable`, `hasStock`, TheFork & Tripadvisor ratings, `avgPrice`, `awardsV2`, `topChart`, and `distinctions`. |
 | Menu | `RestaurantMenuOverview` | Structured `aLaCarte.sections[].items[]` with `name`, `description` / `menu_description`, `isMainDish`, `priceAmount` (`value`, `isoCurrency`, `decimalPosition`), `menuPhotos`, `foodPhotos`, `presetMenus`, and `pdfMenus` page count. |
 | Photos | `RestaurantAndDinersPhotos` | Official shop `photos` and paginated `customerPhotos` on `cdn.thefork.com`. |

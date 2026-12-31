@@ -47,6 +47,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Directions that name two lines or a bus stop are no longer mixed up.
 - Must-order dishes no longer list everyday words that happen to be spelled like a dish, and Hainanese chicken rice has its usual name in Japanese and Korean.
 - An assisted search outside Japan that gives only a keyword, such as "nasi goreng" or "馬來菜", now runs instead of stopping with an error.
+- TheFork lists its pizzerias, burger, Japanese and steak restaurants when you ask for those foods.
 
 ## [1.1.0] - 2026-12-31
 
