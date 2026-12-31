@@ -767,6 +767,13 @@ def _update_options(sub, command_name):
     )
     upn = upsub.add_parser("notices")
     upn.add_argument("action", choices=["on", "off", "status"])
+    upl = upsub.add_parser("later")
+    upl.add_argument(
+        "--lang",
+        default=DEFAULT_LANG,
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        help="notice language; set from the user's chat language",
+    )
 
 
 def _bookings_options(sub, command_name):

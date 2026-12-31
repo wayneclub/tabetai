@@ -63,6 +63,14 @@ cp /tmp/tabetai-src/VERSION \
    ~/workspace/custom-skills/tabelog-booking/VERSION
 ```
 
+Updating an existing install is the same copy, with one guard: first copy
+the whole skill folder aside
+(`cp -R ~/workspace/custom-skills/tabelog-booking ~/workspace/custom-skills/tabelog-booking.bak-update`).
+If the copy or the approved verification fails, remove the half-copied
+folder, move the backup back, and tell the user the old version is still
+in place and nothing was lost. Only delete the backup after verification
+passes.
+
 That is the whole install:
 
 - It installs the newest release. `main` can hold work that is not released yet. If
@@ -90,16 +98,22 @@ That is the whole install:
 - `VERSION` records the installed semantic version. Once a day, on first
   use, Tabi compares it with the latest GitHub Release (commits between
   releases never prompt) and, when a newer release exists, asks under the
-  cards whether to update now, naming the version and that release's
-  one-line summary in the user's language, with "Update Tabi" and "Later"
-  options in the chat. The update option's text already contains the install
-  approval above, so tapping it is the whole update: reinstall the same
-  way (favorites, waitlist, and translations are preserved), run the
-  approved read-only verification, rewrite `VERSION`, and tell the user
-  the new version loads in a new conversation. Reminders cool down for a
-  few days; a failed check is silent and never blocks a search. Installs
-  from before `VERSION` existed have no marker and get the same notice on
-  a weekly cooldown until they update once. Fixes are released the
+  cards whether to update now, naming the version and at most three
+  things that changed (what was fixed, what is new) in the user's
+  language, with "Update Tabi" and "Later" options in the chat. The
+  update option's text already contains the install approval above, so
+  tapping it is the whole update: reinstall the same way (favorites,
+  waitlist, and translations are preserved), run the approved read-only
+  verification, rewrite `VERSION`, and tell the user the new version
+  loads in a new conversation, plus the first change in your own words.
+  Each version is asked about once — a newer release is never hidden by
+  an older version's cooldown. "Later" is recorded with
+  `tabelog.py update later`: three days of only a small line under the
+  cards, one more ask, then that version is not mentioned again;
+  declining two versions in a row asks once whether proactive notices
+  should stop. A failed check is silent and never blocks a search.
+  Installs from before `VERSION` existed have no marker and wait a week
+  before the second ask, until they update once. Fixes are released the
   same day and new features once a week; see `CHANGELOG.md` and `docs/development/releasing.md`.
 - `hooks/tabetai-update-check.sh` is the proactive update-notice hook
   script, on by default (see "Proactive update notices" below). Copying
@@ -209,9 +223,11 @@ size, or budget required; if people/time are assumed, the summary says so.
 ## Proactive update notices (on by default)
 
 Tabi tells the user as soon as a new version is out, instead of waiting
-for their next search. A Muse hook checks the latest GitHub Release
-about once a day in the background and notifies them, with the same
-one-tap "Update Tabi" option and a "Later" option. Creating it is part of
+for their next search. A Muse hook polls hourly but only ever wakes
+in daytime (09:00–21:00 local time), reads the latest GitHub Release at
+most once a day, and notifies them once per version — a release that
+lands at night is announced the next morning — with the same one-tap
+"Update Tabi" option and a "Later" option. Creating it is part of
 installing, disclosed before install (website privacy section, README,
 this file) and in the first-run guide; there is no yes/no question. The
 user can turn it off any time by asking (e.g. "stop update notices"):
@@ -240,7 +256,8 @@ user declines in that conversation or has declined before — then run
 
 Creating the hook, with the Muse hook tools:
 
-- id: `tabetai-update-check`, poll interval 86400 seconds (about daily).
+- id: `tabetai-update-check`, poll interval 3600 seconds (hourly; the
+  script itself stays silent at night and reads GitHub at most once a day).
 - script: the exact contents of the installed
   `~/workspace/custom-skills/tabelog-booking/hooks/tabetai-update-check.sh`.
   It reads the installed `VERSION`, makes one public GitHub API read,
@@ -248,13 +265,20 @@ Creating the hook, with the Muse hook tools:
   once per new version. It sends no user data and needs no credentials.
 - worker instruction: ask the user in their language whether to update
   now to the new Tabi release (version in the wake payload), including
-  that release's one-line summary in their language from the release notes
-  (`Summary (<lang>):` line), that favorites and waitlists are kept, and
-  offer the one-tap update option whose text already contains the install
-  approval plus a "Later" option (the same options the in-chat question
-  uses; see `references/first-run.md`). Never update without the tap.
+  at most three things that changed in their language from the release
+  notes (`Fixed (<lang>):` and `New (<lang>):` lines, fixed first; older
+  releases have only the `Summary (<lang>):` line), that favorites and
+  waitlists are kept, and offer the one-tap update option whose text
+  already contains the install approval plus a "Later" option (the same
+  options the in-chat question uses; see `references/first-run.md`,
+  including recording a "Later" with `tabelog.py update later`). Never
+  update without the tap.
 - Dry-run the hook first; enable it only when the dry run decides
   cleanly (silent when current, wake only for a genuinely newer version).
+- Updating an install that already has the hook: replace its script and
+  poll interval with the current ones above, so daytime-only announcing
+  applies; the recorded on/off choice stands, and an "off" install gets
+  no hook recreated.
 
 ## First search: Muse network permission prompts
 

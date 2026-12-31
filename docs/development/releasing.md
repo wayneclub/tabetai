@@ -31,7 +31,21 @@ every line is true and that nothing private is in it. Never promise guaranteed s
 partnerships.
 
 Above those lines, keep one summary line for each language that covers everything in `[Unreleased]`.
-The update notice shows the line of the reader. `tests/test_release.py` fails while one is missing:
+`tests/test_release.py` fails while one is missing. The update question itself shows at most
+three things that changed, so also keep the short lines it picks from — what was fixed and what
+is new, items separated by `;`, most important first, in each language that has them:
+
+```
+Fixed (zh-TW): 牛肉麵搜尋更準；不會再因為重複的店失敗
+New (zh-TW): 小卡顯示平均消費
+Importance: important
+```
+
+`Fixed`/`New` lines are optional per language (the reader falls back to English, then to the
+summary's first clauses, which is how older releases still read). `Importance: important` is
+only for a release users should not sit on — a fix that affects booking or wrong results; it
+makes the wording firmer, never compulsory. Being two minor versions behind does the same on
+its own. The full list stays in the release notes, one link from the question.
 
 ```
 Summary (zh-TW): 一句話講這版新增或修了什麼。

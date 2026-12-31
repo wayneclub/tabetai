@@ -12,13 +12,25 @@ update check compares it against the latest GitHub Release.
 <!-- Add one line for each change that a user notices, under Added, Changed or Fixed.
 In the same commit, keep one summary line for each language above them, about everything listed here.
 The tests fail without all five:
-Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
+Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko):
+Also keep Fixed (<lang>): and New (<lang>): lines (items separated by ;) for the update
+question, and Importance: important only when users should not sit on the release. -->
 
-Summary (zh-TW): 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。多平台小卡能直接切換日期和人數，各平台各自顯示時段和訂位限制，多半不必再查一次。
-Summary (zh-CN): 平台比较卡片上，Zenchef、CoverManager、ResDiary、DISH 等订位系统也会显示自己的图标，TheFork、Zomato、SevenRooms 和 Reztoran 换成正式图标。多平台卡片能直接切换日期和人数，各平台各自显示时段和订位限制，多半不必再查一次。
-Summary (en): Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too. A card with several platforms now holds the times of other days and party sizes, so you can switch between them, mostly without a new check.
-Summary (ja): サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。複数サイトのカードでは、日付や人数を変えるとサイトごとの空き時間と予約条件がそのまま出て、多くの場合は調べ直しが不要です。
-Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요. 여러 플랫폼 카드에서는 날짜와 인원을 바꾸면 플랫폼별 시간과 예약 조건이 바로 나와, 대부분 다시 확인할 필요가 없어요.
+Summary (zh-TW): 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。多平台小卡能直接切換日期和人數，各平台各自顯示時段和訂位限制，多半不必再查一次。Tabi 的更新通知也更體貼：新版不會再被舊版的提醒冷卻擋住，只在白天通知，說清楚修好了什麼、多了什麼新功能，點「之後再說」就安靜幾天。
+Summary (zh-CN): 平台比较卡片上，Zenchef、CoverManager、ResDiary、DISH 等订位系统也会显示自己的图标，TheFork、Zomato、SevenRooms 和 Reztoran 换成正式图标。多平台卡片能直接切换日期和人数，各平台各自显示时段和订位限制，多半不必再查一次。Tabi 的更新通知也更体贴：新版不会再被旧版的提醒冷却挡住，只在白天通知，说清楚修好了什么、多了什么新功能，点「之后再说」就安静几天。
+Summary (en): Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too. A card with several platforms now holds the times of other days and party sizes, so you can switch between them, mostly without a new check. Update notices are kinder too: a new version is never hidden by an older version's cooldown, announcements come in daytime only and say what was fixed and what is new, and tapping Later keeps things quiet for a few days.
+Summary (ja): サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。複数サイトのカードでは、日付や人数を変えるとサイトごとの空き時間と予約条件がそのまま出て、多くの場合は調べ直しが不要です。更新のお知らせも優しくなりました。新しいバージョンが前のクールダウンで隠れることはなく、お知らせは昼間だけ、何が直って何が増えたかをはっきり伝え、「あとで」を押せば数日静かになります。
+Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요. 여러 플랫폼 카드에서는 날짜와 인원을 바꾸면 플랫폼별 시간과 예약 조건이 바로 나와, 대부분 다시 확인할 필요가 없어요. 업데이트 알림도 더 다정해졌어요. 새 버전이 이전 버전의 쿨다운에 가려지지 않고, 알림은 낮에만 오며, 무엇이 고쳐지고 무엇이 새로 생겼는지 알려주고, 나중에를 누르면 며칠 조용해져요.
+Fixed (zh-TW): 新版更新通知不會再被舊版的提醒冷卻擋住；主動通知只在白天送，晚上不吵人
+Fixed (zh-CN): 新版更新通知不会再被旧版的提醒冷却挡住；主动通知只在白天送，晚上不吵人
+Fixed (en): A new version is no longer hidden by an older version's reminder cooldown; announcements come in daytime only
+Fixed (ja): 新しいバージョンのお知らせが前のクールダウンで隠れなくなりました；お知らせは昼間だけです
+Fixed (ko): 새 버전 알림이 이전 버전의 쿨다운에 가려지지 않아요; 알림은 낮에만 와요
+New (zh-TW): 多平台小卡能直接切換日期和人數；更新通知會分「修好了」和「新功能」講重點
+New (zh-CN): 多平台卡片能直接切换日期和人数；更新通知会分「修好了」和「新功能」讲重点
+New (en): Platform cards switch day and party size in place; update notices split what was fixed from what is new
+New (ja): 複数サイトのカードで日付と人数をそのまま切り替えられます；更新のお知らせが要点を分けて伝えます
+New (ko): 여러 플랫폼 카드에서 날짜와 인원을 바로 바꿀 수 있어요; 업데이트 알림이 고친 것과 새 기능을 나눠 알려줘요
 
 ### Added
 
@@ -29,6 +41,11 @@ Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH �
 
 - Zenchef, CoverManager, ResDiary, DISH, Resty and Toreta show their own icon on cards instead of a single letter. TheFork, Zomato, SevenRooms and Reztoran show their real icon instead of initials.
 - The platform card no longer shows the free cancellation date of the checked day after you choose another day.
+- A new Tabi version is no longer hidden by an older version's update-reminder cooldown, and proactive announcements only arrive in daytime (09:00–21:00 local time); a release that lands at night is announced the next morning.
+
+### Changed
+
+- The update question names at most three things that changed, split into what was fixed and what is new, with the full list one link away. Tapping "Later" is recorded: a few days of only a small line under the cards, one more ask, then that version is not mentioned again. Declining two versions in a row asks once whether proactive notices should stop. Updating keeps a backup of the old version until the new one verifies, so a failed update leaves the old Tabi in place.
 
 ## [1.3.0] - 2026-12-31
 

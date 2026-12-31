@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Tabetai update-notice hook (on by default; see INSTALL.md).
 #
-# Polls the latest GitHub Release about once a day and wakes the agent only
-# when its semantic version is newer than the installed VERSION and that
-# version has not been announced yet (once per version). Commits between
-# releases never wake anyone. Every failure is silent. No secrets, no user
-# data: the only request is one public GitHub API read.
+# Polls hourly but only ever wakes the agent in daytime (09:00-21:00
+# local time), at most one GitHub read per local day, and only when the
+# latest release's semantic version is newer than the installed VERSION
+# and that version has not been announced yet (once per version). A
+# release that lands at night is announced the next morning. Commits
+# between releases never wake anyone. Every failure is silent. No
+# secrets, no user data: the only request is one public GitHub API read.
 set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
 VERSION_FILE="$HOME/workspace/custom-skills/tabelog-booking/VERSION"
 STATE_FILE="$HATCH_HOOK_STATE_DIR/last_notified"
+CHECKED_FILE="$HATCH_HOOK_STATE_DIR/last_checked_day"
 
 # The hook can outlive the skill. An install without VERSION still has the folder.
 if [[ ! -d "${VERSION_FILE%/*}" ]]; then
@@ -23,6 +26,18 @@ if [[ -f "$VERSION_FILE" ]]; then
 fi
 current="${current#v}"
 
+# Daytime only: never wake anyone at night for an update. The hour and
+# day overrides exist so tests can play the clock.
+hour="${TABETAI_UPDATE_HOUR:-$(date +%H)}"
+hour=$((10#$hour))
+if (( hour < 9 || hour >= 21 )); then
+  silent "outside daytime notice hours" '{"ok":true}'
+fi
+today="${TABETAI_UPDATE_DAY:-$(date +%F)}"
+if [[ -f "$CHECKED_FILE" && "$(tr -d '[:space:]' < "$CHECKED_FILE")" == "$today" ]]; then
+  silent "already checked today" '{"ok":true}'
+fi
+
 latest=""
 if response="$(curl --fail --silent --max-time 10 \
       -H 'Accept: application/vnd.github+json' \
@@ -31,6 +46,13 @@ if response="$(curl --fail --silent --max-time 10 \
   latest="$(printf '%s' "$response" | jq -r '.tag_name // empty' 2>/dev/null || true)"
 fi
 latest="${latest#v}"
+
+# One read per local day, recorded only after a conclusive answer, so a
+# failed read retries on a later daytime poll. Dry runs record nothing.
+if [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${HATCH_HOOK_DRY_RUN:-0}" != "1" ]]; then
+  mkdir -p "$HATCH_HOOK_STATE_DIR"
+  printf '%s\n' "$today" > "$CHECKED_FILE"
+fi
 
 if [[ ! "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   log "update check inconclusive" '{"ok":false}'

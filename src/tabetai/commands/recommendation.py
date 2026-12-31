@@ -209,13 +209,18 @@ def _offer_update(options, delivery):
 
             lang = getattr(options, "lang", None) or "en"
             update = check_update(lang, send=web.once)
-            if update["remind"]:
+            if update["remind"] or update.get("small_notice"):
                 delivery["update"] = update
-                delivery["options"] = [*delivery["options"], update["option"], update["later_option"]]
+                if update["remind"]:
+                    delivery["options"] = [*delivery["options"], update["option"], update["later_option"]]
                 if delivery["cards"]:
                     last = Path(delivery["cards"][-1])
                     last.write_text(
-                        last.read_text(encoding="utf-8") + notice_html(lang, update.get("latest"), update.get("summary")),
+                        last.read_text(encoding="utf-8") + notice_html(
+                            lang, update.get("latest"), update.get("summary"),
+                            highlights=update.get("highlights"),
+                            small=bool(update.get("small_notice")),
+                            url=update.get("all_updates_url")),
                         encoding="utf-8",
                     )
         except Exception:

@@ -302,6 +302,8 @@ class _Commands:
 
     def _update(self, options):
         from tabetai.application import update_check
+        if options.update_cmd == "later":
+            return update_check.record_later(getattr(options, "lang", "en"))
         if options.update_cmd == "notices":
             if options.action == "status":
                 return update_check.proactive_status()

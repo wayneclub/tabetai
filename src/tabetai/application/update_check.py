@@ -1,28 +1,39 @@
-"""Tell the user when a newer Tabetai release is on GitHub, at most now and then.
+"""Tell the user when a newer Tabetai release is on GitHub, once per version.
 
 Versions are semantic (``VERSION`` in the repo root, copied into the
 installed skill folder at install time). Once a day, on first use, this
 compares the installed version with the latest GitHub Release (one small
 request, short timeout, every failure is silent) — commits between
 releases never trigger a reminder, so users are only told about versions
-that were deliberately released. When a newer release exists, the card
-batch carries a short question naming the version and that release's
-one-line summary in the user's language (release notes carry
-``Summary (<lang>): ...`` lines; see docs/development/releasing.md): update
-now, or later. The "Update Tabi" option's label already contains the install
-approval, so one tap in the chat reinstalls; "later" just closes the
-question. Reminders cool down for days so nobody is nagged on every search.
+that were deliberately released.
 
-Proactive notices are on by default: install creates a daily hook that
-announces each new version once (see INSTALL.md). The state file records
-that choice (``proactive``: "on" / "off"); an install with no record is an
-older install, so its next reminder also asks the host to create the hook
-and record "on" — unless the user says no, which records "off" and is
-never asked again.
+Each version is asked about once, after the cards: update now, or later.
+A new version always resets the reminder — an older version's cooldown
+never hides a newer release. "Later" is recorded (``record_later``): for
+three days the version is only a small line under the cards, then it is
+asked once more; a second "later" mutes that version for good. Declining
+two versions in a row asks once whether proactive notices should stop;
+the answer is recorded and never re-asked. Ignoring the question leaves
+only the small line. Updating clears the decline record.
+
+The question names at most three things the release changed, split into
+what was fixed and what is new, from the release notes' ``Fixed (<lang>):``
+and ``New (<lang>):`` lines (items separated by ``;``); older releases
+fall back to the first clauses of their ``Summary (<lang>):`` line. An
+``Importance: important`` line, or being two minor versions behind,
+makes the wording firmer — never compulsory. The full list stays one
+link away. See docs/development/releasing.md.
+
+Proactive notices are on by default: install creates a hook that
+announces each new version once, in daytime only (see INSTALL.md). The
+state file records that choice (``proactive``: "on" / "off"); an install
+with no record is an older install, so its next reminder also asks the
+host to create the hook and record "on" — unless the user says no, which
+records "off" and is never asked again.
 
 Installs from before semantic versions have a commit SHA (or nothing) in
-``VERSION``: their version is unknown and certainly older, so they get the
-same notice on a longer weekly cooldown until they update once.
+``VERSION``: their version is unknown and certainly older, so the second
+ask waits a week instead of three days, until they update once.
 """
 from html import escape
 import json
@@ -36,13 +47,87 @@ CHECK_EVERY_S = 24 * 3600
 RETRY_AFTER_FAIL_S = 6 * 3600
 REMIND_COOLDOWN_S = 3 * 24 * 3600
 UNKNOWN_REMIND_COOLDOWN_S = 7 * 24 * 3600
+MAX_HIGHLIGHTS = 3
 
+# The question is head + highlights + tail, so what changed sits between
+# Tabi's greeting and the ask, instead of a paragraph after it.
 NOTICE = {
-    "zh-TW": "Tabi {version} 發布了，要現在更新嗎？收藏和候補都會保留，已允許的網站也不用重新同意。更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
-    "zh-CN": "Tabi {version} 发布了，要现在更新吗？收藏和候补都会保留，已允许的网站也不用重新同意。更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
-    "en": "Tabi {version} is out. Update now? Favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
-    "ja": "Tabi {version} がリリースされました。今すぐ更新しますか？お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
-    "ko": "Tabi {version}이(가) 나왔어요. 지금 업데이트할까요? 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+    "zh-TW": "Tabi {version} 發布了，我變聰明一點了。",
+    "zh-CN": "Tabi {version} 发布了，我变聪明一点了。",
+    "en": "Tabi {version} is out — I got a little smarter.",
+    "ja": "Tabi {version} がリリースされました。少し賢くなりました。",
+    "ko": "Tabi {version}이(가) 나왔어요. 조금 더 똑똑해졌어요.",
+}
+
+NOTICE_TAIL = {
+    "zh-TW": "要現在更新嗎？收藏和候補都會保留，已允許的網站也不用重新同意。更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
+    "zh-CN": "要现在更新吗？收藏和候补都会保留，已允许的网站也不用重新同意。更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
+    "en": "Update now? Favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
+    "ja": "今すぐ更新しますか？お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
+    "ko": "지금 업데이트할까요? 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+}
+
+# Firmer, never compulsory: an important fix, or several versions behind.
+IMPORTANT = {
+    "zh-TW": "這次有重要的修正，建議更新。",
+    "zh-CN": "这次有重要的修正，建议更新。",
+    "en": "This one carries an important fix, so updating is worth it.",
+    "ja": "今回は大事な修正が入っているので、更新がおすすめです。",
+    "ko": "이번에는 중요한 수정이 들어 있어서 업데이트를 권해요.",
+}
+
+BEHIND = {
+    "zh-TW": "你已經落後好幾個版本了，這次一起補上。",
+    "zh-CN": "你已经落后好几个版本了，这次一起补上。",
+    "en": "You are a few versions behind; this catches you up in one go.",
+    "ja": "いくつかバージョンが遅れているので、今回まとめて追いつけます。",
+    "ko": "몇 버전 뒤처져 있어서 이번에 한 번에 따라잡을 수 있어요.",
+}
+
+FIXED_LABEL = {
+    "zh-TW": "修好了", "zh-CN": "修好了", "en": "Fixed",
+    "ja": "直りました", "ko": "고쳤어요",
+}
+
+NEW_LABEL = {
+    "zh-TW": "新功能", "zh-CN": "新功能", "en": "New",
+    "ja": "新しいこと", "ko": "새 기능",
+}
+
+ALL_UPDATES = {
+    "zh-TW": "看全部更新", "zh-CN": "看全部更新", "en": "See everything that changed",
+    "ja": "変更をすべて見る", "ko": "바뀐 것 모두 보기",
+}
+
+# The small line under the cards after the question was asked once, or
+# while a "later" is cooling down. It asks nothing.
+SMALL_NOTICE = {
+    "zh-TW": "Tabi {version} 已發布，說「更新 Tabi」就能更新。",
+    "zh-CN": "Tabi {version} 已发布，说「更新 Tabi」就能更新。",
+    "en": "Tabi {version} is out — say “update Tabi” whenever you like.",
+    "ja": "Tabi {version} が出ています。「Tabi を更新」と言えば更新できます。",
+    "ko": "Tabi {version}이(가) 나왔어요. “Tabi 업데이트”라고 하면 업데이트돼요.",
+}
+
+# Asked once, after two versions in a row were declined twice.
+ASK_DISABLE = {
+    "zh-TW": "你好像不太想被提醒更新。要我之後不要再主動通知新版嗎？找店時的小提醒還會留著。",
+    "zh-CN": "你好像不太想被提醒更新。要我之后不要再主动通知新版吗？找店时的小提醒还会留着。",
+    "en": "You seem to prefer not to be reminded. Shall I stop announcing new versions? The small note when you search stays.",
+    "ja": "更新のお知らせはあまり要らないようですね。新しいバージョンの主動的なお知らせを止めますか？お店を探すときの小さな表示は残ります。",
+    "ko": "업데이트 알림을 별로 원하지 않으시는 것 같아요. 새 버전이 나와도 먼저 알리지 않을까요? 가게를 찾을 때의 작은 안내는 남아요.",
+}
+
+KEEP_NOTICES = {
+    "zh-TW": "繼續通知我新版", "zh-CN": "继续通知我新版",
+    "en": "Keep telling me about new versions",
+    "ja": "新しいバージョンを知らせ続けて", "ko": "새 버전을 계속 알려줘",
+}
+
+STOP_NOTICES = {
+    "zh-TW": "不要再主動通知更新", "zh-CN": "不要再主动通知更新",
+    "en": "Stop announcing new versions",
+    "ja": "新しいバージョンを主動的に知らせないで", "ko": "새 버전을 먼저 알리지 마",
 }
 
 # Appended to the question on installs that predate default proactive
@@ -77,6 +162,15 @@ OPTION = {
 _SUMMARY_RE = re.compile(
     r"^Summary\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
 )
+_FIXED_RE = re.compile(
+    r"^Fixed\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+)
+_NEW_RE = re.compile(
+    r"^New\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+)
+_IMPORTANCE_RE = re.compile(
+    r"^Importance\s*:\s*(normal|important|high)\s*$", re.MULTILINE | re.IGNORECASE
+)
 
 
 def parse_version(text):
@@ -98,6 +192,48 @@ def parse_summaries(body):
     return {lang: text for lang, text in _SUMMARY_RE.findall(body)}
 
 
+def _items(text):
+    return [item.strip(" 。.") for item in re.split(r"[；;]", text) if item.strip(" 。.")]
+
+
+def parse_highlights(body):
+    """Fixed/new items per language and the importance mark, from release notes.
+
+    Older releases carry none of these lines; they parse to empty, and
+    the summary fallback in ``select_highlights`` covers them.
+    """
+    if not isinstance(body, str):
+        return {"fixed": {}, "new": {}, "importance": None}
+    importance = _IMPORTANCE_RE.search(body)
+    return {
+        "fixed": {lang: _items(text) for lang, text in _FIXED_RE.findall(body)},
+        "new": {lang: _items(text) for lang, text in _NEW_RE.findall(body)},
+        "importance": importance.group(1).lower() if importance else None,
+    }
+
+
+def select_highlights(latest, lang):
+    """At most three things that changed, fixed first, in the reader's language.
+
+    When a release has both kinds, one slot is kept for something new, so
+    the question never reads as only repairs. Without Fixed/New lines
+    (older releases), the summary's first clauses stand in.
+    """
+    if not isinstance(latest, dict):
+        return []
+    fixed = (latest.get("fixed") or {}).get(lang) or (latest.get("fixed") or {}).get("en") or []
+    new = (latest.get("new") or {}).get(lang) or (latest.get("new") or {}).get("en") or []
+    if fixed or new:
+        take_fixed = min(len(fixed), MAX_HIGHLIGHTS - 1) if new else min(len(fixed), MAX_HIGHLIGHTS)
+        picked = [("fixed", text) for text in fixed[:take_fixed]]
+        picked += [("new", text) for text in new[:MAX_HIGHLIGHTS - len(picked)]]
+        return [{"kind": kind, "text": text} for kind, text in picked]
+    summaries = latest.get("summaries") or {}
+    summary = summaries.get(lang) or summaries.get("en") or ""
+    clauses = [c.strip() for c in re.split(r"[；;。]", summary) if len(c.strip()) >= 4]
+    return [{"kind": "summary", "text": text} for text in clauses[:MAX_HIGHLIGHTS]]
+
+
 def default_version_file():
     return Path.home() / "workspace/custom-skills/tabelog-booking/VERSION"
 
@@ -107,7 +243,7 @@ def default_state_file():
 
 
 def fetch_latest(send, timeout=2.0):
-    """Latest release as {version, summaries}, or None on any failure."""
+    """Latest release as {version, summaries, fixed, new, importance, url}, or None."""
     request = Request(
         LATEST_URL,
         headers={"Accept": "application/vnd.github+json",
@@ -124,7 +260,9 @@ def fetch_latest(send, timeout=2.0):
     if not parsed:
         return None
     return {"version": format_version(parsed),
-            "summaries": parse_summaries(data.get("body"))}
+            "summaries": parse_summaries(data.get("body")),
+            "url": data.get("html_url") if isinstance(data.get("html_url"), str) else None,
+            **parse_highlights(data.get("body"))}
 
 
 def _read_state(path):
@@ -149,6 +287,9 @@ def set_proactive(enabled, state_file=None):
     path = Path(state_file) if state_file else default_state_file()
     state = _read_state(path)
     state["proactive"] = "on" if enabled else "off"
+    # Answering the ask-once question settles it for good.
+    if state.pop("ask_disable_pending", None):
+        state["ask_disable_asked"] = True
     _write_state(path, state)
     return proactive_status(path)
 
@@ -159,9 +300,68 @@ def proactive_status(state_file=None):
     return {"proactive_notices": value if value in ("on", "off") else None}
 
 
+def record_later(lang="zh-TW", *, now=None, version_file=None, state_file=None):
+    """Record a "later" tap for the latest known version.
+
+    First decline snoozes the question (three days, a week for unknown
+    installs) leaving only the small line; the second mutes the version.
+    Two muted versions in a row raise the ask-once question about
+    proactive notices, returned here so the host can ask it now.
+    """
+    lang = lang if lang in NOTICE else "en"
+    now = time.time() if now is None else now
+    version_file = Path(version_file) if version_file else default_version_file()
+    state_file = Path(state_file) if state_file else default_state_file()
+    state = _read_state(state_file)
+    latest = state.get("latest") if isinstance(state.get("latest"), dict) else {}
+    version = latest.get("version")
+    if not parse_version(version):
+        return {"recorded": False}
+    declines = state.get("declines") if isinstance(state.get("declines"), dict) else {}
+    count = int(declines.get(version) or 0) + 1
+    declines[version] = count
+    state["declines"] = declines
+    muted = count >= 2
+    if muted:
+        state["muted_version"] = version
+        declined = state.get("declined_versions") or []
+        if version not in declined:
+            declined.append(version)
+        state["declined_versions"] = declined
+        if len(declined) >= 2 and not state.get("ask_disable_asked"):
+            state["ask_disable_pending"] = True
+    else:
+        try:
+            current = parse_version(version_file.read_text(encoding="utf-8"))
+        except Exception:
+            current = None
+        state["snooze_version"] = version
+        state["snooze_until"] = now + (REMIND_COOLDOWN_S if current else UNKNOWN_REMIND_COOLDOWN_S)
+    _write_state(state_file, state)
+    ask = bool(muted and state.get("ask_disable_pending"))
+    return {
+        "recorded": True,
+        "version": version,
+        "declines": count,
+        "muted": muted,
+        "ask_disable": ask,
+        "ask_disable_text": ASK_DISABLE[lang] if ask else None,
+        "keep_option": KEEP_NOTICES[lang] if ask else None,
+        "stop_option": STOP_NOTICES[lang] if ask else None,
+    }
+
+
+def _behind_minors(current, latest):
+    if not current or not latest:
+        return None
+    if latest[0] > current[0]:
+        return 2  # a major behind counts as well behind
+    return max(0, latest[1] - current[1]) if latest[0] == current[0] else 0
+
+
 def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
                  version_file=None, state_file=None):
-    """Decide whether to show the update notice now. Never raises. `send` opens one request."""
+    """Decide whether to show the update question now. Never raises. `send` opens one request."""
     lang = lang if lang in NOTICE else "en"
     now = time.time() if now is None else now
     version_file = Path(version_file) if version_file else default_version_file()
@@ -188,33 +388,80 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
             state["latest"] = fetched
         _write_state(state_file, state)
     latest_parsed = parse_version(latest.get("version")) if latest else None
-    available = bool(latest_parsed) and (current is None or latest_parsed > current)
-    remind = False
-    if available:
-        cooldown = REMIND_COOLDOWN_S if current else UNKNOWN_REMIND_COOLDOWN_S
-        if now - (state.get("last_reminded") or 0) >= cooldown:
-            remind = True
-            state["last_reminded"] = now
-            _write_state(state_file, state)
     version = format_version(latest_parsed)
+    available = bool(latest_parsed) and (current is None or latest_parsed > current)
+    if latest_parsed and not available:
+        # Caught up (updated, or never behind): the decline record resets,
+        # so a future streak is counted from scratch.
+        cleared = [key for key in ("declines", "snooze_version", "snooze_until",
+                                   "muted_version", "declined_versions",
+                                   "ask_disable_pending") if state.pop(key, None) is not None]
+        if cleared:
+            _write_state(state_file, state)
+    declines = state.get("declines") if isinstance(state.get("declines"), dict) else {}
+    decline_count = int(declines.get(version) or 0) if version else 0
+    muted = bool(available and state.get("muted_version") == version)
+    remind = False
+    small = False
+    if available and not muted:
+        if state.get("reminded_version") != version:
+            # A version never asked about — including legacy state whose
+            # global last_reminded belongs to some older version — is
+            # asked now. A newer release is never hidden by an old cooldown.
+            remind = True
+        elif decline_count == 1 and state.get("snooze_version") == version \
+                and now >= (state.get("snooze_until") or 0):
+            remind = True  # the one re-ask after a "later"
+        else:
+            small = True  # asked once already, or snoozing: small line only
+    if remind:
+        state["reminded_version"] = version
+        state["last_reminded"] = now
+        _write_state(state_file, state)
     summaries = latest.get("summaries") if latest else {}
     summary = (summaries.get(lang) or summaries.get("en")) if summaries else None
-    notice = None
+    highlights = select_highlights(latest, lang) if (remind or small) else []
+    importance = latest.get("importance") if latest else None
+    behind = _behind_minors(current, latest_parsed)
+    urgent = bool(available and (importance in ("important", "high") or (behind or 0) >= 2))
+    url = latest.get("url") if latest else None
+    if available and not url and version:
+        url = f"https://github.com/wayneclub/tabetai/releases/tag/{version}"
     # No record means an install from before proactive notices became the
     # default: this reminder is where the host turns them on.
     proactive_notice = bool(remind and state.get("proactive") not in ("on", "off"))
+    notice = None
     if remind:
-        notice = NOTICE[lang].format(version=version)
-        if summary:
-            notice = f"{notice} {summary}"
+        lines = [NOTICE[lang].format(version=version)]
+        if importance in ("important", "high"):
+            lines.append(IMPORTANT[lang])
+        elif (behind or 0) >= 2:
+            lines.append(BEHIND[lang])
+        for item in highlights:
+            label = {"fixed": FIXED_LABEL, "new": NEW_LABEL}.get(item["kind"])
+            lines.append(f"{label[lang]}：{item['text']}" if label else item["text"])
+        if url:
+            lines.append(f"{ALL_UPDATES[lang]}：{url}")
+        lines.append(NOTICE_TAIL[lang])
         if proactive_notice:
-            notice = f"{notice} {PROACTIVE[lang]}"
+            lines.append(PROACTIVE[lang])
+        notice = "\n".join(lines)
     return {
         "update_available": available,
         "remind": remind,
+        "small_notice": small,
+        "small_notice_text": SMALL_NOTICE[lang].format(version=version) if small else None,
         "current": format_version(current),
         "latest": version,
         "summary": summary if remind else None,
+        "highlights": highlights,
+        "importance": importance if available else None,
+        "urgent": urgent,
+        "behind_minors": behind if available else None,
+        "all_updates_url": url if available else None,
+        "declines": decline_count,
+        "muted": muted,
+        "ask_disable_pending": bool(state.get("ask_disable_pending")),
         "notice": notice,
         "option": OPTION[lang] if remind else None,
         "later_option": LATER[lang] if remind else None,
@@ -222,13 +469,30 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
     }
 
 
-def notice_html(lang="zh-TW", version=None, summary=None):
-    """Small strip for the bottom of a card batch."""
-    text = NOTICE.get(lang, NOTICE["en"]).format(version=version or "")
-    if summary:
-        text = f"{text} {escape(summary)}"
+def notice_html(lang="zh-TW", version=None, summary=None, highlights=None,
+                small=False, url=None):
+    """Small strip for the bottom of a card batch; quieter when only a reminder."""
+    lang = lang if lang in NOTICE else "en"
+    if small:
+        text = SMALL_NOTICE[lang].format(version=version or "")
+        return (
+            '<div style="margin-top:10px;padding:6px 12px;border-radius:12px;'
+            'background:rgba(255,138,61,.08);font-size:12px;line-height:1.5;opacity:.85">'
+            f"{escape(text)}</div>"
+        )
+    lines = [NOTICE[lang].format(version=version or "")]
+    for item in highlights or []:
+        label = {"fixed": FIXED_LABEL, "new": NEW_LABEL}.get(item.get("kind"))
+        text = item.get("text") or ""
+        lines.append(f"{label[lang]}：{text}" if label else text)
+    if not highlights and summary:
+        lines.append(summary)
+    if url:
+        lines.append(f"{ALL_UPDATES[lang]}：{url}")
+    lines.append(NOTICE_TAIL[lang])
+    body = "<br>".join(escape(line) for line in lines)
     return (
         '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;'
         'background:rgba(255,138,61,.14);font-size:13px;line-height:1.5">'
-        f"{text}</div>"
+        f"{body}</div>"
     )
