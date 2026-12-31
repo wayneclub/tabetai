@@ -279,7 +279,9 @@ class CurlRefusalTest(Offline):
 
     def test_only_ikyu_gets_a_second_connection_while_the_first_is_busy(self):
         first, second = object(), object()
-        with patch.object(browser_http, "_second_session", return_value=second):
+        # Without curl_cffi there is one connection only, and the nested request below would wait for itself.
+        with patch.object(browser_http, "_curl_requests", object()), \
+                patch.object(browser_http, "_second_session", return_value=second):
             with browser_http._connection("restaurant.ikyu.com", first) as one, browser_http._connection("restaurant.ikyu.com", first) as two:
                 self.assertEqual((first, second), (one, two))
                 self.assertTrue(browser_http._CURL_CALL_LOCK.locked() and browser_http._SECOND_LOCK.locked())
