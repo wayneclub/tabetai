@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+## [1.2.0] - 2026-12-31
+
 Summary (zh-TW): 歐洲、土耳其、阿聯、加拿大、澳洲與更多東南亞城市都能找餐廳，日本以外也能跨平台比較空位，小卡的照片、評分與平均消費更完整。
 Summary (zh-CN): 欧洲、土耳其、阿联酋、加拿大、澳大利亚与更多东南亚城市都能找餐厅，日本以外也能跨平台比较空位，卡片的照片、评分与人均消费更完整。
 Summary (en): Find restaurants in Europe, Turkey, the UAE, Canada, Australia and more of Southeast Asia, compare free tables across platforms outside Japan, and get fuller cards.
