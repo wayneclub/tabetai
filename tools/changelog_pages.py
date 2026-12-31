@@ -3,8 +3,8 @@
     python3 tools/changelog_pages.py [v1.0.0 v1.1.0 ...]
 
 The arguments are the tags that have a GitHub Release; versions without one are left out. The header,
-footer and styles come from the about page of the same language. The pages are created during the Pages
-deploy, so they are not committed."""
+footer and styles come from the about page of the same language, and the page's own words from
+i18n/site/changelog.json. The pages are created during the Pages deploy, so they are not committed."""
 
 from html import escape
 from pathlib import Path
@@ -15,28 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from tabetai.application.update_check import parse_summaries, parse_version  # noqa: E402
+from tools.build_content import load, require_same_keys  # noqa: E402
 from tools.release import section  # noqa: E402
 
 URL = "https://tabetai.wayneclub.com"
 RELEASES = "https://github.com/wayneclub/tabetai/releases"
 FOLDERS = {"zh-TW": "", "zh-CN": "zh-cn/", "en": "en/", "ja": "ja/", "ko": "ko/"}
-TEXT = {
-    "zh-TW": {"title": "更新紀錄", "intro": "tabetai × Muse 每個版本新增和修正了什麼。",
-              "empty": "還沒有發佈任何版本。", "more": "完整內容（英文）",
-              "groups": {"Added": "新增", "Changed": "改善", "Fixed": "修正", "Removed": "移除", "Security": "安全"}},
-    "zh-CN": {"title": "更新记录", "intro": "tabetai × Muse 每个版本新增和修正了什么。",
-              "empty": "还没有发布任何版本。", "more": "完整内容（英文）",
-              "groups": {"Added": "新增", "Changed": "改进", "Fixed": "修复", "Removed": "移除", "Security": "安全"}},
-    "en": {"title": "What’s new", "intro": "What each version of tabetai × Muse adds and fixes.",
-           "empty": "No version has been released yet.", "more": "Full notes",
-           "groups": {"Added": "Added", "Changed": "Changed", "Fixed": "Fixed", "Removed": "Removed", "Security": "Security"}},
-    "ja": {"title": "更新履歴", "intro": "tabetai × Muse の各バージョンで増えたこと、直ったこと。",
-           "empty": "まだリリースされたバージョンはありません。", "more": "詳しい内容（英語）",
-           "groups": {"Added": "追加", "Changed": "改善", "Fixed": "修正", "Removed": "削除", "Security": "セキュリティ"}},
-    "ko": {"title": "업데이트 내역", "intro": "tabetai × Muse 버전별로 추가되고 고쳐진 내용이에요.",
-           "empty": "아직 출시된 버전이 없어요.", "more": "전체 내용(영어)",
-           "groups": {"Added": "추가", "Changed": "개선", "Fixed": "수정", "Removed": "제거", "Security": "보안"}},
-}
+TEXT = load("i18n/site/changelog.json")
+for _lang in FOLDERS:
+    require_same_keys(f"changelog {_lang}", TEXT["en"], TEXT[_lang])
 STYLE = """<style>
 .cl-entry{border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin:22px 0;background:var(--card);box-shadow:var(--shadow)}
 .cl-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}

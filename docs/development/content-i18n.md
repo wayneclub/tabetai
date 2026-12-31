@@ -18,7 +18,7 @@ or a translation lost a key.
 | Homepage strings, including the demo's dates, stations and areas (`demo`) | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
 | Demo card translations | `i18n/site/cards-<lang>.json` | the `CARD_TR` line of `site/assets/cards.js` |
 | llms.txt | `i18n/site/llms.json` (+ facts) | `site/llms.txt` |
-| Changelog page | `CHANGELOG.md` | `site/changelog/**` at deploy time (`tools/changelog_pages.py`) |
+| Changelog page | `CHANGELOG.md`; its headings and labels in `i18n/site/changelog.json` | `site/changelog/**` at deploy time (`tools/changelog_pages.py`) |
 
 After editing any source, regenerate and commit sources and generated
 files together:
