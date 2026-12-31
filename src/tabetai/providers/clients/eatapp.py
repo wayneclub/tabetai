@@ -783,7 +783,12 @@ def parse_availability_html(
     slots: list[str] = []
     seen: set[str] = set()
     detected_tz = timezone
+    listed = False
     for m in _START_TIME_RE.finditer(html):
+        listed = True
+        tag = re.sub(r"""data-[\w-]+=("[^"]*"|'[^']*')""", "", html[html.rfind("<", 0, m.start()):html.find(">", m.end())])
+        if re.search(r"\sdisabled\b", tag):
+            continue  # shown, but taken or not on sale
         iso = (m.group(1) or m.group(2) or "").strip()
         tm = _ISO_TIME_RE.search(iso)
         if not tm:
@@ -832,6 +837,7 @@ def parse_availability_html(
         "slots": slots,
         "slot_times": slot_times,
         "slot_count": len(slots),
+        "times_listed": listed,
         "preferences": preferences,
         "min_date": min_date,
         "max_date": max_date,

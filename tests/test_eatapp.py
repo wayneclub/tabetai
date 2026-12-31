@@ -175,6 +175,19 @@ class EatAppTest(TestCase):
         self.assertEqual(out_of_range["status"], "outside_range")
         self.assertFalse(out_of_range["available"])
 
+    def test_a_time_that_cannot_be_chosen_is_not_free(self):
+        def check(html, date="2027-01-05"):
+            cat = adapter.create_catalog(_FakeEatAppClient(directory=self.dir_html, detail=self.detail_html, availability=html))
+            return adapter.booking_check(SimpleNamespace(
+                url="https://eatapp.co/sample-bistro", restaurant_id=None, date=date, time="12:30", people=2, meal=None, locale="en"), catalog=cat)
+
+        self.assertTrue(check(self.reserve_html)["slot_available"])
+        full = check(self.reserve_html.replace('name="start_time"', 'name="start_time" disabled'))
+        self.assertEqual((full["slots"], full["slot_available"], full["availability_status"]), ([], False, "unavailable"))
+        far = check(self.reserve_html, "2028-06-01")
+        self.assertEqual((far["slots"], far["slot_available"], far["availability_status"]), ([], None, "not_open_yet"))
+        self.assertLess(far["open_until"], "2028-06-01")
+
     def test_catalog_search_and_booking_check(self):
         fake = _FakeEatAppClient(
             directory=self.dir_html,

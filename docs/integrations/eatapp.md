@@ -63,6 +63,10 @@ offset, seating `preferences` (`select[name="preference_id"]`), calendar bounds
 `dinner`), and distinguishes `outside_range` from `full`. `search_shows_times`
 is `False`, so `vacancy --market AE` queries live slots directly.
 
+A start time whose input has `disabled` is shown on the page but cannot be chosen. It is not free. A page with only
+such times is a full day. A day after the calendar's last one is `not_open_yet`, with `open_until`. The site's search
+does not find a name across an apostrophe, so `Roberto's` is searched as `Roberto`.
+
 ## Badge and markets
 
 - `src/tabetai/presentation/muse/platforms/eatapp.webp` is a 96×96 square

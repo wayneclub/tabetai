@@ -50,6 +50,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Eat App restaurants in Dubai no longer show times that are already taken as free.
 - Chope no longer calls a day full when it may just not be on sale yet, or not take that many people.
 - A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.
 - Chope restaurants show their rating, address, phone and menu again. Tabetai took every Chope restaurant page for a request limit and stopped asking Chope for a while.
