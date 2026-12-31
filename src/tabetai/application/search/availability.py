@@ -97,6 +97,8 @@ def vacancy(args, *, catalog: VenueCatalog):
                 status, reason = "unknown", unread_reason(unread)
         else:
             status, reason = "unknown", unread_reason(error)
+    if status == "available" and getattr(catalog, "slots_ignore_party", False):
+        status, reason = "unknown", "party_size_not_checked"
     if not matches and _online_booking(info) is False:
         # The shop's own page settles it: asking again, or another day, finds nothing.
         status, reason = "unsupported", "walk_in_only" if walk_in_only(info) else "no_online_booking"
@@ -106,6 +108,8 @@ def vacancy(args, *, catalog: VenueCatalog):
               "booking_url": catalog.booking_link(args.url, args.locale) if args.url else None,
               "note": "A missing match, nearby slot, or failed check is not proof of no seats. "
                       "Actual slots and courses are confirmed on the official booking page."}
+    if reason == "party_size_not_checked":
+        result["note"] = f"These are booking times of the restaurant, not checked for {args.people} people. Confirm on the booking page."
     if args.people and args.people >= 9:
         from tabetai.domain.values import large_party_feedback
         _slots = [t for row in matches for t in row.get("available_times") or []]
@@ -113,7 +117,7 @@ def vacancy(args, *, catalog: VenueCatalog):
     days = getattr(args, "days", 1)
     if days > 1:
         first_times = sorted({t for row in matches for t in row.get("available_times") or []}) if target_id else []
-        first_status = "available" if first_times else status
+        first_status = "available" if first_times and reason != "party_size_not_checked" else status
         result["availability_7d"] = [
             {"date": args.date, "times": first_times, "status": first_status,
              "reason": None if first_times else reason}]

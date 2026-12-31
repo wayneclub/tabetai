@@ -1,0 +1,841 @@
+{
+  "restaurant": {
+    "geolocation": {
+      "longitude": 2.374353,
+      "latitude": 48.844267,
+      "__typename": "Coordinate"
+    },
+    "availableMenus": [
+      {
+        "id": "fd5cf4f3-965a-4aed-af6e-69b96259af9d",
+        "type": "PRESET_MENU",
+        "__typename": "OfferMenu"
+      }
+    ],
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "seoId": 4712,
+    "name": "Le Train Bleu",
+    "hasStock": true,
+    "isBookable": true,
+    "isFig": false,
+    "style": "Brasserie",
+    "isStartPackage": false,
+    "city": {
+      "id": "415144",
+      "longitude": 2.3522219,
+      "latitude": 48.856614,
+      "__typename": "City"
+    },
+    "guides": {
+      "michelinV2": null,
+      "__typename": "Guides"
+    },
+    "attributes": {
+      "partnership": [],
+      "__typename": "Attributes"
+    },
+    "address": {
+      "zipCode": "75012",
+      "__typename": "RestaurantAddress"
+    },
+    "isTest": false,
+    "yumsDetail": {
+      "isSuperYums": false,
+      "__typename": "YumsDetail"
+    },
+    "tags": [
+      {
+        "id": "311",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "312",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "313",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "314",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "315",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "316",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "317",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2473",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2699",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "4367",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5779",
+        "category": {
+          "id": "5",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "538",
+        "category": {
+          "id": "19",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "821",
+        "category": {
+          "id": "14",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "644",
+        "category": {
+          "id": "14",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "434",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "400",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "428",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "791",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "1465",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "100012",
+        "category": {
+          "id": "12",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "336",
+        "category": {
+          "id": "8",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "470",
+        "category": {
+          "id": "8",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "512",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "665",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "990",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "999",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2284",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2649",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "6269",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "6275",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "6280",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "6299",
+        "category": {
+          "id": "6",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2077",
+        "category": {
+          "id": "3",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2477",
+        "category": {
+          "id": "3",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "39",
+        "category": {
+          "id": "4",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "114",
+        "category": {
+          "id": "4",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5859",
+        "category": {
+          "id": "20",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "1752",
+        "category": {
+          "id": "20",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "348",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "350",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "359",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "375",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "897",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2133",
+        "category": {
+          "id": "10",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5337",
+        "category": {
+          "id": "23",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5347",
+        "category": {
+          "id": "23",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5325",
+        "category": {
+          "id": "23",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5331",
+        "category": {
+          "id": "23",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5335",
+        "category": {
+          "id": "23",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "378",
+        "category": {
+          "id": "11",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "4",
+        "category": {
+          "id": "11",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "5",
+        "category": {
+          "id": "11",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "381",
+        "category": {
+          "id": "11",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "380",
+        "category": {
+          "id": "11",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2307",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2605",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "4425",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2603",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "486",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "868",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      },
+      {
+        "id": "2051",
+        "category": {
+          "id": "9",
+          "__typename": "RestaurantTagCategory"
+        },
+        "__typename": "RestaurantTag"
+      }
+    ],
+    "aggregateRatings": {
+      "thefork": {
+        "reviewCount": 12851,
+        "ratingValue": 8.9,
+        "__typename": "RestaurantAggregateRatingsValues"
+      },
+      "__typename": "RestaurantAggregateRatings"
+    },
+    "awardsV2": {
+      "insider": {
+        "isInsider": false,
+        "__typename": "Insider"
+      },
+      "topHost": {
+        "isTopHost": false,
+        "__typename": "TopHost"
+      },
+      "__typename": "Awards"
+    },
+    "menu": {
+      "aLaCarte": {
+        "id": "46512a96-7e9f-4aba-9b65-79c81d0a1208",
+        "sections": [
+          {
+            "name": "Les entrées",
+            "items": [
+              {
+                "id": "aebbf0c4-c2a5-40d5-9786-7476f70cf6ec",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "2aefa9db-98aa-49fd-83fa-ab7bee125b85",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "d7518ab0-bd20-4884-93a0-fd35d78d078c",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "3031f716-19fb-4685-99b1-408fe44fa894",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "1c142dea-fb3a-4032-96db-5e14c537f2b3",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "418913f0-9f58-4c81-9c95-2c39523b5da4",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "417c0800-f06c-4764-b865-f78b79f00125",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le végétal",
+            "items": [
+              {
+                "id": "28cd0326-a184-4c06-95c7-45fe1e64a3f5",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les poissons",
+            "items": [
+              {
+                "id": "93d19af7-dc8e-48ad-99da-4eff6f1adf02",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "de119b75-9839-4d82-9710-f276ec0f1c07",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "3f6ba238-8d61-4f59-83e6-970600337bce",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "5f46d4b3-1aea-4ec2-88fd-febe8f0fd618",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les viandes",
+            "items": [
+              {
+                "id": "56113784-2018-4df2-8654-850185074e82",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "59206cf0-1027-4ca0-90d3-470c6b15a81b",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "a3b5ef58-7554-482f-b0a7-834c2e1730ae",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "b9058441-aeab-4fab-a51a-0f041fb786b9",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "7f6b5ee9-745d-4f34-8d79-f5597d292d24",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "La salade et les fromages",
+            "items": [
+              {
+                "id": "b4949315-109e-4081-b9f1-0ebc915609b4",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "6190210c-a8e1-4c9a-9fa1-849877f544ba",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les desserts",
+            "items": [
+              {
+                "id": "3e28ea10-15c7-4a84-bac8-dcc2035bc3e8",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "f6cf8930-0b2d-4530-a6fb-6a2c0169ef5a",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "523fd527-6ef9-4717-b000-b67aebc2645d",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "f78bf46c-797d-40fa-8609-b336a02c011a",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "db8c1d42-54b5-4175-9e5f-c84e5e8ebd2b",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "0090187a-6ba6-4338-835e-8d90d7fb4f45",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "8d3d15bc-ecff-4fe2-aeec-d9e622de898f",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "20b68883-4fb9-4558-932e-151e5ed521c9",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu PLM",
+            "items": [
+              {
+                "id": "d603bd8e-2f26-4264-bb74-18853c79d413",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu du Voyageur",
+            "items": [
+              {
+                "id": "f7ca73bb-8dc5-42dd-aa01-b3cae8280242",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu du Train Bleu",
+            "items": [
+              {
+                "id": "58840b21-9c64-435f-ace9-5d68c2b4404e",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Accord mets et vins",
+            "items": [
+              {
+                "id": "0ffe2af4-81e7-4073-a5f7-c5ded7b87ec2",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu des enfants",
+            "items": [
+              {
+                "id": "a58a0ff1-3942-4534-8ddd-5d7a3927d9f4",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Macaron Train Bleu",
+            "items": [
+              {
+                "id": "c59b1896-70b3-49c0-8dc4-7cf1b1bb6d52",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "84d84210-5527-4f51-ab38-59f65dd73cbb",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les cafés et les thés",
+            "items": [
+              {
+                "id": "75a9f035-0cdc-45a6-915e-e2250f0d11b3",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "66719b33-56f2-460a-a9d2-d7521edfc2c2",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "85dbb4d0-014a-4c7f-811b-633ed8729c3a",
+                "photos": [],
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          }
+        ],
+        "__typename": "ALaCarteMenu"
+      },
+      "menuPhotos": {
+        "pagination": {
+          "totalCount": 6,
+          "__typename": "Pagination"
+        },
+        "__typename": "MenuPhotoList"
+      },
+      "__typename": "Menu"
+    },
+    "reviewsSummary": null,
+    "hasReservations": {
+      "today": 197,
+      "__typename": "RestaurantReservationHistory"
+    },
+    "__typename": "Restaurant"
+  }
+}

@@ -1,0 +1,423 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "name": "Le Train Bleu",
+    "city": {
+      "id": "415144",
+      "name": "Paris",
+      "__typename": "City"
+    },
+    "photos": [
+      {
+        "id": "f6207ad1-a9fe-49cd-96e4-3cb92090b2d0",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/f6207ad1-a9fe-49cd-96e4-3cb92090b2d0.jpg",
+        "alt": "Luxurious restaurant interior with ceiling frescoes, chandeliers and gold details.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 1,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "f39e2475-a5a7-45ce-ad81-605224ca18ff",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/f39e2475-a5a7-45ce-ad81-605224ca18ff.jpg",
+        "alt": "Thinly sliced scallops with citrus sauce and crisp vegetable shavings.",
+        "title": "Suggestion du Chef",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 4,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "ba5cb474-e23d-416a-9874-eec07317380a",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/ba5cb474-e23d-416a-9874-eec07317380a.jpg",
+        "alt": "Ornate ceiling with a central painting of a city and a bridge over water.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 0,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "ff4fe2fa-f204-46dc-a788-7f5ffdc1493a",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/ff4fe2fa-f204-46dc-a788-7f5ffdc1493a.jpg",
+        "alt": "Green sauce with creamy cheese at the centre, crispy mushroom chips and a crunchy savoury pastry stick.",
+        "title": "Suggestion du Chef",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 1,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "0a3cca1a-d953-4f0d-8316-f0175393fe92",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/0a3cca1a-d953-4f0d-8316-f0175393fe92.jpg",
+        "alt": "Elegant restaurant interior with a gold bar counter, ornate chandeliers and blue seating.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 2,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "2630b0be-b7ae-4e44-b497-343e346e7ed9",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/2630b0be-b7ae-4e44-b497-343e346e7ed9.jpg",
+        "alt": "Elegant interior with gold detailing, ornate chandeliers, landscape murals and blue upholstered booths.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 4,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "30e6d0a9-f943-4430-861a-6631f137328f",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/30e6d0a9-f943-4430-861a-6631f137328f.jpg",
+        "alt": "Elegant restaurant dining room with white tablecloths, wine glasses and blue upholstered chairs.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 1,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "8f4cc21b-13f4-4c66-b385-a94a60055df4",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/8f4cc21b-13f4-4c66-b385-a94a60055df4.jpg",
+        "alt": "Elegant restaurant dining room with landscape paintings, ornate moldings, chandeliers and blue seating.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 1,
+        "__typename": "RestaurantPhoto"
+      },
+      {
+        "id": "507791fb-965e-465c-9738-899dc6e000e9",
+        "src": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/507791fb-965e-465c-9738-899dc6e000e9.jpg",
+        "alt": "Elegant restaurant dining room with a frescoed, gilded ceiling, chandeliers, white tablecloths and blue seating.",
+        "title": "Vue de la salle",
+        "createdTs": "2018-08-17T10:19:26.000Z",
+        "likedByCustomer": null,
+        "likes": 2,
+        "__typename": "RestaurantPhoto"
+      }
+    ],
+    "customerPhotos": {
+      "photos": [
+        {
+          "id": "00000000-0000-4000-9000-000000000000",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-1.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-30T03:08:36.928Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000001",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-2.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-30T03:08:36.541Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000002",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-3.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-30T03:08:35.036Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000003",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-4.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-29T14:56:25.937Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000004",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-5.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-29T14:56:25.192Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000005",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-6.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-29T14:56:24.756Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000006",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-7.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-29T14:56:24.671Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000007",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-8.jpg",
+          "alt": null,
+          "title": null,
+          "createdTs": "2026-12-29T14:56:23.883Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000008",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-9.jpg",
+          "alt": null,
+          "title": "IMG_2255.jpeg",
+          "createdTs": "2026-12-28T08:43:29.939Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000009",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-10.jpg",
+          "alt": "Slices of roast meat coated in brown gravy, with a few garlic cloves.",
+          "title": null,
+          "createdTs": "2026-12-25T15:14:10.482Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000010",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": "",
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000010",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-11.jpg",
+          "alt": "Eggs topped with black caviar and pink pickled onion, on a creamy dressing with greens and seeds.",
+          "title": null,
+          "createdTs": "2026-12-25T15:14:10.235Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": "",
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000011",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-12.jpg",
+          "alt": "Dessert of airy white domes with yellow fruit, pomegranate seeds and tiny green leaves, surrounded by sauce.",
+          "title": null,
+          "createdTs": "2026-12-25T15:14:09.429Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": "",
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000012",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-13.jpg",
+          "alt": "Historic restaurant interior with carved plasterwork, ceiling frescoes, large murals and a bar beneath an arch with a chandelier.",
+          "title": "IMG_6725.jpeg",
+          "createdTs": "2026-12-25T11:20:16.919Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000013",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000013",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-14.jpg",
+          "alt": "Warm chocolate soufflé dusted with powdered sugar, served with a scoop of ice cream or cream topped with chocolate shavings.",
+          "title": "IMG_6723.jpeg",
+          "createdTs": "2026-12-25T11:20:15.001Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000014",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000014",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-15.jpg",
+          "alt": "Pepper-crusted steak with brown sauce and mashed potato, served with a salad of leafy greens, orange and walnuts.",
+          "title": "IMG_6721.jpeg",
+          "createdTs": "2026-12-25T11:20:10.556Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000015",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000015",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-16.jpg",
+          "alt": "Pepper-crusted beef fillet with brown sauce, mashed potato, crisp potato shreds and microgreens.",
+          "title": "IMG_5758.jpeg",
+          "createdTs": "2026-12-25T11:12:14.161Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000016",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000016",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-17.jpg",
+          "alt": "Seared scallops and an open razor clam on a creamy sauce with samphire, seaweed and diced vegetables.",
+          "title": "IMG_5759.jpeg",
+          "createdTs": "2026-12-25T11:12:13.736Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000017",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000017",
+          "src": "https://cdn.thefork.com/tf-lab/image/upload/customer/sample-18.jpg",
+          "alt": "Mixed-leaf salad with frisée, walnuts, hazelnuts and dried fruit, dressed with a light vinaigrette.",
+          "title": "IMG_9158.jpeg",
+          "createdTs": "2026-12-22T15:10:35.446Z",
+          "likedByCustomer": null,
+          "likes": 0,
+          "customer": {
+            "id": "00000000-0000-4000-8000-000000000018",
+            "firstName": "Sample",
+            "lastName": "Guest",
+            "avatarUrl": null,
+            "__typename": "PhotoOwner"
+          },
+          "__typename": "CustomerPhoto"
+        }
+      ],
+      "pagination": {
+        "totalCount": 3146,
+        "limit": 18,
+        "offset": 0,
+        "hasNext": true,
+        "currentPage": 1,
+        "__typename": "Pagination"
+      },
+      "__typename": "CustomerPhotoList"
+    },
+    "__typename": "Restaurant"
+  }
+}

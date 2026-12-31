@@ -1,0 +1,11 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "vacation": null,
+    "additionalProperty": {
+      "additionalInformation": "Entrée principale à l'intérieur de la Gare de Lyon",
+      "__typename": "AdditionalProperty"
+    },
+    "__typename": "Restaurant"
+  }
+}

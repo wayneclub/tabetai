@@ -1,0 +1,60 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "name": "Le Train Bleu",
+    "bookableIntervals": [
+      {
+        "date": "2026-12-31",
+        "isToday": true,
+        "intervals": [
+          {
+            "start": 675,
+            "end": 885,
+            "__typename": "OpeningHourInterval"
+          },
+          {
+            "start": 1140,
+            "end": 1350,
+            "__typename": "OpeningHourInterval"
+          }
+        ],
+        "__typename": "BookableInterval"
+      },
+      {
+        "date": "2027-01-01",
+        "isToday": false,
+        "intervals": [
+          {
+            "start": 675,
+            "end": 885,
+            "__typename": "OpeningHourInterval"
+          },
+          {
+            "start": 1140,
+            "end": 1350,
+            "__typename": "OpeningHourInterval"
+          }
+        ],
+        "__typename": "BookableInterval"
+      },
+      {
+        "date": "2027-01-02",
+        "isToday": false,
+        "intervals": [
+          {
+            "start": 675,
+            "end": 885,
+            "__typename": "OpeningHourInterval"
+          },
+          {
+            "start": 1140,
+            "end": 1350,
+            "__typename": "OpeningHourInterval"
+          }
+        ],
+        "__typename": "BookableInterval"
+      }
+    ],
+    "__typename": "Restaurant"
+  }
+}

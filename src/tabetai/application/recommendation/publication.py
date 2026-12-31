@@ -7,7 +7,7 @@ import time
 
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
 from tabetai.domain.local_calendar import destination_for, market_of
-from tabetai.domain.platforms import facts
+from tabetai.domain.platforms import facts, five_point
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
@@ -135,7 +135,7 @@ def _reason(args, row, course, price):
             reasons.append(_t(args, "rating35"))
     else:  # 3.6 is high on the main platform only: elsewhere the score is named, once enough guests gave one
         score, count = (row.get(f"source_{key}") or row.get(key) or 0 for key in ("rating", "reviews"))
-        if score >= 4 and count >= 10 and (name := source.rating or source.badge):
+        if five_point(row.get("provider"), score) >= 4 and count >= 10 and (name := source.rating or source.badge):
             reasons.append(_t(args, "rated_on", name=name, n=round(score, 2)))
     return ("、" if args.lang in ("zh-TW", "zh-CN", "ja") else ", ").join(reasons) or _t(args, "closest")
 

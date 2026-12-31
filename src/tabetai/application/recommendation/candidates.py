@@ -5,7 +5,7 @@ from concurrent.futures import TimeoutError as NotReady
 from dataclasses import dataclass, replace
 from typing import Callable
 
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.platforms import DEFAULT, meets
 from tabetai.application import dietary
 from tabetai.application.dietary import built_around
 from tabetai.application.recommendation.plan import plan_recommendation
@@ -650,7 +650,7 @@ class _Discovery:
             extra = [
                 r
                 for r in self.others.new_places(self.pool_all + self.regional_rows, self.skipped)
-                if (self.rating_floor is None or (r.get("source_rating") or 0) >= self.rating_floor)
+                if (self.rating_floor is None or meets(r.get("provider"), r.get("source_rating"), self.rating_floor))
                 and (self.reviews_floor is None or (r.get("source_reviews") or 0) >= self.reviews_floor)
                 and not built_around(r, self.args)
                 and meal_compatible(r, self.requested_meal)

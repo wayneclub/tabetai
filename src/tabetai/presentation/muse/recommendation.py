@@ -220,7 +220,7 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
         rows.append(
             f'<{tag} class="mp-item"{href}><span class="mp-l">{platform_logo_html(x.provider, x.platform, size=18, radius=5)}'
             f'<span>{_esc(x.platform)}</span>{_google_good_pill(args, google) if is_g else ""}</span>'
-            f'<span class="mp-r"><b>{x.value:.2f}</b>'
+            f'<span class="mp-r"><b>{x.text}</b>'
             + (f'<span>{_esc(_t(args, "reviews_n", n=f"{x.reviews:,}"))}</span>' if x.reviews else "")
             + f'</span></{tag}>'
         )
@@ -651,7 +651,7 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     if count is None and (not lead or lead.provider == origin):
         count = next((v for v in (r.get("reviews"), r.get("source_reviews"), info.get("reviews"))
                       if v is not None), None)
-    heat = heat_score({"rating": lead.value, "reviews": count}) if lead and count is not None else None
+    heat = heat_score({"rating": lead.of_five, "reviews": count}) if lead and count is not None else None
     average = money_label(r.get("average_price_text") or info.get("average_price_text"), market_currency(args))
     average_provider = info.get("average_provider") if average and not r.get("average_price_text") else None
     if not average:
@@ -661,7 +661,7 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     if not average and yen:
         average, average_provider = f"¥{yen:,}", None
     items = [
-        (rating_cell(args, rated), f"{lead.value:.2f}" if lead else "—"),
+        (rating_cell(args, rated), lead.text if lead else "—"),
         (_t(args, "stat_reviews"), _reviews_plus(count) if count else "0" if count == 0 else "—"),
         (_t(args, "stat_heat"), str(heat) if heat is not None else "—"),
         *([(_t(args, "avg_short"), average)] if average else []),  # no platform states one: no empty cell

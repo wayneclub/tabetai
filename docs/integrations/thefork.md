@@ -1,0 +1,86 @@
+# TheFork integration
+
+Read-only integration for [TheFork](https://www.thefork.com/) backed by its
+public GraphQL gateway (`src/tabetai/providers/clients/thefork.py`,
+`src/tabetai/providers/adapters/thefork.py`). Select it with `--provider thefork`
+or any supported TheFork / LaFourchette restaurant URL.
+
+It supports `search`, `detail`, `card`, `gallery`, `recommend`, `vacancy`, and
+`booking-check` (`booking_module="thefork"`). It never submits, modifies, or
+cancels reservations.
+
+## Transport, connection reuse, and caching
+
+All requests leave through `tabetai.providers.transport.browser_http`'s shared
+keep-alive `curl_cffi` session (`fetch_text`), respecting `host_turn` pacing
+(`Rule(0.5, alone=True)` for `www.thefork.com`) and per-provider cooldowns.
+No login session or stored cookies are used.
+
+- `POST https://www.thefork.com/api/graphql` with
+  `Apollographql-Client-Name: core-front-browser`,
+  `Accept: application/graphql-response+json,application/json;q=0.9`,
+  `Content-Type: application/json`, `Accept-Language`, and `Timezone`.
+- Image CDN: `cdn.thefork.com` (official shop `photos` are placed first in
+  `hero_photo_urls` and reused by `gallery()` with zero extra HTTP calls).
+- Read-only operations reuse `DiskCache("answers")` and single-flight
+  `web.one_reader(...)`:
+  - `RestaurantDetail`, `RestaurantMenuOverview`: 900 s (`reading.PAGE_S`)
+  - `RestaurantAndDinersPhotos`, `SeoCrossSellRestaurants`: 3600 s
+    (`reading.LIST_S`)
+- Availability operations (`AvailabilityDatesSlots`, `BookableIntervals`,
+  `AvailabilityOptimalDhp`) are never cached.
+- Detail + menu + photos are sent in one batched GraphQL POST; availability
+  dates + bookable intervals + optimal DHP are sent in one batched POST.
+
+## Multi-language
+
+`Accept-Language` is mapped from Tabetai locales (`en` -> `en-US`,
+`fr` -> `fr-FR`, `es` -> `es-ES`, `it` -> `it-IT`, `de` -> `de-DE`,
+`pt` -> `pt-PT`, `nl` -> `nl-NL`, `sv` -> `sv-SE`, `pl` -> `pl-PL`,
+`tw` -> `zh-TW`, `cn` -> `zh-CN`, `ja` -> `ja-JP`, `ko` -> `ko-KR`).
+
+Probed live on restaurant `4712` (Le Train Bleu): `en-US`, `fr-FR`, `es-ES`,
+`it-IT`, and `de-DE` localize cuisine/country labels (and descriptions where
+translated); `zh-TW` and `ja-JP` fall back to English.
+
+## GraphQL operations
+
+| Need | Operation | Notes |
+| --- | --- | --- |
+| Discovery | `SeoCrossSellRestaurants` | Returns 20 restaurants around `(countryId, latitude, longitude)` with `legacyId`, `name`, `slug`, `servesCuisine`, `aggregateRatings.thefork`, `avgPrice`, `mainPhotoUrl`, `formattedShortAddress`, `distinctions`, and `deals`. Client applies keyword, cuisine, `min_price`/`max_price`, `min_rating`, `deals_only`, `sort` (`rating`, `reviews`, `price_asc`, `price_desc`), and `limit`. |
+| Detail | `RestaurantDetail` | Address, phone, coordinates (`geo`), `description`, `chefName`, `foodRequirements`, `style`, `isBookable`, `hasStock`, TheFork & Tripadvisor ratings, `avgPrice`, `awardsV2`, `topChart`, and `distinctions`. |
+| Menu | `RestaurantMenuOverview` | Structured `aLaCarte.sections[].items[]` with `name`, `description` / `menu_description`, `isMainDish`, `priceAmount` (`value`, `isoCurrency`, `decimalPosition`), `menuPhotos`, `foodPhotos`, `presetMenus`, and `pdfMenus` page count. |
+| Photos | `RestaurantAndDinersPhotos` | Official shop `photos` and paginated `customerPhotos` on `cdn.thefork.com`. |
+| Availability | `AvailabilityDatesSlots`, `BookableIntervals`, `AvailabilityOptimalDhp` | Bookable dates and offers, minute-from-midnight intervals expanded to sorted `HH:MM` slots (filtered by `meal`), and `isBookable` / `hasStock` / `optimalDhp`. `n_days` is computed dynamically (`1..14`) and local timestamps use `zoneinfo.ZoneInfo` with regional URL TLD fallback. |
+
+## Badge and markets
+
+- `src/tabetai/presentation/muse/platforms/thefork.webp` is a 96×96 square
+  lossless WebP monogram (`TF` on `#00665C`).
+- Declared markets: `FR`, `ES`, `IT`, `GB`, `DE`, `NL`, `BE`, `CH`, `PT`, `AT`,
+  `SE`, `PL` with a 10-point rating scale `(7.5, 9.8)`.
+- TheFork joins discovery in all twelve markets. It lists the places nearest to
+  a city centre, so only the cities in `CITY_POINTS` are asked (`listed_city`).
+  Another city gets no rows, never those of the country's default city.
+- List rows carry the address and coordinates, which match a place with its row on another platform.
+- One answer has 20 places and there is no page number. `excludedRestaurantUuids` names the places already read, so
+  the next answer has the next 20. `listing_page` reads on that way, and mixed discovery reads what fits in its time.
+- A cuisine and a price are matched on the rows, so a filtered search reads up to three pages.
+- Ratings are out of ten (`rating_max` in `platforms.json`). Cards show `9.4/10`, and shared rules read them with
+  `five_point` and `meets` in `domain/platforms.py`. The average price fills `price_min` and `price_max`.
+- `enrich_shortlist` comes from `ReviewList`: ranking uses the list row, and only the chosen places are read in full.
+- It is not a `seats` source: `BookableIntervals` takes no party size. `vacancy`
+  with a TheFork link lists the times with `party_size_not_checked`.
+
+## Verification
+
+- Sanitized fixtures captured from `Le Train Bleu` (`r4712`) live in
+  `tests/fixtures/thefork/`.
+- Offline unit tests in `tests/test_thefork.py` cover URL/ID parsing (including
+  shared `listing.place_id` username rejection), locale mapping, city
+  resolution, filtering/sorting/limits, menu & photo extraction, zero-extra-call
+  gallery reuse, disk caching vs live-only availability, default
+  `browser_http.get_session().fetch_text` wiring, challenge/429 handling,
+  timezone/DST offsets, far-future date handling, and regional URL TLD market
+  inference.
+- Probe entry registered in `tools/check_platform_apis.py`.

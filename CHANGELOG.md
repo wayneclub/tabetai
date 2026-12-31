@@ -16,6 +16,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 ### Added
 
 - A SevenRooms booking link now gives the restaurant's details, photos and free tables.
+- TheFork restaurants in twelve European countries, with menus, photos, average price and the rating out of ten that TheFork uses.
 
 ### Changed
 

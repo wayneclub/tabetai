@@ -1,6 +1,7 @@
 """Restaurant evidence for preferences."""
 import re
 
+from tabetai.domain.platforms import five_point
 from .offers import _AYCE_BOTH_WORDS, _AYCE_DRINK_WORDS, _ayce_info, _ayce_pill
 from .text import _info_blob, _word_hit
 
@@ -310,6 +311,6 @@ def heat_score(r):
 def _quality_tags(r):
     """Quality tags: rating 3.8+ = excellent, 500+ reviews = strong (i18n keys)."""
     tags = []
-    if (r.get("rating") or 0) >= 3.8: tags.append("excellent")
+    if (five_point(r.get("rating_source") or r.get("provider"), r.get("rating")) or 0) >= 3.8: tags.append("excellent")
     if (r.get("reviews") or 0) >= 500: tags.append("strong")
     return tags

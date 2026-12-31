@@ -77,6 +77,7 @@ missing here or its price or countries differ from the code.
 | chope | SG, TH, ID, CN | ordinal | As listed |
 | grab_dineout | SG, MY, TH, ID, PH, VN | ordinal | As listed, from the detail page |
 | sevenrooms | any | none | As listed |
+| thefork | FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | price_bounds | As listed |
 
 ## Connect the source
 

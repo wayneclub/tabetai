@@ -198,7 +198,7 @@ class ProviderCardsTest(TestCase):
         for provider in PLATFORMS:
             with self.subTest(provider=provider):
                 row = dict(provider=provider, name="Sample", area_genre="London / ", price_text="$$",
-                           url="https://example.org/shop", source_rating=4.93, source_reviews=123)
+                           url="https://example.org/shop", source_rating=4.93 * PLATFORMS[provider].rating_max / 5, source_reviews=123)
                 info = dict(venue_alias="原名", categories=["Seafood"], description="Sample introduction")
                 self.assertEqual(venue_labels(row, info), ("London", "Seafood"))
                 fields = visible_items([(row, info, None)])

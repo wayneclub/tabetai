@@ -1,0 +1,17 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "address": {
+      "locality": "Paris",
+      "zipCode": "75012",
+      "street": "Place Louis Armand",
+      "__typename": "RestaurantAddress"
+    },
+    "additionalProperty": {
+      "parking": "Gare de Lyon car parks: the Méditerranée and the Lyon Diderot or the Méteor car park",
+      "transport": "Metro Gare de Lyon (M1, M14, RER)",
+      "__typename": "AdditionalProperty"
+    },
+    "__typename": "Restaurant"
+  }
+}

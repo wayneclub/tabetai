@@ -10,6 +10,7 @@ class Facts(NamedTuple):
     price_market: str = ""
     price_model: str = ""
     rating: str = ""
+    rating_max: int = 5
     badge: str = ""
     icon: str | None = None
     contact: int = 0
@@ -56,6 +57,16 @@ ORDERED_READS = tuple(name for name, value in PLATFORMS.items() if value.ordered
 
 def facts(provider):
     return PLATFORMS.get(provider, _UNKNOWN)
+
+
+def five_point(provider, value):
+    """A platform's rating on the scale of five that the shared rules use."""
+    return value and value * 5 / facts(provider).rating_max
+
+
+def meets(provider, value, floor):
+    """Whether a rating reaches a floor. A floor above five was given on the platform's own scale."""
+    return bool(value) and (value if floor > 5 else five_point(provider, value)) >= floor
 
 
 def country_maps(market=None, phone=None):

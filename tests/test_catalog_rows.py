@@ -6,7 +6,7 @@ from tabetai.domain.google_place import feature_id, place_id, place_link
 from tabetai.domain.signals.policies import _payment_info
 from tabetai.ports.catalog import Row, SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import catchtable, chope, eatigo, google_maps, grab_dineout, hotpepper, hungry_hub, ifoodie, ikyu, inline, kakao, naver, openrice, opentable, resy, tablecheck, tabelog, tripadvisor, wongnai, yelp
+from tabetai.providers.adapters import catchtable, chope, eatigo, google_maps, grab_dineout, hotpepper, hungry_hub, ifoodie, ikyu, inline, kakao, naver, openrice, opentable, resy, tablecheck, tabelog, thefork, tripadvisor, wongnai, yelp
 
 BUSINESS = {"encid": "x" * 22, "alias": "sample", "name": "Sample", "rating": 4.5, "reviewCount": 900,
             "phoneNumber": {"formatted": "+1 212-555-0100"},
@@ -135,6 +135,17 @@ def samples():
         "imageUrl": "https://huawei-food-cms.grab.com/compressed_webp/merchants/4-SAMPLEID0001/dineinhero/sample.webp",
         "_url": "https://dineout.grab.com/sg/en/restaurants/sample-bistro-singapore--4-SAMPLEID0001",
     }, area="Orchard", market="SG")]
+    yield "thefork", [thefork.normalize_seo_row({
+        "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+        "legacyId": 4712,
+        "name": "Le Train Bleu",
+        "slug": "le-train-bleu",
+        "servesCuisine": "French",
+        "aggregateRatings": {"thefork": {"ratingValue": 8.9, "reviewCount": 12851}},
+        "avgPrice": {"value": 8700, "currency": {"isoCurrency": "EUR", "decimalPosition": 2}},
+        "attributes": {"formattedShortAddress": "75012 Paris", "deals": [], "distinctions": []},
+        "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/sample/cover.jpg",
+    })]
 
 
 class CatalogRowTest(TestCase):
@@ -164,7 +175,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88, "eatigo": 88, "hungry_hub": 88, "chope": 88, "grab_dineout": 88}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88, "eatigo": 88, "hungry_hub": 88, "chope": 88, "grab_dineout": 88, "thefork": 12851}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

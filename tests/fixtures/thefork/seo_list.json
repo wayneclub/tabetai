@@ -1,0 +1,800 @@
+{
+  "seoCrossSellRestaurants": {
+    "list": [
+      {
+        "restaurant": {
+          "id": "1daad4fe-e800-457c-ae26-87789cb3df82",
+          "legacyId": 12445,
+          "name": "Brasserie La Tour",
+          "slug": "brasserie-la-tour",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 8.5,
+              "reviewCount": 179,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 3000,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/1daad4fe-e800-457c-ae26-87789cb3df82/21682151-726a-4252-8b73-f33010344fae.jpg",
+          "mainPhotoAlt": "Cosy restaurant interior with red upholstered seating, dark wooden tables and framed artwork.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "d2f26219-784d-4ac9-a749-c2d39daae0c5",
+          "legacyId": 822849,
+          "name": "Marius",
+          "slug": "marius",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 7.6,
+              "reviewCount": 80,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/d2f26219-784d-4ac9-a749-c2d39daae0c5/7730fe0e-b9e9-485e-aed1-bca2b90105d1.jpg",
+          "mainPhotoAlt": "Martins restaurant exterior with an illuminated sign, hanging pink flowers and a seating area.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "97126d9f-99a3-466e-bc08-01dead9abc6d",
+          "legacyId": 808489,
+          "name": "Gare Aux Vins",
+          "slug": "gare-aux-vins",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.8,
+              "reviewCount": 154,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2900,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/97126d9f-99a3-466e-bc08-01dead9abc6d/36923c67-7472-4cfe-be57-bbdb7d69dfee.jpg",
+          "mainPhotoAlt": "Green exterior of Gare Aux Vins restaurant, with tables and chairs set outside.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "8fb7140b-08a9-4e48-a606-79edeb0cea43",
+          "legacyId": 543709,
+          "name": "Le Maximilien",
+          "slug": "le-maximilien",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.2,
+              "reviewCount": 382,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2000,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Yums x2",
+                "type": "SUPER_YUMS",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/8fb7140b-08a9-4e48-a606-79edeb0cea43/995b64ee-3127-4695-8619-f57bd35a9118.jpg",
+          "mainPhotoAlt": "Modern, casual restaurant interior with wooden tables, large windows and red curtains.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "e33af703-09bf-46a5-b91d-6d0ae0a9f1d9",
+          "legacyId": 1577,
+          "name": "Entre les Vignes",
+          "slug": "entre-les-vignes",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.2,
+              "reviewCount": 870,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 3300,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e33af703-09bf-46a5-b91d-6d0ae0a9f1d9/5e76be00-22ca-422a-9058-4267e2c9fe58.jpg",
+          "mainPhotoAlt": "Restaurant interior with wooden tables, checkered tablecloths, wine glasses and a chalkboard menu.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "d6066f53-230a-42a3-98a5-49eeb2324b6f",
+          "legacyId": 211291,
+          "name": "Fosca'",
+          "slug": "fosca",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 8.4,
+              "reviewCount": 429,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/d6066f53-230a-42a3-98a5-49eeb2324b6f/4e27db94-7af5-45fd-9bc0-6c6254057f61.jpg",
+          "mainPhotoAlt": "Modern, inviting restaurant interior with exposed brick walls, blue accents, a bar and plants.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "cf949f3e-19f3-4d1f-9566-6eabccee8d9d",
+          "legacyId": 828295,
+          "name": "Les Nouilles en folie",
+          "slug": "les-nouilles-en-folie",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.5,
+              "reviewCount": 210,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 1500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Up to -20%",
+                "type": "CLASSIC_OFFER",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Asian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/cf949f3e-19f3-4d1f-9566-6eabccee8d9d/0c698ea9-41c0-4c18-bbf3-e2ffdc14fe0c.jpg",
+          "mainPhotoAlt": "Exterior of Les nouilles en folie restaurant, with outdoor tables and chairs.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "962e2487-f17c-449a-9ec8-940d5ffbcafd",
+          "legacyId": 836491,
+          "name": "Muki Sushi",
+          "slug": "muki-sushi",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 8.9,
+              "reviewCount": 346,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 1800,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Up to -20%",
+                "type": "CLASSIC_OFFER",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Sushi Bar",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/962e2487-f17c-449a-9ec8-940d5ffbcafd/9b9f563a-88c7-4fdd-9ed4-3f253e1a8315.jpg",
+          "mainPhotoAlt": "Salmon and avocado sushi rolls, salmon sashimi, and grilled chicken and vegetable skewers.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "44c206eb-bcd3-4c1a-b7bf-e58dfc22bdbe",
+          "legacyId": 20191,
+          "name": "Pellicano",
+          "slug": "pellicano",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.2,
+              "reviewCount": 278,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 1300,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Up to -30%",
+                "type": "CLASSIC_OFFER",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/44c206eb-bcd3-4c1a-b7bf-e58dfc22bdbe/0869fa4f-8667-48de-a938-7692860d961c.jpg",
+          "mainPhotoAlt": "Restaurant interior with a long table covered in a white tablecloth, wooden chairs and framed photographs.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "f95a7c04-061c-458d-b2dd-962de50183e6",
+          "legacyId": 368235,
+          "name": "Le 1913 Bar Bastille & Restaurant (Holiday Inn)",
+          "slug": "le-1913-bar-bastille-restaurant-holiday-inn",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.8,
+              "reviewCount": 25,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2200,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Gourmet",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/f95a7c04-061c-458d-b2dd-962de50183e6/eb371b3b-f81f-4930-9b7e-d0aac329c860.jpg",
+          "mainPhotoAlt": "Restaurant interior with wooden tables, rattan chairs and red and teal upholstered seating.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "7e964636-1634-49cb-bad1-3b287a19d867",
+          "legacyId": 859750,
+          "name": "Olio e Farina",
+          "slug": "olio-e-farina",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 8.8,
+              "reviewCount": 37,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 3200,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/7e964636-1634-49cb-bad1-3b287a19d867/75044d53-63ef-4a78-b27d-24c45bf95ce1.jpg",
+          "mainPhotoAlt": "Pizzas topped with prosciutto, arugula and cherry tomatoes or anchovies and olives, served with pasta and salad.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "013807da-06f2-4909-bfab-11b48196f65d",
+          "legacyId": 76190,
+          "name": "Sapori",
+          "slug": "sapori",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.2,
+              "reviewCount": 483,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/013807da-06f2-4909-bfab-11b48196f65d/e3311abf-e5e2-4e3b-930a-0ff4d1188a59.jpg",
+          "mainPhotoAlt": "Fettuccine carbonara with pancetta in a creamy egg-and-cheese sauce.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "64e45157-a6ac-4f1d-bb3e-93ebf4679ac9",
+          "legacyId": 834905,
+          "name": "Charletperrin",
+          "slug": "charletperrin",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.2,
+              "reviewCount": 1802,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 3000,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Up to -30%",
+                "type": "CLASSIC_OFFER",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/64e45157-a6ac-4f1d-bb3e-93ebf4679ac9/56f5075e-4a05-4989-b07d-63207ab6532b.jpg",
+          "mainPhotoAlt": "Pasta in a creamy sauce, salad, grilled chicken with roasted vegetables and risotto, served with rosé wine.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "bc42f23e-1fb2-47a9-b542-48be969c218c",
+          "legacyId": 662525,
+          "name": "Taj Mahal gare de Lyon",
+          "slug": "taj-mahal-gare-de-lyon",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 8.2,
+              "reviewCount": 260,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 1800,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Indian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/bc42f23e-1fb2-47a9-b542-48be969c218c/6359d001-af31-4525-8d9a-002842116278.jpg",
+          "mainPhotoAlt": "Rustic restaurant with stone walls, red banquettes and an open kitchen.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "ca056eb3-e796-4dc7-9646-2295bef67a1f",
+          "legacyId": 6128,
+          "name": "À la Frégate",
+          "slug": "a-la-fregate",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.4,
+              "reviewCount": 2668,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 6600,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/ca056eb3-e796-4dc7-9646-2295bef67a1f/121bdf1a-0aea-4f17-af83-27926c85e630.jpg",
+          "mainPhotoAlt": "Soufflé dusted with powdered sugar, served with vanilla ice cream.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "cca4c7f6-4aee-44db-acfe-da0e3cf296f6",
+          "legacyId": 868719,
+          "name": "Le Ferryville",
+          "slug": "le-ferryville",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": null,
+              "reviewCount": 1,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [
+              {
+                "description": null,
+                "label": "Up to -30%",
+                "type": "CLASSIC_OFFER",
+                "__typename": "Deal"
+              }
+            ],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "French",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/cca4c7f6-4aee-44db-acfe-da0e3cf296f6/c7447f8f-5585-49c2-9191-fa207283db00.jpg",
+          "mainPhotoAlt": "Likely pan-fried fish with lemon and herbs, served with sautéed zucchini, peppers and mushrooms, plus tomato and lettuce.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "9653ac05-f1b1-4408-bfa8-db133c11c925",
+          "legacyId": 361439,
+          "name": "Chapitre 2",
+          "slug": "chapitre-2",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.6,
+              "reviewCount": 550,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2500,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Burger Joint",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/9653ac05-f1b1-4408-bfa8-db133c11c925/81283c37-e32e-4151-bbbb-c9340efe8654.jpg",
+          "mainPhotoAlt": "Modern restaurant exterior with sidewalk seating and large windows.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "47be43fa-a8d0-497e-92c2-51c8f001ecd5",
+          "legacyId": 370875,
+          "name": "Nous 4",
+          "slug": "nous-4",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.1,
+              "reviewCount": 672,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 5200,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [
+              {
+                "label": "MICHELIN",
+                "type": "MICHELIN",
+                "__typename": "MichelinAwardsDistinction"
+              }
+            ],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Gourmet",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/47be43fa-a8d0-497e-92c2-51c8f001ecd5/45860c09-e2f7-4146-8f14-53b657ae550c.jpg",
+          "mainPhotoAlt": "Crispy-skinned salmon on a creamy sauce, served with croutons.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "157268da-dea9-419f-b641-5000214623f1",
+          "legacyId": 348191,
+          "name": "Impasto Aligre ",
+          "slug": "impasto-aligre",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.4,
+              "reviewCount": 845,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2600,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [
+              {
+                "label": "TOPHOST",
+                "__typename": "TopHostDistinction"
+              }
+            ],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/157268da-dea9-419f-b641-5000214623f1/84e9b1be-ce61-47d7-abdc-8232aff499bf.jpg",
+          "mainPhotoAlt": "Modern restaurant interior with large windows, rounded ceiling features and warm pendant lights.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      },
+      {
+        "restaurant": {
+          "id": "ea71793c-2f5f-4492-8a6b-99980262208c",
+          "legacyId": 857724,
+          "name": "Le Restaurant Le Rollin",
+          "slug": "le-restaurant-le-rollin",
+          "isStartPackage": false,
+          "aggregateRatings": {
+            "thefork": {
+              "ratingValue": 9.4,
+              "reviewCount": 59,
+              "__typename": "RestaurantAggregateRatingsValues"
+            },
+            "__typename": "RestaurantAggregateRatings"
+          },
+          "avgPrice": {
+            "value": 2600,
+            "currency": {
+              "isoCurrency": "EUR",
+              "decimalPosition": 2,
+              "__typename": "Currency"
+            },
+            "__typename": "Money"
+          },
+          "attributes": {
+            "formattedShortAddress": "75012, Paris",
+            "distinctions": [],
+            "deals": [],
+            "__typename": "Attributes"
+          },
+          "servesCuisine": "Italian",
+          "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/ea71793c-2f5f-4492-8a6b-99980262208c/f495a3f5-ea12-4b80-b125-5c9c4bbc88e3.webp",
+          "mainPhotoAlt": "Crispy risotto ball with creamy sauce, sliced mushrooms and fresh herbs.",
+          "__typename": "Restaurant"
+        },
+        "__typename": "SearchRestaurant"
+      }
+    ],
+    "__typename": "SeoCrossSellRestaurantsResult"
+  }
+}

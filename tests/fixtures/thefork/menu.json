@@ -1,0 +1,768 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "legacyId": 4712,
+    "seoId": 4712,
+    "servesCuisine": "French",
+    "name": "Le Train Bleu",
+    "chefName": "conseiller culinaire : michel Rostang",
+    "foodRequirements": [
+      "Gluten-Free Options",
+      "Vegetarian Options"
+    ],
+    "avgPrice": {
+      "value": 8700,
+      "currency": {
+        "decimalPosition": 2,
+        "isoCurrency": "EUR",
+        "__typename": "Currency"
+      },
+      "__typename": "Money"
+    },
+    "pdfMenus": [
+      {
+        "pages": 6,
+        "__typename": "RestaurantPdfMenu"
+      }
+    ],
+    "slug": "le-train-bleu",
+    "menu": {
+      "presetMenus": [
+        {
+          "id": "fd5cf4f3-965a-4aed-af6e-69b96259af9d",
+          "hasStock": false,
+          "__typename": "OfferMenu"
+        },
+        {
+          "id": "a37e4e80-0206-4060-8ac6-eab0a01c95ce",
+          "hasStock": false,
+          "__typename": "OfferMenu"
+        },
+        {
+          "id": "ea43da62-08a1-4501-ad31-3fab46a5b7c3",
+          "hasStock": false,
+          "__typename": "OfferMenu"
+        },
+        {
+          "id": "571291bf-718c-4291-8d2a-7e39448ffbfb",
+          "hasStock": false,
+          "__typename": "OfferMenu"
+        },
+        {
+          "id": "6d4fa11a-b334-43b3-8c84-c0725ad29508",
+          "hasStock": false,
+          "__typename": "OfferMenu"
+        }
+      ],
+      "menuPhotos": {
+        "list": [
+          {
+            "id": "https://cdn.thefork.com/tf-lab/image/upload/pg_1/menu/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/ffd76835-61fb-44aa-bee7-ac1d597c6d4f.jpg",
+            "imageUrl": "https://cdn.thefork.com/tf-lab/image/upload/pg_1/menu/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/ffd76835-61fb-44aa-bee7-ac1d597c6d4f.jpg",
+            "alt": null,
+            "__typename": "RestaurantPhoto"
+          }
+        ],
+        "pagination": {
+          "totalCount": 6,
+          "__typename": "Pagination"
+        },
+        "__typename": "MenuPhotoList"
+      },
+      "foodPhotos": {
+        "list": [
+          {
+            "id": "f39e2475-a5a7-45ce-ad81-605224ca18ff",
+            "imageUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/e698b8e6-1bff-4ac2-8913-e4cb969a2fa7/f39e2475-a5a7-45ce-ad81-605224ca18ff.jpg",
+            "alt": "Thinly sliced scallops with citrus sauce and crisp vegetable shavings.",
+            "__typename": "RestaurantPhoto"
+          }
+        ],
+        "pagination": {
+          "totalCount": 2128,
+          "__typename": "Pagination"
+        },
+        "__typename": "MenuPhotoList"
+      },
+      "aLaCarte": {
+        "id": "46512a96-7e9f-4aba-9b65-79c81d0a1208",
+        "sections": [
+          {
+            "name": "Les entrées",
+            "items": [
+              {
+                "id": "aebbf0c4-c2a5-40d5-9786-7476f70cf6ec",
+                "isMainDish": false,
+                "name": "Pâté en croûte de volaille, pistache et foie gras de canard",
+                "priceAmount": {
+                  "value": 3000,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Mendiant, confit de châtaignes et coings",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "2aefa9db-98aa-49fd-83fa-ab7bee125b85",
+                "isMainDish": false,
+                "name": "Tranches de Saint-Jacques et mulet noir à cru",
+                "priceAmount": {
+                  "value": 3900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Crémeux de brocoli, gel citron, brocoli roussi et pickles",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "d7518ab0-bd20-4884-93a0-fd35d78d078c",
+                "isMainDish": false,
+                "name": "Pressé de foie gras de canard au naturel et poireau fumé",
+                "priceAmount": {
+                  "value": 3600,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Petite brioche tiède",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "3031f716-19fb-4685-99b1-408fe44fa894",
+                "isMainDish": false,
+                "name": "Oeufs mimosa, tarama et Caviar Osciètre",
+                "priceAmount": {
+                  "value": 3400,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Crème fraîche aux fines herbes et céréales toastées",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "1c142dea-fb3a-4032-96db-5e14c537f2b3",
+                "isMainDish": false,
+                "name": "Vol-au-vent de girolles",
+                "priceAmount": {
+                  "value": 3500,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Champignons et sot-l'y-laisse, sauce poulette",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "418913f0-9f58-4c81-9c95-2c39523b5da4",
+                "isMainDish": false,
+                "name": "Gravlax de truite",
+                "priceAmount": {
+                  "value": 3200,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Tartare de betterave crapaudine au vieux vinaigre de Xérès, velours de betterave à l'estragon",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "417c0800-f06c-4764-b865-f78b79f00125",
+                "isMainDish": false,
+                "name": "Velouté de citrouille et châtaignes",
+                "priceAmount": {
+                  "value": 2900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Chou fondant, croûtons de pain d'épices",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le végétal",
+            "items": [
+              {
+                "id": "28cd0326-a184-4c06-95c7-45fe1e64a3f5",
+                "isMainDish": false,
+                "name": "Fleur d'artichaut rôtie",
+                "priceAmount": {
+                  "value": 3400,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Mousseline de coeurs d'artichauts, mesclun d'herbes fraîches, vinaigrette au vieux Xérès",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les poissons",
+            "items": [
+              {
+                "id": "93d19af7-dc8e-48ad-99da-4eff6f1adf02",
+                "isMainDish": true,
+                "name": "Dos de lieu jaune rôti",
+                "priceAmount": {
+                  "value": 4200,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Croûte d'herbes et de sarrasin, beurre blanc acidulé, risotto de sarrasin grillé, oignons fanes et champignons",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "de119b75-9839-4d82-9710-f276ec0f1c07",
+                "isMainDish": true,
+                "name": "Quenelle de brochet sauce Newburgh",
+                "priceAmount": {
+                  "value": 3600,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Riz basmati croustillant",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "3f6ba238-8d61-4f59-83e6-970600337bce",
+                "isMainDish": true,
+                "name": "Noix de coquilles Saint-Jacques à la plancha",
+                "priceAmount": {
+                  "value": 4800,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Mijoté de légumes racines, couteaux de mer et salicornes, crème de Saint-Jacques",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "5f46d4b3-1aea-4ec2-88fd-febe8f0fd618",
+                "isMainDish": true,
+                "name": "Bar entier en portefeuille flambé au fenouil",
+                "priceAmount": {
+                  "value": 12000,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Fenouil et pommes grenaille rôtis. À partager pour 2 personnes, selon arrivage",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les viandes",
+            "items": [
+              {
+                "id": "56113784-2018-4df2-8654-850185074e82",
+                "isMainDish": true,
+                "name": "Gigot d'agneau de nos régions rôti, servi à la voiture de tranche",
+                "priceAmount": {
+                  "value": 4700,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Gratin dauphinois façon Michel Rostang",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "59206cf0-1027-4ca0-90d3-470c6b15a81b",
+                "isMainDish": true,
+                "name": "Coeur de filet de boeuf au poivre flambé",
+                "priceAmount": {
+                  "value": 4800,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Mousseline de pommes de terre",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "a3b5ef58-7554-482f-b0a7-834c2e1730ae",
+                "isMainDish": true,
+                "name": "Lièvre à la royale sauce poivrade",
+                "priceAmount": {
+                  "value": 4900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Taglierini à la crème",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "b9058441-aeab-4fab-a51a-0f041fb786b9",
+                "isMainDish": true,
+                "name": "Fricassée de pintade fermière et foie gras de canard rôti",
+                "priceAmount": {
+                  "value": 4200,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Pot-au-feu de légumes d'automne",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "7f6b5ee9-745d-4f34-8d79-f5597d292d24",
+                "isMainDish": true,
+                "name": "Tartare de boeuf à votre goût",
+                "priceAmount": {
+                  "value": 3800,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Frites maison et salade de jeunes pousses",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "La salade et les fromages",
+            "items": [
+              {
+                "id": "b4949315-109e-4081-b9f1-0ebc915609b4",
+                "isMainDish": false,
+                "name": "Salade de jeunes pousses assaisonnée à votre goût",
+                "priceAmount": {
+                  "value": 1300,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Huile d'olive des Baux de Provence, vinaigre de Xérès ou vinaigre balsamique, abricots secs, noix et noisettes",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "6190210c-a8e1-4c9a-9fa1-849877f544ba",
+                "isMainDish": false,
+                "name": "Plateau de fromages affinés de nos régions",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les desserts",
+            "items": [
+              {
+                "id": "3e28ea10-15c7-4a84-bac8-dcc2035bc3e8",
+                "isMainDish": false,
+                "name": "Baba bouchon",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Rhum arrangé aux agrumes, crème fouettée vanillée",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "f6cf8930-0b2d-4530-a6fb-6a2c0169ef5a",
+                "isMainDish": false,
+                "name": "Soufflé chocolat Guanaja",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Éclats d'amandes, crème glacée café. À commander en début de repas",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "523fd527-6ef9-4717-b000-b67aebc2645d",
+                "isMainDish": false,
+                "name": "Crêpes Suzette flambées au Grand Marnier",
+                "priceAmount": {
+                  "value": 2100,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "f78bf46c-797d-40fa-8609-b336a02c011a",
+                "isMainDish": false,
+                "name": "Paris-Brest aux noisettes",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "db8c1d42-54b5-4175-9e5f-c84e5e8ebd2b",
+                "isMainDish": false,
+                "name": "Pressé de pomme et coing",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Sorbet pomme verte et shiso",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "0090187a-6ba6-4338-835e-8d90d7fb4f45",
+                "isMainDish": false,
+                "name": "Ananas rôti",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Crémeux rhum-raisin",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "8d3d15bc-ecff-4fe2-aeec-d9e622de898f",
+                "isMainDish": false,
+                "name": "Parfait glacé miel et agrumes",
+                "priceAmount": {
+                  "value": 1600,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "20b68883-4fb9-4558-932e-151e5ed521c9",
+                "isMainDish": false,
+                "name": "Café ou Thé gourmand",
+                "priceAmount": {
+                  "value": 1900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Servi avec petits fours",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu PLM",
+            "items": [
+              {
+                "id": "d603bd8e-2f26-4264-bb74-18853c79d413",
+                "isMainDish": false,
+                "name": "Le Menu PLM",
+                "priceAmount": {
+                  "value": 7800,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Gravlax de truite ou pâté en croûte de volaille, pistache et foie gras de canard. Quenelle de brochet sauce Newburgh ou fricassée de pintade fermière. Sélection de fromages affinés de nos régions ou baba bouchon ou dessert du jour. Boissons non comprises",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu du Voyageur",
+            "items": [
+              {
+                "id": "f7ca73bb-8dc5-42dd-aa01-b3cae8280242",
+                "isMainDish": false,
+                "name": "Le Menu du Voyageur",
+                "priceAmount": {
+                  "value": 5700,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Gigot d'agneau de nos régions rôti, servi à la voiture de tranche, gratin dauphinois façon Michel Rostang, suivi d'une pavlova aux fruits exotiques. Servi en 45 minutes, boissons non comprises, menu proposé pour un maximum de 12 personnes",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu du Train Bleu",
+            "items": [
+              {
+                "id": "58840b21-9c64-435f-ace9-5d68c2b4404e",
+                "isMainDish": false,
+                "name": "Le Menu du Train Bleu",
+                "priceAmount": {
+                  "value": 12000,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Oeufs mimosa, tarama et Caviar Osciètre, crème fraîche aux fines herbes et céréales toastées. Pressé de foie gras de canard au naturel et poireau fumé, petite brioche tiède. Dos de lieu jaune rôti, croûte d'herbes et de sarrasin, beurre blanc acidulé, risotto de sarrasin grillé, oignons fanes et champignons bouton. Sorbet pomme-shiso et gin. Coeur de filet de boeuf au poivre, mousseline de pommes de terre. Sélection de fromages affinés de nos régions. Parfait glacé miel et agrumes. Servi pour l'ensemble de la table, jusqu'à 14h au déjeuner et 22h au dîner. Boissons non comprises",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Accord mets et vins",
+            "items": [
+              {
+                "id": "0ffe2af4-81e7-4073-a5f7-c5ded7b87ec2",
+                "isMainDish": false,
+                "name": "Accord mets et vins",
+                "priceAmount": {
+                  "value": 4200,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Menu accompagné de 3 verres de vin de 15 cl au choix : AOC Pouilly Fumé Serge Dagueneau & filles, AOC Chablis Domaine Oliveira Lecestre ou AOC Haut Médoc Château Victoria. Servi uniquement avec le Menu du Train Bleu, par personne",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Le Menu des enfants",
+            "items": [
+              {
+                "id": "a58a0ff1-3942-4534-8ddd-5d7a3927d9f4",
+                "isMainDish": false,
+                "name": "Le Menu des enfants",
+                "priceAmount": {
+                  "value": 2900,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Plat au choix en portion adaptée : lieu jaune rôti avec riz croustillant ou taglierini et sot-l'y-laisse au jus ou gigot d'agneau avec gratin dauphinois ou steak haché avec frites maison. Tarte chocolat gianduja avec croustillant praliné ou assiette de glaces ou sorbets. Jus de fruits, soda ou eau minérale",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Macaron Train Bleu",
+            "items": [
+              {
+                "id": "c59b1896-70b3-49c0-8dc4-7cf1b1bb6d52",
+                "isMainDish": false,
+                "name": "Macaron Train Bleu x 2",
+                "priceAmount": {
+                  "value": 660,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Citron de Menton et lavande de Provence",
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "84d84210-5527-4f51-ab38-59f65dd73cbb",
+                "isMainDish": false,
+                "name": "Macaron Train Bleu x 4",
+                "priceAmount": {
+                  "value": 1320,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Citron de Menton et lavande de Provence",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          },
+          {
+            "name": "Les cafés et les thés",
+            "items": [
+              {
+                "id": "75a9f035-0cdc-45a6-915e-e2250f0d11b3",
+                "isMainDish": false,
+                "name": "Finca El Platanillo",
+                "priceAmount": {
+                  "value": 700,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "66719b33-56f2-460a-a9d2-d7521edfc2c2",
+                "isMainDish": false,
+                "name": "Décaféiné",
+                "priceAmount": {
+                  "value": 700,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": null,
+                "__typename": "RestaurantMenuItem"
+              },
+              {
+                "id": "85dbb4d0-014a-4c7f-811b-633ed8729c3a",
+                "isMainDish": false,
+                "name": "Thés et infusions (Mariage Frères)",
+                "priceAmount": {
+                  "value": 1050,
+                  "currency": {
+                    "decimalPosition": 2,
+                    "isoCurrency": "EUR",
+                    "__typename": "Currency"
+                  },
+                  "__typename": "Money"
+                },
+                "description": "Casablanca, Fuji-yama, Darjeeling, Earl Grey, verveine citronnée, camomille, tilleul",
+                "__typename": "RestaurantMenuItem"
+              }
+            ],
+            "__typename": "RestaurantMenuSection"
+          }
+        ],
+        "updatedTs": "2026-12-23T10:55:51.482Z",
+        "__typename": "ALaCarteMenu"
+      },
+      "__typename": "Menu"
+    },
+    "__typename": "Restaurant"
+  }
+}

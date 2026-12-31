@@ -397,7 +397,7 @@ def _comparison_stats(r, args, rated):
     if rated:
         star = platform_logo_html(rated[0].provider, rated[0].platform, size=16) + star
         source = "" if rated[0].platform == MAIN else f"{_esc(rated[0].platform)} "
-        parts.append(f'<span class="cmp-st">{star}{source}{rated[0].value:.2f}</span>')
+        parts.append(f'<span class="cmp-st">{star}{source}{rated[0].text}</span>')
     if walk:
         parts.append(f'<span class="cmp-st{" warn" if walk > 20 else ""}">{icon("walk")}{_t(args, "walk_short", n=walk)}</span>')
     if price:

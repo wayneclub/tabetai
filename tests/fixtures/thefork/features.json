@@ -1,0 +1,107 @@
+{
+  "restaurant": {
+    "id": "e698b8e6-1bff-4ac2-8913-e4cb969a2fa7",
+    "name": "Le Train Bleu",
+    "topFeatures": [
+      {
+        "__typename": "TopFeature",
+        "name": "TheFork Pay",
+        "type": "MASTERCARD_TFPAY",
+        "metadata": {
+          "mastercardTfPay": {
+            "yums": 100,
+            "__typename": "MastercardTfPayInfo"
+          },
+          "__typename": "TopFeatureMetadata"
+        }
+      }
+    ],
+    "featureCategories": [
+      {
+        "name": "Features",
+        "category": "ESSENTIALS",
+        "features": [
+          {
+            "name": "Dog-Friendly",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Wifi",
+            "__typename": "Feature"
+          }
+        ],
+        "__typename": "FeatureCategory"
+      },
+      {
+        "name": "Languages spoken",
+        "category": "SPOKEN_LANGUAGES",
+        "features": [
+          {
+            "name": "English spoken",
+            "__typename": "Feature"
+          }
+        ],
+        "__typename": "FeatureCategory"
+      },
+      {
+        "name": "Accepted payment methods",
+        "category": "PAYMENT_METHODS",
+        "features": [
+          {
+            "name": "American Express",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Credit Card",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Diners Club Card",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Mastercard",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Visa",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Check",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Voucher",
+            "__typename": "Feature"
+          },
+          {
+            "name": "Apple Pay",
+            "__typename": "Feature"
+          },
+          {
+            "name": "UnionPay",
+            "__typename": "Feature"
+          },
+          {
+            "name": "TheFork Pay",
+            "__typename": "Feature"
+          }
+        ],
+        "__typename": "FeatureCategory"
+      },
+      {
+        "name": "Other services",
+        "category": "OTHER",
+        "features": [
+          {
+            "name": "Bar",
+            "__typename": "Feature"
+          }
+        ],
+        "__typename": "FeatureCategory"
+      }
+    ],
+    "__typename": "Restaurant"
+  }
+}

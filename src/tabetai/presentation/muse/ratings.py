@@ -1,7 +1,7 @@
 """Which ratings a card shows. Scales differ: an unnamed rating is Tabelog's, and any other one carries its platform."""
 from typing import NamedTuple
 
-from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts, five_point
 from tabetai.presentation.muse.common import _t
 
 MAIN = facts(DEFAULT).rating
@@ -14,8 +14,19 @@ class Rating(NamedTuple):
     reviews: int | None
     provider: str = ""
 
+    @property
+    def text(self):
+        """The number as shown. A scale other than five is named, because the ratings beside it are out of five."""
+        top = facts(self.provider).rating_max
+        return f"{self.value:.2f}" if top == 5 else f"{self.value:g}/{top}"
+
+    @property
+    def of_five(self):
+        return five_point(self.provider, self.value)
+
     def __str__(self):
-        return f"★ {self.value}" if self.platform == MAIN else f"{self.platform} ★ {self.value}"
+        shown = self.value if facts(self.provider).rating_max == 5 else self.text
+        return f"★ {shown}" if self.platform == MAIN else f"{self.platform} ★ {shown}"
 
 
 def home(row, provider_names=None):

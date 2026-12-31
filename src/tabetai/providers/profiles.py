@@ -425,6 +425,37 @@ PROFILES = (
         markets=None,
         connects=("www.sevenrooms.com",),
     ),
+    Profile(
+        "thefork",
+        "TheFork",
+        frozenset({
+            "www.thefork.com", "thefork.com",
+            "www.thefork.fr", "thefork.fr",
+            "www.thefork.co.uk", "thefork.co.uk",
+            "www.thefork.es", "thefork.es",
+            "www.thefork.it", "thefork.it",
+            "www.thefork.de", "thefork.de",
+            "www.thefork.nl", "thefork.nl",
+            "www.thefork.be", "thefork.be",
+            "www.thefork.ch", "thefork.ch",
+            "www.thefork.pt", "thefork.pt",
+            "www.thefork.at", "thefork.at",
+            "www.thefork.se", "thefork.se",
+            "www.thefork.pl", "thefork.pl",
+            "www.lafourchette.com", "lafourchette.com",
+        }),
+        commands=VENUE_COMMANDS,
+        card_label="TheFork",
+        images=("cdn.thefork.com",),
+        booking_module="thefork",
+        directory_markets=("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL"),
+        joins=True,
+        compares=False,
+        markets=("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL"),
+        # 10-point scale observed in Paris SeoCrossSellRestaurants sample: 7.6-9.8.
+        rating_scale=(7.5, 9.8),
+        connects=("www.thefork.com",),
+    ),
 )
 
 SESSION_SITES = {p.name: p.session for p in PROFILES if p.session}

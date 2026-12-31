@@ -1,0 +1,560 @@
+"""TheFork catalog adapter backed by ``www.thefork.com/api/graphql``.
+
+Supports discovery/recommendation via ``SeoCrossSellRestaurants``, multi-language
+via ``Accept-Language``, restaurant details, structured ``aLaCarte`` menus,
+official/customer photo galleries, filtering/sorting, and read-only
+availability checks. Never submits, changes, or cancels reservations.
+"""
+
+from __future__ import annotations
+
+from datetime import date as _date, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from tabetai.providers.adapters.review_list import ReviewList
+from tabetai.providers.adapters import list_workflow
+from tabetai.providers.clients import listing, thefork as client
+
+
+def restaurant_id(value: str | None) -> str | None:
+    """Return the numeric TheFork restaurant ID extracted from ``value``."""
+    return client.restaurant_id(value)
+
+
+def booking_link(value: str | None, locale: str = "en") -> str | None:
+    """Return the canonical HTTPS TheFork restaurant URL."""
+    rid = client.restaurant_id(value)
+    return client.restaurant_url(rid) if rid else None
+
+
+def _clean_text(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    cleaned = " ".join(value.split())
+    return cleaned or None
+
+
+def _extract_photos(photos_data: dict | None, *, include_customer: bool = False) -> list[str]:
+    """Return deduplicated HTTPS ``cdn.thefork.com`` photo URLs (shop photos first)."""
+    if not isinstance(photos_data, dict):
+        return []
+    rest = photos_data.get("restaurant") if isinstance(photos_data.get("restaurant"), dict) else photos_data
+    seen: set[str] = set()
+    urls: list[str] = []
+
+    def add(item: Any) -> None:
+        if not isinstance(item, dict):
+            return
+        src = item.get("src") or item.get("imageUrl")
+        if client.is_cdn_photo(src) and src not in seen:
+            seen.add(src)
+            urls.append(src)
+
+    for item in rest.get("photos") or []:
+        add(item)
+    if include_customer:
+        cust = rest.get("customerPhotos") if isinstance(rest.get("customerPhotos"), dict) else {}
+        for item in cust.get("photos") or []:
+            add(item)
+    return urls
+
+
+def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
+    """Parse ``RestaurantMenuOverview`` into ``(sections, menu_photo_urls, pdf_pages)``."""
+    if not isinstance(menu_data, dict):
+        return [], [], 0
+    rest = menu_data.get("restaurant") if isinstance(menu_data.get("restaurant"), dict) else menu_data
+    menu = rest.get("menu") if isinstance(rest.get("menu"), dict) else {}
+    alacarte = menu.get("aLaCarte") if isinstance(menu.get("aLaCarte"), dict) else {}
+    sections: list[dict] = []
+    for sec in alacarte.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        sec_name = _clean_text(sec.get("name")) or ""
+        items: list[dict] = []
+        for item in sec.get("items") or []:
+            if not isinstance(item, dict):
+                continue
+            name = _clean_text(item.get("name"))
+            if not name:
+                continue
+            amount, currency = client.money_value(item.get("priceAmount"))
+            items.append({
+                "id": item.get("id"),
+                "name": name,
+                "description": _clean_text(item.get("description")),
+                "is_main_dish": bool(item.get("isMainDish")),
+                "price": amount,
+                "currency": currency,
+                "price_text": client.format_money(item.get("priceAmount")),
+            })
+        if items:
+            sections.append({"name": sec_name, "items": items})
+
+    menu_photos: list[str] = []
+    mp_list = ((menu.get("menuPhotos") or {}).get("list")) or []
+    for photo in mp_list:
+        if isinstance(photo, dict) and client.is_cdn_photo(photo.get("imageUrl")):
+            menu_photos.append(photo["imageUrl"])
+
+    pdf_pages = sum(
+        int(p.get("pages") or 0)
+        for p in (rest.get("pdfMenus") or [])
+        if isinstance(p, dict)
+    )
+    return sections, menu_photos, pdf_pages
+
+
+def _format_local_datetime(date_str: str | None, timezone: str = "Europe/Paris") -> str | None:
+    """Build an ISO-8601 midday timestamp with the destination's real UTC/DST offset."""
+    if not date_str:
+        return None
+    try:
+        parsed = _date.fromisoformat(date_str)
+        tz = ZoneInfo(timezone)
+        return datetime(parsed.year, parsed.month, parsed.day, 12, 0, tzinfo=tz).isoformat()
+    except (ValueError, KeyError):
+        return f"{date_str}T12:00:00Z"
+
+
+def _days_ahead(date_str: str | None, timezone: str = "Europe/Paris") -> int:
+    """How many days of ``bookableIntervals`` to request (clamped to 1..14)."""
+    if not date_str:
+        return 3
+    try:
+        today = datetime.now(ZoneInfo(timezone)).date()
+        delta = (_date.fromisoformat(date_str) - today).days + 1
+        return max(1, min(delta, 14))
+    except (ValueError, KeyError):
+        return 3
+
+
+def _flatten_dishes(sections: list[dict]) -> list[dict]:
+    dishes: list[dict] = []
+    for sec in sections:
+        sec_name = sec.get("name") or ""
+        for item in sec.get("items") or []:
+            desc = item.get("description")
+            dishes.append({
+                "id": item.get("id"),
+                "name": item.get("name"),
+                "category": sec_name,
+                "description": desc,
+                "menu_description": desc,
+                "price": item.get("price"),
+                "currency": item.get("currency"),
+                "price_text": item.get("price_text"),
+                "is_main_dish": item.get("is_main_dish", False),
+            })
+    return dishes
+
+
+def _extract_awards(rest: dict) -> list[str]:
+    awards: list[str] = []
+    v2 = rest.get("awardsV2") if isinstance(rest.get("awardsV2"), dict) else {}
+    michelin = v2.get("michelin") if isinstance(v2.get("michelin"), dict) else None
+    if michelin:
+        mtype = michelin.get("__typename")
+        if mtype == "Star" and michelin.get("stars"):
+            awards.append(f"Michelin {michelin['stars']} Star")
+        elif mtype == "Bib":
+            awards.append("Michelin Bib Gourmand")
+        elif mtype == "Guide":
+            awards.append("Michelin Guide")
+    if isinstance(v2.get("insider"), dict) and v2["insider"].get("isInsider"):
+        awards.append("TheFork Insider")
+    if isinstance(v2.get("topHost"), dict) and v2["topHost"].get("isTopHost"):
+        awards.append("TheFork Top Host")
+    top = rest.get("topChart") if isinstance(rest.get("topChart"), dict) else None
+    if top and top.get("rank") and isinstance(top.get("location"), dict):
+        loc_name = top["location"].get("name")
+        if loc_name:
+            awards.append(f"#{top['rank']} in {loc_name}")
+    return awards
+
+
+def _format_address(addr: dict | None) -> str | None:
+    if not isinstance(addr, dict):
+        return None
+    parts = [_clean_text(addr.get(k)) for k in ("street", "zipCode", "locality", "country")]
+    cleaned = [p.strip(" ,") for p in parts if p and p.strip(" ,")]
+    return ", ".join(cleaned) or None
+
+
+def normalize_seo_row(rest: dict) -> dict[str, Any]:
+    """Convert one ``SeoCrossSellRestaurants.list[].restaurant`` entry into a Tabetai row."""
+    rid = str(rest.get("legacyId") or rest.get("seoId") or rest.get("id") or "")
+    slug = rest.get("slug")
+    ratings = rest.get("aggregateRatings") if isinstance(rest.get("aggregateRatings"), dict) else {}
+    tf = ratings.get("thefork") if isinstance(ratings.get("thefork"), dict) else {}
+    rating_val = listing.rating(tf.get("ratingValue"))
+    review_count = listing.count(tf.get("reviewCount"))
+    avg_money = rest.get("avgPrice") if isinstance(rest.get("avgPrice"), dict) else None
+    avg_price, currency = client.money_value(avg_money)
+    avg_text = client.format_money(avg_money)
+    attrs = rest.get("attributes") if isinstance(rest.get("attributes"), dict) else {}
+    geo = rest.get("geolocation") if isinstance(rest.get("geolocation"), dict) else {}
+    photo = rest.get("mainPhotoUrl") if client.is_cdn_photo(rest.get("mainPhotoUrl")) else None
+    deals = [
+        _clean_text(d.get("label") or d.get("description"))
+        for d in (attrs.get("deals") or [])
+        if isinstance(d, dict) and (d.get("label") or d.get("description"))
+    ]
+    distinctions = [
+        _clean_text(d.get("label"))
+        for d in (attrs.get("distinctions") or [])
+        if isinstance(d, dict) and d.get("label")
+    ]
+    return {
+        "provider": client.PROVIDER,
+        "id": rid,
+        "uuid": rest.get("id"),
+        "name": _clean_text(rest.get("name")) or "",
+        "url": client.restaurant_url(rid, slug),
+        "area": _clean_text(attrs.get("formattedShortAddress")),
+        "genre": _clean_text(rest.get("servesCuisine")),
+        "cuisine": _clean_text(rest.get("servesCuisine")),
+        "area_genre": " / ".join(part for part in (_clean_text(attrs.get("formattedShortAddress")),
+                                                   _clean_text(rest.get("servesCuisine"))) if part) or None,
+        "rating": rating_val,
+        "rating_scale": 10.0,
+        "rating_source": client.PROVIDER,
+        "reviews": review_count,
+        "average_price": avg_price,
+        "price_min": avg_price,
+        "price_max": avg_price,
+        "price_text": avg_text,
+        "currency": currency,
+        "average_price_text": avg_text,
+        "address": _format_address(rest.get("address")),
+        "geo": listing.point(geo.get("latitude"), geo.get("longitude")),
+        "photo_url": photo,
+        "hero_photo_urls": [photo] if photo else [],
+        "offers": deals,
+        "distinctions": distinctions,
+    }
+
+
+def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "en") -> dict[str, Any]:
+    """Convert a detail/menu/photos GraphQL bundle into a normalized Tabetai venue dict."""
+    detail_data = bundle.get("RestaurantDetail") or {}
+    menu_data = bundle.get("RestaurantMenuOverview") or {}
+    photos_data = bundle.get("RestaurantAndDinersPhotos") or {}
+    rest = detail_data.get("restaurant") if isinstance(detail_data.get("restaurant"), dict) else {}
+    menu_rest = menu_data.get("restaurant") if isinstance(menu_data.get("restaurant"), dict) else {}
+    src = rest or menu_rest
+
+    legacy_id = str(src.get("legacyId") or src.get("seoId") or rid)
+    slug = src.get("slug")
+    canonical_url = client.restaurant_url(legacy_id, slug)
+    ratings = rest.get("aggregateRatings") if isinstance(rest.get("aggregateRatings"), dict) else {}
+    tf = ratings.get("thefork") if isinstance(ratings.get("thefork"), dict) else {}
+    ta = ratings.get("tripadvisor") if isinstance(ratings.get("tripadvisor"), dict) else {}
+    avg_money = src.get("avgPrice") if isinstance(src.get("avgPrice"), dict) else None
+    avg_price, currency = client.money_value(avg_money)
+    avg_text = client.format_money(avg_money)
+
+    geo = rest.get("geolocation") if isinstance(rest.get("geolocation"), dict) else {}
+    addr = rest.get("address") if isinstance(rest.get("address"), dict) else {}
+    city = rest.get("city") if isinstance(rest.get("city"), dict) else {}
+    country = rest.get("country") if isinstance(rest.get("country"), dict) else {}
+
+    sections, menu_photos, pdf_pages = _extract_menu(menu_data)
+    dishes = _flatten_dishes(sections)
+    hero_photos = _extract_photos(photos_data, include_customer=False)
+    main_photo = rest.get("mainPhotoUrl") if client.is_cdn_photo(rest.get("mainPhotoUrl")) else None
+    if main_photo and main_photo not in hero_photos:
+        hero_photos.insert(0, main_photo)
+
+    add_prop = rest.get("additionalProperty") if isinstance(rest.get("additionalProperty"), dict) else {}
+    area = _clean_text(city.get("name") or addr.get("locality"))
+    genre = _clean_text(src.get("servesCuisine"))
+    review_count = listing.count(tf.get("reviewCount"))
+    ta_reviews = listing.count(ta.get("reviewCount"))
+    geo_point = listing.point(geo.get("latitude"), geo.get("longitude"))
+    area_genre = " / ".join(p for p in (area, genre) if p) or None
+    info: dict[str, Any] = {
+        "provider": client.PROVIDER,
+        "id": legacy_id,
+        "uuid": src.get("id"),
+        "name": _clean_text(src.get("name")) or "",
+        "url": canonical_url,
+        "booking_url": canonical_url,
+        "locale": client.accept_language(locale),
+        "area": area,
+        "area_genre": area_genre,
+        "country": _clean_text(country.get("iso") or addr.get("country")),
+        "address": _format_address(addr),
+        "telephone": _clean_text(rest.get("phone")),
+        "genre": genre,
+        "style": _clean_text(rest.get("style")),
+        "description": _clean_text(rest.get("description")),
+        "chef": _clean_text(src.get("chefName")),
+        "food_requirements": list(src.get("foodRequirements") or []),
+        "geo": geo_point,
+        "rating": listing.rating(tf.get("ratingValue")),
+        "rating_scale": 10.0,
+        "rating_source": client.PROVIDER,
+        "reviews": review_count,
+        "tripadvisor_rating": listing.rating(ta.get("ratingValue")),
+        "tripadvisor_review_count": ta_reviews,
+        "average_price": avg_price,
+        "price_min": avg_price,
+        "price_max": avg_price,
+        "price_text": avg_text,
+        "currency": currency,
+        "average_price_text": avg_text,
+        "is_bookable": rest.get("isBookable"),
+        "has_stock": rest.get("hasStock"),
+        "photo_url": hero_photos[0] if hero_photos else None,
+        "hero_photo_urls": hero_photos,
+        "menu_sections": sections,
+        "dishes": dishes,
+        "menu": dishes,
+        "menu_status": "loaded" if dishes or menu_photos or pdf_pages else "unavailable",
+        "menu_board_urls": menu_photos,
+        "pdf_menu_pages": pdf_pages,
+        "awards": _extract_awards(rest),
+        "transport": _clean_text(add_prop.get("transport")),
+        "parking": _clean_text(add_prop.get("parking")),
+        "additional_info": _clean_text(add_prop.get("additionalInformation")),
+    }
+    return info
+
+
+def normalize_availability(
+    rid: str,
+    bundle: dict[str, Any],
+    *,
+    date: str | None = None,
+    people: int = 2,
+    meal: str | None = None,
+    locale: str = "en",
+) -> dict[str, Any]:
+    """Normalize ``AvailabilityDatesSlots``, ``BookableIntervals``, and ``AvailabilityOptimalDhp``."""
+    dates_raw = ((bundle.get("AvailabilityDatesSlots") or {}).get("availabilityDates")) or []
+    intervals_rest = ((bundle.get("BookableIntervals") or {}).get("restaurant")) or {}
+    intervals_list = intervals_rest.get("bookableIntervals") or []
+    dhp_data = bundle.get("AvailabilityOptimalDhp") or {}
+    dhp_rest = dhp_data.get("restaurant") if isinstance(dhp_data.get("restaurant"), dict) else {}
+    optimal = dhp_data.get("optimalDhp") if isinstance(dhp_data.get("optimalDhp"), dict) else None
+
+    available_dates: list[str] = []
+    offers_by_date: dict[str, dict] = {}
+    for entry in dates_raw:
+        if not isinstance(entry, dict) or not entry.get("date"):
+            continue
+        d_str = str(entry["date"])
+        available_dates.append(d_str)
+        offer = entry.get("bestOffer") if isinstance(entry.get("bestOffer"), dict) else None
+        if offer:
+            offers_by_date[d_str] = {
+                "id": offer.get("id"),
+                "discount_percentage": offer.get("discountPercentage"),
+                "label": _clean_text(offer.get("label")),
+                "preset_menu_type": ((offer.get("presetMenu") or {}).get("type")),
+            }
+
+    matched_intervals: list[dict] = []
+    date_covered_by_intervals = date is None
+    for block in intervals_list:
+        if not isinstance(block, dict):
+            continue
+        if date is None or block.get("date") == date:
+            matched_intervals.extend(block.get("intervals") or [])
+            if date and block.get("date") == date:
+                date_covered_by_intervals = True
+                break
+
+    slots = client.expand_intervals(matched_intervals, meal=meal)
+    date_ok = (date in available_dates) if (date and available_dates) else None
+    is_bookable = dhp_rest.get("isBookable")
+    has_stock = dhp_rest.get("hasStock")
+    if date_covered_by_intervals:
+        available = bool(slots) and (date_ok is not False) and (has_stock is not False)
+    else:
+        available = bool(date_ok) and (has_stock is not False)
+
+    return {
+        "provider": client.PROVIDER,
+        "restaurant_id": str(rid),
+        "booking_url": client.restaurant_url(rid),
+        "date": date,
+        "people": people,
+        "meal": meal,
+        "locale": client.accept_language(locale),
+        "available": available,
+        "date_covered_by_intervals": date_covered_by_intervals,
+        "is_bookable": is_bookable,
+        "has_stock": has_stock,
+        "date_available": date_ok,
+        "slots": slots,
+        "available_dates": available_dates,
+        "best_offer": offers_by_date.get(date) if date else None,
+        "best_promotion": dhp_rest.get("bestPromotion"),
+        "optimal_dhp": optimal,
+        "intervals": matched_intervals,
+    }
+
+
+_PAGE_SIZE = 20
+
+
+class TheForkCatalog(ReviewList):
+    """Read-only TheFork catalog implementation."""
+
+    accepts_preferences = True
+    detail_has_photos = True
+    slots_ignore_party = True  # `BookableIntervals` takes no party size
+
+    def __init__(self, thefork_client: client.TheForkClient | None = None):
+        self._client = thefork_client or client.TheForkClient()
+        self._photos_cache: dict[tuple[str, str], list[str]] = {}
+
+    def restaurant_id(self, value: str | None) -> str | None:
+        return client.restaurant_id(value)
+
+    def booking_link(self, value: str | None, locale: str = "en") -> str | None:
+        rid = client.restaurant_id(value)
+        return client.restaurant_url(rid) if rid else None
+
+    def supports_area(self, market: str | None, area: str | None) -> bool:
+        return client.listed_city(area, market) is not None
+
+    def listing(self, query, locale: str | None = None) -> list[dict[str, Any]]:
+        """The places nearest to the city centre. A cuisine or a price leaves few of a page, so it reads up to three."""
+        rows, page, last = [], 1, 1
+        while page <= min(last, 3):
+            found, last = self.listing_page(query, page, locale)
+            rows += found
+            if len(rows) >= (getattr(query, "limit", None) or 20):
+                break
+            page += 1
+        return client.filter_and_sort_rows(rows, sort=getattr(query, "sort", None), limit=getattr(query, "limit", None))
+
+    def _nearest(self, point, lang, page):
+        """One page of 20 and whether more follow. TheFork has no page number: it is told what to leave out."""
+        country_id, lat, lon, tz = point
+        seen, found = [], []
+        for number in range(1, page + 1):  # earlier pages come from the cache
+            data = self._client.fetch_seo_list(country_id, lat, lon, locale=lang, timezone=tz, exclude_uuids=list(seen) or None)
+            listed = ((data.get("SeoCrossSellRestaurants") or {}).get("seoCrossSellRestaurants") or {}).get("list") or []
+            found = [item["restaurant"] for item in listed if isinstance(item, dict) and isinstance(item.get("restaurant"), dict)]
+            ids = [rest["id"] for rest in found if rest.get("id")]
+            more = len(found) >= _PAGE_SIZE and bool(set(ids) - set(seen))
+            seen += ids
+            if not more:
+                return (found if number == page else []), False
+        return found, True
+
+    def listing_page(self, query, page: int = 1, locale: str | None = None) -> tuple[list[dict[str, Any]], int]:
+        """One page and the number of the last page known so far."""
+        area = getattr(query, "area", None)
+        market = getattr(query, "market", None)
+        point = client.listed_city(area, market)
+        if not point:
+            return [], 0
+        lang = locale or getattr(query, "locale", None) or "en"
+        found, more = self._nearest(point, lang, page)
+        rows = [normalize_seo_row(rest) for rest in found]
+        min_price = getattr(query, "min_price", None) or getattr(query, "budget_min", None)
+        max_price = getattr(query, "max_price", None) or getattr(query, "budget_max", None)
+        min_rating = getattr(query, "min_rating", None)
+        keyword = getattr(query, "keyword", None)
+        cuisine = getattr(query, "genre", None)
+        sort = getattr(query, "sort", None)
+        return client.filter_and_sort_rows(
+            rows,
+            keyword=keyword,
+            cuisine=cuisine,
+            min_price=min_price,
+            max_price=max_price,
+            min_rating=min_rating,
+            sort=sort,
+        ), page + more
+
+    def search(self, query) -> list[dict[str, Any]]:
+        return self.listing(query)
+
+    def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
+        rid = client.restaurant_id(url)
+        if not rid:
+            raise ValueError(f"Not a TheFork restaurant URL or ID: {url!r}")
+        point = client.resolve_city_point(None, client.market_from_url(url))
+        tz = point[3] if point else "Europe/Paris"
+        bundle = self._client.fetch_detail_bundle(rid, locale=locale, timezone=tz)
+        info = normalize_detail_bundle(rid, bundle, locale=locale)
+        if info.get("hero_photo_urls"):
+            self._photos_cache[(rid, client.accept_language(locale))] = list(info["hero_photo_urls"])
+        return info
+
+    def enrich(self, row: dict, locale: str = "en", *, include_gallery: bool = True, menu_mode: str = "always",
+               meal: str | None = None) -> dict[str, Any]:
+        """The restaurant's page. One request brings its menu and photos, so the options leave nothing out."""
+        target = list_workflow.target_of(row, "url", "id")
+        info = self.detail(str(target), locale=locale)
+        return {**row, **{k: v for k, v in info.items() if v is not None}}
+
+    def gallery(self, row: dict, locale: str = "en") -> list[str]:
+        target = list_workflow.target_of(row, "url", "id")
+        rid = client.restaurant_id(str(target))
+        if not rid:
+            return []
+        key = (rid, client.accept_language(locale))
+        if key in self._photos_cache:
+            return list(self._photos_cache[key])
+        data = self._client.fetch_photos(rid, locale=locale)
+        urls = _extract_photos(data.get("RestaurantAndDinersPhotos"), include_customer=False)
+        if urls:
+            self._photos_cache[key] = list(urls)
+        return urls
+
+    def availability_slots(
+        self,
+        venue: dict | str,
+        date: str,
+        people: int = 2,
+        locale: str = "en",
+        meal: str | None = None,
+    ) -> list[str]:
+        target = venue.get("url") or venue.get("id") if isinstance(venue, dict) else venue
+        rid = client.restaurant_id(str(target))
+        if not rid:
+            return []
+        area = venue.get("area") if isinstance(venue, dict) else None
+        market = (venue.get("country") if isinstance(venue, dict) else None) or client.market_from_url(str(target))
+        point = client.resolve_city_point(area, market)
+        tz = point[3] if point else "Europe/Paris"
+        n_days = _days_ahead(date, timezone=tz)
+        bundle = self._client.fetch_availability(rid, n_days=n_days, locale=locale, timezone=tz)
+        result = normalize_availability(rid, bundle, date=date, people=people, meal=meal, locale=locale)
+        return result["slots"]
+
+
+def create_catalog(thefork_client: client.TheForkClient | None = None) -> TheForkCatalog:
+    return TheForkCatalog(thefork_client=thefork_client)
+
+
+def booking_check(args, *, catalog: TheForkCatalog | None = None) -> dict[str, Any]:
+    """Read-only availability check for ``tabetai_cli.py booking-check --provider thefork``."""
+    target = getattr(args, "url", None) or getattr(args, "restaurant_id", None)
+    rid = client.restaurant_id(str(target or ""))
+    if not rid:
+        raise ValueError(f"Not a TheFork restaurant URL or ID: {target!r}")
+    date = getattr(args, "date", None)
+    people = int(getattr(args, "people", 2) or 2)
+    meal = getattr(args, "meal", None)
+    locale = getattr(args, "locale", "en") or "en"
+    area = getattr(args, "area", None)
+    market = getattr(args, "market", None) or client.market_from_url(str(target or ""))
+    point = client.resolve_city_point(area, market)
+    tz = point[3] if point else "Europe/Paris"
+    dt = _format_local_datetime(date, timezone=tz)
+    n_days = _days_ahead(date, timezone=tz)
+    fork_client = catalog._client if catalog is not None else client.TheForkClient()
+    bundle = fork_client.fetch_availability(rid, date_time=dt, n_days=n_days, locale=locale, timezone=tz)
+    result = normalize_availability(rid, bundle, date=date, people=people, meal=meal, locale=locale)
+    if isinstance(target, str) and target.startswith("https://"):
+        result["booking_url"] = target.split("?", 1)[0].split("#", 1)[0]
+    return result
