@@ -1,4 +1,5 @@
 """A release moves the unreleased notes under a version, and incomplete notes stop it."""
+from datetime import date
 from pathlib import Path
 import re
 import subprocess
@@ -52,6 +53,51 @@ class ReleaseTest(unittest.TestCase):
     def test_the_version_in_this_repository_can_be_released(self):
         version = (ROOT / "VERSION").read_text().strip()
         release.check(release.section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version))
+
+    def test_the_unreleased_notes_always_have_every_summary(self):
+        notes = release.section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), "Unreleased")
+        if release.CHANGES.search(notes):
+            release.check(notes)
+
+    def test_the_commits_decide_the_kind(self):
+        for messages, expected in (
+            (["docs: a", "Merge branch x", "ci(release): b", ""], None),
+            (["docs: a", "perf(x): b"], "fix"),
+            (["fix: a", "feat(x): b"], "feature"),
+            (["feat: a", "refactor(x)!: b"], "breaking"),
+            (["fix: a\n\nWhy.\n\nBREAKING CHANGE: install again"], "breaking"),
+        ):
+            self.assertEqual(release.kind_of(messages), expected, messages)
+
+    def test_fixes_go_out_daily_and_features_on_tuesday(self):
+        monday, tuesday = date(2027, 1, 4), date(2027, 1, 5)
+
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(self.root), *args],
+                           check=True, capture_output=True)
+
+        def commit(message):
+            git("commit", "-q", "--allow-empty", "-m", message)
+
+        def kind(day, scheduled=True):
+            return release.automatic(self.root, day, scheduled)[0]
+
+        self.write("### Fixed\n\n- A bug.")
+        git("init", "-q", "-b", "main")
+        commit("Release v1.2.3")
+        self.assertEqual(kind(monday), "current")  # committed, but its publishing failed
+        git("tag", "v1.2.3")
+        self.assertIsNone(kind(tuesday))
+        commit("fix: a bug")
+        self.assertEqual(kind(monday), "fix")
+        commit("feat: more")
+        self.assertEqual((kind(monday), kind(monday, False), kind(tuesday)), (None, "feature", "feature"))
+        self.write("")
+        self.assertIsNone(kind(tuesday))
+        self.write("### Fixed\n\n- A bug.")
+        commit("feat!: other files")
+        with self.assertRaises(ValueError):
+            kind(tuesday)
 
     def test_the_install_takes_the_newest_release_and_not_main(self):
         lines = (ROOT / "INSTALL.md").read_text(encoding="utf-8").split("```sh\n")[1].splitlines()

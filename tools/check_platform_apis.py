@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Ask every platform for one live search and one restaurant, and report the ones whose replies changed.
 
-Usage: python3 tools/check_platform_apis.py [platform ...]
+Usage: python3 tools/check_platform_apis.py [--source DIR] [--json FILE] [platform ...]
+
+`--source` checks the code of another checkout with the probes of this one. `--json` saves the results.
 
 The unit tests read saved replies, so only this check notices that a platform changed its API or page.
 It only reads. `.github/workflows/platform-apis.yml` runs it every day. The exit code is 1 when a
@@ -11,7 +13,9 @@ listed as `blocked` and does not fail the run: GitHub's addresses are refused mo
 
 from __future__ import annotations
 
+import argparse
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import sys
@@ -19,8 +23,6 @@ from tempfile import TemporaryDirectory
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
 # Where to search, and the fields that at least one row must still have. `name` and `url` are always needed.
 PROBES = {
     "sevenrooms": ("US", "https://www.sevenrooms.com/reservations/bourbonsteaknashville", ("address", "geo", "hero_photo_urls")),
@@ -101,19 +103,22 @@ def check(provider) -> tuple[str, str]:
     return "changed", " ".join(problem.split())[:300]
 
 
-def main(arguments: list[str]) -> int:
+def main(arguments: list[str], results_file: Path | None = None) -> int:
     from tabetai.providers.registry import _PROVIDERS
 
     if unknown := [name for name in arguments if name not in _PROVIDERS]:
         print(f"no such platform: {', '.join(unknown)}", file=sys.stderr)
         return 2
     providers = [_PROVIDERS[name] for name in arguments or _PROVIDERS]
-    lines, failed = [], False
+    lines, failed, results = [], False, {}
     with ThreadPoolExecutor(6) as pool:
         for provider, (state, reason) in zip(providers, pool.map(check, providers)):
             failed |= state == "changed"
+            results[provider.name] = [state, reason]
             lines.append(f"| {provider.name} | {state} | {reason.replace('|', '/')} |")
             print(f"{state:8} {provider.name:13} {reason}", flush=True)
+    if results_file:
+        results_file.write_text(json.dumps(results), encoding="utf-8")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as out:
             out.write("\n".join(["| Platform | Result | Reason |", "| --- | --- | --- |", *lines, ""]))
@@ -121,11 +126,17 @@ def main(arguments: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("platforms", nargs="*", metavar="platform")
+    parser.add_argument("--source", type=Path, default=ROOT, help="the checkout whose code is checked")
+    parser.add_argument("--json", type=Path, help="where to save the results")
+    options = parser.parse_args()
+    sys.path.insert(0, str(options.source.resolve() / "src"))
     from tabetai.providers.transport.cooldown import pause_dir
 
     # A saved page would hide a change. Pauses that a platform asked for stay in force.
     os.environ["TABETAI_PAUSE_DIR"] = str(pause_dir())
     with TemporaryDirectory(prefix="tabetai-live-", ignore_cleanup_errors=True) as cache:
         os.environ["TABETAI_CACHE_DIR"] = cache
-        code = main(sys.argv[1:])
+        code = main(options.platforms, options.json)
     sys.exit(code)

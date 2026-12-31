@@ -98,8 +98,8 @@ That is the whole install:
   the new version loads in a new conversation. Reminders cool down for a
   few days; a failed check is silent and never blocks a search. Installs
   from before `VERSION` existed have no marker and get the same notice on
-  a weekly cooldown until they update once. Releases are cut only when
-  Wayne says so; see `CHANGELOG.md` and `docs/development/releasing.md`.
+  a weekly cooldown until they update once. Fixes are released the
+  same day and new features once a week; see `CHANGELOG.md` and `docs/development/releasing.md`.
 - `hooks/tabetai-update-check.sh` is an opt-in Muse hook script (see
   "Optional: proactive update notices" below). Copying it creates and
   runs nothing; it is only used if the user agrees to the hook.

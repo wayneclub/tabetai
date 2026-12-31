@@ -2,15 +2,16 @@
 
 All notable changes to Tabetai are recorded here. Versions follow
 [Semantic Versioning](https://semver.org/): MAJOR for breaking changes,
-MINOR for new features, PATCH for fixes. A version is only cut when Wayne
-says to release — see `docs/development/releasing.md`. The installed
+MINOR for new features, PATCH for fixes. Fixes are released
+the same day and new features once a week — see `docs/development/releasing.md`. The installed
 skill's `VERSION` file carries the version it was installed from, and the
 update check compares it against the latest GitHub Release.
 
 ## [Unreleased]
 
 <!-- Add one line for each change that a user notices, under Added, Changed or Fixed.
-Before a release, add one line for each language:
+In the same commit, keep one summary line for each language above them, about everything listed here.
+The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
 ## [1.2.0] - 2026-12-31

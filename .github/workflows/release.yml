@@ -1,18 +1,31 @@
 name: Release
 
-# Started by hand only. Nothing reaches users until the last step.
+# Runs every day and releases what users would notice: fixes the same day, new features on Tuesday.
+# It can also be started by hand. Nothing reaches users until the last step.
+# To pause automatic releases, disable this workflow on GitHub.
 on:
+  schedule:
+    - cron: "17 17 * * *"
   workflow_dispatch:
     inputs:
       kind:
-        description: "fix 1.0.0→1.0.1 · feature →1.1.0 · breaking →2.0.0 · current = the version already in VERSION"
+        description: "auto = from the commits · fix 1.0.0→1.0.1 · feature →1.1.0 · breaking →2.0.0 · current = the version already in VERSION"
         type: choice
         required: true
-        options: [fix, feature, breaking, current]
+        options: [auto, fix, feature, breaking, current]
+      dry_run:
+        description: "Check everything, but publish nothing"
+        type: boolean
+        default: false
+      attempt:
+        description: "Counts the restarts after main moved. Leave it at 1"
+        type: string
+        default: "1"
 
 permissions:
   contents: write
-  actions: write  # starts the website deploy
+  actions: write  # starts the website deploy, and this workflow again when main moved
+  issues: write  # reports a stopped automatic release
 
 concurrency:
   group: release
@@ -22,12 +35,17 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      KIND: ${{ inputs.kind }}
+      KIND: ${{ inputs.kind || 'auto' }}
+      SCHEDULED: ${{ github.event_name == 'schedule' && '--scheduled' || '' }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      ATTEMPT: ${{ inputs.attempt || '1' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the commits and tags since the last release
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -35,16 +53,44 @@ jobs:
       - name: Write the version and its notes
         id: prepare
         run: |
-          version="$(python3 tools/release.py "$KIND" --notes "$RUNNER_TEMP/notes.md")"
+          code=0
+          version="$(python3 tools/release.py "$KIND" $SCHEDULED --notes "$RUNNER_TEMP/notes.md" 2> "$RUNNER_TEMP/reason.md")" || code=$?
+          cat "$RUNNER_TEMP/reason.md" | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          [ "$code" = 0 ] || exit "$code"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          [ -n "$version" ] || exit 0  # nothing to release today
+          { echo "## v$version"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
           if gh release view "v$version" > /dev/null 2>&1; then
-            echo "v$version is already released." >&2
+            echo "v$version is already released." | tee "$RUNNER_TEMP/reason.md" >&2
             exit 1
           fi
-      - run: pip install -r requirements.txt
+      - name: Install the dependencies
+        if: steps.prepare.outputs.version
+        run: |
+          echo "The dependencies could not be installed." > "$RUNNER_TEMP/reason.md"
+          pip install -r requirements.txt
       - name: Run the tests on what will be released
-        run: python3 tools/run_tests.py
+        if: steps.prepare.outputs.version
+        run: |
+          echo "The tests fail." > "$RUNNER_TEMP/reason.md"
+          python3 tools/run_tests.py
+      # Only here: a release started by hand can go on when this check is wrong.
+      - name: Compare every platform with the last release
+        if: steps.prepare.outputs.version && env.KIND == 'auto'
+        run: |
+          last="$(git tag -l 'v[0-9]*' --sort=-v:refname | head -n 1)"
+          git worktree add --detach "$RUNNER_TEMP/last" "$last"
+          echo "The platform comparison did not finish." > "$RUNNER_TEMP/reason.md"
+          code=0
+          python3 tools/compare_platforms.py "$RUNNER_TEMP/last" > "$RUNNER_TEMP/compared.md" || code=$?
+          cat "$RUNNER_TEMP/compared.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != 0 ]; then
+            [ ! -s "$RUNNER_TEMP/compared.md" ] || cp "$RUNNER_TEMP/compared.md" "$RUNNER_TEMP/reason.md"
+            exit "$code"
+          fi
       - name: Commit the version
+        id: commit
+        if: steps.prepare.outputs.version && env.DRY_RUN != 'true'
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
         run: |
@@ -52,14 +98,45 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add VERSION CHANGELOG.md
           git diff --cached --quiet || git commit -m "Release v$VERSION"
-          # Refused when main moved during the tests: then start again.
-          git push origin HEAD:main
+          if git push origin HEAD:main; then
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Refused when main moved during the tests: test and release the new main instead.
+          echo "main moved during three attempts, or refused the push." > "$RUNNER_TEMP/reason.md"
+          [ "$ATTEMPT" -lt 3 ] || exit 1
+          gh workflow run release.yml --ref main -f kind="$KIND" -f attempt="$((ATTEMPT + 1))"
       - name: Publish
+        if: steps.commit.outputs.pushed
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
         run: |
+          echo "v$VERSION is committed but not published. The next automatic run publishes it." > "$RUNNER_TEMP/reason.md"
           gh release create "v$VERSION" --target "$(git rev-parse HEAD)" \
             --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
       # A push or release made with the workflow's own token starts no other workflow.
       - name: Update the website's changelog page
-        run: gh workflow run pages.yml --ref main
+        if: steps.commit.outputs.pushed
+        run: |
+          echo "The release is out, but the website was not updated. Run pages.yml." > "$RUNNER_TEMP/reason.md"
+          gh workflow run pages.yml --ref main
+      # One open issue at a time: the next stop rewrites it, and the next release closes it.
+      - name: Report a stopped automatic release
+        if: failure() && env.KIND == 'auto' && env.DRY_RUN != 'true'
+        run: |
+          title="Automatic release stopped"
+          { cat "$RUNNER_TEMP/reason.md" || true; echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > "$RUNNER_TEMP/issue.md"
+          open="$(gh issue list --app github-actions --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: Close the report of an earlier stop
+        if: steps.commit.outputs.pushed
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          gh issue list --app github-actions --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == "Automatic release stopped") | .number' |
+            while read -r number; do gh issue close "$number" --comment "Released in v$VERSION."; done

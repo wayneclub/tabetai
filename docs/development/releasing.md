@@ -1,11 +1,17 @@
 # Releasing Tabetai
 
-Versions are semantic (`vMAJOR.MINOR.PATCH`). **A release is cut only
-when Wayne says to release** — never on a schedule, never per commit.
-Between releases, work lands on `main` as usual and users are not
-notified; the update check and the opt-in hook compare the installed
-`VERSION` against the latest GitHub Release, so only a deliberate release
-reaches users.
+Versions are semantic (`vMAJOR.MINOR.PATCH`). **Releases are automatic.** Every day at 17:17 UTC the
+[Release workflow](../../.github/workflows/release.yml) reads the commits since the last release:
+
+| Commits since the last release | What happens |
+| --- | --- |
+| `fix` or `perf`, no `feat` | Released the same day as PATCH |
+| At least one `feat` | Released on Tuesday as MINOR, together with the fixes |
+| `!` or `BREAKING CHANGE:` | Not released. An issue asks for a release by hand |
+| Only other types, or no line in `[Unreleased]` | Nothing |
+
+Users hear only of releases: the update check and the opt-in hook compare the installed `VERSION`
+against the latest GitHub Release, never against `main`. So **a commit on `main` must be ready for users**.
 
 ## Choosing the number
 
@@ -16,36 +22,51 @@ reaches users.
 ## Between releases
 
 Add one line to `[Unreleased]` in `CHANGELOG.md` for each change that a user notices, in the same
-commit as the change. Use plain words, under Added, Changed or Fixed. Leave out refactors.
+commit as the change. Use plain words, under Added, Changed or Fixed. Leave out refactors. Check that
+every line is true and that nothing private is in it. Never promise guaranteed seats or platform
+partnerships.
 
-## Steps
+Above those lines, keep one summary line for each language that covers everything in `[Unreleased]`.
+The update notice shows the line of the reader. `tests/test_release.py` fails while one is missing:
 
-1. Read `[Unreleased]`. Check that every line is true and that nothing private is in it. Never promise
-   guaranteed seats or platform partnerships.
-2. Add one summary line for each language to it. The update notice shows the line of the reader:
+```
+Summary (zh-TW): 一句話講這版新增或修了什麼。
+Summary (zh-CN): 一句话讲这版新增或修了什么。
+Summary (en): One line on what this release adds or fixes.
+Summary (ja): この版で増えた・直ったことを一文で。
+Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로.
+```
 
-   ```
-   Summary (zh-TW): 一句話講這版新增或修了什麼。
-   Summary (zh-CN): 一句话讲这版新增或修了什么。
-   Summary (en): One line on what this release adds or fixes.
-   Summary (ja): この版で増えた・直ったことを一文で。
-   Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로.
-   ```
+## What stops an automatic release
 
-3. Push to `main`. Run a few real searches, because the tests use no network.
-4. On GitHub open **Actions → Release → Run workflow** and choose the kind of change:
-   `fix`, `feature` or `breaking`. `current` releases the number already in `VERSION`: use it for the
-   first release, or when the last step failed.
+- A test fails.
+- `tools/compare_platforms.py` finds a platform that fails with the new code but works with the last
+  release. A platform that fails with both changed by itself or is down, and does not stop the release.
+- `main` moved during three attempts in a row.
 
-   ```sh
-   gh workflow run release.yml -f kind=fix
-   ```
+An issue named "Automatic release stopped" gives the reason. The next release closes it. The comparison
+does not cover free tables, bookings, cards or the order of results, nor a platform that refuses GitHub's
+addresses. Run a few real searches yourself after changing those.
+
+To pause automatic releases, disable the workflow: `gh workflow disable release.yml`.
+
+## Releasing by hand
+
+On GitHub open **Actions → Release → Run workflow** and choose the kind of change: `fix`, `feature` or
+`breaking`. `auto` picks it from the commits and does not wait for Tuesday. `current` releases the number
+already in `VERSION`: use it for the first release, or when the last step failed. A kind other than `auto`
+skips the platform comparison. `dry_run` checks everything and publishes nothing.
+
+```sh
+gh workflow run release.yml -f kind=auto -f dry_run=true
+```
 
 The workflow writes the version, runs every test, commits `Release vX.Y.Z` and only then publishes.
 It then redeploys the website, whose [changelog page](https://tabetai.wayneclub.com/changelog/) shows the
 date and summary line of every published version. If only that last step fails, run
 `gh workflow run pages.yml`.
-It stops before the commit when the notes are incomplete, a test fails, or `main` moved during the run.
+It stops before the commit when the notes are incomplete or a test fails. When `main` moved during the run,
+it starts again from the new `main`, up to three attempts in all.
 
 An install and an update take the newest `v*` tag, so users never get work from `main` that is not
 released. A bad release is repaired with a new `fix` release: a published number is never used again.
