@@ -14,6 +14,8 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+## [1.3.0] - 2026-12-31
+
 Summary (zh-TW): Google 地圖優先用當地語言找壽司，符合的店太少時會再查一次。搜尋火鍋、牛肉麵、牛肉湯、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，也會用 Google 地圖的時間判斷當時有沒有開，人數不能線上訂位時也會標明；小卡的空位月曆能切換週、月和年月；TheFork 的小卡會標出哪幾天、哪些時段有折扣，也看得到評論；也能用更多日本城鎮的名字搜尋；日本以外比較空位時，也會查餐廳官網的訂位頁；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
 Summary (zh-CN): Google 地图优先用当地语言找寿司，符合的店太少时会再查一次。搜索火锅、牛肉面、牛肉汤、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，也会用 Google 地图的时间判断当时有没有开，人数不能在线订位时也会标明；卡片的空位日历能切换周、月和年月；TheFork 的卡片会标出哪几天、哪些时段有折扣，也看得到评论；也能用更多日本城镇的名字搜索；日本以外比较空位时，也会查餐厅官网的订位页；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
 Summary (en): Maps searches for sushi use local terms first and can try a second query. Searches for a dish such as hot pot, beef noodles, beef soup or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when Google Maps lists the place as closed at your time or when your party size cannot be booked online. The seat calendar on a card turns by week, month and year. Cards from TheFork mark the days and times with a discount and show reviews. More towns in Japan can be searched by name. Outside Japan, comparing free tables also checks the booking page on the restaurant's own website. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
