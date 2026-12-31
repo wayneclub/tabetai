@@ -592,7 +592,7 @@ def _dated_hours(record):
                     for part in entry[3]:
                         opening, closing = part[1]
                         start, end = _minute(opening), _minute(closing)
-                        if end == start:
+                        if end == start != 0:
                             raise ValueError
                         intervals.append([start, end if end > start else end + 1440])
                     result[key] = {"status": "special", "intervals": intervals}
@@ -627,9 +627,10 @@ _DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def _minute(parts):
-    if not isinstance(parts, list) or len(parts) not in (1, 2) or any(type(x) is not int for x in parts):
+    """Google leaves zeros out: [] is midnight, and a place that never closes runs from [] to []."""
+    if not isinstance(parts, list) or len(parts) > 2 or any(type(x) is not int for x in parts):
         raise ValueError
-    hour, minute = (parts + [0])[:2]
+    hour, minute = (parts + [0, 0])[:2]
     if not 0 <= hour <= 24 or not 0 <= minute < 60 or hour == 24 and minute:
         raise ValueError
     return hour * 60 + minute

@@ -92,3 +92,17 @@ class CardTest(TestCase):
     def test_a_time_on_sale_says_more_than_a_notice(self):
         page = _availability_section(None, [{"date": self.day(0), "times": ["19:00"]}], self.args, {"name": "Sample"}, self.info)
         self.assertEqual(page.count('<span class="sr-only">休息</span>'), 2)
+
+
+class SpecialHoursTest(TestCase):
+    def test_a_holiday_week_shows_the_hours_of_its_dates(self):
+        first = date.today() + timedelta(days=1)
+        dates = {(first + timedelta(days=n)).isoformat(): {"status": "special", "intervals": [[480, 960]]} for n in (1, 2)}
+        info = {"google": {"dated_hours": {first.isoformat(): {"status": "closed"}, **dates}}}
+        start, end = first + timedelta(days=1), first + timedelta(days=2)
+        said = f"特別營業 {start.month}/{start.day}–{end.month}/{end.day} 08:00–16:00"
+        args = Namespace(lang="zh-TW", date=None)
+        self.assertEqual(_opening_hours(info, args), f"{said}<br>另休 {first.month}/{first.day}")
+        week = " / ".join(f"{day} 09:00-17:00" for day in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+        info["google"]["hours"] = week
+        self.assertNotIn("特別營業", _opening_hours(info, args))  # the ordinary week is known

@@ -14,11 +14,11 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): 搜尋火鍋、牛肉麵、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費，人數不能線上訂位時也會標明；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
-Summary (zh-CN): 搜索火锅、牛肉面、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费，人数不能在线订位时也会标明；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
-Summary (en): Searches for a dish such as hot pot, beef noodles or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend, and cards say when your party size cannot be booked online. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
-Summary (ja): 火鍋、牛肉麺、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算が出るカードも増え、ネット予約できない人数のときはカードでわかります。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
-Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용이 나오는 카드도 늘었고, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
+Summary (zh-TW): 搜尋火鍋、牛肉麵、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，人數不能線上訂位時也會標明；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
+Summary (zh-CN): 搜索火锅、牛肉面、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，人数不能在线订位时也会标明；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
+Summary (en): Searches for a dish such as hot pot, beef noodles or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when your party size cannot be booked online. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
+Summary (ja): 火鍋、牛肉麺、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算や、24時間営業・祝日の営業時間が出るカードも増え、ネット予約できない人数のときはカードでわかります。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
+Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용과 24시간 영업·휴일 영업시간이 나오는 카드도 늘었고, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
 
 ### Changed
 
@@ -33,6 +33,8 @@ Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지
 - Naver says that your party is too small or too large even when it cannot answer for the times of that table.
 - A search no longer fails without any card when two of the chosen restaurants turn out to be the same place on two platforms.
 - A search for curry puts Indian restaurants before other kinds, also when only the others have a free table. The same holds for Chinese restaurants in a search for Sichuan or Cantonese food.
+- Places that Google Maps lists as open 24 hours show their hours and count as open for your time. Their hours were missing before.
+- Around a holiday, when Google Maps gives hours for single dates only, the card shows those dates.
 - Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31

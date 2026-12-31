@@ -1,7 +1,7 @@
 """Date-specific evidence never becomes permanent closure or a seat."""
 from unittest import TestCase
 from tabetai.domain.food_hours import restaurant_visit
-from tabetai.providers.clients.google_places import _dated_hours
+from tabetai.providers.clients.google_places import _dated_hours, _week_hours
 from tabetai.providers.opentable_links import restaurant_id
 
 
@@ -18,6 +18,13 @@ class VisitTest(TestCase):
         self.assertEqual(self.visit(parts)["status"], "closed")
         self.assertEqual(self.visit(parts, day="2027-01-08")["status"], "unknown")
         self.assertIsNone(self.visit(parts, day=None))
+
+    def test_a_place_that_never_closes(self):
+        always = [["Open 24 hours", [[], []]]]
+        self.assertEqual(_week_hours([None] * 203 + [[[["Friday", 5, [2027, 1, 1], always, 0, 1]]]]), {"some_hours": "Fri 00:00-24:00"})
+        self.assertEqual(self.visit([always, 1, 1], "03:00")["status"], "open")
+        late = [["17:00-00:00", [[17], []]]]  # midnight is left out
+        self.assertEqual(_week_hours([None] * 203 + [[[["Friday", 5, [2027, 1, 1], late, 0, 1]]]]), {"some_hours": "Fri 17:00-00:00"})
 
     def test_break_and_invalid_intervals(self):
         parts = [[["noon", [[12], [14]]], ["night", [[18, 30], [22]]]], 1, 1]

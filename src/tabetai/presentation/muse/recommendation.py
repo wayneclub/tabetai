@@ -1,6 +1,6 @@
 """Tabetai presentation recommendation."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 import json
 import re
 import urllib.parse
@@ -792,9 +792,30 @@ def _opening_hours(info, args, row=None):
             notes = [_closing_note(args, shop_closing_dates(info, row), off),
                      _esc(_t(args, "new_year_closing")) if closes_without_dates(info, row) else None,
                      _esc(_t(args, "irregular_closing")) if rows and _IRREGULAR.search(f"{text} {source.get('closed')}") else None,
-                     _esc(_t(args, "hours_note")) if rows and not whole else None]
+                     _esc(_t(args, "hours_note")) if rows and not whole else None,
+                     _special_note(args, info, row) if rows and sum(len(days) for days, _ in rows) < 7 else None]
             return "<br>".join(filter(None, (shown, *notes)))
-    return (_closed_visit(info, args, row) + (_closing_note(args, shop_closing_dates(info, row)) or "")) or None
+    return (_closed_visit(info, args, row) + "<br>".join(filter(None, (
+        _special_note(args, info, row), _closing_note(args, shop_closing_dates(info, row)))))) or None
+
+
+def _special_note(args, info, row):
+    """The hours of single dates, for a card that cannot show a whole ordinary week, as around a holiday."""
+    dates = next((found for source in (info.get("google"), info, row) if (found := (source or {}).get("dated_hours"))), {})
+    spans = []
+    for day, change in sorted(dates.items()):
+        day = date.fromisoformat(day)
+        if change.get("status") != "special" or day < date.today():
+            continue
+        if spans and spans[-1][2] == change["intervals"] and (day - spans[-1][1]).days == 1:
+            spans[-1][1] = day
+        else:
+            spans.append([day, day, change["intervals"]])
+    clock = lambda minute: "24:00" if minute == 1440 else f"{minute // 60 % 24:02d}:{minute % 60:02d}"
+    return "<br>".join(
+        _esc(f'{_t(args, "special_hours")} {"–".join(dict.fromkeys(f"{day.month}/{day.day}" for day in (first, last)))} '
+             + ", ".join(f"{clock(start)}–{clock(end)}" for start, end in intervals))
+        for first, last, intervals in spans) or None
 
 
 def _closed_visit(info, args, row):
