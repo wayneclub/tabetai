@@ -11,7 +11,7 @@ places require clarification before provider calls. A user's language, location 
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
 | US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
-| TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | inline page with matching place ID |
+| TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | `vacancy` asks inline. inline page with matching place ID |
 | FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | Maps for names. Discovery adds TheFork, Yelp, OpenTable, and Tripadvisor in supported cities | None | The restaurant’s own page or phone. A TheFork link shows times without the party size |
 | CA | Maps for names. Discovery adds Resy (Toronto, Montreal, Vancouver), Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
 | AU | Maps for names. Discovery adds Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
@@ -21,8 +21,8 @@ places require clarification before provider calls. A user's language, location 
 | MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | None | `vacancy` asks Hungry Hub |
 | ID | Maps, Chope and Grab Dine Out | None | `vacancy` asks Chope |
 | PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | None | Platform page when provided |
-| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | inline page with matching place ID, else the restaurant’s own page or phone |
-| KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
+| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | `vacancy` asks inline. inline page with matching place ID, else the restaurant’s own page or phone |
+| KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | `vacancy` asks Catchtable, whose seats are on the card, else the restaurant's own page or phone |
 | Other supported markets | Google Maps plus OpenTable for discovery | None | The restaurant's own page or phone |
 
 Southeast Asian discovery also considers Tripadvisor and OpenTable where

@@ -29,7 +29,9 @@ pages. Photo URLs from other hosts are dropped.
 
 ## Commands
 
-`search`, `detail`, `card` and `gallery` are enabled. Detail and card keep
+`search`, `detail`, `card`, `gallery`, `vacancy` and `booking-check` are enabled. Times are read for the asked
+party size, and a failed read is an error, never "no seats". `vacancy` asks inline by itself in Taiwan and
+Hong Kong. Its name search found nothing in Singapore on 2026-12-30. Detail and card keep
 `menu_photos` and the schedule books in `menus`. A Taiwan card can take those
 menu photos from the inline page of the chosen place. There is no booking
 submit.

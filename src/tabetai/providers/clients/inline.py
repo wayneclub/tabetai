@@ -367,52 +367,6 @@ def branch_menus(
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
-def booking_capacities(
-    company_id: str,
-    branch_id: str,
-    *,
-    timeout: float = 15.0,
-    opener: Callable[[urllib.request.Request, float], bytes] | None = None,
-) -> dict[str, Any]:
-    """Fetch read-only capacities JSON from ``GET /api/booking-capacitiesV3``."""
-    qs = urlencode({"companyId": company_id, "branchId": branch_id})
-    raw = _fetch(f"{API_BASE}/booking-capacitiesV3?{qs}", accept="application/json", timeout=timeout, opener=opener)
-    data = json.loads(raw.decode("utf-8"))
-    return data if isinstance(data, dict) else {}
-
-
-def parse_capacities(data: dict[str, Any] | None, *, date: str | None = None) -> list[dict[str, Any]]:
-    """Normalize ``booking-capacitiesV3`` JSON into a flat list of slot dicts."""
-    if not isinstance(data, dict):
-        return []
-    calendar = data.get("default")
-    if not isinstance(calendar, dict):
-        return []
-    dates = [date] if date else sorted(calendar.keys())
-    slots: list[dict[str, Any]] = []
-    for day in dates:
-        day_info = calendar.get(day)
-        if not isinstance(day_info, dict) or day_info.get("status") == "closed":
-            continue
-        for period in day_info.get("periods") or []:
-            if not isinstance(period, dict):
-                continue
-            period_name = period.get("name")
-            for slot in period.get("slots") or []:
-                if not isinstance(slot, dict):
-                    continue
-                if slot.get("status") == "open" or slot.get("capacityStatus") == "available":
-                    slots.append(
-                        {
-                            "date": day,
-                            "time": slot.get("time"),
-                            "period": period_name,
-                            "status": slot.get("status") or slot.get("capacityStatus"),
-                        }
-                    )
-    return slots
-
-
 def parse_booking_html(html: str) -> dict[str, str | None]:
     """Extract OpenGraph metadata from an ``inline.app`` booking page HTML."""
     meta: dict[str, str | None] = {"name": None, "description": None, "photo_url": None}

@@ -21,6 +21,7 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
 - With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy, inline or Catchtable sells. OpenTable names only times
   near the hour. No time shown means unknown, not full.
+- To check another time in Taiwan, Hong Kong or Korea: `vacancy --area Taipei --name "<name>" --date --time --people`, or `--url` with the booking link.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
 - To check another time or book on OpenTable: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.

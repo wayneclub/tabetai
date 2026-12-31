@@ -190,6 +190,6 @@ class CatchtableCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("search"))
         self.assertTrue(provider.supports("detail"))
         self.assertTrue(provider.supports("gallery"))
-        self.assertFalse(provider.supports("booking-check"))
+        self.assertTrue(provider.supports("booking-check"))
         self.assertTrue(provider.supports("recommend"))
         self.assertIn("catchtable", registry.names("search"))

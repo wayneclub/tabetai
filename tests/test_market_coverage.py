@@ -343,9 +343,21 @@ class SeatsAbroadTest(TestCase):
                             explicit_provider=False, destination=None, date="2027-02-01", time="19:00", people=2, days=1, locale="en")
         with patch("tabetai.application.search.by_name.find", return_value={"found": True, "places": [place], "possible": []}) as find, \
                 patch("tabetai.application.search.availability.vacancy", return_value={"available": True}) as check:
-            self.assertEqual(_Commands().check_availability(options), {"available": True, "provider": "hungry_hub"})
+            self.assertEqual(_Commands().check_availability(options), {"available": True, "provider": "hungry_hub", "name": "Demo"})
         self.assertEqual(set(find.call_args.args[2]), {"chope", "hungry_hub"})
         self.assertEqual(check.call_args.args[0].url, place["url"])
+
+    def test_a_chain_names_the_branch_that_was_checked(self):
+        from tabetai.cli import _Commands
+        places = [{"provider": "inline", "name": f"Demo {branch}", "url": f"https://inline.app/booking/-Sample/-Branch{branch}"}
+                  for branch in ("East", "West")]
+        options = Namespace(cmd="vacancy", name="Demo", url=None, id=None, area="Taipei", market="TW", provider=None,
+                            destination=None, date="2027-02-01", time="19:00", people=2, days=1, locale="en")
+        with patch("tabetai.application.search.by_name.find", return_value={"found": True, "places": places, "possible": []}), \
+                patch("tabetai.application.search.availability.vacancy",
+                      side_effect=lambda asked, catalog: {"name": asked.name, "available": asked.url.endswith("West")}):
+            found = _Commands().check_availability(options)
+        self.assertEqual((found["name"], found["other_places"]), ("Demo West", ["Demo East"]))
 
     def test_a_paused_platform_does_not_hide_the_next_one(self):
         from tabetai.cli import _Commands

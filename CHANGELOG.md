@@ -19,6 +19,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - TheFork restaurants in twelve European countries, with menus, photos, average price and the rating out of ten that TheFork uses.
 - Searches ask more platforms in more places: TheFork and Yelp in Europe, Yelp in Australia and Canada, Resy in Canada, Eatigo in Malaysia and the Philippines, and inline bookings in Singapore and Hong Kong. Tripadvisor covers many more cities.
 - Ask for a free table by name in Singapore, Thailand, Indonesia, Malaysia and Vietnam without naming a platform.
+- Ask for a free table by name in Taiwan and Hong Kong (inline) and in Korea (Catchtable), for your party size. A shop that takes no online booking, or has not opened that day yet, is never called full.
 
 ### Changed
 

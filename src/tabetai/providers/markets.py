@@ -43,7 +43,8 @@ _ROUTES = {
     "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub")),
            "seats": Route(("hungry_hub",))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
-    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",))},
+    "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",)),
+           "seats": Route(("inline",))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
@@ -57,10 +58,11 @@ _ROUTES = {
            "name": Route(("google_maps", "opentable", "yelp")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
            "partners": Route(("opentable", "yelp", "resy"))},
-    "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",))},
+    "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",)),
+           "seats": Route(("inline",))},
     # Naver Place is the restaurant catalog people in Korea actually open. Kakao Map joins beside it.
     "KR": {**_WORLD, "discover": Route(("naver", "kakao", "tripadvisor")), "name": Route(("naver", "kakao")),
-           "partners": Route(("catchtable",))},
+           "partners": Route(("catchtable",)), "seats": Route(("catchtable",))},
 }
 
 

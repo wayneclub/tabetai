@@ -8,7 +8,7 @@ from typing import Any
 from tabetai.domain.spend import normalize_price
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import list_workflow
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.clients import inline as client
 from tabetai.providers.transport.cooldown import optional
 
@@ -341,11 +341,18 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
 class InlineCatalog:
     """Read-only ``VenueCatalog`` implementation for Taiwan ``inline.app``."""
 
+    search_matches_names = True  # only shops whose name or text has the word
+    search_shows_times = False  # a dated list names places with seats, without their times
+
     def __init__(self, *, opener=None):
         self._opener = opener
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
+
+    def identity(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
+        """The list already prints the shop's own name, with its branch: no page to read."""
+        return {"name": venue.get("name")}
 
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
@@ -601,32 +608,27 @@ class InlineCatalog:
             found["menu_scope"] = "menu_photos"
         return found
 
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        parsed = client.parse_booking_url(venue.get("url"))
+        branch = venue.get("branch_id") or (parsed[1] if parsed else str(venue.get("id") or "").rpartition("/")[2])
+        if not branch:
+            return [], None
+        raw = client.bookable_timeslots(branch, day, people=people, opener=self._opener)
+        times = [slot["time"] for slot in client.parse_bookable_timeslots(raw, date=day, people=people)]
+        sells = any(isinstance(row, dict) and row.get("date") == day and row.get("status") == "open" for row in raw.get("result") or [])
+        return times, "sold_out" if sells and not times else None
+
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
-        if not page.get("branch_id"):
-            return []
-        raw = client.bookable_timeslots(page["branch_id"], day, people=people, opener=self._opener)
-        return [slot["time"] for slot in client.parse_bookable_timeslots(raw, date=day, people=people)]
+        return self.day_times({"branch_id": page["branch_id"]}, day, people)[0] if page.get("branch_id") else []
 
-    def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw") -> list[dict[str, Any]]:
-        if isinstance(url, dict):
-            url = url["url"]
-        parsed = client.parse_booking_url(url)
-        if not parsed:
-            return []
-        company_id, branch_id = parsed
-        ts_data, ts_ok = optional(
-            lambda: client.bookable_timeslots(branch_id, date, people=people, opener=self._opener),
-            None,
-        )
-        if ts_ok and isinstance(ts_data, dict):
-            slots = client.parse_bookable_timeslots(ts_data, date=date, people=people)
-            if slots:
-                return slots
-        data, ok = optional(lambda: client.booking_capacities(company_id, branch_id, opener=self._opener), None)
-        if not ok or not isinstance(data, dict):
-            return []
-        return client.parse_capacities(data, date=date)
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
+
+
+def booking_check(args, *, catalog: InlineCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or InlineCatalog(), "inline")
 
 
 def create_catalog() -> InlineCatalog:

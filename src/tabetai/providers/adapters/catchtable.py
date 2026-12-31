@@ -16,7 +16,7 @@ from tabetai.domain.market_food import search_word
 from tabetai.domain.market_places import aliases
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import list_workflow
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.clients import catchtable as client
 from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.clients.listing import passes_rating, point
@@ -413,8 +413,15 @@ def _seoul_match(place, detail):
     return same_listing(place, detail)
 
 
+# `timeSlotState` of a day without a free time
+_NO_TIMES = {"OK": "sold_out", "PERIOD_EXCEEDED": "not_open_yet", "ONLINE_DISABLED": "no_online_booking"}
+
+
 class CatchtableCatalog:
     """Read-only ``VenueCatalog`` implementation for Catchtable."""
+
+    search_shows_times = False  # a list says nothing about seats
+    days_probed = 1  # each day of each shop waits its turn of 0.5 s
 
     def __init__(self, *, opener=None):
         self._opener = opener
@@ -619,20 +626,29 @@ class CatchtableCatalog:
                 }
         return None
 
+    def day_times(self, venue: dict[str, Any], day: str, people: int, clock: str = "19:00") -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        shop_ref = venue.get("shop_ref")
+        if not shop_ref:
+            ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
+            if not ident:
+                return [], None
+            shop_ref = client.shop_detail(ident, opener=self._opener)["shopRef"]
+        raw = client.time_slots(shop_ref, day=day, people=people, clock=clock, opener=self._opener)
+        times = [stamp for slot in raw.get("timeSlotList") or []
+                 if isinstance(slot, dict) and slot.get("isAvailable") and (stamp := _clock(slot.get("time")))]
+        return times, None if times else _NO_TIMES.get(raw.get("timeSlotState"))
+
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
-        shop_ref = page.get("shop_ref")
-        if not shop_ref:
-            return []
-        raw = client.time_slots(shop_ref, day=day, people=people, clock=clock or "19:00", opener=self._opener)
-        times = []
-        for slot in raw.get("timeSlotList") or []:
-            if not isinstance(slot, dict) or not slot.get("isAvailable"):
-                continue
-            stamp = _clock(slot.get("time"))
-            if stamp:
-                times.append(stamp)
-        return times
+        return self.day_times({"shop_ref": page["shop_ref"]}, day, people, clock or "19:00")[0] if page.get("shop_ref") else []
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
+
+
+def booking_check(args, *, catalog: CatchtableCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or CatchtableCatalog(), "catchtable")
 
 
 def create_catalog() -> CatchtableCatalog:

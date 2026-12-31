@@ -65,7 +65,9 @@ class _Commands:
         for place in found["places"]:
             asked = argparse.Namespace(**{**vars(options), "url": place["url"], "provider": place["provider"]})
             try:
-                result = {**self.check_availability(asked), "provider": place["provider"]}
+                result = {**self.check_availability(asked), "provider": place["provider"], "name": place["name"]}
+                if others := list(dict.fromkeys(p["name"] for p in found["places"] if p["name"] != place["name"])):
+                    result["other_places"] = others  # this answer is for one branch only
             except (OSError, ValueError) as error:  # a paused platform must not hide the next one
                 limited = limited or error
                 continue
