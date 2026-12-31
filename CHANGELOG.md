@@ -35,6 +35,7 @@ Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지
 - A search for curry puts Indian restaurants before other kinds, also when only the others have a free table. The same holds for Chinese restaurants in a search for Sichuan or Cantonese food.
 - Places that Google Maps lists as open 24 hours show their hours and count as open for your time. Their hours were missing before.
 - Around a holiday, when Google Maps gives hours for single dates only, the card shows those dates.
+- Kinds of food that Google Maps writes in Simplified Chinese, such as 越南河粉餐馆, appear in your language.
 - Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31

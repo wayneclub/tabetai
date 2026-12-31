@@ -1,7 +1,7 @@
 """The kinds of food that listings print in Chinese or Japanese, in the guest's language."""
 import re
 
-from tabetai.localization.i18n import to_simplified
+from tabetai.localization.i18n import in_traditional_script, to_simplified
 
 # Names a listing uses | Japanese | Korean | English
 _TABLE = """
@@ -287,7 +287,7 @@ _ALIASES = """
 阿富汗料理|Afghani
 甜點|Dessert
 輕食|Cafe Food
-烤肉串|Kebabs
+烤肉串|Kebabs,Kebab shop,Doner kebab restaurant
 純素|Vegan
 """
 # How Turkish listings write them. An English reader gets the English name, also for those without a Turkish letter.
@@ -349,6 +349,7 @@ _LATIN = {name.casefold(): row for name, row in [*_OTHER.items(), *_KINDS.items(
 _EMPTY = frozenset({"restaurant", "restaurants", "takeout", "takeout restaurant", "takeaway", "food", "family", "small plates", "餐馆",
                     "venues & event spaces"})
 _HANGUL = re.compile(r"[\uac00-\ud7a3]")
+_VENUE = re.compile(r"(?:餐館|餐廳|店)$")
 _FOREIGN = re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\uac00-\ud7a3]")
 _UNREAD = {"ja": re.compile(r"[\u0e00-\u0e7f\u4e00-\u9fff\uac00-\ud7a3]"), "ko": re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff]"),
            "en": re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]")}
@@ -377,7 +378,18 @@ def _named(label, lang):
         if row and not name.isascii():
             chinese = row[0].split(",")[0] if name in _OTHER and name not in _KEPT or _FOREIGN.search(name) else label
             return to_simplified(chinese) if lang == "zh-CN" else chinese
+    if (plain := _VENUE.sub("", _in_traditional(label))) not in ("", label) and _KINDS.get(plain):
+        return _named(plain, lang)  # 越南河粉餐馆 is a place for 越南河粉
     return None
+
+
+def _in_traditional(label):
+    """A kind in Simplified Chinese with Traditional characters. One that Japanese can write stays, since it may be Japanese."""
+    try:
+        label.encode("shift_jis")
+        return label
+    except UnicodeEncodeError:
+        return in_traditional_script(label)
 
 
 def _labels(text):
@@ -404,7 +416,8 @@ def kinds_text(text, lang, translate=None):
 
     `translate` may name a kind that the table does not know."""
     if lang not in _COLUMN:
-        return ", ".join(dict.fromkeys(_named(label, lang) or label for label in _labels(text)))
+        return ", ".join(dict.fromkeys(
+            _named(label, lang) or (_in_traditional(label) if lang == "zh-TW" else label) for label in _labels(text)))
     shown = []
     for label in _labels(text):
         name = _named(label, lang)

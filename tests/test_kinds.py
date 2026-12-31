@@ -75,6 +75,8 @@ class KindsTest(TestCase):
     def test_hong_kong_listings_read_in_japanese_and_stay_for_chinese_readers(self):
         self.assertEqual([known_kinds(kind, "ja") for kind in ("港式", "點心輕食", "自助餐", "餅店")], ["香港料理", "点心", "ビュッフェ", "パン"])
         self.assertEqual(known_kinds("自助餐, 日本菜", "zh-TW"), "自助餐, 日本菜")
+        self.assertEqual([known_kinds("越南河粉餐馆, 火锅店", lang) for lang in ("zh-TW", "ja", "en")],
+                         ["越南河粉, 火鍋", "フォー、鍋", "Pho, Hotpot"])
         pending, _ = collect_pending([("酒類專賣店", "venue_cuisine")], "ja")
         self.assertEqual(len(pending), 1)
 
