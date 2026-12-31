@@ -66,6 +66,10 @@ class TitleTest(TestCase):
         pending, _ = translate.collect_pending([("架空亭", "venue_name")], "zh-TW")
         self.assertEqual(pending, [])
 
+    def test_a_simplified_chinese_name_is_translated_for_a_japanese_guest(self):
+        pending, _ = translate.collect_pending([("示范火炉总店", "venue_name"), ("鮨 髙見本", "venue_name")], "ja")
+        self.assertEqual([p["source"] for p in pending], ["示范火炉总店"])
+
     def test_translated_name_over_the_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = os.path.join(tmp, "translations.json")

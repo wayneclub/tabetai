@@ -185,6 +185,16 @@ _NAME_SCRIPTS = {
 _FOREIGN_SCRIPTS = r"[ぁ-ゖァ-ヺ가-힣฀-๿Ѐ-ӿ]"
 
 
+def _japanese_characters(name):
+    """Whether Japanese text can hold every character. 总 and 驿 are simplified Chinese that a Japanese guest cannot read."""
+    han = "".join(c for c in name if "\u4e00" <= c <= "\u9fff")
+    try:
+        han.encode("cp932")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _name_in_language(name, lang):
     """A shop name already written the way the reader reads needs no translation."""
     import re
@@ -194,7 +204,7 @@ def _name_in_language(name, lang):
     if lang == "en":
         return not re.search(r"[^\x00-\x7f]", name)
     if lang == "ja":
-        return not re.search(r"[가-힣฀-๿Ѐ-ӿ]", name)
+        return not re.search(r"[가-힣฀-๿Ѐ-ӿ]", name) and _japanese_characters(name)
     if lang == "ko":
         return not re.search(r"[ぁ-ゖァ-ヺ฀-๿Ѐ-ӿ]", name) and not re.search(r"[A-Za-z]{3,}", name)
     return not re.search(_FOREIGN_SCRIPTS, name) and not re.search(r"[A-Za-z]{3,}", name)

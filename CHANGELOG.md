@@ -67,6 +67,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Opening hours on a chosen day are confirmed in every supported country. Outside 14 countries an ordinary weekday read as
   unconfirmed.
 - Good Friday and the day after count as holidays in Hong Kong, and holidays of a single state or canton count only there.
+- Restaurant names in simplified Chinese are translated for Japanese readers.
 
 ## [1.1.0] - 2026-12-31
 
