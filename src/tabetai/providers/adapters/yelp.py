@@ -50,7 +50,13 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
     return f"{WEB_BASE}/biz/{quote(alias, safe='-_.~')}"
 
 
-def _format_address(location: dict[str, Any] | None) -> str | None:
+def _in_europe(geo: dict[str, Any] | None) -> bool:
+    lat, lng = (geo or {}).get("latitude"), (geo or {}).get("longitude")
+    return isinstance(lat, (int, float)) and isinstance(lng, (int, float)) and lat > 35 and -25 < lng < 30
+
+
+def _format_address(location: dict[str, Any] | None, geo: dict[str, Any] | None = None) -> str | None:
+    """The address in one line. In Europe the code belongs beside the city and nobody writes Yelp's region code."""
     if not isinstance(location, dict):
         return None
     addr = location.get("address")
@@ -60,10 +66,12 @@ def _format_address(location: dict[str, Any] | None) -> str | None:
         addr.get("addressLine1"),
         addr.get("addressLine2"),
         addr.get("addressLine3"),
-        addr.get("city"),
-        addr.get("regionCode"),
-        addr.get("postalCode"),
     ]
+    city, region, code = (str(addr.get(key) or "").strip() for key in ("city", "regionCode", "postalCode"))
+    if code and city and _in_europe(geo):
+        parts.append(f"{code} {city}" if code[0].isdecimal() else f"{city} {code}")  # 75001 Paris, London WC2H 7BN
+    else:
+        parts += [city, region, code]
     text = ", ".join(p.strip() for p in parts if isinstance(p, str) and p.strip())
     return text or None
 
@@ -175,7 +183,7 @@ def _normalize_business(
         "reviews": biz.get("reviewCount"),
         "price_range": price_range.get("display") if isinstance(price_range, dict) else None,
         "categories": _categories(biz),
-        "address": _format_address(biz.get("location")),
+        "address": _format_address(biz.get("location"), geo),
         "telephone": phone if isinstance(phone, str) and phone else None,
         "geo": {"lat": geo["latitude"], "lng": geo["longitude"]} if geo.get("latitude") and geo.get("longitude") else None,
         "photo_url": _photo_url(biz),
@@ -248,7 +256,7 @@ class YelpCatalog:
             labeled.append({
                 **row,
                 "cuisine": kinds or None,
-                "area_genre": " / ".join(part for part in (location, kinds) if part) or location,
+                "area_genre": " / ".join(part for part in (query.area.strip(), kinds) if part),
                 **genre_mark(query),
             })
         return labeled

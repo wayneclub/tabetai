@@ -624,7 +624,7 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
             "url": url,
             "booking_url": url,
             "area": neighborhood.get("name"),
-            "address": _listing_address(item.get("address")),
+            "address": _listing_address(item.get("address"), item.get("name")),
             "cuisine": cuisine.get("name"),
             "dining_style": item.get("diningStyle"),
             "rating": rating if count else None,  # it also gives 5 or 0 to places without a review
@@ -643,11 +643,14 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
     return rows
 
 
-def _listing_address(address) -> str | None:
+def _listing_address(address, name=None) -> str | None:
+    """The address in one line. Some shops put their own name first, and some cities are also the region."""
     if not isinstance(address, dict):
         return None
     parts = [str(address.get(key) or "").strip() for key in ("line1", "line2", "city", "state", "postCode")]
-    text = ", ".join(part for part in parts if part and not part.isdigit())
+    if parts[0].casefold() == str(name or "").strip().casefold() and parts[1]:
+        parts[0] = ""
+    text = ", ".join(dict.fromkeys(part for part in parts if part and not part.isdigit()))
     return text or None
 
 

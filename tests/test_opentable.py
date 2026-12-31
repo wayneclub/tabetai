@@ -98,6 +98,15 @@ AVAILABILITY_PAYLOAD = {
 }
 
 
+class ListingAddressTest(TestCase):
+    def test_the_name_and_a_repeated_city_are_left_out(self):
+        from tabetai.providers.adapters.opentable import _listing_address
+        self.assertEqual(_listing_address({"line1": "Sample Bistro", "line2": "6 Rue Sample", "city": "Paris"}, "Sample Bistro"),
+                         "6 Rue Sample, Paris")
+        self.assertEqual(_listing_address({"line1": "Calle Sample 34", "city": "Barcelona", "state": "Barcelona"}, "X"),
+                         "Calle Sample 34, Barcelona")
+
+
 class OpenTableTest(TestCase):
     def test_registry_resolves_opentable_urls_and_commands(self):
         provider = registry.resolve(url="https://www.opentable.jp/r/sample-ginza")

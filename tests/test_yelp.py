@@ -84,6 +84,22 @@ class YelpHelpersTest(unittest.TestCase):
             yelp.encode_cursor(-1)
 
 
+class YelpAddressTest(unittest.TestCase):
+    def line(self, city, region, code, lat, lng):
+        return yelp_adapter._format_address(
+            {"address": {"addressLine1": "1 Sample", "city": city, "regionCode": region, "postalCode": code}},
+            {"latitude": lat, "longitude": lng})
+
+    def test_a_european_address_has_its_code_beside_the_city(self):
+        self.assertEqual(self.line("Paris", "75", "75001", 48.86, 2.35), "1 Sample, 75001 Paris")
+        self.assertEqual(self.line("Milan", "MI", "20121", 45.46, 9.19), "1 Sample, 20121 Milan")
+        self.assertEqual(self.line("London", "XGL", "WC2H 7BN", 51.51, -0.13), "1 Sample, London WC2H 7BN")
+
+    def test_elsewhere_the_region_stays(self):
+        self.assertEqual(self.line("Chicago", "IL", "60601", 41.88, -87.63), "1 Sample, Chicago, IL, 60601")
+        self.assertEqual(self.line("Sydney", "NSW", "2000", -33.87, 151.21), "1 Sample, Sydney, NSW, 2000")
+
+
 class EncBizIdPoolTest(unittest.TestCase):
     def test_put_get_persist_and_harvest(self):
         with tempfile.TemporaryDirectory() as tmp:
