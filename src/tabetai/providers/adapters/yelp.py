@@ -15,6 +15,7 @@ the same GraphQL endpoint, and ``EncBizIdPool`` caches the mapping locally.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import datetime as dt
 import re
 from typing import Any
 from urllib.parse import quote, urlencode
@@ -63,7 +64,7 @@ def reservation_url(
         return None
     params: dict[str, Any] = {"source": "yelp_biz"}
     if date:
-        params["date"] = date.strip()
+        params["date"] = dt.date.fromisoformat(date.strip()).isoformat()
     if time:
         parts = time.strip().split(":")
         if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():

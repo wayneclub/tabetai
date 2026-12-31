@@ -337,6 +337,16 @@ class GoogleReserveTests(unittest.TestCase):
         self.assertEqual(result["availability_reason"], "timezone_unavailable")
         self.assertIsNone(result["slot_available"])
 
+    def test_partner_fallback_skips_urls_and_yelp_validates_date(self):
+        ds0 = json.dumps([
+            [1, 2], 2, None, None, None, "20270330T003824", None, None,
+            ["gtar", [[["m1", "Spot", [], 4.5, [], "", "", None, "", [["https://example.com/tos"], ["Yelp"]], "America/Los_Angeles"]]]],
+        ])
+        html = f"<script>AF_initDataCallback({{key: 'ds:0', hash: '1', data:{ds0}}});</script>"
+        self.assertEqual(google_reserve.parse_reserve_html(html)["partner"], "Yelp")
+        with self.assertRaises(ValueError):
+            yelp_adapter.reservation_url("ganji-san-francisco", date="2027-99-99")
+
     def test_availability_with_date_resolves_timezone_when_omitted(self):
         calls = []
 

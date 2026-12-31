@@ -91,8 +91,10 @@ def _partner_name(ds0: list[Any] | None, page_html: str) -> str | None:
             merchant = ds0[8][1][0][0]
             if isinstance(merchant, list) and len(merchant) > 9 and isinstance(merchant[9], list):
                 for item in merchant[9]:
-                    if isinstance(item, list) and item and isinstance(item[0], str) and item[0].strip():
-                        return item[0].strip()
+                    if isinstance(item, list) and item and isinstance(item[0], str):
+                        candidate = item[0].strip()
+                        if candidate and not candidate.lower().startswith(("http://", "https://")):
+                            return candidate
         except (IndexError, TypeError):
             pass
     return None
