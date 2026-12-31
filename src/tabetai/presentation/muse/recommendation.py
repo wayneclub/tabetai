@@ -649,6 +649,9 @@ def _guest_spend(r, info, args):
 
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     """Keep four cells and derive heat from the displayed source's unrounded figures."""
+    if rated and rated[0].reviews is None and not any(v is not None for v in (r.get("reviews"), r.get("source_reviews"), info.get("reviews"))):
+        # A score without a count, as Eatigo gives, says less than one that tells how many people rated.
+        rated = sorted(rated, key=lambda source: not source.reviews)
     lead = rated[0] if rated else None
     count = lead.reviews if lead else None
     origin = r.get("rating_source") or r.get("provider") or DEFAULT

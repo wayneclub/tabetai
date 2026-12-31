@@ -27,7 +27,7 @@ class MoneyTest(TestCase):
             ("¥8,000～¥9,999", "JPY", "¥8k–10k"), ("≤JPY 1,499", "JPY", "≤¥1.5k"),
             ("S$12.90", "SGD", "S$12.90"), ("$$", "USD", "$$"),
             ("CAN$51+", "CAD", "C$51+"), ("¥150–200", "CNY", "CN¥150–200"), ("₫1–100,000", "VND", "≤₫100,000"),
-            ("€1–10", "EUR", "≤€10"), ("kr 200–300", "SEK", "SEK 200–300"), ("40–60 zł", "PLN", "PLN 40–60"), ("Fr. 70–80", "CHF", "CHF 70–80"), ("CAN$31 to CAN$50", "CAD", "C$31–50"),
+            ("€1–10", "EUR", "≤€10"), ("kr 200–300", "SEK", "SEK 200–300"), ("40–60 zł", "PLN", "PLN 40–60"), ("Fr. 70–80", "CHF", "CHF 70–80"), ("₺800–1,000", "TRY", "₺800–1,000"), ("800 TL", "TRY", "₺800"), ("TRY 50+", "TRY", "₺50+"), ("CAN$31 to CAN$50", "CAD", "C$31–50"),
             ("$$$ (Rp 250.000 - 400.000)", "IDR", "Rp250,000–400,000"), ("Rp 75.000", "IDR", "Rp75,000"), ("Rp 125–150K", "IDR", "Rp125,000–150,000"),
             ("< 500", "SGD", "≤S$500"), ("> 500", "SGD", "S$500+"),
         ]
@@ -44,6 +44,18 @@ class MoneyTest(TestCase):
                             {}, None, ARGS, "", None, [])
         self.assertIn("S$50–60", card)
         self.assertNotIn("SGD 50", card)
+
+
+class RatingTest(TestCase):
+    def strip(self, reviews):
+        row = {"name": "Sample", "url": "https://shop.example/", "provider": "eatigo", "rating": 4.7, "reviews": reviews}
+        card = _render_card(1, row, {"google": {"rating": 4.5, "reviews": 500, "url": "https://g.example/"}}, None, ARGS, "", None, [])
+        return card[card.index('class="stat-strip'):].split("</div></div>")[0]
+
+    def test_a_score_without_a_count_gives_way_to_one_that_has_it(self):
+        self.assertIn("4.50", self.strip(None))
+        self.assertIn("500+", self.strip(None))
+        self.assertIn("4.70", self.strip(900))  # a platform that counts its own reviews keeps the lead
 
 
 class AddressTest(TestCase):

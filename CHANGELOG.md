@@ -64,6 +64,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Naver shows the free times of a restaurant when Naver cannot answer for one of its kinds of table.
 - Recommendations no longer list three branches of one chain that writes its name as "Name @ Branch".
 - Restaurants in Thailand, Hong Kong, Taiwan, Korea and Vietnam that a platform lists in English are found on Google Maps, so their cards get photos, hours and a second rating.
+- A card whose platform gives a score without a number of ratings, such as Eatigo, leads with Google's rating and shows its reviews and heat.
 - Zomato cards show the phone, opening hours, photos, reviews and average spend per guest, and a place that is also on Google Maps, Eat App or OpenTable appears once instead of twice.
 - Opening hours written without minutes, such as "8am – 12midnight", are read. Zomato and Eat App restaurants no longer show unknown hours because of it.
 - Eat App shows the neighbourhood as the area and keeps the whole address, and the opening hours of one day are no longer shown as those of the whole week. The same goes for Reztoran.
