@@ -16,7 +16,7 @@ jobs:
         site: [seki, seoul, mercerie, tairroir, howlin]
     name: verify-v2-${{ matrix.site }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: node infra/pool/verify-links.mjs "${{ matrix.site }}"

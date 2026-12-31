@@ -47,10 +47,10 @@ jobs:
       DRY_RUN: ${{ inputs.dry_run || false }}
       ATTEMPT: ${{ inputs.attempt || '1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # the commits and tags since the last release
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
