@@ -43,6 +43,11 @@ class ListingTest(TestCase):
         rows, _ = listing("french", listed(1001, "フランス料理"), listed(1002, "日本料理"), area="銀座", market="JP")
         self.assertEqual([(r["id"], r["genre_listed"]) for r in rows], [("1001", True)])
 
+    def test_another_city_abroad_is_left_out(self):
+        there = {**listed(1002, "French"), "coordinates": {"latitude": 41.07, "longitude": -74.0}}  # 40 km north
+        rows, _ = listing("french", listed(1001, "French"), there, area="New York", market="US")
+        self.assertEqual([r["id"] for r in rows], ["1001"])
+
     def test_japan_is_asked_in_japanese(self):
         rows, terms = listing("sushi", area="銀座", market="JP")
         self.assertEqual((rows, terms), ([], [("寿司", "www.opentable.jp")]))

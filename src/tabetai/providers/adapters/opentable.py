@@ -93,7 +93,7 @@ def _region_and_lang(value: str | None = None, locale: str = "tw") -> tuple[str,
 # The site of each country. Restaurant numbers are the same on all of them.
 _SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
 _SAME_BLOCK_M = 300
-_NEARBY_M = 50_000  # the endpoint also names restaurants of other cities
+_NEARBY_M = 25_000  # the endpoint also names restaurants of other cities: Lucerne, 40 km away, for Zurich
 # In Japan it fills a short list with places far away: Yokohama for 恵比寿. (a district, a city)
 _BESIDE_M = 1_200, 10_000  # next to platforms that do keep to the area
 _ALONE_M = 5_000, 15_000  # asked for by name, where so few book that a short ride still helps
