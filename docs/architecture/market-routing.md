@@ -76,6 +76,8 @@ read get at most 2 more seconds, and `partner_days` completes the cards after th
 
 A platform named with `--provider` that does not serve the country is refused before any connection opens, with the step
 that works. Yelp can be named in any country: it lists restaurants, ratings, reviews and photos. It joins discovery in the countries of the table above.
+台東 alone is the city in Taiwan. The ward in Tokyo is written 台東区, and `_WARDS` in `geography/tabelog_areas.py` gives
+each ward that only Tokyo has its wider area. 港区 and 中央区 exist in several cities, so the user is asked which one. A city may be written with 市 (大阪市).
 
 Outside Japan OpenTable finds nothing for a city in Chinese or Japanese, so the adapter searches by the English name that
 Google gives (`_area_word`).

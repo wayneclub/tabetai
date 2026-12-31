@@ -144,6 +144,18 @@ class OtherCityTest(TestCase):
 
 
 class WiderListTest(TestCase):
+    def test_taitung_alone_is_the_city_in_taiwan(self):
+        from tabetai.providers.markets import resolve_destination
+        for area in ("台東", "台东", "台東市", "台東, 台灣"):
+            found = resolve_destination(area)
+            self.assertEqual((found["market"], found["timezone"]), ("TW", "Asia/Taipei"), area)
+        self.assertEqual(resolve_destination("台東", "JP")["market"], "JP")
+        for area in ("台東区", "東京都台東区", "上野", "渋谷区", "大阪市", "福岡市", "横浜市"):
+            self.assertEqual(resolve_destination(area)["market"], "JP", area)
+        for area in ("板橋市", "松山區", "台中市", "高雄市"):
+            from tabetai.providers.geography.tabelog_areas import area_path
+            self.assertIsNone(area_path(area), area)
+
     def test_thefork_reads_on_past_the_nearest_twenty(self):
         catalog = TheForkCatalog()
         asked = []
@@ -216,6 +228,16 @@ class TenPointRatingTest(TestCase):
         row = normalize_seo_row({"legacyId": 1, "name": "Demo", "avgPrice": money})
         spend = normalize_price({**row, "market": "FR"}, "FR", "dinner", "thefork")
         self.assertEqual((spend.kind, spend.low, spend.high, row["price_text"]), ("amount", 50, 50, "€50"))
+
+    def test_a_ward_that_several_cities_have_is_asked_about(self):
+        from tabetai.providers.geography.tabelog_areas import area_path, same_name
+        for area in ("中央区", "港区"):
+            choices = same_name(area)
+            self.assertGreater(len(choices), 1)
+            for choice in choices:
+                self.assertTrue(area_path(choice), choice)
+        self.assertEqual(same_name("東京都港区"), ())
+        self.assertEqual(same_name("中央區"), ())
 
 
 class CombinedSearchTest(TestCase):

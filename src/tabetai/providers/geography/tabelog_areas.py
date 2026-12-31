@@ -269,6 +269,8 @@ _SAME_NAME = {
     ("日本橋", "日本桥"): ("東京日本橋", "大阪日本橋"),
     ("元町", "motomachi", "모토마치"): ("神戶元町", "橫濱元町"),
     ("伏見", "伏见", "fushimi", "후시미"): ("京都伏見", "名古屋伏見"),
+    ("港区",): ("東京都港区", "名古屋市港区"),
+    ("中央区",): ("東京都中央区", "大阪市中央区", "福岡市中央区", "神戸市中央区", "札幌市中央区"),
 }
 
 # A bare name such as 静岡 means the prefecture. Where a city above has the same
@@ -392,6 +394,14 @@ _SPELLINGS = dict(pair.split("=") for pair in """
     镰仓大仏=鎌倉大仏 札幌大通公园=札幌大通公園 大通公园=大通公園 福冈天神=福岡天神 严岛神社=嚴島神社 厳岛神社=厳島神社 富士河口湖=河口湖 富士河口湖町=河口湖 아사쿠사=浅草 키치조지=吉祥寺 신바시=新橋
     쓰키지=築地 텐노지=天王寺 기온=祇園 하코네=箱根 가마쿠라=鎌倉 成田空港=成田 成田機場=成田 成田机场=成田 나리타공항=成田""".split())
 _SPELLINGS.update({'narita airport': '成田'})
+# A ward of Tokyo stands for the wider area that holds its best-known town. 中央区, 港区 and 北区 exist in several cities.
+_WARDS = {"台東区": "tokyo/A1311", "渋谷区": "tokyo/A1303", "新宿区": "tokyo/A1304", "豊島区": "tokyo/A1305", "千代田区": "tokyo/A1310",
+          "墨田区": "tokyo/A1312", "目黒区": "tokyo/A1317", "世田谷区": "tokyo/A1317", "品川区": "tokyo/A1314", "江東区": "tokyo/A1313",
+          "大田区": "tokyo/A1315", "中野区": "tokyo/A1319"}
+_CITY_WARDS = {"東京都港区": "tokyo/A1307", "名古屋市港区": "aichi/A2301", "東京都中央区": "tokyo/A1301", "大阪市中央区": "osaka/A2701",
+               "大阪市北区": "osaka/A2701", "福岡市中央区": "fukuoka/A4001", "神戸市中央区": "hyogo/A2801",
+               "札幌市中央区": "hokkaido/A0101", "東京都北区": "tokyo/A1323"}
+_TOKYO = re.compile(r"^(?:東京都?|东京都?)\s*(?=.+区$)")
 _STATION = re.compile(r"(?:車站|车站|駅|站|역| station)$", re.I)
 
 
@@ -521,6 +531,9 @@ def area_path(area):
     if hit: return hit
     lm = landmark_info(area)
     if lm: return lm["area_path"]
+    ward = _WARDS.get(_TOKYO.sub("", area)) or _CITY_WARDS.get(area)
+    if ward: return ward
+    if area.endswith("市") and area[:-1] in AREA_PATHS: return AREA_PATHS[area[:-1]]  # 大阪市
     # A station stands for the area around it, but never for a whole prefecture.
     around = AREA_PATHS.get(_STATION.sub("", area).lower())
     return around if around and "/" in around else None

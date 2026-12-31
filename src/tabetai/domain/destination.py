@@ -1,7 +1,8 @@
 """The country a place name is in, for names that are clearly outside Japan.
 
 Legacy hints may be empty. Dispatch uses resolve to validate the entire destination. Names that a Japanese
-place shares (大田, 江南, 中国, 台東, 青島) are left out: they need a question, not a guess. 高雄 and 仁川 count
+place shares (大田, 江南, 中国, 青島) are left out: they need a question, not a guess. 台東 alone is the city in
+Taiwan, because the ward in Tokyo is written 台東区. 高雄 and 仁川 count
 as the large cities when they stand alone, so 京都 高雄 stays in Japan."""
 import re
 import unicodedata
@@ -443,6 +444,8 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
         _clarify("unsupported_market", "Unsupported destination market")
     if given:
         detected.add(given)
+    if parts in (["台東"], ["台东"]) and given in (None, "TW"):
+        detected = {"TW"}
     if len(detected) > 1:
         _clarify("destination_conflict", "The destination and country do not agree")
     if (parts[0] in ("portland", "springfield") or parts[0] == "manchester" and "GB" not in detected) and not local and not _state(area):
