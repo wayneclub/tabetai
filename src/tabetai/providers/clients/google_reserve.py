@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 from tabetai.providers.transport.web import page as fetch_plain
 
 _RESERVE_HOSTS = frozenset({"www.google.com", "google.com"})
-_RESERVE_PATH_RE = re.compile(r"^/maps/reserve/v/dine/c/([A-Za-z0-9_-]+)$")
+_RESERVE_PATH_RE = re.compile(r"^/maps/reserve/v/dine/c/([A-Za-z0-9_-]+)/?$")
 _DINE_CODE_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _DS0_RE = re.compile(r"AF_initDataCallback\(\{key:\s*'ds:0'[^}]*?data:")
 _SLOT_RE = re.compile(r'aria-label="([^"]+)"[^>]*data-bts="(\d+)"')
@@ -264,6 +264,25 @@ def availability(
         })
         seed_parsed = parse_reserve_html(reader(seed_url, cache=False))
         tz_name = seed_parsed.get("timezone")
+        if not tz_name:
+            return {
+                "merchant_id": seed_parsed.get("merchant_id"),
+                "merchant_name": seed_parsed.get("merchant_name"),
+                "partner": seed_parsed.get("partner"),
+                "timezone": None,
+                "party_sizes": seed_parsed.get("party_sizes") or [],
+                "selected_party_size": seed_parsed.get("selected_party_size"),
+                "max_date": seed_parsed.get("max_date"),
+                "slots": [],
+                "url": canonical,
+                "party_size": ps,
+                "date": date,
+                "time": time,
+                "party_size_matched": None,
+                "availability_status": "unknown",
+                "availability_reason": "timezone_unavailable",
+                "slot_available": None,
+            }
 
     if date:
         target = prefilled_url(

@@ -624,8 +624,12 @@ class YelpCatalog:
         locale: str = "en",
         *,
         time: str = "19:00",
+        country: str | None = None,
     ) -> list[str]:
-        found = self.check_availability(venue, date, time=time, people=people)
+        lang = {"tw": "zh-TW", "cn": "zh-CN", "ja": "ja", "jp": "ja", "kr": "ko", "th": "th"}.get(
+            (locale or "").strip().lower(), "en"
+        )
+        found = self.check_availability(venue, date, time=time, people=people, lang=lang, country=country)
         return [slot["time"] for slot in found.get("slots") or () if slot.get("time")]
 
 

@@ -66,6 +66,12 @@ class GoogleReserveTests(unittest.TestCase):
             ),
             "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
         )
+        self.assertEqual(
+            google_reserve.booking_link(
+                "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68/"
+            ),
+            "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
+        )
         self.assertIsNone(google_reserve.booking_link("http://www.google.com/maps/reserve/v/dine/c/abc"))
         self.assertIsNone(google_reserve.booking_link("https://evil.example/maps/reserve/v/dine/c/abc"))
         self.assertIsNone(google_reserve.booking_link("https://user@www.google.com/maps/reserve/v/dine/c/abc"))
@@ -310,6 +316,26 @@ class GoogleReserveTests(unittest.TestCase):
         self.assertEqual(failed["availability_status"], "unknown")
         self.assertEqual(failed["availability_reason"], "lookup_failed")
         self.assertEqual(failed["google_reserve_url"], "https://www.google.com/maps/reserve/v/dine/c/AbCd123")
+
+    def test_missing_timezone_on_seed_fails_closed(self):
+        calls = []
+
+        def empty_seed(url, *, cache=True):
+            calls.append(url)
+            return "<html></html>"
+
+        result = google_reserve.availability(
+            "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
+            date="2027-01-02",
+            time="19:00",
+            party_size=2,
+            fetch=empty_seed,
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(result["slots"], [])
+        self.assertEqual(result["availability_status"], "unknown")
+        self.assertEqual(result["availability_reason"], "timezone_unavailable")
+        self.assertIsNone(result["slot_available"])
 
     def test_availability_with_date_resolves_timezone_when_omitted(self):
         calls = []
