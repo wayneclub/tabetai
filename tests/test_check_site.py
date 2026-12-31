@@ -65,6 +65,16 @@ class CheckSiteTest(unittest.TestCase):
             encoding="utf-8")
         self.assertNotIn("<text ", svg)
 
+    def test_sitemap_lists_changelog_pages(self):
+        # Changelog pages are deploy-generated and absent here, but listed
+        # in sitemap.xml (2026-12-30) so crawlers find all five languages.
+        sitemap = (self.site / "sitemap.xml").read_text(encoding="utf-8")
+        for path in ("changelog/", "changelog/zh-cn/", "changelog/en/",
+                     "changelog/ja/", "changelog/ko/"):
+            self.assertIn(f"<loc>https://tabetai.wayneclub.com/{path}</loc>",
+                          sitemap)
+        self.assertEqual(check_site.check(self.site), [])
+
     def test_deploy_generated_paths_are_not_broken_links(self):
         # favicon.ico, the logo PNGs, the social preview and /changelog/ are
         # written during the deploy, so their absence here is not a 404.

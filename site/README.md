@@ -51,7 +51,8 @@ or accessibility support is lost, it stops and the previous site stays live.
 - `changelog/` is written during the deploy by `tools/changelog_pages.py`, from
   `CHANGELOG.md` and the published GitHub Releases, and is not committed. It reuses
   the header and footer of the about pages. To preview it, run the tool with the
-  tags to show. It is left out of `sitemap.xml`; crawlers reach it from the footer.
+  tags to show. It is listed in `sitemap.xml` in all five languages
+  (Wayne's decision, 2026-12-30) so crawlers find it without the footer.
 - The social preview is served as `social-preview-v3-1280x640.png`, rendered
   during the deploy from `social-preview-1280x640.svg`. Keep everything that
   matters inside the central 640x640 square: phones crop the wide image to

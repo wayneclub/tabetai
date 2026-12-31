@@ -128,6 +128,8 @@ def check(site):
     if sitemap.is_file():
         for path in re.findall(r"<loc>https://tabetai\.wayneclub\.com/([^<]*)</loc>",
                                sitemap.read_text(encoding="utf-8")):
+            if path.startswith(GENERATED_DIRS):
+                continue  # written during the deploy, like the footer links
             page = site / path / "index.html" if not path or path.endswith("/") else site / path
             if not page.is_file():
                 problems.append(f"sitemap.xml lists a missing page: /{path}")
