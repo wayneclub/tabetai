@@ -16,7 +16,7 @@ field in its adapter or the shared owner, never the HTML for that platform.
 | Text on the card | Prepared by | Rule |
 | --- | --- | --- |
 | Shop name | Assistant (`venue_name`) | Translated name as the title, original sign below. Skip it when the reader can already read the sign. |
-| Area, cuisine | Assistant (`venue_area`, `venue_cuisine`) | `localization/kinds.py` names the known cuisines first, and an assistant that leaves one untranslated cannot undo that. Only unknown ones are sent. Add a new platform's own cuisine names there. |
+| Area, cuisine | Assistant (`venue_area`, `venue_cuisine`) | The area is the city or district without its country. `localization/kinds.py` names the known cuisines first, English ones included, and drops labels that name none, such as "Restaurant"; and an assistant that leaves one untranslated cannot undo that. Only unknown ones are sent. Add a new platform's own cuisine names there. |
 | Courses, dishes, options, descriptions | Assistant (`course`, `menu_item`, `description`) | Keep amounts, portions, allergens and warnings. The original dish name stays below. |
 | Review summary with strengths and weaknesses | Assistant (`SUMMARY_STYLE`) | Only what the supplied reviews say. No weakness is invented. |
 | Review titles | Assistant (`review_title`) | A clipped title stays clipped. |

@@ -23,6 +23,19 @@ class KindsTest(TestCase):
         self.assertEqual(kinds_text("酒類專賣店", "en"), "")
         self.assertEqual(kinds_text("Italian", "en"), "Italian")
 
+    def test_english_listings_read_in_each_language(self):
+        self.assertEqual([known_kinds("Tapas / Small Plates", lang) for lang in ("zh-TW", "ja", "ko", "en")],
+                         ["西班牙小菜", "タパス", "타파스", "Tapas"])
+        self.assertEqual(known_kinds("Venues & Event Spaces, Seafood, Steakhouses", "ko"), "해산물, 스테이크")
+        self.assertEqual(known_kinds("中餐馆, 餐馆", "zh-TW"), "中華料理")
+        self.assertEqual(known_kinds("BURGER JOINT", "ja"), "ハンバーガー")
+        self.assertEqual(known_kinds("Steakhouse", "en"), "Steakhouse")
+
+    def test_restaurant_names_no_kind(self):
+        self.assertEqual(known_kinds("Restaurant", "ja"), "")
+        self.assertEqual(self.line("ja", "Barcelona / Restaurant"), "")
+        self.assertIsNone(known_kinds("Restaurant, Haute French", "zh-TW"))
+
     def test_a_list_keeps_a_kind_it_cannot_name(self):
         self.assertEqual(kind_name("拉麵", "en"), "Ramen")
         self.assertEqual(kind_name("酒類專賣店", "en"), "酒類專賣店")

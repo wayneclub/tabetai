@@ -223,7 +223,7 @@ def collect_pending(items, lang):
         if lookup(source, lang):
             cached += 1
             continue
-        if context == "venue_cuisine" and known_kinds(source, lang):
+        if context == "venue_cuisine" and known_kinds(source, lang) is not None:
             continue
         if context in ("venue_address", "venue_area", "venue_cuisine"):
             # Chinese names of a cuisine look like Japanese ones, but only the table or a translator can tell.

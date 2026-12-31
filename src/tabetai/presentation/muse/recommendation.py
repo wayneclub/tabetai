@@ -688,8 +688,9 @@ def _sub_line(r, info, args):
     lang = _lang(args)
     if kind:
         # An assistant that left a kind as it was must not hide the name the table has for it.
-        said = lookup(kind, lang)
-        kind = known_kinds(kind, lang) or (said if said != kind else None) or kinds_text(kind, lang, lambda word: _translate_text(word, lang))
+        said, known = lookup(kind, lang), known_kinds(kind, lang)
+        kind = known if known is not None else (said if said != kind else None) or kinds_text(
+            kind, lang, lambda word: _translate_text(word, lang))
     kind = in_language(kind, lang)
     kind = _translate_text(kind, lang)  # the names above are in Traditional Chinese
     if kind and not (lang.startswith("zh") and _KANA.search(kind)):

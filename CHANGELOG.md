@@ -49,6 +49,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Canadian prices from OpenTable read `C$51+` like every other Canadian price, and Indonesian prices from Chope and Google Maps read `Rp125,000–150,000` and count as average spend.
 - An assisted search outside Japan that gives only a keyword, such as "nasi goreng" or "馬來菜", now runs instead of stopping with an error.
 - TheFork lists its pizzerias, burger, Japanese and steak restaurants when you ask for those foods.
+- Common English cuisine names, such as Tapas or Seafood market, read in your language on every card. "Restaurant" no longer shows as a cuisine.
 - Yelp cards show the city without its country, and European addresses in the local order, such as `75001 Paris`. OpenTable addresses no longer start with the restaurant's name or repeat the city.
 
 ## [1.1.0] - 2026-12-31

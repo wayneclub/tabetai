@@ -130,6 +130,46 @@ _TABLE = """
 韓式豬腳|チョッパル|족발|Jokbal
 菜包肉|ポッサム|보쌈|Bossam
 生魚片|刺身|회|Raw fish
+西班牙小菜|タパス|타파스|Tapas
+西班牙小菜吧|タパスバー|타파스 바|Tapas bar
+加泰隆尼亞料理|カタルーニャ料理|카탈루냐 요리|Catalan
+地中海料理|地中海料理|지중해 요리|Mediterranean
+歐洲料理|ヨーロッパ料理|유럽 요리|European
+英國料理|イギリス料理|영국 요리|British
+希臘料理|ギリシャ料理|그리스 요리|Greek
+葡萄牙料理|ポルトガル料理|포르투갈 요리|Portuguese
+德國料理,德式料理|ドイツ料理|독일 요리|German
+羅馬料理|ローマ料理|로마 요리|Roman
+黎巴嫩料理|レバノン料理|레바논 요리|Lebanese
+土耳其料理|トルコ料理|튀르키예 요리|Turkish
+中東料理|中東料理|중동 요리|Middle Eastern
+墨西哥料理|メキシコ料理|멕시코 요리|Mexican
+秘魯料理|ペルー料理|페루 요리|Peruvian
+澳洲料理|オーストラリア料理|호주 요리|Australian
+亞洲料理|アジア料理|아시아 요리|Asian
+東南亞料理|東南アジア料理|동남아시아 요리|Southeast Asian
+亞洲創意料理|アジアンフュージョン|아시안 퓨전|Asian fusion
+無國界料理|フュージョン料理|퓨전 요리|Fusion
+馬來西亞料理|マレーシア料理|말레이시아 요리|Malaysian
+馬來料理|マレー料理|말레이 요리|Malay
+印尼料理|インドネシア料理|인도네시아 요리|Indonesian
+菲律賓料理|フィリピン料理|필리핀 요리|Filipino
+新加坡料理|シンガポール料理|싱가포르 요리|Singaporean
+斯里蘭卡料理|スリランカ料理|스리랑카 요리|Sri Lankan
+小販攤位|ホーカー（屋台）|호커(노점)|Hawker stall
+法式小餐館|ブラッスリー|브라스리|Brasserie
+燒烤餐廳|グリル|그릴|Grill
+酒吧與燒烤|バー＆グリル|바 앤 그릴|Bar & grill
+早午餐|ブランチ|브런치|Brunch
+海鮮市場|海鮮市場|수산시장|Seafood market
+生蠔吧|オイスターバー|굴 요리 바|Oyster bar
+珍珠奶茶店|タピオカドリンク店|버블티 전문점|Bubble tea store
+外帶壽司|持ち帰り寿司|테이크아웃 초밥|Sushi takeaway
+雞尾酒吧|カクテルバー|칵테일 바|Cocktail bar
+酒館|パブ|펍|Pub
+純素|ヴィーガン|비건|Vegan
+清真|ハラール|할랄|Halal
+健康餐|ヘルシー料理|건강식|Healthy
 """
 # Other names for the rows above: how Korean listings write them, and those listings' own Chinese.
 _ALIASES = """
@@ -168,6 +208,28 @@ _ALIASES = """
 披薩|比萨
 中華料理|중식
 酒吧|칵테일바
+西班牙小菜吧|Tapas Bars
+加泰隆尼亞料理|Catalonian
+壽司|Sushi Bar,Sushi Bars,Sushi restaurant
+披薩|Pizzeria
+漢堡|Burger,Burgers,Burger Joint
+牛排|Steakhouse,Steakhouses,Steak house
+酒館|Pubs,Pub grub
+羅馬料理|Romano
+法式小餐館|Brasseries
+早午餐|Breakfast & Brunch
+馬來料理|Malay Restaurant
+日本料理|Authentic Japanese
+澳洲料理|Modern Australian
+四川料理|Szechuan
+印尼料理|印尼风味餐馆,印尼巴东风味餐馆
+中華料理|中餐馆
+泰國料理|泰国风味餐馆
+吃到飽|自助餐馆
+多國菜|International
+海鮮|Fish and seafood
+海鮮市場|Seafood Markets
+亞洲料理|아시아
 """
 # Chinese names that a Chinese reader keeps, for the other languages only.
 _CHINESE_ALIASES = """
@@ -192,6 +254,10 @@ _ROWS = [row.split("|") for row in _TABLE.strip().splitlines()]
 _KINDS = {name: row for row in _ROWS for name in (*row[0].split(","), *row[1:])}
 _OTHER = {name: _KINDS[known] for known, names in (row.split("|") for row in (_ALIASES + _CHINESE_ALIASES).split("\n") if row) for name in names.split(",")}
 _KEPT = {name for row in _CHINESE_ALIASES.split("\n") if row for name in row.split("|")[1].split(",")}
+_LATIN = {name.casefold(): row for name, row in [*_OTHER.items(), *_KINDS.items()] if name.isascii()}
+# These say that the place serves food, or rents a room. A guest learns nothing from them.
+_EMPTY = frozenset({"restaurant", "restaurants", "takeout", "takeout restaurant", "takeaway", "food", "family", "small plates", "餐馆",
+                    "venues & event spaces"})
 _HANGUL = re.compile(r"[\uac00-\ud7a3]")
 _FOREIGN = re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\uac00-\ud7a3]")
 _UNREAD = {"ja": re.compile(r"[\u0e00-\u0e7f\u4e00-\u9fff\uac00-\ud7a3]"), "ko": re.compile(r"[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff]"),
@@ -209,7 +275,12 @@ def _named(label, lang):
     if lang == "ko" and _HANGUL.search(label):
         return label
     for name in (label, re.sub(r"\s*[(（].*?[)）]$", "", label)):
-        row = _KINDS.get(name) or _OTHER.get(name)
+        row = _KINDS.get(name) or _OTHER.get(name) or _LATIN.get(name.casefold())
+        if name.isascii() and lang == "en":
+            return label if row else None
+        if row and name.isascii() and lang not in _COLUMN:
+            chinese = row[0].split(",")[0]
+            return to_simplified(chinese) if lang == "zh-CN" else chinese
         if row and lang in _COLUMN:
             return row[_COLUMN[lang]]
         # A Chinese reader keeps the listing's own Chinese. Korean, Japanese and a Korean site's Chinese are replaced.
@@ -220,7 +291,8 @@ def _named(label, lang):
 
 
 def _labels(text):
-    return [label.strip() for label in re.split(r"[,、，]|\s/\s", text or "") if label.strip()]
+    return [label.strip() for label in re.split(r"[,、，]|\s/\s", text or "")
+            if label.strip() and label.strip().casefold() not in _EMPTY]
 
 
 def _joined(names, lang):
@@ -228,7 +300,11 @@ def _joined(names, lang):
 
 
 def known_kinds(text, lang):
-    """The kinds of food when the table names every one of them, else None. Such a line needs no translator."""
+    """The kinds of food when the table names every one of them, else None. Such a line needs no translator.
+
+    "Restaurant" alone gives "": it names no kind, so there is nothing to show or to translate."""
+    if (text or "").strip() and not _labels(text):
+        return ""
     names = [_named(label, lang) for label in _labels(text)]
     return _joined(names, lang) if names and all(names) else None
 
