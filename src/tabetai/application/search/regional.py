@@ -7,7 +7,7 @@ from time import sleep
 from tabetai.application.search.discovery import discover_pages
 from tabetai.application.search.dish import listed_as
 from tabetai.domain.cuisines import WIDER
-from tabetai.domain.regional import FoodIntent
+from tabetai.domain.regional import FoodIntent, titled_after
 from tabetai.storage.food_catalog import food_catalog
 from tabetai.storage.food_index import fold
 
@@ -17,7 +17,7 @@ def _other_lists(query, scope):
     features, aliases, facts = food_catalog()
     sources = {f["category"]: f["source"] for f in facts
                if scope == f["scope"] or scope.startswith(f["scope"] + "/")}
-    intent = FoodIntent(query.genre, features, aliases, sources, fold)
+    intent = FoodIntent(query.genre, features, aliases, sources, fold, titled_after(query.genre, query.market, fold))
     # One broad sample for every scope, never a curated replacement lookup.
     # The third read can probe a high-affinity category or supply unrestricted
     # originals for a date. Keep each read on the exact same geographic path.

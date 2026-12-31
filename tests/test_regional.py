@@ -13,7 +13,7 @@ from tabetai.application.recommendation import recommend
 from tabetai.application.recommendation.enrichment import _Enrichment
 from tabetai.application.recommendation.plan import RecommendationPlan, plan_recommendation
 from tabetai.application.search.regional import _scope, choose_batch, discover_with_region
-from tabetai.domain.regional import FoodIntent, local_candidates, compose
+from tabetai.domain.regional import FoodIntent, local_candidates, compose, titled_after
 from tabetai.storage.food_catalog import food_catalog
 from tabetai.presentation.muse.compare import _write_compare
 from tabetai.presentation.muse.recommendation import _render_card
@@ -30,6 +30,16 @@ def venue(i, genre, rating=3.6, reviews=180):
 
 
 class RequestedCuisineTest(TestCase):
+    def test_a_dish_without_a_label_is_told_by_the_name(self):
+        for dish, market, fits, other in (("牛肉湯", "TW", "文章牛肉湯", "Speakeasy Bar"), ("bak_kut_teh", "SG", "Song Fa Bak Kut Teh", "One-Ninety"),
+                                          ("素麺", "JP", "素麺屋", "うどん処")):
+            intent = FoodIntent(dish, *food_catalog()[:2], {}, titled=titled_after(dish, market))
+            self.assertEqual([intent.nearness({**venue(1, "Restaurant"), "name": name, "genre_listed": True}) for name in (fits, other)], [0, 2], dish)
+
+    def test_a_wish_or_a_cuisine_is_not_looked_for_in_names(self):
+        self.assertIsNone(titled_after("約會", "TW"))
+        self.assertIsNone(titled_after("sushi", "SG"))
+
     def test_every_offered_cuisine_recognises_its_own_label(self):
         features, aliases, _ = food_catalog()
         for genre, label in {"gyutan": "牛舌, 郷土料理", "izakaya": "居酒屋 (酒館), 海鮮", "korean": "韓國料理",

@@ -6,12 +6,23 @@ import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, FOREIGN, JAPANESE, LABELLED_AS, WIDER, cuisine_id
 from tabetai.domain.food_policy import whole_word
-from tabetai.domain.market_food import matches_label
+from tabetai.domain.market_food import listing_matcher, matches_label
+from tabetai.domain.signals.preferences import preference
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category, printed_labels
 
 # These are provider-searchable category IDs, never origin/destination pairs.
 SEARCHABLE = {"sushi", "steak", "ramen", "udon", "soba", "hoto", "tofu",
               "shabu", "sukiyaki", "seafood", "yakiniku", "yakitori", "tempura", "italian", "cafe", "tonkatsu"}
+
+
+def titled_after(dish, market, fold=str.casefold):
+    """Tell places named after a dish such as 牛肉湯 or bak kut teh, which platforms file under any label.
+
+    None for a cuisine, whose labels say more than names do, and for a wish such as 約會."""
+    if not dish or len(dish) < 2 or dish in CUISINES or preference(dish):
+        return None
+    word = fold(dish)
+    return listing_matcher(dish, market) or (lambda row: whole_word(word, fold(row["name"])))
 
 
 @dataclass(frozen=True)
@@ -21,6 +32,7 @@ class FoodIntent:
     aliases: dict
     sources: dict
     fold: Callable = str.casefold  # one form for each character, so 懷石 is 懐石
+    titled: Callable | None = None  # whether a place is named after a dish that no cuisine label can say
 
     def category(self, token):
         # The asked cuisine's own names come before the food catalog, which files 海鮮蓋飯 under a wider dish.
@@ -54,6 +66,8 @@ class FoodIntent:
         """The name says the cuisine and the label is only a wide one: 京懐石 吉泉 is filed under 日本料理.
 
         An izakaya's name often lists everything it sells, so it proves nothing."""
+        if self.titled:
+            return bool(self.titled({"name": row.get("name") or ""}))
         tokens = _genre_tokens(row)
         if not tokens or cuisine_id(tokens[0]) not in {"washoku", "seafood", "creative", WIDER.get(self.requested)}:
             return False

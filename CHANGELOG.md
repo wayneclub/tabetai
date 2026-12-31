@@ -14,11 +14,11 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): 搜尋火鍋、牛肉麵、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，人數不能線上訂位時也會標明；也能用更多日本城鎮的名字搜尋；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
-Summary (zh-CN): 搜索火锅、牛肉面、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，人数不能在线订位时也会标明；也能用更多日本城镇的名字搜索；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
-Summary (en): Searches for a dish such as hot pot, beef noodles or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when your party size cannot be booked online. More towns in Japan can be searched by name. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
-Summary (ja): 火鍋、牛肉麺、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算や、24時間営業・祝日の営業時間が出るカードも増え、ネット予約できない人数のときはカードでわかります。日本の町の名前で探せる場所も増えました。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
-Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용과 24시간 영업·휴일 영업시간이 나오는 카드도 늘었고, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. 이름으로 찾을 수 있는 일본 지역도 늘었어요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
+Summary (zh-TW): 搜尋火鍋、牛肉麵、牛肉湯、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，人數不能線上訂位時也會標明；也能用更多日本城鎮的名字搜尋；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
+Summary (zh-CN): 搜索火锅、牛肉面、牛肉汤、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，人数不能在线订位时也会标明；也能用更多日本城镇的名字搜索；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
+Summary (en): Searches for a dish such as hot pot, beef noodles, beef soup or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when your party size cannot be booked online. More towns in Japan can be searched by name. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
+Summary (ja): 火鍋、牛肉麺、牛肉スープ、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算や、24時間営業・祝日の営業時間が出るカードも増え、ネット予約できない人数のときはカードでわかります。日本の町の名前で探せる場所も増えました。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
+Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용과 24시간 영업·휴일 영업시간이 나오는 카드도 늘었고, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. 이름으로 찾을 수 있는 일본 지역도 늘었어요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
 
 ### Changed
 
@@ -39,6 +39,7 @@ Summary (ko): 훠궈, 우육면, 카레 같은 음식 검색이 더 정확해지
 - A card says that a restaurant takes no online booking when Tabelog sells no table there, instead of asking you to check the seats when you book.
 - More towns can be searched by name, such as 高円寺, 清澄白河, 草津温泉, 小豆島 and 屋久島, in Chinese, Japanese, Korean and English.
 - A restaurant more than about 30 minutes from its station shows the distance in kilometres instead of the minutes on foot.
+- A search for a dish that no platform has a category for, such as 牛肉湯 in Tainan or bak kut teh in Singapore, puts places named after it first. A bar or a hotel restaurant could lead before.
 - Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31
