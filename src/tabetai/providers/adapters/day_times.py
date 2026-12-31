@@ -10,6 +10,7 @@ from tabetai.domain.values import large_party_feedback
 REASONS = {
     "sold_out": ("unavailable", None),
     "closed": ("unavailable", "closed_that_day"),
+    "no_booking_day": ("unavailable", "no_booking_day"),  # open for booking on other days, before and after
     "not_open_yet": ("not_open_yet", "after_the_last_day_on_sale"),
     "party_too_small": ("unavailable", "party_too_small"),
     "party_too_large": ("unavailable", "party_too_large"),

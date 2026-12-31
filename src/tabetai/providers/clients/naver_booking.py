@@ -41,6 +41,10 @@ DAY_QUERY = """query hourlySchedule($scheduleParams: ScheduleParams) {
   }
 }"""
 
+DAYS_QUERY = """query dailySchedule($scheduleParams: ScheduleParams) {
+  schedule(input: $scheduleParams) { bizItemSchedule { daily { date } } }
+}"""
+
 _default_open = reader("naver", _MAX_BODY)
 
 
@@ -109,14 +113,24 @@ def _left(slot: dict[str, Any]) -> int:
     return min(here, slot["stock"] - (slot.get("bookingCount") or 0) - (slot.get("occupiedBookingCount") or 0))
 
 
+def _schedule(operation: str, query: str, business: str, item: str, first: str, last: str, opener: Callable | None) -> dict[str, Any]:
+    data = _ask(operation, query, {"scheduleParams": {
+        "businessTypeId": _RESTAURANT, "businessId": business, "bizItemId": item, "startDateTime": f"{first}T00:00:00",
+        "endDateTime": f"{last}T23:59:59", "fixedTime": True, "includesHolidaySchedules": True}}, business, opener)
+    return (data.get("schedule") or {}).get("bizItemSchedule") or {}
+
+
+def days_on_sale(business: str, item: str, first: str, last: str, *, opener: Callable | None = None) -> list[str]:
+    """The days that the restaurant opened for online booking of this item. A day in it may be full."""
+    days = (_schedule("dailySchedule", DAYS_QUERY, business, item, first, last, opener).get("daily") or {}).get("date") or {}
+    return sorted(day for day, state in days.items() if state.get("isSaleDay") and state.get("isBusinessDay") and not state.get("isHoliday"))
+
+
 def day_schedule(business: str, item: str, day: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
     """The start times of one item on one day: `time`, `on_sale` and what is `left`.
 
     `least` and `most` are what one booking may take, counted like `left`. No `most` means as many as are left."""
-    data = _ask("hourlySchedule", DAY_QUERY, {"scheduleParams": {
-        "businessTypeId": _RESTAURANT, "businessId": business, "bizItemId": item, "startDateTime": f"{day}T00:00:00",
-        "endDateTime": f"{day}T23:59:59", "fixedTime": True, "includesHolidaySchedules": True}}, business, opener)
-    schedule = (data.get("schedule") or {}).get("bizItemSchedule") or {}
+    schedule = _schedule("hourlySchedule", DAY_QUERY, business, item, day, day, opener)
     hourly = schedule.get("hourly") or [] if "hourly" in schedule else None  # empty when this item has no hours that day
     if not isinstance(hourly, list):
         raise ValueError("Naver Booking gave no times for this day")

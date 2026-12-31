@@ -122,6 +122,9 @@ when the places left in it fit the party and its own `minBookingCount` and `maxB
 0 there while the hours have the real limits (all 22 such items with hours in Seoul on 2026-12-31). 0 in an hour means no limit but the
 places left, as in the script of the booking page. An item of the type `ARRANGEMENT` counts tables. When
 `additionalPropertyJson.arrangementCountSetting` states the smallest and largest party, that party takes one table. Without
-the setting a free table stays unknown, and with none left it is full. Cakes and snacks may be filed as such items too.
+the setting a free table stays unknown, and with none left it is full. None of 46 restaurants in Seoul had such a table. Cakes and snacks may be filed as such items too.
+When no hour is on sale, `daily { date }` gives the state of each day for the next 180 days in one request. A day after the
+last one with `isSaleDay` is `not_open_yet`, and `open_until` names that last day. A day before it is `no_booking_day`: the
+restaurant did not open it for online booking, which is never "full".
 Some items have no `bizItemSubType`: the name then tells a table
 from a cake or a pickup order. Checked on 2026-12-30 with one restaurant that Catchtable also sells: both listed 19:00.

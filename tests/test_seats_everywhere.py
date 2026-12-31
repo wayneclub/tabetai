@@ -45,11 +45,13 @@ def hour(clock, stock=20, taken=0, sale=True, least=0, most=0):
             "isHoliday": False, "minBookingCount": least, "maxBookingCount": most}
 
 
-def naver_check(items, hours=(), business="1000001", **changed):
+def naver_check(items, hours=(), business="1000001", days=(), **changed):
+    opened = {day: {"isSaleDay": True, "isBusinessDay": True, "isHoliday": False} for day in days}
     rows = {"data": {"schedule": {"bizItemSchedule": {"hourly": None if hours is None else list(hours)}}}} if not isinstance(hours, Exception) else hours
     catalog = naver.NaverCatalog(opener=answers(
         ("bookingBusinessId", [{"data": {"business": {"base": {"id": "1"}, "naverBooking": {"bookingBusinessId": business}}}}]),
-        ("opName=bizItems", {"data": {"bizItems": items}}), ("opName=hourlySchedule", rows)))
+        ("opName=bizItems", {"data": {"bizItems": items}}), ("opName=hourlySchedule", rows),
+        ("opName=dailySchedule", {"data": {"schedule": {"bizItemSchedule": {"daily": {"date": opened}}}}})))
     return naver.booking_check(asked(NAVER, **changed), catalog=catalog)
 
 
@@ -105,6 +107,13 @@ class NaverSeatsTest(unittest.TestCase):
         hall = item("1", 0, 0, None, sub=None, bizItemType="STANDARD", name="홀 일반 예약")
         found = naver_check([hall], [hour("19:00")])
         self.assertEqual([slot["time"] for slot in found["slots"]], ["19:00"])
+
+    def test_a_day_that_the_restaurant_did_not_open_is_not_full(self):
+        for hours in (None, [hour("19:00", 8, sale=False)]):
+            off = naver_check([item("1", 1, 8)], hours, days=["2027-01-02", "2027-12-30"])
+            self.assertEqual((off["slot_available"], off["availability_reason"], "open_until" in off), (False, "no_booking_day", False))
+            early = naver_check([item("1", 1, 8)], hours, days=["2027-01-02"])
+            self.assertEqual((early["slot_available"], early["availability_status"], early["open_until"]), (None, "not_open_yet", "2027-01-02"))
 
     def test_an_item_without_hours_that_day_does_not_hide_the_others(self):
         self.assertEqual(naver_check([item("1", 1, 8)], None)["availability_status"], "unknown")

@@ -39,7 +39,7 @@ Japan time.
   dinner booking. Offer another time or place.
 - `availability_status: not_open_yet` is not "full": the day is likely not on sale yet. Name a last day on sale only when
   `open_until` gives it. `not_checked` for a far day means neither is known, so do not say why it has no seat.
-- `reason: closing_day`: the shop is closed that day. Offer a day in `nearby_dates`, not a wait.
+- `closing_day`: closed that day. `no_booking_day`: no online booking then. Offer another day, no wait.
 - Ikyu gives a `reason`, none of them "full": `shop_not_listed` (no longer there), `online_booking_closed` (sells no plan
   there now), `party_size_not_sold` (no plan for this many people). `no_seats_around`: the days near it show none either.
 - Weekly closing days, irregular holidays, New Year and Golden Week can close a
