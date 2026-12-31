@@ -12,19 +12,19 @@ function t(){return {dayAfter:'day after',tomorrowEve:'tomorrow',tonight:'tonigh
 function relDate(n){return '+'+n}
 function fmtDate(d){return d+'/'}
 var RealDate=Date;Date=function(){return new RealDate(2026,11,31,12)};
-var asked=null;
+var asked=null,said=null;
 function me(){} function setMode(){} function bot(){} function scenarioChips(){asked=null}
-function startScenario(key,o){asked=[key,o.people,o.date||null,o.time||null,o.budget]}
+function startScenario(key,o){asked=[key,o.people,o.date||null,o.time||null,o.budget];said=o.whenLabel||null}
 """
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js to run the page's script")
 class DemoInputTest(unittest.TestCase):
     @staticmethod
-    def read(requests):
+    def read(requests, result="asked"):
         page = (ROOT / "site/index.html").read_text(encoding="utf-8")
         script = page[page.index("var WEEKDAY="):page.index("function syncLangMenu(")]
-        ask = f"console.log(JSON.stringify({json.dumps(requests)}.map(function(s){{handleText(s);return asked}})))"
+        ask = f"console.log(JSON.stringify({json.dumps(requests)}.map(function(s){{handleText(s);return {result}}})))"
         done = subprocess.run(["node", "-e", RUN + script + ask], capture_output=True, text=True, timeout=30, check=True)
         return json.loads(done.stdout)
 
@@ -72,6 +72,15 @@ class DemoInputTest(unittest.TestCase):
 
     def test_a_weekday_is_not_a_head_count(self):
         self.check({"拉麵 週三人均5000": ["ramen", None, "+6", None, 5000]})
+
+    def test_the_reply_repeats_the_day_and_the_time(self):
+        cases = {"ramen wednesday 8:30 pm": "+6/ 20:30", "拉麵 週三": "+6/", "拉麵 明天晚上8點": "tomorrow 20:00",
+                 "拉麵 明晚": "tomorrow", "拉麵 後天19:00": "day after 19:00", "拉麵 8點": "+1/ 20:00", "拉麵": None,
+                 # "tomorrow" is worded as tomorrow evening, which a lunch is not.
+                 "拉麵 明天中午12點": "+1/ 12:00", "ramen tomorrow 11am": "+1/ 11:00"}
+        for (request, expected), found in zip(cases.items(), self.read(list(cases), "said")):
+            with self.subTest(request=request):
+                self.assertEqual(found, expected)
 
 
 if __name__ == "__main__":

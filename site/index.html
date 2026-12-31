@@ -3064,8 +3064,10 @@ function parseWhen(s){var out={};
     var diff=(target-new Date().getDay()+7)%7||7;
     out.date=relDate(diff);out.whenLabel=fmtDate(out.date)}
   var time=parseTime(s);if(time)out.time=time;
-  if(out.time&&out.whenLabel&&out.whenLabel.indexOf('/')<0)out.whenLabel+=' '+out.time;
-  else if(out.time&&!out.whenLabel)out.whenLabel=fmtDate(out.date||relDate(1))+' '+out.time;
+  if(time){
+    /* tomorrowEve says "evening", so an earlier time gets the date instead. */
+    if(!out.whenLabel||(out.whenLabel===t().tomorrowEve&&time<'17:00'))out.whenLabel=fmtDate(out.date||relDate(1));
+    out.whenLabel+=' '+time}
   return out}
 function parseBudget(s){
   var m=s.match(/(?:預算|预算|予算|예산|每人|人均|budget)[^\d]{0,6}(\d+(?:\.\d+)?)\s*(萬|万|만|千|천|k\b)/)
