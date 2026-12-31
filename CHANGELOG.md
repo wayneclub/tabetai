@@ -13,6 +13,12 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+Summary (zh-TW): 歐洲、土耳其、阿聯、加拿大、澳洲與更多東南亞城市都能找餐廳，日本以外也能跨平台比較空位，小卡的照片、評分與平均消費更完整。
+Summary (zh-CN): 欧洲、土耳其、阿联酋、加拿大、澳大利亚与更多东南亚城市都能找餐厅，日本以外也能跨平台比较空位，卡片的照片、评分与人均消费更完整。
+Summary (en): Find restaurants in Europe, Turkey, the UAE, Canada, Australia and more of Southeast Asia, compare free tables across platforms outside Japan, and get fuller cards.
+Summary (ja): ヨーロッパ、トルコ、UAE、カナダ、オーストラリア、東南アジアの多くの都市でお店を探せます。日本以外でも空席をサイト横断で比較でき、カードの写真・評価・平均予算も充実しました。
+Summary (ko): 유럽, 튀르키예, UAE, 캐나다, 호주와 더 많은 동남아 도시에서 식당을 찾을 수 있어요. 일본 밖에서도 여러 플랫폼의 빈자리를 비교하고, 카드의 사진·평점·평균 비용도 더 충실해졌어요.
+
 ### Added
 
 - A SevenRooms booking link now gives the restaurant's details, photos and free tables.
