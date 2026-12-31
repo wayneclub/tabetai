@@ -55,6 +55,8 @@ def _state_pill(args, choice, wanted, listed):
     """The one pill of a platform: what stands between the reader and a table there. Everything else is a note."""
     if choice.get("none"):
         return ""
+    if choice.get("other_time") and wanted:
+        return _pill(_t(args, "seller_other_time", t=wanted), "caution")
     if choice.get("request"):
         return _pill(_t(args, "seller_request"), "caution")
     if choice.get("day_only"):
@@ -94,6 +96,11 @@ def _cancel_note(args, choice):
     return _note("info", label, f'<span data-day="asked">{until} · </span>{general}')
 
 
+def _row_top(provider, label, state):
+    return (f'<div class="sell-top"><span class="sell-brand">{platform_logo_html(provider, label, size=22)}<span>{_esc(label)}</span></span>'
+            f'<span class="sell-state">{state}</span></div>')
+
+
 def _row(args, found, choice, label):
     provider, wanted = choice["provider"], found.get("time")
     times, percents = _slot_times(found, provider), _slot_offers(found, provider)
@@ -113,9 +120,8 @@ def _row(args, found, choice, label):
         + _cancel_note(args, choice)
     )
     return (
-        f'<div class="sell-row" data-provider="{_esc(provider)}"><div class="sell-top">'
-        f'<span class="sell-brand">{platform_logo_html(provider, label, size=22)}<span>{_esc(label)}</span></span>'
-        f'<span class="sell-state">{state}<span class="pill warn sell-shut" hidden></span></span></div>'
+        f'<div class="sell-row" data-provider="{_esc(provider)}">'
+        + _row_top(provider, label, state + '<span class="pill warn sell-shut" hidden></span>')
         + chips + (f'<div class="sell-notes">{notes}</div>' if notes else "") + "</div>"
     )
 
@@ -129,7 +135,12 @@ def _visit_times(args, found, provider, percents, none):
     badges = shown_offers(times, percents)[1]
     chips = "".join(time_slot(f'<button type="button" class="avchip{" sel" if t == wanted else ""}" data-provider="{_esc(provider)}" data-time="{t}">{t}</button>', badges.get(t)) for t in times)
     return (f'<div class="avchips"{"" if chips else " hidden"}>{chips}</div>'
-            f'<div class="sell-none"{"" if none else " hidden"}>{_esc(_t(args, "seller_none", n=_count(args, found["people"])))}</div>')
+            f'<div class="sell-none"{"" if none else " hidden"}>{_esc(_none_words(args, found, provider))}</div>')
+
+
+def _none_words(args, found, provider):
+    words, day = _t(args, "seller_none", n=_count(args, found["people"])), _next_day(found, provider)
+    return f'{words} · {_t(args, "seller_near", date=_short_date(day))}' if day else words
 
 
 def _grid(found, provider):
@@ -137,15 +148,65 @@ def _grid(found, provider):
     return (found.get("seat_grid") or {}).get(provider) or {}
 
 
-def _other_sizes(found):
-    """The platforms without a table for the asked party that have one that day for another size."""
-    chosen = {choice["provider"] for choice in found["choices"]}
-    days = {name: _grid(found, name).get(found["date"]) or {} for name in found.get("seat_grid") or {}}
-    return [name for name, sizes in days.items() if name not in chosen and sizes.get(found["people"]) == {} and any(sizes.values())]
+def _others(found):
+    """The platforms that answered no for the asked visit but have a table at another time, for another size or on another day."""
+    chosen, people, day = {choice["provider"] for choice in found["choices"]}, found["people"], found["date"]
+    return [name for name in found.get("seat_grid") or {} if name not in chosen and people in (_grid(found, name).get(day) or {})
+            and (any(_grid(found, name)[day].values()) or _next_day(found, name))]
+
+
+def _next_day(found, provider):
+    """The nearest day after the visit, else before it, on which this platform has a table for the party."""
+    days = sorted(day for day, sizes in _grid(found, provider).items() if sizes.get(found["people"]))
+    return next((day for day in days if day > found["date"]), days[0] if days else None)
+
+
+def _calendar_day(found, provider):
+    """The next day with a seat by the calendar of a platform that is full on the asked day and listed no times."""
+    result = (found.get("providers") or {}).get(provider) or {}
+    if result.get("availability_status") != "unavailable":
+        return None
+    return min((day for day, state in (result.get("day_states") or {}).items() if day > found["date"] and state in ("open", "few")), default=None)
+
+
+def _without_times(found):
+    """The platforms that may have a seat although none of their times is known: a later day, or days behind a login."""
+    return [name for name, result in (found.get("providers") or {}).items() if name not in _shown_providers(found)
+            and (_calendar_day(found, name) or (result.get("public_seats") or {}).get("state") in ("open", "login"))]
+
+
+def _told_line(args, found, provider):
+    """What stands where another platform has its times. The script swaps it when the day passes the last one on sale."""
+    told = ((found.get("providers") or {}).get(provider) or {}).get("public_seats") or {}
+    closed, state = found.get("not_open_yet") or {}, told.get("state")
+    until, day = told.get("until") or closed.get(provider), _calendar_day(found, provider)
+    now = _t(args, "seats_public_until" if state == "open" and until else f"seats_public_{state}", date=_short_date(until)) if state in ("open", "none", "waiting") else ""
+    if until:
+        late = found["date"] > until
+        return (f'<span data-until="{until}"{" hidden" if late else ""}>{_esc(now)}</span>'
+                f'<span data-after="{until}"{"" if late else " hidden"}>{_esc(_t(args, "seller_not_open", date=_short_date(until)))}</span>')
+    if provider in closed and not now:
+        return f'<span data-asked>{_esc(_t(args, "seller_not_open_day"))}</span>'
+    return _esc(now or (_t(args, "seller_near", date=_short_date(day)) if day else ""))
+
+
+def _told_row(args, found, provider, label):
+    """The row of a platform without times on the card. It looks like every other row, but nothing in it can be chosen."""
+    told, limits = ((found.get("providers") or {}).get(provider) or {}).get("public_seats") or {}, _limits(found, provider)
+    refused = not limits.get("min_people", 1) <= found["people"] <= limits.get("max_people", found["people"])
+    line, more = _told_line(args, found, provider), told.get("next_sale")
+    if not (line or told or refused and _limit_words(args, limits)):
+        return ""
+    state = _pill(_t(args, "seats_behind_login"), "caution") if told.get("state") in ("open", "login") else ""
+    notes = (_note("calendar", _t(args, "seats_next_sale"), _esc(f"{_short_date(more)} JST" if more else ""))
+             + _note("users", _t(args, "seller_limits"), _limit_text(args, found, provider)))
+    ends = f' data-out data-least="{limits.get("min_people", 1)}" data-most="{limits.get("max_people", 99)}"' if refused else ""
+    return (f'<div class="sell-row sell-told" data-provider="{_esc(provider)}"{ends}>{_row_top(provider, label, state)}'
+            + (f'<div class="sell-line">{line}</div>' if line else "") + (f'<div class="sell-notes">{notes}</div>' if notes else "") + "</div>")
 
 
 def _shown_providers(found):
-    return [*(choice["provider"] for choice in found["choices"]), *_other_sizes(found)]
+    return [*(choice["provider"] for choice in found["choices"]), *_others(found)]
 
 
 def _day_states(found, people, told):
@@ -192,17 +253,6 @@ def _limit_text(args, found, provider):
     if last and last != _shared_last_day(found):  # else the calendar says it for all
         parts.append(f'<span class="limit" data-last="{last}">{_esc(last_day_label(args, last))}</span>')
     return " · ".join(parts)
-
-
-def _party_refused(args, found, labels):
-    """The platforms that are missing from the card because they never take a party of this size."""
-    rows, people, chosen = "", found["people"], {choice["provider"] for choice in found["choices"]} | set(_other_sizes(found))
-    for provider in [name for name in found.get("providers") or {} if name not in chosen]:
-        limits = _limits(found, provider)
-        why = _limit_words(args, limits) if not limits.get("min_people", 1) <= people <= limits.get("max_people", people) else None
-        if why:
-            rows += _note("users", labels.get(provider, provider), _esc(why), f' data-out data-least="{limits.get("min_people", 1)}" data-most="{limits.get("max_people", 99)}"')
-    return rows
 
 
 def _pill(text, kind):
@@ -283,7 +333,7 @@ def _visit_script(args, found):
     data = {"name": found["venue"].get("name") or "", "n": people, "day": found["date"], "time": found.get("time"),
             "lists": lists, "grid": grid, "states": {n: _day_states(found, n, known) for n in {0, people, *(size for sizes in grid.values() for size in sizes)}},
             "shut": {name: days for name, days in shut.items() if days}, "full": _t(args, "seats_full"),
-            "none": _t(args, "seller_none", n="{n}"), "counts": {n: _count(args, n) for n in range(least, most + 1)},
+            "none": _t(args, "seller_none", n="{n}"), "near": _t(args, "seller_near", date="{date}"), "counts": {n: _count(args, n) for n in range(least, most + 1)},
             "week": [_weekday(args, f"2027-02-{n:02}") for n in range(7, 14)],  # from Sunday
             "party": f'{icon("users", 13)}<span>{_esc(_t(args, "seller_recheck", new="{new}"))}</span>', "days": day_hints(args)}
     return _VISIT_SCRIPT.replace("$data", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
@@ -291,11 +341,13 @@ def _visit_script(args, found):
 
 _VISIT_SCRIPT = (
     '<script>(function(){var D=$data,card=document.currentScript.parentElement,n=D.n,day=D.day,state="",time=D.time,last=null,box=card.querySelector(".sell-people"),'
-    'note=card.querySelector(".sell-recheck"),buttons=box.querySelectorAll("button"),cal=card.querySelector(".cal"),rows=[].slice.call(card.querySelectorAll(".sell-row"));'
+    'note=card.querySelector(".sell-recheck"),buttons=box.querySelectorAll("button"),cal=card.querySelector(".cal"),rows=[].slice.call(card.querySelectorAll(".sell-row:not(.sell-told)"));'
     'rows.forEach(function(r){r.first=r.querySelector(".avchips").innerHTML;});'
     'function read(){return window.hatchWidget.getState({favorites:[],selections:{}});}'
     # The times that this platform has for a day and size, or undefined when nobody read them.
     'function told(p,size,d){var i=((D.grid[p]||{})[size]||{})[d];return i===undefined?i:D.lists[i];}'
+    # The nearest day with a table, later ones first, as on the server.
+    'function near(p){var g=(D.grid[p]||{})[n]||{},ds=Object.keys(g).filter(function(d){return D.lists[g[d]].length;}).sort(),d=ds.filter(function(d){return d>day;})[0]||ds[0];return d?" · "+D.near.replace("{date}",+d.slice(5,7)+"/"+ +d.slice(8)):"";}'
     # A discount is printed by a time only when the times differ, as on the server.
     'function chips(p,times){var c=times.map(function(t){return typeof t==="string"?t:t[0];}),at=c.findIndex(function(t){return t>=(time||"");});'
     'if(times.length>'+str(_TIMES)+'){at=Math.max(0,Math.min((at<0?times.length:at)-2,times.length-'+str(_TIMES)+'));times=times.slice(at,at+'+str(_TIMES)+');}var all=times.map(function(t){return t[1]&&typeof t!=="string"?t[1]:0;}),same=all.every(function(x){return x===all[0];});'
@@ -309,10 +361,14 @@ _VISIT_SCRIPT = (
     'word=moved&&!(times&&times.length)&&(D.shut[p]||{})[day]||"";if(other&&word===D.full)word="";shut.hidden=!word;shut.textContent=date+" "+word;'
     'row.querySelectorAll(".limit").forEach(function(e){var l=e.dataset,hit=n<l.least||n>l.most||day>l.last;e.classList.toggle("hit",hit);no=no||hit;});no=no||!!word;'
     'var known=asked||!!times,html=no?"":asked||!known?row.first:chips(p,times);if(list.shown!==html){list.innerHTML=html;list.shown=html;}list.hidden=!html;'
-    'none.hidden=no||!known||!!html||asked&&!times;none.textContent=D.none.replace("{n}",D.counts[n]);'
+    'none.hidden=no||!known||!!html||asked&&!times;none.textContent=D.none.replace("{n}",D.counts[n])+near(p);'
     'row.querySelectorAll("[data-asked]").forEach(function(e){e.hidden=asked===(e.dataset.asked==="no");});row.querySelectorAll("[data-n]").forEach(function(e){e.hidden=other;});'
     'row.querySelectorAll("[data-day]").forEach(function(e){e.hidden=(e.dataset.day==="other")!==moved;});'
     'if(!known&&!no)ask=true;var old=no||!known;row.classList.toggle("sell-stale",old);row.inert=old;});'
+    # A platform without times only follows the day and the party size.
+    'card.querySelectorAll(".sell-told").forEach(function(row){row.querySelectorAll("[data-asked]").forEach(function(e){e.hidden=other||moved;});'
+    'row.querySelectorAll(".limit").forEach(function(e){var l=e.dataset;e.classList.toggle("hit",n<l.least||n>l.most||day>l.last);});'
+    'row.querySelectorAll("[data-until]").forEach(function(e){e.hidden=day>e.dataset.until;});row.querySelectorAll("[data-after]").forEach(function(e){e.hidden=day<=e.dataset.after;});});'
     'if(other)card.querySelectorAll("[data-out]").forEach(function(e){if(n>=+e.dataset.least&&n<=+e.dataset.most)ask=true;});mark();'
     # A changed party is asked for again together with a changed day: "1/18 3 guests".
     'var shut=moved&&["full","closed","rest"].indexOf(state)>=0;note.hidden=!shut&&!ask;'
@@ -333,14 +389,13 @@ _VISIT_SCRIPT = (
 def render_sellers(args, found, labels):
     """`found` is a platform comparison with its `choices`."""
     all_labels = {**_DIRECT_LABELS, **(labels or {})}
-    others = [{"provider": name, "none": True} for name in _other_sizes(found)]
+    others = [{"provider": name, "none": not _slot_times(found, name), "other_time": True} for name in _others(found)]
     choices = [*found["choices"], *others]
     rows = "".join(_row(args, found, choice, all_labels.get(choice["provider"], choice["provider"])) for choice in choices)
-    closed = "".join(
-        _note("calendar", all_labels.get(name, name), _esc(_t(args, "seller_not_open" if until else "seller_not_open_day", date=_short_date(until))))
-        for name, until in (found.get("not_open_yet") or {}).items()
-    ) + _party_refused(args, found, all_labels)
-    closed += _note("info", _t(args, "cancel_terms"), _esc(_t(args, "seller_terms"))) if any(not cancel_terms(args, choice.get("cancellation")) for choice in choices) else ""
+    shown = {choice["provider"] for choice in choices}
+    rows += "".join(_told_row(args, found, name, all_labels.get(name, name))
+                    for name in dict.fromkeys([*(found.get("providers") or {}), *(found.get("not_open_yet") or {})]) if name not in shown)
+    closed = _note("info", _t(args, "cancel_terms"), _esc(_t(args, "seller_terms"))) if any(not cancel_terms(args, choice.get("cancellation")) for choice in choices) else ""
     day = f'{found["date"].replace("-", "/")} ({_weekday(args, found["date"])})'
     main, other = venue_title(args, found["venue"].get("name"), found["venue"].get("venue_alias"))
     return render_template("sellers.html", card_css=CARD_CSS,
@@ -351,8 +406,9 @@ def render_sellers(args, found, labels):
 
 
 def write_sellers(args, found, labels, path):
-    """Write the card when there are at least two platforms to choose from. Returns its path or None."""
-    if len(found["choices"]) < 2:
+    """Write the card when two platforms have a seat or may have one, and one of them has times. Returns its path or None."""
+    shown = _shown_providers(found)
+    if not shown or len(shown) + len(_without_times(found)) < 2:
         return None
     path.write_text(render_sellers(args, found, labels), encoding="utf-8")
     return str(path)

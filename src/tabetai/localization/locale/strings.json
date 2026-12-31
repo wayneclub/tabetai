@@ -354,7 +354,15 @@
       "seller_limits": "限制",
       "seller_account": "登入",
       "seller_time": "時間",
-      "seller_plan": "餐點"
+      "seller_plan": "餐點",
+      "seller_near": "最近 {date} 有位",
+      "seats_next_sale": "加開",
+      "seller_other_time": "沒有 {t}",
+      "seats_public_until": "{date} 前有位",
+      "seats_public_open": "有位",
+      "seats_public_none": "目前沒有空位",
+      "seats_public_waiting": "還沒開放訂位",
+      "seats_behind_login": "登入看日期"
     },
     "en": {
       "booking_page": "View booking page",
@@ -710,7 +718,15 @@
       "seller_limits": "Limits",
       "seller_account": "Login",
       "seller_time": "Time",
-      "seller_plan": "Meal"
+      "seller_plan": "Meal",
+      "seller_near": "next seats {date}",
+      "seats_next_sale": "More seats",
+      "seller_other_time": "No {t} table",
+      "seats_public_until": "Seats up to {date}",
+      "seats_public_open": "Seats on sale",
+      "seats_public_none": "No seats right now",
+      "seats_public_waiting": "Not on sale yet",
+      "seats_behind_login": "Log in for days"
     },
     "ja": {
       "booking_page": "予約ページを見る",
@@ -1066,7 +1082,15 @@
       "seller_limits": "条件",
       "seller_account": "ログイン",
       "seller_time": "時間",
-      "seller_plan": "食事"
+      "seller_plan": "食事",
+      "seller_near": "直近の空席は{date}",
+      "seats_next_sale": "次回枠",
+      "seller_other_time": "{t}の枠なし",
+      "seats_public_until": "{date}まで空席あり",
+      "seats_public_open": "空席あり",
+      "seats_public_none": "現在空席なし",
+      "seats_public_waiting": "予約受付前",
+      "seats_behind_login": "日付はログインで"
     },
     "ko": {
       "booking_page": "예약 페이지 보기",
@@ -1422,7 +1446,15 @@
       "seller_limits": "조건",
       "seller_account": "로그인",
       "seller_time": "시간",
-      "seller_plan": "식사"
+      "seller_plan": "식사",
+      "seller_near": "가장 가까운 날 {date}",
+      "seats_next_sale": "추가 오픈",
+      "seller_other_time": "{t} 없음",
+      "seats_public_until": "{date}까지 좌석 있음",
+      "seats_public_open": "좌석 있음",
+      "seats_public_none": "현재 좌석 없음",
+      "seats_public_waiting": "아직 예약 전",
+      "seats_behind_login": "로그인 후 날짜 확인"
     },
     "zh-CN": {
       "booking_page": "查看预订页",
@@ -1778,7 +1810,15 @@
       "seller_limits": "限制",
       "seller_account": "登录",
       "seller_time": "时间",
-      "seller_plan": "餐点"
+      "seller_plan": "餐点",
+      "seller_near": "最近 {date} 有位",
+      "seats_next_sale": "加开",
+      "seller_other_time": "没有 {t}",
+      "seats_public_until": "{date} 前有位",
+      "seats_public_open": "有位",
+      "seats_public_none": "目前没有空位",
+      "seats_public_waiting": "还没开放预订",
+      "seats_behind_login": "登录看日期"
     }
   },
   "WEEKDAYS": {

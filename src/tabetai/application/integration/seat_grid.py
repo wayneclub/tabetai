@@ -122,6 +122,11 @@ class SeatGrid:
                 self._open -= 1
                 self._changed.notify_all()
 
+    def answered(self):
+        """The platforms that told something for any day, a table or none."""
+        with self._changed:
+            return [name for name, known in self._found.items() if known]
+
     def collect(self, wait=WAIT_S):
         """`{platform: {day: {size: {time: discount or None}}}}` of all that is known when the time is up."""
         end, grid = monotonic() + wait, {}

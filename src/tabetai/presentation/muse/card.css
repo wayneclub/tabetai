@@ -238,7 +238,8 @@ button.avchip{cursor:pointer}
 .limit.hit{color:var(--c-bad);font-weight:700}
 .sell-stale{pointer-events:none}
 .sell-row [hidden]{display:none!important}
-.sell-row .sell-none{margin-top:8px;font-size:12px;color:var(--c-muted)}
+.sell-line:has(>*):not(:has(>:not([hidden],:empty))){display:none}
+.sell-row .sell-none,.sell-line{margin-top:8px;font-size:12px;color:var(--c-muted)}
 .sell-stale .avchips,.sell-stale .sell-note:not(:has(.hit)),.sell-stale .sell-none,.sell-stale .sell-brand,.sell-stale .pill:not(.sell-shut){opacity:.35}
 .sell-body{padding:2px 16px 14px}
 .sell-row{padding:13px 0}

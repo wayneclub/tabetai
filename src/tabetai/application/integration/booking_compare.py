@@ -70,7 +70,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "availability_reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states", "day_offers", "booking_limits") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "availability_reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states", "day_offers", "booking_limits", "public_seats") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -851,6 +851,11 @@ class _BookingComparison:
         A name that adds a part of its own address may be one branch of several, so more sources have to have answered."""
         return self.fit == SAME and (self.all_told or len(self.told) >= _ENOUGH) or self.fit == BRANCH and len(self.told) >= _ENOUGH
 
+    def _worth_a_card(self):
+        """Whether two platforms may have something to show: a seat for the visit, or an answer with one near it."""
+        told = [name for name, result in self.results.items() if result.get("public_seats") or result.get("day_states")]
+        return len({*(choice["provider"] for choice in self.choices), *self.grid.answered(), *told}) > 1
+
     def result(self):
         # Every platform that has this very place speaks for it. Two of them prove what one name alone does not.
         if self.agreed:
@@ -890,6 +895,6 @@ class _BookingComparison:
             "not_open_yet": {n: r.get("open_until") for n, r in self.results.items()
                              if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
             "providers": self.results,
-            **({"seat_grid": self.grid.collect() if len(self.choices) > 1 else {}} if self.grid else {}),
+            **({"seat_grid": self.grid.collect() if self._worth_a_card() else {}} if self.grid else {}),
             **({OWN_SITE: {"state": self.own["state"], "url": self._own_url()}} if self.own else {}),
         }

@@ -176,6 +176,38 @@ class SeatGridTest(TestCase):
         self.assertEqual(re.findall(r'class="sell-row" data-provider="(\w+)"', page), ["thefork", "openrice", "chope"])
         self.assertIn('<div class="sell-none">No times for 2 guests</div>', page)
 
+    def test_a_platform_with_a_table_on_another_day_names_the_nearest(self):
+        slots, day = {2: {"19:00": None}}, "2027-02-01"
+        page = self.page({"inline": {"2027-01-31": slots, day: {2: {}}, "2027-02-04": slots, "2027-02-05": slots}, "naver": {day: {2: {}}, "2027-02-02": {2: {}}}}, ("thefork",))
+        self.assertEqual(re.findall(r'class="sell-row" data-provider="(\w+)"', page), ["thefork", "inline"])
+        self.assertIn('<div class="sell-none">No times for 2 guests · next seats 2/4</div>', page)
+
+    def test_a_platform_with_another_time_that_day_shows_it(self):
+        day = "2027-02-01"
+        found = {"venue": {"name": "Shop"}, "date": day, "time": "19:00", "people": 2, "choices": [{"provider": "thefork"}],
+                 "providers": {"thefork": {"slots": ["19:00"]}, "inline": {"slots": [{"time": "20:00"}, {"time": "20:15"}]}},
+                 "seat_grid": {"inline": {day: {2: {"20:00": None, "20:15": None}}}}}
+        row = render_sellers(ARGS, found, {}).split('data-provider="inline"', 1)[1]
+        self.assertIn("No 19:00 table", row)
+        self.assertIn('data-time="20:00"', row)
+
+    def test_a_calendar_without_times_names_its_next_day(self):
+        found = {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "choices": [{"provider": "thefork"}], "providers": {
+            "thefork": {"slots": ["19:00"]}, "hotpepper": {"availability_status": "unavailable", "day_states": {"2027-02-01": "full", "2027-02-03": "open"}}}}
+        self.assertIn('<div class="sell-line">next seats 2/3</div>', render_sellers(ARGS, found, {}).split('sell-told" data-provider="hotpepper"')[1])
+
+    def test_a_platform_behind_a_login_says_what_its_page_tells(self):
+        def row(day="2027-02-01", **told):
+            page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": day, "people": 2, "choices": [{"provider": "tabelog"}],
+                                         "providers": {"tabelog": {"slots": ["19:00"]}, "omakase": {"public_seats": told}}}, {"omakase": "OMAKASE"})
+            row = page.split('sell-told" data-provider="omakase"')[1].split("<script>")[0]
+            self.assertIn('aria-label="OMAKASE"', row)  # its logo, like every other platform
+            return re.findall(r">([^<>]+)<", re.sub(r"<span data-(until|after)[^>]* hidden>[^<]*</span>|<svg.*?</svg>", "", row))[1:]
+        self.assertEqual(row(state="open", until="2027-02-28")[:2], ["Log in for days", "Seats up to 2/28"])
+        self.assertEqual(row(state="none", next_sale="2027-02-03 12:00")[:3], ["No seats right now", "More seats", " · 2/3 12:00 JST"])
+        self.assertEqual(row(day="2027-03-02", state="open", until="2027-02-28")[:2], ["Log in for days", "only open up to 2/28 so far"])
+        self.assertEqual(row(state="login")[0], "Log in for days")
+
 
 class LimitsTest(TestCase):
     """What the platforms refuse cannot be chosen, and few words say why."""
@@ -207,7 +239,8 @@ class LimitsTest(TestCase):
         self.assertNotIn("Up to", _shown(self.page({"max_people": 40}, {})))  # the stepper never gets there
 
     def test_a_platform_that_refuses_the_party_is_named(self):
-        self.assertIn("<b>Chope</b> · At least 4 guests", _shown(self.page({}, {}, chope={"booking_limits": {"min_people": 4}})))
+        page = _shown(self.page({}, {}, chope={"booking_limits": {"min_people": 4}}))
+        self.assertRegex(page, r'sell-told" data-provider="chope" data-out.*?<b>Limits</b> · <span class="limit" data-least="4">At least 4 guests</span>')
         self.assertNotIn("Chope", _shown(self.page({}, {}, people=4, chope={"booking_limits": {"min_people": 4}})))
 
     def test_days_without_booking_are_locked_and_a_full_one_is_not(self):

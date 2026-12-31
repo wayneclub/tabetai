@@ -23,6 +23,8 @@ came from. OpenTable facts come from the pages linked in its section, read on 20
 - OMAKASE is asked only for counter cuisines, or when the budget is ¥10,000 or more, or the words say
   high-end (`omakase.suits`). Any other search gets `no_cuisine` and sends it nothing. Its list names only the
   prefecture, so for a district it adds proven booking pages and offers no place by itself.
+- Without a login OMAKASE names no free day. Its Japanese shop page still tells whether any seat is on sale, the last
+  day on sale and when more seats come (`omakase._public_seats`), and its row on the platform card prints that.
 - `discovery.lists_at_choice` holds the state of each list when the cards were chosen. A list that
   came later is `late` there, even when `sources` says `ok` at the end.
 - Each profile names the hosts of its list and pages in `connects`. `providers/transport/keepalive.py`

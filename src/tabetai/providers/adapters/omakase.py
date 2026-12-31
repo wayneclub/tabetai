@@ -306,6 +306,23 @@ def _parse_detail(page: str, url: str, *, locale: str = "tw") -> dict:
     }
 
 
+_BUTTONS = {"open": "このお店を予約する", "none": "ご予約可能な枠がありません", "waiting": "ご予約開始までお待ちください", "login": "ログインして空き枠を確認"}
+
+
+def _public_seats(page: str) -> dict:
+    """What the shop's Japanese page tells without a login. It names no free day, only a login shows those.
+
+    `state`: open (some seat is on sale), none, waiting (sale not begun) or login (it does not say). `until` is the last
+    day on sale, `next_sale` the Japan time at which more seats come."""
+    text = _plain(page)
+    until = re.search(r"現在の予約受付期間\D*(\d{4})年(\d{1,2})月(\d{1,2})日[^\d]{0,8}まで", text)
+    more = re.search(r"次回枠の受付開始日時\s*(\d{4})年(\d{1,2})月(\d{1,2})日\D{0,6}(\d{1,2}:\d{2})", text)
+    day = lambda found: "{:0>4}-{:0>2}-{:0>2}".format(*found.groups()[:3])
+    state = next((name for name, words in _BUTTONS.items() if words in text), None)
+    return {**({"state": state} if state else {}), **({"until": day(until)} if until else {}),
+            **({"next_sale": f"{day(more)} {more[4]:0>5}"} if more else {})}
+
+
 def _api_available_seats(slug: str, *, date: str | None = None, people: int | None = None) -> dict | None:
     """Query OMAKASE's Bearer-authenticated `/api/v1/restaurant/available_seats` when a token is configured."""
     token = (os.environ.get("OMAKASE_API_TOKEN") or "").strip()
@@ -448,9 +465,8 @@ class OmakaseCatalog(VenueCatalog):
 
     def seat_state(self, venue: dict, day: str, people, locale: str, time: str | None = None) -> str | None:
         """not_open_yet after the last day on sale, which the shop's page names. Its seats need a login."""
-        page = _fetch(booking_link(venue.get("url"), "ja"))
-        until = re.search(r"現在の予約受付期間\D*(\d{4})年(\d{1,2})月(\d{1,2})日[^\d]{0,8}まで", re.sub(r"<[^>]+>", " ", page))
-        return "not_open_yet" if until and day > "{:0>4}-{:0>2}-{:0>2}".format(*until.groups()) else None
+        told = _public_seats(_fetch(booking_link(venue.get("url"), "ja")))
+        return "not_open_yet" if told.get("state") == "waiting" or day > told.get("until", day) else None
 
     def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw") -> list[dict]:
         slug = restaurant_id(url)
@@ -498,8 +514,12 @@ def booking_check(args) -> dict:
         result["availability_status"] = "checked"
         result["slots"] = api_data.get("available_seats") or api_data.get("slots") or []
         return result
+    told, _ = optional(lambda: _public_seats(_fetch(booking_link(slug, "ja"))), {})
+    late = bool(date) and str(date) > told.get("until", str(date))
     return {
         **result,
+        **({"public_seats": told} if told else {}),
+        **({"open_until": told["until"]} if late else {}),
         "status": "unsupported",
         "availability_status": "auth_required",
         "reason": "bearer_token_missing",

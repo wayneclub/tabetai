@@ -168,3 +168,26 @@ class OmakaseTest(TestCase):
         self.assertEqual([r["name"] for r in rows], ["First", "Second"])
         self.assertTrue(asked[0].startswith("https://omakase.in/en/r?"))
         self.assertIn("page=2", asked[1])
+
+
+class PublicSeatsTest(TestCase):
+    """The days need a login, but the page says whether any seat is on sale, until when, and when more come."""
+
+    def told(self, button, period="2027年1月31日(日)まで", more="未定"):
+        return omakase._public_seats(f"<div class='p-r_reserve_btn'>{button}</div><th>現在の予約受付期間</th><td>{period}</td>"
+                                     f"<th>次回枠の受付開始日時</th><td> {more} </td><th>最大予約頻度</th>")
+
+    def test_the_button_the_period_and_the_next_sale_are_read(self):
+        self.assertEqual(self.told("このお店を予約する", more="2027年1月1日 9:00"), {"state": "open", "until": "2027-01-31", "next_sale": "2027-01-01 09:00"})
+        self.assertEqual(self.told("ご予約可能な枠がありません", "不定期"), {"state": "none"})
+        self.assertEqual(self.told("ご予約開始までお待ちください", "期間未定"), {"state": "waiting"})
+        self.assertEqual(self.told("ログインして空き枠を確認", "不定期"), {"state": "login"})
+        self.assertEqual(omakase._public_seats("<p>changed</p>"), {})
+
+    def test_a_check_without_a_login_carries_them(self):
+        page = "このお店を予約する 現在の予約受付期間 2027年1月31日(日)まで"
+        with patch.object(omakase, "_fetch", return_value=page):
+            check = lambda day: omakase.booking_check(Namespace(url="https://omakase.in/r/aa100001", date=day, people=2, locale="tw"))
+            near, far = check("2027-01-20"), check("2027-02-02")
+        self.assertEqual((near["public_seats"]["state"], near.get("open_until"), near["availability_status"]), ("open", None, "auth_required"))
+        self.assertEqual(far["open_until"], "2027-01-31")
