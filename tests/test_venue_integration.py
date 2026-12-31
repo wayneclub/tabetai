@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tabetai.application.integration.booking_compare import _find_match
+from tabetai.domain import venue
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.venue import names, same_place
 from tabetai.providers.adapters import booking, hotpepper, ikyu, tablecheck
@@ -71,9 +72,15 @@ class VenueIdentityTest(TestCase):
             dict(OTHER, name=f"店舗{i}号亭", geo=HERE, address=f"中央区銀座7-{i}-5 {i % 9 + 1}F")
             for i in range(200)
         ]
-        started = time.process_time()  # a busy machine must not fail this
+        read_once = (venue._parts, venue._ordered, venue._own_labels, venue._joined_labels, venue._known_number)
+        for read in read_once:
+            read.cache_clear()
+        started = time.process_time()
         self.assertFalse(any(same_place(a, b) for a in rows for b in rows if a is not b))
-        self.assertLess(time.process_time() - started, 2)
+        # Counted, not timed: a slow computer took as long as a fast one without the caches.
+        for read in read_once:
+            self.assertLessEqual(read.cache_info().misses, 2 * len(rows), read.__name__)
+        self.assertLess(time.process_time() - started, 20)  # 40,000 pairs, about 1 s
 
     def test_bilingual_detail(self):
         for label in ("架空亭 Example", "Example 架空亭", "Example"):

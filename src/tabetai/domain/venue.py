@@ -149,7 +149,12 @@ def distance_m(a, b):
 
 
 def _digits(phone):
-    number = given = re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or "")))
+    return _known_number(str(phone or ""))
+
+
+@lru_cache(maxsize=2048)
+def _known_number(phone):
+    number = given = re.sub(r"\D", "", unicodedata.normalize("NFKC", phone))
     if number.startswith("81"):
         number = "0" + number[2:].lstrip("0")
     if re.fullmatch(r"0[1-9]\d{8,9}|050\d{9}", number):  # Korean platforms give a shop a number of 12 digits
@@ -177,9 +182,12 @@ def same_phone(a, b):
     return len(home) >= 8 and full.endswith(home) and 1 <= len(full) - len(home) <= 3
 
 
+_LABELS = ("name_ja", "venue_alias", "name", "name_ko", "name_zh", "name_en", "name_th", "name_fr")
+
+
 def names(row):
     """Prefer the original Japanese label while keeping explicit alternate spellings."""
-    return _ordered(*(value if isinstance(value := row.get(k), str) else "" for k in ("name_ja", "venue_alias", "name", "name_ko", "name_zh", "name_en", "name_th", "name_fr")))
+    return _ordered(*[value for key in _LABELS if isinstance(value := row.get(key), str)])
 
 
 # A long list is compared pair by pair, so what follows from the labels alone is worked out once.
@@ -203,10 +211,6 @@ def _own_labels(names):
         found += [head, *quoted] if len(quoted) == 1 else [head]
         found.append(re.split(r"\s+@|@\s+", label.strip())[0])  # "Eat@ease" is one name
     return tuple(dict.fromkeys(name for name in found if len(_label(name)) >= 2))
-
-
-def _forms(row):
-    return _joined_labels(names(row))
 
 
 @lru_cache(maxsize=2048)
@@ -452,14 +456,15 @@ def same_place(a, b):
     apart = distance_m(a.get("geo"), b.get("geo"))
     if apart is not None and apart > SAME_BLOCK_M:
         return False
-    pairs = [(_names(x, y), x, y) for x in _forms(a) for y in _forms(b)]
+    left_names, right_names = names(a), names(b)
+    pairs = [(_names(x, y), x, y) for x in _joined_labels(left_names) for y in _joined_labels(right_names)]
     # Only a full match counts: part of a name plus a hotel's shared phone proves nothing.
-    pairs += [("equal", x, y) for x in _own_names(a) for y in _own_names(b) if _names(x, y) == "equal"]
+    pairs += [("equal", x, y) for x in _own_labels(left_names) for y in _own_labels(right_names) if _names(x, y) == "equal"]
     reading = bool(pairs) and all(n == "different" for n, _, _ in pairs)
     expanded = reading and _expanded_name(a, b, apart)
     if reading and not expanded and not any(_one_reading(x, y) for _, x, y in pairs):
         return False
-    parts = [(_parts(x), _parts(y)) for x in names(a) for y in names(b)]
+    parts = [(_parts(x), _parts(y)) for x in left_names for y in right_names]
     # One name shared down to the branch settles it: another label may be a translation of it.
     if not any(x == y and x[1] for x, y in parts) and any(
         x[0] == y[0] and _two_branches(x[1], y[1]) for x, y in parts
@@ -493,7 +498,7 @@ def same_place(a, b):
     if not same_street and international_street(a, b) is True:
         # Full names include the branch. A street match cannot reconcile
         # unrelated shops in a mall or two contradictory contact numbers.
-        full = any(_label(x.casefold()) == _label(y.casefold()) and _label(x) for x in names(a) for y in names(b))
+        full = any(_label(x.casefold()) == _label(y.casefold()) and _label(x) for x in left_names for y in right_names)
         if a.get("telephone") and b.get("telephone") and not phones_equal:
             return None
         if full:
