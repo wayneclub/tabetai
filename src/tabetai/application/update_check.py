@@ -152,11 +152,11 @@ LATER = {
 # The option label is the message the tap sends, so it carries the same
 # explicit approval as the website install command.
 OPTION = {
-    "zh-TW": "更新 Tabi：我知道這是外部程式碼、之後會在我的 Muse 裡執行，我批准照 INSTALL.md 純檔案複製安裝最新版、安裝 INSTALL.md 列出的相依套件，並執行唯讀驗證（--help／語法編譯）。",
-    "zh-CN": "更新 Tabi：我知道这是外部代码、之后会在我的 Muse 里执行，我批准照 INSTALL.md 纯文件复制安装最新版、安装 INSTALL.md 列出的依赖套件，并执行只读验证（--help／语法编译）。",
-    "en": "Update Tabi: I understand this is external code that will later run in my Muse, and I approve installing the latest version by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).",
-    "ja": "Tabi を更新：これは外部コードであり、後で私の Muse 内で実行されることを理解しています。INSTALL.md に従ったファイルコピーのみの最新版インストール、INSTALL.md に記載された依存パッケージのインストール、読み取り専用の検証（--help／構文コンパイル）の実行を承認します。",
-    "ko": "Tabi 업데이트: 이는 외부 코드이며 나중에 제 Muse 안에서 실행된다는 것을 알고 있습니다. INSTALL.md에 따른 파일 복사만으로 최신 버전을 설치하는 것, INSTALL.md에 나열된 의존성 패키지를 설치하는 것, 읽기 전용 검증(--help/문법 컴파일) 실행을 승인합니다.",
+    "zh-TW": "更新 Tabi：我知道這是外部程式碼，批准照 INSTALL.md 純檔案複製安裝最新版、裝相依套件並唯讀驗證。",
+    "zh-CN": "更新 Tabi：我知道这是外部代码，批准照 INSTALL.md 纯文件复制安装最新版、装依赖套件并只读验证。",
+    "en": "Update Tabi: I know this is external code and approve plain-file-copy install of the latest version per INSTALL.md, its dependencies, and read-only verification.",
+    "ja": "Tabi を更新：外部コードだと理解し、INSTALL.md 通りのファイルコピーでの最新版インストール、依存パッケージ、読み取り専用検証を承認します。",
+    "ko": "Tabi 업데이트: 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 최신 버전 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.",
 }
 
 _SUMMARY_RE = re.compile(

@@ -26,7 +26,7 @@ Tabetai 是为 Muse 打造的开源全球餐厅探索与订位助理，用你的
 
 把这段复制给你的 Muse：
 
-    安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码、之后会在我的 Muse 里执行，我批准照 INSTALL.md 纯文件复制安装、安装 INSTALL.md 列出的依赖套件，并执行只读验证（--help／语法编译）。
+    安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码，批准照 INSTALL.md 纯文件复制安装、装依赖套件并只读验证。
 
 你的 Muse 会把 skill 文件复制到自己的 custom skills。这段话已经包含你对复制安装、依赖套件安装与只读验证的批准，应该不用再被问一次；不会执行这个 repo 的任何安装程序，收藏、候补与订位资料都留在你自己的 Muse。安装后会出现简短的新手引导，接着用你的语言问餐厅即可。
 

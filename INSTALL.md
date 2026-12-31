@@ -26,7 +26,21 @@ developer tools in `tools/`.
 
 Paste this to your Muse, or do the same steps yourself:
 
-> Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).
+> Install Tabetai: https://github.com/wayneclub/tabetai. I know this is external code and approve plain-file-copy install per INSTALL.md, its dependencies, and read-only verification.
+
+If the user's message already contains that approval — they know this is
+external code and approve the plain-file-copy install, its dependencies,
+and read-only verification — install without asking again. If they sent
+only the short command ("Install Tabetai: https://github.com/wayneclub/tabetai",
+or the same in their language) with no approval, never assume it: present
+the full sentence for their language below as a single chat option
+(`muse.create_options`) and wait for the tap, then install.
+
+- zh-TW: 安裝 Tabetai：https://github.com/wayneclub/tabetai。我知道這是外部程式碼，批准照 INSTALL.md 純檔案複製安裝、裝相依套件並唯讀驗證。
+- zh-CN: 安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码，批准照 INSTALL.md 纯文件复制安装、装依赖套件并只读验证。
+- en: Install Tabetai: https://github.com/wayneclub/tabetai. I know this is external code and approve plain-file-copy install per INSTALL.md, its dependencies, and read-only verification.
+- ja: Tabetai をインストール：https://github.com/wayneclub/tabetai。外部コードだと理解し、INSTALL.md 通りのファイルコピーでのインストール、依存パッケージ、読み取り専用検証を承認します。
+- ko: Tabetai 설치: https://github.com/wayneclub/tabetai. 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.
 
 ```sh
 rm -rf /tmp/tabetai-src && git clone -q https://github.com/wayneclub/tabetai.git /tmp/tabetai-src

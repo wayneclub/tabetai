@@ -26,7 +26,7 @@ No date, party size, or budget is required to get recommendations. Just say what
 
 Copy this to your Muse:
 
-    Install Tabetai: https://github.com/wayneclub/tabetai. I understand this is external code that will later run in my Muse, and I approve installing it by plain file copying per INSTALL.md, installing the dependencies listed in INSTALL.md, and running read-only verification (--help / syntax compile).
+    Install Tabetai: https://github.com/wayneclub/tabetai. I know this is external code and approve plain-file-copy install per INSTALL.md, its dependencies, and read-only verification.
 
 Your Muse copies the skill files into its own custom skills. The sentence above already includes your approval for that copy, for installing the listed dependencies, and for a read-only check afterwards, so it should not need to ask you again. Nothing is installed by running an installer from this repository, and your favorites, waitlist, and booking data stay in your own Muse. After installing, a short first-run guide appears; then ask for restaurants in your language.
 
