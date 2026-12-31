@@ -24,13 +24,16 @@ from tabetai.ports.catalog import SearchQuery
 
 
 # Seconds from the start: with a seat found the others get the first, without one the second.
-PATIENCE_S = (6, 15)
+# The last two are the same for a platform that already has the restaurant: its answer is about this place for sure.
+PATIENCE_S = (8, 15, 15, 20)
 
 
-def _gather(names, check, patience, required=()):
+def _gather(names, check, patience, required=(), found=None):
     """Answers in the order of `names`. A platform out of time is `late`, which says nothing about its seats.
 
-    `required` platforms are always waited for: the user asked about them, or they say which place this is."""
+    `required` platforms are always waited for: the user asked about them, or they say which place this is.
+    `found` holds the page of each platform that has the restaurant, as soon as it is known."""
+    found = {} if found is None else found
     answers, changed, started = {}, Condition(), monotonic()
 
     def run(name):
@@ -47,12 +50,14 @@ def _gather(names, check, patience, required=()):
             left = None
             if all(name in answers for name in required):
                 seat = any(result.get("slot_available") for _, result, _, _ in answers.values())
-                left = started + patience[0 if seat else 1] - monotonic()
+                near = any(name in found for name in names if name not in answers)
+                left = started + (patience[-2:] if near else patience)[0 if seat else 1] - monotonic()
                 if left <= 0:
                     break
             changed.wait(left)
         return [answers.get(name) or (name, {"status": "error", "provider": name, "state": "late",
-                                             "error": "No answer in time", "slots": [], "plans": []}, None, None)
+                                             "error": "No answer in time. This does not mean full. The same comparison again may reach it.",
+                                             **({"url": found[name]} if name in found else {}), "slots": [], "plans": []}, None, None)
                 for name in names]
 
 
@@ -370,6 +375,7 @@ class _BookingComparison:
         self.link_lookup = link_lookup
         self.links = links
         self.patience = patience
+        self.pages = {}
 
     def execute(self):
         self.identify()
@@ -508,6 +514,7 @@ class _BookingComparison:
                         None,
                         None,
                     )
+                self.pages[pname] = matched["url"]
                 # Never forward the selected seller's plan id, cookies or credentials.
                 sub = Namespace(
                     provider=pname,
@@ -547,7 +554,7 @@ class _BookingComparison:
         # A platform without a search is asked only when a page of it is known.
         self.ordered = [self.primary, *(p for p, (cat, _) in self.providers.items() if p != self.primary
                                         and (callable(getattr(cat, "search", None)) or self._known_link(p, cat)))]
-        self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead})
+        self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead}, found=self.pages)
         self.reads, self.fallback = _retry_missing(self.reads, self.link_lookup, self.target, self.area, self.providers, self.primary_url, self._run_one, self.patience)
 
     def collect_records(self):

@@ -217,5 +217,7 @@ Run `node infra/index/check.mjs` for the offline withdrawal probe.
   the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
   of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.
 - **A restaurant and its bar** ("Caprice", "Caprice Bar") are two places unless their phone is the same.
+- **Time.** With a seat found the others get 8 seconds from the start, otherwise 15. A platform that already has the
+  restaurant gets 15 and 20. One that still gives no answer has `state: late` and, when known, the `url` of its page.
 - `availability_reason` of each platform is kept in the comparison. Chope answers a full day, a day off, a day that is
   not on sale and a party that it does not take in the same way, so an empty day there is unknown.
