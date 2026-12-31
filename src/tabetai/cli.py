@@ -10,7 +10,7 @@ from tabetai.commands.arguments import COMMANDS, parse_args
 from tabetai.providers import registry
 from tabetai.providers.profiles import LABELS
 from tabetai.providers.geography.tabelog_areas import require_one_place
-from tabetai.providers.markets import HOME, resolve_destination, select_provider
+from tabetai.providers.markets import HOME, resolve_destination, seat_readers, select_provider
 from tabetai.providers.transport.cooldown import Cooldown, failure, refusal, wait
 
 
@@ -44,6 +44,10 @@ class _Commands:
 
     def check_availability(self, options):
         from tabetai.application.search.availability import vacancy
+        named = not options.url and not options.provider and options.name
+        readers = seat_readers(options.market) if named and options.market != HOME else ()
+        if readers:
+            return self._seats_by_name(options, readers)
         provider = _bookable(options, "vacancy")
         with provider.limits():
             catalog = provider.catalog()
@@ -51,6 +55,28 @@ class _Commands:
         if getattr(catalog, "refused", None):
             result["limited"] = failure(catalog.refused)
         return result
+
+    def _seats_by_name(self, options, readers):
+        """Find the place on the platforms with seats, then ask each page found until one has the time."""
+        from tabetai.application.search.by_name import find
+        found = find(options.name, options.area, {name: registry.resolve(name).catalog() for name in readers},
+                     locale=options.locale, market=options.market, destination=options.destination, late_s=10)  # Hungry Hub takes over 3 s
+        first = limited = None
+        for place in found["places"]:
+            asked = argparse.Namespace(**{**vars(options), "url": place["url"], "provider": place["provider"]})
+            try:
+                result = {**self.check_availability(asked), "provider": place["provider"]}
+            except (OSError, ValueError) as error:  # a paused platform must not hide the next one
+                limited = limited or error
+                continue
+            if result["available"]:
+                return result
+            first = first or result
+        if limited and not first:
+            raise limited
+        return first or {**found, "date": options.date, "time": options.time, "people": options.people, "available": False,
+                         "availability_status": "unknown", "availability_reason": "no_matching_result",
+                         "note": "Not found on the platforms that show seats here. That is not proof of no seats."}
 
     def _search_name(self, options):
         if (not options.explicit_provider and not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
@@ -435,7 +461,8 @@ def main(argv=None):
                 raise ValueError("Choose one --provider or use --also all without --provider")
             args.destination = resolve_destination(args.area, getattr(args, "market", None))
             args.market, chosen = select_provider(args.destination["market"], args.area, command=args.cmd,
-                                                  provider=getattr(args, "provider", None))
+                                                  provider=getattr(args, "provider", None)
+                                                  or (registry.owner(args.url) if args.cmd == "vacancy" and (args.area or args.market) else None))
             if not args.destination["timezone"] and (getattr(args, "date", None) or getattr(args, "vacancy_date", None)):
                 error = ValueError("A city with a known time zone is required for a dated search")
                 error.payload = {"error": str(error), "next_step": "Run the same command again at once with the city and its state, province "

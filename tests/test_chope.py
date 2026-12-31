@@ -353,7 +353,7 @@ class ChopeTest(unittest.TestCase):
         self.assertEqual(gal["count"], 3)
         # availability_slots() and availability_sections()
         slots = cat.availability_slots(venue, "2027-01-02", people=2)
-        self.assertEqual([s["time"] for s in slots], ["11:30", "19:00", "20:30"])
+        self.assertEqual(slots, ["11:30", "19:00", "20:30"])
         sections = cat.availability_sections(venue, "2027-01-02", "19:00", people=2)
         self.assertEqual(sections[0]["name"], "Counter")
         self.assertTrue(sections[0]["available"])

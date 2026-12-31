@@ -22,7 +22,7 @@ _FIELDS = ("name", "url", "area_genre", "rating", "reviews", "source_rating", "a
            "naver_booking_url", "naver_badges")
 
 
-def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="JP", destination=None):
+def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="JP", destination=None, late_s=LATE_S):
     """Places of this name by platform, and what each platform answered.
 
     `wider` is the prefecture: a shop is often filed under the next district. A platform that
@@ -122,11 +122,11 @@ def find(name, area, catalogs, *, states=None, wider=None, locale="tw", market="
             fully_proven = bool(proofs) or any(
                 job[0] == DEFAULT and answer and sure_row(job[1], answer[0])
                 for job, answer in zip(asks, answers))
-            if (len(done) == len(asks) or elapsed >= LATE_S
+            if (len(done) == len(asks) or elapsed >= late_s
                     or (fully_proven and primary_done)
                     or (proven and primary_done and elapsed >= PROVEN_S)):
                 break
-            wait = (PROVEN_S if proven and primary_done else LATE_S) - elapsed
+            wait = (PROVEN_S if proven and primary_done else late_s) - elapsed
             changed.wait(timeout=max(0.01, wait))
     answers = [answer if answer is not None else ([], "late") for answer in answers]
     places, possible, seen, sources = [], [], set(), dict(states or {})

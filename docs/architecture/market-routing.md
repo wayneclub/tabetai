@@ -16,10 +16,10 @@ places require clarification before provider calls. A user's language, location 
 | CA | Maps for names. Discovery adds Resy (Toronto, Montreal, Vancouver), Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
 | AU | Maps for names. Discovery adds Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
 | CN | Maps for names. Discovery adds OpenTable and Tripadvisor in Beijing and Shanghai | None | The restaurant’s own page or phone |
-| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | inline page with matching place ID |
-| TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | Platform page when provided |
-| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | None | Platform page when provided |
-| ID | Maps, Chope and Grab Dine Out | None | Platform page when provided |
+| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | `vacancy` asks Chope and Hungry Hub. inline page with matching place ID |
+| TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | `vacancy` asks Hungry Hub and Chope |
+| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | None | `vacancy` asks Hungry Hub |
+| ID | Maps, Chope and Grab Dine Out | None | `vacancy` asks Chope |
 | PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | None | Platform page when provided |
 | HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | inline page with matching place ID, else the restaurant’s own page or phone |
 | KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | Catchtable seats on the card, else the restaurant's own page or phone |
@@ -29,6 +29,11 @@ Southeast Asian discovery also considers Tripadvisor and OpenTable where
 supported. A link to a booking page does not confirm a time or a seat. For each
 new provider, check the [pool registration and coverage steps](../../infra/pool/README.md#adding-a-provider)
 and render the shortlisted cards with embedded photos.
+
+The `seats` task lists the readers that `vacancy` may choose without `--provider`. With a name it looks the place up on
+each of them, then asks the pages found until one has the time. A paused platform does not stop the next one. With a
+link and an area it asks the platform that owns the link. TheFork is not in this list: its `BookableIntervals` query takes
+no party size, so a link gives times with the reason `party_size_not_checked`, never `available`.
 
 `tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
 needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:

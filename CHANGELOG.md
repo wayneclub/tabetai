@@ -18,6 +18,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - A SevenRooms booking link now gives the restaurant's details, photos and free tables.
 - TheFork restaurants in twelve European countries, with menus, photos, average price and the rating out of ten that TheFork uses.
 - Searches ask more platforms in more places: TheFork and Yelp in Europe, Yelp in Australia and Canada, Resy in Canada, Eatigo in Malaysia and the Philippines, and inline bookings in Singapore and Hong Kong. Tripadvisor covers many more cities.
+- Ask for a free table by name in Singapore, Thailand, Indonesia, Malaysia and Vietnam without naming a platform.
 
 ### Changed
 

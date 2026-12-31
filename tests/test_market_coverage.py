@@ -27,7 +27,7 @@ NOT_ROUTED = {
 
 class DeclaredMarketsTest(TestCase):
     def test_every_declared_market_is_routed_or_explained(self):
-        tasks = ("discover", "name", "compare", "partners")
+        tasks = ("discover", "name", "compare", "partners", "seats")
         for profile in PROFILES:
             for market in profile.markets or ():
                 routed = any(profile.name in route(market, task).direct for task in tasks)
@@ -36,7 +36,7 @@ class DeclaredMarketsTest(TestCase):
 
     def test_routes_only_name_platforms_that_cover_the_market(self):
         for market in markets._ROUTES:
-            for task in ("discover", "name", "compare", "partners"):
+            for task in ("discover", "name", "compare", "partners", "seats"):
                 for name in route(market, task).direct:
                     self.assertTrue(markets.covers(name, market), (market, task, name))
 
@@ -309,6 +309,57 @@ class SeatsAbroadTest(TestCase):
     def setUp(self):
         folder = self.enterContext(TemporaryDirectory())
         self.enterContext(patch.dict("os.environ", TABETAI_PAUSE_DIR=folder))
+
+    def test_a_country_with_seat_readers_picks_one(self):
+        for market, name in (("SG", "chope"), ("ID", "chope"), ("TH", "hungry_hub"), ("MY", "hungry_hub"), ("VN", "hungry_hub")):
+            self.assertEqual(select_provider(market, None, command="vacancy"), (market, name))
+        Cooldown("chope").start(60)
+        self.assertEqual(select_provider("SG", None, command="vacancy"), ("SG", "hungry_hub"))
+        with self.assertRaises(ValueError):
+            select_provider("PH", "Manila", command="vacancy")
+
+    def test_chope_slots_are_clock_times(self):
+        with patch("tabetai.providers.clients.chope.get_times", return_value=[{"time": "19:00", "label": "7:00 pm"}]):
+            slots = ChopeCatalog().availability_slots(
+                {"url": "https://www.chope.co/singapore-restaurants/restaurant/demo", "rid": "x"}, "2027-02-01")
+        self.assertEqual(slots, ["19:00"])
+
+    def test_times_without_the_party_size_are_not_a_free_table(self):
+        catalog = TheForkCatalog()
+        url = "https://www.thefork.com/restaurant/demo-r4712"
+        with patch.object(catalog, "availability_slots", return_value=["19:00"]), \
+                patch.object(catalog, "detail", return_value={"name": "Demo"}), patch.object(catalog, "search", return_value=[]):
+            found = vacancy(Namespace(name=None, url=url, id=None, area="Paris", date="2027-02-01", time="19:00",
+                                      people=6, locale="en"), catalog=catalog)
+        self.assertFalse(found["available"])
+        self.assertEqual(found["availability_reason"], "party_size_not_checked")
+        self.assertEqual(found["matches"][0]["available_times"], ["19:00"])
+        self.assertIn("not checked for 6 people", found["note"])
+
+    def test_a_link_or_a_name_reaches_the_platform_with_seats(self):
+        from tabetai.cli import _Commands
+        place = {"provider": "hungry_hub", "name": "Demo", "url": "https://web.hungryhub.com/restaurants/demo"}
+        options = Namespace(cmd="vacancy", name="Demo", url=None, id=None, area="Singapore", market="SG", provider=None,
+                            explicit_provider=False, destination=None, date="2027-02-01", time="19:00", people=2, days=1, locale="en")
+        with patch("tabetai.application.search.by_name.find", return_value={"found": True, "places": [place], "possible": []}) as find, \
+                patch("tabetai.application.search.availability.vacancy", return_value={"available": True}) as check:
+            self.assertEqual(_Commands().check_availability(options), {"available": True, "provider": "hungry_hub"})
+        self.assertEqual(set(find.call_args.args[2]), {"chope", "hungry_hub"})
+        self.assertEqual(check.call_args.args[0].url, place["url"])
+
+    def test_a_paused_platform_does_not_hide_the_next_one(self):
+        from tabetai.cli import _Commands
+        places = [{"provider": "chope", "name": "Demo", "url": "https://www.chope.co/singapore-restaurants/restaurant/demo"},
+                  {"provider": "hungry_hub", "name": "Demo", "url": "https://web.hungryhub.com/restaurants/demo"}]
+        options = Namespace(cmd="vacancy", name="Demo", url=None, id=None, area="Singapore", market="SG", provider=None,
+                            destination=None, date="2027-02-01", time="19:00", people=2, days=1, locale="en")
+
+        def pause(*_, **__):
+            Cooldown("chope").start(60)
+            return {"found": True, "places": places, "possible": []}
+        with patch("tabetai.application.search.by_name.find", side_effect=pause), \
+                patch("tabetai.application.search.availability.vacancy", return_value={"available": True}):
+            self.assertEqual(_Commands().check_availability(options)["provider"], "hungry_hub")
 
     def test_thefork_rows_name_their_cuisine(self):
         from tabetai.providers.adapters.thefork import normalize_seo_row

@@ -378,8 +378,8 @@ class ChopeCatalog(ReviewList):
         date: str,
         people: int = 2,
         locale: str = "en",
-    ) -> list[dict[str, Any]]:
-        """Return structured available time slots for ``date`` and ``people``."""
+    ) -> list[str]:
+        """Return sorted available ``HH:MM`` times for ``date`` and ``people``."""
         target = target_of(venue, "url", "slug", "id")
         city, slug = _resolve_city_and_slug(str(target))
         rid = venue.get("rid")
@@ -388,7 +388,7 @@ class ChopeCatalog(ReviewList):
             rid = detail.get("rid")
         if not rid:
             return []
-        return client.get_times(str(rid), date, city=city, adults=people or 2, opener=self._opener)
+        return [slot["time"] for slot in client.get_times(str(rid), date, city=city, adults=people or 2, opener=self._opener)]
 
     def availability_sections(
         self,

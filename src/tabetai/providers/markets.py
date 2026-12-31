@@ -21,6 +21,7 @@ _WORLD = {
     "compare": Route(),
     "after_pick": Route(),
     "partners": Route(),
+    "seats": Route(),  # readers that `vacancy` may choose by itself. A reader that ignores the party size is not one
 }
 _ROUTES = {
     "CN": {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))},
@@ -30,13 +31,17 @@ _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "thefork", "yelp"))}
        for market in ("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL")},
     "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
-           "partners": Route(("inline",))},
+           "partners": Route(("inline",)), "seats": Route(("chope", "hungry_hub"))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
-    "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
-    "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout"))},
-    "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo"))},
+    "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
+           "seats": Route(("hungry_hub", "chope"))},
+    "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout")),
+           "seats": Route(("chope",))},
+    "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo")),
+           "seats": Route(("hungry_hub",))},
     "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "eatigo"))},
-    "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub"))},
+    "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub")),
+           "seats": Route(("hungry_hub",))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
     "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",))},
     "JP": {
@@ -45,6 +50,7 @@ _ROUTES = {
         "compare": Route(_JAPAN),
         "after_pick": Route(host=("opentable",)),
         "partners": Route(),
+        "seats": Route(),
     },
     # OpenTable adds places that book there, judged by its own ratings. The host's connector books, after the pick.
     "US": {**_WORLD, "discover": Route(("google_maps", "opentable", "resy", "tripadvisor", "yelp")),
@@ -144,11 +150,21 @@ def _has_seats(name):
     return bool(profile and "vacancy" in profile.commands and profile.booking_module)
 
 
+def seat_readers(market):
+    """Platforms that can be asked for a table in this country without being named, except those that stopped us lately."""
+    from tabetai.providers.transport.cooldown import Cooldown
+    return [name for name in route(market, "seats").direct
+            if not Cooldown(name).remaining() and not Cooldown(name).refused()]
+
+
 def select_provider(market, area, *, provider=None, command="search"):
     """Select a platform only after the caller validated the destination."""
     if command == "vacancy" and market != HOME:
         if provider and covers(provider, market) and _has_seats(provider):
             return market, provider
+        ready = [] if provider else seat_readers(market)
+        if ready:
+            return market, ready[0]
         host = route(market, "after_pick").host
         reason, what = "no_seat_source", f"No platform that this program can ask has seats in {market}"
         step = ("Check the seat with the OpenTable connector: references/opentable.md." if "opentable" in host
