@@ -331,7 +331,20 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertEqual((both["identity"]["confirmed"], sorted(both["identity"]["agreed"])), (True, ["inline", "opentable"]))
         self.assertEqual(sorted(both["available_providers"]), ["inline", "opentable"])
         alone = self.unknown_to_the_map([], ("opentable", [row("Sample Grill", OPEN, **phone)]), ("inline", []))
-        self.assertFalse(alone["identity"]["confirmed"])
+        self.assertTrue(alone["identity"]["confirmed"])  # exactly this name, and nobody knows another place of it
+
+    def test_one_source_is_enough_only_for_the_exact_name_and_when_everyone_answered(self):
+        class Broken(Pages):
+            def search(self, query):
+                raise OSError("reset")
+        def confirmed(theirs, name="Sample Grill", other=None):
+            providers = {"google_maps": (Pages([]), None), "opentable": (Pages([row(theirs, OPEN)]), seats("19:00")),
+                         "inline": (other or Pages([]), seats("19:00"))}
+            return compared(providers, "google_maps", name=name)["identity"]["confirmed"]
+        self.assertTrue(confirmed("Sample Grill"))
+        self.assertFalse(confirmed("Sample Grill Central"))
+        self.assertFalse(confirmed("Espresso", name="Espresso"))
+        self.assertFalse(confirmed("Sample Grill", other=Broken([])))
 
     def test_two_places_of_one_name_are_for_the_user_to_choose(self):
         there = {"lat": 22.3351, "lng": 114.1726}
@@ -344,7 +357,7 @@ class CompareAbroadTest(unittest.TestCase):
         phone = {"telephone": "+852 2000 2343"}
         ours = ("opentable", [row("樣本飯店 GUSTO 義大利餐廳", OPEN, address="20 Nathan Road", **phone)])
         def check(theirs, **facts):
-            return self.unknown_to_the_map([row(theirs, MAP_URL, **facts)], ours, name="樣本飯店 GUSTO 義大利餐廳")["identity"]["confirmed"]
+            return self.unknown_to_the_map([row(theirs, MAP_URL, **facts)], ours, name="樣本飯店 GUSTO 義大利餐廳")["identity"]["agreed"] == ["opentable", "google_maps"]
         self.assertTrue(check("Gusto Italian Restaurant", **phone))
         self.assertFalse(check("Gusto Italian Restaurant", telephone="+852 2999 9999"))
         self.assertFalse(check("Other Italian Restaurant", **phone))  # the hotel's other restaurant

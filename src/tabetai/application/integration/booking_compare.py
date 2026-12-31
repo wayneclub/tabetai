@@ -264,24 +264,28 @@ _ASK_S = 8
 
 
 def _agreed(name, area, providers, primary, locale, market):
-    """({platform: its page}, the fullest one first) for a name that the map does not know, or None.
+    """({platform: its page}, whether it is surely the only one) for a name that the map does not know, or None.
+
+    The fullest page comes first. It is the only one when every platform answered and its name is exactly the asked one.
 
     Every platform is asked for the name. Pages that are proven to be one place speak for each other. Two places of
     this name are for the user to choose from."""
     def ask(pname):
         catalog = providers[pname][0]
         try:
-            rows = [row for row in catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
+            look = getattr(catalog, "by_name", None) or catalog.search
+            rows = [row for row in look(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
                     if similar_name(row.get("name"), name)]
             rows = [row for row in rows if _words(row["name"]) == _words(name)] or rows
             pages = [{**row, **{k: v for k, v in catalog.detail(row["url"], locale).items() if v not in (None, "", [], {})},
                       "url": row["url"], "listed": row["name"]} for row in rows[:3]]
         except (OSError, RuntimeError, ValueError):
-            pages = []
+            pages = None  # it may know another place of this name
         return pname, {}, pages, None
 
     asked = [p for p, (catalog, _) in providers.items() if p != primary and callable(getattr(catalog, "search", None))]
-    found = [(pname, page) for pname, _, pages, _ in _gather(asked, ask, (_ASK_S, _ASK_S)) for page in pages or ()]
+    answers = _gather(asked, ask, (_ASK_S, _ASK_S))
+    found = [(pname, page) for pname, _, pages, _ in answers for page in pages or ()]
     facts = [sum(bool(page.get(key)) for key in ("address", "telephone", "geo")) for _, page in found]
     if any(facts):  # a page without any of them can neither prove nor deny
         found = [one for one, count in zip(found, facts) if count]
@@ -298,7 +302,10 @@ def _agreed(name, area, providers, primary, locale, market):
     if not places:
         return None
     lead = max(places[0], key=lambda one: sum(bool(one[1].get(key)) for key in ("address", "telephone", "geo")))
-    return dict([lead, *(one for one in places[0] if one[0] != lead[0])])
+    words = _words(name)
+    whole = len(words) > 1 or not name.isascii() and len(name) > 3  # "Espresso" alone may be anything
+    only = whole and lead[1]["listed"] and _words(lead[1]["listed"]) == words and all(pages is not None for _, _, pages, _ in answers)
+    return dict([lead, *(one for one in places[0] if one[0] != lead[0])]), bool(only)
 
 
 def _on_the_map(page, cat, area, market, locale):
@@ -458,6 +465,8 @@ class _BookingComparison:
         self.patience = patience
         self.pages = {}
         self.agreed = []  # platforms that found the same place by its name alone
+        self.found = {}  # their pages, proven to be one place
+        self.only = False  # one platform has a place of exactly this name, and no other platform knows another
         self.described = None  # the platform's page that led to the place on the map
         self.on_map = None  # the map's page of a place that it writes in quite another way
 
@@ -509,8 +518,10 @@ class _BookingComparison:
                 found = None if error.args[:1] == (_BRANCH,) else _agreed(name, self.area, self.providers, self.primary, self.locale, self.market)
                 if not found:
                     raise
+                found, only = found
+                self.only = only and isinstance(error, ValueError)  # the map answered too
                 self.agreed = list(found)
-                self.links = {**{pname: page["url"] for pname, page in found.items()}, **(self.links or {})}
+                self.found = found
                 page = found[self.agreed[0]]
                 picked = _on_the_map(page, primary_cat, self.area, self.market, self.locale)
                 if picked and _same_abroad(page, picked):
@@ -561,7 +572,7 @@ class _BookingComparison:
         if self.market == "JP":
             found = linked_match(self.target, cat, known, self.locale) if known else None
             return found if found or link else _find_match(self.target, cat, self.area, self.locale)
-        found = linked_match(self.target, cat, known, self.locale, proven=_same_abroad) if known else None
+        found = self.found.get(pname) or (linked_match(self.target, cat, known, self.locale, proven=_same_abroad) if known else None)
         found = found or _find_abroad(self.target, cat, self.area, self.market, self.locale)
         if not found and self.described:  # the map proved this page, which may say more about the place than the map does
             found = _find_abroad(self.described, cat, self.area, self.market, self.locale)
@@ -707,7 +718,7 @@ class _BookingComparison:
         # Every platform that has this very place speaks for it. Two of them prove what one name alone does not.
         if self.agreed:
             self.agreed += [name for name, result in self.results.items() if result["status"] in ("ok", "identity_only") and name not in self.agreed]
-        proven = len(self.agreed) > 1 or getattr(self.args, "place", None) or not self.failure
+        proven = len(self.agreed) > 1 or self.only or getattr(self.args, "place", None) or not self.failure
         return {
             **(
                 {

@@ -215,7 +215,8 @@ Run `node infra/index/check.mjs` for the offline withdrawal probe.
 - **A name the map does not know** is asked on every booking platform at once. Pages that are proven to be one place
   confirm each other, and `identity.agreed` names them. The map is asked again with the platform's own name and address:
   one phone at one spot and a shared word of the name are enough there. Two places of the name are listed for the user.
-  Only a place that a single source knows has `identity.confirmed: false`.
+  A single source is enough when its name is exactly the asked one, has two words or more, and every other platform
+  answered without such a place. Anything else has `identity.confirmed: false`.
 - **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
   the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
   of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.
