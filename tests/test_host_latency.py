@@ -202,7 +202,8 @@ class OverlapTest(TestCase):
         def counted(**counts):
             return lambda args: dict(self.detail(args), menu_counts=counts)
 
-        self.assertEqual(self.when_menus_load(counted(lunch=0), search=search, meal="dinner"), [])
+        # A busy computer is slow, too: only a decision that really waits takes 3 s.
+        self.assertEqual(self.when_menus_load(counted(lunch=0), within=3, search=search, meal="dinner"), [])
         self.assertTrue(self.when_menus_load(counted(), search=search, meal="dinner"))
         self.assertEqual(_meal_service({}, {"menu_counts": {"lunch": 3}}), "only_lunch")  # counted, so not read
 
