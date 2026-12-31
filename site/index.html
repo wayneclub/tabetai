@@ -3026,35 +3026,58 @@ function cancelFlow(){bot(t().cancelQ);
   chips([{label:t().cancelYes,fn:function(){typing(900,'wait').then(function(){setMode('idle');
       state.code=null;bot(t().cancelled);scenarioChips()})}},
     {label:t().cancelNo,ghost:true,fn:function(){successCard()}}])}
-function parsePeople(s){var m=s.match(/(\d+)\s*(個人|个人|人|位|名|명|people|persons?|pax)/i);
+/* A request may be typed in any of the five languages, whichever one the page shows. */
+var WEEKDAY=/(?:週|周|星期|禮拜|礼拜)([一二三四五六日天])|([日月火水木金土])曜|([일월화수목금토])요일|\b(sun|mon|tue|wed|thu|fri|sat)(?:s|nes|rs|ur)?(?:day)?\b/;
+var COUNT={'一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,
+  one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
+function parsePeople(s){s=s.replace(WEEKDAY,' ');
+  var m=s.match(/(\d+)\s*(個人|个人|人|位|名|명|people|persons?|guests?|pax)/i);
   if(m)return Math.min(12,Math.max(1,+m[1]));
-  var cn={'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8};
-  m=s.match(/([一二兩三四五六七八])\s*(個人|人|位)/);
-  return m?cn[m[1]]:null}
+  m=s.match(/([一二兩两三四五六七八])\s*(?:個人|个人|人(?!均)|位|名)/)
+    ||s.match(/(한|두|세|네|다섯|여섯|일곱|여덟)\s*(?:명|사람|분)/)
+    ||s.match(/\b(one|two|three|four|five|six|seven|eight)\s+(?:people|persons?|guests?)\b/)
+    ||s.match(/\b(?:for|party of)\s+([1-8]|one|two|three|four|five|six|seven|eight)\b(?!\s*(?::|[ap]\.?m|days?|nights?|hours?))/);
+  if(m)return COUNT[m[1]]||+m[1];
+  return /ひとり|혼자/.test(s)?1:/ふたり|둘이/.test(s)?2:null}
+function parseTime(s){
+  var m=s.match(/(\d{1,2})[:：](\d{2})/),hour,minute,spoken=false;
+  if(m){hour=+m[1];minute=+m[2]}
+  else if(m=s.match(/(\d{1,2})\s*(?:點|点|時(?!間)|时(?!间)|시(?!간))(?:\s*(半|반)|\s*(\d{1,2})\s*(?:分|분))?/)){
+    hour=+m[1];minute=m[2]?30:+(m[3]||0);spoken=true}
+  else if(m=s.match(/(\d{1,2})\s*[ap]\.?m\b/)){hour=+m[1];minute=0}
+  else return null;
+  var am=/上午|早上|午前|朝|오전|아침|\d\s*a\.?m\b/.test(s);
+  var pm=/晚|夜|下午|午後|夕|저녁|밤|오후|dinner|evening|night|\d\s*p\.?m\b/.test(s);
+  /* "8點" alone means the evening here, "8:30" alone is taken as written. */
+  if(hour<12&&!am&&(pm||spoken))hour+=12;
+  if(hour===12&&/\d\s*a\.?m\b/.test(s))hour=0;
+  if(hour>23||minute>59)return null;
+  return String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')}
 function parseWhen(s){var out={};
-  if(/後天|后天|明後日|모레|day after tomorrow/.test(s)){out.date=relDate(2);out.whenLabel=t().dayAfter}
-  else if(/明天|明日|내일|tomorrow/.test(s)){out.date=relDate(1);out.whenLabel=t().tomorrowEve}
-  else if(/今晚|今夜|오늘 밤|tonight/.test(s)){out.date=relDate(0);out.whenLabel=t().tonight}
+  if(/後天|后天|明後日|あさって|모레|day after tomorrow/.test(s)){out.date=relDate(2);out.whenLabel=t().dayAfter}
+  else if(/明天|明日|明晚|あした|내일|tomorrow/.test(s)){out.date=relDate(1);out.whenLabel=t().tomorrowEve}
+  else if(/今晚|今晩|今夜|오늘 ?밤|오늘 ?저녁|tonight/.test(s)){out.date=relDate(0);out.whenLabel=t().tonight}
   else if(/今天|今日|오늘|today/.test(s)){out.date=relDate(0);out.whenLabel=t().today}
-  var wd=s.match(/週([一二三四五六日天])/);
-  if(wd){var target={'日':0,'天':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6}[wd[1]];
+  var wd=s.match(WEEKDAY);
+  if(wd){var target=wd[4]?['sun','mon','tue','wed','thu','fri','sat'].indexOf(wd[4])
+      :wd[1]?'日一二三四五六'.indexOf(wd[1].replace('天','日')):wd[2]?'日月火水木金土'.indexOf(wd[2]):'일월화수목금토'.indexOf(wd[3]);
     var diff=(target-new Date().getDay()+7)%7||7;
     out.date=relDate(diff);out.whenLabel=fmtDate(out.date)}
-  var tm=s.match(/(\d{1,2})[:：](\d{2})/);
-  if(tm)out.time=String(+tm[1]).padStart(2,'0')+':'+tm[2];
-  else{var h=s.match(/(晚上|夜)?\s*(\d{1,2})\s*點(半)?/);
-    if(h){var hh=+h[2];if(hh<=11)hh+=12;
-      out.time=String(hh).padStart(2,'0')+':'+(h[3]?'30':'00')}}
+  var time=parseTime(s);if(time)out.time=time;
   if(out.time&&out.whenLabel&&out.whenLabel.indexOf('/')<0)out.whenLabel+=' '+out.time;
   else if(out.time&&!out.whenLabel)out.whenLabel=fmtDate(out.date||relDate(1))+' '+out.time;
   return out}
-function parseBudget(s){var m=s.match(/(?:預算|每人|budget)[^\d]{0,6}([\d,]{3,})/i)
-    ||s.match(/([\d,]{3,})\s*(日圓|円|yen|jpy)/i);
+function parseBudget(s){
+  var m=s.match(/(?:預算|预算|予算|예산|每人|人均|budget)[^\d]{0,6}(\d+(?:\.\d+)?)\s*(萬|万|만|千|천|k\b)/)
+    ||s.match(/(\d+(?:\.\d+)?)\s*(萬|万|만|千|천|k)\s*(?:日圓|日元|円|元|엔|yen|jpy)/);
+  if(m)return Math.round(+m[1]*(/[萬万만]/.test(m[2])?10000:1000));
+  m=s.match(/(?:預算|预算|予算|예산|每人|人均|budget)[^\d]{0,6}([\d,]{3,})/)
+    ||s.match(/([\d,]{3,})\s*(?:日圓|日元|円|元|엔|yen|jpy)/)||s.match(/[¥￥]\s*([\d,]{3,})/);
   return m?+m[1].replace(/,/g,''):0}
 function handleText(text){me(text);var s=text.toLowerCase();
   var key=null;
-  if(/燒肉|烤肉|焼肉|야키니쿠|yakiniku|bbq|新宿|신주쿠|shinjuku/.test(s))key='yakiniku';
-  else if(/壽喜燒|寿喜烧|すき焼き|스키야키|sukiyaki|大阪|오사카|osaka/.test(s))key='sukiyaki';
+  if(/燒肉|烧肉|烤肉|焼肉|야키니쿠|yakiniku|bbq|新宿|신주쿠|shinjuku/.test(s))key='yakiniku';
+  else if(/壽喜燒|寿喜烧|すき焼き|すきやき|스키야키|sukiyaki|大阪|오사카|osaka/.test(s))key='sukiyaki';
   else if(/拉麵|拉面|ラーメン|라멘|ramen|銀座|银座|긴자|ginza/.test(s))key='ramen';
   if(!key){setMode('happy',1400);bot(t().unknown);return scenarioChips()}
   var w=parseWhen(s);

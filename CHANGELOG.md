@@ -57,6 +57,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Cards show the cuisine you asked for first when a restaurant lists several.
 - TheFork cards show the city without its postcode, and addresses as `1250-139 Lisboa`.
 - The booking card keeps its rounded bottom corners, and no longer puts a yen sign beside euros or other currencies.
+- The website's demo understands weekdays, times, head counts and budgets typed in Simplified Chinese, Japanese, Korean and English, and reads 8:30 in the evening as 20:30.
 
 ## [1.1.0] - 2026-12-31
 
