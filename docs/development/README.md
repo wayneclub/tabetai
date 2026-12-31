@@ -56,6 +56,9 @@ python3 tools/build_muse_bundle.py /tmp/tabetai-muse-dev-check
 not on the working folder, and stops the push when they fail. Link it into the
 folder that `git rev-parse --git-path hooks` names.
 
+`python3 tools/audit_cards.py` searches live in several situations and lists what is wrong or empty on
+the cards. Run it for a new platform and after a change to card fields. It is not part of CI.
+
 `python3 tools/check_platform_apis.py [platform ...]` asks each platform for one live search and
 one restaurant and fails when a reply changed. `.github/workflows/platform-apis.yml` runs it every
 day. `blocked` means the platform refused that machine, so check it from your own. A new platform
