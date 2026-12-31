@@ -65,6 +65,13 @@ class EatAppTest(TestCase):
         self.assertIsNone(client.slug_of("https://eatapp.co/sign-in"))
         self.assertIsNone(client.slug_of("https://other.example/il-pastaio-dubai"))
 
+    def test_a_search_goes_on_to_the_next_page(self):
+        cat = adapter.EatAppCatalog(_FakeEatAppClient(directory=self.dir_html))
+        with patch.object(client, "parse_directory_html", return_value=([], 2)):
+            more = [cat.search_page(SearchQuery(area="Dubai", market="AE", start_page=n))[1] for n in (1, 2)]
+        self.assertEqual(more, [True, False])
+        self.assertEqual([call["page"] for _, call in cat._client.calls], [1, 2])
+
     def test_locale_mapping(self):
         self.assertEqual(client.reserve_locale("en"), "en")
         self.assertEqual(client.reserve_locale("ar-AE"), "ar")

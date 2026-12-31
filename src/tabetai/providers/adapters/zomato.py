@@ -248,6 +248,10 @@ class ZomatoCatalog(ReviewList):
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
 
+    def search_page(self, query) -> tuple[list[dict[str, Any]], bool]:
+        rows, total = self.listing_page(query, query.start_page)
+        return rows, total > 0  # past the last page it says 0 without a request
+
     def _facts(self, slug: str, locale: str) -> dict[str, Any]:
         """The info page: position, phone, hours, price and photos."""
         data = self._client.get_page(f"/{slug}/info", locale=locale, cache_s=reading.PAGE_S)

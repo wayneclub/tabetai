@@ -15,6 +15,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.domain.platforms import meets
+from tabetai.domain.venue import without_accents
 from tabetai.providers.clients import listing
 from tabetai.providers.transport import browser_http, reading, web
 from tabetai.providers.transport.disk_cache import DiskCache
@@ -673,13 +674,11 @@ def filter_and_sort_rows(
     limit: int | None = None,
 ) -> list[dict]:
     """Filter and sort normalized TheFork listing rows in place-free fashion."""
-    kw = (keyword or "").strip().lower()
+    kw = without_accents((keyword or "").strip().lower())
     cuis = (cuisine or "").strip().lower()
     out: list[dict] = []
     for row in rows:
-        name = (row.get("name") or "").lower()
-        genre = (row.get("genre") or "").lower()
-        area = (row.get("area") or "").lower()
+        name, genre, area = (without_accents((row.get(key) or "").lower()) for key in ("name", "genre", "area"))
         if kw and kw not in name and kw not in genre and kw not in area:
             continue
         if cuis and not _serves(genre, cuis):

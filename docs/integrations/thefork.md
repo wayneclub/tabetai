@@ -65,7 +65,11 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 - List rows carry the address and coordinates, which match a place with its row on another platform.
 - One answer has 20 places and there is no page number. `excludedRestaurantUuids` names the places already read, so
   the next answer has the next 20. `listing_page` reads on that way, and mixed discovery reads what fits in its time.
-- A cuisine and a price are matched on the rows, so a filtered search reads up to three pages.
+- A cuisine, a word and a price are matched on the rows. A search on TheFork alone (`search_page`) reads five pages at once
+  when it has such a filter, and up to 15 in all. `listing` reads up to three.
+- Reviews need no sign-in. They have an operation of their own, and `RestaurantDetail` has no field for them. It takes
+  only the UUID: a list row has it (`uuid`), so the reviews join the detail request, and a bare link needs a second one.
+  The website translates them into English only, so readers of other languages get the guest's own words.
 - Ratings are out of ten (`rating_max` in `platforms.json`). Cards show `9.4/10`, and shared rules read them with
   `five_point` and `meets` in `domain/platforms.py`. The average price fills `price_min` and `price_max`.
 - `enrich_shortlist` comes from `ReviewList`: ranking uses the list row, and only the chosen places are read in full.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -336,8 +337,8 @@ class TestZomatoAdapter(unittest.TestCase):
         cat = adapter.ZomatoCatalog(client.ZomatoClient(opener=opener))
         q = SearchQuery(area="Dubai", market="AE", genre="Italian", sort="rating", limit=10)
         with patch.object(client._DISK, "read", return_value=None), patch.object(client._DISK, "write"):
-            cat.listing_page(q, page=1)
-            cat.listing_page(q, page=2)
+            cat.search_page(q)
+            cat.search_page(replace(q, start_page=2))
 
         self.assertEqual(len(captured), 2)
         for req in captured:

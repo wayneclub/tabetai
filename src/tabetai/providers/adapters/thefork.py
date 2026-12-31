@@ -309,6 +309,7 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
 
 
 _PAGE_SIZE = 20
+_STRETCH = 5  # pages that a filtered search reads at once. Paris has its first creperie on the fourth
 
 
 _ON_SALE = timedelta(days=92)  # how far ahead the site sells
@@ -390,6 +391,18 @@ class TheForkCatalog(ReviewList):
 
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
+
+    def search_page(self, query) -> tuple[list[dict[str, Any]], bool]:
+        """The next places of a search on TheFork alone, and whether more follow. A filter leaves few of a page, so it reads several."""
+        filtered = any(getattr(query, key, None) for key in ("genre", "keyword", "min_price", "max_price", "budget_min", "budget_max"))
+        stretch = _STRETCH if filtered else 1
+        first = (max(1, int(query.start_page or 1)) - 1) * stretch + 1
+        rows, page, last = [], first, first
+        while page <= min(last, first + stretch - 1) and (page == first or len(rows) < (query.limit or _PAGE_SIZE)):
+            found, last = self.listing_page(query, page)
+            rows += found
+            page += 1
+        return client.filter_and_sort_rows(rows, sort=query.sort), last >= page
 
     def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
         rid = client.restaurant_id(url)

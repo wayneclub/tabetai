@@ -126,6 +126,10 @@ class EatAppCatalog(ReviewList):
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
 
+    def search_page(self, query) -> tuple[list[dict[str, Any]], bool]:
+        rows, last = self.listing_page(query, query.start_page)
+        return rows, query.start_page < last
+
     def by_name(self, query) -> list[dict[str, Any]]:
         """Places whose name has the first two words. The site finds no name that goes on in another way."""
         rows, _, _ = self._fetch_page(replace(query, keyword=" ".join((query.keyword or "").split()[:2])), page=1, locale=query.locale)

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import thefork as adapter
 from tabetai.providers.clients import thefork as client
@@ -230,6 +231,24 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertEqual(check("2027-01-06", [], sizes=()), "no_online_booking")
         self.assertEqual(check("2027-01-06", ["2027-01-07", "2027-01-14", "2027-02-11"]), "no_booking_day")
         self.assertIsNone(check("2027-01-06", ["2027-01-07", "2027-01-13", "2027-02-11"]))  # full, since other Wednesdays have a table
+
+    def test_a_filtered_search_reads_on_where_the_last_page_ended(self):
+        asked = []
+        def page(query, number, locale=None):
+            asked.append(number)
+            return ([{"id": str(number), "name": f"Crêperie {number}"}] if number in (4, 12) else []), min(number + 1, 13)
+        with patch.object(self.catalog, "listing_page", page):
+            found = [self.catalog.search_page(SearchQuery(area="Paris", market="FR", genre="crepe", start_page=n)) for n in (1, 2, 3)]
+            self.assertEqual([([row["id"] for row in rows], more) for rows, more in found], [(["4"], True), ([], True), (["12"], False)])
+            self.assertEqual(asked, list(range(1, 14)))
+            asked.clear()
+            self.catalog.search_page(SearchQuery(area="Paris", market="FR", start_page=2))
+            self.assertEqual(asked, [2])  # without a filter each page is whole
+
+    def test_a_word_is_found_without_its_accents(self):
+        rows = [{"name": "Creperie des pecheurs", "genre": "Creperie"}, {"name": "Le Drapeau", "genre": "French"}]
+        for word in ("crêpe", "crepe"):
+            self.assertEqual(client.filter_and_sort_rows(rows, keyword=word), rows[:1])
 
     def test_the_link_keeps_the_name_of_the_place(self):
         self.assertEqual(self._check("2027-01-06")["form_url"], "https://www.thefork.com/restaurant/le-train-bleu-r4712")
