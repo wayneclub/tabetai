@@ -82,9 +82,9 @@ If a reply is rejected, fix what the error names and send call 2 again. With `st
 **Then answer once**, in the user's language:
 
 1. Show cards as in-chat widgets, never files: per path in `cards`, call
-   `widget.create_html_file_widget` (`path` + short `fallback_text`: name + ★rating), in one
-   parallel batch with the options. Embed each `[[hatch_widget:...]]` token unchanged, own line,
-   rank order, one message. Never attach, link (`sandbox://`) or paste
+   `widget.create_html_file_widget` (`path` + short `fallback_text`: name + ★rating), in parallel.
+   Map tokens by path. Embed each `[[hatch_widget:...]]` unchanged one per line
+   in `cards` order, in one message. Never attach, link (`sandbox://`) or paste
    card HTML, show paths, or say open/download. If a widget fails, retry once, then report it. Same for compare, 6–10, favorites, success cards.
 2. One or two sentences: how many match, which are alternatives, and any `local_alternative` with its
    real rating and review count. For `unrated`, say no Tabelog rating was found. Name `elsewhere` places with their platform in one sentence.

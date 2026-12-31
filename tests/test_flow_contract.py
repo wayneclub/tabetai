@@ -139,6 +139,7 @@ class FlowContractTest(unittest.TestCase):
         # Cards were once attached as HTML files because no text said how to
         # show them. SKILL is always read, so it owns the mechanism for every card.
         for marker in ("widget.create_html_file_widget", "[[hatch_widget:", "fallback_text", "sandbox://",
+                       "Map tokens by path", "in `cards` order",
                        "muse.create_options", "tool_search.load_tool_namespace", "success cards"):
             self.assertIn(marker, self.muse_skill, marker)
             self.assertNotIn("widget.create_html_file_widget", self.flow)
