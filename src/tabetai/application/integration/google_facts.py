@@ -42,7 +42,7 @@ def _listed(row, info):
     if not feature or geo.get("lat") is None:
         return None
     return {**known, "url": row["url"], "place_id": pid, "feature": feature, "lat": geo["lat"], "lng": geo.get("lng"),
-            "about": known.get("description"), "price_range": known.get("price_text") or known.get("guest_price_text")}
+            "about": known.get("description"), "price_range": known.get("price_text") or known.get("guest_price_text") or known.get("price_range")}
 
 
 def _joined(first, second):
@@ -159,6 +159,7 @@ class GoogleFacts:
         newest = found.get("sort") == "newest" and result["union"].get("sample") == "newest"
         if audit := audit_reviews(items, newest=newest, today=datetime.now(timezone.utc).date()):
             result["review_integrity"] = audit
+            result["observed_at"] = time.time()
         # A partial answer would hide the real one for a week.
         whole = "histogram" in result and not any(v.get("failed") for v in result["union"].get("variants") or [])
         if self._counts and found.get("items") and whole:
@@ -198,6 +199,11 @@ class GoogleFacts:
             {**found, **({"highlights": extra} if extra else {})}
         )
         stars, union = self._done(self._stars.get(url)) or {}, self._done(self._unions.get(url)) or {}
+        for key in ("telephone", "hours", "some_hours"):
+            if not result.get(key) and stars.get(key):
+                result[key] = stars[key]
+        if not any(c.isdigit() for c in str(result.get("price_range") or "")) and stars.get("price_range"):
+            result["price_range"] = stars["price_range"]
         if union:
             result["review_union"] = union
         if not result.get("price_range") and stars.get("price_range"):  # a search by name leaves it out

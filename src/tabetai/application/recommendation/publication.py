@@ -1,11 +1,13 @@
 """Render cards and publish the recommendation summary."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 import time
 
+from tabetai.application.recommendation import review_stats
+from tabetai.domain.review_food import sushi_review_hint
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
@@ -116,8 +118,17 @@ class _Card:
 def _food_match(match, row, info):
     if not match:
         return {}
-    return {"food_match": menu_evidence(match, info) or row.get("food_match")
-            or {"basis": "listing" if match(row) or match(info) else "unverified"}}
+    evidence = menu_evidence(match, info, sections=True)
+    previous = row.get("food_match")
+    if previous and (not evidence or evidence["basis"] == "section"):
+        evidence = previous
+    if not evidence:
+        def listed(place):
+            return match(dict(place, _card_listing=True)) or any(
+                match({"cuisine": label, "_card_listing": True}) for field in ("categories", "_detail_categories")
+                if isinstance(place.get(field), (list, tuple)) for label in place[field] if isinstance(label, str))
+        evidence = {"basis": "listing" if listed(row) or listed(info) else "unverified"}
+    return {"food_match": evidence}
 
 
 def _reason(args, row, course, price):
@@ -148,6 +159,15 @@ def _shown(args, match, summaries, rank, item, prefetched):
     row, _, course, price, score, pref_matches, pref_bonus, raw_penalty, raw, avoided = item
     info, gallery_status, days = prefetched
     food_match, reason = _food_match(match, row, info), _reason(args, row, course, price)
+    if not match and getattr(args, "market", None) == "JP":
+        dish = getattr(args, "keyword", None) or getattr(args, "genre", None)
+        if hit := menu_evidence(listing_matcher(dish, "JP", for_menu=True), info, sections=True):
+            food_match = {"food_match": hit}
+    if info.get("_branch_match") and row.get("provider") == MAP_SOURCE:
+        food_match = {"food_match": info["_branch_match"]}
+    if (food_match.get("food_match", {}).get("basis") == "unverified" and not row.get("link_status")):
+        dish = getattr(args, "keyword", None) or getattr(args, "genre", None)
+        food_match.update(sushi_review_hint(dish, market_of(args), info, date.today()))
     online = _online_booking(info, row)
     review = summaries.get(str(rank)) or summaries.get(row["name"])
     if (name := guest_name(row["name"], info.get("venue_alias"), getattr(args, "lang", None))) != row["name"]:
@@ -177,6 +197,12 @@ def _place_fields(args, candidates, card):
         integrity[MAP_SOURCE] = audit
     if union_audit := (google.get("review_union") or {}).get("review_integrity"):
         integrity[MAP_SOURCE] = union_audit
+    review_stats.remember(market_of(args), r, info)
+    if google.get("place_id"):
+        collected = google["review_union"].get("observed_at") if union_audit else None
+        if not union_audit or collected is not None:
+            review_stats.remember(market_of(args), dict(provider=MAP_SOURCE, id=google["place_id"]),
+                                  dict(google, review_integrity=integrity), collected=collected)
     mined = facts(candidates.primary_name).mine_reviews
     spend, budget_price = (budget_observation(r, candidates.plan.meal, market_of(args),
                                               args.budget, course) if args.budget else (None, None))

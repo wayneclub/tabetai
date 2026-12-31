@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 from threading import Lock
 from time import monotonic, sleep
 
+from tabetai.application.recommendation import review_stats
+from tabetai.domain.local_calendar import market_of
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import start_mentions, words_of
@@ -43,6 +45,7 @@ class Reader:
         self._run, self._plan, self._combined = run, plan, combined
         self.details = {} if details is None else details  # detail pages the host flow has started
         self.causes, self._started, self._dropped = {}, {}, set()
+        self._review_sources = {}
         self._reviews = {}  # url -> {(provider, list page): its read}
         self._courses, self._course_dropped, self._course_lock = {}, set(), Lock()
         self._menus = {}
@@ -231,6 +234,7 @@ class Reader:
         try:
             self._start_reviews(r)
             info = self._load_page(r)
+            review_stats.remember(market_of(self._run.args), r, info)
             if facts(_provider(r)).traditional_text and _lang(self._run.args) == "zh-TW":
                 # Preserve the source address for drivers and branch matching.
                 address = info.get("address")
@@ -295,8 +299,12 @@ class Reader:
                 records = [dict(r, author_id=r.get("author")) for r in records]
             if audit := audit_reviews(records):
                 integrity[name] = audit
+                if name != own and (listed := self._review_sources.get((row["url"], name))):
+                    review_stats.remember(market_of(self._run.args), listed, dict(review_integrity={name: audit}))
         if integrity:
             info = dict(info, review_integrity=integrity)
+        if integrity or info.get("review_counts_by_rating"):
+            review_stats.remember(market_of(self._run.args), row, info)
         if (own, 1) not in pages and info.get("reviews_recent"):
             return info
         items = [{**item, "source": name} if len(names) > 1 or name != own else item
@@ -329,6 +337,7 @@ class Reader:
             return
         if not (at_once := wanted(row)):
             return
+        self._review_sources[url, provider] = row
         size, most = catalog.review_list
         pool = ThreadPoolExecutor(max_workers=most)
 

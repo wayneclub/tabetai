@@ -11,6 +11,7 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of, with_gallery,
@@ -327,6 +328,8 @@ class WongnaiCatalog(ReviewList):
         name_only = business.get("nameOnly")
         if isinstance(name_only, dict):
             name_only = name_only.get("english") or name_only.get("primary") or name_only.get("thai")
+        if audit := audit_reviews([dict(id=r.get("id"), text=r.get("excerpt")) for r in reviews]):
+            row["review_integrity"] = {"wongnai": audit}
         row.update({
             "description": name_only if isinstance(name_only, str) and name_only.strip() and name_only != row.get("name") else None,
             "hours": _hours(business),

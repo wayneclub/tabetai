@@ -107,17 +107,29 @@ def card_data(row, info, matched, args, primary, availability):
             as_of=utc_now_iso(),
         )
     data = combine(source, extra)
-    # Another platform's rating of the same restaurant is a second opinion, shown under its own name.
-    opinions = {
-        m["provider"]: {k: v for k in ("rating", "reviews", "rating_source")
-                        if (v := m.get(k) or m.get("source_" + k))}
-        for m in matched
-    }
-    links = [
-        {"provider": name, "url": v["url"], **opinions.get(name, {})}
-        for name, v in data["sources"].items()
-        if name != source["provider"] and v["state"] == "ok"
-    ]
+    # Keep only the exact page accepted by combine. A rejected branch may
+    # share the same provider, so indexing all candidates by provider is unsafe.
+    accepted = {}
+    for other in matched:
+        name = other["provider"]
+        page = data["sources"].get(name, {})
+        if (name != source["provider"] and page.get("state") == "ok"
+                and page.get("url") == other["url"] and other.get("state", "ok") == "ok"
+                and not identity_conflict(source, other)):
+            accepted.setdefault(name, other)
+    links = []
+    for name, page in data["sources"].items():
+        if name not in accepted:
+            continue
+        other = accepted[name]
+        prefix = "" if other.get("rating") is not None else "source_"
+        link = {"provider": name, "url": page["url"]}
+        for key in ("rating", "reviews"):
+            if other.get(prefix + key) is not None:
+                link[key] = other[prefix + key]
+        if other.get("rating_source"):
+            link["rating_source"] = other["rating_source"]
+        links.append(link)
     display = dict(info)
     for key in ("address", "telephone", "access", "geo"):
         if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
@@ -129,15 +141,12 @@ def card_data(row, info, matched, args, primary, availability):
     for key in ("hours", "official_menu_url", "budget_lunch", "budget_dinner"):
         if key in data["facts"] and not display.get(key) and not row.get(key):
             display[key] = data["facts"][key]["value"]
-    accepted = {(link["provider"], link["url"]) for link in links}
-    for other in matched:
-        text = visit_budget(other, args) or stated_price(other, {})
-        if (other["provider"], other["url"]) in accepted and states_spend(other["provider"], text):
+    for other in accepted.values():
+        text = other.get("budget_range") or visit_budget(other, args) or stated_price(other, {})
+        if states_spend(other["provider"], text):
             display.update(spend_text=text, spend_provider=other["provider"])
             break
-    for other in extra:
-        if (other["provider"], other["url"]) not in accepted:
-            continue
+    for other in accepted.values():
         if not display.get("hours") and not row.get("hours") and other.get("hours"):
             display["hours"] = other["hours"]
         # A match from a list has only its cover.
@@ -146,7 +155,7 @@ def card_data(row, info, matched, args, primary, availability):
             if photos:
                 display["additional_photo_urls"] = [*(display.get("additional_photo_urls") or []), *photos]
     # The caller already verified these matches. Keep branch vetoes even for supplied links.
-    display["honours"] = joined(held(row, info), *(held(m) for m in matched if not identity_conflict(source, m)))
+    display["honours"] = joined(held(row, info), *(held(m) for m in accepted.values()))
     return {**row, "also_on": links, "venue": data}, display
 
 

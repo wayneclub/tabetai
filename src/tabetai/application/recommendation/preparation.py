@@ -6,8 +6,10 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 
+from tabetai.application.search.discovery import meal_window
 from tabetai.domain.food_hours import restaurant_visit, with_seat
-from tabetai.domain.local_calendar import destination_for
+from tabetai.domain.local_calendar import destination_for, market_of
+from tabetai.application.recommendation import review_stats
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
 from tabetai.domain.venue import identity_conflict
 from tabetai.application.dietary import needs
@@ -28,7 +30,7 @@ from tabetai.domain.signals import (
     _raw_penalty,
     walk_in_only,
 )
-from tabetai.domain.values import card_photos, restaurant_photos
+from tabetai.domain.values import card_photos, restaurant_photos, utc_now_iso
 from tabetai.localization.i18n import _lang
 from tabetai.localization.translate import (
     collect_pending,
@@ -39,6 +41,7 @@ from tabetai.localization.translate import (
 )
 from tabetai.storage.summaries import _load_summaries
 
+from .branch_menus import supplement
 from .candidates import Candidates
 from .enrichment import Selection
 from .plan import Run, is_preview
@@ -88,6 +91,7 @@ class _Reads:
     links: dict = field(default_factory=dict)
     guest_reviews: dict = field(default_factory=dict)
     distributions: dict = field(default_factory=dict)
+    dining: dict = field(default_factory=dict)
 
     def _partners(self, row, info):
         options = {"courses": self.later, **({"preview": True} if is_preview(self.run.args, self.run.chosen) else {})}
@@ -105,7 +109,9 @@ class _Reads:
                 options["on_details"] = lambda page: self.partial.update({row["url"]: page})
             # These catalogs already have photos in the same response as the menu.
             included = getattr(source, "detail_has_photos", False) is True
-            return catalog.enrich(row, args.locale, include_gallery=included, menu_mode="quick", **options)
+            page = catalog.enrich(row, args.locale, include_gallery=included, menu_mode="quick", **options)
+            review_stats.remember(market_of(args), row, page)
+            return page
 
         self.details = {
             r["url"]: run.background.submit(read_card, r)
@@ -123,6 +129,16 @@ class _Reads:
                 run.google.start_union(r["url"], read=bool(run.assist))
         for r, info, *_ in emitted:
             source = catalog.of(r.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
+            link = r.get("google_reserve_url") or info.get("google_reserve_url")
+            if (r.get("provider") == MAP_SOURCE and link and not r.get("link_status")
+                    and not info.get("link_status") and not info.get("_enrich_failed")
+                    and getattr(args, "date", None) and args.people and args.time
+                    and args.time not in (r.get("available_times") or ())
+                    and _online_booking(info, r) is not False and callable(getattr(source, "linked_dining", None))
+                    and len(self.dining) < args.limit and r["url"] not in self.dining):
+                self.dining[r["url"]] = run.background.submit(
+                    source.linked_dining, dict(r, google_reserve_url=link), args.date, args.time,
+                    args.people, market_of(args), self.deadline)
             if (info.get("_has_rating_bands") and (r.get("reviews") or info.get("reviews") or 0) >= 30
                     and not info.get("rating_half_bands")):
                 distribution = getattr(source, "rating_bands_for", None)
@@ -199,6 +215,9 @@ class _Reads:
         if found and days and not days[0].get("times"):  # the partner page came too late to be asked again
             days = [{**days[0], "times": found, "status": "available", "reason": None,
                      **({"provider": seller} if seller else {})}, *days[1:]]
+
+        if probe and r.get("provider") == MAP_SOURCE:
+            days = self._linked_days(r, info, days)
         if online is False:
             reason = "walk_in_only" if walk_in_only(info) else "no_online_booking"
             days = [{**day, "times": [], "status": "unsupported", "reason": reason} for day in days]
@@ -218,6 +237,22 @@ class _Reads:
             r["day_states"] = known["day_states"] | (r.get("day_states") or {})
         if known.get("day_offers"):
             r["seat_offers"] = {"provider": known["provider"], "days": known["day_offers"], "times": known.get("time_offers") or {}}
+
+    def _linked_days(self, r, info, days):
+        dining = self.dining.get(r["url"])
+        if dining and not dining.done():
+            dining.cancel()
+        if (_ready(dining) and days and days[0].get("date") == self.run.args.date
+                and self.run.args.time not in (days[0].get("times") or ())
+                and self.run.args.time not in (r.get("available_times") or ()) and dining.result()):
+            times, link = dining.result()
+            times = meal_window(times, self.run.args.time)
+            if times and (self.run.args.time in times or not days[0].get("times")):
+                days = [{"date": self.run.args.date, "times": times, "provider": MAP_SOURCE,
+                         "status": "available", "reason": None, "checked_at": utc_now_iso()}, *days[1:]]
+                r["available_times"] = times
+                info.update(booking_url=link, online_booking=True)
+        return days
 
     def card(self, numbered):
         """Photos, seats and partner facts of one place. None of them changes the ranking."""
@@ -338,9 +373,10 @@ def _unique_map_cards(items):
             if current["provider"] != MAP_SOURCE:
                 link = {key: current[key] for key in ("url", "provider", "rating", "reviews", "rating_source",
                                                        "source_rating", "source_reviews", "average_price_text",
+                                                       "price_text", "price_range", "budget_range",
                                                        "address", "telephone", "hours", "access", "geo", "state",
                                                        "official_menu_url", "budget_lunch", "budget_dinner",
-                                                       "hero_photo_urls", "menu_board_urls", "menu_photos") if current.get(key)}
+                                                       "hero_photo_urls", "menu_board_urls", "menu_photos") if current.get(key) is not None}
                 additional.setdefault(prior["url"], []).append({**link, "proven": True})
             continue
         if place_id:
@@ -469,20 +505,32 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             if found := google.of(row["url"]):
                 info, *rest = prefetched[idx]
                 prefetched[idx] = ({**info, "google": found}, *rest)
-    if run.others:
-        if reads.links and not later:
-            wait(reads.links.values(), timeout=0.3)
-        for idx, (row, *rest) in enumerate(emitted):
-            info, gallery, days = prefetched[idx]
+    dish = getattr(args, "keyword", None) or getattr(args, "genre", None)
+    cold = os.environ.get("TABETAI_BRANCH_MENUS") == "1"
+    if run.others and reads.links and not later:
+        wait(reads.links.values(), timeout=0.3)
+    for idx, (row, *rest) in enumerate(emitted):
+        info, gallery, days = prefetched[idx]
+        matches = []
+        if run.others:
             found = reads.links.get(row["url"])
             if _ready(found):
                 matches = found.result()
             elif found and isinstance(run.others, OtherSources):
                 matches = run.others.ready_matches(row["url"])
-            else:
-                matches = []
             matches = [*matches, *additional.get(row["url"], ())]
+            if isinstance(run.others, OtherSources) and idx < args.limit:
+                matches = run.others.map_matches(row, info, matches)
             row, info = card_data(row, info, matches, args, candidates.primary_name, days)
             emitted[idx] = (row, *rest)
             prefetched[idx] = (info, gallery, days)
+        if dish and row.get("provider") == MAP_SOURCE and idx < args.limit:
+            def read(provider, page):
+                if provider == "official":
+                    catalog = run.catalog.of(MAP_SOURCE) if isinstance(run.catalog, Routed) else run.catalog
+                    return catalog.branch_menu(row, market_of(args))
+                if isinstance(run.catalog, Routed):
+                    return run.catalog.matched_menu(page, args.locale)
+            if supplement(row, info, matches, market_of(args), args.locale, dish, read if cold else None):
+                cold = False
     return Cards(emitted, prefetched, summaries, preserved, stats, lint, pending_path)

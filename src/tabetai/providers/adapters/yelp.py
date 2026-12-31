@@ -20,6 +20,7 @@ import re
 from typing import Any
 from urllib.parse import quote, urlencode
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
 from tabetai.domain.values import restaurant_photos
@@ -222,6 +223,15 @@ def _normalize_business(
         venue["is_closed"] = bool(hours_biz.get("isClosed"))
         venue["hours"] = _hours_text(_normalize_hours(hours_biz))
     if review_data is not None:
+        records = []
+        for node in review_data.get("reviews") or []:
+            author = node.get("author") or {}
+            text = node.get("text") or {}
+            records.append(dict(id=node.get("encid"), author_id=author.get("encid"),
+                                author_reviews=author.get("reviewCount"),
+                                text=text.get("full") if isinstance(text, dict) else None))
+        if audit := audit_reviews(records):
+            venue["review_integrity"] = {"yelp": audit}
         venue["review_counts_by_rating"] = review_data.get("reviewCountsByRating")
         venue["review_counts_by_language"] = review_data.get("reviewCountsByLanguage")
         venue["reviews_recent"] = [_normalize_review(r) for r in review_data.get("reviews") or []]
@@ -499,7 +509,6 @@ class YelpCatalog:
             "photos": photos,
             "count": len(photos),
         }
-
 
     def check_availability(
         self,

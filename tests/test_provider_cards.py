@@ -480,3 +480,28 @@ class RatingDistributionCards(TestCase):
             args = Namespace(lang=lang, budget=None, date=None, time=None)
             tags = _comparison_tags(row, args, {}, lambda _: None, _compare_pill)
             self.assertIn(text, tags)
+
+    def test_rejected_sibling_cannot_supply_opinions_or_spend(self):
+        from tabetai.application.integration.records import card_data
+        args = Namespace(lang="zh-TW", date=None, time=None, budget=None, people=None, market="TW")
+        row = dict(provider="inline", name="Shop", url="https://example.org/main", branch="West")
+        west = dict(provider="ifoodie", name="Shop", url="https://example.org/west", branch="West",
+                    proven=True, source_rating=4.1, source_reviews=0, average_price_text="TWD 230")
+        east = dict(west, url="https://example.org/east", branch="East", source_rating=5,
+                    source_reviews=999, average_price_text="TWD 999")
+        for cases in ([west, east], [east, west]):
+            merged, info = card_data(row, {}, cases, args, "inline", [])
+            self.assertEqual(info["average_price_text"], "TWD 230")
+            self.assertEqual(merged["also_on"], [dict(provider="ifoodie", url=west["url"], rating=4.1, reviews=0)])
+
+    def test_late_map_duplicate_retains_the_secondary_spend(self):
+        from tabetai.application.recommendation.preparation import _unique_map_cards
+        from tabetai.application.integration.records import card_data
+        args = Namespace(lang="zh-TW", date=None, time=None, budget=None, people=None, market="GB")
+        info = {"google": {"place_id": "same"}}
+        first = dict(provider="tripadvisor", name="Shop", url="https://example.org/first", price_range="$$")
+        other = dict(provider="opentable", name="Shop", url="https://example.org/second", price_text="≤£25")
+        _, matches = _unique_map_cards([(first, info), (other, info)])
+        row, page = card_data(first, info, matches[first["url"]], args, "tripadvisor", [])
+        self.assertEqual((page["spend_provider"], page["spend_text"]), ("opentable", "≤£25"))
+        self.assertIn("≤£25", _render_card(1, row, page, None, args, ""))

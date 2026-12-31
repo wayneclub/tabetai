@@ -3,6 +3,7 @@ import io
 import json
 import os
 from contextlib import redirect_stdout
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 import subprocess
@@ -19,6 +20,14 @@ ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "integrations/muse/FOOD-KNOWLEDGE.md"
 
 
+class GuideClock(datetime):
+    """Keep the seasonal guide fixtures ahead of the local date validator."""
+    @classmethod
+    def now(cls, tz=None):
+        instant = cls(2026, 12, 1, 12, tzinfo=timezone.utc)
+        return instant.astimezone(tz) if tz else instant.replace(tzinfo=None)
+
+
 def guide(*words):
     out = io.StringIO()
     with redirect_stdout(out), patch.object(sys, "argv", ["tabelog.py", "food", "guide", *words]), \
@@ -31,6 +40,7 @@ def guide(*words):
     return json.loads(out.getvalue())
 
 
+@patch("datetime.datetime", GuideClock)
 class FoodGuideTest(TestCase):
     def test_every_prefecture_has_a_region(self):
         for slug, names in PREFECTURES.items():

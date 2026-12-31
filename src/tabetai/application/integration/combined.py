@@ -239,6 +239,35 @@ class OtherSources:
                     self._choice["directory_only"] = directory_only
             return deepcopy(self._choice)
 
+    def expand_food(self, seconds=2.0):
+        """Supplement the frozen pool once. Only the caller can accept a timely result."""
+        catalog = self._catalogs.get(MAP_SOURCE) or self._primary_lookup.get(MAP_SOURCE)
+        read = getattr(catalog, "expand_food", None)
+        if (not callable(read) or self._choice is None or self._cancel.is_set()
+                or self.report().get(MAP_SOURCE, "ok") not in ("ok", "shared", "empty")
+                or getattr(self, "_expanded", False)):
+            return False
+        self._expanded = True
+        deadline = time.monotonic() + seconds
+        found = {}
+
+        def fetch():
+            try:
+                self._add(MAP_SOURCE, found, read(self._query, deadline))
+            except Exception as error:
+                self.operation(MAP_SOURCE, "expand_food", _state(error))
+                found.clear()
+
+        worker = Thread(target=fetch, daemon=True)
+        worker.start()
+        worker.join(max(0, deadline - time.monotonic()))
+        if worker.is_alive() or time.monotonic() > deadline or self._cancel.is_set():
+            return False
+        seen = {r["url"] for r in self._choice_rows}
+        extra = [r for url, r in found.items() if url not in seen]
+        self._choice_rows = self._choice_rows + extra
+        return bool(extra)
+
     def _read(self, name, catalog, query):
         try:
             if self._shared and not self._cancel.is_set() and not callable(getattr(catalog, "listing_page", None)):
@@ -520,6 +549,46 @@ class OtherSources:
             ready.extend(m for key, m in self._named.get(url, {}).items() if m and key not in seen)
             return deepcopy(ready)
 
+    def map_matches(self, row, info, matched):
+        """Recheck completed lists at publication without waiting for partner or detail reads."""
+        if (row.get("provider") != MAP_SOURCE or row.get("link_status") or info.get("link_status")
+                or info.get("_enrich_failed") or not row.get("url")):
+            return matched
+        place = identity(row, info)
+        if not can_prove_same_place(place):
+            return matched
+        seen = {MAP_SOURCE, *(page["provider"] for page in matched)}
+        groups = {}
+        with self._changed:
+            states = self.report()
+            for page in self.ready_matches(row["url"]):
+                groups.setdefault(page["provider"], []).append(page)
+            for key in self._catalogs:
+                if key not in seen:
+                    groups.setdefault(key, []).extend(self._both(key))
+        result = list(matched)
+        for key, rows in groups.items():
+            if key in seen or states.get(key, "ok") not in ("ok", "shared"):
+                continue
+            pages = {}
+            for page in rows:
+                if (page.get("url") and page.get("provider", key) == key
+                        and page.get("market", self._market) == self._market
+                        and not page.get("link_status") and not page.get("_enrich_failed")
+                        and page.get("state", "ok") == "ok" and same_place(place, page) is True):
+                    existing = pages.setdefault(page["url"], page)
+                    if identity_conflict(existing, page):
+                        pages.clear()
+                        break
+                    if page.get("menu") and not existing.get("menu"):
+                        pages[page["url"]] = page
+            if len(pages) == 1:
+                page = dict(next(iter(pages.values())), provider=key)
+                for field in ("proven", "courses", "seat_observation"):
+                    page.pop(field, None)
+                result.append(page)
+        return result
+
     def _named_match(self, row, place, matched=()):
         """Check missing catalogs independently, including the primary on a secondary card."""
         if (not row.get("url") or not can_prove_same_place(place) or not place.get("name")
@@ -694,7 +763,7 @@ def completed(info, pages):
     """A card's facts, with what its own platform lacks taken from proven pages elsewhere, then from guests."""
     info = dict(info)
     for page in pages:
-        if not page.get("proven"):
+        if not page.get("proven") or page.get("state", "ok") != "ok":
             continue
         if not info.get("average_price_text") and page.get("average_price_text") and page.get("provider"):
             info.update(average_price_text=page["average_price_text"], average_provider=page["provider"])
@@ -783,6 +852,14 @@ class Routed:
     def of(self, provider):
         """The catalog that reads the pages of this provider."""
         return self._others.get(provider, self._main)
+
+    def matched_menu(self, page, locale):
+        """Only route a verified secondary page to its own catalog."""
+        catalog = self._others.get(page.get("provider"))
+        read = getattr(catalog, "menus", None)
+        if callable(read):
+            return read(dict(page), locale, dict(page))
+        return {}
 
     def order_shop_reads(self, rows):
         """Reserve the requested order for catalogs that serialize shop reads."""

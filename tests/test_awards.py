@@ -135,4 +135,6 @@ class AwardDisplayTest(TestCase):
         other = {"provider": "tablecheck", "name": "店", "url": "https://www.tablecheck.com/shops/a", "honours": theirs}
         args = Namespace(date=None, time=None, people=2)
         _, info = card_data(row, {}, [other], args, "tabelog", [])
+        self.assertEqual(labels(info["honours"]), ["Tabelog 百名店 2026"])
+        _, info = card_data(row, {}, [dict(other, proven=True)], args, "tabelog", [])
         self.assertEqual(labels(info["honours"]), ["Michelin ★ 2026", "Tabelog 百名店 2026"])

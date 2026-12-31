@@ -80,6 +80,14 @@ OFFICIAL_LAYOUTS = {
 }
 
 
+def official_layout(row, market):
+    """Return a registered menu only for the exact Maps identity and restaurant name."""
+    entry = _MENUS.get(row.get("id"))
+    if entry and entry[0] == market and entry[-1] in OFFICIAL_LAYOUTS:
+        if (row.get("name") or "").casefold().startswith(entry[2].casefold()):
+            return entry[-1], OFFICIAL_LAYOUTS[entry[-1]]
+
+
 def official_titles():
     """Each readable first-party page with its layout and the titles that observations rely on."""
     pages = {}

@@ -8,13 +8,14 @@ def audit(items, *, newest=False, today=None):
     """Compare complete trailing windows only on a contiguous newest-first feed."""
     texts, histories, dates, seen = Counter(), {}, [], set()
     complete = True
+    authors_by_text = set()
     for item in items:
         if not isinstance(item, dict):
             complete = False
             continue
         author = item.get("author_id")
         key = item.get("review_id") or item.get("id")
-        if not isinstance(key, (str, int)) or not key:
+        if type(key) not in (str, int) or not key:
             if not isinstance(author, str) or not author:
                 complete = False
                 continue
@@ -23,13 +24,15 @@ def audit(items, *, newest=False, today=None):
         if key in seen:
             continue
         seen.add(key)
+        identity = ("author", author) if isinstance(author, str) and author else ("review", key)
         count = item.get("author_reviews")
         if type(count) is int and count >= 0:
-            histories[author if isinstance(author, str) and author else key] = count
+            histories[identity] = max(histories.get(identity, 0), count)
         text = item.get("original_text") or (None if item.get("translated") else item.get("text"))
         if isinstance(text, str):
             clean = ''.join(c for c in normalize("NFKC", text).casefold() if c.isalnum())
-            if len(clean) >= 32:
+            if len(clean) >= 32 and (identity, clean) not in authors_by_text:
+                authors_by_text.add((identity, clean))
                 texts[clean] += 1
         stamp = item.get("published_at") or item.get("submitted_at")
         if isinstance(stamp, str) and not item.get("published_at_relative"):

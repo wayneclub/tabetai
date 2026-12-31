@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.spend import overlaps
 from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import taiwan_delivery
@@ -266,6 +267,8 @@ class IFoodieCatalog(ReviewList):
             if len(batch) < per_page:
                 break
         row = _normalize_row(info)
+        if audit := audit_reviews([dict(id=r.get("id"), text=r.get("excerpt")) for r in reviews]):
+            row["review_integrity"] = {"ifoodie": audit}
         row.update({
             "description": info.get("ai_intro") or info.get("ai_long"),
             "hours": _hours_text(info.get("opening_hours_list") or info.get("opening_hours")),

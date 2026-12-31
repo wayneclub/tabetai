@@ -102,9 +102,12 @@ def diversify(items, row, score, priority, limit, *, platform_step=6):
 
     The input order never matters: `tie_key` settles equal scores."""
     remaining = list(items)
-    sources, cuisines, brands = Counter(), Counter(), Counter()
-    result = []
+    features = diversity_features(remaining, row, score, priority)
+    return order_features(remaining, features, limit, platform_step=platform_step)
 
+
+def diversity_features(remaining, row, score, priority):
+    """Collect the ranking inputs before the first greedy selection."""
     def labels(item):
         r = row(item)
         tokens = _genre_tokens(r)
@@ -115,7 +118,13 @@ def diversify(items, row, score, priority, limit, *, platform_step=6):
             cuisine = _token_category(label) or label.casefold()
         return r["reputation"]["source"], cuisine
 
-    features = [(priority(item), score(item), *labels(item), brand(row(item).get("name")), tie_key(row(item))) for item in remaining]
+    return [(priority(item), score(item), *labels(item), brand(row(item).get("name")), tie_key(row(item))) for item in remaining]
+
+
+def order_features(remaining, features, limit, *, platform_step=6):
+    """Consume parallel lists of candidates and comparison keys."""
+    sources, cuisines, brands = Counter(), Counter(), Counter()
+    result = []
 
     def key(i):
         tier, points, source, cuisine, chain, tie = features[i]

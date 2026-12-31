@@ -114,6 +114,40 @@ def sources(states=None, **catalogs):
 
 
 class OtherSourcesTest(TestCase):
+    def test_map_publication_rechecks_late_partner_list_without_reading(self):
+        shop = row("google_maps", "Main Pizza", HERE)
+        page = dict(row("a", "Main Pizza", NEAR), courses=[1], proven=True)
+        catalog = Fake([page])
+        other = sources(a=catalog)
+        other.arrived(2)
+        found, = other.map_matches(shop, {}, [])
+        self.assertEqual(found["url"], page["url"])
+        self.assertNotIn("courses", found)
+        self.assertNotIn("proven", found)
+        self.assertEqual(catalog.read, [])
+        self.assertEqual(catalog.asked, 1)
+        self.assertEqual(other.map_matches(shop, {}, [found]), [found])
+        self.assertEqual(other.map_matches(shop, {"link_status": "unknown"}, []), [])
+        other._publish("a", [page, dict(page, url="https://a.example/second")], "ok")
+        self.assertEqual(other.map_matches(shop, {}, []), [])
+        for wrong in (dict(page, geo=FAR), dict(page, market="US"), dict(page, provider="b")):
+            other._publish("a", [wrong], "ok")
+            self.assertEqual(other.map_matches(shop, {}, []), [])
+        other._publish("a", [page], "paused")
+        self.assertEqual(other.map_matches(shop, {}, []), [])
+
+    def test_map_recheck_rejects_conflicting_ids_and_preserves_same_page_menu(self):
+        shop = row("google_maps", "Main Pizza", HERE)
+        page = row("a", "Main Pizza", NEAR)
+        other = sources(a=Fake([dict(page, menu=[{"name": "Margherita"}])]))
+        other.arrived(2)
+        other._named[shop["url"]] = {"a": page}
+        found, = other.map_matches(shop, {}, [])
+        self.assertEqual(found["menu"], [{"name": "Margherita"}])
+        other._named[shop["url"]] = {"a": dict(page, id="different")}
+        self.assertEqual(other.map_matches(shop, {}, []), [])
+        self.assertEqual(other.map_matches(dict(shop, provider="b"), {}, []), [])
+
     def test_a_slow_provider_is_not_waited_for(self):
         gate = Event()
         others = sources(slow=Fake([row("slow", "山田屋")], gate=gate), quick=Fake([row("quick", "川島")]))

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_places import aliases
 from tabetai.domain.market_food import search_word
 from tabetai.domain.values import clean_html
@@ -188,7 +189,10 @@ def _normalize_detail(
     photo = ((((content or {}).get("primaryMedia") or {}).get("photo") or {}).get("photoSizeDynamic") or {})
     hours = _hours(detail.get("open_hours") or detail.get("openHours"))
     english = detail.get("name") or info.get("localizedName")
+    records = [dict(id=r.get("id"), text=r.get("text"))
+               for r in reviews or [] if (r.get("translationInfo") or {}).get("translationType") == "NONE"]
     return {
+        **({"review_integrity": {"tripadvisor": audit}} if (audit := audit_reviews(records)) else {}),
         "provider": "tripadvisor",
         "provider_id": f"tripadvisor:{location}" if location else None,
         "locationId": location,

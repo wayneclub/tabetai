@@ -696,7 +696,7 @@ def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
     """Rating, review total, 1–5 star histogram and review topics from preview/place (no `sig` needed)."""
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
-    return _known(["meta-2", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
+    return _known(["meta-v2", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
 
 
 def _read_meta(feature, lang, gl, fetch):
@@ -705,7 +705,18 @@ def _read_meta(feature, lang, gl, fetch):
     rating, total = _at(record, 4, 7), _at(record, 4, 8)
     histogram = _parse_histogram(_at(record, 175, 3))
     topics = _parse_topics(_at(record, 153, 0))
+    returned = _at(record, 10)
+    if returned is not None and returned != feature:
+        return {}
     out = _photo_facts(record)
+    # A signed-out metadata response already includes the same branch's
+    # dining range and contact details. Do not request the place twice.
+    if returned == feature and _at(record, 78) in (None, place_id(feature)):
+        if price := _place_price_range(record):
+            out["price_range"] = price
+        if phone := _at(record, 178, 0, 0):
+            out["telephone"] = phone
+        out.update(_week_hours(record))
     if isinstance(rating, (int, float)) and 1 <= rating <= 5:
         out["rating"] = rating
     if isinstance(total, int) and total >= 0:

@@ -90,6 +90,17 @@ def ahead():
         _AHEAD.on = False
 
 
+@contextmanager
+def read_until(deadline):
+    """Bound optional reads, including time waiting for a host turn."""
+    previous = getattr(_AHEAD, "deadline", None)
+    _AHEAD.deadline = min(previous, deadline) if previous is not None else deadline
+    try:
+        yield
+    finally:
+        _AHEAD.deadline = previous
+
+
 def _rank(url: str) -> int:
     """Shop pages settle a choice, reviews add to it, and the next list page only adds spares."""
     if getattr(_AHEAD, "on", False):
@@ -135,6 +146,11 @@ def urlopen(request: urllib.request.Request, timeout: float, provider: str | Non
     if provider and host:
         keepalive.warm_host(provider, host)
     with turn(url, provider):
+        deadline = getattr(_AHEAD, "deadline", None)
+        if deadline is not None:
+            timeout = min(timeout, deadline - time.monotonic())
+            if timeout <= 0:
+                raise TimeoutError("Optional read expired before sending")
         try:
             with once(request, timeout, follow=follow) as response:
                 yield response

@@ -149,3 +149,70 @@ These thresholds describe exploratory checks. Report the number of eligible
 samples separately for each check. Estimating false positives requires
 independently verified negatives. Score-only replay on returned restaurants
 cannot estimate candidate replacement or diversity effects.
+
+### Replaying initial selection
+
+Use a dedicated read-only discovery process for each market. From the repository
+root, with an existing local output directory, a city run can be recorded with
+
+```sh
+PYTHONPATH=src:tools python3 -c 'from integrity_trials import capture; capture("scratch/US.json")' \
+  recommend --market US --area "New York" --also all --limit 5 \
+  --backup-limit 0 --prefetch-limit 0 --search-pages 1 --availability-days 1 --out-dir scratch
+python3 tools/integrity_report.py scratch
+```
+
+Use a directory containing only two-letter market snapshots. The recorder
+intercepts discovery in this process and exits before card publication.
+It stores the primary list before candidate filtering, secondary listings
+returned by the combined catalog after identity checks, and the full competing
+list at mixed selection. It cannot observe source-side or earlier catalog
+exclusions. Ordinal identifiers, chains, cuisines and tie keys are local to one
+run. Never join ordinal keys between runs. Normal recommendations do not write
+snapshots.
+
+The replay uses the production greedy selection function and rejects mixed
+slates whose five leading IDs differ from the recording or the pool order.
+Single-source controls approximate default searches without additional
+preferences and are reported separately. The single-source comparison uses
+the default relaxed floor and excludes varying tier tuples. Historical
+first-page reconstructions lack eligibility tiers and are exploratory only.
+
+The fixed trial subtracts two internal points. The confidence trial removes
+25% of the positive part of quality above 0.5 and recomputes the score with
+the volume and peer distribution held fixed. Both trials use the same set of
+affected rows. The observed scenario needs two distinct same-feed diagnostics.
+An empty observation does not mean a verified negative. The one-row sensitivity
+test rotates through each rated top-five entry. The two-row test targets the
+first two rated entries together. Both retain the entire pool for replacement.
+All trials measure initial ordering and exposure. They do not estimate guest
+satisfaction, confirmed fraud or post-detail card order.
+
+### Reusing anonymous review counts
+
+The listing stage reads local observations collected before discovery started.
+It attaches them to the internal `_review_stats` field. Neither scoring nor
+the published integrity claims use that field. A cache miss costs no provider
+request. The detail reader, selected-card detail completion and publication
+save existing source evidence, including linked pages under their own keys.
+A same-source audit and a histogram can share one observation. A histogram
+must match its native vote total. No cross-visit aggregation is performed.
+
+Keys hash the market, provider and native venue identifier. A missing ID,
+different market or different rating feed prevents reuse. This is a local
+pseudonymous cache, not an export of identifiers. Records use an allowlist
+of counts and diagnostic names. No review body or account ID is persisted.
+Files under `review-stats-v1` use the configured TABETAI_CACHE_DIR or
+`~/.cache/tabetai`, owner-only permissions and atomic replacement. The
+disposable cache skips fsync. Other private writes retain durability.
+TABETAI_NO_CACHE=1 disables both directions. Reads ignore future observations,
+expire time-window evidence after one day and the full observation after seven
+days. This is a read expiry, not a scheduled file deletion. The time is
+collection time, not necessarily the date of the newest review. Google union
+observations carry their original collection timestamp across cache hits.
+
+A hit does not mean every test is possible. Measure separately the fraction
+of rows with text, history, histogram and enough ordered publication dates.
+Keep unobserved rows out of false-positive denominators. A recurring search
+tends to have the most evidence for its previously selected venues. Compare
+coverage inside and outside the top five before testing score adjustments.

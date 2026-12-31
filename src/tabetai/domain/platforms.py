@@ -26,6 +26,7 @@ class Facts(NamedTuple):
     official_lookup: bool = False
     name_lookup_priority: int = 0
     listing_link: str = ""
+    branch_menu_read: bool = False
     partner_menu: bool = False
     partner_waitlist: bool = False
     ordered_reads: bool = False

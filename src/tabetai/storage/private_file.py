@@ -29,7 +29,7 @@ def load(path, default):
     return {**default, **data, "schema_version": 2}
 
 
-def save(path, data):
+def save(path, data, *, durable=True):
     """Atomic replace; the file is never readable by other local users."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,7 +42,8 @@ def save(path, data):
             os.chmod(temporary, 0o600)
             handle.write(text + "\n")
             handle.flush()
-            os.fsync(handle.fileno())
+            if durable:
+                os.fsync(handle.fileno())
             os.replace(temporary, path)
         except BaseException:
             temporary.unlink(missing_ok=True)

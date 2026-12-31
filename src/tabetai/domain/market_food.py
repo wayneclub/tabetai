@@ -6,6 +6,7 @@ import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.market_trends import dish_matcher, word_matcher
+from tabetai.domain.platforms import MAP_SOURCE
 
 
 def _fold(text):
@@ -155,9 +156,68 @@ def matches_label(genre, label):
     return bool(genre in BUNDLED.entities and label and BUNDLED.index.get(_fold(label)) == genre)
 
 
-def listing_matcher(keyword, market):
+# Restrict these inflections and dish subtypes to card menu evidence.
+_SUSHI_LABEL = re.compile(
+    r"鮨|鮓|(?<!で)すし|スシ|스시|سوشي|סושי|სუში|\b(?:суши|суші|suši|sushis|suşi|súshi)\b"
+)
+_SUSHI_ITEM = re.compile(
+    r"\b(?:nigiris?|hosomaki|futomaki|uramaki|temaki|maki sushi|california rolls?)\b"
+    r"|握[壽寿]司|握り寿司|にぎり寿司|巻き寿司|巻寿司|握鮨"
+)
+_SUSHI_SUPPLY = re.compile(
+    r"\b(?:sushi|nigiri) (?:rice|vinegar|sauce|kit|mou?ld|mat|ginger|seasoning)\b|"
+    r"[壽寿]司[醋米醬酱]|(?:すし|スシ)[酢醋]"
+)
+
+
+def _sushi_listing(row):
+    description = row.get("description")
+    if row.get("provider") == MAP_SOURCE and isinstance(description, str):
+        text = _fold(description)
+        if (re.search(r"\b(?:serves?|serving|offers?|offering|specializes in|spotlighting|for|like)\b"
+                      r"[^.!?]{0,65}\bsushi\b(?=\s*[,;&.]|$)", text)
+                and not re.search(r"\b(?:no|not|without|except|excluding|delivery|takeaway|takeout|formerly|never|near|opposite|next to|unlike|closed)\b", text)):
+            return True
+    labels = row.get("_map_categories") or ()
+    if isinstance(labels, (list, tuple)) and any(
+        isinstance(label, str) and _fold(label) in ("sushi", "sushi restaurant", "conveyor belt sushi restaurant")
+        for label in labels
+    ):
+        return True
+    for field in ("name", "venue_alias", "cuisine"):
+        value = row.get(field)
+        if isinstance(value, str) and _SUSHI_LABEL.search(_fold(value)) and not _SUSHI_SUPPLY.search(_fold(value)):
+            return True
+    return False
+
+
+_MENU_FORMS = {
+    "pizza": re.compile(r"\bpizze\b"),
+    "sushi": _SUSHI_ITEM,
+    "hamburger": re.compile(r"(?:牛肉|雞肉|鸡肉|炸雞|炸鸡|豬肉|猪肉|鮮魚|鲜鱼)堡"),
+}
+_DRINK_SECTION = re.compile(
+    r"(?:(?:red|white|rose|rosé|sparkling) wines?|wines?|beer|beers|gin|whisk(?:e)?y|"
+    r"sparkling / champagne|champagne|fruit liquor|(?:sour )?highballs?|cocktails?|soft drinks?|beverages?|飲料|饮料|ドリンク|음료)"
+)
+_DRINK_TITLE = re.compile(
+    r"(?:(?:half a )?(?:bottle of )?(?:still |sparkling |mineral )?water|coffee|espresso|"
+    r"cuv[ée]e .*(?:rosé|wine) \d{4}.*|americano|cappuccino|latte|tea|咖啡|礦泉水|矿泉水|コーヒー|커피)"
+)
+
+
+def drinks_only(items):
+    """Exclude a menu only when every title has explicit beverage evidence."""
+    return bool(items) and all(
+        _DRINK_SECTION.fullmatch(_fold(item.get("section") or ""))
+        or all(_DRINK_TITLE.fullmatch(_fold(item[k])) for k in ("name", "name_original") if item.get(k))
+        for item in items
+    )
+
+
+def listing_matcher(keyword, market, *, for_menu=False):
     """Prefer direct lexical evidence for a known dish, never query echoes or reviews."""
-    if not keyword or not market or market == "JP":
+    if not keyword or not market or (market == "JP" and not for_menu):
         return None
     key = BUNDLED.identify(keyword, market)
     if key not in BUNDLED.entities:
@@ -200,6 +260,21 @@ def listing_matcher(keyword, market):
         if (evidence.get("food") == key and evidence.get("market") == market and
                 evidence.get("basis") in {"item", "section", "delivery_item", "option"}):
             return True
+        if key == "sushi" and row.get("_card_listing") and _sushi_listing(row):
+            return True
+        if row.get("_menu_title") and key in _MENU_FORMS:
+            title = _fold(row["name"])
+            section = row.get("section")
+            if _DRINK_TITLE.fullmatch(title) or (isinstance(section, str) and _DRINK_SECTION.fullmatch(_fold(section))):
+                return False
+            if key == "sushi":
+                if _SUSHI_SUPPLY.search(title):
+                    return False
+                if _SUSHI_LABEL.search(title):
+                    return True
+            if _MENU_FORMS[key].search(title) and not re.search(
+                    r"\bonigiris?\b|\bnigiris? (?:sauce|mold|mould|kit)\b|堡(?:醬|酱|麵包|面包)|\bpizze sauce\b", title):
+                return True
         if plain_drink and row.get("name"):
             from tabetai.domain.food_policy import contains_alcohol
             if isinstance(row["name"], str) and contains_alcohol(row["name"]):
@@ -221,18 +296,26 @@ def ranking_matcher(keyword, genre, market):
     return None if BUNDLED.identify(keyword, market) in CUISINES else word_matcher(keyword)
 
 
-def menu_evidence(matches, info):
+def menu_evidence(matches, info, *, sections=False):
     """Keep the actual item title and channel. Prefer regular menu items to delivery."""
     if (not matches or info.get("menu_hints_only") or info.get("menu_source") == "popular_dishes"
             or info.get("_menu_failed") or info.get("_enrich_failed")):
         return None
-    alternate = None
+    alternate = section = None
     for field in ("menu", "lunch_menu"):
         for item in info.get(field) or ():
             if not isinstance(item, dict) or item.get("source") in ("review", "dish_hint"):
                 continue
+            title = item.get("section")
+            if (sections and not section and isinstance(title, str) and title.strip()
+                    and item.get("source") not in ("delivery", "pickup", "option")
+                    and (item.get("name_original") or item.get("name")) and matches({"name": title, "_menu_title": True})):
+                section = {"basis": "section", "section": title}
+                if provider := info.get("menu_provider") or info.get("provider"):
+                    section["provider"] = provider
             for name in (item.get("name_original"), item.get("name")):
-                if not isinstance(name, str) or not matches({"name": name}):
+                card_title = sections and item.get("source") not in ("option", "delivery", "pickup")
+                if not isinstance(name, str) or not matches({"name": name, "_menu_title": card_title, "section": title}):
                     continue
                 basis = {"delivery": "delivery_item", "pickup": "pickup_item"}.get(item.get("source"), "menu")
                 evidence = {"basis": basis, "item": name}
@@ -242,7 +325,7 @@ def menu_evidence(matches, info):
                 if basis == "menu":
                     return evidence
                 alternate = alternate or evidence
-    return alternate
+    return alternate or section
 
 
 _ICED_BASE = {

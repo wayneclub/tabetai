@@ -40,15 +40,22 @@ class _Redirects(HTTPRedirectHandler):
     max_redirections = 3
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if getattr(self, "same_host", False):
+            original, target = urlsplit(req.full_url), urlsplit(newurl)
+            if (target.scheme != "https" or target.hostname != original.hostname
+                    or target.port not in (None, 443)):
+                raise ValueError("The menu moved to another host")
         _allowed(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(url, *, timeout=12, agent=AGENT):
+def fetch(url, *, timeout=12, agent=AGENT, same_host=False):
     _allowed(url)
     request = Request(quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": agent, "Accept-Language": "ja"})
     try:
-        with build_opener(_Redirects).open(request, timeout=timeout) as answer:
+        redirects = _Redirects()
+        redirects.same_host = same_host
+        with build_opener(redirects).open(request, timeout=timeout) as answer:
             return answer.read(MAX_BYTES).decode("utf-8", "ignore")
     except HTTPException as error:
         raise OSError("The site broke off its answer") from error

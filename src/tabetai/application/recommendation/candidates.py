@@ -5,6 +5,7 @@ from concurrent.futures import TimeoutError as NotReady
 from dataclasses import dataclass, replace
 from typing import Callable
 
+from tabetai.application.recommendation import review_stats
 from tabetai.domain.platforms import DEFAULT, meets
 from tabetai.application import dietary
 from tabetai.application.dietary import built_around
@@ -21,7 +22,7 @@ from tabetai.application.search.regional import (
 from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.cuisines import CUISINES, cuisine_id, sweet_shop
 from tabetai.domain.discovery_rank import FEW, branches_last, diversify, reputation, variation
-from tabetai.domain.market_food import ranking_matcher, search_word
+from tabetai.domain.market_food import BUNDLED, ranking_matcher, search_word
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
     VIEW_BONUS,
@@ -160,11 +161,16 @@ def discover(run: Run):
     return _Discovery(run).execute()
 
 
+def _short_food_list(top, matches, size):
+    return sum(bool(matches(r)) for r in top[:size]) < min(4, size)
+
+
 class _Discovery:
     """State for one discover call. Only values used across stages survive a stage."""
 
     def __init__(self, run):
         self.run = run
+        self._review_cutoff = time.time()
         self.args = self.run.args
         self.catalog = self.run.catalog
         self.others = self.run.others
@@ -191,6 +197,7 @@ class _Discovery:
         self.search()
         self.widen()
         self.filter_pool()
+        review_stats.attach(self.market, self.pool, before=self._review_cutoff)
         self.rank_pool()
         self.watch_seats()
         self.select_regional()
@@ -740,6 +747,15 @@ class _Discovery:
         self.others.freeze()
         self.lists_at_choice.update(self.others.report())
         places, extra = gathered()
+        # Count after shared lists and directory supplements pass the normal filters.
+        term = getattr(self.args, "keyword", None) or self.args.genre
+        if (self.direct_food and term and BUNDLED.identify(term, self.market) == "sushi"
+                and not self.available_only):
+            size = min(5, self.args.limit)
+            top = diversify(places, lambda r: r, lambda r: -self.list_rank(r), self.tier, size)
+            if _short_food_list(top, self.direct_food, size) and self.others.expand_food():
+                places, extra = gathered()
+        review_stats.attach(self.market, extra, before=self._review_cutoff)
         self.additions.update(r["url"] for r in extra)
         if not extra:
             return rows

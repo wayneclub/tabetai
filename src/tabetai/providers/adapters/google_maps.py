@@ -1,7 +1,8 @@
-"""Google Maps as a list of places, in any country. Read-only: no menus or seats."""
+"""Google Maps as a list of places, in any country. Read-only discovery and linked dining availability."""
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
+from tabetai.providers.transport.web import read_until
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, place_words, search_word
 from tabetai.domain.venue import distance_m
@@ -46,6 +47,8 @@ def _row(place, area=None, matches=None):
         "address": place["address"], "telephone": place["telephone"],
         "geo": {"lat": place["lat"], "lng": place["lng"]},
         "cuisine": ", ".join(kinds[:3]) or None,
+        # Extra labels are for card evidence only. Keep discovery and ranking on the primary labels.
+        **({"_map_categories": kinds[3:]} if len(kinds) > 3 else {}),
         "area_genre": f"{area} / {', '.join(kinds[:3])}" if area and kinds else area, "official_url": resy.booking_link(site) or (re.split(r"%20|\s", site)[0] if site else None),  # a Resy link may hold an old date
         **({"dated_hours": place["dated_hours"]} if place.get("dated_hours") else {}),
         **{key: place[key] for key in ("hours", "some_hours") if place.get(key)},
@@ -75,6 +78,36 @@ _FOOD_QUERIES = {
 }
 
 
+# Keep Maps spellings separate from the aliases used to classify a restaurant.
+_SUSHI = {market: term for term, markets in (
+    ('寿司', 'JP CN'),
+    ('壽司', 'TW HK MO'),
+    ('초밥', 'KR'),
+    ('ซูชิ', 'TH'),
+    ('سوشي', 'SA AE BH KW OM QA JO LB MA EG TN DZ'),
+    ('סושי', 'IL'),
+    ('суши', 'BY BG KZ KG UZ MK'),
+    ('სუში', 'GE'),
+    ('սուշի', 'AM'),
+    ('σούσι', 'GR CY'),
+    ('suşi', 'TR AZ'),
+    ('suši', 'SI LV'),
+    ('суші', 'UA'),
+    ('সুশি', 'BD'),
+    ('सुशी', 'IN'),
+    ('सुशी', 'NP'),
+    ('ဆူရှီ', 'MM'),
+    ('ស៊ូស៊ី', 'KH'),
+    ('ຊູຊິ', 'LA'),
+) for market in markets.split()}
+
+
+def _sushi_query(query):
+    term = query.keyword or query.genre
+    return (term and not query.dish and not (query.keyword and query.genre)
+            and BUNDLED.identify(term, query.market) == "sushi")
+
+
 # Where Google knows no such food it answers with places of other countries. Wide enough for a whole region.
 _FARTHEST_M = 300_000
 
@@ -85,6 +118,28 @@ class GoogleMapsCatalog:
     def __init__(self, find=client.search, read=client.place, reviews=client.reviews):
         self._find, self._read, self._reviews = find, read, reviews
         self._reader = None
+        self._center = None
+
+    def branch_menu(self, row, market):
+        from tabetai.providers.official_menu import read_site
+        return read_site(row, market=market)
+
+    def linked_dining(self, row, day, clock, people, market, deadline):
+        """Only the dining code supplied for this Maps place can identify its inventory."""
+        link = google_reserve.booking_link(row.get("google_reserve_url"))
+        if not link or row.get("provider") != "google_maps":
+            return None
+        with read_until(deadline):
+            result = google_reserve.availability(link, date=day, time=clock, party_size=people,
+                                                 timezone=row.get("time_zone"), country=(market or "us").lower())
+        if (result.get("availability_status") != "available" or not result.get("timezone")
+                or result.get("party_size_matched") is not True or result.get("selected_party_size") != people
+                or result.get("date") != day):
+            return None
+        times = sorted({s["time"] for s in result["slots"] if s.get("date") == day
+                        and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", s.get("time") or "")})
+        if times:
+            return times, result["url"]
 
     def speak(self, lang):
         """Read reviews in the guest's language. A list's `locale` is only tw or en, and tw by default."""
@@ -127,6 +182,9 @@ class GoogleMapsCatalog:
             near = {"lat": places[0]["lat"], "lng": places[0]["lng"]}
         cuisine = search_word(query.genre, query.market)
         words = query.keyword or (query.dish[0] if query.dish else None) or cuisine or ("レストラン" if japan else "restaurant")
+        if not more and _sushi_query(query):
+            words = _SUSHI.get(query.market, search_word("sushi", query.market))
+            self._center = (query.market, query.area, near)
         words = place_words(words)
         words, local = f"{words} {more}".strip(), client.SHOP_NAMES.get(query.market)
         with ThreadPoolExecutor(max_workers=1) as pool:
@@ -179,6 +237,31 @@ class GoogleMapsCatalog:
                 row["speaks"] = {"lang": local, "country": spoken["country"]}
         return list_workflow.ranked(rows, query)[:query.limit]
 
+    def expand_food(self, query, deadline):
+        """Reuse the location of this exact search and issue one alternate list request."""
+        center = self._center
+        if not query.area or not _sushi_query(query):
+            return []
+        first = _SUSHI.get(query.market, search_word("sushi", query.market))
+        template = "sushi restaurant" if first.casefold() == "sushi" else "sushi"
+        matches = listing_matcher("sushi", query.market)
+        if not matches or query.sort or query.vacancy_date:
+            return []
+        with read_until(deadline):
+            if center and center[:2] == (query.market, query.area):
+                near = center[2]
+            else:
+                # Shared listings bypass search(). Resolve the requested area inside the same budget.
+                areas = self._find(query.area, **_spoken(query.market))
+                if not areas:
+                    return []
+                near = {"lat": areas[0]["lat"], "lng": areas[0]["lng"]}
+            rows = self._food_list([], query, near, template, matches, None, "sushi")
+        for row in rows:
+            if query.genre:
+                row.update(genre_listed=True, word_listed=True)
+        return rows[:query.limit]
+
     def listing(self, query: SearchQuery) -> list[dict]:
         """Use the same geographic search when a local catalog leads."""
         return self.search(query)
@@ -221,8 +304,16 @@ class GoogleMapsCatalog:
             if there.get("name") and there["name"] != info["name"]:
                 info["venue_alias"] = there["name"]
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
-        if facts.get("place_id") == info["id"] and facts.get("histogram"):
-            info["histogram"] = facts["histogram"]
+        if facts.get("place_id") == info["id"]:
+            if facts.get("histogram"):
+                info["histogram"] = facts["histogram"]
+            if facts.get("kinds"):
+                info["_detail_categories"] = facts["kinds"]
+            if not info.get("google_reserve_url"):
+                for url in facts.get("booking") or ():
+                    if link := google_reserve.booking_link(url):
+                        info["google_reserve_url"] = link
+                        break
         info["guest_price_text"] = facts.get("price_range")
         info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]
         info["map_covers"] = [card_size(url) for url in facts.get("covers") or []]
