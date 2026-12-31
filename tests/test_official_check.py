@@ -277,7 +277,126 @@ class CommandTest(TestCase):
         with patch("tabetai.application.integration.official_check.official_check", return_value={}) as check, \
                 patch("tabetai.providers.adapters.tabelog.detail", return_value=PLACE), redirect_stdout(StringIO()):
             main(["official-check", "--url", PLACE["url"], "--date", DAY])
-        self.assertIs(check.call_args.kwargs["readers"]["toreta"], toreta.check)
+        readers = check.call_args.kwargs["readers"]
+        self.assertIs(readers["toreta"], toreta.check)
+        self.assertIn("sevenrooms", readers)
+        self.assertIn("thefork", readers)
+        self.assertIn("zenchef", readers)
+        self.assertIn("covermanager", readers)
+        self.assertIn("dish", readers)
+        self.assertIn("resdiary", readers)
+        self.assertIn("opentable", readers)
+        self.assertIn("resy", readers)
+        self.assertIn("inline", readers)
+        self.assertIn("chope", readers)
+        self.assertIn("reztoran", readers)
+        self.assertIn("eatapp", readers)
+
+
+class EuropeanWidgetTest(TestCase):
+    def test_european_readable_widgets_are_detected(self):
+        cases = (
+            ("sevenrooms", '<a href="https://www.sevenrooms.com/reservations/bistro-paris">Book</a>',
+             "https://www.sevenrooms.com/reservations/bistro-paris"),
+            ("sevenrooms", '<a href="https://www.sevenrooms.com/explore/bistro-paris/reservations/create/search">Book</a>',
+             "https://www.sevenrooms.com/reservations/bistro-paris"),
+            ("sevenrooms", '<iframe src="https://www.sevenrooms.com/widget/embed.html?venue=bistro-paris"></iframe>',
+             "https://www.sevenrooms.com/reservations/bistro-paris"),
+            ("thefork", '<a href="https://www.thefork.fr/restaurant/le-train-bleu-r4712">Réserver</a>',
+             "https://www.thefork.com/restaurant/le-train-bleu-r4712"),
+            ("thefork", '<a href="https://www.thefork.es/restaurant/casa-sample-r9021">Reservar</a>',
+             "https://www.thefork.com/restaurant/casa-sample-r9021"),
+            ("thefork", '<a href="https://www.lafourchette.com/restaurant/le-bistro-r1234">Réserver</a>',
+             "https://www.thefork.com/restaurant/le-bistro-r1234"),
+            ("zenchef", '<a href="https://bookings.zenchef.com/results?rid=354321&pid=1001">Réserver</a>',
+             "https://bookings.zenchef.com/results?rid=354321"),
+            ("zenchef", '<a href="https://www.zenchef.com/widget?restaurantId=354321">Réserver</a>',
+             "https://bookings.zenchef.com/results?rid=354321"),
+            ("zenchef", '<div class="zc-widget-config" data-restaurant="354321" data-open="2000"></div>',
+             "https://bookings.zenchef.com/results?rid=354321"),
+            ("zenchef", '<div data-restaurant="354321" class="zc-widget-config"></div>',
+             "https://bookings.zenchef.com/results?rid=354321"),
+            ("covermanager", '<iframe src="https://www.covermanager.com/reserve/module_restaurant/restaurante-ejemplo"></iframe>',
+             "https://www.covermanager.com/reserve/module_restaurant/restaurante-ejemplo"),
+            ("covermanager", '<a href="https://www.covermanager.com/es/reserve/module_restaurant/restaurante-ejemplo">Reservar</a>',
+             "https://www.covermanager.com/reserve/module_restaurant/restaurante-ejemplo"),
+            ("covermanager", '<a href="https://covermanager.com/reservation/module_restaurant/restaurante-brach-madrid/spanish">Reservar</a>',
+             "https://www.covermanager.com/reserve/module_restaurant/restaurante-brach-madrid"),
+            ("dish", '<iframe src="https://reservation.dish.co/widget/hydra-11112222-3333"></iframe>',
+             "https://reservation.dish.co/widget/hydra-11112222-3333"),
+            ("dish", '<a href="https://reservation.dish.co/landingPage/hydra-11112222-3333">Reserve</a>',
+             "https://reservation.dish.co/widget/hydra-11112222-3333"),
+            ("dish", '<a href="https://reserve.dish.co/298742">Reserve</a>',
+             "https://reservation.dish.co/shortlink/298742"),
+            ("dish", '<a href="https://reservation.dish.co/shortlink/298742">Reserve</a>',
+             "https://reservation.dish.co/shortlink/298742"),
+            ("resdiary", '<a href="https://booking.resdiary.com/widget/Standard/ExampleKitchen/12345">Book</a>',
+             "https://booking.resdiary.com/widget/Standard/ExampleKitchen"),
+            ("opentable", '<a href="https://www.opentable.co.uk/r/sample-london">Book</a>',
+             "https://www.opentable.com/r/sample-london"),
+            ("opentable", '<a href="https://www.opentable.fr/r/sample-paris">Réserver</a>',
+             "https://www.opentable.com/r/sample-paris"),
+            ("resy", '<a href="https://resy.com/cities/london-uk/venues/example-kitchen">Book</a>',
+             "https://resy.com/cities/london-uk/venues/example-kitchen"),
+            ("inline", '<a href="https://inline.app/booking/-SampleCompany%3Ainline-live-2/branch-1?language=zh-tw">訂位</a>',
+             "https://inline.app/booking/-SampleCompany%3Ainline-live-2/branch-1"),
+            ("chope", '<a href="https://www.chope.co/singapore-restaurants/restaurant/haku-sushi">Book</a>',
+             "https://www.chope.co/singapore-restaurants/restaurant/haku-sushi"),
+            ("reztoran", '<a href="https://www.reztoran.com/restoranlar/ali-ocakbasi-karakoy">Rezerve</a>',
+             "https://www.reztoran.com/restoranlar/ali-ocakbasi-karakoy"),
+            ("eatapp", '<a href="https://eatapp.co/reserve/roberto-s-dubai-gate-village-difc?locale=en">Book</a>',
+             "https://eatapp.co/reserve/roberto-s-dubai-gate-village-difc"),
+        )
+        for system, html, expected_url in cases:
+            self.assertIn(system, official_site.READABLE)
+            found = official_site.booking_links(HOME, {"name": "Bistro Paris"}, fetch=lambda _: html)
+            self.assertEqual([(item["system"], item["url"]) for item in found["read"]], [(system, expected_url)])
+
+    def test_european_subpage_discovery_and_intl_phone_handoff(self):
+        pages = {
+            HOME: "<nav><a href='/reserver/'>Réserver une table</a></nav>",
+            "https://www.sample.example/reserver/": (
+                '<p>Tel: 00 44 20 7946 0004</p>'
+                '<a href="https://omakase.in/en/r/aa112233">Book</a>'
+            ),
+        }
+        place = {"name": "Example Kitchen", "telephone": "+44 20 7946 0004"}
+        found = official_site.booking_links(HOME, place, fetch=lambda u: pages[u])
+        self.assertEqual([(item["system"], item["url"]) for item in found["open"]],
+                         [("omakase", "https://omakase.in/ja/r/aa112233")])
+
+        # A second conflicting phone number suppresses single-restaurant handoff.
+        conflict = {**pages, "https://www.sample.example/reserver/":
+                    pages["https://www.sample.example/reserver/"] + " <p>Other branch: +44 20 7946 9999</p>"}
+        found_conflict = official_site.booking_links(HOME, place, fetch=lambda u: conflict[u])
+        self.assertEqual(found_conflict["open"], [])
+
+    def test_european_chain_picks_branch_by_international_phone(self):
+        html = "".join(
+            f'<section><h3>Branch {i}</h3><p>+44 20 7946 000{i}</p>'
+            f'<a href="https://www.sevenrooms.com/reservations/branch-{i}">Book</a></section>'
+            for i in range(1, 6)
+        )
+        place = {"name": "Branch 4", "telephone": "020 7946 0004"}
+        found = official_site.booking_links(HOME, place, fetch=lambda _: html)
+        urls = [(item["system"], item["url"]) for item in found["read"]]
+        self.assertIn(("sevenrooms", "https://www.sevenrooms.com/reservations/branch-4"), urls)
+        self.assertLessEqual(len(urls), 2)
+
+    def test_only_omakase_remains_handoff_only(self):
+        self.assertEqual([s for s in official_site.SYSTEMS if s not in official_site.READABLE], ["omakase"])
+
+    def test_direct_booking_url_skips_fetching_the_landing_page(self):
+        def fail_if_called(url):
+            raise AssertionError(f"should not fetch direct booking URL: {url}")
+
+        found = official_site.booking_links(
+            "https://booking.resdiary.com/widget/Standard/DinnioRestaurant/9605",
+            {"name": "Dinnio Restaurant"},
+            fetch=fail_if_called,
+        )
+        self.assertEqual([(item["system"], item["url"]) for item in found["read"]],
+                         [("resdiary", "https://booking.resdiary.com/widget/Standard/DinnioRestaurant")])
 
 
 class ProofTest(TestCase):

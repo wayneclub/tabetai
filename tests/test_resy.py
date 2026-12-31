@@ -205,11 +205,35 @@ class ResyAdapterAndRegistryTest(unittest.TestCase):
         catalog = resy_adapter.ResyCatalog(api_key="test-key", opener=_fake_opener([{"info":{"name":"Top"}}]))
         self.assertEqual(catalog.collections(SearchQuery(area="1"))[0]["type"], "collection")
 
-    def test_official_site_detects_resy_handoff_link(self):
+    def test_official_site_detects_resy_readable_link(self):
         html = f'<a href="{SAMPLE_URL}">Reserve on Resy</a>'
         found = official_site._links("resy", html)
         self.assertIn(("cities/los-angeles-ca/venues/sample-bistro-la",), found)
-        self.assertNotIn("resy", official_site.READABLE)
+        self.assertIn("resy", official_site.READABLE)
+
+    def test_booking_check_reads_slots_from_find_endpoint(self):
+        from types import SimpleNamespace
+
+        find_payload = {
+            "results": {
+                "venues": [{
+                    "slots": [
+                        {"date": {"start": "2027-01-13 18:00:00"}},
+                        {"date": {"start": "2027-01-13 19:30:00"}},
+                    ]
+                }]
+            }
+        }
+        import json
+        responses = iter([SAMPLE_VENUE, find_payload])
+        catalog = resy_adapter.ResyCatalog(api_key="test-key", opener=lambda req, timeout=None: json.dumps(next(responses)).encode("utf-8"))
+        checked = resy_adapter.booking_check(
+            SimpleNamespace(url=SAMPLE_URL, date="2027-01-13", time="19:30", people=2, locale="en"),
+            catalog=catalog,
+        )
+        self.assertEqual(checked["provider"], "resy")
+        self.assertTrue(checked["slot_available"])
+        self.assertEqual([s["time"] for s in checked["slots"]], ["18:00", "19:30"])
 
 
 if __name__ == "__main__":

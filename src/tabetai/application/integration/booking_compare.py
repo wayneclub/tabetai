@@ -238,7 +238,12 @@ def _choice(name, result, checked, args):
         "request": request,
         **({"day_only": True} if day_only else {}),
         "form_url": result["form_url"],
-        "login_required": False if form.get("guest_booking_supported") else form.get("login_required"),
+        "login_required": (
+            False
+            if (form.get("guest_booking_supported") or checked.get("guest_booking")
+                or checked.get("account_required") is False)
+            else form.get("login_required")
+        ),
         "points": points(name, args.people, time),
         **({"course_required": True} if result.get("course_required") else {}),
         **({"cancellation": form["cancel_policy"]} if form.get("cancel_policy") else {}),

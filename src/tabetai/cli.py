@@ -314,11 +314,16 @@ class _Commands:
 
     def _official_check(self, options):
         from tabetai.application.integration.official_check import official_check, platform_reader
-        from tabetai.providers.adapters import official_site, resty, toreta
+        from tabetai.providers.adapters import covermanager, dish, official_site, resdiary, resty, resy, toreta, zenchef
         readers = {name: platform_reader(provider.catalog, provider.booking_check)
-                   for name in ("tablecheck", "ikyu", "hotpepper") for provider in (registry.resolve(name),)}
+                   for name in ("tablecheck", "ikyu", "hotpepper", "sevenrooms", "thefork", "opentable",
+                                "inline", "chope", "reztoran", "eatapp")
+                   for provider in (registry.resolve(name),)}
         return official_check(options, place=self.lookup(options, "detail"), find=official_site.booking_links,
-                              readers={**readers, "resty": resty.check, "toreta": toreta.check})
+                              readers={**readers, "resty": resty.check, "toreta": toreta.check,
+                                       "zenchef": zenchef.check, "covermanager": covermanager.check,
+                                       "dish": dish.check, "resdiary": resdiary.check,
+                                       "resy": platform_reader(resy.create_catalog, resy.booking_check)})
 
     def _opentable_match(self, options):
         from tabetai.application.integration.opentable import match

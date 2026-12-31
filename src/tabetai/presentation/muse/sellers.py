@@ -76,12 +76,23 @@ def _week(args, found):
     return f'<div class="sell-week">{day_strip(args, states, found["date"])}</div>'
 
 
+_DIRECT_LABELS = {
+    "zenchef": "Zenchef",
+    "covermanager": "CoverManager",
+    "dish": "DISH",
+    "resdiary": "ResDiary",
+    "resty": "Resty",
+    "toreta": "Toreta",
+}
+
+
 def render_sellers(args, found, labels):
     """`found` is a platform comparison with its `choices`."""
-    rows = "".join(_row(args, found, choice, labels.get(choice["provider"], choice["provider"])) for choice in found["choices"])
+    all_labels = {**_DIRECT_LABELS, **(labels or {})}
+    rows = "".join(_row(args, found, choice, all_labels.get(choice["provider"], choice["provider"])) for choice in found["choices"])
     closed = "".join(
         f'<div class="sell-note">{icon("calendar")}<span>'
-        f'{_esc(_t(args, "seller_not_open" if until else "seller_not_open_day", name=labels.get(name, name), date=until))}</span></div>'
+        f'{_esc(_t(args, "seller_not_open" if until else "seller_not_open_day", name=all_labels.get(name, name), date=until))}</span></div>'
         for name, until in (found.get("not_open_yet") or {}).items()
     )
     day = f'{found["date"].replace("-", "/")} ({_weekday(args, found["date"])})'

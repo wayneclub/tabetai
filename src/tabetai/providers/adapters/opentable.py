@@ -12,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from urllib.error import HTTPError
 
+from tabetai.domain.review_distribution import counts
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.spend import normalize_price, overlaps
 from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
@@ -295,7 +297,15 @@ def parse_profile_html(html: str) -> dict:
     if not result.get("phone"):
         result["phone"] = phone.get("formattedPhoneNumber") or phone.get("phoneNumber")
     reviews = ((restaurant.get("statistics") or {}).get("reviews") or {}) if isinstance(restaurant.get("statistics"), dict) else {}
-    rating = ((reviews.get("ratings") or {}).get("overall") or {}) if isinstance(reviews, dict) else {}
+    ratings = reviews.get("ratings") if isinstance(reviews, dict) else None
+    if isinstance(ratings, dict):
+        raw = ratings.get("overallRatingsDistribution")
+        total = ratings.get("count")
+        if isinstance(raw, dict) and type(total) is int:
+            bins = counts({k: v for k, v in raw.items() if k != "__typename"}, 5)
+            if bins and sum(bins) == total:
+                result.update(review_counts_by_rating=bins, rating_vote_count=total)
+    rating = (ratings.get("overall") or {}) if isinstance(ratings, dict) else {}
     if result.get("rating") is None and rating.get("rating") is not None:
         result["rating"] = rating.get("rating")
     if result.get("review_count") is None and reviews.get("allTimeTextReviewCount") is not None:
@@ -865,6 +875,9 @@ class OpenTableCatalog(VenueCatalog):
             page = self._own_page(venue, locale)
             info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone")}
             texts = (written.result()[0] or {}).get("reviews") or []
+        # Language prioritisation makes this an incomplete time series.
+        if audit := audit_reviews(texts):
+            info["review_integrity"] = {"opentable": audit}
         info["reviews_recent"] = [{"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("dined_at") or "")[:10]}
                                   for item in texts if item.get("text")][:5]
         return info
@@ -1093,6 +1106,7 @@ class OpenTableCatalog(VenueCatalog):
         facts = parse_profile_html(page)
         menus = parse_menus(page)
         return {**row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
+                **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
                 "rating": facts.get("rating"), "reviews": facts.get("review_count"),
                 "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 "official_menu_url": menus.get("official_menu_url") or facts.get("menu_url"),
@@ -1167,6 +1181,7 @@ class OpenTableCatalog(VenueCatalog):
                 info.update({
                     "name": facts.get("name") or info.get("name"),
                     "telephone": facts.get("phone"),
+                    **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
                     "rating": facts.get("rating"),
                     "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 })
@@ -1344,6 +1359,8 @@ def booking_check(args) -> dict:
         "people": people,
         "booking_url": target,
         "form_url": target,
+        "guest_booking": True,
+        "account_required": False,
         "slots": slots,
         "status": "ok" if slots else "unsupported",
         "availability_status": "checked" if slots else "connector_recommended",

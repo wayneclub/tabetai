@@ -70,11 +70,22 @@ def v_points_earned(b):
     return points(DEFAULT, party, m.group(0))["amount"]
 
 
+_DIRECT_LABELS = {
+    "zenchef": "Zenchef",
+    "covermanager": "CoverManager",
+    "dish": "DISH",
+    "resdiary": "ResDiary",
+    "resty": "Resty",
+    "toreta": "Toreta",
+}
+
+
 def _booked_on(args, b, labels):
     """The platform that holds the booking, because a change or cancellation happens there."""
     if b.get("provider") == "official_site":
         return _t(args, "official_site")
-    return (labels or {}).get(b.get("provider"))
+    provider = b.get("provider")
+    return (labels or {}).get(provider) or _DIRECT_LABELS.get(provider)
 
 
 def _money_icon(text):

@@ -168,16 +168,27 @@ def phone_number(phone):
     return _digits(phone)
 
 
+def _intl_parts(phone):
+    """(is_international, digits) with IDD ``00`` and European ``(0)`` trunk prefix stripped."""
+    raw = unicodedata.normalize("NFKC", str(phone or "")).strip()
+    is_intl = raw.startswith("+") or raw.startswith("00")
+    cleaned = re.sub(r"\(\s*0\s*\)", "", raw)
+    digits = re.sub(r"\D", "", cleaned)
+    if raw.startswith("00") and digits.startswith("00"):
+        digits = digits[2:]
+    return is_intl, digits
+
+
 def same_phone(a, b):
     one, other = _digits(a), _digits(b)
     if one and other:
         return one == other
-    # Elsewhere one page writes +886 7 241 8888 and another 07 241 8888.
-    abroad = [str(phone or "").strip().startswith("+") for phone in (a, b)]
-    one, other = (re.sub(r"\D", "", unicodedata.normalize("NFKC", str(phone or ""))) for phone in (a, b))
-    if abroad[0] == abroad[1]:
-        return len(one) >= 8 and one == other
-    full, home = (one, other) if abroad[0] else (other, one)
+    # Elsewhere one page writes +886 7 241 8888, +33 (0)1 42 68 55 00, 0033142685500, or 01 42 68 55 00.
+    intl_a, digits_a = _intl_parts(a)
+    intl_b, digits_b = _intl_parts(b)
+    if intl_a == intl_b:
+        return len(digits_a) >= 8 and digits_a == digits_b
+    full, home = (digits_a, digits_b) if intl_a else (digits_b, digits_a)
     home = home.lstrip("0")
     return len(home) >= 8 and full.endswith(home) and 1 <= len(full) - len(home) <= 3
 
@@ -360,6 +371,16 @@ def same_address(a, b):
     return all(left) and left == right
 
 
+def _same_contact_address(a, b):
+    return same_address(a.get("address"), b.get("address")) or international_street(a, b) is True
+
+
+def _is_virtual_phone(phone):
+    text = unicodedata.normalize("NFKC", str(phone or "")).strip()
+    digits = _digits(text)
+    return digits.startswith("050") or bool(re.match(r"^(?:\+81\s*50|050)", text))
+
+
 def proven_by_contact(a, b):
     """"phone", "address" or None, for a page without a position.
 
@@ -367,18 +388,18 @@ def proven_by_contact(a, b):
     Outside hotels, one number on one floor is one shop, whatever script each page writes its name in."""
     hotel = any(_SHARED_DESK.search(f"{names(row)} {row.get('address')}") for row in (a, b))
     if (not hotel and same_phone(a.get("telephone"), b.get("telephone"))
-            and not phone_number(a.get("telephone")).startswith("050")
-            and same_address(a.get("address"), b.get("address"))):
+            and not _is_virtual_phone(a.get("telephone"))
+            and _same_contact_address(a, b)):
         return "phone"
     if same_place(a, b) is False or not any(similar_name(x, y) for x in names(a) for y in names(b)):
         return None
     if same_phone(a.get("telephone"), b.get("telephone")):
         return "phone"
-    # Two shops of one brand can share a floor. Only a platform's own 050 number may differ.
-    lines = [_digits(row.get("telephone")) for row in (a, b)]
-    if all(line and not line.startswith("050") for line in lines):
+    # Two shops of one brand can share a floor or door. Only a platform's own 050 number may differ.
+    phone_a, phone_b = str(a.get("telephone") or "").strip(), str(b.get("telephone") or "").strip()
+    if phone_a and phone_b and not _is_virtual_phone(phone_a) and not _is_virtual_phone(phone_b):
         return None
-    return "address" if same_address(a.get("address"), b.get("address")) else None
+    return "address" if _same_contact_address(a, b) else None
 
 
 def phone_would_prove(a, b):

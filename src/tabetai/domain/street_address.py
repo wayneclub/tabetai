@@ -7,10 +7,11 @@ from functools import lru_cache
 import re
 import unicodedata
 
-_WORDS = {"street": "st", "road": "rd", "avenue": "ave", "boulevard": "blvd",
-          "drive": "dr", "lane": "ln", "place": "pl", "east": "e", "west": "w",
-          "north": "n", "south": "s", "jalan": "jl", "thanon": "ถนน"}
-_ROAD = re.compile(r"\b(?:st|rd|ave|blvd|dr|ln|pl|jl|rue|via|calle|rua|straße|strasse|soi|đường|phố)\b"
+_WORDS = {"street": "st", "road": "rd", "avenue": "ave", "av": "ave", "avenida": "ave", "boulevard": "blvd",
+          "bd": "blvd", "drive": "dr", "lane": "ln", "place": "pl", "east": "e", "west": "w",
+          "north": "n", "south": "s", "jalan": "jl", "thanon": "ถนน", "str": "strasse", "straße": "strasse"}
+_ROAD = re.compile(r"\b(?:st|rd|ave|blvd|dr|ln|pl|jl|rue|bd|av|quai|cours|impasse|chemin|allée|via|piazza|corso|"
+                   r"viale|calle|carrer|rua|straße|strasse|platz|allee|gracht|straat|soi|đường|phố)\b"
                    r"|ถนน|ซอย|路|街|道|巷|대로|로|길|strasse\b")
 _UNIT = re.compile(r"(?:#|\b(?:unit|suite|ste|shop|lot)\s*#?\s*)([a-z]?\d+(?:-\d+)?[a-z]?)\b")
 _FLOOR = re.compile(r"(?<![\d-])(b?\d{1,2})\s*(?:樓|층|/f\b|f\b|(?:st|nd|rd|th)?\s*floor\b)")
@@ -19,15 +20,32 @@ _SCRIPTS = tuple(map(re.compile, ("[가-힣]", "[ก-๙]", "[一-龥ぁ-ヺ]"))
 _LATIN = re.compile("[A-Za-z]")
 _SPACE = re.compile(r"[\s.,，、]+")
 _DIGITS = re.compile(r"\d+")
+_COUNTRY = re.compile(
+    r",\s*(?:france|united kingdom|uk|england|scotland|wales|spain|españa|espana|italy|italia|germany|deutschland|"
+    r"netherlands|nederland|belgium|belgique|belgië|switzerland|schweiz|suisse|svizzera|austria|österreich|"
+    r"portugal|sweden|sverige|denmark|danmark|poland|polska|ireland|éire)\s*$"
+)
+_EU_POSTCODE = re.compile(r"(?:,\s*|\s+)(?:\d{5}|\d{4}\s?[a-z]{2}|\d{2}-\d{3})(?=\s+[a-z\u00c0-\u024f]|\s*$)")
+_UK_POSTCODE = re.compile(r"(?:,\s*|\s+)[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}\s*$")
+_ES_CALLE = re.compile(r"(?:^|(?<=[\s,]))c\s*/\s*(?=[a-z\u00c0-\u024f])")
+_IT_PIAZZA = re.compile(r"\bp\.?\s*z{1,2}a\.?\s+(?=[a-z\u00c0-\u024f])")
 
 
 @lru_cache(maxsize=4096)
 def _street(raw):
-    text = unicodedata.normalize("NFKC", raw).casefold().replace("臺", "台").replace("楼", "樓")
+    text = unicodedata.normalize("NFKC", raw).casefold().replace("臺", "台").replace("楼", "樓").replace("ß", "ss")
+    if not any(script.search(text) for script in _SCRIPTS) and not re.search(r"đường|phố|[đĐ]", text):
+        text = "".join(ch for ch in unicodedata.normalize("NFD", text) if unicodedata.category(ch) != "Mn")
     text = re.sub(r"^서울특별시", "서울", text)
     text = re.sub(r"\bno\.?\s*(?=\d)", "", text)
+    text = _ES_CALLE.sub("calle ", text)
+    text = _IT_PIAZZA.sub("piazza ", text)
+    text = re.sub(r"(?<=[a-z])str\.(?=\s|,|\d|$)", "strasse", text)
     text = re.sub(r"[a-z]+", lambda m: _WORDS.get(m[0], m[0]), text)
     text = re.sub(r"\s*[‐‑–—−-]\s*", "-", text)
+    text = _COUNTRY.sub("", text)
+    text = _UK_POSTCODE.sub("", text)
+    text = _EU_POSTCODE.sub(", ", text)
     if re.search(r"丁目|番地|[一-龥]+\d+-\d+-\d+", text) or not _ROAD.search(text):
         return None
     unit, floor = _UNIT.search(text), _FLOOR.search(text)

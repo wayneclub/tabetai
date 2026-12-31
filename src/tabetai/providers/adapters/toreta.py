@@ -96,6 +96,8 @@ def check(link: dict, place: dict, args, *, get_json=_get_json) -> dict | None:
     answer = {
         "state": "seats_not_read",
         "form_url": f"{WEB_BASE}/{slug}/",
+        "guest_booking": True,
+        "account_required": False,
         "phone": shop["telephone"],
         "party": [_count(info.get("restaurant_min_seats")), _count(info.get("restaurant_max_seats"))],
         "deposit_enabled": bool(info.get("deposit_enabled")),

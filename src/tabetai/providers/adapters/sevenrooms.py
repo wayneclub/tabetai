@@ -292,7 +292,9 @@ class SevenRoomsCatalog:
             "cross_street": _clean_place_part(base.get("cross_street")),
             "geo": geo,
             "phone": _clean_text(base.get("phone_number")),
+            "telephone": _clean_text(base.get("phone_number")),
             "website": _clean_text(base.get("website")),
+            "official_url": _clean_text(base.get("website")),
             "instagram": _clean_text(base.get("instagram_link")),
             "google_place_id": place_id,
             "venue_group": _clean_text(base.get("venue_group_name")),
@@ -519,6 +521,8 @@ def booking_check(args, *, catalog: SevenRoomsCatalog | None = None) -> dict[str
         "request_only": bool(request_slots and not bookable),
         "request_slot_count": len(request_slots),
         "form_url": page_url,
+        "guest_booking": True,
+        "account_required": False,
         "form": {
             "requires_card": requires_card,
             "has_prepayment": has_cost,

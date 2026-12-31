@@ -278,6 +278,13 @@ Every destination:
   `tabetai-pool.throbbing-morning-8c2b.workers.dev`
 - SevenRooms: `www.sevenrooms.com`, `sevenrooms.com`, `cdn.sevenrooms.com` (photos)
 - TheFork: `www.thefork.com`, `cdn.thefork.com` (photos)
+- Zenchef: `bookings.zenchef.com`, `bookings-middleware.zenchef.com`
+- CoverManager: `www.covermanager.com`
+- DISH Reservation: `reservation.dish.co`
+- ResDiary: `booking.resdiary.com`
+- Reztoran (Turkey): `www.reztoran.com`, `widget.reztoran.com`, `imagedelivery.net` (photos)
+- Eat App (United Arab Emirates): `eatapp.co`, `www.eatapp.co`, `ucarecdn.com` (photos)
+- Zomato (United Arab Emirates): `www.zomato.com`, `b.zmtcdn.com`, `maps.zomato.com` (photos)
 - Tripadvisor: `www.tripadvisor.com`, `www.tripadvisor.com.tw`,
   `www.tripadvisor.jp`, `www.tripadvisor.co.kr`, `th.tripadvisor.com`,
   `dynamic-media-cdn.tripadvisor.com`, `media-cdn.tripadvisor.com` (photos)

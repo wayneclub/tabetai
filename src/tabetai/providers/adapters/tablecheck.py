@@ -1494,6 +1494,8 @@ def booking_check(args, *, catalog: TableCheckCatalog | None = None) -> dict:
         **({"large_party": feedback} if feedback else {}),
         "form_url": (matched or {}).get("form_url")
         or booking_url(slug, locale, date=args.date, time=wanted, people=people, menu_item_id=plan_id),
+        "guest_booking": True,
+        "account_required": False,
         "form": {
             "plans": menus,
             "raw_plan_count": len(raw_menus),

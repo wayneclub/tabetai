@@ -300,6 +300,7 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
         "pdf_menu_pages": pdf_pages,
         "awards": _extract_awards(rest),
         "transport": _clean_text(add_prop.get("transport")),
+        "access": _clean_text(add_prop.get("transport")),
         "parking": _clean_text(add_prop.get("parking")),
         "additional_info": _clean_text(add_prop.get("additionalInformation")),
     }

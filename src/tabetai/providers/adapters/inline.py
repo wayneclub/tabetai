@@ -628,7 +628,8 @@ class InlineCatalog:
 
 
 def booking_check(args, *, catalog: InlineCatalog | None = None) -> dict[str, Any]:
-    return day_times.booking_check(args, catalog or InlineCatalog(), "inline")
+    return {**day_times.booking_check(args, catalog or InlineCatalog(), "inline"),
+            "guest_booking": True, "account_required": False}
 
 
 def create_catalog() -> InlineCatalog:

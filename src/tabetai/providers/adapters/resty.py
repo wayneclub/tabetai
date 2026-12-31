@@ -123,5 +123,7 @@ def check(link, place, args, fetch=plain_fetch):
         **answer, "state": "exact_available" if exact else "nearby_available" if wanted else "day_available",
         "slots": [{"time": time, "form_url": form_url(ref, args.date, time, people)} for time in free],
         "form_url": form_url(ref, args.date, wanted if exact else None, people),
+        "guest_booking": True,
+        "account_required": False,
         "prefilled": ["date", "time", "people"] if ref[1] == "search" else ["people"],
     }

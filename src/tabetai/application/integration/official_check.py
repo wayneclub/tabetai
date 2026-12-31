@@ -42,6 +42,7 @@ def platform_reader(catalog, check):
             "form_url": checked.get("form_url") or link["url"],
             "match": {"by": "page", **{k: matched.get(k) for k in ("name", "address")}, "phone": matched.get("telephone")},
             **{k: checked[k] for k in ("to_confirm", "course_required") if checked.get(k)},
+            **{k: checked[k] for k in ("guest_booking", "account_required") if k in checked},
         }
 
     return read

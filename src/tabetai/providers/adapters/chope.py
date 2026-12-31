@@ -509,6 +509,8 @@ def booking_check(args, *, catalog: ChopeCatalog | None = None) -> dict[str, Any
         "times_status": "shown" if slots else "times_not_shown",
         "times_source": "chope_get_times" if slots else None,
         "form_url": direct_book_url,
+        "guest_booking": True,
+        "account_required": False,
         "form": {
             "sections": sections,
             "requires_card": requires_charge,

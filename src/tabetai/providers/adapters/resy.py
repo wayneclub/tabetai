@@ -100,6 +100,7 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
         "address": _format_address(location),
         "telephone": contact.get("phone_number"),
         "website": contact.get("url") or None,
+        "official_url": contact.get("url") or None,
         "menu_url": contact.get("menu_url") or None,
         "currency": locale_info.get("currency"),
         "time_zone": locale_info.get("time_zone"),
@@ -111,6 +112,8 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
         "max_party_size": data.get("max_party_size"),
         "awards": data.get("award") or [],
         "images": images,
+        "hero_photo_urls": images,
+        "photo_urls": images,
         "photo_url": images[0] if images else None,
     }
 
