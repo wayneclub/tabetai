@@ -22,6 +22,8 @@ PARTS = {"breaking": 0, "feature": 1, "fix": 2}
 CHANGES = re.compile(r"^### (?:Added|Changed|Fixed|Removed|Security)\n+- ", re.M)
 UNRELEASED = "## [Unreleased]\n"
 COMMIT = re.compile(r"(\w+)(?:\([^)]*\))?(!)?: ")
+KINDS = {"feat": "feature", "fix": "fix", "perf": "fix", "revert": "fix"}
+SHIPPED = ("src", "integrations", "requirements.txt", "INSTALL.md")  # The website is published on every push instead.
 FEATURE_DAY = 1  # Tuesday. New features come once a week, so that users are not told of an update every day.
 
 
@@ -43,7 +45,9 @@ def kind_of(messages):
         if (found and found[2]) or re.search(r"^BREAKING[ -]CHANGE: ", message, re.M):
             kinds.add("breaking")
         elif found:
-            kinds.add({"feat": "feature", "fix": "fix", "perf": "fix"}.get(found[1]))
+            kinds.add(KINDS.get(found[1]))
+        elif message.strip().startswith('Revert "'):  # the title that git writes
+            kinds.add("fix")
     return next((kind for kind in PARTS if kind in kinds), None)
 
 
@@ -91,14 +95,32 @@ def automatic(root, today, scheduled):
     tag = "v" + next_version((root / "VERSION").read_text(encoding="utf-8").strip(), "current")
     if not git("tag", "--list", tag).strip():
         return "current", f"{tag} was prepared but not published"
-    kind = kind_of(git("log", "-z", "--format=%B", f"{tag}..HEAD").split("\0"))
-    notes = section((root / "CHANGELOG.md").read_text(encoding="utf-8"), "Unreleased")
-    if not kind or not CHANGES.search(notes):
+    log = git("log", "-z", "--full-history", "--no-merges", "--format=%H %B", f"{tag}..HEAD", "--", *SHIPPED)
+    commits = dict(entry.split(" ", 1) for entry in log.split("\0") if entry)
+    # Newest first, so that undoing an undo brings the change back.
+    for commit, message in list(commits.items()):
+        undone = re.search(r"^This reverts commit ([0-9a-f]{40})", message, re.M)
+        if commit in commits and undone and undone[1] in commits:
+            del commits[commit], commits[undone[1]]
+    kind = kind_of(commits.values())
+    if not kind:
         return None, f"Users would notice nothing new since {tag}"
     if kind == "breaking":
         raise ValueError(f"A commit since {tag} is a breaking change. Release it by hand")
     if kind == "feature" and scheduled and today.weekday() != FEATURE_DAY:
         return None, "New features wait for the weekly release"
+    if not CHANGES.search(section((root / "CHANGELOG.md").read_text(encoding="utf-8"), "Unreleased")):
+        titles = [message.splitlines()[0] for message in commits.values() if kind_of([message])]
+        raise ValueError("[Unreleased] in CHANGELOG.md is empty, but users would notice: " + "; ".join(titles))
+    # Neither stops the release: a line may cover several commits, and a summary may still be right.
+    noted = git("log", "--format=%H", f"{tag}..HEAD", "--", "CHANGELOG.md").split()
+    silent = [message.splitlines()[0] for commit, message in commits.items() if commit not in noted and kind_of([message])]
+    if silent:
+        print("Check the notes. These commits did not change CHANGELOG.md: " + "; ".join(silent), file=sys.stderr)
+    newest = [git("log", "-1", "--format=%H", "-G", line, f"{tag}..HEAD", "--", "CHANGELOG.md").strip()
+              for line in ("^- ", r"^Summary \(")]
+    if newest[0] and (not newest[1] or noted.index(newest[0]) < noted.index(newest[1])):
+        print("Check the `Summary` lines. The list changed after them.", file=sys.stderr)
     return kind, f"The commits since {tag} ask for a {kind} release"
 
 

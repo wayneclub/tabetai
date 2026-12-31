@@ -17,6 +17,10 @@ on:
         description: "Check everything, but publish nothing"
         type: boolean
         default: false
+      scheduled:
+        description: "With auto: keep new features for Tuesday"
+        type: boolean
+        default: false
       attempt:
         description: "Counts the restarts after main moved. Leave it at 1"
         type: string
@@ -39,7 +43,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       KIND: ${{ inputs.kind || 'auto' }}
-      SCHEDULED: ${{ github.event_name == 'schedule' && '--scheduled' || '' }}
+      SCHEDULED: ${{ (github.event_name == 'schedule' || inputs.scheduled) && '--scheduled' || '' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
       ATTEMPT: ${{ inputs.attempt || '1' }}
     steps:
@@ -71,12 +75,14 @@ jobs:
           pip install -r requirements.txt
       - name: Run the tests on what will be released
         if: steps.prepare.outputs.version
+        timeout-minutes: 10  # a step that takes too long fails and is reported; a job is only cancelled
         run: |
           echo "The tests fail." > "$RUNNER_TEMP/reason.md"
           python3 tools/run_tests.py
       # Only here: a release started by hand can go on when this check is wrong.
       - name: Compare every platform with the last release
         if: steps.prepare.outputs.version && env.KIND == 'auto'
+        timeout-minutes: 10
         run: |
           last="$(git tag -l 'v[0-9]*' --sort=-v:refname | head -n 1)"
           git worktree add --detach "$RUNNER_TEMP/last" "$last"
@@ -105,14 +111,16 @@ jobs:
           # Refused when main moved during the tests: test and release the new main instead.
           echo "main moved during three attempts, or refused the push." > "$RUNNER_TEMP/reason.md"
           [ "$ATTEMPT" -lt 3 ] || exit 1
-          gh workflow run release.yml --ref main -f kind="$KIND" -f attempt="$((ATTEMPT + 1))"
+          gh workflow run release.yml --ref main -f kind="$KIND" -f attempt="$((ATTEMPT + 1))" \
+            -f scheduled="$([ -n "$SCHEDULED" ] && echo true || echo false)"
       - name: Publish
         if: steps.commit.outputs.pushed
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
         run: |
           echo "v$VERSION is committed but not published. The next automatic run publishes it." > "$RUNNER_TEMP/reason.md"
-          gh release create "v$VERSION" --target "$(git rev-parse HEAD)" \
+          # `current` may run after other commits: they belong to the next release.
+          gh release create "v$VERSION" --target "$(git log -1 --format=%H -- VERSION)" \
             --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
       # A push or release made with the workflow's own token starts no other workflow.
       - name: Update the website's changelog page

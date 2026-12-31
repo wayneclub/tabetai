@@ -1,5 +1,7 @@
 """A release moves the unreleased notes under a version, and incomplete notes stop it."""
+from contextlib import redirect_stderr
 from datetime import date
+from io import StringIO
 from pathlib import Path
 import re
 import subprocess
@@ -14,6 +16,7 @@ from tools import release  # noqa: E402
 from tabetai.application.update_check import NOTICE  # noqa: E402
 
 SUMMARIES = "\n".join(f"Summary ({lang}): text" for lang in NOTICE)
+MONDAY, TUESDAY = date(2027, 1, 4), date(2027, 1, 5)
 OLD = "## [1.2.3] - 2026-01-01\n\nold notes\n"
 
 
@@ -66,38 +69,98 @@ class ReleaseTest(unittest.TestCase):
             (["fix: a", "feat(x): b"], "feature"),
             (["feat: a", "refactor(x)!: b"], "breaking"),
             (["fix: a\n\nWhy.\n\nBREAKING CHANGE: install again"], "breaking"),
+            (["revert: feat(x): b"], "fix"),
+            (['Revert "feat(x): b"'], "fix"),
         ):
             self.assertEqual(release.kind_of(messages), expected, messages)
 
-    def test_fixes_go_out_daily_and_features_on_tuesday(self):
-        monday, tuesday = date(2027, 1, 4), date(2027, 1, 5)
-
+    def history(self):
+        """A repository released as v1.2.3. Returns how to run git, how to commit, and what is due on a day."""
         def git(*args):
-            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(self.root), *args],
-                           check=True, capture_output=True)
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(self.root), *args],
+                                  check=True, capture_output=True, text=True).stdout.strip()
 
-        def commit(message):
-            git("commit", "-q", "--allow-empty", "-m", message)
+        def commit(message, path="src/a.py"):
+            file = self.root / path
+            file.parent.mkdir(exist_ok=True)
+            file.write_text((file.read_text() if file.exists() else "") + message)
+            git("add", "-A")
+            git("commit", "-q", "-m", message)
+            return git("rev-parse", "HEAD")
 
-        def kind(day, scheduled=True):
+        def due(day=TUESDAY, scheduled=True):
             return release.automatic(self.root, day, scheduled)[0]
 
         self.write("### Fixed\n\n- A bug.")
         git("init", "-q", "-b", "main")
         commit("Release v1.2.3")
-        self.assertEqual(kind(monday), "current")  # committed, but its publishing failed
         git("tag", "v1.2.3")
-        self.assertIsNone(kind(tuesday))
+        return git, commit, due
+
+    def test_fixes_go_out_daily_and_features_on_tuesday(self):
+        _, commit, due = self.history()
+        self.assertIsNone(due())
         commit("fix: a bug")
-        self.assertEqual(kind(monday), "fix")
+        self.assertEqual(due(MONDAY), "fix")
         commit("feat: more")
-        self.assertEqual((kind(monday), kind(monday, False), kind(tuesday)), (None, "feature", "feature"))
-        self.write("")
-        self.assertIsNone(kind(tuesday))
-        self.write("### Fixed\n\n- A bug.")
+        self.assertEqual((due(MONDAY), due(MONDAY, False), due()), (None, "feature", "feature"))
         commit("feat!: other files")
         with self.assertRaises(ValueError):
-            kind(tuesday)
+            due()
+
+    def test_a_change_that_an_install_does_not_get_releases_nothing(self):
+        _, commit, due = self.history()
+        commit("feat(site): a new page", "site/index.html")
+        self.assertIsNone(due())
+        commit("fix: a bug", "requirements.txt")
+        self.assertEqual(due(MONDAY), "fix")
+
+    def test_a_change_without_a_note_is_reported_when_it_is_due(self):
+        _, commit, due = self.history()
+        self.write("")
+        commit("feat: more")
+        self.assertIsNone(due(MONDAY))
+        with self.assertRaisesRegex(ValueError, "feat: more"):
+            due()
+
+    def test_a_change_undone_before_its_release_does_not_count(self):
+        git, commit, due = self.history()
+        undone = commit("feat: more")
+        commit(f"revert: feat: more\n\nThis reverts commit {undone}.")
+        self.assertIsNone(due())
+        commit(f"revert: old\n\nThis reverts commit {git('rev-parse', 'v1.2.3')}.")
+        self.assertEqual(due(MONDAY), "fix")
+
+    def test_forgotten_notes_and_old_summaries_are_named(self):
+        _, commit, due = self.history()
+
+        def doubts():
+            with redirect_stderr(StringIO()) as said:
+                due(MONDAY)
+            return said.getvalue()
+
+        self.write(f"{SUMMARIES}\n\n### Fixed\n\n- A bug.")
+        commit("fix: a bug")
+        self.assertEqual(doubts(), "")
+        commit("fix: forgotten")
+        self.assertIn("fix: forgotten", doubts())
+        self.assertNotIn("Summary", doubts())
+        self.write(f"{SUMMARIES}\n\n### Fixed\n\n- A bug.\n- Another.")
+        commit("fix: another")
+        self.assertIn("Summary", doubts())
+        self.write(f"{SUMMARIES.replace('text', 'both')}\n\n### Fixed\n\n- A bug.\n- Another.")
+        commit("docs(changelog): summaries")
+        self.assertNotIn("Summary", doubts())
+
+    def test_a_release_that_was_not_published_is_published_as_it_was_prepared(self):
+        git, commit, due = self.history()
+        (self.root / "VERSION").write_text("1.2.4\n")
+        prepared = commit("Release v1.2.4")
+        commit("feat: more")
+        self.assertEqual(due(MONDAY), "current")
+        # The workflow tags this commit, so the later feature still counts for the next release.
+        find = re.search(r'--target "\$\((git log [^)]*)\)"', (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))[1]
+        self.assertEqual(git(*find.split()[1:]), prepared)
 
     def test_the_install_takes_the_newest_release_and_not_main(self):
         lines = (ROOT / "INSTALL.md").read_text(encoding="utf-8").split("```sh\n")[1].splitlines()

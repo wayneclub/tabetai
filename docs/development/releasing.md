@@ -5,10 +5,14 @@ Versions are semantic (`vMAJOR.MINOR.PATCH`). **Releases are automatic.** Every 
 
 | Commits since the last release | What happens |
 | --- | --- |
-| `fix` or `perf`, no `feat` | Released the same day as PATCH |
+| `fix`, `perf` or `revert`, no `feat` | Released the same day as PATCH |
 | At least one `feat` | Released on Tuesday as MINOR, together with the fixes |
 | `!` or `BREAKING CHANGE:` | Not released. An issue asks for a release by hand |
-| Only other types, or no line in `[Unreleased]` | Nothing |
+| Only other types | Nothing |
+
+Only commits that change what an install gets count: `src/`, `integrations/`, `requirements.txt` and
+`INSTALL.md`. The website is published on every push. A commit that `git revert` undid before its release
+does not count either.
 
 Users hear only of releases: the update check and the default proactive-notice hook compare the installed `VERSION`
 against the latest GitHub Release, never against `main`. So **a commit on `main` must be ready for users**.
@@ -40,6 +44,7 @@ Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로
 ## What stops an automatic release
 
 - A test fails.
+- A change is due, but `[Unreleased]` lists nothing. The issue names the commits.
 - `tools/compare_platforms.py` finds a platform that fails with the new code but works with the last
   release. A platform that fails with both changed by itself or is down, and does not stop the release.
 - `main` moved during three attempts in a row.
@@ -47,6 +52,9 @@ Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로
 An issue named "Automatic release stopped" gives the reason. The next release closes it. The comparison
 does not cover free tables, bookings, cards or the order of results, nor a platform that refuses GitHub's
 addresses. Run a few real searches yourself after changing those.
+
+The run's summary page also names commits that did not change `CHANGELOG.md`, and says when the list changed
+after the summary lines. Neither stops the release.
 
 To pause automatic releases, disable the workflow: `gh workflow disable release.yml`.
 
