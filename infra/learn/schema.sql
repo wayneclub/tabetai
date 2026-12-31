@@ -16,3 +16,7 @@ CREATE TABLE IF NOT EXISTS candidates (
  first_seen TEXT NOT NULL, last_seen TEXT NOT NULL,
  PRIMARY KEY(branch,food,basis,title)
 );
+CREATE TABLE IF NOT EXISTS learning_release (
+ revision INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL UNIQUE,
+ decision TEXT NOT NULL, entries TEXT NOT NULL, evaluation TEXT NOT NULL
+);

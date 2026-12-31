@@ -1,3 +1,4 @@
+import {release,latest} from "./release.mjs";
 import {installationToken} from "./app.mjs";
 import manifest from "./manifest.json" with {type:"json"};
 
@@ -46,11 +47,11 @@ export function summarize(input) {
     if(manifest.providers.includes(row.provider)) clean.provider=row.provider;
     if(row.branches) {
       requireValid(Array.isArray(row.branches) && row.branches.length<=row.count);
-      clean.branches=row.branches.map(({provider,id,rank,basis,title})=>{
+      clean.branches=row.branches.map(({provider,id,rank,basis,title,protected:keep})=>{
         requireValid(manifest.providers.includes(provider) && typeof id==="string" &&
           /^[A-Za-z0-9_-]{1,100}$/.test(id) && Number.isInteger(rank) && rank>=1 && rank<=row.count);
         const branch=market+"/"+provider+"/"+id;
-        if(title===undefined) return {branch,rank};
+        if(title===undefined) return keep?{branch,rank,protected:true}:{branch,rank};
         requireValid(["item","menu","delivery_item","pickup_item"].includes(basis) &&
           typeof title==="string" && title.length<=300 && title.length>0);
         return {branch,rank,basis,title};
@@ -171,15 +172,21 @@ async function complete(db,input,now) {
 
 export default {
   async scheduled(event,env) {
+    if(event.cron==="41 5 * * 3") return trigger(env,workflow.replace("platform-apis","food-trends"));
     if(event.cron==="23 6 * * *") return trigger(env,workflow.replace("platform-apis","directory-check"));
     const now=event.scheduledTime;
     await env.DB.prepare("DELETE FROM candidates WHERE last_seen<?").bind(dayOf(now-90*86400000)).run();
-    await env.DB.batch(["daily","revisions"].map(t=>env.DB.prepare("DELETE FROM "+t+" WHERE day<?").bind(dayOf(now-90*86400000))));
+    await env.DB.batch(["daily","revisions","learning_release"].map(t=>env.DB.prepare("DELETE FROM "+t+" WHERE day<?").bind(dayOf(now-90*86400000))));
+    if(event.cron==="37 3 * * *" && (await latest(env.DB)).day!==dayOf(now) &&
+       await env.DB.prepare("SELECT 1 FROM daily WHERE day=? AND completed IS NOT NULL").bind(dayOf(now)).first())
+      return trigger(env,workflow);
     await plan(env,now,true);
   },
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     const now=Date.now();
+    if(request.method==="GET" && ["/menus","/learning"].includes(path))
+      return release(path,env.DB,dayOf(now));
     if(path==="/health" && request.method==="GET") {
       const job=await env.DB.prepare("SELECT day,scheduled,completed,attempts,report FROM daily ORDER BY day DESC LIMIT 1").first();
       const report=JSON.parse(job?.report??"null");
@@ -195,8 +202,18 @@ export default {
     if(request.method==="GET" && path==="/changes")
       return json((await env.DB.prepare("SELECT * FROM revisions ORDER BY day DESC LIMIT 20").all()).results);
     if(request.method!=="POST") return json({},405);
+    if(path==="/study" || path==="/simulate-withdrawal") return release(path,env.DB,dayOf(now));
+    if(path==="/evaluate") {
+      if(Number(request.headers.get("Content-Length")??Infinity)>60000) return json({},413);
+      return release(path,env.DB,dayOf(now),await request.json());
+    }
     if(path==="/directory") {
       await trigger(env,workflow.replace("platform-apis","directory-check"));
+      return json({dispatched:true});
+    }
+    if(path==="/retry-learning") {
+      if((await latest(env.DB)).day===dayOf(now)) return json({pending:false});
+      await trigger(env,workflow);
       return json({dispatched:true});
     }
     if(path==="/dispatch" || path==="/plan") return json(await plan(env,now,path==="/dispatch"));

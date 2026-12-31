@@ -149,7 +149,13 @@ class _Commands:
     def _search(self, options):
         result = self._search_unfiltered(options)
         from tabetai.domain.spend import filter_search
-        return filter_search(result, options)
+        result = filter_search(result, options)
+        if result.get("results"):
+            from tabetai.providers.learned_menu import read
+            from tabetai.domain.menu_release import apply
+            if entries := read(options):
+                apply(result["results"], options.market, options.keyword or options.genre, entries)
+        return result
 
     def _search_unfiltered(self, options):
         if options.name:
@@ -539,6 +545,10 @@ def main(argv=None):
                 args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):
                 args.provider = chosen
+            if args.cmd == "recommend":
+                from tabetai.providers.learned_menu import read
+                if entries := read(args):
+                    args.menu_release = entries
             if args.market == HOME:
                 require_one_place(args.area)
         compact = args.cmd in ("finish", "next") or getattr(args, "detach", False)

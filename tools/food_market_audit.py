@@ -78,8 +78,8 @@ def measure(market, data, case=None):
 def trial(market, action, case=None, *, collect=None):
     area, keyword, *_ = case or CASES[market]
     with tempfile.TemporaryDirectory() as folder:
-        env = {k: v for k, v in os.environ.items() if not k.startswith("TABETAI_") and "COOKIE" not in k.upper()}
-        env.update(PYTHONPATH=str(ROOT / "src"), HOME=folder, TABETAI_NO_CACHE="1")
+        env = {k: v for k, v in os.environ.items() if k != "LEARN_KEY" and not k.startswith("TABETAI_") and "COOKIE" not in k.upper()}
+        env.update(TABETAI_MENU_RELEASE="0", PYTHONPATH=str(ROOT / "src"), HOME=folder, TABETAI_NO_CACHE="1")
         args = [sys.executable, "-B", "-c", "from tabetai.cli import main;main()", action,
                 "--market", market, "--area", area, "--keyword", keyword, "--limit", "5"]
         if action == "recommend":

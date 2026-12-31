@@ -66,7 +66,7 @@ def evidence(market, data, case):
     candidates = []
     for rank, row in enumerate(rows, 1):
         provider = row.get("provider") or data.get("provider")
-        ident = str(row.get("id") or "")
+        ident = str(row.get("id") or (row.get("place") or {}).get("id") or "")
         if provider not in PROBES or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", ident):
             continue
         match = row.get("food_match") or {}
@@ -76,6 +76,8 @@ def evidence(market, data, case):
         if (basis in ("item", "menu", "delivery_item", "pickup_item") and isinstance(title, str)
                 and 1 < len(title) <= 150 and re.search(case[3], title, re.I)):
             entry.update(title=title, basis=basis)
+        elif basis not in (None, "unverified", "listing", "base_item"):
+            entry["protected"] = True
         candidates.append(entry)
     return {"branches": candidates}
 
@@ -88,7 +90,7 @@ def run():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "result.json"
         probe = subprocess.run([sys.executable, "tools/check_platform_apis.py", "--json", str(path)],
-                               cwd=ROOT, timeout=600)
+                               cwd=ROOT, timeout=600, env={k: v for k, v in os.environ.items() if k != "LEARN_KEY"})
         states = {k: v[0] for k, v in json.loads(path.read_text()).items()}
     results = {}
     for key, args in panel():

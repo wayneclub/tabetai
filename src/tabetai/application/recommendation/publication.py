@@ -448,6 +448,9 @@ def _finish(run, candidates, selection, cards, write_compare):
     if args.budget:
         from tabetai.domain.market_directory import MARKET_DIRECTORY
         summary["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]
+    if getattr(args, "menu_release", None):
+        from tabetai.domain.menu_release import apply
+        apply(summary["restaurants"], args.market, args.keyword or args.genre, args.menu_release)
     listed = candidates.pool_all + candidates.regional_rows
     # Preserve the actual display order privately, independent of later pool changes.
     summary["delivered_ids"] = [

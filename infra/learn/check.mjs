@@ -13,7 +13,7 @@ const env={LEARN_KEY:crypto.randomUUID(),DB:{
     return {bind(...values) {
       return {first:()=>stmt.get(...values),all:()=>({results:stmt.all(...values)}),
         run:()=>({meta:stmt.run(...values)})};
-    },all:()=>({results:stmt.all()})};
+    },first:()=>stmt.get(),all:()=>({results:stmt.all()})};
   },
   batch:ops=>ops.map(op=>op.run())
 }};
@@ -73,3 +73,38 @@ assert.equal(result.sources[manifest.sources[0]].removed,1);
 assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,8);
 assert.equal(db.prepare("SELECT titles FROM menus WHERE source=?").get(manifest.sources[1]).titles,'["Steak","Pie"]');
 console.log("Dispatch, lease, report, candidate and delta checks passed");
+
+const {evaluate,release}=await import("./release.mjs");
+const day=new Date(now).toISOString().slice(0,10);
+const sample=structuredClone(report);
+sample.day=day;
+sample.providers.naver="ok";
+const id="KR/naver/321/삼계탕";
+const paired=Object.fromEntries(manifest.cases.map(k=>[k,[1,k.startsWith("KR/삼계탕/")?2:1]]));
+const positive={day,paired,verified:{[id]:"土俗村参鸡汤"},missing:[],reads:1};
+for(const action of ["search","recommend"]) {
+  sample.quality["KR/삼계탕/"+action].branches=[{branch:"KR/naver/321",rank:1}];
+}
+const first=evaluate(sample,{},positive);
+assert.equal(first.decision,"publish");
+assert.equal(evaluate(sample,{}, {...positive,paired:{}}).decision,"hold");
+assert.equal(first.evaluation.metrics["KR/recommend"].after,first.evaluation.metrics["KR/recommend"].before+1);
+assert.equal(evaluate(sample,first.entries,positive).decision,"hold");
+const negative=evaluate(sample,first.entries,{day,verified:{},missing:[id]});
+assert.equal(negative.decision,"rollback");
+assert.deepEqual(negative.entries,{});
+assert.equal(evaluate(sample,{}, {...positive,verified:{[id]:"아메리카노"}}).decision,"hold");
+const failed=structuredClone(sample);
+failed.quality["TW/牛肉麵/search"]={error:"trial_failed"};
+assert.equal(evaluate(failed,{},positive).decision,"hold");
+db.prepare("UPDATE daily SET report=? WHERE day=?").run(JSON.stringify(sample),day);
+const publish=await release("/evaluate",env.DB,day,{...positive,revision:0});
+assert.equal((await publish.json()).decision,"publish");
+assert.equal((await (await release("/menus",env.DB,day)).json()).entries[id].title,"土俗村参鸡汤");
+const tomorrow=new Date(now+86400000).toISOString().slice(0,10);
+delete sample.day;
+db.prepare("INSERT INTO daily(day,scheduled,completed,report) VALUES (?,?,?,?)").run(tomorrow,now,now,JSON.stringify(sample));
+const back=await release("/evaluate",env.DB,tomorrow,{day:tomorrow,revision:1,verified:{},missing:[id]});
+assert.equal((await back.json()).decision,"rollback");
+assert.deepEqual((await (await release("/menus",env.DB,tomorrow)).json()).entries,{});
+console.log("Paired panel, promotion, rejection, withdrawal and restored serving checks passed");
