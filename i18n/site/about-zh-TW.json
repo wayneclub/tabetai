@@ -1,8 +1,8 @@
 {
-  "title": "關於 tabetai × Muse",
+  "title": "關於 tabetai × Muse｜AI 餐廳推薦與訂位助理",
   "keywords": "tabetai, Muse, 找餐廳, 餐廳推薦, 餐廳訂位, 美食推薦, AI 助理",
-  "description": "餓了嗎？說一聲就好。tabetai × Muse 是開源全球餐廳探索與訂位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 與當地平台比較空位、套餐價格與評分。功能、安裝方式與常見問題。",
-  "og_description": "餓了嗎？說一聲就好。tabetai × Muse 是開源全球餐廳探索與訂位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 與當地平台比較空位、套餐價格與評分。功能、安裝方式與常見問題。",
+  "description": "餓了嗎？說一聲就好。tabetai × Muse 是開源的餐廳推薦與訂位助理，在 27 個國家和地區比較 Tabelog、OpenTable、TheFork、Catchtable、Google Maps 等平台的評分、空位與價格，還能候補盯位，並在支援的平台訂位。 功能、安裝方式與常見問題。",
+  "og_description": "餓了嗎？說一聲就好。tabetai × Muse 是開源的餐廳推薦與訂位助理，在 27 個國家和地區比較 Tabelog、OpenTable、TheFork、Catchtable、Google Maps 等平台的評分、空位與價格，還能候補盯位，並在支援的平台訂位。 功能、安裝方式與常見問題。",
   "nav_about": "關於",
   "lang_switch": "切換語言",
   "languages_label": "語言",
@@ -51,17 +51,7 @@
     }
   ],
   "countries_h": "支援國家與平台",
-  "countries_intro": "支援亞洲、中東、北美、歐洲與澳洲共 27 個國家和地區，並依國家使用當地主要平台。日韓台美最完善；其他地區以找店、比較評分與空位、提供訂位連結為主，訂位不保證一定訂得到。每個平台能做的事標在後面：",
-  "caps": {
-    "find": "找店",
-    "ratings": "評分",
-    "seats": "空位",
-    "course_prices": "套餐價",
-    "booking": "訂位",
-    "waitlist_watching": "候補盯位",
-    "booking_link": "訂位連結",
-    "waitlist_link": "候補連結"
-  },
+  "countries_intro": "支援 27 個國家和地區，各地用當地人常用的平台。Tabi 會幫你找店、查空位，你確認後，在支援的平台直接幫你訂；需要登入、付款或驗證時，再由你完成。日本的訂位支援最完整。大多數地方也會一起查 Google Maps、Tripadvisor 和 OpenTable。",
   "install_h": "安裝方式",
   "install_intro": "把這句話貼給你的 Muse：",
   "install_after": "安裝後開新對話，用你的語言問餐廳即可。",

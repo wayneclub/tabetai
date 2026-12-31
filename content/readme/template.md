@@ -40,6 +40,8 @@
 
 ## {{countries_h}}
 
+{{countries_intro}}
+
 {{countries}}
 
 {{countries_note}}

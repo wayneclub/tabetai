@@ -49,38 +49,29 @@ Your Muse could, in principle, check restaurants one by one in a browser. Tabeta
 
 ## Supported countries and platforms
 
-| Market | Find | Ratings | Seats | Booking | Booking link | Platforms |
-| --- | :---: | :---: | :---: | :---: | :---: | --- |
-| **Japan** | ✓ | ✓ | ✓ | ✓ | — | Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable, Tripadvisor |
-| **Korea** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
-| **Taiwan** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
-| **United States** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
-| **Hong Kong** | ✓ | ✓ | ✓ | — | ✓ | OpenRice, Eatigo, inline, Google Maps, Tripadvisor, OpenTable |
-| **Singapore** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, Google Maps, Tripadvisor, OpenTable |
-| **Thailand** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Malaysia** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Vietnam** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Indonesia** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Philippines** | ✓ | ✓ | ✓ | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Canada** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Australia** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
-| **France** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Spain** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Italy** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **United Kingdom** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Germany** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Netherlands** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Belgium** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Switzerland** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Portugal** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Austria** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Sweden** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Poland** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **United Arab Emirates** | ✓ | ✓ | ✓ | — | ✓ | Zomato, Eat App, Google Maps, Tripadvisor, OpenTable |
-| **Turkey** | ✓ | ✓ | ✓ | — | ✓ | Reztoran, Google Maps, Tripadvisor, OpenTable |
-| **Other regions worldwide** | ✓ | ✓ | — | — | — | Google Maps, Tripadvisor, OpenTable (where available) |
+27 countries and regions, each with the platforms people there use. Tabi finds places and checks free tables, then books for you on supported platforms once you confirm. You only step in for a login, payment or verification. Booking support is most complete in Japan. Most places also use Google Maps, Tripadvisor and OpenTable.
 
-Optional food-note supplement: RedNote (public note lookup). SevenRooms: bring a restaurant's booking link and Tabi reads its details and free tables, then gives you the booking link (no search).
+| Region | Country | Local platforms |
+| --- | --- | --- |
+| **East Asia** | Japan | Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable |
+|  | Korea | Naver Place, Kakao Map, Catchtable |
+|  | Taiwan | inline, iFoodie |
+|  | Hong Kong | OpenRice, Eatigo, inline |
+| **Southeast Asia** | Singapore | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline |
+|  | Thailand | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out |
+|  | Malaysia | Hungry Hub, Eatigo, Grab Dine Out |
+|  | Vietnam | Hungry Hub, Grab Dine Out |
+|  | Indonesia | Chope, Grab Dine Out |
+|  | Philippines | Eatigo, Grab Dine Out |
+| **North America and Australia** | United States | OpenTable, Resy, Yelp |
+|  | Canada | Resy, Yelp |
+|  | Australia | Yelp |
+| **Europe** | France, Spain, Italy, United Kingdom, Germany, Netherlands, Belgium, Switzerland, Portugal, Austria, Sweden, Poland | TheFork, Yelp |
+| **Middle East** | United Arab Emirates | Zomato, Eat App |
+|  | Turkey | Reztoran |
+| **Everywhere else** | | Google Maps, Tripadvisor, OpenTable |
+
+Outside Japan, Tabi also checks the booking page on a restaurant's own website, such as SevenRooms, Zenchef, CoverManager, ResDiary and DISH. Optional food-note supplement: RedNote (public note lookup).
 
 ## Limits and privacy
 

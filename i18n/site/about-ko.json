@@ -1,8 +1,8 @@
 {
-  "title": "tabetai × Muse 소개",
+  "title": "tabetai × Muse 소개 | AI 맛집 추천·예약 도우미",
   "keywords": "tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트",
-  "description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 글로벌 레스토랑 탐색·예약 어시스턴트입니다. Tabelog·OpenTable·CatchTable·Google Maps 등 플랫폼의 빈자리·코스 가격·평점을 전 세계에서 비교해요. 기능·설치·자주 묻는 질문.",
-  "og_description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 글로벌 레스토랑 탐색·예약 어시스턴트입니다. Tabelog·OpenTable·CatchTable·Google Maps 등 플랫폼의 빈자리·코스 가격·평점을 전 세계에서 비교해요. 기능·설치·자주 묻는 질문.",
+  "description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 맛집 추천·예약 도우미예요. 27개 국가와 지역에서 Tabelog·OpenTable·TheFork·Catchtable·Google Maps 등의 평점·빈자리·가격을 비교하고, 빈자리 알림과 지원 플랫폼 예약까지 도와드려요. 기능·설치·자주 묻는 질문.",
+  "og_description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 맛집 추천·예약 도우미예요. 27개 국가와 지역에서 Tabelog·OpenTable·TheFork·Catchtable·Google Maps 등의 평점·빈자리·가격을 비교하고, 빈자리 알림과 지원 플랫폼 예약까지 도와드려요. 기능·설치·자주 묻는 질문.",
   "nav_about": "소개",
   "lang_switch": "언어 선택",
   "languages_label": "언어",
@@ -51,17 +51,7 @@
     }
   ],
   "countries_h": "지원 국가와 플랫폼",
-  "countries_intro": "아시아·중동·북미·유럽·호주 27개 국가와 지역을 지원하며 나라별 현지 주요 플랫폼을 씁니다. 일본·한국·대만·미국이 가장 완전하고, 그 외 지역은 찾기, 평점과 빈자리 비교, 예약 링크가 중심이며 예약이 보장되지는 않습니다. 각 플랫폼에서 할 수 있는 일을 뒤에 표시했습니다:",
-  "caps": {
-    "find": "찾기",
-    "ratings": "평점",
-    "seats": "빈자리",
-    "course_prices": "코스 가격",
-    "booking": "예약",
-    "waitlist_watching": "대기 지켜보기",
-    "booking_link": "예약 링크",
-    "waitlist_link": "대기 링크"
-  },
+  "countries_intro": "27개 국가와 지역에서 현지 사람들이 자주 쓰는 플랫폼을 찾아봐요. Tabi가 식당을 찾고 빈자리를 확인한 뒤, 확인해 주시면 지원 플랫폼에서 바로 예약해 드려요. 로그인, 결제, 인증이 필요할 때만 직접 해 주세요. 예약 지원은 일본이 가장 폭넓어요. 대부분의 지역에서 Google Maps, Tripadvisor, OpenTable도 함께 확인해요.",
   "install_h": "설치 방법",
   "install_intro": "이 문장을 당신의 Muse에 붙여넣으세요:",
   "install_after": "설치 후 새 대화를 시작해 당신의 언어로 맛집을 물어보세요.",

@@ -4,9 +4,10 @@ There are three separate paths. None automatically installs the skill.
 
 1. **GitHub search**: use an accurate repository description and topics.
    Repository description (set manually in GitHub settings, the connector
-   cannot change it): “Open-source global restaurant finder and booking assistant for Muse. Compare real table availability, course prices, and ratings worldwide across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms — with waitlist watching and booking where supported.”
+   cannot change it): “Open-source restaurant finder and booking assistant for Muse. Compare ratings, free tables and prices across Tabelog, OpenTable, TheFork, Catchtable, Google Maps and more in 27 countries and regions, with waitlist watching and booking where supported.”
    Homepage: `https://tabetai.wayneclub.com/`
-   Topics (set manually, at most 20): `muse-skill, agent-skills, restaurant-booking, waitlist, tabelog, tablecheck, ikyu, hot-pepper, omakase, opentable, resy, yelp, catchtable, naver-map, kakao-map, inline-booking, ifoodie, wongnai, openrice, tripadvisor`.
+   Topics (set manually, at most 20): `muse-skill, agent-skills, ai-agent, restaurant-finder, restaurant-recommendations, restaurant-booking, waitlist, tabelog, tablecheck, omakase, opentable, thefork, resy, yelp, google-maps, catchtable, naver-map, wongnai, openrice, tripadvisor`.
+   Words that people search for come first. A platform of a single country stays only when it is the main one there.
    Coverage is tiered and must stay honest: Japan, Korea, Taiwan and the US
    are the most complete. The other markets in `content/facts.json` use their
    local platforms, and other regions can still find and compare restaurants, with

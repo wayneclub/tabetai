@@ -1,8 +1,8 @@
 {
-  "title": "About tabetai × Muse",
+  "title": "About tabetai × Muse: AI restaurant finder and booking assistant",
   "keywords": "tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant",
-  "description": "Hungry? Just say the word. tabetai × Muse is an open-source global restaurant finder and booking assistant comparing availability, course prices, and ratings across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms. Features, installation, and FAQ.",
-  "og_description": "Hungry? Just say the word. tabetai × Muse is an open-source global restaurant finder and booking assistant comparing availability, course prices, and ratings across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms. Features, installation, and FAQ.",
+  "description": "Open-source restaurant finder and booking assistant for Muse. Compare ratings, free tables and prices across Tabelog, OpenTable, TheFork, Catchtable, Google Maps and more in 27 countries and regions, with waitlist watching and booking where supported. Features, installation, and FAQ.",
+  "og_description": "Open-source restaurant finder and booking assistant for Muse. Compare ratings, free tables and prices across Tabelog, OpenTable, TheFork, Catchtable, Google Maps and more in 27 countries and regions, with waitlist watching and booking where supported. Features, installation, and FAQ.",
   "nav_about": "About",
   "lang_switch": "Language",
   "languages_label": "Languages",
@@ -51,17 +51,7 @@
     }
   ],
   "countries_h": "Countries and platforms",
-  "countries_intro": "27 countries and regions across Asia, the Middle East, North America, Europe and Australia, using each place's main local platforms. Japan, Korea, Taiwan and the US are the most complete; elsewhere the focus is finding places, comparing ratings and free tables, and booking links, and a booking is never guaranteed. What each platform can do is noted after it:",
-  "caps": {
-    "find": "find",
-    "ratings": "ratings",
-    "seats": "seats",
-    "course_prices": "course prices",
-    "booking": "booking",
-    "waitlist_watching": "waitlist watching",
-    "booking_link": "booking link",
-    "waitlist_link": "waitlist link"
-  },
+  "countries_intro": "27 countries and regions, each with the platforms people there use. Tabi finds places and checks free tables, then books for you on supported platforms once you confirm. You only step in for a login, payment or verification. Booking support is most complete in Japan. Most places also use Google Maps, Tripadvisor and OpenTable.",
   "install_h": "Install",
   "install_intro": "Paste this to your Muse:",
   "install_after": "Then start a new conversation and ask for restaurants in your language.",

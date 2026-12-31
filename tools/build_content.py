@@ -67,42 +67,50 @@ def platform_name(data, lang, name):
     return data.get("platform_local_names", {}).get(name, {}).get(lang, name)
 
 
-MATRIX_HEADERS = {
-    "en": ("Market", "Find", "Ratings", "Seats", "Booking", "Booking link", "Platforms"),
-    "zh-TW": ("市場", "搜尋", "評分", "空位", "直接訂位", "跳轉訂位", "平台"),
-    "zh-CN": ("市场", "搜索", "评分", "空位", "直接订位", "跳转订位", "平台"),
-    "ja": ("市場", "検索", "評価", "空席", "直接予約", "予約リンク", "プラットフォーム"),
-    "ko": ("시장", "검색", "평점", "빈자리", "직접 예약", "예약 링크", "플랫폼"),
-}
-OTHER_MARKET = {
-    "en": ("Other regions worldwide", "Google Maps, Tripadvisor, OpenTable (where available)"),
-    "zh-TW": ("全球其他地區", "Google Maps、Tripadvisor、OpenTable（視當地支援）"),
-    "zh-CN": ("全球其他地区", "Google Maps、Tripadvisor、OpenTable（视当地支持）"),
-    "ja": ("その他の地域（世界）", "Google Maps、Tripadvisor、OpenTable（対応地域）"),
-    "ko": ("전 세계 기타 지역", "Google Maps, Tripadvisor, OpenTable(지원 지역)"),
+TABLE_HEADERS = {
+    "en": ("Region", "Country", "Local platforms"),
+    "zh-TW": ("地區", "國家", "當地平台"),
+    "zh-CN": ("地区", "国家", "当地平台"),
+    "ja": ("地域", "国", "現地のプラットフォーム"),
+    "ko": ("지역", "국가", "현지 플랫폼"),
 }
 
 
-def countries_markdown(lang, data, caps):
-    headers = MATRIX_HEADERS[lang]
-    lines = [
-        "| " + " | ".join(headers) + " |",
-        "| --- | :---: | :---: | :---: | :---: | :---: | --- |",
-    ]
-    for country in data["countries"]:
-        all_caps = {cap for group in country["platforms"] for cap in group["caps"]}
-        platforms = ", ".join(
-            platform_name(data, lang, name)
-            for group in country["platforms"]
-            for name in group["names"]
-        )
-        mark = lambda cap: "✓" if cap in all_caps else "—"
-        lines.append(
-            f"| **{country['names'][lang]}** | {mark('find')} | {mark('ratings')} | "
-            f"{mark('seats')} | {mark('booking')} | {mark('booking_link')} | {platforms} |"
-        )
-    other_label, other_platforms = OTHER_MARKET[lang]
-    lines.append(f"| **{other_label}** | ✓ | ✓ | — | — | — | {other_platforms} |")
+def list_words(lang, words):
+    return (", " if lang in ("en", "ko") else "、").join(words)
+
+
+def local_platforms(data, country):
+    """The platforms worth naming for one country. A shared one is named only where it takes the booking."""
+    shared = data["shared_platforms"]["names"]
+    return tuple(name for group in country["platforms"] for name in group["names"]
+                 if name not in shared or "booking" in group["caps"])
+
+
+def region_rows(data):
+    """[(region, [(countries, platforms)])]. Neighbours that use the same platforms share one row."""
+    known = {country["id"]: country for country in data["countries"]}
+    listed = [name for region in data["regions"] for name in region["countries"]]
+    if sorted(listed) != sorted(known):
+        raise ValueError(f"facts.json: regions and countries differ: {sorted(set(listed) ^ set(known))}")
+    out = []
+    for region in data["regions"]:
+        rows = {}
+        for name in region["countries"]:
+            rows.setdefault(local_platforms(data, known[name]), []).append(known[name])
+        out.append((region, [(countries, platforms) for platforms, countries in rows.items()]))
+    return out
+
+
+def countries_markdown(lang, data):
+    lines = ["| " + " | ".join(TABLE_HEADERS[lang]) + " |", "| --- | --- | --- |"]
+    for region, rows in region_rows(data):
+        for at, (countries, platforms) in enumerate(rows):
+            head = f"**{region['names'][lang]}**" if at == 0 else ""
+            lines.append(f"| {head} | {list_words(lang, [one['names'][lang] for one in countries])} | "
+                         f"{list_words(lang, [platform_name(data, lang, name) for name in platforms])} |")
+    shared = data["shared_platforms"]
+    lines.append(f"| **{shared['label'][lang]}** | | {list_words(lang, shared['names'])} |")
     return "\n".join(lines)
 
 
@@ -123,14 +131,15 @@ def render_readme(lang, data=None):
     require_same_keys(f"readme {lang}", readme_texts("en"), text)
     values = dict(text)
     if data.get("known_venue"):
-        values["countries_note"] = text["countries_note"] + " " + data["known_venue"]["note"][lang]
+        values["countries_note"] = data["known_venue"]["note"][lang] + ("" if lang in ("zh-TW", "zh-CN", "ja") else " ") + text["countries_note"]
     values.update(
         lang_links=lang_links(lang, data),
         slogan=data["slogan"][lang],
         install_command=data["install_command"][lang],
         features="\n".join(f"- {item}" for item in text["features"]),
         limits="\n".join(f"- {item}" for item in text["limits"]),
-        countries=countries_markdown(lang, data, text["caps"]),
+        countries=countries_markdown(lang, data),
+        countries_intro=load(f"i18n/site/about-{lang}.json")["countries_intro"],
     )
     template = (ROOT / "content/readme/template.md").read_text(encoding="utf-8")
     out = template
@@ -142,23 +151,20 @@ def render_readme(lang, data=None):
     return out
 
 
-def countries_sentence(data):
-    """One English sentence listing every country and platform, for llms.txt."""
+def countries_list(data):
+    """English lines with every country, platform and what it does, for llms.txt."""
     caps = readme_texts("en")["caps"]
-    parts = []
-    for country in data["countries"]:
-        groups = []
-        for group in country["platforms"]:
-            names = ", ".join(group["names"][:-1])
-            if names:
-                names += " and " + group["names"][-1]
-            else:
-                names = group["names"][0]
-            groups.append(f"{names} for {join_caps('en', group['caps'], caps)}")
-        name = country["names"]["en"]
-        name = {"United States": "the US", "United Arab Emirates": "the United Arab Emirates"}.get(name, name)
-        parts.append(f"{name} (" + "; ".join(groups) + ")")
-    return ", ".join(parts[:-1]) + ", and " + parts[-1]
+    lines = []
+    known = {country["id"]: country for country in data["countries"]}
+    for region in data["regions"]:
+        rows = {}
+        for name in region["countries"]:
+            text = "; ".join(f"{', '.join(group['names'])} ({join_caps('en', group['caps'], caps)})"
+                             for group in known[name]["platforms"])
+            rows.setdefault(text, []).append(known[name]["names"]["en"])
+        lines += [f"- {', '.join(names)}: {text}" for text, names in rows.items()]
+    shared = data["shared_platforms"]
+    return [*lines, f"- {shared['label']['en']}: {', '.join(shared['names'])} (where they cover the place)"]
 
 
 def render_llms(data=None):
@@ -178,11 +184,10 @@ def render_llms(data=None):
         "and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, "
         "English, Japanese, and Korean.",
         "",
-        f"Supported countries and main platforms: {countries_sentence(data)}, plus optional "
-        f"{data['optional_supplement']} food-note lookup. {data['known_venue']['note']['en']} "
-        "Japan, Korea, Taiwan and the US are the most "
-        "complete; Southeast Asia, Europe, the Middle East, Canada and Australia use their local platforms, with "
-        "booking only where a local platform allows it and never guaranteed. "
+        "Japan, Korea, Taiwan and the US are the most complete, and booking support is widest in Japan. "
+        "Tabi finds and compares restaurants, checks free tables where a platform shows them, and books on "
+        "supported platforms after the user confirms. The user does any login, payment or verification. "
+        "Some platforms, such as Resy, only give a booking link. A booking is never guaranteed. "
         "Features include AI review summaries (pros, cons, and "
         "must-order dishes), seasonal, time-of-day and weather aware recommendations, open-now "
         "filtering, waitlist watching, cross-platform seat, points and cancellation comparison, trip "
@@ -191,6 +196,12 @@ def render_llms(data=None):
         "It is an unofficial open-source project, not affiliated or partnered with any of these "
         "platforms. All trademarks belong to their respective owners. Restaurants shown in the website "
         "demo are fictional.",
+        "",
+        "## Countries and platforms",
+        "",
+        *countries_list(data),
+        "",
+        f"{data['known_venue']['note']['en']} Optional food notes come from {data['optional_supplement']}.",
         "",
         "## Pages",
         "",
@@ -227,24 +238,31 @@ def esc(text):
             .replace('"', "&quot;"))
 
 
-def about_countries(lang, data, caps):
-    name_sep = ", " if lang == "en" else "、"
-    cap_sep = ", " if lang == "en" else "・"
-    group_sep = "; " if lang == "en" else "；"
-    rows = []
-    for country in data["countries"]:
-        groups = []
-        for group in country["platforms"]:
-            names = name_sep.join(platform_name(data, lang, name) for name in group["names"])
-            words = cap_sep.join(caps[cap] for cap in group["caps"])
-            groups.append(f"{names}（{words}）" if lang != "en" else f"{names} ({words})")
-        rows.append(f'<section class="country"><h3>{esc(country["names"][lang])}</h3>'
-                    f"<p>{group_sep.join(groups)}</p></section>")
-    if data.get("known_venue"):
-        venue = data["known_venue"]
-        rows.append(f'<section class="country"><h3>{esc(venue["name"])}</h3>'
-                    f"<p>{esc(venue['note'][lang])}</p></section>")
-    return "\n".join(rows)
+def about_countries(lang, data):
+    def words(names):
+        """Each name in a span of its own, so that a line never breaks inside one."""
+        *most, last = [f"<span>{esc(name)}" for name in names]
+        return "".join(f"{name}{list_words(lang, ('', '')).rstrip()}</span>{' ' if lang in ('en', 'ko') else '<wbr>'}" for name in most) + f"{last}</span>"
+
+    def row(countries, platforms):
+        return f"<div><dt>{words(countries)}</dt><dd>{words(platforms)}</dd></div>"
+
+    out = []
+    for region, rows in region_rows(data):
+        body = "".join(row([one["names"][lang] for one in countries],
+                           [platform_name(data, lang, name) for name in platforms]) for countries, platforms in rows)
+        out.append(f'<section class="region"><h3>{esc(region["names"][lang])}</h3><dl>{body}</dl></section>')
+    shared = data["shared_platforms"]
+    out.append(f'<section class="region"><h3>{esc(shared["label"][lang])}</h3><p>{words(shared["names"])}</p></section>')
+    return "\n".join(out)
+
+
+def faq_data(text, html_lang):
+    """The questions of the page as schema.org data, for search engines and AI search."""
+    page = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": html_lang,
+            "mainEntity": [{"@type": "Question", "name": item["q"], "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+                           for item in text["faq"]]}
+    return json.dumps(page, ensure_ascii=False).replace("</", "<\\/")
 
 
 def render_about(lang, data):
@@ -269,7 +287,9 @@ def render_about(lang, data):
         install_command=esc(data["install_command"][lang]),
         features="\n".join(f"<li><b>{esc(item['head'])}</b>{esc(item['body'])}</li>"
                            for item in text["features"]),
-        countries=about_countries(lang, data, text["caps"]),
+        countries=about_countries(lang, data),
+        countries_note=esc(data["known_venue"]["note"][lang]),
+        faq_data=faq_data(text, html_lang),
         faq="\n".join(f"<h3>{esc(item['q'])}</h3>\n<p>{esc(item['a'])}</p>"
                       for item in text["faq"]),
         footer_about=esc(text["footer"]["about"]), footer_faq=esc(text["footer"]["faq"]),
@@ -435,6 +455,8 @@ def render_i18n_js(data):
         table("MODE_L10N", lambda lang, text: json.dumps(text["mode"], ensure_ascii=False)),
         "const META_KW=" + json.dumps({lang: per_lang[lang]["metaKw"] for lang in LANGS},
                                       ensure_ascii=False) + ";",
+        "const META_TITLE=" + json.dumps({lang: per_lang[lang]["metaTitle"] for lang in LANGS},
+                                       ensure_ascii=False) + ";",
         "const META_DESC=" + json.dumps({lang: per_lang[lang]["metaDesc"] for lang in LANGS},
                                         ensure_ascii=False) + ";",
         table("PRIVACY", lambda lang, text: json.dumps(text["privacy"], ensure_ascii=False)),

@@ -49,38 +49,29 @@ Tabetai 是為 Muse 打造的開源全球餐廳探索與訂位助理，用你的
 
 ## 支援國家與平台
 
-| 市場 | 搜尋 | 評分 | 空位 | 直接訂位 | 跳轉訂位 | 平台 |
-| --- | :---: | :---: | :---: | :---: | :---: | --- |
-| **日本** | ✓ | ✓ | ✓ | ✓ | — | Tabelog, TableCheck, 一休, Hot Pepper, OMAKASE, OpenTable, Tripadvisor |
-| **韓國** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
-| **台灣** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
-| **美國** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
-| **香港** | ✓ | ✓ | ✓ | — | ✓ | OpenRice, Eatigo, inline, Google Maps, Tripadvisor, OpenTable |
-| **新加坡** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, Google Maps, Tripadvisor, OpenTable |
-| **泰國** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **馬來西亞** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **越南** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **印尼** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **菲律賓** | ✓ | ✓ | ✓ | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **加拿大** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **澳洲** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
-| **法國** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **西班牙** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **義大利** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **英國** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **德國** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **荷蘭** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **比利時** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **瑞士** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **葡萄牙** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **奧地利** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **瑞典** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **波蘭** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **阿聯** | ✓ | ✓ | ✓ | — | ✓ | Zomato, Eat App, Google Maps, Tripadvisor, OpenTable |
-| **土耳其** | ✓ | ✓ | ✓ | — | ✓ | Reztoran, Google Maps, Tripadvisor, OpenTable |
-| **全球其他地區** | ✓ | ✓ | — | — | — | Google Maps、Tripadvisor、OpenTable（視當地支援） |
+支援 27 個國家和地區，各地用當地人常用的平台。Tabi 會幫你找店、查空位，你確認後，在支援的平台直接幫你訂；需要登入、付款或驗證時，再由你完成。日本的訂位支援最完整。大多數地方也會一起查 Google Maps、Tripadvisor 和 OpenTable。
 
-另外可選美食筆記補充：RedNote（公開筆記查詢）。 SevenRooms：把餐廳的訂位連結給 Tabi，它會查詳情和空位，再把訂位連結給你（不能用來找店）。
+| 地區 | 國家 | 當地平台 |
+| --- | --- | --- |
+| **東亞** | 日本 | Tabelog、TableCheck、一休、Hot Pepper、OMAKASE、OpenTable |
+|  | 韓國 | Naver Place、Kakao Map、Catchtable |
+|  | 台灣 | inline、iFoodie |
+|  | 香港 | OpenRice、Eatigo、inline |
+| **東南亞** | 新加坡 | Hungry Hub、Chope、Eatigo、Grab Dine Out、inline |
+|  | 泰國 | Wongnai、Hungry Hub、Chope、Eatigo、Grab Dine Out |
+|  | 馬來西亞 | Hungry Hub、Eatigo、Grab Dine Out |
+|  | 越南 | Hungry Hub、Grab Dine Out |
+|  | 印尼 | Chope、Grab Dine Out |
+|  | 菲律賓 | Eatigo、Grab Dine Out |
+| **北美與澳洲** | 美國 | OpenTable、Resy、Yelp |
+|  | 加拿大 | Resy、Yelp |
+|  | 澳洲 | Yelp |
+| **歐洲** | 法國、西班牙、義大利、英國、德國、荷蘭、比利時、瑞士、葡萄牙、奧地利、瑞典、波蘭 | TheFork、Yelp |
+| **中東** | 阿聯 | Zomato、Eat App |
+|  | 土耳其 | Reztoran |
+| **其他地區** | | Google Maps、Tripadvisor、OpenTable |
+
+日本以外，也會查餐廳官網上的訂位頁，例如 SevenRooms、Zenchef、CoverManager、ResDiary 和 DISH。另外可選美食筆記補充：RedNote（公開筆記查詢）。
 
 ## 限制與隱私
 

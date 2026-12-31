@@ -59,6 +59,25 @@ class GeneratedContentTest(unittest.TestCase):
                 self.assertIn(data["known_venue"]["note"][lang], surface, lang)
         self.assertIn(data["known_venue"]["note"]["en"], llms)
 
+    def test_the_short_list_merges_neighbours_and_names_shared_platforms_once(self):
+        data = build_content.facts()
+        rows = {region["names"]["en"]: rows for region, rows in build_content.region_rows(data)}
+        self.assertEqual(len(rows["Europe"]), 1)
+        self.assertEqual(sum(len(countries) for each in rows.values() for countries, _ in each), len(data["countries"]))
+        japan, *_ = rows["East Asia"]
+        self.assertIn("OpenTable", japan[1])  # it takes the booking there
+        self.assertNotIn("Google Maps", {name for each in rows.values() for _, names in each for name in names})
+        data["regions"][0]["countries"].remove("japan")
+        with self.assertRaises(ValueError):
+            build_content.region_rows(data)
+
+    def test_about_pages_carry_their_questions_as_data(self):
+        for lang in build_content.LANGS:
+            page = (ROOT / f"site/about/{build_content.ABOUT_META[lang][0]}index.html").read_text(encoding="utf-8")
+            found = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+            asked = [item["q"] for item in build_content.load(f"i18n/site/about-{lang}.json")["faq"]]
+            self.assertEqual([item["name"] for item in found["mainEntity"]], asked, lang)
+
     def test_homepage_keeps_no_demo_translations(self):
         home = (ROOT / "site/index.html").read_text(encoding="utf-8")
         script = home.split('<script src="assets/i18n.js"></script>', 1)[1]

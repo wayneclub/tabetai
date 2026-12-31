@@ -203,8 +203,9 @@
     "happyS": "Tabi 기뻐요",
     "successS": "예약 완료"
   },
+  "metaTitle": "tabetai × Muse | AI 맛집 추천·예약 도우미",
   "metaKw": "tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트, 전 세계 맛집, 일본 맛집, 대만 맛집, 캐치테이블",
-  "metaDesc": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 글로벌 레스토랑 탐색·예약 어시스턴트입니다. Tabelog·OpenTable·CatchTable·Google Maps 등 플랫폼별 빈자리·코스 가격·평점을 전 세계에서 비교하고, 지원 시장에서는 예약과 취소 자리 대기까지 도와드립니다.",
+  "metaDesc": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 맛집 추천·예약 도우미예요. 27개 국가와 지역에서 Tabelog·OpenTable·TheFork·Catchtable·Google Maps 등의 평점·빈자리·가격을 비교하고, 빈자리 알림과 지원 플랫폼 예약까지 도와드려요.",
   "privacy": {
     "title": "개인정보 처리방침",
     "updated": "최종 업데이트: 2026년 12월 30일. 중요한 변경: 지역별로 사용하는 레스토랑 플랫폼, 저희가 운영하는 세 가지 서비스, 문제 신고가 공개된다는 점을 추가했습니다.",

@@ -203,8 +203,9 @@
     "happyS": "Tabi 很开心",
     "successS": "订位成功"
   },
+  "metaTitle": "tabetai × Muse｜AI 餐厅推荐与订位助理",
   "metaKw": "tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手, 全球美食, 日本美食, 韩国美食, 台湾美食, 美国美食",
-  "metaDesc": "饿了吗？说一声就好。tabetai × Muse 是开源全球餐厅探索与订位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 与当地平台比较空位、套餐价格与评分，支持全球找店与主要市场订位、候补盯位。",
+  "metaDesc": "饿了吗？说一声就好。tabetai × Muse 是开源的餐厅推荐与订位助理，在 27 个国家和地区比较 Tabelog、OpenTable、TheFork、Catchtable、Google Maps 等平台的评分、空位与价格，还能候补盯位，并在支持的平台订位。",
   "privacy": {
     "title": "隐私政策",
     "updated": "最后更新：2026 年 12 月 30 日。重大变更：列出各地区使用的餐厅平台、我们运营的三项服务，以及问题反馈会公开。",

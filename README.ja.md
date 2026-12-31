@@ -49,38 +49,29 @@ Muse が skill ファイルを自分の custom skills にコピーします。�
 
 ## 対応国とプラットフォーム
 
-| 市場 | 検索 | 評価 | 空席 | 直接予約 | 予約リンク | プラットフォーム |
-| --- | :---: | :---: | :---: | :---: | :---: | --- |
-| **日本** | ✓ | ✓ | ✓ | ✓ | — | Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable, Tripadvisor |
-| **韓国** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
-| **台湾** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
-| **アメリカ** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
-| **香港** | ✓ | ✓ | ✓ | — | ✓ | OpenRice, Eatigo, inline, Google Maps, Tripadvisor, OpenTable |
-| **シンガポール** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, Google Maps, Tripadvisor, OpenTable |
-| **タイ** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **マレーシア** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **ベトナム** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **インドネシア** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **フィリピン** | ✓ | ✓ | ✓ | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **カナダ** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **オーストラリア** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
-| **フランス** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **スペイン** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **イタリア** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **イギリス** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **ドイツ** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **オランダ** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **ベルギー** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **スイス** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **ポルトガル** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **オーストリア** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **スウェーデン** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **ポーランド** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **アラブ首長国連邦** | ✓ | ✓ | ✓ | — | ✓ | Zomato, Eat App, Google Maps, Tripadvisor, OpenTable |
-| **トルコ** | ✓ | ✓ | ✓ | — | ✓ | Reztoran, Google Maps, Tripadvisor, OpenTable |
-| **その他の地域（世界）** | ✓ | ✓ | — | — | — | Google Maps、Tripadvisor、OpenTable（対応地域） |
+27の国と地域で、現地でよく使われるサイトを調べます。Tabi がお店を探して空席を確認し、あなたの確認後、対応サイトではそのまま予約します。ログイン、支払い、認証が必要なときだけ、ご自身で操作してください。予約に最も幅広く対応しているのは日本です。多くの地域で Google Maps、Tripadvisor、OpenTable も合わせて調べます。
 
-任意のグルメノート補足：RedNote（公開ノートの検索）。 SevenRooms：お店の予約リンクを渡すと、詳細と空席を確認して予約リンクをお渡しします（検索はできません）。
+| 地域 | 国 | 現地のプラットフォーム |
+| --- | --- | --- |
+| **東アジア** | 日本 | Tabelog、TableCheck、Ikyu、Hot Pepper、OMAKASE、OpenTable |
+|  | 韓国 | Naver Place、Kakao Map、Catchtable |
+|  | 台湾 | inline、iFoodie |
+|  | 香港 | OpenRice、Eatigo、inline |
+| **東南アジア** | シンガポール | Hungry Hub、Chope、Eatigo、Grab Dine Out、inline |
+|  | タイ | Wongnai、Hungry Hub、Chope、Eatigo、Grab Dine Out |
+|  | マレーシア | Hungry Hub、Eatigo、Grab Dine Out |
+|  | ベトナム | Hungry Hub、Grab Dine Out |
+|  | インドネシア | Chope、Grab Dine Out |
+|  | フィリピン | Eatigo、Grab Dine Out |
+| **北米・豪州** | アメリカ | OpenTable、Resy、Yelp |
+|  | カナダ | Resy、Yelp |
+|  | オーストラリア | Yelp |
+| **ヨーロッパ** | フランス、スペイン、イタリア、イギリス、ドイツ、オランダ、ベルギー、スイス、ポルトガル、オーストリア、スウェーデン、ポーランド | TheFork、Yelp |
+| **中東** | アラブ首長国連邦 | Zomato、Eat App |
+|  | トルコ | Reztoran |
+| **その他の地域** | | Google Maps、Tripadvisor、OpenTable |
+
+日本以外では、お店の公式サイトの予約ページ（SevenRooms、Zenchef、CoverManager、ResDiary、DISH など）の空席も確認します。任意のグルメノート補足：RedNote（公開ノートの検索）。
 
 ## 制限とプライバシー
 
