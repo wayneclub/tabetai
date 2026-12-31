@@ -46,6 +46,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Tripadvisor addresses keep the original city and postcode instead of a translated city.
 - Directions that name two lines or a bus stop are no longer mixed up.
 - Must-order dishes no longer list everyday words that happen to be spelled like a dish, and Hainanese chicken rice has its usual name in Japanese and Korean.
+- Canadian prices from OpenTable read `C$51+` like every other Canadian price, and Indonesian prices from Chope and Google Maps read `Rp125,000–150,000` and count as average spend.
 - An assisted search outside Japan that gives only a keyword, such as "nasi goreng" or "馬來菜", now runs instead of stopping with an error.
 - TheFork lists its pizzerias, burger, Japanese and steak restaurants when you ask for those foods.
 - Yelp cards show the city without its country, and European addresses in the local order, such as `75001 Paris`. OpenTable addresses no longer start with the restaurant's name or repeat the city.

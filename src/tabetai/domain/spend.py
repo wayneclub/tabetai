@@ -53,7 +53,7 @@ def overlaps(low, high, minimum, maximum):
 
 
 _SYMBOLS = {"€": "EUR", "£": "GBP", "฿": "THB", "₩": "KRW", "円": "JPY", "원": "KRW",
-            "NT$": "TWD", "HK$": "HKD", "US$": "USD", "CA$": "CAD", "C$": "CAD",
+            "NT$": "TWD", "HK$": "HKD", "US$": "USD", "CA$": "CAD", "CAN$": "CAD", "C$": "CAD",
             "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "S$": "SGD", "R$": "BRL",
             "₹": "INR", "บาท": "THB", "₡": "CRC", "Kč": "CZK", "Ft": "HUF",
             "Rp": "IDR", "RM": "MYR", "S/": "PEN", "zł": "PLN", "QR": "QAR",

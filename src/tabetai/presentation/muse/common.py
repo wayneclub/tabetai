@@ -325,7 +325,7 @@ _CURRENCY_SIGNS = {
 }
 _SIGN_CODES = {
     "NT$": "TWD", "HK$": "HKD", "S$": "SGD", "US$": "USD", "A$": "AUD",
-    "AU$": "AUD", "NZ$": "NZD", "C$": "CAD", "CA$": "CAD", "¥": "JPY",
+    "AU$": "AUD", "NZ$": "NZD", "C$": "CAD", "CA$": "CAD", "CAN$": "CAD", "¥": "JPY",
     "￥": "JPY", "₩": "KRW", "฿": "THB", "€": "EUR", "£": "GBP",
     "RM": "MYR", "Rp": "IDR", "₫": "VND", "₱": "PHP", "₹": "INR",
     "円": "JPY", "원": "KRW", "บาท": "THB", "baht": "THB",
@@ -367,6 +367,11 @@ def money_label(text, currency=None):
     for word, sign in (("ต่ำกว่า", "≤"), ("ไม่เกิน", "≤"), ("มากกว่า", "≥")):
         value = value.replace(unicodedata.normalize("NFKC", word), sign)
     value = re.sub(r"^(.*\d)\s+and (under|over)$", r"\2 \1", value)  # "£30 and under"
+    value = re.sub(r"^[$€£¥฿₩]+\s*\((.*\d.*)\)$", r"\1", value)  # "$$$ (Rp 250.000 - 400.000)": the amount says more
+    if re.search(r"Rp|IDR|₫|VND", value) or currency in ("IDR", "VND"):
+        value = re.sub(r"(?<=\d)\.(?=\d{3}(?!\d))", ",", value)  # a dot marks thousands there
+        if re.search(r"\dK$", value):  # Google: "Rp 125–150K"
+            value = re.sub(r"\d+", lambda found: f"{int(found[0]) * 1000:,}", value[:-1])
     if not value:
         return None
     if re.fullmatch(r"[$€£¥฿₩]+", value):
