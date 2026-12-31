@@ -1,8 +1,8 @@
 {
   "title": "關於 tabetai × Muse",
   "keywords": "tabetai, Muse, 找餐廳, 餐廳推薦, 餐廳訂位, 美食推薦, AI 助理",
-  "description": "餓了嗎？說一聲就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比較真實空位、套餐價格與評分，滿位幫你盯候補取消，在日本、韓國、台灣、美國、東南亞、歐洲、加拿大和澳洲幫你訂位。功能、安裝方式與常見問題。",
-  "og_description": "餓了嗎？說一聲就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比較真實空位、套餐價格與評分，滿位幫你盯候補取消，在日本、韓國、台灣、美國、東南亞、歐洲、加拿大和澳洲幫你訂位。功能、安裝方式與常見問題。",
+  "description": "餓了嗎？說一聲就好。tabetai × Muse 是開源全球餐廳探索與訂位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 與當地平台比較空位、套餐價格與評分。功能、安裝方式與常見問題。",
+  "og_description": "餓了嗎？說一聲就好。tabetai × Muse 是開源全球餐廳探索與訂位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 與當地平台比較空位、套餐價格與評分。功能、安裝方式與常見問題。",
   "nav_about": "關於",
   "lang_switch": "切換語言",
   "languages_label": "語言",

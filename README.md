@@ -14,7 +14,7 @@
 
 **Hungry? Just say the word.**
 
-Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares, and books restaurants in **Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada, and Australia** — in your language. Meet Tabi, the little sushi who does the legwork.
+Tabetai is an open-source global restaurant finder and booking assistant built for Muse. It discovers and compares restaurants worldwide in your language, with deep local ratings, availability, and booking support in major dining markets. Meet Tabi, the little sushi who does the legwork.
 
 Try the [interactive demo](https://tabetai.wayneclub.com/) to see how it works, or read the [Q&A](https://tabetai.wayneclub.com/#faq).
 
@@ -49,31 +49,34 @@ Your Muse could, in principle, check restaurants one by one in a browser. Tabeta
 
 ## Supported countries and platforms
 
-- **Japan**: Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE (find, ratings, seats, course prices, booking and waitlist watching); OpenTable (find, ratings, seats and booking); Tripadvisor (ratings)
-- **Korea**: Naver Place, Kakao Map (find and ratings); Catchtable (ratings, seats and waitlist link); Tripadvisor (ratings)
-- **Taiwan**: inline (find, ratings, seats and booking link); iFoodie, Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **United States**: OpenTable (find, ratings, seats and booking); Resy (find and seats); Yelp, Google Maps, Tripadvisor (find and ratings)
-- **Hong Kong**: OpenRice (find and ratings); Eatigo (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Singapore**: Hungry Hub, Chope (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Thailand**: Wongnai (find and ratings); Hungry Hub, Chope (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Malaysia**: Hungry Hub (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Vietnam**: Hungry Hub (find, ratings, seats and booking link); Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Indonesia**: Chope (find, ratings, seats and booking link); Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Philippines**: Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
-- **Canada**: Resy (find and seats); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Australia**: Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **France**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Spain**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Italy**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **United Kingdom**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Germany**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Netherlands**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Belgium**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Switzerland**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Portugal**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Austria**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Sweden**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
-- **Poland**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+| Market | Find | Ratings | Seats | Booking | Booking link | Platforms |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| **Japan** | ✓ | ✓ | ✓ | ✓ | — | Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable, Tripadvisor |
+| **Korea** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
+| **Taiwan** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
+| **United States** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
+| **Hong Kong** | ✓ | ✓ | — | — | ✓ | OpenRice, Eatigo, Google Maps, Tripadvisor, OpenTable |
+| **Singapore** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Thailand** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Malaysia** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Vietnam** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Indonesia** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Philippines** | ✓ | ✓ | — | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Canada** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Australia** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
+| **France** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Spain** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Italy** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **United Kingdom** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Germany** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Netherlands** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Belgium** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Switzerland** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Portugal** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Austria** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Sweden** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Poland** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Other regions worldwide** | ✓ | ✓ | — | — | — | Google Maps, Tripadvisor, OpenTable (where available) |
 
 Optional food-note supplement: RedNote (public note lookup). SevenRooms: bring a restaurant's booking link and Tabi reads its details and free tables, then gives you the booking link (no search).
 

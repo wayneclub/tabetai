@@ -204,7 +204,7 @@
     "successS": "订位成功"
   },
   "metaKw": "tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手, 全球美食, 日本美食, 韩国美食, 台湾美食, 美国美食",
-  "metaDesc": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、东南亚、欧洲、加拿大和澳洲帮你订位。",
+  "metaDesc": "饿了吗？说一声就好。tabetai × Muse 是开源全球餐厅探索与订位助理，跨 Tabelog、OpenTable、CatchTable、Google Maps 与当地平台比较空位、套餐价格与评分，支持全球找店与主要市场订位、候补盯位。",
   "privacy": {
     "title": "隐私政策",
     "updated": "最后更新：2026 年 12 月 22 日",

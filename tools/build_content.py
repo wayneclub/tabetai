@@ -67,14 +67,42 @@ def platform_name(data, lang, name):
     return data.get("platform_local_names", {}).get(name, {}).get(lang, name)
 
 
+MATRIX_HEADERS = {
+    "en": ("Market", "Find", "Ratings", "Seats", "Booking", "Booking link", "Platforms"),
+    "zh-TW": ("市場", "搜尋", "評分", "空位", "直接訂位", "跳轉訂位", "平台"),
+    "zh-CN": ("市场", "搜索", "评分", "空位", "直接订位", "跳转订位", "平台"),
+    "ja": ("市場", "検索", "評価", "空席", "直接予約", "予約リンク", "プラットフォーム"),
+    "ko": ("시장", "검색", "평점", "빈자리", "직접 예약", "예약 링크", "플랫폼"),
+}
+OTHER_MARKET = {
+    "en": ("Other regions worldwide", "Google Maps, Tripadvisor, OpenTable (where available)"),
+    "zh-TW": ("全球其他地區", "Google Maps、Tripadvisor、OpenTable（視當地支援）"),
+    "zh-CN": ("全球其他地区", "Google Maps、Tripadvisor、OpenTable（视当地支持）"),
+    "ja": ("その他の地域（世界）", "Google Maps、Tripadvisor、OpenTable（対応地域）"),
+    "ko": ("전 세계 기타 지역", "Google Maps, Tripadvisor, OpenTable(지원 지역)"),
+}
+
+
 def countries_markdown(lang, data, caps):
-    lines = []
+    headers = MATRIX_HEADERS[lang]
+    lines = [
+        "| " + " | ".join(headers) + " |",
+        "| --- | :---: | :---: | :---: | :---: | :---: | --- |",
+    ]
     for country in data["countries"]:
-        groups = []
-        for group in country["platforms"]:
-            names = ", ".join(platform_name(data, lang, name) for name in group["names"])
-            groups.append(f"{names} ({join_caps(lang, group['caps'], caps)})")
-        lines.append(f"- **{country['names'][lang]}**: " + "; ".join(groups))
+        all_caps = {cap for group in country["platforms"] for cap in group["caps"]}
+        platforms = ", ".join(
+            platform_name(data, lang, name)
+            for group in country["platforms"]
+            for name in group["names"]
+        )
+        mark = lambda cap: "✓" if cap in all_caps else "—"
+        lines.append(
+            f"| **{country['names'][lang]}** | {mark('find')} | {mark('ratings')} | "
+            f"{mark('seats')} | {mark('booking')} | {mark('booking_link')} | {platforms} |"
+        )
+    other_label, other_platforms = OTHER_MARKET[lang]
+    lines.append(f"| **{other_label}** | ✓ | ✓ | — | — | — | {other_platforms} |")
     return "\n".join(lines)
 
 

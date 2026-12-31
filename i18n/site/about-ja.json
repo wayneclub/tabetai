@@ -1,8 +1,8 @@
 {
   "title": "tabetai × Muse について",
   "keywords": "tabetai, Muse, レストラン検索, お店探し, おすすめ, レストラン予約, グルメ, AIアシスタント",
-  "description": "お腹すいた？一言どうぞ。tabetai × Muse が Tabelog、OpenTable、CatchTable など各プラットフォームの実際の空席・コース料金・評価を比較し、満席ならキャンセルを待ち見張って、日本・韓国・台湾・アメリカ・東南アジア・ヨーロッパ・カナダ・オーストラリアで予約します。機能・インストール・よくある質問。",
-  "og_description": "お腹すいた？一言どうぞ。tabetai × Muse が Tabelog、OpenTable、CatchTable など各プラットフォームの実際の空席・評価を比較し、満席ならキャンセルを待ち見張って、日本・韓国・台湾・アメリカ・東南アジア・ヨーロッパ・カナダ・オーストラリアで予約します。機能・インストール・よくある質問。",
+  "description": "お腹すいた？一言どうぞ。tabetai × Muse はオープンソースのグローバル・レストラン検索＆予約アシスタント。食べログ・OpenTable・CatchTable・Google Maps など各プラットフォームの空席・コース料金・評価を世界中で比較します。機能・インストール・よくある質問。",
+  "og_description": "お腹すいた？一言どうぞ。tabetai × Muse はオープンソースのグローバル・レストラン検索＆予約アシスタント。食べログ・OpenTable・CatchTable・Google Maps など各プラットフォームの空席・コース料金・評価を世界中で比較します。機能・インストール・よくある質問。",
   "nav_about": "概要",
   "lang_switch": "言語を選択",
   "languages_label": "言語",

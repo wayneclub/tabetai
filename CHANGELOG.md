@@ -37,6 +37,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Dish names, options, areas and cuisines are translated too, with the original dish name below.
 - A budget search now says which places have a known price inside the budget, over it, or no known price. A place without a price is no longer treated as fitting.
 - Prices change the order of recommendations only when you name a budget. Then places within it come first, and dearer ones only fill the places left.
+- The README shows what works in each market in one table, and the website describes Tabetai as a worldwide restaurant finder.
 
 ### Fixed
 

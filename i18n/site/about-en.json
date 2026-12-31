@@ -1,8 +1,8 @@
 {
   "title": "About tabetai × Muse",
   "keywords": "tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant",
-  "description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada and Australia. Features, installation, and FAQ.",
-  "og_description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada and Australia. Features, installation, and FAQ.",
+  "description": "Hungry? Just say the word. tabetai × Muse is an open-source global restaurant finder and booking assistant comparing availability, course prices, and ratings across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms. Features, installation, and FAQ.",
+  "og_description": "Hungry? Just say the word. tabetai × Muse is an open-source global restaurant finder and booking assistant comparing availability, course prices, and ratings across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms. Features, installation, and FAQ.",
   "nav_about": "About",
   "lang_switch": "Language",
   "languages_label": "Languages",

@@ -1,8 +1,8 @@
 {
   "title": "tabetai × Muse 소개",
   "keywords": "tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트",
-  "description": "배고프세요? 한마디면 돼요. tabetai × Muse가 Tabelog, OpenTable, CatchTable 등 플랫폼의 실제 빈자리·코스 가격·평점을 비교하고, 만석이면 취소 자리를 지켜보다가 일본·한국·대만·미국·동남아시아·유럽·캐나다·호주에서 예약해요. 기능·설치·자주 묻는 질문.",
-  "og_description": "배고프세요? 한마디면 돼요. tabetai × Muse가 Tabelog, OpenTable, CatchTable 등 플랫폼의 실제 빈자리·평점을 비교하고, 만석이면 취소 자리를 지켜보다가 일본·한국·대만·미국·동남아시아·유럽·캐나다·호주에서 예약해요. 기능·설치·자주 묻는 질문.",
+  "description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 글로벌 레스토랑 탐색·예약 어시스턴트입니다. Tabelog·OpenTable·CatchTable·Google Maps 등 플랫폼의 빈자리·코스 가격·평점을 전 세계에서 비교해요. 기능·설치·자주 묻는 질문.",
+  "og_description": "배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 글로벌 레스토랑 탐색·예약 어시스턴트입니다. Tabelog·OpenTable·CatchTable·Google Maps 등 플랫폼의 빈자리·코스 가격·평점을 전 세계에서 비교해요. 기능·설치·자주 묻는 질문.",
   "nav_about": "소개",
   "lang_switch": "언어 선택",
   "languages_label": "언어",

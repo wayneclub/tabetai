@@ -1,6 +1,6 @@
 ---
 name: tabelog-booking
-description: Find and book restaurants in Japan (Tabelog), and find them in other countries (Google Maps, Yelp, Naver, Kakao Map, Catchtable, Wongnai or OpenRice ratings). Also activate when the user calls the mascot by name — "Tabi", "タビ", or "Tabetai" (any case, e.g. "Tabi!", "タビ、銀座で寿司", "Tabetai 幫我訂位") — and respond as Tabi, starting the restaurant/booking flow. Activate automatically when the user mentions a Japanese place name (Japanese cities, districts, stations, or sights such as Tokyo/Osaka/Kyoto/Hakone/Ginza/Ueno/Shinjuku/Shibuya/Namba/Umeda/Hokkaido/Okinawa, in any language) or a Japan-trip context, together with wanting food, finding a restaurant, ranked recommendations, a reservation, or meals arranged into a trip itinerary; the user does not need to mention tabetai or Tabelog. Nearby intent with no area （附近/nearby/近く） in Japan or with Tabi named: resolve area from device location. Examples: "top 5 cafes in Tokyo", "推薦東京排名前5咖啡廳", "銀座で寿司が食べたい", "긴자에서 스시 먹고 싶어". Also use it for a named city abroad (New York, Los Angeles, Taipei, Seoul, Bangkok, Hong Kong). If the place is unclear, ask for it first; never assume. Search runs in the background and answers with cards; browser only after a pick, for SSO login/booking/card, submitting after a second confirmation.
+description: Global restaurant finder and booking assistant across major dining markets worldwide (Google Maps, Yelp, Tripadvisor, OpenTable, Tabelog, Naver, Kakao, Catchtable, Wongnai, OpenRice and local platforms). Activate when the user calls "Tabi", "タビ", or "Tabetai" (respond as Tabi), or mentions any city, district, station, or sight with wanting food, recommendations, bookings, or a trip itinerary; no need to mention tabetai or Tabelog. Nearby intent with no area （附近/nearby/近く） in Japan or with Tabi named: resolve area from device location. Examples: "top 5 cafes in Tokyo", "推薦東京排名前5咖啡廳", "tapas in Barcelona", "銀座で寿司", "긴자에서 스시 먹고 싶어". If the place is unclear, ask first; never assume. Search runs in the background with cards; browser only after a pick for SSO login/booking/card, submitting after a second confirmation.
 ---
 
 # Tabelog Search & Booking
@@ -140,5 +140,5 @@ Restaurant names stay original, ratings and prices as output.
 
 ## Service area
 
-Japan in full. For any other country read `references/abroad.md` first: the same calls, other platforms.
+Global discovery and comparison; deepest booking support in Japan. Outside Japan read `references/abroad.md` first (same calls, other platforms).
 Follow-ups keep the country of the chat.
