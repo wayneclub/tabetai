@@ -8,6 +8,9 @@ on:
       - ".github/workflows/pages.yml"
       - "tools/check_site.py"
       - "tools/changelog_pages.py"
+      - "tools/build_content.py"
+      - "content/**"
+      - "i18n/**"
   workflow_dispatch:
 
 permissions:
