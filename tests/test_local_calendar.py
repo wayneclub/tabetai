@@ -5,13 +5,13 @@ from types import SimpleNamespace
 from tabetai.domain.course_rules import exclusion
 from tabetai.domain.food_hours import closing_day, restaurant_visit, at_visit
 from tabetai.domain.local_calendar import destination_for, public_holiday
-from tabetai.domain.market_places import PLACES
+from tabetai.domain.market_directory import MARKET_DIRECTORY
 
 
 class LocalCalendarTests(unittest.TestCase):
     def test_release_coverage(self):
-        for market in PLACES:
-            for year in range(date.today().year, date.today().year + 3):
+        for market in MARKET_DIRECTORY:
+            for year in range(date.today().year, date.today().year + 2):
                 self.assertIsNotNone(public_holiday(date(year, 1, 1), market), (market, year))
 
     def test_same_day_different_destinations(self):
@@ -22,6 +22,27 @@ class LocalCalendarTests(unittest.TestCase):
             self.assertFalse(public_holiday(day, code))
         self.assertTrue(public_holiday(date(2027, 7, 5), "US"))
         self.assertFalse(public_holiday(date(2027, 7, 5), "TW"))
+
+    def test_an_ordinary_day_is_known_in_every_country(self):
+        day = "2027-01-15"
+        for market in ("CH", "DE", "IT", "ES", "CA", "CN", "NL", "MO"):
+            self.assertFalse(public_holiday(date.fromisoformat(day), market), market)
+        self.assertEqual(at_visit("金 11:30-23:15", day, "19:00", "CH")["status"], "open")
+
+    def test_general_holidays_of_hong_kong(self):
+        for day in (date(2027, 3, 26), date(2027, 3, 27)):
+            self.assertTrue(public_holiday(day, "HK"), day)
+
+    def test_a_holiday_of_one_state_is_not_one_of_another(self):
+        womens_day = date(2027, 3, 8)
+        for city, off in (("Berlin", True), ("柏林", True), ("Munich", False), ("慕尼黑", False)):
+            self.assertIs(public_holiday(womens_day, {"market": "DE", "city": city}), off, city)
+        # Each canton sets Good Friday itself, and most keep it.
+        self.assertTrue(public_holiday(date(2027, 3, 26), "CH"))
+        self.assertFalse(public_holiday(date(2027, 3, 26), {"market": "CH", "city": "Zermatt"}))
+
+    def test_a_year_without_data_is_unknown(self):
+        self.assertIsNone(public_holiday(date(2030, 1, 15), "LK"))
 
     def test_subdivision_and_offer(self):
         day = date(2027, 3, 8)

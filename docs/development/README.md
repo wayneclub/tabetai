@@ -84,16 +84,19 @@ display and Muse handles calendar requests. Reminders remain available.
 Use the restaurant's local service date and resolved destination, including its
 subdivision. A dated branch schedule takes precedence over a public holiday.
 Ordinary hours alone cannot confirm holiday service. A missing market calendar
-or year leaves the visit unconfirmed. An unknown subdivision uses national
-dates only. Calendar uncertainty never retires a Pool entry. Customary periods
-and city-to-region defaults live in `knowledge/calendar-policy.json` under
+or year leaves the visit unconfirmed. An unknown subdivision uses
+national dates and those that at least half of the subdivisions keep. Calendar
+uncertainty never retires a Pool entry. Customary periods and city-to-region
+defaults live in `knowledge/calendar-policy.json` under
 `src/tabetai`. Neither the user's language nor the booking provider selects a
 calendar.
 
 Regenerate the calendar at least once a year; no workflow does it.
 In a build environment install `holidays>=0.111,<1` and run
-`python3 tools/build_holiday_calendar.py`. Review changed dates before committing
-the bundle. It contains the previous two years, the current year and seven
-future years, including observed days. A subdivision entry replaces the whole
+`python3 tools/build_holiday_calendar.py`. It covers every market. Review changed
+dates before committing the bundle, which has one line for each market; Google
+Calendar's public holiday feeds are a second source to compare with, but they
+list some holidays of single states for a whole country. The bundle
+contains the previous two years, the current year and seven future years, including observed days. A subdivision entry replaces the whole
 national year when different. Future dates are estimates subject to local
 announcements. The runtime needs no calendar library or network call.
