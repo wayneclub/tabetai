@@ -7,6 +7,7 @@ This adapter exposes Kakao Map through Tabetai's ``VenueCatalog`` interface so
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import re
 from typing import Any
 from urllib.parse import urlsplit
@@ -292,6 +293,10 @@ def _detail_row(panel: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+_KINDS = "한식", "고기집", "일식"
+_DISTRICTS = {"서울": ("강남", "홍대", "종로"), "부산": ("해운대", "서면", "남포동"), "제주": ("제주시", "서귀포", "애월")}
+
+
 class KakaoCatalog:
     """Read-only ``VenueCatalog`` implementation for Kakao Map."""
 
@@ -316,7 +321,7 @@ class KakaoCatalog:
             words = {"아이스 아메리카노": "아이스아메리카노", "떡볶이": "떡볶이 맛집"}.get(words, words)
         text = client.search_text(area, words or None)
         rows: list[dict[str, Any]] = []
-        items = list(client.list_restaurants(text, opener=self._opener))
+        items = self._items(area, words, text)
         # Drink searches may return a whole page without scores. Never relax an explicit floor.
         unrated = query.default_rating and all(client.parse_rating(i.get("rating")) is None for i in items)
         for item in items:
@@ -331,6 +336,25 @@ class KakaoCatalog:
                 row["food_match"] = evidence
             rows.append({**row, **genre_mark(query)})
         return ranked(rows, query)[:limit(query)]
+
+    def _items(self, area, words, text):
+        """The rows of one search. Daum lists six, so a search without a food also asks for the usual kinds,
+        and a food in a whole city is also asked for in its best-known districts."""
+        texts = ([client.search_text(place, words) for place in _DISTRICTS.get(client.search_text(area).removesuffix(" 맛집"), ())]
+                 if words else [client.search_text(area, kind) for kind in _KINDS])
+        if not texts:
+            return list(client.list_restaurants(text, opener=self._opener))
+
+        def read(more):
+            try:
+                return client.list_restaurants(more, opener=self._opener)
+            except Exception:
+                return []  # the first list still stands
+        with ThreadPoolExecutor(len(texts)) as pool:
+            more = [pool.submit(read, more) for more in texts]
+            first = client.list_restaurants(text, opener=self._opener)
+            lists = [first, *(job.result() for job in more)]
+        return list({item["id"]: item for rows in reversed(lists) for item in rows}.values())[::-1]
 
     def verify_search_menu(self, query, rows):
         verify_shortlist(query, rows, "kakao", lambda ident: parse_menus(client.panel(ident, opener=self._opener)))

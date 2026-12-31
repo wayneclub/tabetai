@@ -38,6 +38,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Restaurants found through Naver no longer lose their photo when the original picture is too large.
 - A search in a city that a platform does not cover no longer shows restaurants from that country's main city.
 - 台東 now means the city in Taiwan, and the ward in Tokyo is 台東区. 港区 and 中央区 ask which city you mean.
+- Kakao gives more restaurants for a search across all of Seoul, Busan or Jeju.
 
 ## [1.1.0] - 2026-12-31
 

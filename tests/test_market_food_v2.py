@@ -205,7 +205,8 @@ class RegionalFoodTest(unittest.TestCase):
             for word, genre, expected in (("아이스 아메리카노", None, "아이스아메리카노"),
                                           ("떡볶이", None, "떡볶이 맛집"), ("떡볶이", "bar", "떡볶이")):
                 kakao.KakaoCatalog().search(SearchQuery(area="서울", market="KR", genre=genre, keyword=word))
-                self.assertEqual(read.call_args.args[0], kakao.client.search_text("서울", expected))
+                self.assertIn(kakao.client.search_text("서울", expected), [call.args[0] for call in read.call_args_list])
+                read.reset_mock()
 
     def test_kakao_all_unrated_only_on_implicit_floor(self):
         from tabetai.providers.adapters import kakao

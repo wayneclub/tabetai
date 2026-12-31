@@ -30,6 +30,10 @@ The first Daum page is the list Tabetai reads. Later pages are drawn by the
 page script, so a search stays on that first collection. Rating and review
 order are applied locally after the list is read.
 
+One list has six places. A search that names no food also asks for 한식, 고기집 and 일식,
+which gives up to 24. Other wordings of one food return the same places, so a food in all of
+Seoul, Busan or Jeju is also asked for in three districts of it (`_DISTRICTS`). A food in one district stays at six.
+
 Place URLs are `https://place.map.kakao.com/{id}`. A Map URL that names
 `itemId` opens the same place. Photo URLs are kept only when they come from
 Kakao or Daum image hosts, or from a Naver blog photo Kakao itself shows.

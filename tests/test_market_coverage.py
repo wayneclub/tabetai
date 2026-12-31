@@ -180,6 +180,21 @@ class WiderListTest(TestCase):
                              ("GB", "Edinburgh, Scotland"), ("IT", "波隆那"), ("NL", "鹿特丹")):
             self.assertTrue(TheForkCatalog().supports_area(market, area), area)
 
+    def test_kakao_asks_for_several_kinds_when_no_food_is_named(self):
+        from tabetai.providers.adapters import kakao
+        asked = []
+
+        def rows(text, **_):
+            asked.append(text)
+            if "일식" in text:
+                raise OSError("late")
+            return [{"id": str(10000 + len(text)), "name": text, "rating": 4.5, "reviews": 10}, {"id": "99999", "name": "Same", "rating": 4.6, "reviews": 9}]
+
+        with patch.object(kakao.client, "list_restaurants", side_effect=rows):
+            found = kakao.KakaoCatalog().listing(SearchQuery(area="서울", market="KR"))
+            self.assertGreater(len(asked), 3)
+            self.assertEqual(sum(row["name"] == "Same" for row in found), 1)
+
     def test_opentable_names_the_country_when_it_looks_up_a_city_abroad(self):
         from tabetai.providers.adapters import opentable
         asked = []
@@ -238,6 +253,15 @@ class TenPointRatingTest(TestCase):
                 self.assertTrue(area_path(choice), choice)
         self.assertEqual(same_name("東京都港区"), ())
         self.assertEqual(same_name("中央區"), ())
+
+    def test_kakao_asks_the_districts_of_a_whole_city_for_one_food(self):
+        from tabetai.providers.adapters import kakao
+        for area, more in (("首爾", True), ("釜山", True), ("弘大", False)):
+            asked = []
+            with patch.object(kakao.client, "list_restaurants", side_effect=lambda text, **_: asked.append(text) or []):
+                kakao.KakaoCatalog().listing(SearchQuery(area=area, market="KR", genre="ramen"))
+            self.assertEqual(len(asked) > 1, more, asked)
+            self.assertTrue(all("라멘" in text for text in asked), asked)
 
 
 class CombinedSearchTest(TestCase):
