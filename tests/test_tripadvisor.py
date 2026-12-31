@@ -242,6 +242,12 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(info["menu"][1]["desc"], "Akami.")
         self.assertEqual(info["menus"][0]["sections"][0]["sections"][0]["items"][0]["name"], "Tuna")
 
+    def test_the_translated_city_of_the_overview_does_not_replace_the_street_address(self):
+        plain = "1 Crossrail Place, London E14 5AR England"
+        with mock.patch.object(tripadvisor, "restaurant_page", return_value=({}, {"localizedRealtimeAddress": plain}, {}, [])), \
+                mock.patch.object(tripadvisor, "restaurant_overview", return_value={"contact": {"address": "1 Crossrail Place, 倫敦 英格蘭"}}):
+            self.assertEqual(self.catalog.detail(SAMPLE_URL, "tw", include_menu=False)["address"], plain)
+
     def test_a_translated_name_can_still_be_proved_from_the_english_listing(self):
         evidence = self.catalog.identity({"url": SAMPLE_URL, "name": "樣本壽司"}, "tw")
         self.assertEqual(evidence["name"], "Sample Sushi")

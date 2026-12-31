@@ -947,7 +947,10 @@ class TripadvisorCatalog(ReviewList):
         info = _normalize_detail(detail, content=content, ratings=ratings, reviews=reviews, url=page)
         info["_localize_name"] = client.overview_base(locale) != client.WEB_BASE
         if overview:
+            street = info.get("address")
             _merge_overview(info, overview, locale)
+            # The overview puts a translated city after the street and drops the postcode: 倫敦 英格蘭.
+            info["address"] = street or info.get("address")
         if include_menu:
             info.update(parse_menus(menus))
         info.pop("_localize_name", None)
