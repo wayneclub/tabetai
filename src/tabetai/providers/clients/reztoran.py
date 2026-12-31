@@ -8,11 +8,13 @@ availability JSON. Never submits, modifies, or cancels reservations.
 from __future__ import annotations
 
 import html as html_lib
+from datetime import datetime
 import json
 import re
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 import urllib.request
+from zoneinfo import ZoneInfo
 
 from tabetai.providers.clients import listing
 from tabetai.providers.transport import reading, web
@@ -475,7 +477,7 @@ def parse_detail(page_html: str, slug: str) -> dict[str, Any]:
     address = _clean_text(addr_m.group(1)).lstrip("📍").strip() if addr_m else None
 
     hours_m = re.search(r'class="satir-saat">(.*?)</div>', page_html, re.S)
-    hours = _clean_text(hours_m.group(1)).lstrip("🕐").strip() if hours_m else None
+    today = re.search(r"\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}", _clean_text(hours_m.group(1))) if hours_m else None
 
     web_m = re.search(r'class="satir-web">.*?<a[^>]+href="([^"]+)"', page_html, re.S)
     website = html_lib.unescape(web_m.group(1)) if web_m else None
@@ -516,7 +518,7 @@ def parse_detail(page_html: str, slug: str) -> dict[str, Any]:
         "description": description,
         "faqs": faqs,
         "address": address,
-        "hours": hours,
+        "some_hours": f"{datetime.now(ZoneInfo('Europe/Istanbul')):%A}: {today.group(0)}" if today else None,  # of today only
         "website": website,
         "official_url": website,
         "geo": geo,

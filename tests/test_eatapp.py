@@ -250,6 +250,10 @@ class EatAppTest(TestCase):
         info = client.parse_detail_html(html, "claypot-citymax-hotel-bur-dubai")
         self.assertEqual(info["address"], "Citymax Hotel, Bur Dubai, Dubai")
 
+    def test_the_district_of_a_listed_address(self):
+        for address, district in (("Rixos Premium JBR - Dubai Marina - Dubai", "Dubai Marina"), ("Al Wasl Road, Dubai", "Al Wasl Road"), ("Dubai", "Dubai")):
+            self.assertEqual(client._district(address), district)
+
     def test_enrich_preserves_specific_listing_cuisine(self):
         fake = _FakeEatAppClient(detail=self.detail_html)
         cat = adapter.create_catalog(fake)

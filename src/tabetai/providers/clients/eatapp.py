@@ -426,7 +426,8 @@ def _parse_card(card: str, *, locale: str = "en") -> dict[str, Any] | None:
 
     genre_parts = [g for g in (cuisine, dining_style) if g and g.lower() != cuisine.lower() or g == cuisine]
     genre = " / ".join(dict.fromkeys(p for p in genre_parts if p))
-    area_genre = f"{area_text} / {cuisine}" if area_text and cuisine else (area_text or cuisine)
+    district = _district(area_text)
+    area_genre = " / ".join(part for part in (district, cuisine) if part)
 
     return {
         "id": slug,
@@ -435,7 +436,8 @@ def _parse_card(card: str, *, locale: str = "en") -> dict[str, Any] | None:
         "name": name,
         "url": restaurant_url(slug, locale=locale),
         "booking_url": reserve_url(slug, locale=locale),
-        "area": area_text,
+        "area": district,
+        "address": area_text or None,
         "genre": genre,
         "cuisine": cuisine,
         "dining_style": dining_style,
@@ -449,6 +451,17 @@ def _parse_card(card: str, *, locale: str = "en") -> dict[str, Any] | None:
         "photo_url": cover,
         "hero_photo_urls": [cover] if cover else [],
     }
+
+
+_CITY_NAMES = frozenset({"dubai", "abu dhabi", "united arab emirates", "uae"})
+
+
+def _district(address: str) -> str:
+    """The neighbourhood in a listed address, such as "Rixos Premium JBR - Dubai Marina - Dubai"."""
+    parts = [part.strip() for part in re.split(r",|\s-\s", address)]
+    parts = [part for part in parts if part and part.casefold() not in _CITY_NAMES]
+    known = [part for part in parts if part.casefold() in NEIGHBORHOOD_SLUGS]
+    return (known or parts or [address.strip()])[-1]
 
 
 def filter_and_sort_rows(
@@ -478,7 +491,7 @@ def filter_and_sort_rows(
     if area:
         a = area.strip().lower()
         if a not in ("dubai", "abu dhabi", "abu-dhabi", "杜拜", "迪拜", "دبي"):
-            result = [r for r in result if a in str(r.get("area") or "").lower()]
+            result = [r for r in result if a in f"{r.get('area') or ''} {r.get('address') or ''}".lower()]
     if isinstance(min_price, int) and 1 <= min_price <= 4:
         result = [r for r in result if (r.get("price_tier") or 0) >= min_price]
     if isinstance(max_price, int) and 1 <= max_price <= 4:
@@ -543,7 +556,7 @@ def _parse_jsonld_graph(html: str) -> dict[str, Any]:
                         if not p or p == "0":
                             continue
                         norm = p.lower()
-                        if norm not in seen_segs:
+                        if not any(norm in re.split(r"\s-\s", seg) for seg in seen_segs):
                             seen_segs.add(norm)
                             cleaned.append(p)
                     out["address"] = ", ".join(cleaned)
@@ -554,7 +567,7 @@ def _parse_jsonld_graph(html: str) -> dict[str, Any]:
                         if not isinstance(spec, dict):
                             continue
                         day = str(spec.get("dayOfWeek") or "").strip().lower()
-                        opens = str(spec.get("opens") or "").strip()
+                        opens = re.sub(rf"^{day}\s+", "", str(spec.get("opens") or "").strip(), flags=re.I)
                         closes = str(spec.get("closes") or "").strip()
                         if day and opens and closes:
                             hours[day] = f"{opens} - {closes}"
@@ -741,7 +754,7 @@ def parse_detail_html(html: str, slug: str, *, locale: str = "en") -> dict[str, 
         "rating": ld.get("rating"),
         "reviews": ld.get("reviews"),
         "reviews_recent": ld.get("reviews_recent") or [],
-        "hours": _format_hours(hours_map),
+        "hours" if len(hours_map) == 7 else "some_hours": _format_hours(hours_map),
         "hours_by_day": hours_map,
         "geo": geo,
         "photo_url": photos[0] if photos else None,

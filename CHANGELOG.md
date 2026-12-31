@@ -60,6 +60,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 - Zomato cards show the phone, opening hours, photos, reviews and average spend per guest, and a place that is also on Google Maps, Eat App or OpenTable appears once instead of twice.
 - Opening hours written without minutes, such as "8am – 12midnight", are read. Zomato and Eat App restaurants no longer show unknown hours because of it.
+- Eat App shows the neighbourhood as the area and keeps the whole address, and the opening hours of one day are no longer shown as those of the whole week. The same goes for Reztoran.
 - Zomato prices are per guest like on every other card, not the English line "AED 470 for two people (approx.)".
 - Prices in Turkish lira all use ₺, and cards in Turkey show the average spend that Google Maps states.
 - Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.

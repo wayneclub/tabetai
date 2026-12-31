@@ -99,6 +99,8 @@ class ReztoranParsingTest(TestCase):
         self.assertIn("rezervasyonal", info["booking_url"])
         self.assertIn("siparisal", info["menu_url"])
         self.assertFalse(info["is_open_now"])
+        self.assertNotIn("hours", info)  # the page has the hours of today only
+        self.assertRegex(info["some_hours"], r"^[A-Z][a-z]+day: \d{2}:\d{2}[–-]\d{2}:\d{2}$")
 
     def test_parse_detail_ignores_badge_spans_when_cuisine_missing(self):
         sample = """
